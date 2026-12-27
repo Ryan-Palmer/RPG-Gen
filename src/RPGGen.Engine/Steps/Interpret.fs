@@ -15,12 +15,8 @@ open RPGGen.Engine.SideQuestions
 /// a place the arc made that no page has named. `Slice`: `Slice.playersSlice` over it; the grammar's ids come from it
 /// too (`Schema.Ids.ofSeen`). Only for what the call reads and may name: every code check reads the real world.
 type View =
-    {
-        Seen: PlayersView.Seen
-        Slice: string
-        /// Where the party last met each person: what a refused act may tell of them (#544).
-        Met: Map<CharacterId, LocationId>
-    }
+    { Seen: PlayersView.Seen
+      Slice: string }
 
 /// The Interpreter's view of `world` after `pages`. In the view's world an arc-made person's Concept (the arc's secret
 /// role) is their public look, so no question asked from it (the target question's labels, the named-target check's
@@ -33,8 +29,7 @@ let view (world: World) (pages: Page list) =
             World = PlayersView.roleless pages seen.World }
 
     { Seen = seen'
-      Slice = Slice.playersSlice seen' pages
-      Met = PlayersView.lastMet pages }
+      Slice = Slice.playersSlice seen' pages }
 
 /// The Interpreter's request for these words: its schema and its user prompt. The cast kind and the spell note (#119)
 /// are there only for the casters `Spellcasting.offeredCasters` picks, the feature kind and its note (#27) only for the
@@ -115,7 +110,7 @@ let private answerSteps (world: World) (view: View) (input: string) : Check list
     [ "dropUnasked", Mechanics.dropUnasked world input
       "refuseUnknown", Spellcasting.refuseUnknown world input
       "refuseBeyond", Jumps.refuseBeyond world input
-      absentGuard, Targets.refuseAbsent view.Met view.Seen.World view.Slice input
+      absentGuard, Targets.refuseAbsent view.Seen.World view.Slice input
       "againstSelf", List.map Mechanics.notAgainstSelf
       "partyOnly", List.map (partyOnly world) ]
 
@@ -126,7 +121,7 @@ let private orderSteps (world: World) (view: View) (input: string) : Check list 
       "dropForTheFallen", Mechanics.dropForTheFallen world input
       "refuseUnknown", Spellcasting.refuseUnknown world input
       "refuseBeyond", Jumps.refuseBeyond world input
-      absentGuard, Targets.refuseAbsent view.Met view.Seen.World view.Slice input
+      absentGuard, Targets.refuseAbsent view.Seen.World view.Slice input
       "ownWeapon", List.map (AttackChoice.ownWeapon world input)
       "smites", CastChoice.smites world input
       "againstSelf", List.map Mechanics.notAgainstSelf

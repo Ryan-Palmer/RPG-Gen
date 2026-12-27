@@ -1,6 +1,8 @@
 # An act after a walk in one line (#544)
 
-27 December. Counted and read; rule B was built, played, and failed one mark (section 6). **The fault is real but rare: one typed line of 12,019, on 2 pages. To let the party move first would mend that line and put many others wrong. Advice: keep the order, and let the refusal tell the truth: he is at the cliff foot, and they must get there first.**
+27 December. **Result: parked, no code. The fault is real but rare: one typed line of 12,019, on 2 pages. Two rules were built and played, and both missed their marks (sections 6 and 7), so both are taken out. Only the "Go there" fix (section 5) is in play.**
+**Why better words do not help: the page before still tells of him within reach, and the model follows that page, whatever the reason says.**
+The builds: `f6d420a51` has the first rule, `4dcfe169b` the wide one. `left-behind.fsx` needs either, `play-left.fsx` the wide one.
 
 ## 1. Where the turn settles what
 
@@ -115,7 +117,7 @@ On the six other cases the new pages tell it 5 times, the old ones 3 times. Two 
 
 **Why.** The model is told the truth twice: the state lists Corvin at Cliff Foot, and the dice line says that he was left behind and did not follow. But the page before still has him within reach, and "Bram strikes Corvin" reads as a try. So it writes a missed blow, and a reason for the miss: he slips away. Better words in the reason do not reach this.
 
-The wide rule (commit `4dcfe169b`; `play-left.fsx` needs that build) is out. The first part stays: it changes 2 of 77 saved pages, and its play showed no harm (sections 4 and 6). It is not shown to do good either: on its six plays 2 or 3 pages still tell that he is gone, and both old pages did.
+The wide rule (commit `4dcfe169b`; `play-left.fsx` needs that build) is out. The first part was to stay: it changes 2 of 77 saved pages, and its play showed no harm (sections 4 and 6). It is not shown to do good either: on its six plays 2 or 3 pages still tell that he is gone, and both old pages did.
 
 **An idea, not built:** when nobody in the party has anything else to do, no page at all. Code answers, as it does for an unclear line in a fight (#297): "Corvin Slate was left behind at Cliff Foot. Go back to him, or do something else?" No model writes, so nothing can be made up. To count first: how many of the 44 acts were the whole turn, and what the reader is told when the page before had the foe beside them.
 
@@ -126,3 +128,5 @@ The wide rule (commit `4dcfe169b`; `play-left.fsx` needs that build) is out. The
 - 2 are the hunt's one line.
 
 So "44 acts on 38 pages" overstated the fault: it counted all these alike. Advice: stop here.
+
+**Decided (the coordinator, 27 December): no code for an unproven gain.** The first part is out too, and the ticket waits in the Backlog. The bot's half, a foe told beside the party while the log has it elsewhere, belongs to #541.

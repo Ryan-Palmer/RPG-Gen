@@ -306,9 +306,9 @@ let absent (world: World) (story: string) (input: string) =
         && (known |> List.exists (fun character -> answers character mention)
             || not (told.Contains(" " + mention.Phrase + " "))))
 
-/// The creature that the words name and who is not here, when they do not name the target (outside that creature's
-/// words: "the goblin chief" does not name the Goblin Lookout).
-let private missed (world: World) (story: string) (input: string) (target: CharacterId) =
+/// Why an attack or contest on `target` is Impossible, if it is: the words name a creature who is not here and do
+/// not name the target (outside that creature's words: "the goblin chief" does not name the Goblin Lookout).
+let refusal (world: World) (story: string) (input: string) (target: CharacterId) =
     match absent world story input, world.Characters.TryFind target with
     | [], _
     | _, None -> None
@@ -329,33 +329,7 @@ let private missed (world: World) (story: string) (input: string) (target: Chara
             mentions world blanked |> List.exists (answers chosen)
             || Cues.namesSomeone chosen.Name (Id.character chosen.Id) blanked
 
-        if named then None else Some missing.Head
-
-let private noneHere (mention: Mention) = $"there is no {mention.Phrase} here to attack"
-
-/// Why an attack or contest on `target` is Impossible, if it is (`missed`).
-let refusal (world: World) (story: string) (input: string) (target: CharacterId) =
-    missed world story input target |> Option.map noneHere
-
-/// Why nobody can strike this person now, when the words name another place ("We go back to the cliff foot, and Mira shoots
-/// at Corvin", #544): the act is judged before the walk, and the page must not tell that they are gone. The place is told
-/// only when the party last met them there (`met`): else nobody can know that they are there. None: the words name no
-/// other place, or the person is dead or hidden.
-let private elsewhere (met: Map<CharacterId, LocationId>) (world: World) (input: string) (person: Character) =
-    let said = flat (Cues.outsideQuotes input)
-
-    let isNamed (place: Location) =
-        place.Id <> world.PartyLocation
-        && said.Contains(flat (Regex.Replace(place.Name, "^the ", "", RegexOptions.IgnoreCase)))
-
-    if person.Life = Dead || person.Tags.Contains "hidden" then
-        None
-    else
-        match world.Locations.TryFind person.Location with
-        | Some place when isNamed place && met.TryFind person.Id = Some place.Id ->
-            Some $"{person.Name} is at {place.Name}, and the party must get there first"
-        | _ when world.Locations.Values |> Seq.exists isNamed -> Some $"{person.Name} is not here yet"
-        | _ -> None
+        if named then None else Some $"there is no {missing.Head.Phrase} here to attack"
 
 /// The acts the check reads: an attack, or a shove or grapple (a contest of strength). Not a talking contest: "bribe
 /// the guard" (Deception against a Hooded Watchman) loosely names the one it is aimed at.
@@ -491,38 +465,19 @@ let private hostileTargets (world: World) (story: string) (input: string) =
 /// they name someone absent, becomes Impossible. So does a strength or agility check with no target when a hostile verb
 /// in its actor's words takes a person the world knows, not in view, as its object (#256: "trips Orrin"; on round pages
 /// too). Words about someone absent that aim nothing at them ("searches for Orrin's tracks", "recalls who attacked
-/// Orrin") pass. Other acts, and acts already Impossible, are kept. `met`: where the party last met each person
-/// (`PlayersView.lastMet`).
-let refuseAbsent
-    (met: Map<CharacterId, LocationId>)
-    (world: World)
-    (story: string)
-    (input: string)
-    (actions: PlannedAction list)
-    =
+/// Orrin") pass. Other acts, and acts already Impossible, are kept.
+let refuseAbsent (world: World) (story: string) (input: string) (actions: PlannedAction list) =
     let targets = lazy (hostileTargets world story input)
 
     actions
     |> List.map (fun action ->
         let reason =
             match aimedAt action.Kind with
-            | Some target ->
-                missed world story input target
-                |> Option.map (fun mention ->
-                    // Whom the words mean: the one it is aimed at, else the only one of that name.
-                    let meant =
-                        world.Characters.Values |> Seq.filter (fun person -> answers person mention) |> List.ofSeq
-
-                    meant
-                    |> List.tryFind (fun person -> person.Id = target)
-                    |> Option.orElse (List.tryExactlyOne meant)
-                    |> Option.bind (elsewhere met world input)
-                    |> Option.defaultValue (noneHere mention))
+            | Some target -> refusal world story input target
             | None when physical action.Kind ->
                 targets.Force()
                 |> List.tryFind (fst >> (=) action.Actor)
-                |> Option.map (fun (_, person) ->
-                    elsewhere met world input person |> Option.defaultValue $"{person.Name} is not here")
+                |> Option.map (fun (_, person) -> $"{person.Name} is not here")
             | None -> None
 
         match reason with
