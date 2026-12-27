@@ -122,6 +122,7 @@ let private plan (arm: string) (id: string) (spec: Setup.OpeningSpec) =
                        Title = spec.Bible.Title
                        Start = world.Locations[world.PartyLocation].Name
                        StartText = spec.StartDescription
+                       Arc = arc
                        Throughline = arc.Throughline
                        Situation = arc.Opening.Situation
                        Present = arc.Opening.Present |> List.map castName
@@ -131,7 +132,8 @@ let private plan (arm: string) (id: string) (spec: Setup.OpeningSpec) =
                         [ for entry in arc.Cast ->
                               {| Name = entry.Name
                                  Kind = string entry.Kind
-                                 Role = entry.Role |} ]
+                                 Role = entry.Role
+                                 Pronouns = entry.Pronouns |> Option.map string |> Option.defaultValue "" |} ]
                        Events =
                         [ for beat in events ->
                               {| Act = beat.Act
