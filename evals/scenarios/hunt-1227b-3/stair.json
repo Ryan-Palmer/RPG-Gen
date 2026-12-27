@@ -1,0 +1,17 @@
+{
+ "opening": "greyhollow",
+ "script": [
+  "Hilde throws her warhammer at the Shadow Beast, and Pip shoots it.",
+  "Hilde strikes the beast, and Pip shoots it again.",
+  "Hilde strikes the beast with all her strength, and Pip shoots it.",
+  "We run back up to the gate.",
+  "We make a camp beside the gate and sleep until the morning.",
+  "Pip asks Wenna once more what she is hiding about that night."
+ ],
+ "from": {
+  "Run": "20261227-192916-hunt2-2",
+  "Scenario": "stair",
+  "Seed": 1,
+  "Page": 9
+ }
+}

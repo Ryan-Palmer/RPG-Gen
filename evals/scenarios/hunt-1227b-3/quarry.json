@@ -1,0 +1,16 @@
+{
+ "opening": "ladder-town-in-the-quarry",
+ "script": [
+  "We climb up to Middle Ledge.",
+  "Marn asks Trelnar where the notice wall is, and what the ban on pigs looks like.",
+  "We go to the notice wall and search the peeled paper for the ban on pigs.",
+  "Iven pastes the ban up on the wall again and presses it flat.",
+  "We go back to Trelnar and ask for our fifteen gold and the honey-cakes."
+ ],
+ "from": {
+  "Run": "20261227-192916-hunt2-2",
+  "Scenario": "quarry",
+  "Seed": 1,
+  "Page": 9
+ }
+}

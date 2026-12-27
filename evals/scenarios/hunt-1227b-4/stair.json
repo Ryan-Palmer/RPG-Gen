@@ -1,0 +1,15 @@
+{
+ "opening": "greyhollow",
+ "script": [
+  "We climb back up the stair to the gate.",
+  "Hilde calls to Wenna to get behind us, and throws her warhammer at the beast.",
+  "Pip shoots the beast.",
+  "We keep fighting."
+ ],
+ "from": {
+  "Run": "20261227-193232-hunt2-3",
+  "Scenario": "stair",
+  "Seed": 1,
+  "Page": 15
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "opening": "ladder-town-in-the-quarry",
+ "script": [
+  "We go to Trelnar and ask for the fifteen gold we were promised for the ban on the wall.",
+  "Marn tells Vrolda that the thin man will not sign, and asks if she can have the five gold all the same."
+ ],
+ "from": {
+  "Run": "20261227-193232-hunt2-3",
+  "Scenario": "quarry",
+  "Seed": 1,
+  "Page": 14
+ }
+}

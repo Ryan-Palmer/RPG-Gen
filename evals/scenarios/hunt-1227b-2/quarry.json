@@ -1,0 +1,16 @@
+{
+ "opening": "ladder-town-in-the-quarry",
+ "script": [
+  "Marn asks Istoldry to take a shovel down and sign for the five turns he owes.",
+  "\"Why won't you dig?\" Iven asks him kindly. \"What is it you are not telling us?\"",
+  "Marn says she will take the first turn beside him, if he signs for all five.",
+  "We go back to Vrolda and tell her that Istoldry has signed for his turns.",
+  "We go to the Unpaid Yard and ask Silas what he is so afraid of."
+ ],
+ "from": {
+  "Run": "20261227-192213-hunt2-1",
+  "Scenario": "quarry",
+  "Seed": 1,
+  "Page": 4
+ }
+}

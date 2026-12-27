@@ -1,0 +1,15 @@
+{
+ "opening": "greyhollow",
+ "script": [
+  "Pip asks Wenna again what she did last night. \"You can tell us.\"",
+  "We make a camp beside the gate and sleep until the morning.",
+  "In the morning Pip sits down beside Wenna and asks her once more what she is hiding about that night.",
+  "We go down The Stair Down and look at what lies at the bottom."
+ ],
+ "from": {
+  "Run": "20261227-192213-hunt2-1",
+  "Scenario": "stair",
+  "Seed": 1,
+  "Page": 4
+ }
+}
