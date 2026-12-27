@@ -68,7 +68,7 @@ The idea: `ChangeGold` also says who is on the other side, and what the coin is 
 
 | What Core has to go on | Pages | What the coin was |
 |---|---|---|
-| Nothing else could explain it, so it is taken for the job's pay | 30 | The job's pay on 26 (3 of them the same pay again); a coin of thanks on 2; the page does not say on 2 |
+| Nothing else could explain it, so it is taken for the job's pay | 30 | The job's pay on 26 (4 of them the same pay again); a coin of thanks on 2; the page does not say on 2 |
 | Something else could: a thing sold, found, or another payment | 4 | The job's pay on all 4 |
 
 So "it is the job's" is right on 30 of 34. The other four are 1 to 4 gold each. This counts coin that got through; gains that the rules refused are not in it.
