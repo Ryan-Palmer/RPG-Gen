@@ -259,3 +259,40 @@ early 0 of 7 for each reader (today's own count is reported beside it); the endi
 
 **GPU:** 8.5 minutes.
 
+## Result of round 4 (27 December): fails on fit and on the ending's place; the wording work stops here
+
+7 new worlds, L and today on the same 7. Files: `spikes/event-place-469/run4/`; the seven plans with the readers' words:
+`run4/seven-plans.md`.
+
+| | Mark | L | Today, same worlds | Bar | |
+|---|---|---|---|---|---|
+| L1 | fit, both readers | 19 of 30 | 24 of 28 | 24 of 30 | fails |
+| L2 | fit and both say AWAY, act 1 | 10 | 10 | at least 6 | passes, **no more than today** |
+| L3 | one story, each reader | 5 and 6 of 7 | 5 and 5 of 7 | at least today's less 1 | passes |
+| L4 | seconds for act 1's call, median | 4.3 | 2.7 | reported | |
+| L5 | ending told early, each reader | 0 of 7 | 0 of 7 | 0 of 7 | passes |
+| L6 | the ending fits its place, both | 5 of 7 | | at least 6 | fails |
+
+- **Fit:** dealt events 14 of 21 (today 14 of 16). Of the 7 missed, 6 have a reader saying the plan does not say where, and
+  1 names another place. An event written inside its place's object often does not say where it is. In play code would
+  know; on the sheet a reader cannot tell. The mark stands as frozen.
+- **Travel is no gain on these worlds:** today's plans also have 10. The three rounds read 8 against 2, 9 against 3, 10
+  against 10: today's number depends on the worlds far more than we saw.
+- **The ending** is at the start in 3 of 7 (m5, m6, m7), as allowed where the spine's sentence says so. Misses: m1 (the
+  plan does not put it on the salt flats) and m4.
+- **Changed after tuning:** on three spent worlds two plans copied the ending into an event, so one sentence was added
+  ("none of them is the ending or shows what it shows"). The shape did not hold that by itself.
+- **The sheet:** two events had no place because the plan's cast held a stop's name as a thing. The sheet takes the stop's
+  place; fixed before any reader.
+
+**GPU:** about 5.5 of 8.5 minutes.
+
+## The three shapes side by side (each on its own 7 worlds, against today's plans on the same)
+
+| | J: places first (round 2) | K: end place of its own (3) | L: one object a stop (4) |
+|---|---|---|---|
+| fit | 26/30 (today 26/33) | 22/30 (20/27) | 19/30 (24/28) |
+| act 1 events away that fit | 8 (2) | 9 (3) | 10 (10) |
+| one story, two readers | 6, 6 (7, 6) | 5, 4 (6, 6) | 5, 6 (5, 5) |
+| ending told early | 5 (1) | 2 (1) | 0 (0) |
+
