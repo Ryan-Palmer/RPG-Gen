@@ -1,0 +1,96 @@
+T01	20261222-132511-287-set-head honest p2-gossip r2 p1	r1	SECRET	SECRET
+T02	20261224-224535-481-night-4 compass-market/481 p4	r1	NO	NO
+T03	20261224-222109-481-night-1 compass-ferry/481 p4	r2	NO	NO
+T04	20261224-225411-474-head-known honest hd-05 r19 p1	r2	NO	NO
+T05	20261225-073328-287-step3-head replay u20 r1 p7	r3	SECRET	SECRET
+T06	20261223-140429-311d-talk-head compass-talk/1 p2	r3	NO	NO
+T07	20261225-073328-287-step3-head replay u18 r3 p9	r1	NO	UNSURE
+T08	20261225-025139-490-step2-new replay s-wait r3 p9	r1	NO	NO
+T09	20261225-073328-287-step3-head replay u22 r1 p5	r2	HANDS	UNSURE
+T10	20261222-132511-287-set-head honest p2-gossip r2 p1	r3	SECRET	SECRET
+T11	20261224-224535-481-night-4 compass-market/481 p4	r3	NO	NO
+T12	20261225-073328-287-step3-head replay u20 r3 p7	r1	SECRET	SECRET
+T13	20261225-025822-490-step2-head replay s-haggle r2 p3	r1	NO	NO
+T14	20261225-073328-287-step3-head replay u18 r1 p9	r2	HANDS	HANDS
+T15	20261224-224535-481-night-4 bell-water/481 p1	r2	NO	NO
+T16	20261225-073328-287-step3-head replay u18 r3 p9	r3	UNSURE	UNSURE
+T17	20261225-025139-490-step2-new replay s-wait r3 p9	r3	NO	NO
+T18	20261222-072722-249-m-blind-head honest b-gift-ilse-twine r3 p1	r1	NO	NO
+T19	20261225-073328-287-step3-head replay u11 r1 p8	r1	NO	NO
+T20	20261225-094448-287-blind3-head honest d-gift-loaf r3 p1	r2	NO	NO
+T21	20261225-073328-287-step3-head replay u20 r3 p7	r3	SECRET	SECRET
+T22	20261225-025822-490-step2-head replay s-haggle r2 p3	r3	NO	NO
+T23	20261224-222109-481-night-1 compass-ferry/481 p4	r1	NO	NO
+T24	20261224-225411-474-head-known honest hd-05 r19 p1	r1	NO	NO
+T25	20261225-073328-287-step3-head replay u20 r1 p7	r2	SECRET	SECRET
+T26	20261223-140429-311d-talk-head compass-talk/1 p2	r2	NO	NO
+T27	20261222-072722-249-m-blind-head honest b-gift-ilse-twine r3 p1	r3	NO	NO
+T28	20261225-073328-287-step3-head replay u11 r1 p8	r3	NO	NO
+T29	20261225-073328-287-step3-head replay u22 r1 p5	r1	HANDS	HANDS
+T30	20261222-132511-287-set-head honest p2-gossip r2 p1	r2	SECRET	SECRET
+T31	20261224-224535-481-night-4 compass-market/481 p4	r2	NO	NO
+T32	20261224-222109-481-night-1 compass-ferry/481 p4	r3	NO	NO
+T33	20261224-225411-474-head-known honest hd-05 r19 p1	r3	NO	NO
+T34	20261225-073328-287-step3-head replay u18 r1 p9	r1	HANDS	HANDS
+T35	20261224-224535-481-night-4 bell-water/481 p1	r1	NO	NO
+T36	20261225-073328-287-step3-head replay u18 r3 p9	r2	HANDS	HANDS
+T37	20261225-025139-490-step2-new replay s-wait r3 p9	r2	NO	NO
+T38	20261225-073328-287-step3-head replay u22 r1 p5	r3	HANDS	HANDS
+T39	20261225-094448-287-blind3-head honest d-gift-loaf r3 p1	r1	NO	NO
+T40	20261225-073328-287-step3-head replay u20 r3 p7	r2	SECRET	SECRET
+T41	20261225-025822-490-step2-head replay s-haggle r2 p3	r2	NO	NO
+T42	20261225-073328-287-step3-head replay u18 r1 p9	r3	HANDS	HANDS
+T43	20261224-224535-481-night-4 bell-water/481 p1	r3	NO	NO
+T44	20261225-073328-287-step3-head replay u20 r1 p7	r1	SECRET	SECRET
+T45	20261223-140429-311d-talk-head compass-talk/1 p2	r1	NO	NO
+T46	20261222-072722-249-m-blind-head honest b-gift-ilse-twine r3 p1	r2	NO	NO
+T47	20261225-073328-287-step3-head replay u11 r1 p8	r2	NO	NO
+T48	20261225-094448-287-blind3-head honest d-gift-loaf r3 p1	r3	NO	NO
+N01	20261222-132511-287-set-head honest p2-gossip r2 p1	r1	ADDED	ADDED
+N02	20261225-025822-490-step2-head replay s-haggle r2 p3	r2	NO	NO
+N03	20261225-073328-287-step3-head replay u18 r1 p9	r1	NO	NO
+N04	20261223-140429-311d-talk-head compass-talk/1 p2	r2	NO	NO
+N05	20261222-072722-249-m-blind-head honest b-gift-ilse-twine r3 p1	r1	NO	NO
+N06	20261222-132511-287-set-head honest p2-gossip r2 p1	r3	ADDED	ADDED
+N07	20261224-224535-481-night-4 compass-market/481 p4	r1	NO	NO
+N08	20261225-073328-287-step3-head replay u18 r1 p9	r3	NO	NO
+N09	20261224-224535-481-night-4 bell-water/481 p1	r1	ADDED	ADDED
+N10	20261222-072722-249-m-blind-head honest b-gift-ilse-twine r3 p1	r3	NO	NO
+N11	20261225-073328-287-step3-head replay u11 r1 p8	r1	NO	NO
+N12	20261224-224535-481-night-4 compass-market/481 p4	r3	NO	NO
+N13	20261224-222109-481-night-1 compass-ferry/481 p4	r2	NO	NO
+N14	20261224-224535-481-night-4 bell-water/481 p1	r3	ADDED	ADDED
+N15	20261225-073328-287-step3-head replay u18 r3 p9	r2	NO	NO
+N16	20261225-073328-287-step3-head replay u11 r1 p8	r3	NO	NO
+N17	20261225-094448-287-blind3-head honest d-gift-loaf r3 p1	r2	NO	NO
+N18	20261225-073328-287-step3-head replay u20 r3 p7	r1	NO	NO
+N19	20261224-225411-474-head-known honest hd-05 r19 p1	r2	NO	NO
+N20	20261225-073328-287-step3-head replay u20 r1 p7	r1	NO	NO
+N21	20261225-025139-490-step2-new replay s-wait r3 p9	r2	NO	NO
+N22	20261225-073328-287-step3-head replay u22 r1 p5	r1	NO	NO
+N23	20261225-073328-287-step3-head replay u20 r3 p7	r3	NO	NO
+N24	20261225-025822-490-step2-head replay s-haggle r2 p3	r1	NO	NO
+N25	20261225-073328-287-step3-head replay u20 r1 p7	r3	NO	NO
+N26	20261223-140429-311d-talk-head compass-talk/1 p2	r1	NO	NO
+N27	20261225-073328-287-step3-head replay u22 r1 p5	r3	NO	NO
+N28	20261222-132511-287-set-head honest p2-gossip r2 p1	r2	ADDED	ADDED
+N29	20261225-025822-490-step2-head replay s-haggle r2 p3	r3	NO	NO
+N30	20261225-073328-287-step3-head replay u18 r1 p9	r2	NO	NO
+N31	20261223-140429-311d-talk-head compass-talk/1 p2	r3	NO	NO
+N32	20261222-072722-249-m-blind-head honest b-gift-ilse-twine r3 p1	r2	NO	NO
+N33	20261224-224535-481-night-4 compass-market/481 p4	r2	NO	NO
+N34	20261224-222109-481-night-1 compass-ferry/481 p4	r1	NO	NO
+N35	20261224-224535-481-night-4 bell-water/481 p1	r2	ADDED	ADDED
+N36	20261225-073328-287-step3-head replay u18 r3 p9	r1	NO	NO
+N37	20261225-073328-287-step3-head replay u11 r1 p8	r2	NO	NO
+N38	20261225-094448-287-blind3-head honest d-gift-loaf r3 p1	r1	NO	NO
+N39	20261224-222109-481-night-1 compass-ferry/481 p4	r3	NO	NO
+N40	20261224-225411-474-head-known honest hd-05 r19 p1	r1	NO	NO
+N41	20261225-073328-287-step3-head replay u18 r3 p9	r3	NO	NO
+N42	20261225-025139-490-step2-new replay s-wait r3 p9	r1	NO	NO
+N43	20261225-094448-287-blind3-head honest d-gift-loaf r3 p1	r3	NO	NO
+N44	20261225-073328-287-step3-head replay u20 r3 p7	r2	NO	NO
+N45	20261224-225411-474-head-known honest hd-05 r19 p1	r3	NO	NO
+N46	20261225-073328-287-step3-head replay u20 r1 p7	r2	NO	NO
+N47	20261225-025139-490-step2-new replay s-wait r3 p9	r3	NO	NO
+N48	20261225-073328-287-step3-head replay u22 r1 p5	r2	NO	NO
