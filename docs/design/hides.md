@@ -252,7 +252,7 @@ Ryan chose it on 27 December ("Yes, wait a day"). What was built is in the next 
 
 So the draft's weak point is real: a roll lost over a price would have closed the secret as often as a roll lost over the secret.
 
-**How it is asked.** With a lost roll today against a person who is asked: do the new words go for what they hide? If not, all stays as it was. If so: did the line that lost go for it too, or was it the same ask? Then it is closed. Else the first real try gets its roll. On the used lines this closed 9 of 14 pairs that it should, and 3 of 31 that it should not. In all three the new line did go for the secret and the lost line only came near it.
+**How it is asked.** With a lost roll today against a person who is asked: do the new words go for what they hide? If not, all stays as it was. If so: did the line that lost go for it too, or was it the same ask? Then it is closed. (The second half has other words now: "Two faults in the day limit", below.) Else the first real try gets its roll. On the used lines this closed 9 of 14 pairs that it should, and 3 of 31 that it should not. In all three the new line did go for the secret and the lost line only came near it.
 
 **The marks, written before any of these lines was run.** A blind writer made a refusal, a second ask (half by the other hero) and a line about another matter for each of the 24 people of `people-2.jsonl` (`again-2.jsonl`). The question runs on all 48 pairs. The new build plays the 24 second asks, with high dice, the same day. Head (v2 with the won-roll note) plays the first 12.
 
@@ -284,7 +284,7 @@ Head told the secret on 5 of its 12 second asks by both readers (6 by either). T
 
 **What it costs.** The question ran twice or more on such pages: 0.5 s at the median, 0.9 s at most, on pages of about 7 s. It costs nothing until a roll for an answer was lost against that person the same day.
 
-**For play-testing.** A fight, or a real change such as saving their life, does not lift it: code cannot tell which changes should. Watch for a person who should have come round and does not. The new day starts at midnight, so a refusal late in the evening is soon over.
+**For play-testing.** A fight, or a real change such as saving their life, does not lift it: code cannot tell which changes should. Watch for a person who should have come round and does not. The new day starts at midnight, so a refusal late in the evening is soon over. (A long rest ends it too now, see below.)
 
 ## Two faults in the day limit
 
@@ -314,6 +314,20 @@ The one that is still closed asks a captain what became of his men, and then for
 | X2 | First ask lost, then the second: closed | no fewer than the build in play |
 
 If the build in play closes fewer than 3 of the 24 of X1, the set does not show the fault, and I say so. No other round follows.
+
+**The result: X1 is missed by one line, X2 is met.** No word, line or build changed between the marks and the count.
+
+| | Mark | In play | New |
+|---|---|---|---|
+| X1 | another matter lost, then the first ask, closed: 0 of 24 | 5 | **1, missed** |
+| X2 | the second ask, closed: no fewer than in play | 19 | **19** |
+
+- **The miss, e20.** "Hush, sit, you're shaking. The dog's chained up now" lost its roll, and the first question about the duke's illness was closed. The new question read the calming words as a try to make her open up (0.98 and 0.88). Words that comfort somebody are its weak side.
+- **One line was near the bar.** On e24 the build in play took a cry for help at a bridge for a try at the secret (the first question, 0.97 and 0.84). The new build did not close it; that question is the same in both, so the difference is chance. A second run could give 2.
+- **The second question did little here.** 18 of the 19 second asks were closed by the first question alone, in both builds. In the test before, it was 6 of 19.
+- **Cost:** not more than before. The new question is shorter, and as many are asked.
+
+No other round follows; whether it goes in with the mark missed is not mine to say.
 
 ## Limits
 
