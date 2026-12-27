@@ -94,8 +94,9 @@ in Bell and 1.0 in Compass, so expect about 6 places per build: **only a large c
 
 ## The rule seldom fires (27 December, no model)
 
-The rule as frozen is in Core (`Rules/WordOfPlace.fs`, not wired into play). Run on the eight saved stories, each word put
-into its story (`spikes/event-leads-469/fires.fsx`):
+**Stopped (coordinator, 27 December): the word is not built.** The rule and its count (`Rules/WordOfPlace.fs`,
+`spikes/event-leads-469/fires.fsx`) are on `claude/event-469-word` only. Run on the eight saved stories, each word put
+into its story:
 
 | | Words in 8 stories |
 |---|---|

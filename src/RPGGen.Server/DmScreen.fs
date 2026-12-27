@@ -273,7 +273,6 @@ let words (world: World) (event: Event) : string =
     // Which event, and where, is the story's secret until a page tells it (#469).
     | BeatDue _
     | BeatGiven _ -> "the DM's plans for the story change"
-    | WordGiven _ -> "somebody brings word of another place"
     // It may hold the spots of places that no page has shown yet (#327).
     | MapDrawn _ -> "the map is drawn further"
     | SequelBegan _ -> "the DM settles what the new book is about"
