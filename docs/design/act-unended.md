@@ -4,31 +4,37 @@ No GPU. `spikes/act-end-288/unended.fsx` reads saved stories: 21 of 36 pages on 
 (`way-new3`, the `v2` arm of the point-again run, and the three campaign sets). The hunt's copies of one story, #469's
 two earlier shapes and the dropped pointing rule are left out.
 
-**Act 1 ended in 8 of 21, all by page 20.** Generated worlds: 2 of 12. Stories from a campaign file: 6 of 9. An act
-ends when its turning point happens, and that waits for two smaller events (or none left).
+**Act 1 ended in 8 of 21, all by page 20.** Generated worlds: 2 of 12. Stories from a campaign file: 6 of 9, but those
+are three sets of one scenario on another branch's build, so the two figures are not a fair comparison. An act ends when
+its turning point happens, and that waits for two smaller events (or none left). In 7 of the 8 the turning point was
+found due and given on the next page, so today's shape does work; in 1 the page told it unasked.
 
 ## The 13 that did not end
 
-One main cause each. "Most a cure could gain" replays the party's own saved places with the cause removed, one event a
-page. It ignores fights and what a changed story would have made the party do, so each figure is a ceiling.
+One main cause each. A cure's figure replays the party's own saved places, keeps what the story told, adds what the cure
+would tell (one event a page), and ignores fights and how a changed story would have moved the party. So each is a
+ceiling. **A** is today's shape never held: every event told on the page after the party stands at its place. **B** is
+every event told on the arriving page.
 
-| Cause | Stories of 13 | Most a perfect cure of it could gain |
-|---|---|---|
-| The turning point was open, the party stood at its place, and it was not told | 6 (46%) | 6 (told on the page after arriving) |
-| Too few smaller events for the turning point to open | 4 (31%) | **0** by itself (telling every smaller event and no more ends none) |
-| Too few pages: it opened on page 35, or the party got there on page 36 | 2 (15%) | 2 |
-| The party never stood at its place after it opened | 1 (8%) | 0 by telling |
-| Told, but not counted | 0 | 0 |
-| The turning point was lost (#486 part 1) | 0 | **0: it would have saved none of these** |
+| Cause | Stories of 13 | A gains | B gains |
+|---|---|---|---|
+| The turning point was open, the party stood at its place, and it was not told | 6 (46%) | 5 | 5 |
+| Too few smaller events for the turning point to open | 4 (31%) | 1 | 3 |
+| It opened on page 35: too few pages | 1 | 1 | 1 |
+| The page has the party at its place, and the log has them elsewhere | 1 | 0 | 1 |
+| The party never stood at its place after it opened | 1 | 1 | 1 |
+| Told, but not counted | 0 | | |
+| The turning point was lost (#486 part 1) | 0 | **#486 would have saved none of these** | |
+| **All** | **13** | **8** | **11** |
 
-Ceilings for wider cures, of the 13:
+- **"Told but not counted" is 0 by construction:** an event that is given counts. Only a reader could find a page that
+  told one unasked.
+- **The log is not always right.** Both readers of the point-again run put the party at a place that the log did not.
+  Only its six `v2` stories have those labels (one story changes row above, and Bell 1 of that run has it too). The other
+  15 stories have none, so more places may be wrong than shown.
 
-| Cure | At most |
-|---|---|
-| Every event told on the page after the party stands at its place (today's shape, never held) | 6 |
-| The same, once the party has stayed two pages | 3 |
-| Only the turning point, on the page that arrives | 8 |
-| Every event on the page that arrives | 11 |
+Narrower cures, of the 13: only the turning point, on the page after, 6; on the arriving page, 8. Smaller events only,
+0. Any event once the party has stayed two pages, 4.
 
 ## Where the pages went
 
@@ -36,7 +42,10 @@ In the 13, of 468 pages: 135 at a place where an event still waited, 114 at an e
 219 at a place with no event of the act. Act 1 events happened 22 times on pages 1 to 12, 4 times on 13 to 24 and once
 on 25 to 36.
 
-On the pages that began beside an event still missing at the end (a page can count for two events):
+For the turning points alone, in the stories where one was open and the party stood by: an awaited person 6 pages,
+another event first 4, found due then held or left 4, the model not sure 4, not asked 3.
+
+On the pages that began beside any event still missing at the end (a page can count for two events):
 
 | Pages | Events | What stood in the way |
 |---|---|---|
@@ -53,17 +62,23 @@ On the pages that began beside an event still missing at the end (a page can cou
 More pages of the same play would end few of these.
 
 **What this cannot say** is how a person fares. These players move on fast. A slow player gets more pages beside an
-event, which helps where the model was only unsure. It does not help where the event waits for a person: that wait
-ends only when the party leaves and comes back, so a player who stays is never given it. This ends no act by itself,
-but it is a fault for exactly that player.
+event, which helps where the model was only unsure, and not where the event waits for a person.
 
-## One proposal, not built: the turning point meets the party as they arrive
+## One proposal, not built: a pressed way brings the event with it
 
-At most 8 of 13, against 6 for any repair of today's shape. Walking into the place where the act comes to its head and
-finding it under way is what an event that waits at a place should do; nothing chases the party.
+**When the party presses the map for a place where an event waits, that page tells the event.** Today a pressed page is
+told nothing (`arriving` returns at once on a press). The destination is known to code before the Resolver is asked, so
+the note need not be conditional and no question is asked of the player's words. Walking into a place and finding it
+under way is what an event that waits there should do; nothing chases the party.
 
-The difficulty is that code learns of a move only from the Resolver's answer (these players type their moves), and the
-event must be in that same request. So the Resolver's note would be conditional: "if what they do brings them to X,
-then what happens there is this". That has not been tried, and a second writer failed twice in #469. So it is a probe
-first, about 20 GPU minutes, marks to be frozen before it: on saved lines that arrive, the page tells the arrival and
-the event; on saved lines that do not arrive, nothing of the event is told.
+- **Ceiling: 11 of 13**, the same as telling on every arriving page, against 8 for today's shape never held. Of 163
+  arriving pages in the 21 stories, 136 are presses (`We go to ...`), 3 of which code had to move itself.
+- **What speaks against it:** these players press, and a person may type, which gains nothing. The arriving page carries
+  more. An event counts once given, so a page that drops it loses it. Long ways are told by code and are not looked at
+  here. The dangers, fights and awaited people that hold an event today would hold it here too, so the true figure is
+  below 11.
+- **Next step, about 20 GPU minutes, marks to be frozen first:** press pages from saved stories, played with and without
+  the note: the page tells both the arrival and the event, and nothing of the line is lost.
+
+One smaller fault is noted and not proposed: an event that waits for a person waits until the party leaves and comes
+back, so a player who stays is never given it (27 pages, 2 stories).

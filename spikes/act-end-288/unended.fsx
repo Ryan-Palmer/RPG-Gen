@@ -166,6 +166,14 @@ let private cured (lag: int) (smallers: bool) (turns: bool) (pages: Page list) (
 
     let stood (i: int) (beat: Beat) =
         let place = StoryArc.placeOf arc beat
+        // A lag of -1: on the pressed page itself, else on the page after.
+        let pressed = (pages[i].Input: string).StartsWith "We go "
+
+        let lag =
+            if lag >= 0 then lag
+            elif pressed then 0
+            else 1
+
         i >= lag && [ i - lag .. i ] |> List.forall (fun j -> place = Some places[j])
 
     [ 1 .. pages.Length - 1 ]
@@ -177,11 +185,8 @@ let private cured (lag: int) (smallers: bool) (turns: bool) (pages: Page list) (
                     | BeatReached(key, _) -> Some key
                     | _ -> None)
 
-            let told =
-                saved
-                |> List.filter (fun key -> (key <> turn.Key || not turns) && (key = turn.Key || not smallers))
-                |> Set.ofList
-                |> Set.union told
+            // What the saved story told stays told: a cure only adds.
+            let told = Set.union told (Set.ofList saved)
 
             let over = smaller |> List.filter (fun beat -> told.Contains beat.Key) |> List.length
             let open' = over >= needed || over = smaller.Length
@@ -207,7 +212,8 @@ let private cures =
       "only the turning point told (page after)", (1, false, true)
       "only the smaller events told (page after)", (1, true, false)
       "every event told once the party has stayed two pages", (2, true, true)
-      "only the turning point told on the page that arrives", (0, false, true) ]
+      "only the turning point told on the page that arrives", (0, false, true)
+      "every event on the pressed page, else on the page after", (-1, true, true) ]
 
 printfn "\n== Perfect cures on the walked paths (of the stories whose act 1 did not end)"
 
@@ -386,3 +392,70 @@ for why, found in blockers |> List.countBy (fun (_, _, why) -> why) |> List.sort
 
     let storiesHit = events |> List.map fst |> List.distinct
     printfn $"  {found, 4} pages, {events.Length} events, {storiesHit.Length} stories: {why}"
+
+// How each ended act 1 got its turning point: given on the page after it was found due, or counted from the page itself.
+printfn "\n== How the turning point came in the ended stories"
+
+for name, pages in stories do
+    let arc = (Evolve.ofPages pages).Arc.Value
+
+    if arc.Acts |> List.exists (fun act -> act.Number = 1 && act.Ended.IsSome) then
+        let turn = StoryArc.beatsOf 1 arc |> List.find _.Turn
+
+        let on (wanted: Event -> bool) =
+            [ for i, page in List.indexed pages do
+                  if Evolve.pageEvents page |> List.exists wanted then
+                      yield i ]
+
+        let due =
+            on (function
+                | BeatDue(key, _) -> key = turn.Key
+                | _ -> false)
+
+        let given =
+            on (function
+                | BeatGiven(key, _) -> key = turn.Key
+                | _ -> false)
+
+        let reached =
+            on (function
+                | BeatReached(key, _) -> key = turn.Key
+                | _ -> false)
+
+        printfn $"  {name}: due {due}, given {given}, counted {reached}"
+
+// The arrival pages (the party's place changed): how many moves did code have to make, the map's own included.
+let private arrivals =
+    [ for _, pages in stories do
+          let worlds =
+              pages
+              |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
+              |> List.tail
+
+          for i in 1 .. pages.Length - 1 do
+              if worlds[i].PartyLocation <> worlds[i - 1].PartyLocation then
+                  let count (key: string) = pages[i].Timings.TryFind key |> Option.defaultValue 0.0
+                  yield count "pressmoved" > 0.0, pages[i].Input ]
+
+let private pressed = arrivals |> List.filter fst |> List.length
+
+let private travel =
+    arrivals
+    |> List.filter (fun (_, input) -> input.StartsWith "We go to " || input.StartsWith "We go back to ")
+    |> List.length
+
+printfn $"\n== Arrival pages: {arrivals.Length}; code made the move on {pressed}; typed as a map press on {travel}"
+
+printfn "\n== The turning point's blockers in the stories where it was open and the party stood by"
+
+for why, found in
+    blockers
+    |> List.filter (fun (story, key, _) ->
+        stories
+        |> List.exists (fun (name, pages) ->
+            story.StartsWith(name + "/")
+            && (StoryArc.beatsOf 1 (Evolve.ofPages pages).Arc.Value
+                |> List.exists (fun beat -> beat.Turn && StoryArc.beatKey beat.Key = key))))
+    |> List.countBy (fun (story, _, why) -> story, why)
+    |> List.sort do
+    printfn $"  {why}: {found}"
