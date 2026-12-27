@@ -121,6 +121,8 @@ type ActEdge =
     | Hinder
     /// The foe may run or yield: a hurt one makes a morale save at the round's end. Its next attack has Disadvantage.
     | GiveUp
+    /// The hero gets out of the way: a Dodge (#547, docs/design/dodged-and-hit.md).
+    | Clear
     /// The act is about something other than the fight.
     | NoEdge
 

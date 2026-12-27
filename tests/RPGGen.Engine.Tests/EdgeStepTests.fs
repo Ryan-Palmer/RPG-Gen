@@ -80,6 +80,7 @@ type private Answers(answers: (string * string) list) =
 
 let private contestWords = "what does this action do to Wolf"
 let private edgeWords = "what does that do to Wolf"
+let private clearWords = "is Mira harder to hit"
 
 /// The answers kept after the edge step, and how many questions were asked.
 let private ask answers foes before (action: PlannedAction) =
@@ -111,6 +112,22 @@ let tests =
                   let kept, asked, _ = ask [ edgeWords, word ] [ wolf ] RulingAnswers.none sand
                   Expect.equal kept (Some(EdgeAnswer(wolf, edge))) word
                   Expect.equal asked.Length 2 "two orders"
+          }
+
+          test "a bodily act that does nothing to the foe is asked whether it gets the hero out of the way (#547)" {
+              let roll =
+                  act "Mira rolls away from the wolf" (Check("a roll", SkillCheck Acrobatics, Medium, Normal, None))
+
+              let kept answers action =
+                  let kept, asked, calls = ask ((edgeWords, "OTHER") :: answers) [ wolf ] RulingAnswers.none action
+                  kept, asked.Length, calls |> List.exists (fun call -> call.Agent = "clearused")
+
+              let given edge = Some(EdgeAnswer(wolf, edge))
+              Expect.equal (kept [ clearWords, "CLEAR" ] roll) (given Clear, 4, true) "clear, in both orders"
+              Expect.equal (kept [ clearWords, "OTHER" ] roll) (given NoEdge, 3, false) "OTHER in the first: enough"
+              Expect.equal (kept [] roll) (given NoEdge, 3, false) "no clear answer"
+              Expect.equal (kept [ clearWords, "FAIL" ] roll) (given NoEdge, 4, false) "a failed call"
+              Expect.equal (kept [ clearWords, "CLEAR" ] sand) (given NoEdge, 2, false) "not a bodily act"
           }
 
           test "unclear odds hinder, a failed call gives nothing; both are counted as asked, not as used" {
