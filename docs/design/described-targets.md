@@ -2,6 +2,38 @@
 
 **24 Dec. Parked before any run (the coordinator): 3 lines in 2,832 stories do not pay for a new question. It opens again if Ryan meets it in play. No question is built and no model was run.** It follows #477, which trusts the player's own name for somebody.
 
+## Built and worded (27 December): the question is good, but play almost never reaches it
+
+**The blind set is not run and not spent.** The question is on the branch `claude/described-set-478`, not in v2. The coordinator decides what comes next.
+
+**What was built.** It differs from "The change" below in one way: it is one choice and not YES or NO. The question lists everybody here who is no companion (9 at most; with more it is not asked), with NONE and UNCLEAR.
+It is asked with the answers in both orders. In marks B, C and F, "YES about somebody" means that this person has a share of 0.9 or more in both orders.
+
+Three wordings on the 85 tuning lines, the question alone:
+
+| | Wording | Struck: sure of the right one | Sure of the one guarded or spoken to | Sure of somebody else | Run |
+|---|---|---|---|---|---|
+| 1 | YES or NO about one person | 31 of 33 | 1 | 6 | `20261227-134114-478-tune-1` |
+| 2 | One choice among all | 30 of 33 | 1 | 3 | `20261227-134405-478-tune-2` |
+| 3, frozen | The same, with all answers turned round in the second order | 28 of 33 | 0 | 0 | `20261227-134505-478-tune-3` |
+
+No call failed, and it was sure of nobody on a line like the gull.
+**Wording 3 is not as clean as its row.** Asked again on 12 of the lines (`20261227-134923-478-smoke`), it was sure of a wrong person on two: d36, a guarded one (0.95 and 0.93; before, 0.94 and 0.84), and d15, one of two alike. So mark B can fail on the blind set.
+
+**In play, the 33 struck tuning lines from the Interpreter on, once** (`20261227-135126-478-tune-played`):
+
+| What happened | Lines |
+|---|---|
+| Today's rules let the blow through at the right one: the Interpreter wrote the name | 14 |
+| The attack question said NOBODY, so the described question was not asked | 14 (on 2 of them the blow was then played at a thing) |
+| **The described question was put** | **3: two blows land, one refused** |
+| Other: a check and no attack; another hero's blow | 2 |
+
+- **Mark D needs 8 such lines among the blind 24. At 3 in 33, about 2 are to be expected.** The gate would fail for want of lines and spend the set, so I stopped before it. The marks are as they were.
+- **The described blow is lost one step earlier, at NOBODY.** On those 14 lines the question alone is sure of the right person on 12.
+- **A next design, not built:** ask it when the attack question says NOBODY, before the question about a thing (#314). It would then also meet every line that truly has nobody, and there a wrong answer strikes a bystander. So it needs its own marks before any run, and wording 3's two near misses matter more.
+- **GPU used: under 4 of the 12 minutes.**
+
 ## New counts (25 December): less rare than this page thought
 
 #526 read every different blow outside a fight in the runs since 21 December (`protected-target.md`, two blind readers). 33 real blows were meant for somebody not hostile who was there. Eight were refused. **Six of the 33 are still refused by today's rules** (`spikes/protected-526/replay.fsx`, no model); the other two came before #477 and would land now.
@@ -115,7 +147,7 @@ A, B or F failed: stop, and today's refusal stays. C or D failed: it does no har
 
 ## Cost and worth
 
-- **GPU: about 20 minutes in all, an estimate.** Wording on the tuning set, about 5; the blind run, about 15 (#317's 72 lines took 10 to 11, and the question alone is some 340 short calls).
+- **GPU: 12 minutes at most in all** (the coordinator, 27 December). Measured: a wording on the tuning set takes about 25 seconds, and a line played about 2 seconds, so the blind run would take about 7 minutes.
 - **In play:** one or two short calls on a rare act, none on any other page.
 - **It is rare with the bots:** 3 lines, 7 acts in 2,832 stories. A person may attack bystanders more often than the bots do; nothing here shows that.
 
