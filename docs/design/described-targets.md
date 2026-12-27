@@ -1,6 +1,6 @@
 # An attack on somebody the player only describes (#478)
 
-**24 Dec. Parked before any run (the coordinator): 3 lines in 2,832 stories do not pay for a new question. It opens again if Ryan meets it in play. No question is built and no model was run.** It follows #477, which trusts the player's own name for somebody.
+**27 Dec: a question is built and worded on a branch, and not in v2; see the next section.** (24 Dec: parked by the coordinator, because 3 lines in 2,832 stories did not pay for a new question.) It follows #477, which trusts the player's own name for somebody.
 
 ## Built and worded (27 December): the question is good, but play almost never reaches it
 
@@ -24,14 +24,18 @@ No call failed, and it was sure of nobody on a line like the gull.
 
 | What happened | Lines |
 |---|---|
-| Today's rules let the blow through at the right one: the Interpreter wrote the name | 14 |
+| Today's rules let the blow through at the right one | 14 |
 | The attack question said NOBODY, so the described question was not asked | 14 (on 2 of them the blow was then played at a thing) |
 | **The described question was put** | **3: two blows land, one refused** |
 | Other: a check and no attack; another hero's blow | 2 |
 
-- **Mark D needs 8 such lines among the blind 24. At 3 in 33, about 2 are to be expected.** The gate would fail for want of lines and spend the set, so I stopped before it. The marks are as they were.
+- **Mark D needs 8 such lines among the blind 24. At 3 in 33, about 2 are to be expected (an estimate, from one repeat of other lines).** The gate would fail for want of lines and spend the set, so I stopped before it. The marks are as they were.
 - **The described blow is lost one step earlier, at NOBODY.** On those 14 lines the question alone is sure of the right person on 12.
 - **A next design, not built:** ask it when the attack question says NOBODY, before the question about a thing (#314). It would then also meet every line that truly has nobody, and there a wrong answer strikes a bystander. So it needs its own marks before any run, and wording 3's two near misses matter more.
+- **Not known:** whether the Interpreter wrote the name on those 14 lines that landed (likely, since the player's lines do not), and whom it had picked on the 14 NOBODY lines. The runs save the kinds of the acts, not their words.
+- **How the two played runs were made:** `described --set smoke`, with a file cut from the tuning set (12 lines, then all 33 struck ones) and a set name that were never committed. The build was otherwise the branch's.
+- **For a later blind run:** mark A also counts a blow by the other hero, even at the right person. Such an entry says "(the other hero)": read it apart.
+- **The branch must not land as it is:** the question is live there, and it has passed no gate. The two recorded stories, `compass` and `skirmish`, never ask it (checked with a build in which it throws).
 - **GPU used: under 4 of the 12 minutes.**
 
 ## New counts (25 December): less rare than this page thought
@@ -119,7 +123,7 @@ Two sets, each by its own fresh author (`spikes/described-478/author.md`) who ha
 | Two: the words fit two people alike | 6 |
 
 **Both sets are ready (25 December).** The tuning set has 85 of 91 lines, the blind set the 62 of its table in 12 scenes. `Eval/DescribedSet.fs` loads them and checks them by code.
-Nothing else is built: the question, its wording, its command and its score wait for #509. The score is written before the wording is run. After the wording is chosen, no word of it changes for the gate.
+The question, its command and its score came on 27 December, after #509. The score was written before the wording was run. After the wording is chosen, no word of it changes for the gate.
 
 - **Mark D can be met:** today's rules refuse all 24 blind struck lines when the act says just what the player wrote (`spikes/described-478/reach.fsx`). The Interpreter's own rewording can lower that number.
 - **How they were made:** the authors shared a scratch folder, and the tuning author's last check ran with the other's script. That author says they did not open the blind draft. A reviewer model saw the blind text once, for its author. Whoever words the question has not. The draft with its 29 unused lines is only in the ignored `.run/described/`: do not open it.
