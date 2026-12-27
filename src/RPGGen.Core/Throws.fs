@@ -1,5 +1,6 @@
-/// A weapon that a hero throws or lays down in a fight (#535, docs/design/thrown-weapons.md).
+/// A weapon that a hero throws, or lays down in a fight (#535, #554, docs/design/thrown-weapons.md).
 /// - Thrown: code moves it to the ground, never to the foe, and it is in hand again as the next round begins.
+/// - Thrown with no fight on: the Resolver moves it, code knows by the order whose it is, and the next page begins with it in hand.
 /// - Laid down (the Resolver's op): it stays there until a blow is made with it, for picking up a weapon is part of the attack
 ///   (SRD 5.2.1), or until the fight ends with the party on the field.
 module RPGGen.Core.Throws
@@ -63,24 +64,64 @@ let letGo (world: World) (order: PlannedAction) (rolls: RollResult list) : Event
         | None -> []
     | _ -> []
 
-/// The weapons that lie where their owners stand, for which this holds, are in hand again, and ready if they were.
+/// Thrown down to yield it: "at the guard's feet", "at the ground".
+let private isYielded (order: PlannedAction) =
+    Regex.IsMatch(
+        order.Intent,
+        @"\bat\s+(?:[\w'’-]+\s+){0,3}(?:feet|ground|floor)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// With no fight on (#554), the events of the Resolver's ops, each weapon marked that its hero's order throws at something and that
+/// they put on the ground. The mark comes first, while the weapon is still in hand. `world`: before those events. One that
+/// somebody else has now, or that was thrown away, given up or lost in some other way, stays gone.
+let marked (world: World) (orders: PlannedAction list) (events: Event list) : Event list =
+    let isThrownByOwner id =
+        match world.Items.TryFind id with
+        | Some { Holder = HeldBy owner } when List.contains owner world.Party ->
+            orders
+            |> List.exists (fun order ->
+                order.Actor = owner
+                && not (isYielded order)
+                && thrown world world.Characters[owner] order |> Option.exists (fun item -> item.Id = id))
+        | _ -> false
+
+    let after = Evolve.fold world events
+    let isOnGround id = after.Items[id].Holder.IsInLocation
+
+    let flung =
+        if world.Combat.IsSome then
+            []
+        else
+            events
+            |> List.choose (function
+                | ItemTransferred(id, InLocation _) when isThrownByOwner id && isOnGround id -> Some id
+                | _ -> None)
+            |> List.distinct
+
+    List.map WeaponThrown flung @ events
+
+/// The weapons on the ground for which this holds are in hand again, and ready if they were.
 let private regain (world: World) (holds: ItemId -> LeftWeapon -> bool) : Event list =
     [ for KeyValue(id, left) in world.Lying do
-          let owner = world.Characters[left.Owner]
           let item = world.Items[id]
 
-          if item.Holder = InLocation owner.Location && not (item.Tags.Contains "destroyed") && holds id left then
+          if item.Holder.IsInLocation && not (item.Tags.Contains "destroyed") && holds id left then
               ItemTransferred(id, HeldBy left.Owner)
 
               if left.WasReady then
                   Equipped(left.Owner, id) ]
 
-/// As a round begins: what was thrown in the round before.
-let returned (world: World) = regain world (fun _ left -> left.IsThrown)
+let private isWhereOwnerStands (world: World) id (left: LeftWeapon) =
+    world.Items[id].Holder = InLocation world.Characters[left.Owner].Location
+
+/// As a round or a page begins: what was thrown on the page before, also when the party went on after the throw.
+let returned (world: World) = regain world (fun _ left -> left.IsThrown && List.contains left.Owner world.Party)
 
 /// As a fight ends: every one, if the party holds the field.
 let regained (world: World) (ending: FightEnd) =
-    regain world (fun _ _ -> ending = FightEnd.Won || ending = FightEnd.Routed)
+    regain world (fun id left ->
+        isWhereOwnerStands world id left && (ending = FightEnd.Won || ending = FightEnd.Routed))
 
 /// The hero's own weapon, laid down, that this blow is made with. A cast has no weapon, so its words name it
 /// (`CastChoice.smites`).
@@ -92,7 +133,8 @@ let private isStruckWith (world: World) (order: PlannedAction) id (left: LeftWea
        | _ -> false
 
 /// Before a blow: the weapon is in hand.
-let takenUp (world: World) (order: PlannedAction) = regain world (isStruckWith world order)
+let takenUp (world: World) (order: PlannedAction) =
+    regain world (fun id left -> isWhereOwnerStands world id left && isStruckWith world order id left)
 
 /// The Resolver's ops without those on a weapon that lies on the ground: the other ops, those that only say again that it lies
 /// there, and those that give it to a foe or break it, each with its reason. A hero may take it.

@@ -191,3 +191,23 @@ Reported: whether the Resolver lays the mace down, and pages wrong by either rea
 - **The mace laid down** went to the ground by the Resolver's op, and the next blow picked it up.
 - **Hardly tested in play:** the weapon given back as a fight ends. In the one fight won, the hammer was in hand before the last round, so only the Core tests cover it. One weapon was laid down. The pages often tell a throw as a blow, after which the weapon falls (#540).
 - `rounds-throws-4` is spent.
+
+## 11. A throw with no fight on (#554, 27 December)
+
+**Where the weapon went.** The storyteller's own op (`TransferItem`) puts it on the ground, also when code refused the throw. With no fight on, nothing noted whose it was. The next page plans on a hero without a sword.
+
+**The rule.** The hero's own order throws the weapon (the pattern of section 3), and the storyteller's op puts it on the ground: it lies there on that page, and the next page begins with it in hand, ready if it was. It comes back also when
+the party went on after the throw. If a fight begins on the page of the throw, it is back as the next round begins.
+
+**What stays gone:** a weapon that somebody else has at the end of the page; one thrown away or into something ("into the sea", "away", "back up the stairs to the robber"); one thrown "at the guard's feet" or at the ground, which is giving it up;
+one laid down; one that the storyteller let slip with no such order.
+
+**Code:** `Throws.marked` puts `WeaponThrown` before the op's events, while the weapon is still in hand, so the log has owner and readiness. `Throws.returned` gives it back in the page's first events, as #541 brings in a foe. The page is told "now on the
+ground here", as in a fight, and no longer "left at" the place. No question and no change of a prompt's own words.
+
+**Counted** (`spikes/thrown-off-fight-554/count.fsx`, 4,967 saved test stories, copies among them): 46 weapons left a hero for the ground with no fight on. Three were thrown, all in the hunt of 27 December, and the rule gives back those three and no other. They are also the only three
+orders that throw a weapon with no fight on, so this is no blind test. The app's own 35 stories have none.
+
+**Left as it is:** the other 43. The storyteller took the weapon while the hero stole a gondola or haggled. Nearly all are from before 24 December, when code began to leave out what nobody spoke of (#284).
+
+**Not played:** tests only, two whole turns among them.

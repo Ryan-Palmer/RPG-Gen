@@ -86,6 +86,7 @@ The board has the order (`gh project view 1 --owner Ryan-Palmer --web`). Work in
 | Work | Branch |
 |---|---|
 | #335 the turning point at its place; #336 events that wait; #337 a wrong belief; #339 no clocks | `act-one-arrival-288`, `events-336`, `belief-337`, `clocks-go-339` (must not land; `clocks-alone-339` did) |
+| #554 a weapon thrown with no fight on is in hand again on the next page (`thrown-weapons.md` section 11): built and tested, not played; at the gate | `thrown-off-fight-554` |
 | #319 animal companions | `animals-319-74497b` |
 | #382, #392 refused and false acts | `refused-acts-392` |
 | In progress with no branch pushed yet | #441 |
