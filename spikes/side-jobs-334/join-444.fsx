@@ -1,8 +1,8 @@
 // Where #334 meets #444 (docs/design/jobs-in-play.md section 4v): somebody has a job on offer and hides something. Each line goes
 // through the steps of a turn before the dice, and both questions are asked on the same reading: do the words go for what
 // they hide, and does the job get told?
-//   dotnet fsi spikes/side-jobs-334/join-444.fsx check
-//   dotnet fsi spikes/side-jobs-334/join-444.fsx <out.jsonl>     (Gemma, through gpu.sh; stops by itself at 220 seconds)
+//   dotnet fsi spikes/side-jobs-334/join-444.fsx check [set]
+//   dotnet fsi spikes/side-jobs-334/join-444.fsx <out.jsonl> [set]     (Gemma, through gpu.sh; stops by itself at 130 seconds)
 // It reads the build in .run/eval-join (a copy of src/RPGGen.Eval/bin/Debug/net11.0).
 #r "../../.run/eval-join/FSharp.SystemTextJson.dll"
 #r "../../.run/eval-join/RPGGen.Core.dll"
@@ -27,8 +27,11 @@ type Item =
 let sets = Path.Combine(__SOURCE_DIRECTORY__, "..", "..", "evals", "side-quests")
 let out = fsi.CommandLineArgs[1]
 
+// join-444 is the first set, join-444-2 the second.
+let set = if fsi.CommandLineArgs.Length > 2 then fsi.CommandLineArgs[2] else "join-444"
+
 let items =
-    File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, "join-444.json"))
+    File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, set + ".json"))
     |> Json.deserialize<Item list>
     |> Result.defaultWith failwith
 
@@ -88,7 +91,7 @@ else
 
     for repeat in 1..3 do
         for item in items do
-            if clock.Elapsed.TotalSeconds < 220.0 then
+            if clock.Elapsed.TotalSeconds < 130.0 then
                 let page, _ = pageOf item
                 let pages = [ page ]
                 let world = Evolve.ofPages pages
@@ -98,7 +101,7 @@ else
                     let joining = (JoinStep.ofWords engine world pages (Shared.PlayerTurn.first item.Line) planned ct).Result
                     let actions = Helping.joined world joining.Actions
 
-                    let pressed, _ =
+                    let pressed, asked =
                         (TruthStep.goesFor
                             (Shared.askSecretOdds engine)
                             world
@@ -119,6 +122,12 @@ else
                                Presses = item.Presses
                                IsNobody = joining.Asking.IsNobody
                                GoesFor = pressed.IsSome
+                               IsAsked = asked |> List.exists (fun call -> call.Agent = "hidesasked")
+                               // The Interpreter planned a roll to get an answer out of them.
+                               IsRolling =
+                                Truths.pressed world (Asked.company (PlayersView.world pages world)) actions
+                                |> List.isEmpty
+                                |> not
                                Told = telling.Offer.IsSome
                                Rolls = actions |> List.filter (fun action -> not action.Kind.IsNoRoll) |> List.length |}
                         + "\n"

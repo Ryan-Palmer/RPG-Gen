@@ -882,6 +882,10 @@ Since the merge, words that go for what somebody hides get a roll, and then nobo
 
 If J2 is missed, the job goes first.
 
+**The first run (97 s): J1 is missed, 15 of 24, so it says nothing about the order.** The five lines that name the person or ask who needs help got the job told 15 of 15. The other three name nobody ("What's the trouble here?" twice, and "Is anything the matter in this town?"): 0 of 9 with either order, since the words neither name whoever has the job nor look for work. No plain line went for what is hidden.
+
+**A second run**, in what is left of the 4 minutes: eight new lines that name the person (`join-444-2.json`), three times each, the same marks. It also notes whether the question of #444 was asked, and whether the Interpreter had planned a roll.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 
