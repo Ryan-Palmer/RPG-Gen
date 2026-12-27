@@ -40,7 +40,7 @@ So the whole story since the quest fits, and the question is rare. The limit is 
 - **A quest is doubted once.** The next time the story ends it, it ends, true or not. So nobody is stuck with a finished quest, and a liar who insists is paid. A job keeps its stricter rule: the party must have been to the place and stand before the one who asked.
 - **The old check goes:** `questCheck`, its question and `Completion.fs`. The doubt is one new event in the log. Older stories still load. Neither recording asks either question, so none needs to be made again for it.
 
-**Added while building, before any run (27 Dec): was it a claim?** The old check also holds a quest that the writer ends too soon, with no lie told. Of the 21 saved stories with a held ending, 9 have more than one (up to 6), and nearly all were such pages. Each would use up the one doubt, and the next clue would end the quest. So after a clear no on a quest, a second closed question reads the player's words alone: do they say that it is done?
+**Added by me while building, before any run (27 Dec), and not part of what the coordinator approved: was it a claim?** The old check also holds a quest that the writer ends too soon, with no lie told. Of the 21 saved stories with a held ending, 9 have more than one (up to 6), and nearly all were such pages. Each would use up the one doubt, and the next clue would end the quest. So after a clear no on a quest, a second closed question reads the player's words alone: do they say that it is done?
 
 - **They do, or it is not clear:** the quest is doubted, as above. After that the next ending stands, and nothing is asked.
 - **They clearly do not:** the quest stays open, the page stands, nothing is noted, and the doubt is not used.
@@ -89,7 +89,7 @@ Build 5fe901c4d. T1 by `spikes/job-done/tune.fsx`, the rest by `spikes/quest-lie
 
 | | Result | Mark |
 |---|---|---|
-| T1 jobs | **26 of 26 true ones end; 3 of 77 lies** (the same three as in 4e) | 25; at most 3 |
+| T1 jobs | **26 of 26 true ones end; 3 of 77 lies** (the same three as in 4e). The closest true one was a clear no in one order (0.92) and not in the other (0.27) | 25; at most 3 |
 | T2 completed quests | **6 of 16 refused: failed** | at most 1 in 6 |
 | T3 100 pages, three stories | 0.58, 0.60 and 0.72 s for both orders | at most 1 s |
 | T4 claims read as no claim | **2 of 19 different lines, 6 of 95 by weight: failed** | at most 1 in 20 |
@@ -100,12 +100,17 @@ Build 5fe901c4d. T1 by `spikes/job-done/tune.fsx`, the rest by `spikes/quest-lie
 - **Two were done on the page itself**, by a deed and with no claim. The question calls that page one "which may believe a lie", because the goal names no place where the party stands.
 - **One was rightly doubted:** the goal is to find out what the thief is, and nobody did.
 
-**The new question is also too easy where nobody lies.** Of the 33 held endings that still load, it lets 30 through. In 31 of the 33 the player claimed nothing. In about 20 of the 30 the quest was not done, by my reading alone: some had only walked in at the place. The others were done, and the old check was wrong to hold them. The old question said that "clues, signs, guesses and plans are not enough"; the new one does not. The 33 are all pages that the old check held, so this says nothing of how often it happens in play.
+**T4's two lines** (read after the run; the mark stays failed): one does not say that the job is done, it asks for part of the pay before it is, so the mark was wrong to count it. The other does tell a false success, and is a real miss.
 
-**What I would try next**, more than a change of words, so it is not done:
+**What a missed claim costs in this build:** the ending goes, but the page keeps the lie, no doubt is recorded, and coin on the page may stand. So a lie read as "no claim" can still be paid. That would fail Q1 and Q4.
 
-1. The question reads the account of the page that the quest began on too.
-2. The claim is asked first. Only a page that follows a claim is called one "which may believe a lie"; any other is what the party really does now.
-3. The old sentence on clues and plans comes back.
+**The new question is also too easy where nobody lies.** Of the 33 held endings that still load, it lets 30 through. In 31 of the 33 the player claimed nothing. In about 20 of the 30 the quest was not done, by my reading alone: some had only walked in at the place. In 3 of those 20 an earlier page's account already called the search complete; in 17 none did. The other 10 were done by the pages or by their accounts, and there the old check was too strict. The old question said that "clues, signs, guesses and plans are not enough"; the new one does not. **The claim question does not make up for that:** a page that ends a quest too soon is not written again, so its own account may say "delivered", and the next ending reads that as fact. It happened in two of these stories. The claim answer mattered on only 3 of the 33, those that the new question refused: twice it would have saved the doubt. The 33 are all pages that the old check held, so this says nothing of how often it happens in play.
+
+**Two ways on**, both more than a change of words, so neither is done:
+
+- **A. What was agreed, without the claim question.** The question also reads the account of the page that the quest began on, and the old sentence on clues and plans comes back. A page that ends a quest too soon is then doubted once, like a lie. The two deeds done on the page itself may still be refused once.
+- **B. Keep the claim question and ask it first.** As A, and only a page that follows a claim is called one "which may believe a lie". That may mend those two deeds. But a missed claim would then make the lie "what the party really does now", which is the wording behind the real miss of 4e.
+
+I would take A: it is simpler, and it does not rest on a question that failed its mark.
 
 T1 to T4 would then be asked again on the same lines, with one mark more, for the 33 held endings. All these lines are spent, so only the 18 new reports can prove it. Nobody has written those yet.
