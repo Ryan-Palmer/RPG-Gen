@@ -71,7 +71,7 @@
     <Compile Include="Rules/Rest.fs" />
     <Compile Include="Rules/Asked.fs" />
     <Compile Include="Rules/JobVisit.fs" />
-    <Compile Include="Rules/QuestStory.fs" />
+    <Compile Include="Rules/JobStory.fs" />
     <Compile Include="Rules/Worth.fs" />
     <Compile Include="Rules/JobCoin.fs" />
     <Compile Include="Rules/JobPayment.fs" />

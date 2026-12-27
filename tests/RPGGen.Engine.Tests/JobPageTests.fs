@@ -126,7 +126,7 @@ let private plead: PlannedAction =
       Kind = Check("it is hers", SkillCheck Persuasion, Hard, Normal, None) }
 
 /// Says a word, for certain, to a question that holds these words; every other question gets no odds.
-type Judge(answers: (string * string) list) =
+type private Judge(answers: (string * string) list) =
     inherit HttpMessageHandler()
 
     override _.SendAsync(request, ct) =
@@ -1324,8 +1324,8 @@ let tests =
               Expect.equal (given [ part ]) 0 "where the page does not speak of Wend"
           }
 
-          test "the question reads every page since the job was taken, and where the thing is" {
-              let told pages = (QuestStory.since (Evolve.ofPages pages) pages quest).Value.Happened
+          test "the question reads the pages at the place, the latest ones, and where the thing is" {
+              let told pages = (JobStory.since (Evolve.ofPages pages) pages quest).Value.Happened
 
               let never = told [ taken true; page 1 [] ]
               Expect.contains never "The party has never been to The Kiln." "never there"
@@ -1344,17 +1344,22 @@ let tests =
 
               let told = told long
 
-              Expect.equal (told |> List.filter _.Contains("The Kiln") |> List.length) 2 "both pages there, though old"
+              Expect.equal
+                  (told |> List.filter _.StartsWith("At The Kiln"))
+                  [ "At The Kiln: They went on."; "At The Kiln: They went on." ]
+                  "both pages there, though old"
 
-              for number in 3..9 do
-                  Expect.exists told _.EndsWith($": Day {number}.") "and every page since"
+              Expect.equal
+                  (told |> List.filter _.StartsWith("Elsewhere"))
+                  [ for number in 6..9 -> $"Elsewhere: Day {number}." ]
+                  "and the last four"
 
               Expect.equal (List.last told) $"{stamp.Name}: the party has it." "the thing"
-              Expect.isNone (QuestStory.since (Evolve.ofPages long) long (QuestId "other")) "no such quest"
+              Expect.isNone (JobStory.since (Evolve.ofPages long) long (QuestId "other")) "another quest"
 
               let asked pages =
-                  let told = (QuestStory.since (Evolve.ofPages pages) pages quest).Value
-                  QuestionPrompts.doneQuestion told "We did it." "It is done." [ "YES"; "NO" ]
+                  let told = (JobStory.since (Evolve.ofPages pages) pages quest).Value
+                  QuestionPrompts.jobQuestion told "We did it." "It is done." [ "YES"; "NO" ]
 
               Expect.stringContains (asked [ taken true; walkIn 1 ]) "What the party really does now" "at the place"
               Expect.stringContains (asked long) "which may believe a lie" "in town"

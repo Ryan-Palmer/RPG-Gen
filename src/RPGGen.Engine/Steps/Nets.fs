@@ -134,8 +134,9 @@ let all: Net list =
       // A thing there to be taken that the answer only made, taken instead (#424, `FoundTwice.instead`).
       acts "madeTaken" None None (drops "madetaken")
       acts "hostile" (count "hostileasked") (seconds "hostilecheck") (kept "hostiledemoted")
-      // A quest or a job ended though nothing shows it done (#334, #510, `QuestDone`).
       acts "quest" (count "questasked") (seconds "questcheck") (kept "questheld")
+      // A job with a place, ended on the party's word alone (#334, `JobDone`).
+      acts "job" (count "jobasked") (seconds "jobcheck") (kept "jobunshown")
       // The player's words turn a job down, or only speak of its place (#334, `JobWords`).
       acts "refusal" (count "refusalasked") (seconds "refusalcheck") (count "jobrefused")
       acts "going" (count "goingasked") (seconds "goingcheck") (count "goingtold")
@@ -145,7 +146,7 @@ let all: Net list =
       acts "jobStayed" None None (kept "jobstayed")
       net "jobTold" None None (elsewhere "jobtold") (elsewhere "jobadded")
       // A second report of it, accepted without a question.
-      acts "questTrusted" None None (kept "questtrusted")
+      acts "jobTrusted" None None (kept "jobtrusted")
       // A reward given whole to each member (#350).
       acts "reward" None None (kept "rewardshared")
       acts "slip" (count "slipasked") (seconds "slipcheck") (kept "slipchanged")

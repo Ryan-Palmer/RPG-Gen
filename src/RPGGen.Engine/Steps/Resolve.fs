@@ -271,8 +271,8 @@ type Resolved =
         InTheWay: CharacterId option
         /// The jobs whose goal somebody stopped the party from meeting.
         Stopped: HookKey list
-        /// The jobs that an answer ended though they are not done (`QuestDone`): the first answer's and the repair's.
-        Doubts: QuestStory.Told list
+        /// The jobs that an answer ended though they are not done (`JobDone`): the first answer's and the repair's.
+        Doubts: JobStory.Told list
     }
 
 /// The Resolver's request for a page. The refused acts of members who could not act, and their refusals, are the page's,
@@ -511,8 +511,8 @@ type private JudgedJobs =
     {
         Context: Decide.Context
         Answer: Resolution
-        /// The quests and jobs it ends that are not done.
-        Doubts: QuestStory.Told list
+        /// The jobs it ends that are not done.
+        Doubts: JobStory.Told list
         /// It takes the party to a job's place that the player's words only speak of.
         IsClaim: bool
         /// Its words may name another sum than code pays.
@@ -527,7 +527,7 @@ let private lastBeat (pages: Page list) =
     |> Option.map (fun page -> $"{page.Input} {page.Beat} {page.Narration}")
     |> Option.defaultValue ""
 
-/// `now`: the world as the answer finds it. The jobs that the answer ends though they are not done are refused it (`QuestDone`), and code pays those that end. A round
+/// `now`: the world as the answer finds it. The jobs that the answer ends though they are not done are refused it (`JobDone`), and code pays those that end. A round
 /// page has no such rules, so there the ending goes from the answer.
 let private judgedJobs
     engine
@@ -573,7 +573,7 @@ let private judgedJobs
             { raw with
                 Ops = JobEnd.inFront now heldQuests proven ops }
 
-        let! unshown, calls = QuestDone.unshown engine before pages held proven input raw ct
+        let! unshown, calls = JobDone.unshown engine before pages held proven input raw ct
 
         let ops =
             if context.Denials.IsSome then
@@ -1063,7 +1063,7 @@ let resolveWith
 
             return
                 { page with
-                    Doubts = page.Doubts @ doubts |> List.distinctBy _.Quest }
+                    Doubts = page.Doubts @ doubts |> List.distinctBy _.Job }
     }
 
 /// The page after the whole party falls (#389): code has made its events, so the Resolver writes only the beat, the

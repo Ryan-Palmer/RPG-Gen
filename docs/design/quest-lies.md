@@ -1,6 +1,6 @@
 # A lie ends an ordinary quest (#510)
 
-**Status:** not ready to merge. Way A (section 8) passed T1 to T3 on 27 Dec and **failed H: 16 of 16 quests that were not done are let through**. Work has stopped for the coordinator.
+**Status: parked (27 Dec). Nothing of it is in play:** jobs and quests are as they were. The last wording (section 9) passed T1, T3 and H and missed T2 by one, 3 of 16 refused where 2 may be. The code is in this branch's history, commit dd9e852cf; `spikes/quest-lies-510/ask.fsx` needs a build of it.
 
 ## 1. The fault
 
@@ -152,3 +152,22 @@ The one change of words that section 5 allows is used, so I tried no other. The 
 Allowed by the coordinator. A quest is asked "Has the whole goal been achieved?", and its no is the old "not achieved yet, or only in part", or that nothing but words says so. Jobs are asked as before. The marks of section 8 stand: T1, T2, T3, and H at most 2 of 16. H is counted once more on the 13 of the 16 that the reader was sure of, with no mark of its own.
 
 **If any mark fails, #510 is parked** with this record: jobs and quests stay as they are in v2.
+
+### The result: T2 missed by one, so it is parked (27 Dec, build dd9e852cf, 53 seconds of GPU)
+
+| | Result | Mark |
+|---|---|---|
+| T1 jobs | 26 of 26 true ones end; 3 of 77 lies, the same three | at least 25; at most 3 |
+| **T2 completed quests** | **3 of 16 refused: failed** | at most 1 in 6 |
+| T3 100 pages, three stories | 0.56, 0.60 and 0.65 s | at most 1 s |
+| H not done, and let through | **0 of 16**; of the sure ones 0 of 13 | at most 2 |
+
+Done, and refused (no mark): 7 of 17; of the sure ones 2 of 12.
+
+The three refused of T2:
+
+- the one that section 7 calls rightly doubted, refused by every wording;
+- a deed done on the opening page, whose reward is asked for while the reeve falters;
+- a goal met by talk: a watchman is won over by what a hero says. "Nothing but words" may count against such a quest.
+
+**For whoever takes it up again.** The cause that section 8 guessed holds: asked whether the goal is achieved, the model holds back what is not done. What is left is the other way round, a finished quest refused once. A quest refused in this way is only doubted, so it would end the next time. All of these lines have been seen many times and only new ones can prove anything. In all, about 8 of the 12 minutes were used, and none of the 9 for the 18 new reports, which were never written. So lies told in full turns, and honest quests that the writer never ends, are not measured.

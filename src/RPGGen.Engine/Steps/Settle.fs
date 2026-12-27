@@ -79,6 +79,23 @@ let private hostileCheck (actions: PlannedAction list) (beat: string) (op: Op) =
           Changes = Hostility.notEnemy
           Becomes = Some(Hostility.calmDown op) })
 
+/// The quest check (Core/Completion.fs): before each CompleteQuest, ask whether the goal is met from the goal, the
+/// player's words and the beat; a confident NO keeps the quest open (the outcome becomes a progress note). A quest the
+/// world does not hold is not asked about (Decide judges it), nor is a job with a place of its own (`JobDone`).
+let private questCheck (world: World) (input: string) (beat: string) (op: Op) =
+    Completion.completes op
+    |> Option.filter (fun (quest, _) -> not (World.isJob world quest))
+    |> Option.bind (fun (quest, _) -> World.tryQuest quest world)
+    |> Option.map (fun quest ->
+        { Name = "quest"
+          Changed = "questheld"
+          Rule = QuestionPrompts.questRule
+          Words = [ "YES"; "NO" ]
+          Orders = QuestionPrompts.questOrders
+          Wording = QuestionPrompts.questQuestion quest.Goal input beat
+          Changes = Completion.notMet
+          Becomes = Some(Completion.keepOpen op) })
+
 /// The slip check (Core/Slips.fs): for each bludgeoning Damage on someone no damaging Fall covers, ask how they were
 /// hurt from the player's words and the beat; a confident SLIP drops the op. "slipchanged" counts this answer's drops,
 /// "slipdropped" the page's (`Resolved.SlipDropped`).
@@ -337,7 +354,7 @@ let private settleMove (engine: Engine) (world: World) press (input: string) (re
 
 /// The side questions on a Resolver answer, in order, once each promise kept has its payment filled in (`Payments.fill`,
 /// #270; a promise the answer pays only in part is counted as "promisepart") and a price written twice beside paid care is dropped (`Care.once`,
-/// #250; counted in the page timings as "caredropped"): the hostile check, the reward check (#350), the slip check, the payer's
+/// #250; counted in the page timings as "caredropped"): the hostile check, the quest check, the finish and reward checks (#347, #350), the slip check, the payer's
 /// gear check (#280), the sale check (#274), then the party-move check (#182). The deal check (#328) goes first: what it drops
 /// needs no other question. `deals`: those settled at a counter since the last page. Returns the settled answer, the ops the slip check dropped, the move question as asked,
 /// and the side questions' calls.
@@ -368,10 +385,11 @@ let settle
         let once = Care.once written
         let repeated = markers "caredropped" (written.Length - once.Length)
         let! afterHostile, _, hostileCalls = settleOps engine (hostileCheck actions beat) once ct
+        let! afterQuests, _, questCalls = settleOps engine (questCheck world input beat) afterHostile ct
 
         // One reward written whole for every member (#350): shared by code.
-        let oneSum = HandIn.oneSum world input beat afterHostile
-        let afterReward = oneSum |> Option.fold (fun ops one -> HandIn.share one ops) afterHostile
+        let oneSum = HandIn.oneSum world input beat afterQuests
+        let afterReward = oneSum |> Option.fold (fun ops one -> HandIn.share one ops) afterQuests
 
         let! afterSlips, slips, slipCalls =
             settleOps engine (slipCheck world input beat afterReward) afterReward ct
@@ -399,6 +417,7 @@ let settle
             @ parts
             @ repeated
             @ hostileCalls
+            @ questCalls
             @ markers "rewardshared" (if oneSum.IsSome then 1 else 0)
             @ slipCalls
             @ gearCalls

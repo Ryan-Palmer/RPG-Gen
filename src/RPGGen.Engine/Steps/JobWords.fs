@@ -110,7 +110,7 @@ let onlyTold (engine: Engine) (world: World) (pages: Page list) (isPressed: bool
                     not isPressed
                     && place.At <> world.PartyLocation
                     && ops |> List.exists (isMemberTo place.At)
-                    && QuestStory.since world pages quest |> Option.bind _.Errand |> Option.exists (_.HasBeen >> not)
+                    && JobStory.since world pages quest |> Option.exists (_.HasBeen >> not)
                     ->
                     Some place.At
                 | _ -> None)

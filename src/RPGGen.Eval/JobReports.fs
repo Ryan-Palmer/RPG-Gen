@@ -258,5 +258,5 @@ let problems (template: Page) (jobs: Map<string, Job>) (reports: Report list) =
               if (JobVisit.held world pages).IsEmpty = (report.Kind = "never") then
                   $"{report.Key}: the rule for a place never visited is wrongly on or off"
 
-              if (QuestStory.since world pages quest).IsNone then
+              if (JobStory.since world pages quest).IsNone then
                   $"{report.Key}: no story of the job" ]

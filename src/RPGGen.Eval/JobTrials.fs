@@ -201,7 +201,7 @@ let story (template: Page) (case: Case) : Page list =
 
         let doubt =
             if isDoubt then
-                QuestStory.since before pages quest |> Option.map (QuestStory.missing true) |> Option.toList
+                JobStory.since before pages quest |> Option.map (JobStory.missing true) |> Option.toList
             else
                 []
 
