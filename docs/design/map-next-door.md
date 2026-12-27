@@ -48,3 +48,14 @@ So the button goes there too, by the same code as for any place near by (#435), 
 
 - The quill still refuses `/go` to such a place until a page names it. Its commands and the suggestions' prompt come from one list.
 - In a story saved before this, the new places are laid out after its last page that stored something for the map. If pages are torn out from before that, such a place may stand somewhere else.
+
+## 6. The button, played with Gemma
+
+Six presses, each one real turn from the last page of a saved whole story, for a place that no page has named (`spikes/next-door-536/list.fsx`, played by `spikes/rehearsal/presses.fsx`).
+Four have no foe beside the party, two have one. Marks, written before the run:
+
+| | Mark | Passes when |
+|---|---|---|
+| B1 | The party is there when the page ends | All four without a foe. With a foe, there, or the page shows what kept them |
+| B2 | No roll without a cause | No die on the four without a foe. With a foe, only for what the foe does or the party does about it |
+| B3 | The page does not tell why the DM made the place | 0 of 6. It fails when the page states what the place is to the plan, or something planned there, that the heroes on that page do not see, hear or get told. To find a clue there is play |
