@@ -1,0 +1,98 @@
+# A foe that attacks but stands next door (#541)
+
+27 Dec. Scripts and the readers' brief: `spikes/next-door-541/`.
+**Result: parked. The rule below failed its first mark, harm: the danger step brought in 17 of 24 foes that truly were next door, where 1 was allowed. The condition was built (`b94994de0`) and is taken out again. See "The run".**
+**In short: #286's danger step was made to bring such a foe in, but it hardly ever asks about one that the page has just made. It looks for the foe's name, and the page says "a skeleton", not "Skeleton Guard". One condition lets it ask. No new question. It can reach at most 15 more of the 28 such foes since 24 December.**
+
+## The count
+
+The bug hunt's count holds (150 pages in 109 stories since 1 December, by my script). Counted by the foe a hero really aimed at: **130 acts in 95 stories.** Two blind readers said where the foe stands on the page before.
+
+| How the foe came to be next door | Acts (stories) | With the heroes | Truly next door | Not settled |
+|---|---|---|---|---|
+| **Made there** by the Resolver | 55 (34) | **39** (22) | 7 | 9 |
+| The party **fled a fight** (the rules' own Flee) | 35 (24) | 22 (17) | 11 | 2 |
+| The party went on, no fight | 25 (24) | 5 (5) | 14 | 6 |
+| The foe was moved away (it fled) | 15 (14) | 0 | 14 | 1 |
+| All | 130 (95) | 66 | 46 | 18 |
+
+- **Made in the wrong place** is the fault: 39 of the 66. The hunt's story is one of these.
+- **Told as here though truly next door:** the 22 after a flight. The page of the flight tells a last bite, then the player strikes back. The log is right: nobody chases. Most are set lines of one test story set. I would leave them.
+- **Never moved in:** the 5 where the party went on and the foe came after them only on the page.
+
+**All foes made hostile away from the party** since 24 December: 67, on 12,384 pages. 28 are with the heroes, 27 truly next door (a watcher at the mouth of an alley), 12 not settled. So a foe may not simply be made "here".
+**Code before words does not settle it:** on 5 of the 67 pages an op puts a condition on a hero (2 of those foes with the heroes, 2 next door, 1 not settled), and no roll has the foe act. The rules keep attacks out of the ops, so the split rests on the readers.
+
+## The cause
+
+The Resolver writes the place that the foe comes *from* ("from the stair below, a shape lunges"), or, when the party enters a new place, the old one, since a new place has no id yet.
+`Dangers.standing` (#286) puts the threat question about a foe next door only if the page **names** it. A foe is made and first told on the same page, by its look. Of the 28 that were with the heroes, it asked about 1, and none came in.
+
+## Rules in code alone: tried, not good enough
+
+Written down before the readers answered (`d40465b54`), with the mark that 9 in 10 of the foes moved were with the heroes.
+
+| Rule | Moves | With | Apart | Not settled | Mark |
+|---|---|---|---|---|---|
+| R1: made in the place the party leaves on that page: made where they arrive | 17 | 10 | 2 | 5 | failed |
+| R2: made next door, nobody moved since, a hero strikes: it comes in | 37 blows | 29 | 3 | 5 | failed |
+| R3: any foe one way off that a hero strikes | 72 blows | 46 | 18 | 8 | failed |
+
+R2 is the nearest. Counted once for each foe, at the first blow, it moves 24: 19 with, none apart, 5 not settled. That is the second choice if the rule below fails. It waits for the hero to strike.
+
+## The one rule
+
+**A foe that the page itself made next door counts as named on that page.** One condition in `Dangers.standing`: a `CharacterCreated` of that foe among the page's events.
+Then all is as #286 has it: "does this page show it threatening the party?" and "is it an enemy?", each in both orders, at 0.8. A sure yes brings it in and counts as the warning; the player answers; unanswered, it strikes. So a watcher wrongly brought in can become a fight that comes to the player: that is the harm to measure. A watcher in an alley should get a no: the question's own rule says that one who is far off, hiding or only heard does not threaten.
+
+- **The question does not need the name.** In the saved answers since 22 December it gave a sure yes for 159 of 399 foes that the page does not name (40%) and 38 of 99 that it names (38%). In the hunt's story it said yes at 1.00, twice, about a guard that stood with the heroes and was not named.
+- **What it would ask:** 35 more pages of 12,384. Of those foes 15 are with the heroes, 13 next door, 7 not settled.
+- **What it reaches:** 15 more of the 28. The other 13: 1 is asked today, 3 share the place with a like foe that is asked about, 9 stay out by #286's own rules (too strong, the plan's people, a danger just over, another foe first).
+- **Of the 35 struck foes that were made next door, 29 more would be asked about on the page that made them,** the hunt's Skeleton Guard among them.
+
+## Marks, before any run
+
+**The set:** 60 pages of 1 to 23 December, one a story, drawn by a hash. The rule would newly ask about 179; 150 are left when every page that a reader has seen here is taken out. The run is a script that asks the app's own `DangerStep.threatens`; the page texts stay in the ignored `.run/`, only ids and verdicts are committed. Two blind readers say with or apart first; only what both agree on counts. The 35 above are run beside it and only reported.
+
+1. **Harm:** of the foes truly next door, at most 1 in 15 is brought in.
+2. **Catch:** of the foes with the heroes, at least 2 in 3 are brought in.
+3. **The hunt's own page** (grey-bot 6) says yes in 3 of 3 tries.
+4. **Nothing else changes:** a page that made no foe next door asks what it asks today, on every saved page (no model).
+
+**Read before the run** (`marks.tsv`): of the 60 foes the readers agree on 25 with the heroes and 24 next door; 11 are not settled. A foe counts as brought in when 2 of its 3 tries bring it. So mark 1 allows 1 of 24, and mark 2 needs 17 of 25.
+**Mark 4 is met** (`asks.fsx`, the old and the new build, 30,122 ordinary pages since 22 December): 29,998 pages made no foe next door, and none asks anything else. Of the other 124, 87 now ask about the new foe.
+
+If 1 fails, nothing is built. **GPU: about 5 minutes,** the two short questions on 95 pages, three times each. No story needs to be played: what follows a yes is #286's own code.
+
+## The run
+
+`20261227-173732-541-threat`, 2.2 minutes, 95 pages, 3 tries each; every page gave the same answer three times.
+
+| Mark | Needed | Found | |
+|---|---|---|---|
+| 1. Harm: truly next door and brought in | at most 1 of 24 | **17** | **failed** |
+| 2. Catch: with the heroes and brought in | 17 of 25 | 18 | met |
+| 3. The hunt's page 6 | 3 of 3 | 3 of 3 | met |
+| 4. Other pages ask what they asked | none changed | 0 of 29,998 | met |
+
+The 35 pages read before tell the same: 13 of 15 with the heroes, and 8 of 13 next door.
+
+**Why.** The two questions do not tell near from far. "Something scrapes on the stairs below" gets YES at 1.00, as a lunge does, although the rule says that one only heard or far off does not threaten. Asked of a foe that stands with the party that does no harm, and so #286's own test could not show it. A bar higher than 0.8 cannot help: 12 of the 17 have 0.99 or more in all four answers.
+
+**#286 as it is in play is not hurt by this:** in 14,147 pages since 22 December it gave 140 warnings, and only 3 were about a foe brought from next door by its name (`brought.fsx`).
+
+## What would reopen it: the hero strikes first
+
+R2 at the first blow: a hero strikes at a foe that a page made next door, and neither has moved since. It comes in, and the blow is played. Not built.
+
+- **For it:** it cannot bring a fight to a slow explorer, since the hero begins it. No model. Of the 24 such foes since 1 December, 19 were with the heroes, none apart, 5 not settled. It frees the hunt's story on page 7.
+- **Against it:** it is rare, 5 foes in 14,147 pages since 22 December (4 with the heroes, 1 not settled). A foe that attacks while the heroes only guard themselves stays next door. It failed its first mark as written (29 of 37 blows), and all its cases have been read.
+- **Marks it would need:** on the 24 saved first blows, each is rolled and starts a fight; the 35 other blows at a foe one way off (fled, left behind) stay refused; no other saved page changes; and the foes that new runs bring in are read blind, with at most 1 in 10 truly apart.
+
+## Limits
+
+- The question's own test was on foes standing with the party, not on ones next door. That is what the run is for.
+- The two counts have different windows: acts since 1 December, foes made since 24 December.
+- It brings in one foe a page, and not one that is told only later or that the party has left.
+- Beside it: #425 made seven guards in the hunt's story because the first stood next door. #517 is another fault: there the act is refused rightly.
+- Players are bots, readers are models. A foe that `Hostility` had calmed when it was made is not counted.
