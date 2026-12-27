@@ -4,11 +4,7 @@ module RPGGen.Core.Edges
 
 open RPGGen.Core.CombatOrders
 
-/// The standing foes of a fight, the nearest first.
-let foes (world: World) (combat: Combat) =
-    standingOn world combat FoeSide
-    |> List.sortBy (fun combatant -> if combatant.Zone = Some Close then 0 else 1)
-    |> List.map _.Id
+let foes (world: World) (combat: Combat) = nearestFoes world combat
 
 /// Whom an act is aimed at: the contest's opponent, else the foe whose name its words say the most of ("the bandit
 /// captain" is not the bandit), else the first of `foes`.
@@ -81,11 +77,18 @@ let asked (answer: RulingAnswer option) (world: World) (foes: CharacterId list) 
     | Asks foe -> Some(world.Characters[action.Actor], world.Characters[foe])
     | _ -> None
 
-/// Whether this foe has already held its nerve when told to give up: it is not asked again this fight.
-let steeled (combat: Combat) id =
+let private has (combat: Combat) id kind =
+    combat.Edges |> Option.defaultValue [] |> List.exists (fun edge -> edge.On = id && edge.Kind = kind)
+
+/// The end of each of the fight's edges for which this holds.
+let private ended (combat: Combat) (isOver: Edge -> bool) =
     combat.Edges
     |> Option.defaultValue []
-    |> List.exists (fun edge -> edge.On = id && edge.Kind = EdgeKind.Steeled)
+    |> List.filter isOver
+    |> List.map (fun edge -> EdgeEnded(edge.On, edge.Kind))
+
+/// Whether this foe has already held its nerve when told to give up: it is not asked again this fight.
+let steeled (combat: Combat) id = has combat id EdgeKind.Steeled
 
 /// How many rounds after its own an opening or a hindrance lasts. Tuned on the simulation marks (design, section 4): a
 /// shorter one made a won act worth much less than the blow it cost.
@@ -149,11 +152,8 @@ let won
 let spent (world: World) (roll: RollResult) =
     match roll, world.Combat with
     | Attacked(attacker, _, _, _, _, _, _, _), Some combat ->
-        combat.Edges
-        |> Option.defaultValue []
-        |> List.filter (fun edge ->
+        ended combat (fun edge ->
             edge.On = attacker && (edge.Kind = EdgeKind.Unbalanced || edge.Kind = EdgeKind.Hidden))
-        |> List.map (fun edge -> EdgeEnded(edge.On, edge.Kind))
     | _ -> []
 
 /// The end of a hero's hiding when their turn did something to a foe, or was a spell, which is spoken (an attack roll has
@@ -163,13 +163,7 @@ let shown (answer: RulingAnswer option) (world: World) (action: PlannedAction) (
     match world.Combat with
     | None -> []
     | Some combat ->
-        let isFoe id = combatantOf combat id |> Option.exists (fun combatant -> combatant.Side = FoeSide)
-
-        let hidden =
-            combat.Edges
-            |> Option.defaultValue []
-            |> List.exists (fun edge -> edge.On = action.Actor && edge.Kind = EdgeKind.Hidden)
-
+        let isFoe = isOn combat FoeSide
         let didNothing = rolls |> List.forall (fun roll -> roll.IsRefused || roll.IsSkipped || roll.IsClosed)
 
         let seen =
@@ -191,12 +185,8 @@ let shown (answer: RulingAnswer option) (world: World) (action: PlannedAction) (
                     | _ -> false)
             | _ -> false
 
-        [ if hidden && not didNothing && seen then
+        [ if has combat action.Actor EdgeKind.Hidden && not didNothing && seen then
               EdgeEnded(action.Actor, EdgeKind.Hidden) ]
 
 /// The edges that are over when this round ends.
-let ending (combat: Combat) =
-    combat.Edges
-    |> Option.defaultValue []
-    |> List.filter (fun edge -> edge.EndsAfterRound <= combat.Round)
-    |> List.map (fun edge -> EdgeEnded(edge.On, edge.Kind))
+let ending (combat: Combat) = ended combat (fun edge -> edge.EndsAfterRound <= combat.Round)

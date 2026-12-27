@@ -854,3 +854,6 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - #362 group 3: 333 fewer lines (27 Dec). Left: Pipeline, Resolve, Settle, Combat.
 - #323 one in nine of the job and road tables' people is they; the model's own people are still nearly all men (`fair-mix.md`).
 - #549, #550 counted and closed: 4 of 18 events counted too soon, no clean rule; a place only named was on 0 of 81 pages (`way-to-event.md`).
+- #562 a check that only leads into a blow gives way to the blow (27 Dec; `kept-blow.md`); not played with the model.
+- #392 "his light" is met by a torch, lantern, lamp or candle that anybody of the party here holds (27 Dec; `false-claims.md`); false claims are rare: 1 thing gained in 10,275 pages.
+- #362 group 4: Settle and Combat, about 150 fewer lines (27 Dec). Left: Pipeline, Resolve.
