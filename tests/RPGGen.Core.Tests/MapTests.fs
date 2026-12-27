@@ -758,10 +758,11 @@ let tests =
                         @ [ page 2 "The act ends." (made true)
                             page 3 "A cart." [ stop; PartyMoved(LocationId "stop", [ mira ]) ] ]
 
-                    Expect.isFalse (find (id 0) (chartOf halted)).State.IsVisited "not there yet"
+                    Expect.isTrue (find "inn" (chartOf halted)).MaySetOut "back"
+                    Expect.isTrue (find (id 0) (chartOf halted)).MaySetOut "or on"
 
                     let back = halted @ [ page 4 "Back." [ PartyMoved(LocationId "inn", [ mira ]) ] ]
-                    Expect.isFalse (find (id 0) (chartOf back)).State.IsVisited "they turned back"
+                    Expect.isTrue (find (id 0) (chartOf back)).MaySetOut "and later out again"
                 }
 
                 test "a place gone past is in sight, by its road, and tells nothing of itself (#348)" {

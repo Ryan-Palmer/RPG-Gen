@@ -1,5 +1,6 @@
 /// Which of our lands lie beside each other, for a map in each act (#365, docs/design/map-acts-build.md): the 16 that have an
-/// opening. Each pair is joined by a road that both rows tell of, on foot, since a journey's pages tell of a march.
+/// opening. The road between two is on foot, since a journey's pages tell of a march. The reason names the
+/// ways of the two rows that it follows; where those stop short of each other, the piece between is ours.
 /// Nothing in play reads it yet.
 module RPGGen.Core.Tables.Neighbours
 
@@ -41,7 +42,7 @@ let neighbours: NeighbourRow list =
           "mushroom-terraces-rented-light"
           "hanging-houses-cave"
           2
-          "The oil road leads to the next cavern, where a whole city burns lamp oil."
+          "The oil road leads to the next cavern, and the hanging houses fill one."
       pair
           "college-warm-tunnels"
           "city-of-painted-streets"
@@ -61,7 +62,7 @@ let neighbours: NeighbourRow list =
           "berry-bogs-of-the-one-sluice"
           "cider-valley-cellars"
           2
-          "The jam road and the apple road go to the same market towns."
+          "The jam road goes to the market towns, and the apple road's carts bring their loads to the same ones."
       pair
           "cider-valley-cellars"
           "cheese-caves-and-herd-lift"

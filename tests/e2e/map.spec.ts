@@ -155,7 +155,7 @@ test("where the way has miles, Go back there is a page of its own: the journey (
 
   await openMap(page, id);
   await panel(page).locator(".map-spot.visited:not(.here)").click();
-  await expect(panel(page).locator(".map-far")).toHaveText("A few hours on foot. Anything may happen on the road.");
+  await expect(panel(page).locator(".map-far")).toHaveText("A few hours on foot. Anything may happen.");
   await panel(page).locator(".map-go").click();
   await expect(page.locator("#book")).toHaveAttribute("data-page", "2");
   await expect(page.locator("#right-page .live")).toHaveCount(0);
@@ -250,7 +250,8 @@ test("the first way to another region says how many days it takes, and sets out 
   let turns = 0;
   await page.route(`**/api/stories/${story}/turns`, (route) => { turns++; return route.abort(); });
   await map.locator(".map-spot").click();
-  await expect(map.locator(".map-far")).toHaveText("Four days on foot. Anything may happen on the road.");
+  await expect(map.locator(".map-far")).toHaveText("Four days on foot. Anything may happen.");
+  await shot(page, "map-slip-days", 400);
   await map.locator(".map-slip .map-go").click();
   await expect.poll(() => turns).toBe(1);
 });

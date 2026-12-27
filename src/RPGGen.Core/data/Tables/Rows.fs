@@ -428,7 +428,7 @@ type NeighbourRow =
         Other: string
         /// How long the road is, on foot.
         Days: int
-        /// Why they lie there: the ways that both rows tell of.
+        /// Why they lie there, by the ways that the rows tell of.
         Why: string
     }
 

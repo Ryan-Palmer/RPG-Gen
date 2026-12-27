@@ -16,7 +16,7 @@
 | Somebody or something tells the way to an event's place (#469) | live |
 | **Anything that opens a region** | **nothing. No story has ever had two maps** |
 | 40 lands by hand, 16 of them with names, looks and an opening ("Surprise me") | live, only as places to begin |
-| Which land lies beside which (`Ways.To`) | a field, empty in all 40 |
+| Which land lies beside which | written for the 16 (`Tables/Neighbours.fs`), read by nothing yet. The older field `Ways.To` is empty in all 40 and goes with the build |
 
 ## 2. What saved stories say
 
@@ -33,9 +33,9 @@ So a second map made from today's plans would be a sheet with an alley and a cel
 **For stories that begin in one of our 16 lands. The three tales and typed worlds keep one map:** a land of ours may not belong in their world (`region-plan.md`, S3).
 
 1. **By hand, for each of the 16:** which lands lie beside it and how many days off (**written**, 15 pairs with a reason each: `Tables/Neighbours.fs`). Still to write: a name for the map ("Redwater") and the place where the road comes in. No question to a model. All the roads go on foot, since a journey's pages tell of a march. Five lands have one neighbour only (the quarry, the caravan, the colleges, the mushroom terraces, the tide farms), so code must not send act 2 there when an act 3 has to follow.
-2. **When act 2 begins,** behind that page, code makes the next land's start and its three places, lays the long road to it from the place where the story began, and opens both regions. Nothing shows: no page has told of it. A new act moves nobody.
+2. **When act 2 begins,** behind that page, code makes the next land's start and its three places, lays the long road to it from the place where the story began, and opens both regions. A new act moves nobody. **The map shows a place next door by its name (#536), so an open road would show the new land at once.** The way is therefore laid hidden, until step 4.
 3. **Then act 2's detail is written,** by the same request as today. It reads the known places, and now the new land is among them.
-4. **The heroes hear of it as of any place:** a won look or question tells the way (#469). The map then shows the road, and the button sets out.
+4. **The heroes hear of it as of any place:** a won look or question tells the way (#469). That opens the way: the map then shows the road, and the button sets out.
 5. **The limit that #469 named,** below.
 
 Act 3 goes the same way.
@@ -53,7 +53,7 @@ Act 3 goes the same way.
 
 M1 fails: the turning points of acts 2 and 3 would have to be written when their act begins. That changes the planner's request, which broke plans before, so it would be a new design and not a repair.
 
-**My advice on order.** Ryan can answer section 4 now. The test can run at any time. But the build should wait until act 1 ends more often (#288): today about one reader in twelve would see a second map.
+**My advice on order.** The test can run at any time. But the build should wait until act 1 ends more often (#288): today about one reader in twelve would see a second map.
 
 ## 4. Two questions, and Ryan's answers
 
@@ -70,7 +70,7 @@ Both pictures are the app's own map, with made-up places. They lie in `.run/365-
 - **B: the leaf as built on 24 December,** which also said two things that the heroes do not know.
 - **C: no leaf.** Nothing stands in the way, and a journey of days starts on one press.
 
-The leaf is deleted: code, styles and tests. The slip of any place a journey away that they may set out for says it in one line: "Four days on foot. Anything may happen on the road." If a road ever shuts behind the party, the game must warn them before they go (Ryan, 27 December).
+The leaf is deleted: code, styles and tests. The slip of any place a journey away that they may set out for says it in one line: "Four days on foot. Anything may happen." If a road ever shuts behind the party, the game must warn them before they go (Ryan, 27 December).
 
 ## 5. Not in the smallest build
 
