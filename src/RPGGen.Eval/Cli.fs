@@ -151,6 +151,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
 
         StrikeSet.setName (text "--set")
         |> Result.map (fun set -> fun () -> Context.wait (StrikesCommand.run set (count "--repeats" 3) label))
+    | [ "fists" ], [] ->
+        // The fist sets through the fist question, and played (#543): `--check` the set's lines (no model).
+        FistSet.setName (text "--set")
+        |> Result.map (fun set ->
+            if has "--check" then
+                fun () -> FistsCommand.check set
+            else
+                let label = text "--label" |> Option.defaultValue "fists"
+                fun () -> Context.wait (FistsCommand.run set (count "--repeats" 1) label))
     | [ "casts" ], [] ->
         // The missed-cast sets through the cast question alone (#333).
         let label = text "--label" |> Option.defaultValue "casts"

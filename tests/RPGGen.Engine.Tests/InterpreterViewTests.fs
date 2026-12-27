@@ -360,10 +360,29 @@ let tests =
                     "refuseUnknown", 0
                     "refuseBeyond", 0
                     Interpret.absentGuard, 1
+                    "againstSelf", 0
                     "partyOnly", 1 ]
                   "the hidden lurker is absent; Old Tam is not the party's to move"
 
               Expect.isTrue (guards |> List.forall (fun verdict -> verdict.Asked = 2)) "each saw both actions"
+          }
+
+          test "a hero is nobody's opponent but another's: a contest against oneself is a Medium check (#542)" {
+              let against opponent =
+                  [ { Actor = mira
+                      Intent = "Mira insults the guard"
+                      Kind = Contest(SkillCheck Intimidation, opponent, SkillCheck Insight) } ]
+
+              let check answer =
+                  Interpret.answerChecks hidden (Interpret.view hidden pages) "Mira insults the guard." answer
+                  |> List.map _.Kind
+
+              Expect.equal
+                  (check (against mira))
+                  [ Check("Mira insults the guard", SkillCheck Intimidation, Medium, Normal, None) ]
+                  "the same skill, no opponent"
+
+              Expect.equal (check (against tam)) (against tam |> List.map _.Kind) "Old Tam may be opposed"
           }
 
           test "net counters: a check that drops actions fired once for each one dropped (#259)" {

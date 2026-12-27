@@ -70,7 +70,8 @@ let wonOver
 
 /// Today's pages on which the party lost a roll to get an answer out of this person (#444, docs/design/hides.md), the
 /// newest first: when such a page went for what they hide, that is closed until the next day, whoever asks. No page of an
-/// ask to join the party, and none of a fight.
+/// ask to join the party, and none of a fight. A long rest ends the day too, also one that somebody broke off in the night
+/// (#338): the party has all the good of it, though the clock may still stand before midnight.
 let lostToday (world: World) (pages: Page list) (person: Character) =
     let day (world: World) = World.minutes world.Clock / 1440
 
@@ -84,10 +85,16 @@ let lostToday (world: World) (pages: Page list) (person: Character) =
                 | _ -> false)
         )
 
+    // The day on which the page began: its own events may sleep into the next.
     let isToday (page: Page) =
-        day (Evolve.ofPages (pages |> List.takeWhile (fun other -> other.Number <= page.Number))) = day world
+        day (Evolve.ofPages (pages |> List.takeWhile (fun other -> other.Number < page.Number))) = day world
 
-    pages |> List.rev |> Seq.filter isLost |> Seq.takeWhile isToday |> List.ofSeq
+    pages
+    |> List.rev
+    |> Seq.takeWhile (fun page -> not (page.Events |> List.exists _.IsLongRestEnded))
+    |> Seq.filter isLost
+    |> Seq.takeWhile isToday
+    |> List.ofSeq
 
 /// The page's actions with a roll to get out of this person what the words go for (#444), when none is there: a Persuasion
 /// check at Medium in place of the asker's act without a roll. `planned`: the Interpreter's own answer, which says whether it was a threat or a lie,
