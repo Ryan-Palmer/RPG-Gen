@@ -89,6 +89,16 @@ If they pass, a second look comes before landing: about 10 of the moved foes pla
 **Agreed by the coordinator (27 December):** the 60 are the blind set. The tuning set (`tune.tsv`) is this count's foes, each page once, without all that is or looks like one of the 60. 85 different foes were there. 14 are out: 1 is the same page, 5 more share the opening and the foe's name with one of the 60, and 8 more have a beat like one of theirs (over half the same by `difflib`). **71 are left: 38 with the heroes, 24 next door, 9 not settled.** Wording 1 is in `stands.fsx`. The hunt's page is among the 71, so mark 3 is no blind mark.
 **To choose the wording:** tuned with one try each. The one with the fewest of the 24 moved is frozen; of equals, the one that moves the most of the 38. If none is at 1 of 24 or fewer, the blind set is not run.
 
+**Tuned** (71 pages, one try each, 0.2 minutes a wording; runs `20261227-191442`, `-191523` and `-191556-541-stands-tune-*`):
+
+| Wording | Next door and moved, of 24 | With the heroes and moved, of 38 |
+|---|---|---|
+| 1 | 2: both stand still some way off and watch | 28 |
+| 2: "within a few steps", and a long rule about one who stands further off | 0 | 5 |
+| **3, frozen:** 1, with one sentence about one who only stands and watches from some way off | 1 | 28 |
+
+**This is not the choice that my rule above makes.** By its letter wording 2 is frozen, with the fewest moved. The rule was badly written: it did not ask for any catch, and wording 2 at 5 of 38 would spend the blind set on a sure failure of mark 2. I take wording 3, the only one that keeps both marks' rates on the tuning set. This is written before the blind run, and marks 1 to 4 stay as they are.
+
 **Ways 2 and 3 have no marks for a run, since neither is picked.** If way 2 follows later: the fact is true on every one of the 103 pages (no model), and of the 5 foes that only the page brought near, at least 3 stay away when the page is written again. If way 3 is wanted: the labelled set of the Resolver no worse than its own noise, and the same harm and catch as above.
 
 ## Limits

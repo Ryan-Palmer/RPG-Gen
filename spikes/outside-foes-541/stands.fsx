@@ -59,6 +59,30 @@ let wordings =
                       $"As this scene ends, is {name} where a hero is?"
                       $"{name} is beside a hero, stands before one, or is near enough to strike one or be struck in a step or two"
                       $"{name} is in another place, only heard, only watching from afar, still on the way, or gone; or the scene does not show {name}"
+                      order }
+          // Wording 1 moved two who stand still and watch from some way off.
+          "2",
+          { Rule =
+              "You help run a D&D storybook game. You are told where a creature or person is when a scene ends. One who stands or waits some way off, below, above or at the far end, is not where the heroes are, even when a hero sees them clearly and they watch the heroes. Nor is one who is only heard, still on the way, hiding in another place, or gone. How dangerous they are does not matter."
+            Ask =
+              fun name look heroes beat order ->
+                  $"Scene: {beat}\nCharacter: {name} ({look})\nHeroes: {heroes}\n"
+                  + yesNo
+                      $"As this scene ends, is {name} within a few steps of a hero?"
+                      $"{name} has come up to a hero, blocks their way, attacks them, or stands so near that a sword could reach in a step or two"
+                      $"{name} is further off than that, even if seen or watching; or only heard, still on the way, or gone; or the scene does not show {name}"
+                      order }
+          // Wording 2 let hardly anybody come: 1 again, with one sentence about somebody who only stands and watches.
+          "3",
+          { Rule =
+              "You help run a D&D storybook game. You are told where a creature or person is when a scene ends. One who is only heard, only seen from afar, still on the way, hiding in another place, or gone is not where the heroes are, however dangerous they are. Nor is one who only stands and watches from some way off."
+            Ask =
+              fun name look heroes beat order ->
+                  $"Scene: {beat}\nCharacter: {name} ({look})\nHeroes: {heroes}\n"
+                  + yesNo
+                      $"As this scene ends, is {name} where a hero is?"
+                      $"{name} is beside a hero, stands before one, or is near enough to strike one or be struck in a step or two"
+                      $"{name} is in another place, only heard, only watching from some way off, still on the way, or gone; or the scene does not show {name}"
                       order } ]
 
 let asked (wording: Wording) (case: Case) =
