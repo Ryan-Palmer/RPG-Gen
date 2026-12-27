@@ -49,6 +49,13 @@ let private playAll () : Threading.Tasks.Task<Page list> =
 
 let private roundKeys = [ "foefallbacks"; "harmdropped"; "xpdropped"; "pronedropped" ]
 
+/// How many recorded requests hold this rule. By the messages: the file escapes the "&" of "D&D".
+let private recorded (rule: string) =
+    Directory.GetFiles(cassette, "*.json")
+    |> Array.choose (File.ReadAllText >> Json.deserialize<Cassette.Entry> >> Result.toOption)
+    |> Array.filter (fun entry -> LineBreakTests.messages entry.Request |> List.exists _.Contains(rule))
+    |> Array.length
+
 [<Tests>]
 let tests =
     testList
@@ -73,18 +80,23 @@ let tests =
                   "re-record skirmish once one is asked"
           }
 
+          testTask "the fist question is answered on the recording in later rounds (#558)" {
+              // A miss reads as "no odds" and keeps the weapon, so a question with no recording would go unseen here.
+              let! (pages: Page list) = playAll ()
+              let asked = pages.Tail |> List.sumBy (fun page -> page.Timings["bodyasked"])
+              Expect.isGreaterThan asked 0.0 "a later round's blow with a weapon is asked about"
+
+              // A line sent twice for one hero has one file for its request, and more for its later answers.
+              Expect.isGreaterThanOrEqual
+                  (float (recorded QuestionPrompts.fistRule))
+                  asked
+                  "re-record skirmish after a change to the fist question"
+          }
+
           testTask "the strike question is answered on the recording (#509)" {
               // A miss reads as "no odds" and keeps the attack, so a question with no recording would go unseen here.
               let! (pages: Page list) = playAll ()
               let asked = pages.Tail |> List.sumBy (fun page -> page.Timings["strikeasked"])
-
-              // By the messages: the file escapes the "&" of "D&D".
-              let recorded rule =
-                  Directory.GetFiles(cassette, "*.json")
-                  |> Array.choose (File.ReadAllText >> Json.deserialize<Cassette.Entry> >> Result.toOption)
-                  |> Array.filter (fun entry ->
-                      LineBreakTests.messages entry.Request |> List.exists _.Contains(rule: string))
-                  |> Array.length
 
               Expect.isGreaterThan (recorded QuestionPrompts.settingRule) 0 "a recorded question is found by its rule"
               Expect.isGreaterThan asked 0.0 "a party attack outside a fight is asked about"

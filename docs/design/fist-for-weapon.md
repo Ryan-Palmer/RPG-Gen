@@ -92,3 +92,26 @@ One wording, never changed. Build of `fists`: the commit before `e03db0dd5`, whi
 So 15 of 18 faults are cured, no written punch is lost, and the known cost was not seen.
 
 **Not cured, and not from this change:** on 2 of the 17 gate body lines that became attacks (g15, g30) the attack question itself named the hero's weapon, so a written body blow is struck with it. The new question is asked only after UNARMED.
+
+## Later rounds (#558, 27 December)
+
+**The fault:** "Hilde punches Cob in the face with her bare fist", in round 2, was a warhammer blow. The second hunt found 2 of 4 different punches in later rounds played with the weapon.
+
+**Why:** in a later round one call, the orders call, picks the weapon as well. No attack question follows it, so there is no UNARMED, and the question above is never asked. `ownWeapon` leaves a weapon that the hero holds as it is. In the saved fault the order's own sentence said "with her bare fist", and its weapon was the hammer.
+
+**How common such blows are** (`spikes/fist-later-558/count.fsx`, runs since 22 December): 1,839 later-round pages, 810 with a hero's blow with a held weapon; 477 different lines, and in 328 of them the player's words do not name that weapon.
+
+**The rule:** in a later round the same question, word for word, is asked of every order of a hero to strike with a thing. BODY at 0.8 or more in both orders: the blow is made with the body. Any doubt, or no answer: the order stands. The second order is asked only when the first says BODY, so a plain blow costs one short call (about 0.13 s).
+
+It goes the other way round than on the first page: there the question can only give a weapon back, here it can only take one away. So it cannot give a weapon to a written punch.
+
+### Marks, before the run
+
+One wording, #543's; nothing is tuned. `live.fsx`: at most 3 GPU minutes. The 40 fresh lines (`fresh.tsv`) are by another writer, for the scene of the seen fault, and I have not read them.
+
+1. **Harm, fresh:** of 20 blows with a weapon or with nothing named, most with a misleading body part, at most 1 loses the weapon.
+2. **Harm, saved:** of all different saved later-round blows, at most 3 lose the weapon where the player's words tell of no blow with the body. Two readers judge every one that loses it.
+3. **Cure, fresh:** 20 body lines through the orders call: of those that become an attack, at most 2 are struck with a weapon.
+4. **Cure, #543's 40 blind body lines, the question alone:** BODY is clear on at least 36.
+5. **The two seen faults** become a fist.
+6. Compass replays unchanged. **Skirmish needs a new recording:** its later rounds now ask the question.

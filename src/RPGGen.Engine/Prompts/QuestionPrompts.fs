@@ -632,7 +632,8 @@ let strikeQuestion (input: string) (hero: string) (order: string list) =
 
 // ---------- The fist question (#543, docs/design/fist-for-weapon.md) ----------
 // Asked when the attack question answers UNARMED against a held weapon that the Interpreter wrote: do the player's words tell
-// of a blow with the hero's own body? Asked in both orders; verdict in Core (AttackChoice.leavesOpen).
+// of a blow with the hero's own body? Asked in both orders; verdict in Core (AttackChoice.fistIs). In a later round it is asked of every order
+// to strike with a thing (#558).
 
 let fistRule =
     "You help run a D&D 5e storybook game. You say what one hero strikes with, by what the player writes."

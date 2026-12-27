@@ -728,9 +728,10 @@ let askStrike (engine: Engine) (world: World) (input: string) (action: PlannedAc
                 @ markers "strikefailed" (answers |> List.filter (fst >> Option.isNone) |> List.length)
     }
 
-/// The fist question (#543, docs/design/fist-for-weapon.md): do the player's words leave open what this hero strikes with?
-/// Asked again in the other order only when the first says so. With each order's odds and call.
-let askFist (engine: Engine) (input: string) (hero: string) (ct: CancellationToken) =
+/// The fist question (#543, docs/design/fist-for-weapon.md): do the player's words tell of a blow with this hero's own body,
+/// or leave open what it is made with? Whether `answer` is clear in both orders (the other order is asked only when it is
+/// in the first), with each order's odds and call.
+let askFist (engine: Engine) (input: string) (hero: string) (answer: string) (ct: CancellationToken) =
     task {
         let! answers =
             askClosed
@@ -738,12 +739,12 @@ let askFist (engine: Engine) (input: string) (hero: string) (ct: CancellationTok
                 "fistcheck"
                 QuestionPrompts.fistRule
                 AttackChoice.fistWords
-                AttackChoice.leavesOpen
+                (AttackChoice.fistIs answer)
                 (QuestionPrompts.fistQuestion input hero)
                 QuestionPrompts.fistOrders
                 ct
 
-        return AttackChoice.leavesOpen (answers |> List.map fst), answers
+        return AttackChoice.fistIs answer (answers |> List.map fst), answers
     }
 
 /// The attack question's weapon answer, or the Interpreter's own weapon when UNARMED would take it from the hero and the
@@ -753,12 +754,28 @@ let private keepWeapon engine (world: World) (input: string) (action: PlannedAct
         match AttackChoice.weaponTaken world action answer with
         | None -> return answer, []
         | Some weapon ->
-            let! isOpen, answers = askFist engine input world.Characters[action.Actor].Name ct
+            let! isOpen, answers = askFist engine input world.Characters[action.Actor].Name AttackChoice.Open ct
 
             // Counted in the page timings (#259): asked, and the weapon given back.
             return
                 (if isOpen then Id.item weapon.Id else answer),
                 (answers |> List.map snd) @ [ marker "fistasked" ] @ markers "fistarmed" (if isOpen then 1 else 0)
+    }
+
+/// One order of a later round (#558), where the orders call picks the weapon and no attack question is asked: a party
+/// member's blow with a thing is made with the body when the player's words clearly tell of one (`askFist`). Any other
+/// order is returned as it is, with no call.
+let askBody (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
+    task {
+        match action.Kind with
+        | Attack(_, Some _) when AttackChoice.asks world action ->
+            let! isBody, answers = askFist engine input world.Characters[action.Actor].Name AttackChoice.Body ct
+
+            // Counted in the page timings (#259): asked, and the thing taken away.
+            return
+                (if isBody then AttackChoice.withBody action else action),
+                (answers |> List.map snd) @ [ marker "bodyasked" ] @ markers "bodymade" (if isBody then 1 else 0)
+        | _ -> return action, []
     }
 
 /// The attack question (#180, docs/design/attack-questions.md) for one action: for a party member's attack

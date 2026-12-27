@@ -189,8 +189,10 @@ let settleBlow
     | _ -> settled
 
 // ---------- The fist question (#543, docs/design/fist-for-weapon.md) ----------
-// Asked after the attack question answers UNARMED against a weapon that the Interpreter wrote and the hero holds. It can only
-// give that weapon back.
+// Asked on two paths, always in doubt for the order as it is:
+// - where the attack question answers UNARMED against a weapon that the Interpreter wrote and the hero holds, it can only give
+//   that weapon back;
+// - in a later round, where no attack question is asked (#558), it can only take away what the order strikes with.
 
 /// The fist question's answers: the words tell of a blow with the hero's own body, or leave open what it is made with.
 [<Literal>]
@@ -201,12 +203,11 @@ let Open = "OPEN"
 
 let fistWords = [ Body; Open ]
 
-/// The share of OPEN, in every order, that gives the weapon back. Fixed before any run.
-let openThreshold = 0.8
+/// The share an answer must hold in every order to change a blow. Fixed before any run.
+let fistThreshold = 0.8
 
-/// The words name no part of the body, by every order's odds. In doubt, and when an order has no odds, the fist stays: a
-/// punch that becomes a sword blow is worse than a blow that is too weak.
-let leavesOpen (odds: Map<string, float> option list) = Odds.allAtLeast openThreshold fistWords Open odds
+/// The fist question's odds say `answer`, clearly and in every order. In doubt, and when an order has no odds, no.
+let fistIs (answer: string) (odds: Map<string, float> option list) = Odds.allAtLeast fistThreshold fistWords answer odds
 
 /// The weapon that an UNARMED answer would take from the Interpreter's attack: one the hero holds.
 let weaponTaken (world: World) (action: PlannedAction) (answer: string) =
@@ -214,6 +215,14 @@ let weaponTaken (world: World) (action: PlannedAction) (answer: string) =
     | Attack(_, Some held), Some actor when answer = Unarmed ->
         offeredWeapons world actor |> List.tryFind (fun item -> item.Id = held)
     | _ -> None
+
+/// A round's order to strike with a thing, made a blow with the body.
+let withBody (action: PlannedAction) =
+    match action.Kind with
+    | Attack(target, _) ->
+        { action with
+            Kind = Attack(target, None) }
+    | _ -> action
 
 // ---------- The strike question (#317, docs/design/ready-question.md) ----------
 // Asked of a party member's attack outside a fight before the attack question: the Interpreter often writes an attack for a
