@@ -39,6 +39,8 @@ let part (key: string) (work: unit -> string) =
             File.WriteAllText(Path.Combine(out, "show.txt"), text)
 
 type Line = { Scenario: string; Seed: int; Page: Page }
+/// How the side job stories are saved.
+type Keyed = { Key: string; Repeat: int option; Page: Page }
 
 let cases<'a> = FSharpType.GetUnionCases typeof<'a> |> Array.map (fun case -> FSharpValue.MakeUnion(case, [||]) :?> 'a) |> List.ofArray
 
@@ -146,9 +148,13 @@ for run in File.ReadAllLines((argument "--runs").Value) do
                 | Error _ -> []
             else
                 File.ReadAllLines(Path.Combine(run, "pages.jsonl"))
-                |> Array.choose (fun line -> Json.deserialize<Line> line |> Result.toOption)
-                |> Array.groupBy (fun line -> $"{line.Scenario}-s{line.Seed}")
-                |> Array.map (fun (story, lines) -> story, lines |> Array.map _.Page |> List.ofArray)
+                |> Array.choose (fun line ->
+                    match Json.deserialize<Line> line, Json.deserialize<Keyed> line with
+                    | Ok line, _ -> Some($"{line.Scenario}-s{line.Seed}", line.Page)
+                    | _, Ok line -> Some($"{line.Key}-r{line.Repeat}", line.Page)
+                    | _ -> None)
+                |> Array.groupBy fst
+                |> Array.map (fun (story, lines) -> story, lines |> Array.map snd |> List.ofArray)
                 |> List.ofArray
         with _ ->
             []
