@@ -136,3 +136,7 @@ Before S1 to S4: at least 22 of the 44 new pages open with this page's reply, by
 - **The question told again:** on 35 and 34 of 44 pages today, nearly always at the opening; on 29 of 44 new pages, nearly always just after the reply. Both readers count the same.
 - **A lead for #497, seen after the result:** only when the speaker also spoke on the last page. It would leave out some of these pages and not the others (Hanne Royd on `compass-ferry` 8 had spoken just before), so it would probably still miss S3.
 - The code of the second forms is at `e03cb037`. `talk-2-rows.json` (44 pages) and `arrive-2-rows.json` (8) are unspent.
+
+## 27 December
+
+#493 counted on 210 saved pages since #393: 1 of 135 ordinary pages, 3 of 45 first pages of a fight, 0 of 30 later ones. Still parked: `known-already.md`.

@@ -12,6 +12,7 @@ export interface PanelActions {
   goToPage: (number: number) => void;
   openStory: (id: string) => void;
   newStory: (tale: string) => void;
+  surprise: () => void;
   /** Begin the book after a closed one (#223). */
   sequel: (id: string) => void;
   writeOwn: () => void;
@@ -598,6 +599,14 @@ function library(stories: StoryHeader[], tales: Tale[], currentId: string | unde
     el(
       "ul",
       { class: "tales" },
+      // A land of ours that code draws: the card names neither it nor its heroes.
+      taleCard(
+        false,
+        "A tale you do not know yet",
+        "The book picks the land and the two heroes.",
+        [],
+        button({ class: "begin", "data-surprise": "" }, () => actions.surprise(), quill(), "Surprise me"),
+      ),
       ...tales.map((tale) =>
         taleCard(
           false,

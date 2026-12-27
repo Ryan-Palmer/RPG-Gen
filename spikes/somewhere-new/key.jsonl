@@ -1,0 +1,12 @@
+{"Opening":7,"Plan":12,"Land":true,"Story":"berry-bogs-of-the-one-sluice-1","Places":["The Jam Sheds","The House of Turns"],"State":["The Jam Sheds","The House of Turns"],"Failed":0,"Invariants":0,"Seconds":76.362363}
+{"Opening":8,"Plan":2,"Land":true,"Story":"charcoal-forest-1","Places":["Burners\u0027 Ring","Sawpit"],"State":["Burners\u0027 Ring","Sawpit"],"Failed":0,"Invariants":0,"Seconds":50.181414499999995}
+{"Opening":1,"Plan":5,"Land":true,"Story":"cheese-caves-and-herd-lift-1","Places":["Cowbell Street","The Tasting Strips"],"State":["Cowbell Street","The Tasting Strips"],"Failed":0,"Invariants":0,"Seconds":52.7404109}
+{"Opening":6,"Plan":9,"Land":true,"Story":"city-on-the-bridge-1","Places":["Middle Arch","The Hoist"],"State":["Middle Arch","The Hoist"],"Failed":0,"Invariants":0,"Seconds":50.9507301}
+{"Opening":3,"Plan":10,"Land":true,"Story":"ladder-town-in-the-quarry-1","Places":["Rim Market","The Cutting Face"],"State":["Rim Market","The Cutting Face"],"Failed":0,"Invariants":0,"Seconds":81.06117090000001}
+{"Opening":5,"Plan":6,"Land":true,"Story":"valley-of-the-long-bones-1","Places":["Skull Hall","Rib Road"],"State":["Skull Hall","Rib Road"],"Failed":0,"Invariants":0,"Seconds":65.9978598}
+{"Opening":11,"Plan":3,"Land":false,"Story":"bell-1","Places":["Customs House","Fish Market"],"State":["Customs House","Customs House Loading Dock"],"Failed":0,"Invariants":0,"Seconds":83.55195}
+{"Opening":2,"Plan":4,"Land":false,"Story":"bell-2","Places":["Customs House","Fish Market"],"State":["Customs House","Fish Market"],"Failed":0,"Invariants":0,"Seconds":57.4099961}
+{"Opening":12,"Plan":11,"Land":false,"Story":"compass-1","Places":["Cliff Ledge","Old Ferry Landing"],"State":["Cliff Foot","Old Ferry Landing"],"Failed":0,"Invariants":0,"Seconds":84.415411}
+{"Opening":9,"Plan":8,"Land":false,"Story":"compass-2","Places":["Cliff Ledge","Old Ferry Landing"],"State":["Cliff Foot","Old Ferry Landing"],"Failed":0,"Invariants":0,"Seconds":83.3714424}
+{"Opening":4,"Plan":1,"Land":false,"Story":"greyhollow-1","Places":["The Stair Down","The Broken Gate"],"State":["The Stair Down","The Broken Gate"],"Failed":0,"Invariants":0,"Seconds":93.32610210000001}
+{"Opening":10,"Plan":7,"Land":false,"Story":"greyhollow-2","Places":["The Stair Down","The Broken Gate"],"State":["The Stair Down","The Broken Gate"],"Failed":0,"Invariants":0,"Seconds":68.3174146}

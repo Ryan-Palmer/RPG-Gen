@@ -44,7 +44,7 @@ let private world: Creation.WorldChoice =
       StartHour = 9
       Party = [ rogue ] }
 
-let private newStoryOf = Program.newStoryOf (fun _ -> Error "nobody")
+let private newStoryOf = Program.newStoryOf (fun _ -> Error "nobody") (fun () -> None)
 
 let private body (request: Program.NewStoryRequest) = Json.serialize request
 
@@ -68,6 +68,7 @@ let tests =
                       tales
                       (body
                           { Tale = Some "bell"
+                            Surprise = None
                             World = None
                             Style = None
                             Difficulty = None
@@ -93,9 +94,11 @@ let tests =
                   match
                       Program.newStoryOf
                           library
+                          (fun () -> None)
                           tales
                           (body
                               { Tale = None
+                                Surprise = None
                                 World = Some world
                                 Style = None
                                 Difficulty = None
@@ -113,6 +116,7 @@ let tests =
               let nulled =
                   (body
                       { Tale = None
+                        Surprise = None
                         World = Some world
                         Style = None
                         Difficulty = None
@@ -120,7 +124,7 @@ let tests =
                         People = Some [ "odo" ] })
                       .Replace("[\"odo\"]", "[null]")
 
-              Expect.isError (Program.newStoryOf library tales nulled) "a null is nobody"
+              Expect.isError (Program.newStoryOf library (fun () -> None) tales nulled) "a null is nobody"
 
               Expect.equal
                   (ask (Some [ "wren" ]))
@@ -134,6 +138,7 @@ let tests =
                       tales
                       (body
                           { Tale = None
+                            Surprise = None
                             World = Some world
                             Style = None
                             Difficulty = difficulty
@@ -160,6 +165,7 @@ let tests =
                           tales
                           (body
                               { Tale = Some "nowhere"
+                                Surprise = None
                                 World = None
                                 Style = None
                                 Difficulty = None
@@ -177,6 +183,7 @@ let tests =
                       tales
                       (body
                           { Tale = None
+                            Surprise = None
                             World = Some world
                             Style = None
                             Difficulty = None
@@ -201,6 +208,7 @@ let tests =
                       tales
                       (body
                           { Tale = None
+                            Surprise = None
                             World = Some world
                             Style = Some "watercolour"
                             Difficulty = None
@@ -219,6 +227,7 @@ let tests =
                       tales
                       (body
                           { Tale = None
+                            Surprise = None
                             World = Some { world with ArtStyle = "" }
                             Style = Some "gouache"
                             Difficulty = None
@@ -236,6 +245,7 @@ let tests =
                           tales
                           (body
                               { Tale = None
+                                Surprise = None
                                 World = Some { world with Title = "" }
                                 Style = Some "crayon"
                                 Difficulty = None
@@ -260,6 +270,7 @@ let tests =
                           tales
                           (body
                               { Tale = None
+                                Surprise = None
                                 World = Some bad
                                 Style = None
                                 Difficulty = None
@@ -277,6 +288,7 @@ let tests =
               let written =
                   body
                       { Tale = None
+                        Surprise = None
                         World = Some world
                         Style = None
                         Difficulty = None
