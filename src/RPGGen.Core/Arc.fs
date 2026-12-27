@@ -843,9 +843,7 @@ module StoryArc =
                         { Name = tidy front.Name
                           Owner = owner
                           Wants = tidy front.Wants
-                          Steps = steps
-                          Pace = front.Pace
-                          TimeBound = false }
+                          Steps = steps }
                       Began = if number = 1 then Some page else None
                       Ended = None
                       Detailed = false }
@@ -1755,8 +1753,6 @@ module StoryArc =
                                   Owner = owner
                                   Steps = act.Front.Steps
                                   Filled = 0
-                                  Every = Notebook.pagesPerStep act.Front.Pace
-                                  Waited = 0
                                   Stopped = false } ]
                         Agendas =
                             match owner with

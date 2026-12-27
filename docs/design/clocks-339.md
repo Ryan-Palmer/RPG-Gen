@@ -160,3 +160,29 @@ They are the only pointer to the turning point, and the only key that opens it. 
 The first `goon.fsx` (23 December) had no arc writer in its fake, so the arc's part of the plot step never ran. Its "no
 beat is pushed" showed nothing. The check now runs that part, and finds the pushes on unchanged v2. `claude/clocks-go-339`
 deletes the pushes too, so it must not land without #335.
+
+## 6. What is left after #469 (27 December, no model)
+
+#469 kept the beats and gave them a place: an act's event **is** a beat, its lead tells the way there, and its routes are the finds. So sections 3 and 4
+are answered for every event that has a place: it is never pushed.
+
+**What the ticket asked for**
+
+| | Now |
+|---|---|
+| No front moves by a count of pages or a long rest; no stall nudge | done (section 2, #338) |
+| The old beats and routes go | **not wanted any more**: #469 and side jobs are built on them |
+| The pushes go | done for an event with a place. **Still needed for one without:** nothing else brings it to the party |
+| Old stories still replay | yes (below) |
+
+**The pushes in play** (`spikes/clocks-339/after-469.fsx`, 42 saved stories with an arc and 865 pages, from runs after #469 landed): 18 of 216 events of the acts
+written out have no place in the world, and 1 push came, for one of those. Side jobs can still be pushed too; none was. So the push is live code and stays. **#551** (acts 2 and 3 ask for a place too) is what
+would make it needless; then `comesHome`, `Pushed` and the drift push can be looked at again.
+
+**Taken out:** the fields that only the ticking read: `Every` and `Waited` of a clock, `Pace` and `TimeBound` of a front, and `pagesPerStep`.
+
+**Kept on purpose, for the logs of older stories:** the notes `Meanwhile` and `Complication None`, the cause `FrontFilled`, `Filled` and its words in the plotter's notebook
+and on the DM screen, the `hindercheck` stage (it hides that question behind the spoiler toggle), and the eval's clock counts (`rescore`).
+
+**Words that say what is no longer so, not touched** (a prompt change needs a run): the plotter is told that a clock "moves on by itself" and is asked for its steps and pace. Of that
+answer play uses only what the owner wants. In a new story the front is always "far from its end". The push's note still says that "the scene has stalled".

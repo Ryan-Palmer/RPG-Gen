@@ -70,8 +70,6 @@ let notebook: DmNotebook =
             Owner = Some tam
             Steps = [ "step-one"; "step-two"; "step-three" ]
             Filled = 1
-            Every = 3
-            Waited = 0
             Stopped = false } ]
       Scene =
         Some
@@ -294,8 +292,6 @@ let tests =
                     Owner = Some tam
                     Steps = [ for index in 1 .. Notebook.maxSteps -> line $"{label}-step-{index}" ]
                     Filled = filled
-                    Every = 3
-                    Waited = 0
                     Stopped = false }
 
               let long (finished: int) : DmNotebook =

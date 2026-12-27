@@ -96,8 +96,6 @@ let hiddenNotebook (mark: string) : DmNotebook * string list =
             Owner = None
             Steps = [ line "step" ]
             Filled = 0
-            Every = 2
-            Waited = 0
             Stopped = false } ]
       Scene =
         Some

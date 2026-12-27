@@ -6,18 +6,38 @@
 open System.IO
 open System.Security.Cryptography
 open System.Text
+open System.Text.RegularExpressions
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
 
-let hash (text: string) =
-    (SHA256.HashData(Encoding.UTF8.GetBytes text) |> System.Convert.ToHexString).Substring(0, 16)
+let hash (text: string) = (SHA256.HashData(Encoding.UTF8.GetBytes text) |> System.Convert.ToHexString).Substring(0, 16)
 
 let firstLine (text: string) = text.Split('\n') |> Array.head |> _.Trim()
 
+/// The fields of a clock that nothing reads any more (27 December) are left out, so that a build with them and one
+/// without compare.
+let unread =
+    Regex(",\"(Every|Waited)\":\\d+|,\"Pace\":\"(Slow|Steady|Fast)\"|,\"TimeBound\":(true|false)")
+
+/// What the plotter and the Resolver would be told after the last page.
+let told (pages: Page list) (world: World) =
+    let wanted: Notebook.Needs =
+        { Scene = true
+          Secret = true
+          Clock = true }
+
+    NotebookPrompts.plotUser world pages wanted None
+    + NotebookPrompts.notebookNote world pages false false false
+
 let line (name: string) (pages: Page list) =
-    let worlds = Pacing.worldsOf pages |> List.map Json.serialize |> String.concat "\n"
-    $"{name} pages {pages.Length} worlds {hash worlds}"
+    let worlds = Pacing.worldsOf pages
+
+    let states =
+        worlds |> List.map (fun world -> unread.Replace(Json.serialize world, "")) |> String.concat "\n"
+
+    let prompts = worlds |> List.tryLast |> Option.map (told pages) |> Option.defaultValue ""
+    $"{name} pages {pages.Length} worlds {hash states} prompts {hash prompts}"
 
 let runs =
     Directory.GetDirectories "I:/Repos/RPGGen/evals/runs"

@@ -781,7 +781,7 @@ pooled by summing. A story played with the notebook off scores 0 on all of them.
 - `ScenesAnswered`, `Complications`: turn pages whose step closed the scene, or called for a complication (the stall
   nudge). Round pages are not counted: their notes are the last turn page's, still waiting.
 - `ClockSteps`, `ClocksFilled`, `ClocksStopped`, `CluesFound`, `SecretsEarned`, `Secrets`: from the story's last
-  notebook.
+  notebook. Since #339 no clock moves: the first two are 0 in a new story, and `Complications` counts drift pushes only.
 - `SecretLeaks`: turn pages whose narration shares a run of **5 words** (`Metrics.leakRun`; lower-cased, letters and
   apostrophes only) with the truth of a secret not yet earned when the page was written. Rate over turn pages; the
   page numbers are in each story's `Notebook.SecretLeaks`. It catches a copied truth, not a paraphrase: read the

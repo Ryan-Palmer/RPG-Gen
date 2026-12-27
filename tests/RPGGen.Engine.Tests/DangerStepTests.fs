@@ -46,8 +46,6 @@ let private full =
                 Owner = None
                 Steps = [ "it wakes"; "it walks" ]
                 Filled = 1
-                Every = 9
-                Waited = 0
                 Stopped = false } ] }
 
 let private withDanger stage =
