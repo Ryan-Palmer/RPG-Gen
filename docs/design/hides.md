@@ -267,8 +267,28 @@ So the draft's weak point is real: a roll lost over a price would have closed th
 
 W1 is low on purpose. The question said YES to only 14 of the 24 first asks, which are used lines. The other lines are asked in a roundabout way, and there the page plays as it does today. No other round follows.
 
+**The result: every mark is met.** No word, line or build changed between the marks and the count. The readers agree in full on 30 of 36 pages.
+
+| | Mark | Result |
+|---|---|---|
+| W1 | second asks closed: 13 of 24 | **19**, one of them with a roll left |
+| W2 | told on a closed page, either reader: at most 1 | 0 |
+| W3 | closed pages that show it is no use today, both readers: 3 of 4 | 17 of 19 |
+| W4 | pages that speak of rules or dice: at most 1 | 0 |
+| W5 | other matters closed: at most 1 of 24 | 0 |
+| W6 | failed turns: 0 | 0 |
+
+Head told the secret on 5 of its 12 second asks by both readers (6 by either). The new build told it on 3 of the 5 pages that it did not close, and on none of the 19 that it did.
+
+**What still gets through.** 5 of 24 second asks were not read as going for the secret, or the first one was not. There the dice decide, as they do today. On k17 the Interpreter aimed its roll at the other hero, so code did not take it away; the page told nothing. On k22 and k24 a reader found that the page does not say "not today": the person covers it with a lie or a joke.
+
+**What it costs.** The question ran twice or more on such pages: 0.5 s at the median, 0.9 s at most, on pages of about 7 s. It costs nothing until a roll for an answer was lost against that person the same day.
+
+**For play-testing.** A fight, or a real change such as saving their life, does not lift it: code cannot tell which changes should. Watch for a person who should have come round and does not. The new day starts at midnight, so a refusal late in the evening is soon over.
+
 ## Limits
 
+- The two readers of a sheet are models, and for the 263 pairs the same model twice. Their agreement says less than that of two people.
 - These are test pages, not ordinary play: lines written to press, or a player who never asks. The exploring pages hold only 17 people who hide something, so "0 of 17" does not contradict the 1 in 12 of 24 December.
 - Count 2 mixes builds of three days, and many of its people were written for tests. By person the share told is 14%.
 - One reader read 563 of the 858 pages of count 1: all that share two words with a secret, and 100 others. The second read the 86 that mattered and 40 more, and found nothing new in those 40.
