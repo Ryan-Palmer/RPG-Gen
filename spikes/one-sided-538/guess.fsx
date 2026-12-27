@@ -60,3 +60,11 @@ let chosen = withJob |> List.filter (fun row -> row.Jobs |> List.exists (List.is
 printfn $"{pages.Length} different pages; a hero gains on {gaining.Length}; with a job taken {withJob.Length}; something else might explain the coin on {chosen.Length}"
 for row in chosen do
     printfn $"\n{row.Run} {row.Key} p{row.Page.Number} gains %A{row.Gains} sources %A{row.Jobs}\n  IN {row.Page.Input}\n  ENDS {Evolve.pageEvents row.Page |> List.exists _.IsQuestEnded}"
+
+printfn "\n===== nothing else beside the coin: taken for the job's by default"
+for row in withJob |> List.except chosen do
+    let ends = Evolve.pageEvents row.Page |> List.exists (function QuestEnded(_, Completed _) -> true | _ -> false)
+    let promise = Evolve.pageEvents row.Page |> List.exists _.IsPromisePaid
+    let ending = if ends then "ends" elif promise then "promise" else "NEITHER"
+    printfn $"{ending} {row.Run} {row.Key} p{row.Page.Number} %A{row.Gains} | {row.Page.Input}"
+    if ending = "NEITHER" then printfn $"    BEAT {row.Page.Beat}"

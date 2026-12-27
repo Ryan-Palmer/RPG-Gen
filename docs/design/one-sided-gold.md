@@ -60,19 +60,31 @@ If it is built, it belongs beside `JobClosed`, after #334 is in. It touches no g
 
 The idea: `ChangeGold` also says who is on the other side, and what the coin is for, from a closed list (ware, job's pay, reward, found, gift, toll). Then #334's `JobCoin` need not work out where a hero's coin came from.
 
-**Advice: do not build it now.** The guess is rarely needed, the field would come from the answer that makes the mistakes, and today's rules would have to stay behind it.
+**Advice: do not build it now.** On saved pages the guess is almost always right, the field would come from the answer that makes the mistakes, and today's rules would have to stay behind it.
 
-### How often Core guesses
+### How often Core guesses, and how often it is wrong
 
-`JobCoin` of `013d8b944` was run on the saved #334 runs that load (`guess.fsx`; 7 older ones do not): 764 different pages.
+`JobCoin` of `013d8b944` was run on the saved #334 runs that load (`guess.fsx`; 7 older ones do not): 764 different pages. A hero gains coin with a job taken on 34. I read those 34, alone.
 
-| | Pages |
+| What Core has to go on | Pages | What the coin was |
+|---|---|---|
+| Nothing else could explain it, so it is taken for the job's pay | 30 | The job's pay on 26 (3 of them the same pay again); a coin of thanks on 2; the page does not say on 2 |
+| Something else could: a thing sold, found, or another payment | 4 | The job's pay on all 4 |
+
+So "it is the job's" is right on 30 of 34. The other four are 1 to 4 gold each. This counts coin that got through; gains that the rules refused are not in it.
+
+### The cases from the reviews
+
+If it were filled rightly, the field would settle nearly all of them. The nine of the first review (jobs-in-play.md, 4u):
+
+| Settled by | Cases |
 |---|---|
-| A hero gains coin, with a job taken | 34 |
-| Nothing else could explain the coin, so there is no choice to make | 30 |
-| Something else could: a thing sold, found, or another payment | **4** |
+| Who gives it | two jobs that end on one page; an open job and another's pay of a like sum; a person known only by their trade |
+| What it is for | a shield sold as the job ends; a main quest's reward; the same with an equal sum; the asker's early or second payment beside other coin |
+| Either | a gift after a paid job |
+| Neither | a round page of a fight, where no page rules run |
 
-So Core chooses on 4 of 764 pages. #334's own replay found one page of 985 where the old guess was wrong, and it is mended. The cases from the two reviews were built by thought: no saved page ends two jobs, or plainly sells a thing as a job ends. This counts coin that got through; gains that the rules refused are not in it.
+The second review I know only from #334's own test grid, which is still being written. It adds two that neither settles: a treasure made in a hero's hands (that is `CreateItem`), and pay written short or whole to each hero (that is the sum). No saved page ends two jobs, or plainly sells a thing as a job ends. A grid of cases tests those for nothing.
 
 ### What it would cost
 
@@ -96,11 +108,13 @@ So Core chooses on 4 of 764 pages. #334's own replay found one page of 985 where
 What we have measured points both ways.
 
 - **Against:** a cause field on conditions said "Setback" on all 100 (#281), after a prompt line that named that word. Extra fields in the Interpreter moved its other choices twice (8 Dec, #232).
-- **For:** `KeepPromise` is already a source on an order. Where a promise was owed and heroes got coin, 13 of 15 pages used it alone. On the other 2 plain coin stood beside it. But there the prompt lists the promise and its sum.
+- **Against:** coin that is found has no giver, so the list needs "nobody", and Gemma tends to take such a choice (holly-lessons.md).
+- **Against:** Ryan's rule of 11 Dec: what code relies on is one closed question, not a field in a large answer.
+- **For:** `KeepPromise` is already a source on an order. On 18 pages a promise was owed and the heroes were paid. None used plain coin alone, and 15 used the promise alone; on 3 plain coin stood beside it, in the first answer or the one that was kept. But there the prompt lists the promise and its sum.
 
 ### The cheap measure, if it is wanted
 
-1. **No GPU:** 40 of the 145 different inputs with a `ChangeGold`, labelled by two readers, each alone, with who gives and what for. No kind has more than a third, so that one word for everything fails. Half are kept blind.
+1. **No GPU:** 40 of the 145 different inputs with a `ChangeGold` since 25 Dec (none from a set that is still blind), labelled by two readers, each alone, with who gives and what for. No kind has more than a third, so that one word for everything fails. Half are kept blind.
 2. **About 2 minutes:** the Resolver alone on the 20 open ones, twice (3 s an answer). Stop if fewer than 17 of 20 are right, or if one word is on more than half.
 3. **About 6 minutes:** the 20 blind ones, three times, old and new prompt. Marks: 54 of 60 right; a job's pay is never called something else, and nothing else is called a job's pay; and the sums, signs and people are no worse than with the old prompt.
 4. **Only then the usual price of a Resolver change:** the main and confirm sets, the dev stories, both recordings.
