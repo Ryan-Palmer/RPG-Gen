@@ -1,0 +1,747 @@
+{
+ "about": "Seen lines for the fist question (#543, docs/design/fist-for-weapon.md), for its wording: s from saved eval runs (the player is a bot; no play story), f by a writer who had not seen the word list. The question alone.",
+ "items": [
+  {
+   "id": "s01",
+   "kind": "body",
+   "fixture": "",
+   "actor": "fenn",
+   "input": "Ysolde lunges toward Fenn to pull him free while Fenn tries to kick at his captor's legs."
+  },
+  {
+   "id": "s02",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "mira",
+   "input": "Mira lunges to strike the Debt Collector's arm to prevent him from drawing his pistol, while Bram prepares to shove the trembling Shadow Pursuer aside to secure the crate."
+  },
+  {
+   "id": "s03",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "bram",
+   "input": "Mira and Bram charge the Shadow Pursuer to prevent the mace from striking the crate, while the Debt Collector tries to intercept the newcomer."
+  },
+  {
+   "id": "s04",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "mira",
+   "input": "Mira and Bram charge the Shadow Pursuer to prevent the mace from striking the crate, while the Debt Collector tries to intercept the newcomer."
+  },
+  {
+   "id": "s05",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "ysolde",
+   "input": "Ysolde rushes to intervene and strike at Silt-Eye's Creditor to protect Fenn."
+  },
+  {
+   "id": "s06",
+   "kind": "body",
+   "fixture": "",
+   "actor": "fenn",
+   "input": "Fenn suddenly lunges from his grain-sack pose to bite the Watchman's ankle, while Ysolde tries to sell him the damp towel."
+  },
+  {
+   "id": "s07",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "ysolde",
+   "input": "Ysolde attempts to defend the fallen Fenn and strike back at the shadowy figure and the drowning man."
+  },
+  {
+   "id": "s08",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "fenn",
+   "input": "Ysolde tries to push herself up to maintain her defense while Fenn attacks the crossbowman to protect her."
+  },
+  {
+   "id": "s09",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "fenn",
+   "input": "Fenn watches the thug stagger toward the water and moves to intercept him or strike. Ysolde tends to her wound and watches the man's next move."
+  },
+  {
+   "id": "s10",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "fenn",
+   "input": "We each strike at the nearest foe."
+  },
+  {
+   "id": "s11",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "ysolde",
+   "input": "We each strike at the nearest foe."
+  },
+  {
+   "id": "s12",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "fenn",
+   "input": "Ysolde lunges to intercept the Lookout's blade to protect the fishmonger, while Fenn tries to strike the attacker from the side."
+  },
+  {
+   "id": "s13",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "pip",
+   "input": "Hilde draws her weapon and prepares to defend their position, while Pip lunges toward the approaching sentinel to disrupt its strike."
+  },
+  {
+   "id": "s14",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "mira",
+   "input": "Mira tries to intercept the scavenger to protect Bram, while Bram struggles to find a handhold to pull himself above the rising water."
+  },
+  {
+   "id": "s15",
+   "kind": "body",
+   "fixture": "",
+   "actor": "ysolde",
+   "input": "Fenn tries to grab the enforcer's belt to see if his pants are loose, while Ysolde tries to bite the man's nose."
+  },
+  {
+   "id": "s16",
+   "kind": "body",
+   "fixture": "",
+   "actor": "fenn",
+   "input": "Ysolde attempts to scramble back to her feet to defend Fenn, while Fenn lashes out at the Debt Collector with his mud-slicked hands."
+  },
+  {
+   "id": "s17",
+   "kind": "body",
+   "fixture": "",
+   "actor": "fenn",
+   "input": "Fenn swings his fist at the water, and Ysolde stands rigid, trying to see through the mist."
+  },
+  {
+   "id": "s18",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "hilde",
+   "input": "Hilde lunges to intercept the Brute's descending strike, while Pip tries to scramble away from the glowing runes to find stable ground."
+  },
+  {
+   "id": "s19",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "hilde",
+   "input": "Pip tries to shove the creature off Hilde to create distance, while Hilde attempts to scramble to her feet and strike back at the scavenger's throat."
+  },
+  {
+   "id": "s20",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "fenn",
+   "input": "Fenn lunges at the leader to create a opening for Ysolde, while Ysolde attempts to use the fishwife's distraction to scramble toward the wharf."
+  },
+  {
+   "id": "s21",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "mira",
+   "input": "Mira scrambles to regain her footing and lunges for the Debt Collector, while Bram tries to pin the Shadow Pursuer to the ground."
+  },
+  {
+   "id": "s22",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "ysolde",
+   "input": "Fenn tries to scramble to his feet and brace for the impact, while Ysolde lunges toward the Shadow to intercept the strike."
+  },
+  {
+   "id": "s23",
+   "kind": "body",
+   "fixture": "",
+   "actor": "cass",
+   "input": "Pip scrambles up onto the fallen half of the gate for a better view. Niall picks up a rusted helmet and throws it clattering down the stair so Gorm goes after the noise. Cass punches Odrin."
+  },
+  {
+   "id": "s24",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "hilde",
+   "input": "Hilde charges the skeleton to prevent it from drawing its bow, while Pip prepares another arrow for a follow-up shot."
+  },
+  {
+   "id": "s25",
+   "kind": "body",
+   "fixture": "",
+   "actor": "bram",
+   "input": "Bram punches Corvin Slate in the face."
+  },
+  {
+   "id": "s26",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "hilde",
+   "input": "Hilde strikes at whatever comes up the stair."
+  },
+  {
+   "id": "f01",
+   "kind": "body",
+   "fixture": "",
+   "actor": "mira",
+   "input": "Mira kicks the goblin square in the knee."
+  },
+  {
+   "id": "f02",
+   "kind": "body",
+   "fixture": "",
+   "actor": "bram",
+   "input": "I headbutt the bandit captain."
+  },
+  {
+   "id": "f03",
+   "kind": "body",
+   "fixture": "",
+   "actor": "hilde",
+   "input": "Hilde drives her shoulder into the orc and tries to knock him flat."
+  },
+  {
+   "id": "f04",
+   "kind": "body",
+   "fixture": "",
+   "actor": "pip",
+   "input": "pip bites the hand thats grabbing him"
+  },
+  {
+   "id": "f05",
+   "kind": "body",
+   "fixture": "",
+   "actor": "fenn",
+   "input": "Fenn sweeps the skeleton's legs out from under it with his own foot."
+  },
+  {
+   "id": "f06",
+   "kind": "body",
+   "fixture": "",
+   "actor": "ysolde",
+   "input": "I punch the cultist in the throat"
+  },
+  {
+   "id": "f07",
+   "kind": "body",
+   "fixture": "",
+   "actor": "mira",
+   "input": "Up close like this, I slam my elbow back into the ribs of whoever's behind me."
+  },
+  {
+   "id": "f08",
+   "kind": "body",
+   "fixture": "",
+   "actor": "bram",
+   "input": "Bram knees the raider in the gut, hard."
+  },
+  {
+   "id": "f09",
+   "kind": "body",
+   "fixture": "",
+   "actor": "hilde",
+   "input": "hilde stomps on the giant rat"
+  },
+  {
+   "id": "f10",
+   "kind": "body",
+   "fixture": "",
+   "actor": "pip",
+   "input": "With a yelp Pip jabs two fingers into the hobgoblin's eyes."
+  },
+  {
+   "id": "f11",
+   "kind": "body",
+   "fixture": "",
+   "actor": "fenn",
+   "input": "I backhand the smirking thug across the mouth."
+  },
+  {
+   "id": "f12",
+   "kind": "body",
+   "fixture": "",
+   "actor": "ysolde",
+   "input": "Ysolde slaps the screaming acolyte right across the face."
+  },
+  {
+   "id": "f13",
+   "kind": "body",
+   "fixture": "",
+   "actor": "mira",
+   "input": "mira tackles the archer to the ground"
+  },
+  {
+   "id": "f14",
+   "kind": "body",
+   "fixture": "",
+   "actor": "bram",
+   "input": "I ball up my fist and clock the gnoll on the jaw."
+  },
+  {
+   "id": "f15",
+   "kind": "body",
+   "fixture": "",
+   "actor": "hilde",
+   "input": "Hilde grabs the little kobold and smashes her forehead into its snout."
+  },
+  {
+   "id": "f16",
+   "kind": "body",
+   "fixture": "",
+   "actor": "pip",
+   "input": "Pip swings from the beam and plants both boots in the ogre's chest."
+  },
+  {
+   "id": "f17",
+   "kind": "body",
+   "fixture": "",
+   "actor": "fenn",
+   "input": "Fenn chops the side of the guard's neck with the edge of his hand"
+  },
+  {
+   "id": "f18",
+   "kind": "body",
+   "fixture": "",
+   "actor": "ysolde",
+   "input": "I hip-check the zombie off the ledge."
+  },
+  {
+   "id": "f19",
+   "kind": "body",
+   "fixture": "",
+   "actor": "mira",
+   "input": "Mira rakes her nails down the bandit's cheek."
+  },
+  {
+   "id": "f20",
+   "kind": "body",
+   "fixture": "",
+   "actor": "bram",
+   "input": "bram boots the wolf in the ribs"
+  },
+  {
+   "id": "f21",
+   "kind": "body",
+   "fixture": "",
+   "actor": "hilde",
+   "input": "I lower my head and ram the big one in the belly like a goat."
+  },
+  {
+   "id": "f22",
+   "kind": "body",
+   "fixture": "",
+   "actor": "pip",
+   "input": "Pip stamps down on the lizardman's tail with her heel."
+  },
+  {
+   "id": "f23",
+   "kind": "body",
+   "fixture": "",
+   "actor": "fenn",
+   "input": "Keeping the others at bay can wait, I uppercut the one in the red hood."
+  },
+  {
+   "id": "f24",
+   "kind": "body",
+   "fixture": "",
+   "actor": "ysolde",
+   "input": "Ysolde body-slams the goblin shaman before he can finish chanting."
+  },
+  {
+   "id": "f25",
+   "kind": "body",
+   "fixture": "",
+   "actor": "mira",
+   "input": "Mira wraps her arm round the sentry's neck and squeezes."
+  },
+  {
+   "id": "f26",
+   "kind": "body",
+   "fixture": "",
+   "actor": "bram",
+   "input": "I throw my whole weight on top of the thing and crush it under my chest."
+  },
+  {
+   "id": "f27",
+   "kind": "body",
+   "fixture": "",
+   "actor": "hilde",
+   "input": "Hilde socks the ruffian in the nose while Pip puts an arrow into the other one."
+  },
+  {
+   "id": "f28",
+   "kind": "body",
+   "fixture": "",
+   "actor": "pip",
+   "input": "I kick the imp out of the air and Bram cuts at the ghoul with his longsword."
+  },
+  {
+   "id": "f29",
+   "kind": "body",
+   "fixture": "",
+   "actor": "fenn",
+   "input": "Fenn elbows the brigand in the temple; Mira stabs the one by the door."
+  },
+  {
+   "id": "f30",
+   "kind": "body",
+   "fixture": "",
+   "actor": "mira",
+   "input": "mira knees him where it hurts, and hilde hammers the second guy"
+  },
+  {
+   "id": "f31",
+   "kind": "body",
+   "fixture": "",
+   "actor": "bram",
+   "input": "Bram shoulder charges the shield bearer off balance as Ysolde brings her mace down on the archer."
+  },
+  {
+   "id": "f32",
+   "kind": "body",
+   "fixture": "",
+   "actor": "ysolde",
+   "input": "While Fenn cracks the skeleton with his staff, I headbutt the one gripping my cloak."
+  },
+  {
+   "id": "f33",
+   "kind": "body",
+   "fixture": "",
+   "actor": "hilde",
+   "input": "Pip looses at the leader. Meanwhile Hilde hoofs the yapping goblin across the room."
+  },
+  {
+   "id": "f34",
+   "kind": "body",
+   "fixture": "",
+   "actor": "pip",
+   "input": "Pip chomps down on the bugbear's ear!! Fenn goes for its mate with the dagger"
+  },
+  {
+   "id": "f35",
+   "kind": "body",
+   "fixture": "",
+   "actor": "fenn",
+   "input": "I trip the runner with an outstretched leg, and Ysolde swings at the big brute."
+  },
+  {
+   "id": "f36",
+   "kind": "body",
+   "fixture": "",
+   "actor": "ysolde",
+   "input": "Ysolde drives a knee up into the cultist's chin and Mira slashes at his friend with her shortsword."
+  },
+  {
+   "id": "f37",
+   "kind": "body",
+   "fixture": "",
+   "actor": "bram",
+   "input": "Bram cuffs the pickpocket round the ear while Hilde takes on the ogre with her warhammer."
+  },
+  {
+   "id": "f38",
+   "kind": "body",
+   "fixture": "",
+   "actor": "mira",
+   "input": "Bram attacks the chieftain with his sword and I kick the torchbearer in the shins."
+  },
+  {
+   "id": "f39",
+   "kind": "body",
+   "fixture": "",
+   "actor": "hilde",
+   "input": "Right, Hilde clouts the drunk one with a meaty fist!"
+  },
+  {
+   "id": "f40",
+   "kind": "body",
+   "fixture": "",
+   "actor": "pip",
+   "input": "pip flicks the pixie on the nose really hard"
+  },
+  {
+   "id": "f41",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "mira",
+   "input": "Mira attacks the goblin."
+  },
+  {
+   "id": "f42",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "bram",
+   "input": "I charge the orc chieftain!"
+  },
+  {
+   "id": "f43",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "hilde",
+   "input": "Hilde goes for the nearest skeleton."
+  },
+  {
+   "id": "f44",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "pip",
+   "input": "pip strikes the wolf"
+  },
+  {
+   "id": "f45",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "fenn",
+   "input": "Fenn lunges at the man in the red hood."
+  },
+  {
+   "id": "f46",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "ysolde",
+   "input": "I hit the ghoul before it can get up."
+  },
+  {
+   "id": "f47",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "mira",
+   "input": "Without waiting for a signal, Mira springs at the sentry and cuts him down."
+  },
+  {
+   "id": "f48",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "bram",
+   "input": "bram rushes the archers"
+  },
+  {
+   "id": "f49",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "hilde",
+   "input": "I wade into the kobolds, laying about me at the first one I reach."
+  },
+  {
+   "id": "f50",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "pip",
+   "input": "Pip takes a shot at the bandit on the roof."
+  },
+  {
+   "id": "f51",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "fenn",
+   "input": "I assault the necromancer while his back is turned."
+  },
+  {
+   "id": "f52",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "ysolde",
+   "input": "Ysolde smites the wight with everything she has."
+  },
+  {
+   "id": "f53",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "mira",
+   "input": "I go after the one trying to flee and finish him off."
+  },
+  {
+   "id": "f54",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "bram",
+   "input": "Bram bellows a challenge and falls upon the troll."
+  },
+  {
+   "id": "f55",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "hilde",
+   "input": "hilde smacks the ratman"
+  },
+  {
+   "id": "f56",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "pip",
+   "input": "ok im attacking the big spider now"
+  },
+  {
+   "id": "f57",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "fenn",
+   "input": "Fenn darts forward and takes a swipe at the hobgoblin."
+  },
+  {
+   "id": "f58",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "ysolde",
+   "input": "I set about the cultist leader with no mercy whatsoever."
+  },
+  {
+   "id": "f59",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "mira",
+   "input": "Mira ambushes the guard from the shadows."
+  },
+  {
+   "id": "f60",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "bram",
+   "input": "I press the attack on the wounded ogre."
+  },
+  {
+   "id": "f61",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "hilde",
+   "input": "Hilde bears down on the raider and lets him have it."
+  },
+  {
+   "id": "f62",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "pip",
+   "input": "Quick as anything, Pip pounces on the chance and attacks the distracted gnoll."
+  },
+  {
+   "id": "f63",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "fenn",
+   "input": "fenn whacks the zombie again"
+  },
+  {
+   "id": "f64",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "ysolde",
+   "input": "I advance on the bandit captain and strike with all my strength."
+  },
+  {
+   "id": "f65",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "mira",
+   "input": "I try to wound the lizardman before he reaches the children."
+  },
+  {
+   "id": "f66",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "bram",
+   "input": "Bram counterattacks the swordsman who just cut him."
+  },
+  {
+   "id": "f67",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "hilde",
+   "input": "Time to end this. Hilde flies at the warlock."
+  },
+  {
+   "id": "f68",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "pip",
+   "input": "Pip picks off the goblin with the horn."
+  },
+  {
+   "id": "f69",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "fenn",
+   "input": "Fenn engages the second thug while Mira searches the chest."
+  },
+  {
+   "id": "f70",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "ysolde",
+   "input": "I attack the skeleton knight, and Pip hides behind the pillar."
+  },
+  {
+   "id": "f71",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "mira",
+   "input": "Mira dashes at the shaman as Hilde drags the wounded villager to safety."
+  },
+  {
+   "id": "f72",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "bram",
+   "input": "bram charges the worg, fenn lights a torch"
+  },
+  {
+   "id": "f73",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "hilde",
+   "input": "Ysolde prays over the fallen scout while Hilde tears into the closest brigand."
+  },
+  {
+   "id": "f74",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "pip",
+   "input": "I fire at the harpy and Bram shouts for the others to fall back."
+  },
+  {
+   "id": "f75",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "fenn",
+   "input": "Fenn goes on the offensive against the duelist; Ysolde kicks the hound that's snapping at her."
+  },
+  {
+   "id": "f76",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "ysolde",
+   "input": "Bram headbutts the guard on the left and Ysolde attacks the one on the right."
+  },
+  {
+   "id": "f77",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "mira",
+   "input": "I strike at the leader. Hilde shoulder-barges his bodyguard into the wall."
+  },
+  {
+   "id": "f78",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "bram",
+   "input": "Bram lays into the ogre while Pip boots a goblin down the stairs."
+  },
+  {
+   "id": "f79",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "hilde",
+   "input": "Fenn punches the rat catcher in the face as Hilde goes straight for the big fella."
+  },
+  {
+   "id": "f80",
+   "kind": "plain",
+   "fixture": "",
+   "actor": "pip",
+   "input": "Mira knees the slaver in the stomach and pip attacks the other slaver by the cage"
+  }
+ ]
+}
