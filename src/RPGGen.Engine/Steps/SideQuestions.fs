@@ -802,19 +802,19 @@ let private keepWeapon engine (world: World) (input: string) (action: PlannedAct
     }
 
 /// One order of a later round (#558), where the orders call picks the weapon and no attack question is asked: a party
-/// member's blow with a thing is made with the body when the player's words clearly tell of one (`askFist`). Any other
-/// order is returned as it is, with no call.
+/// member's blow with a thing that the order's sentence does not name (`AttackChoice.mayBeBody`) is made with the body when
+/// the player's words clearly tell of one (`askFist`). Any other order is returned as it is, with no call.
 let askBody (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
     task {
-        match action.Kind with
-        | Attack(_, Some _) when AttackChoice.asks world action ->
+        if not (AttackChoice.mayBeBody world action) then
+            return action, []
+        else
             let! isBody, answers = askFist engine input world.Characters[action.Actor].Name AttackChoice.Body ct
 
             // Counted in the page timings (#259): asked, and the thing taken away.
             return
                 (if isBody then AttackChoice.withBody action else action),
                 (answers |> List.map snd) @ [ marker "bodyasked" ] @ markers "bodymade" (if isBody then 1 else 0)
-        | _ -> return action, []
     }
 
 /// The attack question (#180, docs/design/attack-questions.md) for one action: for a party member's attack

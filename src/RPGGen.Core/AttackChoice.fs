@@ -216,6 +216,14 @@ let weaponTaken (world: World) (action: PlannedAction) (answer: string) =
         offeredWeapons world actor |> List.tryFind (fun item -> item.Id = held)
     | _ -> None
 
+/// Whether a round's order could be a blow with the body (#558): a party member strikes with a thing that the order's own
+/// sentence, which tells of this hero alone, does not name.
+let mayBeBody (world: World) (action: PlannedAction) =
+    match action.Kind with
+    | Attack(_, Some thing) when asks world action ->
+        world.Items.TryFind thing |> Option.exists (Cues.namesThing action.Intent) |> not
+    | _ -> false
+
 /// A round's order to strike with a thing, made a blow with the body.
 let withBody (action: PlannedAction) =
     match action.Kind with

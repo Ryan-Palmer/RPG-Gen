@@ -148,9 +148,12 @@ let tests =
                   Expect.equal (asked, count "bodymade" calls) (words.Length, 0) $"{words}: counted"
           }
 
-          testTask "in a later round it is asked only of a party member's blow with a thing (#558)" {
+          testTask
+              "in a later round it is asked only of a party member's blow with a thing that the order does not name (#558)" {
               for action in
                   [ blow None
+                    { blow (Some longsword) with
+                        Intent = "Bram kicks a stone away and swings his longsword at Mira" }
                     { blow (Some longsword) with
                         Actor = CharacterId "wolf" }
                     { blow (Some longsword) with

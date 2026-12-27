@@ -135,3 +135,16 @@ One run, 2.6 GPU minutes (`answers.tsv`: ids and odds).
 - Mark 4's misses leave the weapon, as today.
 
 **A second rule, not built (no new wording):** ask only when the order's own sentence does not name its weapon. That sentence tells of this hero alone, and in both seen faults it says "with her bare fist" and "with her fists". In the saved orders it names the weapon in 377 of 477 (`intents.fsx`), so the question would also be asked about a fifth as often. Whether it stops the three harms is not known: the run did not save those sentences. It was thought of after the run, so it needs 40 new lines and marks 1 and 3 again: about 3 GPU minutes.
+
+### The second rule, before its run (27 December, evening)
+
+**Built:** `AttackChoice.mayBeBody`. The question is asked only of an order whose own sentence does not name the thing it strikes with. The wording and the 0.8 stay.
+
+**Skirmish needs no new recording any more:** its later rounds never ask the question now, and a test fails if they do.
+
+**The run** (`live-2.fsx`, once, at most 3 GPU minutes): 40 new lines (`fresh-2.tsv`) by another writer on another model, with the same brief, unread by me. All 40 go through the orders call, as in play. The marks are the old ones:
+
+1. **Harm:** of the 20 blows with a weapon or with nothing named, at most 1 loses its weapon. If the orders call gives fewer than 15 of them a weapon, the mark says nothing.
+3. **Cure:** of the 20 body lines that become an attack, at most 2 are struck with a weapon.
+
+If one fails, #558 is parked and the code comes out. Mark 4 stays missed.
