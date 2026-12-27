@@ -1,0 +1,82 @@
+== bell-curious/1 20261225-144023-rehearsal-bell
+  no place: lead "A scrap of blue silk caught on a splintered pier near Saint Orla's Steps points toward the market."
+  no place: lead "A trail of thick, foul-smelling slime leads away from the chapel's door and toward the water."
+  no place: lead "A discarded, ink-stained manifest drifts aimlessly in the current near the Customs House."
+  no place (turning point): lead "A discarded, half-melted wax seal of the Academy is found in a puddle near the Fish Market."
+== bell-curious/2 20261225-144023-rehearsal-bell
+  Saint Orla's Steps: lead "A rhythmic thumping against the stone steps suggests a vessel has recently bumped the quay." (does not name it)
+    in the notebook True, clues 3 (name it: 0), found on [1; 6], earned Some(6), told Some(8)
+    map: heard Some(0), in sight Some(0), button ; ways in from: Customs House, Customs House Alley, Fish Market, Shuttered Chapel, The Rusty Anchor; party there first Some(0)
+  no place: lead "The scent of ozone and old incense drifts from the dark alleyway toward the market."
+  no place: lead "A sudden, unnatural chill settles over the water near the Shuttered Chapel."
+  no place (turning point): lead "A trail of glowing, sanctified salt-water leads from the smashed crate toward the market."
+== greyhollow-long/1 20261225-152554-rehearsal-greyhollow
+  The Stair Down: lead "A strange, rhythmic sound rises from the gloom below." (does not name it)
+    in the notebook True, clues 3 (name it: 0), found on [2; 4], earned Some(4), told Some(4)
+    map: heard Some(0), in sight Some(0), button Some(0); ways in from: The Broken Gate, The Silent Guard; party there first Some(1)
+  The Broken Gate: lead "The rubble near the entrance holds signs of a long-forgotten defense." (does not name it)
+    in the notebook True, clues 3 (name it: 1), found on [22], earned , told 
+    map: heard Some(0), in sight Some(0), button Some(1); ways in from: The Stair Down; party there first Some(0)
+  The Stair Down: lead "Something heavy is tumbling down the stone steps." (does not name it)
+    in the notebook False, clues 0 (name it: 0), found on [], earned , told 
+    map: heard Some(0), in sight Some(0), button Some(0); ways in from: The Broken Gate, The Silent Guard; party there first Some(1)
+  The Stair Down (turning point): lead "A trail of fresh, rhythmic clanking sounds." (does not name it)
+    in the notebook False, clues 0 (name it: 0), found on [], earned , told 
+    map: heard Some(0), in sight Some(0), button Some(0); ways in from: The Broken Gate, The Silent Guard; party there first Some(1)
+== greyhollow-long/2 20261225-152554-rehearsal-greyhollow
+  The Stair Down: lead "A dark, shimmering trail leads away from the stone steps toward a crack in the wall." (does not name it)
+    in the notebook True, clues 3 (name it: 0), found on [2; 4], earned Some(4), told Some(7)
+    map: heard Some(0), in sight Some(0), button Some(0); ways in from: Runic Debris, The Broken Gate, The Fissure, The Side-Vent; party there first Some(1)
+  The Stair Down: lead "The scent of dried meat drifts from a small crevice halfway down the descent." (does not name it)
+    in the notebook True, clues 3 (name it: 0), found on [10; 14], earned Some(14), told Some(20)
+    map: heard Some(0), in sight Some(0), button Some(0); ways in from: Runic Debris, The Broken Gate, The Fissure, The Side-Vent; party there first Some(1)
+  The Side-Vent: lead "A rhythmic thudding against stone vibrates through the walls of the stairwell." (does not name it)
+    in the notebook False, clues 0 (name it: 0), found on [], earned , told 
+    map: heard , in sight , button ; ways in from: The Stair Down; party there first 
+  no place (turning point): lead "A frantic scratching sound comes from behind a loose stone near the stair."
+== compass-long/1 20261225-160514-rehearsal-compass
+  Old Ferry Landing: lead "A man sits huddled by the rotting jetty, staring blankly at the rising tide." (does not name it)
+    in the notebook True, clues 3 (name it: 0), found on [9; 12], earned Some(12), told Some(12)
+    map: heard Some(0), in sight Some(0), button Some(0); ways in from: Cliff Foot; party there first Some(9)
+  Pine Woods: lead "A tall man in a thick, dark coat paces the treeline, eyeing anyone who approaches the beach." (does not name it)
+    in the notebook False, clues 0 (name it: 0), found on [], earned , told 
+    map: heard Some(0), in sight Some(0), button Some(0); ways in from: Cliff Foot; party there first 
+  no place: lead "A strange, rhythmic sound, like a woman singing underwater, drifts from the high cliff shadows."
+  Old Ferry Landing (turning point): lead "A discarded, child-sized wooden doll found caught in the rocks at the Old Ferry Landing." (names it)
+    in the notebook False, clues 0 (name it: 0), found on [], earned , told 
+    map: heard Some(0), in sight Some(0), button Some(0); ways in from: Cliff Foot; party there first Some(9)
+== compass-long/2 20261225-160514-rehearsal-compass
+  Old Ferry Landing: lead "A trail of trampled mud and crushed reeds leads away from the rotting jetty toward the treeline." (does not name it)
+    in the notebook True, clues 3 (name it: 0), found on [9; 23], earned Some(23), told Some(24)
+    map: heard Some(0), in sight Some(0), button Some(0); ways in from: Cliff Foot; party there first Some(7)
+  Pine Woods: lead "A piece of grey fabric snags the eye against the dark bark of the pines." (does not name it)
+    in the notebook False, clues 0 (name it: 0), found on [], earned , told 
+    map: heard Some(0), in sight Some(0), button Some(0); ways in from: Cliff Foot, The Shadowed Thicket; party there first Some(10)
+  no place: lead "The unnatural cry of a massive bird echoes from the dark cracks in the cliffside."
+  no place (turning point): lead "A glint of silver caught in the rain off the rocks."
+== bell-36/4 20261225-212847-pilot-bell
+  Shuttered Chapel: lead "A scrap of holy fabric snagged on a broken wooden pier." (does not name it)
+    in the notebook True, clues 3 (name it: 0), found on [13; 16], earned Some(16), told 
+    map: heard Some(0), in sight Some(0), button Some(0); ways in from: Saint Orla's Steps, Shadowed Corner; party there first Some(1)
+  Fish Market: lead "The sound of something metallic thudding against leather in a dark alley." (does not name it)
+    in the notebook True, clues 3 (name it: 0), found on [], earned , told 
+    map: heard Some(0), in sight Some(0), button Some(0); ways in from: Saint Orla's Steps; party there first 
+  Fish Market: lead "The sight of a customs-marked crate being moved under the cover of fog." (does not name it)
+    in the notebook False, clues 0 (name it: 0), found on [], earned , told 
+    map: heard Some(0), in sight Some(0), button Some(0); ways in from: Saint Orla's Steps; party there first 
+  Fish Market (turning point): lead "A trail of damp, sanctified wax leads from the steps toward the market." (does not name it)
+    in the notebook False, clues 0 (name it: 0), found on [], earned , told 
+    map: heard Some(0), in sight Some(0), button Some(0); ways in from: Saint Orla's Steps; party there first 
+== greyhollow-36/4 20261225-213804-pilot-greyhollow
+  The Stair Down: lead "A soft, rhythmic scratching sound echoes from the darkness above the stairs." (does not name it)
+    in the notebook True, clues 3 (name it: 0), found on [3; 6], earned Some(6), told Some(7)
+    map: heard Some(0), in sight Some(0), button Some(0); ways in from: The Broken Gate; party there first Some(1)
+  The Stair Down: lead "A sudden, unnatural chill sweeps up from the darkness below." (does not name it)
+    in the notebook True, clues 3 (name it: 0), found on [30], earned , told 
+    map: heard Some(0), in sight Some(0), button Some(0); ways in from: The Broken Gate; party there first Some(1)
+  The Stair Down: lead "The mountain groans with a deep, grinding sound that vibrates through the stone." (does not name it)
+    in the notebook False, clues 0 (name it: 0), found on [], earned , told 
+    map: heard Some(0), in sight Some(0), button Some(0); ways in from: The Broken Gate; party there first Some(1)
+  The Stair Down (turning point): lead "A trail of fresh, small footprints leads away from the silver toward the depths." (does not name it)
+    in the notebook False, clues 0 (name it: 0), found on [], earned , told 
+    map: heard Some(0), in sight Some(0), button Some(0); ways in from: The Broken Gate; party there first Some(1)

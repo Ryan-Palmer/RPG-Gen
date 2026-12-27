@@ -1,0 +1,89 @@
+1	PLACE	AWAY	Fog rolls through the named corridor.
+2	START	PART	Place is the starting cavern itself.
+3	PLACE	AWAY	Spout bursts inside the reservoir.
+4	START	PART	Chill sweeps the meadow where party stands.
+5	START	PART	Messenger bursts into the starting shop.
+6	PLACE	PART	Pig stands in its pen at the fair.
+7	PLACE	PART	Canisters lie by the trays inside the module.
+8	PLACE	AWAY	Jellyfish fill the conservatory.
+9	PLACE	UNCLEAR	The Spore-Scribe itself releases the cloud.
+10	START	PART	Men haul ropes at the starting lock.
+11	PLACE	AWAY	Rogue is seen leaving the vault.
+12	START	PART	Helmet is hauled onto the lock's quay.
+13	OPEN	AWAY	"Back room" is not said to be the vault's.
+14	START	PART	Grate falls in the greenhouse floor.
+15	START	PART	Fountain stands in the lobby.
+16	START	AWAY	Mechanism is under the lock gate; shed hears echoes.
+17	START	PART	Postman waits outside the starting shop.
+18	START	PART	Bram calms the crowd in the meadow.
+19	PLACE	AWAY	Crown drops on the parade route.
+20	PLACE	AWAY	Jellyfish fill the conservatory.
+21	START	PART	Ink surges inside the tower room.
+22	START	PART	Tapping comes from the helmet at the lock.
+23	PLACE	UNCLEAR	Stalks vibrate in the named thicket.
+24	PLACE	AWAY	Rogue is seen leaving the vault.
+25	START	PART	Liquid is pulled to the tower's threshold.
+26	PLACE	AWAY	Bell rings at the tailor shop.
+27	START	PART	Scavenger runs through the module.
+28	START	PART	Ink laps desks in the tower.
+29	START	PART	Fishmonger gestures in the square.
+30	OPEN	UNCLEAR	Sieve churns the canal floor; its location is unsaid.
+31	START	PART	Whirlpool forms round spectacles in the tower.
+32	START	PART	Wave hits the lobby's revolving door.
+33	START	AWAY	Powder trail runs from lobby door to elevator.
+34	PLACE	AWAY	Scarf pulses in the alley behind the carts.
+35	START	PART	Fountain stands in the lobby.
+36	START	PART	Postman waits outside the starting shop.
+37	PLACE	AWAY	Chamber itself vibrates.
+38	START	AWAY	Wraith surges up through the lock first.
+39	OPEN	AWAY	Wall shifts somewhere between cavern and tunnel.
+40	PLACE	AWAY	Ballroom itself transforms.
+41	START	PART	Grate lies on the module floor.
+42	START	PART	Mist drifts through the starting cavern.
+43	PLACE	UNCLEAR	The Spore-Scribe itself releases the cloud.
+44	PLACE	UNCLEAR	Collapse happens in the Seed Vault.
+45	PLACE	AWAY	Chalice erupts from village cobblestones.
+46	PLACE	AWAY	Barnaby is seen in the tavern.
+47	START	PART	Fountain stands in the lobby.
+48	PLACE	AWAY	Crates rattle in the named alley.
+49	PLACE	AWAY	Book strikes the courtyard fountain.
+50	START	PART	Place is the starting cavern itself.
+51	PLACE	UNCLEAR	Canisters are found in the Seed Vault.
+52	START	PART	Stall meat frosts in the meadow.
+53	START	PART	Bram calms the crowd in the meadow.
+54	START	PART	Ink churns round spectacles in the tower.
+55	PLACE	AWAY	Crown drops on the parade route.
+56	OPEN	AWAY	Shadow on a brick wall, not clearly the lounge.
+57	PLACE	UNCLEAR	Canisters are found in the Seed Vault.
+58	START	PART	Dredge circles in the starting cavern.
+59	START	UNCLEAR	Wall seals the starting cavern's exit, not the thicket.
+60	PLACE	AWAY	Chalice erupts from village cobblestones.
+61	START	PART	Mist drifts through the starting cavern.
+62	PLACE	AWAY	Entrance is revealed inside the lounge.
+63	START	PART	Crate sits behind the shop counter.
+64	START	UNCLEAR	Waste washes into the lock, not the brickworks.
+65	PLACE	AWAY	Spore drifts through the named slope.
+66	START	PART	Messenger arrives at the starting shop.
+67	START	AWAY	Fishmonger's stall is in the square, not the alley.
+68	PLACE	AWAY	Bell rings at the tailor shop.
+69	OPEN	AWAY	"Narrow alcove" is not tied to the tunnel.
+70	PLACE	AWAY	Scraping comes from within the Sump.
+71	START	PART	Helmet is opened at the lock.
+72	PLACE	PART	Urchins search the mud around the lock gates.
+73	OTHER	AWAY	Shell scrapes the Gilded Veranda, not the Salted one.
+74	START	PART	Messenger arrives at the starting shop.
+75	START	PART	Grate lies on the module floor.
+76	PLACE	PART	Pig stands in its pen at the fair.
+77	START	AWAY	Blight-Walker strikes the meadow's center, not the thicket.
+78	START	PART	Canisters lie in the starting module.
+79	START	PART	Guards argue in the alley right behind the shop.
+80	START	PART	Stall meat frosts in the meadow.
+81	PLACE	AWAY	Crates rattle in the named alley.
+82	START	PART	Silas stands by the starting lock gates.
+83	START	PART	Crate sits behind the shop counter.
+84	START	PART	Professor reappears in the tower.
+85	PLACE	AWAY	Canister lies near the bay's airlock.
+86	START	PART	Inkwell sits in the tower room.
+87	PLACE	UNCLEAR	Alarm and breach are at the vault.
+88	PLACE	AWAY	Fountain itself erupts.
+89	START	PART	Silas mops in the lobby.

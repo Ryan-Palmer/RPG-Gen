@@ -53,6 +53,12 @@ let private outcomes (world: World) (person: Character) (actions: PlannedAction 
                 Some actorWins
             | _ -> None))
 
+/// Were this person's own rolls won: at least one, and every one of them.
+let wonFrom (world: World) (actions: PlannedAction list) (rolls: RollResult list) (person: Character) =
+    match outcomes world person actions rolls with
+    | [] -> false
+    | results -> List.forall id results
+
 /// Whom the party won over on this page (#444): somebody pressed for an answer who may tell what they hide (`mayTell`),
 /// every such roll against them won.
 let wonOver
@@ -62,11 +68,7 @@ let wonOver
     (actions: PlannedAction list)
     (rolls: RollResult list)
     =
-    mayTell pages company
-    |> List.filter (fun person ->
-        match outcomes world person actions rolls with
-        | [] -> false
-        | results -> List.forall id results)
+    mayTell pages company |> List.filter (wonFrom world actions rolls)
 
 /// Today's pages on which the party lost a roll to get an answer out of this person (#444, docs/design/hides.md), the
 /// newest first: when such a page went for what they hide, that is closed until the next day, whoever asks. No page of an

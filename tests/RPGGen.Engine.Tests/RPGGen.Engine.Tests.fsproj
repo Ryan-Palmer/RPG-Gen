@@ -53,6 +53,7 @@
     <Compile Include="StoreSharingTests.fs" />
     <Compile Include="NoMagicPromptTests.fs" />
     <Compile Include="AskPersonTests.fs" />
+    <Compile Include="WayClueTests.fs" />
     <Compile Include="BlowTests.fs" />
     <Compile Include="LackTests.fs" />
     <Compile Include="StrikeTests.fs" />

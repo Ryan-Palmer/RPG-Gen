@@ -817,6 +817,28 @@ let private hiddenNames (seen: Seen) =
 /// by the wider reading of a name (`mayTell`), but a line about "iron" stays though the Iron Sentinel is secret.
 let namesHidden (seen: Seen) (text: string) = hiddenNames seen |> List.exists (fun hidden -> mayTell hidden text)
 
+/// The people and things that the players have not met: whoever and whatever is in the world, then the casts' that are
+/// not made yet, by an id that nobody has.
+let private secretNames (seen: Seen) (world: World) =
+    [ yield! hiddenNames seen |> List.filter (fun (entity, _) -> not entity.IsLocation)
+      for entry in (world.Arc |> Option.toList |> List.collect _.Cast) @ (world.Sides |> List.collect _.Cast) do
+          match entry.Bound, entry.Kind with
+          | Some _, _
+          | None, CastPlace -> ()
+          | None, CastThing -> EntityRef.Item(ItemId ""), entry.Name
+          | None, _ -> EntityRef.Character(CharacterId ""), entry.Name ]
+
+/// Whether a way to a place may be told by its name (#469): the players know the place already, or the name gives away
+/// no person or creature that they have not met ("Oriel's Cellar"). `place`: the place of the world, if it is made.
+let mayName (pages: Page list) (world: World) (place: LocationId option) (name: string) =
+    let seen = seen pages "" world
+
+    place |> Option.exists (seen.Unknown.Contains >> not)
+    || not (
+        secretNames seen world
+        |> List.exists (fun (entity, secret) -> entity.IsCharacter && mayTell (entity, secret) name)
+    )
+
 /// `seen` as the book's map has it (#536, docs/design/map-next-door.md): a place that an open way leads to from where the
 /// party has been is known, also one that the arc made and no page named. Only for the map and its button, never for a
 /// prompt. A name that may tell of somebody or something of the arc's that the players have not met stays hidden, but what
@@ -833,15 +855,7 @@ let seenOnMap (pages: Page list) (world: World) : Seen =
             | _ -> [])
         |> Set.ofSeq
 
-    // Whoever and whatever is in the world, then the casts' people and things that are not made yet, by an id that nobody has.
-    let secrets =
-        [ yield! hiddenNames seen |> List.filter (fun (entity, _) -> not entity.IsLocation)
-          for entry in (world.Arc |> Option.toList |> List.collect _.Cast) @ (world.Sides |> List.collect _.Cast) do
-              match entry.Bound, entry.Kind with
-              | Some _, _
-              | None, CastPlace -> ()
-              | None, CastThing -> EntityRef.Item(ItemId ""), entry.Name
-              | None, _ -> EntityRef.Character(CharacterId ""), entry.Name ]
+    let secrets = secretNames seen world
 
     let tells (place: LocationId) = secrets |> List.exists (fun secret -> mayTell secret world.Locations[place].Name)
 

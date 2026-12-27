@@ -49,6 +49,9 @@ let empty: World =
       Serving = None
       Sides = []
       Nights = Map.empty
+      WaysFound = Set.empty
+      Due = None
+      Tellings = []
       Factions = Map.empty
       Links = []
       Shops = Map.empty
@@ -750,6 +753,14 @@ let evolve (world: World) (event: Event) : World =
         { world with
             Sides = world.Sides @ [ side ] }
     | QuestServed(side, _) -> { world with Serving = side }
+    | WayFound(key, _, _) ->
+        { world with
+            WaysFound = world.WaysFound.Add key }
+    | BeatDue(key, page) -> { world with Due = Some(key, page) }
+    | BeatGiven(key, page) ->
+        { world with
+            Due = None
+            Tellings = (key, page) :: world.Tellings }
     | SideQuestReturning(key, page) -> world |> updateSide key (fun side -> { side with Stage = SideReturning page })
     | SideQuestEnded(key, how, page) ->
         world

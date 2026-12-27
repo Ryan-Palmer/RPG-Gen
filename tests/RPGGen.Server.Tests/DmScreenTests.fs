@@ -198,6 +198,16 @@ let pages =
               Expect.equal (shown false) ([ "interpret" ], [ "resolve" ]) "left out whole"
               let calls, timings = shown true
               Expect.equal (calls.Length, timings.Length) (3, 4) "with spoilers, all of it"
+          }
+
+          test "an act that ended is left out whole without spoilers (#469)" {
+              let ending =
+                  { Fixture.story.Pages.Head with
+                      Events = [ ActEnded(1, 3); ActBegan(2, 3) ] }
+
+              let lines (spoilers: bool) = (DmScreen.ofPage spoilers Evolve.empty ending []).Events.Length
+
+              Expect.equal (lines false, lines true) (0, 2) "no line says that something happened"
           } ]
 
 /// The listener is process-wide: these run one at a time.

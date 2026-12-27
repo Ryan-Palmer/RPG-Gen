@@ -31,7 +31,7 @@ let private stays =
               |> List.filter (fun page -> page.Number > 0 && page.Round.IsNone)
               |> List.map (fun page ->
                   let world = Evolve.ofPages (pages |> List.filter (fun one -> one.Number <= page.Number))
-                  StoryArc.atParty world |> Option.map (fun beat -> beat.Key, world.PartyLocation))
+                  StoryArc.atParty world |> List.tryHead |> Option.map (fun beat -> beat.Key, world.PartyLocation))
 
           let lengths, open' =
               at

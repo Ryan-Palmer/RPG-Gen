@@ -310,6 +310,11 @@ module StoryArc =
         |> Option.map (fun secret -> secret.Clues |> List.filter _.FoundOn.IsSome |> List.length)
         |> Option.defaultValue 0
 
+    /// The cast place among a beat's needs, made or not.
+    let placeNeed (cast: CastEntry list) (beat: Beat) : CastEntry option =
+        beat.Needs
+        |> List.tryPick (fun key -> cast |> List.tryFind (fun entry -> entry.Key = key && entry.Kind = CastPlace))
+
     /// The main arc's beat that the story leans toward (§7): the turning point when it is in reach, else the waiting
     /// node beat with the most found routes (the first of equals). One beat at a time. None outside an act, or with no
     /// arc.
@@ -324,7 +329,10 @@ module StoryArc =
                     beatsOf act.Number arc
                     |> List.filter (fun beat -> not beat.Turn && waiting beat)
                     |> List.indexed
-                    |> List.sortBy (fun (index, beat) -> -(foundRoutes world beat), index)
+                    // One whose lead the party has and that waits at a place (#469) asks nothing more of the story,
+                    // so the story leans on another meanwhile.
+                    |> List.sortBy (fun (index, beat) ->
+                        (beat.Opened.IsSome && (placeNeed arc.Cast beat).IsSome), -(foundRoutes world beat), index)
                     |> List.tryHead
                     |> Option.map snd))
 
@@ -611,7 +619,11 @@ module StoryArc =
                 // Dropped, not refused: the retry often cast them again, and a sequel lost its whole arc for it (#223). A need
                 // or front that names them is then nobody's, and the party is always there.
                 entries, problems
-            elif (known @ entries) |> List.exists (fun entry -> sameName entry.Name name) then
+            // A place and a thing or person may share a name (#469: a thing by a place's name took the place out).
+            elif
+                (known @ entries)
+                |> List.exists (fun entry -> sameName entry.Name name && (entry.Kind = CastPlace) = (kind = CastPlace))
+            then
                 entries, problems
             elif tidy draft.Role = "" then
                 entries, problems @ [ $"{name} has no role" ]
@@ -734,13 +746,21 @@ module StoryArc =
             arc.Cast |> List.tryFind (fun entry -> canAct entry.Kind && sameName entry.Name name))
         |> Option.bind _.Pronouns
 
+    /// The entry of this name; a place before a namesake that is none.
     let keyOfName (cast: CastEntry list) (name: string) =
-        cast |> List.tryFind (fun entry -> sameName entry.Name name) |> Option.map _.Key
+        cast
+        |> List.filter (fun entry -> sameName entry.Name name)
+        |> List.sortBy (fun entry -> entry.Kind <> CastPlace)
+        |> List.tryHead
+        |> Option.map _.Key
 
     /// Cast names into keys, each once. A name not in the cast is dropped (step 1 spike, 17 Dec: 3 of 9 spines named
     /// a place they never cast, and the retry often repeated it), so the list never fails the draft.
     let private needsOf (cast: CastEntry list) (_what: string) (names: string list) : CastKey list * string list =
-        names |> List.choose (keyOfName cast) |> List.distinct, []
+        names
+        |> List.collect (fun name -> cast |> List.filter (fun entry -> sameName entry.Name name) |> List.map _.Key)
+        |> List.distinct,
+        []
 
     let lineProblems (what: string) (limit: int) (text: string) =
         match tidy text with
@@ -1162,6 +1182,214 @@ module StoryArc =
               match tryAct (beat.Act + 1) arc with
               | Some next -> yield ActBegan(next.Number, page)
               | None -> () ]
+
+    // ---------- An event told at its place (#469) ----------
+
+    /// The place of the world that a beat waits at: the first cast place among its needs that is bound.
+    let placeOf (arc: Arc) (beat: Beat) : LocationId option =
+        beat.Needs
+        |> List.tryPick (fun key ->
+            match tryCast key arc |> Option.bind _.Bound with
+            | Some(EntityRef.Location place, _) -> Some place
+            | _ -> None)
+
+    // ---------- The way to an event (#469, docs/design/way-to-event.md) ----------
+
+    /// The places an event may be given: where the story starts, then the cast's places, as many as have answer words.
+    let eventPlaces (start: CastKey) (cast: CastEntry list) : CastEntry list =
+        (cast |> List.filter (fun entry -> entry.Key = start))
+        @ (cast |> List.filter (fun entry -> entry.Kind = CastPlace && entry.Key <> start))
+        |> List.truncate 6
+
+    /// Whether the words name the place (its name without a leading "The").
+    let namesPlace (place: CastEntry) (text: string) =
+        let name =
+            if place.Name.StartsWith("The ", StringComparison.OrdinalIgnoreCase) then
+                place.Name.Substring 4
+            else
+                place.Name
+
+        text.Contains(name, StringComparison.OrdinalIgnoreCase)
+
+    /// The places of act 1's waiting events that are not made yet (#469): the map has them from the start.
+    let unmadePlaces (world: World) : CastEntry list =
+        match world.Arc with
+        | Some arc when arc.Closed.IsNone && (current arc |> Option.exists (fun act -> act.Number = 1)) ->
+            beatsOf 1 arc
+            |> List.filter waiting
+            |> List.choose (placeNeed arc.Cast)
+            |> List.distinctBy _.Key
+            |> List.filter (fun entry -> entry.Bound.IsNone)
+        | _ -> []
+
+    /// The current act's waiting beats in the order they may come: the smaller ones, then the turning point, which
+    /// waits until `nodesForTurn` of the smaller ones have happened, or until none of them is left.
+    let private comingBeats (world: World) (arc: Arc) : Beat list =
+        match current arc with
+        | None -> []
+        | Some act ->
+            let beats = beatsOf act.Number arc
+            let smaller = beats |> List.filter (fun beat -> not beat.Turn)
+            let waitingSmaller = smaller |> List.filter waiting
+            // A lost one counts as told: it can happen no more.
+            let over = smaller.Length - waitingSmaller.Length
+            let turns = beats |> List.filter (fun beat -> beat.Turn && waiting beat)
+
+            if over >= nodesForTurn world || waitingSmaller.IsEmpty then
+                waitingSmaller @ turns
+            else
+                waitingSmaller
+
+    /// The beats that wait where the party stands, in the order they may come. None while a side story is served, or once
+    /// the book is closed.
+    let atParty (world: World) : Beat list =
+        match world.Arc with
+        | Some arc when arc.Closed.IsNone && world.Serving.IsNone && not (closing world) ->
+            comingBeats world arc |> List.filter (fun beat -> placeOf arc beat = Some world.PartyLocation)
+        | _ -> []
+
+    /// The event of the current act that the party can be told of next (#469), with its place: one whose lead it has
+    /// earned and has no way to, then the one the story leans toward, then any other that waits, and the turning point
+    /// when no smaller one waits. Never one at the party's own place, nor one it has been told the way to. `mayName`:
+    /// may the players be given this place's name?
+    let wayToTell (mayName: CastEntry -> bool) (world: World) : (Beat * CastEntry) option =
+        match world.Arc with
+        | Some arc when arc.Closed.IsNone && world.Serving.IsNone && (current arc).IsSome ->
+            let beats = beatsOf (current arc).Value.Number arc
+            let waits = beats |> List.filter waiting |> List.sortBy _.Turn
+            let smaller = waits |> List.filter (fun beat -> not beat.Turn)
+
+            // Told once: two events of an act may wait at one place.
+            let toldOf =
+                beats
+                |> List.filter (fun beat -> world.WaysFound.Contains beat.Key)
+                |> List.choose (placeNeed arc.Cast >> Option.map _.Key)
+
+            (smaller |> List.filter _.Opened.IsSome)
+            @ Option.toList (mainAim world)
+            @ (if smaller.IsEmpty then waits else smaller)
+            |> List.tryPick (fun beat ->
+                match placeNeed arc.Cast beat with
+                | Some own when
+                    not (List.contains own.Key toldOf) && placeOf arc beat <> Some world.PartyLocation && mayName own
+                    ->
+                    Some(beat, own)
+                | _ -> None)
+        | _ -> None
+
+    /// The name the arc gave a beat's place.
+    let private placeName (arc: Arc) (beat: Beat) : string option =
+        beat.Needs
+        |> List.tryPick (fun key ->
+            tryCast key arc |> Option.filter (fun entry -> entry.Kind = CastPlace) |> Option.map _.Name)
+
+    /// Another waiting beat of the act that waits at another place, for this one to point to: a smaller beat before the
+    /// turning point.
+    let nextFrom (world: World) (beat: Beat) : Beat option =
+        match world.Arc with
+        | None -> None
+        | Some arc ->
+            let here = world.Locations.TryFind world.PartyLocation |> Option.map _.Name
+
+            // The act's turning point ends it: the way then leads into the next one, and nothing comes of what the
+            // old one left.
+            let number = current arc |> Option.map _.Number |> Option.defaultValue beat.Act
+
+            beatsOf number arc
+            |> List.sortBy _.Turn
+            |> List.filter (fun other -> other.Key <> beat.Key && waiting other)
+            |> List.tryFind (fun other -> placeName arc other |> Option.exists (fun name -> Some name <> here))
+
+    /// What a page that is given an event records (#469): it has happened.
+    let givenTo (arc: Arc) (page: int) (beat: Beat) : Event list = BeatGiven(beat.Key, page) :: reached arc page beat
+
+    /// A beat of the main arc that waits at a place: a page there is given it, and it happens no other way (#469).
+    let waitsAtPlace (world: World) (beat: Beat) =
+        world.Serving.IsNone && world.Arc |> Option.exists (fun arc -> (placeOf arc beat).IsSome)
+
+    /// The people a beat needs whom a page has named and who live elsewhere: the event waits for them. The dead are not
+    /// waited for (their beat is lost and revised), and nor is one whom no page has named: nobody knows where they are.
+    let awaited (world: World) (pages: Page list) (beat: Beat) : CastEntry list =
+        match world.Arc with
+        | None -> []
+        | Some arc ->
+            beat.Needs
+            |> List.choose (fun key -> tryCast key arc)
+            |> List.filter (fun entry ->
+                match entityOf entry with
+                | Some(Character id) ->
+                    World.tryCharacter id world
+                    |> Option.exists (fun character ->
+                        character.Life <> Dead
+                        && character.Location <> world.PartyLocation
+                        && pages
+                           |> List.exists (fun page ->
+                               page.Narration.Contains(character.Name, StringComparison.OrdinalIgnoreCase)))
+                | _ -> false)
+
+    /// Words of three letters or more, without a plural s, and without those that any sentence has.
+    let private contentWords (text: string) : Set<string> =
+        System.Text.RegularExpressions.Regex.Matches(text.ToLowerInvariant(), "[a-z]+")
+        |> Seq.map _.Value
+        |> Seq.filter (fun word ->
+            word.Length > 2
+            && not (
+                List.contains
+                    word
+                    [ "the"
+                      "and"
+                      "its"
+                      "are"
+                      "his"
+                      "her"
+                      "their"
+                      "they"
+                      "she"
+                      "near"
+                      "into"
+                      "over"
+                      "under"
+                      "above"
+                      "below"
+                      "while"
+                      "through"
+                      "for"
+                      "that"
+                      "this"
+                      "who"
+                      "whose"
+                      "with"
+                      "from"
+                      "one"
+                      "two" ]
+            ))
+        |> Seq.map _.TrimEnd('s')
+        |> Set.ofSeq
+
+    /// Whether a page's beat took up the event it was given (#469); one it did not take up has not happened and waits.
+    /// Read by words alone: of the event's words that neither the place's name nor the page before has, the beat has one
+    /// in five or more. Chosen on 30 pages that readers had judged (docs/design/event-given-once.md).
+    let takenUp (arc: Arc) (beat: Beat) (before: string) (told: string) : bool =
+        let place = placeName arc beat |> Option.defaultValue ""
+        let own = contentWords beat.What - contentWords place - contentWords before
+        own.IsEmpty || 5 * (Set.intersect own (contentWords told)).Count >= own.Count
+
+    /// An earned truth as the writers and the questions read it: a placed beat's lead with the name of its place, which
+    /// few leads say themselves (#469).
+    let withPlace (world: World) (truth: string) : string =
+        world.Arc
+        |> Option.bind (fun arc ->
+            arc.Beats |> List.tryFind (fun beat -> beat.Lead = truth) |> Option.bind (placeName arc))
+        |> Option.filter (fun name -> not (truth.Contains(name, System.StringComparison.OrdinalIgnoreCase)))
+        |> Option.map (fun name -> $"{truth} It points to {name}.")
+        |> Option.defaultValue truth
+
+    /// The beat that the page after `page` may tell: it was found due after that page, still waits, and the party has
+    /// not moved.
+    let dueOn (world: World) (page: int) : Beat option =
+        match world.Due with
+        | Some(key, found) when found = page -> atParty world |> List.tryFind (fun beat -> beat.Key = key)
+        | _ -> None
 
     /// Waiting beats of unended acts that lean on a cast entry who is dead or destroyed (§8, beat lost).
     let lost (world: World) : Beat list =

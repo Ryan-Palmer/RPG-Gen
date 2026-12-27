@@ -285,7 +285,7 @@ let tests =
           }
 
           test "the note names only the jobs that the party was told of" {
-              let note pages = NotebookPrompts.notebookNote (Evolve.ofPages pages) pages false false
+              let note pages = NotebookPrompts.notebookNote (Evolve.ofPages pages) pages false false false
               Expect.isFalse ((note start).Contains owls.Goal) "not yet"
               let after = start @ [ page 1 [ JobTold owls.Key ] "Wend told them." ]
               Expect.stringContains (note after) owls.Goal "told"

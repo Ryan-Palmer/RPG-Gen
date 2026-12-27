@@ -25,6 +25,7 @@ let private writer (answers: Result<NightDraft.Nights, string> list) =
           Spine = fun _ _ -> none ()
           Detail = fun _ _ _ -> none ()
           Routes = fun _ _ _ _ -> none ()
+          Where = fun _ _ _ -> Task.FromResult(Error "no odds")
           Revise = fun _ _ _ -> none ()
           Nights =
             fun afters people prompt _ ->
@@ -155,7 +156,7 @@ let tests =
               for request in
                   [ Slice.resolversState false world ready
                     Slice.stateSlice world ready
-                    NotebookPrompts.notebookNote world ready false false
+                    NotebookPrompts.notebookNote world ready false false false
                     NotebookPrompts.notebookText world
                     ArcPrompts.arcText world.Arc.Value
                     NightPrompts.resolverNote world [] ] do

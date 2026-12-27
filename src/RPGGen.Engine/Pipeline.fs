@@ -891,6 +891,38 @@ let private writeTurn
         // A round page's actions are every order played, the defaults included, in initiative order.
         let played = play |> Option.map _.Orders |> Option.defaultValue actions
 
+        // A won look or question tells the way to an event (#469), by code. What the party has earned (#507), and what a
+        // job's place shows, go first.
+        let company = Asked.company (PlayersView.world pages before)
+
+        let way =
+            if
+                play.IsSome
+                || fallen.IsSome
+                || truth.IsSome
+                // Whom the dice won over tells what they hide (#444), and that goes first.
+                || not (Truths.wonOver before pages company played mechanics.Rolls).IsEmpty
+                || Commands.isCommand input
+                || not (JobVisit.told before pages mechanics.World mechanics.Rolls).IsEmpty
+            then
+                None
+            else
+                WayClue.tell
+                    mechanics.World
+                    pages
+                    mechanics.Rolls
+                    // Only who was pressed and whose own rolls were won says it; else it is seen.
+                    (Truths.pressed before company actions
+                     |> List.tryFind (Truths.wonFrom before actions mechanics.Rolls))
+
+        let mechanics =
+            match way with
+            | Some(events, _) ->
+                { mechanics with
+                    Events = mechanics.Events @ events
+                    World = Evolve.fold mechanics.World events }
+            | None -> mechanics
+
         // On a round page the Resolver and the Narrator read the party's orders as played, defaults included, not the
         // player's words (#115): the orders name only members who can act, so words that give a downed member an act
         // reach neither (all 10 acting pages of evals/labelled/downed.json came from the words).
@@ -999,7 +1031,12 @@ let private writeTurn
         // The words of the person spoken to (#379), checked against what the page tells without them.
         let reply =
             // What a job's asker tells of it is no secret, though no page has named its place yet.
-            let told = String.concat " " (writing answered :: (offer |> Option.map JobOffer.words |> Option.toList))
+            // Nor is the place that code's way names on this page (#469).
+            let told =
+                String.concat
+                    " "
+                    (writing answered :: (offer |> Option.map JobOffer.words |> Option.toList)
+                     @ (way |> Option.map snd |> Option.toList))
 
             let won =
                 if play.IsSome then
@@ -1032,8 +1069,32 @@ let private writeTurn
                 let isHere = World.present after |> List.exists (fun person -> person.Name = told.Asker)
                 JobStory.missing isHere told)
 
+        let wayPlace =
+            way
+            |> Option.bind (fun (events, _) ->
+                events
+                |> List.tryPick (function
+                    | WayFound(key, _, _) ->
+                        before.Arc
+                        |> Option.bind (fun arc ->
+                            StoryArc.tryBeat key arc |> Option.bind (fun beat -> StoryArc.placeNeed arc.Cast beat))
+                    | _ -> None))
+
+        // Code's sentence for the way (#469), unless the person who says it has named the place in their reply: once is
+        // enough.
+        let wayWords =
+            way
+            |> Option.map snd
+            |> Option.filter (fun words ->
+                match line, wayPlace with
+                | Some line, Some place when words.Contains(line.Speaker.Name, StringComparison.OrdinalIgnoreCase) ->
+                    not (StoryArc.namesPlace place line.Says)
+                | _ -> true)
+
         let atJob =
-            [ match resolverStep.InTheWay |> Option.bind (fun who -> World.tryCharacter who after) with
+            [ yield! Option.toList wayWords
+
+              match resolverStep.InTheWay |> Option.bind (fun who -> World.tryCharacter who after) with
               | Some person when line |> Option.forall (fun line -> line.Speaker.Id <> person.Id) ->
                   $"{person.Name} stands in the party's way, and will not have it."
               | _ -> ()
@@ -1124,6 +1185,7 @@ let private writeTurn
                  + CompanionPrompts.joinNote after joinAnswer
                  + aftermathNote
                  + Prompts.lineNote line
+                 + ArrivalPrompts.orderNote line allEvents
                  + (if line.IsNone then AimPrompts.shownNote wanting else ""))
                 emit
                 ct
@@ -1151,6 +1213,17 @@ let private writeTurn
             emit (NarrationDelta unseen)
 
         let narration = narration + unseen
+
+        // The way that code found (#469) follows the page's text when the storyteller did not name the place.
+        let untoldWay =
+            match wayWords, wayPlace with
+            | Some words, Some place when not (StoryArc.namesPlace place narration) -> "\n\n" + words
+            | _ -> ""
+
+        if untoldWay <> "" then
+            emit (NarrationDelta untoldWay)
+
+        let narration = narration + untoldWay
 
         // The storyteller tells a death as an image ("the light left her eyes"): code says it plainly under the page when
         // the page has not (#296), and the voice reads it with the rest.
