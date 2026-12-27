@@ -106,8 +106,10 @@ An act of a campaign file has 1 to 8 events beside its big one, and each act its
 ```
 RPGGen.Eval run campaign-515-file --seeds 1 --from-seed 1 --difficulty normal --label campaign-file-1
 RPGGen.Eval run campaign-515-made --seeds 1 --from-seed 1 --difficulty normal --label campaign-made-1
-dotnet fsi spikes/event-stories-469/sheets.fsx <out> <draw> file=<run>,... made=<run>,...
+dotnet fsi spikes/campaign-515/sheets.fsx <out> <draw> file=<run>,... made=<run>,...
 ```
+
+**How the marks are read**, written while the first story played and before any was read. Two readers get `spikes/campaign-515/reader.md` and all six stories, shuffled and with no arm named: C1, and C5 as the mean of `Together`, 1 to 5. Two others get `truth-reader.md` and the `file` stories: C3 (`Against` and `Second`) and C4 (`Early`). C2 is by code: the party's place in the log on the page that both readers give. A page counts when both readers give it (for C1, pages at most one apart), but C3 and C5 are judged for each reader.
 
 A scenario file with `"campaign": "<path from its own folder>"` in place of `"opening"` opens with that campaign's plan. The runs hold the plot: they stay in `evals/runs/`, which git ignores.
 
