@@ -1,6 +1,6 @@
 // Events that have places (#469, docs/design/event-place.md): plans only, no page. Arm T is today's plan, arm F the plan
-// with a place chosen for every event and a clue laid at an earlier place, arm J places written first. Needs Gemma.
-// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/event-place-469/plans.fsx <T|F|J> <set> <from> <to> <out.jsonl>
+// with a place chosen for every event and a clue laid at an earlier place, arm J places written first, arm K the ending given a last place of its own. Needs Gemma.
+// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/event-place-469/plans.fsx <T|F|J|K> <set> <from> <to> <out.jsonl>
 // <set>: `tune` (spikes/act-journey/play-worlds.json) or `run` (the reserve worlds of act-journey/shut, in draw order;
 // the first 8 were round 1's).
 #load "../refs.fsx"
@@ -29,6 +29,7 @@ let private read (file: string) =
 let private worlds (set: string) =
     match set with
     | "tune" -> read "play-worlds.json"
+    | "new" -> read (Path.Combine("..", "event-place-469", "worlds-k.json"))
     | _ ->
         let all = read (Path.Combine("shut", "worlds.json")) |> Map.ofList
 
@@ -340,7 +341,7 @@ let private fieldWriter (engine: Engine) (startName: string) (held: Held) (write
 // ---------- Places first (arm J) ----------
 
 /// Act 1's call writes `count` places after the start, in the order they are walked, before its events.
-let private waySchema (nodes: int) (count: int) =
+let private waySchema (nodes: int) (count: int) (ownEnd: bool) =
     let root = parse (Schema.arcDetail nodes)
 
     let places =
@@ -348,6 +349,11 @@ let private waySchema (nodes: int) (count: int) =
             $"""{{"type":"array","minItems":{count},"maxItems":{count},"items":{{"type":"object","properties":{{"Name":{{"type":"string"}},"What":{{"type":"string"}},"Lives":{{"type":"string"}},"Safety":{{"type":"string","enum":["Safe","Dangerous"]}},"Hub":{{"type":"string","enum":["Hub","NotHub"]}}}},"required":["Name","What","Lives","Safety","Hub"],"additionalProperties":false}}}}"""
 
     root |> putBefore "Cast" "Places" places
+
+    // Arm K: the place where the act ends is a field of its own.
+    if ownEnd then
+        root |> putBefore "Cast" "EndPlace" (places["items"].DeepClone())
+
     root.ToJsonString()
 
 let private wayAsk (startName: string) (count: int) (turn: string) (last: (string * string) option) =
@@ -384,7 +390,25 @@ type private Way =
 let private sameName (one: string) (other: string) =
     String.Equals(bare (one.Trim()), bare (other.Trim()), StringComparison.OrdinalIgnoreCase)
 
-let private journeyWriter (engine: Engine) (startName: string) (way: Way) (writer: ArcStep.ArcWriter) =
+/// Arm K: the act's ending event is given as text already written, and has a last place of its own.
+let private endAsk (startName: string) (turn: string) (last: (string * string) option) =
+    String.concat
+        "\n"
+        [ yield ""
+          yield ""
+          yield $"THE WAY OF THIS ACT: the party walks from {startName} to further places, in order."
+          yield $"The act ends with this event, already written: {turn}"
+
+          match last with
+          | Some(name, role) ->
+              yield $"The last place of the way is {name}: {role}. First write Places: the two places the way goes through before it, in order."
+          | None ->
+              yield "First write Places: the two places the way goes through first, in order. Then EndPlace: the last place of the way, where that event happens."
+
+          yield "For each: Name, What (what is there, one line), Lives (who lives or works there, or nobody), Safety, Hub. A place is somewhere a person can walk to and stand in, near enough to walk to. No place is the start or another place again."
+          yield $"Then the beats, one at each place, in this order: beat 1 at {startName}, beat 2 at the first place, beat 3 at the second. Each beat's What happens at its place, draws on what is there and who lives there, and points the party on to the next place." ]
+
+let private journeyWriter (engine: Engine) (arm: string) (startName: string) (way: Way) (writer: ArcStep.ArcWriter) =
     let spine (prompt: string) (ct: CancellationToken) =
         task {
             let! result = writer.Spine prompt ct
@@ -410,12 +434,20 @@ let private journeyWriter (engine: Engine) (startName: string) (way: Way) (write
 
     let detail (nodes: int) (prompt: string) (ct: CancellationToken) =
         task {
-            let count = if way.Last.IsSome then 1 else 2
-            let request = prompt + wayAsk startName count way.Turn way.Last
+            let ownEnd = arm = "K" && way.Last.IsNone
+            let count = if arm = "J" && way.Last.IsSome then 1 else 2
+
+            let request =
+                prompt
+                + match arm with
+                  | "K" -> endAsk startName way.Turn way.Last
+                  | _ -> wayAsk startName count way.Turn way.Last
             let taken = startName :: (way.Last |> Option.map fst |> Option.toList)
 
             let names (root: JsonObject) =
-                [ for place in root["Places"].AsArray() -> (text place["Name"]).Trim() ]
+                [ for place in root["Places"].AsArray() -> (text place["Name"]).Trim()
+                  if ownEnd then
+                      yield (text root["EndPlace"].["Name"]).Trim() ]
 
             let repeated (root: JsonObject) =
                 let all = taken @ names root
@@ -423,13 +455,13 @@ let private journeyWriter (engine: Engine) (startName: string) (way: Way) (write
 
             let! written =
                 task {
-                    match! ask engine "detail" (waySchema nodes count) request ct with
+                    match! ask engine "detail" (waySchema nodes count ownEnd) request ct with
                     | Ok first when repeated first ->
                         return!
                             ask
                                 engine
                                 "detail"
-                                (waySchema nodes count)
+                                (waySchema nodes count ownEnd)
                                 (request + "\n\nThe places must all differ from each other and from the start. Write again.")
                                 ct
                     | first -> return first
@@ -440,6 +472,10 @@ let private journeyWriter (engine: Engine) (startName: string) (way: Way) (write
             | Ok root ->
                 let added = names root
                 way.Places <- startName :: added @ (way.Last |> Option.map fst |> Option.toList)
+
+                if ownEnd then
+                    root["Places"].AsArray().Add(root["EndPlace"].DeepClone())
+                    root.Remove "EndPlace" |> ignore
 
                 for place in root["Places"].AsArray() do
                     let what, lives, name = text place["What"], text place["Lives"], text place["Name"]
@@ -504,7 +540,8 @@ let private plan (engine: Engine) (arm: string) (id: string) (spec: Setup.Openin
             let armed =
                 match arm with
                 | "F" -> fieldWriter engine startName held today
-                | "J" -> journeyWriter engine startName way today
+                | "J"
+                | "K" -> journeyWriter engine arm startName way today
                 | _ -> today
 
             { armed with
@@ -558,7 +595,12 @@ let private plan (engine: Engine) (arm: string) (id: string) (spec: Setup.Openin
                    Turn = beat.Turn
                    What = beat.What
                    Lead = beat.Lead
-                   Place = placeOfBeat arc beat
+                   // Arm K: code gives act 1's ending the last place of the way.
+                   Place =
+                    if arm = "K" && beat.Turn && beat.Act = 1 then
+                        List.tryLast way.Places
+                    else
+                        placeOfBeat arc beat
                    Routes =
                     [ for route in beat.Routes ->
                           {| Via = route.Via |> Option.map castName |> Option.defaultValue "anywhere"

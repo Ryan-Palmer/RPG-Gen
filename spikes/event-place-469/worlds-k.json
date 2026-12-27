@@ -1,0 +1,198 @@
+[
+ {
+  "Id": "k1",
+  "Title": "The Long Grass Road",
+  "Genre": "Epic steppe fantasy",
+  "Tone": "Sweeping and hopeful, with a sense of big skies and old debts.",
+  "Magic": "Riders can call on the wind if they give it a true name from their family, and each name can only be spent once.",
+  "Limits": "There are no dragons and no teleporting, so every journey has to be ridden or walked.",
+  "StartName": "Tarrow's Well",
+  "StartDescription": "A stone well and a ring of felt tents on an open plain that runs to the horizon in every direction. Cart tracks lead off toward the river fords, the red hills and the winter pastures.",
+  "Weather": "Bright, cold and very windy",
+  "Hour": 7,
+  "Party": [
+   {
+    "Name": "Sarnai Volk",
+    "Pronouns": "She",
+    "Class": "ranger",
+    "Concept": "A horse scout who lost her clan's lead mare to raiders and has sworn not to ride home without it."
+   },
+   {
+    "Name": "Brannoc Hale",
+    "Pronouns": "He",
+    "Class": "bard",
+    "Concept": "A foreign mapmaker who sings for his supper and keeps getting the names of places wrong."
+   }
+  ],
+  "Premise": "The wells across the steppe are going dry one after another, always from the east, and the clans are starting to blame each other.",
+  "MainQuest": "Ride east and find out what is drinking the wells."
+ },
+ {
+  "Id": "k2",
+  "Title": "Deck Nine",
+  "Genre": "Science fantasy on a generation ship",
+  "Tone": "Tense, claustrophobic and curious.",
+  "Magic": "What people call spells are old ship commands spoken in the right voice, and the ship sometimes refuses.",
+  "Limits": "Nobody can leave the ship, and nothing outside the hull can be survived.",
+  "StartName": "The Seed Vault Hatch",
+  "StartDescription": "A round steel door at the end of a dim corridor, rimmed with frost and old paint warnings. Pipes tick overhead and only one lamp in three still works.",
+  "Weather": "Cold recycled air and a low engine hum",
+  "Hour": 2,
+  "Party": [
+   {
+    "Name": "Idris Quell",
+    "Pronouns": "He",
+    "Class": "artificer",
+    "Concept": "A pipe fitter who talks to the machines and is worried that one has started answering."
+   },
+   {
+    "Name": "Mab Tenpenny",
+    "Pronouns": "She",
+    "Class": "fighter",
+    "Concept": "A former deck warden who broke her own curfew to look for her missing brother."
+   }
+  ],
+  "Premise": "The lights on the lower decks are being switched off one section at a time, and the officers say it was always planned.",
+  "MainQuest": "Reach the bridge and learn who is giving the ship its orders."
+ },
+ {
+  "Id": "k3",
+  "Title": "Dinner at Larchmont",
+  "Genre": "Gothic country house murder",
+  "Tone": "Elegant, catty and quietly frightening.",
+  "Magic": "Ghosts can be questioned by candlelight, but they only answer yes or no and some of them lie.",
+  "Limits": "No monsters and no fireballs; the danger comes from people.",
+  "StartName": "The Front Hall",
+  "StartDescription": "A tall hall with a black and white floor, a cold fireplace and a staircase that splits in two. The road outside is under floodwater, so the guests are staying the night.",
+  "Weather": "Heavy rain and thunder",
+  "Hour": 20,
+  "Party": [
+   {
+    "Name": "Cecily Marchbanks",
+    "Pronouns": "She",
+    "Class": "warlock",
+    "Concept": "A hired companion to a rich widow, who made a private bargain with something in the mirror."
+   },
+   {
+    "Name": "Dr. Augustin Peake",
+    "Pronouns": "He",
+    "Class": "wizard",
+    "Concept": "A fussy scholar of the occult who was invited by a letter the host swears he never sent."
+   }
+  ],
+  "Premise": "The host is found dead before the soup is cleared, and every guest had a reason to want it.",
+  "MainQuest": "Name the killer before the flood goes down and everyone leaves."
+ },
+ {
+  "Id": "k4",
+  "Title": "moss and the lost moon",
+  "Genre": "Fairytale for kids",
+  "Tone": "gentle, funny and a bit magical",
+  "Magic": "animals can talk and songs can make things grow",
+  "Limits": "nothing too scary and nobody gets killed",
+  "StartName": "The Big Stump",
+  "StartDescription": "an enormous old tree stump in a forest, with a little door in it and mushrooms all round for chairs.",
+  "Weather": "warm and still, fireflies out",
+  "Hour": 21,
+  "Party": [
+   {
+    "Name": "Moss",
+    "Pronouns": "She",
+    "Class": "druid",
+    "Concept": "a small girl with twigs in her hair who is best friends with a toad."
+   },
+   {
+    "Name": "Sir Buttons",
+    "Pronouns": "He",
+    "Class": "paladin",
+    "Concept": "a very brave hedgehog knight with a thimble for a helmet."
+   }
+  ],
+  "Premise": "the moon didn't come up tonight and the night animals don't know what to do",
+  "MainQuest": "find the moon and put it back"
+ },
+ {
+  "Id": "k5",
+  "Title": "Brasswater",
+  "Genre": "Weird western",
+  "Tone": "Dry, dusty and hard-bitten, with flashes of black humour.",
+  "Magic": "Hexes are loaded into bullets and playing cards, and a botched one burns the hand that holds it.",
+  "Limits": "No elves, dwarves or other fantasy peoples, only humans and the things in the desert.",
+  "StartName": "Brasswater Depot",
+  "StartDescription": "A sun-bleached rail stop with a water tower, a telegraph shack and one saloon. The line runs off both ways across the salt flats toward mining camps and mesas.",
+  "Weather": "Scorching and dead calm",
+  "Hour": 12,
+  "Party": [
+   {
+    "Name": "Josephine Crane",
+    "Pronouns": "She",
+    "Class": "sorcerer",
+    "Concept": "A card sharp whose luck turned real after a lightning strike and who doesn't trust it."
+   },
+   {
+    "Name": "Elias Boone",
+    "Pronouns": "He",
+    "Class": "barbarian",
+    "Concept": "A retired prize fighter trying very hard to keep his temper and pay off a farm."
+   }
+  ],
+  "Premise": "The noon train arrived on time with every seat empty and the passengers' luggage still warm.",
+  "MainQuest": null
+ },
+ {
+  "Id": "k6",
+  "Title": "The Ninth Bell",
+  "Genre": "Dungeon prison break",
+  "Tone": "Grim, urgent and stubborn, with loyalty as the only warm thing.",
+  "Magic": "Magic needs a focus, and the guards took everyone's, so anything improvised is weak and unpredictable.",
+  "Limits": "Nobody can fly or walk through walls, and the dead stay dead.",
+  "StartName": "Cell Row C",
+  "StartDescription": "A damp row of iron cells cut into the rock far below a fortress. A single torch burns by the stair door, and water drips into a drain that is just too narrow for a person.",
+  "Weather": "Chill, wet air underground",
+  "Hour": 23,
+  "Party": [
+   {
+    "Name": "Hobb Mallory",
+    "Pronouns": "He",
+    "Class": "monk",
+    "Concept": "A quiet prisoner who has counted every guard's footstep for three years."
+   },
+   {
+    "Name": "Ysolde Fane",
+    "Pronouns": "She",
+    "Class": "bard",
+    "Concept": "A forger jailed last week who can copy any voice or signature and talks far too much."
+   }
+  ],
+  "Premise": "At the ninth bell tomorrow every prisoner on the row is to be moved somewhere nobody has ever come back from.",
+  "MainQuest": "Get out of the fortress before the ninth bell."
+ },
+ {
+  "Id": "k7",
+  "Title": "Skerries of the Sky",
+  "Genre": "Airship adventure",
+  "Tone": "Swashbuckling, bright and reckless.",
+  "Magic": "Floating stones keep islands and ships aloft, and a few people can sing them higher or lower.",
+  "Limits": "There is no ground below the clouds that anyone has returned from, and no guns, only blades and crossbows.",
+  "StartName": "Gull's Perch",
+  "StartDescription": "A rickety mooring town clinging to the underside of a small floating island. Rope bridges swing between the piers, and dozens of other islands drift in the distance.",
+  "Weather": "Clear blue with fast white clouds",
+  "Hour": 10,
+  "Party": [
+   {
+    "Name": "Captain Rook Amsel",
+    "Pronouns": "They",
+    "Class": "rogue",
+    "Concept": "A smuggler who owns a leaky skiff, three debts and half of a treasure chart."
+   },
+   {
+    "Name": "Tilda Brightwater",
+    "Pronouns": "She",
+    "Class": "cleric",
+    "Concept": "A novice of the storm temple who ran away to see every island before taking her vows."
+   }
+  ],
+  "Premise": null,
+  "MainQuest": null
+ }
+]
