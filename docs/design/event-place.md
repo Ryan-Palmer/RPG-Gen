@@ -193,6 +193,9 @@ table) it was the main cause of the failure (`act-journey.md` section 7), so it 
 **K5's brief is tried first** on round 2's 14 plans (I found 4 of J's 7 told early and none of today's). It counts only if each
 reader finds at least 3 of those 4 and at most 1 of today's 7.
 
+**The trial passed (no GPU):** both readers found 5 of J's 7 told early (my 4 and n46) and 1 of today's 7 (n47). So round
+2's "4, and none of today's" below was my own count; the readers' is 5 and 1.
+
 **GPU:** the 6.5 minutes left and 8 more.
 
 ## Result of round 3 (27 December): arm K fails four of its marks
@@ -205,12 +208,24 @@ reader finds at least 3 of those 4 and at most 1 of today's 7.
 | K1 | fit, both readers | 22 of 30 | 20 of 27 | 24 of 30 | fails |
 | K2 | fit and both say AWAY, act 1 | 9 | 3 | at least 6 | passes |
 | K3 | one story, each reader | 5 and 4 of 7 | 6 and 6 of 7 | at least today's less 1 | fails |
+| K4 | seconds for act 1's call, median | 3.0 | 2.3 | reported | |
 | K5 | ending told early, each reader | 2 of 7 | 1 of 7 | 0 of 7 | fails |
 | K6 | the ending fits its last place, both | 5 of 7 | | at least 6 | fails |
 
 - **The dealt events did worst:** 16 of 21 fit (today 12 of 12; round 2's J 19 of 21). The model is not held to the places:
   in k7 each event is written for the place after its own, and in k5 one happens at a rail junction that is on no list.
   Code gives an event its place by its number, so nothing checks it.
+- **What the schema held:** only the end place was a field. Which event lies at which place was a sentence, and the faults
+  are in that part (k7's events are moved by one; k6's third event names the end place). The shape held by the schema
+  throughout is still untried.
+- **What moved:** the ending fits its last place in 5 of 7 (in round 2 the question asked afterwards gave the last place in
+  1 of 7). Told early is 2 of 7 against J's 5. Different worlds, so direction only. Today's plans are 1 of 7 on both sets,
+  so they miss the 0 bar too.
+- **K6 by the readers:** k1 and k3 fit and are AWAY, k5 and k7 are PART, k2 UNCLEAR. The misses are k4 (the readers say
+  START: the spine's sentence says "from the stump") and k6 (OPEN). The spine's sentence causes those, not the act's call.
+- **K3** fails on one reader by one plan; k2 was NO in both arms.
+- **K1 against J's 26:** not comparable. Today's own fit was 27 of 29, 26 of 33 and 20 of 27 on the three world sets.
+- **The map again:** an unnamed place's way is hidden too, so no journey to the next place is offered until a page names it.
 - **Told early:** k4 and k7, the same two for both readers. In k7 the third event is the ending, word for word.
 - **Not a paired test of the change:** J and K ran on different worlds, so these numbers cannot say whether the new shape or
   the new worlds made it worse. J on these 7 worlds would (about 3 GPU minutes; not run).
