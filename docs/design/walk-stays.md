@@ -1,6 +1,6 @@
 # The page has them there, the log does not (#552)
 
-27 December. Found by the second bug hunt (`bug-hunt-2-27dec.md`).
+27 December. Found by the second bug hunt (`bug-hunt-2-27dec.md`). **Result: the cause is known, one question was measured, and it missed its harm mark (7 wrong moves, 3 allowed). Nothing is in play. The code is at `b8cb58e77`.**
 
 ## 1. The cause, page by page
 
@@ -84,3 +84,36 @@ All at 0.8. The last asked only the 226 items that name the place, since those t
 - **What is left wrong** is a walk that ends just short of the place ("as they approach the landing, they spot two figures by the pier"), and one hero at a thing beside them that the map counts as a place ("The Crate"). Neither takes the party somewhere it is not going, but both count as harm.
 
 **Frozen for the gate:** the wording of the last round, 0.98 for "both there" in both orders (30 of 36 there, 8 of 163 not there), and one more rule in code: no question when a living hero has no act on the page, since then one goes alone (`*-alone.txt`; found on the tuning set). The marks of section 5 stay. On the tuning set's rate about 4 of the gate's 141 would be moved, so mark 1 can well be missed.
+
+## 7. The gate: mark 1 missed, so it does not land
+
+Run `20261227-201712-552-gate`, 175 items, once. The gate is spent. All runs together: 5.6 GPU minutes of 6.
+
+| | Needed | Came out | |
+|---|---|---|---|
+| 1. Not there, moved | at most 3 of 141 | **7** | **missed** |
+| 2. There, moved | at least 11 of 18 | 13 | met |
+| 3. Time, p95 | at most 1 s | 0.29 s | met |
+
+Of the 16 unsure ones 3 were moved. No limit helps: at 0.98 the seven stand at 0.99 to 1.00.
+
+**The seven, read afterwards by me:**
+
+| | Items |
+|---|---|
+| The walk ends in sight of the place, and it is where they are going | g15, g69 |
+| Next to it, not in it: at the edge of the canal, at the mouth of the stairs, by the stall | g96, g82, g33 |
+| They have not set out | g46 |
+| Both heroes lie down, and slide off the steps. Play would not have asked (section 3), the set did | g45 |
+
+So in play it would be 6, still twice what is allowed. By the same reading only g46 puts them somewhere they are not close to. That is a softer view found after the answers, and it does not change the mark.
+
+**Nor would it have mended all of the ticket.** Of the 13 pages of section 1 it moves 5: quarry 9, wall 2, wall 7, `511-stories2` compass 4 and `hunt-typed-3` compass 18. Act2 27 stands at 0.93. The three whose line names only a person were not among the tuning items. Such lines did badly: 63 of the tuning set were rightly left alone, but the one true arrival was missed there, and 2 of 3 on the gate. The four that lie two steps away are not asked at all, since the map does not count them as near (`Road.isNear`).
+
+## 8. What this leaves
+
+- **Known now:** the storyteller forgets the op. It is not refused and not lost. Naming the heroes in a question about "the whole party" matters a good deal (11 of 37 to 32 of 37, with the wider words).
+- **Still true:** the map's button moves them for sure.
+- **Not tried, my advice for a next step:** let the storyteller itself say where the page ends, as a closed field in its answer that it must fill in: here, on the way, or one of the places near by. Today a move is an op that it may leave out, and a missing op looks the same as "they stay". `on-the-way-cause.md` weighed a choice on a move that is already written; this one is asked when none is. It changes the schema, so both cassettes, and it can shift other answers (#137). It needs its own marks, a new set (both sets here are read), and more than 6 GPU minutes.
+
+**Repeat it:** build `b8cb58e77`, then `RPGGen.Eval arrivals [--set gate] [--named]`. `spikes/walk-stays-552/`: `list.fsx` (the 47 pages), `trigger.fsx` (how often it would be asked), `sets.fsx`, `alone.fsx`.

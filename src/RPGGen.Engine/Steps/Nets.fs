@@ -110,6 +110,8 @@ let all: Net list =
       net "ruling" (count "rulingasked") (seconds "rulingcheck") (count "rulingused") None
       // What a hero's won act gives in a fight (#398).
       net "edge" (count "edgeasked") (seconds "edgecheck") (count "edgeused") None
+      // Whether an act that does nothing to the foe gets the hero out of the way (#547): it fires when it does.
+      net "clear" (count "clearasked") (seconds "clearcheck") (count "clearused") None
       // What a hero has from a won try that the dice gave nothing (#400): it fires when code writes the line.
       net "wonTry" (count "wontryasked") (seconds "gaincheck") (count "wontrytold") None
       // Whether robbers want the money in a fight (#399), asked in two orders.
@@ -177,8 +179,6 @@ let all: Net list =
       net "partyMove" None (secondsOf "movecheck" [ "movecheck"; "newplace" ]) None (elsewhere "movemade")
       // The map's button for a place near by (#435): code made the move that the answer left out.
       acts "press" None None (kept "pressmoved")
-      // The beat has the party at a place that the player's words lead to, and the answer has no move (#552).
-      acts "reach" (count "reachasked") (seconds "reachcheck") (kept "reachmoved")
       // A companion's own moves and attitudes, held for them (#224); "companionstayed": of those, the ones nobody
       // parted by.
       net

@@ -200,6 +200,20 @@ let edgeQuestion (intent: string) (actor: string) (rolled: string) (foe: string)
     let lines, words = rulingLines order
     $"Action: {intent}\n{actor} rolls {rolled} for their own part. If {actor} succeeds, what does that do to {foe}?\n{lines}\nAnswer with one word: {words}."
 
+/// Whether a hero's act gets them out of the way (#547, docs/design/dodged-and-hit.md): asked before the dice, of a
+/// bodily act that does nothing to the foe.
+let clearRule =
+    "You help run a D&D 5e storybook game. In a fight, a hero does something other than strike, and a roll decides whether it works. You read one action and say whether the hero's success is that they are harder to hit. The action may also tell what a companion does: judge only the named hero's part."
+
+let clearOptions (actor: string) =
+    [ "CLEAR", $"{actor} dodges a blow, backs away or runs from the enemy, gets out of its reach or gets behind cover"
+      "OTHER",
+      $"{actor} gets up, finds their footing, goes to a friend, a thing or a better place to strike from, also strikes or takes something, or does something else" ]
+
+let clearQuestion (intent: string) (actor: string) (rolled: string) (order: (string * string) list) =
+    let lines, words = rulingLines order
+    $"Action: {intent}\n{actor} rolls {rolled} for their own part. If {actor} succeeds, is {actor} harder to hit?\n{lines}\nAnswer with one word: {words}."
+
 /// What a hero has from a won act that did nothing to a foe (#400, docs/design/won-tries.md): a digit for each gain that
 /// the state allows (`WonTries.offered`), then OTHER.
 let gainRule =
@@ -437,28 +451,6 @@ let whereQuestion (here: string) (input: string) (beat: string) (question: Party
           // #188 change 2: at compass-shore s1 p1 it entered a place the party was still walking toward (section 10).
           yield
               $"Choose a place only if what happened says the party got there. If it is still on its way, choose {PartyMove.somewhereNew}."
-          yield! order |> List.map (fun word -> $"{word}: {options[word]}")
-          yield answerLine order ]
-    )
-
-/// Has the whole party come to `place` when this ends (#552)? Asked of an answer with no move, for a place that the player's
-/// words name or lead to. Doubt is a no: they stay where they were.
-let reachedRule =
-    "You help run a D&D storybook game. The party always moves together. You say where a scene ends. The party has come to a place when it is in it, at its edge or at its door by then, even if somebody stumbled on the way or finds nothing there. It has not when it is still going toward the place or drawing near it, only looks at it or speaks of it, could not get there, or when one member went alone."
-
-let reachedQuestion (party: string) (here: string) (place: string) (input: string) (beat: string) (order: string list) =
-    let options =
-        Map
-            [ PartyMove.allThere, $"{party} have come to {place}: in it, at its edge or at its door"
-              PartyMove.someThere, $"only one of them has gone to {place}, or looks into it; the other is busy with something else"
-              PartyMove.onTheWay, $"they are still going toward {place}, or drawing near it"
-              PartyMove.notThere, $"they are still at {here}, or somewhere else" ]
-
-    String.Join(
-        "\n",
-        [ yield $"The party is {party}."
-          yield! moveLines here input beat
-          yield "Where are they when this ends?"
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield answerLine order ]
     )

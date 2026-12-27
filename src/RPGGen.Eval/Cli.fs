@@ -151,18 +151,6 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
 
         StrikeSet.setName (text "--set")
         |> Result.map (fun set -> fun () -> Context.wait (StrikesCommand.run set (count "--repeats" 3) label))
-    | [ "arrivals" ], [] ->
-        // Has the party come to the place that the words lead to, when the answer has no move (#552)? `--check`: no model.
-        match text "--set" with
-        | None -> Ok "tune"
-        | Some "gate" -> Ok "gate"
-        | Some other -> Error $"unknown arrivals set '{other}' (use gate, or no --set for the tuning set)"
-        |> Result.map (fun set ->
-            if has "--check" then
-                fun () -> ArrivalsCommand.check set
-            else
-                let label = text "--label" |> Option.defaultValue "arrivals"
-                fun () -> Context.wait (ArrivalsCommand.run set (has "--named") (count "--repeats" 1) label))
     | [ "fists" ], [] ->
         // The fist sets through the fist question, and played (#543): `--check` the set's lines (no model).
         FistSet.setName (text "--set")
@@ -236,6 +224,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let words = has "--words"
         let repeats = count "--repeats" 3
         Ok(fun () -> Context.wait (RulingsCommand.run setFile words repeats label))
+    | [ "dodges" ], [] ->
+        // Whether a won act gets its hero out of the way (#547): `--check` the set's own checks (no model).
+        DodgeSet.setName (text "--set")
+        |> Result.map (fun set ->
+            let label = text "--label" |> Option.defaultValue "dodges"
+            fun () -> Context.wait (DodgesCommand.run set (has "--check") (count "--repeats" 3) label))
     | [ "edges" ], [] ->
         // What a won act in a fight gives (#398): `--check` the set's own checks (no model).
         match text "--set" with
