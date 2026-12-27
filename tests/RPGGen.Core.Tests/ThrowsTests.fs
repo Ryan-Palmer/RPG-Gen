@@ -65,7 +65,8 @@ let private play rolls (current: World) orders =
     let streams id = Rng.fixedRolls (if id = miraId then rolls else [])
     Round.round streams Set.empty current (orders @ [ guards bramId; guards banditId ])
 
-let private holder (current: World) = current.Items[daggerId].Holder
+let private holderOf (current: World) id = current.Items[id].Holder
+let private holder (current: World) = holderOf current daggerId
 let private ready (current: World) = current.Characters[miraId].Equipped
 
 let private struckName (outcome: RoundOutcome) =
@@ -385,4 +386,91 @@ let guard =
           test "other things are none of its business" {
               Expect.equal (judged fight (toward "bandit")) "kept" "a dagger in hand"
               Expect.equal (judged afterThrow.Value (TransferItem(sword.Id, Destination "bram"))) "kept" "a sword"
+          } ]
+
+[<Tests>]
+let calm =
+    let toGround = TransferItem(sword.Id, Destination "here")
+
+    /// A page with no fight on: the hero's order, then the Resolver's ops.
+    let page current intent ops =
+        let applied = Decide.applyInOrder (ctx [ 4 ]) current ops
+        Expect.isEmpty applied.Rejected "the ops are taken"
+
+        let orders = [ order miraId intent (Impossible "nobody is there") ]
+        let events = Throws.marked current orders applied.Events
+        let after = Evolve.fold current events
+        Expect.isEmpty (Invariants.check current after) "the state is sound"
+        after
+
+    let throws = "Mira hurls her shortsword at the thing in the dark"
+    let next current = Evolve.fold current (Throws.returned current)
+
+    testList
+        "a weapon thrown with no fight on (#554)"
+        [ test "it lies there on that page, and is in hand and ready on the next" {
+              let after = page world throws [ toGround ]
+              Expect.equal (holderOf after sword.Id) (InLocation here) "on the ground"
+              Expect.isFalse ((ready after).Contains sword.Id) "out of hand"
+
+              let later = next after
+              Expect.equal (holderOf later sword.Id) (HeldBy miraId) "in hand"
+              Expect.equal (ready later) (ready world) "ready"
+              Expect.isEmpty later.Lying "nothing is left to give back"
+              Expect.isEmpty (Throws.returned later) "once"
+          }
+
+          test "also when the party goes on after the throw, or a fight begins" {
+              let stair =
+                  LocationCreated
+                      { world.Locations[here] with
+                          Id = LocationId "stair-below"
+                          Exits = [] }
+
+              let left =
+                  Evolve.fold
+                      (page world throws [ toGround ])
+                      [ stair; PartyMoved(LocationId "stair-below", world.Party) ]
+
+              Expect.equal (holderOf (next left) sword.Id) (HeldBy miraId) "taken along"
+
+              let fight =
+                  FightBegan
+                      { Round = 1
+                        Order = []
+                        Timers = []
+                        StartedOnPage = 3
+                        Fled = None
+                        Edges = None }
+
+              let orders = [ order miraId throws (Impossible "nobody is there") ]
+
+              let moved =
+                  [ fight; Unequipped(miraId, sword.Id); ItemTransferred(sword.Id, InLocation here) ]
+                  |> Throws.marked world orders
+
+              Expect.equal (ready (next (Evolve.fold world moved))) (ready world) "as the next round begins"
+          }
+
+          test "a gift, and a thing thrown away, laid down or given up, stay gone" {
+              let stays intent ops =
+                  let after = page world intent ops
+                  Expect.isEmpty (Throws.returned after) intent
+
+              stays "Mira throws her shortsword at Bram's hands" [ TransferItem(sword.Id, Destination "bram") ]
+
+              for intent in
+                  [ "Mira throws her shortsword into the sea"
+                    "Mira tosses her shortsword away"
+                    "Mira tosses the shortsword back up the stairs to the robber"
+                    "Mira throws her shortsword at the guard's feet"
+                    "Mira hurls her shortsword at the ground"
+                    "Mira lays her shortsword on the altar"
+                    "Mira looks about her" ] do
+                  stays intent [ toGround ]
+          }
+
+          test "a throw that the Resolver does not write leaves it in hand, with no mark" {
+              let after = page world throws []
+              Expect.equal after world "nothing changed"
           } ]

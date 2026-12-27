@@ -355,7 +355,10 @@ let evolve (world: World) (event: Event) : World =
         let lying =
             match world.Combat, holder, world.Items.TryFind id with
             | Some _, InLocation _, Some({ Holder = HeldBy owner } as item) when
-                item.Kind.IsWeapon && List.contains owner world.Party
+                item.Kind.IsWeapon
+                && List.contains owner world.Party
+                // Marked as thrown already (#554).
+                && not (world.Lying.ContainsKey id)
                 ->
                 let wasReady = world.Characters.TryFind owner |> Option.exists _.Equipped.Contains(id)
 
@@ -366,7 +369,7 @@ let evolve (world: World) (event: Event) : World =
                       IsThrown = false }
                 )
             // Moved about on the ground, it is still theirs.
-            | Some _, InLocation _, _ -> world.Lying
+            | _, InLocation _, _ -> world.Lying
             | _ -> world.Lying.Remove id
 
         { world with Lying = lying } |> updateItem id (fun item -> { item with Holder = holder })
@@ -637,8 +640,18 @@ let evolve (world: World) (event: Event) : World =
         | None -> world
     | MercyBegan -> { world with Mercy = true }
     | WeaponThrown id ->
+        let left =
+            match world.Items.TryFind id with
+            // With no fight on, the mark comes while the weapon is still in hand (#554).
+            | Some { Holder = HeldBy owner } ->
+                Some
+                    { Owner = owner
+                      WasReady = world.Characters.TryFind owner |> Option.exists _.Equipped.Contains(id)
+                      IsThrown = true }
+            | _ -> world.Lying.TryFind id |> Option.map (fun left -> { left with IsThrown = true })
+
         { world with
-            Lying = world.Lying.Change(id, Option.map (fun left -> { left with IsThrown = true })) }
+            Lying = world.Lying.Change(id, fun _ -> left) }
     | HeroSpared _ -> { world with Mercy = false }
     | FoeAimed(who, aim) ->
         { world with

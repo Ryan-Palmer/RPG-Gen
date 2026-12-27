@@ -74,7 +74,7 @@ let context () : Decide.Context =
       RoundPage = false
       Budget = Decide.Budget.Unchecked }
 
-let private answer ops = { resolution with Ops = ops }
+let answer ops = { resolution with Ops = ops }
 
 /// The refused ops that would have changed nothing (#325).
 let private idleOf (attempt: Resolve.Attempt) = Nets.droppedAs "idledropped" attempt.Dropped
@@ -344,7 +344,11 @@ let tests =
               Expect.isEmpty (page (thrown @ [ FightEnded FightEnd.Surrendered ])).Untold "a party that gives up"
 
               let told events = Slice.facts { tams with Combat = None } after events |> String.concat "; "
-              Expect.stringContains (told thrown) "left at" "put down off a fight"
+
+              Expect.stringContains
+                  (told (List.filter (_.IsWeaponThrown >> not) thrown))
+                  "left at"
+                  "put down off a fight"
 
               Expect.stringContains (told (began :: thrown)) "Shortsword: now on the ground here" "thrown in one"
 

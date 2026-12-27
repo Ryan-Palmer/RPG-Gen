@@ -138,6 +138,24 @@ module Slug =
     /// "Vault".
     let samePlace (first: string) (second: string) = ofPlace first <> "" && ofPlace first = ofPlace second
 
+    /// Whether `name` is `whole` and one of these words (#560). All the other words must be the same: "Cave Interior" is no
+    /// part of the Cave Mouth.
+    let private isWith (partWords: string list) (whole: string) (name: string) =
+        let words (text: string) =
+            (ofName text).Split '-'
+            |> List.ofArray
+            |> List.filter (fun word -> not (List.contains word [ "the"; "of"; "to"; "" ]))
+
+        let parts, rest = words name |> List.partition (fun word -> List.contains word partWords)
+
+        parts.Length = 1 && not rest.IsEmpty && rest = words whole
+
+    /// "The Gull Interior", "Inside the Gull": the Gull.
+    let isInsideOf = isWith [ "interior"; "inside" ]
+
+    /// "Edge of the Pine Woods": a part of the Pine Woods to somebody who stands in them.
+    let isEdgeOf = isWith [ "edge"; "entrance"; "doorway" ]
+
     /// A valid id: non-empty, at most 40 chars, [a-z0-9] runs joined by single hyphens.
     /// The longest id allowed.
     let maxLength = 40
