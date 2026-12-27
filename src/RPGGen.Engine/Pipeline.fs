@@ -331,7 +331,7 @@ let sequel (engine: Engine) (seed: uint64) (sequel: Sequel.Sequel) (emit: TurnEv
 let private commandCall = marker "command"
 
 /// Why a turn writes no page: the DM asks the player first (#224, whom the words may invite to join; #297, what the
-/// heroes do), or it failed.
+/// heroes do; #525, words that would write on the sheets), or it failed.
 type private Unwritten =
     | Asks of question: string * invites: CharacterId option
     | Broke of error: string
@@ -359,39 +359,60 @@ let private interpretStage
     =
     let biased = List.map (Mechanics.biasDc header.Difficulty before)
 
+    // Words that would write on the sheets get the DM's reply and no page (#525), however often they are sent.
+    let unlessForSheets read =
+        task {
+            emit (Stage "interpreting")
+
+            match! Interpret.writesOnSheets engine input ct with
+            | true, _ ->
+                let able = World.heroes before |> List.filter Sheet.canAct |> List.map _.Name
+                return Error(Asks(SheetTalk.reply able, None))
+            | false, asked ->
+                let! result = read ()
+
+                return
+                    result
+                    |> Result.map (fun (actions, call, extra, said, trace) ->
+                        actions, call, List.map snd asked @ extra, said, trace)
+        }
+
     // A command names only what the players can see (`players`: PlayersView.world), as the quill offers and checks.
     match Commands.ofInput players input, before.Combat with
     | None, None ->
-        task {
-            emit (Stage "interpreting")
-            let! interpreted = interpret engine before view input ct
+        unlessForSheets
+        <| fun () ->
+            task {
+                let! interpreted = interpret engine before view input ct
 
-            return
-                interpreted
-                |> withExtras
-                |> Result.map (fun ((actions, trace), call, extra) -> biased actions, call, extra, input, Some trace)
-                |> Result.mapError Broke
-        }
+                return
+                    interpreted
+                    |> withExtras
+                    |> Result.map (fun ((actions, trace), call, extra) ->
+                        biased actions, call, extra, input, Some trace)
+                    |> Result.mapError Broke
+            }
     | None, Some fight ->
-        task {
-            emit (Stage "interpreting")
-            let! read = readFightWords engine before fight view input ct
+        unlessForSheets
+        <| fun () ->
+            task {
+                let! read = readFightWords engine before fight view input ct
 
-            return
-                read
-                |> Result.mapError Broke
-                |> Result.bind (fun words ->
-                    if answering || words.AskAbout.IsEmpty then
-                        Ok(
-                            biased words.Orders,
-                            words.Call |> Option.defaultValue commandCall,
-                            words.Extra,
-                            input,
-                            words.Trace
-                        )
-                    else
-                        Error(Asks(CombatOrders.question before words.AskAbout, None)))
-        }
+                return
+                    read
+                    |> Result.mapError Broke
+                    |> Result.bind (fun words ->
+                        if answering || words.AskAbout.IsEmpty then
+                            Ok(
+                                biased words.Orders,
+                                words.Call |> Option.defaultValue commandCall,
+                                words.Extra,
+                                input,
+                                words.Trace
+                            )
+                        else
+                            Error(Asks(CombatOrders.question before words.AskAbout, None)))
+            }
     | Some parsed, _ ->
         span.Tag("rpggen.command", parsed |> Result.either Json.serialize id)
 

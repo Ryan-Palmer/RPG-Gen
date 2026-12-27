@@ -230,6 +230,9 @@ let withRetry (work: unit -> Threading.Tasks.Task<Result<Page, string>>) =
         | first -> return first, false
     }
 
+/// Whether a turn has no page because its words would write on the sheets (#525): the game refused them, and nothing failed.
+let leftSheets (error: string) = error.Contains SheetTalk.unchanged
+
 /// What a player-bot sees of the pages so far (the opening first), from what the players know: the party's
 /// names, the non-players with them, the pages' one-line summaries and the latest page's words. Never the state
 /// slice (hidden exits, facts, lore, the notebook).

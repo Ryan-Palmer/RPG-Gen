@@ -134,6 +134,11 @@ let commands =
           [ set; "--check", Switch; repeats; label ]
           "[--set robbers|foes-2] [--check] [--repeats N] [--label L]"
       spec
+          [ "sheets" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set blind] [--check] [--repeats N] [--label L]"
+      spec
           [ "won-tries" ]
           []
           [ set; "--check", Switch; repeats; label ]

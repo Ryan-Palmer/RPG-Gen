@@ -186,6 +186,10 @@ must be there: `tune` (20) and `robbers` (8) for the wording, `foes-2` (30, once
 run's `sheet.txt` goes to two readers (`spikes/foe-aims-399/reader.md`, task 5); `labels.fsx` writes the sheets of task 4 and scores
 a rule of code against its marks.
 
+Words to the DM that would write on the sheets (`docs/design/sheet-talk.md`, #525): is a line stopped with the DM's reply, or
+played? `evals/sheets/tune.json`: 90 lines, `blind.json`: 100 by a fresh writer, run once.
+`RPGGen.Eval sheets [--set blind] [--check] --repeats 3 --label <name>`.
+
 ### 1b2a. Set-piece sets (#254; written 21 Dec, before any question was worded)
 
 `evals/setpieces/dev.json` (the two knights, 60 items, for tuning) and `blind.json` (the choir, 64 items by an
