@@ -372,13 +372,14 @@ let private revealed (attacker: Combatant) (order: PlannedAction) (before: State
 
 /// A hero's own weapon that lies here is in hand again before the blow made with it (#535).
 let private takenUp (order: PlannedAction) (state: State) =
-    let events = Throws.pickUp state.Outcome.World order
+    let events, order = Throws.pickUp state.Outcome.World order
 
     { state with
         Outcome =
             { state.Outcome with
                 World = Evolve.fold state.Outcome.World events
-                Events = state.Outcome.Events @ events } }
+                Events = state.Outcome.Events @ events } },
+    order
 
 /// A weapon thrown or dropped lies on the ground (#535). `before`: the state as the turn began.
 let private letGo (order: PlannedAction) (before: State) (state: State) =
@@ -663,7 +664,9 @@ let private turn
 
     match Mechanics.standUp world.Characters[attacker.Id] order.Kind with
     | [] ->
-        takeTurn streamOf start standingAtStart leaving surrender (takenUp order state) attacker order
+        let ready, played = takenUp order state
+
+        takeTurn streamOf start standingAtStart leaving surrender ready attacker played
         |> revealed attacker order state
         |> edged start attacker order state
         |> letGo order state
@@ -677,7 +680,9 @@ let private turn
                 Stood = state.Stood.Add attacker.Id }
 
         let taken =
-            takeTurn streamOf start standingAtStart leaving surrender (takenUp order stood) attacker order
+            let ready, played = takenUp order stood
+
+            takeTurn streamOf start standingAtStart leaving surrender ready attacker played
             |> revealed attacker order stood
             |> edged start attacker order stood
             |> letGo order stood

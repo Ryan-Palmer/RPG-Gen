@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "20261213-154135-r4-nb-a",
+    "Scenario": "bell-passive",
+    "Seed": 2,
+    "Page": 10
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn throws the dagger at Drowned Shadow, while Ysolde strikes at Drowned Shadow with the mace.",
+    "Fenn snatches up the dagger and tumbles past Drowned Shadow to get behind them, while Ysolde strikes at Drowned Shadow with the mace."
+  ],
+  "untilFightEnds": true
+}

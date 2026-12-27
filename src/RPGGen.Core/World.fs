@@ -775,6 +775,14 @@ type FoeAim =
     /// To eat, or to have at the living.
     | Feed
 
+/// A hero's weapon that lies on the ground since they let go of it in this fight (#535).
+type LeftWeapon =
+    {
+        Owner: CharacterId
+        /// It was equipped as it left the hand.
+        WasReady: bool
+    }
+
 /// A fight in progress.
 type Combat =
     {
@@ -1009,7 +1017,7 @@ type World =
         FoeAims: Map<CharacterId, FoeAim>
         /// The heroes' weapons that lie on the ground since somebody let go of them in this fight (#535), each with who held
         /// it. Folded from `ItemTransferred`; empty outside a fight.
-        Lying: Map<ItemId, CharacterId>
+        Lying: Map<ItemId, LeftWeapon>
         /// The DCs set so far (#135): at most one for an obstacle and a kind of check.
         Dcs: SetDc list
         /// The story arc (#211). None: no arc yet, and every log written before it.

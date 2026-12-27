@@ -354,7 +354,9 @@ let evolve (world: World) (event: Event) : World =
             | Some _, InLocation _, Some({ Holder = HeldBy owner } as item) when
                 item.Kind.IsWeapon && List.contains owner world.Party
                 ->
-                world.Lying.Add(id, owner)
+                let wasReady = world.Characters.TryFind owner |> Option.exists _.Equipped.Contains(id)
+
+                world.Lying.Add(id, { Owner = owner; WasReady = wasReady })
             // Moved about on the ground, it is still theirs.
             | Some _, InLocation _, _ -> world.Lying
             | _ -> world.Lying.Remove id

@@ -43,7 +43,13 @@ let lines =
           | None -> printfn "%s: NO ROUND PLAYED" scenario
           | Some actor ->
               let said = (input.Split ',')[0]
-              let weapon = start.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy actor && item.Kind.IsWeapon && Cues.namesThing said item)
+              let own = start.Items.Values |> Seq.filter (fun item -> item.Holder = HeldBy actor && item.Kind.IsWeapon) |> Seq.toList
+              // The first words may name none ("grabs a rock"): then the one that is ready.
+              let weapon =
+                  own
+                  |> List.tryFind (Cues.namesThing said)
+                  |> Option.orElse (own |> List.tryFind (fun item -> start.Characters[actor].Equipped.Contains item.Id))
+                  |> Option.defaultWith (fun () -> own.Head)
               printfn "%s: %s's %s" scenario start.Characters[actor].Name weapon.Name
 
               for index in first .. pages.Length - 1 do

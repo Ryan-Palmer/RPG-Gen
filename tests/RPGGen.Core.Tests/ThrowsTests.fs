@@ -78,14 +78,54 @@ let words =
               for intent in
                   [ "Mira hurls her dagger at the bandit."
                     "throws a dagger at the bandit"
-                    "lob the dagger hard at the bandit"
-                    "Mira quickly flings the small dagger toward him"
-                    "tries to throw her dagger into his shoulder"
-                    "ducks low, then throws the dagger"
-                    "draws her dagger and throws it at the bandit"
-                    "draws her dagger to throw it at the bandit"
-                    "tosses her weapon at the bandit" ] do
+                    "lob the dagger at the bandit"
+                    "flings the small dagger at him"
+                    "tries to throw her dagger at his shoulder"
+                    "ducks low, then throws the dagger at him"
+                    "draws her dagger and throws it at the bandit" ] do
                   Expect.equal (of' (blow (Some daggerId) intent)) ([ "Dagger" ], []) intent
+          }
+
+          test "in doubt it stays in hand" {
+              for intent in
+                  [ "Mira grabs a rock and hurls it at the bandit"
+                    "picks up a stone and throws it at the bandit"
+                    "lights a flask of oil and throws it at the bandit"
+                    "takes off her cloak and throws it over the bandit"
+                    "snatches a torch from the wall and tosses it into the hay"
+                    "conjures a bolt of fire and hurls it at the bandit"
+                    "sheathes her shortsword, grabs a rock and hurls it at the bandit"
+                    "throws up her shortsword to parry the blow"
+                    "throws her shortsword up to block"
+                    "tosses her shortsword from hand to hand"
+                    "tosses her shortsword up and catches it"
+                    "throws the weight of her shortsword at the bandit"
+                    "launches a thrust of her shortsword at the bandit"
+                    "drops the tip of her shortsword and waits"
+                    "drops the point of her sword"
+                    "throws herself at the bandit"
+                    "throws open the door with her shortsword"
+                    "drops to one knee, shortsword raised"
+                    "drops back"
+                    "lets go of the rope"
+                    "drops the rope and draws her shortsword"
+                    "throws a feint with her shortsword"
+                    "drops her guard"
+                    "sets her shortsword down on the bandit's skull"
+                    "pretends to throw her shortsword at the bandit"
+                    "threatens to throw her shortsword at the bandit"
+                    "readies to throw her shortsword at the bandit"
+                    "throws her shortsword at the bandit if he moves"
+                    "does not drop her shortsword"
+                    // Left to the Resolver, as on v2.
+                    "tosses her shortsword to Bram" ] do
+                  for kind in
+                      [ Attack(banditId, Some sword.Id)
+                        Attack(banditId, None)
+                        Cast(SpellId "fire-bolt", [ banditId ])
+                        Dodge "on guard"
+                        NoRoll "a small thing" ] do
+                      Expect.equal (of' (order miraId intent kind)) ([], []) $"{intent}, {kind}"
           }
 
           test "a blow, and anything else thrown, keeps the weapon" {
@@ -110,6 +150,7 @@ let words =
               for intent in
                   [ "Mira drops her dagger to show that she means no harm."
                     "drop the dagger"
+                    "drops her dagger to appear non-threatening"
                     "raises her hands and drops the dagger"
                     "raises her hands, letting go of her dagger"
                     "lays her dagger on the ground"
@@ -151,7 +192,12 @@ let played =
               for roll in [ 2; 18 ] do
                   let outcome = play [ roll; 1 ] fight [ throwing ]
                   Expect.equal (holder outcome.World) (InLocation here) $"on the ground, rolled {roll}"
-                  Expect.equal (outcome.World.Lying.TryFind daggerId) (Some miraId) "hers still"
+
+                  Expect.equal
+                      (outcome.World.Lying.TryFind daggerId)
+                      (Some { Owner = miraId; WasReady = false })
+                      "hers still"
+
                   Expect.isEmpty (Invariants.check fight outcome.World) "the state is sound"
           }
 
@@ -203,6 +249,63 @@ let played =
               Expect.equal (AttackChoice.ownWeapon thrown "" again) again "as it is"
               let bandits = blow (Some(ItemId "scimitar")) "strikes with her dagger"
               Expect.equal (AttackChoice.ownWeapon thrown "" bandits).Kind again.Kind "by its name"
+          }
+
+          test "an act that does more than pick it up keeps its dice, with the weapon in hand" {
+              let thrown = (play [ 2 ] fight [ throwing ]).World
+
+              for intent, skill in
+                  [ "snatches up her dagger and leaps across the chasm", Athletics
+                    "grabs her dagger and hides behind the crates", Stealth
+                    "takes her dagger and picks the lock of the gate", SleightOfHand ] do
+                  let check = order miraId intent (Check("a risk", SkillCheck skill, Hard, Normal, None))
+                  Expect.equal (Throws.settlePickUp thrown check) check intent
+                  let next = play [ 9 ] thrown [ check ]
+                  Expect.isTrue (next.Rolls |> List.exists _.IsChecked) $"rolled: {intent}"
+                  Expect.equal (holder next.World) (HeldBy miraId) $"in hand: {intent}"
+
+              for intent in [ "leaps for the chandelier and grabs it"; "grabs the rope and swings" ] do
+                  let check = order miraId intent (Check("a risk", SkillCheck Acrobatics, Hard, Normal, None))
+                  Expect.equal (Throws.settlePickUp thrown check) check intent
+                  Expect.equal (holder (play [ 9 ] thrown [ check ]).World) (InLocation here) $"lies there: {intent}"
+          }
+
+          test "a blow that carries a spell is made with the weapon that lies there" {
+              let smite = Cast(SpellId "divine-smite", [ banditId ])
+              let thrown = (play [ 2 ] fight [ blow (Some sword.Id) "hurls her shortsword at the bandit" ]).World
+
+              let taken intent (current: World) =
+                  let events, _ = Throws.pickUp current (order miraId intent smite)
+                  events |> List.contains (ItemTransferred(sword.Id, HeldBy miraId))
+
+              Expect.isTrue (taken "smites the bandit with her shortsword" thrown) "named, though she has a dagger"
+              Expect.isFalse (taken "smites the bandit" thrown) "she has a dagger"
+              let bare = Evolve.fold thrown [ ItemDestroyed(daggerId, "it broke") ]
+              Expect.isTrue (taken "smites the bandit" bare) "her only weapon"
+              Expect.isFalse (taken "smites the bandit with her bare hands" bare) "as she says"
+          }
+
+          test "of two weapons ready, the thrown one comes back ready" {
+              let both = Evolve.fold fight [ Equipped(miraId, daggerId) ]
+              let ready (current: World) = current.Characters[miraId].Equipped
+
+              for thrower in [ throwing; blow (Some sword.Id) "hurls her shortsword at the bandit" ] do
+                  let thrown = (play [ 2 ] both [ thrower ]).World
+                  Expect.notEqual (ready thrown) (ready both) "one is out of hand"
+
+                  Expect.equal
+                      (ready (Evolve.fold thrown (Clock.endFight thrown FightEnd.Won)))
+                      (ready both)
+                      "after the fight"
+
+                  let next =
+                      play
+                          [ 2 ]
+                          thrown
+                          [ { thrower with
+                                Intent = "strikes at the bandit" } ]
+
+                  Expect.equal (ready next.World) (ready both) "with the next blow"
           }
 
           test "picking it up needs no dice" {

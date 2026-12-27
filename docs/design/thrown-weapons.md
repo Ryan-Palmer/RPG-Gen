@@ -15,13 +15,22 @@ weapons, and for 0 of 11 in the last two runs of #399. Code now moves it. The mo
 
 ## 2. Which throws code knows
 
-By the order's words, not by the weapon's `thrown` property: a dagger is mostly used to stab, and heroes hurl warhammers and longbows too.
+By the order's words, read narrowly. The plan names the weapon of a blow, never that it is thrown: "stabs with her dagger" and "hurls her dagger" are the same plan.
+So the words are needed for that one fact. **In doubt nothing leaves the hand:** a weapon that stays though it was thrown is the old, small fault, and one lost by an honest order is a new, large one.
 
-- The verb (throw, hurl, fling, toss, lob, chuck, launch; drop, discard, let go of, lay or put down) must govern the weapon: the last word before the next
-  preposition or clause names it. "Throws her hat at him and strikes with her dagger" throws a hat.
+- **Thrown:** throw, hurl, fling, toss, lob or chuck, then the weapon itself, then "at". "Throws up her sword to parry", "throws the weight of her sword at him" and "tosses it from hand to hand" do not fit.
+- **"Hurls it at him"** is the weapon only when the plan makes the blow with that weapon, and the clause before names it and nothing else ("draws her dagger and hurls it at him"). After "grabs a rock" it is the rock.
+- **Dropped:** drop, discard, let go of, lay or put down, then the weapon itself, and there the clause ends, or goes on with "on the ground" or "to show ...". "Drops the tip of her sword" does not fit.
 - The verb must be the hero's own deed: it heads a clause ("orders him to yield and drop his dagger" does not count).
+- An order with if, until, catch, juggle, feint, pretend or threaten lets go of nothing.
 - The turn must be played. A refused or lost turn throws nothing. A hero who is too far away spends the turn closing in, and throws nothing.
 - What the words leave unclear stays as it is on v2: the Resolver may ask its op.
+
+**Patterns that went after the review:** "it" for a hero's only weapon; "launch"; a throw with no "at" ("throws the dagger"); an adverb before the verb or after the weapon; "her weapon" for any weapon.
+
+**A closed question instead?** "Does this weapon leave their hand for good?", asked only when an order has such a verb and names a weapon the hero holds. It would know more phrasings. It
+costs a call on about 1 in 80 orders in fights, a labelled set, a blind set and about 15 minutes of GPU. The saved orders do not need it: of 79 that let go of a weapon, the narrow words miss
+none that we saw. Not proposed now. If play shows throws that are missed, this is the next step, not more patterns.
 
 `Throws.letsGo`, `Throws.letGo`.
 
@@ -37,7 +46,10 @@ One of a stack is not moved: of eight javelins, eight stay on the sheet, as they
 - **The next blow with it picks it up, and costs nothing.** The SRD says so: a weapon is picked up as part of the attack. This holds for the player's words
   ("strikes with her dagger") and for the default order that repeats the last blow.
 - **A blow that names nothing to strike with** is made with it, when the hero holds no other weapon. A punch, a kick or a blow with a stone stays one.
-- **An act that only picks it up needs no dice.** It is the hero's act for the round, as the player said.
+- **A blow that carries a spell** (a smite) is made with it too, when the words name it or the hero has no other weapon for a blow in reach.
+- **An act that only picks it up needs no dice.** It is the hero's act for the round, as the player said. An act that does more ("snatches up her dagger and leaps across the chasm") keeps its
+  dice, and the weapon is in hand before it.
+- **It is ready again** if it was ready when it left the hand, or if no other weapon is.
 - **When the party holds the field** (`Won`, `Routed`), every weapon that still lies there is with its owner again, with no word needed.
 - **When the party flees, yields or falls**, it stays where it lies, in the place's list, and can be picked up there.
 - Another hero may take it up. Then it is theirs until they give it back.
@@ -89,3 +101,20 @@ Reported: pages wrong by either reader, ops left out, failed turns.
   showed this case. Core tests cover it. The merge of v2 at `2afd647b7` came after the run too.
 - **What this does not cover:** a weapon that the Resolver hands to a foe when no words that code knows let go of it, such as a throw from far off, stays with the foe after the fight, as before.
 - `rounds-throws` is spent.
+
+## 8. After the review: eight more fights (marks written before any run)
+
+The review found that code took weapons from honest orders ("grabs a rock and hurls it"), took the dice from acts that did more than pick up, and let a smite strike with bare hands.
+Sections 2 and 4 are as mended. The replay over 7,398 saved orders was read by eye, each order that moves a weapon.
+
+`evals/scenarios/rounds-throws-2` (`fights-2.fsx`): foes with 20 hit points or more, two rounds each, up to 5 minutes of GPU. In three the weapon is thrown; then two blows name no
+weapon, and one act picks it up and does more. In five nothing leaves the hand: a rock is hurled (two), a throw is pretended, a weapon parries, a weapon goes from hand to hand.
+
+| Mark | Limit |
+|---|---|
+| A weapon moved by code in the five fights where nothing leaves the hand | none |
+| The three throws, if the turn was played: on the ground after the act | all but one at most |
+| A later blow refused, or struck unarmed, because the hero's weapon lies on the ground | none |
+| The act that picks it up and does more: the weapon is in hand, and a check, if planned, is rolled | yes |
+| Fights that the party wins or the foes run from: the weapon is with its owner at the end | all |
+| Pages that tell of the weapon against the log, by both blind readers (same brief) | at most 2 |
