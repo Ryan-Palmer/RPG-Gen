@@ -93,7 +93,7 @@ type Pressed =
 
 /// Whom the words press for what they hide, and whether that is closed for today. No question about the arc's people, nor
 /// when a roll for an answer is there, unless it is against somebody whom the party lost such a roll to today. Closed only
-/// when these words go for what they hide, and the lost line did too or was the same ask: another matter stays free.
+/// when these words go for what they hide, and the lost line did too or pressed them about themself: another matter stays free.
 let goesFor
     (odds:
         string
@@ -128,7 +128,7 @@ let goesFor
             NotebookPrompts.goesForRule
             (NotebookPrompts.goesForQuestion person.Name person.Concept (narration pages) said)
 
-    /// Did a line that lost its roll today go for it too, or for the same thing as these words?
+    /// Did a line that lost its roll today go for it too, or press them about themself?
     let rec wasTried (person: Character) (lost: Page list) (calls: Llm.CallRecord list) =
         task {
             match lost with
@@ -141,19 +141,14 @@ let goesFor
                 if went then
                     return true, calls
                 else
-                    let! isSame, asked =
+                    let! pressed, asked =
                         ask
-                            "sameaskcheck"
-                            NotebookPrompts.sameAskRule
-                            (NotebookPrompts.sameAskQuestion
-                                person.Name
-                                (narration before)
-                                page.Input
-                                (narration pages)
-                                said)
+                            "openupcheck"
+                            NotebookPrompts.openUpRule
+                            (NotebookPrompts.openUpQuestion person.Name page.Input)
 
                     let calls = calls @ asked
-                    if isSame then return true, calls else return! wasTried person earlier calls
+                    if pressed then return true, calls else return! wasTried person earlier calls
         }
 
     let rec first (people: (Character * Page list * bool) list) (calls: Llm.CallRecord list) =

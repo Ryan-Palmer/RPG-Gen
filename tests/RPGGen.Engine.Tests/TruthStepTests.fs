@@ -213,6 +213,22 @@ let tests =
               let lost = after (rolled false) []
               Expect.isTrue (isClosed lost 0) "the same day"
               Expect.isFalse (isClosed lost (24 * 60)) "the next day"
+
+              // A night event breaks a rest off before midnight (#338): the rest was had all the same.
+              let slept =
+                  [ { blank 3 with
+                        Events = [ TimeAdvanced 60; LongRestEnded(GameTime(8 * 60)) ] } ]
+
+              let day pages = World.minutes (Evolve.ofPages pages).Clock / 1440
+              Expect.equal (day (lost @ slept)) (day lost) "still the same date"
+              Expect.isFalse (isClosed (lost @ slept) 0) "but the party has slept"
+
+              let again =
+                  { lost[1] with
+                      Number = 4
+                      Input = "I ask Old Tam for a net again." }
+
+              Expect.isTrue (isClosed (lost @ slept @ [ again ]) 0) "a roll lost after the rest counts"
               Expect.isFalse (isClosed (after (rolled true) []) 0) "a won roll closes nothing"
 
               let refused =
@@ -224,12 +240,12 @@ let tests =
 
               Expect.isFalse (isClosed (after (rolled false) [ refused ]) 0) "nor does a no to joining the party"
 
-              // `same`: do the words try for the same thing again? `now` and `before`: do they, and did the line that lost its
-              // roll, go for what he hides?
-              let asked (actions: PlannedAction list) same now before =
+              // `pressed`: did the line that lost its roll press him about himself? `now` and `before`: do the words, and did
+              // that line, go for what he hides?
+              let asked (actions: PlannedAction list) pressed now before =
                   let odds agent _ (question: string) _ (_: CancellationToken) =
                       let yes =
-                          if agent = "sameaskcheck" then same
+                          if agent = "openupcheck" then pressed
                           elif question.Contains "for a net" then before
                           else now
 
@@ -262,9 +278,13 @@ let tests =
                   None
                   "words that do not go for it are free, whatever came before"
 
-              Expect.equal (asked [ byBram ] 1.0 0.1 0.1) None "the same price again keeps its roll"
+              Expect.equal (asked [ byBram ] 1.0 0.1 0.1) None "the same matter again keeps its roll"
               Expect.equal (asked [ byBram ] 0.1 1.0 1.0) closed "both lines go for it, in other words"
-              Expect.equal (asked [ talk ] 0.1 1.0 0.1) (Some(tam, "rolls")) "and the first real ask gets one"
+
+              Expect.equal
+                  (asked [ talk ] 0.1 1.0 0.1)
+                  (Some(tam, "rolls"))
+                  "and the first real ask gets one, whatever was lost before"
 
               let world = Evolve.ofPages lost
               let kinds actions = Truths.withClosed world world.Characters[tam] actions |> List.map _.Kind.IsNoRoll
