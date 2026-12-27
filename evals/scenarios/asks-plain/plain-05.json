@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261224-085305-386-new-s3",
+    "Scenario": "compass-trouble",
+    "Seed": 3
+  },
+  "opening": "compass",
+  "script": [
+    "Mira tries to light a fire with soaked driftwood."
+  ]
+}

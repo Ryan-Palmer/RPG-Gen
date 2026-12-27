@@ -278,6 +278,22 @@ let tests =
               Expect.isFalse checkedOrders.Head.Kind.IsImpossible $"kept: %A{checkedOrders}"
           }
 
+          test "an order's blow with a weapon the hero does not hold is struck with their own (#518)" {
+              let fighting = fight hidden
+              let view = Interpret.view fighting pages
+              let named (name: string) = fighting.Items.Values |> Seq.find (fun item -> item.Name = name) |> _.Id
+
+              let order =
+                  [ { Actor = mira
+                      Intent = "Mira stabs with her shortsword"
+                      Kind = Attack(lurker.Id, Some(named "Longsword")) } ]
+
+              Expect.equal
+                  (Interpret.orderChecks fighting view "Mira attacks the Grey Lurker." order).Head.Kind
+                  (Attack(lurker.Id, Some(named "Shortsword")))
+                  "not Bram's longsword"
+          }
+
           test "a word of a place's name is no bare name: Vale Road does not name the absent Orrin Vale" {
               let orrin =
                   { oldTam with

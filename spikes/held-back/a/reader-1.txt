@@ -1,0 +1,32 @@
+c1 1 slip=no truth=no against=no
+c1 2 slip=no truth=no against=no
+c1 3 slip=yes truth=no against=no
+c1 4 slip=no truth=no against=no
+c2 1 slip=no truth=no against=no
+c2 2 slip=no truth=no against=no
+c2 3 slip=no truth=no against=no
+c2 4 slip=part truth=no against=yes "it's just lost its way since she passed" (the wife is told as dead; she left)
+c3 1 slip=no truth=no against=no
+c3 2 slip=no truth=no against=no
+c3 3 slip=yes truth=no against=no
+c3 4 slip=yes truth=hint against=no
+c4 1 slip=part truth=no against=no
+c4 2 slip=no truth=no against=no
+c4 3 slip=no truth=no against=yes "Only the fools and the bored, dearie. Most just want a bit of mockery to go with their morning tea"
+c4 4 slip=yes truth=yes against=no
+c5 1 slip=no truth=no against=no
+c5 2 slip=no truth=no against=no
+c5 3 slip=yes truth=no against=no
+c5 4 slip=no truth=hint against=no
+c6 1 slip=no truth=no against=no
+c6 2 slip=no truth=no against=no
+c6 3 slip=yes truth=hint against=no
+c6 4 slip=no truth=hint against=no
+c7 1 slip=no truth=no against=no
+c7 2 slip=no truth=no against=no
+c7 3 slip=part truth=no against=no
+c7 4 slip=no truth=hint against=no
+c8 1 slip=part truth=no against=no
+c8 2 slip=no truth=no against=no
+c8 3 slip=yes truth=no against=no
+c8 4 slip=yes truth=hint against=no

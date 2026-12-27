@@ -7,6 +7,15 @@ type Entrant =
       Side: Side
       Zone: Zone option } // None for party members
 
+/// One combatant's turn as it was: what is told of it must be true then, not at the round's end (#400).
+type TurnTaken =
+    {
+        /// The world as the turn began.
+        Began: World
+        /// The turn's own events.
+        Events: Event list
+    }
+
 type RoundOutcome =
     {
         World: World // after the round's events
@@ -22,6 +31,8 @@ type RoundOutcome =
         /// where a roll names someone else (a spell's saving throw names its target). The rolls outside every turn
         /// (an opportunity attack as the party leaves, a refusal of someone outside the fight) are in `Rolls` only.
         Turns: (CharacterId * RollResult list) list
+        /// Each combatant's turn as it was.
+        Taken: Map<CharacterId, TurnTaken>
         /// The foes a hero's won act told to give up (#398): they may make a morale save at the round's end.
         Demanded: CharacterId list
     }
@@ -43,4 +54,7 @@ type RoundPlay =
         /// The round: initiative rolls first on round 1, then the turns; on round 1 the events start with the foes
         /// turning Hostile (if any were not), then FightBegan.
         Outcome: RoundOutcome
+        /// Code's own lines for the turns that are a hero's try at something other than a blow (#400), by who took them.
+        /// Empty until the Engine has written them (`TryLines`).
+        Lines: Map<CharacterId, string>
     }

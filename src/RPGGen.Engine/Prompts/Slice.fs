@@ -73,7 +73,7 @@ let private sheet (shows: ItemId -> bool) (world: World) (character: Character) 
         character.Class
         |> Option.bind Srd.tryClass
         |> Option.map (fun classInfo -> $"{classInfo.Name} {character.Level}")
-        |> Option.defaultValue "NPC"
+        |> Option.defaultWith (fun () -> if World.isAnimal character then "an animal: it cannot talk" else "NPC")
 
     let abilities = character.Abilities
 

@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 6,
+    "Run": "20261224-112603-379-blind2-new",
+    "Scenario": "compass-answers2-b",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "ask philippa if theres anyone near here who sells rope and lanterns"
+  ]
+}

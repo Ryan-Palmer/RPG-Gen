@@ -12,7 +12,7 @@ open RPGGen.Engine.Shared
 open RPGGen.Engine.Settle
 
 /// One Resolver answer. On a round page (`told`, #210) the answer is one line per turn told, and code joins them into
-/// the beat (`RoundTurns.beat`); its turns with no line and lines dropped come back beside it, (0, 0) off a round page.
+/// the beat (`RoundTurns.beat`); what was wrong with its lines comes back beside it, nothing off a round page.
 /// `repliers` (#379): who may answer the party; `mustReply`: one of them does.
 let private resolve
     (engine: Engine)
@@ -33,13 +33,13 @@ let private resolve
 
             let schema = Schema.forType<Resolution> ids
             let! result, raw, call = Llm.runJson<Resolution> engine.Resolver "Resolution" schema prompt ct
-            return result |> Result.map (fun resolution -> resolution, (0, 0)), raw, call
+            return result |> Result.map (fun resolution -> resolution, RoundTurns.Gaps.None), raw, call
         | Some round ->
             let schema = Schema.roundResolution world round
             let! result, raw, call = Llm.runJson<RoundResolution> engine.Resolver "Resolution" schema prompt ct
 
             let joined (answer: RoundResolution) =
-                let beat, missing, extra = RoundTurns.beat round answer.Turns
+                let beat, gaps = RoundTurns.beat (Slice.name world) (Prompts.plainTurn world round) round answer.Turns
 
                 { Beat = beat
                   Reply = None
@@ -47,7 +47,7 @@ let private resolve
                   Ops = answer.Ops
                   Illustration = answer.Illustration
                   Summary = answer.Summary },
-                (missing, extra)
+                gaps
 
             return result |> Result.map joined, raw, call
     }
@@ -158,6 +158,22 @@ let attempt
     // What a shopkeeper bought in words is in their shop, and its gold out of the till (#328).
     let shop = sale |> Option.map (Sales.shopAfter won paid.World paid.Events) |> Option.defaultValue []
 
+    // A hero's potion that a `Heal` was poured from is used up (#530); the answer seldom says so itself.
+    let poured =
+        let idle = paid.Idle |> List.map fst |> Set.ofList
+        let tried = ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
+
+        // One for one: of a Heal written twice, one stood.
+        (tried, paid.Rejected)
+        ||> List.fold (fun left refused ->
+            match left |> List.tryFindIndex ((=) refused.Op) with
+            | Some index -> List.removeAt index left
+            | None -> left)
+        |> List.choose (function
+            | Heal(who, reason, _) -> Some(who, reason)
+            | _ -> None)
+        |> Potions.poured world paid.World paid.Events
+
     let copies, idle =
         paid.Idle |> List.map snd |> List.partition (fun refused -> refused.Errors = [ FoundTwice.reason ])
 
@@ -168,8 +184,8 @@ let attempt
             Beat = beat
             Summary = summary
             Ops = requested |> List.filter (fun op -> not (List.contains op lateDropped)) }
-      World = Evolve.fold paid.World shop
-      Events = time @ paid.Events @ paid.OvercomeXp @ shop
+      World = Evolve.fold paid.World (poured @ shop)
+      Events = time @ paid.Events @ poured @ paid.OvercomeXp @ shop
       Rejected = paid.Rejected
       Dropped =
         under "falldropped" (fallDropped |> List.map _.Op)
@@ -225,9 +241,9 @@ type Resolved =
         MoveChecks: MoveCheck list
         /// The kept answer's party move was made by the move question (#182).
         MoveMade: bool
-        /// On a round page (#210), the first answer's turns with no line and lines dropped (`RoundTurns.beat`); (0, 0)
+        /// On a round page (#210), the first answer's turns with no line and lines dropped (`RoundTurns.beat`); none
         /// on other pages.
-        TurnGaps: int * int
+        TurnGaps: RoundTurns.Gaps
         /// The kept answer's side-question calls and markers (#259): what that pass's hostile, quest and slip checks
         /// changed is counted from these, so a first answer the repair replaced is not counted, nor counted twice.
         KeptSettleCalls: Llm.CallRecord list
@@ -261,11 +277,13 @@ let private requestFor
         | None -> Mechanics.hideUnable before mechanics actions
 
     let rollText = Slice.rolls mechanics.World shownRolls
+    let isPartly = told |> Option.exists (fun round -> round.Turns |> List.exists _.Said.IsSome)
     let mechanicsFacts = Slice.facts before mechanics.World mechanics.Events
 
     let note =
         fight
-        |> Option.map (fun fight -> Prompts.combatNote fight.Round (Prompts.downNote before mechanics.World fight))
+        |> Option.map (fun fight ->
+            Prompts.combatNote fight.Round isPartly (Prompts.downNote before mechanics.World fight))
         |> Option.defaultWith (fun () ->
             Prompts.unableNote before mechanics.World (actions |> List.map _.Actor)
             + OutcomePrompts.note before mechanics.World mechanics pages)
@@ -354,6 +372,17 @@ let private dropFight (fight: Combat option) (mechanics: Mechanics.Outcome) (res
         { resolution with Ops = kept },
         under Nets.harmDropped harm @ under Nets.xpDropped xp @ under Nets.proneDropped prone
 
+/// The answer without what code decides: a fight's harm (`dropFight`), or, outside a fight, the lore that gives away a
+/// truth no page has told (#507). No told check runs behind a round's page, so its lore stands. Public
+/// for its test.
+let dropOwn (fight: Combat option) (mechanics: Mechanics.Outcome) (resolution: Resolution) =
+    if fight.IsSome then
+        dropFight fight mechanics resolution
+    else
+        let ops, untold = Truths.withoutLore mechanics.World (Notebook.waiting mechanics.World) resolution.Ops
+
+        { resolution with Ops = ops }, under "loredropped" untold
+
 /// The first answer's results as span tags.
 let private tagFirst (span: Telemetry.Span) (first: Attempt) (slipDropped: (string * Op) list) =
     span.Tag("rpggen.beat", first.Resolution.Beat)
@@ -374,7 +403,7 @@ let private resolvedFrom
     (settleCalls: Llm.CallRecord list)
     (moveChecks: MoveCheck list, moveMade: bool)
     (fightDropped: (string * Op) list)
-    (turnGaps: int * int)
+    (turnGaps: RoundTurns.Gaps)
     (keptCalls: Llm.CallRecord list)
     =
     { Resolution =
@@ -399,14 +428,28 @@ let private resolvedFrom
       InTheWay = None
       Stopped = [] }
 
-/// `Settle.settle`, then the stat block of each new creature by its look (#406) and who was handed each new thing (#449,
-/// `dealing`). The first answer and the repair's alike. `known`: the creatures already asked about on this page.
-let private settleAll (engine: Engine) (tier: XpAward) (world: World) deals dealing actions input known undropped ct =
+/// Whether each promise of coin is a price (#287), `Settle.settle`, then the stat block of each new creature by its look
+/// (#406) and who was handed each new thing (#449, `dealing`). The first answer and the repair's alike. `known`: the
+/// creatures already asked about on this page.
+let private settleAll
+    (engine: Engine)
+    (tier: XpAward)
+    (world: World)
+    deals
+    dealing
+    press
+    actions
+    input
+    known
+    undropped
+    ct
+    =
     task {
-        let! settled, dropped, moveCheck, calls = settle engine world deals actions input undropped ct
+        let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
+        let! settled, dropped, moveCheck, calls = settle engine world deals press actions input owed ct
         let! settled, known, creatureCalls = CreatureStep.settle engine tier world known settled ct
         let! settled, handed, handedCalls = HandedStep.settle engine world dealing actions input settled ct
-        return settled, dropped, moveCheck, calls @ creatureCalls @ handedCalls, known, handed
+        return settled, dropped, moveCheck, whoCalls @ calls @ creatureCalls @ handedCalls, known, handed
     }
 
 /// The answer applied to the world. What the rules refuse to hand over (#449) stands as it was written.
@@ -443,6 +486,7 @@ let private repairStage
     (moveCheck: MoveCheck option)
     (creatures: Map<CreatureStep.Alike, Creatures.Creature option>)
     (dealing: bool)
+    (press: PartyMove.Press option)
     (isStopped: bool)
     (emit: TurnEvent -> unit)
     ct
@@ -473,7 +517,7 @@ let private repairStage
         let! second, repairSlipDropped, repairMoveCheck, repairSettleCalls, repairDrops, repairHanded =
             match unsettledRepair with
             | Ok(repair, _) ->
-                let undropped, drops = dropFight fight mechanics repair
+                let undropped, drops = dropOwn fight mechanics repair
 
                 settleAll
                     engine
@@ -481,6 +525,7 @@ let private repairStage
                     mechanics.World
                     (Trade.settledSince pages)
                     dealing
+                    press
                     actions
                     input
                     creatures
@@ -518,13 +563,16 @@ let private repairStage
 /// note and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropResolverProne, #117)
 /// before the side questions; None on every other page, where nothing differs. `answer`: what the person asked said
 /// (#263), a fact for the request's end and for the rules. `gift`: whose gift the player's words told (#261), for the rules. `joining`: what came of an ask to join the party (#224), the
-/// same way. `dealing`: the party wants something of a person here (#449), who may hand them a thing.
+/// same way. `truth`: the earned truth the words ask for (#507), and who tells it. `dealing`: the party wants something of a
+/// person here (#449), who may hand them a thing. `press`: what the map's button for a place near by comes to (#435).
 let resolveWith
     (round: RoundPlay option)
     (answer: Asked.Answer option)
     (gift: CharacterId option)
     (joining: Recruit.Answer option)
+    (truth: Truths.Asked option)
     (dealing: bool)
+    (press: PartyMove.Press option)
     (tier: XpAward)
     (engine: Engine)
     (before: World)
@@ -544,11 +592,13 @@ let resolveWith
         let told =
             round
             |> Option.map (fun play ->
-                RoundTurns.ofRound before mechanics.World (Mechanics.hideFallen before actions [] |> fst) play.Outcome)
+                RoundTurns.ofRound before mechanics.World (Mechanics.hideFallen before actions [] |> fst) play.Outcome
+                |> RoundTurns.withLines play.Lines)
 
         // Whom the players can see, and who can talk (#379); a round page has no reply.
         let players = PlayersView.world pages mechanics.World
-        let company = if round.IsSome then [] else Asked.company players
+
+        let company = if round.IsSome then [] else Asked.company players |> Recruit.mayReply joining
 
         // The words without the acts of those who cannot act (#385): what the question and the Resolver read.
         let said = if round.IsSome then input else Commands.turnSaid before mechanics actions input
@@ -585,16 +635,22 @@ let resolveWith
             | Some { IsLast = true } -> NotebookPrompts.standsLastNote
             | _ -> NotebookPrompts.standsNote
 
+        // Those who can still tell it after the dice (#507). Whoever stands in the way steps in, whoever was asked: then
+        // nobody else tells anything.
+        let truth =
+            truth
+            |> Option.bind (Truths.whoStillTells (speaker |> Option.map List.singleton |> Option.defaultValue company))
+
         // Nobody answers in place of the one who was asked (#491): code says who may, where it can.
         let! repliers, _, spokenCalls =
             let ask perhaps people =
                 SideQuestions.spokenTo perhaps (askOdds engine "spokencheck") mechanics.World pages said people ct
 
-            // Whoever stands in the way steps in, whoever was asked.
             let addressed =
-                match speaker with
-                | Some person -> Addressed.Only [ person ]
-                | None -> Addressed.onPage players company answer joining said
+                match speaker, truth with
+                | Some person, _ -> Addressed.Only [ person ]
+                | None, Some asked -> Addressed.Only asked.People
+                | None, None -> Addressed.onPage players company answer joining said
 
             match addressed with
             | Addressed.Only people ->
@@ -610,17 +666,21 @@ let resolveWith
             | Addressed.Perhaps people -> ask true people
             | Addressed.AnyoneHere -> ask false company
 
+        let request = requestFor fight told engine before mechanics pages said actions answer joining repliers
+
         let prompt =
-            requestFor fight told engine before mechanics pages said actions answer joining repliers
+            request
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
+            + NotebookPrompts.askedForNote truth
+            + Prompts.goingNote mechanics.World press
 
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining
 
         let! (unsettled, turnGaps), _, resolveCall =
             resolve engine mechanics.World repliers speaker.IsSome told prompt ct |> Task.map withExtras
 
-        span.Tag("rpggen.turngaps", $"{fst turnGaps} {snd turnGaps}")
-        let undropped, firstDrops = dropFight fight mechanics unsettled
+        span.Tag("rpggen.turngaps", $"{turnGaps.Missing} {turnGaps.Dropped} {turnGaps.Doubled}")
+        let undropped, firstDrops = dropOwn fight mechanics unsettled
 
         let dealing = dealing && round.IsNone
 
@@ -631,6 +691,7 @@ let resolveWith
                 mechanics.World
                 (Trade.settledSince pages)
                 dealing
+                press
                 actions
                 input
                 Map.empty
@@ -668,6 +729,16 @@ let resolveWith
                     | None when obj.ReferenceEquals(kept, first) -> []
                     | None -> stopped |> List.map _.Job }
 
+        // Who steps in only now answers alone, so nobody else is told to tell the truth (#523): it goes on waiting.
+        let repairPrompt =
+            match speaker with
+            | Some person when repliers <> [ person ] ->
+                request
+                + NotebookPrompts.askedForNote (truth |> Option.bind (Truths.whoStillTells [ person ]))
+                + standsNote person
+                + Prompts.goingNote mechanics.World press
+            | _ -> prompt
+
         if first.Rejected.IsEmpty then
             return
                 resolved
@@ -694,15 +765,13 @@ let resolveWith
                     actions
                     input
                     context
-                    (if repliers = Option.toList speaker then
-                         prompt
-                     else
-                         prompt + (speaker |> Option.map standsNote |> Option.defaultValue ""))
+                    repairPrompt
                     first
                     firstDrops
                     moveCheck
                     creatures
                     dealing
+                    press
                     (not stopped.IsEmpty)
                     emit
                     ct
@@ -763,7 +832,24 @@ let aftermath
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
 /// worlds with forced dice.
 let resolveStep engine before mechanics pages input actions rng emit ct =
-    resolveWith None None None None false Encounter.defaultTier engine before mechanics pages input actions rng emit ct
+    resolveWith
+        None
+        None
+        None
+        None
+        None
+        false
+        None
+        Encounter.defaultTier
+        engine
+        before
+        mechanics
+        pages
+        input
+        actions
+        rng
+        emit
+        ct
 
 /// A turn page's timings: seconds per stage, and the counters of `Nets`. "movemade": 1 when the party-move question made
 /// the kept answer's move (#182). "resampled": model calls whose first reply did not parse, the repair call included;

@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261223-172227-325-dev-new",
+    "Scenario": "bell-trouble",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde marches into the customs house and demands the bell back."
+  ]
+}

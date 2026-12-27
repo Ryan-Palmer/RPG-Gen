@@ -99,9 +99,37 @@ let gauge (read: CancellationToken -> Task<Result<int, string>>) : IDisposable =
 
     meter
 
-/// Read until a reading is at or below `limit` MiB, at most `timeout`. Ok with that reading; Error with the last
-/// one when the time runs out.
+/// Reads until one is at or below `limit` MiB, an error, or no time is `left`: the last reading that did complete.
+let rec private settle
+    (clock: TimeProvider)
+    (read: CancellationToken -> Task<Result<int, string>>, deadline: CancellationToken)
+    (limit: int)
+    (poll: TimeSpan)
+    (left: unit -> TimeSpan)
+    (ct: CancellationToken)
+    (last: Result<int, string> option)
+    : Task<Result<int, string> option> =
+    task {
+        match! read deadline with
+        // Cut short by the deadline, it says nothing about the card (#153).
+        | Error "cancelled" -> return last
+        | Ok megabytes when megabytes > limit ->
+            let rest = min poll (left ())
+
+            if rest > TimeSpan.Zero then
+                do! Task.Delay(rest, clock, ct).ContinueWith(fun (_: Task) -> ())
+
+            if ct.IsCancellationRequested || left () <= TimeSpan.Zero then
+                return Some(Ok megabytes)
+            else
+                return! settle clock (read, deadline) limit poll left ct (Some(Ok megabytes))
+        | reading -> return Some reading
+    }
+
+/// Read until a reading is at or below `limit` MiB, at most `timeout` by `clock`. Ok with that reading; Error with the
+/// last one when the time runs out. It reads once whatever the time.
 let waitUntilAtMost
+    (clock: TimeProvider)
     (read: CancellationToken -> Task<Result<int, string>>)
     (limit: int)
     (poll: TimeSpan)
@@ -109,31 +137,13 @@ let waitUntilAtMost
     (ct: CancellationToken)
     =
     task {
+        // A read that hangs is cut short in real time, whatever the clock.
         use deadline = CancellationTokenSource.CreateLinkedTokenSource ct
         deadline.CancelAfter timeout
+        let started = clock.GetTimestamp()
 
-        let readings =
-            taskSeq {
-                while not deadline.Token.IsCancellationRequested do
-                    let! reading = read deadline.Token
-                    yield reading
-
-                    match reading with
-                    | Ok megabytes when megabytes > limit ->
-                        do! Task.Delay(poll, deadline.Token).ContinueWith(fun (_: Task) -> ())
-                    | _ -> ()
-            }
-
-        // A read cut short by the deadline says nothing about the card (#153): it is dropped, so the last reading that
-        // did complete decides. Stop at the first reading at or below the limit (or an error).
-        let! last =
-            readings
-            |> TaskSeq.filter (fun reading -> reading <> Error "cancelled")
-            |> TaskSeq.takeWhileInclusive (fun reading ->
-                match reading with
-                | Ok megabytes -> megabytes > limit
-                | Error _ -> false)
-            |> TaskSeq.tryLast
+        let left () = timeout - clock.GetElapsedTime started
+        let! last = settle clock (read, deadline.Token) limit poll left ct None
 
         return
             match last with

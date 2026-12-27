@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261224-045457-406-dev-new-s2",
+    "Scenario": "bell-trouble",
+    "Seed": 2
+  },
+  "opening": "bell",
+  "script": [
+    "I ask the Unlicensed what happened at the chapel to get it shuttered."
+  ]
+}

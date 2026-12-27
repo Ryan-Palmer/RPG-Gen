@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261223-142506-311e-talk",
+    "Scenario": "compass-talk",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "\"One more thing, Warden. Where might we buy a hot meal for less than you charge for a walk?\""
+  ]
+}

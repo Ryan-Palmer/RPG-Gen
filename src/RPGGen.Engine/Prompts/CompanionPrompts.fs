@@ -59,6 +59,71 @@ let callingUser (name: string) (concept: string) (visual: string) (description: 
           $"{name} joins the party. Give the Class that fits who they are and what they can do best." ]
     )
 
+/// Is someone made with no stat block of their own a person or an animal (#319, docs/design/animals.md)?
+let natureRule =
+    "You help run a D&D storybook game. You read a short note about someone in the story and answer one question about what they are."
+
+let private described (person: Character) = $"{person.Name}. {person.Concept}. {person.Visual}. {person.Description}"
+
+let nature (person: Character) (order: string list) =
+    String.Join(
+        "\n",
+        [ $"THE NOTE: {described person}"
+          $"Is {person.Name} a person or an animal?"
+          yield!
+              QuestionPrompts.optionLines
+                  (Map
+                      [ "PERSON",
+                        "one of the world's peoples, or anyone who talks or thinks as people do, whatever their shape, name or trade"
+                        "ANIMAL", "an ordinary beast that cannot talk, whatever name it goes by" ])
+                  order
+          QuestionPrompts.oneWord order ]
+    )
+
+/// What each animal stands for, since a stray may be of any kind.
+let private stands (beast: CompanionCheck.Beast) =
+    match beast with
+    | CompanionCheck.Dog -> "a dog of any breed, or a fox"
+    | CompanionCheck.Cat -> "a cat, or another small hunter on four legs"
+    | CompanionCheck.Horse -> "a horse or pony"
+    | CompanionCheck.Mule -> "a mule or donkey, or an ox"
+    | CompanionCheck.Goat -> "a goat, sheep, pig or deer"
+    | CompanionCheck.Raven -> "a raven, a crow, or any other bird that does not hunt"
+    | CompanionCheck.Hawk -> "a hawk, or any other bird of prey"
+    | CompanionCheck.Rat -> "a rat, or another small creature that gnaws or burrows"
+    | CompanionCheck.Wolf -> "a wild wolf"
+    | CompanionCheck.Bear -> "a bear"
+
+/// Which animal a stray is, as it joins. The choices are in the words: with the schema alone the model did not know
+/// them, and made a horse a bear (`20261224-025822-319-strays`).
+let likenessUser (animal: Character) =
+    String.Join(
+        "\n",
+        [ $"THE ANIMAL: {described animal}"
+          "THE CHOICES:"
+          for beast in CompanionCheck.beasts do
+              $"- {beast}: {stands beast}"
+          $"Give the Animal that {animal.Name} is, or the nearest to it in shape and size." ]
+    )
+
+/// Is the animal offered food (#319)? It is won over more easily.
+let foodRule =
+    "You help run a D&D storybook game. You read the player's words and answer one question about what they say."
+
+let food (name: string) (input: string) (order: string list) =
+    String.Join(
+        "\n",
+        [ $"The player writes: {input}"
+          $"Do these words offer or give {name} something to eat or drink?"
+          yield!
+              QuestionPrompts.optionLines
+                  (Map
+                      [ "YES", $"food or drink is held out, thrown, given or promised to {name}"
+                        "NO", $"nothing to eat or drink is offered to {name}" ])
+                  order
+          QuestionPrompts.oneWord order ]
+    )
+
 /// How willing someone asked to join is (section 11). They answer for themselves, from what they know; the player's words
 /// are not shown to them, so words cannot make them willing.
 let willingRule =
@@ -116,6 +181,10 @@ let joinNote (world: World) (answer: Recruit.Answer option) =
 
         let fact =
             match answer.Reply with
+            | Recruit.Joins when answer.Animal ->
+                $"{name} is won over, and is one of the party's own from now on. {name} is an animal and does not talk. Show {name} going with them."
+            | Recruit.Refuses when answer.Animal ->
+                $"The party tried to win {name} over, and could not. {name} is an animal and does not talk. {name} does not go with them."
             | Recruit.Joins ->
                 $"{name} agrees to join the party, and is one of them from now on. Show {name} agreeing and going with them."
             | Recruit.Refuses -> $"{name} was asked to join the party and refuses. {name} does not go with them."

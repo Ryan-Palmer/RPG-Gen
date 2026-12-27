@@ -987,6 +987,9 @@ let offeredBlocks: StatBlock list =
       |> withTraits [ PackTactics; KnocksProne "Bite" ]
       |> silent ]
 
+/// An attack that always does 1 damage (SRD 5.2.1, the Tiny animals').
+let private one = { Count = 0; Sides = 1; Bonus = 1 }
+
 /// Blocks that the storyteller cannot name yet (#367, docs/design/more-creatures.md): the Resolver's enum, its refusals and
 /// the creature words that code reads in a player's line use `offeredBlocks` only. Everything that looks a block up by key
 /// finds these too. The melee line comes first, since a foe attacks with its first line; "Melee or Ranged" is melee, as the
@@ -1664,7 +1667,92 @@ let private waitingBlocks: StatBlock list =
             Dc = 15
             Damage = Dice.d 9 8
             DamageType = Cold
-            RechargesOn = 5 } ]
+            RechargesOn = 5 }
+      // animals a stray may be (#319); not kept: the goat's charge
+      statBlock
+          "cat"
+          "Cat"
+          12
+          (Dice.d 1 4)
+          (3, 15, 10, 3, 12, 7)
+          [ Perception; Stealth ]
+          []
+          [ Dexterity ]
+          [ attack "Scratch" 4 one Slashing false ]
+          []
+          10
+          Pack
+      |> silent
+      statBlock
+          "mule"
+          "Mule"
+          10
+          (Dice.d 2 8 |> Dice.plus 2)
+          (14, 10, 13, 2, 10, 5)
+          []
+          []
+          [ Strength ]
+          [ attack "Hooves" 4 (Dice.d 1 4 |> Dice.plus 2) Bludgeoning false ]
+          []
+          25
+          Pack
+      |> silent
+      statBlock
+          "riding-horse"
+          "Riding Horse"
+          11
+          (Dice.d 2 10 |> Dice.plus 2)
+          (16, 13, 12, 2, 11, 7)
+          []
+          []
+          []
+          [ attack "Hooves" 5 (Dice.d 1 8 |> Dice.plus 3) Bludgeoning false ]
+          []
+          50
+          Pack
+      |> silent
+      statBlock
+          "raven"
+          "Raven"
+          12
+          (Dice.d 1 4)
+          (2, 14, 10, 5, 13, 6)
+          [ Perception ]
+          []
+          []
+          [ attack "Beak" 4 one Piercing false ]
+          []
+          10
+          Pack
+      |> silent
+      statBlock
+          "hawk"
+          "Hawk"
+          13
+          (Dice.d 1 4 |> Dice.plus -1)
+          (5, 16, 8, 2, 14, 6)
+          []
+          [ Perception ]
+          []
+          [ attack "Talons" 5 one Slashing false ]
+          []
+          10
+          Pack
+      |> silent
+      statBlock
+          "goat"
+          "Goat"
+          10
+          (Dice.d 1 8)
+          (11, 10, 11, 2, 10, 5)
+          [ Perception ]
+          []
+          [ Strength ]
+          [ attack "Ram" 2 one Bludgeoning false ]
+          []
+          10
+          Pack
+      |> silent ]
 
 /// Every stat block: those the storyteller may name, then those that wait.
 let statBlocks: StatBlock list = offeredBlocks @ waitingBlocks

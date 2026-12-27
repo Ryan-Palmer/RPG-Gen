@@ -795,3 +795,22 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - **#492** (24 Dec): somebody already there no longer arrives again. **Left:** a guard strikes resting heroes without a word; a prompt line is wanted.
 - **#379** (24 Dec): a person you speak to answers in their own words. Marks 3, 4 and 10 failed, Ryan accepts it ("Yes, put it in"). **Left:** #474 a gift told and never made (`never-made-gift.md`) and #454, both parked. `docs/design/people-answer.md`.
 - 25 Dec: #505 a secret role is cut out of a look once, when it is written; five later cleanings deleted (9bcafe8f). `docs/design/role-once.md`.
+- **#499, #500, #501** (25 Dec), not in play: failed looks stay empty. Wording did not mend it, nor hidden things rolled beforehand (a look is about the last page), nor places of their own by the road (#501 stopped for good). Finds are kept already; a failed look at a known thing spoils it. **Next:** road people who hold one thing back. `exploring.md`, `road-places.md`, `finds-kept.md`.
+- #287 a price somebody names is not kept as their promise (25 Dec; in by Ryan's word, `blind3` failed with 5 honest gains denied, 3 allowed, none where the question ran). `ask-or-pay.md`.
+- #414 the web page's files made shorter, all five parts (25 Dec).
+- #518 a blow in a fight with a weapon the hero does not hold is struck with their own, or unarmed; somebody else's thing by name stays refused (25 Dec; code only, 27 of 30 saved orders change). `wrong-weapon.md`.
+- #511 a failed look noticed after all by a passive score (25 Dec): dropped. Twelve pairs of whole stories: far fewer empty looks, but "would play on" 2.50 against 2.58. Code on `claude/slow-exploring-511`. `slow-exploring.md`.
+- #519 a thing found in a place that the page made is stored there, not where the party came from (25 Dec). `new-place-finds.md`.
+- #507 a secret that the party has earned is told when they ask for it (25 Dec): in by Ryan's word, with marks failed. Asked for: 52 of 80 pages, before 23; a player who never asks: 17 of 71, before 23. Left: #522, #523. `earned-told-measure.md`.
+- #400 code writes the lines of tries and losses in a fight (25 Dec): in by Ryan's word, with two marks failed (won tries told wrongly 3 of 37 in the pair, 0 of 40 in the last check; good length 84%, nearly all four heroes: #521). `won-tries.md`.
+- Backlog check (25 Dec, agreed by Ryan): 16 tickets closed. Replaced: #335, #336, #327 (by #469), #253 (by #263, #379), #16; built: #9. Folded: #384, #391, #410 into #435, #472 into #387, #455 into #450. Too rare, reopen if met in play: #415 `nobody-made.md`, #420 `told-gains.md`, #454, #473, #478.
+- #524 a foe that just died got up again as "Dead Grey Wolf" (25 Dec): the rule of #220 now knows such names. Found by recording `skirmish` for #400.
+- #421 the long exploit hunt (25 Dec): L3 holds (climb 12 of 20, explore 7 of 36), dry after 6 stories; six causes listed, tickets are the coordinator's. `exploit-hunter.md` 41.12.
+- #521 long round pages with four heroes (25 Dec): not a fault. As long before #400 (18 of 39 of good length, now 14); 67 s aloud against 61 s with two heroes. `docs/design/long-rounds.md`.
+- #523 a repair on a job's page asked the first person for another's secret (25 Dec): it now leaves the secret waiting.
+- #421 the long exploit hunt (25 Dec): L3 holds, 12 of 20 against 7 of 36; asking the game master for gold carries it. `docs/design/exploit-hunter.md` 41.12.
+- #526 a name in the player's line moves no blow to somebody the plan did not aim at (25 Dec). `docs/design/protected-target.md`.
+- #528 a wound told again on later pages (25 Dec): dropped after two gates, `docs/design/bad-wounds.md`.
+- #530, first part (25 Dec): a potion that heals a hero is used up (`Rules/Potions.fs`).
+- #534 a foe strikes with no weapon that it lost (27 Dec): next line of its block, else a weapon it came by, else unarmed (`Sheet.linesLeft`).
+- #509 an attack that nobody wrote is no attack (27 Dec, Ryan: "Yes, put it in"): the strike question before the attack question; stand-off fights begun by the party without a blow 13 to 0 of 40; mark for "draws a sword to strike" failed, 1 of 10 (#520).

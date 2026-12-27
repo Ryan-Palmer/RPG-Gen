@@ -443,6 +443,9 @@ let newPlace = forType<PartyMove.Sketch> Ids.Empty
 /// The class someone takes up as they join the party (#224).
 let companionClass = forType<CompanionCheck.Choice> Ids.Empty
 
+/// The animal a stray is nearest to, as it joins the party (#319).
+let companionAnimal = forType<CompanionCheck.Likeness> Ids.Empty
+
 /// The chronicler's answer (#29): the new pages' account first, then the whole story with them folded in (field order
 /// is the writing order). Lengths are checked in code (TablePrompts.tidyChronicle), not by the grammar: a grammar cap
 /// (maxLength) would close the string mid-sentence and lose the newest pages just as a cut would (#152).

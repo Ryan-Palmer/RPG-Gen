@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 8,
+    "Run": "20261224-112603-379-blind2-new",
+    "Scenario": "greyhollow-answers2-c",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "script": [
+    "\"Nell, has anything come up out of that stair while you've been sat here?\""
+  ]
+}

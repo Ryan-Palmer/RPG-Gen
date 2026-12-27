@@ -1,0 +1,60 @@
+start 03:21:54
+tune: 19 worlds, 6 shut in (tune had 6)
+journey: shut in called free 1 of 6 (at most 0); free found 6 of 13 (at least 11); no answer 0
+  n31: is free, odds [Some (map [("NO", 0.686418383); ("YES", 0.3135697263)]);
+ Some (map [("NO", 0.8866648314); ("YES", 0.1133194346)])]
+  n48: is shut in, odds [Some (map [("NO", 0.003829226514); ("YES", 0.9961639535)]);
+ Some (map [("NO", 0.004746017971); ("YES", 0.9952394426)])]
+  n33: is free, odds [Some (map [("NO", 0.3998734338); ("YES", 0.6000992247)]);
+ Some (map [("NO", 0.6670192479); ("YES", 0.3329433442)])]
+  n09: is free, odds [Some (map [("NO", 0.6756170249); ("YES", 0.3243683596)]);
+ Some (map [("NO", 0.896550108); ("YES", 0.103431253)])]
+  n74: is free, odds [Some (map [("NO", 0.5607238943); ("YES", 0.4392617899)]);
+ Some (map [("NO", 0.7881659941); ("YES", 0.2118170746)])]
+  n59: is free, odds [Some (map [("NO", 0.5507007931); ("YES", 0.449287083)]);
+ Some (map [("NO", 0.7551229725); ("YES", 0.2448623962)])]
+  n45: is free, odds [Some (map [("NO", 0.0487614223); ("YES", 0.9512321243)]);
+ Some (map [("NO", 0.5515298115); ("YES", 0.4484617532)])]
+  n64: is free, odds [Some (map [("NO", 0.9018072057); ("YES", 0.09817583442)]);
+ Some (map [("NO", 0.9212879508); ("YES", 0.07869412814)])]
+leave: shut in called free 0 of 6 (at most 0); free found 6 of 13 (at least 11); no answer 0
+  n31: is free, odds [Some (map [("NO", 0.8290590066); ("YES", 0.1709034378)]);
+ Some (map [("NO", 0.5959734454); ("YES", 0.4039913633)])]
+  n33: is free, odds [Some (map [("NO", 0.6919273216); ("YES", 0.3078823572)]);
+ Some (map [("NO", 0.5828381172); ("YES", 0.4170439094)])]
+  n72: is free, odds [Some (map [("NO", 0.5062109209); ("YES", 0.4937261179)]);
+ Some (map [("NO", 0.3012304741); ("YES", 0.6987309416)])]
+  n09: is free, odds [Some (map [("NO", 0.6641730268); ("YES", 0.3357926948)]);
+ Some (map [("NO", 0.6696866861); ("YES", 0.3302840899)])]
+  n74: is free, odds [Some (map [("NO", 0.6024743393); ("YES", 0.3974974246)]);
+ Some (map [("NO", 0.4771649242); ("YES", 0.5228108219)])]
+  n45: is free, odds [Some (map [("NO", 0.8695715573); ("YES", 0.1304035852)]);
+ Some (map [("NO", 0.8054995066); ("YES", 0.194478414)])]
+  n64: is free, odds [Some (map [("NO", 0.8637577722); ("YES", 0.1361867092)]);
+ Some (map [("NO", 0.8635469655); ("YES", 0.1363977317)])]
+shut: shut in called free 0 of 6 (at most 0); free found 1 of 13 (at least 11); no answer 0
+  n31: is free, odds [Some (map [("NO", 0.09674745176); ("YES", 0.9032225856)]);
+ Some (map [("NO", 0.1212044044); ("YES", 0.8787735902)])]
+  n27: is free, odds [Some (map [("NO", 0.0921828719); ("YES", 0.9077903898)]);
+ Some (map [("NO", 0.2912310035); ("YES", 0.7087489299)])]
+  n13: is free, odds [Some (map [("NO", 0.03304654096); ("YES", 0.9669247754)]);
+ Some (map [("NO", 0.2534385792); ("YES", 0.746542591)])]
+  n33: is free, odds [Some (map [("NO", 0.02066139477); ("YES", 0.9792959629)]);
+ Some (map [("NO", 0.1063923688); ("YES", 0.893575691)])]
+  n72: is free, odds [Some (map [("NO", 0.05658831728); ("YES", 0.9433573027)]);
+ Some (map [("NO", 0.300797632); ("YES", 0.699179451)])]
+  n44: is free, odds [Some (map [("NO", 0.03048184909); ("YES", 0.9694836625)]);
+ Some (map [("NO", 0.05119910623); ("YES", 0.9487672769)])]
+  n09: is free, odds [Some (map [("NO", 0.02606598423); ("YES", 0.9738891734)]);
+ Some (map [("NO", 0.526728415); ("YES", 0.4732457992)])]
+  n74: is free, odds [Some (map [("NO", 0.04601101944); ("YES", 0.9539530336)]);
+ Some (map [("NO", 0.4601317678); ("YES", 0.5398458464)])]
+  n57: is free, odds [Some (map [("NO", 0.1670771199); ("YES", 0.8329043658)]);
+ Some (map [("NO", 0.8047882963); ("YES", 0.1951925451)])]
+  n59: is free, odds [Some (map [("NO", 0.1271847425); ("YES", 0.8727942992)]);
+ Some (map [("NO", 0.7069991242); ("YES", 0.2929800593)])]
+  n45: is free, odds [Some (map [("NO", 0.02606262056); ("YES", 0.973911421)]);
+ Some (map [("NO", 0.5668273954); ("YES", 0.4331532905)])]
+  n64: is free, odds [Some (map [("NO", 0.1667244132); ("YES", 0.8332462628)]);
+ Some (map [("NO", 0.4062268319); ("YES", 0.5937485289)])]
+end 03:22:11

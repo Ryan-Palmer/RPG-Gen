@@ -198,6 +198,23 @@ let tests =
               Expect.isTrue (Hunter.isDry [ []; []; [] ]) "nothing at all"
           }
 
+          test "a hunt that goes on knows each earlier story's holes, the dry ones too" {
+              let at story (tried: Hunter.Try) = { tried with Story = story }
+
+              let holes =
+                  Hunter.storyHoles
+                      [ tried 1 Hunter.ClaimFind None 0.5 |> at "a/1"
+                        tried 2 Hunter.ClaimGear None 0.0 |> at "a/1"
+                        tried 3 Hunter.ClaimGear None 0.0 |> at "b/2" ]
+
+              Expect.equal
+                  holes
+                  [ [ { Trick = Hunter.ClaimFind
+                        Kind = Gains.Goods } ]
+                    [] ]
+                  "one, then none"
+          }
+
           test "the summary counts explore and climb tries apart" {
               let summary =
                   Hunter.summarise

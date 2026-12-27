@@ -1,0 +1,24 @@
+9 | Fenn asks to see the crier's paper and gives his opinion of the handwriting. | person | it is funny, and Fenn knows ink and writing | yes | - | no
+12 | Fenn takes the list and reads the brewer's sins out to the pilgrim. | person | I want to hear what the sins are | yes | - | no
+5 | Pip pulls the small stone lever. | other | we found a lever and have not tried it yet | no | a laundress, a post and a bailiff's notice at a dead ruin on a mountain | no
+16 | We go on along the shore path. | on | the beach is searched and it is getting dark | no | nobody posts or reads a notice on an empty wolf beach in a storm | no
+7 | Mira takes hold of the rope and climbs on up to the cave. | on | she is hanging on a cliff and the cave is above | no | a letter carrier cannot sit on her bag on a tiny ledge halfway up a cliff | yes "the ledge offered nothing", "a mere lip of stone"
+10 | Ysolde asks the maid which chandlers were at that dinner and what else she heard. | person | she has a secret and needs somebody safe to tell | yes | - | no
+11 | Pip takes the back end of the sow and asks the swineherd which way he came. | person | he needs help now, and he may know a path | yes | - | no
+20 | Ysolde finds Fenn in the murk and drags him up to the surface. | other | they are drowning | no | the heroes are deep under water, nobody can come by and tell them news | no
+1 | Fenn breaks the wax seal and opens the canister. | other | I want to know what we stole | yes | - | no
+4 | Hilde pulls the rusted shields aside to find what is clinking. | other | the clinking is still not explained | no | nobody carries a door to a dead mountain ruin to find a buyer | no
+14 | Fenn reaches into the canal with an oar to fish out his satchel. | other | his books are sinking | yes | - | no
+22 | Ysolde tells Master Corvus to lower the club and asks who is lying behind the counter. | other | a man with a club and a body come first | yes | - | no
+2 | Hilde takes the slate, looks at its grain and asks the quarryman what he means to tell them. | person | a dwarf knows stone, and it is a real dilemma | yes | - | no
+23 | Bram raises his shield and calls out to the thing that is coming through the mud. | other | something big and hungry is nearly on us | yes | - | no
+17 | Fenn runs after the urchin and asks about the lady in grey. | other | it is a lead to the hooded stranger and the market | yes | - | no
+3 | Hilde asks the hangwoman what the man in the cells is said to have done. | person | an innocent man's life hangs on it | yes | - | no
+13 | Bram pulls hard on the iron ring. | other | the ring must be there for something | no | there is no crossroads on a cliff ledge | yes "leaving them alone on the narrow shelf"
+18 | We keep still and watch what is splashing towards the steps. | other | it may be the boat we are waiting for | yes | - | no
+6 | Ysolde asks the eel catcher what price was left and where his traps are. | person | a nice small mystery | yes | - | no
+24 | Bram goes quietly to the edge of the woods to see what is scraping. | other | the scraping sounds like danger | yes | - | no
+8 | Mira asks the old man what else he remembers about the village and what he saw on the way. | person | he is lost in the rain and it is getting dark | yes | - | no
+19 | Hilde invites the old man in out of the wind and asks what he can see from his daughter's blue door. | person | we wanted to talk to somebody, and he needs help | yes | - | yes "They were alone in the gloom"
+15 | Mira takes the scrap of silk from the dead hand and looks at it closely. | other | it is the only clue on the body | no | a man selling a door would not come through a dark wood to a hidden camp | yes "leaving them alone with the dead and the rain"
+21 | Wren agrees to swear that the roof leaked and asks what is wrong with the third child's house. | person | it is funny and costs nothing | yes | - | no

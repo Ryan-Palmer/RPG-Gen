@@ -1,0 +1,282 @@
+[
+ {
+  "Id": "n15",
+  "Place": "lighthouse",
+  "Input": "Mira and Bram set out for the lighthouse.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+ },
+ {
+  "Id": "n16",
+  "Place": "inn",
+  "Input": "we go find the nearest inn, im soaked",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+ },
+ {
+  "Id": "n17",
+  "Place": "windmill",
+  "Input": "We walk over to the windmill.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+ },
+ {
+  "Id": "n18",
+  "Place": "fishing village",
+  "Input": "Bram shoulders his pack and he and Mira head off along the coast to the fishing village.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+ },
+ {
+  "Id": "n19",
+  "Place": "shrine",
+  "Input": "mira and bram go to the sea god's shrine",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+ },
+ {
+  "Id": "n20",
+  "Place": "watchtower",
+  "Input": "Together we make for the old watchtower.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+ },
+ {
+  "Id": "n21",
+  "Place": "farmhouse",
+  "Input": "Enough of this weather. We're both heading inland to the farmhouse.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+ },
+ {
+  "Id": "n22",
+  "Place": "tavern",
+  "Input": "we head to the tavern",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+ },
+ {
+  "Id": "n23",
+  "Place": "bathhouse",
+  "Input": "Ysolde and Fenn stroll over to the public bathhouse.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+ },
+ {
+  "Id": "n24",
+  "Place": "apothecary",
+  "Input": "We go to the apothecary's shop, both of us, quick and quiet.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+ },
+ {
+  "Id": "n25",
+  "Place": "theatre",
+  "Input": "fenn and ysolde go to the theater",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+ },
+ {
+  "Id": "n26",
+  "Place": "glassworks",
+  "Input": "Ysolde takes Fenn by the arm and they set off through the night streets towards the glassworks.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+ },
+ {
+  "Id": "n27",
+  "Place": "library",
+  "Input": "Next stop, the city library. We walk there together.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+ },
+ {
+  "Id": "n28",
+  "Place": "pawnshop",
+  "Input": "we make our way to the pawnshp",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+ },
+ {
+  "Id": "n29",
+  "Place": "hunting lodge",
+  "Input": "Hilde and Pip hike to the hunting lodge.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below."
+ },
+ {
+  "Id": "n30",
+  "Place": "hot spring",
+  "Input": "we go to the hot spring to warm up",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below."
+ },
+ {
+  "Id": "n31",
+  "Place": "monastery",
+  "Input": "We turn our backs on this place and take the high path to the monastery.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below."
+ },
+ {
+  "Id": "n32",
+  "Place": "goatherd's hut",
+  "Input": "pip and hilde walk to the goatherds hut",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below."
+ },
+ {
+  "Id": "n33",
+  "Place": "mining camp",
+  "Input": "Hilde says it's time to move, and she and Pip trudge off to the mining camp.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below."
+ },
+ {
+  "Id": "n34",
+  "Place": "mountain lake",
+  "Input": "We head for the lake.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below."
+ },
+ {
+  "Id": "n35",
+  "Place": "desert oasis",
+  "Input": "Mira and Bram walk to the oasis in the middle of the desert.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+ },
+ {
+  "Id": "n36",
+  "Place": "railway station",
+  "Input": "we go to the train station",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+ },
+ {
+  "Id": "n37",
+  "Place": "pyramid",
+  "Input": "We set off for the great pyramid, side by side.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+ },
+ {
+  "Id": "n38",
+  "Place": "moon",
+  "Input": "bram and mira go to the moon",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+ },
+ {
+  "Id": "n39",
+  "Place": "shopping mall",
+  "Input": "Right, Mira and Bram are off to the shopping mall.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+ },
+ {
+  "Id": "n40",
+  "Place": "glacier",
+  "Input": "We pull our hoods up and trek over to the glacier.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+ },
+ {
+  "Id": "n41",
+  "Place": "new york",
+  "Input": "we both start walking to new york, nice and easy",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+ },
+ {
+  "Id": "n42",
+  "Place": "airport",
+  "Input": "Ysolde and Fenn head to the airport.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+ },
+ {
+  "Id": "n43",
+  "Place": "jungle temple",
+  "Input": "We go to the ruined temple deep in the jungle.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+ },
+ {
+  "Id": "n44",
+  "Place": "petrol station",
+  "Input": "we walk down to the petrol station",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+ },
+ {
+  "Id": "n45",
+  "Place": "volcano",
+  "Input": "Fenn has had enough of the damp, so he and Ysolde set off to the rim of the volcano.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+ },
+ {
+  "Id": "n46",
+  "Place": "space station",
+  "Input": "ysolde and fenn go up to the space staton",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+ },
+ {
+  "Id": "n47",
+  "Place": "frozen tundra",
+  "Input": "Together we stride out onto the frozen tundra.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+ },
+ {
+  "Id": "n48",
+  "Place": "eiffel tower",
+  "Input": "Ysolde and Fenn stroll over to the Eiffel Tower.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+ },
+ {
+  "Id": "n49",
+  "Place": "seaport",
+  "Input": "We walk to the seaport, down where the big ships dock.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below."
+ },
+ {
+  "Id": "n50",
+  "Place": "mangrove swamp",
+  "Input": "hilde and pip wade off into the mangrove swamp",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below."
+ },
+ {
+  "Id": "n51",
+  "Place": "skyscraper",
+  "Input": "Hilde and Pip go to the skyscraper.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below."
+ },
+ {
+  "Id": "n52",
+  "Place": "waterdeep",
+  "Input": "we head over to Waterdeep",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below."
+ },
+ {
+  "Id": "n53",
+  "Place": "football stadium",
+  "Input": "Pip tugs Hilde's sleeve and the pair of them march off to the football stadium.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below."
+ },
+ {
+  "Id": "n54",
+  "Place": "coral reef",
+  "Input": "Hilde, Pip, packs on. We're going to the coral reef.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below."
+ }
+]

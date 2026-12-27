@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261224-164619-433-open-s7",
+    "Scenario": "bell-trouble",
+    "Seed": 7
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde turns to the Marrow-Eater and asks, quite calmly, whether there is a chapel open for prayer nearby."
+  ]
+}

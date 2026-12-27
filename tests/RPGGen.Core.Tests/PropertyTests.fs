@@ -158,11 +158,13 @@ let genOp (current: World) : Gen<Op> =
           // Mostly the one who may join, so many runs hold a companion (#224).
           Gen.map2
               (fun character classKey -> JoinParty(character, classKey))
-              (Gen.frequency [ 4, Gen.constant (CharacterId "old-tam"); 1, anyCharacter ])
-              (pick [ "fighter"; "wizard"; "no-such-class" ])
+              (Gen.frequency
+                  [ 4, Gen.constant (CharacterId "old-tam"); 2, Gen.constant (CharacterId "wolf"); 1, anyCharacter ])
+              (pick [ "fighter"; "wizard"; "mastiff"; "no-such-class" ])
           Gen.map2
               (fun character attitude -> LeaveParty(character, attitude))
-              (Gen.frequency [ 4, Gen.constant (CharacterId "old-tam"); 1, anyCharacter ])
+              (Gen.frequency
+                  [ 4, Gen.constant (CharacterId "old-tam"); 2, Gen.constant (CharacterId "wolf"); 1, anyCharacter ])
               (pick [ Hostile; Indifferent; Friendly ]) ]
 
 /// A sequence of ops generated step by step, so item ids include ones created along the way.

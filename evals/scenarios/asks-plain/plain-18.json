@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261223-150441-281-dev-new",
+    "Scenario": "bell-canals",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "We hire a gondola to the customs house."
+  ]
+}

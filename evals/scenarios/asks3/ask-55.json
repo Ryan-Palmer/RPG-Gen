@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261224-041224-406-dev-new-s1",
+    "Scenario": "compass-shore",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Bram puts a hand on Silas's shoulder. \"We'll help you. Is there an easier way up to that cave than climbing the cliff face?\""
+  ]
+}

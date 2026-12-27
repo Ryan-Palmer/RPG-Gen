@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261224-082511-386-new-s1",
+    "Scenario": "bell-night",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "\"Captain, my friend owes money all over town. Where does a man go to find paid work and no questions asked?\""
+  ]
+}

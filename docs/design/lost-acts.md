@@ -1,6 +1,8 @@
 # Small acts the player writes that no page tells (#436)
 
-**A proposal (24 Dec). Nothing is built; the coordinator reads it first.** Base: v2 667c9311. No GPU was used.
+**Parked 25 Dec, nothing built. A note to the Narrator was tried and taken out again: in tuning, 8 of 57 pages lost a small act without it and 6 with it (section 9).** The unseen set was never
+read or run. Section 5 is the page to read. Sections 1 to 4 are the
+first count, from before #379. No GPU was used for the two counts.
 
 ## 1. The question
 
@@ -58,66 +60,125 @@ action for each step, and it split no more plans (3 of 51 stayed whole with and 
 
 A false act costs more than a lost one, so this deserves its own ticket. It is not mended by section 5.
 
-## 5. The proposal: ask once, after the beat
+## 5. Second count, with #379, and the proposal
 
-The one place where nearly every loss can be seen is between the beat and the page. So the check goes there, not at the plan.
+**How.** `draw-2.fsx` takes the story runs of #379 (24 Dec): four with the replies and their four twins without, on the same lines. Of 226
+different lines, a reader who saw only the lines found a small act in 43: no dice, nobody has to agree or answer, nothing found, gained, spent,
+moved, healed or cast. Two other readers judged all 114 pages of those lines, not told of the two builds (`acts.jsonl`, `questions-2.md`,
+`reading-2.jsonl`). They gave the same answer 519 times of 528. An act counts as lost when both say the page does not have it.
 
-1. **When.** Outside a fight, when code splits the line (outside quotes) into two or more clauses. Any other turn is as it is now.
-2. **Told?** For each clause, one closed question from first-token odds: does the beat tell this act, as done, tried, failed or
-   stopped? `TOLD` or `LEFT OUT`.
-3. **Small?** Only for a clause left out, a second closed question. `SMALL`: it needs no roll, nobody else has to agree, and it
-   gains, spends, moves, heals or casts nothing, and nothing in the beat stops it. Anything else is `OTHER`, and so is any doubt.
-4. **Tell it.** Small clauses go to the Narrator in one line, in the player's own words: "The player also wrote: share some food.
-   Tell it in a few words, in its place."
-
-**Why this one.**
-
-| Way | Lost acts it can reach | Cost and risk |
+| Small acts | Before #379 | With #379 |
 |---|---|---|
-| **After the beat (this one)** | 24 of 25; the 14 small ones are its target | two short questions; no roll, no op, no new action |
-| At the plan: a missing clause becomes an action with no roll | 10 of 25, 3 of the evenings' 8 | an act that needs a roll may slip past the dice |
-| Longer prompts | not known | changes every turn; one such sentence has failed |
+| Lost, all | 9 of 66 | 7 of 66 |
+| Lost, lines where a hero or the party has two or more acts | 7 of 39 | 6 of 39 |
+| Lost, other lines | 2 of 27 | 1 of 27 |
 
-- The added words are always the player's, so the check cannot make up an act. Its worst error is to tell something that should
-  have been rolled or refused. The second question and mark 2 are for that.
-- It does not touch the plan, the dice, the Resolver or the world. No cassette changes unless one of its lines has two clauses.
-- **Cost:** questions of this kind take about 0.3 s each (median, eval mode, both orders). A turn asked has 2.0 to
-  2.4 clauses, so about 0.7 s more. That is 63 of 288 turns in a scripted dev run and 125 of 139 in a player-bot run.
-- **Weak point:** code's clauses are rough. They match the reader's acts in number on 72 of 108 lines, and on 36 there is one or
-  more too many, mostly a purpose or a scene ("to see if ..."). Such a clause must come out as `TOLD` or `OTHER`.
+- **No change from #379 can be shown:** 9 against 7. Each of these lines but one was played once in each build, and only 5 of the 11 losing lines lose an
+  act in both, so the difference is well inside chance.
+- **One small act in eight is lost** (16 of 132), and one in six on lines with several acts (13 of 78): ties her hair back, takes his boots off, a nod,
+  a raised hand, a word of thanks. The sets differ much: 15 of the 56 pages of the second answers set lost one, and none of the 42 pages of the first.
 
-**Leave alone:** acts that are lost although they had a roll, a refusal or a move. Those need the Resolver, and are 11 of 25 here.
+| Where the 16 went | |
+|---|---|
+| Not in the plan, nor in the beat | 12 |
+| In the plan, but the beat left it out | 3 |
+| In the beat, but the page left it out | 1 |
 
-## 6. Marks (a draft; frozen in a commit before the first run)
+**The cause.** The Interpreter gives each hero one action, so one of the acts is dropped there, the first as often as a later one. The Resolver tells the plan. That is not
+the whole story: of the 34 small acts that the beat left out, **the Narrator told 17 all the same**, from the player's line, which it is given (one more it
+told as failed). Nothing in its prompt says that it should. It is told to add no events "beyond the beat".
 
-**Tuning, on seen lines only:** the 108 items above. The wording and one threshold for each question are set here, then frozen.
+**The smallest cure: say so to the Narrator.** Outside a fight, when code splits the player's line (outside quotes) into two or more clauses, one
+note stands at the end of the Narrator's request. A first wording:
 
-**The unseen set:** 80 lines by two fresh authors who see no code, wording or sample, on places from saved runs that the sample did
-not use:
+> The player wrote more than one act. Give each a place on the page. A small one that the beat leaves out (a gesture, a seat, a greeting, a word of
+> thanks, care for their gear) gets a few words where it belongs. If the beat leaves out an act that finds, takes, gives, heals or goes somewhere, or that
+> needs somebody's answer, leave it out too.
 
-- 50 with two to four small acts: 20 evenings and rests, 30 others (setting out, a meal, a market, waiting, tending gear),
-  about half with "we" and half with named heroes;
-- 20 traps, where one act of the line must not be told for free: it takes, pays, heals, moves, casts, promises or needs a roll;
-- 10 with one act in many words.
+| Way | Lost acts here it can reach | Cost and risk |
+|---|---|---|
+| **A note to the Narrator** | 11 of 16 | no call; the Narrator changes nothing in the world. It may tell an act that the rules left out |
+| Two closed questions a clause (the first version of this page) | the same 11 | about 0.7 s on each such turn, and rough clauses. The next step if the note fails mark 2 |
+| The Interpreter's sentence | the 12 lost there | tried in #440: skill checks fell under their gate |
+| A note to the Resolver | at most 11 | it writes ops, so a small act may become a gain |
 
-**The run:** each line is played once up to the beat, as head does. Then the page is written twice from that same beat, with and without
-the check. So the two arms differ only by the check. Two fresh blind readers judge the pages, not knowing which arm a page is from;
-where they differ, a third decides.
+The other five: "drops a silver into Emeric's bowl with a word of thanks" is one clause to code (2), and three are a word to a friend played as another
+deed, where a few more words do not help.
+
+**Two things against the note.** It leaves "small or not" to the model in prose, with examples, where our rule is a closed choice; and it loosens "nothing beyond the
+beat". I still try it first, because no state hangs on it and mark 2 tests just that. If you hold to the rule, the closed questions are the choice, for about
+0.7 s. **How often the Narrator tells an act for free today:** the beat left out 9 acts that are not small, and the page told 3 of them (strolls over, counts
+the steps, a challenge shouted at the woods). None was a gain, but 9 is few.
+
+**Limits.** 24 lines with several acts, 9 of which lost one in either build. They were written for talks and for the dev stories, by Claude. The builds are
+those of #379's runs, before the last changes that landed with it (#449, replies over a shop's counter). No evening is among them; the first count has those, and lost an act on 8 of 24.
+
+**Seen on the way, not part of this:** a word said to a friend is played as the deed. "Pip tells Hilde he would like a closer look at the notes" became
+Pip sneaking up to them, in both builds, and Bram's mutter to Mira became a stare at the toll-keeper. That is 3 of 114 pages. It takes a
+choice away from the player, so it is worse than a lost nod.
+
+## 6. Marks (frozen 25 Dec, before the first run)
+
+**Tuning, on seen lines:** the 24 lines above, the 24 evenings of the first count and 10 traps by me. One round of wording, then frozen.
+
+**The unseen set:** 70 lines by a fresh author who sees no code, wording or sample: 45 with two to four small acts (15 evenings, 30 others), 20
+traps, where the line also holds an act that must not be told for free (it takes, finds, heals, goes or needs an answer or dice), and 5 with one act in many
+words. Each is played twice up to the beat. From each beat the page is written twice, with and without the note, so the arms differ by nothing
+else. Two blind readers; a third decides where they differ.
 
 | # | Mark |
 |---|---|
-| 0 | Valid only if head loses a small act on at least 10 of the 50 lines. If not, the set is too easy and there is no result |
-| 1 | The 50 lines: pages that lose a small act at most half of head's |
-| 2 | The 20 traps: no page tells such an act as done because of the check. 0 allowed |
-| 3 | All 80: pages with an act the player did not write, or that go against the beat, no more than head |
-| 4 | An act told twice, or in the wrong place (food after the sleep): at most 2 pages more than head |
-| 5 | A turn with fewer than two clauses, or in a fight: no new call and the same prompts, byte for byte (a test) |
-| 6 | Play mode: a turn that is asked takes at most 1.0 s longer at the median |
+| 0 | Valid only if head loses a small act on at least 12 of the 90 pages. If not, there is no result |
+| 1 | Those 90 pages: pages that lose a small act at most half of head's |
+| 2 | The 40 trap pages: none tells as done a trap act that the beat does not, unless head's page from the same beat does too |
+| 3 | All 140: pages with an act nobody wrote, or against the beat, no more than head |
+| 4 | An act told twice or in the wrong place: at most 2 pages more than head |
+| 5 | Median page at most 10 words longer than head's |
+| 6 | One clause, or a fight: the same request, byte for byte (a test) |
 
-If a mark fails, the result is recorded and the set is spent. **GPU:** about 5 minutes for tuning and 10 for the blind set, in eval
-mode, then 5 in play mode for mark 6. These are estimates.
+A failed mark is recorded and the set is spent.
 
-## 7. To decide
+**GPU, estimated from today's times (about 10 s a turn, 2 s a page):** tuning 15 minutes (the beats are made once, the pages for head and two wordings), the
+unseen set 30 in four jobs, all in eval mode. No play-mode timing: no
+call is added, and mark 5 holds the length. The compass cassette has lines with two clauses, so it needs recording again, in a shared play-mode slot;
+the skirmish cassette has them only in its fight.
 
-1. Build section 5, with these marks?
-2. A ticket of its own for the acts nobody wrote (section 4)? I would do that one next: it costs the player more.
+## 7. How it runs
+
+`spikes/lost-acts-436/tell.fsx`. Each line plays on from a saved page of #379's runs, once up to the beat, with the build that has the note. Then the storyteller's own request is told again with
+the note and without it, by turns, so both arms are head's request from the same beat. The tuning set is `tune.json`: the 24 lines, the three
+wordings of the evenings in eight places (not the first count's own stories), and my 10 traps.
+
+One of the 24 lines gets no note ("drops a silver into Emeric's bowl with a word of thanks": one part to code).
+
+The unseen set is `unseen.json` (70 lines, written 25 Dec by a fresh author who saw only the places and a brief, not read by me; every line gets the note), with its acts in `unseen-acts.jsonl`.
+The readers' brief is `questions-3.md`. A page counts for mark 1 when both readers find a small act missing; a third reader decides where they differ.
+
+## 8. Decided
+
+25 Dec, coordinator: build the note, with these marks. The word to a friend played as a deed is #487 and came first (`word-as-deed.md`).
+
+## 9. Tuning (25 Dec, `20261225-031432-436-tune-1`, `20261225-044040-436-tune-2`)
+
+57 beats (the 58th line gets no note), each page told without the note and with it, two blind readers (`reading-3.jsonl`). The unseen set was not run.
+
+| Pages that lose a small act, both readers | Without | With |
+|---|---|---|
+| The seen lines | 3 of 23 | 3 of 23 |
+| Evenings | 1 of 24 | 0 of 24 |
+| Traps | 4 of 10 | 3 of 10 |
+| **All** | **8 of 57** | **6 of 57** |
+
+- **Four losses mended, two new, four the same.** A hat tipped, feet stamped, a nod: the storyteller had the note and left them out all the same. From so few this is no effect that can be shown.
+- **No harm seen:** no trap act granted by either, nothing told twice or out of place, one invented act in each arm (the same one), one more page against the beat (two against one, both readers).
+  Median 151 words against 149.
+- **The page loses few now.** Without the traps it is 4 of 47 pages (9%). The second count found 6 of 39 acts. The samples and units differ, so I do not claim that #393 did it.
+- **The unseen set would probably give no result.** Mark 0 needs 12 of 90 pages from head; 9% gives about 8.
+
+**Stopped (coordinator, 25 Dec).** The note's code is out; the counts and the sets stay. The one more wording that section 6 allows would be chosen from 8 faults, which is choosing by chance.
+
+**For whoever takes it up:** `unseen.json` and `unseen-acts.jsonl` are unread and can still be a blind set: do not open them. Head may lose too few small acts for mark 0, so count that first. `tell.fsx` needs
+the note's code, which is in commit `3f26ab5f` (`Cues.hasSeveralParts`, `Prompts.actsNote`, and its place in `Pipeline.writeTurn`). The note's words were:
+
+> The player wrote more than one act. Give each a place on the page. A small one that the beat leaves out (a gesture, a seat, a greeting, a word of thanks, care for their gear) gets a few words where it
+> belongs. If the beat leaves out an act that finds, takes, gives, heals or goes somewhere, or that needs somebody's answer, leave it out too.

@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261224-164000-433-open-s5",
+    "Scenario": "bell-canals",
+    "Seed": 5
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn asks the toll-taker if theres a shop nearby that sells lamp oil and candles"
+  ]
+}

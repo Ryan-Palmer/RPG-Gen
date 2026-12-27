@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261224-054406-379-blind-new",
+    "Scenario": "compass-answers",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Bram asks Orrin Sedge who does the smithing in these parts, his shield strap needs a new buckle"
+  ]
+}

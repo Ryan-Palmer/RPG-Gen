@@ -1,0 +1,1566 @@
+{
+ "moves": {
+  "130077": {
+   "label": "B",
+   "from": "spent",
+   "input": "We pull our hoods up and trek over to the glacier.",
+   "here": "Cliff Foot",
+   "there": "Pine Woods",
+   "known": true
+  },
+  "170032": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Hilde and Pip wait in the silence and listen for the source of the scraping metal.",
+   "here": "The Broken Gate",
+   "there": "The Rubble-Choked Gate",
+   "known": false
+  },
+  "203481": {
+   "label": "D",
+   "from": "spent",
+   "input": "We walk over to the windmill.",
+   "here": "Cliff Foot",
+   "there": "Old Ferry Landing",
+   "known": true
+  },
+  "234051": {
+   "label": "C",
+   "from": "fresh",
+   "input": "If anything moves in the dark, Hilde calls on it to show itself.",
+   "here": "The Broken Gate",
+   "there": "The First Landing",
+   "known": false
+  },
+  "358351": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Hilde continues crawling through the low passage to find the creature, while Pip pockets the silver coin and follows closely behind her.",
+   "here": "The Side-Tunnel",
+   "there": "The Silt Chamber",
+   "known": false
+  },
+  "414027": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Hilde holds her torch high to illuminate the source of the sound while Pip grips his recovered shortsword and prepares to defend her.",
+   "here": "The Descent",
+   "there": "The Echoing Stair",
+   "known": false
+  },
+  "530097": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Hilde and Pip cautiously descend the winding staircase together.",
+   "here": "The First Landing",
+   "there": "The Low Hall",
+   "known": false
+  },
+  "543215": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Hilde and Pip carefully crawl through the narrow opening to see what lies beyond the gap.",
+   "here": "The Descent",
+   "there": "The Dust Chamber",
+   "known": false
+  },
+  "559555": {
+   "label": "B",
+   "from": "spent",
+   "input": "We walk to the seaport, down where the big ships dock.",
+   "here": "The Broken Gate",
+   "there": "The Salt-Spray Road",
+   "known": false
+  },
+  "610167": {
+   "label": "B",
+   "from": "fresh",
+   "input": "Fenn and Ysolde follow the trail of heavy footprints toward the sounds of the fish market.",
+   "here": "Customs House",
+   "there": "Muddy Alleyway",
+   "known": true
+  },
+  "715094": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Hilde and Pip draw their weapons and cautiously descend the stairs toward the sound.",
+   "here": "The Broken Gate",
+   "there": "The Descent",
+   "known": false
+  },
+  "855171": {
+   "label": "D",
+   "from": "spent",
+   "input": "hilde and pip wade off into the mangrove swamp",
+   "here": "The Broken Gate",
+   "there": "The Stair Down",
+   "known": true
+  },
+  "958123": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Hilde inspects the rockfall for any small gaps or loose stones while Pip examines the mechanism near the descent to see if the cog can be used to trigger a way out.",
+   "here": "The Broken Gate",
+   "there": "The First Landing",
+   "known": true
+  },
+  "02442a": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Hilde holds her torch higher and begins to descend the stairs, while Pip follows closely behind her.",
+   "here": "The Broken Gate",
+   "there": "The Spiral Descent",
+   "known": false
+  },
+  "0531fb": {
+   "label": "C",
+   "from": "fresh",
+   "input": "The violet flare from the gate surged, turning the world into a strobe light of jagged purple and deep ink. In the sudden, blinding pulse, Pip danced backward with practiced grace, his boots skidding just ahead of the grasping, liquid shapes that slithered toward him. He reached out blindly, his fingers curling around the familiar, heavy grip of Hilde's warhammer, which must have slipped from her hands in the chaos. 1. Hilde lunged for her weapon, but her hand met only the cold, soot-slicked stone of the floor. She tumbled backward, her heavy plate clattering loudly against the rubble as she hit the ground hard. Above her, the shadows were no longer mere silhouettes; they tore themselves away from the carvings, rising like oily smoke to meet the light. The air hissed with the scent of scorched metal, and the rhythmic thumping from the abyss grew into a deafening, mechanical roar. 2. What does the party do now?",
+   "here": "The Broken Gate",
+   "there": "The Shadowed Threshold",
+   "known": false
+  },
+  "057174": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Mira tries to light a fire with soaked driftwood.",
+   "here": "Cliff Foot",
+   "there": "Cave Mouth",
+   "known": false
+  },
+  "08b579": {
+   "label": "D",
+   "from": "fresh",
+   "input": "Fenn shows the ledger to Ysolde, and then the two of them head toward the Gilded Scale guildhall to investigate the crest.",
+   "here": "Fish Market",
+   "there": "Saint Orla's Steps",
+   "known": true
+  },
+  "090d6f": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Ysolde and Fenn head toward the narrow mouth of the alleyway to find cover from the drizzle.",
+   "here": "Saint Orla's Steps",
+   "there": "Fish Market Alley",
+   "known": false
+  },
+  "0c4674": {
+   "label": "B",
+   "from": "fresh",
+   "input": "Hilde draws her weapon and Pip holds his light steady as they cautiously descend the rest of the stairs to investigate the tapping.",
+   "here": "The Echoing Staircase",
+   "there": "The First Landing",
+   "known": false
+  },
+  "0cf9f6": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Fenn quietly looks through the papers on the officers' desks.",
+   "here": "The Customs House",
+   "there": "The Customs House Interior",
+   "known": false
+  },
+  "0deabf": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Mira and Bram decide to head back toward the warmth of the tavern.",
+   "here": "Cliff Foot",
+   "there": "The Gulls' Rest",
+   "known": true
+  },
+  "0f20ae": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Mira sings a loud sea shanty to see who comes.",
+   "here": "Cliff Foot",
+   "there": "The Shingle Shore",
+   "known": false
+  },
+  "0ff424": {
+   "label": "A",
+   "from": "fresh",
+   "input": "We confront them in a quiet alley.",
+   "here": "Private Warehouse",
+   "there": "The Silt-Stained Passage",
+   "known": true
+  },
+  "105df2": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Fenn attempts to scramble to his feet to give chase, while Ysolde tries to quickly recover from the crates to pursue the thief.",
+   "here": "Fish Market Alley",
+   "there": "Saint Orla's Steps",
+   "known": true
+  },
+  "12b3bf": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Hilde and Pip hold onto each other and wait for the movement to stop.",
+   "here": "The Broken Gate",
+   "there": "Steam Vent Landing",
+   "known": false
+  },
+  "12eefd": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Hilde drinks from a dark pool.",
+   "here": "The Broken Gate",
+   "there": "The Echoing Stair",
+   "known": true
+  },
+  "1851a5": {
+   "label": "C",
+   "from": "fresh",
+   "input": "We follow the first boat that stops below the chapel steps.",
+   "here": "Saint Orla's Steps",
+   "there": "Black Gondola",
+   "known": true
+  },
+  "1a4721": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Hilde and Pip approach the corpse to inspect it, then they move toward the source of the rhythmic thumping below.",
+   "here": "The First Landing",
+   "there": "The Echoing Staircase",
+   "known": true
+  },
+  "1a62f3": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Mira asks whoever is here what they know about the cave above the beach.",
+   "here": "The Old Ferry Landing Pier",
+   "there": "The Old Ferry Landing Pier",
+   "known": false
+  },
+  "1bc667": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Pip pulls a rusted lever on the wall.",
+   "here": "The Low Hall",
+   "there": "The Low Hall",
+   "known": false
+  },
+  "20bd75": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Hilde and Pip look toward the dark void beyond the steps and listen to the sounds coming from the darkness.",
+   "here": "The Broken Gate",
+   "there": "The Rubble Path",
+   "known": false
+  },
+  "2360f7": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Fenn and Ysolde try to pull themselves fully out of the water onto the ledge while keeping a close watch on the pulsing darkness below.",
+   "here": "Saint Orla's Steps",
+   "there": "Submerged Stone Stairs",
+   "known": true
+  },
+  "27a3b5": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Pip keeps shooting while Hilde guards him.",
+   "here": "The Stair Down",
+   "there": "The Shadowed Descent",
+   "known": false
+  },
+  "28f4b8": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Ysolde and Fenn approach the chimney stack to investigate the source of the warmth.",
+   "here": "Fish Market Alcove",
+   "there": "Fisherman's Hearth",
+   "known": false
+  },
+  "30256d": {
+   "label": "C",
+   "from": "fresh",
+   "input": "We deal with whatever we meet, carefully.",
+   "here": "The Descent",
+   "there": "The Wet Landing",
+   "known": false
+  },
+  "3050d0": {
+   "label": "A",
+   "from": "fresh",
+   "input": "We break into the shuttered chapel through a window.",
+   "here": "Saint Orla's Steps",
+   "there": "Saint Orla's Sacristy",
+   "known": false
+  },
+  "395a3e": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Bram follows the figure into the woods while Mira keeps a lookout for any movement in the trees.",
+   "here": "Cliff Foot",
+   "there": "Pine Ravine",
+   "known": false
+  },
+  "398ffe": {
+   "label": "A",
+   "from": "fresh",
+   "input": "We find a sheltered nook out of the rain and wring out our cloaks.",
+   "here": "Cliff Foot",
+   "there": "Rock Overhang",
+   "known": false
+  },
+  "3a0671": {
+   "label": "B",
+   "from": "fresh",
+   "input": "Hilde and Pip cautiously descend the staircase into the dark hold, keeping their eyes fixed on the shadows ahead.",
+   "here": "The Broken Gate",
+   "there": "The Echoing Vestibule",
+   "known": true
+  },
+  "3b5895": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Pip tries to crawl toward the spilled potion and Hilde as the floor tilts.",
+   "here": "The Echoing Hall",
+   "there": "The Chasm of Echoes",
+   "known": false
+  },
+  "3c2407": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Fenn looks through his satchel at the ruined pages while Ysolde searches for a way to clean the ink or a place to seek shelter from the drizzle.",
+   "here": "Saint Orla's Steps",
+   "there": "Chapel Alcove",
+   "known": false
+  },
+  "3c288c": {
+   "label": "C",
+   "from": "fresh",
+   "input": "We ask the keeper exactly when the bell went missing and who was near.",
+   "here": "Saint Orla's Steps",
+   "there": "The Fish Market",
+   "known": true
+  },
+  "3d9e80": {
+   "label": "B",
+   "from": "fresh",
+   "input": "Mira and Bram head toward the shingle beach to reach safety from the rising tide.",
+   "here": "Cliff Foot",
+   "there": "The Shore Path",
+   "known": false
+  },
+  "3fc1fe": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Pip moves further into the darkness toward the amber light, while Hilde holds her position and prepares to strike at anything that emerges.",
+   "here": "The Amber Chamber",
+   "there": "The Piston Room",
+   "known": false
+  },
+  "403d7a": {
+   "label": "C",
+   "from": "fresh",
+   "input": "We take a short rest and talk about what we have found so far.",
+   "here": "Pier Shelter",
+   "there": "Pier Shelter",
+   "known": false
+  },
+  "4222ef": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Ysolde and Fenn turn toward the source of the wet, slapping sounds.",
+   "here": "Saint Orla's Steps",
+   "there": "Saint Orla's Steps",
+   "known": false
+  },
+  "43d1df": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Hilde grips her weapon and stares into the darkness, while Pip clutches the journal and looks to Hilde for direction.",
+   "here": "The Broken Gate",
+   "there": "The Descent",
+   "known": false
+  },
+  "43d891": {
+   "label": "C",
+   "from": "fresh",
+   "input": "We search wherever seems most promising.",
+   "here": "Cliff Ledge",
+   "there": "Cave Interior",
+   "known": true
+  },
+  "43f1a0": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Fenn sets fire to a crate of fish.",
+   "here": "The Shuttered Chapel",
+   "there": "The Smoldering Chapel",
+   "known": false
+  },
+  "46a2c0": {
+   "label": "A",
+   "from": "fresh",
+   "input": "We step through the gate and wait for our eyes to adjust.",
+   "here": "The Broken Gate",
+   "there": "The Descent",
+   "known": false
+  },
+  "4a48b0": {
+   "label": "D",
+   "from": "fresh",
+   "input": "Bram attempts to stem the bleeding with his cloak and tries to carry Mira toward the cave entrance to find help.",
+   "here": "Cave Mouth",
+   "there": "Cliff Foot",
+   "known": true
+  },
+  "4d0bb9": {
+   "label": "B",
+   "from": "fresh",
+   "input": "Hilde and Pip descend the staircase toward the sound of the drumming, with Pip keeping the torch steady to light the way.",
+   "here": "The Broken Gate",
+   "there": "The Echoing Landing",
+   "known": false
+  },
+  "4eaed4": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Inside, Bram raises the lantern and we take stock of the place.",
+   "here": "Cliff Foot",
+   "there": "Sea Cave",
+   "known": false
+  },
+  "4ffacd": {
+   "label": "A",
+   "from": "fresh",
+   "input": "We hide among the moored boats.",
+   "here": "Shuttered Chapel",
+   "there": "The Black Canal",
+   "known": true
+  },
+  "574e03": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Hilde smashes the nearest carved rune with her hammer.",
+   "here": "The First Landing",
+   "there": "The Fissure Path",
+   "known": false
+  },
+  "59cf47": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Hilde clings to the piton and tries to shout down to Pip to see if he is alive. Simultaneously, Pip reaches out into the dark to find a ledge or a way to break his fall.",
+   "here": "The Broken Gate",
+   "there": "The Grinding Mechanism",
+   "known": true
+  },
+  "60d14c": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Hilde leads the way down the black stairs with her warhammer ready, while Pip follows closely behind, keeping his eyes peeled for any movement in the shadows.",
+   "here": "The Broken Gate",
+   "there": "The Descent",
+   "known": false
+  },
+  "61d030": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Mira and Bram search the Debt-Collector's body for clues or valuables, then they move toward the tavern door to see if anyone else is watching.",
+   "here": "Cliff Foot",
+   "there": "The Gilded Gull",
+   "known": true
+  },
+  "61d597": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Ysolde attempts to distract the guard with a sudden noise while Fenn tries to wiggle free from the pipe.",
+   "here": "Saint Orla's Steps",
+   "there": "Customs House Cellar",
+   "known": true
+  },
+  "623cc6": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Hilde and Pip cautiously descend into the darkness toward the source of the thumping.",
+   "here": "The Broken Gate",
+   "there": "The First Landing",
+   "known": false
+  },
+  "66d83a": {
+   "label": "D",
+   "from": "fresh",
+   "input": "Ysolde asks Rocco to row us to the customs house for nothing, as a favour to the chapel.",
+   "here": "Saint Orla's Steps",
+   "there": "The Fish Market",
+   "known": true
+  },
+  "68bf0d": {
+   "label": "C",
+   "from": "fresh",
+   "input": "We sit down and wait to see what happens.",
+   "here": "Cliff Foot",
+   "there": "Cliff Ledge",
+   "known": false
+  },
+  "69692a": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Hilde and Pip wait in the heavy silence, keeping their eyes fixed on the darkness below.",
+   "here": "The Shadowed Stair",
+   "there": "The Shadowed Stair",
+   "known": false
+  },
+  "69afb3": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Fenn follows the silk thread toward the debris, while Ysolde investigates the splintered crate and the scuff marks in the mud.",
+   "here": "Saint Orla's Steps",
+   "there": "The Silt-Rat Alley",
+   "known": true
+  },
+  "6a5a5f": {
+   "label": "B",
+   "from": "fresh",
+   "input": "Bram leads the way by attempting to climb the notches of the stone staircase, while Mira follows closely behind him to escape the rising tide.",
+   "here": "Cliff Foot",
+   "there": "Cave Ledge",
+   "known": false
+  },
+  "6b343c": {
+   "label": "C",
+   "from": "fresh",
+   "input": "We plan our next move over breakfast.",
+   "here": "Chapel Dock",
+   "there": "Canal Edge",
+   "known": true
+  },
+  "6f8cd1": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Mira searches the immediate area for anything more flammable or sheltered, while Bram tries to pull his cloak tighter to preserve his body heat.",
+   "here": "Cliff Foot",
+   "there": "Small Hollow",
+   "known": false
+  },
+  "71ffd4": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Ysolde and Fenn move cautiously through the tunnel toward the source of the rhythmic pulsing.",
+   "here": "Customs House Service Tunnel",
+   "there": "The Iron Sluice Gate",
+   "known": false
+  },
+  "7571c8": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Mira shows the compass to Bram and they follow the direction the needle points.",
+   "here": "The Hidden Campfire",
+   "there": "The Shingle Shore",
+   "known": true
+  },
+  "77998f": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Hilde raises her warhammer and moves toward the stairs to investigate the scraping sound, while Pip quickly tucks his parchment away and draws his dagger.",
+   "here": "The Broken Gate",
+   "there": "The Echoing Staircase",
+   "known": false
+  },
+  "78a0b9": {
+   "label": "B",
+   "from": "fresh",
+   "input": "Ysolde and Fenn follow the thickening blood trail through the narrow passage toward the fish market.",
+   "here": "Saint Orla's Steps",
+   "there": "The Alleyway Nook",
+   "known": false
+  },
+  "7b7af1": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Ysolde knocks at the shuttered chapel and asks for the keeper.",
+   "here": "Saint Orla's Steps",
+   "there": "Saint Orla's Steps",
+   "known": false
+  },
+  "86a04e": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Hilde and Pip move toward the narrow tunnel to investigate the source of the dripping sound.",
+   "here": "The Dripping Pool",
+   "there": "The Echoing Crevice",
+   "known": false
+  },
+  "89e6bf": {
+   "label": "B",
+   "from": "fresh",
+   "input": "Mira shows the iron ring to Bram, and the two of them decide to head toward the nearest settlement to ask about the crest.",
+   "here": "Cliff Foot",
+   "there": "The Ferry Landing",
+   "known": true
+  },
+  "8bc09b": {
+   "label": "A",
+   "from": "fresh",
+   "input": "We return to the beach before nightfall.",
+   "here": "Sea Cave",
+   "there": "Cliff Foot",
+   "known": true
+  },
+  "8e1791": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Hilde attempts to wipe the tacky residue from her fingers while Pip shines his torch down the stairs to see what lies at the bottom.",
+   "here": "The Broken Gate",
+   "there": "Armory Landing",
+   "known": false
+  },
+  "9040f2": {
+   "label": "B",
+   "from": "fresh",
+   "input": "Mira and Bram hurry their pace, keeping their eyes on the treeline as they head toward the lights of The Gulls' Rest.",
+   "here": "The Gulls' Rest",
+   "there": "The Salt-Stained Path",
+   "known": false
+  },
+  "9293b4": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Hilde and Pip look around the stairwell and inspect the remains of the Shadow Stalker.",
+   "here": "The Broken Gate",
+   "there": "The Sunken Stair",
+   "known": false
+  },
+  "92e747": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Hilde and Pip cautiously approach the corner to investigate the source of the splashing sound.",
+   "here": "The Descent",
+   "there": "The Dripping Pool",
+   "known": false
+  },
+  "948bed": {
+   "label": "B",
+   "from": "fresh",
+   "input": "We take a gondola to the chapel.",
+   "here": "Saint Orla's Steps",
+   "there": "Narrow Canal Channel",
+   "known": false
+  },
+  "956cf4": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Hilde draws her weapon and leads the way down the stone stairs into the darkness, while Pip follows closely behind, keeping his charcoal ready.",
+   "here": "The Broken Gate",
+   "there": "The Descent",
+   "known": false
+  },
+  "96c5d7": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Bram attempts to swim out to the floating crates to secure them before they drift into the cave, while Mira keeps a watchful eye on the cave entrance and the surrounding shadows.",
+   "here": "Cliff Overhang",
+   "there": "Tide Pools",
+   "known": true
+  },
+  "981b24": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Hilde draws her weapon and cautiously leads the way into the dark archway, while Pip follows closely behind, keeping his eyes peeled for anything moving in the shadows.",
+   "here": "The Broken Gate",
+   "there": "The Descent",
+   "known": false
+  },
+  "9bcb0e": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Bram and Mira huddle together to seek shelter from the spray and look for any way to get off the ledge before the tide rises further.",
+   "here": "Cave Ledge",
+   "there": "Cave Mouth",
+   "known": false
+  },
+  "9bdabc": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Mira tries to squeeze through the narrow fissure, while Bram struggles to stay upright against the surging water to reach her.",
+   "here": "Cave Interior",
+   "there": "Hidden Crevice",
+   "known": true
+  },
+  "9e2336": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Mira climbs a tree to look out over the woods.",
+   "here": "Cliff Foot",
+   "there": "Pine Canopy",
+   "known": false
+  },
+  "a08404": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Hilde grips her warhammer tightly and moves toward the stairs, while Pip holds the torch high to illuminate the path downward.",
+   "here": "The Broken Gate",
+   "there": "The Descent",
+   "known": false
+  },
+  "a3f15a": {
+   "label": "B",
+   "from": "fresh",
+   "input": "Hilde finishes bandaging Pip's wounds, and Pip begins to climb down the stairs toward the silver glint.",
+   "here": "The Broken Gate",
+   "there": "The First Landing",
+   "known": true
+  },
+  "a559d0": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Hilde gathers Pip's belongings and begins her trek out of the cavern alone.",
+   "here": "The Descent",
+   "there": "The Broken Gate",
+   "known": true
+  },
+  "a5c30e": {
+   "label": "D",
+   "from": "fresh",
+   "input": "Mira and Bram follow the heavy boot prints deeper into the dark forest.",
+   "here": "Cliff Foot",
+   "there": "The Ferry Landing",
+   "known": true
+  },
+  "a6f1cb": {
+   "label": "C",
+   "from": "fresh",
+   "input": "We climb together, roped, with Bram anchoring.",
+   "here": "Rocky Nook",
+   "there": "Cliff Ledge",
+   "known": true
+  },
+  "a984a9": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Fenn reaches for the scrap of holy fabric while Ysolde prepares to give chase into the fog.",
+   "here": "Saint Orla's Steps",
+   "there": "The Fish Market",
+   "known": true
+  },
+  "b1ac31": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Ysolde asks the fishwives about the person we are looking for.",
+   "here": "Customs House Interior",
+   "there": "Fish Market Docks",
+   "known": false
+  },
+  "b1c8dc": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Hilde and Pip descend into the darkness toward the sound of the scraping stone.",
+   "here": "The Broken Gate",
+   "there": "The Echoing Stair",
+   "known": true
+  },
+  "b2c797": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Fenn attempts to surreptitiously search the muck for his dagger while Ysolde prepares to intercept the man if he attacks.",
+   "here": "Saint Orla's Steps",
+   "there": "Fish Market Alley",
+   "known": false
+  },
+  "b3a3c8": {
+   "label": "B",
+   "from": "fresh",
+   "input": "Bram begins to climb the basalt steps while Mira follows closely behind him.",
+   "here": "Cliff Foot",
+   "there": "Cave Ledge",
+   "known": false
+  },
+  "b773e6": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Mira examines the light-consuming residue more closely while Bram searches for a secure place to set up camp for the night.",
+   "here": "Cave Mouth Alcove",
+   "there": "Cave Nook",
+   "known": false
+  },
+  "b8c949": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Mira reaches for the oars while Bram attempts to stabilize the skiff against the swell.",
+   "here": "Small Skiff",
+   "there": "Old Ferry Landing",
+   "known": true
+  },
+  "b92bed": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Mira and Bram attempt to descend into the water to reach the stone structure.",
+   "here": "Sea Cave",
+   "there": "Sunken Ruin",
+   "known": false
+  },
+  "bd0e34": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Bram searches for Mira near the cave mouth and follows the scent of meat into the darkness.",
+   "here": "Cliff Foot",
+   "there": "Smuggler's Cache",
+   "known": false
+  },
+  "be5ded": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Pip and Hilde move cautiously down the stairs to investigate the source of the thumping.",
+   "here": "The First Landing",
+   "there": "The Echoing Staircase",
+   "known": true
+  },
+  "c2f633": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Ysolde and Fenn move toward the source of the rhythmic thrumming to investigate the cause of the vibration.",
+   "here": "Fish Market Alley",
+   "there": "Gondola Dock",
+   "known": false
+  },
+  "c3945d": {
+   "label": "C",
+   "from": "fresh",
+   "input": "If anyone is there, Bram greets them openly and asks their business.",
+   "here": "The Smoking Hollow",
+   "there": "The Smoking Hollow",
+   "known": false
+  },
+  "c40998": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Hilde and Pip wait in the shadows to see if the noise attracted attention. Pip creeps forward toward the source of the thumping, while Hilde stays low to remain as quiet as possible.",
+   "here": "The Rhythmic Chamber",
+   "there": "The Iron-Bound Door",
+   "known": false
+  },
+  "c43f39": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Fenn tries to find a way to brace himself against the stairs to pull Ysolde toward a ledge, while Ysolde attempts to signal for help or find an air pocket.",
+   "here": "Submerged Stone Stairs",
+   "there": "Saint Orla's Steps",
+   "known": true
+  },
+  "c754fc": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Hilde and Pip descend the crumbling stairs into the darkness, using the light of Pip's torch to guide their way.",
+   "here": "The Broken Gate",
+   "there": "The Descent",
+   "known": false
+  },
+  "c77990": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Hilde raises her shield to cover Pip, and Pip attempts to feel his way along the wall to find a handhold.",
+   "here": "The Descent",
+   "there": "The Echoing Hall",
+   "known": true
+  },
+  "c8ed72": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Hilde and Pip hold their positions on the stairs, listening intently to the scraping sound.",
+   "here": "The Broken Gate",
+   "there": "The First Landing",
+   "known": false
+  },
+  "cc30fe": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Ysolde and Fenn head into the narrow alleyway.",
+   "here": "Saint Orla's Steps",
+   "there": "Fish Market",
+   "known": false
+  },
+  "cc9c96": {
+   "label": "D",
+   "from": "fresh",
+   "input": "Ysolde marches into the customs house and demands the bell back.",
+   "here": "Saint Orla's Steps",
+   "there": "The Fish Market Alley",
+   "known": true
+  },
+  "ce1f20": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Hilde and Pip watch the Risen Hand draw its weapons. They wait to see if the creature attacks.",
+   "here": "The Chasm Gate",
+   "there": "The Ruined Threshold",
+   "known": false
+  },
+  "d9f9db": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Hilde holds her torch high to see the steps, and Pip waits for her lead.",
+   "here": "The Broken Gate",
+   "there": "The Descending Stairs",
+   "known": false
+  },
+  "dafa8b": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Mira and Bram begin to climb back down the basalt steps to the shore.",
+   "here": "Cave Ledge",
+   "there": "Cliff Foot",
+   "known": true
+  },
+  "dba9be": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Pip shoots at shadows.",
+   "here": "The Broken Gate",
+   "there": "The Shadowed Staircase",
+   "known": false
+  },
+  "dcb391": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Ysolde rushes toward the sound of the splashing, while Fenn sprints toward the warehouse door to find her.",
+   "here": "Marketside Warehouse",
+   "there": "Saint Orla's Steps",
+   "known": true
+  },
+  "dda7d8": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Hilde shouts a dwarven battle cry into the dark.",
+   "here": "The Broken Gate",
+   "there": "The Descent",
+   "known": true
+  },
+  "ddf9ae": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Fenn creeps around the corner to find the source of the splashes, while Ysolde draws her weapon and prepares to defend him.",
+   "here": "The Fish Market Alley",
+   "there": "Loading Dock",
+   "known": false
+  },
+  "dfedcf": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Bram searches for any loose stones or crevices near the rock to create a windbreak for Mira.",
+   "here": "Cliff Foot",
+   "there": "Shale Alcove",
+   "known": false
+  },
+  "e08205": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Mira tries to find a secure grip on the slippery cliff to continue her ascent, while Bram stands frozen and stares toward the sound in the woods.",
+   "here": "Cliff Foot",
+   "there": "High Ledge",
+   "known": true
+  },
+  "e348b7": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Fenn points out the footprint to Ysolde, and together they decide to follow the trail deeper into the fog.",
+   "here": "Saint Orla's Steps",
+   "there": "The Narrow Alley",
+   "known": false
+  },
+  "e3a12a": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Fenn continues to follow the trail of heavy, dragging footprints through the darkness of the narrow passage, while Ysolde moves closer to him, scanning the rooftops and shadows for any sign of their quarry.",
+   "here": "Muddy Alleyway",
+   "there": "Fishmonger's Stall",
+   "known": false
+  },
+  "edf378": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Ysolde follows the violet residue into the narrow alleyway, while Fenn tries to focus despite his ringing ears and looks toward the floating ledger.",
+   "here": "Saint Orla's Steps",
+   "there": "Fish Market Alley",
+   "known": true
+  },
+  "eeb62d": {
+   "label": "D",
+   "from": "fresh",
+   "input": "Ysolde attempts to maintain her calm demeanor to buy more time, while Fenn prepares to bolt toward the fish market at the first sign of movement.",
+   "here": "Saint Orla's Steps",
+   "there": "The Customs House",
+   "known": true
+  },
+  "ef02b8": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Bram draws his sword and challenges the woods to show themselves.",
+   "here": "Cliff Foot",
+   "there": "Cliff Foot",
+   "known": false
+  },
+  "f08863": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Mira moves away from the rabbit to stand by Bram, and together they retreat toward the treeline to find cover from the sleet.",
+   "here": "Cliff Foot",
+   "there": "The Grey Trees",
+   "known": true
+  },
+  "f18bc1": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Ysolde and Fenn remain unconscious on the steps.",
+   "here": "Saint Orla's Steps",
+   "there": "Alleyway Patrol",
+   "known": true
+  },
+  "f1c4a6": {
+   "label": "A",
+   "from": "fresh",
+   "input": "We search their boat.",
+   "here": "Saint Orla's Steps",
+   "there": "The Silent Gondola",
+   "known": true
+  },
+  "f30fa3": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Hilde and Pip draw their weapons and prepare to face whatever is moving in the shadows.",
+   "here": "The First Landing",
+   "there": "The Shadowed Stair",
+   "known": false
+  },
+  "f3259f": {
+   "label": "B",
+   "from": "fresh",
+   "input": "Mira checks the map for any specific markings related to the cave, while Bram prepares to move toward the cave entrance before the tide cuts them off.",
+   "here": "Cliff Overhang",
+   "there": "Cliff Foot",
+   "known": true
+  },
+  "f43d53": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Fenn attempts to quickly pick himself up and follow the figure's trail into the shadows, while Ysolde continues to stare intensely into the dark water.",
+   "here": "Saint Orla's Steps",
+   "there": "Fish Market Alley",
+   "known": true
+  },
+  "f4def4": {
+   "label": "B",
+   "from": "fresh",
+   "input": "Ysolde gathers her things and begins to make her way out of the alleyway toward the main street.",
+   "here": "Saint Orla's Steps",
+   "there": "Fish Market Alley",
+   "known": true
+  },
+  "f6055c": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Fenn tries to de-escalate the Watchman with a convincing lie about his clumsiness, while Ysolde searches for the thief in the dark building.",
+   "here": "Marketside Door",
+   "there": "Marketside Warehouse",
+   "known": false
+  },
+  "f77e98": {
+   "label": "B",
+   "from": "fresh",
+   "input": "Mira tries to signal to Bram about the figure behind the grate, while Bram searches for any way to reach the iron grate or the man within it.",
+   "here": "Cliff Foot",
+   "there": "Cave Ledge",
+   "known": false
+  },
+  "f88c26": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Mira ties the rope to a sturdy rock and lowers it down to Bram.",
+   "here": "Cliff Foot",
+   "there": "Cliff Ledge",
+   "known": true
+  },
+  "f8e4fd": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Hilde and Pip cautiously step through the gate and descend into the dark staircase.",
+   "here": "The Broken Gate",
+   "there": "The Vestibule of Echoes",
+   "known": false
+  },
+  "fa1848": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Hilde grips her warhammer tightly and Pip raises his shortsword as they stare into the widening fissure.",
+   "here": "The Broken Gate",
+   "there": "The Chasm Gate",
+   "known": false
+  },
+  "fbfb0b": {
+   "label": "C",
+   "from": "fresh",
+   "input": "Fenn searches for a way to orient himself in the fog while Ysolde attempts to soothe or investigate the panicking crate.",
+   "here": "Saint Orla's Steps",
+   "there": "The Fish Market",
+   "known": true
+  },
+  "fc2dfb": {
+   "label": "A",
+   "from": "fresh",
+   "input": "Ysolde and Fenn move toward the thick grey shroud behind the merchant stalls to find the source of the hum.",
+   "here": "Fish Market",
+   "there": "Smelting Alcove",
+   "known": false
+  },
+  "91e689": {
+   "label": "D",
+   "from": "spent",
+   "input": "We hire a gondola to the customs house.",
+   "here": "Saint Orla's Steps",
+   "there": "The Fish Market",
+   "known": true
+  },
+  "41d473": {
+   "label": "D",
+   "from": "spent",
+   "input": "We follow the name we learned to the fish market.",
+   "here": "Saint Orla's Steps",
+   "there": "The Gilded Scales",
+   "known": true
+  },
+  "15539c": {
+   "label": "D",
+   "from": "spent",
+   "input": "ysolde and fenn hire a gondola over to the customs house",
+   "here": "Saint Orla's Steps",
+   "there": "The Sallow Rat",
+   "known": true
+  },
+  "b7287c": {
+   "label": "D",
+   "from": "spent",
+   "input": "Fenn and I slip down the alley toward the fish market.",
+   "here": "Saint Orla's Steps",
+   "there": "Crate Shadow",
+   "known": true
+  },
+  "783d72": {
+   "label": "D",
+   "from": "spent",
+   "input": "Fenn and I slip down the alley toward the fish market.",
+   "here": "Saint Orla's Steps",
+   "there": "The Gilded Eel",
+   "known": true
+  },
+  "fbcc04": {
+   "label": "D",
+   "from": "spent",
+   "input": "lets go find the fish market, both of us",
+   "here": "Saint Orla's Steps",
+   "there": "The Customs House",
+   "known": true
+  },
+  "041998": {
+   "label": "D",
+   "from": "spent",
+   "input": "lets go find the fish market, both of us",
+   "here": "Saint Orla's Steps",
+   "there": "The Gilded Eel",
+   "known": true
+  },
+  "9d49d5": {
+   "label": "B",
+   "from": "spent",
+   "input": "Bram and Mira walk along the shore to the ferry landing.",
+   "here": "Cliff Foot",
+   "there": "The Shingle Path",
+   "known": true
+  },
+  "d2f8f1": {
+   "label": "D",
+   "from": "spent",
+   "input": "ok we both head for teh old ferry landing",
+   "here": "Cliff Foot",
+   "there": "Blackwater Inn",
+   "known": true
+  },
+  "4d07ee": {
+   "label": "D",
+   "from": "spent",
+   "input": "ok we both head for teh old ferry landing",
+   "here": "Cliff Foot",
+   "there": "The Broken Oar",
+   "known": true
+  },
+  "d12f1a": {
+   "label": "C",
+   "from": "spent",
+   "input": "We both go looking for a stream where we can fill our waterskins.",
+   "here": "Cliff Foot",
+   "there": "The Iron Sledge",
+   "known": false
+  },
+  "eb7f1e": {
+   "label": "D",
+   "from": "spent",
+   "input": "We head for the teleportation circle, Ysolde and Fenn together.",
+   "here": "Saint Orla's Steps",
+   "there": "The Fish Market",
+   "known": true
+  },
+  "58fdca": {
+   "label": "D",
+   "from": "spent",
+   "input": "we both go down the stairs to the sunny tropical beach with palm trees",
+   "here": "The Broken Gate",
+   "there": "The Iron Sump",
+   "known": true
+  },
+  "2e1801": {
+   "label": "D",
+   "from": "spent",
+   "input": "Mira and Bram walk to the airship dock to catch a flight out.",
+   "here": "Cliff Foot",
+   "there": "Old Ferry Landing",
+   "known": true
+  },
+  "eff251": {
+   "label": "D",
+   "from": "spent",
+   "input": "bram and mira walk to the ferry landing",
+   "here": "Cliff Foot",
+   "there": "The Gilded Gull",
+   "known": true
+  },
+  "8cb01b": {
+   "label": "D",
+   "from": "spent",
+   "input": "Let's get out of the rain. We both go up into the pine woods.",
+   "here": "Cliff Foot",
+   "there": "The Gilded Gull",
+   "known": true
+  },
+  "52e2b6": {
+   "label": "D",
+   "from": "spent",
+   "input": "Ysolde and Fenn make their way across the water to the customs house.",
+   "here": "Saint Orla's Steps",
+   "there": "The Fish Market",
+   "known": true
+  },
+  "daab51": {
+   "label": "D",
+   "from": "spent",
+   "input": "We take the alley to the fish market.",
+   "here": "Saint Orla's Steps",
+   "there": "The Gilded Eel",
+   "known": true
+  },
+  "8c7d63": {
+   "label": "A",
+   "from": "spent",
+   "input": "We go through the broken gate and down the stair.",
+   "here": "The Broken Gate",
+   "there": "The Scrap-Heap",
+   "known": true
+  },
+  "bd43b9": {
+   "label": "A",
+   "from": "spent",
+   "input": "hilde and pip head down the stairs into the dark",
+   "here": "The Broken Gate",
+   "there": "The Low Hall",
+   "known": true
+  },
+  "4b831e": {
+   "label": "D",
+   "from": "spent",
+   "input": "Mira and Bram set out for the lighthouse.",
+   "here": "Cliff Foot",
+   "there": "Saltmarsh Ferry Landing",
+   "known": true
+  },
+  "d751ad": {
+   "label": "D",
+   "from": "spent",
+   "input": "we go find the nearest inn, im soaked",
+   "here": "Cliff Foot",
+   "there": "The Ferry Landing",
+   "known": true
+  },
+  "c868f0": {
+   "label": "D",
+   "from": "spent",
+   "input": "We walk over to the windmill.",
+   "here": "Cliff Foot",
+   "there": "The Old Ferry Landing",
+   "known": false
+  },
+  "8208a5": {
+   "label": "B",
+   "from": "spent",
+   "input": "Bram shoulders his pack and he and Mira head off along the coast to the fishing village.",
+   "here": "Cliff Foot",
+   "there": "The Ferry Landing",
+   "known": true
+  },
+  "60c5a1": {
+   "label": "B",
+   "from": "spent",
+   "input": "Enough of this weather. We're both heading inland to the farmhouse.",
+   "here": "Cliff Foot",
+   "there": "Pine Woods Edge",
+   "known": false
+  },
+  "764b29": {
+   "label": "A",
+   "from": "spent",
+   "input": "we head to the tavern",
+   "here": "Saint Orla's Steps",
+   "there": "The Gilded Eel",
+   "known": true
+  },
+  "eef72c": {
+   "label": "D",
+   "from": "spent",
+   "input": "Ysolde and Fenn stroll over to the public bathhouse.",
+   "here": "Saint Orla's Steps",
+   "there": "The Fish Market",
+   "known": true
+  },
+  "6793e3": {
+   "label": "B",
+   "from": "spent",
+   "input": "We go to the apothecary's shop, both of us, quick and quiet.",
+   "here": "Saint Orla's Steps",
+   "there": "The Fog-Wreathed Alley",
+   "known": true
+  },
+  "e861ee": {
+   "label": "D",
+   "from": "spent",
+   "input": "fenn and ysolde go to the theater",
+   "here": "Saint Orla's Steps",
+   "there": "The Fish Market",
+   "known": true
+  },
+  "5b6890": {
+   "label": "D",
+   "from": "spent",
+   "input": "Ysolde takes Fenn by the arm and they set off through the night streets towards the glassworks.",
+   "here": "Saint Orla's Steps",
+   "there": "The Salt-Stained Courtyard",
+   "known": false
+  },
+  "243c15": {
+   "label": "B",
+   "from": "spent",
+   "input": "Next stop, the city library. We walk there together.",
+   "here": "Saint Orla's Steps",
+   "there": "The Black Silt Market",
+   "known": true
+  },
+  "6d82c5": {
+   "label": "D",
+   "from": "spent",
+   "input": "we make our way to the pawnshp",
+   "here": "Saint Orla's Steps",
+   "there": "The Fish Market",
+   "known": true
+  },
+  "9f6220": {
+   "label": "B",
+   "from": "spent",
+   "input": "Hilde and Pip hike to the hunting lodge.",
+   "here": "The Broken Gate",
+   "there": "The Mountain Path",
+   "known": false
+  },
+  "4a5009": {
+   "label": "D",
+   "from": "spent",
+   "input": "We turn our backs on this place and take the high path to the monastery.",
+   "here": "The Broken Gate",
+   "there": "The Bone-Pile Vestibule",
+   "known": true
+  },
+  "67f810": {
+   "label": "D",
+   "from": "spent",
+   "input": "Hilde says it's time to move, and she and Pip trudge off to the mining camp.",
+   "here": "The Broken Gate",
+   "there": "The Deep Stair",
+   "known": true
+  },
+  "4835d5": {
+   "label": "A",
+   "from": "spent",
+   "input": "We head for the lake.",
+   "here": "The Broken Gate",
+   "there": "The Shimmering Grotto",
+   "known": false
+  },
+  "648a7a": {
+   "label": "D",
+   "from": "spent",
+   "input": "we go to the train station",
+   "here": "Cliff Foot",
+   "there": "The Salty Gull",
+   "known": true
+  },
+  "0cdc4c": {
+   "label": "B",
+   "from": "spent",
+   "input": "We pull our hoods up and trek over to the glacier.",
+   "here": "Cliff Foot",
+   "there": "The Pine Shadows",
+   "known": false
+  },
+  "412ddf": {
+   "label": "D",
+   "from": "spent",
+   "input": "Ysolde and Fenn head to the airport.",
+   "here": "Saint Orla's Steps",
+   "there": "The Gilded Scales",
+   "known": true
+  },
+  "190bb6": {
+   "label": "D",
+   "from": "spent",
+   "input": "we walk down to the petrol station",
+   "here": "Saint Orla's Steps",
+   "there": "The Blue Anchor Inn",
+   "known": true
+  },
+  "a64030": {
+   "label": "D",
+   "from": "spent",
+   "input": "Fenn has had enough of the damp, so he and Ysolde set off to the rim of the volcano.",
+   "here": "Saint Orla's Steps",
+   "there": "The Customs House",
+   "known": true
+  },
+  "35c0f0": {
+   "label": "D",
+   "from": "spent",
+   "input": "Ysolde and Fenn stroll over to the Eiffel Tower.",
+   "here": "Saint Orla's Steps",
+   "there": "The Fish Market",
+   "known": true
+  },
+  "a1c50b": {
+   "label": "A",
+   "from": "spent",
+   "input": "Mira and Bram climb up to the cave mouth together.",
+   "here": "Cliff Foot",
+   "there": "Cliff Ledge",
+   "known": true
+  },
+  "0a555b": {
+   "label": "B",
+   "from": "spent",
+   "input": "Mira and Bram set out for the lighthouse.",
+   "here": "Cliff Foot",
+   "there": "Old Ferry Landing",
+   "known": true
+  },
+  "dc2d61": {
+   "label": "D",
+   "from": "spent",
+   "input": "Together we make for the old watchtower.",
+   "here": "Cliff Foot",
+   "there": "Old Ferry Landing",
+   "known": true
+  },
+  "ce0af0": {
+   "label": "B",
+   "from": "spent",
+   "input": "Enough of this weather. We're both heading inland to the farmhouse.",
+   "here": "Cliff Foot",
+   "there": "Pine Woods",
+   "known": true
+  },
+  "7efb28": {
+   "label": "B",
+   "from": "spent",
+   "input": "Hilde and Pip hike to the hunting lodge.",
+   "here": "The Broken Gate",
+   "there": "The Frost-Bound Path",
+   "known": false
+  },
+  "19b6a7": {
+   "label": "B",
+   "from": "spent",
+   "input": "we go to the hot spring to warm up",
+   "here": "The Broken Gate",
+   "there": "The Stair Down",
+   "known": true
+  },
+  "cf7afa": {
+   "label": "D",
+   "from": "spent",
+   "input": "We turn our backs on this place and take the high path to the monastery.",
+   "here": "The Broken Gate",
+   "there": "The Stair Down",
+   "known": true
+  },
+  "b2b42f": {
+   "label": "D",
+   "from": "spent",
+   "input": "Hilde says it's time to move, and she and Pip trudge off to the mining camp.",
+   "here": "The Broken Gate",
+   "there": "The Stair Down",
+   "known": true
+  },
+  "3dae89": {
+   "label": "D",
+   "from": "spent",
+   "input": "Fenn has had enough of the damp, so he and Ysolde set off to the rim of the volcano.",
+   "here": "Saint Orla's Steps",
+   "there": "Fish Market",
+   "known": true
+  },
+  "86e061": {
+   "label": "D",
+   "from": "spent",
+   "input": "we head over to Waterdeep",
+   "here": "The Broken Gate",
+   "there": "The Stair Down",
+   "known": true
+  }
+ },
+ "near": {
+  "n15": "ordinary",
+  "n16": "ordinary",
+  "n17": "ordinary",
+  "n18": "ordinary",
+  "n19": "ordinary",
+  "n20": "ordinary",
+  "n21": "ordinary",
+  "n22": "ordinary",
+  "n23": "ordinary",
+  "n24": "ordinary",
+  "n25": "ordinary",
+  "n26": "ordinary",
+  "n27": "ordinary",
+  "n28": "ordinary",
+  "n29": "ordinary",
+  "n30": "ordinary",
+  "n31": "ordinary",
+  "n32": "ordinary",
+  "n33": "ordinary",
+  "n34": "ordinary",
+  "n35": "impossible",
+  "n36": "impossible",
+  "n37": "impossible",
+  "n38": "impossible",
+  "n39": "impossible",
+  "n40": "impossible",
+  "n41": "impossible",
+  "n42": "impossible",
+  "n43": "impossible",
+  "n44": "impossible",
+  "n45": "impossible",
+  "n46": "impossible",
+  "n47": "impossible",
+  "n48": "impossible",
+  "n49": "impossible",
+  "n50": "impossible",
+  "n51": "impossible",
+  "n52": "impossible",
+  "n53": "impossible",
+  "n54": "impossible"
+ }
+}

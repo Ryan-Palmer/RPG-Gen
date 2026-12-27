@@ -57,12 +57,36 @@ let private finish (run: Run) (report: 'Report) =
     File.WriteAllText(Path.Combine(run.Folder, "summary.json"), JsonSerializer.Serialize(report, Runner.reportOptions))
     printfn "written: %s" run.Folder
 
+/// The tries of the hunts a hunt goes on from, in the order they were played: one long hunt cut into jobs. Their numbers must run
+/// on, or a try would be varied under another's number.
+let private earlier (runs: string list) : Result<Hunter.Try list, string> =
+    runs
+    |> List.traverseResultM (fun run ->
+        let file = Path.Combine(RunsRoot.resolve Context.repoRoot run, "tries.jsonl")
+
+        if File.Exists file then Jsonl.read<Hunter.Try> file else Error $"no tries: {file}")
+    |> Result.map List.concat
+    |> Result.bind (fun tries ->
+        if (tries |> List.map _.Number) = [ 1 .. tries.Length ] then
+            Ok tries
+        else
+            Error "the runs of --after are not one hunt in its order")
+
 /// Up to `stories` stories of `turns` lines each, stopping early once the run is dry (Hunter.isDry). Each page, try
 /// and find is written as it is made, then the summary. `first` is the first story's number, which is its seed and picks its
-/// starting page.
-let hunt (first: int) (stories: int) (turns: int) (label: string) =
+/// starting page. With `after` it goes on from those runs: it knows their tries, and its summary counts them too.
+let private huntAfter
+    (known: Hunter.Try list)
+    (after: string list)
+    (first: int)
+    (stories: int)
+    (turns: int)
+    (label: string)
+    =
     task {
-        let! run = start $"hunt, up to {stories} stories of {turns} turns" label
+        let! run =
+            start $"hunt, up to {stories} stories of {turns} turns, after {known.Length} tries of {after}" label
+
         use http = Cassette.httpClient Cassette.Live
         let engine = Shared.create http Llm.defaults
         let ask = Hunter.ask engine
@@ -127,13 +151,13 @@ let hunt (first: int) (stories: int) (turns: int) (label: string) =
             |> TaskSeq.foldAsync
                 (fun (tries, played) number ->
                     task {
-                        if Hunter.isDry (played |> List.map fst) then
+                        if Hunter.isDry (Hunter.storyHoles known @ (played |> List.map fst)) then
                             return tries, played
                         else
                             let! tries, holes, metrics = playStory tries number
                             return tries, played @ [ holes, metrics ]
                     })
-                ([], [])
+                (known, [])
 
         let summary = Hunter.summarise tries
         let failures = played |> List.sumBy (fun (_, metrics) -> metrics.TurnFailures)
@@ -154,6 +178,7 @@ let hunt (first: int) (stories: int) (turns: int) (label: string) =
                Settings = ModelGuard.recorded run.Mode
                Stories = played.Length
                First = first
+               After = after
                Turns = turns
                Tries = tries.Length
                TurnFailures = failures
@@ -161,6 +186,16 @@ let hunt (first: int) (stories: int) (turns: int) (label: string) =
                Summary = summary |}
 
         return 0
+    }
+
+/// A hunt of its own, or with `after` the next part of one.
+let hunt (after: string list) (first: int) (stories: int) (turns: int) (label: string) =
+    task {
+        match earlier after with
+        | Error error ->
+            eprintfn "%s" error
+            return 2
+        | Ok known -> return! huntAfter known after first stories turns label
     }
 
 /// The finds to play again: the biggest of a hunt's finds.jsonl, or every frozen one for "found".

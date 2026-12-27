@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 8,
+    "Run": "20261223-150441-281-dev-new",
+    "Scenario": "bell-night",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "\"Easy, Pike, put the club down. Is there somewhere close by with a door that locks, where we can sit you down and talk?\""
+  ]
+}

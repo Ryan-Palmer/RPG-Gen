@@ -63,19 +63,80 @@ let askWilling (engine: Engine) (known: AskedPrompts.Known) ct =
             ct)
     |> answered
 
-/// The class for someone who has none yet (`request`: CompanionPrompts.callingUser); None when the call fails.
-let calling (engine: Engine) (request: string) ct =
+/// The second order is asked only when the first is clearly `word`.
+let private askClear
+    (ask: string list -> Threading.Tasks.Task<Map<string, float> option * Llm.CallRecord>)
+    words
+    clear
+    =
     task {
-        try
-            let! result, _, call =
-                Llm.runJson<CompanionCheck.Choice> engine.Resolver "companionclass" Schema.companionClass request ct
+        let! first, call = ask words
+
+        if not (clear [ first ]) then
+            return { Odds = [ first ]; Calls = [ call ] }
+        else
+            let! second, again = ask (List.rev words)
 
             return
-                result |> Result.toOption |> Option.map (_.Class >> CompanionCheck.classKey),
-                [ { call with Agent = "joinclass" } ]
+                { Odds = [ first; second ]
+                  Calls = [ call; again ] }
+    }
+
+/// Is someone made without a stat block of their own an animal (#319)? The note may hold the DM's secrets.
+let askNature (engine: Engine) (person: Character) ct =
+    askClear
+        (fun order ->
+            askSecretOdds
+                engine
+                "joincheck"
+                CompanionPrompts.natureRule
+                (CompanionPrompts.nature person order)
+                CompanionCheck.natures
+                ct)
+        CompanionCheck.natures
+        CompanionCheck.isAnimal
+
+/// Do the player's words offer the animal food (#319)?
+let askFood (engine: Engine) (name: string) (input: string) ct =
+    askClear
+        (fun order ->
+            askOdds
+                engine
+                "joincheck"
+                CompanionPrompts.foodRule
+                (CompanionPrompts.food name input order)
+                CompanionCheck.yesNo
+                ct)
+        CompanionCheck.yesNo
+        CompanionCheck.isYes
+
+/// One small JSON choice about someone who joins; None when the call fails.
+let private pick<'Choice> (engine: Engine) (schemaName: string) schema (request: string) ct =
+    task {
+        try
+            let! result, _, call = Llm.runJson<'Choice> engine.Resolver schemaName schema request ct
+            return Result.toOption result, [ { call with Agent = "joinclass" } ]
         with
         | :? OperationCanceledException when ct.IsCancellationRequested -> return raise (OperationCanceledException ct)
         | _ -> return None, []
+    }
+
+/// The class for someone who has none yet (`request`: CompanionPrompts.callingUser); None when the call fails.
+let calling (engine: Engine) (request: string) ct =
+    task {
+        let! choice, calls = pick<CompanionCheck.Choice> engine "companionclass" Schema.companionClass request ct
+        return choice |> Option.map (_.Class >> CompanionCheck.classKey), calls
+    }
+
+/// The stat block for a stray (#319); None when the call fails.
+let likeness (engine: Engine) (animal: Character) ct =
+    task {
+        let request = CompanionPrompts.likenessUser animal
+
+        let! choice, calls =
+            pick<CompanionCheck.Likeness> engine "companionanimal" Schema.companionAnimal request ct
+
+        return choice |> Option.map (_.Animal >> CompanionCheck.blockKey), calls
     }
 
 /// What one companion's answers change: the ops, each applied on its own, and the calls.

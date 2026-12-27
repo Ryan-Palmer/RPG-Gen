@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 5,
+    "Run": "20261225-075710-492-gate-head",
+    "Scenario": "guard-29",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn attempts to tackle the enraged guard before he can strike, while Ysolde tries to grab the crate to pull it closer to the steps.",
+    "Fenn tries to disarm the guard while Ysolde struggles to regain her footing and reach the crate."
+  ],
+  "untilFightEnds": true
+}

@@ -139,6 +139,102 @@ let choose (question: Question) (hasLeft: bool) (whereOdds: Map<string, float> o
     elif question.Created.IsEmpty then GoNew
     else where question whereOdds |> Option.defaultValue Stay
 
+/// A check that getting somewhere asks for: to climb, to swim, to keep one's feet, to bear it, to find the way. One to look, to
+/// know, to talk or to go unseen may be lost by somebody who gets there all the same.
+let private isOnTheWay (check: CheckKind) =
+    match check with
+    | SkillCheck skill -> List.contains skill [ Athletics; Acrobatics; Survival ]
+    | AbilityCheck ability
+    | SavingThrow ability -> List.contains ability [ Strength; Dexterity; Constitution ]
+
+/// What the map's button for a place near by comes to (#435).
+type Press =
+    /// They go: the Resolver is told so, and code makes the move if the answer does not.
+    | Goes of toward: LocationId
+    /// These members are down or held, and the others do not leave them: the Resolver is told so.
+    | Kept of toward: LocationId * by: Character list
+
+/// The plan of a press for a place near by: the heroes roll for nothing, since its words say nothing but the going, and nobody
+/// rolls to walk a known way. Unless something stands against it: a foe here who can attack, a danger in play, or captors.
+let withoutRolls (pages: Page list) (world: World) (toward: LocationId) (actions: PlannedAction list) =
+    let isOpposed =
+        not (Road.enemiesAt world world.PartyLocation).IsEmpty
+        || not (Road.captors pages).IsEmpty
+        || (Dangers.live pages world).IsSome
+
+    if isOpposed || not (Road.isNear pages world toward) then
+        actions
+    else
+        actions
+        |> List.map (fun action ->
+            match action.Kind with
+            | Check _
+            | Contest _ ->
+                { action with
+                    Kind = NoRoll "on the way to a place near by" }
+            | _ -> action)
+
+/// Where a press for a place near by leaves them. None: as any words would, when foes hold them prisoner, a danger strikes on
+/// this page, or a hero lost a roll of the body, which the way asked for (`isOnTheWay`). `now`: after the dice.
+let press (pages: Page list) (now: World) (rolls: RollResult list) (toward: LocationId) =
+    let isStuck (member': Character) = member'.Life <> Dead && (not (Sheet.canAct member') || Sheet.held member')
+
+    let isLost =
+        function
+        | Checked(who, check, _, _, isWon) -> not isWon && isOnTheWay check && List.contains who now.Party
+        | Contested(who, _, _, _, isWon) -> not isWon && List.contains who now.Party
+        | _ -> false
+
+    let stuck = now.Party |> List.choose now.Characters.TryFind |> List.filter isStuck
+
+    if
+        not (Road.isNear pages now toward)
+        || not (Road.captors pages).IsEmpty
+        || Dangers.strikes pages now rolls
+    then
+        None
+    elif not stuck.IsEmpty then
+        Some(Kept(toward, stuck))
+    elif List.exists isLost rolls then
+        None
+    else
+        Some(Goes toward)
+
+/// What keeps the party, in words.
+let why (stuck: Character list) =
+    stuck
+    |> List.map (fun member' ->
+        if Sheet.canAct member' then $"{member'.Name} is held fast" else $"{member'.Name} cannot walk")
+    |> String.concat " and "
+
+let private enters (op: Op) =
+    match op with
+    | CreateLocation place -> place.PartyEntersNow
+    | _ -> false
+
+/// The answer's ops with no move of the party: a place that they entered is only made.
+let stay (world: World) (ops: Op list) =
+    ops
+    |> List.choose (function
+        | CreateLocation place -> Some(CreateLocation { place with PartyEntersNow = false })
+        | op when op.IsMoveParty || isMemberMove world op -> None
+        | op -> Some op)
+
+/// The answer's ops with that move made; None when they end there already, or a fight begins. The answer's other moves go,
+/// so that the way there is the one that leads from here and the rules never refuse it.
+let goTo (world: World) (toward: LocationId) (ops: Op list) =
+    let isMove (op: Op) = op.IsMoveParty || isMemberMove world op || enters op
+    let shaped, _, _ = Mechanics.shapeMoves world ops
+    let last = shaped |> List.tryFindBack (fun (op: Op) -> op.IsMoveParty || enters op)
+
+    if last = Some(MoveParty toward) || ops |> List.exists _.IsStartFight then
+        None
+    else
+        let first = ops |> List.tryFindIndex isMove |> Option.defaultValue ops.Length
+
+        let here, there = List.splitAt first ops
+        Some(here @ [ MoveParty toward ] @ stay world there)
+
 /// The sketch as a CreateLocation that enters, joined to the party's place; None when Decide would refuse it (a
 /// blank name or visual, or a name that gives no id), so a code-made place never causes a repair.
 let newPlace (sketch: Sketch) =

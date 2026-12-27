@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 1,
+    "Run": "20261225-050057-426c-start",
+    "Scenario": "bell-talk",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "\"That cough is bad, Sister. Rocco, where is the nearest healer who won't ask for papers?\""
+  ]
+}

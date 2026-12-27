@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 5,
+    "Run": "20261222-101011-249-m-dev-new",
+    "Scenario": "compass-trouble",
+    "Seed": 2
+  },
+  "opening": "compass",
+  "script": [
+    "ask finn where we can get some dry firewood"
+  ]
+}

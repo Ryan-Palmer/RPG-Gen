@@ -949,6 +949,8 @@ let tests =
               let joined =
                   { netta with
                       Kind = PlayerCharacter
+                      Class = Some "ranger"
+                      StatBlock = None
                       Joined = Some(GameTime 600)
                       Brought = Some(Set.ofList [ ItemId "longbow" ])
                       Attacks = []

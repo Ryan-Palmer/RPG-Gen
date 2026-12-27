@@ -166,7 +166,7 @@ let tests =
                         ActsEnded = 1 }
                   )
 
-              Expect.equal (asked []) (Some { Barred = None }) "here"
+              Expect.equal (asked []) (Some { Barred = None; Animal = false }) "here"
               let barred = (Expect.wantSome (asked [ no ]) "here still").Barred
               Expect.stringContains (Expect.wantSome barred "barred") "will not join now" "with the reason"
               Expect.isNone (asked [ CharacterMoved(CharacterId "bess", cliffFoot) ]) "gone"

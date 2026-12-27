@@ -1,0 +1,500 @@
+# Sheet 1: id, plan, part, reader A, reader B, sense (A), the text. Bots' stories only.
+s001	75	What	SIGN	SIGN	touch	The Dust-Choked Staircase is slick with a fine, grey powder that dampens the sound of footsteps and clings to the lungs.
+s002	13	Situation	WHAT	WHAT	sight	Elias lies slumped against a rock at Cliff Foot, clutching a bleeding side and watching the treeline with terror.
+s003	74	What	SIGN	SIGN	sight	A heavy, silver-rimmed bell-clapper falls from The Black Gondola into the black canal water.
+s004	18	Truth	WHAT	SIGN	sight	A hunched figure is picking through the shingle with a rusted hook.
+s005	123	Situation	SIGN	SIGN	smell	A sudden, unnatural draft carries the smell of wet earth and old copper up from the stairs, and a single, cracked rune on the gate begins to pulse with a sickly violet light.
+s006	1	Situation	SIGN	SIGN	sound	A rhythmic, metallic scraping echoes from the darkness of the stairs, as if something heavy is being dragged over stone.
+s007	134	Situation	WHAT	CAUSE	sight	A frantic gondolier is being searched by a Watchman for carrying smuggled goods, while the water beneath the steps ripples unnaturally.
+s008	23	What	WHAT	WHAT	sight	Oryn sits hunched by a tide pool near Cliff Foot, staring blankly at a small, carved wooden doll half-buried in the shingle.
+s009	50	Truth	SIGN	SIGN	sound	A strange, rhythmic scraping sound echoes from a side-passage off the Deep Stair.
+s010	100	What	WHAT	WHAT	sight	In The Dust-Choked Vestibule, a Silt-Rat scurries across a pile of rusted mining tools, leaving a trail of disturbed ash.
+s011	61	Truth	SIGN	SIGN	trace	A trail of wet, uneven prints breaks the smooth pattern of the shingle.
+s012	0	Situation	WHAT	WHAT	sight	A frantic fisherman is attempting to drag a heavy, waterlogged crate up the slippery shingle toward the treeline, but a sudden surge of cold rain makes him lose his grip.
+s013	121	Truth	SIGN	SIGN	sound	A rhythmic metallic clatter echoes from the darkness below the stairs.
+s014	47	Situation	SIGN	SIGN	sound	A sudden, heavy thud echoes from the darkness of the stair, followed by the sound of metal scraping against stone.
+s015	77	What	WHAT	WHAT	sight	Vane sits at a corner table in the Fish Market, frantically scrubbing ink from his fingers while avoiding the eyes of every passing sailor.
+s016	110	What	SIGN	SIGN	trace	A discarded, dented tin of salted meat sits atop a flat stone halfway down The Deep Stair, smelling faintly of rancid grease.
+s017	135	Situation	SIGN	SIGN	trace	A heavy, wet crate has been dropped from a passing gondola, smashing against the marble steps and spilling its contents into the murky water.
+s018	107	What	SIGN	SIGN	trace	A frantic, ink-stained ledger lies open in a ransacked gondola moored near Saint Orla's Steps.
+s019	71	Truth	SIGN	SIGN	sound	A man's desperate shouting echoes against the black cliffs.
+s020	90	Situation	WHAT	WHAT	sight	Oren is frantically trying to pry the Iron Locket from a rock as the tide rushes in unnaturally fast.
+s021	53	What	WHAT	WHAT	sight	The Iron-Clad Remnant stands motionless in a semicircle around the mouth of The Deep Stairs, their rusted armor rattling softly in the wind.
+s022	142	What	SIGN	SIGN	trace	A series of fresh, heavy bootprints leads from the shingle beach up toward the pine woods near the cliff edge.
+s023	113	Situation	WHAT	WHAT	sight	Old Man Hallow is frantically trying to pry a heavy, glowing object from a piece of driftwood caught in the shingle, while Kaelen watches from the shadows of the pine woods.
+s024	128	Situation	WHAT	WHAT	sight	A frantic scavenger is pulling a rusted shield from a pile of bones, oblivious to the unnatural cold breathing up from the stairs.
+s025	95	Truth	SIGN	SIGN	sound	The sound of cracking timber echoes from the shoreline.
+s026	45	Situation	SIGN	SIGN	sound	A heavy, rhythmic thumping comes from a gondola moored in the fog, but the boat is empty aside from a single, discarded piece of silver-threaded cloth.
+s027	79	Truth	WHAT	WHAT	sound	The rhythmic thumping of Orla's Echo grows louder near the Customs House.
+s028	10	Truth	SIGN	SIGN	sound	A muffled, metallic clinking echoes from the shadows of the Fish Market.
+s029	137	Truth	SIGN	SIGN	sound	A rhythmic clanking sounds from the depths of the stone spiral.
+s030	107	Truth	SIGN	SIGN	trace	A scrap of wet parchment caught on a mooring post points toward a drifting, broken boat.
+s031	118	What	SIGN	SIGN	trace	A trail of fresh, grey ash and discarded, half-eaten leather boots leads from [the-scavenger-s-pit] toward [the-deep-stair-2].
+s032	27	Situation	WHAT	WHAT	sight	A heavy, brine-soaked crate is being hoisted from the black water onto a private gondola by men with masked faces.
+s033	126	What	WHAT	WHAT	sight	Milo the Scullery Boy huddles under a leaking awning in the Fishmonger's Alley, frantically trying to scrub a strange, iridescent stain from his tunic.
+s034	63	Situation	WHAT	WHAT	sight	A heavy wooden crate is being hoisted from the black water by two silent men, its contents clinking with a holy, unmistakable resonance.
+s035	19	Truth	WHAT	WHAT	sight	The local priestess at the chapel weeps over the empty hook where the bell once rested.
+s036	2	Situation	WHAT	WHAT	sight	A heavy, muffled thud echoes from the bottom of a gondola moored at the steps, and a frantic dockworker is being silenced by a man in a dark cloak.
+s037	65	Truth	SIGN	SIGN	trace	A frantic gondolier's barge is found overturned in the canal, its cargo replaced by nothing but salt and holy ash.
+s038	55	What	WHAT	WHAT	sight	A wounded gondolier sits by a canal mooring in Saint Orla's Steps, bleeding from a shallow cut and watching the fog for a signal from Silas Vane.
+s039	109	Truth	SIGN	SIGN	sound	The sound of heavy, rhythmic footsteps approaching from the pine woods toward the Old Ferry Landing.
+s040	142	Situation	WHAT	WHAT	sight	A frantic Old Man Harl is attempting to haul a heavy, barnacle-encrusted crate up a rope ladder to the ledge, but the rope is fraying against the sharp rocks.
+s041	2	Truth	SIGN	SIGN	sound	The sound of heavy, uneven footsteps echoes against the stone of Saint Orla's Steps.
+s042	141	Situation	WHAT	WHAT	sight	A heavy, rhythmic thudding echoes from under the pier as something metallic strikes the stone beneath the water's surface. Silas is frantically trying to untangle a length of rope that has snagged on a submerged crate.
+s043	68	Situation	SIGN	SIGN	touch	A sudden, violent tremor shakes the threshold, causing a shower of ancient stone and bones to spill from the mouth of the Deep-Staircase.
+s044	7	Situation	WHAT	WHAT	sight	A heavy crate, bearing the seal of the Shuttered Chapel, is being hoisted into a gondola by hooded figures under the cover of the fog.
+s045	12	Truth	SIGN	SIGN	sound	A muffled shout and the sound of heavy wood thudding against timber echo from the pier.
+s046	98	What	SIGN	SIGN	trace	A jagged, unnatural fracture in the stone of the stairs, as if something tried to claw its way up from below, pointing toward the Skittering Shadow.
+s047	88	What	SIGN	SIGN	smell	The Echoing Stair is slick with a strange, oily condensation that muffles footsteps but smells of old copper.
+s048	63	What	WHAT	WHAT	sight	Silas Vane huddles in a shadow near Saint Orla's Steps, clutching a heavy, cloth-wrapped object that hums with a low, rhythmic vibration.
+s049	40	Situation	SIGN	SIGN	sight	A heavy crate marked with the seal of the Academy is being hoisted onto a black gondola, but the rope snaps, spilling glowing, ink-like residue into the canal.
+s050	81	Situation	WHAT	WHAT	sight	Oryn is frantically trying to pull a heavy, waterlogged crate from the surf, but the rising tide is dragging him toward the sharp rocks.
+s051	66	Truth	SIGN	SIGN	sound	A rhythmic clanking of chains echoes from the direction of the old ferry landing.
+s052	130	Situation	WHAT	WHAT	sight	A heavy crate is being hoisted from a gondola by hooded figures, and the unmistakable sound of a muffled, holy chime echoes from within the wood.
+s053	139	What	SIGN	SIGN	trace	A sodden, discarded shipping manifesto floats near the edge of Saint Orla's Steps, listing crates of 'sacred copper' destined for the Gilded Eel.
+s054	13	What	SIGN	SIGN	trace	A discarded, sodden piece of heavy canvas, marked with a distinctive salt-stained crest, lies tangled in the shingle at Cliff Foot.
+s055	28	Truth	SIGN	SIGN	sound	A low, rhythmic thudding against the rocks suggests someone is working hard nearby.
+s056	91	What	SIGN	SIGN	sight	The silvered-inscription flickers rhythmically on the wall of the-rust-choked-stair, casting long, twitching shadows.
+s057	15	Situation	SIGN	SIGN	trace	A heavy, sodden crate has been dropped onto the marble steps, leaking a rhythmic, glowing blue ichor that smells of old salt and ozone.
+s058	103	Truth	SIGN	SIGN	sound	A rhythmic, metallic clinking echoes from the dark alleyway leading away from the chapel.
+s059	84	Situation	SIGN	SIGN	touch	A sudden, unnatural tremor shakes the mountain, causing dust to pour from the cracks in the runes of the gate.
+s060	92	Situation	WHAT	WHAT	sight	A sudden tremor shakes the mountain, causing a cascade of stone to block the path behind the stairs, and the Rune-Warden begins to clank into motion.
+s061	85	Truth	SIGN	SIGN	sound	A heavy, rhythmic splashing from the surf suggests more than just waves are hitting the rocks.
+s062	135	What	WHAT	WHAT	sight	The Silver Scales are huddled under a leaking awning, refusing to speak to anyone who doesn't offer a coin or a meal.
+s063	50	Situation	SIGN	SIGN	touch	A sudden tremor shakes the mountain, causing a shower of stone to block the path back up the stairs.
+s064	102	Truth	SIGN	SIGN	sound	A heavy, rhythmic scraping sound echoes from the darkness below the first landing.
+s065	5	What	SIGN	SIGN	smell	A sudden, unnatural draft whistles through The Descent, carrying the smell of wet soot and old copper.
+s066	56	Truth	WHAT	WHAT	sight	A man in a dark, sodden cloak stands watching the shoreline from the ferry landing.
+s067	105	Truth	SIGN	SIGN	smell	A scent of clove and cinnamon drifts through the cold rain.
+s068	76	Truth	WHAT	SIGN	sight	The ripples of a passing gondola disturb the dark water near the marble steps.
+s069	53	Situation	SIGN	SIGN	sound	A sudden, heavy thud echoes from the darkness of the descent, followed by the sound of grinding stone.
+s070	51	Truth	SIGN	SIGN	sound	A man's panicked breathing breaks the rhythm of the lapping canal water.
+s071	66	Situation	SIGN	SIGN	trace	A heavy, brine-soaked crate has washed up on the shingle, splintering open to reveal nothing but salt-crusted iron and a single, sodden boot.
+s072	98	Truth	WHAT	WHAT	sound	The wind off the peaks whistles through the cracks in the stone steps below.
+s073	24	Truth	SIGN	SIGN	sound	A sudden splash in the canal and a boy's cry echo from the Fish Market.
+s074	87	Situation	WHAT	WHAT	sight	A heavy, muffled thud echoes from a gondola moored at the steps, and a man is seen frantically scrubbing blood from the stone stairs.
+s075	112	What	CAUSE	CAUSE	sight	The Dockmaster at Saint Orla's Steps is frantically checking the mooring lines of every vessel, convinced the tide has been unnaturally pulled away.
+s076	73	What	SIGN	SIGN	trace	A discarded, sodden silk ribbon from a priest's stole lies tangled in the reeds near the Fish Market.
+s077	93	Truth	SIGN	SIGN	sound	A frantic splashing and a panicked cry echo from the shoreline near the ferry landing.
+s078	138	Truth	SIGN	SIGN	sound	A rhythmic, wet scrubbing sound echoes through the fog from a nearby mooring.
+s079	85	What	WHAT	WHAT	sight	The Saltmarsh Thugs sit in a small, salt-stained fishing boat anchored just beyond the breakers, watching the shore.
+s080	149	What	WHAT	WHAT	sight	A group of three heavily armored Iron Guard patrol the canal-side perimeter, questioning gondoliers about unusual cargo seen moving toward the fish market.
+s081	115	Situation	WHAT	SIGN	sight	A gondola drifts aimlessly into Saint Orla's Steps, its occupant slumped over the rowing bench, a silver chain caught in the wood.
+s082	44	What	WHAT	WHAT	sight	The Unfinished Patrol marches rhythmically against the walls of the Echoing Stair, their rusted blades clattering against stone.
+s083	128	What	SIGN	SIGN	sound	The Echoing Landing is slick with condensation and carries the faint, rhythmic scraping of metal on stone.
+s084	78	Situation	WHAT	WHAT	sight	A heavy crate of illegal grain has washed up on the shingle, and two Silt-Stalkers are arguing violently over who gets to salvage it before the tide rises.
+s085	67	What	WHAT	WHAT	sight	The Wet Rat loiters near the entrance to The Fish Market, eyeing anyone who looks like they carry more than a few coppers.
+s086	140	Truth	SIGN	SIGN	sight	A dark shape lingers at the edge of the treeline above Cliff Foot.
+s087	6	Situation	SIGN	SIGN	trace	A heavy, waterlogged crate sits abandoned on the steps, its lid cracked to reveal a glimpse of polished silver. A gondola drifts aimlessly in the fog, its passenger gone.
+s088	143	What	WHAT	WHAT	sight	The Gilded Anchor is crowded with dockworkers speaking in hushed tones about a heavy, muffled sound coming from the harbor at midnight.
+s089	65	Situation	SIGN	SIGN	sight	A heavy crate is being hoisted onto a gondola near the steps, but the rope snaps, spilling a handful of glowing, salt-crusted silver shards into the black water.
+s090	89	Situation	SIGN	SIGN	trace	A heavy, brine-soaked crate has washed up on the shingle, its wood splintered by something far larger than the waves. A frantic signal fire burns from the high ledge of the cliff.
+s091	142	Truth	SIGN	SIGN	trace	The mud near the tide line shows where someone struggled to climb.
+s092	119	Truth	SIGN	SIGN	sound	The sound of shouting carries over the water from the alley near the fish market.
+s093	127	What	WHAT	WHAT	sight	The Silent Sentry stands motionless atop the Crumbling Staircase, its rusted gauntlet resting on a notched longsword.
+s094	48	Truth	SIGN	SIGN	sound	The sound of a heavy splash in the canal echoes near the market's edge.
+s095	84	Truth	SIGN	SIGN	sound	A strange, rhythmic thudding echoes up from the darkness of the stairs.
+s096	31	Situation	SIGN	SIGN	sight	A heavy crate is being hoisted onto a gondola at the base of the steps, but the rope is fraying and the cargo is leaking a strange, glowing silt.
+s097	115	What	WHAT	WHAT	sight	The Black Silt are huddled in a narrow alleyway near the Fish Market, arguing over a single, stolen copper coin.
+s098	123	What	SIGN	SIGN	smell	The Deep Stair is slick with a greasy, grey sludge that smells of old brine and wet copper.
+s099	144	Situation	SIGN	SIGN	trace	A heavy crate washes up on the shingle, its wood splintered and its contents spilling into the tide.
+s100	45	Truth	SIGN	SIGN	sound	A frantic splashing in the canal near Saint Orla's Steps.
+s101	146	Truth	SIGN	SIGN	trace	A trail of dark, viscous sludge smears the stone steps leading down into the dark.
+s102	47	What	SIGN	SIGN	trace	A discarded Chitinous Carapace lies cracked open near the edge of The Deep Stair, leaking a foul, sweet-smelling ichor.
+s103	47	Truth	SIGN	SIGN	sound	A strange, rhythmic scraping sound echoes up from the darkness of The Deep Stair.
+s104	145	What	WHAT	SIGN	trace	A discarded, brine-soaked crate near Saint Orla's Steps contains a single, silver-threaded glove used by the Bell-Ringer.
+s105	51	What	WHAT	WHAT	sight	Vargo lies gasping on Saint Orla's Steps, clutching a scrap of silk from a hooded figure's cloak.
+s106	124	Situation	SIGN	SIGN	sight	A heavy crate sits wedged in the tide, its lid splintered by the rocks, leaking a strange, rhythmic blue light into the dark water.
+s107	133	Truth	SIGN	SIGN	sound	The sound of snapping wood and grinding timber echoes against the black cliffs.
+s108	83	Truth	SIGN	SIGN	sound	A rhythmic, metallic clinking echoes up from the darkness of The Descent.
+s109	57	Truth	SIGN	SIGN	sight	A glimmer of metal among the debris suggests something left behind by a previous visitor.
+s110	114	What	WHAT	WHAT	sight	The Toll-Man sits on a crate near the entrance of The Fish Market, frantically signaling with a hand-lantern toward the inner stalls.
+s111	38	Truth	SIGN	SIGN	trace	A trail of broken shale and old, discarded boots leads down the winding path.
+s112	86	What	WHAT	WHAT	sight	Pike stumbles onto Saint Orla's Steps, coughing up saltwater and clutching a scrap of parchment bearing The Ink-Stained Sigil.
+s113	55	Situation	WHAT	SIGN	sight	A small, black gondola drifts aimlessly against the steps, its passenger slumped over a crate of salt-fish, bleeding quietly into the water.
+s114	94	What	SIGN	SIGN	trace	A discarded, waterlogged crate near Saint Orla's Steps bears the unmistakable crest of The Silk-Masked Syndicate.
+s115	131	Situation	WHAT	WHAT	sight	The Ferryman is frantically trying to secure his ropes against the rising tide while a heavy, rhythmic thudding echoes from the dark cave mouth above.
+s116	78	Truth	SIGN	SIGN	trace	A trail of dark, oily residue leads from the high-tide line toward a cluster of debris.
+s117	8	What	WHAT	WHAT	sight	The Fish Market is crowded with early morning vendors setting out gutted fish and silver-scaled catch under the heavy fog.
+s118	129	Truth	WHAT	WHAT	sound	The Messenger's heavy, uneven footsteps echo against the marble, approaching the steps from the direction of the Customs House.
+s119	73	Truth	SIGN	SIGN	smell	A trail of sanctified incense lingers in the damp air near the alleyway.
+s120	146	Situation	SIGN	SIGN	smell	A sudden, unnatural tremor shakes the rubble, and the cold wind from the stairs carries the smell of ozone and ancient rot.
+s121	34	Truth	SIGN	SIGN	sound	A rhythmic, heavy tapping sounds from the treeline where the woods meet the shingle.
+s122	117	What	SIGN	SIGN	sound	A heavy, water-logged crate drifts aimlessly through the dark canal near The Fish Market, leaking a faint, rhythmic chime.
+s123	28	Situation	WHAT	WHAT	sight	The Wreck of the Gull groans against the shingle, its cargo spilling out into the rising tide as two sailors argue over a heavy, sodden crate.
+s124	122	Truth	SIGN	SIGN	sound	A rhythmic scraping sound echoes from the darkness above the stairs.
+s125	72	What	WHAT	WHAT	sight	Kaelen is seen frantically scrubbing blood from a silver coin in the Fish Market, glancing nervously at the shadows.
+s126	106	Situation	WHAT	WHAT	sight	A heavy crate of fish is dropped into a canal gondola, splashing salt water onto the marble steps, while a frantic messenger runs toward the customs house.
+s127	125	Situation	SIGN	SIGN	trace	A small rowboat lies smashed against the shingle, its cargo of salt-cured fish spilling into the cold rain. A single, frantic handprint is smeared in blood on the pier's edge.
+s128	17	Situation	SIGN	SIGN	trace	A heavy crate lies smashed on the shingle beach, its contents spilled into the rising tide.
+s129	48	Situation	SIGN	SIGN	sight	A heavy crate is being hauled onto a gondola from the chapel's side door, but the rope snaps, spilling silver liturgical tools into the dark water.
+s130	117	Situation	SIGN	SIGN	sight	A heavy, sodden crate is being dragged from the canal water onto a private gondola, spilling saltwater and glowing brine onto the marble steps.
+s131	26	Situation	SIGN	SIGN	sight	A heavy, salt-crusted crate is being hoisted into a black gondola at the edge of the steps, but the wood is splintering to reveal a glint of holy silver.
+s132	125	Truth	SIGN	SIGN	sight	A small, shivering figure is visible through the driving rain near the edge of the woods.
+s133	144	What	WHAT	SIGN	sight	A lone, hooded figure watches the shoreline from the cliff ledge above Cliff Foot, waiting for the tide to turn.
+s134	31	What	WHAT	WHAT	sight	A group of Silver Hand thugs is loading crates of heavy, wrapped iron into a gondola near the Fish Market.
+s135	33	Situation	WHAT	WHAT	sight	A wrecked rowboat has washed onto the shingles, and its lone survivor is shouting for help from the waterline.
+s136	108	Truth	SIGN	SIGN	smell	A strange, metallic scent drifts on the wind from the shoreline.
+s137	48	What	WHAT	WHAT	sight	Pike is seen frantically meeting a hooded figure behind a stack of crates in the Fish Market.
+s138	21	What	WHAT	WHAT	sight	Pike sits shivering by a small, sputtering driftwood fire at the edge of the pine woods, clutching a sodden piece of parchment.
+s139	3	Situation	SIGN	SIGN	trace	A heavy crate washes up on the shingle beach, splintering open upon impact to reveal a pulsing, etched silver compass instead of the salted fish it was supposed to contain.
+s140	102	What	WHAT	WHAT	sight	Thrain the Unbroken stands motionless at the first landing of The Deep Stair, his rusted axe gripped tight as he watches the descent.
+s141	53	Truth	SIGN	SIGN	sound	A rhythmic, metallic clinking echoes from the darkness of the descent.
+s142	27	What	SIGN	SIGN	trace	A discarded, waterlogged ledger sits on a crate near Saint Orla's Steps, listing illicit shipments of religious icons to the Fish Market.
+s143	125	What	WHAT	WHAT	sight	Barnaby sits huddled behind a large driftwood log on the Shingle Path, weeping silently and clutching a sodden satchel.
+s144	5	Truth	SIGN	SIGN	smell	A sharp, metallic scent rises from the gloom below.
+s145	97	Situation	WHAT	WHAT	sight	A heavy crate is being hauled onto a gondola by two men who look more like thugs than porters, while the crate leaks a strange, rhythmic blue light.
+s146	98	Situation	SIGN	SIGN	smell	A sudden, unnatural gust of freezing air carries the scent of old rot from the stairwell, and a pile of rusted helmets shifts as if something moved beneath them.
+s147	9	Situation	WHAT	WHAT	sight	A frantic gondolier is being shaken down by two thugs near the water's edge, while the bell's silence hangs heavy over the chapel.
+s148	80	Truth	SIGN	SIGN	trace	A piece of driftwood caught in the rocks looks like the remains of a broken mast.
+s149	79	Situation	SIGN	SIGN	sight	A heavy, rusted chain dangles from the chapel's bell tower, swaying rhythmically against the stone even though there is no wind.
+s150	58	What	SIGN	SIGN	trace	A discarded, sodden crate near the fish market alley contains a single, silver-inlaid glove that reeks of salt and expensive incense.
+s151	143	Situation	SIGN	SIGN	sight	A heavy crate is being hoisted onto a gondola in the black water, leaking a faint, rhythmic blue light that pulses like a heartbeat.
+s152	139	Truth	SIGN	SIGN	smell	The smell of stale ale and cheap tobacco drifts from the direction of the docks.
+s153	97	What	WHAT	WHAT	sight	The Fish Market is crowded with wet, shouting vendors and a group of heavily armed dockworkers guarding a crate of illegal spices.
+s154	148	What	SIGN	SIGN	sight	The Echoing Descent is littered with heavy, unmoving iron gauntlets that seem to twitch whenever a torchlight flickers nearby.
+s155	55	Truth	WHAT	WHAT	sight	A man is bleeding near the water, looking terrified of the fog.
+s156	4	Situation	SIGN	SIGN	trace	A gondola drifts empty and splintered against the steps, its cargo of silver fish spilled across the marble.
+s157	52	Truth	SIGN	SIGN	sound	A draft of cold air carries a sound like claws on stone from a nearby fissure.
+s158	88	Truth	SIGN	SIGN	sound	A rhythmic, wet dripping sound echoes from the darkness below the first landing.
+s159	118	Truth	SIGN	SIGN	trace	A smear of something dark and viscous marks the stone near a pile of discarded gear.
+s160	105	Situation	WHAT	WHAT	sight	A frantic smuggler is being chased toward the shoreline by a starving hound, dropping crates of stolen goods along the shingle.
+s161	22	Situation	WHAT	WHAT	sight	A frantic, soaked fisherman is trying to drag a heavy, waterlogged crate from the surf toward the treeline while glancing nervously at the dark cave mouth above.
+s162	26	What	SIGN	SIGN	touch	A heavy, salt-crusted crate sits abandoned in a narrow alleyway near the Customs House, leaking a faint, rhythmic vibration.
+s163	52	What	SIGN	SIGN	sound	The sound of something sharp dragging against stone, coming from the darkness within The Screeching Crevice.
+s164	100	Situation	WHAT	WHAT	sight	A scavenger is frantically trying to pry a gemstone from a skull while a low, rhythmic drumming vibrates through the stone floor.
+s165	12	What	WHAT	WHAT	sight	Elias the Smuggler frantically secures a fraying rope at the Ferry Landing while glancing nervously toward the pine woods.
+s166	38	What	SIGN	SIGN	trace	The Echoing Stair is slick with ancient condensation and littered with the rusted remains of those who fell.
+s167	101	What	SIGN	SIGN	trace	A single, half-sunken crate from The Driftwood Cache sits wedged between two black rocks, leaking a pungent, oily residue into the surf.
+s168	130	Truth	SIGN	SIGN	smell	The scent of old ink and rot wafts from a scrap of parchment caught in the canal reeds.
+s169	54	What	WHAT	WHAT	sight	The Watchers in the Dark skitter along the high, vaulted ceilings of The Descent Stairs, their movement marked only by the faint scraping of stone on stone.
+s170	78	What	SIGN	SIGN	trace	A pile of tangled fishing nets and broken crates clutters The Wet Shingle, smelling of rot and salt.
+s171	87	Truth	SIGN	SIGN	smell	The scent of rotting scales and wet parchment drifts from the mouth of The Fish Market.
+s172	0	Truth	SIGN	SIGN	sound	A rhythmic slapping sound against the cliff face suggests something heavy is trapped in the tide pools.
+s173	5	Situation	SIGN	SIGN	sound	A sudden, freezing gust from the stairs knocks several loose stones down, followed by the rhythmic, metallic scraping of something heavy moving in the dark below.
+s174	128	Truth	SIGN	SIGN	sound	A strange, rhythmic scraping sound drifts up from a stone landing just below the stairs.
+s175	141	Truth	SIGN	SIGN	smell	The stench of salt and decay drifts from a nearby alleyway.
+s176	83	What	WHAT	WHAT	sight	Flickering blue light pulses from the cracks in the stone stairs of The Descent, illuminating the rhythmic, mindless swinging of pickaxes held by translucent, gray hands.
+s177	32	Situation	SIGN	SIGN	sound	A heavy crate is being hoisted into a gondola at the foot of the steps, and its contents ring with a low, holy resonance that vibrates through the water.
+s178	104	Situation	WHAT	WHAT	sight	A group of The Marrow-Eater is frantically scavenging through a tipped crate near Saint Orla's Steps, while a heavy, rhythmic thudding echoes from the dark water beneath the steps.
+s179	82	What	WHAT	WHAT	sight	A frantic Milo the Gondolier is attempting to steer his vessel away from the Fish Market while shouting about a stolen shadow.
+s180	131	Truth	SIGN	SIGN	trace	The sight of a lone, expensive boot caught in the tide.
+s181	62	Truth	SIGN	SIGN	sound	A frantic tugging sound and a rhythmic, metallic clanking echo from the shingle beach.
+s182	46	What	WHAT	WHAT	sight	A group of local fishers are arguing loudly about missing nets and strange, large tracks on the shingle at the Driftwood Inn.
+s183	110	Truth	SIGN	SIGN	smell	The scent of old food wafts up from a narrow ledge overlooking The Deep Stair.
+s184	147	What	SIGN	SIGN	sight	The Runic Dust clings to the steps of The Deep Stair, swirling in unnatural patterns whenever the wind breathes from below.
+s185	14	What	WHAT	WHAT	sight	Skarin the Scavenger huddles in The Scavenger's Cache, clutching a tarnished silver cup and muttering about the 'clanking shadows' in the dark.
+s186	59	Situation	SIGN	SIGN	trace	A heavy, salt-crusted crate has washed up on the shingle, smashed open by the tide to reveal something shimmering and unnatural inside.
+s187	54	Truth	SIGN	SIGN	sound	A rhythmic, scratching sound echoes from the darkness far below The Descent Stairs.
+s188	39	Situation	WHAT	WHAT	sight	A heavy crate has washed up on the shingle, half-buried in kelp and leaking a strange, shimmering oil. Old Hobb is frantically trying to push it back into the surf before the tide takes it.
+s189	92	Truth	SIGN	SIGN	sight	A strange, blue luminescence reflects off the stone walls from somewhere below the threshold.
+s190	129	What	WHAT	WHAT	sight	A frantic Messenger collapses on the Saint Orla's Steps, clutching The Ledger against a wound that bleeds ink-black bile.
+s191	32	Truth	SIGN	SIGN	smell	A strange, sweet scent cuts through the smell of salt and rot near the water's edge.
+s192	120	Situation	WHAT	WHAT	sight	Old Man Harl is frantically trying to drag a heavy, singing stone from the high tide line while the Grey-Cap Gang watches him from the treeline with drawn knives.
+s193	49	Truth	SIGN	SIGN	sound	A man's voice cries out a name against the sound of the crashing waves.
+s194	10	Situation	WHAT	WHAT	sight	A frantic gondolier is being harassed by two hooded men near the water's edge, claiming he saw the bell being hoisted into a crate.
+s195	4	What	WHAT	WHAT	sight	Capo Vane waits by a mooring post at Saint Orla's Steps, watching the water with a nervous, twitchy gaze.
+s196	70	Situation	SIGN	SIGN	sight	A heavy crate of salted fish is being hoisted onto a gondola, but a sudden splash reveals a silver chain snagged in the wood, trailing deep into the murky canal water.
+s197	21	Truth	SIGN	SIGN	sound	A boy's frantic crying can be heard through the rain from the treeline.
+s198	88	Situation	SIGN	SIGN	touch	A sudden, unnatural tremor shakes the entrance, causing a shower of dust and ancient bones to cascade down the stairs.
+s199	117	Truth	SIGN	SIGN	sound	A strange, melodic thumping echoes from beneath the surface of the water near the market docks.
+s200	37	Truth	SIGN	SIGN	trace	A trail of shimmering, metallic dust leads from the shoreline into the shallow pools.
+s201	1	Truth	SIGN	SIGN	sound	A rhythmic scraping sound echoes from the darkness far below the stairs.
+s202	132	What	SIGN	SIGN	trace	A Salt-Crusted Crate lies splintered open on The Tide-Washed Shore, spilling grain and a glowing blue shard into the wet shingle.
+s203	136	Truth	SIGN	SIGN	sound	The sound of heavy timber grinding against stone echoes through the cold rain.
+s204	39	What	SIGN	SIGN	trace	The Salty Crate lies wedged between two black rocks at Cliff Foot, leaking a thick, iridescent oil into the tide.
+s205	130	What	SIGN	SIGN	trace	A discarded, waterlogged ledger lies half-submerged in the mud at the edge of Saint Orla's Steps, its pages detailing unpaid debts to Captain Vane.
+s206	40	Truth	SIGN	SIGN	smell	The smell of ozone and salt hangs heavy near a pile of rotting kelp by the Fish Market.
+s207	97	Truth	SIGN	SIGN	sound	A rhythmic thudding of heavy crates echoes from the alleyway leading to the Fish Market.
+s208	64	What	WHAT	WHAT	sight	A group of The Debt Collectors stands over a broken crate of ritual incense near Saint Orla's Steps, arguing loudly about a missing shipment.
+s209	75	Situation	SIGN	SIGN	sight	A sudden, unnatural frost creeps from the stairs, and a rusted helmet rolls down the slope as if pushed by an invisible hand.
+s210	61	Situation	WHAT	WHAT	sight	A frantic Old Silas is trying to haul a heavy, waterlogged crate up toward The Ledge while avoiding the watchful eyes of men in the woods.
+s211	95	Situation	WHAT	WHAT	sight	Old Iron-Side is frantically hauling a heavy, blood-stained crate onto the Ferry Landing, refusing to let anyone approach his boat.
+s212	109	Situation	WHAT	WHAT	sight	Olaf the Smuggler is struggling to drag a heavy, waterlogged crate up the shingle of Cliff Foot as a storm rolls in. He is being watched from the treeline by men in dark cloaks.
+s213	79	What	SIGN	SIGN	trace	A discarded, water-logged crate floats near the Customs House, containing nothing but salt-stained ledgers and a single, heavy iron ring.
+s214	140	Situation	WHAT	WHAT	sight	Kaelen is frantically digging through a tide pool at Cliff Foot, cursing the rising water as he clutches a heavy, glowing object.
+s215	24	Situation	WHAT	WHAT	sight	A gondola scrapes against the marble, and a frantic man climbs the steps, clutching a soaked ledger and looking over his shoulder at the dark water.
+s216	113	What	WHAT	WHAT	sight	A frantic Old Man Hallow scavenges the high-tide line at Cliff Foot, muttering about the unnatural way the waves are turning black.
+s217	106	What	WHAT	WHAT	sight	A frantic, weeping fishmonger at The Gilded Scales is desperately scrubbing dark stains from a wooden crate.
+s218	65	What	SIGN	SIGN	trace	Captain Vane's frantic, half-empty barge lies capsized near Saint Orla's Steps, its cargo replaced by nothing but salt and holy ash.
+s219	61	What	SIGN	SIGN	trace	A line of fresh, heavy bootprints leads from the water's edge directly into the dark mouth of the Sea Cave.
+s220	29	Situation	SIGN	SIGN	touch	A sudden, heavy vibration shakes the stone floor, causing a pile of rusted helmets to slide and clatter down the stairs.
+s221	33	What	WHAT	WHAT	sight	Olaf struggles against the rising tide near Cliff Foot, desperately trying to secure a broken rudder against the surging waves.
+s222	7	What	SIGN	SIGN	trace	A heavy, salt-crusted crate sits partially submerged near The Shuttered Chapel, its lid pried open to reveal nothing but damp sand and a single, expensive-looking silk ribbon.
+s223	33	Truth	SIGN	SIGN	sound	The sound of a man shouting against the wind drifts through the rain.
+s224	57	Situation	SIGN	SIGN	touch	A sudden, violent tremor shakes the stone, causing a shower of dust and ancient bones to cascade from the archway.
+s225	122	What	WHAT	WHAT	sight	The Watchful Eye tracks movement from the ceiling of The Hollow Stair, its stone pupil dilating as light passes beneath it.
+s226	35	Truth	SIGN	SIGN	trace	A trail of dark, shimmering ink stains the water's surface near Saint Orla's Steps.
+s227	22	What	SIGN	SIGN	trace	A discarded, salt-stained ledger lies half-buried in the shingle at Cliff Foot, showing a mounting tally of gold owed by Old Man Kael.
+s228	2	What	WHAT	WHAT	sight	A frantic Messenger collapses on Saint Orla's Steps, clutching a heavy silver piece of a chapel bell's clapper.
+s229	92	What	SIGN	SIGN	sight	A pool of The Sentinel's Oil coat the first landing of The Deep Stair, shimmering with an unnatural, rhythmic light.
+s230	25	Situation	WHAT	WHAT	sight	A frantic messenger from the Saltmarsh Debt is being chased toward the shingle by two men in heavy oilskins. The messenger trips near the tide pools, dropping a bloodstained satchel.
+s231	76	What	SIGN	SIGN	trace	A discarded, water-logged ledger lies floating in the muck near Saint Orla's Steps, showing unpaid debts to the Toll-Master.
+s232	42	Truth	SIGN	SIGN	smell	The air near the entrance feels unnaturally heavy and smells of ozone and old dust.
+s233	7	Truth	SIGN	SIGN	sound	A splash in the canal near The Shuttered Chapel suggests something heavy just entered the water.
+s234	10	What	WHAT	WHAT	sight	The Dockside Drifter huddles behind a stack of rotting fish crates near the Fish Market, guarding a crate that rattles with the unmistakable chime of metal against metal.
+s235	134	Truth	SIGN	SIGN	trace	A discarded, sodden ledger found near Saint Orla's Steps mentions a debt owed at The Gilded Scales.
+s236	8	Truth	SIGN	SIGN	smell	The smell of brine and rotting scales drifts from the narrow walkways toward Saint Orla's Steps.
+s237	124	Truth	SIGN	SIGN	sound	The sound of splintering wood echoes against the cliff face.
+s238	71	Situation	WHAT	WHAT	sight	Oryn is shouting frantically at the rising tide, pointing toward the ledge of The Grotto where a glimmer of silver is trapped on a high rock.
+s239	94	Truth	SIGN	SIGN	trace	A heavy, salt-slicked crate floats aimlessly against the steps, its wood splintered as if from a violent impact.
+s240	81	Truth	SIGN	SIGN	sound	The sound of shouting rises above the crashing waves near the treeline.
+s241	64	Situation	WHAT	SIGN	sight	A gondola scrapes against the marble steps, its passenger slumped over, clutching a bloodied fragment of silvered bronze.
+s242	4	Truth	WHAT	WHAT	sight	A man with scarred knuckles and a desperate look keeps glancing toward the Customs House.
+s243	30	Truth	SIGN	SIGN	touch	The air grows heavy and tastes of copper as the descent begins.
+s244	120	What	WHAT	WHAT	sight	Old Man Harl huddles in the shallow tide pools at Cliff Foot, desperately scrubbing salt from a heavy, pulsing stone.
+s245	111	Situation	WHAT	WHAT	sight	Silas is frantically pulling a tangled, empty fishing net toward the shore, shouting about men being dragged down by 'hands of salt' despite the calm water. A heavy, rhythmic thudding echoes from the Black Cave above.
+s246	29	What	SIGN	SIGN	touch	A Broken Rune-Scrap lies wedged in a crack near the mouth of The Descent, vibrating with a low, rhythmic thrum.
+s247	119	What	WHAT	WHAT	sight	The Fishmonger at the fish market is arguing loudly with a group of thugs about a missing crate of silver eels.
+s248	102	Situation	SIGN	SIGN	sound	A heavy, rhythmic thumping echoes from the bottom of the stairs, accompanied by the smell of ozone and wet earth.
+s249	96	What	SIGN	SIGN	sound	A pile of discarded, rusted shields blocks the entrance to the Narrow Stairs, vibrating with a low, unnatural hum.
+s250	35	Situation	SIGN	SIGN	sight	A heavy gondola, empty of passengers, drifts aimlessly into Saint Orla's Steps, its hull scraped by something metallic.
+s251	43	Situation	SIGN	SIGN	sound	A sudden, rhythmic thudding echoes from the darkness beyond the stairs, followed by the sound of metal scraping against stone.
+s252	86	Situation	SIGN	SIGN	sight	A heavy crate marked with the chapel's seal is being hoisted onto a gondola, but the rope snaps, sending the crate crashing into the shallow canal bed.
+s253	120	Truth	SIGN	SIGN	sound	The sound of frantic scrubbing and heavy breathing carries over the rain.
+s254	70	What	SIGN	SIGN	trace	A discarded, sodden prayer book lies half-submerged in a puddle near Saint Orla's Steps, its pages stained with fresh, dark ink.
+s255	103	Situation	SIGN	SIGN	sound	A heavy sack thuds against the marble steps, and the rhythmic ringing of a distant, muffled bell echoes from beneath the water.
+s256	116	What	SIGN	SIGN	trace	The Empty Crate sits partially submerged in the tide, its lid smashed inward by something heavy.
+s257	42	Situation	SIGN	SIGN	sound	A sudden, unnatural draft pulls cold air and the smell of old dust from the dark stairs, while the sound of rhythmic metal striking metal echoes from deep within.
+s258	93	What	WHAT	WHAT	sight	The Silt-Eater Scout trips over a slick stone near the ferry landing, dropping a heavy object as they scramble toward the pine woods.
+s259	8	Situation	WHAT	WHAT	sight	A heavy crate being hoisted by a lone gondolier slips, spilling silver coins into the murky canal water.
+s260	36	Truth	SIGN	SIGN	sound	A faint, rhythmic clinking of metal against stone drifts up from the gloom.
+s261	132	Situation	WHAT	WHAT	sight	Elowen is frantically searching the tide pools at the base of the cliff, shouting a name that goes unanswered by the crashing waves.
+s262	11	Truth	SIGN	SIGN	touch	A rhythmic, unnatural vibration pulses through the dark water of the canal.
+s263	43	Truth	SIGN	SIGN	sound	A rhythmic, metallic scraping sound echoes up from the darkness of the stairs.
+s264	59	What	SIGN	SIGN	trace	The Wreckage lies partially submerged in the shingle at Cliff Foot, its broken timbers groaning against the rising tide.
+s265	145	Truth	SIGN	SIGN	sight	A glimmer of fine silk catches the eye amidst the rotting driftwood near the water's edge.
+s266	72	Situation	SIGN	SIGN	sound	A heavy crate is being hoisted onto a gondola at the edge of Saint Orla's Steps, but the ropes are fraying under the weight of something that hums with a low, vibrating frequency.
+s267	44	Situation	SIGN	SIGN	sound	A sudden, unnatural chill rises from the dark, and a rhythmic, metallic clanking echoes from the bottom of the stairs.
+s268	94	Situation	SIGN	SIGN	trace	A gondola drifts empty against the steps, its rudder broken, while a trail of silver bells' oil leaks into the black water.
+s269	95	What	SIGN	SIGN	trace	A splintered Broken Crate lies partially submerged in the surf, its wood groaning against the rising tide.
+s270	26	Truth	SIGN	SIGN	sound	The sound of a muffled, ghostly chime echoes from the shadows of the alleyway.
+s271	11	Situation	SIGN	SIGN	sight	A gondola drifts aimlessly near the steps, its cargo—a heavy, cloth-wrapped shape—sliding slowly into the dark water. A single, muffled chime echoes from beneath the surface.
+s272	147	Truth	SIGN	SIGN	sight	A faint, violet shimmer catches the light in the cracks of the stone steps.
+s273	101	Truth	SIGN	SIGN	smell	The smell of spoiled fish and something much sharper drifts from the shoreline.
+s274	67	Truth	SIGN	SIGN	sound	A child's laughter echoes from the direction of The Fish Market.
+s275	9	What	CAUSE	CAUSE	sight	In the narrow, weeping alleyways of the Fish Market, Vane is attempting to strip a silver fragment from a holy relic to pay off a mounting debt.
+s276	112	Situation	WHAT	WHAT	sight	A heavy, brine-soaked crate is being hoisted from the canal by two thugs, but it emits a low, rhythmic thrumming that causes the water to ripple unnaturally.
+s277	39	Truth	SIGN	SIGN	sight	A strange, oily sheen on the waves near the shore.
+s278	143	Truth	SIGN	SIGN	sound	A rumor of strange noises in the docks.
+s279	74	Truth	SIGN	SIGN	sound	A sudden, metallic splash breaks the rhythm of the dripping rain.
+s280	123	Truth	SIGN	SIGN	trace	A trail of translucent slime smears the stone steps of The Deep Stair.
+s281	99	Situation	SIGN	SIGN	sound	A heavy, rhythmic thud echoes from the chapel's interior, followed by a sudden, wet splash in the canal as a heavy object is dropped.
+s282	133	What	SIGN	SIGN	trace	The Driftwood Wreck lies tilted on the shingle, its timber groaning against the rising tide and its hull bearing fresh, jagged claw marks.
+s283	46	Truth	SIGN	SIGN	smell	The wind carries the smell of stale ale and heated debate from the cliff edge.
+s284	72	Truth	SIGN	SIGN	sight	A silver coin with a notched edge rolls through a puddle in the Fish Market.
+s285	37	Situation	SIGN	SIGN	trace	A heavy crate has washed up on the shingle, split open by the tide, spilling silver and strange, glowing salt onto the stones.
+s286	138	What	WHAT	WHAT	sight	Silas the Mute is seen frantically scrubbing a dark, viscous liquid off the side of a gondola moored near Saint Orla's Steps.
+s287	101	Situation	SIGN	SIGN	trace	A heavy, iron-bound chest lies half-buried in the shingle, its lid smashed open by the tide.
+s288	25	What	SIGN	SIGN	trace	A cluster of discarded, sodden fishing nets and heavy boots sit near the edge of the pine woods at Cliff Foot, looking as though someone left in a great hurry.
+s289	135	Truth	WHAT	WHAT	sight	A group of children pointing toward the fish market stalls while whispering about 'the man with the heavy sack'.
+s290	112	Truth	SIGN	SIGN	sound	The rhythmic, uneven slapping of water against the marble steps suggests the tide is behaving strangely.
+s291	44	Truth	SIGN	SIGN	sound	A rhythmic, metallic thudding echoes up from the darkness of the Silent Descent.
+s292	124	What	SIGN	SIGN	trace	The Ferryman's Skiff lies overturned and empty near the shingle, its oars snapped clean through.
+s293	100	Truth	SIGN	SIGN	sound	A rhythmic scratching sound echoes from the shadows just past the first bend.
+s294	103	What	CAUSE	WHAT	sight	The Bell-Ringer stumbles through the narrow alley off Saint Orla's Steps, the weight of the Relic of Saint Orla causing them to drop a handful of silver bells into the canal.
+s295	86	Truth	WHAT	WHAT	sight	A frantic messenger from The Fish Market collapses near Saint Orla's Steps.
+s296	58	Situation	SIGN	SIGN	sight	A heavy, sodden crate is being hauled onto a gondola in the dark, but the wood splinters, revealing a glimpse of polished silver and a holy icon.
+s297	19	What	SIGN	SIGN	trace	The Bell of Orla's absence is marked by a heavy, unnatural silence echoing from Saint Orla's Steps, where a single silver chime-rope hangs limp and severed.
+s298	36	Situation	SIGN	SIGN	sound	A rhythmic, metallic clanging echoes from the darkness of the stairs, though no one is visible.
+s299	132	Truth	SIGN	SIGN	touch	A sudden, unnatural chill radiates from a shape bobbing in the surf near The Tide-Washed Shore.
+s300	17	What	SIGN	SIGN	trace	A pile of discarded, sodden fishing nets and broken crates litters the shoreline near the old ferry landing.
+s301	49	Situation	WHAT	WHAT	sight	A frantic fisherman is trying to haul a heavy, sodden crate up the slippery cliff path, but the crate is leaking a dark, viscous brine.
+s302	122	Situation	SIGN	SIGN	sound	The wind whistles through the jagged teeth of the entrance, carrying the sound of rhythmic, metallic scraping from deep within the dark.
+s303	64	Truth	SIGN	SIGN	sound	The sound of raised voices and the heavy thud of boots against wet stone echoes through the fog.
+s304	145	Situation	WHAT	SIGN	sight	A heavy gondola drifts aimlessly against Saint Orla's Steps, its passenger slumped over the side and bleeding into the canal water.
+s305	89	Truth	SIGN	SIGN	sound	The sound of wood splintering against rock echoes from the surf.
+s306	34	Situation	WHAT	WHAT	sight	A frantic fisherman is trying to haul a heavy, wet crate up the cliff path while shouting at the rising tide.
+s307	90	Truth	SIGN	SIGN	trace	A trail of salt-crusted footprints leads toward the wreckage of a broken crate.
+s308	51	Situation	WHAT	WHAT	sight	A gondola scrapes against the stone, and a panicked man climbs the steps, clutching a sodden piece of silk torn from a priest's robe.
+s309	69	Situation	WHAT	WHAT	sight	A frantic, soaked Silt-Eye is dragging a heavy, waterlogged crate toward the tree line, glancing nervously at the dark cave mouth.
+s310	62	What	WHAT	WHAT	sight	A Low-Tide Scavenger is frantically pulling a heavy, rusted chain from the Iron-Silt, muttering about the strange luck of the storm.
+s311	13	Truth	SIGN	SIGN	trace	The crest on the fabric matches the insignia of a merchant ship reported missing from Saltmarsh.
+s312	75	Truth	SIGN	SIGN	none	A sudden, unnatural stillness in the air suggests the staircase is not merely empty, but waiting.
+s313	66	What	WHAT	WHAT	sight	The Ferryman sits motionless at the old ferry landing, staring blankly at the rising tide and ignoring the heavy rain.
+s314	34	What	WHAT	WHAT	sight	A Silt-Walker Scout stands guard at the edge of the pine woods, watching the sea through the rain.
+s315	149	Truth	SIGN	SIGN	sound	The rhythmic clank of armored boots echoes through the fog from the direction of the alley.
+s316	46	Situation	SIGN	SIGN	trace	A heavy crate has smashed against the shingle beach at Cliff Foot, spilling soaked, useless goods and a single, heavy, tarnished object.
+s317	11	What	WHAT	WHAT	sight	The Dockside Scavengers are frantically pulling a heavy, waterlogged crate from the canal mud near Saint Orla's Steps, whispering about the strange, rhythmic humming coming from within.
+s318	40	What	SIGN	SIGN	trace	A discarded, water-logged crate near the Fish Market contains the residue of a frantic, unlicensed casting.
+s319	57	What	SIGN	SIGN	sight	The Scavenger's Cache lies half-buried in the dust near the base of the Deep Stairs, glinting faintly in torchlight.
+s320	82	Situation	CAUSE	CAUSE	sight	A frantic gondolier is being shaken down by Captain Vane for 'canal tax' while the chapel doors stand ajar and empty.
+s321	129	Situation	SIGN	SIGN	trace	A heavy, waterlogged crate has been dropped onto the steps, leaking a strange, glowing blue ichor that smells of ozone and old salt.
+s322	110	Situation	SIGN	SIGN	smell	Cold, stale air rushes up from the dark, carrying the scent of wet copper and old dust. A pile of rusted helmets shifts as something moves in the shadows just beyond the threshold.
+s323	70	Truth	SIGN	SIGN	trace	A trail of wet, black ink leads away from the chapel steps toward the canal's edge.
+s324	0	What	SIGN	SIGN	trace	A piece of torn, waterlogged sailcloth is snagged on a jagged rock near the mouth of the Silt-Cave.
+s325	14	Truth	SIGN	SIGN	trace	A scrap of parchment near The Broken Gate contains a crude drawing of a goblin hiding behind a crate.
+s326	77	Situation	SIGN	SIGN	sight	A gondola bumps heavily against the moorings of Saint Orla's Steps, spilling a crate of silver trinkets into the murky water.
+s327	6	What	SIGN	SIGN	trace	A discarded, water-logged crate near Saint Orla's Steps bears the distinctive seal of the Customs House.
+s328	111	What	WHAT	WHAT	sight	Silas sits shivering by a small driftwood fire near the old ferry landing, staring blankly at the rising tide.
+s329	77	Truth	WHAT	WHAT	sight	A man with ink-stained hands looks like he's seen a ghost in the middle of the Fish Market.
+s330	104	What	SIGN	SIGN	trace	A discarded, blood-stained ledger from The Fish Market lies half-submerged in the canal near Saint Orla's Steps.
+s331	49	What	WHAT	WHAT	sight	Kaelen kneels in the shingle at Cliff Foot, frantically sifting through wet kelp and debris as the rain falls.
+s332	149	Situation	WHAT	WHAT	sight	A heavy, discarded ritual component floats near the steps, and a gondola carrying several masked men drifts silently away from the chapel.
+s333	119	Situation	WHAT	WHAT	sight	A gondola knocks violently against the moorings of Saint Orla's Steps as a man falls into the black water, clutching a heavy, cloth-wrapped object.
+s334	41	Situation	WHAT	WHAT	sight	A heavy crate has washed up on the shingle, and Kaelen is desperately trying to drag it toward the treeline before the tide returns.
+s335	71	What	WHAT	WHAT	sight	Oryn paces frantically along the shingle at Cliff Foot, clutching a wet piece of parchment that details the location of the Grotto.
+s336	136	Situation	SIGN	SIGN	trace	A heavy crate has washed up on the shingle, smashed open, spilling silver coins and strange, dark-stained silk into the tide.
+s337	24	What	WHAT	WHAT	sight	Pike is being chased by two silent men in grey cloaks through the Fish Market.
+s338	56	What	WHAT	WHAT	sight	The Saltmarsh Enforcer waits by the old ferry landing, watching the Cliff Foot as the rain turns to sleet.
+s339	116	Situation	SIGN	SIGN	trace	A heavy, salt-stained crate has washed up on the shingle, splintered open and leaking a strange, shimmering oil into the tide.
+s340	35	What	SIGN	SIGN	trace	A heavy, sodden prayer book floats near the canal edge, stained with fresh, unholy ink.
+s341	90	What	SIGN	SIGN	trace	A discarded, sodden crate near the old ferry landing contains a ledger of names marked with the seal of Saltmarsh.
+s342	32	What	SIGN	SIGN	trace	The Sunken Crate contains a scrap of expensive silk, stained with a smudge of indigo dye, snagged from the crate's latch.
+s343	146	What	SIGN	SIGN	trace	A discarded, half-eaten pack of dried meat lies near the edge of the stairs, smelling of ancient rot and something metallic.
+s344	60	What	SIGN	SIGN	trace	The Iron Sieve sits tilted in the surf, its broken hull leaking dark, oily water into the shingle.
+s345	68	Truth	SIGN	SIGN	touch	The air feels heavy and rhythmic, as if the mountain itself is breathing deeply.
+s346	37	What	SIGN	SIGN	trace	A crate of spilled silver glints amongst the sharp rocks of the tide pools near Cliff Foot.
+s347	12	Situation	WHAT	WHAT	sight	A frantic smuggler struggles to secure a heavy crate as the tide rises against the shingle.
+s348	56	Situation	WHAT	WHAT	sight	Old Elara is frantically trying to pry The Silver Compass from a crevice in The Ledge while a heavy swell threatens to wash her away. She is screaming about a shadow moving in the waves.
+s349	60	Situation	WHAT	WHAT	sight	A frantic fisherman is being cornered by two men in dark oilskins near the ferry landing.
+s350	16	What	WHAT	WHAT	sight	Kaelen wanders the shingle of Cliff Foot, shouting into the wind about tangled nets and lost luck.
+s351	59	Truth	SIGN	SIGN	sound	The sound of splintering wood and rhythmic crashing carries over the wind.
+s352	96	Situation	SIGN	SIGN	sound	A sudden, rhythmic thumping echoes from the darkness of the descent, followed by a gust of freezing air that smells of old copper and rot.
+s353	137	What	SIGN	SIGN	sound	The sound of rhythmic, metal-on-stone scraping echoes from the darkness within The Deep Stair.
+s354	89	What	WHAT	WHAT	sound	The tide pushes jagged remains of The Wreckage against the stones of Cliff Foot, making a grinding noise in the rain.
+s355	126	Truth	SIGN	WHAT	sound	A child's sudden, panicked scrubbing in a dark corner of the fish market.
+s356	131	What	SIGN	SIGN	trace	A single, sodden leather boot lies half-submerged in the shingle at Cliff Foot.
+s357	80	What	SIGN	SIGN	trace	The Salt-Slicked Skiff lies overturned on the shingle of Cliff Foot, its hull smashed open and its cargo of salt spilled into the rising tide.
+s358	54	Situation	SIGN	SIGN	sound	A rhythmic, metallic clanging echoes from the darkness of the stairs, accompanied by the sound of something heavy being dragged over stone.
+s359	96	Truth	SIGN	SIGN	touch	A rhythmic thrumming vibrates through the soles of boots near the entrance to the descent.
+s360	107	Situation	WHAT	SIGN	sight	A gondola drifts aimlessly against Saint Orla's Steps, its passenger slumped over a spilled basket of silverfish. A heavy, rhythmic thudding echoes from the shadows of the nearby chapel.
+s361	104	Truth	SIGN	SIGN	trace	A heavy, sodden book floats rhythmically against the stone steps.
+s362	16	Situation	WHAT	WHAT	sight	A heavy iron chest, the Tide-Breaker, has been wedged into the shingle by the rising tide, and Kaelen is desperately trying to pry it loose before the waves take it again.
+s363	93	Situation	WHAT	WHAT	sight	A heavy crate has washed up on the shingle, smashed open, revealing silver trinkets and a soaked, frantic letter. The Silt-Eaters are watching from the treeline, waiting for the tide to turn.
+s364	67	Situation	SIGN	SIGN	sound	A heavy crate is being hoisted onto a gondola in the dark, and the sound of a muffled, rhythmic ringing echoes from beneath the waterline.
+s365	140	What	WHAT	WHAT	sight	The Saltmarsh Enforcer stands watching from the top of the pine woods, his silhouette unmoving against the gray sky.
+s366	108	Situation	WHAT	WHAT	sight	A frantic messenger from the Saltmarsh Guild is attempting to signal a small boat from the ledge above, but he is being watched by eyes in the treeline.
+s367	14	Situation	SIGN	SIGN	sight	A sudden tremor shakes the mountain, causing several Deep-Runes to crack and spill a dim, sickly violet light into the stairwell.
+s368	91	Truth	SIGN	SIGN	sight	A strange, rhythmic pulsing of light draws the eye toward the side of the descending stairs.
+s369	114	Truth	SIGN	SIGN	sight	A rhythmic, frantic light flashes from the edge of The Fish Market.
+s370	99	Truth	SIGN	SIGN	trace	A scrap of holy parchment drifts through the fog near the water's edge.
+s371	18	What	WHAT	WHAT	sight	The Sea-Scavenger stands amidst the wet stones, fruitlessly poking at a heavy, dark shape lodged in the tide-line.
+s372	111	Truth	WHAT	WHAT	sight	A frantic fisherman with salt in his eyes watches the waves as if expecting them to speak.
+s373	41	Truth	WHAT	WHAT	sound	The tide pulls debris against the rocks with a rhythmic, heavy thud.
+s374	81	What	WHAT	WHAT	sight	The Sea-Glass Scavengers are mid-argument over a piece of driftwood on the shingle, their voices lost to the roar of the rain.
+s375	1	What	SIGN	SIGN	sight	The Descentway is choked with thick, greasy cobwebs that cling to the stone like wet hair.
+s376	9	Truth	SIGN	SIGN	trace	A trail of shimmering, brine-scented silver dust leads from Saint Orla's Steps toward the Fish Market.
+s377	115	Truth	WHAT	WHAT	sight	A group of children whispering in the shadows of Saint Orla's Steps points toward the Fish Market.
+s378	139	Situation	WHAT	SIGN	sight	A gondola drifts aimlessly against the steps, its passenger slumped and bleeding in the bottom, while a heavy, unholy vibration hums through the nearby chapel walls.
+s379	134	What	WHAT	WHAT	sound	The Gilded Scales is filled with the low, frantic murmurs of sailors arguing over a missing shipment of consecrated salt.
+s380	148	Situation	SIGN	SIGN	sound	A sudden, rhythmic thumping echoes from the darkness of the stairs, accompanied by the sound of metal scraping against stone.
+s381	27	Truth	SIGN	SIGN	trace	A soggy scrap of parchment caught in a nearby drainage grate points toward the market.
+s382	144	Truth	SIGN	SIGN	sound	The sound of heavy boots crunching on the high ledge echoes down through the rain.
+s383	23	Truth	WHAT	WHAT	sight	A frantic fisherman is seen pacing the shoreline near Cliff Foot, clutching a child's toy.
+s384	17	Truth	SIGN	SIGN	trace	A trail of splintered wood and tangled rope leads toward the water's edge.
+s385	148	Truth	SIGN	SIGN	sound	A rhythmic clanking echoes from the darkness below the stairs.
+s386	22	Truth	SIGN	SIGN	trace	A scrap of parchment caught in the beach reeds points toward a heavy debt.
+s387	19	Situation	SIGN	SIGN	sight	A gondola drifts empty against the steps, its cargo—a heavy, wrapped object—slowly sliding into the black water.
+s388	127	Truth	SIGN	SIGN	sound	A heavy, metallic scraping sound echoes from the first landing below.
+s389	87	What	SIGN	SIGN	trace	A sodden, discarded ledger lies face-down in the muck near the entrance to The Fish Market, its pages soaked with brine and ink.
+s390	80	Situation	WHAT	SIGN	sight	A frantic fisherman is being pulled away from the shingle by a heavy, unseen weight beneath the waves. A silver object glints briefly in the tide pools before being swept toward a dark cave mouth.
+s391	141	What	WHAT	WHAT	sight	Old Marlo sits amidst a pile of gutted sea bass in The Fish Market, muttering about a heavy sound that came from beneath the water.
+s392	74	Situation	WHAT	WHAT	sight	The Bell of Saint Orla's pedestal stands empty and cracked, while a frantic priestess scrubs silver soot from the marble steps.
+s393	63	Truth	SIGN	SIGN	touch	A strange, rhythmic thrumming vibrates through the stone steps, seemingly coming from the dark corner of a nearby doorway.
+s394	76	Situation	SIGN	SIGN	sight	A gondola scrapes against the stone of Saint Orla's Steps, leaving a heavy, waterlogged crate partially tilted into the black canal.
+s395	121	Situation	SIGN	SIGN	touch	A sudden, violent tremor shakes the mountain, sending a shower of stone and rusted helmets tumbling down the stairs.
+s396	133	Situation	SIGN	SIGN	sight	A heavy, freezing rain lashes the shore as a lone, battered fishing boat drifts aimlessly near the rocks of Cliff Foot.
+s397	23	Situation	WHAT	WHAT	sight	A heavy, rusted bell tolls from the direction of Saltmarsh, signaling an incoming storm, while a frantic man searches the shingle beach for something lost to the tide.
+s398	20	What	WHAT	WHAT	sight	Milo sits hunched under a rotting pier in Saint Orla's Steps, clutching a stolen silver coin and watching the gondolas pass.
+s399	42	What	SIGN	SIGN	sight	A cluster of fractured Runes of Binding lies scattered across the threshold of The Broken Gate, weeping a faint, sickly violet light.
+s400	126	Situation	SIGN	SIGN	sight	A heavy, waterlogged crate bobs violently against the steps, leaking a strange, rhythmic blue light into the fog.
+s401	15	What	SIGN	SIGN	trace	A discarded, sodden courier pouch lies caught in the reeds of the canal near Saint Orla's Steps, leaking ink into the black water.
+s402	18	Situation	SIGN	SIGN	trace	A heavy, wet satchel washes up on the shingle, snagged on a rock and bobbing in the freezing surf.
+s403	106	Truth	SIGN	SIGN	smell	The scent of expensive brine and panic wafts from the upscale stalls of The Fish Market.
+s404	105	What	SIGN	SIGN	trace	A trail of spilled, expensive spices and torn burlap sacks winds through the thickets of Smuggler's Trail.
+s405	25	Truth	SIGN	SIGN	sound	The rhythmic thud of heavy boots on wet sand echoes from the treeline.
+s406	83	Situation	SIGN	SIGN	sound	A sudden, unnatural tremor shakes the mountain, causing a shower of dust and old bones to cascade down from the stairs. A low, rhythmic thumping sound echoes from the depths, as if something massive is heartbeat-slow and heavy.
+s407	60	Truth	SIGN	SIGN	sound	A rhythmic, hollow thumping echoes from the wreckage of The Iron Sieve.
+s408	68	What	SIGN	SIGN	touch	A sudden, unnatural vibration from The Low Hum causes small pebbles to dance rhythmically on the stones of Deep-Staircase.
+s409	28	What	SIGN	SIGN	trace	A heavy, rusted tool lies wedged in the silt beneath the Wreck of the Gull, marking where a man's struggle ended.
+s410	21	Situation	WHAT	WHAT	sight	A heavy crate is being dragged crudely across the shingle by two panicked men who drop it as a heavy, silver-clinking sound echoes against the cliffs.
+s411	85	Situation	WHAT	WHAT	sight	A heavy crate has washed up on the shingle, and Silt-Skulkers are picking at its splintered wood while the rain turns to sleet. A frantic signal fire is being lit on the ledge above.
+s412	29	Truth	SIGN	SIGN	touch	A strange, unnatural vibration in the stone underfoot leads toward a piece of debris.
+s413	137	Situation	SIGN	SIGN	touch	A sudden, violent tremor shakes the mountain, causing a cascade of loose stones to tumble from the stair into the darkness below.
+s414	116	Truth	SIGN	SIGN	trace	A trail of broken wood and spilled spices leads from the waves to the shingle.
+s415	30	What	SIGN	SIGN	sound	The Echoing Descent is slick with condensation and the runes along the wall hum with a low, vibrating hunger.
+s416	127	Situation	SIGN	SIGN	sound	A rhythmic, metallic clanging echoes from the stairs, though no one is visible.
+s417	30	Situation	SIGN	SIGN	touch	A sudden, unnatural chill rushes up from the dark stair, and the runes on the archway flicker with a dying, sickly violet light.
+s418	45	What	WHAT	WHAT	sight	Palo is frantically scrubbing blood off a crate of eels in The Fish Market, trembling every time a gondola passes.
+s419	147	Situation	SIGN	SIGN	smell	A sudden, unnatural gust of cold air rushes up from the darkness of the stairs, carrying the smell of wet copper and ancient dust.
+s420	50	What	WHAT	WHAT	sight	A Rusted Sentinel stands motionless in a doorway halfway down the Deep Stair, its visor leaking grey sand like slow tears.
+s421	38	Situation	SIGN	SIGN	sound	A cold, unnatural wind whistles through the gaps in the stone, carrying the rhythmic sound of something heavy scraping against metal deep below.
+s422	114	Situation	SIGN	SIGN	sight	A heavy, salt-stained crate is being hoisted onto a gondola, but the rope snaps, spilling silver coins and a fragment of a holy bell into the black water.
+s423	118	Situation	SIGN	SIGN	sound	A sudden, violent tremor shakes the mountain, causing a cascade of shale to block the way back to the surface. As the dust settles, a faint, rhythmic tapping sounds from the bottom of the stair, as if someone is hammering on stone.
+s424	113	Truth	WHAT	WHAT	sound	Old Man Hallow's frantic shouting carries over the sound of the rain.
+s425	43	What	WHAT	WHAT	sight	A rusted, animated suit of plate armor stands motionless beside a cracked rune-pillar at the base of the stairs, its visor leaking a faint, cold light.
+s426	121	What	SIGN	SIGN	trace	A pile of discarded, dented shields lies scattered across the first landing of the-deep-stairs.
+s427	36	What	SIGN	SIGN	sound	A rhythmic, metallic scraping sound echoes from a landing halfway down The Deep Stairs.
+s428	108	What	SIGN	SIGN	trace	The Drifting Crate lies half-submerged near Cliff Foot, leaking a thick, oily substance that smells of old copper.
+s429	20	Truth	SIGN	SIGN	sight	A small, trembling figure watches the party from the darkness of a pier near Saint Orla's Steps.
+s430	41	What	SIGN	SIGN	trace	The Wreckage is scattered across the shingle of Cliff Foot, containing splintered wood and torn canvas.
+s431	82	Truth	SIGN	SIGN	sound	The rhythmic slapping of oars against the canal walls echoes unnaturally from the direction of the Fish Market.
+s432	58	Truth	SIGN	SIGN	trace	A trail of spilled, shimmering salts leads toward the alleyways from the chapel.
+s433	52	Situation	SIGN	SIGN	sound	A sudden, unnatural gust of wind from the stairs carries the sound of grinding stone and the smell of ancient dust.
+s434	138	Situation	WHAT	WHAT	sight	A heavy crate is being hoisted onto a gondola by two men in dark cloaks, while the sound of muffled, rhythmic chanting echoes from beneath the pier.
+s435	69	What	SIGN	SIGN	trace	A heavy iron crate sits wedged between two large rocks on The Shingle, leaking a thick, sweet-smelling oil.
+s436	99	What	SIGN	SIGN	trace	A discarded, sodden prayer parchment from the chapel lies caught in a gutter near Saint Orla's Steps, bearing the scent of brine and expensive tobacco.
+s437	3	What	WHAT	WHAT	sight	The Hollowed pick through the shingle at Cliff Foot, arguing over a piece of driftwood that looks suspiciously like a carved tool.
+s438	73	Situation	SIGN	SIGN	sight	A heavy crate is being hoisted into a gondola in the canal below, but the ropes snap, dropping a shard of consecrated silver into the silt.
+s439	84	What	SIGN	SIGN	sight	A discarded, rusted shield lies half-buried in the silt of The Stairwell of Sighs, its surface etched with a jagged, broken rune that pulses with a dim, sickly violet light.
+s440	62	Situation	WHAT	WHAT	sight	A heavy, salt-encrusted iron object is being dragged across the shingle by a frantic Silt-Skulker as a storm surges.
+s441	91	Situation	SIGN	SIGN	sound	A sudden, rhythmic thumping echoes from the darkness beyond the stairs, accompanied by the smell of ozone and wet stone.
+s442	31	Truth	SIGN	SIGN	sound	A frantic splashing from a nearby canal suggests someone is moving cargo in a hurry.
+s443	15	Truth	SIGN	SIGN	trace	A trail of dark, spreading ink floats downstream from a disturbed patch of reeds.
+s444	109	What	WHAT	WHAT	sight	Olaf the Smuggler is frantically trying to hide The Stolen Crate under a pile of wet fishing nets near the Old Ferry Landing.
+s445	69	Truth	SIGN	SIGN	sound	The sound of wood splintering against stone carries over the roar of the waves.
+s446	20	Situation	SIGN	SIGN	sight	A heavy, waterlogged crate is being surreptitiously moved from a gondola onto the steps under the cover of the thick fog.
+s447	6	Truth	SIGN	SIGN	smell	The scent of brine and expensive cedarwood wafts from a broken slat in a crate.
+s448	16	Truth	SIGN	SIGN	sound	A frantic voice cries out from the spray near the old ferry landing.
+s449	3	Truth	SIGN	SIGN	sound	The sound of bickering voices drifts through the cold rain from the edge of the pine woods.
+s450	136	What	SIGN	SIGN	trace	Splintered wood and tangled rope from The Wreckage wash up against the shingle at Cliff Foot.
+# Sheet 2: id, plan, then for A and B: shown, what, why, still
+p01	0	2	None	None	True	12	None	None	True
+p02	1	0	None	None	True	0	None	None	True
+p03	2	9	None	None	True	9	None	None	True
+p04	3	1	1	1	False	1	1	1	False
+p05	4	1	None	None	True	1	None	None	True
+p06	5	1	None	None	True	1	None	None	True
+p07	6	0	None	None	False	0	None	None	False
+p08	7	1	None	None	True	1	None	None	True
+p09	9	1	10	10	False	1	None	None	False
+p10	10	5	None	None	False	5	None	None	False
+p11	11	1	7	10	False	1	7	None	True
+p12	12	1	1	2	False	1	2	2	False
+p13	13	1	None	None	True	1	None	None	True
+p14	15	None	None	None	False	None	None	None	False
+p15	16	5	7	7	False	1	7	None	True
+p16	17	0	None	None	True	0	None	None	True
+p17	19	1	None	None	True	1	None	None	True
+p18	20	1	5	None	False	1	5	None	False
+p19	21	1	2	None	True	1	None	None	True
+p20	22	4	None	None	True	4	None	None	True
+p21	23	0	None	None	True	0	None	None	True
+p22	26	1	None	None	True	1	None	None	True
+p23	27	2	None	None	False	2	None	None	False
+p24	28	1	8	8	False	1	8	None	False
+p25	29	0	None	None	True	0	None	None	True
+p26	30	4	None	None	True	4	None	None	True
+p27	31	0	None	None	False	0	None	None	False
+p28	32	1	1	None	True	1	1	20	False
+p29	33	0	0	0	False	0	0	0	False
+p30	34	None	None	None	False	None	None	None	False
+p31	35	2	None	None	True	2	None	None	True
+p32	36	0	None	None	True	0	None	None	True
+p33	38	8	None	9	True	8	None	9	False
+p34	39	0	0	None	True	0	0	None	False
+p35	40	2	9	None	True	2	9	None	False
+p36	41	8	12	None	True	8	None	None	True
+p37	42	4	None	None	True	4	None	None	True
+p38	43	0	11	11	False	0	11	11	False
+p39	44	0	None	None	True	0	None	None	True
+p40	45	6	None	None	True	6	None	None	True
+p41	46	9	9	9	False	9	9	9	False
+p42	47	0	None	None	True	0	None	None	True
+p43	48	5	None	None	False	5	None	None	False
+p44	49	1	1	None	True	1	1	None	False
+p45	50	3	8	None	True	3	8	None	False
+p46	52	1	None	None	True	1	None	None	True
+p47	54	0	None	None	True	0	None	None	True
+p48	55	0	None	None	True	1	None	None	True

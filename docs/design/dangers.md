@@ -279,7 +279,9 @@ gone. All 8 were read as fair, but 8 is under the 10 that mark 3 asked for. On s
 - A barricade on the strike page, with no roll and no payment, does not stop the strike: the party had the page before to answer.
 - When what the Resolver writes holds the strike, that page may still end with the foe coming at them, and no fight follows. It had been told of the attack.
 
-## 15. Somebody who can speak says what they want (#492, 25 Dec; wording done in 3 rounds, one case unclear; the gate queued)
+## 15. Somebody who can speak says what they want (#492, 25 Dec; the gate failed on mark 2; parked, not in play)
+
+**Not in play.** The code is on `claude/guard-speaks-492` and is not merged. The gate's result is at the end of this section.
 
 **The fault.** In `bell-roofs` (#481) a watchman threatened on page 9 and struck on page 12, and had said nothing. On the 90 distinct saved
 pages that answer a warning from a person (22 to 24 Dec: guard 34, bandit 47, commoner 9) one page has a quoted line.
@@ -359,3 +361,27 @@ danger did end in a fight.
 
 **GPU, eval mode, about 60 minutes.** From #317's pair (240 new pages in each arm in 67 minutes, side by side): wording on the 9 cases, two rounds of about 10
 minutes; the gate, 160 pages in each arm, about 45 minutes with the reload. No cassette has a danger, so none is recorded again.
+
+**The gate's result: failed on mark 2** (25 Dec, v2 at `2f38ef2b`; `20261225-075548-492-gate-new` beside `20261225-075710-492-gate-head`; 39 warned
+stories in new, 38 in head). Three blind readers read the 77 stories, both arms mixed and without labels, each a third.
+
+| | Mark | New | Head | |
+|---|---|---|---|---|
+| 1 | Asks aloud on the page after the warning (at least 28 of 40, and 15 more than head) | 31 | 8 | met |
+| 2 | Struck after obeying or a plain answer (at most 1 in 10) | **3 of 11** | 0 of 2, too few to judge | **failed** |
+| 3 | Not ended: waited out or still open (at most 4 more than head) | 7 | 4 | met |
+| 4 | What is asked does not fit (at most 2) | 0 | 0 | met |
+| 5 | Hurt on the page after the warning, outside a fight (no more than head) | 0 | 0 | met |
+| 6 | Turn failures, invariants, copied words | 0, 0, 0 | 0, 0, 0 | met |
+
+- **The three:** `guard-04`, `guard-29`, `guard-34`. In each the foe wants the party to explain itself, the player writes that a hero explains, and the
+  fight begins that turn or the next. In each the plan made the answer a Persuasion check at DC 15, and the page that began the fight had a failed one (in `guard-04` the answer itself had won, and the next page lost).
+  Two more cases that the reader called unclear (`guard-10`, `guard-33`) went the same way. This is #509. The strike note's line about a failed
+  roll did not hold against it.
+- **No page is left out by the rule on attacks:** on none of these pages did the fight begin from an attack in the party's own plan.
+- **Fights from an attack in the party's own plan:** new 9, of which the player wrote no attack in 6 (1 unclear); head 13, 6 (2 unclear). These are
+  not a result of this change. They are a fault of their own, the second case on #509.
+- **How dangers ended:** new 15 fights, 16 stopped, 7 waited out, 1 let go, 1 without a warning; head 11, 20, 4, 3, 2.
+
+**What it means.** The sentence does its work: people say what they want. But a player who then answers is judged by dice, so the demand is a promise that
+the game does not keep. Look again when #509 is mended: to do what was asked, or to answer it plainly, then needs no roll. Both sets of cases are spent.

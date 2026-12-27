@@ -3,14 +3,10 @@ module RPGGen.Core.Harm
 
 open FsToolkit.ErrorHandling
 
-/// The average level of the living party (the downed count, the dead do not), rounded down: the SRD has no
+/// The average level of the living heroes (the downed count, the dead do not), rounded down: the SRD has no
 /// party-level rule, and its general "Round Down" rule applies to any division (SRD 5.2.1, #88).
 let partyLevel (world: World) =
-    match
-        world.Party
-        |> List.choose world.Characters.TryFind
-        |> List.filter (fun character -> character.Life <> Dead)
-    with
+    match World.heroes world |> List.filter (fun character -> character.Life <> Dead) with
     | [] -> 1
     | members -> (members |> List.sumBy _.Level) / members.Length
 
@@ -76,7 +72,7 @@ let hurt (critical: bool) (character: Character) (amount: int) (damageType: Dama
 let damage (character: Character) (amount: int) (damageType: DamageType) (reason: string) =
     hurt false character amount damageType reason
 
-/// Gentle's mercy (#402): when these wounds of one blow would fell a party member and the fight still has its mercy, the
+/// Gentle's mercy (#402): when these wounds of one blow would fell a hero (not an animal, #319) and the fight still has its mercy, the
 /// wound that did it leaves them at 1 hit point instead, however big it was.
 let private spared (world: World) (character: Character) (wounds: Event list) =
     let isFall =
@@ -88,6 +84,7 @@ let private spared (world: World) (character: Character) (wounds: Event list) =
         world.Mercy
         && character.Life = Alive
         && List.contains character.Id world.Party
+        && not (World.isAnimal character)
         && List.exists isFall wounds
     then
         (wounds

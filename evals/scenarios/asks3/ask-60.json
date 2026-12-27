@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 1,
+    "Run": "20261225-050057-426c-start",
+    "Scenario": "compass-talk",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Mira turns to Kaelen. \"Where were you before you came running down here? What happened there?\""
+  ]
+}

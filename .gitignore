@@ -422,6 +422,8 @@ v1/POC/images/
 evals/runs/
 stories/
 /characters/
+# Regions of known worlds (#514), like the characters: never in the repo
+/worlds/
 voice/.venv/
 voice/native/
 voice/data/candidates/

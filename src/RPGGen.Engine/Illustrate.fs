@@ -658,14 +658,15 @@ let freedMargin = 1536
 let freeAndSettle (client: Client) (gpuUsed: GpuReading) (before: Result<int, string>) =
     task {
         let limit = client.Settings.FreeTimeout
+        let clock = client.Settings.Clock
         let again = limit / 30.0
         use bounded = new CancellationTokenSource(limit + TimeSpan.FromSeconds 5.0)
-        let clock = Diagnostics.Stopwatch.StartNew()
+        let started = clock.GetTimestamp()
 
         let! last =
             taskSeq {
-                while clock.Elapsed < limit && not bounded.IsCancellationRequested do
-                    let next = Threading.Tasks.Task.Delay again
+                while clock.GetElapsedTime started < limit && not bounded.IsCancellationRequested do
+                    let sent = clock.GetTimestamp()
 
                     let! back =
                         taskResult {
@@ -674,6 +675,7 @@ let freeAndSettle (client: Client) (gpuUsed: GpuReading) (before: Result<int, st
 
                             return!
                                 Gpu.waitUntilAtMost
+                                    clock
                                     gpuUsed
                                     (before + freedMargin)
                                     (TimeSpan.FromMilliseconds 200.0)
@@ -683,8 +685,10 @@ let freeAndSettle (client: Client) (gpuUsed: GpuReading) (before: Result<int, st
 
                     yield back
 
-                    if Result.isError back then
-                        do! next
+                    let left = again - clock.GetElapsedTime sent
+
+                    if Result.isError back && left > TimeSpan.Zero then
+                        do! Threading.Tasks.Task.Delay(left, clock)
             }
             |> TaskSeq.takeWhileInclusive (function
                 | Error error -> not (error.StartsWith Comfy.notRunning)
@@ -717,6 +721,7 @@ let private roomForFlux (client: Client) (gpuUsed: GpuReading) (before: Result<i
     | Error _ -> TaskResult.ok ()
     | Ok _ ->
         Gpu.waitUntilAtMost
+            client.Settings.Clock
             gpuUsed
             (Gpu.ceilingMiB - fluxRoom)
             (TimeSpan.FromMilliseconds 200.0)

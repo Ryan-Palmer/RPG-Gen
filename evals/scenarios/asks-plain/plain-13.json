@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261223-112404-311-talk",
+    "Scenario": "greyhollow-talk",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Captain Holt gives Pip his map and says we can keep it."
+  ]
+}

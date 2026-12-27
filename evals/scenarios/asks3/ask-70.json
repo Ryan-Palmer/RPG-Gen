@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261225-050057-426c-start",
+    "Scenario": "bell-canals",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "\"Fine, no questions about the boat. Just one: where can we get a room for the night that costs less than your crossing?\""
+  ]
+}

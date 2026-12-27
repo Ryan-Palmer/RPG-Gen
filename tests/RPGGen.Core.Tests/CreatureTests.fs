@@ -8,7 +8,7 @@ open RPGGen.Core.Tests.Fixture
 
 /// Each block's Challenge Rating, as the SRD gives it.
 let private ratings =
-    [ "0", [ "commoner" ]
+    [ "0", [ "cat"; "commoner"; "goat"; "hawk"; "raven" ]
       "1/8",
       [ "bandit"
         "cultist"
@@ -18,6 +18,7 @@ let private ratings =
         "kobold-warrior"
         "mastiff"
         "merfolk-skirmisher"
+        "mule"
         "noble"
         "warrior-infantry" ]
       "1/4",
@@ -25,6 +26,7 @@ let private ratings =
         "giant-venomous-snake"
         "goblin-warrior"
         "priest-acolyte"
+        "riding-horse"
         "skeleton"
         "swarm-of-rats"
         "wolf"
@@ -114,14 +116,14 @@ let arithmetic =
               Expect.equal block.Hp.Bonus (block.Hp.Count * Rules.modifier block.Abilities.Con) block.Key)
 
           each
-              "an attack bonus is an ability modifier and the Proficiency Bonus; its damage adds that modifier or nothing"
+              "an attack bonus is an ability modifier and the Proficiency Bonus; its damage adds that modifier or nothing, or is 1 flat"
               (fun block ->
                   for line in block.Attacks do
                       Expect.isTrue
                           (modifiers block
                            |> List.exists (fun modifier ->
                                line.ToHit = modifier + Srd.blockProficiency block
-                               && (line.Damage.Bonus = modifier || line.Damage.Bonus = 0)))
+                               && (line.Damage.Bonus = modifier || line.Damage.Bonus = 0 || line.Damage.Count = 0)))
                           $"{block.Key}'s {line.Name}")
 
           each "body armour, a shield and Dexterity make the Armour Class" (fun block ->
@@ -159,6 +161,7 @@ let arithmetic =
                   (Srd.statBlocks |> List.filter (_.Talks >> not) |> List.map _.Key |> List.sort)
                   [ "animated-armor"
                     "brown-bear"
+                    "cat"
                     "crocodile"
                     "dire-wolf"
                     "giant-centipede"
@@ -167,12 +170,17 @@ let arithmetic =
                     "giant-rat"
                     "giant-spider"
                     "giant-venomous-snake"
+                    "goat"
                     "gray-ooze"
                     "griffon"
+                    "hawk"
                     "hunter-shark"
                     "mastiff"
+                    "mule"
                     "owlbear"
                     "polar-bear"
+                    "raven"
+                    "riding-horse"
                     "shadow"
                     "shield-guardian"
                     "skeleton"

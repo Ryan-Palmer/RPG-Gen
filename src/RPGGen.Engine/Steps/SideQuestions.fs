@@ -357,6 +357,94 @@ let askEdges
             @ markers "edgeused" clear.Length
     }
 
+/// What a hero has from this won act (#400): the odds in each option order asked, the gain if it is clear in both, and the
+/// calls. `who`, `what`: the names.
+let askGain (engine: Engine) (intent: string) (actor: string) (rolled: string) who what (gains: WonTries.Gain list) ct =
+    task {
+        let! answers =
+            askClosed
+                engine
+                "gaincheck"
+                QuestionPrompts.gainRule
+                (List.map fst (WonTries.words gains) @ [ WonTries.none ])
+                (WonTries.verdict gains >> Option.isSome)
+                (QuestionPrompts.gainQuestion intent actor rolled)
+                (QuestionPrompts.rulingOrders (QuestionPrompts.gainOptions actor who what gains))
+                ct
+
+        let odds = answers |> List.map fst
+        return odds, WonTries.verdict gains odds, answers |> List.map snd
+    }
+
+/// The tries of a round (#400), in turn order: who took the turn, code's line for it (`Prompts.tryLine`) and the events of
+/// what the try gave. The question is asked for a won try that the dice gave nothing. All of it is told as it was when the
+/// turn was over (`RoundOutcome.Taken`), whatever came after it.
+let tellTries (engine: Engine) (answers: RulingAnswers) (round: RoundTurns.Round) (outcome: RoundOutcome) ct =
+    task {
+        // Whether a foe gives up when told to is settled after every turn, and belongs to the turn that told it to.
+        let refusals =
+            outcome.Events
+            |> List.filter (function
+                | EdgeWon edge -> edge.Kind = EdgeKind.Steeled
+                | _ -> false)
+
+        let! told =
+            round.Turns
+            |> List.filter Prompts.tellsTurn
+            |> List.choose (fun turn ->
+                option {
+                    let! taken = outcome.Taken.TryFind turn.Who
+                    let ended = Evolve.fold taken.Began taken.Events
+                    let! made = TryLines.ofTurn ended turn
+
+                    let isDemand =
+                        taken.Events
+                        |> List.exists (function
+                            | EdgeWon edge -> edge.By = turn.Who && edge.Kind = EdgeKind.Unbalanced
+                            | _ -> false)
+
+                    let made = { made with IsDemand = isDemand }
+                    return turn, taken, ended, made
+                })
+            |> inOrder (fun (turn, taken, ended, made) ->
+                task {
+                    let line = Prompts.tryLine ended turn made
+
+                    match
+                        TryLines.known ended (taken.Events @ refusals) (RulingAnswers.tryFind answers made.Order) made
+                    with
+                    | Some result -> return (turn.Who, line result, []), []
+                    | None ->
+                        let gains = WonTries.offered ended (WonTries.watched taken.Began made.Order) made.Order
+
+                        let! _, gain, calls =
+                            askGain
+                                engine
+                                made.Order.Intent
+                                (Slice.name ended turn.Who)
+                                (rolledFor made.Order.Kind)
+                                (Slice.name ended)
+                                (fun thing -> ended.Items[thing].Name)
+                                gains
+                                ct
+
+                        // With no clear answer the line says only that the hero manages it: the Resolver told such a
+                        // win as a failure.
+                        let said =
+                            gain |> Option.map (TryLines.gained ended turn.Who) |> Option.defaultValue "" |> line
+
+                        // The hero may have fallen since, but holds what they took.
+                        let events =
+                            gain |> Option.map (WonTries.events outcome.World turn.Who) |> Option.defaultValue []
+
+                        return
+                            (turn.Who, said, events),
+                            calls @ markers "wontryasked" 1 @ markers "wontrytold" (if gain.IsSome then 1 else 0)
+                })
+
+        return List.map fst told, List.collect snd told
+    }
+
 /// The rulings' focused questions for a page's actions (#181), asked before the dice. An answer is kept only when
 /// its odds are clear in both orders; otherwise the ruling's words decide, as before (any failure keeps the words).
 /// Returns the answers and the calls.
@@ -587,6 +675,36 @@ let partyOnly (world: World) (action: PlannedAction) =
             Kind = Impossible "only the party acts on the player's word" }
     else
         action
+
+/// The strike question (#317, docs/design/ready-question.md) for one action: for a party member's attack
+/// (`AttackChoice.asks`), whether the player's words have that hero strike now. Asked again in the other order only when the
+/// first says no blow; `AttackChoice.settleStrike` applies the odds. Any other action is returned as it is, with no call.
+let askStrike (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
+    task {
+        if not (AttackChoice.asks world action) then
+            return action, []
+        else
+            let! answers =
+                askClosed
+                    engine
+                    "strikecheck"
+                    QuestionPrompts.strikeRule
+                    AttackChoice.strikeWords
+                    AttackChoice.noBlow
+                    (QuestionPrompts.strikeQuestion input world.Characters[action.Actor].Name)
+                    QuestionPrompts.strikeOrders
+                    ct
+
+            let settled = AttackChoice.settleStrike action (answers |> List.map fst)
+
+            // Counted in the page timings (#259): asked, and the attack taken away.
+            return
+                settled,
+                (answers |> List.map snd)
+                @ [ marker "strikeasked" ]
+                @ markers "strikenone" (if settled <> action then 1 else 0)
+                @ markers "strikefailed" (answers |> List.filter (fst >> Option.isNone) |> List.length)
+    }
 
 /// The attack question (#180, docs/design/attack-questions.md) for one action: for a party member's attack
 /// (`AttackChoice.asks`), whom it is aimed at (the people and creatures here, or NOBODY) and what it is made with (the

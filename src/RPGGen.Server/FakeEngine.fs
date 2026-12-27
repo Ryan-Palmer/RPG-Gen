@@ -497,7 +497,8 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                                 |> Option.map (fun who ->
                                     { Who = who
                                       By = world.Party.Head
-                                      Skill = Persuasion }
+                                      Skill = Persuasion
+                                      Food = false }
                                     : Recruit.Ask)
 
                             match Commands.recruit players input |> Option.orElse confirmed with

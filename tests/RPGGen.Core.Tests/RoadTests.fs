@@ -421,6 +421,18 @@ let tests =
                     Expect.isSome (alone (story [ down heroes.Head ]) mill) "one is carried"
                     Expect.isNone (alone (story [ List.collect down heroes ]) mill) "nobody is on their feet"
 
+                    let met = [ stranger "Hound" Friendly (Some "wolf") foot ]
+
+                    let _, joins =
+                        Fixture.apply (Evolve.ofPages (story [ met ])) [ JoinParty(CharacterId "hound", "wolf") ]
+
+                    Expect.isNonEmpty joins "the hound is one of the party"
+                    Expect.isSome (alone (story [ met; joins ]) mill) "it goes along"
+
+                    Expect.isNone
+                        (alone (story [ met; joins; List.collect down heroes ]) mill)
+                        "an animal does not set out alone (#319)"
+
                     Expect.isNone
                         (alone (story [ [ stranger "Hound" Hostile (Some "wolf") foot ] ]) mill)
                         "a foe is here"
@@ -458,6 +470,11 @@ let tests =
                     let captor = CharacterId "captor"
                     let isFree events why = Expect.isSome (alone (story (held @ [ events ]))) why
                     isFree [ LifeChanged(captor, Dead) ] "he is dead"
+
+                    let goes pages = (PartyMove.press pages (Evolve.ofPages pages) [] (LocationId "ledge-cave")).IsSome
+                    Expect.isFalse (goes (story held)) "nor to a place near by (#435)"
+                    Expect.isTrue (goes (story (held @ [ [ LifeChanged(captor, Dead) ] ]))) "until he is dead"
+
                     isFree [ AttitudeChanged(captor, Friendly) ] "he was won over"
                     isFree [ CharacterMoved(captor, mill) ] "he left"
                     isFree [ ConditionAdded(captor, Restrained, None) ] "he is tied up"

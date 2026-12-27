@@ -1,0 +1,17 @@
+{
+  "from": {
+    "Page": 8,
+    "Run": "20261225-035703-339b-clocks-s3",
+    "Scenario": "bell-long",
+    "Seed": 3
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde and Fenn prepare for an immediate confrontation with the scarred man. Fenn draws his weapon to intercept the guard while Ysolde attempts to create a distraction or find cover.",
+    "Fenn lunges toward the collector again to parry the next strike, while Ysolde attempts to flank him from behind the barrels.",
+    "Ysolde draws her holy symbol and calls upon a blessing to bolster Fenn, while Fenn attempts to tackle the collector's legs to trip him.",
+    "Ysolde casts a protective spell on Fenn while he attempts to disarm the Debt Collector.",
+    "Ysolde swings her mace at the Debt Collector to create an opening for Fenn. Fenn tries to push past the man's guard to regain his footing."
+  ],
+  "untilFightEnds": true
+}

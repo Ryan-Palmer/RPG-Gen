@@ -1,0 +1,17 @@
+{
+  "from": {
+    "Page": 0,
+    "Run": "20261224-082401-398-l-new-b2",
+    "Scenario": "act-greyhollow-2",
+    "Seed": 2
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Pip looses an arrow at the goblin sneak.",
+    "Hilde kicks up the ash of the old fire to blind the goblin.",
+    "Pip hops about squawking like a goose until the goblin gapes at him.",
+    "Hilde demands that the goblin throw down its blade.",
+    "We keep fighting."
+  ],
+  "untilFightEnds": true
+}

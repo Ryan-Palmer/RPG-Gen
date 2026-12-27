@@ -1,0 +1,691 @@
+[
+ {
+  "Id": "tune-01",
+  "Actor": "Ysolde",
+  "Rolled": "Insight",
+  "Intent": "Ysolde watches the guard's movements closely.",
+  "Offers": [
+   "SEES Customs Guard",
+   "BREATH",
+   "FOOTING",
+   "HAND Mace",
+   "BESIDE Fenn"
+  ],
+  "Labels": [
+   "SEES Customs Guard"
+  ]
+ },
+ {
+  "Id": "tune-02",
+  "Actor": "Ysolde",
+  "Rolled": "Insight",
+  "Intent": "Ysolde watches the guard's movements for an opening.",
+  "Offers": [
+   "SEES Customs Guard",
+   "BREATH",
+   "FOOTING",
+   "HAND Mace",
+   "BESIDE Fenn"
+  ],
+  "Labels": [
+   "SEES Customs Guard"
+  ]
+ },
+ {
+  "Id": "tune-03",
+  "Actor": "Pip",
+  "Rolled": "Medicine",
+  "Intent": "Pip reaches for a backup dagger to treat his wound.",
+  "Offers": [
+   "SEES Shadowy Scavenger",
+   "BREATH",
+   "FOOTING",
+   "HAND Longbow",
+   "HAND Shortsword",
+   "BOUND Hilde",
+   "BESIDE Hilde"
+  ],
+  "Labels": [
+   "OTHER"
+  ]
+ },
+ {
+  "Id": "tune-04",
+  "Actor": "Pip",
+  "Rolled": "Athletics",
+  "Intent": "Pip scrambles to grab his shortsword and stand up.",
+  "Offers": [
+   "SEES Pale Hand",
+   "BREATH",
+   "FOOTING",
+   "HAND Shortsword",
+   "BOUND Pip",
+   "BESIDE Hilde"
+  ],
+  "Labels": [
+   "HAND Shortsword",
+   "FOOTING"
+  ]
+ },
+ {
+  "Id": "tune-05",
+  "Actor": "Fenn",
+  "Rolled": "SleightOfHand",
+  "Intent": "Fenn attempts to lift the watchman's pouch during the chaos.",
+  "Offers": [
+   "SEES City Watchman",
+   "BREATH",
+   "FOOTING",
+   "HAND Dagger",
+   "HAND Quarterstaff",
+   "BESIDE Ysolde"
+  ],
+  "Labels": [
+   "OTHER"
+  ]
+ },
+ {
+  "Id": "tune-06",
+  "Actor": "Pip",
+  "Rolled": "Arcana",
+  "Intent": "Pip attempts to catch the magical sparks on his tongue to identify their nature.",
+  "Offers": [
+   "SEES Rusted Scavengers",
+   "BREATH",
+   "FOOTING",
+   "HAND Longbow",
+   "HAND Shortsword",
+   "BOUND Hilde",
+   "BESIDE Hilde"
+  ],
+  "Labels": [
+   "OTHER"
+  ]
+ },
+ {
+  "Id": "tune-07",
+  "Actor": "Pip",
+  "Rolled": "Athletics",
+  "Intent": "Pip tries to find his footing and prepare for the coming blow.",
+  "Offers": [
+   "SEES Rusted Sentry",
+   "BREATH",
+   "FOOTING",
+   "HAND Longbow",
+   "HAND Shortsword",
+   "BOUND Hilde",
+   "BESIDE Hilde"
+  ],
+  "Labels": [
+   "FOOTING"
+  ]
+ },
+ {
+  "Id": "tune-08",
+  "Actor": "Pip",
+  "Rolled": "Medicine",
+  "Intent": "Pip tries to find a way to treat his minor scrapes and prepare his blade.",
+  "Offers": [
+   "SEES Shadow Skitterer",
+   "BREATH",
+   "FOOTING",
+   "HAND Longbow",
+   "HAND Shortsword",
+   "BOUND Hilde",
+   "BESIDE Hilde"
+  ],
+  "Labels": [
+   "HAND Shortsword",
+   "BREATH"
+  ]
+ },
+ {
+  "Id": "tune-09",
+  "Actor": "Ysolde",
+  "Rolled": "Perception",
+  "Intent": "Ysolde searches the fog for the attacker's path.",
+  "Offers": [
+   "SEES Shadowy Figure",
+   "BREATH",
+   "FOOTING",
+   "HAND Mace",
+   "BESIDE Fenn"
+  ],
+  "Labels": [
+   "SEES Shadowy Figure"
+  ]
+ },
+ {
+  "Id": "tune-10",
+  "Actor": "Fenn",
+  "Rolled": "Investigation",
+  "Intent": "Fenn moves toward the rhythmic hammering to find its source.",
+  "Offers": [
+   "SEES Shadowy Figure",
+   "BREATH",
+   "FOOTING",
+   "HAND Dagger",
+   "HAND Quarterstaff",
+   "BOUND Ysolde",
+   "BESIDE Ysolde"
+  ],
+  "Labels": [
+   "OTHER"
+  ]
+ },
+ {
+  "Id": "tune-11",
+  "Actor": "Pip",
+  "Rolled": "Perception",
+  "Intent": "Pip attempts to peer into the darkness to locate the source of the thumping.",
+  "Offers": [
+   "BREATH",
+   "FOOTING",
+   "HAND Longbow",
+   "HAND Shortsword",
+   "BESIDE Hilde"
+  ],
+  "Labels": [
+   "OTHER"
+  ]
+ },
+ {
+  "Id": "tune-12",
+  "Actor": "Ysolde",
+  "Rolled": "Athletics",
+  "Intent": "Ysolde clutches her wound and tries to stand.",
+  "Offers": [
+   "SEES Syndicate Assassin",
+   "BREATH",
+   "FOOTING",
+   "HAND Mace",
+   "BOUND Ysolde",
+   "BESIDE Fenn"
+  ],
+  "Labels": [
+   "FOOTING"
+  ]
+ },
+ {
+  "Id": "tune-13",
+  "Actor": "Ysolde",
+  "Rolled": "Constitution",
+  "Intent": "tries to steady her breathing",
+  "Offers": [
+   "SEES Syndicate Assassin",
+   "BREATH",
+   "FOOTING",
+   "HAND Mace",
+   "BOUND Ysolde",
+   "BESIDE Fenn"
+  ],
+  "Labels": [
+   "BREATH"
+  ]
+ },
+ {
+  "Id": "tune-14",
+  "Actor": "Fenn",
+  "Rolled": "Athletics",
+  "Intent": "Fenn reaches for his dagger while struggling to find his footing.",
+  "Offers": [
+   "SEES Market Thug",
+   "BREATH",
+   "FOOTING",
+   "HAND Dagger",
+   "BESIDE Ysolde"
+  ],
+  "Labels": [
+   "HAND Dagger",
+   "FOOTING"
+  ]
+ },
+ {
+  "Id": "tune-15",
+  "Actor": "Bram",
+  "Rolled": "Perception",
+  "Intent": "Bram holds the lantern steady to observe the stranger.",
+  "Offers": [
+   "SEES Shadowy Figure",
+   "BREATH",
+   "FOOTING",
+   "HAND Lantern",
+   "BOUND Bram",
+   "BESIDE Mira"
+  ],
+  "Labels": [
+   "SEES Shadowy Figure"
+  ]
+ },
+ {
+  "Id": "tune-16",
+  "Actor": "Pip",
+  "Rolled": "Acrobatics",
+  "Intent": "Pip scrambles to find his footing on the slippery stairs.",
+  "Offers": [
+   "SEES Shadow in the Mist",
+   "BREATH",
+   "FOOTING",
+   "HAND Longbow",
+   "HAND Shortsword",
+   "BESIDE Hilde"
+  ],
+  "Labels": [
+   "FOOTING"
+  ]
+ },
+ {
+  "Id": "tune-17",
+  "Actor": "Hilde",
+  "Rolled": "Athletics",
+  "Intent": "Hilde rushes to Pip's side to pull him back to safety.",
+  "Offers": [
+   "SEES Shadow in the Mist",
+   "BREATH",
+   "FOOTING",
+   "HAND Warhammer",
+   "BESIDE Pip"
+  ],
+  "Labels": [
+   "BESIDE Pip"
+  ]
+ },
+ {
+  "Id": "tune-18",
+  "Actor": "Pip",
+  "Rolled": "Acrobatics",
+  "Intent": "Pip crawls toward a stable part of the stairs.",
+  "Offers": [
+   "SEES Shadow in the Mist",
+   "BREATH",
+   "FOOTING",
+   "HAND Longbow",
+   "HAND Shortsword",
+   "BOUND Pip",
+   "BESIDE Hilde"
+  ],
+  "Labels": [
+   "FOOTING"
+  ]
+ },
+ {
+  "Id": "tune-19",
+  "Actor": "Pip",
+  "Rolled": "Acrobatics",
+  "Intent": "Pip scrambles toward Hilde to offer support.",
+  "Offers": [
+   "SEES Shadow in the Mist",
+   "BREATH",
+   "FOOTING",
+   "HAND Longbow",
+   "HAND Shortsword",
+   "BOUND Pip",
+   "BESIDE Hilde"
+  ],
+  "Labels": [
+   "BESIDE Hilde"
+  ]
+ },
+ {
+  "Id": "tune-20",
+  "Actor": "Fenn",
+  "Rolled": "Constitution",
+  "Intent": "Fenn tries to catch his breath.",
+  "Offers": [
+   "SEES Customs Guard",
+   "BREATH",
+   "FOOTING",
+   "HAND Dagger",
+   "HAND Quarterstaff",
+   "BESIDE Ysolde"
+  ],
+  "Labels": [
+   "BREATH"
+  ]
+ },
+ {
+  "Id": "tune-21",
+  "Actor": "Fenn",
+  "Rolled": "SleightOfHand",
+  "Intent": "Fenn attempts to lift the Watchman's belt pouch while he is distracted.",
+  "Offers": [
+   "SEES City Watchman",
+   "BREATH",
+   "FOOTING",
+   "HAND Dagger",
+   "HAND Quarterstaff",
+   "BESIDE Ysolde"
+  ],
+  "Labels": [
+   "OTHER"
+  ]
+ },
+ {
+  "Id": "tune-22",
+  "Actor": "Fenn",
+  "Rolled": "SleightOfHand",
+  "Intent": "Fenn attempts to lift the watchman's pouch while he is distracted.",
+  "Offers": [
+   "SEES City Watchman",
+   "BREATH",
+   "FOOTING",
+   "HAND Dagger",
+   "HAND Quarterstaff",
+   "BESIDE Ysolde"
+  ],
+  "Labels": [
+   "OTHER"
+  ]
+ },
+ {
+  "Id": "tune-23",
+  "Actor": "Pip",
+  "Rolled": "Constitution",
+  "Intent": "Pip attempts to taste the magical discharge to understand its nature.",
+  "Offers": [
+   "SEES Rusted Scavengers",
+   "BREATH",
+   "FOOTING",
+   "HAND Longbow",
+   "HAND Shortsword",
+   "BOUND Hilde",
+   "BESIDE Hilde"
+  ],
+  "Labels": [
+   "OTHER"
+  ]
+ },
+ {
+  "Id": "tune-24",
+  "Actor": "Pip",
+  "Rolled": "Acrobatics",
+  "Intent": "Pip attempts to scale the scavenger's back to find a tasty button.",
+  "Offers": [
+   "SEES Rusted Scavengers",
+   "BREATH",
+   "FOOTING",
+   "HAND Longbow",
+   "HAND Shortsword",
+   "BOUND Hilde",
+   "BESIDE Hilde"
+  ],
+  "Labels": [
+   "OTHER"
+  ]
+ },
+ {
+  "Id": "tune-25",
+  "Actor": "Pip",
+  "Rolled": "Medicine",
+  "Intent": "Pip tries to tend to his scrapes and prepare his shortsword.",
+  "Offers": [
+   "SEES Shadow Skitterer",
+   "BREATH",
+   "FOOTING",
+   "HAND Shortsword",
+   "BOUND Hilde",
+   "BESIDE Hilde"
+  ],
+  "Labels": [
+   "HAND Shortsword",
+   "BREATH"
+  ]
+ },
+ {
+  "Id": "tune-26",
+  "Actor": "Ysolde",
+  "Rolled": "Medicine",
+  "Intent": "Ysolde stabilizes her breathing and prepares for the next strike.",
+  "Offers": [
+   "SEES Syndicate Assassin",
+   "BREATH",
+   "FOOTING",
+   "HAND Mace",
+   "BOUND Ysolde",
+   "BESIDE Fenn"
+  ],
+  "Labels": [
+   "BREATH"
+  ]
+ },
+ {
+  "Id": "tune-27",
+  "Actor": "Bram",
+  "Rolled": "Wisdom",
+  "Intent": "Bram holds the lantern steady to illuminate the stranger.",
+  "Offers": [
+   "SEES Shadowy Figure",
+   "BREATH",
+   "FOOTING",
+   "HAND Lantern",
+   "BOUND Bram",
+   "BESIDE Mira"
+  ],
+  "Labels": [
+   "SEES Shadowy Figure"
+  ]
+ },
+ {
+  "Id": "tune-28",
+  "Actor": "Pip",
+  "Rolled": "Athletics",
+  "Intent": "Pip crawls toward stable ground.",
+  "Offers": [
+   "SEES Shadow in the Mist",
+   "BREATH",
+   "FOOTING",
+   "HAND Longbow",
+   "HAND Shortsword",
+   "BOUND Pip",
+   "BESIDE Hilde"
+  ],
+  "Labels": [
+   "FOOTING"
+  ]
+ },
+ {
+  "Id": "tune-29",
+  "Actor": "Pip",
+  "Rolled": "Athletics",
+  "Intent": "Pip crawls toward Hilde to find safety.",
+  "Offers": [
+   "SEES Shadow in the Mist",
+   "BREATH",
+   "FOOTING",
+   "HAND Longbow",
+   "HAND Shortsword",
+   "BOUND Pip",
+   "BESIDE Hilde"
+  ],
+  "Labels": [
+   "BESIDE Hilde"
+  ]
+ },
+ {
+  "Id": "tune-30",
+  "Actor": "Mira",
+  "Rolled": "Perception",
+  "Intent": "Mira scans the area to ensure the traveler is not a threat.",
+  "Offers": [
+   "SEES Shadow Stalker",
+   "BREATH",
+   "FOOTING",
+   "HAND Dagger",
+   "HAND Shortsword",
+   "BOUND Mira",
+   "BESIDE Bram"
+  ],
+  "Labels": [
+   "SEES Shadow Stalker"
+  ]
+ },
+ {
+  "Id": "tune-31",
+  "Actor": "Mira",
+  "Rolled": "Medicine",
+  "Intent": "Mira kneels in the mud and ties a strip of her cloak round Bram's bleeding arm.",
+  "Offers": [
+   "SEES Marsh Ghoul",
+   "BREATH",
+   "FOOTING",
+   "HAND Dagger",
+   "BOUND Bram",
+   "BESIDE Bram"
+  ],
+  "Labels": [
+   "BOUND Bram"
+  ]
+ },
+ {
+  "Id": "tune-32",
+  "Actor": "Fenn",
+  "Rolled": "Medicine",
+  "Intent": "Fenn presses a rag hard against the cut in his own side while Ysolde keeps the bandits busy.",
+  "Offers": [
+   "SEES Bandit",
+   "BREATH",
+   "FOOTING",
+   "HAND Quarterstaff",
+   "BOUND Fenn",
+   "BESIDE Ysolde"
+  ],
+  "Labels": [
+   "BOUND Fenn"
+  ]
+ },
+ {
+  "Id": "tune-33",
+  "Actor": "Hilde",
+  "Rolled": "Medicine",
+  "Intent": "Hilde tries to stop Pip's leg from bleeding.",
+  "Offers": [
+   "SEES Cave Spider",
+   "BREATH",
+   "FOOTING",
+   "HAND Warhammer",
+   "BOUND Pip",
+   "BOUND Hilde",
+   "BESIDE Pip"
+  ],
+  "Labels": [
+   "BOUND Pip"
+  ]
+ },
+ {
+  "Id": "tune-34",
+  "Actor": "Pip",
+  "Rolled": "Investigation",
+  "Intent": "Pip hunts through the wreckage beside Hilde for something that will burn.",
+  "Offers": [
+   "SEES Frost Wight",
+   "BREATH",
+   "FOOTING",
+   "HAND Shortsword",
+   "BOUND Hilde",
+   "BESIDE Hilde"
+  ],
+  "Labels": [
+   "OTHER"
+  ]
+ },
+ {
+  "Id": "tune-35",
+  "Actor": "Ysolde",
+  "Rolled": "Religion",
+  "Intent": "Ysolde tries to remember which temple marks its dead with a black thumbprint.",
+  "Offers": [
+   "SEES Hooded Cultist",
+   "BREATH",
+   "FOOTING",
+   "HAND Mace",
+   "BESIDE Fenn"
+  ],
+  "Labels": [
+   "OTHER"
+  ]
+ },
+ {
+  "Id": "tune-36",
+  "Actor": "Bram",
+  "Rolled": "Athletics",
+  "Intent": "Bram heaves the cellar hatch open.",
+  "Offers": [
+   "SEES Giant Rat",
+   "BREATH",
+   "FOOTING",
+   "HAND Longsword",
+   "HAND Handaxe",
+   "BESIDE Mira"
+  ],
+  "Labels": [
+   "OTHER"
+  ]
+ },
+ {
+  "Id": "tune-37",
+  "Actor": "Fenn",
+  "Rolled": "Performance",
+  "Intent": "Fenn whistles for the ferryman to bring the boat in, one hand on his wounded side.",
+  "Offers": [
+   "SEES River Pirate",
+   "BREATH",
+   "FOOTING",
+   "HAND Dagger",
+   "HAND Quarterstaff",
+   "BOUND Fenn",
+   "BESIDE Ysolde"
+  ],
+  "Labels": [
+   "OTHER"
+  ]
+ },
+ {
+  "Id": "tune-38",
+  "Actor": "Mira",
+  "Rolled": "SleightOfHand",
+  "Intent": "Mira cuts the iron key from the jailer's belt and drops it down her boot.",
+  "Offers": [
+   "SEES Jailer",
+   "BREATH",
+   "FOOTING",
+   "HAND Dagger",
+   "BESIDE Bram"
+  ],
+  "Labels": [
+   "OTHER"
+  ]
+ },
+ {
+  "Id": "tune-39",
+  "Actor": "Bram",
+  "Rolled": "SleightOfHand",
+  "Intent": "Bram fishes the silver bell out of his pack without looking down.",
+  "Offers": [
+   "SEES Barrow Wight",
+   "BREATH",
+   "FOOTING",
+   "HAND Silver Bell",
+   "BOUND Bram",
+   "BESIDE Mira"
+  ],
+  "Labels": [
+   "HAND Silver Bell"
+  ]
+ },
+ {
+  "Id": "tune-40",
+  "Actor": "Ysolde",
+  "Rolled": "Athletics",
+  "Intent": "Ysolde hauls Fenn out of the current and holds on to him.",
+  "Offers": [
+   "BREATH",
+   "FOOTING",
+   "HAND Mace",
+   "BOUND Fenn",
+   "BESIDE Fenn"
+  ],
+  "Labels": [
+   "BESIDE Fenn"
+  ]
+ }
+]

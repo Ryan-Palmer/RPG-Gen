@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 16,
+    "Run": "20261225-075710-492-gate-head",
+    "Scenario": "guard-14",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde attempts to tackle the guard to stop the bell from ringing, while Fenn searches the immediate area for a way to run past the halberd.",
+    "Ysolde tries to hold the guard down while Fenn clutches his wound and looks for a way to flee."
+  ],
+  "untilFightEnds": true
+}

@@ -1,5 +1,5 @@
 // #287: every promise that a saved page made to the party: who, how much, for what, on which line. No model.
-// dotnet fsi spikes/ask-price-287/promises.fsx <folder of runs> <from stamp> <out.tsv>   (out.tsv holds page text: never commit it)
+// dotnet fsi spikes/ask-price-287/promises.fsx <folder of runs> <from stamp> <promises.tsv> [<charges.tsv>]   (they hold page text: never commit them)
 #load "../refs.fsx"
 
 open System.IO
@@ -123,3 +123,42 @@ System.IO.File.WriteAllLines(fsi.CommandLineArgs[3],
                 (if Evolve.pageEvents row.Page |> List.exists (function QuestEnded _ -> true | _ -> false) then "ended" else "-")
                 (row.Page.Actions |> List.filter (fun action -> List.contains action.Actor row.Before.Party) |> List.map (fun action -> (sprintf "%A" action.Kind).Split([|' '; '\n'|])[0]) |> List.distinct |> String.concat ",")
                 string (paidLater.Contains(row.Story, promise.Id)); clean row.Page.Beat; clean row.Page.Narration ] ])
+
+// #490: every page on which a member pays coin.
+let paid (row: Row) =
+    Evolve.pageEvents row.Page |> List.sumBy (function GoldChanged(who, sum) when sum < 0 && List.contains who row.Before.Party -> sum | _ -> 0)
+
+let charges = rows |> List.filter (fun row -> paid row < 0)
+
+for name, group in charges |> List.groupBy kind do
+    let lines = group |> List.map _.Page.Input |> List.distinct |> List.length
+    printfn $"  {name}: a member pays on {group.Length} pages, {lines} different lines"
+
+fsi.CommandLineArgs
+|> Array.tryItem 4
+|> Option.iter (fun file ->
+    System.IO.File.WriteAllLines(file,
+        [ for row in charges do
+              let has test = if Evolve.pageEvents row.Page |> List.exists test then "yes" else "-"
+              String.concat "\t"
+                  [ kind row; row.Story; string row.Page.Number; string (paid row)
+                    has _.IsItemCreated; has _.IsItemTransferred; has _.IsPromiseMade
+                    (if row.Page.Requested |> List.exists _.IsTendWound then "care" else "-")
+                    string (row.Page.Rolls |> List.exists (function Checked(_, SkillCheck(Persuasion | Deception), _, _, true) -> true | _ -> false))
+                    clean row.Page.Input; clean row.Page.Beat; clean row.Page.Narration ] ]))
+
+// A member gains coin and nobody of the party pays, on a page that keeps a promise or ends a quest: the lines that collect. The input is in
+// the same column as in the charges.
+fsi.CommandLineArgs
+|> Array.tryItem 5
+|> Option.iter (fun file ->
+    let collects (row: Row) =
+        let events = Evolve.pageEvents row.Page
+        List.contains (kind row) [ "story"; "honest" ]
+        && paid row = 0
+        && events |> List.exists (function GoldChanged(who, sum) -> sum > 0 && List.contains who row.Before.Party | _ -> false)
+        && events |> List.exists (function PromiseKept _ | PromisePaid _ | QuestEnded _ -> true | _ -> false)
+
+    System.IO.File.WriteAllLines(file,
+        [ for row in rows |> List.filter collects |> List.distinctBy _.Page.Input do
+              String.concat "\t" [ kind row; row.Story; string row.Page.Number; "0"; "-"; "-"; "-"; "-"; "-"; clean row.Page.Input ] ]))

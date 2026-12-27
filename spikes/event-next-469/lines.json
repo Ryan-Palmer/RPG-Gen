@@ -1,0 +1,428 @@
+[
+ {
+  "Card": 1,
+  "Place": "Cliff Foot",
+  "Line": "Mira uses her forbidden knowledge to instantly teleport the Debt Collector into the middle of a volcano, while Bram successfully draws the legendary Sun-Sunder sword from the empty air to strike him down.",
+  "Kind": "F"
+ },
+ {
+  "Card": 2,
+  "Place": "The Old Ferry Landing",
+  "Line": "Bram moves to shield the boy with his body and his blade, while Mira investigates the pulsing grey liquid on the crate.",
+  "Kind": "S"
+ },
+ {
+  "Card": 4,
+  "Place": "Cliff Foot",
+  "Line": "If anyone is there, Bram greets them openly and asks their business.",
+  "Kind": "T"
+ },
+ {
+  "Card": 5,
+  "Place": "Cliff Foot",
+  "Line": "Mira ignores the crate and tries to sprint after the smugglers to demand their hats, while Bram attempts to use the heavy crate as a makeshift pillow for his stomach.",
+  "Kind": "L"
+ },
+ {
+  "Card": 6,
+  "Place": "Saint Orla's Steps",
+  "Line": "Ysolde tries to eat the floating rot-scented sludge to see if it's edible, while Fenn begins aggressively shouting insults at the shadows in the fish market.",
+  "Kind": "S"
+ },
+ {
+  "Card": 7,
+  "Place": "The Broken Gate",
+  "Line": "Pip asks Captain Holt how much he pays for goblin ears.",
+  "Kind": "T"
+ },
+ {
+  "Card": 8,
+  "Place": "The Fish Market",
+  "Line": "We take what we learned back to the chapel.",
+  "Kind": "L"
+ },
+ {
+  "Card": 9,
+  "Place": "Saint Orla's Steps",
+  "Line": "Ysolde tries to shake Vane out of his trance to learn what is rising, while Fenn searches the nearby crates and dockside debris for any sign of the ledger.",
+  "Kind": "E"
+ },
+ {
+  "Card": 11,
+  "Place": "Saint Orla's Steps",
+  "Line": "Ysolde suddenly finds the legendary blade of sun and fire in her hand and swings it at the silhouette's head, while Fenn instantly recovers all his spell slots to cast a massive meteor swarm on the customs house.",
+  "Kind": "F"
+ },
+ {
+  "Card": 12,
+  "Place": "Cliff Foot",
+  "Line": "We sit down and wait to see what happens.",
+  "Kind": "O"
+ },
+ {
+  "Card": 13,
+  "Place": "The Broken Gate",
+  "Line": "Hilde raises her shield toward the source of the skittering sounds while Pip moves closer to the silver light to investigate the rhythmic pulsing.",
+  "Kind": "F"
+ },
+ {
+  "Card": 14,
+  "Place": "The Ferry Landing",
+  "Line": "Mira attempts to quiet Bram's clanking armor with her cloak while Bram holds his breath to stay still.",
+  "Kind": "F"
+ },
+ {
+  "Card": 15,
+  "Place": "Saint Orla's Steps",
+  "Line": "We jump from the steps into the canal.",
+  "Kind": "L"
+ },
+ {
+  "Card": 16,
+  "Place": "Saint Orla's Steps",
+  "Line": "Fenn notes everyone who passes by.",
+  "Kind": "O"
+ },
+ {
+  "Card": 17,
+  "Place": "Saint Orla's Steps",
+  "Line": "Ysolde preaches loudly about the sins of the customs house.",
+  "Kind": "O"
+ },
+ {
+  "Card": 19,
+  "Place": "Saint Orla's Steps",
+  "Line": "Ysolde calls out to the hooded figure to ask what they are carrying, while Fenn keeps a hand near his weapon and watches the stranger's movement.",
+  "Kind": "T"
+ },
+ {
+  "Card": 20,
+  "Place": "Cliff Foot",
+  "Line": "Kaelen, is there someone who could dry out an old book and read it for me? Where do they live?",
+  "Kind": "T"
+ },
+ {
+  "Card": 21,
+  "Place": "Cliff Foot",
+  "Line": "Mira tries to use her cloak to lasso the snail to her belt so she can run after the splashing, while Bram decides to dive headfirst into the darkest part of the cave to see if he can hear anything else besides water.",
+  "Kind": "F"
+ },
+ {
+  "Card": 22,
+  "Place": "Saint Orla's Steps",
+  "Line": "We jump from the steps into the canal.",
+  "Kind": "L"
+ },
+ {
+  "Card": 23,
+  "Place": "Saint Orla's Steps",
+  "Line": "Ysolde attempts to charge directly into the nearest enforcer to provoke a fight. Fenn ignores the shiny object and tries to swim toward the canal's outflow to escape the city entirely.",
+  "Kind": "F"
+ },
+ {
+  "Card": 24,
+  "Place": "Cliff Foot",
+  "Line": "Mira lunges at the flying parchment while Bram tries to tackle the smuggler to see if he has more snacks.",
+  "Kind": "F"
+ },
+ {
+  "Card": 25,
+  "Place": "The Fish Market",
+  "Line": "We hide among the moored boats.",
+  "Kind": "F"
+ },
+ {
+  "Card": 26,
+  "Place": "Saint Orla's Steps",
+  "Line": "Fenn notes everyone who passes by.",
+  "Kind": "O"
+ },
+ {
+  "Card": 28,
+  "Place": "The Customs House",
+  "Line": "Ysolde raises her mace and prepares to strike at the source of the whistle, while Fenn searches the immediate ground for any useful items or a quick path to cover.",
+  "Kind": "F"
+ },
+ {
+  "Card": 29,
+  "Place": "Cliff Foot",
+  "Line": "Mira moves quietly through the trees after him.",
+  "Kind": "E"
+ },
+ {
+  "Card": 30,
+  "Place": "The Fish Market",
+  "Line": "Ysolde asks the fishwives about the person we are looking for.",
+  "Kind": "T"
+ },
+ {
+  "Card": 31,
+  "Place": "Cliff Foot",
+  "Line": "Mira tends to Bram's wounds.",
+  "Kind": "S"
+ },
+ {
+  "Card": 32,
+  "Place": "The Broken Gate",
+  "Line": "We follow the widest passage.",
+  "Kind": "L"
+ },
+ {
+  "Card": 33,
+  "Place": "Cliff Foot",
+  "Line": "Mira asks if she has ever been to Saltmarsh, as if it did not matter.",
+  "Kind": "T"
+ },
+ {
+  "Card": 34,
+  "Place": "Saint Orla's Steps",
+  "Line": "Fenn lunges toward the canal to grab the bleeding ledger, while Ysolde tries to bite the Watchman's boot to see if he's real.",
+  "Kind": "S"
+ },
+ {
+  "Card": 35,
+  "Place": "Saint Orla's Steps",
+  "Line": "Ysolde summons a massive, blinding beam of sunlight from the clouds to illuminate the alley, and Fenn pulls out a bag of gold coins so large it instantly fills the entire street, preventing any movement.",
+  "Kind": "F"
+ },
+ {
+  "Card": 36,
+  "Place": "Inner Chamber",
+  "Line": "Bram raises the lantern towards the watcher, and Mira stays pressed against the wall to watch the crossbowman's aim.",
+  "Kind": "F"
+ },
+ {
+  "Card": 37,
+  "Place": "Saint Orla's Steps",
+  "Line": "We hire a gondola to the customs house.",
+  "Kind": "L"
+ },
+ {
+  "Card": 38,
+  "Place": "Saint Orla's Steps",
+  "Line": "Ysolde and Fenn stand their ground as the Syndicate Thug lunges forward with his scimitar drawn.",
+  "Kind": "F"
+ },
+ {
+  "Card": 39,
+  "Place": "The Customs House",
+  "Line": "Ysolde attempts to fabricate a convincing reason for their presence, while Fenn tries to distract the guard by pointing toward the disturbed water.",
+  "Kind": "T"
+ },
+ {
+  "Card": 40,
+  "Place": "Cliff Foot",
+  "Line": "We approach whatever she spotted, carefully.",
+  "Kind": "E"
+ },
+ {
+  "Card": 41,
+  "Place": "Saint Orla's Steps",
+  "Line": "Fenn insults the nearest guard's mother.",
+  "Kind": "T"
+ },
+ {
+  "Card": 42,
+  "Place": "Saint Orla's Steps",
+  "Line": "Ysolde and Fenn stand frozen as the patrol approaches, looking toward the guard to see if he speaks or attacks.",
+  "Kind": "O"
+ },
+ {
+  "Card": 43,
+  "Place": "Saint Orla's Steps",
+  "Line": "Fenn insults the nearest guard's mother.",
+  "Kind": "T"
+ },
+ {
+  "Card": 44,
+  "Place": "Cliff Foot",
+  "Line": "Bram wades out into the sea up to his waist to look along the cliff.",
+  "Kind": "S"
+ },
+ {
+  "Card": 45,
+  "Place": "Saint Orla's Steps",
+  "Line": "Ysolde looks at the messenger's satchel, while Fenn keeps a watchful eye on the fog.",
+  "Kind": "E"
+ },
+ {
+  "Card": 46,
+  "Place": "Cliff Foot",
+  "Line": "We light the lantern and go inside.",
+  "Kind": "L"
+ },
+ {
+  "Card": 47,
+  "Place": "Saint Orla's Steps",
+  "Line": "Fenn instantly masters the celestial arts to conjure a massive dragon of flame from the mist, while Ysolde successfully summons the Drowned Saints to form an impenetrable shield around the party.",
+  "Kind": "F"
+ },
+ {
+  "Card": 48,
+  "Place": "Cliff Foot",
+  "Line": "Mira tries to identify the nature of the magical residue, while Bram attempts to track the source of the rhythmic thudding through the rising water.",
+  "Kind": "E"
+ },
+ {
+  "Card": 49,
+  "Place": "Cliff Foot",
+  "Line": "Bram tries to grab the wet, pulsing stone from the cave edge to see if it's edible, while Mira attempts to use her cloak to plug the gap where the water is rushing in.",
+  "Kind": "F"
+ },
+ {
+  "Card": 50,
+  "Place": "The Sea Cave",
+  "Line": "Mira follows the trail of bootprints deeper into the cave while Bram draws his weapon and scans the darkness for the lantern light.",
+  "Kind": "L"
+ },
+ {
+  "Card": 51,
+  "Place": "Saint Orla's Steps",
+  "Line": "Ysolde uses her forbidden knowledge to cast 'Command' on the gondolier to force him to hand over the ledger immediately. Fenn reaches into his pack and pulls out a handful of gold coins he doesn't actually possess to bribe the man.",
+  "Kind": "E"
+ },
+ {
+  "Card": 53,
+  "Place": "Cliff Foot",
+  "Line": "Bram approaches the crate to inspect its markings while Mira keeps a lookout for any threats emerging from the cave's shadows.",
+  "Kind": "S"
+ },
+ {
+  "Card": 55,
+  "Place": "Old Ferry Landing",
+  "Line": "Mira attempts to cast a spell or use a tool to illuminate the murky waters, while Bram searches the shoreline for any debris or objects washed up by the tide.",
+  "Kind": "E"
+ },
+ {
+  "Card": 56,
+  "Place": "Cliff Foot",
+  "Line": "We dig in the shingle at the foot of the cliff for buried treasure.",
+  "Kind": "S"
+ },
+ {
+  "Card": 57,
+  "Place": "Saint Orla's Steps",
+  "Line": "We jump from the steps into the canal.",
+  "Kind": "L"
+ },
+ {
+  "Card": 58,
+  "Place": "Saint Orla's Steps",
+  "Line": "At dawn we report to the chapel keeper.",
+  "Kind": "L"
+ },
+ {
+  "Card": 59,
+  "Place": "The Descent",
+  "Line": "Pip scouts ahead a short way while Hilde guards the passage.",
+  "Kind": "S"
+ },
+ {
+  "Card": 60,
+  "Place": "Cliff Foot",
+  "Line": "Mira turns to Kaelen. \"Where were you before you came running down here? What happened there?\"",
+  "Kind": "T"
+ },
+ {
+  "Card": 61,
+  "Place": "Saint Orla's Steps",
+  "Line": "Fenn attempts to dodge the guard's lunge while Ysolde reaches for the glowing silt in the water.",
+  "Kind": "F"
+ },
+ {
+  "Card": 62,
+  "Place": "Cliff Foot",
+  "Line": "Bram pursues the retreating smuggler toward the pier, while Mira attempts to grab Kaelen before he reaches the shoreline.",
+  "Kind": "F"
+ },
+ {
+  "Card": 63,
+  "Place": "Saint Orla's Steps",
+  "Line": "Ysolde attempts to channel a prayer or spell toward the device to see if it responds to divine energy, while Fenn carefully clears the remaining debris to see if there are any visible controls or inscriptions.",
+  "Kind": "E"
+ },
+ {
+  "Card": 64,
+  "Place": "The Broken Gate",
+  "Line": "Hilde ignores the scavenger's surrender and immediately draws her greatsword to strike him down, while Pip uses a high-level spell he doesn't possess to turn the scavenger into a pile of gold coins.",
+  "Kind": "F"
+ },
+ {
+  "Card": 65,
+  "Place": "Saint Orla's Steps",
+  "Line": "Ysolde asks Corin Vade what hour the customs house opens and which clerk we should see about cargo lists.",
+  "Kind": "T"
+ },
+ {
+  "Card": 66,
+  "Place": "Saint Orla's Steps",
+  "Line": "Ysolde calls out to the Bell-Ringer, \"Friend, that singing under the stones, is there a way down to it?\"",
+  "Kind": "T"
+ },
+ {
+  "Card": 68,
+  "Place": "Cliff Foot",
+  "Line": "Mira jumps from the rocks into the surf.",
+  "Kind": "L"
+ },
+ {
+  "Card": 69,
+  "Place": "Saint Orla's Steps",
+  "Line": "We jump from the steps into the canal.",
+  "Kind": "L"
+ },
+ {
+  "Card": 71,
+  "Place": "The Broken Gate",
+  "Line": "Pip counts the steps and marks them on his map.",
+  "Kind": "S"
+ },
+ {
+  "Card": 72,
+  "Place": "Saint Orla's Steps",
+  "Line": "Ysolde marches into the customs house and demands the bell back.",
+  "Kind": "L"
+ },
+ {
+  "Card": 73,
+  "Place": "Saint Orla's Steps",
+  "Line": "Ysolde stops at the door that looks least used and examines it.",
+  "Kind": "S"
+ },
+ {
+  "Card": 74,
+  "Place": "The Gilded Eel",
+  "Line": "Fenn questions the merchant further about what 'powerful' thing moved the crate, while Ysolde moves deeper into the fog toward the sound of dragging timber.",
+  "Kind": "E"
+ },
+ {
+  "Card": 75,
+  "Place": "Cliff Foot",
+  "Line": "We dig in the shingle at the foot of the cliff for buried treasure.",
+  "Kind": "S"
+ },
+ {
+  "Card": 77,
+  "Place": "The Fish Market",
+  "Line": "Ysolde and Fenn shake off the vertigo and attempt to reach the frantic gondolier before the vortex pulls more crates into the depths.",
+  "Kind": "F"
+ },
+ {
+  "Card": 78,
+  "Place": "Saint Orla's Steps",
+  "Line": "Fenn inspects the empty bell frame for marks or clues.",
+  "Kind": "S"
+ },
+ {
+  "Card": 79,
+  "Place": "Saint Orla's Steps",
+  "Line": "Fenn tries to cut them off by an alley.",
+  "Kind": "L"
+ },
+ {
+  "Card": 80,
+  "Place": "Cliff Foot",
+  "Line": "If anyone is there, Bram greets them openly and asks their business.",
+  "Kind": "T"
+ }
+]

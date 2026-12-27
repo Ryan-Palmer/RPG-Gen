@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 6,
+    "Run": "20261224-155618-433-new-s1",
+    "Scenario": "compass-trouble",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Mira asks Olaf where a person can get a hot meal and a drink round here"
+  ]
+}

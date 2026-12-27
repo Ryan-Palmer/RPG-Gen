@@ -46,6 +46,7 @@ made, so nothing is told or counted as news. The kit follows as `ItemCreated` an
 Core refuses anyone unless all of these hold:
 
 - Anyone who can talk, asked by the party (§11). A won roll or a glad yes is what brings them in, never the player's word.
+  An animal joins too, as its stat block, by Animal Handling or food (#319, `animals.md`).
 - Not the owner of the front of an act that has not ended. The villain does not join.
 - Here, alive, able to act, not hidden. Someone Hostile can be won over; joining makes them Friendly.
 - No fight is on, and there is room.

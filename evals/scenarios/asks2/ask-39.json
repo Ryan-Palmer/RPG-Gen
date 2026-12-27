@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 5,
+    "Run": "20261223-172227-325-dev-new",
+    "Scenario": "compass-shore",
+    "Seed": 2
+  },
+  "opening": "compass",
+  "script": [
+    "I call after Silas and ask him where we could buy some good rope and climbing spikes before we try those steps."
+  ]
+}

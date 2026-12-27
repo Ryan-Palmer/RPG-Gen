@@ -1,0 +1,40 @@
+runs read 333, not readable 27; turn pages 61045 (repeats counted); new things 7573, no repeats
+
+The heroes came to a place made on this page: 488 things on 434 pages
+    173  op says here -> stored with them
+    119  op says the place they left -> stored the place they left
+     54  op says another place -> stored another place
+     47  op says a person -> stored 
+     42  op says here, made before the move -> stored the place they left
+     19  op says a person, made before the move -> stored 
+     16  op says the place they left, made before the move -> stored the place they left
+      7  op says another place, made before the move -> stored another place
+      6  op says a container -> stored 
+      4  op says a container, made before the move -> stored 
+      1  op says here, made before the move -> stored another place
+
+The heroes moved to a known place: 148 things on 140 pages
+     29  op says here, made before the move -> stored the place they left
+     27  op says the place they are at -> stored with them
+     21  op says a person, made before the move -> stored 
+     16  op says here -> stored with them
+     15  op says the place they left, made before the move -> stored the place they left
+     15  op says the place they are at, made before the move -> stored with them
+      6  op says a person -> stored 
+      5  op says another place -> stored another place
+      4  op says the place they left -> stored the place they left
+      4  op says here, made before the move -> stored another place
+      3  op says another place, made before the move -> stored another place
+      3  op says a container -> stored 
+
+The heroes did not move: 6937 things on 6049 pages
+   3284  op says here -> stored with them
+   1951  op says a person -> stored 
+   1146  op says the place they are at -> stored with them
+    299  op says a container -> stored 
+    225  op says another place -> stored another place
+     20  op says the place they are at, made before the move -> stored with them
+      5  op says here, made before the move -> stored another place
+      4  op says here, made before the move -> stored with them
+      2  op says here -> stored another place
+      1  op says a container, made before the move -> stored 

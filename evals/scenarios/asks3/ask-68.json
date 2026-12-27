@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 1,
+    "Run": "20261225-050057-426c-start",
+    "Scenario": "compass-trouble",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "where did barnaby run off to? I ask the enforcer, does he have a hideout in them woods or what"
+  ]
+}

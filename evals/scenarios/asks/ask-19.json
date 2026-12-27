@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261224-170747-433-open-s12",
+    "Scenario": "bell-night",
+    "Seed": 12
+  },
+  "opening": "bell",
+  "script": [
+    "\"Pietro, sorry to bother you. Where do folk go for a drink and the day's news around here?\""
+  ]
+}

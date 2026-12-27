@@ -22,7 +22,7 @@ let private unread (source: string) =
               literal.Value ]
 
 /// The words of a recorded chat request, one string per message.
-let private messages (request: string) =
+let messages (request: string) =
     use body = JsonDocument.Parse request
 
     match body.RootElement.TryGetProperty "messages" with

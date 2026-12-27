@@ -1,0 +1,24 @@
+21 | Wren offers to sign the midwife's register as a witness and asks where the baby is now. | person | an unfair muddle that we might help with | yes | - | no
+16 | Bram tells the keeper that we will feed the fire, and asks him the way up to the roof. | person | eleven boats are in danger and he needs hands now | yes | - | no
+14 | Fenn lies flat on the steps and reaches into the water for his satchel. | other | his books are sinking and that comes first | yes | - | no
+24 | We go with the keeper at once and carry wood up to the fire. | person | boats are out in the dark and need the light | yes | - | no
+18 | We keep still and watch the water to see what is splashing towards the steps. | other | this may be the boat we are waiting for | yes | - | no
+7 | Mira calls up to Bram to hold the rope tight, and climbs on towards the cave. | other | she is stuck on a cliff and wants to reach the cave | no | a narrow lip halfway up a sea cliff, where nobody strolls up to chat, and no valley | no
+15 | Mira says that we will walk over with her, and asks what he shouts back. | person | a charming errand and I want to see them meet | yes | - | no
+12 | Ysolde asks the eel catcher what price was left and whether he kept any of the coins. | person | a small mystery, and the coins may be a clue | yes | - | no
+8 | We go to the man on the jetty and ask him what he is pleading for. | other | his cries for help were there first | yes | - | no
+17 | Fenn runs after the urchin and asks about the lady in grey. | other | it fits the hooded stranger we are following | yes | - | no
+2 | Pip asks the thin man what he was in for, and why he would go back at all. | person | an odd choice and I want to hear his reason | no | there is no crossroads at a ruined mountain gate | no
+6 | Fenn says that he can argue with any priest, and asks which one blessed the boat. | person | it is funny and suits Fenn | yes | - | no
+5 | Pip scratches the old man's nose while Hilde puts her shoulder to the slab. | person | funny, quick to do, and they need help | yes | - | no
+19 | Hilde asks the guide which slope it is, and offers to check the hut with Pip. | person | shepherds may be in danger and there is a clear job | yes | - | yes "They were alone in the gloom"
+23 | Bram holds his ground with the dagger up and waits for the thing to come into view. | other | something big is about to attack us | no | no road in a tangled thicket, and a monster is coming at us | no
+3 | Hilde asks the guide to show us the slope and the shepherds' hut. | person | lives may depend on it and the gate can wait | yes | - | no
+9 | Ysolde asks the cook what else the wedding guests ate and drank before they fell ill. | person | a possible poisoning to look into | yes | - | no
+10 | Fenn promises to swear that the roof leaked, and asks what went wrong at the third child's house. | person | he is likeable and it costs nothing | yes | - | no
+20 | Ysolde finds Fenn in the dark water and drags him up to the surface. | other | they are drowning | no | the heroes are deep under water, so nobody can stand there with a pie | no
+4 | Pip asks the mayor where they mean to hide the board, and offers a dark stairway. | person | it is a funny scene and we have a good hiding place | yes | - | no
+1 | Fenn cuts the wax seal with a knife and opens the canister. | other | we stole it and want to know what is inside | yes | - | no
+13 | Mira tells the hermit that a visit is not wrong at all, and asks what he knows about the iron ring. | person | he is sweet and may know this cave | no | a narrow cliff shelf over the sea in a storm, with no valley to look across | yes "leaving them alone on the narrow shelf"
+11 | We light the torches and go down the stairs. | on | the pulsing light below interests me more | yes | - | no
+22 | Ysolde tells Master Corvus to put down the club and asks who is lying behind the counter. | other | somebody is hurt and he is frightened and armed | yes | - | no

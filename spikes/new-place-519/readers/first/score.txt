@@ -1,0 +1,10 @@
+agree on 103 of 108
+A new place, 'here' before the move (15): new 9, old 3, held 1, unclear 1, they differ 1
+B new place, the old place by its id (30): new 23, held 5, unclear 1, they differ 1
+C new place, a third place by its id (20): new 14, held 3, unclear 1, they differ 1, old 1
+D known place, 'here' before the move (15): old 6, new 3, held 3, they differ 2, other 1
+E known place, the old place by its id (10): new 4, old 4, other 1, held 1
+G new place, 'here' after the move (stored with them) (12): new 9, held 2, unclear 1
+H known place by its own id (stored with them) (6): new 5, unclear 1
+
+Not simply with them:

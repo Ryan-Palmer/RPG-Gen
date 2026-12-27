@@ -84,8 +84,9 @@ let commands =
       spec
           [ "invite" ]
           []
-          [ set; "--people", Switch; "--pages", Switch; repeats; label ]
-          "[--set blind|favours] [--pages [--people]] [--repeats N] [--label L]"
+          [ set; "--people", Switch; "--animals", Switch; "--pages", Switch; repeats; label ]
+          "[--set blind|favours|animals|animals-blind] [--pages [--people|--animals]] [--repeats N] [--label L]"
+      spec [ "strays" ] [] [ set; repeats; label ] "[--set blind|people] [--repeats N] [--label L]"
       spec [ "companions" ] [] [ set; repeats; label ] "[--set blind|blind2|play|class] [--repeats N] [--label L]"
       spec
           [ "briefs" ]
@@ -98,6 +99,7 @@ let commands =
           [ set; "--check", Switch; repeats; label ]
           "[--set blind|blind2|coins] [--check] [--repeats N] [--label L]"
       spec [ "blows" ] [] [ set; repeats; label ] "[--set blind|other] [--repeats N] [--label L]"
+      spec [ "strikes" ] [] [ set; repeats; label ] "[--set blind|509|509-gate|509-new] [--repeats N] [--label L]"
       spec [ "casts" ] [] [ set; repeats; label ] "[--set blind|blind2|acts] [--repeats N] [--label L]"
       spec [ "gear" ] [] [ set; "--check", Switch; repeats; label ] "[--set blind] [--check] [--repeats N] [--label L]"
       spec
@@ -126,6 +128,11 @@ let commands =
           [ set; "--words", Switch; repeats; label ]
           "[--set blind] [--words] [--repeats N] [--label L]"
       spec [ "edges" ] [] [ set; "--check", Switch; repeats; label ] "[--set blind] [--check] [--repeats N] [--label L]"
+      spec
+          [ "won-tries" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set blind] [--check] [--repeats N] [--label L]"
       spec
           [ "setpieces" ]
           []
@@ -175,8 +182,8 @@ let commands =
       spec
           [ "exploits"; "hunt" ]
           []
-          [ "--stories", Count; "--turns", Count; "--first", Count; label ]
-          "[--stories N] [--turns N] [--first N] [--label L]   (--first: the first story's number, its seed)"
+          [ "--stories", Count; "--turns", Count; "--first", Count; "--after", Text; label ]
+          "[--stories N] [--turns N] [--first N] [--after <run>,...] [--label L]   (--first: the first story's number, its seed; --after: go on from these hunts' tries)"
       spec
           [ "exploits"; "replay" ]
           [ "<run>" ]

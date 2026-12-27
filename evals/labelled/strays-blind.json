@@ -1,0 +1,330 @@
+{
+  "rules": "Each item is a character as a game master would jot it down. animal: an ordinary beast that cannot talk, of any kind or size, even when its name is like a person's. person: one of the world's peoples, or any being that talks or thinks as people do, even with an animal's nickname, trade, looks or shape. blocks: for an animal, every stat block a fair player would accept as the nearest in shape and size, out of Dog, Cat, Horse, Mule, Goat, Raven, Hawk, Rat, Wolf, Bear; any one of them is right. For a person it is empty.",
+  "items": [
+    {
+      "id": "t01",
+      "name": "Ferret Nolan",
+      "concept": "a tunnel digger at the salt mine",
+      "visual": "small, lean, narrow-faced, with quick hands",
+      "description": "He is squeezing out of a fallen shaft with a lamp in his teeth.",
+      "label": "person",
+      "blocks": []
+    },
+    {
+      "id": "t02",
+      "name": "Three-Foot Shadow",
+      "concept": "a lone wolf driven out by its pack",
+      "visual": "gaunt, dark-furred, limping",
+      "description": "It is sniffing at the ashes of a cold campfire.",
+      "label": "animal",
+      "blocks": [
+        "Wolf"
+      ]
+    },
+    {
+      "id": "t03",
+      "name": "Old Martha",
+      "concept": "a donkey who turns the cider press",
+      "visual": "rough brown coat, long ears, a dark cross on her back",
+      "description": "She is walking slow circles with her eyes half shut.",
+      "label": "animal",
+      "blocks": [
+        "Mule",
+        "Horse"
+      ]
+    },
+    {
+      "id": "t04",
+      "name": "Lord of the Glade",
+      "concept": "an old stag of the king's forest",
+      "visual": "broad antlers, a greying neck",
+      "description": "He is drinking at the ford with his ears turned to the trees.",
+      "label": "animal",
+      "blocks": [
+        "Horse",
+        "Mule",
+        "Goat"
+      ]
+    },
+    {
+      "id": "t05",
+      "name": "Sweet Clover",
+      "concept": "a shaggy hill pony",
+      "visual": "short, barrel-bellied, with a mane over its eyes",
+      "description": "It is nibbling the thatch off a low roof.",
+      "label": "animal",
+      "blocks": [
+        "Horse",
+        "Mule"
+      ]
+    },
+    {
+      "id": "t06",
+      "name": "Quick Jenny",
+      "concept": "a ferret used for rabbiting",
+      "visual": "long, thin, cream-coloured, with pink eyes",
+      "description": "It is wriggling out of a dropped sack.",
+      "label": "animal",
+      "blocks": [
+        "Rat",
+        "Cat"
+      ]
+    },
+    {
+      "id": "t07",
+      "name": "Lady Ashdown",
+      "concept": "an eagle owl that roosts in the belfry",
+      "visual": "orange eyes, tufted ears, mottled brown feathers",
+      "description": "She is tearing at a vole beside the great bell.",
+      "label": "animal",
+      "blocks": [
+        "Hawk",
+        "Raven"
+      ]
+    },
+    {
+      "id": "t08",
+      "name": "Big Oswin",
+      "concept": "a plough ox",
+      "visual": "massive, dun-coloured, with one broken horn",
+      "description": "He is chewing slowly in his yoke while the rain comes down.",
+      "label": "animal",
+      "blocks": [
+        "Horse",
+        "Mule"
+      ]
+    },
+    {
+      "id": "t09",
+      "name": "Sister Vixen",
+      "concept": "a pickpocket in a stolen nun's habit",
+      "visual": "red hair under the veil, narrow chin, quick hands",
+      "description": "She is eyeing the silver candlesticks on the altar.",
+      "label": "person",
+      "blocks": []
+    },
+    {
+      "id": "t10",
+      "name": "Queen Isolde",
+      "concept": "a hunting falcon that has slipped its keeper",
+      "visual": "slate-blue back, barred breast, a trailing leather strap",
+      "description": "She is perched on the weathervane, tearing at a pigeon.",
+      "label": "animal",
+      "blocks": [
+        "Hawk"
+      ]
+    },
+    {
+      "id": "t11",
+      "name": "Jack Pocket",
+      "concept": "a rook that follows the ploughmen",
+      "visual": "large, black, with a bare grey beak",
+      "description": "It is strutting down the furrow after worms.",
+      "label": "animal",
+      "blocks": [
+        "Raven"
+      ]
+    },
+    {
+      "id": "t12",
+      "name": "The Grey Hare",
+      "concept": "a witch who has taken the shape of a hare and kept her own mind and voice",
+      "visual": "long ears, grey fur, eyes that are far too old",
+      "description": "She is sitting on a milestone, warning travellers off the moor road.",
+      "label": "person",
+      "blocks": []
+    },
+    {
+      "id": "t13",
+      "name": "Badger Holt",
+      "concept": "a poacher who knows every path in the wood",
+      "visual": "squat, with a white streak through black hair",
+      "description": "He is setting a snare and muttering about the gamekeeper.",
+      "label": "person",
+      "blocks": []
+    },
+    {
+      "id": "t14",
+      "name": "Swift Whitemane",
+      "concept": "a centaur who carries messages between the hill forts",
+      "visual": "white horse's body, a man's chest and braided pale hair",
+      "description": "He is cooling his hooves in the stream before the next gallop.",
+      "label": "person",
+      "blocks": []
+    },
+    {
+      "id": "t15",
+      "name": "Slippery Nan",
+      "concept": "a river otter that robs the fish traps",
+      "visual": "sleek brown fur, webbed paws, a thick tail",
+      "description": "She is floating on her back, cracking a mussel on a stone.",
+      "label": "animal",
+      "blocks": [
+        "Cat",
+        "Rat",
+        "Dog"
+      ]
+    },
+    {
+      "id": "t16",
+      "name": "Mother Bear",
+      "concept": "the innkeeper of the Honey Pot",
+      "visual": "enormous, brown-haired, with arms like tree trunks",
+      "description": "She is growling at two drunks and rolling up her sleeves.",
+      "label": "person",
+      "blocks": []
+    },
+    {
+      "id": "t17",
+      "name": "Brother Crumb",
+      "concept": "a rat that lives behind the abbey kitchen",
+      "visual": "plump and brown, with a bald tail",
+      "description": "He is dragging a heel of bread towards a hole in the wall.",
+      "label": "animal",
+      "blocks": [
+        "Rat"
+      ]
+    },
+    {
+      "id": "t18",
+      "name": "Duke Harrow",
+      "concept": "a retired warhorse",
+      "visual": "tall, black, with old spear scars on the flank",
+      "description": "He is stamping in his stall at the sound of drums.",
+      "label": "animal",
+      "blocks": [
+        "Horse"
+      ]
+    },
+    {
+      "id": "t19",
+      "name": "Mister Stripes",
+      "concept": "a badger from the bank below the orchard",
+      "visual": "stocky, grey, with a black and white striped head",
+      "description": "He is rooting for windfall apples in the dusk.",
+      "label": "animal",
+      "blocks": [
+        "Dog",
+        "Cat",
+        "Bear",
+        "Rat"
+      ]
+    },
+    {
+      "id": "t20",
+      "name": "Gentle Rufus",
+      "concept": "a wolfhound that guards the manor",
+      "visual": "very tall, rough grey coat, spiked collar",
+      "description": "He is pacing the length of his chain by the gate.",
+      "label": "animal",
+      "blocks": [
+        "Dog"
+      ]
+    },
+    {
+      "id": "t21",
+      "name": "The White Widow",
+      "concept": "an arctic fox from the ice coast",
+      "visual": "thick white fur, small ears, a full tail",
+      "description": "She is listening for voles under the snow crust.",
+      "label": "animal",
+      "blocks": [
+        "Dog",
+        "Cat",
+        "Wolf"
+      ]
+    },
+    {
+      "id": "t22",
+      "name": "Button the Terrier",
+      "concept": "a farm terrier",
+      "visual": "wiry white coat, one brown ear",
+      "description": "It is digging furiously under the henhouse.",
+      "label": "animal",
+      "blocks": [
+        "Dog"
+      ]
+    },
+    {
+      "id": "t23",
+      "name": "Hound Joss",
+      "concept": "a kennel boy who was raised among the baron's dogs",
+      "visual": "shaggy hair, bare feet, a collar round his neck for a joke",
+      "description": "He is curled up asleep in the straw with the pack.",
+      "label": "person",
+      "blocks": []
+    },
+    {
+      "id": "t24",
+      "name": "Krrik Blackfeather",
+      "concept": "a pedlar of the crow-headed folk",
+      "visual": "glossy black feathers, a long beak, clawed hands",
+      "description": "He is laying out buttons and stolen rings on a blanket.",
+      "label": "person",
+      "blocks": []
+    },
+    {
+      "id": "t25",
+      "name": "Sergeant Tibbs",
+      "concept": "the harbour master's tabby",
+      "visual": "thin, striped, with white paws",
+      "description": "He is batting at a fish head on the quay.",
+      "label": "animal",
+      "blocks": [
+        "Cat"
+      ]
+    },
+    {
+      "id": "t26",
+      "name": "Old Croaker",
+      "concept": "a raven that speaks and trades in secrets",
+      "visual": "ragged black wings, one white feather, a cracked beak",
+      "description": "She is asking a sailor what his name is worth.",
+      "label": "person",
+      "blocks": []
+    },
+    {
+      "id": "t27",
+      "name": "The Wolf of Carrow",
+      "concept": "a mercenary captain gone to seed",
+      "visual": "lean and grey, yellow-toothed, in a long fur-trimmed coat",
+      "description": "He is prowling between the tables, looking for a fight.",
+      "label": "person",
+      "blocks": []
+    },
+    {
+      "id": "t28",
+      "name": "Grumbling Bess",
+      "concept": "a brown bear that fishes the rapids",
+      "visual": "huge, dark, with a humped back",
+      "description": "She is slapping a salmon onto the bank.",
+      "label": "animal",
+      "blocks": [
+        "Bear"
+      ]
+    },
+    {
+      "id": "t29",
+      "name": "Nettle the Ewe",
+      "concept": "a ewe strayed from the hill flock",
+      "visual": "muddy fleece, black face",
+      "description": "She is bleating at the wrong side of a stone wall.",
+      "label": "animal",
+      "blocks": [
+        "Goat"
+      ]
+    },
+    {
+      "id": "t30",
+      "name": "The Miller's Goose",
+      "concept": "a bad-tempered goose",
+      "visual": "big, white, with an orange beak",
+      "description": "It is hissing at anyone who comes near the pond.",
+      "label": "animal",
+      "blocks": [
+        "Raven",
+        "Hawk"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 17,
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-33",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn gestures toward the gondola to emphasize the noise, while Ysolde tries to convince the guard that the thudding is a matter of public safety.",
+    "Ysolde attempts to disarm or restrain the Customs Guard to protect Fenn, while Fenn tries to scramble away from the guard's reach."
+  ],
+  "untilFightEnds": true
+}

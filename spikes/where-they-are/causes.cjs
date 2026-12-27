@@ -1,0 +1,8 @@
+// How each spell of wrong pages began, by page number, and what the page's answer asked. node causes.cjs <reads folder> <state.json> <run>...  (runs in the order of pages.fsx)
+const fs=require('fs'),cp=require('child_process');const [d,sj,...runs]=process.argv.slice(2);
+const out=cp.execFileSync('node',[__dirname+'/score.cjs',d,sj,'list'],{encoding:'utf8'});
+const wrong=new Set(out.split('\nWRONG\n')[1].trim().split('\n').map(l=>l.split(' |')[0])),differ=new Set(out.split('\nOPEN\n')[1].split('\nWRONG')[0].trim().split('\n').map(l=>l.split(' ')[0]));
+let i=0;const P={};for(const r of runs){const S=new Map();for(const l of fs.readFileSync('I:/Repos/RPGGen/evals/runs/'+r+'/pages.jsonl','utf8').split('\n').filter(x=>x.trim())){const q=JSON.parse(l),k=q.Scenario+'/'+q.Seed;if(!S.has(k))S.set(k,[]);S.get(k).push(q.Page)}for(const p of S.values())P['S'+String(++i).padStart(2,'0')]=p.sort((a,b)=>a.Number-b.Number)}
+const bands=[[1,4],[5,8],[9,12],[13,16],[17,20],[21,24]];for(const [a,b] of bands){let n=0,w=0;for(const s in P)for(let x=a;x<=b;x++){const k=s+'/'+x;if(differ.has(k))continue;n++;if(wrong.has(k))w++}console.log(`pages ${a}-${b}: wrong ${w} of ${n}`)}
+const short=o=>{const k=Object.keys(o)[0]??o;const v=o[k];return ['MoveParty','CreateLocation','MoveCharacter'].includes(k)?k+JSON.stringify(v).slice(0,170):null};
+for(const s in P)for(const p of P[s]){const k=s+'/'+p.Number;if(wrong.has(k)&&!wrong.has(s+'/'+(p.Number-1))){console.log('\n'+k,'\n PLAYER:',p.Input.slice(0,260),'\n OPS:',(p.Requested||[]).map(short).filter(Boolean).join(' ; ')||'-','\n REFUSED:',JSON.stringify(p.Rejected).slice(0,260),'\n BEAT:',(p.Beat||'').slice(0,420),'\n SHOT:',JSON.stringify(p.Shot).slice(0,260),'\n ASKED:',Object.keys(p.Timings||{}).join(','))}}

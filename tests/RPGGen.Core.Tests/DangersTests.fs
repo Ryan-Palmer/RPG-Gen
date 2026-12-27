@@ -83,6 +83,12 @@ let tests =
               let now = Evolve.ofPages unanswered
               Expect.isTrue (Dangers.strikes unanswered now []) "the page being written ends with the attack"
 
+              Expect.isTrue
+                  ((PartyMove.press warned (Evolve.ofPages warned) [] cave).IsSome)
+                  "the button leads away from a warning (#435)"
+
+              Expect.isFalse ((PartyMove.press unanswered now [] cave).IsSome) "and not from the attack"
+
               let began, _ = Combat.ambush 7UL 3 now (Dangers.attack now [])
 
               match began with
@@ -170,6 +176,8 @@ let tests =
                               if one.Kind = PlayerCharacter then { one with Class = Some "wizard" } else one) }
 
               Expect.isFalse (Dangers.suits casters (Some "skeleton")) "no skeleton against casters alone"
+              let withDog = fst (apply casters [ JoinParty(CharacterId "old-tam", "mastiff") ])
+              Expect.isFalse (Dangers.suits withDog (Some "skeleton")) "their dog is no fighter (#319)"
               Expect.isTrue (Dangers.suits casters (Some "wolf")) "a wolf is fair"
               Expect.isTrue (Dangers.suits world (Some "skeleton")) "with a fighter there it is fair too"
           }

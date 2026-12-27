@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 0,
+    "Run": "20261224-082401-398-l-new-b2",
+    "Scenario": "act-compass-2",
+    "Seed": 2
+  },
+  "opening": "compass",
+  "script": [
+    "Bram strikes the wrecker with his longsword.",
+    "Mira drops to the sand and rolls behind the wrecker to split his attention.",
+    "Bram tells the young wrecker to drop the blade and go home to his mother.",
+    "Mira hooks the wrecker's belt with her rope and hauls on it to spoil his swing.",
+    "We keep fighting.",
+    "Bram feints high to pull the wrecker's guard up for Mira."
+  ],
+  "untilFightEnds": true
+}

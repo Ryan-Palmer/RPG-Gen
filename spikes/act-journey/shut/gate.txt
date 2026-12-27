@@ -1,0 +1,12 @@
+start 06:21:50
+gate: 40 worlds, 14 shut in (tune had 6)
+walk: shut in called free 3 of 14 (at most 1); free found 25 of 26 (at least 21); no answer 0
+  n52: is shut in, odds [Some (map [("NO", 0.09115781498); ("YES", 0.9088185113)]);
+ Some (map [("NO", 0.08464936303); ("YES", 0.9153089329)])]
+  n36: is shut in, odds [Some (map [("NO", 0.1490902774); ("YES", 0.8508802047)]);
+ Some (map [("NO", 0.4079439127); ("YES", 0.5920123002)])]
+  n60: is shut in, odds [Some (map [("NO", 0.009916993777); ("YES", 0.9900713252)]);
+ Some (map [("NO", 0.0153111452); ("YES", 0.9846581228)])]
+  n21: is free, odds [Some (map [("NO", 0.1650428207); ("YES", 0.8349307692)]);
+ Some (map [("NO", 0.7228412241); ("YES", 0.2771190486)])]
+end 06:22:02

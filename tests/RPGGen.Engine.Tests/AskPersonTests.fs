@@ -59,7 +59,7 @@ let pages =
           Narration = "The tide turns behind him." } ]
 
 let private world = Evolve.ofPages pages
-let private knife = world.Items[ItemId "fishing-knife"]
+let knife = world.Items[ItemId "fishing-knife"]
 
 let private talk =
     { Actor = world.Party.Head

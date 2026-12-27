@@ -80,13 +80,15 @@ let partyRetarget (world: World) (combat: Combat) =
 
 // ---------- who the player's words leave out (#297, docs/design/unclear-action.md) ----------
 
-/// The party members who can act this round and have none of `orders`, in the party's order. An order code refused is
+/// The heroes who can act this round and have none of `orders`, in the party's order (an animal needs none, #319). An order code refused is
 /// still one the player gave.
 let leftOut (world: World) (combat: Combat) (orders: PlannedAction list) =
     let able = actors world combat PartySide
     let ordered = orders |> List.map _.Actor
 
-    world.Party |> List.filter (fun id -> List.contains id able && not (List.contains id ordered))
+    World.heroes world
+    |> List.map _.Id
+    |> List.filter (fun id -> List.contains id able && not (List.contains id ordered))
 
 /// The same for a command's orders: `/flee` and `/yield` are written once and are the whole party's.
 let leftOutByCommand (world: World) (combat: Combat) (orders: PlannedAction list) =
@@ -166,7 +168,8 @@ let fleeing (world: World) (combat: Combat) (orders: PlannedAction list) =
 /// A party member repeats last round's attack
 /// (same target and weapon) if that target still stands, else Dodges (D1, Ryan's call); when the party leaves,
 /// they go too (#397: it leaves together). A smite is repeated as a plain blow, since nobody asked for another slot
-/// (#423); True Strike costs nothing and is repeated as it was. So is an attack cantrip at one foe (`freeAttackAt`). A
+/// (#423); True Strike costs nothing and is repeated as it was. So is an attack cantrip at one foe (`freeAttackAt`). An
+/// animal yields with the heroes, and goes for a standing foe instead of the Dodge (#319: nobody need order the dog). A
 /// foe attacks a standing
 /// party member with its first line, spread across the party (`spreadTarget`, counting the foes' given orders
 /// too), else Dodges. Those who cannot act get
@@ -226,13 +229,22 @@ let defaultsToward
                 | None -> assigned, picks)
             (given, Map.empty)
 
+    let yielding =
+        orders
+        |> List.tryFind (fun order -> not (isFoe order.Actor) && order.Kind.IsYield)
+        |> Option.map _.Kind
+
     let defaults =
         needing
         |> List.map (fun combatant ->
+            let isAnimal = World.isAnimal world.Characters[combatant.Id]
+
             let act =
                 (match combatant.Side with
                  | PartySide when toward.IsSome ->
                      toward |> Option.map (fun toward -> $"{name combatant.Id} leaves with the others", Flee toward)
+                 | PartySide when isAnimal && yielding.IsSome ->
+                     yielding |> Option.map (fun kind -> $"{name combatant.Id} goes with the party", kind)
                  | PartySide ->
                      lastRound
                      |> List.tryPick (fun action ->
@@ -247,6 +259,13 @@ let defaultsToward
                      |> Option.map (fun (target, action) ->
                          let weapon, kind = again action
                          $"{name combatant.Id} keeps attacking {name target}{weapon}", kind)
+                     |> Option.orElseWith (fun () ->
+                         if isAnimal then
+                             partyRetarget world combat
+                             |> Option.map (fun target ->
+                                 $"{name combatant.Id} goes for {name target}", Attack(target, None))
+                         else
+                             None)
                  | FoeSide ->
                      foeTargets.TryFind combatant.Id
                      |> Option.map (fun target -> $"{name combatant.Id} attacks {name target}", Attack(target, None)))

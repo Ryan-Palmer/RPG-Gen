@@ -24,9 +24,8 @@ let asked (world: World) (op: Op) : NewItem option =
         Some spec
     | _ -> None
 
-/// The members who can be handed something.
-let members (world: World) : Character list =
-    world.Party |> List.choose world.Characters.TryFind |> List.filter (fun hero -> hero.Life <> Dead)
+/// The members who can be handed something: the living heroes, since an animal takes nothing from anybody (#319).
+let members (world: World) : Character list = World.heroes world |> List.filter (fun hero -> hero.Life <> Dead)
 
 /// The question's answers.
 let holders (world: World) : Holder list =

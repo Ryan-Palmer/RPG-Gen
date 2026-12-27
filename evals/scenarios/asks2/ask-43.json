@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261224-045457-406-dev-new-s2",
+    "Scenario": "bell-night",
+    "Seed": 2
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde calls out to the Bell-Ringer, \"Friend, that singing under the stones, is there a way down to it?\""
+  ]
+}

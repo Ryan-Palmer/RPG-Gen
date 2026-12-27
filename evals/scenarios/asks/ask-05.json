@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 7,
+    "Run": "20261224-101204-297-combat-clear-2",
+    "Scenario": "compass-wolves",
+    "Seed": 2
+  },
+  "opening": "compass",
+  "script": [
+    "Mira calls out to the Saltmarsh Guild folk: \"My friend is hurt! Who tends the sick around here?\""
+  ]
+}

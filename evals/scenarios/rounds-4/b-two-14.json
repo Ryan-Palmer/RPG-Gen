@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261225-075710-492-gate-head",
+    "Scenario": "guard-15",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn dives behind a stack of crates to seek cover, while Ysolde directs her growing holy light toward the Enforcer to blind him.",
+    "Ysolde tries to push the enforcer back to create distance, while Fenn scrambles to his feet to launch a spell or a strike at the attacker's flank.",
+    "Ysolde tries to pin the enforcer against the stone steps while Fenn attempts to cauterize his wound or create distance."
+  ],
+  "untilFightEnds": true
+}

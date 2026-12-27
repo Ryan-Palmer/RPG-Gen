@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 1,
+    "Run": "20261224-165317-433-open-s8",
+    "Scenario": "compass-trouble",
+    "Seed": 8
+  },
+  "opening": "compass",
+  "script": [
+    "Mira helps Old Gally with his crate and asks him quietly what went on in those pine woods before we got here."
+  ]
+}

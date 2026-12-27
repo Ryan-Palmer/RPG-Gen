@@ -1,6 +1,6 @@
 /// Companions (#224, docs/design/companions.md): people who join the party and leave it. A companion is a
 /// full member (`Kind` PlayerCharacter, in `World.Party`), so every rule for a player character holds for them too;
-/// `Character.Joined` alone says that they may leave.
+/// `Character.Joined` alone says that they may leave. An animal (#319, docs/design/animals.md) joins as its stat block.
 module RPGGen.Core.Companions
 
 open FsToolkit.ErrorHandling
@@ -36,7 +36,7 @@ let askProblems (world: World) (person: Character) : string list =
           $"{person.Name} is not here and able to join"
       if person.Tags.Contains "hidden" then
           $"{person.Name} is hidden"
-      if not (Asked.canTalk person) then
+      if not (Asked.canTalk person || World.isAnimal person) then
           $"{person.Name} cannot be asked"
       if (living world).Length >= maxLiving then
           $"the party is full ({maxLiving})" ]
@@ -55,7 +55,7 @@ let leaveProblems (world: World) (person: Character) : string list =
           "nobody leaves the party during a fight"
       if person.Life <> Alive then
           $"{person.Name} is down or dead, and stays with the party"
-      if not (living world |> List.exists (fun member' -> member'.Id <> person.Id && Sheet.canAct member')) then
+      if not (World.heroes world |> List.exists (fun hero -> hero.Id <> person.Id && Sheet.canAct hero)) then
           "nobody else in the party can act" ]
 
 /// The companions who may leave now.
@@ -114,31 +114,92 @@ let private raisedTo (level: int) (world: World) (sheet: Character) =
 
         raised.Characters[sheet.Id]
 
+/// The animal's block: its own, or for a stray (a commoner until now) the one called for.
+let private animalBlock (key: string) (person: Character) =
+    if World.isAnimal person then person.StatBlock
+    elif person.Class.IsNone && World.animals.Contains key then Some key
+    else None
+    |> Option.bind Srd.tryStatBlock
+
+/// The animal's sheet: its block's, for good. It wears and wields nothing.
+let private animalSheet (block: Srd.StatBlock) (person: Character) =
+    let hp = Srd.average block.Hp
+
+    { person with
+        Concept = $"a {block.Name.ToLowerInvariant()} that joined the party"
+        Abilities = block.Abilities
+        SkillProficiencies = Set.ofList block.Skills
+        Expertise = Set.ofList block.Expertise
+        SaveProficiencies = Set.ofList block.Saves
+        Hp = { person.Hp with Max = hp }
+        HitDie = block.Hp.Sides
+        HitDice =
+            // One with its own block has spent what it has spent.
+            if World.isAnimal person then
+                person.HitDice
+            else
+                { person.HitDice with
+                    Current = block.Hp.Count
+                    Max = block.Hp.Count }
+        Attacks = block.Attacks
+        StatBlock = Some block.Key
+        // An animal of a story older than #311 has none.
+        Pronouns = person.Pronouns |> Option.orElse (Some Pronouns.It)
+        Equipped = Set.empty }
+
+/// What the party put in `bag`, at any depth, that is not in `brought`: a bag of the party's own goes whole.
+let rec private putInside (brought: Set<ItemId>) (world: World) (bag: ItemId) : ItemId list =
+    world.Items.Values
+    |> Seq.filter (fun item -> item.Holder = InContainer bag)
+    |> Seq.toList
+    |> List.collect (fun item -> if brought.Contains item.Id then putInside brought world item.Id else [ item.Id ])
+
 /// The person joins the party (§2): their finished sheet at the party's level, and their kit if they never had a class.
-/// What they promised the party stays owed: they pay it as they would have (PayPromise). `classKey` is read only for someone with no class yet.
-let join (world: World) (classKey: string) (person: Character) : Checked<Event list> =
+/// What they promised the party stays owed: they pay it as they would have (PayPromise). `key` is read only for someone
+/// with no class yet: the class they take up, or a stray's stat block.
+let join (world: World) (key: string) (person: Character) : Checked<Event list> =
     result {
         do!
             match joinProblems world person with
             | [] -> Ok()
             | problems -> Error problems
 
-        let! sheet, kit =
-            match person.Class with
-            | Some _ -> Ok(person, [])
-            | None ->
+        let atPartyLevel (sheet: Character) =
+            { raisedTo (Harm.partyLevel world) world sheet with
+                StatBlock = None
+                Attacks = [] }
+
+        let! raised, kit =
+            match person.Class, animalBlock key person with
+            | _, Some block ->
+                // The club a stray was made with as a commoner was never there. Anything else it was given, it carries.
+                let commoners id =
+                    match world.Items[id].Kind with
+                    | Weapon key
+                    | Armor key -> List.contains key Srd.commoner.Gear
+                    | _ -> false
+
+                Ok(
+                    animalSheet block person,
+                    [ for id in person.Equipped |> Set.filter commoners do
+                          for inside in putInside Set.empty world id do
+                              ItemTransferred(inside, HeldBy person.Id)
+
+                          TagSet(Item id, "destroyed") ]
+                )
+            | Some _, None -> Ok(atPartyLevel person, [])
+            | None, None ->
                 result {
-                    let! classData = Srd.tryClass classKey |> Result.requireSome [ $"unknown class '{classKey}'" ]
+                    let! classData = Srd.tryClass key |> Result.requireSome [ $"unknown class '{key}'" ]
 
                     let! made = classSheet world classData person
 
                     return!
                         match made with
-                        | CharacterCreated sheet :: kit -> Ok(sheet, kit)
+                        | CharacterCreated sheet :: kit -> Ok(atPartyLevel sheet, kit)
                         | _ -> Error [ $"no sheet for {person.Name}" ]
                 }
 
-        let raised = sheet |> raisedTo (Harm.partyLevel world) world
         // Joining heals nobody: the wounds they came with, but never down.
         let wounds = person.Hp.Max - person.Hp.Current
 
@@ -154,9 +215,14 @@ let join (world: World) (classKey: string) (person: Character) : Checked<Event l
                 Attitude = Friendly
                 Purse = person.Purse
                 Tags = person.Tags
-                StatBlock = None
-                Attacks = []
                 Joined = Some world.Clock }
+
+        // An animal has no purse: a hero takes the coin a stray was made with.
+        let kit =
+            match World.heroes world |> List.tryFind Sheet.canAct with
+            | Some hero when World.isAnimal joined && joined.Purse > 0 ->
+                kit @ [ GoldChanged(person.Id, -joined.Purse); GoldChanged(hero.Id, joined.Purse) ]
+            | _ -> kit
 
         let after = Evolve.fold world (CompanionJoined joined :: kit)
         let armorClass = Sheet.armorClass after after.Characters[person.Id]
@@ -188,12 +254,16 @@ let private attackLines (world: World) (person: Character) =
         | [] -> [ Sheet.attackWith world calm None ]
         | lines -> lines |> List.distinctBy _.Name
 
-/// What the party put in `bag`, at any depth, that is not in `brought`: a bag of the party's own goes whole.
-let rec private putInside (brought: Set<ItemId>) (world: World) (bag: ItemId) : ItemId list =
-    world.Items.Values
-    |> Seq.filter (fun item -> item.Holder = InContainer bag)
-    |> Seq.toList
-    |> List.collect (fun item -> if brought.Contains item.Id then putInside brought world item.Id else [ item.Id ])
+/// What the party gave an animal to carry, into the hands of a hero who stays: it goes off with what it came with.
+let private unloaded (world: World) (animal: Character) : Event list =
+    let brought = animal.Brought |> Option.defaultValue Set.empty
+
+    match World.heroes world |> List.tryFind (fun hero -> hero.Id <> animal.Id && Sheet.canAct hero) with
+    | None -> []
+    | Some hero ->
+        World.itemsHeldBy animal.Id world
+        |> List.collect (fun item -> if brought.Contains item.Id then putInside brought world item.Id else [ item.Id ])
+        |> List.map (fun id -> ItemTransferred(id, HeldBy hero.Id))
 
 /// What they brought and another of the party still has, back in their hands (§4). What was used up, sold, lost or left
 /// somewhere is not the party's to give back. Whoever wore or wielded it no longer does, and what the party put in a bag of
@@ -291,5 +361,9 @@ let leave (world: World) (attitude: Attitude) (person: Character) : Checked<Even
     | [] ->
         let back = takenBack world person
         let after = Evolve.fold world back
-        Ok(back @ [ CompanionLeft(person.Id, attitude, attackLines after after.Characters[person.Id]) ])
+
+        if World.isAnimal person then
+            Ok(back @ unloaded after person @ [ CompanionLeft(person.Id, attitude, person.Attacks) ])
+        else
+            Ok(back @ [ CompanionLeft(person.Id, attitude, attackLines after after.Characters[person.Id]) ])
     | problems -> Error problems

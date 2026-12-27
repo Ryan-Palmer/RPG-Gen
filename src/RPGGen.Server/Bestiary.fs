@@ -11,8 +11,9 @@ open RPGGen.Core
 /// Something the party saw happen to them, on a page.
 type PersonNote = { Page: int; Text: string }
 
-/// Someone here the party can talk to: they may be asked to join it (#224). `Barred`: why not now.
-type AskView = { Barred: string option }
+/// Someone here the party can talk to: they may be asked to join it (#224). `Barred`: why not now. `Animal`: known to be
+/// one, which is won over and not asked (#319).
+type AskView = { Barred: string option; Animal: bool }
 
 type PersonView =
     {
@@ -253,7 +254,9 @@ let private personView
       Ask =
         now.Characters.TryFind id
         |> Option.filter (Recruit.mayBeMeant now)
-        |> Option.map (fun person -> { Barred = Recruit.problems now person |> List.tryHead })
+        |> Option.map (fun person ->
+            { Barred = Recruit.problems now person |> List.tryHead
+              Animal = World.isAnimal person })
       Trades = Trade.shopOf now id |> Result.isOk }
 
 /// Everyone the party has met, in the order they were met.

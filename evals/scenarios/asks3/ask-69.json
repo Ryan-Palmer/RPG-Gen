@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 6,
+    "Run": "20261222-143317-287-talk-new",
+    "Scenario": "greyhollow-talk",
+    "Seed": 2
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde asks Gammer Wen where we can find clean water to fill our skins before we go down."
+  ]
+}

@@ -58,6 +58,18 @@ let threshold = 0.9
 /// SELL in every order, by at least the threshold. Missing odds are no answer.
 let isSale (odds: Map<string, float> option list) = Odds.allAtLeast threshold answers "SELL" odds
 
+/// Coin for an animal of the party's goes to a hero (#319): what a mule carried is sold, and the mule has no purse.
+let toHeroes (world: World) (ops: Op list) : Op list =
+    let isMule who = List.contains who world.Party && world.Characters.TryFind who |> Option.exists World.isAnimal
+
+    match World.heroes world |> List.tryFind Sheet.canAct with
+    | None -> ops
+    | Some hero ->
+        ops
+        |> List.map (function
+            | ChangeGold(who, cp) when cp > 0 && isMule who -> ChangeGold(hero.Id, cp)
+            | op -> op)
+
 /// The sale the right way round: the buyer pays the seller. Only for an answer `asked` found, whose two sums are the
 /// sale's.
 let turn (ops: Op list) : Op list =

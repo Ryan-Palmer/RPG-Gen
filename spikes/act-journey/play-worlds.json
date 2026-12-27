@@ -1,0 +1,147 @@
+[
+  {
+    "Id": "p1",
+    "Title": "The Salt Ledger",
+    "Genre": "Nautical mystery",
+    "Tone": "Wry and suspicious, with damp, slow-burning dread.",
+    "Magic": "Magic is bargained from the tide, and every spell leaves a crust of salt on the caster's skin.",
+    "Limits": "Nobody in this world ever returns from true death, and the sea never speaks in words.",
+    "StartName": "Cockle Stairs",
+    "StartDescription": "A steep harbour stair in the town of Ansty Quay, where the customs house leans over the mud. At low water the steps run down past mooring rings to a row of beached hulls.",
+    "Weather": "Thin drizzle and a flat grey sky",
+    "Hour": 17,
+    "Party": [
+      { "Name": "Ottoline Scurr", "Pronouns": "She", "Class": "rogue", "Concept": "A former tally clerk who was sacked for noticing that the same cargo was taxed twice and landed never." },
+      { "Name": "Fenwick Adair", "Pronouns": "He", "Class": "cleric", "Concept": "A harbour chaplain with a bad knee who buries sailors and has started counting more coffins than drownings." }
+    ],
+    "Premise": "Ships are being entered in the customs ledger as arrived, but nobody has seen them dock, and their crews' families are being paid to stay quiet.",
+    "MainQuest": "Find out what became of the crew of the Patient Heron."
+  },
+  {
+    "Id": "p2",
+    "Title": "goblin bakery",
+    "Genre": "Cosy comedy fantasy",
+    "Tone": "Silly, warm and low stakes.",
+    "Magic": "Small household charms work if you say please, and fail loudly if you don't.",
+    "Limits": "Nobody ever dies here and no animal is badly hurt.",
+    "StartName": "The Crooked Oven",
+    "StartDescription": "a tiny bakery with flour on everything and one very large, very temperamental oven.",
+    "Weather": "Sunny and breezy",
+    "Hour": 5,
+    "Party": [
+      { "Name": "Nubbin", "Pronouns": "They", "Class": "wizard", "Concept": "a goblin apprentice baker who knows exactly one and a half spells." }
+    ],
+    "Premise": null,
+    "MainQuest": null
+  },
+  {
+    "Id": "p3",
+    "Title": "Ash Over Harrowmere",
+    "Genre": "Grim dark fantasy",
+    "Tone": "Bleak, tense and unsparing, with rare moments of kindness.",
+    "Magic": "Magic is drawn from one's own remembered years, so each great working takes a memory the caster will not get back.",
+    "Limits": "There are no friendly gods who answer in person, and no prophecy ever comes true by itself.",
+    "StartName": "The Tithe Barn at Harrowmere",
+    "StartDescription": "A burned-out barn where the survivors of the village sleep in rows on scorched straw. Ash still drifts down from the hills where the fires are.",
+    "Weather": "Hot wind carrying ash",
+    "Hour": 3,
+    "Party": [
+      { "Name": "Sergeant Ilse Varrow", "Pronouns": "She", "Class": "fighter", "Concept": "A deserter from the margrave's levy who came home to find home on fire." },
+      { "Name": "Brother Osmund Teel", "Pronouns": "He", "Class": "paladin", "Concept": "A knight of a disbanded order who still keeps every one of its vows, out of spite as much as faith." },
+      { "Name": "Wren Cattermole", "Pronouns": "They", "Class": "ranger", "Concept": "A poacher who knows the hill paths and trusts nobody who owns land." },
+      { "Name": "Mother Agathe", "Pronouns": "She", "Class": "cleric", "Concept": "An old midwife who delivered half the dead and has not yet let herself cry." }
+    ],
+    "Premise": "The margrave's men are burning villages one by one along the river, and the next on the line is Coldwell, two days downstream, where the survivors' children were sent for safety.",
+    "MainQuest": "Get to Coldwell before the burners do and bring the children out."
+  },
+  {
+    "Id": "p4",
+    "Title": "The Lantern Year",
+    "Genre": "Fairytale",
+    "Tone": "Dreamy, gentle and a little strange.",
+    "Magic": "Magic answers to rhymes, gifts and good manners, and it always keeps its side of a promise.",
+    "Limits": "There are no guns or machines, and no one in this world can tell a lie after dusk.",
+    "StartName": "The Pear Orchard",
+    "StartDescription": "An old walled orchard where the pears glow faintly, and a wooden swing moves though nobody is on it.",
+    "Weather": "Still, warm evening with moths",
+    "Hour": 20,
+    "Party": [
+      { "Name": "Tamsin Quill", "Pronouns": "She", "Class": "ranger", "Concept": "A beekeeper's daughter who can tell what the bees are worried about." }
+    ],
+    "Premise": null,
+    "MainQuest": null
+  },
+  {
+    "Id": "p5",
+    "Title": "Rust and Choir",
+    "Genre": "Post-apocalyptic science fantasy",
+    "Tone": "Punchy, dusty and hopeful.",
+    "Magic": "The old machines still obey anyone who sings the right tones to them, and a wrong note can wake something you did not mean to.",
+    "Limits": "Nothing flies anymore, and nobody has ever repaired the broken moon.",
+    "StartName": "Pylon Nine",
+    "StartDescription": "A trading camp strung under a fallen power pylon, all tarps and cook smoke. The water drum at its centre is nearly empty.",
+    "Weather": "Dry heat and blowing grit",
+    "Hour": 11,
+    "Party": [
+      { "Name": "Juno Kettleback", "Pronouns": "She", "Class": "fighter", "Concept": "A caravan guard with a road sign for a shield." },
+      { "Name": "Pim Orrery", "Pronouns": "He", "Class": "wizard", "Concept": "A nervous tone-singer who learned machine songs from a music box." },
+      { "Name": "Sabe", "Pronouns": "They", "Class": "rogue", "Concept": "A scavenger who sells the same working battery as often as they can get away with it." }
+    ],
+    "Premise": "The camp's water comes from a pump station out past the glass flats, and it stopped singing back three days ago.",
+    "MainQuest": "Restart the pump at Station Hollin before the camp runs dry."
+  },
+  {
+    "Id": "p6",
+    "Title": "Night Shift at the Museum of Small Gods",
+    "Genre": "Urban fantasy horror",
+    "Tone": "Creepy and deadpan.",
+    "Magic": "Gods are real but tiny, and they have exactly as much power as the attention someone is paying them.",
+    "Limits": "Nothing supernatural can be photographed, and no one outside the building will ever believe you.",
+    "StartName": "The East Gallery",
+    "StartDescription": "A long room of glass cases under flickering tubes. One case is open, and the label inside has been turned face down.",
+    "Weather": "Heavy rain against the skylights",
+    "Hour": 1,
+    "Party": [
+      { "Name": "Dolores Fitch", "Pronouns": "She", "Class": "paladin", "Concept": "A night guard six weeks from retirement who takes her rounds as a sacred oath." },
+      { "Name": "Kit Abernathy", "Pronouns": "He", "Class": "rogue", "Concept": "An intern who was definitely not trying to borrow anything from the collection." }
+    ],
+    "Premise": null,
+    "MainQuest": null
+  },
+  {
+    "Id": "p7",
+    "Title": "the debt of red sand",
+    "Genre": "Desert sword and sorcery",
+    "Tone": "Swaggering, hot-blooded pulp adventure.",
+    "Magic": "Sorcery is rare, costs blood, and is always written down before it is spoken.",
+    "Limits": "there are no elves or dwarves, only people, beasts and things that used to be people.",
+    "StartName": "The Well of Three Ropes",
+    "StartDescription": "a caravan well with a striped awning, a sleeping well-keeper, and a moneylender's man waiting on an upturned bucket.",
+    "Weather": "Fierce sun, not a cloud",
+    "Hour": 14,
+    "Party": [
+      { "Name": "Hadric the Unpaid", "Pronouns": "He", "Class": "fighter", "Concept": "a pit fighter who owes more than he weighs in silver." }
+    ],
+    "Premise": "hadric has until the new moon to pay the moneylender Zerrin, and the only thing worth that much is the bronze idol in the sunken tower of Qasr Imbel.",
+    "MainQuest": "take the idol from the sunken tower and clear the debt."
+  },
+  {
+    "Id": "p8",
+    "Title": "Snowed In",
+    "Genre": "Winter folk fantasy",
+    "Tone": "Quiet, intimate and a bit melancholy.",
+    "Magic": "Hearth magic can mend, warm and remember, but only within sight of a lit fire.",
+    "Limits": "There are no monsters with armies and no grand destinies; troubles here are the size of a household.",
+    "StartName": "The kitchen of Hobb's End farmhouse",
+    "StartDescription": "A low stone kitchen with a big fire, wet boots by the door and snow piled to the windowsills. Something has been knocking once an hour from inside the pantry.",
+    "Weather": "Blizzard",
+    "Hour": 22,
+    "Party": [
+      { "Name": "Marit Holloway", "Pronouns": "She", "Class": "cleric", "Concept": "A travelling hedge-priest who only meant to stay one night." },
+      { "Name": "Old Bram Tewk", "Pronouns": "He", "Class": "ranger", "Concept": "A widowed trapper who talks to his late wife while he cooks." },
+      { "Name": "Ansel", "Pronouns": "They", "Class": "wizard", "Concept": "A runaway student with a satchel of half-finished notes and a cough." }
+    ],
+    "Premise": null,
+    "MainQuest": null
+  }
+]

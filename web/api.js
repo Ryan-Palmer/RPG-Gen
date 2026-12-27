@@ -57,38 +57,16 @@ function parseEvent(block) {
         return { kind: "Screen", screen: JSON.parse(data) };
     const payload = JSON.parse(data)[name];
     switch (name) {
-        case "Stage":
-            return { kind: "Stage", name: String(payload["name"]) };
-        case "Interpreted":
-            return { kind: "Interpreted", actions: payload["actions"] ?? [] };
-        case "Rolled":
-            return { kind: "Rolled", text: String(payload["text"]) };
-        case "Resolved":
-            return {
-                kind: "Resolved",
-                beat: String(payload["beat"]),
-                summary: String(payload["summary"]),
-                rejected: Number(payload["rejected"]),
-                shot: payload["shot"],
-            };
-        case "NarrationDelta":
-            return { kind: "NarrationDelta", text: String(payload["text"]) };
         case "PageReady":
-            return { kind: "PageReady", page: payload };
+            return { kind: name, page: payload };
         case "PictureReady":
-            return { kind: "PictureReady", picture: payload };
-        case "ChronicleReady":
-            return { kind: "ChronicleReady", number: Number(payload["Number"]) };
-        case "Questioned":
-            return { kind: "Questioned", question: String(payload["question"]), invites: payload["invites"] };
-        case "Failed":
-            return { kind: "Failed", error: String(payload["error"]) };
+            return { kind: name, picture: payload };
         default:
-            return undefined;
+            return { kind: name, ...payload };
     }
 }
-/** A POST answered with text/event-stream; calls onEvent for each event. Returns the response (for headers) once the
- *  stream ends; `onOpen` gets it as soon as it arrives, before the first event. */
+/** A POST answered with text/event-stream; calls onEvent for each event, until the stream ends. `onOpen` gets the response
+ *  (for headers) as soon as it arrives, before the first event. */
 async function streamPost(path, body, onEvent, onOpen) {
     const response = await request(path, posted(body));
     if (!response.ok || !response.body)
@@ -124,7 +102,6 @@ async function streamPost(path, body, onEvent, onOpen) {
         if (last)
             onEvent(last);
     }
-    return response;
 }
 /** Take a turn after the page `last`; `answer`: the DM has asked about these words already, so their page is written; with `screen`, the
  *  stream carries the DM screen's events too; `toward`: the place that the map's button sets out for (#348). */
@@ -160,12 +137,7 @@ export const counterTerms = (id, counter, deal) => counterPost(id, "/terms", { .
 export const counterOffer = (id, counter, deal, signal) => counterPost(id, "/offer", { ...seen(counter), Deal: deal }, signal);
 export const counterUndo = (id, counter, signal) => counterPost(id, "/undo", seen(counter), signal);
 /** Would this command be refused now? Its reason, or undefined when it fits (free text always fits). */
-export async function checkCommand(id, input) {
-    const response = await request(`${storyAddress(id)}/commands/check`, posted({ Input: input }));
-    if (response.ok)
-        return undefined;
-    return (await failure(response)).message;
-}
+export const checkCommand = async (id, input) => (await refusals(`${storyAddress(id)}/commands/check`, { Input: input }))[0];
 /** Start a new story; the new id is in the X-Story-Id header (given to `onOpen` before the opening's events). */
 export const newStory = (beginning, onEvent, onOpen) => streamPost("/api/stories", beginning, onEvent, onOpen);
 /** Begin the book after a closed one (#223): its world and party, in a new story streamed as newStory's is. */
