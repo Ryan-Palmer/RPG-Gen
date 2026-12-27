@@ -96,6 +96,7 @@
     <Compile Include="Rules/JobClosed.fs" />
     <Compile Include="Rules/TakenBack.fs" />
     <Compile Include="Rules/Decide.fs" />
+    <Compile Include="Rules/OneThing.fs" />
     <Compile Include="Creatures.fs" />
     <Compile Include="Rules/Handed.fs" />
     <Compile Include="Rules/Trade.fs" />

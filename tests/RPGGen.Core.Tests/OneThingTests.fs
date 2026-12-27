@@ -1,0 +1,296 @@
+/// #545, a thing a new person carries that the answer makes by itself too (docs/design/one-thing.md).
+module RPGGen.Core.Tests.OneThingTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Core.Tests.Fixture
+
+let private item category srdKey quantity name description destination =
+    CreateItem
+        { Name = name
+          Description = description
+          Category = category
+          SrdKey = srdKey
+          Worth = Some 5
+          Destination = Destination destination
+          Quantity = quantity }
+
+let private gear = item ItemCategory.Gear None 1
+
+let private person name block concept visual carrying =
+    CreateCharacter
+        { Name = name
+          Pronouns = Some Pronouns.He
+          Concept = concept
+          Visual = visual
+          Description = ""
+          StatBlock = block
+          Attitude = Indifferent
+          Place = Place "here"
+          Carrying = carrying }
+
+let private thug name carrying = person name (Some "bandit") "a thug" "a broad man" carrying
+
+/// Every thing's id that a value holds, however deep: no kind of event is forgotten.
+let rec private idsIn (value: objnull) : ItemId list =
+    match value with
+    | null -> []
+    | :? ItemId as id -> [ id ]
+    | :? string -> []
+    | :? System.Collections.IEnumerable as many ->
+        [ for one in many do
+              yield! idsIn one ]
+    | value ->
+        let shape = value.GetType()
+
+        if Reflection.FSharpType.IsUnion shape then
+            Reflection.FSharpValue.GetUnionFields(value, shape) |> snd |> List.ofArray |> List.collect idsIn
+        elif Reflection.FSharpType.IsRecord shape then
+            Reflection.FSharpValue.GetRecordFields value |> List.ofArray |> List.collect idsIn
+        else
+            []
+
+/// Nothing speaks of a thing that is not there, and the world breaks no rule that it kept before.
+let private isWhole (start: World) (before: Event list) (events: Event list) =
+    let world = Evolve.fold start events
+
+    Expect.isEmpty
+        (events |> List.collect idsIn |> List.filter (world.Items.ContainsKey >> not))
+        "every event names a thing that is there"
+
+    Expect.isEmpty
+        (Invariants.check start world |> List.except (Invariants.check start (Evolve.fold start before)))
+        "no invariant broken"
+
+/// The world after an answer with this beat: each live thing of the name with who has it, or the place it lies in.
+let private after (start: World) beat ops =
+    let applied = Decide.applyInOrder (ctx [ 4 ]) start ops
+    Expect.isEmpty applied.Rejected "no op is refused"
+    let events = OneThing.settle start beat ops [] applied.Events
+    isWhole start applied.Events events
+    events, Evolve.fold start events
+
+let private things (world: World) (name: string) =
+    world.Items.Values
+    |> Seq.filter (fun item -> Slug.ofName item.Name = Slug.ofName name)
+    |> Seq.map (fun item ->
+        match item.Holder with
+        | HeldBy who -> Id.character who
+        | InLocation place -> Id.location place
+        | InContainer box -> $"in {Id.item box}")
+    |> Seq.sort
+    |> Seq.toList
+
+let private where beat ops name = things (snd (after world beat ops)) name
+
+let private crate = gear "Heavy Crate" "A large, wooden crate."
+
+[<Tests>]
+let tests =
+    testList
+        "one thing (#545)"
+        [ test "a thing a new person carries and the answer makes too is one, with them, as the answer tells it" {
+              for ops in
+                  [ [ crate "here"; thug "Porter" [ "heavy-crate" ] ]
+                    [ thug "Porter" [ "Heavy Crate" ]; crate "here" ] ] do
+                  let _, world = after world "A porter drags a crate." ops
+                  Expect.equal (things world "Heavy Crate") [ "porter" ] "one crate, the porter's"
+
+                  let found = world.Items.Values |> Seq.find (fun item -> Slug.ofName item.Name = "heavy-crate")
+
+                  Expect.equal found.Name "Heavy Crate" "its name"
+                  Expect.equal found.Description "A large, wooden crate." "its look"
+          }
+
+          test "it is the carrier's when the answer puts it with somebody else, or in a hero's weapon" {
+              for toward in [ "old-tam"; "mira-shortsword"; "bram-chain-mail" ] do
+                  Expect.equal
+                      (where "He clutches it." [ crate toward; thug "Porter" [ "heavy-crate" ] ] "heavy-crate")
+                      [ "porter" ]
+                      toward
+          }
+
+          test "a treasure keeps its worth" {
+              let sack = item ItemCategory.Treasure None 1 "Wet Sack" "It clinks." "here"
+              let _, world = after world "" [ sack; thug "Porter" [ "wet-sack" ] ]
+
+              Expect.equal
+                  (world.Items.Values
+                   |> Seq.filter (fun item -> item.Name = "Wet Sack")
+                   |> Seq.map _.Kind
+                   |> Seq.toList)
+                  [ Treasure 5 ]
+                  "one, worth 5"
+          }
+
+          test "a thing the answer gives a hero is left alone" {
+              Expect.equal
+                  (where "Mira snatches it." [ crate "mira"; thug "Porter" [ "heavy-crate" ] ] "heavy-crate")
+                  [ "mira"; "porter" ]
+                  "both stand"
+          }
+
+          test "one crate that two carry is one; a crate each, and a halberd each, stay" {
+              let two = [ thug "Porter" [ "heavy-crate" ]; thug "Docker" [ "heavy-crate" ] ]
+              Expect.equal (where "" (crate "here" :: two) "heavy-crate") [ "porter" ] "one crate"
+              Expect.equal (where "" two "heavy-crate") [ "docker"; "porter" ] "a crate each"
+
+              Expect.equal
+                  (where "" (crate "here" :: crate "here" :: two) "heavy-crate")
+                  [ "docker"; "porter" ]
+                  "two made for two"
+
+              let halberd = item ItemCategory.Weapon (Some "halberd") 1 "Old Halberd" "Notched." "here"
+
+              Expect.equal
+                  (where "" [ halberd; thug "Porter" [ "old-halberd" ]; thug "Docker" [ "old-halberd" ] ] "old-halberd")
+                  [ "docker"; "porter" ]
+                  "nobody loses a weapon"
+          }
+
+          test "the same thing made twice over for one carrier is one; a pile stays a pile" {
+              Expect.equal
+                  (where "" [ crate "here"; crate "here"; thug "Porter" [ "heavy-crate" ] ] "heavy-crate")
+                  [ "porter" ]
+                  "one"
+
+              let pile = item ItemCategory.Gear None 3 "Heavy Crate" "Stacked." "here"
+
+              Expect.equal
+                  (where "" [ pile; thug "Porter" [ "heavy-crate" ] ] "heavy-crate").Length
+                  2
+                  "three lie there, and he has his"
+          }
+
+          test "a person written twice, one of them refused, still has the one thing" {
+              let keeper = person "Sister Calla" None "a keeper" "grey robes" [ "heavy-crate" ]
+              let ops = [ keeper; keeper; crate "here" ]
+              let applied = Decide.applyInOrder (ctx [ 4 ]) world ops
+              let refused = applied.Idle |> List.map (fun (_, refused) -> refused.Op)
+              Expect.equal refused [ keeper ] "the second is refused"
+              let events = OneThing.settle world "" ops refused applied.Events
+              Expect.equal (things (Evolve.fold world events) "heavy-crate") [ "sister-calla" ] "one crate"
+          }
+
+          test "what fell, or nobody can carry, stays where it was made, and in nobody's hands" {
+              let place = Id.location world.PartyLocation
+              let clerk name = person "Clerk" None "a clerk" "ink on his cuffs" [ name ]
+              let ledger = gear "Customs Ledger" "A thick book." "here"
+
+              Expect.equal
+                  (where
+                      "He sees her. A startled clerk drops a ledger."
+                      [ ledger; clerk "customs-ledger" ]
+                      "customs-ledger")
+                  [ place ]
+                  "the ledger lies there"
+
+              Expect.equal
+                  (where "He nearly drops his ledger." [ ledger; clerk "customs-ledger" ] "customs-ledger")
+                  [ "clerk" ]
+                  "nearly is not dropped"
+
+              Expect.equal
+                  (where "" [ gear "Black Gondola" "It glides." "here"; clerk "black-gondola" ] "black-gondola")
+                  [ place ]
+                  "nobody holds a boat"
+          }
+
+          test "what a commoner took up as their own is the one thing, and no other is made" {
+              let oar = gear "Oar" "A long wooden oar." "here"
+
+              let events, world =
+                  after world "" [ oar; person "Gondolier" None "a gondolier" "a long oar in his hands" [ "oar" ] ]
+
+              Expect.equal (things world "Oar") [ "gondolier" ] "one oar"
+
+              for event in events do
+                  match event with
+                  | TookUp(_, OwnThing.Thing id) ->
+                      Expect.isTrue (world.Items.ContainsKey id) "their own thing is there"
+                  | _ -> ()
+          }
+
+          test "a thing that another op of the answer names is left as it was made" {
+              let key = gear "Iron Key" "A rusty key." "here"
+              let keeper = person "Keeper" None "a keeper" "a bent man" [ "iron-key" ]
+              let handed = TransferItem(ItemId "iron-key", Destination "mira")
+
+              for ops in [ [ key; keeper; handed ]; [ keeper; key; handed ]; [ key; handed; keeper ] ] do
+                  Expect.contains (where "He hands Mira the key." ops "Iron Key") "mira" "Mira has it"
+
+              let _, broken = after world "" [ key; keeper; DestroyItem(ItemId "iron-key", "it snaps") ]
+              Expect.isTrue (broken.Items[ItemId "iron-key"].Tags.Contains "destroyed") "it snapped"
+
+              let promised = PromiseReward(CharacterId "keeper", 0, Some(ItemId "iron-key"), "help")
+              let applied = Decide.applyInOrder (ctx [ 4 ]) world [ key; keeper; promised ]
+              let refused = applied.Rejected |> List.map _.Op
+              isWhole world applied.Events (OneThing.settle world "" [ key; keeper; promised ] refused applied.Events)
+          }
+
+          test "what lies in a thing keeps the thing it lies in" {
+              let satchel = gear "Leather Satchel" "Worn." "here"
+              let courier = person "Courier" None "a courier" "a thin man" [ "leather-satchel" ]
+              let letter = gear "Sealed Letter" "Red wax." "leather-satchel"
+              let _, world = after world "" [ satchel; courier; letter ]
+              Expect.equal (things world "Sealed Letter") [ "in leather-satchel" ] "the letter"
+              Expect.isTrue (world.Items.ContainsKey(ItemId "leather-satchel")) "its satchel"
+          }
+
+          test "what a guard wears or wields is never taken from them, nor made plain gear" {
+              let whole (events: Event list, world: World) =
+                  for event in events do
+                      match event with
+                      | Equipped(who, id) ->
+                          Expect.equal world.Items[id].Holder (HeldBy who) "in their hands"
+                          Expect.isFalse world.Items[id].Kind.IsGear "still a weapon or armour"
+                      | _ -> ()
+
+              let dropped = gear "Scimitar" "A notched blade, dropped in the mud." "here"
+              let events, mud = after world "He drops his scimitar." [ dropped; thug "Porter" [ "scimitar" ] ]
+              whole (events, mud)
+              Expect.contains (things mud "Scimitar") (Id.location world.PartyLocation) "the loose one lies there"
+
+              let guard name = person name (Some "guard") "a guard" "a grey cloak" [ "shield" ]
+
+              let shield = gear "Shield" "The Doge's seal." "here"
+              let events, watch = after world "" [ shield; guard "Guard One"; guard "Guard Two" ]
+              whole (events, watch)
+
+              Expect.equal
+                  (things watch "Shield")
+                  (things world "Shield" @ [ "guard-one"; "guard-two" ] |> List.sort)
+                  "a shield each"
+          }
+
+          test "their stat block's gear, named again, is the same gear" {
+              Expect.equal
+                  (where "" [ thug "Porter" [ "scimitar"; "Red Sash" ] ] "Scimitar")
+                  [ "porter" ]
+                  "one scimitar"
+
+              Expect.equal
+                  (where "" [ thug "Porter" [ "scimitar"; "Red Sash" ] ] "Red Sash")
+                  [ "porter" ]
+                  "and his sash"
+          }
+
+          test "a weapon or armour holds nothing: the thing is with whoever has it, or lies beside it" {
+              Expect.equal (where "" [ crate "mira-shortsword" ] "heavy-crate") [ "mira" ] "in her hands"
+              Expect.equal (where "" [ crate "bram-shield" ] "heavy-crate") [ "bram" ] "in his"
+
+              let withClub =
+                  fst (apply world [ item ItemCategory.Weapon (Some "club") 1 "Club" "" "here"; gear "Boot" "" "mira" ])
+
+              Expect.equal
+                  (things (snd (after withClub "" [ crate "club" ])) "heavy-crate")
+                  [ Id.location world.PartyLocation ]
+                  "beside the club"
+
+              let dagger = item ItemCategory.Weapon (Some "dagger") 1 "Dagger" "" "boot"
+
+              Expect.equal
+                  (things (snd (after withClub "" [ dagger ])) "dagger")
+                  [ "in boot" ]
+                  "a dagger in a boot is fine"
+          } ]
