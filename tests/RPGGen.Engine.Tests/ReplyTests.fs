@@ -227,15 +227,15 @@ let tests =
                       "Tam shakes his head."
 
               let! (again: Page), _, (resolving: string list), _ = play [] "YES"
-              Expect.isEmpty again.Rolls "no dice"
+              Expect.isFalse (again.Rolls |> List.exists _.IsContested) "no dice"
               Expect.stringContains resolving.Head "ASKED AGAIN TODAY: Tam [tam]" "the page is told"
 
               let! (other: Page), _, (resolving: string list), _ = play [] "NO"
-              Expect.isNonEmpty other.Rolls "another matter keeps its roll"
+              Expect.isTrue (other.Rolls |> List.exists _.IsContested) "another matter keeps its roll"
               Expect.isFalse (resolving.Head.Contains "ASKED AGAIN TODAY") "and gets no note"
 
               let! (tomorrow: Page), _, (resolving: string list), _ = play [ TimeAdvanced(24 * 60) ] "YES"
-              Expect.isNonEmpty tomorrow.Rolls "the next day the dice decide again"
+              Expect.isTrue (tomorrow.Rolls |> List.exists _.IsContested) "the next day the dice decide again"
               Expect.isFalse (resolving.Head.Contains "ASKED AGAIN TODAY") "and nothing is closed"
           }
 
