@@ -90,3 +90,34 @@ could act on those alone.
 
 **Open:** Q with the world's places is untested blind. 7.5 GPU minutes of 15 were used. Runs, sheets, briefs and counts:
 `spikes/event-place-469/`.
+
+## Places first (coordinator, 27 December). Marks frozen before any run
+
+**Arm J.** The spine as `v2` asks it. Act 1's own call writes the places of the act first, in walking order after the
+start, then each event at its place. **Code deals:** event 1 at the start, events 2 and 3 at the next places. Code, not
+the model, because asked where events happen the model puts two in three at the start. The place is given before the
+event is written, which is what F lacked. No land of ours is used. The turning point stays in the spine's words: a place
+it names is the last of the way; with none, the call is told that the last place is where it happens, and the closed
+question of Q is asked afterwards. Code checks that the places differ, and asks once more.
+
+**Not the same try again:** #469's third form added a field to the planner's request, and here that request is unchanged.
+Step B failed at picking one of our lands for a finished plan, and here nothing is picked: the act's call writes its own
+places, which was never run.
+
+**Worlds:** wording on play worlds; the run once on the 7 reserve worlds not yet used (n24, n47, n14, n73, n46, n10,
+n69), J and T.
+
+| | Mark | Bar |
+|---|---|---|
+| J1 | **Fit.** Act 1's events of J (28) and 2 later turning points drawn by hash, mixed with T's placed events of the same worlds; two readers, the brief of round 1 | at least 24 of 30 |
+| J2 | **Travel.** Act 1's events after the first that both readers put at their place, away from the start | at least 6 (today 3 in 8 plans) |
+| J3 | **One story.** Two readers, each plan of J and T of the 7 worlds, mixed: is it one story with a thread? | J's YES at least T's less 1, each reader |
+| J4 | Seconds for act 1's call and for the whole draft | reported |
+
+**J3's brief is tried first**, as the last one measured nothing: on today's plans of the 8 play worlds and on the same
+plans with act 1's events taken from another world. It counts only if each reader says YES to at least 6 of the 8 true
+plans and NO to at least 6 of the 8 mixed ones. It may be worded once more; if it still does not, J3 is reported as not
+measured, and the mark does not pass by default.
+
+**GPU:** the 7.5 minutes left and 10 more.
+
