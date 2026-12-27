@@ -368,9 +368,9 @@ let tests =
 
               Expect.isFalse (Dangers.hostileOrSly [ act "mira" (check Persuasion) ]) "a plain word"
 
-              let odds yes = Some(Map [ "YES", yes; "NO", 1.0 - yes ])
+              let odds yes = Some(Map [ "A", yes; "C", 1.0 - yes ])
               Expect.isTrue (Dangers.obeys [ odds 0.95; odds 0.95 ]) "sure in both orders"
-              Expect.isFalse (Dangers.obeys [ odds 0.95; odds 0.8 ]) "in doubt it keeps its roll"
+              Expect.isFalse (Dangers.obeys [ odds 0.95; odds 0.5 ]) "in doubt it keeps its roll"
               Expect.isFalse (Dangers.obeys [ odds 0.95; None ]) "no odds"
 
               let settled = Dangers.settleObeyed (act "mira" (check Persuasion))

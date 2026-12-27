@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Fenn pays the fine and says sorry about the man's mother."
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-26",
+    "Seed": 1,
+    "Page": 4
+  }
+}

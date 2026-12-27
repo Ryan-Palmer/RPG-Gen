@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "We stand where we are and watch them."
+  ],
+  "from": {
+    "Run": "20261225-014425-400-head2",
+    "Scenario": "fight-29",
+    "Seed": 1,
+    "Page": 3
+  }
+}

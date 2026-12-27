@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "no more games. we stand still and tell him we were trying to fish that red seal out of the canal to see what it was"
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-33",
+    "Seed": 1,
+    "Page": 16
+  }
+}

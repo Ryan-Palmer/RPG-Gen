@@ -127,13 +127,15 @@ let private standing (page: Page) (world: World) =
 
 // ---------- Doing what the foe asked (#492, #509's cure A) ----------
 
-/// The answer question's words.
-let obeyWords = [ "YES"; "NO" ]
+/// The answer question's words: the player's line does what was asked or answers it plainly (A), does or tells only a part
+/// (B), pretends or lies (C), or is something else (D).
+let obeyWords = [ "A"; "B"; "C"; "D" ]
 
-/// The share of YES, in every order, that makes an act an answer. In doubt the act keeps its roll. Fixed before any run.
-let obeyThreshold = 0.9
+/// The share of A, in every order, that makes the line an answer. In doubt every act keeps its roll. Set on the tuning lines,
+/// where the surest lie, a false name, had 0.68 in both orders.
+let obeyThreshold = 0.7
 
-let obeys (odds: Map<string, float> option list) = Odds.allAtLeast obeyThreshold obeyWords "YES" odds
+let obeys (odds: Map<string, float> option list) = Odds.allAtLeast obeyThreshold obeyWords "A" odds
 
 /// The reason on an act that does what the foe asked, or answers it plainly.
 [<Literal>]

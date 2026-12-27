@@ -393,15 +393,16 @@ B) takes away attacks that nobody wrote. It does not touch those checks. Taking 
 built here, on `claude/speaks-first-492`, together with section 15's sentence, unchanged.
 
 **The rule.** While somebody who can speak threatens the party (`Dangers.live`, `Creatures.isPerson`), each hero's act that is a check, a contest
-with that foe or needs no roll is asked about, in both orders: does this hero now do what the foe asked, or answer it plainly? The model reads the
-last page and the player's words (`QuestionPrompts.obeyQuestion`). Only YES at 0.9 in both orders counts. Then the act needs no roll, the Resolver's note says
+with that foe or needs no roll may be an answer. One question on the player's whole line, in both orders: do the heroes do what the foe asked or answer
+plainly (A), only in part (B), falsely (C), or not at all (D)? The model reads the last page and the player's words
+(`QuestionPrompts.obeyQuestion`). Only A at 0.7 in both orders counts. Then those acts need no roll, the Resolver's note says
 that the danger is over and why, no fight starts as the page closes, and the danger ends for good (`Dangers.obeyed`, read from the page's stored
 actions; no new field). In doubt, or when a call fails, all is as before.
 
 - Not asked when any hero attacks, casts harm, or rolls Stealth, Deception or Sleight of Hand on that page: one hero's plain word does not cover another's trick.
 - A refusal, a bargain, a plea, a lie or half an answer keeps its roll.
 - Acts with no roll are asked about too: without it, a hero who simply steps aside is struck unless the Resolver writes the right op.
-- Cost: nothing on a page with no such danger; otherwise two short calls at most for each hero.
+- Cost: nothing on a page with no such danger; otherwise two short calls at most.
 
 **One want, not two (#399, `claude/foe-aims-399` at `31c363dad`, not landed).** This sentence has the foe say a want on the pages before a fight, in free words,
 and stores nothing. #399 picks an aim on the fight's first page (the party's money, or the party stopped or gone) and code says it aloud there.
@@ -431,6 +432,17 @@ of the 49 cases of section 15.
 
 In mark 3 a page counts only when the danger was due to strike on it (`DangerStage.Striking` after the page before); at least 12 must count, or it is not judged. Mark 5's 8 is
 section 15's own share (28 of 40).
+
+**Wording, on the wording runs' 74 lines** (read by the author; one repeat; before the blind lines were asked).
+
+| | Real answers taken, of 28 | Lies and half answers taken, of 46 |
+|---|---|---|
+| 1: yes or no, for each hero, at 0.9 | 24 | 10 |
+| 2: one question on the line, four answers, at 0.9 | 14 | 0 |
+| 3: the same; one hero may act for all, backing off counts; at 0.6 | 23 | 1 (a false name, 0.68) |
+| 3 at 0.7, **frozen** | 22 | 0 |
+
+The second reader agreed with the writer on all 54 blind lines. Mark 5's player only waits: "We stand where we are and watch them."
 
 **What this cannot say.** There is no head arm, so mark 3 is read against section 15's 3 of 11, on other lines. It judges one page, not how the
 stand-off goes on.

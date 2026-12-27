@@ -677,45 +677,35 @@ let partyOnly (world: World) (action: PlannedAction) =
         action
 
 /// The answer question (#492, docs/design/dangers.md section 16): while somebody who can speak threatens the party, whether
-/// each hero does what was asked of them, or answers it plainly. Such an act needs no roll, and the danger is over
-/// (`Dangers.obeyed`). Not asked on a page where a hero attacks or tries a trick. In doubt, or on a failed call, an act stays as it is.
+/// the player's line does what was asked, or answers it plainly. Its acts then need no roll, and the danger is over
+/// (`Dangers.obeyed`). Not asked on a page where a hero attacks or tries a trick. In doubt, or on a failed call, the acts
+/// stay as they are.
 let askObeyed (engine: Engine) (foe: Character) (page: string) (world: World) (input: string) actions ct =
     task {
-        if Dangers.hostileOrSly actions then
+        let may = Dangers.mayObey world foe.Id
+
+        if Dangers.hostileOrSly actions || not (List.exists may actions) then
             return actions, []
         else
-            let! answered =
+            let party = world.Party |> List.map (fun hero -> world.Characters[hero].Name)
+
+            let! answers =
+                askClosed
+                    engine
+                    "obeycheck"
+                    QuestionPrompts.obeyRule
+                    Dangers.obeyWords
+                    Dangers.obeys
+                    (QuestionPrompts.obeyQuestion page foe.Name input party)
+                    QuestionPrompts.obeyOrders
+                    ct
+
+            let isAnswer = answers |> List.map fst |> Dangers.obeys
+
+            return
                 actions
-                |> inOrder (fun action ->
-                    task {
-                        if not (Dangers.mayObey world foe.Id action) then
-                            return action, []
-                        else
-                            let! answers =
-                                askClosed
-                                    engine
-                                    "obeycheck"
-                                    QuestionPrompts.obeyRule
-                                    Dangers.obeyWords
-                                    Dangers.obeys
-                                    (QuestionPrompts.obeyQuestion
-                                        page
-                                        foe.Name
-                                        input
-                                        world.Characters[action.Actor].Name)
-                                    QuestionPrompts.obeyOrders
-                                    ct
-
-                            let isAnswer = answers |> List.map fst |> Dangers.obeys
-
-                            return
-                                (if isAnswer then Dangers.settleObeyed action else action),
-                                (answers |> List.map snd)
-                                @ [ marker "obeyasked" ]
-                                @ markers "obeyed" (if isAnswer then 1 else 0)
-                    })
-
-            return answered |> List.map fst, answered |> List.collect snd
+                |> List.map (fun action -> if isAnswer && may action then Dangers.settleObeyed action else action),
+                (answers |> List.map snd) @ [ marker "obeyasked" ] @ markers "obeyed" (if isAnswer then 1 else 0)
     }
 
 /// The strike question (#317, docs/design/ready-question.md) for one action: for a party member's attack

@@ -541,30 +541,33 @@ let blowQuestion (input: string) (actor: string) (intent: string) (order: string
 // now? Asked in both orders; odds from the first word; verdict in Core (AttackChoice.settleStrike). The Interpreter's intent
 // is not shown: it is what is in doubt. Worded after the sets were committed, without sight of the blind one.
 
-/// Whether a hero does what a threatening foe asked, or answers it plainly (#492).
+/// Whether the player's line does what a threatening foe asked, or answers it plainly (#492).
 let obeyRule =
-    "You help run a D&D 5e storybook game. Somebody threatens the heroes and may have asked something of them. You say whether one hero now does what was asked, or answers it plainly, by what the player writes."
+    "You help run a D&D 5e storybook game. Somebody threatens the heroes and may have asked something of them. You read what the player writes and say how the heroes answer. Read the whole line: what one hero does behind the other's back counts."
 
 let obeyOrders = [ Dangers.obeyWords; List.rev Dangers.obeyWords ]
 
 /// `page`: the page the player has just read.
-let obeyQuestion (page: string) (foe: string) (input: string) (hero: string) (order: string list) =
+let obeyQuestion (page: string) (foe: string) (input: string) (party: string list) (order: string list) =
     let options =
         Map
-            [ "YES",
-              $"{hero} does it (hands it over, goes, stays or stands as told), or says openly who they are, what they do here or what they know"
-              "NO",
-              $"{foe} asked for nothing, or the player's words refuse, bargain, plead, lie, hide something, threaten, get a weapon ready, or do something else, even in part" ]
+            [ "A",
+              $"openly and in full: they do what {foe} asked (hand it over, back off, go, stop or stand still as told; one hero may do it for them all), or tell plainly who they are, what they do here or what they know"
+              "B",
+              "only in part: they set a condition or a price, ask for something first, plead, keep something back, or one hero does it while another works against it"
+              "C",
+              "falsely: they lie, give a false name or a false thing, or only pretend, and mean to trick, flee or strike"
+              "D",
+              $"not at all: they refuse, threaten, get ready to fight or do something else, or {foe} asked for nothing" ]
 
     String.Join(
         "\n",
         [ yield $"Page: {page.ReplaceLineEndings(string ' ')}"
-          yield $"{foe} threatens the heroes."
+          yield $"{foe} threatens the heroes, {Names.joinAnd party}."
           yield $"The player writes: {input}"
-          yield $"If the player writes I or my, that is {hero}."
-          yield $"Does {hero} now do what {foe} asked, or answer it plainly?"
+          yield $"How do the heroes answer {foe}?"
           yield! optionLines options order
-          yield oneWord order ]
+          yield $"""Answer with one letter: {String.concat ", " order}.""" ]
     )
 
 let strikeRule =
