@@ -121,6 +121,10 @@ Runs `20261227-163452-somewhere-lands` and `20261227-163555-somewhere-tales`, ev
 - **The start** took 50 to 81 s in the lands and 57 to 93 s in the tales, two at a time.
 - **The writing was read once by a fresh editor before the run.** What it found was mended first: a hero whose magic broke his land's own rule, a hero too close to a famous one, a title that a book series has, and jokes and numbers used again and again.
 
+**After the run, a fresh reviewer of the code found one fault in the words,** and it is mended: the question "is there any magic here?" says "In this world, magic is ..." before a land's line, and in 12 of 16 the line did not go on from it ("magic is belongs to fires"). Only those lines changed, in their grammar and not in what they say. Five of the six lands that played are among them, so their stories were told with the older line. The other ten are read with the mended ones.
+
+**Left as it is:** two tabs that press at the same moment may get the same land; then #482 gives the second story another trouble.
+
 **The card is in** (`Lands.draw`, `Surprise` in the new-story request, `tests/e2e/surprise.spec.ts`). Its name is Ryan's to pick; what stands there now is the first of three:
 
 | Title | Line | Button |

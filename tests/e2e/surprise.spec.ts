@@ -1,6 +1,6 @@
 // "Surprise me" (docs/design/somewhere-new.md): one press begins a story in a land that the server draws; no name before it opens.
 import { expect, test } from "@playwright/test";
-import { open, settledOn, shot } from "./helpers.js";
+import { open, settledOn, shot, viewOf } from "./helpers.js";
 
 test("one press begins in a land that no saved story has, and the card names neither it nor its heroes", async ({ page, request }) => {
   const titles = async () => ((await (await request.get("/api/stories")).json()) as { Title: string }[]).map((story) => story.Title);
@@ -24,7 +24,11 @@ test("one press begins in a land that no saved story has, and the card names nei
   expect(tales).not.toContain(title);
   await shot(page, "surprise-opened", 600);
 
-  // The heroes came with the land, and the map has its three places.
+  // The heroes came with the land, not the canned ones, and the book knows its three places.
+  const id = new URL(page.url()).hash.split("/")[1];
+  const view = await viewOf<{ Party: { Name: string }[]; Map: { Places: unknown[] } }>(request, id);
+  expect(view.Party.map((hero) => hero.Name)).not.toContain("Mira");
+  expect(view.Map.Places).toHaveLength(4); // the start and three near by
   await page.getByRole("button", { name: "Party" }).click();
   await expect(page.locator("#panel .member")).toHaveCount(2);
 });

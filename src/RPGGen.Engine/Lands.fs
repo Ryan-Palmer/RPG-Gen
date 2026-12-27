@@ -36,6 +36,7 @@ let private near name description visual there back : Setup.NearbyPlace =
       WayThere = there
       WayBack = back }
 
+/// `magic` goes on from "In this world, magic is" (QuestionPrompts.noMagicRule).
 let private land
     id
     title
@@ -71,7 +72,7 @@ let private atHome =
           "berry-bogs-of-the-one-sluice"
           "Whose Turn at Redwater"
           "bog-country mystery of water, jam and old bargains"
-          "water keeps its word: a bargain made over it binds, and whoever breaks it has wet feet for life"
+          "a matter of water, which keeps its word: a bargain made over it binds, and whoever breaks it has wet feet for life"
           "no spell moves more water than a bucket holds; nobody can be cursed twice"
           ("Sluice Green",
            "The village green beside the great wooden sluice, where two benches face each other and everybody knows which is theirs. The lane to the jam sheds smells of sugar. The House of Turns stands across the grass, and a punt lies ready on the ditch to the East Fields.",
@@ -118,7 +119,7 @@ let private atHome =
           "ladder-town-in-the-quarry"
           "The Ladders of Marrowmount"
           "quarry-town adventure on the ledges of a marble pit"
-          "sleeps in marble: a carved likeness has a little of whoever it shows"
+          "asleep in marble: a carved likeness has a little of whoever it shows"
           "no flying; a broken carving has no magic left"
           ("Middle Ledge",
            "A broad marble ledge half way down the quarry, where forty painted ladders meet between the inn tables. The longest ladder goes up to the carts of Rim Market. At the north end hang the ropes to the cutting face, and two ladders down lies the Unpaid Yard, full of statues and washing.",
@@ -165,7 +166,7 @@ let private atHome =
           "ship-breakers-port"
           "The Last Harbour of Keelmarket"
           "harbour intrigue in a town built from broken ships"
-          "ships keep luck: old timber holds the oaths and curses sworn aboard, and hull readers sell what they hear in it"
+          "the luck that ships keep: old timber holds the oaths and curses sworn aboard, and hull readers sell what they hear in it"
           "nothing made of new wood holds magic; no spell raises a wreck"
           ("Upturned Street",
            "A street of old ships turned over to make houses, with round windows, and smoke coming out along the keels. It runs down to the Nail Market under its great beams. A plank road goes out over the mud to the Breaking Beach, and steps with a rope for a rail climb to the Dry Dock Inn.",
@@ -212,7 +213,7 @@ let private atHome =
           "raft-town-on-the-kelp"
           "Eight Streets on the Water"
           "sea-town intrigue on rafts tied together over kelp"
-          "is in knots: a bargain, a wind or a grudge can be tied, and whoever unties it lets it go"
+          "in knots: a bargain, a wind or a grudge can be tied, and whoever unties it lets it go"
           "no magic breathes for people under water; a cut knot is only a cut rope"
           ("Knot Square",
            "The great raft square of the town, where eight floating streets are tied on by eight knots as big as haystacks. Two gangplanks lead over the first street to the kelp barns. The ferry raft rides out to Ebb Market when the tide pulls it, and past the edge the Kelp Fields lie gold on the sea.",
@@ -306,7 +307,7 @@ let private atHome =
           "cider-valley-cellars"
           "The Cellars of Merrow Vale"
           "orchard-country comedy of feuds, cider and joined cellars"
-          "kitchen and orchard magic: grafts, brews and promises sworn on a tree, which the tree remembers"
+          "of the kitchen and the orchard: grafts, brews and promises sworn on a tree, which the tree remembers"
           "no magic for war; the dead stay buried under their own trees"
           ("Pressing Yard",
            "A busy farm yard over deep cellars, with one giant press and a queue of apple carts that nobody quite agrees about. A lane between the orchards goes to the old tree at Applecourt. The south lane hums all the way to the Bee Wall, and a gate of odd wood opens on Grafters' Hill.",
@@ -355,7 +356,7 @@ let private justCome =
           "city-on-the-bridge"
           "Neither Bank"
           "river-city intrigue on one enormous bridge"
-          "belongs to the banks: a spell holds near either end of the bridge, and fails where nobody can say which side they are on"
+          "tied to the banks: a spell holds near either end of the bridge, and fails where nobody can say which side they are on"
           "no magic works below the water line; no spell can tell whose the city is"
           ("Left Gate",
            "The stone gate where the road ends and the great bridge begins, with a customs table, a flag and a bored brass band. The street runs on over the river between tall houses to the market at Middle Arch. A crane marks the tavern called the Hoist, and small mills turn on the roofs of Windmill Row.",
@@ -496,7 +497,7 @@ let private justCome =
           "slate-mountain-cartway"
           "The Slate Choirs of Harrowslate"
           "hill-country adventure among slate towns and a deep quarry"
-          "a true note sung in slate can wake it, open it or crack it; singers are licensed as carefully as powder men"
+          "a matter of song: a true note can wake slate, open it or crack it; singers are licensed as carefully as powder men"
           "no flying; no spell lasts longer than the breath that sang it"
           ("Railfoot",
            "A wet grey town at the bottom of the hill, where the road ends and wooden rails begin, and ponies look out of the last cart. Up the street is the round roof of Four Hundred Hall. Chisels ring in the splitting sheds beside the yard, and the rails go on up Bess's Incline into the cloud.",
@@ -543,7 +544,7 @@ let private justCome =
           "hanging-houses-cave"
           "Windfall and Chandelier"
           "cavern-city comedy of the rich above and the poor below"
-          "goes by height: charms made on the roof only hold while they hang, and what falls has lost its spell"
+          "a matter of height: charms made on the roof only hold while they hang, and what falls has lost its spell"
           "nobody can fly or float; nothing that has fallen can be charmed again"
           ("Basket Square",
            "A square on the floor of a vast cave, where the road from outside comes in and forty baskets on ropes go up into the dark. High overhead shine the hanging houses of Chandelier Row. A street of dented roofs leads to Windfall Market, and hammering comes from the Chain Works.",
@@ -592,7 +593,7 @@ let private atAnInn =
           "charcoal-forest"
           "The Fires of Oldcoppice"
           "smoky forest folk tale of old manners and buried villages"
-          "belongs to fires and trees, which must be asked politely; a fire remembers who lit it"
+          "owned by fires and trees, which must be asked politely; a fire remembers who lit it"
           "iron stops every charm; nothing here grants wishes"
           ("The Good Evening",
            "A low forest inn, where guests say good evening to the hearth before they say it to the landlady. From the door you can see the smoking turf domes of Burners' Ring. The sled track goes down to the sawyers of Sawpit, and a forester's path leads off to the Numbered Oaks.",
@@ -639,7 +640,7 @@ let private atAnInn =
           "valley-of-the-long-bones"
           "The Old Dear of Ribbonvale"
           "gentle strange farm-country tale under a giant skeleton"
-          "rises from the bones: things planted, buried or promised near them grow"
+          "the gift of the bones: things planted, buried or promised near them grow"
           "nobody can speak with the bones and be answered in words; no spell harms them"
           ("The Left Eye",
            "An inn in the left eye hole of a skull as big as a hill, with a stove, a round window and a view. Stairs go down inside the bone to Skull Hall, where the town meets. The head lies turned, so the window looks back on Rib Road under its white arches, and on the green Finger Farms.",
@@ -733,7 +734,7 @@ let private atAnInn =
           "mushroom-terraces-rented-light"
           "The Lamps of Dimmerhold"
           "underground farm-country mystery where light is rented"
-          "is made of light: it lasts as long as a lamp burns and belongs to whoever paid for the hour"
+          "made of light: it lasts as long as a lamp burns and belongs to whoever paid for the hour"
           "no magic in the dark; nobody here has seen the sun"
           ("Halfway Market",
            "A dim market on a terrace under the rock, where each stall has one rented lamp and a knotted string along its edge for the fingers. The marked string leads up to the Lamp House, where light is paid for by the hour. A drier path goes on to the Great Caps, and a long ladder climbs to the Bat Loft.",
@@ -780,7 +781,7 @@ let private atAnInn =
           "city-of-painted-streets"
           "Nine Theatres of Vellamy"
           "theatre-city intrigue where half the streets are scenery"
-          "is stagecraft that goes a little too far: an illusion holds for as long as somebody is watching"
+          "stagecraft that goes a little too far: an illusion holds for as long as somebody is watching"
           "no illusion can hurt or heal; nothing false survives a knock"
           ("The Seven Doors",
            "A crowded inn with seven doors, three of them painted on, where actors come to eat between plays. Outside lies Ticket Square with its queue and its playbills. One turning leads to Canvas Street, which looks a little too good, and past the tinsmiths the thunder workshop rumbles.",

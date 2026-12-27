@@ -288,8 +288,7 @@ let private requestedBeginning (services: Services) (ctx: HttpContext) =
 
         let draw () =
             let rng = Rng.seeded (uint64 (Random.Shared.NextInt64()))
-            let key = Lands.draw rng (Store.worldTitles services.Stories)
-            services.Backend.Lands |> List.tryFind (fun land -> land.Key = key)
+            Backend.surprise rng services.Stories services.Backend.Lands
 
         return newStoryOf fromLibrary draw services.Backend.Tales body
     }
