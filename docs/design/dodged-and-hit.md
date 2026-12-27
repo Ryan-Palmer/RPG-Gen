@@ -18,9 +18,9 @@ So I read all won Acrobatics and Dexterity tries since 22 December that gave no 
 | What the hero does | Lines | Struck at after the win | Hit |
 |---|---|---|---|
 | Dodges a blow | 4 | 2 | 2 |
-| Backs off, gets out of reach or behind cover | 19 | 11 | 6 |
+| Backs off, gets out of reach or behind cover | 19 | 13 | 6 |
 
-In 2 of these 13 the foe already had Disadvantage for another reason. The other 11 blows were rolled as if the hero had done nothing. Tries by Athletics are not in the table; a few are the same ("rushes for the crate to use it for cover").
+On 2 of these 15 lines the foe already had Disadvantage for another reason. On the other 13 the blow was rolled as if the hero had done nothing. Tries by Athletics are not in the table; a few are the same ("rushes for the crate to use it for cover").
 
 ## The cause
 
