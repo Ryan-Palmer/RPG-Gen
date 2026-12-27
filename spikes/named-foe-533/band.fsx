@@ -65,6 +65,13 @@ let starts (turn: Saved.Turn) =
               Shared = foes |> List.collect (fun foe -> Set.intersect (naming foe) (naming person) |> Set.toList) |> List.distinct
               Tied = foes |> List.exists (tied world person) }))
 
+/// Can the web of ties say anything here at all? Every link that holds, and those that touch the person or a foe.
+let web (one: Standing) =
+    let world = one.Turn.Before
+    let people = one.Person :: one.Foes |> List.map (fun person -> Node.Entity(EntityRef.Character person.Id))
+    let links = world.Links |> List.filter _.Holds |> List.map _.Link
+    links.Length, links |> List.filter (fun link -> List.contains link.From people || List.contains link.To people) |> List.length
+
 let turns = Saved.stories args[1] |> Seq.collect Saved.turns |> Seq.toList
 
 let fights =
@@ -84,6 +91,9 @@ for key, group in scenes |> List.groupBy (fun one -> one.Together, one.SameBlock
     let together, block, shared, link = key
     printfn $"together={together} sameBlock={block} sharedWord={shared} tied={link}: {group.Length} (with a stat block {group |> List.filter _.Block |> List.length}; friendly {group |> List.filter (fun one -> one.Person.Attitude = Friendly) |> List.length})"
 
+let webs = scenes |> List.map web
+printfn $"the web of ties: any link in {webs |> List.filter (fun (all, _) -> all > 0) |> List.length} scenes, one that touches the person or a foe in {webs |> List.filter (fun (_, near) -> near > 0) |> List.length}"
+
 /// Somebody already Hostile who stands beside a running fight and is not in it.
 let late =
     turns
@@ -97,7 +107,10 @@ let late =
 
 printfn $"Hostile beside a running fight and not in it: {late.Length} pages, {late |> List.distinctBy (fun (turn, foe) -> turn.Run, turn.Story, foe.Id) |> List.length} people in story runs"
 for turn, foe in late |> List.distinctBy (fun (turn, foe) -> turn.Run, turn.Story, foe.Id) do
-    printfn $"  LATE {turn.Run} {turn.Story} p{turn.Page.Number} {foe.Name} made={madeOn turn foe.Id}"
+    let order = turn.After.Combat.Value.Order |> List.map (fun one -> Id.character one.Id) |> String.concat ", "
+    let double = turn.After.Combat.Value.Order |> List.exists (fun one -> Names.nameKey turn.After.Characters[one.Id].Name = Names.nameKey foe.Name)
+    let there = Encounter.foesAt turn.After turn.After.PartyLocation |> List.sumBy Encounter.xp
+    printfn $"  LATE {turn.Run} {turn.Story} p{turn.Page.Number} {foe.Name} made={madeOn turn foe.Id}; in the fight: {order}; the name of one in it={double}; XP there {there}, budget {Encounter.budget Encounter.defaultTier turn.After}"
 
 File.WriteAllLines(
     args[2],
@@ -167,6 +180,11 @@ if args.Length > 3 then
             printfn $"{index + 1:D3} {one.Turn.Run} {one.Turn.Story} p{one.Turn.Page.Number} {one.Person.Name} [{one.Person.StatBlock.Value}] {one.Person.Attitude} beside {one.Foes |> List.map _.Name}: A={a} B={b} same page={one.Together} shared={shared}; XP foes {foes} + {Encounter.xp one.Person}, budget {budget}"
 
     // How the fights go that the rule changes: every hero strikes the first foe standing, 1,000 tries each way.
+    let inHand (world: World) hero =
+        World.itemsHeldBy hero world
+        |> List.tryFind (fun item -> item.Kind.IsWeapon && world.Characters[hero].Equipped.Contains item.Id)
+        |> Option.map _.Id
+
     let rec play seed page rounds lastRound foes (world: World) =
         let up (side: CharacterId list) =
             side |> List.filter (fun id -> world.Characters[id].Life = Alive && world.Characters[id].Location = world.PartyLocation)
@@ -185,7 +203,7 @@ if args.Length > 3 then
             let orders =
                 match standing with
                 | [] -> []
-                | foe :: _ -> heroes |> List.map (fun hero -> { Actor = hero; Intent = $"strikes {world.Characters[foe].Name}"; Kind = Attack(foe, None) })
+                | foe :: _ -> heroes |> List.map (fun hero -> { Actor = hero; Intent = $"strikes {world.Characters[foe].Name}"; Kind = Attack(foe, inHand world hero) })
 
             match Combat.playRoundWith None seed page world foes lastRound orders with
             | None -> "wins"
@@ -197,6 +215,11 @@ if args.Length > 3 then
         if final one then
             let world = one.Turn.Page.Events |> List.takeWhile (_.IsFightBegan >> not) |> Evolve.fold one.Turn.Before
             let now = one.Foes |> List.map (fun foe -> foe.Id, Near)
+
+            for hero in World.heroes world do
+                let weapon = inHand world hero.Id |> Option.map Id.item
+                let line = Sheet.attackWith world hero (inHand world hero.Id)
+                printfn $"{index + 1:D3} hero {hero.Name}: HP {hero.Hp.Current} of {hero.Hp.Max}, {hero.Life}, strikes with {weapon} ({line.Name})"
 
             for title, foes in [ "today", now; "with the companion", now @ [ one.Person.Id, Near ] ] do
                 let ends = [ 1..1000 ] |> List.countBy (fun seed -> play (uint64 seed) 1 40 [] foes world)

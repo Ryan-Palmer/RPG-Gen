@@ -20,7 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
-- **#533** (27 Dec), counted, nothing built: a foe's companion stands by for the whole fight. A shared name word finds them and named no bystander, but fighting from the start makes the fight hopeless. **Next:** yes or no to two small steps. `docs/design/foes-companions.md`, `named-foe.md`.
+- **#533** (27 Dec), counted, nothing built: a foe's companion stands by for the whole fight. Code can tell them from a bystander, but in 2 of 806 fights only, and they make it 7 to 50% lost. **Next:** Park it? `docs/design/foes-companions.md`, `named-foe.md`.
 - **#319** (25 Dec, live f6ef29d0): an animal can join the party with its own stat block; mark 6 failed, accepted by Ryan. `docs/design/animals.md`.
 - **#339** (25 Dec): the clocks are gone: no front moves by a count of pages, and no stall nudge comes. Nine stories an arm: pages that answer the player 85% against 79 to 80%, stuck pages 5% against 7%; the first run missed by one page and stands. **Left:** the pushes, until a turn can start at its place. `docs/design/clocks-339.md`.
 - **#484** (25 Dec): the places that the three sample worlds tell of are there from page 1, and "the customs house" is the Customs House. The first run failed mark M4 and stands; with a mark that counts the state against the page, on new lines, all pass (named place wrong 6 to 0 of 15). **Left:** #502, the page swaps one place for another. `docs/design/missing-place.md`.
