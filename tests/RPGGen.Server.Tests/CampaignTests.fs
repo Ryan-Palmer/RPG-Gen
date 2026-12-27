@@ -446,7 +446,11 @@ let tests =
                                   Holder = HeldBy inAct2.Party.Head }
                           ) }
 
+              let allInTown =
+                  Evolve.fold inTown [ CharacterMoved((personOf "Morwenna Pask").Id, inTown.PartyLocation) ]
+
               Expect.isNone (due inTown) "not in the town, with the book"
+              Expect.isNone (due allInTown) "nor with her and the book: it has its place"
               Expect.isNone (due atFarm) "not without the book"
               Expect.equal (due withBook) (Some campaign.Acts[1].Big.What) "with the book, at the farm"
           }
