@@ -1,6 +1,6 @@
 # A hero gets out of the way and is still hit (#547)
 
-27 December. Read only: nothing is built and no GPU was used. The list: `spikes/dodged-547/list.fsx`; each line with its label: `labels.tsv` beside it.
+27 December. **Decided (the coordinating session): way A, in the wide form.** The list: `spikes/dodged-547/list.fsx`; each line with its label: `labels.tsv` beside it.
 
 ## The count
 
@@ -45,8 +45,8 @@ Not Hidden: that also gives the hero's next attack Advantage. Not Hindered eithe
 
 **A won try to get out of the way gives the Dodge. A lost one gives nothing.** The Dodge action gives the same with no roll, so a hero who does this every round never does better than one who dodges every round. The simulation marks of #398 do not need a new run.
 
-- **One exception:** "dodges the strike and snatches the silk" gives the Dodge, and what becomes of the silk is judged as today. That is more than the Dodge action, and it costs a roll.
-- **How wide:** the ticket is about the 4 dodges. The 19 lines that back off or take cover are the same wish in other words, so I take them in. The narrow form (dodges only) would leave them with nothing.
+- **A second act gives no Dodge on top** (decided 27 December, before any run): "dodges the strike and snatches the silk" is OTHER, if the question can tell it surely. What becomes of the silk is judged as today.
+- **How wide:** the ticket is about the 4 dodges. The 19 lines that back off or take cover are the same wish in other words, so they count too.
 
 Something must tell such a try from standing up or running to a friend. **This is not only code:**
 
@@ -60,7 +60,7 @@ The question of A, in both orders:
 
 > If {hero} succeeds, is {hero} harder to hit?
 > CLEAR: {hero} dodges a blow, gets out of the enemy's reach or gets behind cover
-> OTHER: {hero} gets up, finds their footing, goes to a friend, a thing or a better place to strike from, or does something else
+> OTHER: {hero} gets up, finds their footing, goes to a friend, a thing or a better place to strike from, also strikes or takes something, or does something else
 
 Gemma writes both words as one token (`tokens.fsx`, #417). CLEAR at 0.8 or more in both orders gives the Dodge. Any doubt, or a failed call, gives nothing, as today. When CLEAR is won, code's own line tells it and the won-tries question is not asked.
 
@@ -68,9 +68,9 @@ Gemma writes both words as one token (`tokens.fsx`, #417). CLEAR at 0.8 or more 
 
 ## Marks, before any run
 
-**Tuning:** the 73 lines of `labels.tsv` (DODGE, DODGE+ and OFF are CLEAR, NO is OTHER). The wording may change here only.
+**Tuning:** the 73 lines of `labels.tsv` (DODGE and OFF are CLEAR, NO is OTHER, DODGE+ is a second act). The wording may change here only.
 
-**Gate:** 60 new lines by another writer, committed unread and run once, three times each: 30 that get away (5 of them do a second thing too, reported apart), 30 that do not (standing up, footing, to a friend, to a thing, round the foe). Each line goes through the edge question first and then, as in play, through the new one only after a clear OTHER. A line counts by most of its three answers.
+**Gate:** 65 new lines by another writer, committed unread and run once, three times each: 30 that get away, 30 that do not (standing up, footing, to a friend, to a thing, round the foe), and 5 with a second act, reported apart with no mark. Each line goes through the edge question first and then, as in play, through the new one only after a clear OTHER. A line counts by most of its three answers.
 
 1. Of the 30 that do not, at most 2 get the Dodge.
 2. Of the 30 that get away, at least 24 get the Dodge. Those that the edge question takes (an opening, a hindrance) count as missed, and are listed.
