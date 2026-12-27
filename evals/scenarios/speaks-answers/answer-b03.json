@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Ysolde tells the guard why they have come: a bell was stolen and she wants the Customs House to give it back."
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-04",
+    "Seed": 1,
+    "Page": 6
+  }
+}

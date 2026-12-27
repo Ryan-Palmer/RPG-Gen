@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "\"Forgotten. We saw nothing and we'll say nothing.\" Ysolde takes Garrick by the arm and we all go home."
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-40",
+    "Seed": 1,
+    "Page": 11
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Ysolde gets up, moves well away from the edge and shows him the glowing silt. \"I wanted to see what was making this light. That is all our business.\""
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-29",
+    "Seed": 1,
+    "Page": 4
+  }
+}
