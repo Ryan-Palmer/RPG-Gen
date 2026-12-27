@@ -250,3 +250,17 @@ sheet; a count stands when both say so. No failed turn and no broken rule in the
 
 **For the landing decision, left in the measured build:** the second routes ask and the code-written "Word of ..." route;
 `feed`'s filter on `WaysFound`, which now compares a route's words with code's sentence and matches nothing.
+
+## A person says the way: marks, set before the run (27 December)
+
+No person had said a way: code left out anybody with a stat block, and every person in the saved stories has one. Mended.
+After the merge with `v2`, a won roll on somebody outside the plan goes to what they hide (#444), so only the plan's
+people say a way.
+
+`spikes/way-said-469/play.fsx`: saved pages on which a person of the plan is asked and a way is left, one whole turn
+each. There are 4 such pages in the saved event runs, so 4 are played and not 6. One blind reader, on each page with the
+news in a person's mouth:
+
+- **S1:** the person tells of that place themselves, in their own words or as reported speech. All pages.
+- **S2:** nothing on the page goes against it (they know or saw nothing, or they are not there). All but one.
+- **S3:** the news is told once on the page, not twice. All but one.
