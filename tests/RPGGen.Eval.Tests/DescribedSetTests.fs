@@ -14,7 +14,8 @@ let tests =
         [ test "the sets load, with every hero and person in the scene and no struck one named" {
               for name, sizes in
                   [ "described-tune", [ "guarded", 14; "struck", 33; "talk", 11; "two", 9; "unlisted", 18 ]
-                    "described-blind", [ "guarded", 10; "struck", 24; "talk", 10; "two", 6; "unlisted", 12 ] ] do
+                    "described-blind", [ "guarded", 10; "struck", 24; "talk", 10; "two", 6; "unlisted", 12 ]
+                    "described-nobody", [ "nobody", 36 ] ] do
                   let scenes, items = load name
                   Expect.equal (items |> List.countBy _.Kind |> List.sort) sizes $"{name}: kinds"
                   Expect.equal (DescribedSet.problems (scenes, items)) [] $"{name}: problems"
