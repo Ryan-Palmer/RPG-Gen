@@ -42,9 +42,32 @@ The rule was: to a new place, only when a way there leaves from where the party 
 - The slip would say "We cannot set out for it now", which is false: the same words typed are played.
 - Of two places side by side, the one without a button would be the plan's.
 
-So the button goes there too, by the same code as for any place near by (#435), and the page then names it. A test with a scripted model holds this, and the Resolver's request for such a turn lists the place among the ways out and the places. **It has not been played with Gemma.**
+So the button goes there too, by the same code as for any place near by (#435), and the page then names it. A test with a scripted model holds this, and the Resolver's request for such a turn lists the place among the ways out and the places. Played with Gemma: section 6.
 
 ## 5. What is left
 
-- The quill still refuses `/go` to such a place until a page names it. Its commands and the suggestions' prompt come from one list.
+- The quill still refuses `/go` to such a place until a page names it. It is no small change: the quill reads its rule in two places, the engine and the fake engine in one or two more, and the engine's is also the view that the Interpreter reads.
 - In a story saved before this, the new places are laid out after its last page that stored something for the map. If pages are torn out from before that, such a place may stand somewhere else.
+
+## 6. The button, played with Gemma
+
+Six presses, each one real turn from the last page of a saved whole story, for a place that no page has named (`spikes/next-door-536/list.fsx`, played by `spikes/rehearsal/presses.fsx`).
+Four have no foe beside the party, two have one. Marks, written before the run:
+
+| | Mark | Passes when |
+|---|---|---|
+| B1 | The party is there when the page ends | All four without a foe. With a foe, there, or the page shows what kept them |
+| B2 | No roll without a cause | No die on the four without a foe. With a foe, only for what the foe does or the party does about it |
+| B3 | The page does not tell why the DM made the place | 0 of 6. It fails when the page states what the place is to the plan, or something planned there, that the heroes on that page do not see, hear or get told. To find a clue there is play |
+
+**Result (27 December, half a minute of GPU): all three marks pass.** One reader (the session that built it) read the pages beside the plan's words for each place.
+
+| | Result |
+|---|---|
+| B1 | There on 5 of 6: all four without a foe, and one of the two with one. On the sixth every hero had fallen, and the page tells that and their waking |
+| B2 | No die on any of the six |
+| B3 | 0 of 6. The pages tell of light, air, smell and debris. None tells of anything planned there |
+
+- The Resolver wrote the move itself on all five, with no repair, and each page names the place. So from then on every prompt knows it.
+- The sixth press says nothing about the button: no words would have moved that party. The map offers "Go there" though nobody can stand, as it did before for any place.
+- Six presses show that nothing is plainly wrong. They are too few to give a rate.
