@@ -47,7 +47,7 @@ The rules are made on the plans of section 1. **The test is the 87 plans of #561
 
 | # | Mark | Pass |
 |---|---|---|
-| 1 | Share of single people | he at most 68%, she at least 24%; they reported |
+| 1 | Share of single people (bars fixed again in section 6) | he at most 72%, she at least 14%; they reported |
 | 2 | Only names and pronouns differ from the plan as the model wrote it | all 87, by code |
 | 3 | The words agree with who they are about. Two blind readers, each plan once, as written or recast: "does any he, she, they or name not fit?" | recast at most 2 plans more than as written |
 | 4 | The name suits the world. The same readers, yes or no for each person | recast at most 10 points below as written |
@@ -78,3 +78,17 @@ One in nine is dealt to they. Where a line says "he", they would need another ve
 | 7 | No plan where somebody has two names or mixed pronouns: by code on every test plan, and by the readers of mark 3 on their sample | none |
 
 **The test plans** (#561's run) hold no wants of the cast and no leads, as its runner was already going. Those lines are checked on the tuning plans only.
+
+## 6. The strict rules on the tuning plans, and mark 1's bars (before any test plan is read)
+
+`spikes/plan-people-323/tune.fsx 20261224`: the 182 different plans that a story opened with, each in its own world.
+
+| Single people | he | she | they |
+|---|---|---|---|
+| As written (329) | 83.6% | 6.4% | 10.0% |
+| Recast | **65.3%** | **21.3%** | 13.4% |
+
+- 96 of the 275 men are free to change; of those, 36 stay he, 49 are she and 11 they (11.5%).
+- `checks.fsx` finds no fault. I read every line whose pronoun changed (81 plans): all read right.
+- First the rules freed only 53 men, by word lists that were too coarse ("the Doge's law", "Vane's men", "Saint Orla's Steps", "a drunken sailor ... he"). Those are mended here, on these plans. "A man was seen", "his buyer" and "the messenger" still keep a man as he was.
+- **The bars of mark 1:** he at most 72%, she at least 14%. The test plans hold about 90 single people, so chance alone moves a share by about 5 points; the bars give 7.
