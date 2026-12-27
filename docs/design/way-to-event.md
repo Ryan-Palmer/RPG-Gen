@@ -92,3 +92,22 @@ The 3 old stories of this morning ran without it, so a move by the map's button 
 and 6 new, both on `v2` at `cce328b81`** (frozen for the whole run), the same follower, the same seeds, one old and one
 new side by side in the two lanes. The 3 earlier old stories are not counted. The marks and bars stand as set. 96 GPU
 minutes (coordinator, 27 December).
+
+## The first two new stories (27 December): the arm stops
+
+New build `e8dd98adb`, seed 1, 36 turns, runs `20261227-151418-way-new-bell-1` and `20261227-151437-way-new-compass-1`.
+Read from the logs; no reader.
+
+| | Places stood at | Clues at an earlier place found | Events happened | Act 1 |
+|---|---|---|---|---|
+| Bell | 7 | 0 | **0** | open |
+| Compass | 3 | 3 (pages 2, 4, 8) | 2 (pages 6 and 24) | open |
+
+**Bell trips the stop rule** (no event at all). The party left the start on page 1 by the map's button and did not come
+back. Every clue to a further event lay at the start or at an event's place that the party never reached, so one was on
+offer on the opening page only, which nobody can act on. The places of the events have their ways from the start only, so
+their buttons went when the party left. The event at the start itself needs a turn page there.
+
+In Compass the clue found on page 2 names Cave Mouth, and the party pressed the button there on page 3.
+
+No old story was played. The build does not reach a party that leaves the start and goes on.
