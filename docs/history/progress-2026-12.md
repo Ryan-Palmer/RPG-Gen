@@ -812,3 +812,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - #526 a name in the player's line moves no blow to somebody the plan did not aim at (25 Dec). `docs/design/protected-target.md`.
 - #528 a wound told again on later pages (25 Dec): dropped after two gates, `docs/design/bad-wounds.md`.
 - #530, first part (25 Dec): a potion that heals a hero is used up (`Rules/Potions.fs`).
+- #534 a foe strikes with no weapon that it lost (27 Dec): next line of its block, else a weapon it came by, else unarmed (`Sheet.linesLeft`).
