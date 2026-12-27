@@ -120,7 +120,7 @@ let private seedWhere wanted =
 
 let private times (part: string) (text: string) = text.Split(part).Length - 1
 
-/// A guard killed in a place the party is not in.
+/// What the DM's steps and the Interpreter read of a guard, `life`, in a place the party is not in.
 let private deadElsewhere life =
     let world = Evolve.fold Evolve.empty setup
 
@@ -137,15 +137,26 @@ let private deadElsewhere life =
             Location = away.Id }
 
     let events = setup @ [ LocationCreated away; CharacterCreated guard; LifeChanged(guard.Id, life) ]
-    sliceOf [ page 0 "They came to the beach." events ]
+
+    let pages =
+        [ { page 0 "They came to the beach." events with
+              Narration = "A guard stands watch." } ]
+
+    let world = Evolve.ofPages pages
+    [ Slice.stateSlice world pages; Slice.playersSlice (PlayersView.seen pages "" world) pages ]
 
 [<Tests>]
 let tests =
     testList
         "a party member's death is told (#290)"
         [ test "somebody dead in another place is marked there, and the living are not (#537)" {
-              Expect.stringContains (deadElsewhere Dead) "people: Guard [guard] (dead)" "marked"
-              Expect.isFalse ((deadElsewhere Alive).Contains "(dead)") "alive: as before"
+              for slice in deadElsewhere Dead do
+                  Expect.stringContains slice "people: Guard [guard] (dead)" "marked"
+
+              for slice in deadElsewhere Alive do
+                  Expect.isTrue
+                      (slice.Contains "people: Guard [guard]" && not (slice.Contains "(dead)"))
+                      "alive: as before"
           }
 
           testTask "the save that kills comes after the Resolver: the page, its watchers and the next page all say so" {
