@@ -452,6 +452,8 @@ Reported: readers find an aim in 11 of 12 fights (head 1). No line dropped, no t
 
 **A hero's weapon in a fight.** Could the model's op take one on v2 before this? Yes. In 3,939 different saved round pages, 36 weapons left a hero for a foe or the ground (`weapons.fsx`; 367 runs read, 48 could not be, most of them from other branches):
 
+(The rule below was replaced on 27 December: section 18.)
+
 | What the hero's own order was | Weapons | Now |
 |---|---|---|
 | To throw it ("hurls his dagger at the crossbow bandit"); nearly all are one opening played many times | 12 | leaves, as before |
@@ -466,8 +468,8 @@ What it costs: it is a list of words, so a new way to say it keeps the weapon wi
 A reviewer read the branch and found no fault in the aims, the lines, saves or the ends of fights. Mended:
 
 - **A party that gives up may lose its arms:** the weapon guard is off when the round ends in the party's surrender. One hero's yield that was not taken stays guarded.
-- **More ways to let go:** pass, lob, chuck, launch, "throws at the wolf her spear". An order with no dice that names the weapon hands it to somebody who is no enemy, whatever its verb. Nothing in an order tells a throw from a stab, so throws still go by the verb.
-- **No hands:** "off-hand dagger", "two-handed sword" and "with both hands" are blows.
+- **More ways to let go (replaced, section 18):** pass, lob, chuck, launch, "throws at the wolf her spear". An order with no dice that names the weapon hands it to somebody who is no enemy, whatever its verb. Nothing in an order tells a throw from a stab, so throws still go by the verb.
+- **No hands (replaced, section 18):** "off-hand dagger", "two-handed sword" and "with both hands" are blows.
 - **The Resolver is told so (taken back, section 18):** its note on a round page asked for "a dropped or taken weapon". Now: a foe's, or a hero's when their own order lets go of it or the party has given up.
 - **Mule, riding horse and goat** want the party gone, not food.
 
@@ -537,4 +539,4 @@ Reported: thrown or dropped weapons that stay because no op was asked. The rate 
 - **The note's old words are back,** by the rule set before the run: no op for any of 8 throws here and 3 before, against 11 of 54 on older builds. The Resolver's note is now v2's, word for word. That wording was not played again with this guard.
 - Both readers found one deed that the log lacks: in `last-05` a goblin holds "his stolen prize", and nothing was taken. Both found that the foes only fight in the fight of one round. No turn failed.
 - The run was played before #534 was merged.
-- **Next, a ticket of its own:** code moves a thrown weapon to the ground, or into the foe, when the throw is played.
+- **Next (#535):** code moves a thrown weapon to the ground, or into the foe, when the throw is played.

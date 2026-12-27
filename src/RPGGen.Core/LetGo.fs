@@ -161,8 +161,8 @@ let dropWeapons (world: World) (orders: PlannedAction list) (lines: string list)
     let sentences = lines |> List.collect (fun line -> Regex.Split(line, @"(?<=[.!?;])\s+") |> List.ofArray)
 
     let refused op =
-        match taken world op with
-        | Some(owner, item) when item.Kind.IsWeapon ->
+        match op, taken world op with
+        | TransferItem _, Some(owner, item) when item.Kind.IsWeapon ->
             let own = orders |> List.filter (fun order -> order.Actor = owner.Id)
             let isTold = sentences |> List.exists (fun sentence -> named item sentence && isLost.IsMatch sentence)
 

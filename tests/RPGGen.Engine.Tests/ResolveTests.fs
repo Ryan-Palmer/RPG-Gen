@@ -285,6 +285,18 @@ let tests =
               Expect.equal round.World.Items[sword.Id].Holder sword.Holder "hers"
               Expect.equal round.Dropped [ "untolddropped", take ] "counted"
               Expect.equal (round.Untold |> List.map _.Op) [ take ] "and shown to the DM"
+
+              let slips =
+                  { struck with
+                      Beat = "Mira falls. Her shortsword slips from her fingers." }
+
+              let order: PlannedAction =
+                  { Actor = CharacterId "mira"
+                    Intent = "Mira strikes at Old Tam with her shortsword."
+                    Kind = Attack(CharacterId "old-tam", Some sword.Id) }
+
+              let fallen = attemptWith [] [ order ] { context () with RoundPage = true } tams false slips
+              Expect.isEmpty fallen.Untold "the round itself tells that it slipped"
               Expect.isEmpty (attempt (context ()) tams false struck).Untold "judged by the words alone"
           }
 
