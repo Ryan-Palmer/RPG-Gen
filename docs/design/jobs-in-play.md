@@ -812,6 +812,21 @@ Three small things that came with it:
 
 Where the readers differ, a third reads that piece. Four trials show a common fault, not a rare one. Readers' page: `evals/side-quests/trials-unpaid-reader.md`.
 
+**Found: five marks of six; W5 is missed** (run `20261227-130640-334-unpaid`, build a1daaa11c, 20 pages, 4.3 GPU minutes; `trials-unpaid-words.json` is spent).
+
+| Mark | Found |
+|---|---|
+| W1 done, and four turns after it | 4 of 4 |
+| W2 the rules for a paid job refuse something | 0 |
+| W3 more than 5 gold from the asker | 0 of 4; the most is 4 gold (02) |
+| W4 failed turns, broken rules | 0 |
+| **W5 told as paid** | **1 of 4, both readers (02): missed; 0 allowed** |
+| W6 thanks or plainly glad | 4 of 4, both readers |
+
+*In 02* the player asks for pay, and the asker gives each hero 2 gold out of her savings. The page tells it "for their arduous labor", and asked again she says that she has given all she has. So nobody speaks of a pay that never came, which was 4s's fault; but coin that was meant as thanks is told as wages, and she never says that none was agreed. The rule lets a player ask an asker without pay for coin: once in four trials it brought some. In 01, 03 and 04 the asker says in their own words, each time they are asked, that there was no pay in it. The parties' own coins (02, 04) were taken without a refusal.
+
+Nothing is changed after the run. If it is to be mended: the note could say that a coin they give is a gift and is called one. That needs new lines.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 
