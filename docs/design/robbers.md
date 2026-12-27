@@ -72,3 +72,58 @@ The code comes back from `claude/robbing-399` by hand, never by a merge: git wou
 1. **The sum:** half of the party's gold, all of it, or a sum by the robber's kind?
 2. **Is it a loss?** No XP for the robbers who leave with the gold. Is that right?
 3. **Do we still want part B** (a robber takes a fallen hero's gold and runs) once the party can pay?
+
+## 7. Part A as it is built (27 December, written before any code)
+
+**Ryan's answer to question 1: "Half our gold".** The rest is the coordinating session's own choice, for Ryan to judge by playing (section 9).
+
+Where this section differs from section 3, this one holds.
+
+1. **The demand** is made at the end of the fight's first round, by the robber who can talk and is worth the most XP. It is an event (`RansomAsked`), so a saved story keeps it. The sum is half of the gold that the heroes here carry, rounded up, and does not change.
+2. **No demand** when the sum is under 5 gold (the party has 8 or less), when no robber who can talk still stands, when the fight ended in that round, when nobody of the party can act, when the robbers have no way out that the players can see, or when one of the robbers was paid before.
+3. **It is said on the page.** The beat opens with code's sentence, the robber's line may ask for that sum and no other, and code adds its sentence under the page if the page does not have the sum.
+4. **It stands** until the robbers are paid, beaten or gone. No page counts down, and nothing gets worse by waiting except the fight. It lapses if the party no longer has the sum.
+5. **Paying** is `/pay`, or words that the closed question reads as paying the whole sum. An unclear answer is no. The question is asked only while a demand stands.
+6. **No blow in the same round.** An attack, a hold or shove, or a harmful spell or feature by a hero means that nothing is paid. Code says so on the page, and the demand still stands.
+7. **What happens in a paid round:** the robbers hold their blows, heroes with no order keep still and strike nobody, and other foes fight on. At the round's end the gold goes in one event (`RansomPaid`), the richest hero first. Then the robbers leave by a way that the players can see.
+   If the party itself leaves in that round, the robbers stay behind and let it go.
+8. **The end:** `BoughtOff` when no other foe stands. XP for foes beaten before, none for the robbers who go. Otherwise the fight goes on without them.
+9. **Once.** The event ends the demand, and the robbers who were paid never ask again. Orders by the Resolver that move gold on a paid page are dropped.
+10. **Coming back:** a paid robber who is beaten later and lies or stands here as the fight ends gives the gold back, by code (`RansomReturned`).
+11. **All else is as today.** Refusing, haggling, lying and striking are played by the rules that are there. A won talk lets the Resolver have the foes stop, as now, and then nothing is owed.
+
+## 8. Marks (frozen before any code)
+
+**Without a model:**
+
+| # | Mark |
+|---|---|
+| C1 | The sum: half, rounded up, for parties with 9, 10, 25 and 301 gold; none asked at 0, 1 and 8 |
+| C2 | Paid: the heroes have exactly the sum less and the robber exactly the sum more, once; a second "we pay" moves nothing |
+| C3 | A blow in the same round, or an answer that is not clear: no gold moves and the demand stands |
+| C4 | After payment: no robber of the gang is in the party's place, none is asked about again in a later fight, and no hero was struck by one in that round |
+| C5 | XP: none for the robbers who go, as before for those beaten |
+| C6 | With another foe in the fight, it goes on; without one, it ends on that page |
+| C7 | Ten rounds of refusing change neither the sum nor anything else about the demand |
+| C8 | Stories saved before this build read as before, and both cassettes replay without a new recording |
+
+**With the model** (GPU, asked for apart):
+
+| # | Mark | Limit |
+|---|---|---|
+| M1 | Blind set of 40 lines: a line that does not give the sum is read as paying | none of 20 |
+| M2 | The same set: a payment missed | at most 2 of 20 |
+| M3 | 10 new fights with robbers (6 pay, 2 trick, 2 fight on): gold moves once and only when the party pays | 10 of 10 |
+| M4 | Paid fights: the robbers are gone and the fight is over on that page | 6 of 6 |
+| M5 | Pages that tell the sum, the robbers' going or who has the gold against the log, by both readers | at most 1 |
+| M6 | The first page after round 1 names the sum | all, by code's net; reported how often the page did it alone |
+
+A payment by words that also has a hero strike is a "no" by rule 6, and is not in the 20.
+
+## 9. For Ryan to judge by playing
+
+- No XP for robbers who leave with the gold.
+- No demand under 5 gold.
+- The robbers ask at the end of the first round, after the first blows, and not before the fight.
+- The party cannot offer another thing than the gold; haggling is a check, as now.
+- A robber who takes a fallen hero's gold (part B) is not in.
