@@ -468,7 +468,7 @@ A reviewer read the branch and found no fault in the aims, the lines, saves or t
 - **A party that gives up may lose its arms:** the weapon guard is off when the round ends in the party's surrender. One hero's yield that was not taken stays guarded.
 - **More ways to let go:** pass, lob, chuck, launch, "throws at the wolf her spear". An order with no dice that names the weapon hands it to somebody who is no enemy, whatever its verb. Nothing in an order tells a throw from a stab, so throws still go by the verb.
 - **No hands:** "off-hand dagger", "two-handed sword" and "with both hands" are blows.
-- **The Resolver is told so:** its note on a round page asked for "a dropped or taken weapon". Now: a foe's, or a hero's when their own order lets go of it or the party has given up.
+- **The Resolver is told so (taken back, section 18):** its note on a round page asked for "a dropped or taken weapon". Now: a foe's, or a hero's when their own order lets go of it or the party has given up.
 - **Mule, riding horse and goat** want the party gone, not food.
 
 **The last look** (`last.fsx`, `evals/scenarios/rounds-last`): ten new fights with two heroes and a foe who can talk, at most three rounds, and two spares for a fight that never begins. In six the first round's words are ours: two throws and a lob, a mace dropped, a dagger handed to the foe, and a surrender. One arm, up to 8 minutes of GPU.
@@ -497,7 +497,7 @@ A fight began in all of the first ten, so the spares are not counted.
 - **Not played:** the surrender (it was taken as talk before the fight, with no round) and a gift that is accepted (the foe refused the dagger). Only tests cover those.
 - A foe did a deed that the log lacks on one page, by one reader: the same flight in `last-10`. One reader found the aim of `last-06` wrong: a many-limbed thing with a goblin's stat block talks and wants gold. No turn failed.
 
-## 18. The guard acts on plain blows only (27 Dec): marks before the run
+## 18. The guard acts on plain blows only (27 Dec)
 
 The list of ways to let go was the weak part: each verb it missed would keep a weapon against the player's word. Now it is the other way round (the coordinating session's proposal). **An op that takes a hero's weapon on a round page is refused only when every order of that hero is a blow by its words, with no word that may tell of letting go, and the Resolver's own lines do not have the weapon slip or fall.** All else goes through, as on v2: no blow, no order, an unknown verb, "with both hands". A weapon lost now and then is today's state; one kept against the player's word would be new. The surrender of the party still turns the guard off.
 
@@ -523,3 +523,18 @@ Of 84 weapons that an order throws, drops or gives on a round page, the guard wo
 | Pages with a result told wrongly, by both readers (`reader.md`, task 1) | at most 1; the count by either reader is reported beside it |
 
 Reported: thrown or dropped weapons that stay because no op was asked. The rate before was 11 of 54. **If it is none of the 8 throws, with none of the 3 before, the note's old words ("a dropped or taken weapon") come back.**
+
+### The result (run `20261227-130651-399-last2`, 5.2 minutes, build of `2a331100c`)
+
+| Mark | Limit | Result |
+|---|---|---|
+| A foe who can talk speaks | 8 of 10 | **9 of 10** (the tenth fight ended in its first round) |
+| A hero's weapon that leaves on a plain blow | none | **none** (the Resolver asked for none, so the guard had nothing to refuse) |
+| An op refused though the order lets go of the weapon | none | **none** |
+| Results told wrongly, by both readers | at most 1 | **0** (0 by either) |
+
+- **Still kept against the order: 7 thrown weapons.** The eighth throw, of a longbow, was refused as an act. The Resolver asked no op for any. Of the two dropped daggers one lies on the ground; the other stayed, since its hero lost the contest that the drop was played as. The guard had no part in any of it, so taking the guard out would not change it.
+- **The note's old words are back,** by the rule set before the run: no op for any of 8 throws here and 3 before, against 11 of 54 on older builds. The Resolver's note is now v2's, word for word. That wording was not played again with this guard.
+- Both readers found one deed that the log lacks: in `last-05` a goblin holds "his stolen prize", and nothing was taken. Both found that the foes only fight in the fight of one round. No turn failed.
+- The run was played before #534 was merged.
+- **Next, a ticket of its own:** code moves a thrown weapon to the ground, or into the foe, when the throw is played.
