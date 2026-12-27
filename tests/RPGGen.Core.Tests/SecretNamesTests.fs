@@ -245,7 +245,12 @@ let tests =
               Expect.isTrue (smugglers "The smuggler shifted.") "one is not the many"
               Expect.isTrue (smugglers "Elara the Smuggler laughs.") "somebody's own name"
               Expect.isTrue (smugglers "Many smugglers use this bay.") "smugglers at large"
-              Expect.isTrue (isSecret [ "The Hand" ] [] "She raised the trembling hand.") "a hand is a thing"
+
+              for role in [ "Cloak"; "Company"; "Customs"; "Debt"; "Hand"; "Shadow"; "Voice"; "Watch" ] do
+                  Expect.isTrue
+                      (isSecret [ $"The {role}" ] [] $"They saw the old {role.ToLowerInvariant()} there.")
+                      $"{role} is a thing as well"
+
               Expect.isTrue (isSecret [ "Saltmarsh Smugglers" ] [] "The smugglers shifted.") "no page told Saltmarsh"
 
               Expect.isTrue

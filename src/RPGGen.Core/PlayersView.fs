@@ -480,7 +480,11 @@ let private thingsToo =
 /// one role (The Smugglers)? None for any other name (#542, docs/design/self-roll.md).
 let private smallRole (name: string) =
     match nameWords name with
-    | [ only ], _ when isRole only && not (thingsToo.Contains((only.TrimEnd 's').ToLowerInvariant())) ->
+    | [ only ], _ when
+        isRole only
+        && not (thingsToo.Contains(only.ToLowerInvariant()))
+        && not (thingsToo.Contains((only.TrimEnd 's').ToLowerInvariant()))
+        ->
         let role = only.ToLowerInvariant()
         let pattern = $@"\b[Tt]he\s+(?:[a-z-]+\s+){{0,2}}{Regex.Escape role}(?![A-Za-z0-9-]|['’]s)"
         // Most pages do not have the word at all.
@@ -501,21 +505,33 @@ let private aloneInRole (world: World) (person: Character) =
        |> Seq.forall (fun other ->
            other.Id = person.Id || other.Location <> world.PartyLocation || role other <> role person)
 
+/// Each page with the world as its words told it: after its own events, before the arc's (`Arced`), which are made after them.
+let private toldIn (pages: Page list) : (Page * World) list =
+    pages
+    |> List.mapFold
+        (fun world page ->
+            let told = Evolve.fold world (Evolve.pageEvents { page with Arced = None })
+            (page, told), Evolve.fold told (page.Arced |> Option.defaultValue []))
+        Evolve.empty
+    |> fst
+
 /// Did a page show this person by their role in small letters, where they stood? What the party learns is the word that
-/// the page told. The world of a page is made only when its words fit: hardly any do.
-let private shownByRole (pages: Page list) (writing: string) (world: World) (id: CharacterId, name: string) =
+/// the page told. `told`: `toldIn`, made only when a page's words fit, which hardly any do.
+let private shownByRole
+    (pages: Page list)
+    (told: Lazy<(Page * World) list>)
+    (writing: string)
+    (world: World)
+    (id: CharacterId, name: string)
+    =
     match smallRole name with
     | None -> false
     | Some says ->
         let isHere (there: World) = there.Characters.TryFind id |> Option.exists (aloneInRole there)
 
-        // The arc makes its people after the page's own words.
-        let worldOf (page: Page) =
-            let earlier = pages |> List.takeWhile (fun other -> other.Number < page.Number)
-            Evolve.ofPages (earlier @ [ { page with Arced = None } ])
-
         (says writing && isHere world)
-        || pages |> List.exists (fun page -> says (ownWords page) && isHere (worldOf page))
+        || (pages |> List.exists (ownWords >> says)
+            && told.Value |> List.exists (fun (page, there) -> says (ownWords page) && isHere there))
 
 /// What the arc made that the players do not know yet: no page's words open its name (`opens`; `shownByRole`; `writing`: the words of a page
 /// being written and not stored yet, "" if none), it is not in the party or in their hands (`world`), and for a place, the party
@@ -524,6 +540,7 @@ let private unrevealedOn (pages: Page list) (events: Event list) (writing: strin
     let visited = pages |> Seq.collect _.Events |> Evolve.visited
 
     let read = written pages @ [ [ writing ], names world ]
+    let told = lazy (toldIn pages)
 
     arcMade pages @ visitors events
     |> List.filter (fun (entity, name) ->
@@ -547,7 +564,7 @@ let private unrevealedOn (pages: Page list) (events: Event list) (writing: strin
 
         let isShown () =
             match entity with
-            | EntityRef.Character id -> shownByRole pages writing world (id, name)
+            | EntityRef.Character id -> shownByRole pages told writing world (id, name)
             | _ -> false
 
         not seen && not (isOpened ()) && not (isShown ()))

@@ -82,10 +82,10 @@ If C or D fails, rule 1 lands alone: it is the bigger half and does not touch wh
 
 | Mark | Result |
 |---|---|
-| A | 76 of 76 (`checked.fsx`) |
+| A | 76 of 76 (`checked.fsx`; the rule says so itself). Rolled in their saved worlds, 200 throws each (`rolled.fsx`): 73 of 75 roll, 2 are refused as before because the hero is down or dead. **They win 35% of the time; against oneself it was 52%.** That is the price, without the luck of the saved dice |
 | B | 0 of 1,547 change (two contests came in with later runs) |
-| C | exactly the 14; no place or thing (`opened.fsx`, old build against new) |
-| Time | Three turns each, old build then new: 0.149, 0.186, 0.262 ms a call against 0.151, 0.253, 0.249. The means are 0.199 and 0.218, a tenth more; the readings swing by more than that. The first version took 0.243, before the word was looked for ahead of the pattern |
+| C | exactly the 14, the same ones as `names.fsx` found; no place or thing (`opened.fsx`, old build against new) |
+| Time, 120 stories of 60 pages or more | six turns each, old and new build by turns, medians of 100 rounds: 0.144 ms a call before, 0.156 after, **8% more**. The dear case, a person elsewhere whose role every page tells: 0.26 before, 0.64 after. No saved story has it |
 | D, E | both cassettes replay unchanged; all tests pass |
 | F | 6 of 6 pages, 18 of 18 answers name The Smugglers (`aim.fsx`; 4.9 minutes from the start of the wait in the queue to the end) |
 

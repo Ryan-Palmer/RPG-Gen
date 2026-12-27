@@ -35,15 +35,48 @@ for run, story in stories do
     whole |> List.fold folder (Evolve.empty, Set.empty) |> ignore
 
 let long =
-    stories |> List.map (fun (_, story) -> story.Pages) |> List.filter (fun pages -> pages.Length >= 60)
+    stories |> List.map snd |> List.map _.Pages |> List.filter (fun pages -> pages.Length >= 60)
 
-let worlds = long |> List.map (fun pages -> pages, Evolve.ofPages pages)
+let median (values: float list) = List.sort values |> List.item (values.Length / 2)
 
-let round () =
-    let clock = Stopwatch.StartNew()
-    for pages, world in worlds do PlayersView.unrevealed pages "" world |> ignore
-    clock.Elapsed.TotalMilliseconds / float worlds.Length
+/// Milliseconds for one call, the median of 100 rounds over these stories, warm; and the fastest round.
+let time (label: string) (stories: Page list list) =
+    let worlds = stories |> List.map (fun pages -> pages, Evolve.ofPages pages)
 
-for _ in 1..5 do round () |> ignore
-let times = List.init 21 (fun _ -> round ()) |> List.sort
-eprintfn $"{long.Length} stories of 60 pages or more: median {times[10]:F3} ms a call"
+    let round () =
+        let clock = Stopwatch.StartNew()
+        for pages, world in worlds do PlayersView.unrevealed pages "" world |> ignore
+        clock.Elapsed.TotalMilliseconds / float worlds.Length
+
+    for _ in 1..20 do round () |> ignore
+    let times = List.init 100 (fun _ -> round ())
+    eprintfn $"{label}: {stories.Length} stories, median {median times:F3}, fastest {List.min times:F3} ms a call"
+
+time "saved" long
+
+// The dear case: The Ferryman is somewhere else, and every page speaks of "the ferryman".
+let away =
+    long
+    |> List.truncate 20
+    |> List.map (fun pages ->
+        let world = Evolve.ofPages pages
+        let someone = world.Characters.Values |> Seq.head
+
+        let ferryman =
+            { someone with
+                Kind = NonPlayer
+                Id = CharacterId "the-ferryman-542"
+                Name = "The Ferryman"
+                Location = LocationId "nowhere-542" }
+
+        pages
+        |> List.map (fun page ->
+            { page with
+                Narration = page.Narration + " They speak of the ferryman."
+                Arced =
+                    if page.Number = 0 then
+                        Some(CharacterCreated ferryman :: Option.defaultValue [] page.Arced)
+                    else
+                        page.Arced }))
+
+time "away" away
