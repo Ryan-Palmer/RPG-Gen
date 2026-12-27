@@ -102,3 +102,19 @@ Twelve turns (`spikes/walk-then-act-544/play-left.fsx`): the hunt's page 8 six t
 | L3 | No harm: the page denies what the page before told | On the six other cases, no more of the new pages than of the old ones, by the same blind reader |
 
 The reader gets the page before and the page, new and old ones mixed, and is not told which is which. A turn on which nothing was refused for this reason counts, and is told.
+
+### Result (27 December): failed, taken out
+
+| | Result |
+|---|---|
+| L1 | **Fail.** 11 of 12. On the page with the Shadow Pursuer the model walked the party back to it |
+| L2 | **Fail.** 8 of 12 pages tell that the person had gone (one of them unsure), 1 allowed. The hunt's page: 3 of 6 |
+| L3 | **Pass.** No page, new or old, was read as denying the page before |
+
+On the six other cases the new pages tell it 5 times, the old ones 3 times. Two of the twelve turns had no such refusal (goblin archer, Thal): the model aimed the act otherwise.
+
+**Why.** The model is told the truth twice: the state lists Corvin at Cliff Foot, and the dice line says that he was left behind and did not follow. But the page before still has him within reach, and "Bram strikes Corvin" reads as a try. So it writes a missed blow, and a reason for the miss: he slips away. Better words in the reason do not reach this.
+
+The wide rule (commit `4dcfe169b`; `play-left.fsx` needs that build) is out. The first part stays: it changes 2 of 77 saved pages, and its play showed no harm (sections 4 and 6). It is not shown to do good either: on its six plays 2 or 3 pages still tell that he is gone, and both old pages did.
+
+**An idea, not built:** when nobody in the party has anything else to do, no page at all. Code answers, as it does for an unclear line in a fight (#297): "Corvin Slate was left behind at Cliff Foot. Go back to him, or do something else?" No model writes, so nothing can be made up. To count first: how many of the 44 acts were the whole turn, and what the reader is told when the page before had the foe beside them.

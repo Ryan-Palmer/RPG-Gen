@@ -22,7 +22,7 @@ for dir in Directory.GetDirectories "I:/Repos/RPGGen/evals/runs" |> Array.sort d
 
                     for action in checks world (Interpret.view world pages) page.Input trace.Answer do
                         match action.Kind with
-                        | Impossible reason when reason.Contains "was left behind" || reason.Contains "not here yet" ->
+                        | Impossible reason when reason.Contains "must get there first" || reason.Contains "not here yet" ->
                             printfn $"{Path.GetFileName dir}/{story.Scenario}/{story.Seed} p{page.Number}: {reason} | {page.Input}"
                         | Impossible _ -> refusals <- refusals + 1
                         | _ -> ()
