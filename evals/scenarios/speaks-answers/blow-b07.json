@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Fenn lunges and sticks his dagger in the creditor's shoulder"
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-13",
+    "Seed": 1,
+    "Page": 14
+  }
+}

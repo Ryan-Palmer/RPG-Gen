@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Ysolde comes out with her hands open and goes to the station with the watchmen, Fenn beside her."
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-31",
+    "Seed": 1,
+    "Page": 2
+  }
+}

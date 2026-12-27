@@ -270,6 +270,7 @@ let private requestFor
     (answer: Asked.Answer option)
     (joining: Recruit.Answer option)
     (repliers: Character list)
+    (won: Character list)
     =
     let resolverSlice = Slice.resolversState fight.IsSome mechanics.World pages
 
@@ -322,7 +323,7 @@ let private requestFor
     + AskedPrompts.resolverNote mechanics.World answer
     + CompanionPrompts.joinNote mechanics.World joining
     + NightPrompts.resolverNote mechanics.World mechanics.Events
-    + Prompts.replyNote (repliers |> List.map (fun person -> person, AskPerson.aim mechanics.World person.Id))
+    + Prompts.replyNote won (repliers |> List.map (fun person -> person, AskPerson.aim mechanics.World person.Id))
 
 /// What the rules need to judge an answer.
 let private contextFor
@@ -850,7 +851,13 @@ let resolveWith
                 Some { answer with Yes = false }
             | _ -> answer
 
-        let request = requestFor fight told engine before mechanics pages said actions answer joining repliers
+        let requestWith =
+            requestFor fight told engine before mechanics pages said actions answer joining repliers
+
+        // Whom the dice won over tells what they hide (#444).
+        let won = if fight.IsSome then [] else Truths.wonOver before pages repliers actions mechanics.Rolls
+
+        let request = requestWith won
 
         let prompt =
             request
@@ -949,7 +956,7 @@ let resolveWith
         let repairPrompt =
             match speaker with
             | Some person when not stoodAtFirst ->
-                request
+                requestWith (won |> List.filter (fun other -> other.Id = person.Id))
                 + NotebookPrompts.askedForNote (truth |> Option.bind (Truths.whoStillTells [ person ]))
                 + standsNote person
             | _ -> prompt

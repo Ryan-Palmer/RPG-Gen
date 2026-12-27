@@ -837,9 +837,21 @@ An op says who gains coin, never from whom, and five places each guessed it. So 
 - **On the page that ends the job** code writes the pay, so a doubt would pay twice: there the very sum is the pay, unless a thing was sold that may cost it.
 - Code pays where the asker was in front of the party before the page, or the page took the party to them. A dead asker owes nothing. One who travels with the party pays when they leave it.
 
-**The test builds the pages itself** (`JobCoinCases`). It makes some 43,500 of them: parties of 2 to 4, one or two jobs, a part paid before, the asker here, leaving, reached, away, down, dead or a member, the pay written in up to ten ways, before or after some 45 mixes of other income, among them sales, a main reward, gifts, finds and costs. One line is checked on each: the party's gold is what the sales, other rewards and each job's pay come to, once, paid or promised. It runs in about 20 seconds. The build before it failed 17,492 of the first 22,680 pages (some of them the test's own mistakes, mended since). All seven faults of the second review fell out of it, and three that nobody had seen: a part paid with both askers named counted for both jobs; a stone found that is worth the pay swallowed the pay; other coin was booked as the pay of an asker who could not act.
+**The test builds the pages itself** (`JobCoinCases`). It makes more than 43,000 of them: parties of 2 to 4, one or two jobs, a part paid before, the asker here, leaving, reached, away, down, dead or a member, the pay written in up to ten ways, before or after some 45 mixes of other income, among them sales, a main reward, gifts, finds and costs. One line is checked on each: the party's gold is what the sales, other rewards and each job's pay come to, once, paid or promised. It runs in about 20 seconds. The build before it failed 17,492 of the first 22,680 pages (some of them the test's own mistakes, mended since). All seven faults of the second review fell out of it, and three that nobody had seen: a part paid with both askers named counted for both jobs; a stone found that is worth the pay swallowed the pay; other coin was booked as the pay of an asker who could not act.
 
-**Were the rules only fitted to these sums?** Four more sets of sums were run, and not kept. The last was new to rules and test alike: none wrong. The others, on the final build: none, 10 of 63,876 and 98 of 44,566.
+**Were the rules only fitted to these sums?** Partly. The first look at each new set of sums:
+
+| Set | Wrong at the first look | What followed |
+|---|---|---|
+| 2 | 113 of 38,268 ending pages, 7 of 690 others | The two kinds are excused in the test; no rule changed. It is in the test now |
+| 3 | 1,382 of 38,746 and 15 of 680, most of them the test's own fault (a cost above the purse) | Rules changed, so it is a tuning set |
+| 4 | 348 of 45,436, on a build half way through that change | Rules changed again: a tuning set |
+| 5 | 10 of 55,308 | Nothing changed for it |
+| 6 | None | The only clean first look, and it is one set |
+
+Sets 3 to 6 are not kept in the test. On the build of 27 Dec, with a tenth way to write the pay (uneven shares), set 3 has 98 wrong of 44,566 and set 5 has 10 of 63,876.
+
+**A gap that a saved page showed, not the test.** One mend let a second payment through on a page with a won look that found nothing. The replay of the saved pages caught it. The test has such pages now, and with that mend put back 31 of 708 fail.
 
 **On the saved pages** of all #334 runs that load (7 older run folders do not): one page differs from the build before 4u, and there the old build was wrong: it refused the pay of a finished job because another job on offer in town paid the same. No saved page (of 985) ends two jobs, so those cases stand on the test alone.
 
@@ -849,7 +861,11 @@ An op says who gains coin, never from whom, and five places each guessed it. So 
 - Shares rounded down for two jobs beside a sale that makes up the sum: a sale may be taken for the pay (the 10 pages). Uneven shares for a living asker beside a dead one's: kept as well (the 98).
 - An early or second payment that something else on the page explains passes. A trade is known by the last word of a look, so "the landlord" does not find an innkeeper. On a round page of a fight an open job's pay is not held back.
 
-A source on every coin, chosen by the model, would end the guessing: #538.
+- In what was given before, a thing counts as sold for up to twice its price in the books, so a part of the pay beside a sale may be read as the price.
+- A part paid on a page where the askers of two open jobs are named counts for neither, so the party may get that part again.
+- An asker who could not act on the ending page has paid nothing there, whatever coin came in: they promise it. A story of an older build could get such a promise late. In the saved #334 stories, with code's own promises taken out, both builds make the same 44.
+
+A source on every coin was weighed in `one-sided-gold.md` (#538): not now. If a real page shows the guess wrong, one closed question on just those pages comes first.
 
 ## 5. Order
 

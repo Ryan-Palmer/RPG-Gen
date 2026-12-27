@@ -127,7 +127,7 @@ let private played seed narration = playedOn (pagesWith [ road 8 ]) seed narrati
 
 /// The button for the cave above the beach (#435), with these answers of the Resolver: the page, where they are after it,
 /// and what the Resolver and the side questions were asked.
-let private pressedAfter (events: Event list) toward (answers: Op list list) =
+let private pressedAfter (isArcs: bool) (events: Event list) toward (answers: Op list list) =
     task {
         let cave = LocationId "ledge-cave"
 
@@ -150,7 +150,12 @@ let private pressedAfter (events: Event list) toward (answers: Op list list) =
                     Tags = Set.empty }
               ) ]
 
-        let pages = pagesWith (made @ events)
+        let pages =
+            if isArcs then
+                pagesWith events
+                |> List.map (fun page -> if page.Number = 0 then { page with Arced = Some made } else page)
+            else
+                pagesWith (made @ events)
 
         let climb: PlannedAction =
             { Actor = world.Party.Head
@@ -196,7 +201,7 @@ let private pressedAfter (events: Event list) toward (answers: Op list list) =
         | other -> return failtest $"no page: {other}"
     }
 
-let private pressed = pressedAfter []
+let private pressed = pressedAfter false []
 
 [<Tests>]
 let tests =
@@ -406,6 +411,28 @@ let tests =
                       Expect.isFalse (page.Shot.Value.Shot.Contains "Bram") page.Shot.Value.Shot
           }
 
+          test "a stop on the long road to a place that no page has named is called by both its ends (#536)" {
+              let pages =
+                  pagesWith []
+                  |> List.map (fun page ->
+                      { page with
+                          Events = setupEvents
+                          Arced = Some(made @ [ road 8 ]) })
+
+              let stops =
+                  [ 1UL .. 100UL ]
+                  |> List.choose (fun seed ->
+                      let page, _ = draftWith seed pages
+
+                      stopIn page
+                      |> Option.map (fun stop -> (Evolve.ofPages (pages @ [ page ])).Locations[stop.Place].Name))
+
+              Expect.isNonEmpty stops "some are stopped"
+
+              for name in stops do
+                  Expect.stringContains name "Far Ford" "the button named it"
+          }
+
           test "one that is stopped has one author; the next turn is shown what the page tells, and who is there" {
               let opened = pagesWith [ road 8 ]
               let before = Evolve.ofPages opened
@@ -612,6 +639,13 @@ let tests =
               Expect.equal page.Beat "They climb." "in its words"
           }
 
+          testTask "the button for a place next door that no page has named takes them there too (#536)" {
+              let! _, isThere, _, _ = pressedAfter true [] true [ [] ]
+              Expect.isTrue isThere "there"
+              let! _, isThere, _, _ = pressedAfter true [] false [ [] ]
+              Expect.isFalse isThere "typed words are played as before"
+          }
+
           testTask "the button's move holds when the answer is repaired; the same words typed send nobody (#435)" {
               let bad = SetAttitude(CharacterId "nobody", Friendly)
               let! (page: Page), isThere, (requests: string list), _ = pressed true [ [ bad ]; [] ]
@@ -651,14 +685,14 @@ let tests =
                               Carrying = [] } ]
                   |> fun (_, events, rejected) -> rejected, events
 
-              let! (page: Page), _, _, _ = pressedAfter foe true [ [] ]
+              let! (page: Page), _, _, _ = pressedAfter false foe true [ [] ]
               Expect.isTrue (isRolled page) "a foe stands against it"
           }
 
           testTask "a hero who is down keeps them, and the Resolver is told why (#435)" {
               for ops in [ []; [ MoveParty(LocationId "ledge-cave") ] ] do
                   let! (page: Page), isThere, (requests: string list), _ =
-                      pressedAfter [ LifeChanged(List.last world.Party, Down) ] true [ ops ]
+                      pressedAfter false [ LifeChanged(List.last world.Party, Down) ] true [ ops ]
 
                   Expect.isFalse isThere "they stay, whatever the answer moves"
                   Expect.stringContains requests.Head "cannot walk and nobody leaves without them" "it is told why"

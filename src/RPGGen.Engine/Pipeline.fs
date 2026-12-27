@@ -751,16 +751,40 @@ let private writeTurn
             |> Option.map (fun truth -> Truths.withoutRoll before truth actions)
             |> Option.defaultValue actions
 
-        let extraCalls = extraCalls @ truthCalls
+        // What somebody here hides, asked for with no roll planned or left: the dice decide (#444). What the party has earned
+        // goes first.
+        let! pressedFor, hidesCalls =
+            match joining.Asking, truth with
+            | JoinStep.Nobody, None when
+                play.IsNone
+                && fallen.IsNone
+                && sent.Toward.IsNone
+                && not (Commands.isCommand input)
+                && not (not actions.IsEmpty && actions |> List.forall cannotAct)
+                ->
+                TruthStep.goesFor (askSecretOdds engine) before pages asked.Answer actions said ct
+            | _ -> Threading.Tasks.Task.FromResult(None, [])
+
+        let actions =
+            pressedFor
+            |> Option.map (fun person ->
+                let planned = interpreted |> Option.map _.Answer |> Option.defaultValue []
+
+                Truths.withRoll before person planned actions
+                |> List.map (fun action ->
+                    if List.contains action actions then action else Mechanics.biasDc header.Difficulty before action))
+            |> Option.defaultValue actions
+
+        let extraCalls = extraCalls @ truthCalls @ hidesCalls
 
         // Somebody here tells the party of a job (#334): decided before the dice, since asking for work needs none. A truth
-        // that the words ask for goes first (#507): the player asked something, and the job waits for a later page.
+        // that the words ask for, or go for (#444), goes first (#507): the player asked something, and the job waits for a later page.
         let! telling =
             // Nobody tells a job to those who cannot act.
             let isSilent = not actions.IsEmpty && actions |> List.forall cannotAct
 
             match joining.Asking with
-            | JoinStep.Nobody when truth.IsNone && play.IsNone && fallen.IsNone && not isSilent ->
+            | JoinStep.Nobody when truth.IsNone && pressedFor.IsNone && play.IsNone && fallen.IsNone && not isSilent ->
                 JobTelling.find engine before pages said actions asked.Answer ct
             | _ -> Threading.Tasks.Task.FromResult JobTelling.nothing
 
@@ -891,7 +915,13 @@ let private writeTurn
             // What a job's asker tells of it is no secret, though no page has named its place yet.
             let told = String.concat " " (writing answered :: (offer |> Option.map JobOffer.words |> Option.toList))
 
-            Replies.check after (PlayersView.seenOn pages allEvents told after) told answered.Reply
+            let won =
+                if play.IsSome then
+                    []
+                else
+                    Truths.wonOver before pages (Asked.company players) played mechanics.Rolls
+
+            Replies.check after (PlayersView.seenOn pages allEvents told after) won told answered.Reply
             |> Option.map (
                 Result.bind (fun line -> if resolverStep.SumChanged then Error Replies.SumChanged else Ok line)
             )
@@ -1197,8 +1227,8 @@ let journeyOf (pages: Page list) (sent: PlayerTurn) : Result<Road.Journey option
     | None -> Ok None
     | Some toward ->
         let world = Evolve.ofPages pages
-        let seen = PlayersView.seen pages "" world
         // As the map has it (`Chart.ofPages`), so that nothing it offers is refused.
+        let seen = PlayersView.seenOnMap pages world
         let visited = pages |> Seq.collect _.Events |> Evolve.visited
 
         match Travel.maySetOut seen visited toward with

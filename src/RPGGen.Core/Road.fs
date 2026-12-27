@@ -56,6 +56,13 @@ let known (pages: Page list) (world: World) =
       Unknown = seen.Unknown
       Used = seen.Used }
 
+/// `known` for the map's button: the map may show a goal that no page has named (PlayersView.seenOnMap).
+let private knownTo (goal: LocationId) (pages: Page list) (world: World) =
+    let known = known pages world
+
+    { known with
+        Unknown = known.Unknown.Remove goal }
+
 // ---------- Ways and how long they take ----------
 
 let private measure (world: World) (one: LocationId) (other: LocationId) =
@@ -615,12 +622,12 @@ let alone (pages: Page list) (world: World) (goal: LocationId) : Journey option 
     then
         None
     else
-        journey (known pages world) world goal |> Option.filter (_.Path >> isJourney world)
+        journey (knownTo goal pages world) world goal |> Option.filter (_.Path >> isJourney world)
 
 /// Is `goal` only a few steps away: some way that they could find leads all the way there, and it is no journey? A road that
 /// `alone` bars today stays a road.
 let isNear (pages: Page list) (world: World) (goal: LocationId) =
-    journey (known pages world) world goal
+    journey (knownTo goal pages world) world goal
     |> Option.exists (fun found -> List.tryLast found.Path = Some goal && not (isJourney world found.Path))
 
 let private enemyAtAnEnd (world: World) (from: LocationId, next: LocationId) =
@@ -943,7 +950,7 @@ let travel
     (world: World)
     (journey: Journey)
     : Event list =
-    let known = known pages world
+    let known = knownTo journey.Goal pages world
 
     let stop (hit: Hit) =
         let from, next = hit.Road

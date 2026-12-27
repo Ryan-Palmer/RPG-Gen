@@ -366,7 +366,7 @@ let private refusedPay (case: Case) : Verdict =
     elif isStake || alike case > 0 || isUnclear { case with Written = Each 2 } then Excused
     else Wrong $"early and again {got}, not {beside}: {described case}"
 
-/// The sums, twice: the rules were written on the first, and the second was new to them.
+/// The sums, twice: the rules were written on the first. What the second then showed is in `isUnclear` and `alike`.
 type private Numbers =
     {
         Parties: int list

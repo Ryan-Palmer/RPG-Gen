@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "I duck under the spear and punch him in the stomach"
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-26",
+    "Seed": 1,
+    "Page": 4
+  }
+}
