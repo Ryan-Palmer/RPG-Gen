@@ -1,6 +1,6 @@
 // How often a further event's lead can reach the party today (#469, docs/design/way-on.md): every saved story of 20 turn
 // pages or more with an act-1 event at a place that is not the start. No model.
-// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/event-leads-469/today.fsx <runs folder>
+// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/event-leads-469/today.fsx <runs folder> [<scenario prefix>]
 #load "../refs.fsx"
 
 open System
@@ -26,8 +26,11 @@ let stories =
           if File.Exists file && (File.ReadLines file |> Seq.truncate 21 |> Seq.length) = 21 then
               match (try Images.readSet file |> Result.toOption with _ -> None) with
               | Some found ->
-                  for _, _, pages in found do
-                      if Seq.length pages >= 21 then
+                  for scenario, _, pages in found do
+                      let wanted =
+                          fsi.CommandLineArgs.Length < 3 || (string scenario).StartsWith fsi.CommandLineArgs[2]
+
+                      if wanted && Seq.length pages >= 21 then
                           yield List.ofSeq pages
               | None -> () ]
 
@@ -69,6 +72,7 @@ let rows =
 
 let count test = rows |> List.filter test |> List.length
 let total pick = rows |> List.sumBy pick
+printfn $"distinct places per story {float (rows |> List.length) / float (max 1 stories.Length):F1}"
 printfn $"stories {stories.Length}; events of act 1 at a place that is not the start: {rows.Length}"
 printfn $"ever the aim {count _.Aim}; ever in the notebook {count _.Noted}; earned {count _.Earned}"
 printfn $"their clues: at the event's own place {total _.Own}, on somebody or something else {total _.Other}, anywhere {total _.Anywhere}"

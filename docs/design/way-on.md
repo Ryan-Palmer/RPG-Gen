@@ -11,61 +11,75 @@ The count of 25 December: of 5 further places where an event of act 1 waited, a 
 | Pine Woods (Compass 1) | yes | **never** | no | the story's aim stayed on the Ferry Landing event for all 25 pages |
 | The Side-Vent (Greyhollow 2) | yes | **never** | no | never the aim; the place itself was made on page 24 |
 | Fish Market (pilot Bell) | yes | on page 28 of 36 | once, on the last page | came due too late; its clues sit at the Market and on the steps left behind (its two later events: never due) |
-| back to the Broken Gate (Greyhollow 1) | yes | pages 5 to 24 | 14 pages | one clue found (page 22), a second never, so never earned |
+| back to the Broken Gate (Greyhollow 1) | yes | pages 5 to 24 | 13 pages, 3 with a won look | one clue found (page 22), a second never, so never earned |
 
 None got as far as the wait for a question (#507). Every lead is written, as a sign that names no place (1 of 21
 does). The one success (Compass 2, page 9) was not the Pine Woods' own lead: a clue of the Ferry Landing event said that
 somebody ran "toward the trees", the party found it, and it went there on the next page.
 
-**Why, in two rules of today** (453 saved stories of 20 pages or more, 624 act-1 events away from the start; these are
-few worlds told many times):
+**Why, in two rules of today** (453 saved stories of 20 pages or more, 624 act-1 events away from the start; few worlds
+told many times):
 1. **One event at a time.** The notebook holds the lead of the story's aim only. 357 of the 624 were ever the aim (57%),
    255 were ever earned (41%).
 2. **The clues sit at the destination.** Of 1,935 clues written for those events, 1,085 (56%) are held by the event's own
-   place, so they can be found only by a party that is already there; 675 by somebody or something else, 175 anywhere.
+   place; 675 by somebody or something else, 175 anywhere. `v2` lets a clue turn up anywhere after 6 pages with none on
+   offer (#163, a count of pages): that is how the Broken Gate's clues were offered at the Stair Down.
 
 ## The shape: word of another place
 
-**When a hero's look or question succeeds, and an event of the act waits at a place that no page has pointed to, the
-page brings word of it.** One at a time: the next place after that one only when the party has been there, or three
-such successes later.
+**When a hero's look or question succeeds, a friendly person is on the spot, and an event of the act waits at a place
+that no page has named since the act began, that person brings word of the place.** By code: "no page has named it" is
+the place's name in no page's narration. Not on a fight or danger page, nor one whose note already holds an event, an
+asked truth or a clue on offer (two things for one page told 25 of 30): the word waits for the next success. The next
+place's word only when the party has been to this one, or after three more successes.
 
-- **Words:** the plan's own clue sentence for that event, unchanged, in a frame that code writes with the place's name
-  and, if the party cannot set out from here, the place the way leaves from. No new model writing (new clue words failed,
-  9 of 23; proofs, 10 of 40).
-- **Who brings it:** chosen by code **then**, from what is really there: a living, friendly person on the spot says it;
-  else it is a thing found there; else a sign seen from there. So nothing has to heal: a dead or missing carrier was never
-  chosen. After it is told, the party knows it, whatever happens to the one who said it.
-- **Delivery:** the Resolver's note asks the page to bring it. **Code then looks for the place's name on the page; if it
-  is not there, code adds its sentence**, as it does for journeys (#461). So it cannot be dropped.
-- **No clock, no hint in the interface:** it comes on the player's own success, in the story's words. A party that never
-  looks or asks hears nothing, and may miss big things.
-- **It stands on `v2`** and does not need #469's event given once.
+- **Words:** the beat's **lead**, unchanged, as news of that place, in a frame that code writes ("<person> has word from
+  <place>: <lead>"), with the place the way leaves from if the party cannot set out from here. **Not the clues:** 11 of 61
+  name their own teller ("a local fisherman whispers"), and old clue words stood in another's mouth 19 of 60 times
+  (`clue-facts.md`). No lead names a teller, but whether a person can say one is not tested. New model writing failed
+  before (clue words 9 of 23, proofs 10 of 40).
+- **Who brings it:** chosen by code **then**, from who is there. So nothing has to heal: a dead or missing person was
+  never chosen. Nobody there: it waits. After it is told, the party knows it.
+- **Delivery:** the Resolver's note asks the page to have it said. If the page does not name the place, **code adds its
+  sentence**, as journey pages have code's words above the Narrator's. The note about an event was dropped on 6 of 38
+  pages, so expect code's sentence on about 1 page in 6.
+- **No forced clock, no hint in the interface:** it comes on the player's own success. A party that never looks or asks
+  hears nothing, and may miss big things.
 
-The trigger is not rare: in the eight stories, 8 to 20 pages in 24 (or 36) had such a success, the first on pages 1 to 4.
+In the eight stories, 8 to 20 pages in 24 (or 36) had a won look or question, the first on pages 1 to 4.
 
-**Not chosen:** better clue sites in the plan alone (the 43% that are never the aim stay unheard); a line on a quiet page
-(a count of pages, which Ryan refused); proofs.
+**The word alone is not enough.** It brings the party there; what is there must then happen. `v2` gave one event of four in
+36 pages at the Stair Down, and a told thing is missing on arrival 18 times in 33 (#498, `told-places.md`). So the build
+is **the word on top of #469's event given once** (`claude/event-469`: told on 24 and 25 of 30 pages), and it lands only
+with it.
+
+**Not chosen:** better clue sites alone (the 43% that are never the aim stay unheard); a line on a quiet page (a count of
+pages; Ryan wants no forced clocks); proofs.
 
 ## Marks, set now
 
+Stories only (no single-page probes). `old` is `v2`, `new` is the build above.
+
 | | Mark | Bar |
 |---|---|---|
-| D1 | Log: each word of a place is on its page by name | all |
-| D2 | Two blind readers (`spikes/event-leads-469/reader.md`): further places with a waiting event that a page points to | at least 8 of 10 (today 1 of 5) |
-| D3 | Log: the party's player presses the button to that place (or to where the way leaves from) within 5 pages | at least 1 in 2 |
-| D4 | Two blind readers: the word goes against the page, or the one who says it could not know it | at most 1 in 10 words, each |
-| D5 | Failed turns, broken rules | 0 |
+| D1 | Two blind readers (`spikes/event-leads-469/reader.md`): further places with a waiting event that a page points to | `new` at least 2 in 3 (today 1 of 5) |
+| D2 | Log: the player presses the button to that place, or to where the way leaves from, within 5 pages of the word | at least 1 in 2 (people's tellings: about half, #498) |
+| D3 | Log: places of act-1 events that the party stands at | `new` above `old` |
+| D4 | Two blind readers: act-1 events shown, with the first page (`spikes/event-stories-469/reader.md`) | `new` above `old` |
+| D5 | Two blind readers: a word goes against the page, or its speaker could not know it | at most 1 word in 10, each |
+| D6 | Failed turns, broken rules | 0 |
 
 ## Runs
 
-1. **30 saved pages** with a success and a waiting place, played again with the word: D1, D4, and "does the page say
-   where to go" (bar 27). About 10 GPU minutes. A miss stops the shape.
-2. **Stories:** Bell and Compass, 3 seeds each, 36 turns, the follower as it stands now, `v2` and the build: 12 stories,
-   about 95 GPU minutes. Greyhollow is left out (two places).
+Bell and Compass, 3 seeds each, 36 turns, the follower: 6 stories for each build. Saved stories had 1.1 such places each
+in Bell and 1.0 in Compass, so expect about 6 places per build: **only a large change can show**. Greyhollow is left out.
+
+1. **`old` first,** 6 stories, about 48 GPU minutes. The follower's view has changed and is not piloted, so the pilot's
+   stop rule stands: under 3 places stood at in a story, stop.
+2. **`new`,** after the build, 6 stories, about 48 GPU minutes.
 
 ## Open
 
-- The follower is a model that stays where the page is busy. D3 measures it, not Ryan.
-- The plan's clue sentences are sights of the scene; in another person's mouth some may read badly. Run 1 shows it.
+- The follower is a model that stays where the page is busy. D2 measures it, not Ryan.
+- A lead is a sight ("a sudden chill settles over the water"); as a person's news some may read badly (D5).
 - 11 of 24 events and turning points of the six rehearsal stories have no place at all, so nothing can point to them.
