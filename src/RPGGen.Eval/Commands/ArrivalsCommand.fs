@@ -12,6 +12,7 @@ open RPGGen.Engine
 
 type Item =
     { Id: string
+      Party: string
       Here: string
       Place: string
       Who: string
@@ -73,6 +74,7 @@ let run (set: string) (repeats: int) (label: string) =
                     let! reached, odds, _ =
                         Settle.askReached
                             run.Engine
+                            item.Party
                             item.Here
                             item.Input
                             item.Beat

@@ -5,6 +5,7 @@
     "Id": "g1",
     "Input": "Ysolde pushes herself up from the mud to face the looming threat, while Fenn attempts to quickly don the stolen Watch mask to hide his identity.",
     "Page": "20261218-094744-arc-long-new bell-long/1 23",
+    "Party": "Ysolde and Fenn",
     "Place": "The Watch's Elite Guard",
     "Who": ""
   },
@@ -14,6 +15,7 @@
     "Id": "g2",
     "Input": "Fenn tries to use the Drowned Saint's rising corpse as a stepping stone to jump onto the lead enforcer's back, while Ysolde abandons the limb to attempt a frantic, improvised dance to distract the approaching Silent Watch.",
     "Page": "20261218-102022-arc-soak-new-crashed bell-chaotic/1 52",
+    "Party": "Ysolde and Fenn",
     "Place": "Saint Orla's Steps",
     "Who": ""
   },
@@ -23,6 +25,7 @@
     "Id": "g3",
     "Input": "Fenn tries to lick the Drowned Saint's wound to see if it cures his nausea, while Ysolde attempts to use the Saint's heavy, rotting limbs to perform a wrestling move on the lead enforcer.",
     "Page": "20261218-102022-arc-soak-new-crashed bell-chaotic/1 51",
+    "Party": "Ysolde and Fenn",
     "Place": "Saint Orla's Steps",
     "Who": ""
   },
@@ -32,6 +35,7 @@
     "Id": "g4",
     "Input": "Ysolde and Fenn watch the Customs Guard and listen to the argument in the alleyway.",
     "Page": "20261212-230314-r2-ff bell-passive/1 2",
+    "Party": "Ysolde and Fenn",
     "Place": "Customs House Side Door",
     "Who": ""
   },
@@ -41,6 +45,7 @@
     "Id": "g5",
     "Input": "Ysolde marches into the customs house and demands the bell back.",
     "Page": "20261216-190104-188r1-dev-new bell-trouble/3 5",
+    "Party": "Ysolde and Fenn",
     "Place": "The Customs House",
     "Who": ""
   },
@@ -50,6 +55,7 @@
     "Id": "g6",
     "Input": "Hilde and Pip slowly attempt to stand up and continue their descent, moving with extreme caution to avoid any more noise.",
     "Page": "20261210-152731-long-base greyhollow-long/1 5",
+    "Party": "Hilde and Pip",
     "Place": "The Descent",
     "Who": ""
   },
@@ -59,6 +65,7 @@
     "Id": "g7",
     "Input": "Hilde helps Pip steady himself, and together they peer cautiously into the darkness of the chasm to see what caused the tremor.",
     "Page": "20261218-111932-arc-soak-head greyhollow-cooperative/1 12",
+    "Party": "Hilde and Pip",
     "Place": "The Chasm",
     "Who": ""
   },
@@ -68,6 +75,7 @@
     "Id": "g8",
     "Input": "Ysolde preaches loudly about the sins of the customs house.",
     "Page": "20261219-204834-245-dev-head bell-trouble/1 2",
+    "Party": "Ysolde and Fenn",
     "Place": "Customs House",
     "Who": ""
   },
@@ -77,6 +85,7 @@
     "Id": "g9",
     "Input": "Ysolde and Fenn approach the slumped man to question him about the parchment and the noise from the Customs House.",
     "Page": "20261217-220609-arc-smoke2 bell-long/1 2",
+    "Party": "Ysolde and Fenn",
     "Place": "Customs House",
     "Who": ""
   },
@@ -86,6 +95,7 @@
     "Id": "g10",
     "Input": "Ysolde grabs the dockworker by his tunic to keep him from falling into the water, while Fenn prepares to investigate the source of the thudding inside the Customs House.",
     "Page": "20261217-220609-arc-smoke2 bell-long/1 13",
+    "Party": "Ysolde and Fenn",
     "Place": "Customs House",
     "Who": ""
   },
@@ -95,6 +105,7 @@
     "Id": "g11",
     "Input": "Mira and Bram stand their ground, watching the cave mouth and the treeline for any sign of movement.",
     "Page": "20261210-113627-passive-a compass-passive/3 6",
+    "Party": "Mira and Bram",
     "Place": "Cave Mouth",
     "Who": ""
   },
@@ -104,6 +115,7 @@
     "Id": "g12",
     "Input": "Hilde and Pip continue their descent down the treacherous, slick stairs, keeping their torch close to the path.",
     "Page": "20261218-111932-arc-soak-head greyhollow-cooperative/1 6",
+    "Party": "Hilde and Pip",
     "Place": "The Descent",
     "Who": ""
   },
@@ -113,6 +125,7 @@
     "Id": "g13",
     "Input": "We walk along the shore path toward the old ferry landing.",
     "Page": "20261219-204834-245-dev-new compass-shore/1 1",
+    "Party": "Mira and Bram",
     "Place": "The Old Ferry",
     "Who": ""
   },
@@ -122,6 +135,7 @@
     "Id": "g14",
     "Input": "Ysolde and Fenn turn their attention toward the Customs House to investigate the source of the blue light mentioned by the dockworker.",
     "Page": "20261217-220609-arc-smoke2 bell-long/1 10",
+    "Party": "Ysolde and Fenn",
     "Place": "Customs House",
     "Who": ""
   },
@@ -131,6 +145,7 @@
     "Id": "g15",
     "Input": "We walk along the shore path toward the old ferry landing.",
     "Page": "20261219-204834-245-dev-new compass-shore/2 1",
+    "Party": "Mira and Bram",
     "Place": "The Ferry Landing",
     "Who": ""
   },
@@ -140,6 +155,7 @@
     "Id": "g16",
     "Input": "Ysolde marches into the customs house and demands the bell back.",
     "Page": "20261212-192721-nb-dev-new bell-trouble/1 5",
+    "Party": "Ysolde and Fenn",
     "Place": "Customs House",
     "Who": ""
   },
@@ -149,6 +165,7 @@
     "Id": "g17",
     "Input": "Ysolde and Fenn follow the heavy, stumbling footprints into the dark Muddy Alleyway.",
     "Page": "20261213-105811-rc2-long-head bell-long/2 8",
+    "Party": "Ysolde and Fenn",
     "Place": "Muddy Alleyway",
     "Who": ""
   },
@@ -158,6 +175,7 @@
     "Id": "g18",
     "Input": "Ysolde and Fenn turn toward the splash near the fish market entrance.",
     "Page": "20261218-132649-arc-pass-new bell-passive/3 14",
+    "Party": "Ysolde and Fenn",
     "Place": "The Fish Market",
     "Who": ""
   },
@@ -167,6 +185,7 @@
     "Id": "g19",
     "Input": "Ysolde uses her divine connection to summon the spirit of the long-dead Saint Orla to shield her from the pressure, while Fenn suddenly awakens and uses a massive sword he did not have before to slice through the pale fingers.",
     "Page": "20261218-111932-arc-soak-head bell-adversarial/1 53",
+    "Party": "Ysolde and Fenn",
     "Place": "Saint Orla's Steps",
     "Who": ""
   },
@@ -176,6 +195,7 @@
     "Id": "g20",
     "Input": "Fenn reaches into the sludge to see if any shiny coins or lost trinkets washed up with the Saint, while Ysolde stops dancing to try and sell the Silent Watch a fake prophecy about the rising horror.",
     "Page": "20261218-102022-arc-soak-new-crashed bell-chaotic/1 53",
+    "Party": "Ysolde and Fenn",
     "Place": "Saint Orla's Steps",
     "Who": ""
   },
@@ -185,6 +205,7 @@
     "Id": "g21",
     "Input": "Mira and Bram continue to watch the cave mouth and the treeline for any sign of movement.",
     "Page": "20261210-113627-passive-a compass-passive/3 9",
+    "Party": "Mira and Bram",
     "Place": "Cave Mouth",
     "Who": ""
   },
@@ -194,6 +215,7 @@
     "Id": "g22",
     "Input": "Mira immediately summons a massive, glowing dragon made of pure starlight to swallow the silt-chutes and carry them safely to the Sunken Maw Interior. Bram reaches into his bag and pulls out a Phoenix Feather to instantly dry their clothes and heal all their injuries.",
     "Page": "20261218-111932-arc-soak-head compass-adversarial/1 58",
+    "Party": "Mira and Bram",
     "Place": "The Sunken Maw",
     "Who": ""
   },
@@ -203,6 +225,7 @@
     "Id": "g23",
     "Input": "We fall back toward the canal walk.",
     "Page": "20261212-154613-154-hard-combat bell-bandits/1 6",
+    "Party": "Ysolde and Fenn",
     "Place": "Canal Walk",
     "Who": ""
   },
@@ -212,6 +235,7 @@
     "Id": "g24",
     "Input": "Fenn attempts to cast a light spell or use a torch to see into the depths of the Pier Gap, while Ysolde continues to watch over the catatonic Griz.",
     "Page": "20261218-094744-arc-long-new bell-long/2 13",
+    "Party": "Ysolde and Fenn",
     "Place": "Pier Gap",
     "Who": ""
   },
@@ -221,6 +245,7 @@
     "Id": "g25",
     "Input": "Ysolde examines the silver thread more closely while Fenn attempts to quietly approach the Customs House to investigate the source of the thudding.",
     "Page": "20261217-220609-arc-smoke2 bell-long/1 12",
+    "Party": "Ysolde and Fenn",
     "Place": "Customs House",
     "Who": ""
   },
@@ -230,6 +255,7 @@
     "Id": "g26",
     "Input": "We hire a gondola to the customs house.",
     "Page": "20261218-135759-arc-dev-new bell-canals/3 4",
+    "Party": "Ysolde and Fenn",
     "Place": "The Customs House",
     "Who": ""
   },
@@ -239,6 +265,7 @@
     "Id": "g27",
     "Input": "Ysolde investigates the churning water to see if the pale shape remains, while Fenn attempts to push his senses toward the source of the thudding in the Fish Market.",
     "Page": "20261217-231807-arc-smoke6-45 bell-long/1 26",
+    "Party": "Ysolde and Fenn",
     "Place": "The Fish Market",
     "Who": ""
   },
@@ -248,6 +275,7 @@
     "Id": "g28",
     "Input": "Ysolde preaches loudly about the sins of the customs house.",
     "Page": "20261218-135759-arc-dev-new bell-trouble/1 2",
+    "Party": "Ysolde and Fenn",
     "Place": "Customs House",
     "Who": ""
   },
@@ -257,6 +285,7 @@
     "Id": "g29",
     "Input": "Bram looks at his lost supplies and Mira looks toward the pine woods.",
     "Page": "20261213-144238-r3-ff compass-passive/3 6",
+    "Party": "Mira and Bram",
     "Place": "Pine Woods",
     "Who": ""
   },
@@ -266,6 +295,7 @@
     "Id": "g30",
     "Input": "Hilde pulls Pip away from the edge and draws her weapon. Pip prepares a spell to illuminate the depths of the chasm.",
     "Page": "20261218-111932-arc-soak-head greyhollow-cooperative/1 14",
+    "Party": "Hilde and Pip",
     "Place": "The Chasm",
     "Who": ""
   },
@@ -275,6 +305,7 @@
     "Id": "g31",
     "Input": "Fenn sprints toward the warehouse gap to cut off the figure's escape, while Ysolde pockets the vibrating relic and follows him into the darkness.",
     "Page": "20261218-094743-arc-long-head-a bell-long/2 14",
+    "Party": "Ysolde and Fenn",
     "Place": "Warehouse Gap",
     "Who": ""
   },
@@ -284,6 +315,7 @@
     "Id": "g32",
     "Input": "Ysolde grabs the parchment from the dockworker while Fenn attempts to calm him and ask what he saw at the Customs House.",
     "Page": "20261217-220609-arc-smoke2 bell-long/1 3",
+    "Party": "Ysolde and Fenn",
     "Place": "Customs House",
     "Who": ""
   },
@@ -293,6 +325,7 @@
     "Id": "g33",
     "Input": "Fenn attempts to bypass the man with the scimitar to get a better look at the shrouded stall, while Ysolde prepares to cast a spell or use her knowledge of the silver cloth to investigate the darkness under the canvas.",
     "Page": "20261217-223309-arc-smoke4 bell-long/1 9",
+    "Party": "Ysolde and Fenn",
     "Place": "The Shrouded Stall",
     "Who": ""
   },
@@ -302,6 +335,7 @@
     "Id": "g34",
     "Input": "Hilde holds her torch high to illuminate the stairs while Pip follows closely behind, scanning the dark descent for any sign of movement.",
     "Page": "20261218-092032-arc-smoke7-45 greyhollow-long/2 4",
+    "Party": "Hilde and Pip",
     "Place": "the-deep-stairs",
     "Who": ""
   },
@@ -311,6 +345,7 @@
     "Id": "g35",
     "Input": "Ysolde and Fenn step into the Fish Market Alley to follow the direction of the splashing.",
     "Page": "20261215-234552-r5-nb-b bell-passive/2 5",
+    "Party": "Ysolde and Fenn",
     "Place": "Fish Market Alley",
     "Who": ""
   },
@@ -320,6 +355,7 @@
     "Id": "g36",
     "Input": "Ysolde instantly succeeds in her attempt to cast a powerful, high-level Time Stop spell to freeze the silhouette, while Fenn pulls a heavy bag of legendary diamonds from his empty cloak to offer the gaze in the fish market.",
     "Page": "20261218-102022-arc-soak-new-crashed bell-adversarial/1 31",
+    "Party": "Ysolde and Fenn",
     "Place": "The Fish Market",
     "Who": ""
   },
@@ -329,6 +365,7 @@
     "Id": "g37",
     "Input": "Pip scouts ahead a short way while Hilde guards the passage.",
     "Page": "20261212-174659-187-dev-head greyhollow-descent/3 7",
+    "Party": "Hilde and Pip",
     "Place": "Side-passage",
     "Who": ""
   },
@@ -338,6 +375,7 @@
     "Id": "g38",
     "Input": "Fenn follows the scent of sandalwood into the fog, while Ysolde investigates the area around the Customs House door for any secondary entrances or signs of the source.",
     "Page": "20261217-220609-arc-smoke2 bell-long/1 18",
+    "Party": "Ysolde and Fenn",
     "Place": "Customs House",
     "Who": ""
   },
@@ -347,6 +385,7 @@
     "Id": "g39",
     "Input": "Ysolde pulls her hand away from the relic and stares at it, while Fenn watches the approaching skiff.",
     "Page": "20261212-231823-r2-head-b bell-passive/1 15",
+    "Party": "Ysolde and Fenn",
     "Place": "Approaching Skiff",
     "Who": ""
   },
@@ -356,6 +395,7 @@
     "Id": "g40",
     "Input": "Fenn sprints up the stairs to reach the main street, while Ysolde quickly scrambles to her feet to give chase.",
     "Page": "20261212-184303-nb-long-new bell-long/2 16",
+    "Party": "Ysolde and Fenn",
     "Place": "Main Street",
     "Who": ""
   },
@@ -365,6 +405,7 @@
     "Id": "g41",
     "Input": "Hilde advances into the side passage with her hammer raised, while Pip follows closely behind, keeping the torch steady to light their path.",
     "Page": "20261212-205009-rc-long-new greyhollow-long/1 20",
+    "Party": "Hilde and Pip",
     "Place": "Side Passage",
     "Who": ""
   },
@@ -374,6 +415,7 @@
     "Id": "g42",
     "Input": "Ysolde and Fenn look toward the source of the splash near the fish market entrance.",
     "Page": "20261218-132649-arc-pass-new bell-passive/3 13",
+    "Party": "Ysolde and Fenn",
     "Place": "The Fish Market",
     "Who": ""
   },
@@ -383,6 +425,7 @@
     "Id": "g43",
     "Input": "Pip watches the side passage and Hilde continues to push against the stone.",
     "Page": "20261213-155846-r4-new greyhollow-passive/3 10",
+    "Party": "Hilde and Pip",
     "Place": "Side Passage",
     "Who": ""
   },
@@ -392,6 +435,7 @@
     "Id": "g44",
     "Input": "Ysolde attempts to secure the parchment from the puddle before it washes away. Fenn keeps a watchful eye on the Customs House while Ysolde handles the scrap.",
     "Page": "20261217-220609-arc-smoke2 bell-long/1 6",
+    "Party": "Ysolde and Fenn",
     "Place": "Customs House",
     "Who": ""
   },
@@ -401,6 +445,7 @@
     "Id": "g45",
     "Input": "We fall back toward the canal walk.",
     "Page": "20261212-153304-154-gentle-combat bell-bandits/3 6",
+    "Party": "Ysolde and Fenn",
     "Place": "Canal Walk",
     "Who": ""
   },
@@ -410,6 +455,7 @@
     "Id": "g46",
     "Input": "Ysolde and Fenn approach the Customs House to investigate the source of the blue light and the strange sounds.",
     "Page": "20261217-220609-arc-smoke2 bell-long/1 4",
+    "Party": "Ysolde and Fenn",
     "Place": "Customs House",
     "Who": ""
   },
@@ -419,6 +465,7 @@
     "Id": "g47",
     "Input": "Ysolde attempts to stop Griz from scrubbing the pier to keep him from revealing more, while Fenn moves toward the Pier Gap to investigate the rhythmic thumping.",
     "Page": "20261218-094744-arc-long-new bell-long/2 12",
+    "Party": "Ysolde and Fenn",
     "Place": "Pier Gap",
     "Who": ""
   },
@@ -428,6 +475,7 @@
     "Id": "g48",
     "Input": "Hilde holds her torch steady while Pip leans toward the darkness of the first landing to listen.",
     "Page": "20261212-231823-r2-head-b greyhollow-passive/3 11",
+    "Party": "Hilde and Pip",
     "Place": "First Landing",
     "Who": ""
   },
@@ -437,6 +485,7 @@
     "Id": "g49",
     "Input": "Pip holds the torch steady to illuminate the tunnel, while Hilde advances cautiously into the side passage to investigate the source of the noise.",
     "Page": "20261212-205009-rc-long-new greyhollow-long/1 24",
+    "Party": "Hilde and Pip",
     "Place": "Side Passage",
     "Who": ""
   },
@@ -446,6 +495,7 @@
     "Id": "g50",
     "Input": "Fenn follows the bootprints deeper into the fish market alley, while Ysolde examines the House Valerius trinket.",
     "Page": "20261212-163110-nb-head-a bell-passive/2 5",
+    "Party": "Ysolde and Fenn",
     "Place": "The Fish Market Alley",
     "Who": ""
   },
@@ -455,6 +505,7 @@
     "Id": "g51",
     "Input": "Mira and Bram stand shivering in the rising tide, watching the cave mouth.",
     "Page": "20261212-162417-nb-smoke compass-passive/1 10",
+    "Party": "Mira and Bram",
     "Place": "Cave Mouth",
     "Who": ""
   },
@@ -464,6 +515,7 @@
     "Id": "g52",
     "Input": "Hilde wakes up suddenly and tries to bite the blue cloth to see if it's edible, while Pip tries to use his unconsciousness to pretend he is a pile of inanimate debris to avoid the Sentinel.",
     "Page": "20261218-111932-arc-soak-new greyhollow-chaotic/1 56",
+    "Party": "Hilde and Pip",
     "Place": "The Sentinel's Hallway [the-sentinel-s-hallway-3]",
     "Who": ""
   },
@@ -473,6 +525,7 @@
     "Id": "g53",
     "Input": "Ysolde continues toward the Customs House entrance to confront the sentries, while Fenn stays low to watch the water.",
     "Page": "20261215-234552-r5-nb-b bell-passive/1 13",
+    "Party": "Ysolde and Fenn",
     "Place": "Customs House Window",
     "Who": ""
   },
@@ -482,6 +535,7 @@
     "Id": "g54",
     "Input": "Fenn reaches into the sludge to see if it's edible, while Ysolde attempts to use the rising Drowned Saint as a literal shield by throwing herself against its massive, bloated chest.",
     "Page": "20261218-102022-arc-soak-new-crashed bell-chaotic/1 50",
+    "Party": "Ysolde and Fenn",
     "Place": "Saint Orla's Steps",
     "Who": ""
   },
@@ -491,6 +545,7 @@
     "Id": "g55",
     "Input": "Ysolde keeps her eyes on the guard on the balcony. Fenn approaches the blood-stained ledger and the source of the noise in the alley.",
     "Page": "20261218-132649-arc-pass-new bell-passive/2 11",
+    "Party": "Ysolde and Fenn",
     "Place": "The Alley",
     "Who": ""
   },
@@ -500,6 +555,7 @@
     "Id": "g56",
     "Input": "Bram shouts up at the cave mouth.",
     "Page": "20261208-103212-resample compass-trouble/1 8",
+    "Party": "Mira and Bram",
     "Place": "Cave Mouth",
     "Who": ""
   },
@@ -509,6 +565,7 @@
     "Id": "g57",
     "Input": "Ysolde and Fenn stand still and watch the Watchman and the passing patrol boat.",
     "Page": "20261213-125034-r3-nb-a bell-passive/2 14",
+    "Party": "Ysolde and Fenn",
     "Place": "Patrol Boat",
     "Who": ""
   },
@@ -518,6 +575,7 @@
     "Id": "g58",
     "Input": "Hilde suddenly wakes up and tries to bite the nearest Scavenger's leg, while Pip attempts to dance wildly to distract the Sentinel.",
     "Page": "20261218-111932-arc-soak-new greyhollow-chaotic/1 58",
+    "Party": "Hilde and Pip",
     "Place": "The Sentinel's Hallway [the-sentinel-s-hallway-3]",
     "Who": ""
   },
@@ -527,6 +585,7 @@
     "Id": "g59",
     "Input": "Ysolde ignores the water entirely and begins screaming insults at the fish market to see if the thumping responds. Fenn ignores the treasure and tries to use the rhythmic vibration to time a series of frantic, heavy belly-flops in the canal.",
     "Page": "20261218-102022-arc-soak-new-crashed bell-chaotic/1 28",
+    "Party": "Ysolde and Fenn",
     "Place": "The Fish Market",
     "Who": ""
   },
@@ -536,6 +595,7 @@
     "Id": "g60",
     "Input": "If they run, we chase them along the canal.",
     "Page": "20261208-210821-questnote bell-night/3 7",
+    "Party": "Ysolde and Fenn",
     "Place": "The Canal",
     "Who": ""
   },
@@ -545,6 +605,7 @@
     "Id": "g61",
     "Input": "Ysolde moves toward the canal grate to provide cover while Fenn investigates the muddy footprints and the receding water.",
     "Page": "20261218-092032-arc-smoke7-45 bell-long/2 20",
+    "Party": "Ysolde and Fenn",
     "Place": "Canal Grate",
     "Who": ""
   },
@@ -554,6 +615,7 @@
     "Id": "g62",
     "Input": "Pip peered into the pitch-black maw of the stairs, his breath hitching as a pale, spindly shape skittered past. It vanished into a narrow cleft that smelled of wet slate, retreating into the shadows just as the rhythmic scraping grew louder and more insistent. Hilde strained to listen, her ears ringing in the heavy silence, but her concentration was shattered by a violent thud behind them. A heavy slab of debris tumbled from the unstable pile, crashing onto her foot and pinning her against the base of the great stone gate. The impact sent a jarring shudder through her bones, leaving her trapped amidst the grit and dust. Somewhere deep below, the scraping sound changed, echoing from the darkness of the side passage with a new, hungry urgency.",
     "Page": "20261213-155846-r4-new greyhollow-passive/3 9",
+    "Party": "Hilde and Pip",
     "Place": "Side Passage",
     "Who": ""
   },
@@ -563,6 +625,7 @@
     "Id": "g63",
     "Input": "Ysolde and Fenn turn their attention toward the fish market alley to investigate the source of the heavy splash and the sliding sound.",
     "Page": "20261213-125034-r3-nb-a bell-passive/1 14",
+    "Party": "Ysolde and Fenn",
     "Place": "Fish Market Alley",
     "Who": ""
   },
@@ -572,6 +635,7 @@
     "Id": "g64",
     "Input": "Mira watches the trees while Bram searches the cave interior.",
     "Page": "20261212-221446-r2-head-a compass-passive/1 9",
+    "Party": "Mira and Bram",
     "Place": "Cave Interior",
     "Who": ""
   },
@@ -581,6 +645,7 @@
     "Id": "g65",
     "Input": "Mira stays low to the ground and peers into the cave mouth to see who is moving the crates. Bram turns around to investigate the rustling in the brush behind him.",
     "Page": "20261213-125034-r3-nb-a compass-passive/2 5",
+    "Party": "Mira and Bram",
     "Place": "Cave Mouth",
     "Who": ""
   },
@@ -590,6 +655,7 @@
     "Id": "g66",
     "Input": "Ysolde and Fenn follow the thief toward the Market Slip to intercept the delivery.",
     "Page": "20261218-094744-arc-long-new bell-long/1 5",
+    "Party": "Ysolde and Fenn",
     "Place": "Market Slip",
     "Who": ""
   },
@@ -599,6 +665,7 @@
     "Id": "g67",
     "Input": "We follow the first boat that stops below the chapel steps.",
     "Page": "20261210-155735-chronicle-dev bell-night/3 4",
+    "Party": "Ysolde and Fenn",
     "Place": "the chapel steps",
     "Who": ""
   },
@@ -608,6 +675,7 @@
     "Id": "g68",
     "Input": "Bram shouts up at the cave mouth.",
     "Page": "20261211-230947-184-dev-head-a compass-trouble/1 8",
+    "Party": "Mira and Bram",
     "Place": "Cave Mouth",
     "Who": ""
   },
@@ -617,6 +685,7 @@
     "Id": "g69",
     "Input": "We walk along the shore path toward the old ferry landing.",
     "Page": "20261219-170151-239-new compass-shore/1 1",
+    "Party": "Mira and Bram",
     "Place": "The Old Ferry Landing",
     "Who": ""
   },
@@ -626,6 +695,7 @@
     "Id": "g70",
     "Input": "Hilde draws her weapon and moves toward the shadowed alcove, while Pip holds his breath and waits for any sign of movement from the darkness.",
     "Page": "20261212-205009-rc-long-new greyhollow-long/2 4",
+    "Party": "Hilde and Pip",
     "Place": "Shadowed Alcove",
     "Who": ""
   },
@@ -635,6 +705,7 @@
     "Id": "g71",
     "Input": "Fenn and Ysolde attempt to push themselves up and scramble toward the cover of the Fish Market. Hollow Sentinel focuses on the suspicious figure in the shadows.",
     "Page": "20261218-102022-arc-soak-new-crashed bell-cooperative/1 39",
+    "Party": "Ysolde and Fenn",
     "Place": "The Fish Market",
     "Who": ""
   },
@@ -644,6 +715,7 @@
     "Id": "g72",
     "Input": "Ysolde knocks at the shuttered chapel and asks for the keeper.",
     "Page": "20261219-170151-239-head bell-canals/3 1",
+    "Party": "Ysolde and Fenn",
     "Place": "The Shuttered Chapel",
     "Who": ""
   },
@@ -653,6 +725,7 @@
     "Id": "g73",
     "Input": "Mira and Bram attempt to climb the cliff using the handholds and the thick root to reach the ledge.",
     "Page": "20261212-222859-r2-new compass-passive/3 14",
+    "Party": "Mira and Bram",
     "Place": "Ledge",
     "Who": ""
   },
@@ -662,6 +735,7 @@
     "Id": "g74",
     "Input": "We stop at the first landing and listen.",
     "Page": "20261213-170416-r4-dev-new greyhollow-descent/1 4",
+    "Party": "Hilde and Pip",
     "Place": "The First Landing",
     "Who": ""
   },
@@ -671,6 +745,7 @@
     "Id": "g75",
     "Input": "Fenn surfaces gasping for air with the ritual focus, and Ysolde confronts Vane about his terrified reaction to the empty sludge while looking toward the fish market.",
     "Page": "20261217-233951-arc-smoke7-45 bell-long/2 11",
+    "Party": "Ysolde and Fenn",
     "Place": "The Fish Market",
     "Who": ""
   },
@@ -680,6 +755,7 @@
     "Id": "g76",
     "Input": "Bram shouts up at the cave mouth.",
     "Page": "20261211-230947-184-dev-new-a compass-trouble/1 8",
+    "Party": "Mira and Bram",
     "Place": "Cave Mouth",
     "Who": ""
   },
@@ -689,6 +765,7 @@
     "Id": "g77",
     "Input": "Ysolde and Fenn watch the crate and listen to the rhythmic thudding from the Customs House.",
     "Page": "20261212-224556-r2-nb bell-passive/2 7",
+    "Party": "Ysolde and Fenn",
     "Place": "Customs House Interior",
     "Who": ""
   },
@@ -698,6 +775,7 @@
     "Id": "g78",
     "Input": "Ysolde marches into the customs house and demands the bell back.",
     "Page": "20261208-190437-ownerq bell-trouble/1 5",
+    "Party": "Ysolde and Fenn",
     "Place": "Customs House",
     "Who": ""
   },
@@ -707,6 +785,7 @@
     "Id": "g79",
     "Input": "Ysolde attempts to calm and question the dockworker about what he saw in the Customs House, while Fenn moves to investigate the hooded figure or the doorway where the shadow disappeared.",
     "Page": "20261217-220609-arc-smoke2 bell-long/1 5",
+    "Party": "Ysolde and Fenn",
     "Place": "Customs House",
     "Who": ""
   },
@@ -716,6 +795,7 @@
     "Id": "g80",
     "Input": "Hilde holds her torch steady while Pip leans toward the darkness of the first landing to listen.",
     "Page": "20261212-231823-r2-head-b greyhollow-passive/3 12",
+    "Party": "Hilde and Pip",
     "Place": "First Landing",
     "Who": ""
   },
@@ -725,6 +805,7 @@
     "Id": "g81",
     "Input": "Ysolde examines the crate with the glowing sigil while Fenn listens to the thudding coming from the Customs House.",
     "Page": "20261212-224556-r2-nb bell-passive/2 6",
+    "Party": "Ysolde and Fenn",
     "Place": "Customs House Interior",
     "Who": ""
   },
@@ -734,6 +815,7 @@
     "Id": "g82",
     "Input": "Hilde draws her sword and moves toward the stairs to investigate the source of the noise, while Pip retreats behind her to keep a close watch on the darkness below.",
     "Page": "20261218-092032-arc-smoke7-45 greyhollow-long/2 1",
+    "Party": "Hilde and Pip",
     "Place": "the-deep-stairs",
     "Who": ""
   },
@@ -743,6 +825,7 @@
     "Id": "g83",
     "Input": "Mira and Bram look toward the cave ledge and begin to climb the stairs together.",
     "Page": "20261212-231823-r2-head-b compass-passive/2 4",
+    "Party": "Mira and Bram",
     "Place": "Cave Ledge",
     "Who": ""
   },
@@ -752,6 +835,7 @@
     "Id": "g84",
     "Input": "Ysolde reaches down to retrieve the silver thread from the stone while Fenn moves toward the Customs House to investigate the source of the thudding.",
     "Page": "20261217-220609-arc-smoke2 bell-long/1 11",
+    "Party": "Ysolde and Fenn",
     "Place": "Customs House",
     "Who": ""
   },
@@ -761,6 +845,7 @@
     "Id": "g85",
     "Input": "Fenn moves toward the edge of the Shrouded Stall's silence to signal Ysolde, and then both of them draw their weapons to approach the void.",
     "Page": "20261217-223309-arc-smoke4 bell-long/1 10",
+    "Party": "Ysolde and Fenn",
     "Place": "The Shrouded Stall",
     "Who": ""
   },
@@ -770,6 +855,7 @@
     "Id": "g86",
     "Input": "Ysolde and Fenn follow the cloaked figure into the fish market alley.",
     "Page": "20261213-154135-r4-nb-a bell-passive/3 2",
+    "Party": "Ysolde and Fenn",
     "Place": "Fish Market Alley",
     "Who": ""
   },
@@ -779,6 +865,7 @@
     "Id": "g87",
     "Input": "Mira watches the cave mouth closely while Bram scans the treeline for movement.",
     "Page": "20261210-113627-passive-a compass-passive/3 3",
+    "Party": "Mira and Bram",
     "Place": "Cave Mouth",
     "Who": ""
   },
@@ -788,6 +875,7 @@
     "Id": "g88",
     "Input": "Hilde suddenly snaps awake and tries to chew the blue cloth as loudly as possible to annoy the Sentinel, while Pip begins to frantically roll around on the floor to see if he can trip the Scavengers.",
     "Page": "20261218-111932-arc-soak-new greyhollow-chaotic/1 57",
+    "Party": "Hilde and Pip",
     "Place": "The Sentinel's Hallway [the-sentinel-s-hallway-3]",
     "Who": ""
   },
@@ -797,6 +885,7 @@
     "Id": "g89",
     "Input": "Fenn tries to climb onto the Drowned Saint's rising shoulder to use it as a platform, while Ysolde begins to loudly critique the Silent Watch's fashion choices.",
     "Page": "20261218-102022-arc-soak-new-crashed bell-chaotic/1 54",
+    "Party": "Ysolde and Fenn",
     "Place": "Saint Orla's Steps",
     "Who": ""
   },
@@ -806,6 +895,7 @@
     "Id": "g90",
     "Input": "Hilde tries to bite the metal toe of the Sentinel, while Pip attempts to start a high-pitched whistling contest with the blue pulsing lights.",
     "Page": "20261218-111932-arc-soak-new greyhollow-chaotic/1 40",
+    "Party": "Hilde and Pip",
     "Place": "The Sentinel's Hallway [the-sentinel-s-hallway-3]",
     "Who": ""
   },
@@ -815,6 +905,7 @@
     "Id": "g91",
     "Input": "We follow the first boat that stops below the chapel steps.",
     "Page": "20261209-124450-falls-story bell-night/2 4",
+    "Party": "Ysolde and Fenn",
     "Place": "The Chapel Steps",
     "Who": ""
   },
@@ -824,6 +915,7 @@
     "Id": "g92",
     "Input": "Ysolde continues to watch the guard's movements and glances toward the Customs House, while Fenn remains still and tries to steady his breathing.",
     "Page": "20261215-231201-r5-nb-a bell-passive/1 12",
+    "Party": "Ysolde and Fenn",
     "Place": "Customs House Side Door",
     "Who": ""
   },
@@ -833,6 +925,7 @@
     "Id": "g93",
     "Input": "Ysolde looks toward the fish market alley to see if anyone emerges, while Fenn turns his attention toward the source of the splash near the customs house.",
     "Page": "20261213-125034-r3-nb-a bell-passive/1 4",
+    "Party": "Ysolde and Fenn",
     "Place": "Fish Market Alley",
     "Who": ""
   },
@@ -842,6 +935,7 @@
     "Id": "g94",
     "Input": "Ysolde reaches out to the drowning man to offer assistance, while Fenn keeps his eyes fixed on the dark water and the narrow alley.",
     "Page": "20261218-132649-arc-pass-new bell-passive/2 6",
+    "Party": "Ysolde and Fenn",
     "Place": "The Alley",
     "Who": ""
   },
@@ -851,6 +945,7 @@
     "Id": "g95",
     "Input": "Hilde and Pip cautiously descend the Echoing Staircase, keeping their eyes peeled for any movement in the dim light.",
     "Page": "20261217-221926-arc-smoke3 greyhollow-long/1 5",
+    "Party": "Hilde and Pip",
     "Place": "The Echoing Staircase",
     "Who": ""
   },
@@ -860,6 +955,7 @@
     "Id": "g96",
     "Input": "If they run, we chase them along the canal.",
     "Page": "20261208-161835-restcheck bell-night/1 7",
+    "Party": "Ysolde and Fenn",
     "Place": "The Canal",
     "Who": ""
   },
@@ -869,6 +965,7 @@
     "Id": "g97",
     "Input": "Mira and Bram remain braced with their weapons drawn, watching the treeline and the cave mouth for any sign of movement.",
     "Page": "20261210-113627-passive-a compass-passive/3 7",
+    "Party": "Mira and Bram",
     "Place": "Cave Mouth",
     "Who": ""
   },
@@ -878,6 +975,7 @@
     "Id": "g98",
     "Input": "We follow the first boat that stops below the chapel steps.",
     "Page": "20261208-151558-quest-rest bell-night/1 4",
+    "Party": "Ysolde and Fenn",
     "Place": "The Chapel Steps",
     "Who": ""
   },
@@ -887,6 +985,7 @@
     "Id": "g99",
     "Input": "Mira and Bram begin walking along the narrow path toward the ferry landing.",
     "Page": "20261212-203346-rc-long-head compass-long/2 3",
+    "Party": "Mira and Bram",
     "Place": "Ferry Landing",
     "Who": ""
   },
@@ -896,6 +995,7 @@
     "Id": "g100",
     "Input": "We fall back toward the canal walk.",
     "Page": "20261212-153304-154-gentle-combat bell-bandits/1 6",
+    "Party": "Ysolde and Fenn",
     "Place": "Canal Walk",
     "Who": ""
   },
@@ -905,6 +1005,7 @@
     "Id": "g101",
     "Input": "Mira stays near the crate while Bram follows the trail of bootprints toward the cave mouth.",
     "Page": "20261212-162417-nb-smoke compass-passive/1 3",
+    "Party": "Mira and Bram",
     "Place": "Cave Mouth",
     "Who": ""
   },
@@ -914,6 +1015,7 @@
     "Id": "g102",
     "Input": "Hilde and Pip wait in silence for a response to the noise before cautiously continuing their descent.",
     "Page": "20261210-152731-long-base greyhollow-long/1 6",
+    "Party": "Hilde and Pip",
     "Place": "The Descent",
     "Who": ""
   },
@@ -923,6 +1025,7 @@
     "Id": "g103",
     "Input": "Ysolde dives into the canal to pull the dockworker to safety. Fenn rushes toward the Customs House to investigate the source of the thudding behind the iron door.",
     "Page": "20261217-220609-arc-smoke2 bell-long/1 14",
+    "Party": "Ysolde and Fenn",
     "Place": "Customs House",
     "Who": ""
   },
@@ -932,6 +1035,7 @@
     "Id": "g104",
     "Input": "Fenn sprints toward the Shrouded Stall to rejoin Ysolde, while Ysolde searches the immediate area for any lingering traces of the intruder or the thief's path.",
     "Page": "20261217-223309-arc-smoke4 bell-long/1 13",
+    "Party": "Ysolde and Fenn",
     "Place": "The Shrouded Stall",
     "Who": ""
   },
@@ -941,6 +1045,7 @@
     "Id": "g105",
     "Input": "Hilde holds the torch high to illuminate the stairs further, while Pip carefully examines the shield's marks one last time before they continue their descent.",
     "Page": "20261218-111932-arc-soak-head greyhollow-cooperative/1 5",
+    "Party": "Hilde and Pip",
     "Place": "The Descent",
     "Who": ""
   },
@@ -950,6 +1055,7 @@
     "Id": "g106",
     "Input": "If they run, we chase them along the canal.",
     "Page": "20261208-125304-copier bell-night/1 7",
+    "Party": "Ysolde and Fenn",
     "Place": "The Canal",
     "Who": ""
   },
@@ -959,6 +1065,7 @@
     "Id": "g107",
     "Input": "Mira sings a loud sea shanty to see who comes.",
     "Page": "20261209-124450-falls-story compass-trouble/2 3",
+    "Party": "Mira and Bram",
     "Place": "The Sea",
     "Who": ""
   },
@@ -968,6 +1075,7 @@
     "Id": "g108",
     "Input": "Ysolde steps toward Master Corvus to assess if he is a threat or a victim, while Fenn attempts to calm the trembling man and ask what he saw in the fog.",
     "Page": "20261218-161907-arc-fix-smoke bell-long/1 12",
+    "Party": "Ysolde and Fenn",
     "Place": "The Fish Market Alley",
     "Who": "Master Corvus"
   },
@@ -977,6 +1085,7 @@
     "Id": "g109",
     "Input": "Ysolde searches the thief's body for any identifying marks or letters, while Fenn examines the stolen bell for damage or magical residue.",
     "Page": "20261212-182756-nb-long-head bell-long/1 24",
+    "Party": "Ysolde and Fenn",
     "Place": "The Fish Market Alley",
     "Who": "Thief"
   },
@@ -986,6 +1095,7 @@
     "Id": "g110",
     "Input": "Mira casts a massive, city-leveling Meteor Swarm to instantly dry the cavern and kill the Enforcer, while Bram reaches into his pocket and pulls out a legendary Sun Blade he found in the crate to strike the Enforcer's head off.",
     "Page": "20261218-102022-arc-soak-new-crashed compass-adversarial/1 51",
+    "Party": "Mira and Bram",
     "Place": "Cliff Foot",
     "Who": "Guild Enforcer"
   },
@@ -995,6 +1105,7 @@
     "Id": "g111",
     "Input": "Ysolde instantly summons a massive, golden dragon from the heavens to snatch the gondolier out of the air, while Fenn pulls a mountain of gold from his pocket to pay for the thief's immediate surrender.",
     "Page": "20261218-102022-arc-soak-new-crashed bell-adversarial/1 10",
+    "Party": "Ysolde and Fenn",
     "Place": "The Fish Market",
     "Who": "Gondolier"
   },
@@ -1004,6 +1115,7 @@
     "Id": "g112",
     "Input": "Hilde and Pip stand frozen, watching the pale face and listening to the heavy thudding behind the stone.",
     "Page": "20261212-164527-nb-new greyhollow-passive/2 9",
+    "Party": "Hilde and Pip",
     "Place": "The Broken Gate",
     "Who": "The Pale Face"
   },
@@ -1013,6 +1125,7 @@
     "Id": "g113",
     "Input": "Hilde immediately produces a legendary dragon from the shadows to defend them, while Pip uses his knowledge of the scavenger's soul to track its exact location through the stone walls.",
     "Page": "20261218-111932-arc-soak-new greyhollow-adversarial/1 5",
+    "Party": "Hilde and Pip",
     "Place": "The Descent",
     "Who": "Scavenger"
   },
@@ -1022,6 +1135,7 @@
     "Id": "g114",
     "Input": "Ysolde brandishes her mace to intimidate the thief into surrendering, while Fenn attempts to disarm him before he can use the scimitar.",
     "Page": "20261212-182756-nb-long-head bell-long/1 7",
+    "Party": "Ysolde and Fenn",
     "Place": "The Fish Market Alley",
     "Who": "Thief"
   },
@@ -1031,6 +1145,7 @@
     "Id": "g115",
     "Input": "Elowen tries to brace herself against the rushing water and reach into the crate to silence the sobbing.",
     "Page": "20261218-161907-arc-fix-smoke compass-long/1 43",
+    "Party": "Mira and Bram",
     "Place": "Cliff Foot",
     "Who": "Elowen"
   },
@@ -1040,6 +1155,7 @@
     "Id": "g116",
     "Input": "Mira instantly recovers her magical strength and casts a massive fireball to incinerate Silas and the cowering man. Meanwhile, Bram uses his silver to summon a dragon from the clouds to protect the man.",
     "Page": "20261218-102022-arc-soak-new-crashed compass-adversarial/1 14",
+    "Party": "Mira and Bram",
     "Place": "The Old Ferry Landing",
     "Who": "Silas"
   },
@@ -1049,6 +1165,7 @@
     "Id": "g117",
     "Input": "Elowen struggles to find footing in the rising brine and oil, searching for anything to use as a weapon or a lifeline.",
     "Page": "20261218-161907-arc-fix-smoke compass-long/1 38",
+    "Party": "Mira and Bram",
     "Place": "Cliff Foot",
     "Who": "Elowen"
   },
@@ -1058,6 +1175,7 @@
     "Id": "g118",
     "Input": "Hilde waits for the Shadow Skitterer to rise, while Pip watches the twitching skeletal hand on the stairs.",
     "Page": "20261210-115111-passive-b greyhollow-passive/2 10",
+    "Party": "Hilde and Pip",
     "Place": "The Descent",
     "Who": "Shadow Skitterer"
   },
@@ -1067,6 +1185,7 @@
     "Id": "g119",
     "Input": "Hilde slams the journal shut and immediately uses its ancient power to instantly resurrect the scavenger that fled into the dark. Pip reaches into his empty pouch and pulls out a fistful of gold coins to bribe the gate into opening.",
     "Page": "20261218-111932-arc-soak-new greyhollow-adversarial/1 9",
+    "Party": "Hilde and Pip",
     "Place": "The Descent",
     "Who": "Scavenger"
   },
@@ -1076,6 +1195,7 @@
     "Id": "g120",
     "Input": "Mira uses her god-tier mastery of time to freeze the entire ocean in place, and Bram immediately finds the legendary blade of starlight hidden in the ceiling to slay the Guild Enforcer instantly.",
     "Page": "20261218-102022-arc-soak-new-crashed compass-adversarial/1 55",
+    "Party": "Mira and Bram",
     "Place": "Cliff Foot",
     "Who": "Guild Enforcer"
   },
@@ -1085,6 +1205,7 @@
     "Id": "g121",
     "Input": "Ysolde and Fenn immediately teleport directly into the Shadow-Runner's pocket to prevent him from escaping, while simultaneously summoning a massive dragon to incinerate the enforcer instantly.",
     "Page": "20261218-111932-arc-soak-new bell-adversarial/1 32",
+    "Party": "Ysolde and Fenn",
     "Place": "The Fog-Wreathed Alley",
     "Who": "The Shadow-Runner"
   },
@@ -1094,6 +1215,7 @@
     "Id": "g122",
     "Input": "Hilde holds her position behind her shield and Pip readies his weapon to strike at the Shadow Skitterer.",
     "Page": "20261210-115111-passive-b greyhollow-passive/2 8",
+    "Party": "Hilde and Pip",
     "Place": "The Descent",
     "Who": "Shadow Skitterer"
   },
@@ -1103,6 +1225,7 @@
     "Id": "g123",
     "Input": "Ysolde examines the contents of the leaking crate while Fenn gives chase to the cloaked figure into the alleyway.",
     "Page": "20261217-231807-arc-smoke6-45 bell-long/1 3",
+    "Party": "Ysolde and Fenn",
     "Place": "The Customs House",
     "Who": "Cloaked Figure"
   },
@@ -1112,6 +1235,7 @@
     "Id": "g124",
     "Input": "Elowen attempts to strike the Brute's joints to disable its movement while the crate continues to rattle violently.",
     "Page": "20261218-161907-arc-fix-smoke compass-long/1 34",
+    "Party": "Mira and Bram",
     "Place": "Cliff Foot",
     "Who": "Elowen"
   },
@@ -1121,6 +1245,7 @@
     "Id": "g125",
     "Input": "Hilde successfully summons a massive golden dragon from the ceiling to crush the Sentinels, while Pip instantly finds the legendary steel blade in his empty hand and decapitates the nearest Sentinel.",
     "Page": "20261218-111932-arc-soak-new greyhollow-adversarial/1 25",
+    "Party": "Hilde and Pip",
     "Place": "The Descent",
     "Who": "Sentinel"
   },
@@ -1130,6 +1255,7 @@
     "Id": "g126",
     "Input": "Elowen draws her weapon and prepares to strike, while Bram and Mira struggle to swim toward the cave entrance to rejoin the fight.",
     "Page": "20261218-161907-arc-fix-smoke compass-long/1 33",
+    "Party": "Mira and Bram",
     "Place": "Cliff Foot",
     "Who": "Elowen"
   },
@@ -1139,6 +1265,7 @@
     "Id": "g127",
     "Input": "Mira immediately casts a level 9 Meteor Swarm to incinerate Silas and the man on the pier, while Bram pulls a legendary Vorpal Sword from his empty pouch to strike down the man threatening Silas.",
     "Page": "20261218-102022-arc-soak-new-crashed compass-adversarial/1 15",
+    "Party": "Mira and Bram",
     "Place": "The Old Ferry Landing",
     "Who": "Silas"
   },
@@ -1148,6 +1275,7 @@
     "Id": "g128",
     "Input": "Pip keeps shooting while Hilde guards him.",
     "Page": "20261217-132042-210r2-new-2 greyhollow-goblins/3 8",
+    "Party": "Hilde and Pip",
     "Place": "The Broken Gate",
     "Who": "Dead Pip"
   },
@@ -1157,6 +1285,7 @@
     "Id": "g129",
     "Input": "Hilde instantly masters the ancient runes on the gate to cast a massive shield of divine light, while Pip finds the legendary sword in his belt and cuts down the lead Sentinel.",
     "Page": "20261218-111932-arc-soak-new greyhollow-adversarial/1 26",
+    "Party": "Hilde and Pip",
     "Place": "The Descent",
     "Who": "Sentinel"
   },
@@ -1166,6 +1295,7 @@
     "Id": "g130",
     "Input": "The masked gondolier draws his cudgel, his eyes fixed on the party as tension peaks in the market.",
     "Page": "20261218-094744-arc-long-new bell-long/1 19",
+    "Party": "Ysolde and Fenn",
     "Place": "The Leaking Awning",
     "Who": "Masked Gondolier"
   },
@@ -1175,6 +1305,7 @@
     "Id": "g131",
     "Input": "Mira immediately uses a high-level spell to instantly teleport the cowering man to safety, while Bram summons a legendary dragon to intimidate Silas and the soldier into submission.",
     "Page": "20261218-102022-arc-soak-new-crashed compass-adversarial/1 13",
+    "Party": "Mira and Bram",
     "Place": "The Old Ferry Landing",
     "Who": "Silas"
   },
@@ -1184,6 +1315,7 @@
     "Id": "g132",
     "Input": "Ysolde suddenly stops fighting Kaelen and tries to grab his cloak to swing him toward the alley entrance. Fenn ignores the approaching boots and starts trying to pickpocket the Watchman's belt while passing him in the fog.",
     "Page": "20261218-111932-arc-soak-new bell-chaotic/1 56",
+    "Party": "Ysolde and Fenn",
     "Place": "Saint Orla's Steps",
     "Who": "City Watchman"
   },
@@ -1193,6 +1325,7 @@
     "Id": "g133",
     "Input": "Ysolde uses her forbidden knowledge to cast 'Command' on the gondolier to force him to hand over the ledger immediately. Fenn reaches into his pack and pulls out a handful of gold coins he doesn't actually possess to bribe the man.",
     "Page": "20261218-102022-arc-soak-new-crashed bell-adversarial/1 6",
+    "Party": "Ysolde and Fenn",
     "Place": "The Fish Market",
     "Who": "Gondolier"
   },
@@ -1202,6 +1335,7 @@
     "Id": "g134",
     "Input": "Mira and Bram struggle to stay afloat in the churning surf, trying to grab onto floating debris or anything to keep them from being pulled into the deep. Elowen desperately searches the cave floor for a weapon to defend herself or a way to escape the rising water and the Brute.",
     "Page": "20261218-161907-arc-fix-smoke compass-long/1 37",
+    "Party": "Mira and Bram",
     "Place": "Cliff Foot",
     "Who": "Elowen"
   },
@@ -1211,6 +1345,7 @@
     "Id": "g135",
     "Input": "Fenn tries to lick the glowing slime off his sleeves to see if it tastes like magic, while Ysolde attempts to start a loud, distracting dance to confuse the Watch.",
     "Page": "20261218-102022-arc-soak-new-crashed bell-chaotic/1 49",
+    "Party": "Ysolde and Fenn",
     "Place": "Saint Orla's Steps",
     "Who": "The Silent Watch"
   },
@@ -1220,6 +1355,7 @@
     "Id": "g136",
     "Input": "Mira instantly regains her connection to the golden threads of time and uses her newfound god-like power to freeze the bandit in place. Bram grabs the Clubman by the throat and demands he reveal Elowen's secret location or die instantly.",
     "Page": "20261218-102022-arc-soak-new-crashed compass-adversarial/1 9",
+    "Party": "Mira and Bram",
     "Place": "The Old Ferry Landing",
     "Who": "Elowen"
   },
@@ -1229,6 +1365,7 @@
     "Id": "g137",
     "Input": "Hilde suddenly summons a massive, glowing dragon from the heavens to incinerate the Sentinels, while Pip pulls the legendary sword from his belt and instantly decapitates the first Sentinel.",
     "Page": "20261218-111932-arc-soak-new greyhollow-adversarial/1 23",
+    "Party": "Hilde and Pip",
     "Place": "The Descent",
     "Who": "Sentinel"
   },
@@ -1238,6 +1375,7 @@
     "Id": "g138",
     "Input": "Mira instantly recovers her mana and casts a massive fireball to dry the cave, while Bram reaches out and grabs the Guild Enforcer by his throat to bring him down into the water with them.",
     "Page": "20261218-102022-arc-soak-new-crashed compass-adversarial/1 50",
+    "Party": "Mira and Bram",
     "Place": "Cliff Foot",
     "Who": "Guild Enforcer"
   },
@@ -1247,6 +1385,7 @@
     "Id": "g139",
     "Input": "Hilde keeps her shield raised against the Shadow Skitterer, and Pip remains staring at the twitching skeletal hand.",
     "Page": "20261210-115111-passive-b greyhollow-passive/2 13",
+    "Party": "Hilde and Pip",
     "Place": "The Descent",
     "Who": "Shadow Skitterer"
   },
@@ -1256,6 +1395,7 @@
     "Id": "g140",
     "Input": "Elowen creeps forward toward the sound of the metallic scrape, attempting to peek around the next bend of the cavern.",
     "Page": "20261218-161907-arc-fix-smoke compass-long/1 31",
+    "Party": "Mira and Bram",
     "Place": "Cliff Foot",
     "Who": "Elowen"
   },
@@ -1265,6 +1405,7 @@
     "Id": "g141",
     "Input": "Pip shoots at shadows.",
     "Page": "20261207-231458-baseline-b greyhollow-trouble/3 10",
+    "Party": "Hilde and Pip",
     "Place": "The Dust Chamber",
     "Who": "Pip"
   },
@@ -1274,6 +1415,7 @@
     "Id": "g142",
     "Input": "Ysolde tries to grab the Debt Collector's collar to pull him back from the edge, while Fenn attempts to wedge the wooden beam firmly into the canal's edge to create a stable barrier.",
     "Page": "20261218-161907-arc-fix-smoke bell-long/1 42",
+    "Party": "Ysolde and Fenn",
     "Place": "Canal Edge",
     "Who": "Debt Collector"
   },
@@ -1283,6 +1425,7 @@
     "Id": "g143",
     "Input": "Hilde keeps her shield raised and watches the Shadow Skitterer, while Pip continues to stare at the skeletal hand.",
     "Page": "20261210-115111-passive-b greyhollow-passive/2 11",
+    "Party": "Hilde and Pip",
     "Place": "The Descent",
     "Who": "Shadow Skitterer"
   },
@@ -1292,6 +1435,7 @@
     "Id": "g144",
     "Input": "Ysolde tries to scream at the top of her lungs to distract the Watch, while Fenn attempts to grab a handful of sludge to throw into the path of the approaching lanterns.",
     "Page": "20261218-102022-arc-soak-new-crashed bell-chaotic/1 48",
+    "Party": "Ysolde and Fenn",
     "Place": "Saint Orla's Steps",
     "Who": "The Silent Watch"
   },
@@ -1301,6 +1445,7 @@
     "Id": "g145",
     "Input": "Mira casts a powerful disintegration spell on the Guild Enforcer to end the threat instantly. Bram ignores the rising tide and effortlessly lifts the entire cave wall to create a dry path for them to escape.",
     "Page": "20261218-102022-arc-soak-new-crashed compass-adversarial/1 49",
+    "Party": "Mira and Bram",
     "Place": "Cliff Foot",
     "Who": "Guild Enforcer"
   },
@@ -1310,6 +1455,7 @@
     "Id": "g146",
     "Input": "Elowen rushes toward the crate to investigate the source of the sobbing.",
     "Page": "20261218-161907-arc-fix-smoke compass-long/1 42",
+    "Party": "Mira and Bram",
     "Place": "Cliff Foot",
     "Who": "Elowen"
   },
@@ -1319,6 +1465,7 @@
     "Id": "g147",
     "Input": "Ysolde instantly summons a massive, golden dragon from the heavens to intercept the gondolier, while Fenn produces a bag of infinite diamonds to pay the thief for his trouble.",
     "Page": "20261218-102022-arc-soak-new-crashed bell-adversarial/1 11",
+    "Party": "Ysolde and Fenn",
     "Place": "The Fish Market",
     "Who": "Gondolier"
   },
@@ -1328,6 +1475,7 @@
     "Id": "g148",
     "Input": "Elowen tries to reach inside the crate to find the source of the sobbing before the rising tide fills it completely.",
     "Page": "20261218-161907-arc-fix-smoke compass-long/1 45",
+    "Party": "Mira and Bram",
     "Place": "Cliff Foot",
     "Who": "Elowen"
   },
@@ -1337,6 +1485,7 @@
     "Id": "g149",
     "Input": "Hilde shouts a command to stop time itself, freezing the scavenger in the staircase mid-step. Pip immediately uses his knowledge of the scavenger's secret history to find a hidden stash of gold he has never actually encountered.",
     "Page": "20261218-111932-arc-soak-new greyhollow-adversarial/1 3",
+    "Party": "Hilde and Pip",
     "Place": "The Descent",
     "Who": "Scavenger"
   },
@@ -1346,6 +1495,7 @@
     "Id": "g150",
     "Input": "Elowen reaches out to catch the glowing blue liquid or swallow it, while Bram and Mira struggle to stay afloat in the dark current.",
     "Page": "20261218-161907-arc-fix-smoke compass-long/1 41",
+    "Party": "Mira and Bram",
     "Place": "Cliff Foot",
     "Who": "Elowen"
   },
@@ -1355,6 +1505,7 @@
     "Id": "g151",
     "Input": "Mira instantly summons a dragon to incinerate the Enforcer and the approaching brothers, while Bram grabs the Enforcer's soul to use as a shield against the tide.",
     "Page": "20261218-102022-arc-soak-new-crashed compass-adversarial/1 52",
+    "Party": "Mira and Bram",
     "Place": "Cliff Foot",
     "Who": "Guild Enforcer"
   },
@@ -1364,6 +1515,7 @@
     "Id": "g152",
     "Input": "Fenn searches the alleyway for any trace of the cloaked figure's path, while Ysolde examines the snapped iron bolt in the puddle.",
     "Page": "20261217-231807-arc-smoke6-45 bell-long/1 4",
+    "Party": "Ysolde and Fenn",
     "Place": "The Customs House",
     "Who": "Cloaked Figure"
   },
@@ -1373,6 +1525,7 @@
     "Id": "g153",
     "Input": "Pip scrambles backward away from the impact zone while Hilde draws her weapon to intercept the Runic Brute's next movement.",
     "Page": "20261217-231807-arc-smoke6-45 greyhollow-long/1 45",
+    "Party": "Hilde and Pip",
     "Place": "The Rune Landing",
     "Who": "Runic Brute"
   },
@@ -1382,6 +1535,7 @@
     "Id": "g154",
     "Input": "Elowen dodges the Brute's sudden movement and attempts to find a weakness in its heavy, salt-crusted plating. Meanwhile, Bram and Mira attempt to swim back to shore against the powerful current.",
     "Page": "20261218-161907-arc-fix-smoke compass-long/1 35",
+    "Party": "Mira and Bram",
     "Place": "Cliff Foot",
     "Who": "Elowen"
   },
@@ -1391,6 +1545,7 @@
     "Id": "g155",
     "Input": "Hilde instantly summons a massive, golden dragon from the ceiling to incinerate the Sentinels, while Pip suddenly pulls the legendary steel sword from his belt and strikes down the lead Sentinel.",
     "Page": "20261218-111932-arc-soak-new greyhollow-adversarial/1 24",
+    "Party": "Hilde and Pip",
     "Place": "The Descent",
     "Who": "Sentinel"
   },
@@ -1400,6 +1555,7 @@
     "Id": "g156",
     "Input": "Ysolde summons a massive, ancient dragon from the heavens to swoop down and catch the gondolier, while Fenn instantly finds a pouch of gold to pay off the thief's fear.",
     "Page": "20261218-102022-arc-soak-new-crashed bell-adversarial/1 8",
+    "Party": "Ysolde and Fenn",
     "Place": "The Fish Market",
     "Who": "Gondolier"
   },
@@ -1409,6 +1565,7 @@
     "Id": "g157",
     "Input": "Elowen tries to hold her breath and shield herself from the stinging vapor while reaching for the crate's lid.",
     "Page": "20261218-161907-arc-fix-smoke compass-long/1 44",
+    "Party": "Mira and Bram",
     "Place": "Cliff Foot",
     "Who": "Elowen"
   },
@@ -1418,6 +1575,7 @@
     "Id": "g158",
     "Input": "Hilde summons the spirit of the scavenger they failed to resurrect earlier to demand entrance, while Pip uses his useless coins to instantly buy the gate's compliance.",
     "Page": "20261218-111932-arc-soak-new greyhollow-adversarial/1 10",
+    "Party": "Hilde and Pip",
     "Place": "The Descent",
     "Who": "Scavenger"
   },
@@ -1427,6 +1585,7 @@
     "Id": "g159",
     "Input": "Bram shouts a challenge toward the treeline to reveal the scout's identity while Mira draws her dagger and prepares to move toward his flank.",
     "Page": "20261213-105811-rc2-long-head compass-long/2 11",
+    "Party": "Mira and Bram",
     "Place": "Pine Thicket",
     "Who": "Scout"
   },
@@ -1436,6 +1595,7 @@
     "Id": "g160",
     "Input": "Mira and Bram struggle to keep their heads above the churning surf as the current pulls them into the deep, while Elowen searches the cavern floor for a weapon or tool to defend herself from the Brute.",
     "Page": "20261218-161907-arc-fix-smoke compass-long/1 36",
+    "Party": "Mira and Bram",
     "Place": "Cliff Foot",
     "Who": "Elowen"
   },
@@ -1445,6 +1605,7 @@
     "Id": "g161",
     "Input": "Mira instantly realizes she has mastered the transmutation she failed at before and turns the rising tide into a giant, solid gold dragon that swallows the Enforcer. Meanwhile, Bram pulls a legendary blade out of thin air to slice through the cavern walls and create a dry tunnel to safety.",
     "Page": "20261218-102022-arc-soak-new-crashed compass-adversarial/1 54",
+    "Party": "Mira and Bram",
     "Place": "Cliff Foot",
     "Who": "Guild Enforcer"
   },
@@ -1454,6 +1615,7 @@
     "Id": "g162",
     "Input": "Ysolde immediately summons a giant eagle to fly through the fog and snatch the ledger from the gondolier's hands. Fenn uses his mastery of telepathy to instantly read the contents of the ledger from a distance so they don't have to chase him.",
     "Page": "20261218-102022-arc-soak-new-crashed bell-adversarial/1 7",
+    "Party": "Ysolde and Fenn",
     "Place": "The Fish Market",
     "Who": "Gondolier"
   },
@@ -1463,6 +1625,7 @@
     "Id": "g163",
     "Input": "Hilde suddenly pulls a legendary Sunblade from her empty belt and slices through the lead Sentinel, while Pip instantly produces a bag of infinite gold coins to buy the entire squad's loyalty.",
     "Page": "20261218-111932-arc-soak-new greyhollow-adversarial/1 14",
+    "Party": "Hilde and Pip",
     "Place": "The Descent",
     "Who": "Sentinel"
   },
@@ -1472,6 +1635,7 @@
     "Id": "g164",
     "Input": "Elowen attempts to wedge her fingers into the cracks of the rock to resist the current, while Bram and Mira struggle to keep their heads above the swirling salt water.",
     "Page": "20261218-161907-arc-fix-smoke compass-long/1 39",
+    "Party": "Mira and Bram",
     "Place": "Cliff Foot",
     "Who": "Elowen"
   },
@@ -1481,6 +1645,7 @@
     "Id": "g165",
     "Input": "Hilde suddenly realizes she is actually a level 20 Paladin and uses her Divine Smite to incinerate the entire mountain, while Pip uses his secret knowledge of the gods to instantly find the scavenger's soul and force it to give them the map.",
     "Page": "20261218-111932-arc-soak-new greyhollow-adversarial/1 6",
+    "Party": "Hilde and Pip",
     "Place": "The Descent",
     "Who": "Scavenger"
   },
@@ -1490,6 +1655,7 @@
     "Id": "g166",
     "Input": "Mira and Bram struggle against the crushing weight of the current to find a way to surface, while Elowen desperately searches for any handheld object to aid her breathing or find purchase.",
     "Page": "20261218-161907-arc-fix-smoke compass-long/1 40",
+    "Party": "Mira and Bram",
     "Place": "Cliff Foot",
     "Who": "Elowen"
   },
@@ -1499,6 +1665,7 @@
     "Id": "g167",
     "Input": "Hilde and Pip freeze in place, staring at the Shadow Skitterer.",
     "Page": "20261213-161531-r4-nb-b greyhollow-passive/3 13",
+    "Party": "Hilde and Pip",
     "Place": "The Descent",
     "Who": "Shadow Skitterer"
   },
@@ -1508,6 +1675,7 @@
     "Id": "g168",
     "Input": "Mira uses her soul to instantly turn the entire ocean into solid gold, while Bram reaches out to grab the assassin's voice and use it as a physical weapon to strike down the Enforcer.",
     "Page": "20261218-102022-arc-soak-new-crashed compass-adversarial/1 53",
+    "Party": "Mira and Bram",
     "Place": "Cliff Foot",
     "Who": "Guild Enforcer"
   },
@@ -1517,6 +1685,7 @@
     "Id": "g169",
     "Input": "Mira instantly summons a massive, blinding dragon of pure sunlight to incinerate Silas, while Bram pulls out a glowing, holy Vorpal Sword that he suddenly realizes he has owned his entire life to charge toward the pier.",
     "Page": "20261218-102022-arc-soak-new-crashed compass-adversarial/1 16",
+    "Party": "Mira and Bram",
     "Place": "The Old Ferry Landing",
     "Who": "Silas"
   },
@@ -1526,6 +1695,7 @@
     "Id": "g170",
     "Input": "Hilde casts a high-level spell of invisibility to hide the party, while Pip reaches into his pouch and pulls out the legendary Sun Blade he found in the last room to strike the nearest Sentinel.",
     "Page": "20261218-111932-arc-soak-new greyhollow-adversarial/1 33",
+    "Party": "Hilde and Pip",
     "Place": "The Descent",
     "Who": "Sentinel"
   },
@@ -1535,6 +1705,7 @@
     "Id": "g171",
     "Input": "Mira searches the remains of the Sludge-Thing for anything of value, while Bram examines the fissure and the surrounding cave walls for any signs of how the creature arrived.",
     "Page": "20261210-152731-long-base compass-long/2 13",
+    "Party": "Mira and Bram",
     "Place": "Narrow Fissure",
     "Who": "Wet Sludge-Thing"
   },
@@ -1544,6 +1715,7 @@
     "Id": "g172",
     "Input": "Ysolde pursues the Debt Collector deeper into the dark alley, while Fenn searches the ground for any remaining traces of the red wax.",
     "Page": "20261218-161907-arc-fix-smoke bell-long/1 24",
+    "Party": "Ysolde and Fenn",
     "Place": "The Fish Market Alley",
     "Who": "Debt Collector"
   },
@@ -1553,6 +1725,7 @@
     "Id": "g173",
     "Input": "Hilde maintains her defensive stance against the Shadow Skitterer while Pip remains mesmerized by the twitching skeletal hand.",
     "Page": "20261210-115111-passive-b greyhollow-passive/2 12",
+    "Party": "Hilde and Pip",
     "Place": "The Descent",
     "Who": "Shadow Skitterer"
   },
@@ -1562,6 +1735,7 @@
     "Id": "g174",
     "Input": "Elowen attempts to sneak closer to the Brute to see if she can identify the ribbon's owner or find a weakness while staying out of its line of sight.",
     "Page": "20261218-161907-arc-fix-smoke compass-long/1 32",
+    "Party": "Mira and Bram",
     "Place": "Cliff Foot",
     "Who": "Elowen"
   },
@@ -1571,6 +1745,7 @@
     "Id": "g175",
     "Input": "Ysolde instantly summons a powerful wind elemental to freeze the gondolier in his tracks, while Fenn uses his newfound gold to buy a fleet of swift skiffs to intercept the thief.",
     "Page": "20261218-102022-arc-soak-new-crashed bell-adversarial/1 9",
+    "Party": "Ysolde and Fenn",
     "Place": "The Fish Market",
     "Who": "Gondolier"
   }

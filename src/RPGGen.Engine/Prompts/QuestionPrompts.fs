@@ -444,17 +444,18 @@ let whereQuestion (here: string) (input: string) (beat: string) (question: Party
 /// Has the whole party come to `place` when this ends (#552)? Asked of an answer with no move, for a place that the player's
 /// words name or lead to. Doubt is a no: they stay where they were.
 let reachedRule =
-    "You help run a D&D storybook game. The party always moves together. You say where a scene plays. The party has come to a place when the scene ends in it, at its edge or at its door, even if one of them stumbled on the way or finds nothing there. It has not when they only look at it or speak of it, are still walking toward it, could not get there, or when one member went alone."
+    "You help run a D&D storybook game. The party always moves together. You say where a scene ends. The party has come to a place when it is in it, at its edge or at its door by then, even if somebody stumbled on the way or finds nothing there. It has not when it is still going toward the place or drawing near it, only looks at it or speaks of it, could not get there, or when one member went alone."
 
-let reachedQuestion (here: string) (place: string) (input: string) (beat: string) (order: string list) =
+let reachedQuestion (party: string) (here: string) (place: string) (input: string) (beat: string) (order: string list) =
     let options =
         Map
-            [ PartyMove.yes, $"yes, the party has come to {place}: in it, at its edge or at its door"
-              PartyMove.no, $"no, they are still at {here} or on the way, or only one of them went" ]
+            [ PartyMove.yes, $"yes, {party} have come to {place}: in it, at its edge or at its door"
+              PartyMove.no, $"no, they are still at {here}, still going toward it, or only one of them went" ]
 
     String.Join(
         "\n",
-        [ yield! moveLines here input beat
+        [ yield $"The party is {party}."
+          yield! moveLines here input beat
           yield $"When this ends, is the whole party at {place}?"
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield answerLine order ]

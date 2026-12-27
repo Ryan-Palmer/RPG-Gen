@@ -301,7 +301,7 @@ let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (
 
 /// Has the party come to one of these places near by (#552), in order: the first that both orders are sure of. The place, the odds
 /// asked and the calls. Public for the set (Eval ArrivalsCommand), so it measures this code.
-let askReached (engine: Engine) (hereName: string) (input: string) (beat: string) (places: ('place * string) list) ct =
+let askReached (engine: Engine) (party: string) (hereName: string) (input: string) (beat: string) (places: ('place * string) list) ct =
     let rec next left odds calls =
         task {
             match left with
@@ -314,7 +314,7 @@ let askReached (engine: Engine) (hereName: string) (input: string) (beat: string
                         QuestionPrompts.reachedRule
                         PartyMove.stillWords
                         everyOrder
-                        (QuestionPrompts.reachedQuestion hereName name input beat)
+                        (QuestionPrompts.reachedQuestion party hereName name input beat)
                         QuestionPrompts.yesNoOrders
                         ct
 
@@ -372,10 +372,11 @@ let private settleMove
                     None,
                     markers "pressmoved" 1
         | None, None when not mayReach.IsEmpty && PartyMove.asksReached world resolution.Ops ->
+            let party = World.heroes world |> List.map _.Name |> Names.joinAnd
             let names = mayReach |> List.map (fun place -> place, World.placeName world place)
 
             let! reached, _, calls =
-                askReached engine (World.placeName world world.PartyLocation) input resolution.Beat names ct
+                askReached engine party (World.placeName world world.PartyLocation) input resolution.Beat names ct
 
             let asked = markers "reachasked" 1 @ calls
 

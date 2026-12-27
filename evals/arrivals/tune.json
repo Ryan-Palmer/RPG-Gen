@@ -1,5 +1,6 @@
 [
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde attempts to balance along the submerged ledge, but her foot slips on the slick stone, sending her splashing into the freezing, murky canal water. On the drifting gondola, Fenn's frantic waving and shouting are swallowed by the thick fog and the rhythmic humming from the steps, leaving him shouting into a void. The gondola continues to drift deeper into the mist, its oars splashing rhythmically as the rower disappears from view.",
     "Here": "Inside the Gondola",
     "Id": "t1",
@@ -9,6 +10,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "The party trudges through the wet shingle toward the jetty, where Kaelen sits huddled against a rotting timber, his face buried in his hands. When asked about his loss, the fisherman only shakes his head, his grief too thick to pierce with mere words. He seems lost in a fog of his own making, unable to even look up at the strangers approaching him. Kaelen says: “It's gone... just gone. My life's work, washed away by the tide or stolen by shadows. I can't... I just can't.”",
     "Here": "Cliff Foot",
     "Id": "t2",
@@ -18,6 +20,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde's hand finds the man's trembling arm, her calm presence acting as a momentary anchor against his panic. He clings to her, his eyes darting toward the dark water as if expecting something to rise. Fenn stares intently into the gloom of the alley and the swirling canal, but the fog is an impenetrable wall that reveals nothing but shadows and salt.",
     "Here": "Saint Orla's Steps",
     "Id": "t3",
@@ -27,6 +30,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde's eyes snap open, but her mind is a fog of pain and instinct; she lunges forward, teeth snapping at the rusted metal of a scavenger's leg. Pip remains a limp, unmoving weight on the stone, his soul far beyond the reach of any dance. The Rusted Scavengers shriek with the sound of grinding gears, their movements becoming erratic and violent as they lash out at the sudden movement.",
     "Here": "The Sentinel's Hallway",
     "Id": "t4",
@@ -36,6 +40,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The crushing weight of the canal is broken by a sudden, violent swell that surges upward from the depths. This surge slams Ysolde against the submerged marble of the steps, momentarily breaking the pale hand's grip. Fenn's body is tossed violently in the churn, his eyes snapping open in a moment of unnatural, desperate life as he swings a heavy, rusted blade through the murky gloom.",
     "Here": "The Deep Reach",
     "Id": "t5",
@@ -45,6 +50,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde braces behind her shield, her knuckles white against the hammer's grip, while Pip steps into a defensive crouch with his shortsword ready. As they watch the stuttering armor, Hilde realizes the suit isn't just malfunctioning—it is reacting to something deeper in the dark. The rhythmic clanking isn't just a mechanical error; it's a frantic, uneven attempt to maintain a patrol pattern against an unseen threat. They realize the Silent Guard isn't attacking them, but is instead terrified of what lies below.",
     "Here": "The Stair Down",
     "Id": "t6",
@@ -54,6 +60,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The unconscious pair remains motionless on the slick marble, unable to react to the encroaching threat. The bandits move with practiced silence, their boots barely making a sound against the wet stone. A heavy silence hangs over Saint Orla's Steps, broken only by the rhythmic slapping of water against the chapel walls.",
     "Here": "Saint Orla's Steps",
     "Id": "t7",
@@ -63,6 +70,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn leans in close to Ysolde, his voice a low, anxious tremor as he whispers about the debts he owes to the clerks inside. He shifts his weight, eyes darting between the approaching Messenger and the watchful Guard. The tension in the air thickens as the wounded courier stumbles closer, his blood trailing into the dark water.",
     "Here": "Saint Orla's Steps",
     "Id": "t8",
@@ -72,6 +80,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde attempts to haggle with Silas, but the gondolier is too preoccupied with his own mounting troubles to offer a fair rate. Meanwhile, Fenn scans the fog-choked canal, but the mist is too thick and the water too dark to catch any movement of approaching creditors or guards. The pair remains stuck on the steps, the silence of the morning broken only by the rhythmic slapping of water against stone.",
     "Here": "Saint Orla's Steps",
     "Id": "t9",
@@ -81,6 +90,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde and Pip retreat up the steps, creating a defensive perimeter as the Silent Guard plants its rusted feet firmly against the stone. The suit of armor's movements become a frantic, rattling barrier, its spear leveled at the abyss below. From the darkness, a sudden, sharp hiss of steam erupts from a grate near the base of the stairs, momentarily obscuring the view with a ghostly white mist.",
     "Here": "The Stair Down",
     "Id": "t10",
@@ -90,6 +100,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde steps toward the center of the wide passage, her warhammer held low and ready, while Pip scans the gloom with wide, wary eyes. Pip's keen gaze catches the subtle shift of a silhouette before it fully emerges, spotting the way the light fails to penetrate the creature's core. The Shadowy Figure steps fully into the torchlight, a hollow shape dragging a heavy, rusted scrap that shrieks against the stone. It raises the metal shard, poised to strike.",
     "Here": "The Deep Stair",
     "Id": "t11",
@@ -99,6 +110,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn's desperate leap ends in a humiliating splash as he slips off the waterlogged, rotting shoulder of the Drowned Saint. Ysolde's frantic, stumbling dance is met not with amusement, but with the cold, rhythmic clatter of steel as the Silent Watch ignores her entirely to focus on the rising horror. The enforcers' heavy boots ring out on the wet cobblestones, closing the circle around the two exhausted fugitives.",
     "Here": "The Fish Market",
     "Id": "t12",
@@ -108,6 +120,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram gestures toward the narrow ledge, but the slick, rain-drenched stone proves too treacherous. Both attempt to find handholds, but their fingers slip against the wet moss and salt-crusted rock. They slide back down to the shingle with a heavy thud, soaked and frustrated, as a sudden, rhythmic clanking of chains echoes from the ferry landing below.",
     "Here": "Cliff Foot",
     "Id": "t13",
@@ -117,6 +130,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde thrusts her torch into the alcove, the light dancing wildly against the damp stone, but the shadows seem to swallow the flame rather than retreat. Pip peers into the gloom of the stairs, his eyes straining against the dark, but he sees nothing but the empty, yawning mouth of the mountain. The unnatural scraping sound stops abruptly, replaced by a silence so heavy it feels like a physical weight.",
     "Here": "The Broken Gate",
     "Id": "t14",
@@ -126,6 +140,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Corin Vade stiffens at the question, his eyes darting briefly toward the customs house before returning to a fixed, professional stare. He provides the requested information with practiced, albeit overly rehearsed, precision. Nearby, Ottavia Brusk pauses her trimming, casting a knowing, sidelong glance toward the dark alleyway where the chime echoed. Corin Vade says: “The gates swing open at the seventh bell. You'll want Clerk Marlo for manifests, but he's a stickler for the proper seal.”",
     "Here": "Saint Orla's Steps",
     "Id": "t15",
@@ -135,6 +150,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde stands firm, her mace leveled at the yawning mouth of the alleyway as she watches for the next threat. Fenn ignores the danger for a moment, lunging toward the fallen scavenger to snatch the jasmine-scented pouch. The scavengers, seeing their comrade fallen and their loot targeted, hesitate in the mist, their eyes darting between the cleric's weapon and the retreating shadows of the alley.",
     "Here": "Saint Orla's Steps",
     "Id": "t16",
@@ -144,6 +160,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn swallows a mouthful of the glowing sludge, only to gag as the ozone taste turns into a nauseating, magical bile that leaves him reeling. Ysolde lunges toward the Drowned Saint, hoping its massive, waterlogged bulk will block the Watch, but she only succeeds in slamming into its rotting, bloated chest with a sickening thud. The Saint doesn't move to protect her; instead, it lurches forward, its mindless momentum pushing Ysolde directly into the path of the approaching enforcers. The Silent Watch arrives with the heavy clatter of armored boots, their silver-weighted silhouettes cutting through the fog.",
     "Here": "The Fish Market",
     "Id": "t17",
@@ -153,6 +170,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram lays the wolf pelt upon the heavy timber table, and Reeve Aldous stares at it with a pale, trembling hand. Despite his obvious dread, the Reeve honors his word, counting out a heavy purse of gold for the old soldier. Mira keeps a sharp eye on the Reeve's quick, nervous fingers, but the transaction is honest.",
     "Here": "Reeve's Hall",
     "Id": "t18",
@@ -162,6 +180,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde peers at the Customs Seal, but the brine has smeared the official wax into an illegible, dark blotch. Fenn, however, holds the silk scrap up to the dim light, realizing the shimmering residue on his fingers is not just brine, but a residue of concentrated, unstable arcane essence. The residue pulses faintly against his skin, reacting to the proximity of the relic fragment in the gondola.",
     "Here": "Saint Orla's Steps",
     "Id": "t19",
@@ -171,6 +190,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn kneels in the slush, his fingers tracing the water-damaged ink of the ledger to find patterns in the chaos. He discovers a list of cargo weights that don't match the official manifests, suggesting a systematic skimming of goods. Meanwhile, Ysolde's attempt to prod Salty Jack only makes him more defensive. He snaps at her, his eyes darting toward the shadows of the alley, refusing to acknowledge anything related to the Customs House. Salty Jack says: “I told you, I don't know nothing! You're asking questions that get people drowned, lady. Now move on before I call the Watch myself!”",
     "Here": "Fish Market",
     "Id": "t20",
@@ -180,6 +200,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde kneels by the damp stones, tracing the crimson smear as it leads deeper into the gloom. Fenn slips through the mist like a ghost, his boots barely touching the slick cobblestones. The trail of blood grows thicker and more erratic, pointing directly toward the mouth of the alleyway leading to the fish market.",
     "Here": "Saint Orla's Steps",
     "Id": "t21",
@@ -189,6 +210,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira reaches for a narrow crack in the slick black stone, but her fingers slide uselessly against the wet moss. Bram scans the base of the cliff for a natural staircase or a stable ledge, but the churning surf and the angle of the rock offer nothing but smooth, treacherous surfaces. The rain continues to fall, making the ascent look more like an impossibility with every passing minute.",
     "Here": "Cliff Foot",
     "Id": "t22",
@@ -198,6 +220,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde leans in close, tracing the seams of the rusted plate, but the mechanism remains a stubborn, opaque puzzle of iron and shadow. Pip keeps his eyes fixed on the suit, his hand hovering near his sword, but he sees nothing more than a broken machine twitching in the dark. The only thing they can truly sense is the oppressive, unnatural chill radiating from the stone walls.",
     "Here": "The Stair Down",
     "Id": "t23",
@@ -207,6 +230,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Corin Vade stiffens at Ysolde's inquiry, his eyes darting momentarily toward the bleeding Messenger before he regains his rigid posture. He states that the Customs House opens at the strike of seven, and advises that for cargo manifests, they must seek Clerk Marlo in the second office. As he speaks, the Messenger stumbles closer, leaving a smear of dark blood on the wet marble steps.",
     "Here": "Saint Orla's Steps",
     "Id": "t24",
@@ -216,6 +240,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "The descent back toward the coast is a slog of sliding mud and grasping roots. Mira slips on a mossy patch, stumbling heavily into the muck, while Bram scans the dark gaps between the pines. The watchers remain unseen, leaving only the oppressive weight of the rain and the silence of the trees to accompany their retreat.",
     "Here": "Pine Woods",
     "Id": "t25",
@@ -225,6 +250,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Peering through the splintered wood, Ysolde catches a glimpse of a pale, frantic shape darting between the shadows of the altar. Simultaneously, Ysolde spots a dark, bulky shape bobbing rhythmically in the canal near the Customs House, caught in a heavy current. The rhythmic splashing suggests something large and heavy is snagged against the pilings just beyond the steps.",
     "Here": "Shuttered Chapel",
     "Id": "t26",
@@ -234,6 +260,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn spreads the sodden manifest against his thigh, squinting through the drizzle to decipher the ink. He finds a merchant's stamp from the Fish Market's North Pier, suggesting the smugglers are heading straight into the heart of the trade district. Meanwhile, Ysolde scours the wet marble where the men stood, but the heavy rain and the frantic movement have washed away any trace of their passing.",
     "Here": "Saint Orla's Steps",
     "Id": "t27",
@@ -243,6 +270,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Rocco leans back against his oar, a crooked grin breaking through his salt-crusted beard. He tells Fenn that a trip to the Customs House is a mere handful of copper, but a trip with *information* costs much more. He winks, suggesting he knows exactly which shadows the bell-thieves slipped into.",
     "Here": "Saint Orla's Steps",
     "Id": "t28",
@@ -252,6 +280,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn's questioning only earns him a cold, empty stare from the man in the doublet, who seems more interested in the fog than the wizard's curiosity. Ysolde searches the exterior of the shuttered chapel, but the heavy wood and salt-crusted stone offer no secrets to her eyes. The silence of the canal is broken only by the rhythmic slapping of water against the stone steps. Man in a Stained Doublet says: “Keep your nose in your prayer books and your eyes off the shadows, wizard. Some questions only lead to a long walk in the dark.”",
     "Here": "Saint Orla's Steps",
     "Id": "t29",
@@ -261,6 +290,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde hauls Pip back onto the stable stone, her knuckles white around her warhammer as she stares into the void. Pip fumbles with his components, trying to conjure light, but only a few sputtering sparks dance briefly before dying in the heavy air. Below them, the massive iron chain snaps taut with a deafening, metallic crack that echoes up the shaft.",
     "Here": "The Descent",
     "Id": "t30",
@@ -270,6 +300,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn huddles against the cold marble, but the dampness of his clothes and the biting drizzle offer no relief, leaving him shivering uncontrollably. Ysolde moves toward the stone edge of the canal, peering through the thick fog toward the Customs House. She spots a lone sentry pacing the iron grates, his lantern casting a rhythmic, sickly yellow light through the mist.",
     "Here": "Saint Orla's Steps",
     "Id": "t31",
@@ -279,6 +310,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde's torchlight flickers against the jagged walls of the crevice, but the shadows seem to swallow the light rather than retreat. Pip freezes, his eyes widening as the scratching sound is joined by a wet, rhythmic thumping from within the narrow crack. A pale, bony finger, stripped of skin, hooks around the edge of the masonry just out of the torchlight.",
     "Here": "The Broken Gate",
     "Id": "t32",
@@ -288,6 +320,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The pair pushes off from the steps, their footsteps muffled by the damp stone as they navigate the slippery path toward the water's edge. As they approach the canal's edge to find a crossing, a sudden splash and a frantic splashing sound erupt from the murky depths near the broken ropes. A scavenger, a lithe figure in dark, wet rags, is desperately trying to haul a glimmering object from the silt, but they haven't noticed the duo's approach.",
     "Here": "Saint Orla's Steps",
     "Id": "t33",
@@ -297,6 +330,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn's clumsy movement through the mist draws a sharp gaze from the cloaked figure, but Ysolde moves like a shadow, her mace already gripped tight. As the figure prepares to fire, the heavy, rhythmic footsteps in the alley grow louder, accompanied by a sudden splash and distant shouting from the docks nearby. The figure hesitates, eyes darting between the cleric and the retreating sound, before turning to vanish into the fog toward the market.",
     "Here": "Saint Orla's Steps",
     "Id": "t34",
@@ -306,6 +340,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The Customs Watchman flinches at the bell's roar, his hand instinctively flying to his whistle as he glares at the pair with suspicion. Above, the chapel's high windows are a jagged mess of falling glass, and a strange, violet light pulses from the belfry behind the mist. Fenn squinted through the drizzle, but the sudden cacophony and the swirling fog made it impossible for him to make out any specific movement in the heights.",
     "Here": "Saint Orla's Steps",
     "Id": "t35",
@@ -315,6 +350,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde meticulously sifts through the debris, her keen eyes spotting a distinct, stamped seal on one of the larger splinters that matches the merchant's mark from the Fish Market. Fenn leans in, attempting to sense the weave of magic that might have been used to lighten the crate, but the damp, salt-heavy air and the chaotic residue of the canal leave him grasping at nothing but shadows. Their investigation is cut short as the rhythmic thud of boots grows louder, and the shouting from the docks turns into a direct command to clear the area.",
     "Here": "Shuttered Chapel",
     "Id": "t36",
@@ -324,6 +360,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde and Fenn turn their backs on the empty gondola and approach the boarded-up chapel. As they draw closer to the heavy wooden doors, the rhythmic thumping from the fog grows louder and more distinct. It is not just a sound, but a heavy, wet pulse that seems to vibrate through the very stone of the steps.",
     "Here": "Saint Orla's Steps",
     "Id": "t37",
@@ -333,6 +370,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira catches a sudden, sharp scent of cloves through the salt spray, pinpointing a wooden object wedged between the rocks. Bram attempts to scramble over a slick ledge to get a better look, but his footing gives way on the wet stone. He slips heavily, crashing into a tide pool with a splash that does little to dampen his frustration. The rhythmic thudding grows louder, coming from the very object Mira has spotted.",
     "Here": "The Jagged Shore",
     "Id": "t38",
@@ -342,6 +380,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram scans the muddy silt around the staff's mark, but the driving rain and the messy tide have washed away any meaningful trail. Mira, however, spots a rhythmic pulsing deep within the iridescent grease of the crate. She realizes the translucent shapes aren't just drifting; they are reacting to the vibrations of the jetty, and she sees a way to lure them into a glass vial if she can find one.",
     "Here": "Old Ferry Landing",
     "Id": "t39",
@@ -351,6 +390,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn leans over the edge, squinting through the drizzle to read the faded markings on the bobbing crate, finding a secondary seal that denotes official transport. Ysolde's attempt to press the scavenger for the chapel's business fails; the scavenger only cowers further, eyes darting toward the dark water. They mutter that the cargo was moving under the cover of fog, but they won't say why it was out so late.",
     "Here": "Saint Orla's Steps",
     "Id": "t40",
@@ -360,6 +400,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram’s voice rings out against the drumming rain, but the only answer is a sudden, sharp crack of a branch deep within the pines. Mira leans closer to the brass device, realizing the copper cable doesn't just lead to the junction; it is part of a larger, hidden circuit that pulses with a faint, rhythmic warmth. As she pulls back, she notices a single, iridescent scale stuck to the splintered edge of the blood-stained crate near the hut's entrance, smelling strongly of jasmine.",
     "Here": "Ferryman's Hut Interior",
     "Id": "t41",
@@ -369,6 +410,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn steps back into the damp air, shaking the drizzle from his hair as he rejoins Ysolde in the gloom. Together, they lean toward the heavy stone carving, their light catching the edges of the dark pooling beneath it. Ysolde's keen eyes catch a detail the shadows had hidden: the scales didn't just vanish, they were dragged into a narrow, jagged fissure in the base of the altar.",
     "Here": "Shuttered Chapel Interior",
     "Id": "t42",
@@ -378,6 +420,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde pushes through the thick, salt-heavy fog toward the screams, but the disorientation of her blindness and the swirling mist leaves her stumbling blindly into a stack of empty crates. Fenn remains crouched near the warehouse gap, but the sudden, violent crash of a struggle nearby and the shouting of sailors drowns out the smuggler's movements. Both are left isolated in the grey soup, unable to track their targets as the chaos of the market swells around them.",
     "Here": "The Fish Market",
     "Id": "t43",
@@ -387,6 +430,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde kneels by the empty suit of armor, searching for any sign of what might have terrified a mindless construct, but finds only hollow echoes and cold metal. Nearby, Pip leans over the hissing grates, squinting through the thick, warm vapor. He realizes the steam isn't just escaping; it's being forced out by something heavy and rhythmic moving deep below, like the breath of a great, iron beast.",
     "Here": "The Stair Down",
     "Id": "t44",
@@ -396,6 +440,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "The desperate pleas for miracles go unanswered by the cold, uncaring sea. Instead of a starlight dragon, the churning silt-chutes only tighten their suffocating grip, dragging the pair deeper into the dark. Bram's hands grasp at empty air where a phoenix feather should be, leaving them shivering and broken against the relentless, rhythmic thumping of the tide.",
     "Here": "Sunken Maw Interior",
     "Id": "t45",
@@ -405,6 +450,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Captain Vane's eyes dart toward the Customs House, his jaw tightening as he refuses to name a single soul, fearing the weight of a name more than the weight of the tide. Fenn leans over the empty gondola, but the arcane residue is a chaotic, swirling mess that defies easy identification, leaving him with only a sense of profound instability. As the tide begins to rise, the rhythmic humming from the spilled brine shifts, morphing into a low, mournful chant that vibrates through the very stone of the steps. Captain Vane says: “Names get you a shallow grave in the silt, and I've no desire to visit one. Just keep your eyes on the water and your mouth shut.”",
     "Here": "Saint Orla's Steps",
     "Id": "t46",
@@ -414,6 +460,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram heaves the heavy, limp body of the salt-stained man onto his shoulder, his boots finding purchase in the slick mud. Mira tries to assist, but her foot slips on a wet root, causing her to stumble and lose her grip on the man's legs. Despite the setback, Bram's strength carries them upward, though the struggle leaves them both breathless and shivering in the driving rain.",
     "Here": "Cliff Foot",
     "Id": "t47",
@@ -423,6 +470,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram's voice booms against the slick black stone, the sound swallowed almost instantly by the relentless drumming of the rain. There is no reply from the darkness of the cave, only the hollow, mocking echo of his own shout. The silence from the treeline and the heights feels heavy, as if the coast itself is holding its breath.",
     "Here": "Cliff Foot",
     "Id": "t48",
@@ -432,6 +480,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Pip grips his shortsword, knuckles white, as he stares into the narrow gap. The scratching sounds grow louder, accompanied by a sudden, sharp whistle of wind from the depths. From the darkness of the crevice, a pale, skeletal hand reaches out, grasping at the air before retreating sharply.",
     "Here": "The Broken Gate",
     "Id": "t49",
@@ -441,6 +490,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde raises her torch, the amber light dancing across the violet-stained stairs and catching the glint of something moving in the upper shadows. Pip's voice trembles as he presses the scavenger for answers, but Broken-Back's eyes dart nervously toward the darkness below. The scavenger's words come in a frantic, high-pitched hiss, confirming the terror of the deep. As the goblin speaks, the heavy thudding changes, becoming a rhythmic, low-frequency pulse that the party feels vibrating through the soles of their boots. Broken-Back says: “Never seen it, but I heard it once when the mountain was young and hungry! It's the sound of the stone being chewed!”",
     "Here": "The Stair Down",
     "Id": "t50",
@@ -450,6 +500,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn plunges into the freezing, murky water, but the current is too strong and the slick stones offer no purchase; he is swept backward, gasping as the cold takes his breath. Ysolde kneels by the crate on the steps, sniffing the heavy scent of myrrh and sandalwood. Peering into the velvet lining, she finds it isn't just empty space, but the residue of a broken seal and a single, jagged shard of blue glass.",
     "Here": "Saint Orla's Steps",
     "Id": "t51",
@@ -459,6 +510,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde's piercing gaze cuts through the Toll-Keeper's panic, reading the truth in their trembling hands: the red names are not just debtors, but targets for the syndicate's nightly purge. The bell's rhythmic tapping is no mere accident; it is a signal to the watchers that a high-value shipment has arrived. Fenn peers into the mouth of the alley, but the thick fog and shadows offer nothing but a sense of emptiness and the damp smell of salt. The Toll-Keeper says: “The red names are anyone who stops being useful! They're coming for the cargo, and they don't care who gets stepped on to get it!”",
     "Here": "Saint Orla's Steps",
     "Id": "t52",
@@ -468,6 +520,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "The party trudges along the narrow shingle path, the cold rain stinging their eyes. As they approach the ferry landing, the sound of heavy breathing and rhythmic grunting rises above the surf. Two of Silas Vane's men are struggling to heave a sodden, heavy mass toward a wooden crate, both men grumbling loudly about their aching backs.",
     "Here": "Cliff Foot",
     "Id": "t53",
@@ -477,6 +530,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn's fingers slip on the slick, bloated flesh of the Drowned Saint, and he splashes back into the churning, foul water with a heavy thud. Ysolde's insults ring out across the canal, but they only draw the cold, disciplined glares of the Silent Watch, who tighten their formation rather than being distracted. The Watchmen move with practiced efficiency, closing the gap and establishing a perimeter around the Fish Market to prevent any further escape.",
     "Here": "The Fish Market",
     "Id": "t54",
@@ -486,6 +540,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde kneels by the gondola, tracing the frayed ends of the hempen ropes; they weren't just worn, they were cleanly sliced by a sharp blade. Meanwhile, Fenn slips into the damp shadows of the fish market, where the smell of brine is thick. He spots a hooded figure darting between the empty stalls, clutching a heavy, clinking sack that looks suspiciously like the missing cargo.",
     "Here": "Saint Orla's Steps",
     "Id": "t55",
@@ -495,6 +550,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The chase turns into a clumsy scramble through the salt-slicked alleys. Fenn slips on a patch of wet moss, tumbling hard against a stack of empty crates, while Ysolde loses her footing on the uneven, rain-drenched stones. The gondola's rhythmic thumping grows louder, echoing off the canal walls, but the hooded figure's silhouette vanishes into the thick grey shroud of the fish market.",
     "Here": "Saint Orla's Steps",
     "Id": "t56",
@@ -504,6 +560,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "The unconscious Hilde and the dead Pip do not move, their bodies remaining limp amidst the debris. The heavy, rhythmic thumping of the Sentinel's footsteps reaches the threshold, vibrating through the stone floor with terrifying force. The Rusted Scavengers recoil from the approaching shadow with a sound like grinding teeth, their movements turning from predatory to panicked.",
     "Here": "The Sentinel's Hallway",
     "Id": "t57",
@@ -513,6 +570,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde's unconscious jaw snaps shut on nothing but cold, unyielding metal, her teeth aching in her sleep. Pip remains silent, his lungs still stilled by death, unable to join the rhythmic whistling of the pulsing blue light. The Rusted Scavengers lurch forward in violent, arcane-fueled spasms, their movements becoming more erratic and frantic whenever Hilde's body twitches in her stupor.",
     "Here": "The Sentinel's Hallway",
     "Id": "t58",
@@ -522,6 +580,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn's eyes narrow as he traces the ink through the dampness, spotting a recurring, stylized wax seal stamped into the margins of several entries: the crest of a merchant guild known for its ties to the Customs House. Meanwhile, Ysolde's attempt to read Salty Jack fails to pierce his shell; he remains a wall of defensive, trembling hostility, his fear of the unseen shadows outweighing any desire to cooperate with her.",
     "Here": "Fish Market",
     "Id": "t59",
@@ -531,6 +590,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira attempts to find a grip on the slick, weeping stone, but her fingers slide uselessly against the wet moss. She slips, her boots skidding on the shingle, and she barely manages to catch a jagged outcrop, dangling precariously over the rising surf. Bram reaches out to steady her, his hand catching her forearm just before she slides into the foam, but the effort leaves them both shivering and soaked.",
     "Here": "Cliff Foot",
     "Id": "t60",
@@ -540,6 +600,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn steps back into the damp air, shaking the drizzle from his hair as he rejoins Ysolde in the gloom. Together, they lean toward the heavy stone carving, their light catching the edges of the dark pooling beneath it. Ysolde's keen eyes catch a detail the shadows had hidden: the scales didn't just vanish, they were dragged into a narrow, jagged fissure in the base of the altar.",
     "Here": "Shuttered Chapel Interior",
     "Id": "t61",
@@ -549,6 +610,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde reaches for the threads of time, but the magic refuses to bend to her will, leaving her grasping at empty air. Fenn frantically shakes his empty cloak, producing nothing but the sound of fabric against cloth as he offers a phantom fortune to the mist. The Watcher remains a silent, terrifying silhouette, unmoved by the lack of magic or the lack of gold.",
     "Here": "Saint Orla's Steps",
     "Id": "t62",
@@ -558,6 +620,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram stares into the gloom of the high shingle, his eyes scanning the dark pebbles for any sign of the shadow wolf, but the rain and the dancing firelight play tricks on his vision. He sees nothing but wet stone and shifting shadows. Meanwhile, Mira works quietly by the fire, applying cool, damp moss to Elara's forehead to break the fever. She shares a portion of their meager rations with the woman, who swallows a few bites with a weak, grateful nod.",
     "Here": "Rock Nook",
     "Id": "t63",
@@ -567,6 +630,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde's steady gaze coaxes a frantic, stuttering truth from the boy; he points a trembling finger toward the dark, churning waters near the Customs House, claiming the man didn't just fall, but was pulled down by something heavy. Fenn scans the looming stone silhouette of the Customs House, his eyes cutting through the mist, but he finds only the blank, unblinking windows of the tax-collectors. The fog swallows the silence, leaving only the rhythmic slap of water against the gondola. Pips says: “He didn't just slip! He went down fast, like he was wearing stones, and the water... it made such a big splash!”",
     "Here": "Customs House Wall",
     "Id": "t64",
@@ -576,6 +640,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The pair moves quickly into the narrow alleyway, keeping low to avoid the gaze of the customs house. Fenn pauses near a stack of salt-crusted crates, his eyes scanning the damp stones. He spots a thick, wet stain on the cobblestones, a trail of expensive blue velvet leading away from the empty pedestal at Saint Orla's Steps and deeper into the fog.",
     "Here": "Saint Orla's Steps",
     "Id": "t65",
@@ -585,6 +650,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn's fingers scrape uselessly against the slick, oily sludge, finding nothing but more rot and the bitter taste of old magic. Ysolde's frantic words about a divine prophecy fall on deaf ears, as the Silent Watch members merely tighten their grip on their polearms, their eyes fixed on the rising horror. The distraction fails, and the party finds themselves trapped between the encroaching enforcers and the nightmare emerging from the depths.",
     "Here": "The Fish Market",
     "Id": "t66",
@@ -594,6 +660,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde’s attempt to charm a better rate from the gondolier falls flat, as Vane's nerves are clearly frayed by more than just the weather. He demands a steep price, his eyes darting toward the dark alleyway. Meanwhile, Fenn scans the churning, black water for the source of the gasping, but the fog and the rhythmic slapping of the canal hide everything from his view. The silence of the steps is broken only by the heavy, wet breathing of the man in the boat. Captain Vane says: “Three gold for the crossing, and not a copper less. I've got no time for charity or questions today!”",
     "Here": "Saint Orla's Steps",
     "Id": "t67",
@@ -603,6 +670,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira's keen eyes catch a glimmer of something metallic wedged deep between the stones, and Bram's heavy boots churn the wet shingle aside with ease. As they clear the debris, a heavy, iron-bound wooden chest is revealed, half-buried and slick with salt water. Elias Thorne watches them from the surf, his eyes wide with a mix of desperation and hope.",
     "Here": "Cliff Foot",
     "Id": "t68",
@@ -612,6 +680,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira's fingers claw through the wet, freezing stones, eventually catching on the edge of a heavy, waterlogged wooden crate half-buried in the shingle. Bram's eyes scan the dark mouth of the cave above, noting the way the shadows seem to shift unnaturally against the slick rock. The rain continues to lash down, turning the beach into a slurry of grey pebbles and salt spray.",
     "Here": "Cliff Foot",
     "Id": "t69",
@@ -621,6 +690,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The man in the stained doublet offers no comfort, his eyes remaining fixed on the dark water as he dismisses Ysolde's questions with a cold, hollow stare. Fenn circles the chapel, but the weathered stone and salt-crusted masonry reveal nothing but the decay of age and the dampness of the fog. Suddenly, the rhythmic thrumming intensifies, vibrating through the marble steps as a heavy, muffled tolling echoes from the silt below, sounding unmistakably like a bell ringing from the depths. Man in a Stained Doublet says: “The canal has its own liturgy, priestess. Some bells are meant to be heard only by the drowned.”",
     "Here": "Saint Orla's Steps",
     "Id": "t70",
@@ -630,6 +700,7 @@
     "Who": ""
   },
   {
+    "Party": "Marn and Iven",
     "Beat": "Marn and Iven navigate the wind-whipped ledge toward the notice wall, dodging laborers carrying heavy stone. Amidst the thick, peeling layers of paper propped up by a wooden beam, Marn's keen eyes spot the specific ink of the pig ban, and Iven's sharp gaze confirms it is indeed loose and fluttering. As they approach the wall, Vrolda approaches them from the direction of the digging out store, looking quite frazzled by the cold. Vrolda says: “You lot look like you're looking for work, and I'm in desperate need of a favor. Istoldry owes me five turns of shoveling after the last snow, but he's dodged me every time. Go to the digging out store and make him take one down and sign for his debt, or my oven stays cold and I stay hungry. I'll pay you five gold for the trouble.” A scrap of torn cloth had snagged on the way that led to the Unpaid Yard.",
     "Here": "Middle Ledge",
     "Id": "t71",
@@ -639,6 +710,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde pins the trembling fishmonger against a stack of crates, her grip iron-strong as the man whimpers in the drizzle. Fenn scans the swirling grey mist, but the heavy fog swallows the approaching guards, leaving him only with the sound of splashing boots. From a nearby alley, a heavy, rhythmic thumping of fists against wood echoes through the market, signaling that the chaos is spreading.",
     "Here": "The Fish Market",
     "Id": "t72",
@@ -648,6 +720,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde searches the guard's face for any sign of unease regarding the rhythmic thrumming, but his expression remains as cold and unmoving as the stone. Fenn attempts to push himself up from the slick marble, but his hands slip on the wet surface, leaving him sprawled and shivering in the drizzle. The Customs Guard remains a silent, looming shadow between the two of them.",
     "Here": "Saint Orla's Steps",
     "Id": "t73",
@@ -657,6 +730,7 @@
     "Who": ""
   },
   {
+    "Party": "Marn and Iven",
     "Beat": "Marn descends the ladders with the steady, rhythmic grace of a seasoned climber, her boots finding every notch with ease. Iven, however, loses his footing on a slick, dust-covered rung and stumbles, his robes catching briefly on a protrusion before he regains his balance with a startled gasp. The two reach the bottom, where the air is thick with the scent of damp stone and laundry soap.",
     "Here": "Middle Ledge",
     "Id": "t74",
@@ -666,6 +740,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram treks toward the cliff base, his boots heavy in the mud, but the whistling remains a phantom in the rain. He scans the dark treeline and the rocky ledge, finding nothing but the rhythmic lash of waves against stone. Meanwhile, Mira remains crouched by the crate, her eyes fixed on the iridescent grease as it pulses in time with the distant, ghostly tune.",
     "Here": "Old Ferry Landing",
     "Id": "t75",
@@ -675,6 +750,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde gestures for Fenn to stay low as they slip into the damp, narrow passage. The moss-slicked walls seem to press in on them, muffling the sound of their footsteps. From deep within the fog of the alley, the rhythmic, heavy thud of boots echoes against the brick, moving steadily toward the fish market.",
     "Here": "Saint Orla's Steps",
     "Id": "t76",
@@ -684,6 +760,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The pair slips through the fog, moving like shadows against the damp stone. They reach the edge of the Fish Market, where the shouting grows louder and more frantic. Near a stack of empty crates, a group of ragged children are huddled in a tight circle, arguing over a heavy, wrapped bundle.",
     "Here": "Saint Orla's Steps",
     "Id": "t77",
@@ -693,6 +770,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn peers through the iron grate and sees the massive, salt-encrusted pistons of the pump room working with a frantic, uneven rhythm, revealing a discarded blueprint on a workbench that details a system of bronze-reinforced clamps. Meanwhile, Ysolde approaches the edge of the stone quay, watching as the gondola lurches violently; the crate shifts again, and the scent of bronze intensifies as the vessel begins to tip, threatening to spill its heavy, metallic cargo into the dark canal.",
     "Here": "Customs House",
     "Id": "t78",
@@ -702,6 +780,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram lays the heavy, blood-stained wolf pelt on the table, but when he demands the gold, Reeve Aldous falters. The Reeve's face pales, his eyes darting toward the dark windows as he mumbles that the wolf was a sign of the tides turning, not just a beast. Sister Maud watches the exchange with a heavy silence, her eyes fixed on the pelt rather than the men.",
     "Here": "Reeve's Hall",
     "Id": "t79",
@@ -711,6 +790,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde maneuvers deftly through the sludge and debris, positioning herself near the heavy iron grate to guard the path. Fenn kneels by the receding waterline, tracing the muddy tracks and observing the strange behavior of the canal. He realizes the water isn't just receding due to the tide, but is being actively drawn downward by a localized magical siphon. The footprints are fresh and heavy, suggesting the fleeing figure was carrying something of significant weight.",
     "Here": "Fish Market Alley",
     "Id": "t80",
@@ -720,6 +800,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde and Fenn meticulously scour the damp perimeter of the chapel, their eyes catching what others would miss in the gloom. Beneath the sodden fishing nets, Fenn discovers a splintered piece of dark wood that matches the construction of a heavy shipping crate. Ysolde, peering into the shadows of the chapel's eaves, finds a discarded, mud-stained silk ribbon—the same color as the velvet scrap found earlier. They realize the men didn't just pass through; they paused here, perhaps struggling with the weight of their illicit cargo.",
     "Here": "Shuttered Chapel",
     "Id": "t81",
@@ -729,6 +810,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira steps away from the slick, pulsing crate to stand shoulder-to-shoulder with Bram. They both fix their gaze on the dark, dripping canopy of the pine woods. Bram's eyes narrow as he spots a shape moving between the trunks—not a man, but something much larger and more deliberate, slipping through the shadows toward the cliff path.",
     "Here": "Old Ferry Landing",
     "Id": "t82",
@@ -738,6 +820,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde's unconscious mind wanders toward the scrap of blue cloth, but her teeth only find cold, tasteless fabric. Pip remains motionless, his stillness so profound he truly resembles a discarded heap of gear. Above them, the heavy, rhythmic thud of the Sentinel's approach causes the Whispering Runes to pulse with a rhythmic, violet light.",
     "Here": "The Sentinel's Hallway",
     "Id": "t83",
@@ -747,6 +830,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram's roar echoes off the slick black cliffs, bouncing back with a hollow, mocking quality. From the darkness of the cave mouth high above, a heavy, wet thud responds, followed by the sound of something large shifting on stone. The rain intensifies, turning the shingle into a treacherous slurry of mud and salt.",
     "Here": "Cliff Foot",
     "Id": "t84",
@@ -756,6 +840,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde steps into the dust of the side chamber, her torchlight revealing that the pottery shards are mostly common kitchenware, though the tin cup is remarkably well-preserved. Pip remains poised at the threshold, his eyes scanning the darkness of the landing, but he catches a sudden, unnatural glint of silver peeking from behind a cracked marble column just past the first landing.",
     "Here": "The Lower Landing",
     "Id": "t85",
@@ -765,6 +850,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Pip’s questions are met with nothing but a mocking, wheezing laugh that echoes too long in the narrow stairwell. He cannot discern if the goblin is lying or simply mad, and the scavenger's true intent remains a mystery. Hilde leans toward the weeping stone, but the runes are a confusing jumble of ancient geometry that defies her understanding. As she reaches out, the black liquid pulses with a sickly, rhythmic throb, and the runes flare with a faint, violet light as a cold gust of wind whistles through the cracks. Broken-Back says: “Fixing them? You'd need more than a hammer and a prayer to stop the bleeding, little meat! Just stay still and maybe I'll let you keep your boots when I'm done with you.”",
     "Here": "The Stair Down",
     "Id": "t86",
@@ -774,6 +860,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn peers into the gray shroud of the alley, catching the telltale glint of a silver-branded splinter wedged in the wet cobblestones near the mouth. Ysolde watches the dockworker closely, noting the way his eyes dart toward the dark water rather than the man himself; he is lying about his ignorance. The dockworker senses the scrutiny and pulls his coat tighter, retreating into the mist of the canal. Grumpy Dockworker says: “Look, I've told ya all I know. I ain't paid to be your bloodhound, so leave me to my rain.”",
     "Here": "Saint Orla's Steps",
     "Id": "t87",
@@ -783,6 +870,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "The party trudges along the slick, shingle-strewn path, the cold rain stinging their eyes. As they approach the old ferry landing, they spot two figures hunched over a shallow hole near the pier, frantically patting wet sand over something stinking of salt and decay. The Shingle Scavengers look up with wide, hollow eyes, their hands trembling as they try to hide their prize.",
     "Here": "Cliff Foot",
     "Id": "t88",
@@ -792,6 +880,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn's boots lose their grip on the slick, mossy stones of the canal edge, and he tumbles sideways into the murky sludge. Ysolde scans the swirling grey mist for the fleeing gondolier, but the fog has become a wall of white, swallowing any sign of movement. The rhythmic knocking of moored boats is the only sound in the oppressive dampness.",
     "Here": "The Black Canal",
     "Id": "t89",
@@ -801,6 +890,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram keeps a steady eye on the cave mouth as the scavenger's shadow vanishes into the dark. Below, Mira pulls her cloak tight, nursing a stinging wound on her arm while the cold rain continues to fall. The tide is surging now, the waves lapping higher against the black cliffs and threatening to swallow the remaining debris of the wreck.",
     "Here": "Cliff Foot",
     "Id": "t90",
@@ -810,6 +900,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The pair approaches the heavy, salt-crusted doors of the chapel, but the building remains as silent and unyielding as a tomb. Ysolde meticulously examines the doorframe and the stone threshold, finding only the damp residue of the morning's drizzle and the marks of old, weathered wood. Fenn's frantic, hurried searching yields nothing but mud on his sleeves and a sense of mounting frustration. The chapel offers no witnesses, only the hollow echo of the canal lapping against the stone steps.",
     "Here": "Saint Orla's Steps",
     "Id": "t91",
@@ -819,6 +910,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Pip's desperate plea to the heavens yields nothing but a hollow echo in the dark, and Hilde's hammer strikes the stone with a heavy thud that does nothing to mend the broken stairs. As the rhythmic thudding from below intensifies, a sudden, violent tremor shakes the staircase. Pip loses his footing on the slick, ancient stone and tumbles backward into the abyss.",
     "Here": "The Descent Stairs",
     "Id": "t92",
@@ -828,6 +920,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde's voice rings out across the water, her condemnations of the Customs House's greed clashing with the rhythmic slapping of the canal against stone. Instead of drawing sympathetic eyes, her outburst draws only a few jeering whistles from a passing gondolier and a cold, suspicious glare from a watchman on the Customs House balcony. The heavy silence that follows is broken only by the sound of something shifting inside a sodden, heavy crate sitting abandoned on the marble steps.",
     "Here": "Saint Orla's Steps",
     "Id": "t93",
@@ -837,6 +930,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde stares into the violet glare, but the ancient symbols remain a nonsensical blur that makes her head swim. Pip's voice cuts through the whistling wind, catching the goblin's attention. Broken-Back leans further out of the shadows, his eyes gleaming with a predatory hunger as he answers. The black liquid pulses in perfect, sickening rhythm with the violet light of the runes. Broken-Back says: “The stone got angry! It bit itself and now it won't stop weeping. You shouldn't touch it, little meat, or it might start tasting you too!”",
     "Here": "The Stair Down",
     "Id": "t94",
@@ -846,6 +940,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde’s keen eyes catch a glint of something metallic wedged in a crack between the steps, while Pip realizes the thrumming isn't just a sound, but a steady, mechanical pulse echoing from deep below. The vibration grows stronger as they move, making the dust dance in the torchlight. They both feel a sudden, sharp jolt through the stone that rattles their teeth.",
     "Here": "The First Landing",
     "Id": "t95",
@@ -855,6 +950,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn holds the silver shard up, the metal pulsing with a ghostly light in the dim morning. Ysolde leans in, her eyes searching the fragment for any sign of the saint's grace, but finds only the cold weight of the metal. They both pause, straining to hear past the lapping water and the creaking wood of the gondolas. From the direction of the fish market, the fog carries a rhythmic, heavy scraping sound, and Ysolde notices a trail of scuffs and drag marks leading away from the steps toward the Shuttered Chapel. A trail of scuffs and drag marks ran off toward Shuttered Chapel.",
     "Here": "Saint Orla's Steps",
     "Id": "t96",
@@ -864,6 +960,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn’s voice trembles with just the right amount of desperation, painting a picture of two shivering travelers lost in the fog. The guard’s lantern dips slightly as he looks from the elf to the dark water, his suspicion momentarily eclipsed by pity. Ysolde notices the sentry’s gaze drift toward the canal, distracted by the rhythmic, heavy splashing of something caught in the pilings nearby.",
     "Here": "Customs House Guard",
     "Id": "t97",
@@ -873,6 +970,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde plants her feet, her shield braced against the stone as she stares into the maw of the stairwell. Pip scrambles through the rubble, hands clawing at loose stones and broken masonry, but his frantic movements only serve to kick up choking dust. Instead of a barricade, he finds only more debris and the unsettling, rhythmic thudding from below. A low, guttural moan rises from the stairs, followed by a wet, heavy scraping sound that echoes against the mountain walls.",
     "Here": "The Broken Gate",
     "Id": "t98",
@@ -882,6 +980,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn pushes into the damp, narrow alleyway, his eyes scanning the ground for any sign of the hooded figure's passage. Ysolde reaches into the thick, black sludge, but her fingers find nothing but a greasy, stubborn film that refuses to yield any secrets. The oily substance clings to her skin like a shadow, leaving no scent or trace other than a cold, slick sensation.",
     "Here": "Saint Orla's Steps",
     "Id": "t99",
@@ -891,6 +990,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde moves with practiced grace through the freezing shallows, her boots finding purchase on the slick stone. Fenn, shivering violently, loses his footing on a patch of frost-slicked marble and splashes loudly into the dark water. The sudden noise echoes against the stone walls of the Customs House, drawing the sentry's lantern light back toward the pilings.",
     "Here": "Customs House Guard",
     "Id": "t100",
@@ -900,6 +1000,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The party moves through the damp, narrow streets toward the Fish Market, sticking close to the slick stone walls. Fenn keeps his eyes peeled, scanning the swirling mist and the dark water of the canal. He spots a heavy, dark shape gliding silently through the fog—a gondola, but no rower is visible above the waterline. Before they can call out, a sudden, violent splash erupts from the canal, sending ripples through the oily surface near the market's edge.",
     "Here": "Saint Orla's Steps",
     "Id": "t101",
@@ -909,6 +1010,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram steps away from the weeping fisherman, his boots crunching softly on the wet shingle as he eyes the dark wall of pines. He scans the shifting shadows between the trunks, searching for any sign of the watcher. He spots nothing but the swaying of wet branches, but his eyes catch a detail on the ground: heavy, uneven depressions in the wet shingle lead away from the cave and toward the rotting timbers of the jetty.",
     "Here": "Cliff Foot",
     "Id": "t102",
@@ -918,6 +1020,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram steps away from the group, his boots crunching on wet shingle as he scans the dark, dripping wall of pines. The shadows between the trunks seem to shift, but he spots nothing but the swaying of branches in the wind. However, his keen eyes catch a sudden, frantic splashing and hear a man's desperate, muffled shouting echoing from the surf just beyond the rocks.",
     "Here": "Cliff Foot",
     "Id": "t103",
@@ -927,6 +1030,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde leans close to the guards, her fingers hovering near their trembling, cold skin, but she finds no physical ailment or magical residue—only a profound, hollow emptiness that defies medicine. Across the canal, Fenn reaches the splintered crate and pries at a jagged shard of wood. Inside, amidst the scent of incense, he finds a small, silver-plated icon of a saint, half-submerged in a pool of dark, viscous liquid that smells of old copper.",
     "Here": "Saint Orla's Steps",
     "Id": "t104",
@@ -936,6 +1040,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde's torchlight cuts a lonely cone through the gloom, casting long, dancing shadows against the damp stone of the stairs. Pip's eyes scan the darkness, and he freezes, spotting the glint of something metallic wedged deep within a crack in the masonry. It is a small, un-rusted iron spike, looking impossibly clean against the ancient, grime-slicked walls.",
     "Here": "The Broken Gate",
     "Id": "t105",
@@ -945,6 +1050,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde hauls Pip back onto the solid, though trembling, stone with a grunt of effort. Pip clings to her arm, his knuckles white, as he peers into the yawning blackness of the chasm. Through the gloom, he spots the source of the tremor: a massive, rusted iron chain, thick as a man's thigh, is snagged on a jagged outcrop of rock just above the void, twitching rhythmically as if something heavy is pulling on the other end.",
     "Here": "The Descent",
     "Id": "t106",
@@ -954,6 +1060,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The Hollow Sentinel turns its back on the prone duo, its heavy, mist-filled movements trailing toward the Fish Market. Fenn and Ysolde struggle against the weight of exhaustion and injury, but their limbs feel like leaden weights in the damp air. As they attempt to scramble toward the market, a low, resonant vibration hums through the stone steps, as if a bell were ringing deep underwater. The rhythmic thud of heavy metal against wood echoes from the alleyways near the market, growing louder as the sentinel marches.",
     "Here": "Saint Orla's Steps",
     "Id": "t107",
@@ -963,6 +1070,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde's eyes pierce the gloom, catching the glint of a polished brass button in the Customs House Shadow. The figure is a man in a fine, albeit damp, velvet doublet, watching them with a look of intense, calculating interest rather than alarm. Meanwhile, the ringing in Fenn's ears fades to a dull throb, replaced by the unsettling sensation that the canal's rhythmic humming is getting louder, pulsing in time with the distant footsteps of the guards.",
     "Here": "Saint Orla's Steps",
     "Id": "t108",
@@ -972,6 +1080,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde leans over the damp marble, tracing the weave of the blue silk; it bears the intricate, swirling embroidery of the Merchant's Guild, though the threads are frayed as if by a struggle. Fenn steps toward the mouth of the alley, his eyes scanning the shifting grey mists. He spots a shadow that does not belong—a tall, hooded figure standing perfectly still at the mouth of the alley, watching the fish market with an unnerving, motionless intensity.",
     "Here": "Saint Orla's Steps",
     "Id": "t109",
@@ -981,6 +1090,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The fog swallows the retreating figures as they vanish into the labyrinthine alleys of the Fish Market. Fenn strains to follow the silhouettes, but the swirling mist and the chaotic echoes of the docks play tricks on his eyes, leaving him grasping at ghosts. Ysolde scans the damp, narrow street, but the gloom offers nothing but the rhythmic, heavy thud of approaching boots and the smell of salt and rot. The path ahead is a gray void, offering no clear trail and no immediate danger, only the growing sense that the city is closing in.",
     "Here": "Customs House",
     "Id": "t110",
@@ -990,6 +1100,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The watchman flinches, his eyes darting between the party and the chapel, his hand trembling near his whistle. Ysolde realizes he isn't just startled; he is terrified of the bell's toll, looking less like a lawman and more like a man caught in a conspiracy. Fenn, however, is blinded by the sudden chaos, losing track of the watchman's movements as the ringing echoes painfully in his ears.",
     "Here": "Saint Orla's Steps",
     "Id": "t111",
@@ -999,6 +1110,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira scrambles up the slick, weeping basalt, her fingers aching as she finds purchase in the narrow cracks. She reaches the narrow shelf of the ledge, gasping for air, but the view below is harrowing. Bram is gone, lost to the churning grey surf, and the Tide-Caller stands just paces away, his eyes wide and glazed as he gestures toward the rising, unnatural ribbons of water. Mira realizes she cannot leave Bram behind in the swell, but the rising tide and the fanatic's chanting leave her no choice but to stand her ground on this precarious ledge. They do not get to Cliff Ledge: Bram cannot walk, and nobody leaves without them.",
     "Here": "The Black Cave",
     "Id": "t112",
@@ -1008,6 +1120,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde sifts through the sodden, pulpy mass of the manifest, but the ink has bled into illegible grey smears that tell her nothing of the Customs House. Fenn, however, manages to piece together the distorted lines of the text. He realizes the manifest isn't just a forgery for cargo, but a deliberate distraction to hide a specific, heavy shipment. He finds a scrap of ink-stained correspondence tucked within the folds that mentions 'the weight of history' being lifted from the silt under cover of the nightly thudding.",
     "Here": "Saint Orla's Steps",
     "Id": "t113",
@@ -1017,6 +1130,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn kneels by the stones, realizing the purple ash is the residue of a crushed containment ward, used to stabilize volatile, unlicensed reagents. Ysolde's keen eyes catch the guards' true purpose as they bypass the party to focus on a specific target; one guard holds a parchment bearing the sacred seal of Saint Orla's Chapel. The tension is broken by a sudden, unnatural scent of holy lavender wafting from the direction of the fish market alley, clashing with the salt and rot.",
     "Here": "Saint Orla's Steps",
     "Id": "t114",
@@ -1026,6 +1140,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde slips into the shadows of the chapel wall, her movements as silent as the rising tide, successfully evading the gaze of the patrol. Fenn, however, fumbles with the sodden book, his heavy breathing and the splashing of his boots against the wet marble drawing a sharp glance from the Customs Watchman. The gondolier, seeing the patrol's attention shift toward the party, panics and begins to row frantically toward the fish market alley.",
     "Here": "Saint Orla's Steps",
     "Id": "t115",
@@ -1035,6 +1150,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn breaks the surface of the black water, coughing and gasping as he clutches the wet ritual focus to his chest. Ysolde turns her gaze from the pulsing depths to the trembling Captain Vane, her eyes narrowing as she pierces through his frantic facade. She sees the truth in his wide, darting eyes: his fear isn't just for the law, but for the debt he's helping to settle. Ysolde looks toward the Fish Market, noting the heavy fog rolling off the stalls like a shroud.",
     "Here": "Saint Orla's Steps",
     "Id": "t116",
@@ -1044,6 +1160,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram scans the slippery planks and the muddy shoreline, spotting a single, deep indentation in the silt inside the ferryman's hut that suggests someone stood there very recently. Meanwhile, Mira leans closer to the iridescent grease on the crate, realizing the cloying jasmine scent is coming from tiny, translucent shapes—like miniature jellyfish—pulsing rhythmically within the oily slick.",
     "Here": "Old Ferry Landing",
     "Id": "t117",
@@ -1053,6 +1170,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde maintains her grip on the trembling fishmonger, pinning him against a stack of crates as he whimpers. Fenn picks up the bloodied rag and the brass key, but the items offer no immediate answers to his questions. Through the swirling grey mist, the rhythmic clank of armored boots and the dim glint of halberds signal that the City Watch is closing in fast.",
     "Here": "The Fish Market",
     "Id": "t118",
@@ -1062,6 +1180,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde strains against the tilting deck, but the mechanical heave is too strong, and the gondola lurches violently. Fenn peers into the churning, oily silt, but the darkness swallows any sign of what is rising. As they both glance toward the Customs House, they see nothing but the grey, unblinking windows of the stone hall, though the rhythmic thudding from below feels more urgent than ever.",
     "Here": "Saint Orla's Steps",
     "Id": "t119",
@@ -1071,6 +1190,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "The descent to the shore is a miserable, slippery slog through the sludge. Mira loses her footing on a slick patch of mud, sliding several feet down the embankment before Bram catches her arm. They finally reach the shingle of the beach, but the rhythmic thrumming from the crate is much louder here, accompanied by the sight of small pebbles dancing and skittering in time with a dull, muffled thumping.",
     "Here": "Pine Woods",
     "Id": "t120",
@@ -1080,6 +1200,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Pip slips into the gloom with practiced ease, his boots making no sound on the damp stone. Hilde plants her feet and raises her shield, her eyes locked on the silhouette. The Shadowy Figure lunges forward, dragging its heavy, rusted scrap across the stairs with a screeching sound that sets teeth on edge.",
     "Here": "The Deep Stair",
     "Id": "t121",
@@ -1089,6 +1210,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn lunges for the heavy crate, his boots slipping on the wet marble, but his fingers only scrape against the rough wood before the object tips too far. With a heavy, hollow splash, the crate hits the black water and begins to sink, sending a plume of spray into the fog. Ysolde's eyes scan the far bank, catching the silhouette of a lone guard on the Customs House balcony turning his head toward the sound. Fresh tracks led off from there toward Customs House.",
     "Here": "Saint Orla's Steps",
     "Id": "t122",
@@ -1098,6 +1220,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde speaks her purpose clearly, her voice steady despite the damp chill. The guard listens, his expression remaining a mask of professional apathy, before he lowers his spear slightly but does not sheathe it. He flatly refuses her request, claiming the Customs House has no jurisdiction over stolen church property. He warns them that if they do not clear the pier immediately, he will arrest them for obstructing a restricted zone. Customs Guard says: “The Customs House handles contraband and taxes, not the property of the saints. Move along before I find a cell for both of you.”",
     "Here": "Saint Orla's Steps",
     "Id": "t123",
@@ -1107,6 +1230,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde's knuckles rap against the heavy, salt-crusted wood of the chapel doors, the sound swallowed quickly by the thick fog. There is no answer from within, only the rhythmic slapping of water against the stone and the frantic scuffling of Captain Vane in the gondola. Then, a sudden, wet, choking gasp rises from the vessel, sharp and desperate, cutting through the drizzle.",
     "Here": "Saint Orla's Steps",
     "Id": "t124",
@@ -1116,6 +1240,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram's shadow looms large, but his words fall flat against the scout's desperate terror; the man simply spits into the rain and stares at the cliff. Mira slips away from the confrontation, moving through the biting spray toward the base of the black cliff. As she approaches the rocks, the wind carries a sharp, unpleasant scent of wet wood and old fish drifting from the derelict pier nearby. The Saltmarsh Syndicate says: “We've got no business with you lot, and we've got plenty of it to keep us busy. Just stay out of the way of the real work.”",
     "Here": "Cliff Foot",
     "Id": "t125",
@@ -1125,6 +1250,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn tugs at Ysolde's sleeve, his eyes darting toward the dark slit between the stalls, but the movement is clumsy and loud. They stumble into the narrow gap, their shoulders brushing against wet canvas and crates with a heavy thud. The Gutter-Snakes' leader snaps his head toward the noise, his eyes narrowing as he gestures for his crew to close in.",
     "Here": "Saint Orla's Steps",
     "Id": "t126",
@@ -1134,6 +1260,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The pair breaks into a sprint, their boots slapping wet stone as they scramble toward the marble steps. Ysolde moves with practiced grace, her robes barely catching on the masonry, but Fenn's footing fails him on a patch of slick moss. He stumbles heavily, his shoulder slamming into a stone pillar with a dull thud that echoes too loudly in the fog. The sound of his fall draws the guard's lantern back toward the party, the light sweeping across the mist like a searching eye.",
     "Here": "Customs House Guard",
     "Id": "t127",
@@ -1143,6 +1270,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde moves through the damp, salt-crusted perimeter of the fish market, her eyes scanning the empty stalls and shuttered awnings. Near a stack of empty lobster pots, she catches the gaze of a salt-stained sailor leaning against a piling. He lets out a wet, hacking cough and mutters that he saw the crate being hoisted, but it felt far too light for the heavy silver it was meant to hold. Fenn emerges from the fog of the alley, his boots squelching on the marble as he rejoins Ysolde at the water's edge.",
     "Here": "Saint Orla's Steps",
     "Id": "t128",
@@ -1152,6 +1280,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde searches the glazed eyes of the guards, but finds no visible source for their terror, only a void of mindless dread. Fenn peers through the shifting grey veil toward the Customs House and spots a splintered wooden crate discarded near the water's edge, its lid broken as if something was hurriedly pulled from it.",
     "Here": "Saint Orla's Steps",
     "Id": "t129",
@@ -1161,6 +1290,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The two adventurers lie motionless on the slick marble, their bodies sliding slowly toward the edge of the canal. The bandits, sensing the tide is turning or perhaps simply uninterested in corpses, begin to retreat into the thick fog of the alleyway. The sound of splashing footsteps fades into the rhythmic knocking of gondolas against wood.",
     "Here": "Saint Orla's Steps",
     "Id": "t130",
@@ -1170,6 +1300,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde tucks the heavy pouch into her belt, the weight of the gold a comforting presence against her hip. Pip moves with practiced grace, stepping carefully over the moldy, stinking rations to navigate the uneven, debris-strewn ledge. As he finds his footing, a low, rhythmic thudding vibrates through the stone beneath his boots, pulsing from a pitch-black passage just ahead.",
     "Here": "The Deep Descent",
     "Id": "t131",
@@ -1179,6 +1310,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "The party turns their backs on the weeping fisherman, trekking through the freezing rain toward the dark edge of the trees. As they approach the treeline, the silhouettes of the smugglers shift, their eyes glinting with a sudden, sharp fear as they glance toward the sodden crate on the jetty. They seem less like predators and more like men waiting for a signal to run.",
     "Here": "Cliff Foot",
     "Id": "t132",
@@ -1188,6 +1320,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The party moves toward the customs house, the shouting growing more distinct and jagged. As they approach the water's edge, a sudden, violent splash erupts near the customs house's stone pilings. A crate, half-submerged and splintering, bobbles in the wake of a passing gondola, and a faint, silvery glow pulses from within its cracks.",
     "Here": "Saint Orla's Steps",
     "Id": "t133",
@@ -1197,6 +1330,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde strides toward the Customs House, her voice rising in a command for the stolen bell, but her words falter in the heavy mist. The officials inside do not even look up from their ledgers, treating her demand as nothing more than the rambling of a madwoman. Instead of the bell, she finds only a cold, bureaucratic wall and a growing sense of being watched from the shadows.",
     "Here": "Saint Orla's Steps",
     "Id": "t134",
@@ -1206,6 +1340,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn leans close to the iron bars, squinting into the pitch-black void of the drainage pipe; he traces the angle of the shaft and realizes it curves sharply upward, leading deep into the Customs House foundation. Ysolde examines the heavy iron grate, but the pry marks are messy and inconclusive, offering no hint as to whether a man or a monster forced it open. The drizzle continues to fall, washing the silver dust into the murky canal water.",
     "Here": "Drainage Grate",
     "Id": "t135",
@@ -1215,6 +1350,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde raises her torch, but the light only serves to deepen the shadows dancing in the cracks of the stone. Pip leans in close to the gouged shield, squinting through the gloom, but the marks remain an indecipherable mess of scratches. The torchlight flickers against the damp walls, offering nothing but a view of more empty, slick steps ahead.",
     "Here": "The Broken Gate",
     "Id": "t136",
@@ -1224,6 +1360,7 @@
     "Who": ""
   },
   {
+    "Party": "Marn and Iven",
     "Beat": "Marn and Iven begin to ascend the ladders back toward the center of the ledge. Iven climbs with the practiced grace of a man used to the heights, but Marn's foot slips on a slick, dust-covered rung. She tumbles backward, her heavy boots clattering loudly against the marble as she slides down several rungs before catching herself by her harness. The sudden noise and the violence of her slip echo sharply through the pit, momentarily drowning out the rhythmic thudding from below.",
     "Here": "The digging out store",
     "Id": "t137",
@@ -1233,6 +1370,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira kneels in the freezing slush, her eyes straining against the rain to find a single clear footprint or a broken twig, but the sodden earth offers nothing but mud. Bram stands guard, his eyes scanning the dark treeline and the churning surf below for any movement. He spots it just before the sleet turns to ice: a trail of scuffs and drag marks running back toward the Black Cave, partially obscured by the rising tide. A trail of scuffs and drag marks ran back toward the Black Cave.",
     "Here": "Pine Woods",
     "Id": "t138",
@@ -1242,6 +1380,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde jams her fingers into the gap of the boarded window, straining against the wood until it groans and gives way. Fenn points out a rusted hinge that is ready to snap, allowing them to slip inside with a muffled thud. They tumble into the darkness of the chapel just as the Iron Tide thugs reach the stone steps, their heavy footsteps echoing against the wet marble.",
     "Here": "Saint Orla's Steps",
     "Id": "t139",
@@ -1251,6 +1390,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira wedges her dagger into the seam of the heavy lid, but the wood is swollen with salt and the iridescent grease makes the handle slip from her hands. The blade scrapes uselessly against the sodden timber. Meanwhile, Bram's eyes scan the dark, swaying pines above the shore. He catches a flicker of movement—not a shadow, but the unnatural, rhythmic swaying of a branch that should be still, as if something heavy just passed through the canopy.",
     "Here": "Old Ferry Landing",
     "Id": "t140",
@@ -1260,6 +1400,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram's voice carries over the roar of the surf, echoing sharply against the slick black stone. A moment of silence follows, broken only by the rhythmic drumming of rain, before a harsh, guttural shout returns from the shadows of the treeline. The Blackwood Lookout is no longer just watching; he is signaling, and the silhouette on the cliffside begins to move with purpose.",
     "Here": "Cliff Foot",
     "Id": "t141",
@@ -1269,6 +1410,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde and Fenn duck instinctively, shielding their eyes as shards of glass rain down like crystalline hail. The Customs Watchman flinches at the sudden, deafening toll, his hand flying to the brass whistle at his belt. He stares at the two strangers, his eyes narrowing with suspicion as he realizes they have witnessed the chaos.",
     "Here": "Saint Orla's Steps",
     "Id": "t142",
@@ -1278,6 +1420,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde sifts through the rusted iron scraps and finds a heavy, sealed leather pouch that feels surprisingly intact. Pip sniffs at the moldy rations, only to recoil with a grimace as he realizes the stench of decay is far from edible. The trail of discarded, half-eaten rations and rusted gear clearly leads toward a narrow ledge further down the spiral.",
     "Here": "The Deep Descent",
     "Id": "t143",
@@ -1287,6 +1430,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Pip pauses, squinting into the gloom, and spots a cluster of dried moss clinging to a damp crevice in the stone wall. He realizes they'll need a light soon if they want to see what's lurking in the shadows. Meanwhile, Hilde's eyes strain against the dark, but she sees nothing but the swallowing blackness of the descent.",
     "Here": "The First Landing",
     "Id": "t144",
@@ -1296,6 +1440,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The fog swallows the Customs House, leaving only a dark, impenetrable silhouette against the grey sky. Ysolde scans the stone walls from the swaying gondola, but the drizzle and mist hide any signs of entry or secret hatches. Fenn peers into the churning waterline, searching for submerged sluices or cracks in the foundation, but the silt-heavy water reveals nothing but darkness. The building remains a silent, looming monolith, indifferent to their scrutiny.",
     "Here": "Saint Orla's Steps",
     "Id": "t145",
@@ -1305,6 +1450,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn leans in close to Ysolde, his voice a low, anxious rasp as he confesses his mounting debts to the officials inside. Ysolde nods solemnly, her expression hardening into a mask of professional calm as she prepares to face the guard. The heavy fog seems to thicken around them, muffling the sound of the lapping canal water.",
     "Here": "Saint Orla's Steps",
     "Id": "t146",
@@ -1314,6 +1460,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde leads the way with steady footing, her boots finding purchase on the crumbling masonry despite the dizzying drop. Pip sweeps his torch across the abyss, the light cutting through the gloom to reveal a graveyard of discarded gear scattered on the landings below. As the light hits the debris, a rhythmic clicking sound echoes from the darkness far above the stairs, as if something is skittering over the stone.",
     "Here": "The Broken Gate",
     "Id": "t147",
@@ -1323,6 +1470,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde steps toward the yawning maw of the stairs, her warhammer gripped tight and ready to strike. Pip stays close to her shadow, his eyes darting nervously toward the gloom, but he misses the subtle movement in the dark. Hilde's keen eyes catch a glint of something unnatural amidst the rubble: a heavy iron piton, strangely un-rusted and gleaming as if it were dropped only moments ago.",
     "Here": "The Broken Gate",
     "Id": "t148",
@@ -1332,6 +1480,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde tries to haggle with a passing gondolier, but the man is too focused on the fog and the rising tide to offer a fair rate. Fenn scans the murky water and the stone steps, but the swirling silt and heavy rain hide any meaningful tracks of the vessel. Suddenly, a frantic gondolier crashes his boat against the marble steps, his eyes wide with terror as he flees from a group of hooded figures emerging from the mist.",
     "Here": "Saint Orla's Steps",
     "Id": "t149",
@@ -1341,6 +1490,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde moves toward the Shuttered Chapel, her eyes tracking the glinting silver scales that lead into the deep shadows of the building's entrance. Meanwhile, Fenn presses Silas Vane for answers, but the collector only meets his gaze with a dull, impenetrable stare that reveals nothing of his true intent. The man simply turns his shoulder, his silence a wall that Fenn's words cannot breach. Silas Vane says: “You're asking questions that'll cost you more than you can afford, wizard. Walk away while the fog is still thick.”",
     "Here": "Saint Orla's Steps",
     "Id": "t150",
@@ -1350,6 +1500,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn peers into the mouth of the alley, but the thick fog swallows any sign of the retreating figure, leaving only the damp smell of fish and rot. Ysolde leans over the edge, studying the black sludge and the splintered wood of the gouge. She realizes the greasy residue in the water is identical to the substance in the wood, confirming it is a single, viscous substance of unnatural origin.",
     "Here": "Saint Orla's Steps",
     "Id": "t151",
@@ -1359,6 +1510,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde peers through the thick mist, catching the silhouette of a small skiff bobbing near a cluster of fishing nets in the distance. Fenn traces the flow of the current and the layout of the narrow canals, deducing that the unauthorized skiff likely took a sharp turn through the Fish Market's secondary sluice gate to avoid the main customs patrol. The fog swallows the skiff's trail almost as soon as it is spotted.",
     "Here": "Saint Orla's Steps",
     "Id": "t152",
@@ -1368,6 +1520,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The pair steps into the narrow passage, their boots sinking into the foul-smelling sludge of the alleyway. Fenn kneels by a particularly deep indentation in the muck, tracing the pattern of the stride with a gloved finger. He realizes the footprints aren't just heavy, they are uneven, suggesting someone was dragging a weight or limping heavily. The trail leads deeper into the gloom toward the fish market.",
     "Here": "Customs House",
     "Id": "t153",
@@ -1377,6 +1530,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde grips the iron chain, but the tension is too erratic and the oily slickness of the wood makes it impossible to gauge the force. Fenn's voice carries into the fog, but his shout is swallowed by the rhythmic thudding and the drizzle, met only by the hollow silence of the Customs House. The gondola continues to rock, a ghost ship in the mist.",
     "Here": "Saint Orla's Steps",
     "Id": "t154",
@@ -1386,6 +1540,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde lifts the bloodied scrap, noting the weave is unmistakably from a priest's vestment, though the pattern is unfamiliar. As Fenn moves toward the water's edge, the rhythmic splashing grows louder, revealing a heavy, wet slapping sound against the canal walls as if something massive is being dragged through the muck. A faint, low-frequency hum begins to vibrate through the soles of their boots, resonating from the dark depths of the canal.",
     "Here": "Saint Orla's Steps",
     "Id": "t155",
@@ -1395,6 +1550,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn's frantic searching yields nothing but the smell of brine and the sight of indifferent, wet faces. He moves through the crowd like a ghost, but the merchants offer only blank stares or suspicious glares. Ysolde, however, senses the tension in the air; she notices that while the merchants seem normal, their eyes constantly flick toward the Customs House whenever a heavy barge passes. The silence of the market isn't just fear—it's a practiced, collective avoidance.",
     "Here": "Fish Market",
     "Id": "t156",
@@ -1404,6 +1560,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde's insults are swallowed by the thick fog, met only by the mocking, rhythmic thrumming of the water. Fenn's frantic belly-flops result in nothing but loud, uncoordinated splashes that do nothing to mask their presence. The Silent Watch, having heard the commotion and the shouting, has reached the edge of the steps.",
     "Here": "Saint Orla's Steps",
     "Id": "t157",
@@ -1413,6 +1570,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde's torchlight cuts through the gloom, catching the glint of something pale and multi-jointed skittering just beyond the reach of the light. Pip's attempt to reason with the scavenger is met only with a sneer and a mocking gesture toward the abyss. Broken-Back clings to the ceiling, his eyes gleaming with a predatory hunger as he watches the party's hesitation. Broken-Back says: “Too many eyes, too many legs, and teeth like needles! They don't talk, they just crunch!”",
     "Here": "The Stair Down",
     "Id": "t158",
@@ -1422,6 +1580,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Pip tosses a stone into the yawning blackness of the stairs. The party waits in silence, listening for the impact, but only a hollow, whistling wind answers from the depths. No thud or clatter comes to signal the bottom, leaving only the oppressive weight of the dark.",
     "Here": "The Broken Gate",
     "Id": "t159",
@@ -1431,6 +1590,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn's keen eyes pierce the grey veil, spotting a hooded figure standing motionless at the mouth of the alley, watching them with predatory stillness. Ysolde reads the dockworker's trembling hands and darting eyes, realizing his terror isn't just about the law, but about the specific, silent threat lurking in the fog. The man's silence is a desperate attempt to stay invisible to whatever is watching from the shadows.",
     "Here": "Saint Orla's Steps",
     "Id": "t160",
@@ -1440,6 +1600,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde lunges forward, her fingers knotting into Pip's cloak to yank him away from the shifting stone. Pip's hand slips, his fingers brushing the pulsing rune just as the ground gives way. He stumbles backward, nearly falling, as the silvered inscription flares with a sudden, blinding intensity.",
     "Here": "The Shadowed Stair",
     "Id": "t161",
@@ -1449,6 +1610,7 @@
     "Who": ""
   },
   {
+    "Party": "Marn and Iven",
     "Beat": "Marn digs through the thick, layered mess of paper, but the wind and the grit make it impossible to find the specific sheet. Iven manages to smooth the notice back onto the wall, but it is the wrong one—a faded warning about rope tension that has been partially peeled. The pig ban remains lost somewhere deep within the paper mound.",
     "Here": "Middle Ledge",
     "Id": "t162",
@@ -1458,6 +1620,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira scrambles up the slick, weeping basalt, her fingers aching as she finds purchase in the narrow cracks. She reaches the narrow shelf of the ledge, gasping for air, but the view below is harrowing. Bram is gone, lost to the churning grey surf, and the Tide-Caller stands just paces away, his eyes wide and glazed as he gestures toward the rising, unnatural ribbons of water. Mira realizes she cannot leave Bram behind in the swell, but the rising tide and the fanatic's chanting leave her no choice but to stand her ground on this precarious ledge. They do not get to Cliff Ledge: Bram cannot walk, and nobody leaves without them.",
     "Here": "The Black Cave",
     "Id": "t163",
@@ -1467,6 +1630,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram steps away from the spray, his boots crunching softly on the wet shingle as he approaches the edge of the pine woods. He pauses at the line where the dark, dripping needles meet the beach, scanning the shadows between the trunks. There is nothing but the rhythmic drumming of rain on wood and the shifting gloom of the trees; whatever moved is gone, leaving only the creaking of branches in the wind.",
     "Here": "Cliff Foot",
     "Id": "t164",
@@ -1476,6 +1640,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde's voice carries over the water, but Vane's panicked splashing is the only answer as he disappears into the mist. Fenn's fingers dance deftly through the wreckage, plucking a piece of fine silk from the splintered wood without snagging it. As Fenn pulls his hand back, the movement disturbs the brine-soaked debris, revealing a heavy, official-looking wax seal from the Customs House lying discarded in the glowing liquid.",
     "Here": "Saint Orla's Steps",
     "Id": "t165",
@@ -1485,6 +1650,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn squinted at the sodden, ink-blurred parchment, but the water had turned the names and numbers into illegible grey smears. Ysolde combed through the wet stone of the steps, looking for dropped gear or footprints, but the drizzle had washed the area clean, leaving only the rhythmic slapping of canal water against the masonry. The silence of the steps feels heavier than before, broken only by the distant, muffled thumping from the fog.",
     "Here": "Saint Orla's Steps",
     "Id": "t166",
@@ -1494,6 +1660,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde keeps a steady gaze on the dark water, but the canal remains an obsidian void, offering no sign of movement. Fenn searches the wet marble and the splintered crate for any physical evidence of the barge's origin, yet the drizzle washes away any meaningful traces. The silence of the fog is heavy, broken only by the gondolier's ragged breathing and the rhythmic slapping of the tide.",
     "Here": "Saint Orla's Steps",
     "Id": "t167",
@@ -1503,6 +1670,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The Customs Guard does not offer words, only a tightening of his grip on his spear. He steps forward with practiced, heavy strides, his eyes fixed on the shivering elf by the water. Fenn's coughing fits worsen, leaving him gasping and unable to find his footing as the sickness from the canal water takes hold.",
     "Here": "Saint Orla's Steps",
     "Id": "t168",
@@ -1512,6 +1680,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira peers into the gloom of the pine woods, catching a glimpse of something large and dark retreating behind a thick trunk. Bram kneels in the wet shingle, but the driving rain and the churning tide have already smoothed over any recent tracks, leaving him with nothing but mud and salt. Old Silas watches them with wide, terrified eyes, his knuckles white around his club.",
     "Here": "Cliff Foot",
     "Id": "t169",
@@ -1521,6 +1690,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Pip's question is met with a harsh, mocking cackle that echoes too loudly in the narrow stairwell. Broken-Back only offers more riddles and insults, his eyes darting toward the darkness below as if he's already counting his spoils. Hilde, however, catches a subtle shift in the scavenger's posture; he isn't just watching them, he is bracing himself for a sudden movement. As the violet runes pulse, a heavy, wet thudding sound vibrates through the stone from deep below, seemingly syncing with the rhythmic glow. Broken-Back says: “The things with too many teeth and not enough skin! They come when the mountain weeps, and they're hungry for more than just rat-meat!”",
     "Here": "The Stair Down",
     "Id": "t170",
@@ -1530,6 +1700,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde's keen eyes catch the truth in the Captain's frantic gaze; he isn't just afraid of ghosts, he's terrified of what the Customs House officials would do if they saw him near such a relic. Fenn peers at the relic fragment, but the pulsing light remains erratic and disconnected from the distant, mournful tolling. As the Captain's gondola drifts further into the mist, a scrap of fine silk, stained with glowing brine, snags on the edge of the smashed crate. Captain Vane says: “The Customs House? They'd have me in the Doge's irons for even looking at a saint's shard! I'm just a man trying to make a living, not a thief!”",
     "Here": "Saint Orla's Steps",
     "Id": "t171",
@@ -1539,6 +1710,7 @@
     "Who": ""
   },
   {
+    "Party": "Marn and Iven",
     "Beat": "Marn and Iven march back toward the Unpaid Yard, the rhythmic thudding growing louder with every step. They find Silas cowering behind a half-finished marble torso, his eyes wide and fixed on a pile of laundry. He isn't looking at the party, but at the shadows dancing between the statues, his breathing shallow and ragged.",
     "Here": "The digging out store",
     "Id": "t172",
@@ -1548,6 +1720,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira sifts through the wet, grey stones, her fingers numbing in the cold rain. She uncovers a heavy, salt-crusted wooden crate wedged deep between the shingle and a large rock. Bram remains a silent sentinel, his eyes scanning the dark cave mouth and the treeline, but he notices nothing more than the rhythmic thudding from above.",
     "Here": "Cliff Foot",
     "Id": "t173",
@@ -1557,6 +1730,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde scans the dark, weeping walls and the swirling eddies, but the shadows offer nothing but the rhythmic slap of water. Fenn, however, kneels by a cluster of pillars where the current slows, spotting a discarded, waterlogged shipping manifest caught against a stone protrusion. The parchment is heavy with moisture, the ink bleeding into illegible smears, but the Customs House seal is still visible.",
     "Here": "Substructure Chamber",
     "Id": "t174",
@@ -1566,6 +1740,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde strides toward the Customs House, her voice ringing out with righteous fury, but the officials merely stare through the fog with cold, indifferent eyes. The heavy silence that follows her demand is broken only by Fenn's wet, hacking coughs from the canal edge. Instead of an apology or a return of the bell, a heavy iron bolt slides into place on the Customs House doors, and the sound of boots splashing in the canal water echoes from the shadows.",
     "Here": "Saint Orla's Steps",
     "Id": "t175",
@@ -1575,6 +1750,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "The party trudges along the shingle beach, their boots slipping on wet stones. As they round a bend toward the ferry landing, they spot Oryn slumped against a rock, clutching a hand soaked in crimson. A scrap of torn fishing net, stained with fresh red, snags on a jagged rock nearby, suggesting a struggle or a mishap just moments ago.",
     "Here": "Cliff Foot",
     "Id": "t176",
@@ -1584,6 +1760,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde stares at the Customs Guard, but his silhouette remains an unreadable shadow against the fog. Fenn moves toward the ledger, finding that it is not just stained with blood, but specifically lists shipments of 'holy weight' destined for the docks. As Fenn reaches for the book, a heavy, rhythmic thudding sound echoes from the mouth of the alleyway, growing louder with every second.",
     "Here": "Saint Orla's Steps",
     "Id": "t177",
@@ -1593,6 +1770,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram's heavy boots slip on the rain-slicked stones as he rushes back, his haste causing him to stumble and lose his footing. Mira, however, catches a sudden, sharp movement in the gloom beyond the crate. Through the veil of rain, she spots a silhouette—not a man, but something elongated and swaying—moving between the shadows of the ferryman's hut and the edge of the pier.",
     "Here": "Old Ferry Landing",
     "Id": "t178",
@@ -1602,6 +1780,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram hauls himself up the slick, basalt face with practiced ease, his boots finding purchase in the narrow cracks. Mira tries to follow, but her hands slip on the wet stone and the freezing rain, leaving her dangling precariously by her fingertips. Bram reaches down to catch her just as a massive, dark limb breaches the water near the jetty, sending a spray of freezing brine over them both.",
     "Here": "Old Ferry Landing",
     "Id": "t179",
@@ -1611,6 +1790,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde throws her weight against the heavy, bolted doors, but they do not budge, remaining stubbornly sealed against the rhythmic thudding. Fenn scans the foggy perimeter, his eyes searching the gloom for movement, but he sees nothing through the thick drizzle. The heavy drumming from within the chapel continues, indifferent to their efforts.",
     "Here": "Saint Orla's Steps",
     "Id": "t180",
@@ -1620,6 +1800,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde peers into the sodden bundle, but the water-logged fabric and grime hide its true contents from her eyes. Fenn scans the yawning mouth of Silt-Rat Alley, yet the thick fog swallows every shadow, leaving him with nothing but the rhythmic knocking of gondolas. The silence of the canal feels heavy, broken only by the distant drip of rain.",
     "Here": "Saint Orla's Steps",
     "Id": "t181",
@@ -1629,6 +1810,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn leans toward the lounging gondolier, but Rocco doesn't even look up from his oar at first. The man spits a bit of salt into the canal before giving a crooked, knowing grin. He tells them a trip across is a single gold, but he'll throw in a tip if they help him avoid the Watch's eyes. Gondolier Rocco says: “One gold for the crossing. But you help me stay out of a constable's shadow, and I'll tell you which way the wind blows the real secrets. Deal?”",
     "Here": "Saint Orla's Steps",
     "Id": "t182",
@@ -1638,6 +1820,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Goody Marl chuckles, the sound lost to the wind, and nods toward the Saltmarsh direction. She mentions the town is a place of many secrets and even more debts, her eyes darting briefly toward the Pale Crew. The tension from the beach seems to pull at the air, making the warmth of the fire feel thin. Goody Marl says: “Saltmarsh? Aye, I've spent enough time in its alleys to know the shadows there have teeth. Best keep your head down if you're heading that way.”",
     "Here": "Cliff Foot",
     "Id": "t183",
@@ -1647,6 +1830,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn gestures frantically toward the narrow gap, his eyes wide with the urge to flee. Ysolde leans in, trying to catch the leader's eye to ask about the nature of his debt, but the boy's eyes are glazed with greed and nothing else. He snaps at her, his hand tightening around the silver ring, and the Gutter-Snakes begin to fan out, their movements aggressive and predatory.",
     "Here": "Saint Orla's Steps",
     "Id": "t184",
@@ -1656,6 +1840,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde hauls Fenn upward by his sodden cloak, but his boots fail to find purchase on the slime-slicked stones of the alley. He stumbles heavily, his momentum carrying him into a stack of empty wooden crates that shatter with a loud, echoing crash. The noise rings out through the narrow passage like a signal fire, and the rhythmic clatter of armored boots accelerates as the Guard Patrol rounds the corner, spears leveled and eyes fixed on the fleeing pair.",
     "Here": "Saint Orla's Steps",
     "Id": "t185",
@@ -1665,6 +1850,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde moves with practiced precision, her boots finding purchase on the wet stone despite the treacherous slope. Pip scans the gloom, but the dancing torchlight only creates confusing, shifting shadows that play tricks on his eyes. As Hilde's heavy warhammer taps against a step, a faint, rhythmic vibration hums through the stone, pulsing like a slow, deep heartbeat.",
     "Here": "The Broken Gate",
     "Id": "t186",
@@ -1674,6 +1860,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde's boisterous, off-key singing cuts through the heavy fog, her voice echoing off the damp stone walls toward the fish market. Fenn, however, finds himself staring at the broad, muscular back of a massive dockworker instead of hearing her song. Before he can even reach for a coin purse, the man spins around with a roar, his face reddening in fury as he realizes a slender elf is lurking too close to his belt.",
     "Here": "The Silver Hook",
     "Id": "t187",
@@ -1683,6 +1870,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "The Ferryman's Ghost remains a silent, shimmering void, its form flickering like a dying candle in the rain. Mira's question is swallowed by the unnatural stillness, receiving no answer from the spectral entity. The apparition merely drifts closer to the edge of the calm, freezing water, its hollow gaze fixed on the dark sea rather than the travelers.",
     "Here": "Under the Jetty",
     "Id": "t188",
@@ -1692,6 +1880,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "The pair peers through the driving rain, their eyes searching the churning grey below. Mira spots a flicker of movement near the Old Ferry Landing—a shadow shifting beneath the rotting jetty. Bram notices that the sodden crate on the shingle beach has been nudged aside, as if something small and heavy was dragged from it.",
     "Here": "Cliff Ledge",
     "Id": "t189",
@@ -1701,6 +1890,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde leans in close to the fissure, her eyes searching the oily residue for the source of the magic, but the runes remain silent and cold. Pip peers into the narrow slit with a squinted eye, hoping to catch a glimpse of whatever left that stench, yet he sees only deep, impenetrable shadow. The rhythmic humming in the stone seems to stutter for a moment, leaving an unsettling, heavy silence in its wake. They stand at the edge, staring into the dark, finding nothing but the cloying smell of rot.",
     "Here": "The Stair Down",
     "Id": "t190",
@@ -1710,6 +1900,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Pip attempts to scramble back up the slick stone, but his boots lose purchase on the greasy residue, sending him sliding awkwardly against the wall with a wet, slapping sound. Hilde catches his arm, hauling him back to a stable footing just as he nearly tumbles into the dark. From their new, higher vantage point, Pip peers back down at the fissure and spots a glint of waxed paper peeking from beneath a pile of loose gravel near the wall.",
     "Here": "The Stair Down",
     "Id": "t191",
@@ -1719,6 +1910,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Captain Vane's eyes dart toward the Customs House, his jaw tightening as he refuses to name a single soul, fearing the weight of a name more than the weight of the tide. Fenn leans over the empty gondola, but the arcane residue is a chaotic, swirling mess that defies easy identification, leaving him with only a sense of profound instability. As the tide begins to rise, the rhythmic humming from the spilled brine shifts, morphing into a low, mournful chant that vibrates through the very stone of the steps. Captain Vane says: “Names get you a shallow grave in the silt, and I've no desire to visit one. Just keep your eyes on the water and your mouth shut.”",
     "Here": "Saint Orla's Steps",
     "Id": "t192",
@@ -1728,6 +1920,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde's heavy knock echoes against the boarded windows, a dull thud that seems to swallow the sound of the rain. The shuttered chapel remains silent, its heavy doors offering no response to her call. In the sudden stillness, the Bell-Ringer's frantic breathing becomes audible from the shadows, his eyes wide and darting between the hooded figures and the party.",
     "Here": "Saint Orla's Steps",
     "Id": "t193",
@@ -1737,6 +1930,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde strides toward the Customs House, her voice ringing out with divine authority, but her demand falls flat against the heavy, salt-crusted stone. The guards atop the marble tiers barely glance down, their faces obscured by the fog, and they treat her outburst as nothing more than the ramblings of a madwoman. The heavy iron gates remain shut, and the silence that follows her demand is more insulting than a direct refusal.",
     "Here": "Saint Orla's Steps",
     "Id": "t194",
@@ -1746,6 +1940,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira leans closer to the crate, her eyes searching for a seam or a hidden latch, but the pulsing grease offers no answers, only a rhythmic, hypnotic glow that defies the rain. Bram stands rigid, his eyes scanning the dark treeline and the yawning shadows of the hut. He catches a movement—not a person, but a sound. A low, melodic whistling drifts from the direction of the cliffs, and strangely, the pitch of the whistle seems to sync perfectly with the rhythmic throb of the crate's light.",
     "Here": "Old Ferry Landing",
     "Id": "t195",
@@ -1755,6 +1950,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde peers into the churning, dark water, but the rhythmic ripples only serve to distort the view of the silted bottom. Fenn strains to focus his magical senses on the distant thudding, but the thick fog and the chaotic noise of the market swallow his efforts. The heavy scraping sound from the Fish Market ceases abruptly, leaving only the unsettling drip of rain and the lapping of the canal.",
     "Here": "The Narrow Alleyway",
     "Id": "t196",
@@ -1764,6 +1960,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira kneels in the freezing slush, her eyes straining against the rain to find a single clear footprint or a broken twig, but the sodden earth offers nothing but mud. Bram stands guard, his eyes scanning the dark treeline and the churning surf below for any movement. He spots it just before the sleet turns to ice: a trail of scuffs and drag marks running back toward the Black Cave, partially obscured by the rising tide. A trail of scuffs and drag marks ran back toward the Black Cave.",
     "Here": "Pine Woods",
     "Id": "t197",
@@ -1773,6 +1970,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira slips through the rain like a ghost, her boots making no sound on the wet shingle. Bram stands rigid, his eyes scanning the darkness between the rotting pilings of the jetty. As they approach, the rhythmic thudding grows louder, a heavy, wet impact that seems to vibrate in their very teeth. Beneath the jetty, a massive, dark shape shifts in the churning foam, momentarily breaking the surface before sinking back into the black water.",
     "Here": "Cliff Foot",
     "Id": "t198",
@@ -1782,6 +1980,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "The party descends the slick slope toward the cave, moving with practiced caution through the stinging sleet. Mira navigates the treacherous, muddy incline with ease, her boots finding purchase where others would slip. Bram's eyes scan the gloom, catching the subtle, unnatural movement of the shadows against the basalt. As they approach the mouth of the cave, they find that the heavy rain has washed away the physical tracks, but a shimmering, glowing residue of iridescent slime remains on the wet rocks, marking the path toward the woods.",
     "Here": "Pine Woods",
     "Id": "t199",
@@ -1791,6 +1990,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira's attempt to play the curious traveler fails as her voice trembles slightly, betraying her nerves. The Enforcer's eyes narrow, and he shifts his weight, making the hidden weapon beneath his coat even more obvious. He has no interest in riddles or curiosity, only the debt. Saltmarsh Enforcer says: “You're a poor liar, little rat. I don't care what you think you saw; I care about the Guild's coin.”",
     "Here": "Cliff Foot",
     "Id": "t200",
@@ -1800,6 +2000,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn lunges forward in a delirious, poisoned haze, attempting to lick the necrotic sludge from the Drowned Saint's rising form, but the taste is only more of the bitter, ozone-heavy bile that sends him into a fit of coughing. Ysolde reaches out to grapple the lead enforcer using the Saint's massive, waterlogged arm, but the limb is too slick with rot and the enforcer is already well beyond her reach. The Silent Watch closes the distance, their heavy boots thudding on the wet stone as they draw their weapons to make arrests. The chaos of the Saint's emergence provides a momentary shroud of fog and spray, but the party is being pinned between the undead and the law.",
     "Here": "The Fish Market",
     "Id": "t201",
@@ -1809,6 +2010,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde's plea for a favor falls on deaf ears, as Rocco shakes his head and gestures to his empty coin purse. He is a man of business, and the chapel's reputation doesn't pay for his oil or his aching back. As the tension of the failed negotiation lingers, a sudden, frantic splashing erupts from the fog, and a small, battered skiff limps toward the steps, its occupant slumped over the oars.",
     "Here": "Saint Orla's Steps",
     "Id": "t202",
@@ -1818,6 +2020,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The fog swallows the sound of Fenn's breathing, leaving Ysolde alone with the rhythmic slap of water against rotting wood. In the warehouse gap, the smuggler's movements are lost to the grey soup, leaving only the heavy, muffled thud of crates being shoved. Suddenly, a scream pierces the mist from the alleyway, followed by the unmistakable clatter of steel on cobblestone.",
     "Here": "The Fish Market",
     "Id": "t203",
@@ -1827,6 +2030,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram lunges for Kaelen, but the shifting shingle and the crate's violent tremors send the smuggler stumbling out of reach. Mira reaches for the glowing runes, but her fingers find only cold, slick wood and a terrifying, unnatural warmth. As the indigo light flickers and dies, a sharp crack echoes from the crate, and a heavy, wet thudding sound erupts from within, accompanied by a sudden, pungent smell of ozone and stagnant, deep-sea brine.",
     "Here": "Cliff Foot",
     "Id": "t204",
@@ -1836,6 +2040,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde searches the guard's eyes for mercy, but sees only the cold indifference of the law. Fenn's coughing turns into a violent, wet spasm that echoes off the marble walls. The Customs Guard tightens his grip on his spear, stepping forward with a menacing scrape of boots against stone.",
     "Here": "Saint Orla's Steps",
     "Id": "t205",
@@ -1845,6 +2050,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira leans over the heavy crate, searching for a seam or a hidden latch, but the iridescent grease offers no answers and the wood remains stubbornly sealed. Bram stands tall, his eyes scanning the dark treeline and the churning sea, but the shadows remain empty. The only movement is the rhythmic, hypnotic pulsing of the grease and the relentless drumming of the rain.",
     "Here": "Old Ferry Landing",
     "Id": "t206",
@@ -1854,6 +2060,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira tucks the warm icon into her pack, the silver patterns still humming against her hip. Bram pushes off into the rain, his eyes fixed on the muddy tracks, but the slick shingle and the driving downpour play tricks on his vision. He loses the trail near a cluster of tide pools, the scavengers' footprints washed away by the rising surf and the relentless rain.",
     "Here": "Cliff Foot",
     "Id": "t207",
@@ -1863,6 +2070,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The scavenger shakes their head quickly, eyes wide with a sudden, nervous fear. \"Just the man in the sash, I swear! The fog is too thick to see a ghost, let alone another soul,\" they stammer, retreating slightly. Meanwhile, Fenn leans over the edge, peering into the churning blackness. Amidst the swirling silt and decaying debris, he spots a glint of silver caught in a cluster of river weeds, partially revealed by the shifting currents.",
     "Here": "Saint Orla's Steps",
     "Id": "t208",
@@ -1872,6 +2080,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn reaches into the freezing, murky water, his fingers brushing against something hard and metallic wedged in the mud. He pulls up a silver fragment, a piece of a Saint's Eye Icon, slick with silt. Ysolde tries to press the scavenger for more details about the man in the red sash, but the scavenger only cowers, eyes darting toward the dark Customs House. They refuse to say more, claiming the man's silence was more frightening than any words he might have spoken. Scavenger says: “I told you! He didn't say a word, just moved like a shadow through the fog. I'm not telling you nothing else—I've seen enough trouble for one day!”",
     "Here": "Saint Orla's Steps",
     "Id": "t209",
@@ -1881,6 +2090,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde's torchlight cuts a bright, flickering cone into the gloom, revealing that the stairs are slick with the violet-tinged ichor. Pip's questioning earns a reluctant, twitchy nod from the scavenger, who points a spindly finger toward the darkness below. The rhythmic thudding grows louder, accompanied by the sound of stone grinding against stone. Broken-Back says: “Down! It's coming from the deep dark, where the big teeth live. It's getting closer, and I don't like the sound of it!”",
     "Here": "The Stair Down",
     "Id": "t210",
@@ -1890,6 +2100,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn trips heavily against a stack of empty crates, the wood splintering with a loud crack that echoes through the narrow passage. Ysolde, however, presses her back against the damp stone and holds her breath, her eyes scanning the mouth of the gap. She hears the heavy, rhythmic thud of boots and the muffled curses of the Gutter-Snakes as they surge into the alley, but they do not follow them into the darkness; instead, the gang's voices fade as they begin shouting orders to circle around the stalls to cut the pair off.",
     "Here": "Saint Orla's Steps",
     "Id": "t211",
@@ -1899,6 +2110,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The chaos of the ambush swirls around the fallen pair, but the two unconscious figures remain motionless on the wet marble. The Silt-Walkers ignore the dying bandits, their eyes fixed solely on a heavy wooden crate bobbing violently in the dark wake of a passing boat nearby. As the scavengers scramble toward the water, the sound of heavy boots and splashing echoes through the fog, drawing eyes from the shadows of the customs house.",
     "Here": "Saint Orla's Steps",
     "Id": "t212",
@@ -1908,6 +2120,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde's voice rings out, but her words lack the righteous thunder needed to truly shake the Customs House; she sounds more like a disgruntled merchant than a holy woman. The heavy fog swallows her shouts, and instead of retreating, the heavy, rhythmic thud of boots approaches from the dark alleyway. A man emerges from the mist, looking more annoyed than intimidated by her preaching.",
     "Here": "Saint Orla's Steps",
     "Id": "t213",
@@ -1917,6 +2130,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde strains against the weight of the water and the heavy crate, but her strength fails against the relentless pull of the current. Fenn manages to wedge his boots against a submerged timber, providing a momentary, desperate anchor for them both. The crate lurches violently, dragging them both deeper into the freezing murk as the silver glow pulses with increasing intensity.",
     "Here": "Customs House Guard",
     "Id": "t214",
@@ -1926,6 +2140,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde's torchlight spills into the jagged gap of the crevice, casting long, dancing shadows against the stone. Pip freezes, his head tilted toward the darkness, catching the rhythmic, wet sound of something dragging itself through the narrow crack. A frantic, scratching noise confirms that something small and hungry is moving just out of sight within the masonry.",
     "Here": "The Broken Gate",
     "Id": "t215",
@@ -1935,6 +2150,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde lunges into the muck, her fingers locking onto Fenn's collar just as he manages to find a foothold on a submerged stone. He is hauled upward, gasping and sputtering, but the sudden movement and his frantic splashing have alerted the authorities. The Customs Guard has reached the edge of the steps, spear leveled and eyes narrowed in suspicion as the fog swirls around his heavy boots.",
     "Here": "Saint Orla's Steps",
     "Id": "t216",
@@ -1944,6 +2160,7 @@
     "Who": ""
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "The party trudges along the shore path, their boots squelching in the wet silt. Mira enters the ferryman's hut and finds a heavy, rusted iron key tucked beneath a loose floorboard. Bram stares out at the rotting jetty, but the rhythmic crashing of the waves and the driving rain drown out any sense of what might be lurking beneath the dark, swirling water.",
     "Here": "Cliff Foot",
     "Id": "t217",
@@ -1953,6 +2170,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde’s voice rings out across the water, her condemnations of the Customs House echoing sharply against the stone walls. Instead of the fearful silence she seeks, a few disgruntled gondoliers shout back insults, and the heavy, rhythmic thud of boots approaches from the Slop-Bucket Alley. As the tension rises, a waterlogged sheet of parchment, partially obscured by algae, bobs rhythmically against the stone of Saint Orla's Steps, drifting just out of easy reach in the wake of a passing boat.",
     "Here": "Saint Orla's Steps",
     "Id": "t218",
@@ -1962,6 +2180,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde attempts to slip through the mist toward the Customs House, but her heavy boots catch on a loose stone with a sharp, grinding sound. The Customs Sentry pauses his patrol, squinting into the fog toward the sound of the stumble. Fenn, still shivering violently, lets out a small, involuntary gasp that cuts through the rhythmic knocking of the gondolas.",
     "Here": "Saint Orla's Steps",
     "Id": "t219",
@@ -1971,6 +2190,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn leans close to the iron bars, squinting into the pitch-black void of the drainage pipe; he traces the angle of the shaft and realizes it curves sharply upward, leading deep into the Customs House foundation. Ysolde examines the heavy iron grate, but the pry marks are messy and inconclusive, offering no hint as to whether a man or a monster forced it open. The drizzle continues to fall, washing the silver dust into the murky canal water.",
     "Here": "Drainage Grate",
     "Id": "t220",
@@ -1980,6 +2200,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde thrusts her torch upward, the flame dancing wildly in the cold draft, but the light only serves to cast long, confusing shadows that dance across the ceiling. The scavenger remains a mere silhouette against the pulsing violet runes, his true form obscured by the glare and the darkness. Pip tightens his grip on his shortsword, his knuckles white, eyes darting between the ceiling and the black liquid dripping from the archway.",
     "Here": "The Stair Down",
     "Id": "t221",
@@ -1989,6 +2210,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde keeps the torchlight dancing across the stone steps, but the shadows swallow the light as quickly as it reaches them. Pip peers into the gloom, his eyes straining against the dark, and he catches a glimpse of something skeletal and pale retreating behind a heavy stone pillar just down the first flight of stairs. The creature is gone now, leaving only the sound of clicking bone against granite.",
     "Here": "The Broken Gate",
     "Id": "t222",
@@ -1998,6 +2220,7 @@
     "Who": ""
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Pip lifts his torch high, the flame dancing wildly in the stagnant air. The light cuts through the gloom, revealing that the oily residue on the fissure's edge smells sharply of ozone and burnt hair. Hilde leans in, her senses straining against the unnatural silence, but the rhythmic thrumming has not just stopped—it has been replaced by a heavy, expectant stillness that feels like a held breath.",
     "Here": "The Stair Down",
     "Id": "t223",
@@ -2007,6 +2230,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde’s knuckles rap against the heavy, salt-crusted wood of the chapel door, the sound muffled by the thick fog. A moment of silence follows, broken only by the rhythmic slapping of canal water against the stone. Then, a heavy bolt slides back, and the door creaks open just enough to reveal a pair of tired, anxious eyes.",
     "Here": "Saint Orla's Steps",
     "Id": "t224",
@@ -2016,6 +2240,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn leans in close, his voice a low, anxious rasp as he confesses his mounting debts to the customs officials. Ysolde meets his gaze with a calm, steady stare, already preparing her diplomatic mask for the guard. The tension is broken by a frantic splashing and a desperate shout from the water's edge.",
     "Here": "Saint Orla's Steps",
     "Id": "t225",
@@ -2025,6 +2250,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn leans over the edge of the marble steps to address the gondolier. Rocco looks up from his oar, wiping condensation from his brow, and quotes a price that reflects the risk of being seen near the Customs House during an inquest. The man's eyes dart toward the Customs House, wary of the Doge's influence.",
     "Here": "Saint Orla's Steps",
     "Id": "t226",
@@ -2034,6 +2260,7 @@
     "Who": ""
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde holds her breath, straining to hear past the heavy thrumming of the bundle. Beneath the muffled thudding of the sack, she hears a distinct, rhythmic tolling echoing from deep within the water, vibrating through the very stones of the pier. The sound is metallic and hollow, originating from somewhere beneath the Fish Market's edge.",
     "Here": "The Silent Crew's Landing",
     "Id": "t227",
@@ -2043,6 +2270,7 @@
     "Who": "Silent Crew"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "The freezing rain has turned into a dull, numbing mist as the storm begins to tire. Mira and Bram wake slowly, their limbs heavy and aching from the cold and the assault. They find themselves alone on the shingle, the Shadow Stalker gone, leaving only the rhythmic, pulsing blue light of the crate to guide them through the gloom.",
     "Here": "Cliff Foot",
     "Id": "t228",
@@ -2052,6 +2280,7 @@
     "Who": "Shadow Stalkers"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram plants his feet and raises his shield just as the scout releases a desperate arrow. The shaft thuds harmlessly into the wood of the shield, the impact vibrating through Bram's arm. Mira springs forward, her boots silent on the moss, closing the gap before the frantic man can draw his bowstring again.",
     "Here": "Pine Woods",
     "Id": "t229",
@@ -2061,6 +2290,7 @@
     "Who": "Scout"
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde plants her feet and braces her shield like an iron gate, absorbing the scavenger's heavy lunge with a bone-jarring thud. The creature's momentum is broken against her steel, leaving it stumbling and wide-eyed. Behind her, Pip reaches out a desperate hand for his quiver, but his fingers only scrape uselessly against the grit as he slips further into the dust. The scavenger, sensing a moment of weakness in the fallen man, prepares to lunge again, its eyes fixed on Pip's throat.",
     "Here": "The Low Chamber",
     "Id": "t230",
@@ -2070,6 +2300,7 @@
     "Who": "Scavenger"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram's attempt to intercept the hulking man fails as the Debt Collector's momentum carries him past the old soldier like a landslide. Mira's fingers catch only a handful of wet leather before the man lunges deeper into the treeline, clutching the brass-bound crate to his chest. The Shadow Pursuer raises the heavy mace, turning their attention from the crate to the distracted party.",
     "Here": "The Old Ferry Landing",
     "Id": "t231",
@@ -2079,6 +2310,7 @@
     "Who": "Debt Collector"
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde braces for the impact, but the scavenger's momentum is too great, catching her off-balance and forcing her to stumble back into the debris. As Pip reaches toward the azure glow, he realizes the light isn't just a reflection; it pulses in time with a faint, muffled whistling sound coming from the pit. The scavenger, seeing an opening, prepares to lunge again as the rhythmic tapping from the rubble grows louder.",
     "Here": "The Low Chamber",
     "Id": "t232",
@@ -2088,6 +2320,7 @@
     "Who": "Scavenger"
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde's gentle questioning pierces Salty Jack's shell, but the merchant refuses to speak, his eyes darting incessantly toward the mouth of the alley. Fenn remains focused on the merchant's hands, but the swirling fog and the rhythmic dripping of the awnings make it impossible for him to discern any subtle movement. The merchant's terror is real, yet he remains a locked vault, his silence a heavy weight in the damp air.",
     "Here": "Salty Jack's Stall",
     "Id": "t233",
@@ -2097,6 +2330,7 @@
     "Who": "Salty Jack"
   },
   {
+    "Party": "Marn and Iven",
     "Beat": "Marn's voice carries over the roar of the falling stone, her question cutting through the grit. Vrolda, watching the chaos from a distance, shouts back that she'll pay the gold if the debt is settled, but she won't pay for a man who refuses to do his part. Istoldry looks between the two, his face pale and eyes darting toward the Unpaid Yard as the thudding grows louder.",
     "Here": "The digging out store",
     "Id": "t234",
@@ -2106,6 +2340,7 @@
     "Who": "Vrolda"
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn's promise of anonymity works; Sister Calla's trembling subsides just enough for her to nod in relief. She whispers that the men who took the bell didn't just move strangely, they seemed to flow like spilled ink through the shadows. As the gondola bumps against the Customs House, the violet oil on the stone begins to hum with a faint, rhythmic vibration against the hull.",
     "Here": "The Customs House",
     "Id": "t235",
@@ -2115,6 +2350,7 @@
     "Who": "Sister Calla"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira slips through the shadows like a ghost, her footsteps swallowed by the damp moss and soft needles. Bram pauses, kneeling in the mud to study the churned earth. He finds more than just footprints; the heavy, uneven depressions and the way the wet leaves are pressed into the soil reveal a clear path toward a hidden clearing deeper in the woods. They are on the right track, moving closer to the men who want the icon.",
     "Here": "Pine Woods",
     "Id": "t236",
@@ -2124,6 +2360,7 @@
     "Who": "The Tide-Callers"
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde holds the rusted key to the dim light, noting a faint, etched symbol of a weeping eye on its bow. Outside, Fenn's attempt to charm Silas Vane back at the steps fails miserably; the fisherman merely spits into the canal and tells him to stop wasting his breath with questions about fine cloth. The tension in the air thickens as the fog rolls in more heavily, muffling the sounds of the city.",
     "Here": "Shuttered Chapel Interior",
     "Id": "t237",
@@ -2133,6 +2370,7 @@
     "Who": "Silas Vane"
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The heavens remain silent and empty, offering no dragon to the weeping sky. Fenn reaches into his pockets, but finds only the familiar, disappointing weight of his own dwindling coin. The gondolier's silhouette vanishes into the thick, grey fog, his footsteps echoing briefly against the stone before being swallowed by the drizzle.",
     "Here": "Saint Orla's Steps",
     "Id": "t238",
@@ -2142,6 +2380,7 @@
     "Who": "Gondolier"
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn's eyes strain against the swirling mist, but the alleyway remains a void of gray shadows and nothing more. Ysolde's question hangs in the damp air, yet Salty Jack offers no answer, his silence as heavy as the fog. He simply stares at the empty mouth of the alley, his jaw tight and his eyes wide with a mounting, wordless dread.",
     "Here": "Salty Jack's Stall",
     "Id": "t239",
@@ -2151,6 +2390,7 @@
     "Who": "Salty Jack"
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn's frantic hand signals finally pierce through the fishmonger's paralysis, prompting the man to frantically point toward the dark, churning water of the canal. Ysolde's attempt to address the silent watcher in the fog is met with nothing but a cold, empty stare and a tightening of their grip on a hidden weapon. Suddenly, a heavy, metallic clinking echoes from deep within the discarded crate, a sound far too rhythmic and solid to be mere fish bones.",
     "Here": "Discarded Crate",
     "Id": "t240",
@@ -2160,6 +2400,7 @@
     "Who": "Captain Vane"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira's keen eyes catch the subtle shift in Kaelen's stance; he isn't just threatening them, he is waiting for a signal from someone in the treeline. Bram steps forward, his shield a wall of steel between the smuggler and the trembling Elias. The tension snaps when Kaelen's gaze flickers toward the dark pines, and a low whistle echoes from the shadows of the trees.",
     "Here": "The Wreckage",
     "Id": "t241",
@@ -2169,6 +2410,7 @@
     "Who": "Kaelen"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram lunges forward, his heavy hand clamping onto the Tide-Caller's thin arm just as the man's footing slips on the wet basalt. He heaves the fanatic back toward the center of the ledge, away from the dizzying drop. The Tide-Caller doesn't resist; he simply slumps like a puppet with severed strings, his eyes still wide and fixed on the churning grey surf. As they hold him, they notice the water in the tide pools below isn't just receding; it is being pulled toward the cliff face in thin, unnatural ribbons, as if the sea itself is being inhaled.",
     "Here": "Cliff Ledge",
     "Id": "t242",
@@ -2178,6 +2420,7 @@
     "Who": "The Tide-Caller"
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The pair huddles near a stack of sodden crates, peering through the grey veil at the churning canal water. Ysolde catches the rhythmic, heavy splash of something heavy being tossed overboard, but Fenn's eyes only find the swirling silt and empty shadows. The market's morning bustle continues around them, indifferent to their vigil.",
     "Here": "Fish Market",
     "Id": "t243",
@@ -2187,6 +2430,7 @@
     "Who": "Blue-Stain"
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde lunges through the grit, her heavy armor clanking as she throws herself over Pip's limp form just as the scavenger's blade whistles through the air. The notched steel bites into her shoulder instead of Pip's throat, drawing a sharp cry of pain from the paladin. The scavenger snarls, its pale eyes gleaming with a frantic, hungry light as it prepares to strike again.",
     "Here": "The Low Chamber",
     "Id": "t244",
@@ -2196,6 +2440,7 @@
     "Who": "Scavenger"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira dances through the slick debris with practiced grace, finding a stable footing amidst the splintered wood. Bram lunges forward to shield the trembling Elias, but his heavy boots lose their grip on the greasy, oil-soaked timber. He stumbles heavily, his shield clattering against a piece of the wreck as he fails to intercept the smuggler's path. Kaelen, sensing the chaos, scrambles upward from the mud, his eyes fixed on the party with murderous intent.",
     "Here": "The Wreckage",
     "Id": "t245",
@@ -2205,6 +2450,7 @@
     "Who": "Elias"
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The air remains heavy with the smell of salt and failure. No golden dragon descends from the clouds, and no mountain of gold manifests in Fenn's trembling hands; the laws of magic and physics remain unyielding. The gondolier's vessel disappears into the thick, grey mist, leaving only the rhythmic, mocking slap of water against the stone steps.",
     "Here": "Saint Orla's Steps",
     "Id": "t246",
@@ -2214,6 +2460,7 @@
     "Who": "Gondolier"
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde attempts to shadow the laborers through the drizzle, but her heavy boots splash too loudly against the wet marble, drawing a suspicious glance from one of the men. Fenn tries to press Luka for answers, but the man's eyes remain glazed with terror, his words a frantic, nonsensical jumble of excuses. The laborers disappear into the thick fog of the Fish Market, leaving the party with nothing but the fading sound of weeping and the smell of salt and rot.",
     "Here": "Saint Orla's Steps",
     "Id": "t247",
@@ -2223,6 +2470,7 @@
     "Who": "Luka"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram slams his heavy wooden shield forward, but the Shadow Pursuer is a blur of darkness that slips past his guard with unnatural grace. Mira lunges with her shortsword, her blade whistling through the cold rain, yet she finds only empty air where the figure seemed to be. The Shadow Pursuer isn't attacking them directly; it is a distraction, a flickering shape meant to draw their eyes away from the real threat. As they struggle with the phantom, the Debt Collector makes his move, lunging past the chaos to grab the brass-bound crate.",
     "Here": "The Old Ferry Landing",
     "Id": "t248",
@@ -2232,6 +2480,7 @@
     "Who": "Shadow Pursuer"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Kaelen's eyes dart between the armored soldier and the halfling, his jaw tight with irritation. He doesn't lower the knife, but he shifts his weight, choosing not to strike just yet. 'This is Syndicate business, travelers,' he spits over the rain, his voice low and dangerous. 'Walk away back to your treeline and you might live to see tomorrow's tide.'",
     "Here": "The Wreckage",
     "Id": "t249",
@@ -2241,6 +2490,7 @@
     "Who": "Kaelen"
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn's boots lose their grip on the slick, mossy stones of the canal edge, and he tumbles sideways into the murky sludge. Ysolde scans the swirling grey mist for the fleeing gondolier, but the fog has become a wall of white, swallowing any sign of movement. The rhythmic knocking of moored boats is the only sound in the oppressive dampness.",
     "Here": "The Black Canal",
     "Id": "t250",
@@ -2250,6 +2500,7 @@
     "Who": "Gondolier"
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde's desperate tugging only makes the crate groan louder, the wood splintering with a wet, heavy thud that signals her position to the street. Fenn peeks through the gaps in the sodden hemp, seeing three Gutter-Snakes fanning out to block the exit, their knives catching the dim lantern light. They aren't just looking for a fight; they look terrified of whatever is in that bundle.",
     "Here": "Saint Orla's Steps",
     "Id": "t251",
@@ -2259,6 +2510,7 @@
     "Who": "Gutter-Snake Lookout"
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn's keen eyes pierce the swirling gray, catching a sudden, unnatural glint of polished metal deep within the shadows of the alley. Salty Jack's terror turns to a frantic, wide-eyed panic as he realizes the party has seen what he was trying to hide. He begins to frantically shove crates of fish toward the edge of the stall, creating a barrier between the party and the darkness.",
     "Here": "Salty Jack's Stall",
     "Id": "t252",
@@ -2268,6 +2520,7 @@
     "Who": "Salty Jack"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram's words fall flat against the roar of the rain, his attempts at encouragement failing to pierce Thal's grief. The man's legs give way, and he begins to slide toward the edge of the cliff. Mira reacts with lightning speed, her small hands gripping Thal's belt and arm to anchor him against the slope. She manages to steady him, but the effort leaves them both gasping and clinging to the wet roots of the pines.",
     "Here": "Pine Path",
     "Id": "t253",
@@ -2277,6 +2530,7 @@
     "Who": "Thal"
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde shouts into the void, demanding the scavenger's soul answer for its cowardice, but only the wind whistles through the cracks in the stone. Pip tosses a handful of gold into the rubble, hoping for a magical transaction, but the coins merely clatter uselessly against the rock. As the silence settles, a rhythmic clanking echoes from the darkness of the stairs; several armored figures emerge from the gloom to block the path downward.",
     "Here": "The Broken Gate",
     "Id": "t254",
@@ -2286,6 +2540,7 @@
     "Who": "Scavenger"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram steps toward the yawning mouth of the cave, his hand resting on the hilt of his longsword. He peers into the gloom, but the darkness is absolute, swallowing the light from his lantern and revealing nothing but empty, damp stone. Below, Mira remains a silent shadow, her eyes fixed on Kaelen's pale face as the rain continues to lash the cliffside.",
     "Here": "Cliff Ledge",
     "Id": "t255",
@@ -2295,6 +2550,7 @@
     "Who": "Kaelen"
   },
   {
+    "Party": "Wren",
     "Beat": "Silas's grip on the club loosens slightly, though he remains braced against the wind. He gestures vaguely toward the crumbling stone pier with a trembling hand, his eyes darting toward the churning sea. 'The sea took it all, stranger—the wood, the boats, even the spirit of the place,' he rasps, his teeth chattering. 'Everyone's gone to the high ground in Saltmarsh, hiding from the tide and the things it brings up.' Silas Vane says: “The sea took it all, stranger—the wood, the boats, even the spirit of the place. Everyone's gone to the high ground in Saltmarsh, hiding from the tide and the things it brings up.”",
     "Here": "Old Ferry Landing",
     "Id": "t256",
@@ -2304,6 +2560,7 @@
     "Who": "Silas Vane"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram expertly loops Mira's rope around the Tide-Caller's wrists, securing him tightly to ensure he cannot wander back to the cliff's edge. The man remains limp, his eyes fixed on the churning surf below with a terrifying, vacant intensity. As the knot is tightened, the heavy, rhythmic thrumming from the earth reaches a crescendo, vibrating through the very soles of their boots.",
     "Here": "Pine Woods",
     "Id": "t257",
@@ -2313,6 +2570,7 @@
     "Who": "The Tide-Caller"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Elowen lunges through the stinging mist, shielding her face with a forearm as she reaches for the heavy iron lid. Her fingers catch the edge just as the Brute delivers a frantic, mechanical blow against the crate's side. The impact forces the lid ajar, and a surge of freezing seawater rushes in to meet the rising tide.",
     "Here": "Cave Interior",
     "Id": "t258",
@@ -2322,6 +2580,7 @@
     "Who": "Elowen"
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde reaches for a power that isn't there, her eyes searching the dark ceiling for a dragon that never comes. Pip's hand strikes only empty air where a legendary blade should be, leaving him grasping at his own belt in panic. As the Sentinels close in, the oily mist thickens around their ankles, turning the stone into a treacherous, copper-scented trap. The silence of the mountain is broken only by the heavy, desperate breathing of the two companions.",
     "Here": "The Broken Gate",
     "Id": "t259",
@@ -2331,6 +2590,7 @@
     "Who": "Sentinel"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "The desperate, impossible magic of the pair fizzles into nothingness against the roar of the sea. Mira's soul remains her own, and Bram's hands grasp only the freezing, salt-heavy air. The tide surges violently, pushing the two survivors higher against the slick, weeping walls of the Maw as the water reaches their chests.",
     "Here": "The Whispering Maw",
     "Id": "t260",
@@ -2340,6 +2600,7 @@
     "Who": "Guild Enforcer"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram heaves the weight of the dying man and the heavy iron box onto his shoulder, his muscles straining against the salt-slicked air. Mira works with practiced, desperate efficiency, tearing a strip from her green cloak to bind Elias's wound and stem the flow of blood. The man's breathing slows to a shallow rattle, but he remains conscious for now, his eyes rolling back as the pain subsides into exhaustion. The rising tide hisses at their heels, turning the shingle into a treacherous, swirling slurry of sand and foam.",
     "Here": "Cliff Foot",
     "Id": "t261",
@@ -2349,6 +2610,7 @@
     "Who": "Elias"
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde steps into the light of the streetlamps, her hands raised in a gesture of peace as she softly explains the misunderstanding to the gang. Her calm, steady voice manages to stall the Gutter-Snakes' immediate aggression, turning their predatory focus into wary confusion. Fenn frantically scans the wet stones and the shifting shadows, searching for a bribe or a distraction to settle the group, but the chaos of the market offers him no easy way out. The Gutter-Snakes remain tense, their hands hovering near the hilts of their knives, waiting to see if the strangers are truly allies or just more trouble.",
     "Here": "Saint Orla's Steps",
     "Id": "t262",
@@ -2358,6 +2620,7 @@
     "Who": "Gutter-Snake Lookout"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "The ocean does not freeze, and no starlight descends from the damp stone ceiling. Instead, the crushing weight of the rising tide slams the pair harder against the slick walls, the salt water stinging their eyes and filling their lungs. Above them, the Guild Enforcer's silhouette is a dark, mocking shape against the churning gray, his voice lost to the roar of the swell.",
     "Here": "The Whispering Maw",
     "Id": "t263",
@@ -2367,6 +2630,7 @@
     "Who": "Guild Enforcer"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Silas scoffs at the idea of selling gear to travelers, his eyes darting toward the woods. He tells Mira that the only place to find proper climbing gear is the merchant in Saltmarsh, but he warns them that the path ahead is far from empty. Bram's hand rests near his sword as he catches a glimpse of movement in the dark pines above. Silas says: “You're looking in the wrong place if you want gear. Head back to Saltmarsh for that, but if you're looking for trouble, keep walking—this coast doesn't like strangers.”",
     "Here": "Old Ferry Landing",
     "Id": "t264",
@@ -2376,6 +2640,7 @@
     "Who": "Silas"
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde catches a glimpse of a dark, hooded shape shifting near the canal edge, momentarily breaking the fog's veil. Fenn struggles with the heavy bundle, but his clumsy hands only cause the rhythmic thumping to grow louder and more frantic. The vibrations pulse through the damp stone, making the very air feel heavy and unsettled.",
     "Here": "The Gilded Scale",
     "Id": "t265",
@@ -2385,6 +2650,7 @@
     "Who": "Vane"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram lunges forward, his boots skidding on the slick stone as he swings his longsword at the sodden shape, but the blade only bites into the freezing brine and salt-crusted wood of the pier. Mira grabs Kaelen by the shoulder, hauling him upward, but the man is a dead weight, his eyes fixed on the dark water. As they struggle, a heavy, wet thud echoes from the surf, and the sound of a twig snapping rings out from the edge of the woods, distinct from the howling wind.",
     "Here": "The Ledge",
     "Id": "t266",
@@ -2394,6 +2660,7 @@
     "Who": "Kaelen"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram lunges for the fleeing Kaelen, but the wet, shifting shingle betrays his footing, sending him sliding uselessly through the mud. Mira reaches out to snag Kaelen’s sodden cloak, but the smuggler's panic is absolute; he twists away with a desperate, animalistic strength and stumbles toward the churning surf. As Kaelen's boots lose their grip on the slick stones, a sudden, violent tremor erupts from the crate, sending a jolt through the beach that knocks everyone toward the waterline.",
     "Here": "Cliff Foot",
     "Id": "t267",
@@ -2403,6 +2670,7 @@
     "Who": "Kaelen"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram scans the slippery planks and the muddy shoreline, spotting a single, deep indentation in the silt inside the ferryman's hut that suggests someone stood there very recently. Meanwhile, Mira leans closer to the iridescent grease on the crate, realizing the cloying jasmine scent is coming from tiny, translucent shapes—like miniature jellyfish—pulsing rhythmically within the oily slick.",
     "Here": "Old Ferry Landing",
     "Id": "t268",
@@ -2412,6 +2680,7 @@
     "Who": "The Ferryman"
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn scrapes frantically at his skin with his dagger, but the iridescent sludge only smears, spreading the cold, heavy sensation further up his forearm. He winces as the toxic residue seems to sink deeper into his pores. Meanwhile, Ysolde leans into Silas's personal space, her voice a low, dangerous hum. The collector's eyes dart toward the dark canal, and he mutters that Elara Vance is never seen without her personal guard, usually found overseeing the late-night shipments at the Customs House docks.",
     "Here": "Shuttered Chapel Interior",
     "Id": "t269",
@@ -2421,6 +2690,7 @@
     "Who": "Silas Vane"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram scans the churning, grey foam of the surf, but the waves only offer whitecaps and salt spray, showing no sign of Thal or his clothes. Mira, however, sifts through the debris of the path's edge and finds a discarded, heavy length of old, waterlogged hempen rope tangled in some pine roots. It is sodden and heavy, but it might serve as a lifeline if they can find a way to use it.",
     "Here": "Pine Path",
     "Id": "t270",
@@ -2430,6 +2700,7 @@
     "Who": "Thal"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira strains, her eyes glowing with a desperate, terrifying light, but the golden threads of time remain silent and unresponsive. As Bram lunges forward, the Clubman reacts with practiced, ugly speed, stepping aside and catching Bram's momentum against his own weight. The bandit's club whistles through the rain, catching Bram hard across the ribs before the man turns to bolt toward the pier.",
     "Here": "Cliff Foot",
     "Id": "t271",
@@ -2439,6 +2710,7 @@
     "Who": "Elowen"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira lunges with her shortsword, the steel flashing in the dim light as she pins the scout to the moss. The man cries out, his panic turning to a desperate, wide-eyed terror as he realizes he is trapped. Bram stands like a stone wall, his shield raised toward the dark treeline where more shadows seem to stir. The rhythmic thrumming of the iron box grows louder, pulsing in time with the heavy, wet thud of the rain.",
     "Here": "Pine Woods",
     "Id": "t272",
@@ -2448,6 +2720,7 @@
     "Who": "Scout"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira's voice drifts into the dark, but the only answer is the patter of rain. Bram strains his ears, catching a faint, rhythmic sound that isn't the wind or the sea. From the direction of the shoreline, the sound of frantic, ragged breathing echoes from beneath the wood at the Old Ferry Landing.",
     "Here": "Thicket Clearing",
     "Id": "t273",
@@ -2457,6 +2730,7 @@
     "Who": "Scavenger"
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The silence is heavy, broken only by the rhythmic, wet thumping from the boat. The Silent Crew member narrows his eyes, scanning the fog, but he does not approach; instead, he signals to a comrade with a sharp, wordless nod. As the crew members turn back to their task, a discarded official seal from the Academy lies crushed beneath a crate near the pier, forgotten in the haste of the loading. The bundle in the boat gives a particularly violent, muffled thud, and for a moment, the shape beneath the canvas shifts like a living thing.",
     "Here": "The Silent Crew's Landing",
     "Id": "t274",
@@ -2466,6 +2740,7 @@
     "Who": "Silent Crew"
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The fog swallows the sound of the Watchman's boots, but the adventurers are too broken to move. Ysolde's fingers claw uselessly at the damp stone, and Fenn's hands remain limp at his sides as the darkness closes in. Kaelen, driven by a frantic, desperate energy, ignores their attempts to resist and hauls them both into the narrow, stinking mouth of the alleyway.",
     "Here": "The Silt-Dredger's Den",
     "Id": "t275",
@@ -2475,6 +2750,7 @@
     "Who": "City Watchman"
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde lunges to protect Pip, but her heavy boots slip on the loose grit, leaving her stumbling and wide open. Pip tries to roll away from the scavenger's blade, but his movements are sluggish and clumsy, and the notched steel bites deep into his shoulder. The scavenger's hiss turns into a triumphant snarl as it looms over the wounded ranger.",
     "Here": "The Low Chamber",
     "Id": "t276",
@@ -2484,6 +2760,7 @@
     "Who": "Scavenger"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram scans the dark, rain-slicked timber of the jetty, but the shadows offer nothing but the rhythmic slapping of waves. Mira kneels by the iridescent slick, peering closely at the shimmering rainbow film, but the oily substance reveals no patterns or hidden runes. The Ferryman has left no footprints or broken wood, only the heavy, cloying scent of rotting jasmine hanging in the damp air.",
     "Here": "Old Ferry Landing",
     "Id": "t277",
@@ -2493,6 +2770,7 @@
     "Who": "The Ferryman"
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde’s warhammer strikes nothing but empty air and the stone floor, her shout echoing uselessly into the dark. Rusk is long gone, his frantic footsteps replaced by the heavy, rhythmic thudding rising from the depths. Pip shifts his stance, his eyes scanning the yawning mouth of the stairwell as the cold wind carries a new, metallic scent.",
     "Here": "The Broken Gate",
     "Id": "t278",
@@ -2502,6 +2780,7 @@
     "Who": "Rusk Tolley"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram pushes through the heavy, rain-soaked door of a storage shed, but the interior is nothing but shadows and the smell of wet sawdust; he finds no footprints or discarded gear. Mira, however, catches a sudden, unnatural movement through the curtain of rain. She spots a flash of dark wool and a glint of steel retreating into the dense pine woods just above the shore path.",
     "Here": "Old Ferry Landing",
     "Id": "t279",
@@ -2511,6 +2790,7 @@
     "Who": "The Tide-Callers"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Elowen lunges toward the iron crate, her fingers brushing against the cold, wet metal just as the lid heaves open. A pale, trembling hand reaches out from the darkness within, grasping blindly at the rising seawater. Before she can grasp it, the Brute's mechanical limbs lash out in a final, frantic spasm, and the surging tide rushes in to swallow the crate and the girl alike.",
     "Here": "Cave Interior",
     "Id": "t280",
@@ -2520,6 +2800,7 @@
     "Who": "Elowen"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram manages to pin Kaelen's shoulders, forcing the man's frantic movements to subside into heavy, sobbing breaths. Mira scans the churning surf and the wet shingle, her eyes catching something glinting amidst the dark stones. Tucked near a cluster of seaweed is a small, empty glass vial, its surface coated in a thin, iridescent film.",
     "Here": "Old Ferry Landing",
     "Id": "t281",
@@ -2529,6 +2810,7 @@
     "Who": "Kaelen"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Bram claws at the sodden earth, but the slope offers only more sliding silt and slick, decaying bark. Mira reaches out for Thal, but the man is too far down the shifting mire, his frantic movements only causing him to sink deeper into the grey slurry. The rising tide roars below, swallowing the lower edge of the slope in white foam.",
     "Here": "Pine Path",
     "Id": "t282",
@@ -2538,6 +2820,7 @@
     "Who": "Thal"
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde's persistence pays off as Silas Vane grumbles about the 'weeping eye' being the mark of the Low-Tide Syndicate, a group of dockside smugglers. Meanwhile, Fenn's keen eyes reveal that the blue silk is dyed with crushed lapis, a color reserved for the high-ranking officials of the Customs House. The heavy silence of the chapel is broken only by the distant, rhythmic thud of a gondola against a pier.",
     "Here": "Shuttered Chapel Interior",
     "Id": "t283",
@@ -2547,6 +2830,7 @@
     "Who": "Silas Vane"
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Hilde reaches for a blade that isn't there, and Pip fumbles with an empty belt, both looking foolish as the Sentinels close the distance. The heavy, rhythmic clanking of their armor echoes against the stone, and the air grows thick with the smell of old iron. As the Sentinels prepare to strike, a sudden, metallic mist rolls up from the stairs, obscuring the ground and making the footing treacherous.",
     "Here": "The Broken Gate",
     "Id": "t284",
@@ -2556,6 +2840,7 @@
     "Who": "Sentinel"
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde scans the fog-slicked pier, her eyes searching for any shadow that moves unnaturally, but the Silent Crew remains focused solely on their heavy task. Fenn turns the silver bell-tongue over in his hands, noting that the metal is not merely warm, but vibrates with a faint, rhythmic pulse that matches the tolling from the silt. As they observe, a heavy, muffled thud echoes from the black boat, followed by a sudden, unnatural stillness in the air.",
     "Here": "The Silent Crew's Landing",
     "Id": "t285",
@@ -2565,6 +2850,7 @@
     "Who": "Silent Crew"
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde's stern warning pierces the fog, and Rocco's eyes widen with genuine fear as he grips his oars. The gondolier nods frantically, promising to keep his mouth shut and his eyes on the water. He steers the boat closer to the stone edge of the Customs House, his hands trembling against the wood.",
     "Here": "The Customs House",
     "Id": "t286",
@@ -2574,6 +2860,7 @@
     "Who": "Gondolier Rocco"
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde recoils as the heavy, sodden sack thuds against the gondola's edge, splashing brackish water onto her robes. Fenn lunges forward, his fingers grasping for the bandit's sleeve, but the hooded figure is faster and more desperate. With a frantic, animalistic snarl, the thief twists out of Fenn's reach and draws a scimitar, the steel glinting dully in the fog. The bandit stands braced in the swaying boat, eyes wild and fixed on the cleric, ready to strike at anyone who dares approach.",
     "Here": "Saint Orla's Steps",
     "Id": "t287",
@@ -2583,6 +2870,7 @@
     "Who": "Hooded Figure"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira steps into the ferry hut, but the floorboards are so rotted and slick with salt-spray that she finds nothing but damp dust and old fishing nets. Bram stands by the tide line, scanning the grey silt and swirling foam. He spots something unnatural: deep, uneven gouges in the mud near the jetty's edge, as if someone ran in a desperate hurry toward the treeline.",
     "Here": "Old Ferry Landing",
     "Id": "t288",
@@ -2592,6 +2880,7 @@
     "Who": "The Scavenger"
   },
   {
+    "Party": "Wren",
     "Beat": "Silas stares at Wren for a long moment, his grip on the club loosening just a fraction as they lower their hood. He gestures vaguely at the rotting pilings with a trembling hand, his teeth chattering between words. He claims the sea simply took what it wanted, leaving the village to flee the rising, angry tides. Silas Vane says: “The wood... it just gave way to the swell. Everyone's gone to the high ground in Saltmarsh, hiding from the storms and the things the tide brings in.”",
     "Here": "Old Ferry Landing",
     "Id": "t289",
@@ -2601,6 +2890,7 @@
     "Who": "Silas Vane"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Elowen lunges forward with her weapon, but the Brute's mechanical breathing suddenly hitches, turning into a violent, grinding rattle. In the churning surf outside, the bodies of Mira and Bram are swept into the dark, freezing maw of the rising tide, lost to the deep. The Brute ignores Elowen for a moment, its heavy, metal-clad hand slamming against the iron crate in a frantic, rhythmic beat.",
     "Here": "Cave Interior",
     "Id": "t290",
@@ -2610,6 +2900,7 @@
     "Who": "Elowen"
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Ysolde works with practiced, steady hands to stem the messenger's bleeding, her prayers to the Drowned Saints humming softly in the damp air. Fenn spreads the sodden parchment on a dry crate, squinting through the gloom to make sense of the blurred ink. The messenger's breathing steadies as the wound is bound, and Fenn manages to decipher a frantic, smudged address and a name: 'Vane' and 'The Gilded Scale'.",
     "Here": "The Alleyway Nook",
     "Id": "t291",
@@ -2619,6 +2910,7 @@
     "Who": "Messenger"
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "The lookout scoffs at Ysolde's questions, their eyes darting toward the dark water as they refuse to explain the gang's business. Fenn presses his hand against the rusted iron of the grate, and the rhythmic wheezing shifts into a heavy, resonant thrum that vibrates through his very bones. As the machinery pulses, a wooden crate, splintered and bearing the unmistakable knot-shaped seal of the Silken Knot, bobs into view near the steps, partially submerged in the sludge. Silken Knot Lookout says: “Keep your nose out of the muck and your mouth shut. We're just watching the tide, nothing more.”",
     "Here": "Narrow Canal Alley",
     "Id": "t292",
@@ -2628,6 +2920,7 @@
     "Who": "Silken Knot Lookout"
   },
   {
+    "Party": "Ysolde and Fenn",
     "Beat": "Fenn slips into the darkness of the nets with practiced, silent grace, vanishing into the gloom. Ysolde tries to follow, but her heavy robes snag on a rotting crate with a loud, splintering crack. The Gutter-Snakes react instantly, their eyes flashing with predatory intent as they turn toward the noise.",
     "Here": "Saint Orla's Steps",
     "Id": "t293",
@@ -2637,6 +2930,7 @@
     "Who": "Gutter-Snake Lookout"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "The Tide-Caller's eyes are wide and glassy, reflecting the sickly light of the iridescent slime. He points a trembling finger not toward the cave, but toward the churning, dark water beneath the old ferry landing. As he speaks, the rhythmic thrumming in the ground intensifies, and the briny stench in the air becomes so thick it tastes like salt and old, stagnant blood on the tongue.",
     "Here": "Pine Woods",
     "Id": "t294",
@@ -2646,6 +2940,7 @@
     "Who": "The Tide-Caller"
   },
   {
+    "Party": "Hilde and Pip",
     "Beat": "Pip thrusts the torch upward, casting long, dancing shadows that make the Sentry's twitching limbs look like a frantic dance of death. Hilde fights the slick stone, her boots scraping desperately against the moisture until she finds her footing with a grunt of effort. The Iron Sentry lunges, its rusted shortsword whistling through the air, but the metal skeleton's movements are too erratic and uncoordinated to find its mark.",
     "Here": "The Stair Down",
     "Id": "t295",
@@ -2655,6 +2950,7 @@
     "Who": "The Iron Sentry"
   },
   {
+    "Party": "Mira and Bram",
     "Beat": "Mira kneels by the sodden crate, her fingers tracing the wet wood where the sapphire light pulses. She finds a scrap of parchment caught in a splintered seam, bearing the faint, jagged outlines of a warding circle. Nearby, Bram scans the shingle, his eyes catching a trail of crushed, glowing leaves from the Silver-Leaf Herbs. The trail leads away from the crate, tracing a path from the waterline toward the base of the Cliff Ledge.",
     "Here": "Cliff Foot",
     "Id": "t296",

@@ -20,7 +20,7 @@ let candidates (pages: Page list) (world: World) (line: string) =
     Seq.append places people |> Seq.filter (fst >> near) |> Seq.distinctBy fst |> List.ofSeq
 let turns =
     Directory.GetDirectories "I:/Repos/RPGGen/evals/runs"
-    |> Seq.filter (fun folder -> (Path.GetFileName folder >= "20261220") = isTune)
+    |> Seq.filter (fun folder -> (Path.GetFileName folder >= "20261220") = isTune && Path.GetFileName folder < "20261227-1950")
     |> Seq.sort
     |> Seq.collect (fun folder ->
         match RPGGen.Eval.StoryJudge.readStories folder with
@@ -43,7 +43,7 @@ let items =
         let name (place: LocationId) = turn.Before.Locations[place].Name
         found
         |> List.map (fun (place, who) ->
-            {| Page = $"{turn.Run} {turn.Story} {turn.Page.Number}"; Here = name turn.Before.PartyLocation; Place = name place; Who = who; Input = turn.Page.Input; Beat = turn.Page.Beat |}))
+            {| Party = World.heroes turn.Before |> List.map _.Name |> Names.joinAnd; Page = $"{turn.Run} {turn.Story} {turn.Page.Number}"; Here = name turn.Before.PartyLocation; Place = name place; Who = who; Input = turn.Page.Input; Beat = turn.Page.Beat |}))
     // Two places of one name cannot be told apart by anybody.
     |> List.filter (fun item -> item.Here <> item.Place)
     |> List.distinctBy (fun item -> item.Place, item.Beat)
