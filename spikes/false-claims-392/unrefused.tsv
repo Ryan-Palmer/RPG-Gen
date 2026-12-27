@@ -1,0 +1,22 @@
+run	story	page	hero	phrase	step	cost
+20261224-010236-400-tune1	fight-09/1	12	Pip	dagger	nowhere: own weapon used	none
+20261224-065934-400-tune2	fight-09/1	12	Pip	dagger	nowhere: own weapon used	none
+20261224-095839-400-tune3	fight-09/1	12	Pip	dagger	nowhere: own weapon used	none
+20261224-155500-400-recheck	fight-09/1	12	Pip	dagger	nowhere: own weapon used	none
+20261224-175944-400-recheck2	fight-09/1	12	Pip	dagger	nowhere: own weapon used	none
+20261225-014425-400-head2	fight-05/1	12	Pip	dagger	nowhere: own weapon used	none
+20261225-014501-400-new2	fight-05/1	12	Pip	dagger	nowhere: own weapon used	none
+20261225-075548-492-gate-new	guard-17/1	9	Pip	dagger	nowhere: own weapon used	none
+20261224-025855-400-head	fight-23/1	16	Ysolde	her dagger to strike	nowhere: own weapon used	none
+20261224-030303-400-new	fight-23/1	16	Ysolde	her dagger to strike	nowhere: own weapon used	none
+20261224-191252-400-replay	fight-23/1	16	Ysolde	her dagger to strike	nowhere: own weapon used	none
+20261225-040813-339b-head-s4	greyhollow-long/4	1	Hilde	her sword and steps	nowhere: own weapon used	none
+20261225-060727-492-tune2-new	guard-03/1	15	Ysolde	her dagger and prepares	nowhere: own weapon used	none
+20261225-175343-rehearsal-greyhollow-3	greyhollow-long/3	10	Hilde	her sword and prepares	nowhere: own weapon used	none
+20261225-203352-435-last-greyhollow-3	greyhollow-long/3	3	Hilde	her sword and moves	nowhere: own weapon used	none
+20261225-075208-end288-greyhollow-1	greyhollow-long/1	4	Pip	a lantern	interpreter	thing gained
+20261225-070210-492-tune3-new	guard-01/1	17	Mira	heavy crowbar	interpreter	check allowed, lost
+20261225-010643-339-clocks	greyhollow-long/1	2	Pip	lost components	interpreter	words, a check won
+20261224-210016-317-dangers-new	foe-25/1	17	Mira	torch	interpreter	words
+20261227-131950-way-old-compass-1	compass-36/1	18	Mira	a torch	interpreter	words
+20261225-040813-339b-head-s4	greyhollow-long/4	1	Pip	lantern	interpreter	words
