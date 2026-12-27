@@ -15,6 +15,8 @@ ls -d "$runs"/*-"$label"-* >/dev/null 2>&1 && { echo "runs with the label $label
 cd "$build"
 # The stories and the players must be those of 25 December.
 git diff --quiet af8092658 HEAD -- evals/scenarios/rehearsal-bell evals/scenarios/rehearsal-greyhollow evals/scenarios/rehearsal-compass || { echo "the frozen sets have changed"; exit 2; }
+# The players' words were compared by hand up to 5d850e9f2: the curious and the cooperative one are those of 25 December.
+git diff --quiet 5d850e9f2 HEAD -- src/RPGGen.Eval/EvalPrompts.fs || { git diff 5d850e9f2 HEAD -- src/RPGGen.Eval/EvalPrompts.fs; echo "the players' prompts have changed: compare the curious and the cooperative one by hand"; exit 2; }
 # This script's own helpers, whatever the build has: its DLLs read its pages.
 mkdir -p .run; rm -rf spikes/rehearsal; cp -r "$root/spikes/rehearsal" spikes/rehearsal
 dotnet build src/RPGGen.Eval 2>&1 | tail -3
@@ -26,13 +28,21 @@ for first in $firsts; do for world in bell greyhollow compass; do
 done; done
 old=rehearsal-bell,rehearsal-greyhollow,rehearsal-compass,rehearsal-bell-3,rehearsal-greyhollow-3,rehearsal-compass-3
 folders() { for name in ${1//,/ }; do ls -d "$runs"/*-"$name"; done; }
-# The old stories must still be readable by this build, before any GPU minute is spent.
+# Every script must run on this build and read the old stories, before any GPU minute is spent: play.sh pipes them through grep.
+one=$(folders rehearsal-bell)
+for script in alarm stuck; do dotnet fsi "spikes/rehearsal/$script.fsx" "$one" > ".run/$script.txt" 2>&1 || { tail -20 ".run/$script.txt"; echo "$script.fsx does not run on this build"; exit 1; }; done
+grep -q "24 turn pages" .run/alarm.txt && grep -q places .run/stuck.txt || { echo "the checks read nothing"; exit 1; }
+rm -rf .run/try; dotnet fsi spikes/rehearsal/sheets.fsx "$runs" .run/try 1 435-last-bell-1,435-last-greyhollow-1,435-last-compass-1 "$old" ABC > .run/sheets.txt 2>&1 || { tail -20 .run/sheets.txt; echo "sheets.fsx does not run on this build"; exit 1; }
 dotnet fsi spikes/rehearsal/acts.fsx $(folders "$old") > .run/acts-old.txt || { cat .run/acts-old.txt; echo "this build cannot read the old stories"; exit 1; }
 echo "READY $(git rev-parse --short HEAD), $size stories, old: $(tail -1 .run/acts-old.txt)"
 [ -n "${CHECK:-}" ] && exit 0
+# The old twelve were played in eval mode. The switch (dev.ps1 mode eval) is the coordinator's, not this script's.
+lms ps | grep gemma-4-26b | grep -q 24576 || { lms ps; echo "Gemma is not in eval mode: nothing played"; exit 3; }
 for first in $firsts; do bash spikes/rehearsal/play.sh "$label" .run/eval-new "$first"; done
+for folder in $(folders "${fresh#,}"); do grep -qE '"Mode": *"eval"' "$folder/settings.json" || { echo "$folder was not played in eval mode"; exit 1; }; done
+draw=${DRAW:-$RANDOM}
 echo "== acts, new"; dotnet fsi spikes/rehearsal/acts.fsx $(folders "${fresh#,}")
 echo "== acts, old"; cat .run/acts-old.txt
 echo "== the readers' files, three readers a story"
-dotnet fsi spikes/rehearsal/sheets.fsx "$runs" "$reading" "${DRAW:-$RANDOM}" "${fresh#,}" "$old" ABC
-echo "DRAWN $reading: commit its stories, key.json and batches.json before a reader starts"
+dotnet fsi spikes/rehearsal/sheets.fsx "$runs" "$reading" "$draw" "${fresh#,}" "$old" ABC
+echo "DRAWN $reading, draw number $draw: commit its stories, key.json and batches.json before a reader starts"
