@@ -198,7 +198,7 @@ let private plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
             Task.FromResult(
                 Ok(
                     { Secrets = []
-                      Clocks = []
+                      Aims = []
                       Scene = { Question = "scene?"; Endings = [] } }
                     : Plot.Plan
                 )
