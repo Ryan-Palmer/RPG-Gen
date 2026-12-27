@@ -911,7 +911,7 @@ let private refuseExtras (plan: Plan) (combatant: Combatant) (state: State) =
                     let reason =
                         match order.Kind with
                         | Impossible why when plan.Leaving.IsOk || Leaving.tellsWhoStayed why -> why
-                        | _ -> "one action per round"
+                        | _ -> OneAction
 
                     bonusSeen, true, (if actionSeen then spare @ [ order, reason ] else spare))
             (false, false, [])
