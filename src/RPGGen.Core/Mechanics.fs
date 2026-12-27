@@ -746,6 +746,15 @@ let settleTrivial (world: World) (action: PlannedAction) =
             Kind = NoRoll $"very easy, no roll needed ({reason})" }
     | _ -> action
 
+/// Nobody is their own opponent (#542, docs/design/self-roll.md): with nobody in the state to name, the Interpreter names the
+/// hero. The same check at Medium, with no opponent.
+let notAgainstSelf (action: PlannedAction) =
+    match action.Kind with
+    | Contest(kind, opponent, _) when opponent = action.Actor ->
+        { action with
+            Kind = Check(action.Intent, kind, Medium, Normal, None) }
+    | _ -> action
+
 /// The DC bias by the story's difficulty (#154, `StoryDifficulty.biasDc`) on a check the Interpreter chose. The
 /// Engine applies it last, after `settleTrivial` and the roll and rest checks, so a Gentle Easy check is a rolled
 /// DC 5, not a success with no roll, and no model request differs by difficulty. Not the stabilising Medicine check
