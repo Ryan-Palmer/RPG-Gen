@@ -297,3 +297,15 @@ person saying the way, the note's new sentence.
 - The merge also makes an event wait on a page where a job is told, handed in or refused, or somebody is won over.
 - The placement question stays: code can only tell the way to an event with a place, and 11 of 24 act-1 events had none
   in the plan (`event-place.md`).
+
+## A review's mends (27 December, after the yes; no story has played them)
+
+- A person says the way only if they were the one asked and every roll against them was won; else it is seen.
+- A person's reply may name the place that code's way names, though no page has named it yet.
+- Ways are told in every act, not only act 1, and to the turning point once no smaller event waits. Acts 2 and 3 get no
+  placement question, so only an event whose plan already names a place waits there.
+- Of the events at one place, the first that awaits nobody is given.
+- A place whose name gives away a person or creature that nobody has met ("Oriel's Cellar") is not told as a way.
+- The DM screen without spoilers leaves out the lines for an act's end and beginning.
+
+Replayed over 10 saved stories that reached act 2, with a won look on every page and no model: no invariant fault.
