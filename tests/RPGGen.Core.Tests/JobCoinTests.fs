@@ -6,11 +6,11 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Core.Tests.Fixture
 
-let private miraId, bramId = CharacterId "mira", CharacterId "bram"
-let private wend, orla, pell = CharacterId "wend", CharacterId "orla", CharacterId "pell"
-let private first, second, main = QuestId "the-stamp", QuestId "the-key", QuestId "the-compass"
+let internal miraId, bramId = CharacterId "mira", CharacterId "bram"
+let internal wend, orla, pell = CharacterId "wend", CharacterId "orla", CharacterId "pell"
+let internal first, second, main = QuestId "the-stamp", QuestId "the-key", QuestId "the-compass"
 
-let private someone who name look =
+let internal someone who name look =
     { world.Characters[miraId] with
         Id = who
         Name = name
@@ -20,7 +20,7 @@ let private someone who name look =
         Description = look
         Attitude = Indifferent }
 
-let private hook key who pay quest : Hook =
+let internal hook key who pay quest : Hook =
     { Key = HookKey key
       Title = key
       Goal = $"Do what {Id.character who} asks."
@@ -44,14 +44,14 @@ let private hook key who pay quest : Hook =
               Shown = ""
               InView = false } }
 
-let private shield: Item =
+let internal shield: Item =
     { (world.Items.Values |> Seq.head) with
         Id = ItemId "shield"
         Name = "Shield"
         Kind = Armor "shield"
         Holder = HeldBy miraId }
 
-let private started quest : Event =
+let internal started quest : Event =
     QuestStarted
         { Id = quest
           Title = Id.quest quest
@@ -60,7 +60,7 @@ let private started quest : Event =
           Status = Active }
 
 /// Page 1 of a story in which these jobs were taken there.
-let private town (hooks: Hook list) : Page =
+let internal town (hooks: Hook list) : Page =
     { ArcTests.blank with
         Number = 1
         Events =
@@ -79,15 +79,15 @@ let private town (hooks: Hook list) : Page =
                    | Some(quest, number) -> [ started quest; HookTaken(hook.Key, quest, number) ]
                    | None -> [])) }
 
-let private jobOf key who pay quest = hook key who pay (Some quest)
-let private both pay = town [ jobOf "h1" wend Small first; jobOf "h2" orla pay second ]
-let private sumOf pay = SideQuests.gold (Evolve.ofPages [ both pay ]) pay
-let private gold amount = ChangeGold(miraId, amount)
-let private shares sum = [ gold (sum - sum / 2); ChangeGold(bramId, sum / 2) ]
-let private ending quest = CompleteQuest(quest, "done")
-let private sold = TransferItem(shield.Id, Destination "wend")
+let internal jobOf key who pay quest = hook key who pay (Some quest)
+let internal both pay = town [ jobOf "h1" wend Small first; jobOf "h2" orla pay second ]
+let internal sumOf pay = SideQuests.gold (Evolve.ofPages [ both pay ]) pay
+let internal gold amount = ChangeGold(miraId, amount)
+let internal shares sum = [ gold (sum - sum / 2); ChangeGold(bramId, sum / 2) ]
+let internal ending quest = CompleteQuest(quest, "done")
+let internal sold = TransferItem(shield.Id, Destination "wend")
 
-let private context pages said : Decide.Context =
+let internal context pages said : Decide.Context =
     { Rng = Rng.seeded 7UL
       AttackedThisPage = Set.empty
       Denials =
@@ -100,9 +100,9 @@ let private context pages said : Decide.Context =
       Budget = Decide.Budget.Unchecked }
 
 /// The answer as play takes it: code pays the jobs it ends, then the rules judge it. The next page, and what they refused.
-let private play pages said ops =
+let internal play pages said ops =
     let world = Evolve.ofPages pages
-    let settled = JobPaid.settle world (JobPayment.terms pages) Set.empty said ops
+    let settled = JobPaid.settle world (JobPayment.terms pages) Set.empty said false ops
     let _, events, rejected = Decide.applyOps (context pages said) world settled.Ops
 
     { ArcTests.blank with
@@ -112,13 +112,13 @@ let private play pages said ops =
         Events = events },
     rejected
 
-let private coin (page: Page) =
+let internal coin (page: Page) =
     Evolve.pageEvents page
     |> List.sumBy (function
         | GoldChanged(who, gold) when who = miraId || who = bramId -> gold
         | _ -> 0)
 
-let private owed pages =
+let internal owed pages =
     JobPayment.after pages
     |> List.sumBy (function
         | PromiseMade promise -> promise.Amount
@@ -228,6 +228,22 @@ let tests =
               let early, _ = play [ start ] "Wend, will you buy this shield?" [ sold; gold 9 ]
               Expect.equal (coin early) 9 "a sale"
               Expect.equal (JobPayment.terms [ start; early ]).Head.Given 0 "not the job's"
+          }
+
+          test "a part of the pay counts once, where the page says whose it is" {
+              let start = both Small
+
+              let given beat =
+                  let part =
+                      { ArcTests.blank with
+                          Number = 2
+                          Beat = beat
+                          Events = [ GoldChanged(miraId, 2) ] }
+
+                  JobPayment.terms [ start; part ] |> List.map _.Given
+
+              Expect.equal (given "Wend counts out a part.") [ 2; 0 ] "Wend's"
+              Expect.equal (given "Wend counts out a part, and Orla looks on.") [ 0; 0 ] "nobody can tell"
           }
 
           test "a main quest's reward stands beside a job, ended or open" {

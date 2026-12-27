@@ -113,7 +113,7 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
                     accepted
                     after
                 |> JobCoin.ofJob sum 0
-                |> List.map fst
+                |> List.map _.At
 
             let isHere (world: World) = World.present world |> List.exists (fun person -> person.Id = job.Asker)
 

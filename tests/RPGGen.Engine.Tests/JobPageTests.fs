@@ -1319,7 +1319,7 @@ let tests =
               let givenSaid events = (JobPayment.terms [ taken true; said events ]).Head.Given
               Expect.equal (givenSaid [ part ]) 3 "coin alone"
               Expect.equal (givenSaid [ toWend "stamp"; part ]) 3 "the job's own thing is no sale"
-              Expect.equal (givenSaid [ toWend "mira-rope"; part ]) 2 "a rope is a gold piece"
+              Expect.equal (givenSaid [ toWend "mira-rope"; part ]) 1 "a rope costs a gold piece, and may sell for two"
               Expect.equal (givenSaid [ toWend "mira-rope"; GoldChanged(miraId, 1) ]) 0 "its price"
               Expect.equal (given [ part ]) 0 "where the page does not speak of Wend"
           }
@@ -1405,7 +1405,7 @@ let tests =
               Expect.equal (refusedOf given [ gold (sum - part) ]) [ gold (sum - part) ] "the rest too early"
 
               let settle pages refused ops =
-                  JobPaid.settle (Evolve.ofPages pages) (JobPayment.terms pages) refused "" ops
+                  JobPaid.settle (Evolve.ofPages pages) (JobPayment.terms pages) refused "" false ops
 
               let coin (settled: JobPaid.Settled) =
                   settled.Ops
@@ -1461,7 +1461,7 @@ let tests =
               Expect.isEmpty (refusedAs onOffer [ gold part ]) "a part"
               Expect.isEmpty (refusedAs { onOffer with Hooks = [] } [ gold sum ]) "coin where no job is on offer"
 
-              let agreed = JobPaid.settle onOffer [] Set.empty "" [ PromiseReward(wend, sum, None, "the job") ]
+              let agreed = JobPaid.settle onOffer [] Set.empty "" false [ PromiseReward(wend, sum, None, "the job") ]
               Expect.isEmpty agreed.Ops "nor on the page that takes it"
 
               let owing = (JobPayment.after (given @ [ page 5 [ QuestEnded(quest, Completed "done") ] ])).Head

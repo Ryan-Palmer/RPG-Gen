@@ -31,12 +31,18 @@ let onOffer (world: World) : (CharacterId * int) list =
 let private isTold (page: Page) (person: Character) =
     not (Set.isEmpty (Set.intersect (Objects.words person.Name) (Objects.words page.Beat)))
 
-/// What `who` gave of the job's pay on this page, where they were there and spoken of.
+/// What `who` gave of the job's pay on this page, where they were there and spoken of. Where the page speaks of two who asked
+/// for a job, nobody can tell whose coin it is, and it counts for neither.
 let private givenOn (who: CharacterId) (quest: QuestId) (sum: int) (older: Set<PromiseId>) (page: Page) (after: World) =
-    if World.present after |> List.exists (fun person -> person.Id = who && isTold page person) then
-        JobCoin.ofPage quest who older page after |> JobCoin.given sum
-    else
-        0
+    let told =
+        World.present after
+        |> List.filter (fun person ->
+            isTold page person
+            && after.Hooks
+               |> List.exists (fun hook -> hook.Holder = ContactPerson person.Id && World.isOpenJob after hook))
+        |> List.map _.Id
+
+    if told = [ who ] then JobCoin.ofPage quest who older page after |> JobCoin.given sum else 0
 
 let private termsOf (steps: (Page * World) list) (hook: Hook) : Terms option =
     match hook.Holder, hook.Taken with
@@ -111,29 +117,32 @@ let private settledInWords (pages: Page list) (world: World) (who: CharacterId) 
             | PromiseKept id -> theirs |> List.exists (fun promise -> promise.Id = id)
             | _ -> false)
 
-    let paidLoose =
+    // As `JobPaid` judged it: they were there before the page, or the page took the party to them, and they could act.
+    let paidInFront =
         pages
         |> List.indexed
         |> List.exists (fun (index, page) ->
-            let ends =
-                page.Events
-                |> List.exists (function
-                    | QuestEnded(ended, _) -> ended = quest
-                    | _ -> false)
+            page.Events
+            |> List.exists (function
+                | QuestEnded(ended, _) -> ended = quest
+                | _ -> false)
+            && (let before = Evolve.ofPages (List.truncate index pages)
 
-            ends
-            && (let after = Evolve.ofPages (List.truncate (index + 1) pages)
+                let isMet (person: Character) =
+                    World.present before |> List.exists (fun other -> other.Id = who)
+                    || page.Events
+                       |> List.exists (function
+                           | PartyMoved(toward, _) -> toward = person.Location
+                           | _ -> false)
 
-                let coin =
-                    page.Events
-                    |> List.sumBy (function
-                        | GoldChanged(who, gold) when List.contains who after.Party -> gold
-                        | _ -> 0)
+                not (List.contains who before.Party)
+                && World.tryCharacter who before |> Option.exists (fun person -> Sheet.canAct person && isMet person)
+                && page.Events
+                   |> List.exists (function
+                       | GoldChanged(member', gold) -> gold > 0 && List.contains member' before.Party
+                       | _ -> false)))
 
-                coin > 0
-                && World.present after |> List.exists (fun person -> person.Id = who && Sheet.canAct person)))
-
-    theirs |> List.exists _.Open || paidSince || paidLoose
+    theirs |> List.exists _.Open || paidSince || paidInFront
 
 /// The promises of pay that the jobs call for after the last of `pages`. Read from the whole story, so one that a lost step
 /// left out is made after the next page. Somebody in the party owes it once they have left.

@@ -1533,9 +1533,23 @@ let rec private settled
           fun () -> onPage (fun denials -> refuse (Gifts.unearned denials accepted (applied.Rejected |> List.map _.Op)))
           if not down then
               fun () ->
-                  onPage (fun _ ->
-                      TreasureCoin.again (idle |> List.map _.Op) accepted applied.World
-                      |> repeats "the same money as a treasure in this answer")
+                  onPage (fun denials ->
+                      // Where a job ends, code wrote the coin of its pay (`JobPaid`), and a stone found there is another thing.
+                      let isJobPaid =
+                          denials.Jobs
+                          |> List.exists (fun job ->
+                              job.Sum > 0
+                              && accepted
+                                 |> List.exists (fun (_, op, _) ->
+                                     match op with
+                                     | CompleteQuest(quest, _) -> quest = job.Quest
+                                     | _ -> false))
+
+                      if isJobPaid then
+                          []
+                      else
+                          TreasureCoin.again (idle |> List.map _.Op) accepted applied.World
+                          |> repeats "the same money as a treasure in this answer")
 
               fun () ->
                   onPage (fun denials ->

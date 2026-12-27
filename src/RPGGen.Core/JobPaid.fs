@@ -16,21 +16,13 @@ let private canPay (world: World) (ops: Op list) (who: CharacterId) =
     && JobEnd.isMet world ops who
     && World.tryCharacter who world |> Option.exists Sheet.canAct
 
-/// One op of the pay that the answer wrote itself: the gains that `JobCoin` gives to the jobs, the same sums taken from the
-/// asker's purse, and a cost that takes away just what a hero is given.
-let private isWritten
-    (world: World)
-    (askers: CharacterId list)
-    (pay: (int * int64) list)
-    (isAll: bool)
-    (index: int, op: Op)
-    =
+/// One op of the pay that the answer wrote itself (`payments`), or the same sum taken from the purse of one of `askers`.
+let private isWritten (askers: CharacterId list) (payments: JobCoin.Gain list list) (index: int, op: Op) =
+    let sums = List.concat payments :: payments |> List.map JobCoin.total
+
     match op with
-    | _ when pay |> List.exists (fst >> (=) index) -> true
-    | ChangeGold(who, gold) when gold < 0 && List.contains who world.Party ->
-        pay |> List.exists (snd >> (=) -(int64 gold))
-    | ChangeGold(who, gold) when List.contains who askers ->
-        isAll || gold < 0 && -(int64 gold) = (pay |> List.sumBy snd)
+    | _ when payments |> List.exists (List.exists (fun gain -> gain.At = index)) -> true
+    | ChangeGold(who, gold) -> gold < 0 && List.contains who askers && List.contains -(int64 gold) sums
     | _ -> false
 
 /// The answer with the pay of the jobs it ends written by code. `terms`: of the jobs open before the page; `refused`: those
@@ -41,6 +33,7 @@ let settle
     (terms: JobPayment.Terms list)
     (refused: Set<QuestId>)
     (said: string)
+    (byHand: bool)
     (ops: Op list)
     : Settled =
     // The pay is owed by the job itself, on offer or open, so no words of its asker promise coin again.
@@ -55,58 +48,38 @@ let settle
             | PromiseReward(who, _, None, _) -> not (List.contains (ContactPerson who) askers)
             | _ -> true)
 
-    // A job with no pay is no part of this: a coin of thanks is the asker's own, as any gift.
+    // A job with no pay is no part of this: a coin of thanks is the asker's own, as any gift. Nor is one whose asker is dead:
+    // nobody is left to owe it, so who pays now is somebody else.
     let ended =
         terms
         |> List.filter (fun terms ->
             terms.Sum > 0
+            && World.tryCharacter terms.Asker world |> Option.exists (fun person -> person.Life <> Dead)
             && not (refused.Contains terms.Quest)
             && ops |> List.exists (Completion.completes >> Option.exists (fst >> (=) terms.Quest)))
 
-    let payable, away = ended |> List.partition (fun terms -> canPay world ops terms.Asker)
+    // The others are not there to pay it, so code makes their promise after the page.
+    let payable = ended |> List.filter (fun terms -> canPay world ops terms.Asker)
     let accepted = ops |> List.mapi (fun index op -> index, op, world)
 
-    /// The gains that are the pay of these jobs, all of them together or each by its own sum, but none of those `taken`.
-    let payOf (taken: (int * int64) list) (jobs: JobPayment.Terms list) =
-        let moves =
-            JobAnswer.moves
-                (fun _ -> false)
-                (jobs |> List.map _.Quest)
-                (jobs |> List.map _.Asker)
-                (World.present world)
-                said
-                false
-                accepted
-                world
+    let moves =
+        JobAnswer.moves
+            (fun _ -> false)
+            (ended |> List.map _.Quest)
+            (ended |> List.map _.Asker)
+            (World.present world)
+            said
+            byHand
+            accepted
+            world
 
-        let without pay (moves: JobCoin.Moves) =
-            { moves with
-                Gains = moves.Gains |> List.except pay }
+    let written =
+        if not payable.IsEmpty && moves.Sources.IsEmpty then
+            [ moves.Gains ]
+        else
+            JobCoin.atEnd (ended |> List.map (fun terms -> terms.Sum, terms.Given)) moves
 
-        let moves = moves |> without taken
-
-        match JobCoin.atEnd (jobs |> List.sumBy _.Sum) (jobs |> List.sumBy _.Given) moves with
-        | [] ->
-            ([], jobs)
-            ||> List.fold (fun found terms -> found @ JobCoin.atEnd terms.Sum terms.Given (moves |> without found)),
-            false
-        | pay -> pay, moves.Sources.IsEmpty
-
-    let pay, isAll = if payable.IsEmpty then [], false else payOf [] payable
-
-    // Not there to pay it, so code makes their promise after the page.
-    let owed =
-        ([], away)
-        ||> List.fold (fun owed terms ->
-            let found = payOf (pay @ owed) [ terms ] |> fst
-
-            if JobCoin.isWhole world.Party.Length terms.Sum terms.Given (found |> List.sumBy snd) then
-                owed @ found
-            else
-                owed)
-
-    let isPay = isWritten world (payable |> List.map _.Asker) pay isAll
-    let isOwed = isWritten world [] owed false
+    let isPay = isWritten (ended |> List.map _.Asker) written
 
     let shares =
         payable
@@ -116,11 +89,9 @@ let settle
                 (world.Party |> List.map (fun who -> { Member = who; Amount = 0 })))
         |> List.map (fun share -> ChangeGold(share.Member, share.Amount))
 
-    let written = pay |> List.sumBy snd
+    let written = written |> List.sumBy JobCoin.total
 
-    { Ops =
-        (ops |> List.indexed |> List.filter (fun op -> not (isPay op || isOwed op)) |> List.map snd)
-        @ shares
+    { Ops = (ops |> List.indexed |> List.filter (fun op -> not (isPay op)) |> List.map snd) @ shares
       IsChanged =
         written <> 0L
         && written <> (payable |> List.sumBy (fun terms -> int64 (max 0 (terms.Sum - terms.Given)))) }
