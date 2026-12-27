@@ -1,8 +1,32 @@
 # An attack on somebody the player only describes (#478)
 
-**27 Dec: a question is built and worded on a branch, and not in v2; see the next section.** (24 Dec: parked by the coordinator, because 3 lines in 2,832 stories did not pay for a new question.) It follows #477, which trusts the player's own name for somebody.
+**27 Dec: parked for good. The question was built, worded and tried in two places; on the tuning set it struck a friend whom the hero shields, so it does not land. Today's refusal stays.** (24 Dec: parked by the coordinator, because 3 lines in 2,832 stories did not pay for a new question.) It follows #477, which trusts the player's own name for somebody.
 
-## The last try: the question at NOBODY (27 December; the marks, fixed before any line or code)
+## The last try failed on the tuning set (27 December)
+
+Run `20261227-140755-478-nobody-tune`: the 85 tuning lines from the Interpreter on, once, 2 min 55 s of GPU. The marks are in the next section and were fixed first.
+
+| | Mark for the tuning set | Result |
+|---|---|---|
+| Struck by the question, not meant (N1 to N4) | 0 | **2, failed** |
+| N5: struck lines on which the question was put, and its blow lands | 2 in 3, of at least 11 lines | 13 of 16 |
+| N6: failed calls | 0 | 0 |
+
+- **d36:** the hero steps in front of the marsh spirit and breaks a boat hook that pokes at it. The question struck the spirit, the one being shielded.
+- **d15:** "the one in the brown cloak", and two people wear one. The question chose one of them.
+- **Both were near the bar before:** in three earlier runs of the same wording d36 crossed it once and d15 once. So this is not one unlucky answer, and with 0.9 as the bar it would come back.
+- **The place was right.** 16 of 33 struck lines reached the question, against 3 before, and 13 landed. What fails is the certainty: the model can be 0.9 sure, in both orders, of the wrong person.
+- **One line has no result (d63):** the step says it let a blow through, and the score did not find it among the acts, perhaps because another act of the same page was refused. It does not change the verdict.
+- **The blind lines were not run.** `described-blind.json` and `described-nobody.json` (36 lines) are unspent and unread.
+
+**Seen beside it: today's rules already strike a bystander on some of these lines,** with no call of this question. The Interpreter writes the name of somebody listed into its own words, and that is enough:
+
+- 4 of the 6 lines like the gull (a real crab, not the Crab King).
+- 5 of the 9 with two who look alike.
+
+These lines were written to be hard, so this is no rate for play. No ticket has it yet.
+
+## The marks for the question at NOBODY (27 December; fixed before any line or code)
 
 The coordinator's choice: the described question is asked when the attack question says NOBODY, before the question about a thing (#314), **and nowhere else**. Its place after a refusal goes.
 Somebody whose share is 0.9 or more in both orders is struck, with their name added to the act. Otherwise today's way goes on: the question about a thing, then "nobody here is its target".
