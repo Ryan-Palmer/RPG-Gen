@@ -487,6 +487,32 @@ The shape (`Pipeline.turnOrAsk`, the `Questioned` event, the card) is #297's.
 1 to 3 run first; if one fails, nothing else is run. 9 is next. Then one story is played with people joining and leaving, and every such
 page is read by hand. `run dev` is not needed: its scripts never ask, so mark 8 covers it.
 
+### A call to give up (#548, 27 Dec)
+
+"Put the blade down and give up, we will not hurt you" was read as an ask to join (YES 0.97 and 0.99). **In play this costs one
+click, as above:** no page is written, the card asks "Ask Rusk Tolley to join the party?", and Carry on plays the line's own check, a
+Medium Persuasion to make him surrender. The ticket said that the line is played as an offer. That was seen in an eval, where
+`Pipeline.turn` always clicks Ask.
+
+| All saved questions about typed words (`spikes/give-up-548/joins.fsx`; 785 different ones) | NO | In doubt | YES |
+|---|---|---|---|
+| About somebody Hostile | 228 | 0 | 1 (this line) |
+| Indifferent or Friendly | 503 | 9 | 11, of 4 different lines |
+| Attitude not found | 32 | 1 | 0 |
+
+- **Why it says yes:** not known. The NO answer names help, a better price and company for a while. It does not name giving up.
+- **A fight needs no rule:** the question is never asked in one (0 of the 752 whose page can be read), and a foe who yields there is
+  Indifferent afterwards, so a true offer to them is asked about as to anybody.
+- **The rule by code** (no question about somebody still Hostile) mends 1 needless card in 229 and saves 229 questions of about 0.1 s.
+  It also takes away every typed offer to a Hostile person, and code cannot tell a plain one without a list of words. The saved
+  runs cannot price that: they hold no typed offer to a Hostile person at all, so "0 lost" would be 0 of 0.
+- **A new wording** needs a new blind set (this one is spent, and passed exactly at its limits), and section 11 closed the wording after two
+  rewordings. If it is opened again: 12 calls to give up and 12 offers to foes, new and blind, half to Hostile people; at most 1 call read as an
+  ask, at least 10 offers read as one, `invite.json` and `invite-favours.json` as before, and no saved NO turns to YES. About 2 GPU minutes.
+- **Proposed: neither.** The card is the mend that Ryan chose for wrong readings, and the test "the player is asked before Tam is" holds it.
+- **One gap, by reading the code, never seen:** when the person cannot join now (the party is full, or their no still holds) there is no card.
+  A line misread then loses its roll. 0 of the 12 YES pages.
+
 ### Run 2 (22 Dec, play mode, on `080a5979`)
 
 - **Mark 4 passes, 24 of 24** (`20261222-172744-224-pages-people`; 12 won, 12 lost; read by a reader who was not told). No refuser goes
