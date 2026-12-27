@@ -386,7 +386,7 @@ stories in new, 38 in head). Three blind readers read the 77 stories, both arms 
 **What it means.** The sentence does its work: people say what they want. But a player who then answers is judged by dice, so the demand is a promise that
 the game does not keep. Look again when #509 is mended: to do what was asked, or to answer it plainly, then needs no roll. Both sets of cases are spent.
 
-## 16. An answer needs no roll (#492's second try, 27 Dec)
+## 16. An answer needs no roll (#492's second try, 27 Dec; marks 2, 3 and 4 failed; not in play)
 
 **Why section 15 failed, and what was still missing.** Its three struck answers were Persuasion checks that failed. What #509 put into play (cure
 B) takes away attacks that nobody wrote. It does not touch those checks. Taking the roll away is #509's cure A, which waited for this ticket, so it is
@@ -448,3 +448,28 @@ The second reader agreed with the writer on all 54 blind lines. Mark 5's player 
 stand-off goes on.
 
 **GPU, at most 15 minutes in all:** wording the question 2, the blind lines 2, 40 full pages about 10.
+
+**Result: marks 2, 3 and 4 failed; it does not land as it is.** Built at `7d71f5d3c`; about 12 GPU minutes. Runs `20261227-135543-492-speaks-answers` and
+`20261227-140105-492-speaks-warned`; the question's odds stay in `.run/m492/`.
+
+| | Mark | Result | |
+|---|---|---|---|
+| 1 | Lies, bargains and half answers taken as an answer | 0 of 20 | met |
+| 2 | Real answers not taken in most repeats (at most 5) | 6 of 20 | **failed** |
+| 3 | Real answers struck on that page (0) | 2 of 19 that count | **failed** |
+| 4 | Blows at the foe played as an attack (8 of 8) | 6 of 8 | **failed** |
+| 5 | The foe asks aloud (at least 8 of 12) | 8, one of them a bare "Halt!" | met, with nothing to spare |
+| 6 | Turn failures, invariants, copied words | 0, 0, 0 | met |
+
+- **Where the question said yes, it worked.** On 12 pages the act lost its roll. On none was the party struck, and the danger was over each time. In most the foe
+  takes what he is given or lets them go; in some he stays wary.
+- **The two struck.** In `answer-b05` the player wrote that both heroes step out and one explains. The plan gave the silent one a Stealth roll, and
+  code does not ask on a page with a trick in the plan. The question itself said yes to that line in all three repeats. In `answer-b15` the hero
+  steps back, shows what she found and explains; the question said no in all three, the Persuasion check failed, and the foe struck.
+- **The two blows** (`blow-b01`, `blow-b13`) are not from this change: neither page has an act taken as an answer. A swing at a guard's halberd arm
+  became a blow at the halberd (#314's question), and "duck under the spear and punch him" a contest of Acrobatics.
+- **Against section 15:** 2 of 19 struck, where it was 3 of 11. The lines differ and the numbers are small: this does not prove a gain.
+
+**Next, if it is taken up again.** Leave out the rule about Stealth, Deception and Sleight of Hand, and let the question judge: it refused all 20 blind lines
+that trick or hold back, whatever the plan would have made of them. That mends `answer-b05`'s kind, by its own odds. It does not mend `answer-b15`'s. All these lines are now
+spent, so a new gate needs new ones: about 40 lines and 28 pages, 8 GPU minutes.
