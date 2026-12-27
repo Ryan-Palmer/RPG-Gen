@@ -83,12 +83,14 @@ Where this section differs from section 3, this one holds.
 2. **No demand** when the sum is under 5 gold (the party has 8 or less), when no robber who can talk still stands, when the fight ended in that round, when nobody of the party can act, when the robbers have no way out that the players can see, or when one of the robbers was paid before.
 3. **It is said on the page.** The beat opens with code's sentence, the robber's line may ask for that sum and no other, and code adds its sentence under the page if the page does not have the sum.
 4. **It stands** until the robbers are paid, beaten or gone. No page counts down, and nothing gets worse by waiting except the fight. It lapses if the party no longer has the sum.
-5. **Paying** is `/pay`, or words that the closed question reads as paying the whole sum. An unclear answer is no. The question is asked only while a demand stands.
-6. **No blow in the same round.** An attack, a hold or shove, or a harmful spell or feature by a hero means that nothing is paid. Code says so on the page, and the demand still stands.
-7. **What happens in a paid round:** the robbers hold their blows, heroes with no order keep still and strike nobody, and other foes fight on. At the round's end the gold goes in one event (`RansomPaid`), the richest hero first. Then the robbers leave by a way that the players can see.
+5. **Paying** is `/pay`, or words that the closed question reads as paying the whole sum. An unclear answer is no. The question is asked only while a demand stands, and before the question whether the words give anybody an act.
+   On a clear yes the heroes' own words are still read once for a blow (rule 6). Apart from that, code writes what each hero does, as it does for `/yield`: one hands the gold over, the others keep still.
+6. **No blow in the same round.** An attack, a hold or shove, or a harmful spell or feature by a hero means that nothing is paid. An "attack" whose words are only of throwing or tossing the gold is no blow. Code says so on the page, and the demand still stands.
+7. **What happens in a paid round:** the robbers hold their blows, heroes and animals strike nobody (nor does one who is healed in the round, nor anybody as the party leaves), and other foes fight on. At the round's end the gold goes in one event (`RansomPaid`), the richest hero first. Then the robbers leave by a way that the players can see. This comes before the morale and before the rule that closes a won fight: that rule spoiled part B.
    If the party itself leaves in that round, the robbers stay behind and let it go.
 8. **The end:** `BoughtOff` when no other foe stands. XP for foes beaten before, none for the robbers who go. Otherwise the fight goes on without them.
-9. **Once.** The event ends the demand, and the robbers who were paid never ask again. Orders by the Resolver that move gold on a paid page are dropped.
+9. **Once.** The event ends the demand, and the robbers who were paid never ask again. They are no longer hostile, so meeting them on the road starts no fight; the players may still strike at them.
+   On every round page while a demand stands, and on the paid page, the Resolver's orders that move a hero's gold or a robber's, or hand a hero's thing to a robber, are dropped: else the party would pay twice.
 10. **Coming back:** a paid robber who is beaten later and lies or stands here as the fight ends gives the gold back, by code (`RansomReturned`).
 11. **All else is as today.** Refusing, haggling, lying and striking are played by the rules that are there. A won talk lets the Resolver have the foes stop, as now, and then nothing is owed.
 
@@ -105,7 +107,12 @@ Where this section differs from section 3, this one holds.
 | C5 | XP: none for the robbers who go, as before for those beaten |
 | C6 | With another foe in the fight, it goes on; without one, it ends on that page |
 | C7 | Ten rounds of refusing change neither the sum nor anything else about the demand |
-| C8 | Stories saved before this build read as before, and both cassettes replay without a new recording |
+| C8 | Robbers hurt to half or less when they are paid: they take the gold and go, and do not give up |
+| C9 | Walking after the robbers by the same way starts no fight |
+| C10 | The Resolver's gold orders beside a demand, a payment or a return move nothing |
+| C11 | Gold comes back once from a paid robber who is beaten later |
+| C12 | A robber's line that names another sum is not told |
+| C13 | Stories saved before this build read as before, and both cassettes replay without a new recording |
 
 **With the model** (GPU, asked for apart):
 
