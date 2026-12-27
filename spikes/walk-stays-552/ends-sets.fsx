@@ -32,7 +32,9 @@ let gateNear = fresh |> pick 110 (fun turn -> isNear turn && not (moved turn))
 let taken = gateNear |> List.map _.Page.Input |> Set.ofList
 let gateMoved = fresh |> pick 30 (fun turn -> isNear turn && moved turn && not (taken.Contains turn.Page.Input))
 let gatePlain = fresh |> pick 40 (fun turn -> not (nearLines.Contains turn.Page.Input) && not (moved turn))
+/// A list once made is frozen: later runs would change the draw.
 let write (file: string) (groups: (string * Saved.Turn list) list) =
+  if File.Exists $"evals/arrivals/{file}.json" then printfn "%s: there already, left as it is" file else
     let items = [ for kind, found in groups do for turn in found -> {| Kind = kind; Run = turn.Run; Story = turn.Story; Number = turn.Page.Number |} ]
     let items = items |> List.mapi (fun index item -> {| item with Id = $"{file[0]}{index + 1}" |})
     File.WriteAllText($"evals/arrivals/{file}.json", "[\n" + (items |> List.map (fun item -> "  " + JsonSerializer.Serialize item) |> String.concat ",\n") + "\n]\n")
