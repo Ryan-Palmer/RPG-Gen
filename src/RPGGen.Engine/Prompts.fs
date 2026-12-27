@@ -839,7 +839,7 @@ let endsNote (world: World) (ends: LocationId list) =
             |> List.map (fun place -> $"- {Id.location place}: {World.placeName world place}")
             |> String.concat "\n"
 
-        $"\n\nWHERE THE PAGE ENDS:\n- {Id.location world.PartyLocation}: {World.placeName world world.PartyLocation}, where they are now\n{places}\n- {PartyMove.onTheWay}: still going, or near a place and not in it yet, or only some of them have got there\n- {PartyMove.elsewhere}: a place that is not in this list, or a new one\nEndsAt, right after the Beat: where the whole party is when the Beat is over. Read it from the Beat as you wrote it, not from what the player wants. When it is another place than where they are now, the ops hold the move too."
+        $"\n\nWHERE THE PAGE ENDS:\n- {Id.location world.PartyLocation}: {World.placeName world world.PartyLocation}, where they are now\n{places}\n- {PartyMove.onTheWay}: still going, or near a place and not in it yet, or only some of them have got there\n- {PartyMove.elsewhere}: a place that is not in this list, or a new one\nEndsAt, right after the Beat: where the whole party is when the Beat is over. Read it from the Beat as you wrote it, not from what the player wants. If something stopped them or turned them back, they are where they were. When it is another place than where they are now, the ops hold the move too."
 
 let repairUser (original: string) (rejections: Rejection list) =
     let lines =

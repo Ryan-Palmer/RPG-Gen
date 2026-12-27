@@ -142,6 +142,7 @@ Asked for by the coordinator on 27 December, up to 25 GPU minutes. A field in th
 | | Pages, one a line | |
 |---|---|---|
 | Tuning | 45 | 25 where a reader had them there before, 20 where the line names a place near by. Lines of the old sets |
+| Tuning, round 2 | 45 | More lines of the old sets that name a place near by, none of round 1 |
 | Gate, near | 110 | The line names a place near by or somebody there, and the saved page did not move them |
 | Gate, moved | 30 | The same, and the saved page did move them |
 | Gate, plain | 40 | Every other line, no move |
@@ -158,8 +159,10 @@ No gate line is in the tuning or in an old set of this ticket. The runs lie only
 | F2. Gain: the readers have them at a place near by, and the ops held no move | Code moves them there on at least 60% |
 | F3. The storyteller's own moves are not lost | The 30 moved pages: the party moves in the log on no more than 2 fewer than with v2 |
 | F4. Time | Median Resolver call at most 0.2 s over v2 on the same pages |
-| F5. The rest of the answer, on the same pages as v2 (60 near, 30 moved, 40 plain) | Repaired pages, and pages with a refused op: at most 4 more. Ops a page, and people, things and places made: within 15% each, or 3 when that is more. Words of the beat: within 10%. #182's questions: not more |
+| F5. The rest of the answer, on the same pages as v2 (40 near, 30 moved, 30 plain) | Repaired pages, and pages with a refused op: at most 4 more. Ops a page, and people, things and places made: within 15% each, or 3 when that is more. Words of the beat: within 10%. #182's questions: not more |
 
 **Not tested by the main Resolver set:** it has no pages before its scenes, so nothing is near by, the field is never asked, and its requests are the same as v2's. F5 is there for that reason. A new dev run (over an hour) does not fit in 25 minutes.
 
-**The time:** a Resolver call takes about 3 s. Tuning 2 x 45, the gate 180, v2 130: 400 pages, about 22 minutes. If a third tuning round is needed, v2's part shrinks, and I say so.
+**The time:** a page takes 3.9 s (round 1). Tuning 2 x 45, the gate 180, v2 100: 370 pages, about 24 minutes. V2's part was 130 pages in the first draft; I cut it after round 1 and before any other run.
+
+**Tuning round 1** (45 pages, 2.9 minutes). By my own reading, which is not blind: code made 7 moves by the field, 6 right. The wrong one: a gang cuts them off before they get through a gap, and the field has them in the market behind it. Three pages had a move op and a different field; on two of them the party was at the place all the same. No repair on any page. For round 2 one sentence was added: "If something stopped them or turned them back, they are where they were."

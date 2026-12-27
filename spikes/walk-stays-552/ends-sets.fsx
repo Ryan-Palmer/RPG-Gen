@@ -37,5 +37,8 @@ let write (file: string) (groups: (string * Saved.Turn list) list) =
     let items = items |> List.mapi (fun index item -> {| item with Id = $"{file[0]}{index + 1}" |})
     File.WriteAllText($"evals/arrivals/{file}.json", "[\n" + (items |> List.map (fun item -> "  " + JsonSerializer.Serialize item) |> String.concat ",\n") + "\n]\n")
     printfn "%s: %A" file (items |> List.countBy _.Kind)
+let tuned = tuneThere @ tuneNear |> List.map _.Page.Input |> Set.ofList
+let tuneMore = seen |> pick 45 (fun turn -> isNear turn && not (moved turn) && not (tuned.Contains turn.Page.Input))
+write "ends-tune-2" [ "near", tuneMore ]
 write "ends-tune" [ "there", tuneThere; "near", tuneNear ]
 write "ends-gate" [ "near", gateNear; "moved", gateMoved; "plain", gatePlain ]
