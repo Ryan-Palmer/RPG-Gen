@@ -493,6 +493,7 @@ let private settleAll
     pages
     dealing
     press
+    mayReach
     actions
     input
     known
@@ -503,7 +504,7 @@ let private settleAll
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
 
         let! settled, dropped, moveCheck, calls =
-            settle engine world (Trade.settledSince pages) press actions input owed ct
+            settle engine world (Trade.settledSince pages) press mayReach actions input owed ct
         // After the move question, which would ask about a place the party is kept out of (#334).
         let ops, stayed = JobVisit.stay world pages input settled.Ops
         let settled = { settled with Ops = ops }
@@ -653,6 +654,7 @@ let private repairStage
     (creatures: Map<CreatureStep.Alike, Creatures.Creature option>)
     (dealing: bool)
     (press: PartyMove.Press option)
+    (mayReach: LocationId list)
     (refusing: JobWords.Refusing list)
     (isStopped: bool)
     (staysPut: bool)
@@ -687,7 +689,19 @@ let private repairStage
             | Ok(repair, _) ->
                 let undropped, drops = dropOwn fight mechanics repair
 
-                settleAll engine tier mechanics.World pages dealing press actions input creatures undropped ct
+                settleAll
+                    engine
+                    tier
+                    mechanics.World
+                    pages
+                    dealing
+                    press
+                    mayReach
+                    actions
+                    input
+                    creatures
+                    undropped
+                    ct
                 |> Task.map (fun (settled, dropped, moveCheck, calls, _, handed) ->
                     Ok settled, under "slipdropped" dropped, moveCheck, calls, drops, handed)
             | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], [], [])
@@ -1016,8 +1030,15 @@ let resolveWith
 
         let dealing = dealing && round.IsNone
 
+        // Where the page may have taken the party with no move written (#552). Whoever stops them keeps them here.
+        let mayReach =
+            if round.IsSome || press.IsSome || isLast then
+                []
+            else
+                PartyMove.mayHaveReached pages mechanics.World mechanics.Rolls said
+
         let! firstRaw, slipDropped, moveCheck, settleCalls, creatures, handed =
-            settleAll engine tier mechanics.World pages dealing press actions input Map.empty undropped ct
+            settleAll engine tier mechanics.World pages dealing press mayReach actions input Map.empty undropped ct
 
         let! judged =
             judgedJobs
@@ -1147,6 +1168,7 @@ let resolveWith
                     creatures
                     dealing
                     (if staysPut then None else press)
+                    (if staysPut then [] else mayReach)
                     refusing
                     (isBelieved || not stopped.IsEmpty)
                     staysPut

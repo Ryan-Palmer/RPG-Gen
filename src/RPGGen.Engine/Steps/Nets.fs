@@ -177,6 +177,8 @@ let all: Net list =
       net "partyMove" None (secondsOf "movecheck" [ "movecheck"; "newplace" ]) None (elsewhere "movemade")
       // The map's button for a place near by (#435): code made the move that the answer left out.
       acts "press" None None (kept "pressmoved")
+      // The beat has the party at a place that the player's words lead to, and the answer has no move (#552).
+      acts "reach" (count "reachasked") (seconds "reachcheck") (kept "reachmoved")
       // A companion's own moves and attitudes, held for them (#224); "companionstayed": of those, the ones nobody
       // parted by.
       net

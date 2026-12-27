@@ -299,12 +299,52 @@ let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (
             (stillAnswers |> List.map snd) @ (goneAnswers |> List.map snd) @ (whereAnswers |> List.map snd)
     }
 
+/// Has the party come to one of these places near by (#552), in order: the first that both orders are sure of. The place, the odds
+/// asked and the calls. Public for the set (Eval ArrivalsCommand), so it measures this code.
+let askReached (engine: Engine) (hereName: string) (input: string) (beat: string) (places: ('place * string) list) ct =
+    let rec next left odds calls =
+        task {
+            match left with
+            | [] -> return None, List.rev odds, calls
+            | (place, name) :: rest ->
+                let! answers =
+                    askClosed
+                        engine
+                        "reachcheck"
+                        QuestionPrompts.reachedRule
+                        PartyMove.stillWords
+                        everyOrder
+                        (QuestionPrompts.reachedQuestion hereName name input beat)
+                        QuestionPrompts.yesNoOrders
+                        ct
+
+                let found = answers |> List.map fst
+                let calls = calls @ (answers |> List.map snd)
+
+                if PartyMove.hasReached found then
+                    return Some place, List.rev (found :: odds), calls
+                else
+                    return! next rest (found :: odds) calls
+        }
+
+    next places [] []
+
 /// The party-move check (Core/PartyMove.fs, #182): when the answer shows a move that does not land, ask whether the
 /// party has left and where it is; code makes the move. Returns the answer (changed only when the party moves), the
 /// check as asked (None when not asked) and the calls. Any failure changes nothing.
 /// `press`: what the map's button comes to (#435). Then nothing is asked: code makes the move, or keeps them there, and says it in the words
 /// that the page and later pages are told from.
-let private settleMove (engine: Engine) (world: World) press (input: string) (resolution: Resolution) ct =
+/// `mayReach`: the places that the words name or lead to (`PartyMove.mayHaveReached`, #552); with no move in the answer, the question is whether the
+/// beat has them there.
+let private settleMove
+    (engine: Engine)
+    (world: World)
+    press
+    (mayReach: LocationId list)
+    (input: string)
+    (resolution: Resolution)
+    ct
+    =
     task {
         match press, PartyMove.question world resolution.Ops with
         | Some(PartyMove.Kept(toward, stuck)), _ ->
@@ -331,6 +371,22 @@ let private settleMove (engine: Engine) (world: World) press (input: string) (re
                         Summary = $"{resolution.Summary} {arrived}" },
                     None,
                     markers "pressmoved" 1
+        | None, None when not mayReach.IsEmpty && PartyMove.asksReached world resolution.Ops ->
+            let names = mayReach |> List.map (fun place -> place, World.placeName world place)
+
+            let! reached, _, calls =
+                askReached engine (World.placeName world world.PartyLocation) input resolution.Beat names ct
+
+            let asked = markers "reachasked" 1 @ calls
+
+            return
+                match reached with
+                | None -> resolution, None, asked
+                | Some place ->
+                    { resolution with
+                        Ops = PartyMove.reach world place resolution.Ops },
+                    None,
+                    asked @ markers "reachmoved" 1
         | None, None -> return resolution, None, []
         | None, Some question ->
             let here = world.Locations.TryFind question.Here
@@ -363,6 +419,7 @@ let settle
     (world: World)
     (deals: (CharacterId * string) list)
     (press: PartyMove.Press option)
+    (mayReach: LocationId list)
     (actions: PlannedAction list)
     (input: string)
     (resolution: Resolution)
@@ -398,7 +455,7 @@ let settle
         let! afterSales, _, saleCalls = judgeSale engine world input afterGear ct
 
         let! afterMove, moveCheck, moveCalls =
-            settleMove engine world press input { resolution with Ops = afterSales } ct
+            settleMove engine world press mayReach input { resolution with Ops = afterSales } ct
 
         // The beat and the summary were written of the whole sum for each (#350).
         let settled =

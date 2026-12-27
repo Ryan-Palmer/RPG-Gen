@@ -151,6 +151,18 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
 
         StrikeSet.setName (text "--set")
         |> Result.map (fun set -> fun () -> Context.wait (StrikesCommand.run set (count "--repeats" 3) label))
+    | [ "arrivals" ], [] ->
+        // Has the party come to the place that the words lead to, when the answer has no move (#552)? `--check`: no model.
+        match text "--set" with
+        | None -> Ok "tune"
+        | Some "gate" -> Ok "gate"
+        | Some other -> Error $"unknown arrivals set '{other}' (use gate, or no --set for the tuning set)"
+        |> Result.map (fun set ->
+            if has "--check" then
+                fun () -> ArrivalsCommand.check set
+            else
+                let label = text "--label" |> Option.defaultValue "arrivals"
+                fun () -> Context.wait (ArrivalsCommand.run set (count "--repeats" 1) label))
     | [ "fists" ], [] ->
         // The fist sets through the fist question, and played (#543): `--check` the set's lines (no model).
         FistSet.setName (text "--set")

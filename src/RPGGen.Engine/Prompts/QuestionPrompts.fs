@@ -441,6 +441,25 @@ let whereQuestion (here: string) (input: string) (beat: string) (question: Party
           yield answerLine order ]
     )
 
+/// Has the whole party come to `place` when this ends (#552)? Asked of an answer with no move, for a place that the player's
+/// words name or lead to. Doubt is a no: they stay where they were.
+let reachedRule =
+    "You help run a D&D storybook game. The party always moves together. It has come to a place only when what happened shows all of its members in it or right at it. Going toward a place, drawing near it, looking at it, talking about it, slipping on the way, or one member going there alone is not coming to it."
+
+let reachedQuestion (here: string) (place: string) (input: string) (beat: string) (order: string list) =
+    let options =
+        Map
+            [ PartyMove.yes, $"they have come to {place}: they are in it, or right at it, and act there"
+              PartyMove.no, $"they are still at {here}, still on the way, not all there, or somewhere else" ]
+
+    String.Join(
+        "\n",
+        [ yield! moveLines here input beat
+          yield $"When this ends, is the whole party at {place}?"
+          yield! order |> List.map (fun word -> $"{word}: {options[word]}")
+          yield answerLine order ]
+    )
+
 /// The new place's request (#182): the party has left `here` for a place not yet in the story (the move question
 /// answered NEW). Code joins it to here and enters it (PartyMove.newPlace).
 let newPlaceUser (here: Location) (input: string) (beat: string) =

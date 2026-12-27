@@ -235,6 +235,79 @@ let goTo (world: World) (toward: LocationId) (ops: Op list) =
         let here, there = List.splitAt first ops
         Some(here @ [ MoveParty toward ] @ stay world there)
 
+/// The places near by that the player's words name, or where somebody stands whom they name (#552): the party may be told into
+/// one of them with no move in the answer. At most two; none when something may keep the party here: a fight, captors, a danger
+/// that strikes on this page, a member down or held. `now`: after the dice.
+let mayHaveReached (pages: Page list) (now: World) (rolls: RollResult list) (input: string) : LocationId list =
+    let isStuck (member': Character) =
+        member'.Life <> Dead && (not (Sheet.canAct member') || Sheet.held member')
+
+    let line = input.ToLowerInvariant()
+
+    /// The whole name in any case ("the old ferry landing"), or one of its own words as the name writes it.
+    let isNamed (name: string) =
+        let whole = name.ToLowerInvariant()
+        let bare = if whole.StartsWith "the " then whole.Substring 4 else whole
+        Cues.hasWord bare line || PlayersView.named name input
+
+    if
+        now.Combat.IsSome
+        || not (Road.captors pages).IsEmpty
+        || Dangers.strikes pages now rolls
+        || now.Party |> List.choose now.Characters.TryFind |> List.exists isStuck
+    then
+        []
+    else
+        let players = PlayersView.world pages now
+
+        let places =
+            players.Locations.Values
+            |> Seq.filter (_.Name >> isNamed)
+            |> Seq.map _.Id
+            |> List.ofSeq
+
+        let peoples =
+            players.Characters.Values
+            |> Seq.filter (fun person ->
+                not (List.contains person.Id now.Party) && person.Life <> Dead && isNamed person.Name)
+            |> Seq.map _.Location
+            |> List.ofSeq
+
+        places @ peoples
+        |> List.distinct
+        |> List.filter (fun place -> place <> now.PartyLocation && Road.isNear pages now place)
+        |> List.truncate 2
+
+/// Is it asked whether the party has reached a place (#552)? Only of an answer with no move, and when #182's question has nothing
+/// to ask either.
+let asksReached (world: World) (ops: Op list) =
+    let shaped, _, _ = Mechanics.shapeMoves world ops
+
+    not (shaped |> List.exists (fun op -> op.IsMoveParty || op.IsStartFight || enters op))
+    && (question world ops).IsNone
+
+/// YES in both orders by at least this: a wrong move costs more than a missed one.
+let hasReached (odds: Map<string, float> option list) = Odds.allAtLeast 0.8 [ yes; no ] yes odds
+
+/// The answer's ops with the party there from the start: what the page tells, it tells of that place. After an op that needs
+/// somebody who stands here, which the rules would refuse from there.
+let reach (world: World) (toward: LocationId) (ops: Op list) =
+    let isHere (who: CharacterId) =
+        world.Characters.TryFind who
+        |> Option.exists (fun person -> person.Location = world.PartyLocation)
+
+    let needsHere =
+        function
+        | PromiseReward(who, _, _, _)
+        | JoinParty(who, _) -> isHere who
+        | PayPromise(id, _, _, _) ->
+            world.Promises |> List.exists (fun promise -> promise.Id = id && isHere promise.From)
+        | _ -> false
+
+    let first = ops |> List.tryFindIndexBack needsHere |> Option.map ((+) 1) |> Option.defaultValue 0
+    let here, there = List.splitAt first ops
+    here @ MoveParty toward :: there
+
 /// The sketch as a CreateLocation that enters, joined to the party's place; None when Decide would refuse it (a
 /// blank name or visual, or a name that gives no id), so a code-made place never causes a repair.
 let newPlace (sketch: Sketch) =
