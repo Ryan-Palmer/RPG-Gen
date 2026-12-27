@@ -1093,7 +1093,7 @@ let private writeTurn
                             StoryArc.tryBeat key arc |> Option.bind (fun beat -> StoryArc.placeNeed arc.Cast beat))
                     | _ -> None))
 
-        // Code's sentence for the way (#469), unless the person who says it has named the place in their reply: once is
+        // Code's sentence for the way (#469), unless the person who says it tells of the way in their reply: once is
         // enough.
         let wayWords =
             way
@@ -1101,7 +1101,7 @@ let private writeTurn
             |> Option.filter (fun words ->
                 match line, wayPlace with
                 | Some line, Some place when words.Contains(line.Speaker.Name, StringComparison.OrdinalIgnoreCase) ->
-                    not (StoryArc.namesPlace place line.Says)
+                    not (WayClue.tells place line.Says)
                 | _ -> true)
 
         let atJob =
@@ -1227,10 +1227,11 @@ let private writeTurn
 
         let narration = narration + unseen
 
-        // The way that code found (#469) follows the page's text when the storyteller did not name the place.
+        // The way that code found (#469) follows the page's text when the storyteller did not tell of it: a page
+        // that only names the place points nobody there, and the way counts as told (#550).
         let untoldWay =
             match wayWords, wayPlace with
-            | Some words, Some place when not (StoryArc.namesPlace place narration) -> "\n\n" + words
+            | Some words, Some place when not (WayClue.tells place narration) -> "\n\n" + words
             | _ -> ""
 
         if untoldWay <> "" then

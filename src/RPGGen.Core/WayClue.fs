@@ -26,7 +26,7 @@ let private said: (string -> string -> string) list =
 
 let private saidBack: (string -> string -> string) list =
     [ fun name place -> $"\"I heard a commotion back at {place},\" {name} said."
-      fun name place -> $"{name} jerked a thumb back toward {place}. \"There have been noises from back there.\""
+      fun name place -> $"{name} jerked a thumb over one shoulder. \"There have been noises from back at {place}.\""
       fun name place -> $"\"I saw lights moving back at {place},\" {name} said." ]
 
 /// The sentence: what is seen, or what a person says, and the place by its name. `back`: the party has been there.
@@ -108,3 +108,56 @@ let told (events: Event list) =
     |> List.tryPick (function
         | WayFound(_, words, _) -> Some words
         | _ -> None)
+
+/// What somebody sees or hears of a way.
+let private signs =
+    set
+        [ "track"
+          "tracks"
+          "trail"
+          "scuff"
+          "scuffs"
+          "drag"
+          "mark"
+          "marks"
+          "print"
+          "prints"
+          "footprint"
+          "footprints"
+          "sound"
+          "sounds"
+          "noise"
+          "noises"
+          "movement"
+          "footstep"
+          "footsteps"
+          "cloth"
+          "scrap"
+          "light"
+          "lights"
+          "commotion" ]
+
+/// Words that point along a way.
+let private directions =
+    set [ "toward"; "towards"; "from"; "direction"; "back"; "led"; "leads"; "leading"; "way"; "path"; "at" ]
+
+/// Whether the text tells of a way to the place, not only of the place (#550): a sentence that names it points along a
+/// way, and it or the one before has a sign of one. Chosen on the saved pages that told a way (docs/design/way-to-event.md).
+let tells (place: CastEntry) (text: string) =
+    let name =
+        if place.Name.StartsWith("The ", StringComparison.OrdinalIgnoreCase) then
+            place.Name.Substring 4
+        else
+            place.Name
+
+    // The place's own words are no sign: "Lights' Path" names a place and points nowhere.
+    let holds (words: Set<string>) (sentence: string) =
+        let own = sentence.Replace(name, "", StringComparison.OrdinalIgnoreCase).ToLowerInvariant()
+
+        Text.RegularExpressions.Regex.Matches(own, "[a-z]+")
+        |> Seq.exists (fun word -> words.Contains word.Value)
+
+    "" :: List.ofArray (Text.RegularExpressions.Regex.Split(text, "(?<=[.!?][\"\u201D']?)\\s+"))
+    |> List.pairwise
+    |> List.exists (fun (before, own) ->
+        StoryArc.namesPlace place own && holds directions own && (holds signs own || holds signs before))

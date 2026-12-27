@@ -40,10 +40,16 @@ let private saysNo =
                 )
             ) }
 
-/// What the Resolver writes: the beat, and what somebody answers.
-type private Written = { Beat: string; Reply: Reply option }
+/// What the writers write: the Resolver's beat, what somebody answers, and the storyteller's page.
+type private Written =
+    { Beat: string
+      Reply: Reply option
+      Page: string }
 
-let private plain = { Beat = "beat"; Reply = None }
+let private plain =
+    { Beat = "beat"
+      Reply = None
+      Page = "The tide turns." }
 
 /// The opening page of an arc whose events wait at the Drowned Mill, away from the party.
 let private opening (people: ArcDraft.Cast list) =
@@ -144,7 +150,7 @@ let private turnWith
                                       : Shared.TargetReply
                                   ) ]
                         ))
-                Narrator = agent "narrator" (new NarrationTests.StubChat([ "The tide turns." ])) }
+                Narrator = agent "narrator" (new NarrationTests.StubChat([ written.Page ])) }
 
         let! page =
             Pipeline.turn
@@ -267,6 +273,72 @@ let tests =
               Expect.equal (times "Drowned Mill" page.Narration) 1 "once"
               // The storyteller is not handed the news a second time.
               Expect.equal (times "Drowned Mill" page.Beat) 1 "their reply, and nothing of code's beside it"
+          }
+
+          testTask "a page that only names the place: the way follows it; one that tells it is left alone (#550)" {
+              let opening = opening []
+
+              let told (text: string) =
+                  task {
+                      let! turns =
+                          [ 1UL .. 12UL ]
+                          |> List.map (turnWith (new NoOdds()) { plain with Page = text } [ look ] opening)
+                          |> Task.WhenAll
+
+                      return
+                          turns
+                          |> Array.tryPick (fun (page: Page, _) ->
+                              WayClue.told page.Events |> Option.map (fun words -> page.Narration, words))
+                          |> Expect.wantSome
+                          <| "a seed wins"
+                  }
+
+              let! named, words = told "Tam's father once owned the Drowned Mill."
+              Expect.stringContains named words "named for another reason: code tells the way"
+              let! whole, _ = told "Wet tracks ran off toward the Drowned Mill."
+              Expect.equal (times "Drowned Mill" whole) 1 "told by the storyteller: once"
+          }
+
+          testTask "a reply that only names the place does not stand for the way (#550)" {
+              let opening = withPerson "Old Tam" true
+
+              let written =
+                  { plain with
+                      Reply =
+                          Some
+                              { Who = ReplierId "old-tam"
+                                Says = "My father owned the Drowned Mill." } }
+
+              let! turns =
+                  [ 1UL .. 12UL ] |> List.map (turnWith (new NoOdds()) written [ ask ] opening) |> Task.WhenAll
+
+              let page, words =
+                  Expect.wantSome
+                      (turns
+                       |> Array.tryPick (fun (page: Page, _) ->
+                           WayClue.told page.Events |> Option.map (fun words -> page, words)))
+                      "a seed wins"
+
+              Expect.stringContains page.Narration words "code tells the way"
+          }
+
+          test "every sentence of code tells of a way; a place that is only named does not (#550)" {
+              let place name =
+                  { (Evolve.ofPages [ opening [] ]).Arc.Value.Cast.Head with
+                      Name = name }
+
+              for name in [ "Drowned Mill"; "The Fish Market" ] do
+                  for back in [ true; false ] do
+                      for speaker in [ None; Some "Old Tam"; Some "The Ferryman" ] do
+                          for pick in 0..11 do
+                              let words = WayClue.sentence back speaker name pick
+                              Expect.isTrue (WayClue.tells (place name) $"Rain fell. {words} They wait.") words
+
+              for text in
+                  [ "They look toward the Fish Market."
+                    "The Fish Market is closed."
+                    "Fresh tracks cross the mud. Nobody moves. She works at the Fish Market." ] do
+                  Expect.isFalse (WayClue.tells (place "The Fish Market") text) text
           }
 
           testTask "a won roll on somebody outside the plan: what they hide goes first, and no way is told" {

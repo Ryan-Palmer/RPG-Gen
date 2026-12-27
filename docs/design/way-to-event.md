@@ -311,4 +311,41 @@ person saying the way, the note's new sentence.
 Replayed over 10 saved stories that reached act 2, with a won look on every page and no model: no invariant fault. Walking
 each later act tells one way for each place. None of those stories has more than one region map: in a book that has,
 a way to a place already made in another region would draw a road straight to it (act 1 too).
-A way also counts as told when the page only names its place (#550).
+
+## A place that is only named (#550, 27 December)
+
+Code dropped its own sentence when the page, or the reply of the person asked, named the place for any reason, and the
+way still counted as told. **Counted first** (`spikes/told-549/ways.fsx`, no model): 81 different pages tell a way, and
+**on none of them** is the place named and the way left out. So this is a guard, not a cure for something seen.
+
+**The rule** (`WayClue.tells`): the page tells the way when a sentence that names the place has a word of direction, and
+it or the sentence before has a sign (tracks, sounds, lights ...). Otherwise code's sentence follows. The same for a reply.
+
+| | |
+|---|---|
+| Pages that told the way and are left alone | 78 of 81; the other 3 get code's sentence as well |
+| Pages with no way of code's that name a waiting event's place and would still pass | 137 of 745 (18%); before, all of them |
+
+The words were chosen on these same pages. The person who "jerked a thumb back toward" a place now names it in what they
+say, as the other sentences do. No story has played it.
+
+## A near match counted as the event (#549, 27 December): counted, no rule
+
+182 times in the saved stories the question "does the page show the event?" was asked of a finished page; 18 were a yes.
+Two blind readers (`spikes/told-549/reader.md`) read those 18 and 14 of the others, mixed: they agree on all 32.
+
+- **4 of the 18 yeses are not the event:** an adrift gondola (a sunken crate), Rats who fish something out (a giggle), a
+  cart that slides back (it only shudders), shingle that dances (a thrumming). In the last two the page has its beginning.
+- The case of the ticket (Vane by the empty crate) both read as shown, against the earlier readers. None of the 14 noes
+  was shown.
+
+**No rule in code tells them apart.** With the 78 and 59 pages that readers had labelled before (`event-one-thing.md`):
+
+| Rule | Wrong yeses stopped | Right yeses lost |
+|---|---|---|
+| A higher limit than 0.9 (0.98) | play 2 of 4, labelled 0 of 3 | play 1 of 14, labelled 3 of 83 |
+| The names in the event must be on the page | 6 of 7 | at least 13 of 97: pages say "the messenger", "a sea bird" |
+| A share of the event's words, 0.4 or more (play; wrong 0.36 to 0.57, right 0.40 to 0.82) | 1 of 4 | 0 of 14 |
+
+A right yes that is lost has the event told again as new. What is left is the question's wording ("or its start" lets the
+beginnings in), which needs the GPU and unseen pages, or to accept the rate: 2 of 18 with nothing of the event, 4 of 18 in all.
