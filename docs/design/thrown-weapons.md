@@ -189,5 +189,5 @@ Reported: whether the Resolver lays the mace down, and pages wrong by either rea
 - **The throw that was missed:** the plan called Bram's thrown longsword impossible ("a melee weapon and cannot be thrown"), though it let him throw it in another fight. The turn was refused, so the sword stayed in his hand.
 - **The page that one reader marked** is right by the log. The sheet left out "in the hero's hand again" on a page that ends the fight; both readers named the gap.
 - **The mace laid down** went to the ground by the Resolver's op, and the next blow picked it up.
-- **Small sample:** one fight was won, one weapon laid down. The pages often tell a throw as a blow, after which the weapon falls (#540).
+- **Hardly tested in play:** the weapon given back as a fight ends. In the one fight won, the hammer was in hand before the last round, so only the Core tests cover it. One weapon was laid down. The pages often tell a throw as a blow, after which the weapon falls (#540).
 - `rounds-throws-4` is spent.
