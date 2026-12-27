@@ -257,7 +257,9 @@ let played =
               for intent, skill in
                   [ "snatches up her dagger and leaps across the chasm", Athletics
                     "grabs her dagger and hides behind the crates", Stealth
-                    "takes her dagger and picks the lock of the gate", SleightOfHand ] do
+                    "takes her dagger and picks the lock of the gate", SleightOfHand
+                    // The plan may lose the picking up (`rounds-throws-2`).
+                    "lunges past the bandit with a dagger to find a better position", Acrobatics ] do
                   let check = order miraId intent (Check("a risk", SkillCheck skill, Hard, Normal, None))
                   Expect.equal (Throws.settlePickUp thrown check) check intent
                   let next = play [ 9 ] thrown [ check ]

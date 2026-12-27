@@ -49,6 +49,7 @@ One of a stack is not moved: of eight javelins, eight stay on the sheet, as they
 - **A blow that carries a spell** (a smite) is made with it too, when the words name it or the hero has no other weapon for a blow in reach.
 - **An act that only picks it up needs no dice.** It is the hero's act for the round, as the player said. An act that does more ("snatches up her dagger and leaps across the chasm") keeps its
   dice, and the weapon is in hand before it.
+- **An act done "with" it** ("lunges past the bandit with her dagger") picks it up too, whatever the act is.
 - **It is ready again** if it was ready when it left the hand, or if no other weapon is.
 - **When the party holds the field** (`Won`, `Routed`), every weapon that still lies there is with its owner again, with no word needed.
 - **When the party flees, yields or falls**, it stays where it lies, in the place's list, and can be picked up there.
@@ -118,3 +119,22 @@ weapon, and one act picks it up and does more. In five nothing leaves the hand: 
 | The act that picks it up and does more: the weapon is in hand, and a check, if planned, is rolled | yes |
 | Fights that the party wins or the foes run from: the weapon is with its owner at the end | all |
 | Pages that tell of the weapon against the log, by both blind readers (same brief) | at most 2 |
+
+### The result (run `20261227-171316-535-throws-2`, 5 minutes, build of `2d3181a62`)
+
+The time limit stopped the run in the last fight, which left no page. Seven fights and 12 pages count. Weapon from hand to hand is not measured; a Core test covers it.
+
+| Mark | Limit | Result |
+|---|---|---|
+| A weapon moved in the fights where nothing leaves the hand | none | **none**, in 3 of the 5 fights (two rocks, one parry). In the fourth the hero fell before the act, the fifth is missing |
+| The three throws: on the ground after the act | all but one | **3 of 3** |
+| A later blow refused or unarmed because the weapon lies there | none | **not measured**: in both fights the hero fell before the blow |
+| The act that picks it up and does more: in hand, and rolled | yes | **failed**: rolled, but the dagger stayed on the ground |
+| Fights held: the weapon is with its owner | all | **not measured**: no fight with a lying weapon was won. Section 7 has 7 of 7 |
+| Pages against the log, both readers | at most 2 | **2 of 12**, at the limit |
+
+- **The failed mark.** The player wrote "snatches up the dagger and tumbles past". The plan kept only "lunges past the shadow with a dagger", with no word for picking up. The page then told of the "dagger gripped tight", one of the two
+  wrong pages. Mended after the run: an act done with the hero's own lying weapon picks it up. A Core test has the plan's sentence. Not played again.
+- **The other wrong page:** a hero whose hammer lies on the ground falls, and "her hammer clattered against the ground". Both readers call it borderline.
+- A hurled rock is still an unarmed strike in the dice, as before.
+- `rounds-throws-2` is spent.

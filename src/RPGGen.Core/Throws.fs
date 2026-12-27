@@ -193,7 +193,13 @@ let private lyingNoun (lying: Item list) (item: Item) =
     let any = if lying.Length = 1 then [ "weapon"; "blade" ] else []
     Option.toList (nounOf item) @ any |> String.concat "|"
 
-/// The lying weapon that this order's words pick up, whatever else they do.
+/// "with her dagger": a deed done with this weapon.
+let private isDoneWith (order: PlannedAction) (item: Item) =
+    nounOf item
+    |> Option.exists (fun noun ->
+        not (isAnothers noun order) && (matcher $@"\bwith\s+{thing noun}").IsMatch order.Intent)
+
+/// The lying weapon that this order's words pick up, or do something with, whatever else they do.
 let private picked (world: World) (actor: Character) (order: PlannedAction) =
     let lying = lying world actor
 
@@ -201,11 +207,12 @@ let private picked (world: World) (actor: Character) (order: PlannedAction) =
     |> List.filter (fun item ->
         let noun = lyingNoun lying item
 
-        not (isAnothers noun order)
-        && (matcher
-                $@"\b(?:{picking}|(?:reach|grop)\w*\s+(?:\w+\s+)?for)\s+{thing noun}(?=$|[.,;!]|\s+(?:up|and|then|from|before|to|again)\b)")
-            .IsMatch
-            order.Intent)
+        isDoneWith order item
+        || not (isAnothers noun order)
+           && (matcher
+                   $@"\b(?:{picking}|(?:reach|grop)\w*\s+(?:\w+\s+)?for)\s+{thing noun}(?=$|[.,;!]|\s+(?:up|and|then|from|before|to|again)\b)")
+               .IsMatch
+               order.Intent)
     |> theOne order
 
 /// The order does nothing but pick it up: "scrambles to grab his shortsword and stand up".
@@ -225,12 +232,7 @@ let private otherBlow =
 let private struckWith (world: World) (actor: Character) (order: PlannedAction) =
     let lying = lying world actor
 
-    let named () =
-        lying
-        |> List.tryFind (fun item ->
-            nounOf item
-            |> Option.exists (fun noun ->
-                not (isAnothers noun order) && (matcher $@"\bwith\s+{thing noun}").IsMatch order.Intent))
+    let named () = lying |> List.tryFind (isDoneWith order)
 
     let only () =
         let isArmed =

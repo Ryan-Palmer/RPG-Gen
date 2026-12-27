@@ -10,6 +10,13 @@ open RPGGen.Eval
 let run, sheet = fsi.CommandLineArgs[1], fsi.CommandLineArgs[2]
 let stories = Images.readSet (Path.Combine("I:/Repos/RPGGen/evals/runs", run, "pages.jsonl")) |> Result.defaultWith failwith
 
+let scripted =
+    [ "rounds-throws"; "rounds-throws-2" ]
+    |> List.collect (fun set -> Runner.loadScenarios (Path.Combine(__SOURCE_DIRECTORY__, "../../evals/scenarios", set)))
+    |> List.collect (fun scenario -> match scenario.Player with Runner.Scripted lines -> lines | Runner.Bot _ -> [])
+    |> List.choose (function Runner.Say words -> Some words | Runner.Press _ -> None)
+    |> Set.ofList
+
 let ofActor who (rolls: RollResult list) =
     rolls
     |> List.filter (function
@@ -30,7 +37,8 @@ let where (world: World) (item: Item) =
 
 let lines =
     [ for scenario, _, pages in stories do
-          let first = pages |> List.tryFindIndex _.Round.IsSome |> Option.defaultValue pages.Length
+          // The story before the test may hold a fight of its own: start at the words of the set.
+          let first = pages |> List.tryFindIndex (fun page -> page.Round.IsSome && scripted.Contains page.Input) |> Option.defaultValue pages.Length
           let worlds = pages |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
           // The weapon that the first round's words let go of, by our own sentence.
           let start = worlds[first]
