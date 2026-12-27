@@ -832,4 +832,6 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - #544 parked, no code (27 Dec, `walk-then-act.md`): 1 typed line of 12,019; two truthful refusals played, 2 of 6 and 8 of 12 pages still tell that the foe had gone, because the model follows the page before. The "Go there" fix of the same ticket is in.
 - #535 a thrown weapon lies on the ground for the round and is in hand as the next begins; one laid down stays until its owner strikes with it or the party holds the field (27 Dec, `thrown-weapons.md`): run `20261227-180841-535-throws-4`, all five marks met; two reviews.
 - #545 one thing is made once (27 Dec, `one-thing.md`): 748 answers with a double down to 35 of 11,355, by code; in about 3% of doubles the holder is not where the page shows the thing.
-- #510 (three wordings), #544 and #548 parked or closed with no code (27 Dec): `quest-lies.md`, `walk-then-act.md`, ``; #531 has its page (`robbers.md`).
+- #510 (three wordings), #544 and #548 parked or closed with no code (27 Dec): `quest-lies.md`, `walk-then-act.md`; #531 has its page (`robbers.md`).
+- #469, #288 an act's event waits at its place, and a find or a person tells the way, in every act (Ryan: "Yes, put it in", 27 Dec; `event-place.md`, `way-on.md`): two of four marks missed, 1 of 12 stories ended act 1; six mends after the review are not played yet.
+- #541 a hero's blow at a foe that a page made next door brings it in (Ryan: "Yes, put it in", 27 Dec; `next-door.md`): marks 1 and 2 met, 3 missed by one page that the list lacked; not played in a new story.
