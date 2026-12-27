@@ -207,7 +207,7 @@ Reported: act 1 ended in 3 of 3 stories (pages 8, 9 and 20), all 11 events came 
 
 If C1 or C6 fails, it stops too, whatever the others say. After a stop the branch stays as it is until Ryan chooses, and this shape is not tried again.
 
-**Known before it:** the build is not the one of the first two runs, for v2 is merged in, and with it #560, the inside of a known place. That fault had a part in C3 in both runs. So a better C3 cannot be laid to the line alone. The secret roles of people still hold the heart of the secret, and the Resolver reads the role of whoever is in the scene; in the first run one page came near it that way or by chance.
+**Known before it:** the build is not the one of the first two runs, for v2 is merged in, and with it #560, the inside of a known place. That fault had a part in C3 in both runs. So a better C3 cannot be laid to the line alone. With this v2 (`a90a31aad`) ordinary stories are again the same: of 40,646 saved pages only the 222 of our six campaign stories differ, and only the last three of those stories get the note. An act whose big event is lost gets a new one in v2 (#486); a campaign's does not, for there the reviser gives the file's own event to somebody else. The secret roles of people still hold the heart of the secret, and the Resolver reads the role of whoever is in the scene; in the first run one page came near it that way or by chance.
 
 ## To choose
 
