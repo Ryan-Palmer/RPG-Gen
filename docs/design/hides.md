@@ -1,6 +1,6 @@
 # What a person hides: told when they are won over (#444)
 
-25 December, on v2 `75885213`. A count with no model, a plan, and its test. **The first test missed its first mark in both arms ("The result"). The second, with a roll for every line that goes for the secret, tells 17 of 24 where head tells none, and missed H5 by one page ("The second result"). Whether it lands is Ryan's call.** It follows `untold-secret.md` and #507.
+25 December, on v2 `75885213`. A count with no model, a plan, and its test. **The first test missed its first mark in both arms ("The result"). The second, with a roll for every line that goes for the secret, tells 17 of 24 where head tells none, and missed H5 by one page ("The second result"). Ryan said yes to it on 27 December, told of the missed mark (passed on by the coordinator).** It follows `untold-secret.md` and #507.
 
 **The leak that the ticket names is nearly gone. The opposite is common: a hero asks somebody what they hide, wins the roll, and does not get it.** So `Hides` is not worth building against leaks. It was tested as the way for a won roll to bring the secret out, beside a smaller cure.
 
@@ -217,7 +217,7 @@ A line that is read as an ask to join the party stays in the 24 and counts as it
 
 Not built. For Ryan to choose.
 
-**Today** a lost roll closes nothing. In saved play since 20 December a person was pressed again after a lost roll 569 times. Between the two rolls: a new day 0 times, a warmer attitude 0 times, a truth earned 44 times, none of these 525 times. So any limit would act on nearly every second try.
+**Today** a lost roll closes nothing. In saved play since 20 December a person was pressed again after a lost roll 619 times (counted on 27 December; 569 two days before). Between the two rolls: a new day 0 times, a warmer attitude once, a truth earned 46 times, none of these 572 times (92%, as before). Another hero asked 181 times. The same hero with none of these: 406 times. The count takes every such roll, also about other matters, so a limit on secrets alone would act less often.
 
 **What code can tell**
 
@@ -227,7 +227,8 @@ Not built. For Ryan to choose.
 | A new day | Yes. A trader who has cooled is civil again the next day by the same rule |
 | They think better of the party | Yes, but it did not happen once |
 | A truth was earned since | Yes, but not whether it has to do with this person |
-| The players know something new about it | No |
+| Another hero asks | Yes, from who rolled |
+| The players know something new about it, or have something new to say | No |
 | The same matter | Only in part: the new question can say whether the words go for what they hide now. Nobody recorded what the lost roll was about |
 
 **The honest rule is "once a day".** After a lost roll to get an answer out of somebody, words that go for what they hide get no new roll from them until the next day. The page says so ("Thora will not speak of it today"). Everything else stays open: other talk and its rolls, other people, looking around, and an earned truth, which needs no roll.
