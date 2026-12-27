@@ -71,6 +71,67 @@ module Combat =
             let hand = tried |> List.filter (fun action -> not (fromRange world action)) |> struckBy
             struckBy tried |> List.map (fun id -> id, (if List.contains id hand then Close else Near))
 
+    /// Whether a turn page made this foe in the place where it stands, and no later page moved it or the party.
+    let private standsWhereMade (pages: Page list) (foe: Character) =
+        let made (page: Page) =
+            page.Number > 0
+            && page.Events
+               |> List.exists (function
+                   | CharacterCreated created -> created.Id = foe.Id && created.Location = foe.Location
+                   | _ -> false)
+
+        let moved (page: Page) =
+            Evolve.pageEvents page
+            |> List.exists (function
+                | CharacterMoved(who, _) -> who = foe.Id
+                | PartyMoved _ -> true
+                | _ -> false)
+
+        pages
+        |> List.tryFindIndexBack made
+        |> Option.exists (fun index -> pages |> List.skip (index + 1) |> List.exists moved |> not)
+
+    /// The foes that a page made in the next place, where neither they nor the party have moved since (#541,
+    /// docs/design/next-door.md): the page most often told them as here. None while a fight runs.
+    let madeNextDoor (pages: Page list) (world: World) =
+        let nextDoor =
+            world.Locations.TryFind world.PartyLocation
+            |> Option.map (_.Exits >> List.map _.To)
+            |> Option.defaultValue []
+
+        if world.Combat.IsSome then
+            []
+        else
+            world.Characters.Values
+            |> Seq.filter (fun foe ->
+                foe.Kind = NonPlayer
+                && foe.Life = Alive
+                && foe.Attitude = Hostile
+                && List.contains foe.Location nextDoor
+                && standsWhereMade pages foe)
+            |> List.ofSeq
+
+    /// The foes that a blow brings to the party (#541): a member strikes at one of `madeNextDoor`. It comes only when the
+    /// blow then passes every guard.
+    let drawnIn (storySeed: uint64) (page: int) (pages: Page list) (world: World) (actions: PlannedAction list) =
+        let struckAt =
+            actions
+            |> List.choose (fun action ->
+                match action.Kind with
+                | Attack(target, _) -> Some target
+                | _ -> None)
+
+        if struckAt.IsEmpty then
+            []
+        else
+            madeNextDoor pages world
+            |> List.filter (fun foe -> List.contains foe.Id struckAt)
+            |> List.map (fun foe -> foe.Id, CharacterMoved(foe.Id, world.PartyLocation))
+            |> List.filter (fun (id, comes) ->
+                partyAttacks storySeed page (Evolve.fold world [ comes ]) actions
+                |> List.exists (fun (struck, _) -> struck = id))
+            |> List.map snd
+
     /// The foes a party attack brings into the fight (§3.1): the attacked first, where `partyAttacks` puts them, then
     /// every other present, living, Hostile NonPlayer, Near; cut to `maxCombatants` with the party. Nobody attacked:
     /// no foes (attitude alone never starts a fight).

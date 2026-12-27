@@ -67,6 +67,7 @@
     <Compile Include="OutcomeTests.fs" />
     <Compile Include="DeathsTests.fs" />
     <Compile Include="ReplyTests.fs" />
+    <Compile Include="DrawnInTests.fs" />
     <Compile Include="JobPageTests.fs" />
     <Compile Include="TakenBackPageTests.fs" />
     <Compile Include="JobTellingTests.fs" />

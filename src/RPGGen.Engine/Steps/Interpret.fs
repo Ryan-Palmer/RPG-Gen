@@ -15,8 +15,12 @@ open RPGGen.Engine.SideQuestions
 /// a place the arc made that no page has named. `Slice`: `Slice.playersSlice` over it; the grammar's ids come from it
 /// too (`Schema.Ids.ofSeen`). Only for what the call reads and may name: every code check reads the real world.
 type View =
-    { Seen: PlayersView.Seen
-      Slice: string }
+    {
+        Seen: PlayersView.Seen
+        Slice: string
+        /// The foes that a page made next door and told as here (`Combat.madeNextDoor`, #541): a blow at one is at somebody here.
+        NextDoor: CharacterId list
+    }
 
 /// The Interpreter's view of `world` after `pages`. In the view's world an arc-made person's Concept (the arc's secret
 /// role) is their public look, so no question asked from it (the target question's labels, the named-target check's
@@ -29,7 +33,8 @@ let view (world: World) (pages: Page list) =
             World = PlayersView.roleless pages seen.World }
 
     { Seen = seen'
-      Slice = Slice.playersSlice seen' pages }
+      Slice = Slice.playersSlice seen' pages
+      NextDoor = Combat.madeNextDoor pages world |> List.map _.Id }
 
 /// The Interpreter's request for these words: its schema and its user prompt. The cast kind and the spell note (#119)
 /// are there only for the casters `Spellcasting.offeredCasters` picks, the feature kind and its note (#27) only for the
@@ -102,6 +107,20 @@ let private runChecks (checks: Check list) (actions: PlannedAction list) =
 /// The named-target check's name in a trace.
 let absentGuard = "refuseAbsent"
 
+/// The named-target check on the view (#132). For a blow at a foe that a page made next door, that foe is here (#541).
+let refuseAbsent (view: View) (input: string) (actions: PlannedAction list) =
+    let here = view.Seen.World
+
+    actions
+    |> List.collect (fun action ->
+        let world =
+            match action.Kind with
+            | Attack(target, _) when List.contains target view.NextDoor ->
+                Evolve.fold here [ CharacterMoved(target, here.PartyLocation) ]
+            | _ -> here
+
+        Targets.refuseAbsent world view.Slice input [ action ])
+
 /// The code checks on the Interpreter's actions that read only the words and the state, in order: `dropUnasked`, the
 /// spell check (#125), the jump check (#129), the
 /// named-target check (#132, on the view: whom the players can see and the slice the call read), nobody against themself
@@ -110,7 +129,7 @@ let private answerSteps (world: World) (view: View) (input: string) : Check list
     [ "dropUnasked", Mechanics.dropUnasked world input
       "refuseUnknown", Spellcasting.refuseUnknown world input
       "refuseBeyond", Jumps.refuseBeyond world input
-      absentGuard, Targets.refuseAbsent view.Seen.World view.Slice input
+      absentGuard, refuseAbsent view input
       "againstSelf", List.map Mechanics.notAgainstSelf
       "partyOnly", List.map (partyOnly world) ]
 
@@ -121,7 +140,7 @@ let private orderSteps (world: World) (view: View) (input: string) : Check list 
       "dropForTheFallen", Mechanics.dropForTheFallen world input
       "refuseUnknown", Spellcasting.refuseUnknown world input
       "refuseBeyond", Jumps.refuseBeyond world input
-      absentGuard, Targets.refuseAbsent view.Seen.World view.Slice input
+      absentGuard, refuseAbsent view input
       "ownWeapon", List.map (AttackChoice.ownWeapon world input)
       "smites", CastChoice.smites world input
       "againstSelf", List.map Mechanics.notAgainstSelf
