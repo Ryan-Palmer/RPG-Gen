@@ -222,8 +222,9 @@ orders that throw a weapon with no fight on, so this is no blind test. The app's
 - **Far:** thrown with Disadvantage (long range). The turn does not go to closing in.
 - **Close:** Disadvantage while any foe within reach can see and act, as for a bow.
 - **The first blow of a fight:** the foe starts Near, unless somebody also strikes by hand.
-- **Made to be thrown** (dagger, handaxe, javelin, light hammer, spear, trident): its own dice and the ability of a blow in reach, one hand on it. **Any other weapon** is a makeshift missile: 1d4, Strength, no proficiency.
+- **Made to be thrown** (dagger, handaxe, javelin, light hammer, spear, trident): its own dice and the ability of a blow in reach, one hand on it. **Any other weapon** is an improvised weapon: 1d4, no proficiency. Strength is our choice; the SRD names no ability there.
 - A throw that the plan gave no weapon was a fist. It is now the weapon that flies.
+- A hero with no order in the next round strikes by hand: a throw is never repeated by default.
 - One of a stack flies too ("a javelin" of the Javelins), and the stack stays whole.
 
 The attack's name is "thrown Dagger", so the dice and the page say that it flew. No question and no prompt's own words change. With #535 and #554: a throw from Far is now played, so the weapon lies on the ground after it and is in hand as the next round begins.
@@ -233,16 +234,16 @@ The attack's name is "thrown Dagger", so the dice and the page say that it flew.
 **Counted** (`spikes/thrown-as-melee-540/count.fsx`): 105 throws on the saved pages of the test runs. 95 were attacks with a foe Close on a fight page: in 54 the foe stood there already (six orders, played again and again), in 41 the throw itself began the fight and put the foe there. One was at a foe Near, none at one Far.
 So nobody lost a turn to closing in; what went wrong most is the start of the fight, and the missing Disadvantage.
 
-**Who wins** (`fights.fsx`, no model: 88 of these pages played on by Core, 20 seeds each, 1,760 fights an arm; code's default orders for the rest):
+**Who wins** (`fights.fsx`, no model: 88 of these pages played on by Core, 20 seeds each; code's default orders for the rest). The party holds the field:
 
-| The party holds the field | Before | After |
-|---|---|---|
-| The throw begins the fight, then ordinary blows | 63.2% | 62.0% |
-| The fight is on, one throw, then ordinary blows | 17.8% | 15.1% |
-| The throw begins the fight, and a throw every round | 71.1% | 52.9% |
-| The fight is on, and a throw every round | 27.6% | 15.7% |
+| The throw | Fights an arm | One throw, then ordinary blows | A throw every round |
+|---|---|---|---|
+| Begins the fight, a weapon made to be thrown | 340 | 55% before, 54% after | 59% before, 53% after |
+| Begins the fight, any other weapon | 320 | 72% before, 70% after | 84% before, 53% after |
+| The fight is on, a weapon made to be thrown | 1,080 | 18% before, 15% after | 27% before, 16% after |
 
-One throw costs little. A hero who throws every round at a foe within reach hits 43 to 45 times in 100, before 67 to 74: that is the Disadvantage that a stab does not have. A weapon not made to be thrown loses most (84% to 53%, 40 seeds). In 51 of the 55 pages with the fight on Fenn throws his dagger at the same crossbow bandit, so their shares say little about others.
+One throw costs little. A hero who throws every round at a foe within reach loses more fights: that is the Disadvantage that a stab does not have, and for a rogue it takes Sneak Attack too. In 51 of the 55 pages with the fight on Fenn throws his dagger at the same crossbow bandit, so the last row says little about other fights.
+(The 88th page, a warhammer with the fight on, is too few to show.)
 
 **Not changed:** a thing that is no weapon (a rock, a chair); "draws her dagger and hurls it", which section 3 leaves in hand, stays a blow in reach; a foe's own throws, which follow its stat block.
 

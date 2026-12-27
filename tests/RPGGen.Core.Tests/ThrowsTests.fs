@@ -334,6 +334,16 @@ let distance =
               Expect.equal (struckName outcome) (Some "thrown Dagger") "not a fist"
           }
 
+          test "with no order in the next round she strikes by hand: a throw is never repeated by default" {
+              let page =
+                  Combat.playRoundWith None 7UL 5 afterThrow.Value [] [ throwing ] [ guards bramId ]
+                  |> Option.defaultWith (fun () -> failtest "a round")
+
+              let order = page.Orders |> List.find (fun order -> order.Actor = miraId)
+              Expect.isTrue order.Kind.IsAttack "she goes on fighting"
+              Expect.isFalse (Throws.blowOf (back afterThrow.Value) order (Some daggerId)).IsThrown order.Intent
+          }
+
           test "a throw that begins the fight leaves the foe a move away" {
               let calm = { fight with Combat = None }
               let start orders = Combat.partyAttacks 7UL 3 calm orders
