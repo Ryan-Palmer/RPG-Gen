@@ -97,3 +97,23 @@ The 8 are on 6 of the 22 lines. In stories they are **6 of 37 pages, on 4 of 15 
 - **It is 0 of 9 on the three beats that only offer coin or name a price** (the rope, the guard, the other talk with the eel seller). All 10 are where the beat tells the hand-over as done. This was seen after the score and does not move the mark.
 - The request was built in the spike as play builds it, because the pipeline's own function is private.
 - **Step 3 would not have tested this.** None of the 8 charged pages of its 5 asking lines had a beat that tells of a sale (section 1).
+
+## 8. One last idea: only the beat is asked for again (27 December, the coordinator's)
+
+The first design asked for the whole answer again, and it made things of its own. The second left the beat wrong. Between them: **when the question is sure that the words only ask, and a price is named, one short call writes the beat again.** Its answer has two texts and no ops, so it can make nothing in the state.
+
+- **The two texts** are the beat and the person's own words. A page's beat ends with those words, and on a horn page they hand the thing over, so leaving them would leave the sale. Code keeps who speaks.
+- **It reads** the player's line, the first beat, the person's words, and the sum that code took out, for a beat that names none. Not the state, and not the Resolver's prompt.
+- **It is told** that the heroes only asked: the other person names the price or puts them off, no coin is taken and nothing with a price is handed over; all else and all news stay; nothing new is named. The words are in `again.fsx`.
+- Code's cut and its sentence (section 3) stay as they are. A gift page is not asked again.
+- **What stays from the first answer:** the picture's line and the summary (with code's sentence behind it). The picture may still show the sale; not tested here.
+
+**Marks, frozen before the run.** `again.fsx`: the 8 beats that tell of a sale (`telling-set.tsv`) and 8 that do not (`fitting-set.tsv`: the first page of each other player line in `readers-beats.tsv` that both readers call PRICE), 3 tries each. Each new beat gets one text by the storyteller. Once, about 3 GPU minutes, no change of wording. Two blind readers; a fault counts when both say so, and differences are shown.
+
+| | Passes when |
+|---|---|
+| 8a. Texts from the 8 beats that told of a sale (`texts-reader.md`, as in step 2) | **at most 2 of 24** tell of it |
+| 8b. The same for the 8 beats that were right (my addition: the call must not spoil them) | at most 2 of 24 |
+| 8c. New beats that name a thing that was not there (`things-reader.md`) | **at most 1 of 48** |
+
+Shown, no mark: whether the price is kept (the next page needs it to buy), secrets told, and the call's time. **If any mark fails, #490 is parked for good.** These beats have been read by me, so a pass is on seen pages; step 3 would still have to follow.
