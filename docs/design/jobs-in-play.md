@@ -905,15 +905,17 @@ If J2 is missed, the job goes first.
 - Two are right: the party had taken its job, and its words looked for more work.
 - In the trials before, 14 pages had an open offer and another job to tell. None told it. Those lines were a player-bot's ("Ysolde and Fenn accept Taziven's offer"), and the question said no.
 
-**Mend, in code.** While somebody here waits for an answer to their job (`JobPayment.onOffer`), the work question is asked only when the words may look for other work (`JobOffer.maySeekOther`: "any other work", "does anybody else need a hand"). Whoever is spoken to by name still tells theirs. Once the job is taken, all is as before.
+**Mend, in code.** While somebody here waits for an answer to their job (`JobPayment.onOffer`), the work question is asked only when the words may look for other work (`JobOffer.maySeekOther`: "any other work", "does anybody else here need a hand"). Whoever is spoken to by name still tells theirs. Once the job is taken, all is as before.
 
-**What it costs.** A plain "never while an offer is open" would hide the next job for good from a party that does not want the first, because nothing closes an offer. The word test keeps most of that: of the 20 lines of `work.json` that look for work, 14 pass it. The other six ("We'd like a job") bring no second job while the first asker waits here.
+**What it costs.** A plain "never while an offer is open" would hide the next job for good from a party that does not want the first, because nothing closes an offer. The word test keeps most of that: it wants words that point away from this job ("any work", "who else has work", "what else is there"). Of the 20 lines of `work.json` that look for work, written with no offer in mind, 7 pass. The others ("We'd like a job", "Anyone here hiring?") bring no second job while the first asker waits here.
 
 **Not covered:** the same words after the job is taken. Eight such saved pages asked the question, and none got a wrong yes.
 
 **Replay, written before the run.** From the hunt's own first page, two seeds (`evals/scenarios/second-job-553`): `pay` and `yes` are the hunt's lines, `other` looks for other work. **R1:** no page of `pay` or `yes` tells a job or asks the work question. **R2:** `other` tells the second job. Reported, no mark: who answers about the pay, and whether "We will do it" takes the job.
 
-**Result** (`20261227-200759-553-replay`, build b9719a2f7, 8 new pages, under 3 minutes with the wait): **R1 passes**, 0 of 6 pages tell a job or ask the question; **R2 passes**, 2 of 2 tell the second job. The first asker answers about the pay on both pages, with the right sum, and each "We will do it" takes the job (4 of 4). One world, and lines that were known before the mend.
+**Result** (`20261227-200759-553-replay`, build b9719a2f7, 8 new pages, under 3 minutes with the wait): **R1 passes**, 0 of 6 pages tell a job or ask the question; **R2 passes**, 2 of 2 tell the second job. The first asker answers about the pay on both pages, with the right sum, and each "We will do it" takes the job (4 of 4). One world, and three lines that were known before the mend.
+
+**Changed after the replay.** The first word test let a bare "anybody", "hire" or "paid work" pass, so "Has anybody tried it before?" would still have reached the question. It is narrower now. The replay's three lines get the same answer from both versions (by test), so it was not run again.
 
 ## 5. Order
 

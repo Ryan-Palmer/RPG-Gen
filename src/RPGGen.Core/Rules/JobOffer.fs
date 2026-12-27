@@ -74,9 +74,12 @@ let asked (players: World) (company: Character list) (offers: Offer list) (input
         | Addressed.AnyoneHere -> Perhaps named
 
 let private otherWork =
+    let work = @"(?:work|jobs?|tasks?|errands?|labou?r)"
+
     Regex(
-        @"\b(?:any(?:one|body)|some(?:one|body)|hir(?:e|ing)|(?:any|some)thing\b[^.?!]*\b(?:do|doing|done|help)"
-        + @"|(?:any|some|other|another|more|further|different|new|paid|odd|side)\s+(?:\w+\s+)?(?:work|jobs?|tasks?|errands?|labou?r)|for\s+(?:work|jobs|errands|labou?r))\b",
+        $@"\b(?:(?:any|some|other|another|more|further|different|odd|side)\s+(?:\w+\s+)?{work}|for\s+(?:work|jobs|errands|hire)"
+        + $@"|(?:who|(?:any|some)(?:one|body))\s+else\b[^.?!]*\b(?:{work}|hands?|help|needs?|hiring|pays?|trouble)"
+        + @"|(?:what|(?:any|some)thing)\s+else\s+(?:is\s+there(?!\s+to\s+know)|needs|to\s+do|for\s+us|(?:that\s+)?we\s+(?:can|could)\s+do))\b",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 

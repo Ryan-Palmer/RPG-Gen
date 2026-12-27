@@ -298,6 +298,12 @@ let tests =
                     offered, "\"We will do it,\" Mira tells Wend. We go to the kiln."
                     later, "\"We will do it,\" says Mira."
                     offered, "\"How much do you pay for the job?\" asks Mira."
+                    offered, "\"Is it paid work, or a favour?\" asks Mira."
+                    offered, "\"Has anybody tried it before?\" asks Mira."
+                    offered, "\"Will somebody try to stop us?\" asks Mira."
+                    offered, "\"Why not hire a guard for it?\" asks Mira."
+                    offered, "\"Is there anything we should know before we do it?\" asks Mira."
+                    offered, "\"What else should we know?\" asks Mira."
                     offered, "Mira takes the job." ] do
                   let! heard = hears pages words
                   Expect.equal heard ([], false) $"about the first job, and nothing is asked: {words}"
@@ -305,6 +311,9 @@ let tests =
               for pages, words in
                   [ offered, "Mira asks if there is any other work besides this one."
                     later, "\"Does anybody else here need a hand?\" asks Mira."
+                    offered, "\"No, not for us. Who else has work?\" says Mira."
+                    offered, "\"What else is there?\" says Mira."
+                    offered, "\"Does anybody else here have work for us?\" says Mira."
                     taken, "Mira asks if there is work." ] do
                   let! heard = hears pages words
                   Expect.equal heard ([ "h2" ], true) $"the other job: {words}"
