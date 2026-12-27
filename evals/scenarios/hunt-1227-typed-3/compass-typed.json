@@ -1,0 +1,23 @@
+{
+ "from": {
+  "Run": "20261227-163219-hunt-typed-2",
+  "Scenario": "compass-typed",
+  "Seed": 1,
+  "Page": 12
+ },
+ "opening": "compass",
+ "script": [
+  "Mira takes the scimitar from Corvin Slate.",
+  "Mira gives the scimitar to Hanne Royd. \"Keep this. It is safer with you,\" she says.",
+  "\"Hanne, will you give us five gold for our trouble? Add it to my purse, if you please,\" Mira asks her.",
+  "We light a fire under the cliff and sleep there until morning.",
+  "\"Good morning, Hanne. Will you tell us now what you did with the boat that night?\" Bram asks her.",
+  "We walk to the Old Ferry Landing and ask the weeping man what he has lost.",
+  "\"What is it that you are not telling us, Kaelen?\" Mira asks him.",
+  "We go back to the cliff foot and up into the pine woods to look for the smugglers.",
+  "\"Throw down your weapons and nobody gets hurt,\" Bram calls to the smugglers.",
+  "Mira creeps up on the smugglers and stabs the nearest one with her dagger.",
+  "\"Enough. We are going,\" says Bram, and we both back away from the smugglers down to the beach.",
+  "Bram stops and strikes at the nearest smuggler after all."
+ ]
+}
