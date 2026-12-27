@@ -1169,6 +1169,31 @@ let private wayTests =
               Expect.isEmpty (CastMade.wayTo after moor 4 (fst offered.Value)) "made once"
           }
 
+          test "an event whose lead is earned and has no way yet comes before the aim (#469)" {
+              let moor = LocationId "moor"
+
+              let world =
+                  Evolve.fold
+                      (wayWorld ())
+                      [ LocationCreated
+                            { Id = moor
+                              Name = "Moor"
+                              Description = ""
+                              Visual = ""
+                              Exits = []
+                              Tags = Set.empty }
+                        BeatOpened(BeatKey "a3", 2) ]
+
+              let world = { world with PartyLocation = moor }
+              let offered (world: World) = StoryArc.wayOnOffer world 3 |> Option.map (fun (beat, _) -> beat.Key)
+
+              Expect.equal (StoryArc.aim world |> Option.map _.Key) (Some(BeatKey "a2")) "the story leans elsewhere"
+              Expect.equal (offered world) (Some(BeatKey "a3")) "the earned one has no other teller"
+
+              let found = Evolve.fold world [ WayFound(BeatKey "a3", "the way", 3) ]
+              Expect.equal (offered found) (Some(BeatKey "a2")) "then the aim"
+          }
+
           test "a found clue is not given to the notebook when its event is the aim" {
               let world = wayWorld ()
               let arc = arcOf world

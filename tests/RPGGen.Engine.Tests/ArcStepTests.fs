@@ -569,6 +569,96 @@ let private wayTests =
                       Narration = (snd offered.Value).Text }
 
               Expect.isTrue (button (pages @ [ told ])) "and after the clue's page"
+          }
+
+          test "through the plot step: a clue that followed the party opens the way from where it stands (#469)" {
+              let fake = fakeWriter [ spine ]
+
+              let writer =
+                  { fake.Writer with
+                      Detail =
+                          fun _ _ _ ->
+                              Task.FromResult(
+                                  Ok
+                                      { detail with
+                                          Cast = [ castDraft "Drowned Mill" ArcDraft.Place "where it waits" ] }
+                              )
+                      Where =
+                          fun question _ _ ->
+                              let line = question.Split '\n' |> Array.find (fun line -> line.EndsWith ": Drowned Mill")
+
+                              Task.FromResult(Ok(Map [ line.Split(':').[0], 1.0 ])) }
+
+              let events, _ =
+                  Expect.wantOk
+                      (run (ArcStep.draft writer world [] world.PartyLocation 0 CancellationToken.None))
+                      "drafted"
+
+              let arced = Evolve.fold world events
+              let moor = LocationId "moor"
+
+              let opening =
+                  { blank 0 with
+                      Events = setupEvents @ events @ ArcStep.openingPeople arced }
+
+              // The page takes the party to a place that no clue was made for.
+              let gone =
+                  { blank 1 with
+                      Events =
+                          [ LocationCreated
+                                { Id = moor
+                                  Name = "Moor"
+                                  Description = ""
+                                  Visual = ""
+                                  Exits = []
+                                  Tags = Set.empty }
+                            PartyMoved(moor, [ tam ]) ] }
+
+              let calls = plotter (fun _ -> false) { fake with Writer = writer }
+              let first = recorded (step calls [ opening; gone ]) [ opening; gone ]
+              let shown = Evolve.ofPages first
+
+              // The plot step put what it sited where the party was; the party goes on to a place with nothing of it.
+              let fen = LocationId "fen"
+
+              let onward =
+                  { blank 2 with
+                      Events =
+                          [ LocationCreated
+                                { Id = fen
+                                  Name = "Fen"
+                                  Description = ""
+                                  Visual = ""
+                                  Exits = []
+                                  Tags = Set.empty }
+                            PartyMoved(fen, [ tam ]) ] }
+
+              let first = recorded (step calls (first @ [ onward ])) (first @ [ onward ])
+              let shown = Evolve.ofPages first
+              let beat, clue = (StoryArc.wayOnOffer shown 3).Value
+              Expect.stringStarts clue.Text "Word of" "code's clue, here"
+
+              let found = { blank 3 with Narration = clue.Text }
+
+              let calls = plotter (fun _ -> true) { fake with Writer = writer }
+              let pages = recorded (step calls (first @ [ found ])) (first @ [ found ])
+              let after = Evolve.ofPages pages
+              let mill = after.Locations.Values |> Seq.find (fun place -> place.Name = "Drowned Mill")
+              Expect.isTrue (after.WaysFound.ContainsKey beat.Key) "found"
+
+              Expect.isTrue
+                  (after.Locations[fen].Exits |> List.exists (fun exit -> exit.To = mill.Id))
+                  "a way from where the party stands"
+
+              Expect.isTrue
+                  ((Chart.ofPages pages after).Places
+                   |> List.exists (fun place -> place.Id = mill.Id && place.MaySetOut))
+                  "and its button"
+
+              Expect.notEqual
+                  (StoryArc.wayOnOffer after 4 |> Option.map (fun (other, _) -> other.Key))
+                  (Some beat.Key)
+                  "not offered again"
           } ]
 
 [<Tests>]

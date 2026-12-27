@@ -238,8 +238,15 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
                             return
                                 if got then
+                                    // The way starts where the page leaves the party, so that its button is there.
+                                    let from =
+                                        if World.isRoadside world world.PartyLocation then
+                                            shown.PartyLocation
+                                        else
+                                            world.PartyLocation
+
                                     WayFound(beat.Key, clue.Text, last.Number)
-                                    :: CastMade.wayTo world shown.PartyLocation last.Number beat
+                                    :: CastMade.wayTo world from last.Number beat
                                 else
                                     []
                         }

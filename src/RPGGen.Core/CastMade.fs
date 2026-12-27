@@ -80,8 +80,15 @@ let wayTo (world: World) (from: LocationId) (page: int) (beat: Beat) : Event lis
     | None -> []
     | Some entry ->
         match StoryArc.entityOf entry |> Option.orElseWith (fun () -> StoryArc.namesake world entry) with
-        | Some(Location place) when place <> from && world.Locations.ContainsKey place ->
-            way from place @ way place from
+        | Some(Location place) when world.Locations.ContainsKey place ->
+            // A namesake that the cast does not hold yet: bound, so that the event waits there.
+            let bound =
+                if entry.Bound.IsSome then
+                    []
+                else
+                    CastBound(entry.Key, Location place, page) :: StoryArc.choices world entry place
+
+            bound @ (if place = from then [] else way from place @ way place from)
         | Some _ -> []
         | None ->
             let events = made (uint64 (13 + page)) { world with PartyLocation = from } [ entry ]

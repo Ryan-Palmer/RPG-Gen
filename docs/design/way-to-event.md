@@ -149,3 +149,17 @@ Coordinator, 27 December: a clue that lies where the party no longer is, is no c
 **Not met by this:** a found clue's way starts where it was found. If the party walks on before pressing it, the place is
 named and can be typed for, and has no button from elsewhere. The recordings (`compass`, `skirmish`) miss since the clue
 now shows in the Resolver's request; to be re-recorded at a landing.
+
+### Two faults found before the second run (no GPU)
+
+- **An opened event could lose its teller.** On the saved Bell the Chapel's lead was earned on page 11, the story's aim
+  moved on, and the Chapel had no way after that. So an event whose lead is earned and has no way found comes before the
+  aim. This widens "the aim's event".
+- The way opens from where the page leaves the party, so the button is there; a place found by name is bound, so the
+  event can come there.
+
+Count after the mend, pages a story with its clue on offer and a won look: saved stories 6.4 (today 0.5), new Bell and
+Compass 11.5. Events that get one: 0.9 and 2.0 a story; the replay cannot find a clue, so it does not move on to the next.
+
+**The second run.** New arm: the branch at the tip that holds this text, labels `way-new2-…`. The two stories stopped
+above are not counted. Old arm: `claude/event-469-old`. Both on `v2` at `cce328b81`. The stop rule is as before.
