@@ -1,6 +1,6 @@
 # An armed hero strikes with a fist (#543)
 
-27 December. First step: counts only, no GPU, no code in `src`. Scripts and data: `spikes/fist-543/` (`list.fsx`, `rule.fsx`, `labels.tsv`, `fresh.tsv`).
+27 December. Built; marks 1, 3 and 4 hold, mark 2 says nothing (see Result). Scripts and data: `spikes/fist-543/` (`list.fsx`, `rule.fsx`, `labels.tsv`, `fresh.tsv`).
 
 ## The count
 
@@ -48,7 +48,7 @@ Tried first, because it costs no call: UNARMED wins only if the words name a pun
 
 - OPEN at 0.8 or more in both orders: the Interpreter's weapon stands. Any doubt, or a failed call: UNARMED, as today. Both words are one token for Gemma, so the odds can be read.
 - It is asked only after UNARMED against a held weapon: at most about 1 attack in 10, about 0.3 s.
-- IMPROVISED, NOBODY, a weapon that is not held, and later rounds stay as they are.
+- IMPROVISED, a weapon that is not held, and later rounds stay as they are. After NOBODY it is asked too when the act stays an attack (changed while building, before any run).
 - It goes in `AttackChoice` and `askAttack`, beside `settle`. It touches no line of #535 (`ownWeapon`) or #509 (`settleStrike`).
 - **Known cost:** if a blow that nobody wrote passes the strike question, it now lands with the weapon and not with a fist. The same for a blow with a stone, if the question answered UNARMED and not IMPROVISED (2 pages at most).
 
@@ -64,3 +64,31 @@ Tried first, because it costs no call: UNARMED wins only if the words name a pun
 4. Compass and skirmish replay with no new recording.
 
 **GPU:** about 1 minute for tuning and 5 for the gate, from saved call times (Interpreter 2.7 s, attack question 0.5 s, a closed question 0.13 s), without start-up.
+
+## Result
+
+One wording, never changed. Build of `fists`: the commit before `e03db0dd5`, which froze the gate lines. About 5 GPU minutes in all.
+
+**Tuning** (`20261227-174045-543-tune1`, the question alone): 47 of 47 body lines stay a fist; 56 of 59 plain lines are open.
+
+**Gate** (`20261227-174344-543-gate`, run once; a second reader who did not know the kinds agreed on all 102 lines written, and the first 40 of each kind were taken):
+
+| Mark | Result |
+|---|---|
+| 1. The question alone: OPEN wins on at most 1 of 40 body lines | **Holds: 0.** Six plain lines are not open, which leaves today's fist |
+| 2. Plain lines played: at most 2 fists of 40 | **Says nothing.** 2 fists, but only 4 without the question, and 8 were needed: the set was too easy |
+| 3. Body lines played: at most 1 gets a weapon from the question | **Holds: 0.** Only 17 of the 40 became an attack (most others are shoves and grapples, as contests or checks), and it was asked on 8 |
+| 4. Compass and skirmish replay with no new recording | **Holds**; a test fails if skirmish ever asks it |
+
+**Extra, planned after the gate, so no mark** (`saved.fsx`): the saved round blows that lost a held weapon, one of each act, put again through the strike, attack and fist questions. Their lines were seen in tuning.
+
+| Label | Blows | Weapon given back | Weapon not taken this time | Fist | No blow (strike question) |
+|---|---|---|---|---|---|
+| Plain: the fault | 18 | 12 | 3 | 3 | 0 |
+| Body | 12 | 0 | 0 | 12 | 0 |
+| No blow written | 21 | 0 | 0 | 4 | 17 |
+| A thing, or a hurled bow | 3 | 0 | 0 | 3 | 0 |
+
+So 15 of 18 faults are cured, no written punch is lost, and the known cost was not seen.
+
+**Not cured, and not from this change:** on 2 of the 17 gate body lines that became attacks (g15, g30) the attack question itself named the hero's weapon, so a written body blow is struck with it. The new question is asked only after UNARMED.
