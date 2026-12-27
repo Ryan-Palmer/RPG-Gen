@@ -304,9 +304,25 @@ let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (
 /// check as asked (None when not asked) and the calls. Any failure changes nothing.
 /// `press`: what the map's button comes to (#435). Then nothing is asked: code makes the move, or keeps them there, and says it in the words
 /// that the page and later pages are told from.
-let private settleMove (engine: Engine) (world: World) press (input: string) (resolution: Resolution) ct =
+/// `ends`: where the page may end (#552). An answer that says so of a place, and holds no move, gets the move from code, and nothing
+/// is asked.
+let private settleMove
+    (engine: Engine)
+    (world: World)
+    press
+    (ends: LocationId list)
+    (actions: PlannedAction list)
+    (input: string)
+    (resolution: Resolution)
+    ct
+    =
     task {
-        match press, PartyMove.question world resolution.Ops with
+        let ended =
+            if Option.isSome press then PartyMove.AsWritten else PartyMove.ended world ends actions resolution
+
+        let question = if ended.IsReached then None else PartyMove.question world resolution.Ops
+
+        match press, question with
         | Some(PartyMove.Kept(toward, stuck)), _ ->
             let kept =
                 $"They do not get to {World.placeName world toward}: {PartyMove.why stuck}, and nobody leaves without them."
@@ -331,7 +347,16 @@ let private settleMove (engine: Engine) (world: World) press (input: string) (re
                         Summary = $"{resolution.Summary} {arrived}" },
                     None,
                     markers "pressmoved" 1
-        | None, None -> return resolution, None, []
+        | None, None ->
+            return
+                match ended with
+                | PartyMove.Reached place ->
+                    { resolution with
+                        Ops = PartyMove.reach world place resolution.Ops },
+                    None,
+                    markers "reachmoved" 1
+                | PartyMove.Apart -> resolution, None, markers "reachapart" 1
+                | PartyMove.AsWritten -> resolution, None, []
         | None, Some question ->
             let here = world.Locations.TryFind question.Here
             let hereName = here |> Option.map _.Name |> Option.defaultValue (Id.location question.Here)
@@ -363,6 +388,7 @@ let settle
     (world: World)
     (deals: (CharacterId * string) list)
     (press: PartyMove.Press option)
+    (ends: LocationId list)
     (actions: PlannedAction list)
     (input: string)
     (resolution: Resolution)
@@ -398,7 +424,7 @@ let settle
         let! afterSales, _, saleCalls = judgeSale engine world input afterGear ct
 
         let! afterMove, moveCheck, moveCalls =
-            settleMove engine world press input { resolution with Ops = afterSales } ct
+            settleMove engine world press ends actions input { resolution with Ops = afterSales } ct
 
         // The beat and the summary were written of the whole sum for each (#350).
         let settled =

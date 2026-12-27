@@ -339,6 +339,7 @@ let tests =
                             Reply = None
                             Illustration = { Shot = "shot"; Mood = "mood" }
                             Summary = "They got forty."
+                            EndsAt = None
                             Beat = "Oda gives them both forty gold." }
 
                       let! settled, _, _, _ =
@@ -347,6 +348,7 @@ let tests =
                               gate
                               []
                               None
+                              []
                               []
                               "Here is your bell."
                               resolution

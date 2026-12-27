@@ -829,6 +829,18 @@ let replyNote (won: Character list) (company: (Character * string option) list) 
         $"\n\nWHO CAN ANSWER:\n{people}\nReply, after the Beat: Who is the one of these people the player's words speak to, never a bystander, even when the Beat tells their answer already; or {Replies.nobody} when the player's words speak to none of them. Says is what that person answers aloud: one or two short sentences in their own voice, only the spoken words. Give the party something: a thing they know, want, ask for or refuse, with the reason. It agrees with the Beat, the dice and the ops: after a failed roll they do not give what was sought. They know only what they have seen and what their life would teach them. What they hide, and what the DM NOTES hold back, they never say or hint at, however hard they are pressed; they turn it aside with something else that is true to them. Says is empty when Who is {Replies.nobody}."
         + wonNote (won |> List.filter (fun person -> company |> List.exists (fun (other, _) -> other.Id = person.Id)))
 
+/// Where the page may end (#552), on the pages whose schema has `EndsAt`: the places near by (`PartyMove.endings`).
+let endsNote (world: World) (ends: LocationId list) =
+    if ends.IsEmpty then
+        ""
+    else
+        let places =
+            ends
+            |> List.map (fun place -> $"- {Id.location place}: {World.placeName world place}")
+            |> String.concat "\n"
+
+        $"\n\nWHERE THE PAGE ENDS:\n- {Id.location world.PartyLocation}: {World.placeName world world.PartyLocation}, where they are now\n{places}\n- {PartyMove.onTheWay}: still going, or near a place and not in it yet, or only some of them have got there\n- {PartyMove.elsewhere}: a place that is not in this list, or a new one\nEndsAt, right after the Beat: where the whole party is when the Beat is over. Read it from the Beat as you wrote it, not from what the player wants. When it is another place than where they are now, the ops hold the move too."
+
 let repairUser (original: string) (rejections: Rejection list) =
     let lines =
         rejections

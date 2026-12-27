@@ -13,12 +13,13 @@ open RPGGen.Engine.Settle
 
 /// One Resolver answer. On a round page (`told`, #210) the answer is one line per turn told, and code joins them into
 /// the beat (`RoundTurns.beat`); what was wrong with its lines comes back beside it, nothing off a round page.
-/// `repliers` (#379): who may answer the party; `mustReply`: one of them does.
+/// `repliers` (#379): who may answer the party; `mustReply`: one of them does. `ends` (#552): where the page may end.
 let private resolve
     (engine: Engine)
     (world: World)
     (repliers: Character list)
     (mustReply: bool)
+    (ends: LocationId list)
     (told: RoundTurns.Round option)
     (prompt: string)
     ct
@@ -29,7 +30,8 @@ let private resolve
             let ids =
                 { Schema.Ids.ofWorld world with
                     Repliers = repliers |> List.map (_.Id >> Id.character)
-                    MustReply = mustReply }
+                    MustReply = mustReply
+                    Ends = PartyMove.endWords world ends }
 
             let schema = Schema.forType<Resolution> ids
             let! result, raw, call = Llm.runJson<Resolution> engine.Resolver "Resolution" schema prompt ct
@@ -50,6 +52,7 @@ let private resolve
                 | _ -> ()
 
                 { Beat = beat
+                  EndsAt = None
                   Reply = reply
                   Time = Moments 6
                   Ops = answer.Ops
@@ -308,6 +311,7 @@ let private requestFor
     (answer: Asked.Answer option)
     (joining: Recruit.Answer option)
     (repliers: Character list)
+    (ends: LocationId list)
     (won: Character list)
     =
     let resolverSlice = Slice.resolversState fight.IsSome mechanics.World pages
@@ -362,6 +366,7 @@ let private requestFor
     + AskedPrompts.resolverNote mechanics.World answer
     + CompanionPrompts.joinNote mechanics.World joining
     + NightPrompts.resolverNote mechanics.World mechanics.Events
+    + Prompts.endsNote mechanics.World ends
     + (if fight.IsSome then
            ""
        else
@@ -493,6 +498,7 @@ let private settleAll
     pages
     dealing
     press
+    ends
     actions
     input
     known
@@ -503,7 +509,7 @@ let private settleAll
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
 
         let! settled, dropped, moveCheck, calls =
-            settle engine world (Trade.settledSince pages) press actions input owed ct
+            settle engine world (Trade.settledSince pages) press ends actions input owed ct
         // After the move question, which would ask about a place the party is kept out of (#334).
         let ops, stayed = JobVisit.stay world pages input settled.Ops
         let settled = { settled with Ops = ops }
@@ -632,7 +638,7 @@ let private withSum (judged: JudgedJobs) (attempt: Attempt) =
 
 /// The repair pass: a second Resolver call on the rejected ops, kept only if it is no worse than the first answer.
 /// `isStopped`: the first answer told a job's goal as met, and somebody stops it or nothing shows it (#334), so the repair is kept and
-/// pays nothing. `staysPut`: somebody stops the party on this page, so it goes nowhere.
+/// pays nothing. `stopper`: who stops the party on this page, so that it goes nowhere.
 let private repairStage
     (fight: Combat option)
     (told: RoundTurns.Round option)
@@ -642,6 +648,7 @@ let private repairStage
     (mechanics: Mechanics.Outcome)
     (repliers: Character list)
     (mustReply: bool)
+    (ends: LocationId list)
     (pages: Page list)
     (actions: PlannedAction list)
     (input: string)
@@ -655,7 +662,7 @@ let private repairStage
     (press: PartyMove.Press option)
     (refusing: JobWords.Refusing list)
     (isStopped: bool)
-    (staysPut: bool)
+    (stopper: string option)
     (emit: TurnEvent -> unit)
     ct
     =
@@ -673,6 +680,7 @@ let private repairStage
                             mechanics.World
                             repliers
                             mustReply
+                            ends
                             told
                             (Prompts.repairUser prompt first.Rejected)
                             ct
@@ -687,7 +695,7 @@ let private repairStage
             | Ok(repair, _) ->
                 let undropped, drops = dropOwn fight mechanics repair
 
-                settleAll engine tier mechanics.World pages dealing press actions input creatures undropped ct
+                settleAll engine tier mechanics.World pages dealing press ends actions input creatures undropped ct
                 |> Task.map (fun (settled, dropped, moveCheck, calls, _, handed) ->
                     Ok settled, under "slipdropped" dropped, moveCheck, calls, drops, handed)
             | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], [], [])
@@ -704,11 +712,7 @@ let private repairStage
                         repair
 
                 let repair =
-                    if staysPut then
-                        { repair with
-                            Ops = JobVisit.stopped mechanics.World repair.Ops }
-                    else
-                        repair
+                    stopper |> Option.fold (fun repair who -> PartyMove.stoppedBy who mechanics.World repair) repair
 
                 // Coin refused in the first answer does not come back with a minus.
                 let repair =
@@ -978,8 +982,12 @@ let resolveWith
 
         let eventNote = event |> Option.map snd |> Option.defaultValue ""
 
+        // Where the page may end (#552); the button has settled it.
+        let ends =
+            if round.IsSome || press.IsSome then [] else PartyMove.endings pages mechanics.World mechanics.Rolls
+
         let requestWith =
-            requestFor fight told engine asBefore mechanics pages said actions answer joining repliers
+            requestFor fight told engine asBefore mechanics pages said actions answer joining repliers ends
 
         let request = requestWith won
 
@@ -1009,7 +1017,7 @@ let resolveWith
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining
 
         let! (unsettled, turnGaps), _, resolveCall =
-            resolve engine mechanics.World repliers mustReply told prompt ct |> Task.map withExtras
+            resolve engine mechanics.World repliers mustReply ends told prompt ct |> Task.map withExtras
 
         span.Tag("rpggen.turngaps", $"{turnGaps.Missing} {turnGaps.Dropped} {turnGaps.Doubled}")
         let undropped, firstDrops = dropOwn fight mechanics unsettled
@@ -1017,7 +1025,7 @@ let resolveWith
         let dealing = dealing && round.IsNone
 
         let! firstRaw, slipDropped, moveCheck, settleCalls, creatures, handed =
-            settleAll engine tier mechanics.World pages dealing press actions input Map.empty undropped ct
+            settleAll engine tier mechanics.World pages dealing press ends actions input Map.empty undropped ct
 
         let! judged =
             judgedJobs
@@ -1049,14 +1057,15 @@ let resolveWith
                     Ops = JobVisit.withoutPay mechanics.World firstRaw.Ops }
 
         // Whoever stops the party does it here: nobody is on the way home while they stand in front of them.
-        let staysPut = isLast || firstRaw.Ops |> List.exists (stoppedBy >> List.isEmpty >> not)
+        let stopper =
+            standing
+            |> Option.filter _.IsLast
+            |> Option.map _.Person
+            |> Option.orElse (firstRaw.Ops |> List.collect stoppedBy |> List.tryHead |> Option.map _.By)
+            |> Option.map (Slice.name mechanics.World)
 
         let firstRaw =
-            if staysPut then
-                { firstRaw with
-                    Ops = JobVisit.stopped mechanics.World firstRaw.Ops }
-            else
-                firstRaw
+            stopper |> Option.fold (fun answer who -> PartyMove.stoppedBy who mechanics.World answer) firstRaw
 
         let settleCalls = spokenCalls @ refusalCalls @ settleCalls @ judged.Calls
         let slipDropped = under "slipdropped" slipDropped
@@ -1136,6 +1145,7 @@ let resolveWith
                     mechanics
                     (speaker |> Option.map List.singleton |> Option.defaultValue repliers)
                     (speaker.IsSome || telling.IsSome)
+                    ends
                     pages
                     actions
                     input
@@ -1146,10 +1156,10 @@ let resolveWith
                     moveCheck
                     creatures
                     dealing
-                    (if staysPut then None else press)
+                    (if stopper.IsSome then None else press)
                     refusing
                     (isBelieved || not stopped.IsEmpty)
-                    staysPut
+                    stopper
                     emit
                     ct
 
@@ -1195,7 +1205,7 @@ let aftermath
             + note
 
         let! (raw, turnGaps), _, resolveCall =
-            resolve engine mechanics.World [] false None prompt ct |> Task.map withExtras
+            resolve engine mechanics.World [] false [] None prompt ct |> Task.map withExtras
 
         let first =
             { Resolution = { raw with Ops = [] }

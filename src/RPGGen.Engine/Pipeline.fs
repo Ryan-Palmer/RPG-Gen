@@ -1344,7 +1344,8 @@ let private journeyPage
                 TaskResult.ok (page.Narration, None)
             | Some note ->
                 let resolution =
-                    { Beat = page.Beat
+                    { EndsAt = None
+                      Beat = page.Beat
                       Reply = None
                       Time = Moments 1
                       Ops = []

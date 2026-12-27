@@ -56,6 +56,9 @@ type Ids =
         /// `ReplierId` (#379): who here can answer the party; the enum always ends with "nobody". Empty when nobody can,
         /// and then the Resolver's `Reply` is left out of its object.
         Repliers: string list
+        /// `EndPlace` (#552): where the page may end (`PartyMove.endWords`). Empty when it is not asked, and then the
+        /// Resolver's `EndsAt` is left out of its object.
+        Ends: string list
         /// One of them answers, so "nobody" is no choice (#334, `JobVisit.speaker`).
         MustReply: bool
     }
@@ -79,6 +82,7 @@ type Ids =
           Promises = []
           Healers = []
           Repliers = []
+          Ends = []
           MustReply = false }
 
     /// The spells these characters know, each once, sorted.
@@ -190,6 +194,8 @@ let private idEnum (ids: Ids) (dataType: Type) =
         Some ids.Healers
     elif dataType = typeof<ReplierId> then
         Some(if ids.MustReply then ids.Repliers else ids.Repliers @ [ Replies.nobody ])
+    elif dataType = typeof<EndPlace> then
+        Some ids.Ends
     elif dataType = typeof<Place> then
         Some("here" :: ids.Locations)
     elif dataType = typeof<Destination> then
@@ -225,6 +231,7 @@ let private idEnum (ids: Ids) (dataType: Type) =
 let private leftOutWhenEmpty (ids: Ids) (dataType: Type) =
     dataType = typeof<ObstacleId option> && ids.Obstacles.IsEmpty
     || dataType = typeof<Reply option> && ids.Repliers.IsEmpty
+    || dataType = typeof<EndPlace option> && ids.Ends.IsEmpty
 
 /// The ids of one call and the union cases it hides on top of the `[<ModelHidden>]` ones (a union type and a case
 /// name: StartFight on a round page, docs/combat-rounds.md §3.1).
@@ -253,7 +260,10 @@ let private keyField (field: Reflection.PropertyInfo) =
             if keyOwner = owner && name = field.Name then Some keys else None)
 
 /// A field whose None only means "written before it existed" (#311) or "not asked for" (#379): the model always chooses.
-let private alwaysChosen (dataType: Type) = dataType = typeof<Pronouns option> || dataType = typeof<Reply option>
+let private alwaysChosen (dataType: Type) =
+    dataType = typeof<Pronouns option>
+    || dataType = typeof<Reply option>
+    || dataType = typeof<EndPlace option>
 
 /// Largest list the model may write (ops per page, actions, items carried by a new character).
 let maxItems = 16

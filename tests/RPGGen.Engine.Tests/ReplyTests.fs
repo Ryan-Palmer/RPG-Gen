@@ -174,7 +174,8 @@ let playWith odds pages action resolution narration = playRepaired odds pages ac
 
 /// What the Resolver writes when Mira asks Tam.
 let resolutionWith (answer: Reply option) : Resolution =
-    { Beat = "Tam shakes his head."
+    { EndsAt = None
+      Beat = "Tam shakes his head."
       Reply = answer
       Time = Moments 6
       Ops = []

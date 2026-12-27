@@ -164,7 +164,8 @@ let private pressedAfter (isArcs: bool) (events: Event list) toward (answers: Op
 
         let answer ops () =
             Json.serialize
-                { Beat = "They climb."
+                { EndsAt = None
+                  Beat = "They climb."
                   Time = Moments 6
                   Ops = ops
                   Reply = None
