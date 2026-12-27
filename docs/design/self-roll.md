@@ -1,6 +1,6 @@
 # A hero rolls against themself (#542)
 
-27 December, on v2 `2afd647b7`. Paper only: counts on saved runs, no model, no code changed. **Two causes, two small rules.** The bug hunt blamed the hidden name; that is the smaller cause.
+27 December, on v2 `2afd647b7`. Written before the code, from counts on saved runs. Both rules are built and all marks are met ("The result", at the end). **Two causes, two small rules.** The bug hunt blamed the hidden name; that is the smaller cause.
 
 ## The count
 
@@ -77,3 +77,18 @@ With the model, about 2 minutes: the pages of rule 2 whose act has somebody it i
 **Mark F:** the act names The Smugglers on at least 5 of 6 pages by majority, all three of the hunt's among them, and on no answer a hero or a dead man. (The saved answers of 18 December did aim at them on the three of compass-chaotic: that build still offered hidden people. Since #247 the view hides them.)
 
 If C or D fails, rule 1 lands alone: it is the bigger half and does not touch what the players know.
+
+## The result (27 December)
+
+| Mark | Result |
+|---|---|
+| A | 76 of 76 (`checked.fsx`) |
+| B | 0 of 1,547 change (two contests came in with later runs) |
+| C | exactly the 14; no place or thing (`opened.fsx`, old build against new) |
+| Time | Three turns each, old build then new: 0.149, 0.186, 0.262 ms a call against 0.151, 0.253, 0.249. The means are 0.199 and 0.218, a tenth more; the readings swing by more than that. The first version took 0.243, before the word was looked for ahead of the pattern |
+| D, E | both cassettes replay unchanged; all tests pass |
+| F | 6 of 6 pages, 18 of 18 answers name The Smugglers (`aim.fsx`, about 2 minutes) |
+
+- **Rule 1** is `Mechanics.notAgainstSelf`, the check `againstSelf` in `Interpret`. It is counted in a page's trace with the other checks.
+- **Rule 2** is `PlayersView.shownByRole`. A story already saved is read by it too: a role that a page told in small letters is open from then on.
+- **Seen, not changed:** a sentence that begins "Smugglers use this bay" opens The Smugglers, here or not, by the capital of its first word. That is the rule of #432.
