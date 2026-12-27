@@ -327,6 +327,26 @@ let tests =
                   Expect.equal (count "joinaside" played) 1.0 "counted"
           }
 
+          testTask
+              "a call to give up read as an ask costs the player one click: carrying on keeps the check as written (#548)" {
+              let foe = pagesWith [ AttitudeChanged(tam, Hostile) ]
+              let line = "Tam, put the knife down and give up."
+              let give = Check("", SkillCheck Persuasion, Medium, Normal, Some(ObstacleId "old-tam"))
+              let answers = (invited, "YES") :: eager
+
+              let! (carried: Played) = playAnswering CarryOn foe line give Asked.Want.Nothing answers []
+              Expect.equal (carried.Offered |> Option.map fst) (Some "Ask Old Tam to join the party?") "asked first"
+              Expect.equal (carried.Page.Actions |> List.map _.Kind) [ give ] "the check as written"
+              Expect.isTrue (carried.Page.Rolls |> List.exists _.IsChecked) "and rolled"
+              Expect.isFalse (carried.After.Refusals.ContainsKey tam) "no refusal is held"
+
+              let! (asked: Played) = playAnswering Ask foe line give Asked.Want.Nothing answers []
+
+              match asked.Page.Actions with
+              | [ { Kind = Check(_, SkillCheck Persuasion, Hard, Disadvantage, Some _) } ] -> ()
+              | actions -> failtestf "only Ask makes it an ask to join: %A" actions
+          }
+
           testTask "a choice that cannot be asked is no way round the rules" {
               let refused = pagesWith [ JoinRefused(tam, { Attitude = Friendly; ActsEnded = 0 }) ]
               let engine = Shared.create (new HttpClient(new Answers([]))) Llm.defaults

@@ -112,3 +112,11 @@ printfn $"{rows.Length} different questions"
 
 for (read, stand, animal), same in rows |> List.countBy (fun (_, _, _, _, stand, animal, read, _, _, _) -> read, stand, animal) |> List.sort do
     printfn $"{read} {stand} animal={animal}: {same}"
+
+printfn "the same, each person and line once:"
+
+rows
+|> List.distinctBy (fun (_, _, _, who, stand, animal, read, _, _, input) -> who, stand, animal, read, input)
+|> List.countBy (fun (_, _, _, _, stand, _, read, _, _, _) -> read, stand)
+|> List.sort
+|> List.iter (fun ((read, stand), count) -> printfn $"{read} {stand}: {count}")
