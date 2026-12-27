@@ -118,6 +118,17 @@ let tests =
                   "asked for once more, it is so already"
 
               Expect.isFalse (errors |> List.exists _.Contains("budget")) "and the budget says nothing"
+
+              // Its XP counts for the next foe, as any enemy's does.
+              let another =
+                  { brute with
+                      Id = CharacterId "another-ogre"
+                      Attitude = Hostile }
+
+              let spentIn current = Encounter.over Moderate current another |> Option.map _.Spent
+
+              Expect.equal (spentIn before) (Some 0) "nothing spent while it was Indifferent"
+              Expect.equal (spentIn (Evolve.ofPages (pages @ [ struck ]))) (Some 450) "an ogre's XP once struck"
           }
 
           test "not one that the storyteller itself made Indifferent, nor one refused for another reason" {

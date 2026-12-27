@@ -59,8 +59,8 @@ let private stab: PlannedAction =
       Intent = "Mira lunges at the creature's flank"
       Kind = Attack(bruteId, None) }
 
-/// Mira's blow as a whole turn; every side question goes unanswered, so the Interpreter's target stands.
-let private turn isCalmed =
+/// Mira's blow as a whole turn after these pages; every side question goes unanswered, so the Interpreter's target stands.
+let private turnAfter isCalmed earlier =
     task {
         use http = new HttpClient(new Cassette.Handler(Cassette.Replay "no-such-folder"))
 
@@ -71,10 +71,19 @@ let private turn isCalmed =
               Illustration = { Shot = "Mira strikes"; Mood = "grim" }
               Summary = "Mira struck." }
 
+        let again: Orders.RoundOrders =
+            { Orders =
+                [ { Actor = MemberId "mira"
+                    Intent = stab.Intent
+                    Kind = Orders.OrderKind.Attack(TargetId "brine-brute", None) } ]
+              Leave = None }
+
         let engine =
             { Shared.create http Llm.defaults with
                 Notebook = false
                 Interpreter = DrawnInTests.agent "interpreter" (Json.serialize { Actions = [ stab ] })
+                // The next round's orders: the same blow.
+                Orders = DrawnInTests.agent "orders" (Json.serialize again)
                 // A page with no fight has the plain answer's shape.
                 Resolver =
                     DrawnInTests.agent
@@ -86,11 +95,13 @@ let private turn isCalmed =
             Pipeline.turn
                 engine
                 PipelineTests.header
-                (pages isCalmed)
+                earlier
                 "Mira lunges at the creature's flank."
                 ignore
                 CancellationToken.None
     }
+
+let private turn isCalmed = turnAfter isCalmed (pages isCalmed)
 
 [<Tests>]
 let tests =
@@ -111,6 +122,23 @@ let tests =
 
               let after = Evolve.ofPages (pages true @ [ written ])
               Expect.equal after.Characters[bruteId].Attitude Hostile "replayed, it is an enemy"
+          }
+
+          testTask "the fight goes on with it, and the budget refuses nothing" {
+              let! first = turn true
+              let first: Page = Expect.wantOk first "played"
+              let earlier = pages true @ [ first ]
+              Expect.isSome (Evolve.ofPages earlier).Combat "the fight is on after the first round"
+
+              let! second = turnAfter true earlier
+              let second: Page = Expect.wantOk second "played"
+              Expect.equal second.Round (Some 2) "the second round"
+              Expect.isEmpty second.Rejected "nothing refused"
+              Expect.isNone second.FirstRejected "nor in a first answer"
+              Expect.equal second.Timings["calmedstruck"] 0.0 "the rule has nothing to do: it is Hostile"
+
+              let after = Evolve.ofPages (earlier @ [ second ])
+              Expect.equal after.Characters[bruteId].Attitude Hostile "still an enemy"
           }
 
           testTask "one that the storyteller made Indifferent is refused as before" {
