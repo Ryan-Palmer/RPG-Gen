@@ -1,8 +1,6 @@
 /// Habits that can be seen or heard (#364).
 module RPGGen.Core.Tables.Manners
 
-open RPGGen.Core
-open RPGGen.Core.Tables.Rows
 
 let manners: string list =
     [ "asks who else is coming before agreeing to anything"

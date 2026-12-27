@@ -1,5 +1,7 @@
 # The hero spoken to does something nobody asked for (#513)
 
+**Counted again on 27 December, on newer runs and with the pages read too: `talk-acts.md`.**
+
 25 Dec. A count of saved play and a rule tried on it. No GPU, nothing built. **My advice: do not build it; Backlog.**
 
 ## 1. How it was counted

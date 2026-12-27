@@ -192,8 +192,8 @@ let tests =
           }
 
           test "words splits case names" {
-              Expect.equal (StoryView.words "SleightOfHand") "Sleight of Hand" "spaced, 'of' lower case"
-              Expect.equal (StoryView.words "Stealth") "Stealth" "one word unchanged"
+              Expect.equal (Text.spaced "SleightOfHand") "Sleight of Hand" "spaced, 'of' lower case"
+              Expect.equal (Text.spaced "Stealth") "Stealth" "one word unchanged"
           }
 
           test "a drawn portrait reaches its member's card; undrawn ones stay empty" {

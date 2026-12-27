@@ -836,5 +836,21 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - #469, #288 an act's event waits at its place, and a find or a person tells the way, in every act (Ryan: "Yes, put it in", 27 Dec; `event-place.md`, `way-on.md`): two of four marks missed, 1 of 12 stories ended act 1; six mends after the review are not played yet.
 - #541 a hero's blow at a foe that a page made next door brings it in (Ryan: "Yes, put it in", 27 Dec; `next-door.md`): marks 1 and 2 met, 3 missed by one page that the list lacked; not played in a new story.
 - #499 a failed look at a known thing (27 Dec, `finds-kept.md` § 7): one true sentence from code did not save the thing (a writing ruined on 6 of 20 pages, 5 without it); closed as measured, no code.
+- #552 a walk that the log does not make (27 Dec, `walk-stays.md`): the storyteller leaves the move out; a question on the beat missed its harm mark (7 of 141, 3 allowed); no code.
 - #547 a won roll to dodge, back off or take cover gives the Dodge until the hero's next turn (Ryan: "Yes, put it in", 27 Dec; `dodged-and-hit.md`): run `20261227-190857-547-gate`, 0 of 30 wrong, 19 of 30 caught where 24 were wanted; the other 11 hinder the foe as before.
 - #499 a third wording failed (27 Dec): closed as measured; #341 the second hunt found #552 to #558.
+- #553 a question about a job, or a yes to it, brings no second job from somebody else (27 Dec, `jobs-in-play.md` § 4w): replay `20261227-200759-553-replay`, 0 of 6 pages, and 2 of 2 lines for other work still get one.
+- #559 words that are probably no invitation to join play as any other line, with no step lost; #557 counted, no mend (27 Dec, `companions.md`): tests and saved odds only.
+- #554 a weapon thrown with no fight on is in hand again as the next page begins (27 Dec, `thrown-weapons.md` § 11): tests only; a gift, a surrender or a thing thrown away stays gone.
+- #553 an answer to an open offer brings no second job (27 Dec, `jobs-in-play.md` § 4w): replay 0 of 6 wrong, 2 of 2 real requests kept; the word rule was narrowed after that.
+- #560 part 1: "The Gull Interior" is the Gull, by code (27 Dec, `place-in-place.md`): it speaks on 32 of 4,970 saved new places, one in doubt; part 2 waits for #552. #558 two rules measured, parked (`fist-for-weapon.md`).
+- #486 when a fight kills whom the act's turning point needs, code makes another event the turning point (27 Dec, `clue-moves.md`): saved and planted losses only, not played. **Left:** the dead one's part given to somebody else, by the reviser.
+- #552, the field for where a page ends (27 Dec, `walk-stays.md` 9 to 11): the field was wrong on 18 of 180 pages, held back by a rule in code; gain and three small marks missed; not in play. A page on which somebody stops the party says so when the answer wrote the move (not played).
+- #529 a blow at a creature that only the encounter budget made Indifferent is rolled (Ryan: "Yes, put it in.", 27 Dec; `striker-529.md`): it reaches 10 of 25 saved refused blows; mark 2 missed by one line in the first build, then narrowed; not played in a new story. #541 moving the foe before the page is written failed its harm mark (`outside-foes.md`).
+- #540 a thrown weapon is a ranged attack by the SRD: no closing in, Disadvantage at Far or with a foe Close (27 Dec; `thrown-weapons.md` § 12). Not played with the model.
+- #517 a blow, shove or spell refused beside another act is told as not done: 3 of the 10 newer wrong tellings (27 Dec; `refused-told.md`). The lost blow itself has its own ticket.
+- #339 done: the clock fields nothing read are gone; what still pushes an event with no place is #551; the plan's unread steps are #561.
+- #365 Ryan: "Yes, road stays open"; "No summary": the leaf is gone, the slip tells the days and that anything may happen (27 Dec; `map-acts-build.md`).
+- #362 group 3: 333 fewer lines (27 Dec). Left: Pipeline, Resolve, Settle, Combat.
+- #323 one in nine of the job and road tables' people is they; the model's own people are still nearly all men (`fair-mix.md`).
+- #549, #550 counted and closed: 4 of 18 events counted too soon, no clean rule; a place only named was on 0 of 81 pages (`way-to-event.md`).

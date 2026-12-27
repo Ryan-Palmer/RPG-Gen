@@ -365,7 +365,9 @@ let private conditionTests =
                           (Rng.fixedRolls [ 15; 14; 1 ])
                           current
                           (who "wren" current)
-                          "fire at the wolf"
+                          { Actor = id "wren"
+                            Intent = "fire at the wolf"
+                            Kind = Cast(SpellId "fire-bolt", [ id "wolf" ]) }
                           (fun _ -> false)
                           (SpellId "fire-bolt")
                           [ id "wolf" ]
@@ -788,7 +790,9 @@ let private featureTests =
                           (Rng.fixedRolls [])
                           current
                           (who "rhea" current)
-                          "marks the wolf"
+                          { Actor = id "rhea"
+                            Intent = "marks the wolf"
+                            Kind = Cast(SpellId "hunters-mark", [ id "wolf" ]) }
                           (fun _ -> false)
                           (SpellId "hunters-mark")
                           [ id "wolf" ]

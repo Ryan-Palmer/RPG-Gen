@@ -1,5 +1,6 @@
 // #528: pages off a fight on which a hero stands at a quarter of their hit points or less, and a draw of them for readers. No model.
-//   dotnet fsi spikes/wounds-528/count.fsx <out folder>
+//   dotnet fsi spikes/wounds-528/count.fsx <out folder> [half]
+// With `half`: below half but above a quarter, runs up to 27 December, and a smaller draw (27 December).
 // Page text goes to the out folder only, never into the repository.
 #load "../refs.fsx"
 
@@ -31,7 +32,9 @@ let saved (line: string) =
 let whole pages =
     pages |> List.sortBy (fun (page: Page) -> page.Number) |> List.indexed |> List.takeWhile (fun (index, page) -> page.Number = index) |> List.map snd
 
-let isBad (hero: Character) = hero.Life = Alive && hero.Hp.Current * 4 <= hero.Hp.Max
+let half = Array.contains "half" fsi.CommandLineArgs
+let isQuarter (hero: Character) = hero.Life = Alive && hero.Hp.Current * 4 <= hero.Hp.Max
+let isBad (hero: Character) = if half then hero.Life = Alive && hero.Hp.Current * 2 < hero.Hp.Max && not (isQuarter hero) else isQuarter hero
 /// Unhurt all story so far: the pages that show how often a page speaks so of anybody.
 let isWhole (hero: Character) = hero.Life = Alive && hero.Hp.Current >= hero.Hp.Max
 
@@ -93,7 +96,7 @@ let cases (isBad: Character -> bool) run =
 let runs =
     Directory.GetDirectories "I:/Repos/RPGGen/evals/runs"
     |> Array.map Path.GetFileName
-    |> Array.filter (fun run -> run.CompareTo "20261222" > 0 && run.CompareTo "20261226" < 0 && File.Exists $"I:/Repos/RPGGen/evals/runs/{run}/pages.jsonl")
+    |> Array.filter (fun run -> run.CompareTo "20261222" > 0 && run.CompareTo(if half then "20261228" else "20261226") < 0 && File.Exists $"I:/Repos/RPGGen/evals/runs/{run}/pages.jsonl")
     |> Array.toList
 
 let all = runs |> List.collect (cases isBad)
@@ -108,6 +111,10 @@ for since, some in bad |> List.groupBy (fun case -> min case.Since 12) |> List.s
     let named = some |> List.filter _.Words |> List.length
     printfn "page %2d of the stretch: %4d pages, %4d with a word of the net" since some.Length named
 
+// A line on the first two pages after the blow and then on every fifth (6, 11, 16), as section 3 has it.
+let isDue (case: Case) = case.Since = 2 || case.Since = 3 || (case.Since > 3 && (case.Since - 2) % 5 = 0)
+printfn "a line would be due on %d of these pages" (bad |> List.filter isDue |> List.length)
+
 printfn "\nLongest stretch, by story:"
 let stretches = bad |> List.groupBy (fun case -> case.Run, case.Story, case.Hero) |> List.map (fun (who, some) -> who, some |> List.map _.Since |> List.max)
 for length, some in stretches |> List.countBy (snd >> min 12) |> List.sortBy fst do
@@ -119,7 +126,22 @@ for (run, story, hero), length in stretches |> List.filter (snd >> (<=) 5) do
 
 /// For the readers: the badly hurt up to the twelfth page of a stretch, and among them unhurt heroes of the same stories, unmarked.
 let random = Random 528
-let drawn = bad |> List.filter (fun case -> case.Since <= 12)
+let drawn =
+    let early = bad |> List.filter (fun case -> case.Since <= 12)
+
+    if not half then
+        early
+    else
+        // At most 3 pages of one stretch, 110 in all.
+        let shuffled = early |> List.sortBy (fun case -> case.Run, case.Story, case.Number, case.Hero) |> List.toArray
+        random.Shuffle shuffled
+
+        shuffled
+        |> Array.toList
+        |> List.groupBy (fun case -> case.Run, case.Story, case.Hero)
+        |> List.collect (snd >> List.truncate 3)
+        |> List.truncate 110
+
 let stories = drawn |> List.map (fun case -> case.Run) |> Set.ofList
 
 let controls =
@@ -133,7 +155,7 @@ let controls =
         |> List.toArray
 
     random.Shuffle unhurt
-    unhurt |> Array.toList |> List.truncate 60
+    unhurt |> Array.toList |> List.truncate(if half then 40 else 60)
 
 let packet =
     let mixed = drawn @ controls |> List.toArray

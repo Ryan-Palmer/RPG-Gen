@@ -18,8 +18,16 @@ Normal difficulty, eval mode, notebook and chronicle on, no pictures. Do not tun
 
 ## The steps
 
+**Steps 2 and 3 in one command** (27 December), in the background, on the coordinator's yes for the GPU:
+
+```
+bash spikes/rehearsal/go.sh <commit> <label> 6        # about 35 GPU minutes; 12 takes about 70
+```
+
+It builds the commit in a worktree of its own, stops if the frozen sets or the players' prompts have changed, if one of the scripts does not run on this build, or if Gemma is not in eval mode (the switch is the coordinator's), plays, checks each job, counts the acts that end (`acts.fsx`) in the new and the old stories, and draws the readers' files. With `CHECK=1` in front it stops before the first story.
+
 1. **Before play,** write down which of the three faults the change should lower, and how many stories.
-2. **Build and play,** about 29 GPU minutes for six stories, on the coordinator's yes. Each job is checked at once for a failed story, a dead hero and a repeated page.
+2. **Build and play,** about 35 GPU minutes for six stories (29 on 25 December), on the coordinator's yes. Each job is checked at once for a failed story, a dead hero and a repeated page.
    ```
    dotnet build src/RPGGen.Eval -o .run/eval-new
    bash spikes/rehearsal/play.sh <label> .run/eval-new        # seeds 1 and 2; a third argument 3 plays seeds 3 and 4
@@ -44,33 +52,28 @@ Normal difficulty, eval mode, notebook and chronicle on, no pictures. Do not tun
 | 2. The story stops | `goes-nowhere`, mark 0 to 4 | 2.42 |
 | 3. A danger that never comes | `Standoffs`: pages of 24 with one | 9.5 |
 
-**FELL** means: the fall is larger than luck would give in 1 of 20 readings for any of the three faults (each tested one-sided at 1.7%, worlds counted the same). The noise is never taken as smaller than that of 25 December (0.75, 0.38 and 5.3 pages).
+**FELL** means: the fall is larger than luck would give in 1 of 20 readings for any of the three faults (each tested one-sided at 1.7%, worlds counted the same). The noise is never taken as smaller than the larger of the two readings: 1.06 over the root of the number of readers, 0.96 and 6.7 pages (since 27 December; before, 0.75, 0.38 and 5.3).
 "Not shown" does not mean "no change". All other codes are to look at only: 24 are compared, so a few move by chance.
 
 ## How many stories
 
-Stories for **each** build that show a true fall 8 times in 10 (`score.fsx plan`). The noise comes from only six pairs of stories, so plan with the careful column, where it is 1.4 times as large.
+From the noise of reading 2 (`score.fsx plan`; mended 27 December, the first table was too bright). Beside the twelve old stories, three readers a story:
 
-| Fault | True fall | As measured | Careful |
+| Fault (old mean) | New stories | FELL from | A true fall, and how often it is found |
 |---|---|---|---|
-| 1. A try gives nothing (2.83) | 1.5 | 9 | 12 |
-| | 1.0 | 12 | 24 |
-| | 0.75 | 24 | 36 |
-| the same, three readers a story | 1.5 | 6 | 9 |
-| | 1.0 | 9 | 18 |
-| | 0.75 | 18 | 30 |
-| 2. The story stops (2.42) | 1.5 | 6 | 6 |
-| | 1.0 | 6 | 9 |
-| | 0.75 | 9 | 12 |
-| 3. A danger that never comes (9.5 pages) | 7 | 12 | 24 |
-| | 5 | 24 | 48 |
+| 1. A try gives nothing (2.6) | 6 | 0.73 | 1.0: 79%; 1.5: 99% |
+| | 12 | 0.57 | 0.75: 75%; 1.0: 95% |
+| 2. The story stops (2.8) | 6 | 1.15 | 1.0: 40%; 1.5: 75%; 2.0: 95% |
+| | 9 | 0.99 | 1.0: 52%; 1.5: 87% |
+| | 12 | 0.90 | 1.0: 61%; 1.5: 93% |
+| 3. A danger that never comes (12 pages) | 6 | 8.1 | 7: 41%; 11: 79% |
+| | 12 | 6.3 | 7: 61%; 9: 82% |
 
-- **Six and six** is enough for one thing: a fall of 1.5 in fault 2. A fall of 1.5 in fault 1 it finds 75 times in 100 at best, and one of 9 pages in fault 3 59 times.
-- **Twelve and twelve is the size to plan for:** a fall of 0.75 in fault 2 and of 1.5 in fault 1. The twelve old ones are played. A new build costs about 57 GPU minutes and 24 readers, 36 with three a story.
-- **Fault 3 needs 24 of each** even when three quarters of such pages go. Count it on more stories by code, or on its own set (#383), and take this reading as a sign only.
-- **Fault 1 is mostly the readers' noise:** the two readers of a story differ by so much (1.06) that more readers help more cheaply than more stories. A third costs no GPU: give `sheets.fsx` a last argument `ABC`. Worked out, not tried.
-- **Mended after reading 2 (12 and 12, three readers): the table is too bright for fault 2.** Stories of one build differ more than the six pairs showed. The table above scaled to the noise that reading 2 shows (its "more than luck from" for twelve and twelve; not the careful column), about this many of each show a true fall 8 times in 10: fault 2, a fall of 1.5: 9, 1.0: 20, 0.75: 34; fault 3, 7 pages: 19, 5 pages: 38; fault 1, 1.0: 8, 0.75: 14. So twelve and twelve finds a fall of about 1.3 in fault 2, not 0.75.
-- New stories alone do not help much: beside six old ones, a fall of 1.0 in fault 1 needs 48 new ones or more.
+- **The smallest run that tells a real fall is six new stories beside the twelve old ones:** two a world, which is the least the sheet can count. It shows only a big step: fault 1 down by 1, fault 2 down by 1.5 to 2 (from "weakened the whole story" to "I noticed it"), fault 3 all but gone. A "not shown" from six says little.
+- **Twelve new ones** cost 35 GPU minutes more and find a fall of 1.5 in fault 2 on 93 of 100 readings, not 75.
+- Readers: 27 for six new stories, 36 for twelve.
+
+**Acts that end** (`acts.fsx`, code only): 0 of the 12 old stories, 0 of the 12 of reading 2. Beside 0 of 12, more than luck is 3 of 6 or 4 of 12. 24 pages are few for an act, and these two players do not follow leads: of 15 stories of 36 pages of 27 December (the event sets), 2 ended act 1. So the count here is a sign; those sets are the measure.
 
 ## Limits
 
@@ -119,3 +122,10 @@ Stories for **each** build that show a true fall 8 times in 10 (`score.fsx plan`
 In the log, points 2, 3 and 4 hold no move of the party. The old build had its own of this kind: Vane rows off and is back, Pip's sword is gone, Silas and the Silent Guard die.
 
 **Limits:** the verdict is for the whole build, with all that v2 got since `e137a9f7b`. Two readers shared a check script by accident; the quotes were checked again by the sheet.
+
+### 3. The build that Ryan will play (written 27 December, before any story)
+
+- **When:** after #552 and #288 have landed, before 28 December in the afternoon, on the coordinator's word. The commit is named then.
+- **It should lower fault 2, "the story stops":** #552 has the party arrive where the page takes it, and #469 with #288 tells it why to go on. Fault 1 and fault 3 have no fix that I know to be big enough to show.
+- **It is a look at a big step, not a gate:** nothing waits for it. What it must bring is the list of heavy faults, opened on their pages.
+- **Acts that end:** 0 of 12 before. 3 of 6 would be more than luck.

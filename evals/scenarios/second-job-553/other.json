@@ -1,0 +1,12 @@
+{
+ "opening": "ladder-town-in-the-quarry",
+ "script": [
+  "Marn asks whether anybody else here has work for us."
+ ],
+ "from": {
+  "Run": "20261227-192213-hunt2-1",
+  "Scenario": "quarry",
+  "Seed": 1,
+  "Page": 1
+ }
+}

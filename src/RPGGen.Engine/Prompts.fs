@@ -534,13 +534,19 @@ let private act (world: World) (forNarrator: bool) (turn: RoundTurns.Told option
     | Closed(who, toward, _) -> Some $"{name who} spends the turn closing on {name toward}"
     | Initiative _ -> None
 
+/// What these dice of a turn did, in order, then for the Narrator what the hero had no time for (#517): the Resolver reads
+/// that a second order is not carried out.
+let private actsOf (world: World) (forNarrator: bool) (turn: RoundTurns.Told) (rolls: RollResult list) =
+    (rolls |> List.choose (act world forNarrator (Some turn)))
+    @ (if forNarrator then TryLines.undoneLines world turn else [])
+
 /// A turn's acts in order, ending "<name> does not attack" when its dice struck nothing. Code's own line (#400) stands in
 /// place of the acts.
 let private turnActs (world: World) (forNarrator: bool) (turn: RoundTurns.Told) =
     let acts =
         match turn.Said with
         | Some line -> [ line.TrimEnd('.') ]
-        | None -> turn.Rolls |> List.choose (act world forNarrator (Some turn))
+        | None -> actsOf world forNarrator turn turn.Rolls
 
     if RoundTurns.struck turn then acts else acts @ [ $"{Slice.name world turn.Who} does not attack" ]
 
@@ -574,7 +580,7 @@ let plainTurn (world: World) (round: RoundTurns.Round) (id: TurnId) =
         match round.Turns |> List.tryFind (fun turn -> turn.Id = id) with
         | None -> endActs world true round
         | Some turn ->
-            match turn.Rolls |> List.choose (act world true (Some turn)) with
+            match actsOf world true turn turn.Rolls with
             | [] when world.Characters[turn.Who].Life = Down -> [ $"{Slice.name world turn.Who} lies unconscious" ]
             | [] when
                 turn.Rolls
@@ -602,8 +608,8 @@ let tryLine (world: World) (turn: RoundTurns.Told) (made: TryLines.Try) (result:
 
     turn.Rolls
     |> List.filter (isTry >> not)
-    |> List.choose (act world true (Some turn))
-    |> TryLines.line world made result
+    |> actsOf world true turn
+    |> TryLines.line world (TryLines.withoutRefused world turn made) result
 
 /// The round's dice in the Resolver's request (#210), in place of the dice lines: the initiative rolls (round 1), then
 /// one act per turn (`turnAct`), then the dice after every turn as the round's end. The turns that code told itself (#400)

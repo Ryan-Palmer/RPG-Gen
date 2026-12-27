@@ -154,6 +154,17 @@ let attempt
                 Events = events
                 World = Evolve.fold timed (events @ judged.OvercomeXp) }
 
+    // A weapon thrown with no fight on is in hand again as the next page begins (#554).
+    let paid =
+        let events = Throws.marked timed actions paid.Events
+
+        if events = paid.Events then
+            paid
+        else
+            { paid with
+                Events = events
+                World = Evolve.fold timed (events @ paid.OvercomeXp) }
+
     let lateDropped = paid.XpDropped |> List.map _.Op
     let xpDropped = xpDropped @ paid.XpDropped
 
@@ -633,7 +644,7 @@ let private withSum (judged: JudgedJobs) (attempt: Attempt) =
 
 /// The repair pass: a second Resolver call on the rejected ops, kept only if it is no worse than the first answer.
 /// `isStopped`: the first answer told a job's goal as met, and somebody stops it or nothing shows it (#334), so the repair is kept and
-/// pays nothing. `staysPut`: somebody stops the party on this page, so it goes nowhere.
+/// pays nothing. `stopper`: who stops the party on this page, so that it goes nowhere.
 let private repairStage
     (fight: Combat option)
     (told: RoundTurns.Round option)
@@ -656,7 +667,7 @@ let private repairStage
     (press: PartyMove.Press option)
     (refusing: JobWords.Refusing list)
     (isStopped: bool)
-    (staysPut: bool)
+    (stopper: string option)
     (emit: TurnEvent -> unit)
     ct
     =
@@ -705,11 +716,7 @@ let private repairStage
                         repair
 
                 let repair =
-                    if staysPut then
-                        { repair with
-                            Ops = JobVisit.stopped mechanics.World repair.Ops }
-                    else
-                        repair
+                    stopper |> Option.fold (fun repair who -> PartyMove.stoppedBy who mechanics.World repair) repair
 
                 // Coin refused in the first answer does not come back with a minus.
                 let repair =
@@ -1050,14 +1057,15 @@ let resolveWith
                     Ops = JobVisit.withoutPay mechanics.World firstRaw.Ops }
 
         // Whoever stops the party does it here: nobody is on the way home while they stand in front of them.
-        let staysPut = isLast || firstRaw.Ops |> List.exists (stoppedBy >> List.isEmpty >> not)
+        let stopper =
+            standing
+            |> Option.filter _.IsLast
+            |> Option.map _.Person
+            |> Option.orElse (firstRaw.Ops |> List.collect stoppedBy |> List.tryHead |> Option.map _.By)
+            |> Option.map (Slice.name mechanics.World)
 
         let firstRaw =
-            if staysPut then
-                { firstRaw with
-                    Ops = JobVisit.stopped mechanics.World firstRaw.Ops }
-            else
-                firstRaw
+            stopper |> Option.fold (fun answer who -> PartyMove.stoppedBy who mechanics.World answer) firstRaw
 
         let settleCalls = spokenCalls @ refusalCalls @ settleCalls @ judged.Calls
         let slipDropped = under "slipdropped" slipDropped
@@ -1147,10 +1155,10 @@ let resolveWith
                     moveCheck
                     creatures
                     dealing
-                    (if staysPut then None else press)
+                    (if stopper.IsSome then None else press)
                     refusing
                     (isBelieved || not stopped.IsEmpty)
-                    staysPut
+                    stopper
                     emit
                     ct
 

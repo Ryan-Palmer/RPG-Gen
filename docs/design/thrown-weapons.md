@@ -27,7 +27,7 @@ see a hero with a weapon, as on v2. No words are read for the way back. A dagger
 ## 3. Which throws code knows
 
 One pattern: throw, hurl, fling, toss, lob or chuck at the head of a clause, then the weapon itself, then "at". The plan names the weapon of a blow, never that it is thrown, so the words are needed for that
-one fact. In doubt the weapon stays in hand. The turn must be played: a refused or lost turn throws nothing, nor one spent on closing in.
+one fact. In doubt the weapon stays in hand. The turn must be played: a refused or lost turn throws nothing, nor one spent on closing in (a throw does not close in since #540, section 12).
 
 **Cut, since a weapon is away for one round only:** "hurls it at him" after "draws her dagger"; the list of doubtful words (if, catch, feint); all patterns for picking up, for blows with something else and for
 smites; and all patterns for dropping. A weapon laid down is the Resolver's op: it asked one both times in the first run, and there are 5 such orders in 7,443.
@@ -45,7 +45,7 @@ ops pass, as before.
 
 ## 6. Not changed
 
-A throw is still played as a blow in reach (#540). A weapon that code did not see thrown, and that the Resolver hands to a foe, stays with the foe.
+How far a throw goes: section 12 (#540). A weapon that code did not see thrown, and that the Resolver hands to a foe, stays with the foe.
 
 *Sections 7 to 9 are the tests of the earlier rule, which read words for the way back.*
 
@@ -191,3 +191,60 @@ Reported: whether the Resolver lays the mace down, and pages wrong by either rea
 - **The mace laid down** went to the ground by the Resolver's op, and the next blow picked it up.
 - **Hardly tested in play:** the weapon given back as a fight ends. In the one fight won, the hammer was in hand before the last round, so only the Core tests cover it. One weapon was laid down. The pages often tell a throw as a blow, after which the weapon falls (#540).
 - `rounds-throws-4` is spent.
+
+## 11. A throw with no fight on (#554, 27 December)
+
+**Where the weapon went.** The storyteller's own op (`TransferItem`) puts it on the ground, also when code refused the throw. With no fight on, nothing noted whose it was. The next page plans on a hero without a sword.
+
+**The rule.** The hero's own order throws the weapon (the pattern of section 3), and the storyteller's op puts it on the ground: it lies there on that page, and the next page begins with it in hand, ready if it was. It comes back also when
+the party went on after the throw. If a fight begins on the page of the throw, it is back as the next round begins.
+
+**What stays gone:** a weapon that somebody else has at the end of the page; one thrown away or into something ("into the sea", "away", "back up the stairs to the robber"); one thrown "at the guard's feet" or at the ground, which is giving it up;
+one laid down; one that the storyteller let slip with no such order.
+
+**Code:** `Throws.marked` puts `WeaponThrown` before the op's events, while the weapon is still in hand, so the log has owner and readiness. `Throws.returned` gives it back in the page's first events, as #541 brings in a foe. The page is told "now on the
+ground here", as in a fight, and no longer "left at" the place. No question and no change of a prompt's own words.
+
+**Counted** (`spikes/thrown-off-fight-554/count.fsx`, 4,967 saved test stories, copies among them): 46 weapons left a hero for the ground with no fight on. Three were thrown, all in the hunt of 27 December, and the rule gives back those three and no other. They are also the only three
+orders that throw a weapon with no fight on, so this is no blind test. The app's own 35 stories have none.
+
+**Left as it is:** the other 43. The storyteller took the weapon while the hero stole a gondola or haggled. Nearly all are from before 24 December, when code began to leave out what nobody spoke of (#284).
+
+**Not played:** tests only, two whole turns among them.
+
+## 12. How far a throw goes (#540, 27 December)
+
+**The cause.** Code asked the weapon whether an attack is ranged, never the order. A dagger is a melee weapon, so its throw walked up to the foe. A throw that began a fight put the foe Close, as a stab does.
+
+**The rule (SRD 5.2.1).** The order's words throw the weapon that the blow is made with (the pattern of section 3). Then the attack is ranged:
+
+- **Near:** thrown from where the hero stands. The foe stays a move away.
+- **Far:** thrown with Disadvantage (long range). The turn does not go to closing in.
+- **Close:** Disadvantage while any foe within reach can see and act, as for a bow.
+- **The first blow of a fight:** the foe starts Near, unless somebody also strikes by hand.
+- **Made to be thrown** (dagger, handaxe, javelin, light hammer, spear, trident): its own dice and the ability of a blow in reach, one hand on it. **Any other weapon** is an improvised weapon: 1d4, no proficiency. Strength is our choice; the SRD names no ability there.
+- A throw that the plan gave no weapon was a fist. It is now the weapon that flies.
+- A hero with no order in the next round strikes by hand: a throw is never repeated by default.
+- One of a stack flies too ("a javelin" of the Javelins), and the stack stays whole.
+
+The attack's name is "thrown Dagger", so the dice and the page say that it flew. No question and no prompt's own words change. With #535 and #554: a throw from Far is now played, so the weapon lies on the ground after it and is in hand as the next round begins.
+
+**Code:** `Throws.blowOf` and `lineOf`, `Sheet.thrownWith`; used by the round, by an attack that begins a fight, and by a smite.
+
+**Counted** (`spikes/thrown-as-melee-540/count.fsx`): 105 throws on the saved pages of the test runs. 95 were attacks with a foe Close on a fight page: in 54 the foe stood there already (six orders, played again and again), in 41 the throw itself began the fight and put the foe there. One was at a foe Near, none at one Far.
+So nobody lost a turn to closing in; what went wrong most is the start of the fight, and the missing Disadvantage.
+
+**Who wins** (`fights.fsx`, no model: 88 of these pages played on by Core, 20 seeds each; code's default orders for the rest). The party holds the field:
+
+| The throw | Fights an arm | One throw, then ordinary blows | A throw every round |
+|---|---|---|---|
+| Begins the fight, a weapon made to be thrown | 340 | 55% before, 54% after | 59% before, 53% after |
+| Begins the fight, any other weapon | 320 | 72% before, 70% after | 84% before, 53% after |
+| The fight is on, a weapon made to be thrown | 1,080 | 18% before, 15% after | 27% before, 16% after |
+
+One throw costs little. A hero who throws every round at a foe within reach loses more fights: that is the Disadvantage that a stab does not have, and for a rogue it takes Sneak Attack too. In 51 of the 55 pages with the fight on Fenn throws his dagger at the same crossbow bandit, so the last row says little about other fights.
+(The 88th page, a warhammer with the fight on, is too few to show.)
+
+**Not changed:** a thing that is no weapon (a rock, a chair); "draws her dagger and hurls it", which section 3 leaves in hand, stays a blow in reach; a foe's own throws, which follow its stat block.
+
+**Not played** with the model.

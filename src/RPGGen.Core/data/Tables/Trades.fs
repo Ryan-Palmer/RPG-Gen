@@ -1,7 +1,6 @@
 /// People's work (#364).
 module RPGGen.Core.Tables.Trades
 
-open RPGGen.Core
 open RPGGen.Core.Tables.Rows
 
 let trades: Trade list =

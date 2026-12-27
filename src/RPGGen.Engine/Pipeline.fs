@@ -755,8 +755,11 @@ let private writeTurn
         span.Tag("rpggen.input", input)
         let rng = Rng.forPageMixed header.Seed number
         let before = Evolve.ofPages pages
+        // What was thrown on the page before is in hand again before anybody plans. In a fight the round's own events say so
+        // (#535), else the page's first ones (#554).
+        let returning = if before.Combat.IsSome then [] else Throws.returned before
+        let before = Evolve.fold before returning
         // The Interpreter reads the players' view (#247), as the Narrator does (#239); `players` is its world.
-        // What was thrown last round is in hand again before anybody plans (#535); the round's events say so.
         let ready = Evolve.fold before (Throws.returned before)
         let view = Interpret.view ready pages
         let players = view.Seen.World
@@ -775,6 +778,17 @@ let private writeTurn
             match sent.Toward with
             | Some toward -> PartyMove.withoutRolls pages before toward actions
             | None -> actions
+
+        // A blow at a creature that only the encounter budget made Indifferent is one at an enemy (#529).
+        let struck = Combat.atCalmed header.Seed number pages before actions
+
+        let extraCalls =
+            extraCalls
+            @ markers
+                "calmedstruck"
+                (List.zip actions struck |> List.filter (fun (was, now) -> was <> now) |> List.length)
+
+        let actions = struck
 
         // A foe that a page made next door, and that a hero strikes at, is here (#541): from now on the page is played so.
         let drawnIn = Combat.drawnIn header.Seed number pages before actions
@@ -892,7 +906,7 @@ let private writeTurn
 
         let mechanics =
             { mechanics with
-                Events = drawnIn @ mechanics.Events }
+                Events = returning @ drawnIn @ mechanics.Events }
 
         emit (Rolled rollText)
 

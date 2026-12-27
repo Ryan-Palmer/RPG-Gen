@@ -590,6 +590,7 @@ let tests =
               let without lost = Evolve.fold world (lost |> List.map (fun key -> BeatGone(key, 3)))
               let reach (world: World) = StoryArc.turnInReach world 1 world.Arc.Value
               Expect.isFalse (reach (without smaller[..0])) "one of three lost"
+              Expect.isTrue (reach (without smaller[..1])) "two of three lost"
               Expect.isTrue (reach (without smaller)) "all lost"
 
               Expect.equal
@@ -602,10 +603,15 @@ let tests =
                   { arc with
                       Acts = arc.Acts |> List.map (fun act -> { act with Before = None }) }
 
-              let lost =
-                  Evolve.fold { world with Arc = Some ordinary } (smaller |> List.map (fun key -> BeatGone(key, 3)))
+              let lose (keys: BeatKey list) =
+                  Evolve.fold { world with Arc = Some ordinary } (keys |> List.map (fun key -> BeatGone(key, 3)))
 
-              Expect.isFalse (reach lost) "not in another story"
+              Expect.isFalse (reach (lose smaller[..1])) "not in another story, while one still waits"
+
+              // The big one lost: code makes another of a smaller one (#486), but not of the file's own.
+              let big = StoryArc.turnOf 1 arc |> Option.map _.Key |> Option.toList
+              Expect.isEmpty (NewTurn.after (without big)) "the reviser gives the file's own to somebody else"
+              Expect.equal (NewTurn.after (lose big)).Length 1 "another story gets a new one"
               Expect.equal (PlayersView.arcAsMet [ opening ] world ordinary) ordinary "whose arc is read as it is"
           }
 

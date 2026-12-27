@@ -509,6 +509,23 @@ let tests =
               Expect.stringContains Schema.nextScene "\"Endings\"" "the scene alone"
           }
 
+          test "a clock, a front and a clock's note of an older story still read (#339)" {
+              let clock =
+                  """{"Name":"n","Owner":"tam","Steps":["a","b"],"Filled":1,"Every":3,"Waited":2,"Stopped":false}"""
+
+              let clock = Expect.wantOk (Json.deserialize<ProgressClock> clock) "the clock"
+              Expect.equal (clock.Filled, clock.Steps) (1, [ "a"; "b" ]) "as far as it came"
+
+              let front = """{"Name":"n","Owner":"c1","Wants":"w","Steps":["a"],"Pace":"Fast","TimeBound":false}"""
+
+              let front = Expect.wantOk (Json.deserialize<Front> front) "the front"
+              Expect.equal front.Owner (Some(CastKey "c1")) "its owner"
+
+              let notes = """[{"Meanwhile":{"step":"a"}},{"Complication":{}}]"""
+              let notes = Expect.wantOk (Json.deserialize<DmNote list> notes) "the notes"
+              Expect.equal notes [ Meanwhile "a"; Complication None ] "both kinds that nothing writes now"
+          }
+
           test "a plan in the schema's shape reads back" {
               let reply =
                   """{"Secrets":[{"Truth":"t","Clues":[{"Clue":"c","Where":{"AtPlace":{"place":"old-mill"}}},{"Clue":"d","Where":{"Anywhere":{"how":"a rumour"}}}]}],"Clocks":[{"Name":"n","Owner":"nobody","Wants":"w","Steps":["a","b"],"Pace":"Steady"}],"Scene":{"Question":"q?","Endings":["e"]}}"""

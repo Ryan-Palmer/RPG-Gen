@@ -396,7 +396,7 @@ async function make({ page, stop, open, newStory, turn, button }) {
   await stop("another-telling");
 }
 
-/** The map (#340): its slips, two sheets, and the leaf before the first way out of a region. The fake story has one sheet:
+/** The map (#340): its slips, two sheets, and the way out of a region. The fake story has one sheet:
  *  the server's answer is changed. No turn is sent. */
 async function map({ page, stop, open, button }) {
   let change = (view) => {
@@ -437,7 +437,7 @@ async function map({ page, stop, open, button }) {
     there.At = { Sheet: 2, X: 640, Y: 470 };
     there.SetOut = true;
     there.Kind = "ruin";
-    there.Leaf = { Leaving: "The Low Country", Toward: "The High Moors", Days: 4, Open: ["The miller's son"], Unseen: ["Osier Fen"] };
+    Object.assign(there, { FarOff: "four days on foot", MayBeStopped: true });
     view.Map.Roads = [];
     view.Map.Regions = [{ Sheet: 1, Name: "The Low Country" }, { Sheet: 2, Name: "The High Moors" }];
     view.Map.Leaving = [{ From: here.Id, Region: "The High Moors" }];
@@ -450,12 +450,8 @@ async function map({ page, stop, open, button }) {
   await press(button("The next sheet"));
   await stop("sheet-two");
   await press(other);
+  await stop("four-days");
   await page.locator(".map-go").click();
-  await stop("leaf");
-  await button("Not yet").click();
-  await stop("leaf-away");
-  await page.locator(".map-go").click();
-  await button("Set out").click();
   await refused();
   await stop("set-out");
 

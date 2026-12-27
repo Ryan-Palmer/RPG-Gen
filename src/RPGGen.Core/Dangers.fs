@@ -37,7 +37,7 @@ let private fair (world: World) (joining: Character list) =
     foes |> List.sumBy Encounter.xp <= limit world
     && foes |> List.forall (fun foe -> suits world foe.StatBlock && not (isCast world foe.Id))
 
-let private heroDown (world: World) =
+let heroDown (world: World) =
     world.Party |> List.choose world.Characters.TryFind |> List.exists (fun hero -> hero.Life = Down)
 
 let private isFoe (character: Character) =

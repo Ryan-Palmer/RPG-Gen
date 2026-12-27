@@ -254,19 +254,16 @@ type Secret =
         ToldOn: int option
     }
 
-/// A countdown: someone's plan (or a danger) that moves on by itself, one step per segment.
+/// Someone's plan (or a danger), step by step. It waits (#339): nothing moves it on, and it stops when its owner dies.
 type ProgressClock =
     {
         Name: string
         /// Whose plan it is; it stops when they die.
         Owner: CharacterId option
-        /// One per segment, in order: what happens off-page when that segment fills. The last is the outcome.
+        /// In order; the last is the outcome.
         Steps: string list
+        /// Steps done: only in stories from before #339, when a count of pages moved it.
         Filled: int
-        /// Turn pages per segment.
-        Every: int
-        /// Turn pages since it last ticked.
-        Waited: int
         Stopped: bool
     }
 
@@ -281,9 +278,10 @@ type Scene =
 
 /// Something for the next turn page's Resolver, made by the step after a page and replaced by the next one.
 type DmNote =
-    /// A clock ticked off-page: the party sees at most its signs.
+    /// A clock's step, off-page: the party sees at most its signs. Only in the logs of older stories (#339).
     | Meanwhile of step: string
-    /// The scene stalled: this is to happen in front of the party (None: no clock runs, so any complication).
+    /// This is to happen in front of the party: the beat that the push brings (ArcStep.after). None only in the logs of
+    /// older stories, from the stall nudge (#339).
     | Complication of step: string option
     /// The scene's question was answered: move on.
     | SceneOver of question: string
@@ -324,8 +322,8 @@ type DmNotebook =
           Pending = []
           Danger = None }
 
-/// How fast a clock moves: turn pages per step (Notebook.pagesPerStep). Shared by the plotter's clocks and the arc's
-/// fronts (#211), so it sits here, before both.
+/// How fast a clock would move, in the drafts of the plotter's clocks and the arc's fronts (#211). Asked for still, since
+/// the prompts and schemas are as they were, and not kept: no clock moves (#339).
 [<RequireQualifiedAccess>]
 type ClockPace =
     | Fast
@@ -464,10 +462,6 @@ type Front =
         Wants: string
         /// The last step is the outcome.
         Steps: string list
-        /// Turn pages per step, as the plotter's clocks.
-        Pace: ClockPace
-        /// Meant to keep ticking while a side quest is served (#227). Nothing sets or reads it yet.
-        TimeBound: bool
     }
 
 /// Act 1's strong start: the opening page is written from it.
@@ -789,7 +783,7 @@ type LeftWeapon =
         Owner: CharacterId
         /// It was equipped as it left the hand.
         WasReady: bool
-        /// Thrown (`WeaponThrown`): in hand again as the next round begins. Else laid down.
+        /// Thrown (`WeaponThrown`): in hand again as the next round or page begins. Else laid down.
         IsThrown: bool
     }
 
@@ -1026,7 +1020,7 @@ type World =
         /// What each foe of the fight wants (#399). Empty outside a fight.
         FoeAims: Map<CharacterId, FoeAim>
         /// The heroes' weapons that lie on the ground since somebody let go of them in this fight (#535), each with who held
-        /// it. Folded from `ItemTransferred` and `WeaponThrown`; empty outside a fight.
+        /// it. Folded from `ItemTransferred` and `WeaponThrown`. Outside a fight only what was thrown on the last page (#554).
         Lying: Map<ItemId, LeftWeapon>
         /// The DCs set so far (#135): at most one for an obstacle and a kind of check.
         Dcs: SetDc list
@@ -1223,8 +1217,8 @@ module World =
             not (isHere asker) && (leadsOff || place.Wants |> List.exists (fst >> isHere))
         | _ -> false
 
-    /// Nothing presses the party here (#211 §7, #334): the place is judged safe, or an open job is about it. No clock
-    /// moves and the main story does not push.
+    /// Nothing presses the party here (#211 §7, #334): the place is judged safe, or an open job is about it. The
+    /// main story does not push.
     let isCalm (world: World) =
         world.Judged.TryFind world.PartyLocation = Some true
         || world.Hooks |> List.exists (fun hook -> isOpenJob world hook && isAtJob world hook)

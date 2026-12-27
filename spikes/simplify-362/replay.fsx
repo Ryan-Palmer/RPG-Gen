@@ -218,7 +218,7 @@ type Fake() =
                 | _ when root.TryGetProperty "logprobs" |> fst -> reply "application/json" (closedAnswer prompt)
                 | _ -> reply "application/json" (chat (pick (streamOf prompt) script.Words) "null")
 
-let secondsKeys = set (Nets.secondsKeys @ [ "interpret"; "resolve"; "repair"; "narrate"; "narrate_first"; "total"; "cast"; "arc" ])
+let secondsKeys = set (Nets.secondsKeys @ [ "interpret"; "resolve"; "repair"; "narrate"; "narrate_first"; "total"; "cast"; "arc"; "actcheck"; "setting"; "words" ])
 
 /// The page without its seconds; every key's name stays.
 let timeless (page: Page) =

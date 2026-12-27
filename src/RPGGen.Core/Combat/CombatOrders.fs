@@ -3,6 +3,10 @@ module RPGGen.Core.CombatOrders
 
 open RPGGen.Core.Initiative
 
+/// Why an order past a combatant's one action is refused (`Round.refuseExtras`).
+[<Literal>]
+let OneAction = "one action per round"
+
 let standing (world: World) (id: CharacterId) =
     world.Characters.TryFind id
     |> Option.exists (fun character -> character.Life = Alive && character.Location = world.PartyLocation)
