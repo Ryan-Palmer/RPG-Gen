@@ -7,26 +7,26 @@ open RPGGen.Engine
 let turns =
     Saved.stories "I:/Repos/RPGGen/evals/runs" |> Seq.filter (fun (run, _) -> run >= "20261222") |> Seq.collect Saved.turns |> Seq.toList
 let dodgeWords = Regex(@"\b(dodg|evad|duck|roll(s|ing)? (away|aside|out)|avoid|sidestep)", RegexOptions.IgnoreCase)
-let fights = turns |> List.filter (fun t -> t.Page.Round.IsSome) |> List.distinctBy (fun t -> t.Page.Input, t.Page.Narration)
+let fights = turns |> List.filter (fun turn -> turn.Page.Round.IsSome) |> List.distinctBy (fun turn -> turn.Page.Input, turn.Page.Narration)
 let orders =
-    [ for t in fights do
-        let first = Evolve.pageEvents t.Page |> List.exists _.IsFightBegan
-        for a in t.Page.Actions do
-            if List.contains a.Actor t.Before.Party then t, first, a ]
-let kindOf (a: PlannedAction) = match a.Kind with Dodge _ -> "Dodge" | Check(_, SavingThrow _, _, _, _) -> "Save" | Check _ -> "Check" | Contest _ -> "Contest" | Attack _ -> "Attack" | Impossible _ -> "Impossible" | _ -> "Other"
+    [ for turn in fights do
+        let first = Evolve.pageEvents turn.Page |> List.exists _.IsFightBegan
+        for action in turn.Page.Actions do
+            if List.contains action.Actor turn.Before.Party then turn, first, action ]
+let kindOf (action: PlannedAction) = match action.Kind with Dodge _ -> "Dodge" | Check(_, SavingThrow _, _, _, _) -> "Save" | Check _ -> "Check" | Contest _ -> "Contest" | Attack _ -> "Attack" | Impossible _ -> "Impossible" | _ -> "Other"
 printfn "all orders by page and kind"
-orders |> List.countBy (fun (_, first, a) -> first, kindOf a) |> List.sort |> List.iter (printfn "  %A")
+orders |> List.countBy (fun (_, first, action) -> first, kindOf action) |> List.sort |> List.iter (printfn "  %A")
 printfn "orders whose words speak of dodging"
-orders |> List.filter (fun (_, _, a) -> dodgeWords.IsMatch a.Intent) |> List.countBy (fun (_, first, a) -> first, kindOf a) |> List.sort |> List.iter (printfn "  %A")
-for t, first, a in orders do
-    match a.Kind with
+orders |> List.filter (fun (_, _, action) -> dodgeWords.IsMatch action.Intent) |> List.countBy (fun (_, first, action) -> first, kindOf action) |> List.sort |> List.iter (printfn "  %A")
+for turn, first, action in orders do
+    match action.Kind with
     | Check(_, (SkillCheck Acrobatics | AbilityCheck Dexterity), _, _, _) | Contest((SkillCheck Acrobatics | AbilityCheck Dexterity), _, _) ->
-        let rolls = t.Page.Rolls |> List.indexed
-        let won = rolls |> List.tryPick (fun (i, r) -> match r with Checked(w, k, _, _, true) when w = a.Actor && not k.IsSavingThrow -> Some i | Contested(w, _, _, _, true) when w = a.Actor -> Some i | _ -> None)
-        let edge = Evolve.pageEvents t.Page |> List.exists (function EdgeWon e -> e.By = a.Actor | _ -> false)
+        let rolls = turn.Page.Rolls |> List.indexed
+        let won = rolls |> List.tryPick (fun (i, r) -> match r with Checked(w, k, _, _, true) when w = action.Actor && not k.IsSavingThrow -> Some i | Contested(w, _, _, _, true) when w = action.Actor -> Some i | _ -> None)
+        let edge = Evolve.pageEvents turn.Page |> List.exists (function EdgeWon e -> e.By = action.Actor | _ -> false)
         match won with
         | Some at when not edge ->
-            let blows = rolls |> List.choose (fun (i, r) -> match r with Attacked(who, x, _, roll, _, hit, _, dmg) when x = a.Actor -> Some(sprintf "%s %s %s %A %d" (if i > at then "AFTER" else "before") (Id.character who) (if hit then "HIT" else "miss") roll.Advantage dmg) | _ -> None)
-            printfn "%s p%d%s %s | %s | %s" t.Run t.Page.Number (if first then " FIRST" else "") (Id.character a.Actor) a.Intent (String.concat "; " blows)
+            let blows = rolls |> List.choose (fun (i, r) -> match r with Attacked(who, x, _, roll, _, hit, _, dmg) when x = action.Actor -> Some(sprintf "%s %s %s %A %d" (if i > at then "AFTER" else "before") (Id.character who) (if hit then "HIT" else "miss") roll.Advantage dmg) | _ -> None)
+            printfn "%s p%d%s %s | %s | %s" turn.Run turn.Page.Number (if first then " FIRST" else "") (Id.character action.Actor) action.Intent (String.concat "; " blows)
         | _ -> ()
     | _ -> ()

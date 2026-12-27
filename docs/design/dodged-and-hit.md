@@ -1,6 +1,6 @@
 # A hero gets out of the way and is still hit (#547)
 
-27 December. Read only: nothing is built and no GPU was used. The list: `spikes/dodged-547/list.fsx`.
+27 December. Read only: nothing is built and no GPU was used. The list: `spikes/dodged-547/list.fsx`; each line with its label: `labels.tsv` beside it.
 
 ## The count
 
@@ -31,7 +31,7 @@ On 2 of these 15 lines the foe already had Disadvantage for another reason. On t
    | First page of the fight | 0 | 18 | 4 |
    | Later pages | 14 | 6 | 1 |
 
-   (A loose word match, so a few are not dodges.) On a later page the same words cost no roll and always work.
+   (A loose word match, so a few are not dodges; replays of one line are counted each time. Code itself gives Dodge on first pages, to a hero with no order.) On a later page the same words cost no roll and always work.
 2. **The edge question has no answer for it.** It asks what the act does *to the foe*. For Pip: OTHER, 0.93 and 1.00. That is right.
 3. **The won-tries question does not offer it, and comes too late.** Its list is sees, breath, wound bound, footing, beside a friend, thing in hand. For Pip: footing, 0.96 and 0.79. It is asked after the whole round, and no answer but the thing in hand changes the state.
 
@@ -39,11 +39,14 @@ On 2 of these 15 lines the foe already had Disadvantage for another reason. On t
 
 **The Dodge that Core has, as the monk's Patient Defense keeps it** (`Dodging`). Attacks on the hero have Disadvantage and their Dexterity saves have Advantage, until their next turn begins. It goes over to the next page, so it also helps when the foe struck first in this round. The page's facts already have words for it: "Pip is on guard, hard to hit".
 
-Not Hidden: that also gives the hero's next attack Advantage, so it is stronger than a Dodge.
+Not Hidden: that also gives the hero's next attack Advantage. Not Hindered either: it puts Disadvantage on all that foe's attacks, on anyone, for four rounds. Both are stronger than a Dodge.
 
 ## The rule
 
-**A won try to get out of the way gives the Dodge. A lost one gives nothing.** This is never stronger than the Dodge action, which needs no roll.
+**A won try to get out of the way gives the Dodge. A lost one gives nothing.** The Dodge action gives the same with no roll, so a hero who does this every round never does better than one who dodges every round. The simulation marks of #398 do not need a new run.
+
+- **One exception:** "dodges the strike and snatches the silk" gives the Dodge, and what becomes of the silk is judged as today. That is more than the Dodge action, and it costs a roll.
+- **How wide:** the ticket is about the 4 dodges. The 19 lines that back off or take cover are the same wish in other words, so I take them in. The narrow form (dodges only) would leave them with nothing.
 
 Something must tell such a try from standing up or running to a friend. **This is not only code:**
 
@@ -56,22 +59,22 @@ Something must tell such a try from standing up or running to a friend. **This i
 The question of A, in both orders:
 
 > If {hero} succeeds, is {hero} harder to hit?
-> AWAY: {hero} dodges a blow, gets out of the enemy's reach or gets behind cover
+> CLEAR: {hero} dodges a blow, gets out of the enemy's reach or gets behind cover
 > OTHER: {hero} gets up, finds their footing, goes to a friend, a thing or a better place to strike from, or does something else
 
-AWAY at 0.8 or more in both orders gives the Dodge. Any doubt, or a failed call, gives nothing, as today. When AWAY is won, code's own line tells it and the won-tries question is not asked.
+Gemma writes both words as one token (`tokens.fsx`, #417). CLEAR at 0.8 or more in both orders gives the Dodge. Any doubt, or a failed call, gives nothing, as today. When CLEAR is won, code's own line tells it and the won-tries question is not asked.
 
-**Left open:** a dodge on the first page still needs a roll, and a lost one gives nothing. To give it with no roll, as later pages do, code could turn AWAY into the Dodge action before the dice. That is a change of its own.
+**Left open:** 4 of the 22 dodges on first pages were ordered as an attack, a save or an impossible act; this does not reach them. And a dodge on the first page still needs a roll, and a lost one gives nothing. To give it with no roll, as later pages do, code could turn CLEAR into the Dodge action before the dice. That is a change of its own.
 
 ## Marks, before any run
 
-**Tuning:** the lines listed here. The wording may change here only.
+**Tuning:** the 73 lines of `labels.tsv` (DODGE, DODGE+ and OFF are CLEAR, NO is OTHER). The wording may change here only.
 
-**Gate:** 60 new lines by another writer, committed unread and run once, three times each: 30 that get away, 30 that do not (standing up, footing, to a friend, to a thing, round the foe).
+**Gate:** 60 new lines by another writer, committed unread and run once, three times each: 30 that get away (5 of them do a second thing too, reported apart), 30 that do not (standing up, footing, to a friend, to a thing, round the foe). Each line goes through the edge question first and then, as in play, through the new one only after a clear OTHER. A line counts by most of its three answers.
 
-1. Of the 30 that do not, at most 2 get AWAY.
-2. Of the 30 that get away, at least 25 get AWAY.
-3. By tests: after a won AWAY the foe's roll is the same as after `/dodge`, whether the foe acts later in this round or first in the next. A lost roll, a held hero and a failed call give nothing.
+1. Of the 30 that do not, at most 2 get the Dodge.
+2. Of the 30 that get away, at least 24 get the Dodge. Those that the edge question takes (an opening, a hindrance) count as missed, and are listed.
+3. By tests: after a won CLEAR the foe's roll is the same as after `/dodge`, whether the foe acts later in this round or first in the next. A lost roll, a held hero and a failed call give nothing.
 4. Compass and skirmish replay with no new recording.
 
 If mark 1 fails, it is not built. If only mark 2 fails, the coordinator decides: a missed line is as today.
