@@ -1,0 +1,381 @@
+{
+  "Id": "the-quiet-part",
+  "Name": "The Quiet Part",
+  "Line": "A wet grey hill of slate, a cartway, and a town where everybody sings.",
+  "Start": { "Land": { "key": "slate-mountain-cartway" } },
+  "Throughline": "The hill can sing, and was always meant to. The heroes learn why the old song has a silent part, and whether Harrowslate will leave room for it.",
+  "Ending": "Will the hill be sung open, sung whole, or left in peace?",
+  "Situation": "The last cart has come down the rails with nothing in it but chalk marks, for the fourth night. Harl Dunnock reads them aloud, badly, and all the slate roofs of Railfoot hum back at him.",
+  "Acts": [
+    {
+      "Question": "Why does the slate hum, and what are the carts trying to say?",
+      "Danger": {
+        "Name": "The hum in the slate",
+        "Owner": "nobody",
+        "Wants": "",
+        "Steps": [
+          "The roofs hum all night and nobody in Railfoot sleeps",
+          "Every new slate splits along the same crooked line",
+          "Cracks run up the walls of the houses by the rails",
+          "Four Hundred Hall is locked and the choir is sent home"
+        ]
+      },
+      "Events": [
+        {
+          "What": "Thirty blocks in a row split along the same crooked line. Gwenna Slee lays the pieces side by side on the floor, and the line is a row of notes.",
+          "Lead": "The slate at the Splitting Sheds is breaking in a pattern, and the pattern means something.",
+          "Place": "The Splitting Sheds",
+          "Needs": ["Gwenna Slee"],
+          "Waits": [],
+          "Clues": [
+            { "Text": "A new slate on a roof in the street has split along a crooked line. The roofer says it is the sixth this week from the Splitting Sheds.", "At": "Railfoot" },
+            { "Text": "Harl says that the people in the Splitting Sheds have stopped talking while they work, which has not happened in his lifetime.", "At": "Harl Dunnock" },
+            { "Text": "A stack of new slates from the Splitting Sheds stands by the door, each with the same crooked line across it.", "At": "Four Hundred Hall" }
+          ]
+        },
+        {
+          "What": "The last cart rolls out of the cloud to the brake hut, with fresh chalk marks on it. Dilys Cragg stands in front of them with a wet cloth in her hand, and does not wipe.",
+          "Lead": "Somebody up the hill chalks the carts, and Dilys Cragg lets them through at Bess's Incline.",
+          "Place": "Bess's Incline",
+          "Needs": ["Dilys Cragg"],
+          "Waits": [],
+          "Clues": [
+            { "Text": "The chalk is dry in all this rain, so it was written under a roof. The only one on the rails is the brake hut on Bess's Incline.", "At": "Chalked Tailboard" },
+            { "Text": "Pim keeps a list of the marked carts. Each was let go from Bess's Incline by Dilys Cragg herself.", "At": "Pim Mossop" },
+            { "Text": "From the yard a lantern can be seen at the top of Bess's Incline. It swings twice before each marked cart.", "At": "The Splitting Sheds" }
+          ]
+        },
+        {
+          "What": "Ivo Tamblyn stops the choir to forbid an old tune that nobody was singing. The walls hum it back to him, all the way round.",
+          "Lead": "There is an old song that must not be sung in Four Hundred Hall, and everybody there knows it.",
+          "Place": "Four Hundred Hall",
+          "Needs": ["Ivo Tamblyn"],
+          "Waits": [],
+          "Clues": [
+            { "Text": "Harl hums three notes and claps a hand over his mouth. In Four Hundred Hall there is a fine for that one, he says.", "At": "Harl Dunnock" },
+            { "Text": "Gwenna's grandmother sat in the fourth block of seats in Four Hundred Hall, and would never tell anybody what she sang there.", "At": "Gwenna Slee" },
+            { "Text": "Mab has a jar of coins marked FINES, SONG, and says that it has paid for the new kettle.", "At": "Mab Orrin" }
+          ]
+        }
+      ],
+      "Big": {
+        "What": "The forbidden song rises out of the walls, in three parts. Where a fourth should be, the slate floor cracks from door to door, and Ivo Tamblyn shouts for silence.",
+        "Lead": "The walls of Four Hundred Hall are trying to sing the old song, and one part of it is missing.",
+        "Place": "Four Hundred Hall",
+        "Needs": ["Ivo Tamblyn"],
+        "Waits": [],
+        "Clues": [
+          { "Text": "Gwenna sings the notes from the split slates under her breath. They stop short, and a slate hung up in Four Hundred Hall rings for the rest.", "At": "Gwenna Slee" },
+          { "Text": "Dilys says that the marks on the carts are for whoever stands in the fourth block of Four Hundred Hall, if anybody ever does again.", "At": "Dilys Cragg" },
+          { "Text": "Three blocks of seats are worn smooth. The fourth has dust on it, and the slate wall behind it is warm.", "At": "Four Hundred Hall" }
+        ]
+      }
+    },
+    {
+      "Question": "What did the fourth choir sing, and who still knows it?",
+      "Danger": {
+        "Name": "Three parts at double pay",
+        "Owner": "Lucan Harke",
+        "Wants": "to have the old song sung below, open the hill, and sell the blue slate inside it",
+        "Steps": [
+          "The Company hires singers away from the hall at double pay",
+          "Company men go from house to house and buy up old song books",
+          "A lock and chain appear on the rails, for all but Company carts",
+          "The hired singers are taken down into the hill to practise"
+        ]
+      },
+      "Events": [
+        {
+          "What": "Forty hired singers fill the front parlour, learning the old song from the Part Book. Lucan Harke asks every visitor with a voice what they would charge.",
+          "Lead": "The old song is written down in a book at the Company House, and singers are paid to learn it there.",
+          "Place": "The Company House",
+          "Needs": ["Lucan Harke", "Part Book"],
+          "Waits": [],
+          "Clues": [
+            { "Text": "A bill on a wall offers singers double pay at the Company House. Bring dry shoes and ask no questions, it says.", "At": "Railfoot" },
+            { "Text": "Dilys has let forty singers up the rails to the Company House this week, and has not let one of them down again.", "At": "Dilys Cragg" },
+            { "Text": "Pim has read a letter that was not for them: the Company House has bought the last copy of an old song.", "At": "Pim Mossop" }
+          ]
+        },
+        {
+          "What": "The broken slate slides, and a hundred stone seats come out from under it in a half ring. They all face the hill. Wick was using one as a table, and would like it back.",
+          "Lead": "The fourth choir had seats of its own, out on the Sliding Tips.",
+          "Place": "The Sliding Tips",
+          "Needs": ["Wick"],
+          "Waits": [],
+          "Clues": [
+            { "Text": "An old plan of the hill hangs on the stairs. Where the Sliding Tips are now, somebody has written: seats, 100.", "At": "The Company House" },
+            { "Text": "A brass number 301 is nailed over the door of the brake hut. Dilys had it as a present from the Sliding Tips.", "At": "Dilys Cragg" },
+            { "Text": "The farm gate is held shut by the back of a stone seat, number 388, which came down off the Sliding Tips.", "At": "Fern Farm" }
+          ]
+        },
+        {
+          "What": "Two Company men come to lock the brake. Dilys Cragg takes the handle off the lever, drops it down her boot, and says that the hill is open to whoever asks nicely.",
+          "Lead": "The Company means to close Bess's Incline, and Dilys Cragg will not have it.",
+          "Place": "Bess's Incline",
+          "Needs": ["Dilys Cragg"],
+          "Waits": [],
+          "Clues": [
+            { "Text": "Rudd has orders to shut Bess's Incline, and grumbles that he has drawn the short straw for telling Dilys Cragg.", "At": "Rudd Kettler" },
+            { "Text": "Harl's ponies have been paid off. He has been told that nothing but Company carts will go up Bess's Incline.", "At": "Harl Dunnock" },
+            { "Text": "A new lock and chain wait on a bench to be fetched, with a label: Bess's Incline, and good luck.", "At": "The Splitting Sheds" }
+          ]
+        }
+      ],
+      "Big": {
+        "What": "Morwenna Pask opens the Part Book at the fourth part and laughs until she has to sit down. The page is not lost. It is empty, and always was: that is where the hill sings.",
+        "Lead": "A woman at Fern Farm sat in the fourth choir, and will talk about it to whoever brings her the Part Book.",
+        "Place": "Fern Farm",
+        "Needs": ["Morwenna Pask"],
+        "Waits": ["Part Book"],
+        "Clues": [
+          { "Text": "Wick is paid in eggs from Fern Farm to look after the stone seats. The woman there knows who sat in each.", "At": "Wick" },
+          { "Text": "Dilys says who chalks the carts: Morwenna Pask of Fern Farm. She has asked for years to see the Company's Part Book.", "At": "Dilys Cragg" },
+          { "Text": "A letter lies open on a desk: Fern Farm will not sell, and asks once more for one look at the Part Book.", "At": "The Company House" }
+        ]
+      }
+    },
+    {
+      "Question": "Who will sing in the Great Chamber, and will anybody leave the hill its turn?",
+      "Danger": {
+        "Name": "The singing under the hill",
+        "Owner": "Lucan Harke",
+        "Wants": "to begin before somebody talks the singers out of it",
+        "Steps": [
+          "Lamps are hung on the chains, down into the dark",
+          "The singers practise below, and dust falls in every house in Railfoot",
+          "The rails on the hill bend out of line",
+          "Seams open in the roof of the Great Chamber and do not close"
+        ]
+      },
+      "Events": [
+        {
+          "What": "Tobias Nock, on his chain above the dark, drops a pebble. The hill waits four beats and answers with one note, and he says good evening to it, as he has for thirty years.",
+          "Lead": "A man in the Great Chamber talks with the hill, and it answers him.",
+          "Place": "The Great Chamber",
+          "Needs": ["Tobias Nock"],
+          "Waits": [],
+          "Clues": [
+            { "Text": "Morwenna says to ask for Tobias Nock in the Great Chamber. He has the best ears on the hill and the worst voice.", "At": "Morwenna Pask" },
+            { "Text": "The wage book has paid one T. Nock for thirty years in the Great Chamber. Under his trade it says: listening.", "At": "The Company House" },
+            { "Text": "Rudd will not go down to the Great Chamber by himself, because of the man on the chain who holds conversations.", "At": "Rudd Kettler" }
+          ]
+        },
+        {
+          "What": "At every bar that is practised above, the black water sinks by a hand. Behind it stands blue slate as tall as a church, cracked from end to end, with the whole town on top.",
+          "Lead": "What the three parts do to the hill can be seen down on the Black Level.",
+          "Place": "The Black Level",
+          "Needs": [],
+          "Waits": [],
+          "Clues": [
+            { "Text": "Tobias used to fish on the Black Level. The water goes away now when the singers practise, he says, and so do the fish.", "At": "Tobias Nock" },
+            { "Text": "The old drain behind the dairy has run dry twice today, and a cold wind comes up it from the Black Level.", "At": "Fern Farm" },
+            { "Text": "The rails that come up from the Black Level are wet far above the water, as if it had just stepped back.", "At": "The Great Chamber" }
+          ]
+        },
+        {
+          "What": "Lucan Harke sits over the account book without a lamp. He owes wages to the whole hill, he has heard the cracks too, and he asks if there is any other way to pay.",
+          "Lead": "Lucan Harke is alone in the Company House, and is not as sure as he was.",
+          "Place": "The Company House",
+          "Needs": ["Lucan Harke"],
+          "Waits": [],
+          "Clues": [
+            { "Text": "The singers have been told to wait. Lucan Harke has gone up to the Company House by himself, and has sent no word.", "At": "The Great Chamber" },
+            { "Text": "Pim has read the bank's letter. The Company House has nothing left to pay anybody with.", "At": "Pim Mossop" },
+            { "Text": "Rudd has been sent out of the room. He has never before heard Lucan Harke ask to be left alone.", "At": "Rudd Kettler" }
+          ]
+        }
+      ],
+      "Big": {
+        "What": "Under the chains the hired choir begins the old song, and a seam opens in the roof at every bar. Then the Listening Stone rings by itself: here is the empty bar, if anybody will keep it.",
+        "Lead": "The song will be sung in the Great Chamber, and the Listening Stone can show the singers where to be quiet.",
+        "Place": "The Great Chamber",
+        "Needs": ["Tobias Nock"],
+        "Waits": ["Listening Stone"],
+        "Clues": [
+          { "Text": "Morwenna takes the Listening Stone down from the shelf. In the Great Chamber it will ring just where the singers must stop.", "At": "Morwenna Pask" },
+          { "Text": "Tobias had a stone once that rang before the hill did. He gave it to a girl who sang nothing, beautifully. She farms ferns now.", "At": "Tobias Nock" },
+          { "Text": "A list is pinned to the door: all singers to the Great Chamber, with scarves. Under it is written in pencil: and who keeps quiet?", "At": "The Company House" }
+        ]
+      }
+    }
+  ],
+  "Places": [
+    {
+      "Name": "The Company House",
+      "Description": "The only house on the hill with a second floor, built of the best blue slate, with a brass bell and a very clean step. The front parlour has forty chairs in it and room for ten. Behind the kitchen an iron door leads down into the hill.",
+      "Visual": "tall narrow house of blue slate on a bare wet hillside, brass bell, scrubbed step, lit windows",
+      "Safe": false,
+      "Hub": true
+    },
+    {
+      "Name": "The Sliding Tips",
+      "Description": "Slopes of broken slate as high as the hill was once. They hiss and slide all day, a little at a time. A chimney sticks out of one side, with smoke coming from it and a doorbell hung on the top.",
+      "Visual": "huge slopes of loose broken slate under low cloud, one smoking chimney sticking out of them",
+      "Safe": false,
+      "Hub": false
+    },
+    {
+      "Name": "Fern Farm",
+      "Description": "A small white farm in a green fold of the hill, with the only trees for miles. The sheep wear bells, each with a different note. Behind the dairy an old stone drain goes down into the dark, big enough to walk in.",
+      "Visual": "small white farmhouse in a green fold of a bare grey hill, ferns, a few bent trees, sheep with bells",
+      "Safe": true,
+      "Hub": false
+    },
+    {
+      "Name": "The Great Chamber",
+      "Description": "A hall cut out of the inside of the hill, so large that the lamps do not find its far wall. Chains as thick as an arm hang down from the roof into the dark. A word said here comes back slowly, and a little better sung.",
+      "Visual": "vast dark cavern cut from slate, thick chains hanging from the roof, tiny lamps",
+      "Safe": false,
+      "Hub": false
+    },
+    {
+      "Name": "The Black Level",
+      "Description": "The lowest tunnel, where the rails run down into black water and go on under it. An empty cart stands at the edge. The drips from the roof fall in tune, or very nearly.",
+      "Visual": "low slate tunnel, cart rails running down into still black water, one lamp",
+      "Safe": false,
+      "Hub": false
+    }
+  ],
+  "Ways": [
+    { "From": "Bess's Incline", "To": "The Company House", "There": "the scrubbed path from the brake hut", "Back": "the scrubbed path down to the brake hut" },
+    { "From": "Bess's Incline", "To": "The Sliding Tips", "There": "the plank walk over the loose slate", "Back": "the plank walk back to the rails" },
+    { "From": "The Sliding Tips", "To": "Fern Farm", "There": "a sheep path that goes round the back of the hill", "Back": "the sheep path toward the smoking chimney" },
+    { "From": "The Company House", "To": "The Great Chamber", "There": "the iron door behind the kitchen, and three hundred steps down", "Back": "three hundred steps up, to a smell of toast" },
+    { "From": "The Great Chamber", "To": "The Black Level", "There": "the lowest rails, down into the wet", "Back": "up along the wet rails" },
+    { "From": "Fern Farm", "To": "The Black Level", "There": "the old stone drain behind the dairy", "Back": "the old stone drain, toward the smell of ferns" }
+  ],
+  "People": [
+    {
+      "Name": "Harl Dunnock",
+      "Pronouns": "He",
+      "Role": "drives the ponies and reads the chalk marks aloud to anybody who will listen; he has no idea what they are, and would be proud to be told that he sings the start of an old song",
+      "Wants": "his best pony, Duchess, to like him as much as she likes everybody else",
+      "Home": "Railfoot",
+      "Look": "a big slow man of fifty with a red face, a wet straw hat and carrots in all his pockets",
+      "Attitude": "Friendly",
+      "Creature": false
+    },
+    {
+      "Name": "Pim Mossop",
+      "Pronouns": "They",
+      "Role": "the Company's clerk, who opens the hill's letters one day before the post does; ashamed of it, and ready to tell what they have read to the first person who is kind about it",
+      "Wants": "to be caught, by somebody nice",
+      "Home": "Railfoot",
+      "Look": "a small neat person of thirty with brown skin, steamed-up spectacles and ink on both cuffs",
+      "Attitude": "Indifferent",
+      "Creature": false
+    },
+    {
+      "Name": "Gwenna Slee",
+      "Pronouns": "She",
+      "Role": "the best splitter on the hill, whose grandmother sat in the fourth choir; she can read notes, and has told nobody what the slates say because she does not like it",
+      "Wants": "to split her hundred-thousandth slate, eleven from now, without anybody making a speech",
+      "Home": "The Splitting Sheds",
+      "Look": "a strong woman of sixty with grey dust in her black hair, a leather apron and a chisel behind her ear",
+      "Attitude": "Indifferent",
+      "Creature": false
+    },
+    {
+      "Name": "Ivo Tamblyn",
+      "Pronouns": "He",
+      "Role": "the choir master, who forbade the old song; forty years ago he led it in three parts, the roof came down, and his sister was under it; he thinks that the fourth part is lost, and that it was his fault",
+      "Wants": "never to hear that song again, and to stop humming it",
+      "Home": "Four Hundred Hall",
+      "Look": "a thin upright man of seventy with a white moustache, a black coat gone green, and a pointing stick",
+      "Attitude": "Indifferent",
+      "Creature": false
+    },
+    {
+      "Name": "Mab Orrin",
+      "Pronouns": "She",
+      "Role": "makes the tea for the choir and hears everything; she takes bets on how long Ivo Tamblyn will talk, and has no part in the trouble at all",
+      "Wants": "to win back the money she lost when he once said only one word",
+      "Home": "Four Hundred Hall",
+      "Look": "a round cheerful halfling woman of forty-five with freckles, a striped apron and a stopwatch on a ribbon",
+      "Attitude": "Friendly",
+      "Creature": false
+    },
+    {
+      "Name": "Dilys Cragg",
+      "Pronouns": "She",
+      "Role": "holds the brake, and lets the chalked carts through for her old friend Morwenna Pask; she would tell all of it to anybody who can read the marks",
+      "Wants": "a good reason to let go of the lever for one day and see the sea",
+      "Home": "Bess's Incline",
+      "Look": "a wide dwarf woman of ninety with one very strong arm, a yellow oilskin and a clay pipe that is out",
+      "Attitude": "Indifferent",
+      "Creature": false
+    },
+    {
+      "Name": "Lucan Harke",
+      "Pronouns": "He",
+      "Role": "owns the Company and is having the song learned in three parts; he takes the empty page for a printer's mistake; he is not wicked but in debt, and too proud to say so",
+      "Wants": "to pay everybody on the hill what he owes them before they find out that he cannot",
+      "Home": "The Company House",
+      "Look": "a handsome tired man of forty-eight with dark brown skin, a good coat and paper cuffs over frayed ones",
+      "Attitude": "Indifferent",
+      "Creature": false
+    },
+    {
+      "Name": "Rudd Kettler",
+      "Pronouns": "He",
+      "Role": "head of the Company's six guards; he does as he is told while he is paid, and has not been paid since spring",
+      "Wants": "his wages, and to be home before dark, which he is afraid of",
+      "Home": "The Company House",
+      "Look": "a very large orc man of thirty-five with a broken tusk, a Company badge and a lantern lit at noon",
+      "Attitude": "Indifferent",
+      "StatBlock": "tough",
+      "Creature": false
+    },
+    {
+      "Name": "Wick",
+      "Pronouns": "They",
+      "Role": "picks scrap on the tips and guards the stone seats for Morwenna Pask, in return for eggs; does not know what the seats are for",
+      "Wants": "to finish their house, which they are building from the chimney down",
+      "Home": "The Sliding Tips",
+      "Look": "a thin goblin of no clear age in three waistcoats, with a coal shovel and beautiful clean boots",
+      "Attitude": "Friendly",
+      "Creature": false
+    },
+    {
+      "Name": "Morwenna Pask",
+      "Pronouns": "She",
+      "Role": "the last of the fourth choir; she knows that its part is a silence, kept for the hill to sing in, and that three parts alone will break it; she chalks the empty bars on the carts, and nobody has understood",
+      "Wants": "to hear the hill sing once more, and to find one person who can keep quiet for a whole bar",
+      "Home": "Fern Farm",
+      "Look": "a tall old woman of eighty-one with a long white plait, muddy skirts and chalk on her fingers",
+      "Attitude": "Indifferent",
+      "Creature": false
+    },
+    {
+      "Name": "Tobias Nock",
+      "Pronouns": "He",
+      "Role": "the rock man who listens for cracks; he has talked with the hill for thirty years, and can tell when it is about to sing; he gave Morwenna Pask the Listening Stone when they were young",
+      "Wants": "to know if the girl he gave a stone to still has it",
+      "Home": "The Great Chamber",
+      "Look": "a small bent man of eighty with very large ears, pale grey skin and a cushion tied to his belt",
+      "Attitude": "Friendly",
+      "Creature": false
+    }
+  ],
+  "Things": [
+    {
+      "Name": "Chalked Tailboard",
+      "Role": "the back of a cart with Morwenna Pask's marks on it: three rows of notes, and a fourth row of empty boxes",
+      "Look": "the wooden back of a cart, with three rows of chalk notes on it and a fourth row of empty boxes",
+      "At": "Railfoot"
+    },
+    {
+      "Name": "Part Book",
+      "Role": "the last copy of the old song: three parts, and an empty page for the fourth",
+      "Look": "a tall green book of music with a cracked spine and four ribbons, one of them quite clean",
+      "At": "The Company House"
+    },
+    {
+      "Name": "Listening Stone",
+      "Role": "a piece of the hill's own blue slate; near the hill's heart it rings by itself, just when the hill is about to sing",
+      "Look": "a smooth piece of blue slate as long as a hand, with a hole at one end and a worn red string",
+      "At": "Morwenna Pask"
+    }
+  ]
+}

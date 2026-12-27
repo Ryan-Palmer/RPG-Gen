@@ -322,6 +322,11 @@ let openingAfter
     =
     openingAfterWith (ArcStep.writer engine) engine seed told spec emit ct
 
+/// The opening page of a campaign (#515): `events` hold its start and its whole plan (Campaign.opening), so nothing is
+/// planned.
+let campaign (engine: Engine) (events: Event list) (emit: TurnEvent -> unit) (ct: CancellationToken) =
+    openingFrom None engine events None emit ct
+
 /// A sequel's opening page (`sequelWith`), its arc drafted by the model.
 let sequel (engine: Engine) (seed: uint64) (sequel: Sequel.Sequel) (emit: TurnEvent -> unit) (ct: CancellationToken) =
     sequelWith (ArcStep.writer engine) engine seed sequel emit ct

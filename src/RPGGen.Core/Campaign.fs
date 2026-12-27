@@ -1,0 +1,539 @@
+/// A story written down beforehand (#515, docs/design/campaign-file.md): its plan, its places and who lives where, put into
+/// the story whole on page 0. After that it is an ordinary story and needs the file no more.
+/// Read strictly: what the planner's drafts are forgiven (a line cut short, a name nobody has), a file is refused for.
+module RPGGen.Core.Campaign
+
+type Clue =
+    {
+        /// What the party can see, hear or be told.
+        Text: string
+        /// The name of the place, person or thing that has it.
+        At: string
+    }
+
+/// Something that happens at a place.
+type Moment =
+    {
+        /// One page-sized sentence: what happens, never what the heroes do.
+        What: string
+        /// What the clues tell, with the place's name in it.
+        Lead: string
+        Place: string
+        /// People and things of that place it cannot happen without.
+        Needs: string list
+        /// People and things from elsewhere that must be there too: it waits until the heroes bring them.
+        Waits: string list
+        Clues: Clue list
+    }
+
+/// What goes wrong if nobody does anything. It moves with the story, never by a count of pages (#339).
+type Danger =
+    {
+        Name: string
+        /// Somebody of the file, or "nobody".
+        Owner: string
+        Wants: string
+        Steps: string list
+    }
+
+type Act =
+    {
+        Question: string
+        Danger: Danger
+        Events: Moment list
+        /// The act ends with it.
+        Big: Moment
+    }
+
+/// A place beside the start and what is next door to it.
+type Place =
+    {
+        Name: string
+        Description: string
+        Visual: string
+        Safe: bool
+        /// People there may have work to offer.
+        Hub: bool
+    }
+
+/// A way that goes in both directions.
+type Way =
+    {
+        From: string
+        To: string
+        /// What the way is called when one goes, and when one comes back.
+        There: string
+        Back: string
+    }
+
+type Person =
+    {
+        Name: string
+        Pronouns: Pronouns
+        /// Secret: who they are to the story. The players never read it.
+        Role: string
+        Wants: string
+        Home: string
+        /// What anybody can see.
+        Look: string
+        Attitude: Attitude
+        /// An SRD stat block's key; missing for a commoner.
+        StatBlock: string option
+        /// A beast or a monster, not a person.
+        Creature: bool
+    }
+
+type Thing =
+    {
+        Name: string
+        /// Secret: what it is to the story.
+        Role: string
+        /// What anybody can see.
+        Look: string
+        /// The place where it lies, or who has it.
+        At: string
+    }
+
+/// Where the book opens: one of our lands by its key (Lands.openings), or a start of the file's own.
+type Start =
+    | Land of key: string
+    | Own of Setup.OpeningSpec
+
+type Campaign =
+    {
+        /// Letters, digits and hyphens.
+        Id: string
+        Name: string
+        /// What the library says of it: the land, and nothing of the plot.
+        Line: string
+        Start: Start
+        Throughline: string
+        /// The question the story ends on.
+        Ending: string
+        /// What goes on as the book opens. Whoever lives at the start is there.
+        Situation: string
+        Acts: Act list
+        Places: Place list
+        Ways: Way list
+        People: Person list
+        Things: Thing list
+    }
+
+let private eventsOf (campaign: Campaign) =
+    campaign.Acts
+    |> List.indexed
+    |> List.collect (fun (index, act) ->
+        [ for number, event in List.indexed act.Events do
+              $"act {index + 1}, event {number + 1}", event
+          $"act {index + 1}, the big event", act.Big ])
+
+/// The place where somebody or something of the file is found first.
+let private siteOf (campaign: Campaign) (name: string) : string =
+    let home (name: string) =
+        campaign.People
+        |> List.tryFind (fun person -> person.Name = name)
+        |> Option.map _.Home
+        |> Option.defaultValue name
+
+    campaign.Things
+    |> List.tryFind (fun thing -> thing.Name = name)
+    |> Option.map (_.At >> home)
+    |> Option.defaultValue (home name)
+
+/// What is wrong with the file as it stands, before a plan is made of it.
+let private faults (spec: Setup.OpeningSpec) (campaign: Campaign) : string list =
+    let start = spec.StartName
+    let nextDoor = spec.Nearby |> List.map _.Name
+    let places = start :: nextDoor @ (campaign.Places |> List.map _.Name)
+    let people = campaign.People |> List.map _.Name
+    let things = campaign.Things |> List.map _.Name
+    let everything = places @ people @ things
+    let events = eventsOf campaign
+
+    /// `name`, asked for by `what`, is one of `among`.
+    let known what (among: string list) kind name =
+        [ if not (List.contains name among) then
+              $"{what}: '{name}' is no {kind} of the file" ]
+
+    let blank what (text: string) =
+        [ if text.Trim() = "" then
+              $"{what} is empty" ]
+
+    /// The places that ways of the file, and the start's own, lead to.
+    let rec reached (found: Set<string>) =
+        let next =
+            campaign.Ways
+            |> List.collect (fun way ->
+                [ if found.Contains way.From then
+                      way.To
+                  if found.Contains way.To then
+                      way.From ])
+            |> Set.ofList
+            |> Set.union found
+
+        if next = found then found else reached next
+
+    let found = reached (Set.ofList (start :: nextDoor))
+
+    [ if Slug.ofName campaign.Id <> campaign.Id || campaign.Id = "" then
+          $"the Id '{campaign.Id}' is not letters, digits and hyphens"
+      yield! StoryArc.lineProblems "the Name" 60 campaign.Name
+      yield! StoryArc.lineProblems "the Line" 120 campaign.Line
+      if spec.Brief.IsSome || not spec.Given.IsEmpty then
+          "the start may have no Brief and no Given people"
+
+      if campaign.Acts.Length <> StoryArc.actCount then
+          $"there are {campaign.Acts.Length} acts, not {StoryArc.actCount}"
+
+      // One name, one thing: a hero's too.
+      for name, count in
+          (spec.Party |> List.map _.Name) @ everything
+          |> List.countBy (StoryArc.nameWords >> List.filter ((<>) "the") >> String.concat " ") do
+          if count > 1 then
+              $"'{name}' names more than one thing"
+
+      for place in campaign.Places do
+          yield! blank $"{place.Name}'s Description" place.Description
+          yield! blank $"{place.Name}'s Visual" place.Visual
+
+          if not (found.Contains place.Name) then
+              $"no way leads to {place.Name}"
+
+      // The map shows a place next door by its name before any page does (#536).
+      for place in campaign.Places do
+          for name in people @ things do
+              if PlayersView.mayTell (EntityRef.Character(CharacterId ""), name) place.Name then
+                  $"the name of {place.Name} tells of {name}"
+
+      for way in campaign.Ways do
+          yield! known "a way" places "place" way.From
+          yield! known "a way" places "place" way.To
+
+          if way.From = way.To then
+              $"a way leads from {way.From} to itself"
+
+          yield! blank $"the way from {way.From} to {way.To}" way.There
+          yield! blank $"the way back from {way.To} to {way.From}" way.Back
+
+      for person in campaign.People do
+          yield! known $"{person.Name}'s Home" places "place" person.Home
+          yield! blank $"{person.Name}'s Look" person.Look
+
+          match person.StatBlock with
+          | Some key when (Srd.tryStatBlock key).IsNone -> $"{person.Name}: there is no stat block '{key}'"
+          | _ -> ()
+
+      for thing in campaign.Things do
+          yield! known $"{thing.Name}'s At" (places @ people) "place or person" thing.At
+          yield! blank $"{thing.Name}'s Look" thing.Look
+
+      for number, act in List.indexed campaign.Acts do
+          if act.Danger.Owner <> StoryArc.nobody then
+              yield! known $"act {number + 1}'s danger" people "person" act.Danger.Owner
+
+      for what, event in events do
+          yield! known what places "place" event.Place
+
+          if not (event.Lead.Contains(event.Place, System.StringComparison.OrdinalIgnoreCase)) then
+              $"{what}: its Lead does not name {event.Place}"
+
+          for name in event.Needs do
+              yield! known what (people @ things) "person or thing" name
+
+              if List.contains name (people @ things) && siteOf campaign name <> event.Place then
+                  $"{what}: {name} is not at {event.Place}; say so in Waits if the heroes must bring them"
+
+          for name in event.Waits do
+              yield! known what (people @ things) "person or thing" name
+
+              if List.contains name (people @ things) && siteOf campaign name = event.Place then
+                  $"{what}: {name} is at {event.Place} already, so it cannot wait for them"
+
+          if event.Clues.Length <> StoryArc.routes then
+              $"{what} has {event.Clues.Length} clues, not {StoryArc.routes}"
+
+          for clue in event.Clues do
+              yield! known $"{what}, a clue" everything "place, person or thing" clue.At
+
+          // One clue may be missed or its holder lost, so another lies elsewhere.
+          let sites = event.Clues |> List.map (fun clue -> siteOf campaign clue.At) |> List.distinct
+
+          if sites.Length < 2 then
+              $"{what}: all its clues are at one place" ]
+
+/// The file's plan as the planner's drafts, and then as its arc, by the rules of every plan.
+let private planned (world: World) (campaign: Campaign) : Result<Event list, string list> =
+    let placeCast name about safe hub : ArcDraft.Cast =
+        { Name = name
+          Role = about
+          Kind = ArcDraft.Place
+          Wants = ""
+          Safety = if safe then ArcDraft.Safe else ArcDraft.Dangerous
+          Hub = if hub then ArcDraft.Hub else ArcDraft.NotHub
+          Pronouns = None }
+
+    let cast: ArcDraft.Cast list =
+        [ for place in campaign.Places do
+              placeCast place.Name place.Description place.Safe place.Hub
+          for person in campaign.People do
+              { Name = person.Name
+                Role = person.Role
+                Kind = if person.Creature then ArcDraft.Creature else ArcDraft.Person
+                Wants = person.Wants
+                Safety = ArcDraft.Dangerous
+                Hub = ArcDraft.NotHub
+                Pronouns = Some person.Pronouns }
+          for thing in campaign.Things do
+              { Name = thing.Name
+                Role = thing.Role
+                Kind = ArcDraft.Thing
+                Wants = ""
+                Safety = ArcDraft.Dangerous
+                Hub = ArcDraft.NotHub
+                Pronouns = None } ]
+
+    let needs (event: Moment) = event.Place :: event.Needs @ event.Waits
+
+    let spine: ArcDraft.Spine =
+        { Throughline = campaign.Throughline
+          Ending = campaign.Ending
+          Cast =
+            // What is next door to the start is in the world, and its safety is asked as in every story.
+            [ for place in world.Locations.Values do
+                  if place.Id <> world.PartyLocation then
+                      placeCast place.Name place.Description false false ]
+            @ cast
+          Opening =
+            { Situation = campaign.Situation
+              Present =
+                campaign.People
+                |> List.filter (fun person -> person.Home = world.Locations[world.PartyLocation].Name)
+                |> List.map _.Name }
+          Acts =
+            campaign.Acts
+            |> List.map (fun act ->
+                { Question = act.Question
+                  Front =
+                    { Name = act.Danger.Name
+                      Owner = act.Danger.Owner
+                      Wants = act.Danger.Wants
+                      Steps = act.Danger.Steps
+                      Pace = ClockPace.Steady }
+                  TurningPoint =
+                    { What = act.Big.What
+                      Lead = act.Big.Lead
+                      Needs = needs act.Big } }) }
+
+    let detailed (arc: Arc) (number: int, act: Act) =
+        StoryArc.ofDetail
+            world
+            0
+            number
+            arc
+            { Cast = []
+              Beats =
+                act.Events
+                |> List.map (fun event ->
+                    { What = event.What
+                      Lead = event.Lead
+                      Needs = needs event }) }
+        |> Result.bind (fun (beats, added) ->
+            let beats = beats @ (StoryArc.turnOf number arc |> Option.toList)
+
+            let routes: ArcDraft.Routes =
+                { Beats =
+                    List.zip beats (act.Events @ [ act.Big ])
+                    |> List.map (fun (beat, event) ->
+                        { Beat = StoryArc.beatKey beat.Key
+                          Routes = event.Clues |> List.map (fun clue -> { Text = clue.Text; Via = clue.At }) }) }
+
+            StoryArc.withRoutes arc.Cast beats routes
+            |> Result.map (fun routed -> ActDetailed(number, routed, added)))
+        |> Result.mapError (List.map (fun problem -> $"act {number}: {problem}"))
+
+    let nodes = StoryArc.nodesOf world
+
+    let uneven =
+        [ for number, act in List.indexed campaign.Acts do
+              if act.Events.Length <> nodes then
+                  $"act {number + 1} has {act.Events.Length} events before its big one, not {nodes}" ]
+
+    match uneven, StoryArc.ofSpine world world.PartyLocation 0 spine with
+    | _ :: _, _ -> Error uneven
+    | [], Error problems -> Error problems
+    | [], Ok arc ->
+        let acts = campaign.Acts |> List.indexed |> List.map (fun (index, act) -> detailed arc (index + 1, act))
+
+        match
+            acts
+            |> List.collect (function
+                | Error problems -> problems
+                | Ok _ -> [])
+        with
+        | [] -> Ok(ArcDrafted arc :: (acts |> List.choose Result.toOption))
+        | problems -> Error problems
+
+/// Everything of the file that its plan does not hold word for word: the planner's rules cut and drop without a word.
+let missing (campaign: Campaign) (arc: Arc) : string list =
+    let names = arc.Cast |> List.map (fun entry -> entry.Key, entry.Name) |> Map.ofList
+    let namesOf keys = keys |> List.map (fun key -> names[key]) |> Set.ofList
+
+    let held what (written: 'part) (kept: 'part) =
+        [ if written <> kept then
+              $"{what} does not come through whole: is a line too long, or has it a line break or spare spaces?" ]
+
+    [ yield! held "the Throughline" campaign.Throughline arc.Throughline
+      yield! held "the Ending" campaign.Ending arc.Ending
+      yield! held "the Situation" campaign.Situation arc.Opening.Situation
+      for person in campaign.People do
+          let kept = arc.Cast |> List.tryFind (fun entry -> entry.Name = person.Name)
+          yield! held person.Name (Some person.Role) (kept |> Option.map _.Role)
+
+          yield!
+              held
+                  $"what {person.Name} wants"
+                  (if person.Wants = "" then None else Some person.Wants)
+                  (kept |> Option.bind _.Wants)
+      for thing in campaign.Things do
+          yield!
+              held
+                  thing.Name
+                  (Some thing.Role)
+                  (arc.Cast |> List.tryFind (fun entry -> entry.Name = thing.Name) |> Option.map _.Role)
+      for number, act in List.indexed campaign.Acts do
+          let kept = arc.Acts[number]
+          yield! held $"act {number + 1}'s question" act.Question kept.Question
+
+          yield!
+              held
+                  $"act {number + 1}'s danger"
+                  (act.Danger.Name, act.Danger.Wants, act.Danger.Steps)
+                  (kept.Front.Name, kept.Front.Wants, kept.Front.Steps)
+
+          let beats = StoryArc.beatsOf (number + 1) arc |> List.sortBy _.Turn
+
+          for event, beat in List.zip (act.Events @ [ act.Big ]) beats do
+              yield!
+                  held
+                      $"act {number + 1}, '{event.What}'"
+                      (event.What,
+                       event.Lead,
+                       Set.ofList (event.Place :: event.Needs @ event.Waits),
+                       event.Clues |> List.map (fun clue -> clue.Text, Some clue.At))
+                      (beat.What,
+                       beat.Lead,
+                       namesOf beat.Needs,
+                       beat.Routes
+                       |> List.map (fun route -> route.Text, route.Via |> Option.map (fun key -> names[key]))) ]
+
+/// The places, ways, people and things of the file, each where it belongs, and tied to the plan. After `ArcDrafted` on page
+/// 0, so the players know none of it until a page names it (PlayersView.arcMadeOn).
+let private made (planned: World) (campaign: Campaign) : Event list =
+    let placeNamed (world: World) name = (world.Locations.Values |> Seq.find (fun place -> place.Name = name)).Id
+
+    let add (world: World, events: Event list) (create: World -> Event list) =
+        let created = create world
+        Evolve.fold world created, events @ created
+
+    let slug (world: World) name = Slug.unique (World.idTaken world) (Slug.ofName name)
+
+    let world, events =
+        [ for place in campaign.Places do
+              fun world ->
+                  [ LocationCreated
+                        { Id = LocationId(slug world place.Name)
+                          Name = place.Name
+                          Description = place.Description
+                          Visual = place.Visual
+                          Exits = []
+                          Tags = Set.empty } ]
+          for way in campaign.Ways do
+              fun world ->
+                  let one, other = placeNamed world way.From, placeNamed world way.To
+
+                  [ ExitAdded(
+                        one,
+                        { To = other
+                          Label = way.There
+                          Tags = Set.empty }
+                    )
+                    ExitAdded(
+                        other,
+                        { To = one
+                          Label = way.Back
+                          Tags = Set.empty }
+                    ) ]
+          for person in campaign.People do
+              fun world ->
+                  let home = placeNamed world person.Home
+
+                  Decide.newNpc
+                      world
+                      { Name = person.Name
+                        Pronouns = Some person.Pronouns
+                        Concept = person.Role
+                        Visual = person.Look
+                        Description = person.Look
+                        StatBlock = person.StatBlock
+                        Attitude = person.Attitude
+                        Place = Place(Id.location home)
+                        Carrying = [] }
+                      home
+                      (CharacterId(slug world person.Name))
+          for thing in campaign.Things do
+              fun world ->
+                  let holder =
+                      world.Characters.Values
+                      |> Seq.tryFind (fun person -> person.Name = thing.At)
+                      |> Option.map (_.Id >> HeldBy)
+                      |> Option.defaultWith (fun () -> InLocation(placeNamed world thing.At))
+
+                  [ ItemCreated
+                        { Id = ItemId(slug world thing.Name)
+                          Name = thing.Name
+                          Kind = Gear
+                          Description = thing.Look
+                          Holder = holder
+                          Quantity = 1
+                          Tags = Set.empty } ] ]
+        |> List.fold add (planned, [])
+
+    events @ StoryArc.bind world 0 events
+
+/// The names of the plan that are tied to nothing the file made: a second person would be made for each in play.
+let private loose (before: World) (after: World) : string list =
+    let start = before.Locations.Values |> Seq.map _.Name |> Set.ofSeq
+
+    let there =
+        function
+        | EntityRef.Character id -> before.Characters.ContainsKey id
+        | EntityRef.Item id -> before.Items.ContainsKey id
+        | _ -> false
+
+    [ for entry in after.Arc.Value.Cast do
+          match entry.Bound with
+          | Some(entity, _) when start.Contains entry.Name || not (there entity) -> ()
+          | _ -> $"{entry.Name} is not tied to anybody or anything of the file" ]
+
+/// Page 0's events before a word is written: the start and its heroes, then the whole plan, then its places and people.
+/// Or every reason why the file is refused. `spec`: the start that the file names.
+let opening (spec: Setup.OpeningSpec) (campaign: Campaign) : Result<Event list, string list> =
+    match faults spec campaign with
+    | [] ->
+        Setup.opening spec
+        |> Result.bind (fun setup ->
+            let world = Evolve.fold Evolve.empty setup
+
+            planned world campaign
+            |> Result.bind (fun plan ->
+                let world = Evolve.fold world plan
+
+                match missing campaign world.Arc.Value with
+                | [] ->
+                    let made = made world campaign
+
+                    match loose world (Evolve.fold world made) with
+                    | [] -> Ok(setup @ plan @ made)
+                    | problems -> Error problems
+                | problems -> Error problems))
+    | problems -> Error problems

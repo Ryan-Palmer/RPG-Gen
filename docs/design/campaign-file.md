@@ -1,6 +1,6 @@
 # A story from a campaign file (#515)
 
-27 December 2026. A plan on paper: nothing is built, no model was asked. It replaces the page of 25 December, which held one private file against #469's first design. Read on `v2` (`fec029026`) and on `claude/event-469` (`08cd7e152`).
+27 December 2026. **Built: the reader, page 0, the card and our own campaign (section "What was built"). No story of it has been played, and no model was asked.** The page replaces the page of 25 December, which held one private file against #469's first design. Read on `v2` (`fec029026`) and on `claude/event-469` (`08cd7e152`).
 
 **In short.** v2 can already hold a whole campaign: the plan that the game writes for itself has the same parts. What is missing is a reader for the file, a map with more than one ring of places, and people who are at home when the story starts. **The file is the same with or without #469.** That branch changes how well its events are met, not what is written down.
 
@@ -32,6 +32,41 @@ People and places that code makes on page 0, after the plan, stay off every page
 After page 0 it is an ordinary story. When an act ends, the reviser may reword or move what has not happened, as in every story; it cannot swap a person of the file for another, since all of them are in the world already.
 
 **Left out:** shut ways, wrong beliefs, more than one region, an editor. **The private file of 25 December will not load as it is:** its acts have 1, 8 and 2 events beside the big one, and v2 wants the same number in each. That is a change to the file, and a later choice.
+
+## What was built
+
+Our campaign is `campaigns/the-quiet-part.json`, set on the slate hill of Harrowslate ("Surprise me" has the same land). There a true note can open slate, crack it or wake it. The story is about one song and the silent part in it, so it could happen in no other land.
+
+| Piece | Where |
+|---|---|
+| The shape of a file, its checks, and page 0 | `Core/Campaign.fs` |
+| Reading the files; a misspelt field is refused too | `Engine/CampaignStore.fs` |
+| The card and the opening | `Server/Backend.fs`; `Pipeline.campaign` |
+
+A file is an ordinary JSON file: copy ours to begin one. Its start is a land of ours (`{"Land": {"key": "..."}}`) or its own (`{"Own": ...}`, an `OpeningSpec`). An event has three lists of names:
+
+- **Needs**: people and things that are at its place already.
+- **Waits**: people and things from elsewhere. The event waits until the heroes bring them. Two of our three big events do. On v2 the wait is short: after 4 pages outside safe places with the event known, it comes anyway, as every event does. #469's branch has no such push.
+- **Clues**: three, each with the place, person or thing that has it. They must lie at two places or more, so each event has a second way to be found.
+
+The server reads the files when it starts, and logs why one is left out. The fake engine reads only ours.
+
+**Marks without a model:** L1 all; L2 12 of 12; L3 0 (`CampaignTests.fs`, 7 tests). L2 found one fault first: an event too many stopped the reader with an error, where it should refuse the file.
+
+## Acts of uneven length: a proposal, not built
+
+The private file has 1, 8 and 2 events beside its big ones. Four places depend on the even number:
+
+| Where | What it does | Change |
+|---|---|---|
+| `Campaign.planned` | refuses an act with another number | allow 1 to 8 |
+| `StoryArc.ofDetail` | refuses a draft with another number | take the number as an argument; the model's plans pass `nodesOf`, as now |
+| `StoryArc.nodesForTurn` | the big event comes in reach after all but one of the events | count this act's own events, not the story's |
+| The planner's schema and prompt | ask the model for that number | none: a file asks no model |
+
+**The rule needs a choice.** "All but one" of 8 is 7, and a slow explorer would never see the big event. My pick: **half of them, rounded up, and at least one**. That makes 1 of 1, 1 of 2, 4 of 8, and 2 of 3 as now. Acts of 5, which only the long scale has, would go from 4 to 3; to leave those as they are, use the rule for files alone.
+
+About 20 lines and no model call. #469's branch also counts events for what it tells of the acts ahead (`comingBeats`), so build it after that decision.
 
 ## Marks for the first run
 

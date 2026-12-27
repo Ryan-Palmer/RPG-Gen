@@ -758,6 +758,8 @@ type Settings =
         StoriesFolder: string
         /// The character library's files (#330).
         CharactersFolder: string
+        /// The folders of the campaign files (#515): ours, and the player's own, which the fake engine never reads.
+        CampaignFolders: string list
         /// The canned story folder, when the fake engine writes the pages.
         Fake: string option
         FakePace: float
@@ -800,6 +802,10 @@ let settings (args: string array) (configuration: IConfiguration) =
                 Path.Combine(repoRoot, "characters")
         )
         |> Path.GetFullPath
+      CampaignFolders =
+        [ Path.Combine(repoRoot, "campaigns")
+          if not fake then
+              Path.Combine(repoRoot, "worlds", "campaigns") ]
       Fake =
         if fake then
             Some(
@@ -863,17 +869,23 @@ let main args =
     // The backend, the plot step (#30) and who speaks a page's quotes (#46).
     let plots calls = Plots.recorder calls stories (Log.write "Notebook")
 
+    let campaigns, unread = CampaignStore.all settings.CampaignFolders
+
+    for file in unread do
+        let reasons = String.concat "; " file.Reasons
+        Log.started $"Campaigns: {file.File} is left out: {reasons}"
+
     let written, plotter, who =
         match settings.Fake with
         | None ->
-            let backend, calls, who = Backend.live ()
+            let backend, calls, who = Backend.live campaigns
             backend, plots calls, who
         | Some folder ->
             match FakeEngine.load folder with
             | Ok canned ->
                 Log.started $"Fake engine: canned pages from {folder} (pace {settings.FakePace}); no model calls."
 
-                FakeEngine.create canned.Header.Title canned.Pages settings.FakePace,
+                FakeEngine.createWith campaigns canned.Header.Title canned.Pages settings.FakePace,
                 FakeEngine.closing stories (plots FakeEngine.plotter),
                 Voice.fakeWho
             | Error error -> failwith $"fake engine: {error}"

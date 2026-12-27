@@ -386,7 +386,7 @@ let builder (pause: CancellationToken -> Task) : BriefStep.Builder =
             } }
 
 /// A fake backend over canned pages, before chapter titles (see `create`).
-let private plain (title: string) (canned: Page list) (pace: float) : Backend =
+let private plain (campaigns: CampaignStore.Ready list) (title: string) (canned: Page list) (pace: float) : Backend =
     let pause (milliseconds: int) (cancel: CancellationToken) =
         if pace <= 0.0 then
             Task.CompletedTask
@@ -428,6 +428,7 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
             Title = title
             Genre = "the canned story (fake engine)"
             Party = party } ]
+        @ List.map campaignTale campaigns
       Lands = Backend.lands
       Opening =
         fun beginning _ _ emit cancel ->
@@ -443,7 +444,12 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                 let page =
                     match beginning with
                     | NextBook(sequel, _) -> sequelOpening canned sequel
-                    | FromTale key -> Lands.openings.TryFind key |> Option.map over |> Option.defaultValue canned.Head
+                    | FromTale key ->
+                        match campaignOf campaigns key with
+                        | Some ready ->
+                            { canned.Head with
+                                Events = ready.Events }
+                        | None -> Lands.openings.TryFind key |> Option.map over |> Option.defaultValue canned.Head
                     | Written(spec, _) -> over spec
 
                 return!
@@ -623,13 +629,16 @@ let chapterTitler: ChapterTitles.Titler =
 
 /// A fake backend over canned pages (at least the opening and one turn). `pace` scales every pause:
 /// 1.0 is realistic, 0.0 is instant (unit tests). Each page that begins a chapter is titled by the fake titler, as
-/// the real backend titles it with the model.
-let create (title: string) (canned: Page list) (pace: float) : Backend =
-    let backend = plain title canned pace
+/// the real backend titles it with the model. `campaigns` are begun with their own page 0 under the canned words.
+let createWith (campaigns: CampaignStore.Ready list) (title: string) (canned: Page list) (pace: float) : Backend =
+    let backend = plain campaigns title canned pace
 
     { backend with
         Opening = ChapterTitles.opening chapterTitler backend.Opening
         Turn = ChapterTitles.turn chapterTitler backend.Turn }
+
+/// `createWith` no campaigns.
+let create = createWith []
 
 /// The canned story in `folder` (story.json + pages.jsonl), checked to hold an opening and at least one turn.
 let load (folder: string) : Result<Store.Story, string> =

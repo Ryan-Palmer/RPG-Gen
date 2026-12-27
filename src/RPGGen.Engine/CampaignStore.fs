@@ -1,0 +1,91 @@
+/// Campaign files (#515, docs/design/campaign-file.md): ours in `campaigns/`, which is public, and the player's own in
+/// `worlds/campaigns/`, which git ignores. The files are read and never written. One that is not whole is refused with every
+/// reason, and harms nothing.
+module RPGGen.Engine.CampaignStore
+
+open System.IO
+open System.Text.Json.Nodes
+open RPGGen.Core
+
+/// A campaign that can be begun: the file, the start it names and the events of page 0.
+type Ready =
+    { Campaign: Campaign.Campaign
+      Spec: Setup.OpeningSpec
+      Events: Event list }
+
+/// A file that is no campaign, and why.
+type Unread = { File: string; Reasons: string list }
+
+/// The fields of `written` that are not in `kept`, by their paths: a misspelt field is otherwise passed over in silence.
+let rec private unknown (path: string) (written: JsonNode | null) (kept: JsonNode | null) : string list =
+    match written, kept with
+    | (:? JsonObject as written), (:? JsonObject as kept) ->
+        [ for field in written do
+              if not (isNull field.Value) then
+                  let path = if path = "" then field.Key else $"{path}.{field.Key}"
+
+                  if kept.ContainsKey field.Key then
+                      yield! unknown path field.Value kept[field.Key]
+                  else
+                      $"there is no field {path}" ]
+    | (:? JsonArray as written), (:? JsonArray as kept) when written.Count = kept.Count ->
+        [ for index in 0 .. written.Count - 1 do
+              yield! unknown $"{path}[{index + 1}]" written[index] kept[index] ]
+    | _ -> []
+
+/// The campaign that these words are, ready to begin, or every reason why they are none.
+let read (text: string) : Result<Ready, string list> =
+    match Json.deserialize<Campaign.Campaign> text with
+    | Error error -> Error [ $"it is not a campaign: {error}" ]
+    | Ok campaign ->
+        match unknown "" (JsonNode.Parse text) (JsonNode.Parse(Json.serialize campaign)) with
+        | [] ->
+            let start =
+                match campaign.Start with
+                | Campaign.Own spec -> Ok spec
+                | Campaign.Land key ->
+                    Lands.openings.TryFind key
+                    |> Option.map Ok
+                    |> Option.defaultValue (Error [ $"there is no land '{key}'" ])
+
+            start
+            |> Result.bind (fun spec ->
+                Campaign.opening spec campaign
+                |> Result.map (fun events ->
+                    { Campaign = campaign
+                      Spec = spec
+                      Events = events }))
+        | reasons -> Error reasons
+
+let private readFile (path: string) =
+    try
+        read (File.ReadAllText path)
+    with error ->
+        Error [ $"it cannot be read: {error.Message}" ]
+
+/// Every campaign of these folders, by folder and then by file name; and the files that are none. An Id that an earlier one
+/// has is refused.
+let all (folders: string list) : Ready list * Unread list =
+    let files =
+        folders
+        |> List.filter Directory.Exists
+        |> List.collect (fun folder -> Directory.GetFiles(folder, "*.json") |> Array.sort |> Array.toList)
+
+    let ready, unread =
+        files
+        |> List.fold
+            (fun (ready: Ready list, unread) path ->
+                let refused reasons =
+                    ready,
+                    { File = Path.GetFileName path
+                      Reasons = reasons }
+                    :: unread
+
+                match readFile path with
+                | Ok found when ready |> List.exists (fun other -> other.Campaign.Id = found.Campaign.Id) ->
+                    refused [ $"another campaign has the Id {found.Campaign.Id}" ]
+                | Ok found -> found :: ready, unread
+                | Error reasons -> refused reasons)
+            ([], [])
+
+    List.rev ready, List.rev unread

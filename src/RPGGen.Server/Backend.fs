@@ -80,6 +80,16 @@ let private samples =
 /// Our lands as tales, by their keys in `Lands.openings`.
 let lands = Lands.openings |> Map.toList |> List.map (fun (key, spec) -> tale key spec)
 
+/// A campaign as a tale (#515): its card has its name and its line, and nothing of the plot.
+let campaignTale (ready: CampaignStore.Ready) =
+    { tale $"campaign-{ready.Campaign.Id}" ready.Spec with
+        Title = ready.Campaign.Name
+        Genre = ready.Campaign.Line }
+
+/// The campaign with this tale's key.
+let campaignOf (campaigns: CampaignStore.Ready list) (key: string) =
+    campaigns |> List.tryFind (fun ready -> (campaignTale ready).Key = key)
+
 /// The opening of a tale or a land, by its key.
 let openingOf (key: string) : Result<Setup.OpeningSpec, string> =
     samples @ Map.toList Lands.openings
@@ -94,14 +104,14 @@ let surprise (rng: Rng) (stories: Store.StoriesRoot) (lands: Tale list) : Tale o
 
 /// The real pipeline against LM Studio, its plot step's calls (#30: the DM's notebook, always on in play) and who speaks a
 /// page's quotes (#46).
-let live () =
+let live (campaigns: CampaignStore.Ready list) =
     let http = Cassette.httpClient Cassette.Live
     let engine = Shared.create http Llm.defaults
 
     // Each page that begins a chapter is titled by the model (#113); any failure leaves the code-made name.
     let titler = TableCalls.titleChapter engine
 
-    { Tales = samples |> List.map (fun (key, spec) -> tale key spec)
+    { Tales = (samples |> List.map (fun (key, spec) -> tale key spec)) @ List.map campaignTale campaigns
       Lands = lands
       Opening =
         ChapterTitles.opening titler (fun beginning told header emit ct ->
@@ -109,9 +119,10 @@ let live () =
             | Written(spec, _) -> Pipeline.openingAfter engine header.Seed told spec emit ct
             | NextBook(sequel, _) -> Pipeline.sequel engine header.Seed sequel emit ct
             | FromTale key ->
-                match openingOf key with
-                | Ok spec -> Pipeline.openingAfter engine header.Seed told spec emit ct
-                | Error error -> Task.FromResult(Error error))
+                match campaignOf campaigns key, openingOf key with
+                | Some ready, _ -> Pipeline.campaign engine ready.Events emit ct
+                | None, Ok spec -> Pipeline.openingAfter engine header.Seed told spec emit ct
+                | None, Error error -> Task.FromResult(Error error))
       Turn = ChapterTitles.turn titler (Pipeline.turnOrAsk engine)
       Suggest = TableCalls.suggest engine
       Ask = TableCalls.ask engine
