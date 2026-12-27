@@ -7,7 +7,6 @@ open RPGGen.Core.Lookup
 open RPGGen.Core.Harm
 open RPGGen.Core.Clock
 open RPGGen.Core.Xp
-open RPGGen.Core.Rest
 
 /// Per-page context: the page's dice, and who was attacked by the mechanics step (their damage is already
 /// applied, so a Resolver Damage op on them would apply it twice).
@@ -42,6 +41,14 @@ type Context =
         Denials: Denials.Denials option
     }
 
+/// Off a page of the story: setup, fixtures, table answers, the arc.
+let unchecked (rng: Rng) : Context =
+    { Rng = rng
+      AttackedThisPage = Set.empty
+      MayStopFighting = Set.empty
+      RoundPage = false
+      Budget = Budget.Unchecked
+      Denials = None }
 
 /// The budget for the page after `pages` (the story so far; #134, #171): OneOver unless the current chapter has had
 /// its one foe over the budget, and OneOver again if this page begins a new chapter (after a fight or a completed

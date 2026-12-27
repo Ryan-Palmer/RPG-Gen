@@ -63,7 +63,7 @@ let private weapons (world: World) =
     world.Items.Values
     |> Seq.filter (fun item ->
         item.Kind.IsWeapon
-        && not (item.Tags.Contains "destroyed" || item.Tags.Contains "hidden")
+        && Lookup.inSight item
         && World.keeperOf world item |> Option.exists (fun keeper -> List.contains keeper world.Party)
         && not (needed item))
     |> Seq.toList
