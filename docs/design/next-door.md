@@ -81,13 +81,22 @@ The 35 pages read before tell the same: 13 of 15 with the heroes, and 8 of 13 ne
 
 **#286 as it is in play is not hurt by this:** in 14,147 pages since 22 December it gave 140 warnings, and only 3 were about a foe brought from next door by its name (`brought.fsx`).
 
-## What would reopen it: the hero strikes first
+## The second rule: the hero strikes first
 
-R2 at the first blow: a hero strikes at a foe that a page made next door, and neither has moved since. It comes in, and the blow is played. Not built.
+Agreed by the coordinator on 27 Dec, after the run. **When a hero strikes at a foe that a page made next door, and neither has moved since, the foe comes in and the blow is played.**
 
-- **For it:** it cannot bring a fight to a slow explorer, since the hero begins it. No model. Of the 24 such foes since 1 December, 19 were with the heroes, none apart, 5 not settled. It frees the hunt's story on page 7.
-- **Against it:** it is rare, 5 foes in 14,147 pages since 22 December (4 with the heroes, 1 not settled). A foe that attacks while the heroes only guard themselves stays next door. It failed its first mark as written (29 of 37 blows), and all its cases have been read.
-- **Marks it would need:** on the 24 saved first blows, each is rolled and starts a fight; the 35 other blows at a foe one way off (fled, left behind) stay refused; no other saved page changes; and the foes that new runs bring in are read blind, with at most 1 in 10 truly apart.
+- **For it:** it cannot bring a fight to a slow explorer, since the hero begins it. No model. Of the 24 such foes since 1 December, 19 were with the heroes at the first blow, none apart, 5 not settled.
+- **Against it:** it is rare, 5 foes in 14,147 pages since 22 December. A foe that attacks while the heroes only guard themselves stays next door. It failed its first mark as written (29 of 37 blows, counting every repeat).
+
+**The rule, exactly.** On an ordinary page, no fight running: a party member's `Attack` at a living, Hostile non-player that stands one way off; a turn page (never the opening) made it in that place; no later page moved it or the party. It comes in only if the blow then passes every guard of the rules. The move is stored first among the page's events.
+
+### Marks, frozen before the code is written (no model, no GPU; all three must hold)
+
+1. **The 24 first blows:** on the saved world, each brings its foe in, the fight begins and the blow at that foe is rolled. All 24; a blow refused for any other reason counts as a miss.
+2. **The 35 other saved blows** at a foe one way off (it fled, the party went on, it was there from the start) stay refused: nobody moves.
+3. **Nothing else changes:** on every saved page since 1 December, round pages too, the fight's start is worked out with and without the rule. It may differ only on the 24 pages of mark 1 and on the 13 later blows at the same foes (in play these do not come up: the foe is in by then).
+
+**To watch, not a gate:** foes that the rule brings in, and of those the ones truly next door; at most 1 in 10 is the aim. At 5 foes in 14,147 pages no story is played for it. The page timings count each one (`nextdoor`), so `rescore` and the nets report show when there are enough to read.
 
 ## Limits
 
