@@ -206,7 +206,7 @@ let clearRule =
     "You help run a D&D 5e storybook game. In a fight, a hero does something other than strike, and a roll decides whether it works. You read one action and say whether the hero's success is that they are harder to hit. The action may also tell what a companion does: judge only the named hero's part."
 
 let clearOptions (actor: string) =
-    [ "CLEAR", $"{actor} dodges a blow, gets out of the enemy's reach or gets behind cover"
+    [ "CLEAR", $"{actor} dodges a blow, backs away or runs from the enemy, gets out of its reach or gets behind cover"
       "OTHER",
       $"{actor} gets up, finds their footing, goes to a friend, a thing or a better place to strike from, also strikes or takes something, or does something else" ]
 
