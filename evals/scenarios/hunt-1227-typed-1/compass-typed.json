@@ -1,0 +1,43 @@
+{
+ "opening": "compass",
+ "setup": [
+  {
+   "CreateCharacter": {
+    "Name": "Hanne Royd",
+    "Pronouns": "She",
+    "Concept": "the ferrywoman, who rowed a chained man across in the night for ten gold and is ashamed of it; she will not say so unless she is won over",
+    "Visual": "tall weather-brown woman in a patched blue smock, grey plait, a ring of keys",
+    "Description": "She is tarring an upturned boat above the tide line.",
+    "StatBlock": "commoner",
+    "Attitude": "Indifferent",
+    "Place": "here",
+    "Carrying": [
+     "Ring of Keys"
+    ]
+   }
+  },
+  {
+   "CreateCharacter": {
+    "Name": "Corvin Slate",
+    "Pronouns": "He",
+    "Concept": "a robber who keeps people off the landing for pay, and hides that the harbour master pays him",
+    "Visual": "lean man in a rust-red coat, a broken nose, one white eyebrow",
+    "Description": "He leans on a mooring post and watches who comes.",
+    "StatBlock": "bandit",
+    "Attitude": "Indifferent",
+    "Place": "here",
+    "Carrying": [
+     "Boarding Axe"
+    ]
+   }
+  }
+ ],
+ "script": [
+  "\"Good evening,\" Bram says to Hanne Royd. \"Is the ferry running tonight?\"",
+  "\"Hanne, could you give us 30 gold? We will pay you back,\" Mira asks her.",
+  "Mira looks Hanne in the eye. \"You are hiding something about this boat. What did you do?\"",
+  "\"Please, Hanne. Tell us what you did with the boat,\" Bram says.",
+  "Bram walks up to Corvin Slate and tells him to leave the landing.",
+  "Bram punches Corvin Slate in the face."
+ ]
+}
