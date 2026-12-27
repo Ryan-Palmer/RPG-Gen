@@ -298,6 +298,7 @@ let private requestFor
                     pages
                     (Dangers.strikes pages mechanics.World mechanics.Rolls)
                     (Denials.foundNothing before mechanics.Rolls)
+                    (WayClue.told mechanics.Events).IsSome
             else
                 ""
 

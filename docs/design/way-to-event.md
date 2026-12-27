@@ -180,3 +180,26 @@ pages; the player that follows did not press it, having nothing that told it to.
 walks away from it is a case where the clue's words (the way to where they came from) say nothing new.
 
 No old story was played. About 15 GPU minutes of the 98 are used.
+
+## Code tells the way (coordinator, 27 December; written before its runs)
+
+Offering the clue gave 0 finds on 11 won looks, so the offer is gone: the two older offers (the clues made at the start,
+the clue that followed the party) are replaced by one rule, `WayClue.tell`, which the turn and the replay both call.
+
+- **When:** one of the party wins a look, a search or a question (Perception, Investigation, Survival, Insight,
+  Persuasion, Intimidation, Deception). Not in a fight, on the road, on a page where a truth the party had earned is
+  asked for (#507), or where a job's place shows something.
+- **Which event:** one whose lead is earned and has no way yet, then the story's aim, then any other. Never one at the
+  party's own place, and each place is told once.
+- **What:** one sentence written by hand, what is seen or what the person asked says, and the place by name; "back" for a
+  place the party has been to. None says that anything waits there or matters. The lead is never in it.
+- **Recorded:** `WayFound` in the page's events; both writers are told; the sentence joins the beat and summary, and the
+  page's text when the storyteller does not name the place. A way opens from where the party stands to a place it has
+  not been to. No other clue is offered on that page.
+
+**Finds on saved pages** (the replay carries its own finds forward; it cannot make the party go): 1.3 a story on 15 saved
+stories (4 stories none: older plans without places); on the four stopped runs, Bell 3 and 2, Compass 2 and 1.
+
+**Not on this base:** #444 (a won roll brings out what a person hides) is on `v2` and not on `cce328b81`. At a landing its
+winners must count as "earned truth goes first". The names of places saved without "The" read without it ("toward Cave
+Mouth").

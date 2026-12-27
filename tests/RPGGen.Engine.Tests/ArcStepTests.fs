@@ -519,146 +519,6 @@ let private wayTests =
               Expect.isSome
                   (StoryArc.tryCast mill.Key sited.Arc.Value |> Option.bind _.Bound)
                   "the place is made and bound"
-          }
-
-          test "through the plot step: the clue is on offer on page 1, and the place next door has a button (#536)" {
-              let fake = fakeWriter [ spine ]
-
-              let writer =
-                  { fake.Writer with
-                      Detail =
-                          fun _ _ _ ->
-                              Task.FromResult(
-                                  Ok
-                                      { detail with
-                                          Cast = [ castDraft "Drowned Mill" ArcDraft.Place "where it waits" ] }
-                              )
-                      Where =
-                          fun question _ _ ->
-                              let line = question.Split '\n' |> Array.find (fun line -> line.EndsWith ": Drowned Mill")
-
-                              Task.FromResult(Ok(Map [ line.Split(':').[0], 1.0 ])) }
-
-              let events, _ =
-                  Expect.wantOk
-                      (run (ArcStep.draft writer world [] world.PartyLocation 0 CancellationToken.None))
-                      "drafted"
-
-              let arced = Evolve.fold world events
-
-              let opening =
-                  { blank 0 with
-                      Events = setupEvents @ events @ ArcStep.openingPeople arced }
-
-              let calls = plotter (fun _ -> false) { fake with Writer = writer }
-              let pages = recorded (step calls [ opening ]) [ opening ]
-              let after = Evolve.ofPages pages
-              let offered = StoryArc.wayOnOffer after 1
-              Expect.isSome offered "a clue at the start"
-
-              let mill = after.Locations.Values |> Seq.find (fun place -> place.Name = "Drowned Mill")
-
-              let button (pages: Page list) =
-                  (Chart.ofPages pages (Evolve.ofPages pages)).Places
-                  |> List.exists (fun place -> place.Id = mill.Id && place.MaySetOut)
-
-              Expect.isTrue (button pages) "next door: on the map before a page names it"
-
-              let told =
-                  { blank 1 with
-                      Narration = (snd offered.Value).Text }
-
-              Expect.isTrue (button (pages @ [ told ])) "and after the clue's page"
-          }
-
-          test "through the plot step: a clue that followed the party opens the way from where it stands (#469)" {
-              let fake = fakeWriter [ spine ]
-
-              let writer =
-                  { fake.Writer with
-                      Detail =
-                          fun _ _ _ ->
-                              Task.FromResult(
-                                  Ok
-                                      { detail with
-                                          Cast = [ castDraft "Drowned Mill" ArcDraft.Place "where it waits" ] }
-                              )
-                      Where =
-                          fun question _ _ ->
-                              let line = question.Split '\n' |> Array.find (fun line -> line.EndsWith ": Drowned Mill")
-
-                              Task.FromResult(Ok(Map [ line.Split(':').[0], 1.0 ])) }
-
-              let events, _ =
-                  Expect.wantOk
-                      (run (ArcStep.draft writer world [] world.PartyLocation 0 CancellationToken.None))
-                      "drafted"
-
-              let arced = Evolve.fold world events
-              let moor = LocationId "moor"
-
-              let opening =
-                  { blank 0 with
-                      Events = setupEvents @ events @ ArcStep.openingPeople arced }
-
-              // The page takes the party to a place that no clue was made for.
-              let gone =
-                  { blank 1 with
-                      Events =
-                          [ LocationCreated
-                                { Id = moor
-                                  Name = "Moor"
-                                  Description = ""
-                                  Visual = ""
-                                  Exits = []
-                                  Tags = Set.empty }
-                            PartyMoved(moor, [ tam ]) ] }
-
-              let calls = plotter (fun _ -> false) { fake with Writer = writer }
-              let first = recorded (step calls [ opening; gone ]) [ opening; gone ]
-              let shown = Evolve.ofPages first
-
-              // The plot step put what it sited where the party was; the party goes on to a place with nothing of it.
-              let fen = LocationId "fen"
-
-              let onward =
-                  { blank 2 with
-                      Events =
-                          [ LocationCreated
-                                { Id = fen
-                                  Name = "Fen"
-                                  Description = ""
-                                  Visual = ""
-                                  Exits = []
-                                  Tags = Set.empty }
-                            PartyMoved(fen, [ tam ]) ] }
-
-              let first = recorded (step calls (first @ [ onward ])) (first @ [ onward ])
-              let shown = Evolve.ofPages first
-              let beat, clue = (StoryArc.wayOnOffer shown 3).Value
-              Expect.stringStarts clue.Text "Word of" "code's clue, here"
-
-              let found = { blank 3 with Narration = clue.Text }
-
-              let calls = plotter (fun _ -> true) { fake with Writer = writer }
-              let pages = recorded (step calls (first @ [ found ])) (first @ [ found ])
-              let after = Evolve.ofPages pages
-              let mill = after.Locations.Values |> Seq.find (fun place -> place.Name = "Drowned Mill")
-              Expect.isTrue (after.WaysFound.ContainsKey beat.Key) "found"
-
-              Expect.isTrue
-                  (after.Locations[fen].Exits |> List.exists (fun exit -> exit.To = mill.Id))
-                  "a way from where the party stands"
-
-              Expect.isTrue
-                  ((Chart.ofPages pages after).Places
-                   |> List.exists (fun place -> place.Id = mill.Id && place.MaySetOut))
-                  "and its button"
-
-              Expect.notEqual
-                  (StoryArc.wayOnOffer after 4 |> Option.map (fun (other, _) -> other.Key))
-                  (Some beat.Key)
-                  "not offered again"
           } ]
 
 [<Tests>]
@@ -898,7 +758,7 @@ let tests =
 
               let before = Evolve.ofPages (opening @ [ opened ])
               Expect.equal (StoryArc.nextTurn before |> Option.map _.Key) (Some(BeatKey "a2")) "the next turn"
-              let note = NotebookPrompts.notebookNote before (opening @ [ opened ]) false false
+              let note = NotebookPrompts.notebookNote before (opening @ [ opened ]) false false false
 
               Expect.stringContains
                   note
@@ -1114,7 +974,7 @@ let tests =
               let known = Evolve.ofPages opened
               Expect.equal (known.Hooks |> List.map _.Title) [ "The Lost Net"; "The Loud Ghost" ] "kept"
 
-              let note = NotebookPrompts.notebookNote known opened false false
+              let note = NotebookPrompts.notebookNote known opened false false false
               Expect.stringContains note "\"The Lost Net\"" "the title"
               Expect.stringContains note "goal-of-the-job" "the goal"
 
@@ -1145,7 +1005,7 @@ let tests =
 
               let after = opened @ [ { blank 1 with Arced = Some taking.Arc } ]
 
-              let next = NotebookPrompts.notebookNote (Evolve.ofPages after) after false false
+              let next = NotebookPrompts.notebookNote (Evolve.ofPages after) after false false false
               Expect.isFalse (next.Contains "JOBS ON OFFER") "one job at a time"
 
               let away = fake (Ok { Hooks = [ job "The Lost Net" ] })
@@ -1246,7 +1106,7 @@ let tests =
               Expect.isTrue (StoryArc.closing before) "closing"
 
               Expect.stringContains
-                  (NotebookPrompts.notebookNote before (opening @ [ ended ]) false false)
+                  (NotebookPrompts.notebookNote before (opening @ [ ended ]) false false false)
                   "THE STORY ENDS ON THIS PAGE"
                   "the closing line"
 
@@ -1317,7 +1177,7 @@ let tests =
               Expect.isFalse (StoryArc.closed after) "still open"
 
               Expect.stringContains
-                  (NotebookPrompts.notebookNote after pages false false)
+                  (NotebookPrompts.notebookNote after pages false false false)
                   "THE STORY ENDS ON THIS PAGE"
                   "told"
 
@@ -1492,7 +1352,7 @@ let tests =
                     "lead-to" ] do
                   Expect.isFalse (slice.Contains words) $"the slice holds no '{words}'"
 
-              let note = NotebookPrompts.notebookNote opened [ openingPage () ] false false
+              let note = NotebookPrompts.notebookNote opened [ openingPage () ] false false false
 
               for words in
                   [ "throughline-secret-words"

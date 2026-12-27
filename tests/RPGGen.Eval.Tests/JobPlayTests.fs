@@ -95,7 +95,7 @@ let private goTo place (pages: Page list) = play [ PartyMoved(place, (world page
 let private town = lazy (world start.Value).PartyLocation
 let private there (pages: Page list) = goTo (job pages).Place.Value.At pages
 let private quiet count pages = Seq.fold (fun pages _ -> play [] pages) pages (seq { 1..count })
-let private note (pages: Page list) = NotebookPrompts.notebookNote (world pages) pages false false
+let private note (pages: Page list) = NotebookPrompts.notebookNote (world pages) pages false false false
 let private ended status (pages: Page list) = QuestEnded(quest pages, status)
 
 let private pay (pages: Page list) = (world pages).Promises |> List.filter (fun promise -> promise.From = asker pages)

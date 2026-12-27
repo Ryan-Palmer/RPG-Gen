@@ -58,8 +58,9 @@ let made (seed: uint64) (world: World) (entries: CastEntry list) : Event list =
         events
 
 /// The way to a beat's place from where a clue to it was found (#469), so that the map has a button: the place made with
-/// an exit from there if it is not made yet, else a way there and back if there is none.
-let wayTo (world: World) (from: LocationId) (page: int) (beat: Beat) : Event list =
+/// an exit from there if it is not made yet, else a way there and back if there is none. A place the party has been to needs
+/// no new way: the map already offers it.
+let wayTo (world: World) (visited: bool) (from: LocationId) (page: int) (beat: Beat) : Event list =
     let own = world.Arc |> Option.bind (fun arc -> StoryArc.placeNeed arc.Cast beat)
 
     let way (one: LocationId) (other: LocationId) =
@@ -88,7 +89,7 @@ let wayTo (world: World) (from: LocationId) (page: int) (beat: Beat) : Event lis
                 else
                     CastBound(entry.Key, Location place, page) :: StoryArc.choices world entry place
 
-            bound @ (if place = from then [] else way from place @ way place from)
+            bound @ (if visited || place = from then [] else way from place @ way place from)
         | Some _ -> []
         | None ->
             let events = made (uint64 (13 + page)) { world with PartyLocation = from } [ entry ]

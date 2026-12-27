@@ -48,14 +48,12 @@ let private failedLooks (before: World) (mechanics: Mechanics.Outcome) =
 
 /// The note, at the end of the Resolver's request and of the storyteller's. `now`: the world its reader is shown (after
 /// the dice, and for the storyteller after the page's ops too), which says what is in plain sight.
-let note (before: World) (now: World) (mechanics: Mechanics.Outcome) (pages: Page list) =
+let private lookNote (before: World) (now: World) (mechanics: Mechanics.Outcome) (pages: Page list) =
     match failedLooks before mechanics with
     | [] -> ""
     | looks ->
         let clues =
-            (Notebook.cluesOnOffer before pages.Length |> List.map snd)
-            @ (StoryArc.wayOnOffer before pages.Length |> Option.map snd |> Option.toList)
-            |> List.map (fun clue -> Objects.words clue.Text)
+            Notebook.cluesOnOffer before pages.Length |> List.map (fun (_, clue) -> Objects.words clue.Text)
 
         let sight = plainSight (PlayersView.seen pages "" now) clues
 
@@ -74,3 +72,12 @@ let note (before: World) (now: World) (mechanics: Mechanics.Outcome) (pages: Pag
               $"FOUND NOTHING means nothing more than this, which the party has seen already and still sees: {shown} Never write that it is gone, blank or empty of meaning; only that they cannot tell yet what it means." ]
         |> String.concat "\n"
         |> sprintf "\n\nWHAT CAME OF IT (true, whatever the player's words say):\n%s"
+
+/// The note of `lookNote`, and the way that code found on this page (#469), which both writers tell.
+let note (before: World) (now: World) (mechanics: Mechanics.Outcome) (pages: Page list) =
+    let found =
+        match WayClue.told mechanics.Events with
+        | Some words -> $"\n\nTHE PARTY FINDS THIS ON THIS PAGE. Tell it as it stands, with the place's name: {words}"
+        | None -> ""
+
+    lookNote before now mechanics pages + found

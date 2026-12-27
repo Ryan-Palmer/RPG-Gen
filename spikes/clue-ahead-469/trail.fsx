@@ -1,4 +1,4 @@
-// Page by page: where the party was, the clue on offer for the next page and the map's buttons. No model. Usage as acts.fsx.
+// Page by page: where the party was, the event code would tell of next and the map's buttons. No model. Usage as acts.fsx.
 #load "../refs.fsx"
 open System.IO
 open RPGGen.Core
@@ -16,7 +16,7 @@ for run in fsi.CommandLineArgs[1..] do
             for index, (page, world) in List.indexed (List.zip pages worlds) do
                 let prefix = List.truncate (index + 1) pages
                 let buttons = (Chart.ofPages prefix world).Places |> List.filter (fun p -> p.MaySetOut && not p.Here) |> List.map (fun p -> name p.Id)
-                let offered = StoryArc.wayOnOffer world (index + 1) |> Option.map (fun (b, _) -> StoryArc.beatKey b.Key)
+                let offered = StoryArc.wayToTell world |> Option.map (fun (b, _) -> StoryArc.beatKey b.Key)
                 let input = if page.Input.StartsWith "We go " then page.Input else ""
                 printfn "p%d at %s | clue %A | buttons %s | %s" page.Number (name world.PartyLocation) offered (String.concat "; " buttons) input
             for location in last.Locations.Values do

@@ -765,6 +765,34 @@ let private writeTurn
         let! mechanics, joinAnswer, joinCalls = JoinStep.settle engine rng joining.Asking mechanics ct
         let extraCalls = extraCalls @ asked.Calls @ joining.Calls @ joinCalls
 
+        // A won look or question tells the way to an event (#469), by code. What the party has earned (#507), and what a
+        // job's place shows, go first.
+        let way =
+            if
+                play.IsSome
+                || fallen.IsSome
+                || truth.IsSome
+                || Commands.isCommand input
+                || not (JobVisit.told before pages mechanics.World mechanics.Rolls).IsEmpty
+            then
+                None
+            else
+                let company = Asked.company (PlayersView.world pages before)
+
+                WayClue.tell
+                    mechanics.World
+                    pages
+                    mechanics.Rolls
+                    (Truths.pressed before company actions |> List.tryHead)
+
+        let mechanics =
+            match way with
+            | Some(events, _) ->
+                { mechanics with
+                    Events = mechanics.Events @ events
+                    World = Evolve.fold mechanics.World events }
+            | None -> mechanics
+
         // A round page's actions are every order played, the defaults included, in initiative order.
         let played = play |> Option.map _.Orders |> Option.defaultValue actions
 
@@ -869,7 +897,9 @@ let private writeTurn
             if play.IsSome || fallen.IsSome then [] else JobVisit.told before pages after mechanics.Rolls
 
         let atJob =
-            [ match resolverStep.InTheWay |> Option.bind (fun who -> World.tryCharacter who after) with
+            [ yield! way |> Option.map snd |> Option.toList
+
+              match resolverStep.InTheWay |> Option.bind (fun who -> World.tryCharacter who after) with
               | Some person when line |> Option.forall (fun line -> line.Speaker.Id <> person.Id) ->
                   $"{person.Name} stands in the party's way, and will not have it."
               | _ -> ()
@@ -955,6 +985,26 @@ let private writeTurn
             emit (NarrationDelta unseen)
 
         let narration = narration + unseen
+
+        // The way that code found (#469) follows the page's text when the storyteller did not name the place.
+        let untoldWay =
+            way
+            |> Option.bind (fun (events, words) ->
+                events
+                |> List.tryPick (function
+                    | WayFound(key, _, _) ->
+                        before.Arc
+                        |> Option.bind (fun arc ->
+                            StoryArc.tryBeat key arc |> Option.bind (fun beat -> StoryArc.placeNeed arc.Cast beat))
+                    | _ -> None)
+                |> Option.filter (fun place -> not (StoryArc.namesPlace place narration))
+                |> Option.map (fun _ -> "\n\n" + words))
+            |> Option.defaultValue ""
+
+        if untoldWay <> "" then
+            emit (NarrationDelta untoldWay)
+
+        let narration = narration + untoldWay
 
         // The storyteller tells a death as an image ("the light left her eyes"): code says it plainly under the page when
         // the page has not (#296), and the voice reads it with the rest.

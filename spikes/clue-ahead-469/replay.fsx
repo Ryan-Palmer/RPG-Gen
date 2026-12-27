@@ -31,7 +31,7 @@ type private Count =
       Held: int
       Start: int
       Any: int
-      // What the build now offers (`StoryArc.wayOnOffer`, the clue that comes after the party too).
+      // What the build tells: finds, by its own function, each carried forward (`WayClue.tell`; no person asked).
       Built: int
       BuiltEvents: int
       // Events with at least one such page: a clue is found once.
@@ -98,11 +98,14 @@ let private count (name: string) (pages: Page list) =
                               | _ -> () ]
 
         let built =
-            [ for number in 1 .. pages.Length - 1 do
-                  if won worlds[number - 1] pages[number].Rolls then
-                      match StoryArc.wayOnOffer worlds[number - 1] number with
-                      | Some(beat, _) -> yield number, beat.Key
-                      | None -> () ]
+            (([], []), [ 1 .. pages.Length - 1 ])
+            ||> List.fold (fun (found: Event list, finds) number ->
+                let world = Evolve.fold worlds[number - 1] found
+
+                match WayClue.tell world (List.truncate number pages) pages[number].Rolls None with
+                | Some(events, words) -> found @ events, finds @ [ number, words ]
+                | None -> found, finds)
+            |> snd
 
         let pagesWith pick =
             hits |> List.filter (fun (_, _, flags) -> pick flags) |> List.map (fun (number, _, _) -> number) |> List.distinct |> List.length
@@ -154,4 +157,4 @@ printfn "stories %d; per story: later events %.1f (no place %.1f), pages with a 
 printfn "pages with a further clue on offer and a won look, per story: today %.1f, clues as written %.1f, one at the start %.1f, one at any earlier place %.1f" (mean _.Today) (mean _.Held) (mean _.Start) (mean _.Any)
 printfn "further events that get such a page, per story (a clue is found once): today %.1f, as written %.1f, at the start %.1f, any earlier place %.1f" (mean _.TodayEvents) (mean _.HeldEvents) (mean _.StartEvents) (mean _.AnyEvents)
 
-printfn "the build as it is: pages with its clue on offer and a won look, per story %.1f; events that get one %.1f" (mean _.Built) (mean _.BuiltEvents)
+printfn "the build as it is: ways told per story %.1f (stories with none: %d)" (mean _.Built) (rows |> List.filter (fun row -> row.Built = 0) |> List.length)

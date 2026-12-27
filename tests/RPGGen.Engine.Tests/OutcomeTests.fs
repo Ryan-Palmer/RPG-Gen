@@ -115,7 +115,7 @@ let notes =
               Expect.isFalse (mixedNote.Contains "Give no new clue") "no ban on the whole page"
 
               let withClues = NotebookPromptTests.withNotebook NotebookPromptTests.notebook
-              let note found = NotebookPrompts.notebookNote withClues (NotebookPromptTests.pages 2) false found
+              let note found = NotebookPrompts.notebookNote withClues (NotebookPromptTests.pages 2) false found false
               Expect.stringContains (note false) "clue-on-the-beach" "on offer"
               Expect.isFalse ((note true).Contains "CLUES") "left out"
               Expect.stringContains (note true) "scene-question?" "the rest of the note stays"

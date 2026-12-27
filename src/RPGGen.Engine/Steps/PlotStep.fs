@@ -197,8 +197,9 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                                     (NotebookPrompts.sceneQuestion scene last.Input last.Beat)
                             | None -> Threading.Tasks.Task.FromResult false
 
+                        // A page on which code told a way (#469) gave no other clue.
                         let! found =
-                            Notebook.cluesOnOffer shown last.Number
+                            (if (WayClue.told last.Events).IsSome then [] else Notebook.cluesOnOffer shown last.Number)
                             |> inOrder (fun (place, clue) ->
                                 task {
                                     let! got =
@@ -217,39 +218,6 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                                 { SceneAnswered = sceneAnswered
                                   Found = List.choose id found }
                     }
-
-            // The clue at an earlier place that the page was offered (#469): found, it is not offered again.
-            let! wayFound =
-                if last.Number = 0 || outsidePlot then
-                    Threading.Tasks.Task.FromResult []
-                else
-                    let shown = Evolve.ofPages (List.truncate (pages.Length - 1) pages)
-
-                    match StoryArc.wayOnOffer shown last.Number with
-                    | None -> Threading.Tasks.Task.FromResult []
-                    | Some(beat, clue) ->
-                        task {
-                            let! got =
-                                ask
-                                    Notebook.yes
-                                    "cluecheck"
-                                    NotebookPrompts.clueRule
-                                    (NotebookPrompts.clueQuestion clue last.Input last.Beat last.Narration)
-
-                            return
-                                if got then
-                                    // The way starts where the page leaves the party, so that its button is there.
-                                    let from =
-                                        if World.isRoadside world world.PartyLocation then
-                                            shown.PartyLocation
-                                        else
-                                            world.PartyLocation
-
-                                    WayFound(beat.Key, clue.Text, last.Number)
-                                    :: CastMade.wayTo world from last.Number beat
-                                else
-                                    []
-                        }
 
             // The truths the party has earned that this page told (#507), one earned on this page too: they wait no more, and
             // code writes them into the lore.
@@ -276,7 +244,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let advanced = Notebook.told last.Number toldNow advanced
             let toldLore = toldNow |> List.map (StoryArc.withPlace world >> LoreAdded)
-            let pages = withArc (toldLore @ wayFound) pages
+            let pages = withArc toldLore pages
 
             // After the notebook moved: the aim opened, the notebook fed from the arc (§7), then the revision code calls
             // for (§8), made by the reviser and kept by Core.
@@ -372,8 +340,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let pages = withArc (ways @ shops) pages
 
-            let arcEvents =
-                arcBefore @ toldLore @ wayFound @ arcAfter @ revised @ nights @ dangerEvents @ ways @ shops
+            let arcEvents = arcBefore @ toldLore @ arcAfter @ revised @ nights @ dangerEvents @ ways @ shops
 
             let world = Evolve.ofPages pages
             let wanted = Notebook.needs (World.parked world) advanced
