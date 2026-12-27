@@ -175,3 +175,19 @@ with those weapons (two smites, three that name no weapon, two that name it) and
 | Pages against the log, by both blind readers (same brief) | at most 2 |
 
 Reported: whether the Resolver lays the mace down, and pages wrong by either reader.
+
+### Result: all marks met (27 December, `20261227-180841-535-throws-4`)
+
+| Mark | Limit | Result |
+|---|---|---|
+| Thrown in round 1: on the ground after the act | at most 1 missed | 9 of 10 |
+| In hand as the next round begins | none missed, at least 6 | **9 of 9** |
+| Later blows with that weapon | none missed, at least 4 | **6 of 6**, both smites among them |
+| With its owner after a fight that the party holds | all | 1 of 1 |
+| Pages against the log, by both readers | at most 2 | **0 of 12** (one reader 1, the other 0) |
+
+- **The throw that was missed:** the plan called Bram's thrown longsword impossible ("a melee weapon and cannot be thrown"), though it let him throw it in another fight. The turn was refused, so the sword stayed in his hand.
+- **The page that one reader marked** is right by the log. The sheet left out "in the hero's hand again" on a page that ends the fight; both readers named the gap.
+- **The mace laid down** went to the ground by the Resolver's op, and the next blow picked it up.
+- **Small sample:** one fight was won, one weapon laid down. The pages often tell a throw as a blow, after which the weapon falls (#540).
+- `rounds-throws-4` is spent.
