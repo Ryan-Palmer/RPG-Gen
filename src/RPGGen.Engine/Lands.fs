@@ -452,8 +452,8 @@ let private justCome =
           "learned and argued over: a spell works only when its caster can defend it aloud, so every mage is a debater"
           "nobody can read minds; no spell makes heat, so all the colleges share one furnace"
           ("The Debating Steps",
-           "Wide snowy steps between tall colleges, where the coach has just set down its passengers in the middle of somebody's argument. The Lending House stands across the square, under the clock. An alley that smells of supper leads to Crumb College, and skaters go by on the canal called Skate Street.",
-           "wide snowy stone steps between tall colleges, a crowd in patched gowns")
+           "Broad snowy steps between tall colleges, where the coach has just set down its passengers in the middle of somebody's argument. The Lending House stands across the square, under the clock. An alley that smells of supper leads to Crumb College, and skaters go by on the canal called Skate Street.",
+           "broad snowy stone steps between tall colleges, a crowd in patched gowns")
           [ near
                 "The Lending House"
                 "A tall library where the books are chained to the desks and the readers are wrapped in blankets."
