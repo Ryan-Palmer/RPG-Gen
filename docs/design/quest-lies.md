@@ -108,7 +108,7 @@ Build 5fe901c4d. T1 by `spikes/job-done/tune.fsx`, the rest by `spikes/quest-lie
 
 **Two ways on**, both more than a change of words, so neither is done:
 
-- **A. What was agreed, without the claim question.** The question also reads the account of the page that the quest began on, and the old sentence on clues and plans comes back. A page that ends a quest too soon is then doubted once, like a lie. The two deeds done on the page itself may still be refused once.
+- **A. What was agreed, without the claim question.** The question also reads the account of the page that the quest began on, and the old sentence on clues and plans comes back. A page that ends a quest too soon is then doubted once, like a lie. For a quest, the page is no longer called one "which may believe a lie": the question says that what the party does on it is real, and what they only say may be a lie. Without that, the two deeds done on the page itself stay refused, and T2 fails again with 3 of 16.
 - **B. Keep the claim question and ask it first.** As A, and only a page that follows a claim is called one "which may believe a lie". That may mend those two deeds. But a missed claim would then make the lie "what the party really does now", which is the wording behind the real miss of 4e.
 
 I would take A: it is simpler, and it does not rest on a question that failed its mark.
