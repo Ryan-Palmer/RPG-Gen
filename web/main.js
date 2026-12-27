@@ -1077,6 +1077,7 @@ const storyPanel = (name) => panelContent(name, state.view, state.stories, state
         void openStory(id, undefined, true).catch(sayError);
     },
     newStory: (tale) => void beginStory({ Tale: tale }),
+    surprise: () => void beginStory({ Surprise: true }),
     sequel: (id) => void askNextBook(id),
     writeOwn: () => void writeOwn(),
     characters: () => void openCharacters(),

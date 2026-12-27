@@ -1,6 +1,6 @@
 # Take me somewhere new: our lands as places to begin
 
-25 December 2026. On paper: nothing built, no model asked. **Ryan decides before the button goes in.**
+25 December 2026. On paper: nothing built, no model asked. **Ryan decides before the button goes in.** Ryan's answer, 27 December: build it, and put it in if its test passes.
 
 Today a new story of ours begins from one of three tales, or from a world that the player types. The 16 lands of `spikes/region-469/lands.txt` could be tales too, a new one each time. Ryan: "it's an adventure to be discovered", "we might start at home when an attack happens, or on the road at an inn, whatever!"
 
@@ -82,3 +82,55 @@ Next week they press it again and it is a valley of cider cellars.
 
 1. Does the button go in, if the smoke run passes?
 2. Are heroes who come with the land right for the first version, or must one bring one's own from the start? *Our advice: let them come with the land. It keeps the button to one press.*
+
+## 6. Frozen before any land was written (27 December)
+
+Ryan said yes to both questions. Section 4 stands. This fixes what it left open; the commit has no land and no run.
+
+- **One change to N3.** Under Greyhollow tells of one place only, so the tales could not make 12 moves. Its second move goes back to the start, The Broken Gate, which the page also tells of. All other stories go to the first and then the second place of their list.
+- **Which start a land gets, and which six play,** by one rule: the 16 Ids in the order of SHA-256 of `somewhere-new` and the Id. The kinds go round that list: they live there, they have just come, they sit in an inn or a market. The first six play, so there are two of each kind.
+
+| | They live there | They have just come | An inn or a market |
+|---|---|---|---|
+| **These play** | berry-bogs-of-the-one-sluice, ladder-town-in-the-quarry | city-on-the-bridge, cheese-caves-and-herd-lift | charcoal-forest, valley-of-the-long-bones |
+| The other ten | ship-breakers-port, raft-town-on-the-kelp, tide-farms-and-drowned-lane, cider-valley-cellars | college-warm-tunnels, slate-mountain-cartway, hanging-houses-cave | caravan-that-never-left, mushroom-terraces-rented-light, city-of-painted-streets |
+
+- **The three lines** come from one template (`read.fsx lines`): "We go to {first}.", "We ask somebody here what is going on.", "We leave here and go to {second}." Lands: seed 1. Tales: seeds 1 and 2.
+- **N3 counts a page** as #484 did: the party is there or on the way, for both readers. The state must be at the place. A second move goes through the start, as no nearby place leads to another; it is the same for the tales.
+- **N6** also counts broken invariants of every page.
+- **The readers' brief and the scorer** are `spikes/somewhere-new/brief.md` and `read.fsx`. The readers finish the openings before they open the plans, which are in another order.
+- **After a failed mark** section 4 says what follows, and no land's words change between the run and the score.
+
+## 7. The smoke run, 27 December: every mark passes
+
+Runs `20261227-163452-somewhere-lands` and `20261227-163555-somewhere-tales`, eval mode, 12 stories, 0 failed; build of the commit before the run. Two blind readers.
+
+| | Lands | Tales | |
+|---|---|---|---|
+| N1 the opening works (5) | 6 and 6 of 6 | 4 and 4 | pass |
+| N2 it keeps to the world (6) | 6 and 6 | 6 and 6 | pass |
+| N3 page and state both right (6, and at most 2 fewer) | **12 of 12** | 9 of 12 | pass |
+| N4 the state goes elsewhere (1) | 0 | 1 | pass |
+| N5 hangs together (4, and at most 1 fewer) | 6 and 6 | 5 and 5 | pass |
+| N6 failed, broken invariants (0) | 0 | 0 | pass |
+| R would go on playing | 6 and 5 | 5 and 6 | |
+
+- **What it does not show:** that lands are better than tales. Six stories show only a large fault, and there was none.
+- **"On the way" counts as right in N3,** as in #484. On 7 of the 12 land moves the page ends before the party arrives, while the state has them there already (tales: 5 of the 9 that count). That is how play is today, and not a matter of the lands.
+- **The openings are alike in kind.** Two of the six open on an unnatural silence, one on unnatural soot, one on water gone wrong, one on knocking from below. The planner picks them, and nothing here changes that; the tales have the same leaning (noise below, a stolen relic).
+- **The start** took 50 to 81 s in the lands and 57 to 93 s in the tales, two at a time.
+- **The writing was read once by a fresh editor before the run.** What it found was mended first: a hero whose magic broke his land's own rule, a hero too close to a famous one, a title that a book series has, and jokes and numbers used again and again.
+
+**After the run, a fresh reviewer of the code found one fault in the words,** and it is mended: the question "is there any magic here?" says "In this world, magic is ..." before a land's line, and in 12 of 16 the line did not go on from it ("magic is belongs to fires"). Only those lines changed, in their grammar and not in what they say. Five of the six lands that played are among them, so their stories were told with the older line. The other ten are read with the mended ones.
+
+**The other ten,** run `20261227-165436-somewhere-rest`, their openings alone, in the mended words: 10 of 10 work and 10 of 10 keep to the world, one reader; 0 failed, 0 broken invariants. The closest call is Vellamy, where stage directions made by an illusion trip a man, and an illusion there cannot hurt.
+
+**Left as it is:** two tabs that press at the same moment may get the same land; then #482 gives the second story another trouble.
+
+**The card is in** (`Lands.draw`, `Surprise` in the new-story request, `tests/e2e/surprise.spec.ts`). Its name is Ryan's to pick; what stands there now is the first of three:
+
+| Title | Line | Button |
+|---|---|---|
+| **A tale you do not know yet** | The book picks the land and the two heroes. | Surprise me |
+| Let the book choose | A land and two heroes that you have not met. | Surprise me |
+| Surprise me | The book picks the land and the two heroes. | Open the book |

@@ -91,11 +91,8 @@ let private temper (tempers: Temperament list) (foe: Character) = List.contains 
 /// Whether this foe takes prisoners, or robs the fallen and holds them where there is no way to leave by.
 let takesPrisoners = temper [ Disciplined; Cruel; Cowardly ]
 
-/// Whether an aftermath comes next: no fight is on, and every living hero is Down. An animal still up cannot help them (#319).
-let owed (world: World) =
-    let living = World.heroes world |> List.filter (fun hero -> hero.Life <> Dead)
-
-    world.Combat.IsNone && not living.IsEmpty && living |> List.forall (fun hero -> hero.Life = Down)
+/// Whether an aftermath comes next: no fight is on, and every living hero is Down.
+let owed (world: World) = world.Combat.IsNone && World.allDown world
 
 /// Whether the last of `pages` is outside the plot: a fight's round, or the aftermath of a fall. Nobody chose anything on it,
 /// so the DM's plot step asks nothing about it, moves no clock, keeps the pending notes for the next page and does not close
