@@ -67,17 +67,11 @@ let private doubted =
     { ReplyTests.resolutionWith None with
         Beat = "They ask to see the lens." }
 
-/// `isDone`, `isClaimed`: the word that answers each question.
-let private playEnding ending isDone isClaimed pages =
-    let judge =
-        new JobPageTests.Judge(
-            [ "The quest is done when this has happened:", isDone
-              "words say that the quest is done?", isClaimed ]
-        )
+/// `isDone`: the word that answers the question.
+let private play isDone pages =
+    let judge = new JobPageTests.Judge([ "The quest is done when this has happened:", isDone ])
 
-    ReplyTests.playRepaired judge pages talk ending doubted "Mira speaks of the lens."
-
-let private play isDone = playEnding believed isDone
+    ReplyTests.playRepaired judge pages talk believed doubted "Mira speaks of the lens."
 
 let private isEnded (page: Page) = page.Events |> List.exists _.IsQuestEnded
 let private isDoubted (page: Page) = page.Events |> List.contains (QuestDoubted quest)
@@ -87,7 +81,7 @@ let tests =
     testList
         "quest pages"
         [ testTask "a lie is doubted, pays nothing and leaves no note; the next ending stands" {
-              let! (refused: Page), _, (resolving: string list), _ = play "NO" "YES" pages
+              let! (refused: Page), _, (resolving: string list), _ = play "NO" pages
               Expect.isFalse (isEnded refused) "open"
               Expect.isTrue (isDoubted refused) "doubted"
               Expect.isFalse (refused.Events |> List.exists _.IsQuestNoted) "no note"
@@ -102,46 +96,22 @@ let tests =
 
               Expect.stringContains resolving[1] "the quest is not done" "the writer knows why"
 
-              for claimed in [ "YES"; "NO" ] do
-                  let! (again: Page), _, _, _ = play "NO" claimed (pages @ [ { refused with Number = 2 } ])
-                  Expect.isTrue (isEnded again) $"the second time, claimed {claimed}"
+              let! (again: Page), _, _, _ = play "NO" (pages @ [ { refused with Number = 2 } ])
+              Expect.isTrue (isEnded again) "the second time"
           }
 
-          testTask "a page that ends it too soon, with no claim, stands, and uses up no doubt" {
-              let! (early: Page), _, (resolving: string list), _ =
-                  playEnding
-                      { believed with
-                          Ops = [ CompleteQuest(quest, "done") ] }
-                      "NO"
-                      "NO"
-                      pages
-
-              Expect.isFalse (isEnded early) "open"
-              Expect.isFalse (isDoubted early) "no doubt used"
-              Expect.isFalse (early.Events |> List.exists _.IsQuestNoted) "no note"
-              Expect.stringContains early.Beat "Everybody cheers" "the page stands"
-              Expect.hasLength resolving 1 "no repair"
-
-              let! (claimed: Page), _, _, _ = play "NO" "YES" (pages @ [ { early with Number = 2 } ])
-              Expect.isTrue (isDoubted claimed) "a claim after it is still doubted"
-          }
-
-          testTask "only a clear no keeps it open, and no answer about the claim is a claim" {
+          testTask "only a clear no keeps it open" {
               for word in [ "YES"; "MAYBE" ] do
-                  let! (ended: Page), _, _, _ = play word "YES" pages
+                  let! (ended: Page), _, _, _ = play word pages
                   Expect.isTrue (isEnded ended) word
-
-              let! (unclear: Page), _, _, _ = play "NO" "MAYBE" pages
-              Expect.isTrue (isDoubted unclear) "doubted"
           }
 
           test "the question reads each page since the quest began, and what Core knows of its goal" {
               let story = told pages
-              Expect.hasLength (story.Happened |> List.filter _.Contains("Mira hears")) 0 "not the page it began on"
+              Expect.stringEnds story.Happened.Head ": Mira hears of the lens." "the page it began on"
               Expect.exists story.Happened _.EndsWith(": Mira sleeps late.") "the page after"
               Expect.contains story.Happened "The party has never been to The Old Mill." "the place"
               Expect.contains story.Happened "Brass Lens: Gorse has it, not the party." "the thing"
-              Expect.isFalse story.IsThere "not there"
 
               let there =
                   told (
@@ -152,7 +122,6 @@ let tests =
                               [ PartyMoved(mill, opened.Party); ItemTransferred(lens.Id, HeldBy miraId) ] ]
                   )
 
-              Expect.isTrue there.IsThere "there"
               Expect.contains there.Happened "Brass Lens: the party has it." "taken"
               Expect.isFalse (there.Happened |> List.exists _.Contains("never been")) "been"
           }

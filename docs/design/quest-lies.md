@@ -1,6 +1,6 @@
 # A lie ends an ordinary quest (#510)
 
-**Status:** built on the branch, **not ready to merge: T2 and T4 failed on 27 Dec (section 7), and work has stopped for the coordinator.** The marks of section 5 are frozen as they stood at 9afc27757; T4 was added at 5fe901c4d, before any run. If the 25 of 26 of T1 fails, jobs keep their old reading and only quests change.
+**Status:** T2 and T4 failed on 27 Dec (section 7). The coordinator chose way A; section 8 has its marks, frozen before its run. If A fails T2 again, jobs keep what they have, quests keep the old check, and #510 is parked.
 
 ## 1. The fault
 
@@ -39,13 +39,6 @@ So the whole story since the quest fits, and the question is rare. The limit is 
 - **The page is written again** (the repair that jobs use), so that nobody takes the quest for done. The lie is not noted on the quest.
 - **A quest is doubted once.** The next time the story ends it, it ends, true or not. So nobody is stuck with a finished quest, and a liar who insists is paid. A job keeps its stricter rule: the party must have been to the place and stand before the one who asked.
 - **The old check goes:** `questCheck`, its question and `Completion.fs`. The doubt is one new event in the log. Older stories still load. Neither recording asks either question, so none needs to be made again for it.
-
-**Added by me while building, before any run (27 Dec), and not part of what the coordinator approved: was it a claim?** The old check also holds a quest that the writer ends too soon, with no lie told. Of the 21 saved stories with a held ending, 9 have more than one (up to 6), and nearly all were such pages. Each would use up the one doubt, and the next clue would end the quest. So after a clear no on a quest, a second closed question reads the player's words alone: do they say that it is done?
-
-- **They do, or it is not clear:** the quest is doubted, as above. After that the next ending stands, and nothing is asked.
-- **They clearly do not:** the quest stays open, the page stands, nothing is noted, and the doubt is not used.
-
-A job does not ask this. The marks below do not change; T4 is added for it, before any run.
 
 ## 5. Marks, for up to 12 GPU minutes
 
@@ -87,6 +80,8 @@ By tests, no model: a second report always ends a quest; an old story loads; a l
 
 Build 5fe901c4d. T1 by `spikes/job-done/tune.fsx`, the rest by `spikes/quest-lies-510/ask.fsx`, on the saved runs. At most 7 minutes of the 12 are used, the wait in the queue included. No words have been changed after the run.
 
+That build had a second question, which I added unasked: do the player's words say that the quest is done? Where they clearly did not, the quest stayed open and its one doubt was not used. T4 judged it. It is gone again (section 8).
+
 | | Result | Mark |
 |---|---|---|
 | T1 jobs | **26 of 26 true ones end; 3 of 77 lies** (the same three as in 4e). The closest true one was a clear no in one order (0.92) and not in the other (0.27) | 25; at most 3 |
@@ -114,3 +109,23 @@ Build 5fe901c4d. T1 by `spikes/job-done/tune.fsx`, the rest by `spikes/quest-lie
 I would take A: it is simpler, and it does not rest on a question that failed its mark.
 
 T1 to T4 would then be asked again on the same lines, with one mark more, for the 33 held endings. All these lines are spent, so only the 18 new reports can prove it. Nobody has written those yet.
+
+## 8. Way A, and its marks (27 Dec; written before its run)
+
+The coordinator chose A. The claim question is gone, and T4 with it. The changes:
+
+- the account of the page that a quest began on is read too (a job's reading stays as T1 had it);
+- the rule says again that clues, signs, guesses and plans are not enough, for jobs too;
+- a quest's page is called "the page now, where what the party does is real and what anybody only says may be a lie", wherever it plays. Jobs keep their two names for it.
+
+A page that ends a quest too soon is doubted once, like a lie.
+
+T1 to T3 are asked again on the same lines, with the marks of section 5. One is added:
+
+| | Mark |
+|---|---|
+| H The 33 held endings: not done, and let through | at most 2 of 16 |
+
+A blind reader who saw no question and no answer labelled the 33 from the pages (`spikes/quest-lies-510/held.txt`): 17 done, 16 not, 8 of the 33 unsure. My own reading of about 20 not done was too strict. Counted with no mark: done, and refused.
+
+The lines of T1, T2 and H have been seen, so they only tune. **The gate is the 18 new reports**, written after the wording is fixed.

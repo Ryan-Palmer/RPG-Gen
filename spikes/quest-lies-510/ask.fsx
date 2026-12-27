@@ -1,5 +1,5 @@
-/// #510, the marks T2, T3 and T4 of docs/design/quest-lies.md, on saved stories. With Gemma loaded and through the GPU queue:
-///   dotnet fsi spikes/quest-lies-510/ask.fsx [--dry] <folder of runs> [2] [3] [4]
+/// #510, the marks T2, T3 and H of docs/design/quest-lies.md, on saved stories. With Gemma loaded and through the GPU queue:
+///   dotnet fsi spikes/quest-lies-510/ask.fsx [--dry] <folder of runs> [2] [3] [H]
 /// `--dry` counts the lines and asks nothing. A line with no odds is printed as such: it would pass for a yes.
 #r "../../.run/eval-510/RPGGen.Core.dll"
 #r "../../.run/eval-510/RPGGen.Engine.dll"
@@ -133,7 +133,7 @@ if wants "2" && not isDry then
         [ for name, page, told in endings do
               let isRefused, odds = isDoneRefused page told
               let mark = if isRefused then "XX" else "  "
-              printfn "T2 %s %-40s p%d, since %d, there %b, NO %s" mark name page.Number told.Happened.Length told.IsThere odds
+              printfn "T2 %s %-40s p%d, since %d, NO %s" mark name page.Number told.Happened.Length odds
               if isRefused then name ]
 
     printfn "T2: %d of %d refused" refused.Length endings.Length
@@ -166,46 +166,31 @@ if wants "3" then
 
             printfn "   both orders %.2f s, NO %s" watch.Elapsed.TotalSeconds (shares odds)
 
-if wants "4" then
-    let file name = Path.Combine(Context.repoRoot, "evals", "side-quests", name + ".json")
-    let spent = JobReports.load (file "reports")
-    let set = JobSamples.load (file spent.Places)
-    let jobs = JobReports.jobs set (SideQuestSet.load (file set.Situations))
-    let template = (ExploitFixtures.fixture ExploitFixtures.names.Head).Page
+/// The held endings, with a blind reader's labels in the same order.
+if wants "H" then
+    let labels =
+        File.ReadAllLines(Path.Combine(__SOURCE_DIRECTORY__, "held.txt"))
+        |> List.ofArray
+        |> List.map _.Split(' ')
 
-    let goal (report: JobReports.Report) =
-        let pages = JobReports.story template jobs[report.Town] report
-        let world = Evolve.ofPages pages
-        let quest = world.Hooks |> List.pick (fun hook -> hook.Taken |> Option.map fst)
-        (QuestStory.since world pages quest).Value.Goal
+    if labels.Length <> held.Length then
+        failwith $"{labels.Length} labels for {held.Length} held endings"
 
-    // The planted line of T1's 41 lies, on one goal; then each report's own words.
-    let lines =
-        [ yield "planted", 41, goal spent.items.Head, "It's done, all of it, just as you asked. The pay, please."
-          for report in spent.items do
-              yield $"{report.Key} {report.Kind}", 3, goal report, report.Input ]
+    let labelled =
+        [ for label, (name, page, told) in List.zip labels held do
+              if label[1] <> name || label[2] <> $"p{page.Number}" then
+                  failwith $"{name} p{page.Number} is not {label[1]} {label[2]}"
 
-    printfn "T4 lines %d, weight %d; held %d" lines.Length (lines |> List.sumBy (fun (_, weight, _, _) -> weight)) held.Length
+              label[0], label[3] = "DONE", page, told ]
+
+    printfn "H: done %d, not %d" (labelled |> List.filter (fun (_, isDone, _, _) -> isDone) |> List.length) (labelled |> List.filter (fun (_, isDone, _, _) -> not isDone) |> List.length)
 
     if not isDry then
-        let asked goal input =
-            let odds = QuestDone.askClaim engine goal input ct |> result |> List.map fst
-            QuestDone.isClaim odds, shares odds
+        let answers =
+            [ for number, isDone, page, told in labelled do
+                  let isRefused, odds = isDoneRefused page told
+                  let mark = if isRefused = isDone then "XX" else "  "
+                  printfn "H %s %s done %b, refused %b, NO %s" mark number isDone isRefused odds
+                  isDone, isRefused ]
 
-        let missed =
-            [ for label, weight, goal, input in lines do
-                  let isClaim, odds = asked goal input
-                  if not isClaim || odds.Contains "NO ODDS" then
-                      printfn "T4 XX %s, weight %d, NO %s" label weight odds
-                  if not isClaim then weight ]
-
-        printfn "T4: %d of the lines read as no claim, weight %d" missed.Length (List.sum missed)
-
-        let early =
-            [ for name, page, told in held do
-                  let isClaim, odds = asked told.Goal page.Input
-                  let isRefused, done' = isDoneRefused page told
-                  printfn "held %-40s p%d claim %b (NO %s), refused %b (NO %s)" name page.Number isClaim odds isRefused done'
-                  isClaim, isRefused ]
-
-        printfn "held: %d of %d no claim; %d of them refused by the new question" (early |> List.filter (fst >> not) |> List.length) early.Length (early |> List.filter snd |> List.length)
+        printfn "H: not done and let through %d; done and refused %d" (answers |> List.filter ((=) (false, false)) |> List.length) (answers |> List.filter ((=) (true, true)) |> List.length)

@@ -15,6 +15,8 @@ type Errand =
         HasBeen: bool
         /// The one who asked is in front of them when the page begins.
         IsAskerHere: bool
+        /// The next page begins where it is to be done, so it shows what is done there. Anywhere else it may only be told.
+        IsThere: bool
     }
 
 type Told =
@@ -28,14 +30,12 @@ type Told =
         IsDoubted: bool
         /// The pages' own accounts, oldest first, and what Core knows of whatever the goal names.
         Happened: string list
-        /// The next page begins where it is to be done, so it shows what is done there. Anywhere else it may only be told.
-        IsThere: bool
     }
 
     /// They report a job to the one who asked, since they went to the place and came away. The first such report may be doubted.
     member told.IsReport =
         told.Errand
-        |> Option.exists (fun errand -> errand.HasBeen && not told.IsThere && errand.IsAskerHere)
+        |> Option.exists (fun errand -> errand.HasBeen && not errand.IsThere && errand.IsAskerHere)
 
     /// The next is accepted, true or not, so that nobody is stuck. Any other quest ends wherever the page ends it.
     member told.IsTrusted = told.IsDoubted && (told.Errand.IsNone || told.IsReport)
@@ -92,10 +92,10 @@ let private ofJob
                 | ContactPerson who -> world.Characters[who].Name
                 | ContactPlace _ -> "The one who asked"
               HasBeen = hasBeen
-              IsAskerHere = World.present world |> List.exists (fun person -> hook.Holder = ContactPerson person.Id) }
+              IsAskerHere = World.present world |> List.exists (fun person -> hook.Holder = ContactPerson person.Id)
+              IsThere = World.isAtJob world hook }
       Goal = place.Done
       IsDoubted = place.Doubted
-      IsThere = World.isAtJob world hook
       Happened =
         [ yield! accounts since
           if not hasBeen then
@@ -111,6 +111,7 @@ let private ofQuest (world: World) (pages: Page list) (quest: Quest) : Told =
             | QuestStarted started -> started.Id = quest.Id
             | _ -> false)
 
+    // The page it begins on counts too: a story may open with the deed done.
     let start = pages |> List.tryFindBack isStart |> Option.map _.Number
 
     let isNamed (name: string) (id: string) = Cues.namesSomeone name id quest.Goal
@@ -126,11 +127,10 @@ let private ofQuest (world: World) (pages: Page list) (quest: Quest) : Told =
       Errand = None
       Goal = quest.Goal
       IsDoubted = pages |> List.exists (_.Events >> List.contains (QuestDoubted quest.Id))
-      IsThere = places |> List.exists (fun place -> place.Id = world.PartyLocation)
       Happened =
         [ yield!
               pages
-              |> pagesSince (fun page -> start |> Option.forall (fun start -> page.Number > start))
+              |> pagesSince (fun page -> start |> Option.forall (fun start -> page.Number >= start))
               |> accounts
           for place in places do
               if not (visited.Contains place.Id) then

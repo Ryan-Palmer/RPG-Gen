@@ -573,15 +573,15 @@ let private judgedJobs
             { raw with
                 Ops = JobEnd.inFront now heldQuests proven ops }
 
-        let! unshown = QuestDone.unshown engine before pages held proven input raw ct
+        let! unshown, calls = QuestDone.unshown engine before pages held proven input raw ct
 
-        // On a round page no rule refuses an op, so there the doubted go from the answer too.
-        let isLeftOut quest =
-            unshown.Early.Contains quest || context.Denials.IsNone && unshown.Doubted.ContainsKey quest
+        let ops =
+            if context.Denials.IsSome then
+                raw.Ops
+            else
+                raw.Ops |> List.filter (Completion.completes >> Option.exists (fst >> unshown.ContainsKey) >> not)
 
-        let ops = raw.Ops |> List.filter (Completion.completes >> Option.exists (fst >> isLeftOut) >> not)
-
-        let refused = Set.ofSeq unshown.Doubted.Keys + heldQuests
+        let refused = Set.ofSeq unshown.Keys + heldQuests
 
         let paid =
             JobPaid.settle now (JobPayment.terms pages) refused input (JobCoin.isWonByHand now.Party rolls) ops
@@ -593,17 +593,17 @@ let private judgedJobs
                         context.Denials
                         |> Option.map (fun denials ->
                             { denials with
-                                Unshown = unshown.Doubted
+                                Unshown = unshown
                                 Claimed = claimed }) }
               Answer =
                 { raw with
                     Ops = paid.Ops
                     Beat = (if paid.IsChanged then $"{raw.Beat} {HandIn.told}" else raw.Beat)
                     Summary = (if paid.IsChanged then $"{raw.Summary} {HandIn.told}" else raw.Summary) }
-              Doubts = unshown.Doubted.Values |> Seq.toList
+              Doubts = unshown.Values |> Seq.toList
               IsClaim = claimed.IsSome
               IsSumChanged = paid.IsChanged && raw.Reply |> Option.exists (_.Says >> Replies.namesSum)
-              Calls = goingCalls @ unshown.Calls }
+              Calls = goingCalls @ calls }
     }
 
 /// The attempt, with a reply that names another sum than code paid left out.

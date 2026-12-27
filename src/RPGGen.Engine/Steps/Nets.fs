@@ -134,8 +134,8 @@ let all: Net list =
       // A thing there to be taken that the answer only made, taken instead (#424, `FoundTwice.instead`).
       acts "madeTaken" None None (drops "madetaken")
       acts "hostile" (count "hostileasked") (seconds "hostilecheck") (kept "hostiledemoted")
-      // A quest or a job ended though nothing shows it done (#334, #510, `QuestDone`), and whether the player claimed it.
-      acts "quest" (count "questasked") (secondsOf "questcheck" [ "questcheck"; "claimcheck" ]) (kept "questheld")
+      // A quest or a job ended though nothing shows it done (#334, #510, `QuestDone`).
+      acts "quest" (count "questasked") (seconds "questcheck") (kept "questheld")
       // The player's words turn a job down, or only speak of its place (#334, `JobWords`).
       acts "refusal" (count "refusalasked") (seconds "refusalcheck") (count "jobrefused")
       acts "going" (count "goingasked") (seconds "goingcheck") (count "goingtold")

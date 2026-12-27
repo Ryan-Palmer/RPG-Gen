@@ -9,9 +9,7 @@ let private threshold = 0.8
 
 let private words = [ "YES"; "NO" ]
 
-let private isClearNo (odds: Map<string, float> option list) = Odds.allAtLeast threshold words "NO" odds
-
-let isRefused = isClearNo
+let isRefused (odds: Map<string, float> option list) = Odds.allAtLeast threshold words "NO" odds
 
 /// The question, in each order until one is short: the odds and the calls.
 let ask (engine: Engine) (told: QuestStory.Told) (input: string) (beat: string) ct =
@@ -24,38 +22,6 @@ let ask (engine: Engine) (told: QuestStory.Told) (input: string) (beat: string) 
         (QuestionPrompts.doneQuestion told input beat)
         QuestionPrompts.yesNoOrders
         ct
-
-/// Do the player's words claim that it is done? Only a clear no says that they do not.
-let isClaim (odds: Map<string, float> option list) = not (isClearNo odds)
-
-let askClaim (engine: Engine) (goal: string) (input: string) ct =
-    askClosed
-        engine
-        "claimcheck"
-        QuestionPrompts.claimRule
-        words
-        isClearNo
-        (QuestionPrompts.claimQuestion goal input)
-        QuestionPrompts.yesNoOrders
-        ct
-
-/// What comes of an ending that nothing shows.
-type private Verdict =
-    | Ends
-    /// The player's report is doubted, and the page is written anew.
-    | Doubted of QuestStory.Told
-    /// Nobody said that it is done: the page only ended it too soon.
-    | Early
-
-/// What the answer ends and nothing shows.
-type Unshown =
-    {
-        /// Each with its story: these are doubted.
-        Doubted: Map<QuestId, QuestStory.Told>
-        /// These stay open, and the page stands.
-        Early: Set<QuestId>
-        Calls: Llm.CallRecord list
-    }
 
 /// The quests and jobs that the answer ends and that are not done. No question where the party has
 /// never been to the place of a held job (`held`), nor where whoever stands in the way is in front of them: they answer.
@@ -70,28 +36,6 @@ let unshown
     (resolution: Resolution)
     ct
     =
-    let judged (told: QuestStory.Told) =
-        task {
-            if held |> List.exists (fun held -> held.Quest = told.Quest) then
-                return Doubted told, []
-            elif told.IsTrusted then
-                return Ends, [ marker "questtrusted" ]
-            else
-                let! answers = ask engine told input (Replies.heard world resolution) ct
-                let calls = (answers |> List.map snd) @ [ marker "questasked" ]
-
-                if not (answers |> List.map fst |> isRefused) then
-                    return Ends, calls
-                elif told.Errand.IsSome then
-                    return Doubted told, calls @ [ marker "questheld" ]
-                else
-                    let! claims = askClaim engine told.Goal input ct
-                    let calls = calls @ List.map snd claims
-
-                    let verdict = if claims |> List.map fst |> isClaim then Doubted told else Early
-                    return verdict, calls @ [ marker "questheld" ]
-        }
-
     task {
         let inFront = JobVisit.inFront world held |> List.map _.Quest
 
@@ -103,21 +47,20 @@ let unshown
             |> List.choose (QuestStory.since world pages)
             |> inOrder (fun told ->
                 task {
-                    let! verdict, calls = judged told
-                    return told.Quest, verdict, calls
+                    if held |> List.exists (fun held -> held.Quest = told.Quest) then
+                        return Some(told.Quest, told), []
+                    elif told.IsTrusted then
+                        return None, [ marker "questtrusted" ]
+                    else
+                        let! answers = ask engine told input (Replies.heard world resolution) ct
+                        let isRefused = answers |> List.map fst |> isRefused
+
+                        return
+                            (if isRefused then Some(told.Quest, told) else None),
+                            (answers |> List.map snd)
+                            @ [ marker "questasked" ]
+                            @ markers "questheld" (if isRefused then 1 else 0)
                 })
 
-        return
-            { Doubted =
-                asked
-                |> List.choose (fun (quest, verdict, _) ->
-                    match verdict with
-                    | Doubted told -> Some(quest, told)
-                    | _ -> None)
-                |> Map.ofList
-              Early =
-                asked
-                |> List.choose (fun (quest, verdict, _) -> if verdict.IsEarly then Some quest else None)
-                |> Set.ofList
-              Calls = asked |> List.collect (fun (_, _, calls) -> calls) }
+        return asked |> List.choose fst |> Map.ofList, asked |> List.collect snd
     }
