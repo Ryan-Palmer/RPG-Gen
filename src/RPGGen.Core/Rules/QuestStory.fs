@@ -64,6 +64,7 @@ let private accounts (since: (Page * (World * World)) list) =
         let where =
             [ before; after ]
             |> List.map (fun world -> World.placeName after world.PartyLocation)
+            |> List.filter ((<>) "")
             |> List.distinct
             |> String.concat ", then at "
 

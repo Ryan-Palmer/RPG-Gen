@@ -69,7 +69,7 @@ let private doubted =
 
 /// `isDone`: the word that answers the question.
 let private play isDone pages =
-    let judge = new JobPageTests.Judge([ "The quest is done when this has happened:", isDone ])
+    let judge = new JobPageTests.Judge([ "Has the whole goal been achieved?", isDone ])
 
     ReplyTests.playRepaired judge pages talk believed doubted "Mira speaks of the lens."
 

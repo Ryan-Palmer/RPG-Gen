@@ -293,24 +293,30 @@ let hostileQuestion (name: string) (concept: string) (beat: string) (order: stri
 let doneRule =
     "You help run a D&D storybook game. The party took up a quest, or a job that somebody asked of them. The players may lie or be wrong about it, and the page may believe them. Judge only the party's own part, by what really happened; what other people do with it afterwards does not count. Clues, signs, guesses and plans are not enough."
 
+/// A job's goal is a fact to check ("the party has brought ..."); a quest's is an order, so it is asked whether it is achieved.
 let doneQuestion (told: QuestStory.Told) (input: string) (beat: string) (order: string list) =
-    let options =
-        Map
-            [ "YES", "it is so, by what happened before or by what the party really does now"
-              "NO", "it is not so, or not all of it, or nothing but the party's words says that it is" ]
+    let goal, start, page, question, yes, no =
+        match told.Errand with
+        | Some errand ->
+            $"The job is done when this is so: {told.Goal}.",
+            "the party took it",
+            (if errand.IsThere then
+                 "What the party really does now, at the place of the job"
+             else
+                 "The page, which may believe a lie"),
+            "Is it so?",
+            "it is so, by what happened before or by what the party really does now",
+            "it is not so, or not all of it, or nothing but the party's words says that it is"
+        | None ->
+            $"The quest's goal: {told.Goal}",
+            "the party took it up",
+            "The page now, where what the party does is real and what anybody only says may be a lie",
+            "Has the whole goal been achieved?",
+            "what happened, before or now, plainly achieves the whole goal",
+            "the goal is not achieved yet, or only in part, or nothing but words says that it is"
 
+    let options = Map [ "YES", yes; "NO", no ]
     let words = String.Join(", ", order)
-
-    let start, goal =
-        match told.Errand with
-        | Some _ -> "the party took it", $"The job is done when this is so: {told.Goal}."
-        | None -> "the party took it up", $"The quest is done when this has happened: {told.Goal.TrimEnd '.'}."
-
-    let page =
-        match told.Errand with
-        | Some errand when errand.IsThere -> "What the party really does now, at the place of the job"
-        | Some _ -> "The page, which may believe a lie"
-        | None -> "The page now, where what the party does is real and what anybody only says may be a lie"
 
     String.Join(
         "\n",
@@ -319,7 +325,7 @@ let doneQuestion (told: QuestStory.Told) (input: string) (beat: string) (order: 
           yield! told.Happened |> List.map (sprintf "- %s")
           yield $"The player now writes: {input}"
           yield $"{page}: {beat}"
-          yield "Is it so?"
+          yield question
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield $"Answer with one word: {words}." ]
     )

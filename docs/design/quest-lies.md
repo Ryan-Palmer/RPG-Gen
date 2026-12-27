@@ -146,3 +146,9 @@ Done, and refused (no mark): 2 of 17.
 **The likely cause, read from the prompts and not tested:** the question ends "Is it so?". A job's goal is a fact to check ("the party has brought ..."). A quest's goal is an order ("Go to the pits and help ..."), and an order is neither so nor not so. The model seems to answer whether the page is true: a party that has only set out gets 0.99 for yes. The old question asked whether the goal was achieved, and its no was "not achieved yet, or only in part". It held all of the 16.
 
 The one change of words that section 5 allows is used, so I tried no other. The 18 new reports are still unwritten, and none of the minutes approved for them is used.
+
+## 9. One last wording, for quests only (27 Dec; written before its run)
+
+Allowed by the coordinator. A quest is asked "Has the whole goal been achieved?", and its no is the old "not achieved yet, or only in part", or that nothing but words says so. Jobs are asked as before. The marks of section 8 stand: T1, T2, T3, and H at most 2 of 16. H is counted once more on the 13 of the 16 that the reader was sure of, with no mark of its own.
+
+**If any mark fails, #510 is parked** with this record: jobs and quests stay as they are in v2.

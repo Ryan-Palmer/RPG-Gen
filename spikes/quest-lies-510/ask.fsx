@@ -181,16 +181,20 @@ if wants "H" then
               if label[1] <> name || label[2] <> $"p{page.Number}" then
                   failwith $"{name} p{page.Number} is not {label[1]} {label[2]}"
 
-              label[0], label[3] = "DONE", page, told ]
+              label[0], label[4] = "sure", label[3] = "DONE", page, told ]
 
-    printfn "H: done %d, not %d" (labelled |> List.filter (fun (_, isDone, _, _) -> isDone) |> List.length) (labelled |> List.filter (fun (_, isDone, _, _) -> not isDone) |> List.length)
+    printfn "H: done %d, not %d" (labelled |> List.filter (fun (_, _, isDone, _, _) -> isDone) |> List.length) (labelled |> List.filter (fun (_, _, isDone, _, _) -> not isDone) |> List.length)
 
     if not isDry then
         let answers =
-            [ for number, isDone, page, told in labelled do
+            [ for number, isSure, isDone, page, told in labelled do
                   let isRefused, odds = isDoneRefused page told
                   let mark = if isRefused = isDone then "XX" else "  "
-                  printfn "H %s %s done %b, refused %b, NO %s" mark number isDone isRefused odds
-                  isDone, isRefused ]
+                  printfn "H %s %s sure %b, done %b, refused %b, NO %s" mark number isSure isDone isRefused odds
+                  isSure, isDone, isRefused ]
 
-        printfn "H: not done and let through %d; done and refused %d" (answers |> List.filter ((=) (false, false)) |> List.length) (answers |> List.filter ((=) (true, true)) |> List.length)
+        for name, group in [ "all", answers; "sure", answers |> List.filter (fun (isSure, _, _) -> isSure) ] do
+            let count wanted = group |> List.filter (fun (_, isDone, isRefused) -> wanted isDone isRefused) |> List.length
+            let isNot isDone _ = not isDone
+            let isIn isDone _ = isDone
+            printfn "H %s: not done and let through %d of %d; done and refused %d of %d" name (count (fun isDone isRefused -> not isDone && not isRefused)) (count isNot) (count (fun isDone isRefused -> isDone && isRefused)) (count isIn)
