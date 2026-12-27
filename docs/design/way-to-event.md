@@ -209,3 +209,25 @@ Mouth").
 `503203c71`, seed 1: Bell 1 event (`20261227-161840-way-new3-bell-1`, act 1 open); Compass 4, act 1 over on page 10
 (`-162711-way-new3-compass-1`). These two are the new arm's seed 1. The rest: new seeds 2 and 3 (`way-new3-…`), old
 seeds 1 to 3 (`way-old2-…`, `claude/event-469-old`), in two lanes.
+
+## Result (27 December): E1 and E4 pass, E2 and E3 fail
+
+6 old and 6 new stories of 36 turns, both arms on `v2` at `cce328b81`, the follower player. Two blind readers for each
+sheet; a count stands when both say so. No failed turn and no broken rule in the 12.
+
+| | Old | New | Bar | |
+|---|---|---|---|---|
+| E1 act-1 events shown (of 24) | 9 | 17 | old + 4 | pass |
+| E2 moves with a reason (do or sight) | 26 of 29 | 25 of 25 | old + 6 | **fail** |
+| E3 moves where both say do | 9 | 10 | old + 5 and twice | **fail** |
+| E4 failed turns, broken rules, events with no place | 0 | 0 | 0 | pass |
+
+- Events a story, old: 3, 1, 1 (Compass), 0, 4, 0 (Bell). New: 4, 3, 3 (Compass), 1, 3, 3 (Bell). Readers agreed on every
+  count but one story (10 against 9 for one reader's old total).
+- Act 1 ended in 1 new story (Compass 1, page 10) and in no old one.
+- **E2 could hardly pass:** the old arm already had a reason for 26 of its 29 moves, and the new arm made fewer moves.
+  **E3 says the reasons are still mostly sights:** code's sentences say what is seen, not what there is to do, by rule.
+- Ways told: 14 in the 6 new stories; the party reached the place every time, 13 within two pages (`went.fsx`). All 14
+  were sights: no person spoke one. The follower is built to follow what it learns, so a person may go less.
+- Not measured: whether the sentences read well on their pages, or clash with them.
+- About 90 GPU minutes in all, stopped runs included.
