@@ -278,9 +278,16 @@ type Ended =
     /// An op takes the party to another place than the answer says. The op stands.
     | Apart
 
-/// `ends`: what was offered. The ops go first: only a missing move is made. Not when a fight begins, nor when a living hero
-/// has no act on the page, since then one goes alone.
-let ended (world: World) (ends: LocationId list) (actions: PlannedAction list) (answer: Resolution) =
+/// Do these words name the place: by its whole name in any case, or by one of its own words as the name writes it? Not by who
+/// stands there: the answer took a gang that the state has at the market for the party being there.
+let private isNamedIn (words: string) (name: string) =
+    let whole = name.ToLowerInvariant()
+    let bare = if whole.StartsWith "the " then whole.Substring 4 else whole
+    Cues.hasWord bare (words.ToLowerInvariant()) || PlayersView.named name words
+
+/// `ends`: what was offered; `input`: the player's words. The ops go first: only a missing move is made. Not when a fight begins, nor when a living hero
+/// has no act on the page, since then one goes alone; and only to a place that the words or the beat name.
+let ended (world: World) (ends: LocationId list) (actions: PlannedAction list) (input: string) (answer: Resolution) =
     let isIdle (hero: Character) =
         hero.Life <> Dead && not (actions |> List.exists (fun action -> action.Actor = hero.Id))
 
@@ -292,7 +299,11 @@ let ended (world: World) (ends: LocationId list) (actions: PlannedAction list) (
         | Some toward when said <> elsewhere && toward <> place -> Apart
         | Some _ -> AsWritten
         | None when answer.Ops |> List.exists _.IsStartFight || World.heroes world |> List.exists isIdle -> AsWritten
-        | None -> place |> Option.map Reached |> Option.defaultValue AsWritten
+        | None ->
+            place
+            |> Option.filter (fun place -> World.placeName world place |> isNamedIn $"{input}\n{answer.Beat}")
+            |> Option.map Reached
+            |> Option.defaultValue AsWritten
     | _ -> AsWritten
 
 /// The answer's ops with the party there from the start: what the page tells, it tells of that place. After an op that needs

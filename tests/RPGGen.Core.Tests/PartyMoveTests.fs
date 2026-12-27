@@ -258,7 +258,13 @@ let tests =
                     Illustration = { Shot = ""; Mood = "" }
                     Summary = "" }
 
-              let ended said ops = PartyMove.ended world [ cave ] (world.Party |> List.map act) (answer said ops)
+              let ended said ops =
+                  PartyMove.ended
+                      world
+                      [ cave ]
+                      (world.Party |> List.map act)
+                      "We go up to the ledge cave."
+                      (answer said ops)
 
               let ledge = Id.location cave
               Expect.equal (ended ledge []) (PartyMove.Reached cave) "code makes the move"
@@ -275,9 +281,14 @@ let tests =
               Expect.equal (ended "nowhere" []) PartyMove.AsWritten "not offered"
 
               Expect.equal
-                  (PartyMove.ended world [ cave ] [ act mira ] (answer ledge []))
+                  (PartyMove.ended world [ cave ] [ act mira ] "We go up to the ledge cave." (answer ledge []))
                   PartyMove.AsWritten
                   "a hero with no act stays behind"
+
+              Expect.equal
+                  (PartyMove.ended world [ cave ] (world.Party |> List.map act) "We listen." (answer ledge []))
+                  PartyMove.AsWritten
+                  "nothing on the page speaks of the place"
 
               Expect.isEmpty (PartyMove.endWords world []) "nowhere near: not asked"
 

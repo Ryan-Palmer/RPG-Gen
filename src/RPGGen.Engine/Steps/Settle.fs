@@ -318,7 +318,10 @@ let private settleMove
     =
     task {
         let ended =
-            if Option.isSome press then PartyMove.AsWritten else PartyMove.ended world ends actions resolution
+            if Option.isSome press then
+                PartyMove.AsWritten
+            else
+                PartyMove.ended world ends actions input resolution
 
         let question = if ended.IsReached then None else PartyMove.question world resolution.Ops
 

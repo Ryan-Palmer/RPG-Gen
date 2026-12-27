@@ -159,10 +159,16 @@ No gate line is in the tuning or in an old set of this ticket. The runs lie only
 | F2. Gain: the readers have them at a place near by, and the ops held no move | Code moves them there on at least 60% |
 | F3. The storyteller's own moves are not lost | The 30 moved pages: the party moves in the log on no more than 2 fewer than with v2 |
 | F4. Time | Median Resolver call at most 0.2 s over v2 on the same pages |
-| F5. The rest of the answer, on the same pages as v2 (40 near, 30 moved, 30 plain) | Repaired pages, and pages with a refused op: at most 4 more. Ops a page, and people, things and places made: within 15% each, or 3 when that is more. Words of the beat: within 10%. #182's questions: not more |
+| F5. The rest of the answer, on the same pages as v2 (30 near, 25 moved, 25 plain) | Repaired pages, and pages with a refused op: at most 4 more. Ops a page, and people, things and places made: within 15% each, or 3 when that is more. Words of the beat: within 10%. #182's questions: not more |
 
 **Not tested by the main Resolver set:** it has no pages before its scenes, so nothing is near by, the field is never asked, and its requests are the same as v2's. F5 is there for that reason. A new dev run (over an hour) does not fit in 25 minutes.
 
-**The time:** a page takes 3.9 s (round 1). Tuning 2 x 45, the gate 180, v2 100: 370 pages, about 24 minutes. V2's part was 130 pages in the first draft; I cut it after round 1 and before any other run.
+**The time:** a page takes 3.9 s (round 1). Tuning 2 x 45 took 6.5 minutes. The gate has 180 pages and v2 80: about 18 minutes. V2's part was 130 pages in the first draft. I cut it twice, both times before the gate and before any page of v2.
 
 **Tuning round 1** (45 pages, 2.9 minutes). By my own reading, which is not blind: code made 7 moves by the field, 6 right. The wrong one: a gang cuts them off before they get through a gap, and the field has them in the market behind it. Three pages had a move op and a different field; on two of them the party was at the place all the same. No repair on any page. For round 2 one sentence was added: "If something stopped them or turned them back, they are where they were."
+
+**Tuning round 2** (45 other pages, 3.6 minutes, 2 repaired). Code made 1 move, and it was wrong: they stand and watch the Silent Crew, and the field has them in the fish market, where the log has the Crew. Round 1's wrong move is alike: the log has the gang at the market. The field follows where somebody is said to be. On five pages the field said "on the way" or another place while a move op stood; the op won, as designed.
+
+**The rule added after it, by code:** the field moves them only to a place that the player's words or the beat name. With it, on the saved answers of both rounds: 6 moves, 6 right by my reading. It was made to fit these two pages, so only the gate can judge it. Its price: a page that names only a person (quarry 15) stays as it is today.
+
+**Frozen for the gate:** the values and their order, the note, this rule. The marks are as written above.
