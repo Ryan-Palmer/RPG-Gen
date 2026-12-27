@@ -265,25 +265,17 @@ let askedForNote (asked: Truths.Asked option) =
 
         $"\n\nTHE PARTY ASKS FOR THIS NOW: {asked.Truth}\nThe party has earned it, so {people}, whomever the words are put to, tells it on this page: all of it, plainly, in their own words, in Says and in the Beat. Nothing above holds it back. Whatever else they hide, they still keep to themselves."
 
-/// Do the words try once more for what a lost roll did not get out of somebody earlier today (#444)?
-let sameAskRule =
-    "You help run a D&D 5e storybook game. Earlier today the player tried to get something out of a person, and did not get it. Say whether the player's new words try to get that same thing out of the same person. The same question in other words, a kinder or a harder way, an offer, a threat, a trick or a guess at the answer is the same thing. A question about something else is not, nor is a trade, a price, a favour, a warning, an apology, thanks or a goodbye."
+/// Did the line that lost its roll press this person about themself (#444)? Of the line alone: shown with the new line and
+/// told that nothing was told, the model took an offer of peace for a try at the secret.
+let openUpRule =
+    "You help run a D&D 5e storybook game. You read one line that the player wrote to a person, and say whether it presses that person to open up about themself."
 
-let sameAskQuestion
-    (name: string)
-    (before: string)
-    (asked: string)
-    (page: string)
-    (input: string)
-    (order: string list)
-    =
-    let line (page: string) = page.ReplaceLineEndings " "
-
-    $"The page before the first try: {line before}\nThe player wrote then: {asked}\n{name} did not tell.\n\nThe last page: {line page}\nThe player writes now: {input}\n"
+let openUpQuestion (name: string) (input: string) (order: string list) =
+    $"The player wrote to {name}: {input}\n"
     + yesNo
-        $"Do the new words try to get the same thing out of {name}?"
-        $"what {name} would not tell then is what these words are after now"
-        $"these words are after something else, or are not put to {name}"
+        $"Does this line press {name} to open up about themself?"
+        $"it asks after what {name} did, does, owns, wants, fears or keeps to themself, or why; or it says that something is wrong with them and wants to hear it"
+        $"it asks for a thing, a favour, a price, the way or news of others; or it offers peace, threatens a fight, tells {name} to give up or leave, warns, flatters, says sorry or goodbye"
         order
 
 /// The end of the Resolver's request when the words go for what somebody has closed for today (#444, `TruthStep.Closed`).

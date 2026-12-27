@@ -1,0 +1,17 @@
+{
+ "from": {
+  "Run": "20261227-161446-hunt-typed-1",
+  "Scenario": "compass-typed",
+  "Seed": 1,
+  "Page": 6
+ },
+ "opening": "compass",
+ "script": [
+  "\"All right, we are leaving,\" says Bram, and we both run along the shore path to the Old Ferry Landing.",
+  "Bram turns round and strikes Corvin Slate after all.",
+  "We go back to the cliff foot, and Mira shoots at Corvin Slate from behind a rock.",
+  "Bram hits Corvin Slate with the flat of his longsword and tells him to give up.",
+  "\"Who pays you to stand here? Tell us,\" Bram asks Corvin Slate.",
+  "Mira asks Hanne Royd again what she did with the boat that night."
+ ]
+}
