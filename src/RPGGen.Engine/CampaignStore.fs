@@ -41,6 +41,21 @@ let private tree (text: string) =
     with :? JsonException as error ->
         Error error.Message
 
+/// The most letters that the reviser's request may have as the story begins. It has the whole plan and every place, person
+/// and thing, and the longest story played added 12,000 letters to it: with its rules and its answer (3,000 tokens) that
+/// comes to about 12,000 tokens, in a window of 12,288 (docs/design/campaign-file.md, "Size").
+let private longestRequest = 20000
+
+/// Why this plan is too long for the reviser, if it is.
+let private tooLong (events: Event list) =
+    let world = Evolve.fold Evolve.empty events
+
+    match world.Arc |> Option.map (fun arc -> ArcPrompts.reviseUser world [] arc (ActBreak 1)) with
+    | Some request when request.Length > longestRequest ->
+        Error
+            [ $"the plan is too long: its reviser would read {request.Length} letters, more than {longestRequest}; it needs shorter lines, or fewer events, places, people or things" ]
+    | _ -> Ok events
+
 /// The campaign that these words are, ready to begin, or every reason why they are none.
 let read (text: string) : Result<Ready, string list> =
     match
@@ -63,6 +78,7 @@ let read (text: string) : Result<Ready, string list> =
             start
             |> Result.bind (fun spec ->
                 Campaign.opening spec campaign
+                |> Result.bind tooLong
                 |> Result.map (fun events ->
                     { Campaign = campaign
                       Spec = spec

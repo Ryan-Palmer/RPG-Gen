@@ -637,8 +637,8 @@ let unfound (world: World) (visited: Set<LocationId>) : Set<LocationId> =
     |> Seq.map _.Id
     |> Set.ofSeq
 
-/// The names on page 0 that the players do not know from it: what the arc made there (a campaign file's far places and
-/// people too, #515), and on a sequel's (#223) also whoever and whatever is tagged hidden, and the places not found. [] for
+/// The names on page 0 that the players do not know from it: on a campaign file's (#515) what the arc made there, its far
+/// places and people; on a sequel's (#223) also whoever and whatever is tagged hidden, and the places not found. [] for
 /// any other page. `world`: after the page's events.
 let openingSecrets (page: Page) (world: World) : string list =
     let sequel =
@@ -648,10 +648,11 @@ let openingSecrets (page: Page) (world: World) : string list =
             | SecretsCarried _ -> true
             | _ -> false)
 
-    if page.Number <> 0 then
-        []
-    elif not sequel then
-        arcMadeOn page |> List.map snd
+    if not sequel then
+        if page.Number = 0 && world.Arc |> Option.exists StoryArc.fromFile then
+            arcMadeOn page |> List.map snd
+        else
+            []
     else
         [ yield! arcMadeOn page |> List.map snd
           for character in world.Characters.Values do
@@ -818,8 +819,9 @@ let private hiddenNames (seen: Seen) =
 
 /// The arc as the party has met it: whoever and whatever was made on page 0 before a page needed them (a campaign file's,
 /// #515) is tied to nothing until the party has been with them and a page has named them. For the readers that take a tied
-/// entry as met: the reviser and the night's events. The arc itself stays tied, so nobody is made twice.
-let arcAsMet (pages: Page list) (world: World) (arc: Arc) : Arc =
+/// entry as met: the reviser and the night's events. The arc itself stays tied, so nobody is made twice. Any other story's
+/// arc is as it is.
+let private fileArcAsMet (pages: Page list) (world: World) (arc: Arc) : Arc =
     let hidden = hiddenNames (seen pages "" world) |> List.map fst |> Set.ofList
     let met = StoryArc.met pages |> List.map fst |> Set.ofList
 
@@ -838,6 +840,9 @@ let arcAsMet (pages: Page list) (world: World) (arc: Arc) : Arc =
             arc.Cast
             |> List.map (fun entry ->
                 if StoryArc.entityOf entry |> Option.exists unmet then { entry with Bound = None } else entry) }
+
+let arcAsMet (pages: Page list) (world: World) (arc: Arc) : Arc =
+    if StoryArc.fromFile arc then fileArcAsMet pages world arc else arc
 
 /// Whether `text` names something a players'-view prompt may not show (a quest note, a fact, a line of lore):
 /// by the wider reading of a name (`mayTell`), but a line about "iron" stays though the Iron Sentinel is secret.

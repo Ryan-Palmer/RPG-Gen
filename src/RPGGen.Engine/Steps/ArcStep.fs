@@ -992,6 +992,12 @@ let reviseIds (world: World) (cause: Revision) : Schema.ReviseIds option =
         let currentNumber = StoryArc.current arc |> Option.map _.Number |> Option.defaultValue arc.Acts.Length
 
         let future = arc.Beats |> List.filter (fun beat -> StoryArc.waiting beat && beat.Act >= currentNumber)
+        // A campaign file's lost beat may be given to somebody else (#515).
+        let regained =
+            match cause with
+            | BeatLost key when StoryArc.fromFile arc -> StoryArc.tryBeat key arc |> Option.toList
+            | _ -> []
+
         let cast = arc.Cast |> List.map _.Key
         let castEntities = arc.Cast |> List.choose StoryArc.entityOf |> Set.ofList
 
@@ -1015,7 +1021,7 @@ let reviseIds (world: World) (cause: Revision) : Schema.ReviseIds option =
                       && item.Holder = InLocation world.PartyLocation)
                   |> Seq.map (fun item -> Id.item item.Id) ]
 
-        { Beats = future |> List.map (_.Key >> StoryArc.beatKey)
+        { Beats = future @ regained |> List.map (_.Key >> StoryArc.beatKey)
           Nodes = future |> List.filter (fun beat -> not beat.Turn) |> List.map (_.Key >> StoryArc.beatKey)
           Cast = cast |> List.map StoryArc.castKey
           Unbound = arc.Cast |> List.filter _.Bound.IsNone |> List.map (_.Key >> StoryArc.castKey)

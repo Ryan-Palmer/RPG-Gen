@@ -122,6 +122,21 @@ type Campaign =
 /// The most events an act may have before its big one.
 let private mostEvents = 8
 
+// The Resolver reads every place, person and thing from page 1, and the reviser the whole plan too, in a window of 12,288
+// tokens: docs/design/campaign-file.md, "Size", has what a file at these limits comes to. The plan's own lines have the
+// planner's limits (`missing`).
+let private mostPlaces = 12
+let private mostPeople = 14
+let private mostThings = 8
+let private mostWays = 16
+let private mostNextDoor = 4
+let private mostHeroes = 4
+let private mostGear = 20
+let private longestName = 40
+let private longestLook = 160
+let private longestWay = 80
+let private longestStart = 400
+
 let private eventsOf (campaign: Campaign) =
     campaign.Acts
     |> List.indexed
@@ -158,9 +173,16 @@ let private faults (spec: Setup.OpeningSpec) (campaign: Campaign) : string list 
         [ if not (List.contains name among) then
               $"{what}: '{name}' is no {kind} of the file" ]
 
-    let blank what (text: string) =
-        [ if text.Trim() = "" then
-              $"{what} is empty" ]
+    /// `what` is written, on one line, and no longer than `limit`.
+    let line = StoryArc.lineProblems
+
+    let atMost (limit: int) what count =
+        [ if count > limit then
+              $"there are {count} {what}, more than {limit}" ]
+
+    let short what limit (text: string) =
+        [ if text.Length > limit then
+              $"{what} is longer than {limit} characters" ]
 
     /// The first of each of `texts` that stand twice, by their `key`.
     let twice what (key: string -> string) (texts: string list) =
@@ -205,9 +227,43 @@ let private faults (spec: Setup.OpeningSpec) (campaign: Campaign) : string list 
       if campaign.Acts.Length <> StoryArc.actCount then
           $"there are {campaign.Acts.Length} acts, not {StoryArc.actCount}"
 
-      yield! blank "the start's description" spec.StartDescription
-      yield! blank "the start's look" spec.StartVisual
-      yield! blank "the weather" spec.Weather
+      yield! atMost mostPlaces "Places" campaign.Places.Length
+      yield! atMost mostPeople "People" campaign.People.Length
+      yield! atMost mostThings "Things" campaign.Things.Length
+      yield! atMost mostWays "Ways" campaign.Ways.Length
+      yield! atMost mostNextDoor "places next door to the start" spec.Nearby.Length
+      yield! atMost mostHeroes "heroes" spec.Party.Length
+
+      for name in everything @ (spec.Party |> List.map _.Name) do
+          yield! short $"the name '{name}'" longestName name
+
+      yield! line "the start's description" longestStart spec.StartDescription
+      yield! line "the start's look" longestLook spec.StartVisual
+      yield! line "the weather" longestLook spec.Weather
+
+      for what, text in
+          [ "Title", spec.Bible.Title
+            "Genre", spec.Bible.Genre
+            "Tone", spec.Bible.Tone
+            "Magic", spec.Bible.Magic
+            "Limits", spec.Bible.Limits
+            "ArtStyle", spec.Bible.ArtStyle ] do
+          yield! short $"the start's {what}" longestStart text
+
+      for place in spec.Nearby do
+          yield! line $"{place.Name}'s Description" StoryArc.maxLine place.Description
+          yield! line $"{place.Name}'s Visual" longestLook place.Visual
+          yield! line $"the way to {place.Name}" longestWay place.WayThere
+          yield! line $"the way back from {place.Name}" longestWay place.WayBack
+
+      for hero in spec.Party do
+          for text in [ hero.Concept; hero.Visual; hero.Description ] do
+              yield! short $"a line about {hero.Name}" StoryArc.maxLine text
+
+          yield! atMost mostGear $"things that {hero.Name} carries" hero.Gear.Length
+
+          for item in hero.Gear do
+              yield! short $"the name '{item.Name}'" longestName item.Name
 
       // One name, one thing, a hero's too: the ids are made of them.
       yield!
@@ -237,8 +293,8 @@ let private faults (spec: Setup.OpeningSpec) (campaign: Campaign) : string list 
               $"more than one way joins {one} and {other}"
 
       for place in campaign.Places do
-          yield! blank $"{place.Name}'s Description" place.Description
-          yield! blank $"{place.Name}'s Visual" place.Visual
+          yield! line $"{place.Name}'s Description" StoryArc.maxLine place.Description
+          yield! line $"{place.Name}'s Visual" longestLook place.Visual
 
           if not (found.Contains place.Name) then
               $"no way leads to {place.Name}"
@@ -257,12 +313,12 @@ let private faults (spec: Setup.OpeningSpec) (campaign: Campaign) : string list 
           if way.From = way.To then
               $"a way leads from {way.From} to itself"
 
-          yield! blank $"the way from {way.From} to {way.To}" way.There
-          yield! blank $"the way back from {way.To} to {way.From}" way.Back
+          yield! line $"the way from {way.From} to {way.To}" longestWay way.There
+          yield! line $"the way back from {way.To} to {way.From}" longestWay way.Back
 
       for person in campaign.People do
           yield! known $"{person.Name}'s Home" places "place" person.Home
-          yield! blank $"{person.Name}'s Look" person.Look
+          yield! line $"{person.Name}'s Look" longestLook person.Look
 
           match person.StatBlock with
           | Some key when (Srd.tryStatBlock key).IsNone -> $"{person.Name}: there is no stat block '{key}'"
@@ -270,7 +326,7 @@ let private faults (spec: Setup.OpeningSpec) (campaign: Campaign) : string list 
 
       for thing in campaign.Things do
           yield! known $"{thing.Name}'s At" (places @ people) "place or person" thing.At
-          yield! blank $"{thing.Name}'s Look" thing.Look
+          yield! line $"{thing.Name}'s Look" longestLook thing.Look
 
       for number, act in List.indexed campaign.Acts do
           if act.Events.Length < 1 || act.Events.Length > mostEvents then
@@ -296,6 +352,10 @@ let private faults (spec: Setup.OpeningSpec) (campaign: Campaign) : string list 
 
               if List.contains name (people @ things) && siteOf campaign name = event.Place then
                   $"{what}: {name} is at {event.Place} already, so it cannot wait for them"
+
+              // A Lead may be all that the heroes hear: once they have it, no clue of this event is given any more.
+              if not (event.Lead.Contains(name, System.StringComparison.OrdinalIgnoreCase)) then
+                  $"{what}: it waits for {name}, and its Lead does not name them"
 
               // Nothing happens there without them, so the heroes must have two ways to learn of them.
               let told =

@@ -221,7 +221,10 @@ let applyEdit (edit: ArcEdit) (arc: Arc) : Arc =
         |> updateBeat key (fun beat ->
             { beat with
                 Needs = beat.Needs |> List.map (fun need -> if need = from then toward else need)
-                Waits = beat.Waits |> Option.map (List.map (fun need -> if need = from then toward else need))
+                // What a campaign file's beat waited for is lost for good (`StoryArc.refusal`): nothing tells the heroes to
+                // bring another, so the beat waits for no other, and can happen again (#515).
+                Waits = beat.Waits |> Option.map (List.filter ((<>) from))
+                Lost = None
                 Routes =
                     beat.Routes
                     |> List.map (fun route ->

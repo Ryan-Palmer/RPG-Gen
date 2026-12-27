@@ -46,16 +46,23 @@ Our campaign is `campaigns/the-quiet-part.json`, set on the slate hill of Harrow
 A file is an ordinary JSON file: copy ours to begin one. Its start is a land of ours (`{"Land": {"key": "..."}}`) or its own (`{"Own": ...}`, an `OpeningSpec`). An event has three lists of names:
 
 - **Needs**: people and things that are at its place already.
-- **Waits**: people and things from elsewhere. The event does not happen until the heroes have brought them to its place, however long that takes, and coming back without them changes nothing. Nothing pushes it. At least two of its clues, at two different places, must name each of them, or the file is refused. Two of our three big events wait for a thing. The reviser may put another in its place only when it is dead or destroyed.
+- **Waits**: people and things from elsewhere. The event does not happen until the heroes have brought them to its place, however long that takes, and coming back without them changes nothing. Nothing pushes it. At least two of its clues, at two different places, must name each of them, and so must its Lead, or the file is refused: the Lead may be all that the heroes hear. Two of our three big events wait for a thing. When one is dead or destroyed, the reviser gives the event to somebody or something else; it then waits at its place for the heroes alone, since nothing would tell them to bring another. An act whose smaller events are lost goes on to its big one.
 - **Clues**: three, each with the place, person or thing that has it. At least two places other than the event's own must have one, so each event has a second way to be found. As in every story, only the clues of the one event that the story leans toward can be found at a time: heroes who go far off first meet whoever lives there, and find no clue.
 
 The server reads the files when it starts, and logs why one is left out. The fake engine reads only ours.
 
 **People at home** need no event to meet the heroes. When the party comes to a place, the DM's side has whoever lives there, with their secret. The storyteller sees their look once the page is to name them, and never the secret (tested).
 
-**Size.** The Resolver's state grows from about 800 tokens to at most 1,500 at the start of the story, by letters divided by four. The whole plan, which the reviser reads, is about 2,100. The window is 12,288. A late page was not measured.
+**Size.** Letters at page 0, by `CampaignTests.fs`; about four make a token:
 
-**Tied is not met.** Everybody of the file is tied to the plan on page 0, and two readers took "tied" as "met": the reviser at an act's end, and the events in the night. Both now read the arc as the party has met it (`PlayersView.arcAsMet`). The DM Screen hides the file's far places until its spoiler toggle is on.
+| | Ours | A file at every limit | Most in the ordinary stories saved |
+|---|---|---|---|
+| The Resolver's state | 5,625 | 10,623 | 12,561 |
+| The reviser's request | 15,354 | 36,024: refused | 17,866 |
+
+The longest story saved added 12,000 letters to the reviser's request. So a file is refused when that request starts with more than 20,000: with its rules and an answer of 3,000 tokens it then stays under the window of 12,288. Each list and line has a limit too: 12 places, 14 people, 8 things, 16 ways; a name 40 letters, a look 160, a way 80, other lines 240.
+
+**Tied is not met.** Everybody of the file is tied to the plan on page 0, and two readers took "tied" as "met": the reviser at an act's end, and the events in the night. Both now read a campaign file's arc as the party has met it (`PlayersView.arcAsMet`). Any other story's arc is read as before: on 39,856 pages of 2,938 saved stories, what the reviser and the night step are sent, the arc's aim and the state are the same, byte for byte, as on v2 `34ba94dba` (`spikes/campaign-515/same.fsx`). The build before this mend differs on 26,897 of them. The DM Screen hides the file's far places until its spoiler toggle is on.
 
 **What the DM's side sees.** The Resolver reads every place of the file, with who lives there, from page 1, as it does in every story. It could send the party far off early. Mark C2 will show it.
 
@@ -65,7 +72,7 @@ The server reads the files when it starts, and logs why one is left out. The fak
 
 **The start.** An hour outside the day, negative gold and a count below one are refused.
 
-**Marks without a model:** L1 all; L2 12 of 12, and one more; L3 0 (`CampaignTests.fs`, 16 tests). L2 found one fault first: an event too many stopped the reader with an error, where it should refuse the file. A fresh reviewer found more, all with a test now: two events with one Lead, two acts with one danger, a field written twice, and a file's Mace that became a guard's.
+**Marks without a model:** L1 all; L2 12 of 12, and four more; L3 0 (`CampaignTests.fs`, 18 tests). L2 found one fault first: an event too many stopped the reader with an error, where it should refuse the file. A fresh reviewer found more, all with a test now: two events with one Lead, two acts with one danger, a field written twice, and a file's Mace that became a guard's.
 
 ## Acts of uneven length
 

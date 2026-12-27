@@ -183,6 +183,9 @@ module StoryArc =
     /// Routes each beat needs.
     let routes = 3
 
+    /// The plan was written beforehand in a campaign file (#515), not by the model.
+    let fromFile (arc: Arc) = arc.Acts |> List.exists _.Before.IsSome
+
     /// Node beats reached before an act's turning point is in reach: all but one, so any one may be missed, or as many as a
     /// campaign file's act says (`beforeTurn`).
     let private nodesForTurn (world: World) (act: Act) = act.Before |> Option.defaultValue (nodesOf world - 1)
@@ -299,9 +302,16 @@ module StoryArc =
     let reachedNodes (number: int) (arc: Arc) =
         beatsOf number arc |> List.filter (fun beat -> not beat.Turn && beat.Reached.IsSome) |> List.length
 
-    /// The turning point is in reach after `nodesForTurn` node beats, or once it has been opened (the push).
+    /// The turning point is in reach after `nodesForTurn` node beats, or once it has been opened (the push). In a campaign
+    /// file's act a lost one counts too: nothing writes another in its place (#515).
     let turnInReach (world: World) (number: int) (arc: Arc) =
-        tryAct number arc |> Option.exists (fun act -> reachedNodes number arc >= nodesForTurn world act)
+        let lostNodes (act: Act) =
+            match act.Before with
+            | None -> 0
+            | Some _ -> beatsOf number arc |> List.filter (fun beat -> not beat.Turn && beat.Lost.IsSome) |> List.length
+
+        tryAct number arc
+        |> Option.exists (fun act -> reachedNodes number arc + lostNodes act >= nodesForTurn world act)
         || turnOf number arc |> Option.exists _.Opened.IsSome
 
     /// The party stands in a place where nothing presses them: judged safe, or an open job's (#334).
@@ -1800,13 +1810,21 @@ module StoryArc =
             let currentNumber = current arc |> Option.map _.Number |> Option.defaultValue arc.Acts.Length
             let actBreak = cause.IsActBreak
 
-            let editable (key: BeatKey) =
+            // A campaign file's lost beat may be given to somebody else (#515): the file's acts may have no other to go on with.
+            let regained (key: BeatKey) (from: CastKey) =
+                fromFile arc
+                && tryBeat key arc |> Option.exists (_.Needs >> List.contains from)
+                && tryCast from arc |> Option.exists (gone world)
+
+            let editableIf (mayBeLost: bool) (key: BeatKey) =
                 match tryBeat key arc with
                 | None -> Some $"there is no beat {beatKey key}"
                 | Some beat when beat.Reached.IsSome -> Some $"{beatKey key} has happened"
-                | Some beat when beat.Lost.IsSome -> Some $"{beatKey key} is lost"
+                | Some beat when beat.Lost.IsSome && not mayBeLost -> Some $"{beatKey key} is lost"
                 | Some beat when beat.Act < currentNumber -> Some $"{beatKey key} is in an ended act"
                 | Some _ -> None
+
+            let editable = editableIf false
 
             let usable (key: CastKey) =
                 match tryCast key arc with
@@ -1816,7 +1834,7 @@ module StoryArc =
 
             match edit with
             | RecastBeat(beat, from, toward) ->
-                editable beat
+                editableIf (regained beat from) beat
                 |> Option.orElse (usable toward)
                 |> Option.orElse (
                     // What a campaign file's event waits for is the file's word, unless it is lost for good (#515).
@@ -1872,7 +1890,8 @@ module StoryArc =
                 |> Option.orElse (route.Via |> Option.bind usable)
                 |> Option.orElse (if tidy route.Text = "" then Some "a route needs words" else None)
             | RewordBeat(beat, what) ->
-                editable beat
+                // A campaign file's lost beat may be reworded before it is given to somebody else (#515).
+                editableIf (fromFile arc) beat
                 |> Option.orElse (
                     if tidy what = "" then Some "a beat needs words"
                     elif what.Trim().Length > maxWhat then Some $"a beat is at most {maxWhat} characters"

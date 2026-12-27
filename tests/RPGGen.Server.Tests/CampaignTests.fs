@@ -2,6 +2,7 @@
 /// events wait where the file has them.
 module RPGGen.Server.Tests.CampaignTests
 
+open System
 open System.IO
 open Expecto
 open RPGGen.Core
@@ -112,6 +113,31 @@ let private spoiled: (string * string * string) list =
                                           { clue with
                                               Text = clue.Text.Replace("Listening Stone", "stone") }) } }) },
       "it waits for Listening Stone, and its clues name them at fewer than two places"
+      "a Lead that does not tell what the event waits for",
+      { campaign with
+          Acts =
+              campaign.Acts
+              |> List.map (fun act ->
+                  { act with
+                      Big =
+                          { act.Big with
+                              Lead = act.Big.Lead.Replace("Listening Stone", "stone") } }) },
+      "it waits for Listening Stone, and its Lead does not name them"
+      "a look too long",
+      { campaign with
+          People =
+              { campaign.People.Head with
+                  Look = String.replicate 20 "Tall, grey" }
+              :: campaign.People.Tail },
+      "'s Look is longer than 160 characters"
+      "too many things",
+      { campaign with
+          Things =
+              campaign.Things
+              @ [ for number in 1..8 ->
+                      { campaign.Things.Head with
+                          Name = $"Peg {number}" } ] },
+      "Things, more than 8"
       "an act too few",
       { campaign with
           Acts = campaign.Acts.Tail },
@@ -234,7 +260,7 @@ let tests =
           }
 
           test "L2: each spoiled copy is refused for its own reason" {
-              Expect.equal spoiled.Length 13 "the twelve of the mark, and one"
+              Expect.equal spoiled.Length 16 "the twelve of the mark, and four"
 
               for what, text, reason in spoiled do
                   match CampaignStore.read text with
@@ -489,17 +515,193 @@ let tests =
               Expect.equal (arc.Acts |> List.map _.Before) [ Some 2; Some 2; Some 2 ] "ours: 2 of 3, as in every story"
           }
 
-          test "the reviser may not take away what an event waits for, unless it is lost for good" {
-              let big = arc.Beats |> List.find (fun beat -> beat.Lead = campaign.Acts[1].Big.Lead)
+          testTask
+              "what an event waits for is lost for good: the reviser gives the event to somebody else, and it can happen" {
+              let act = campaign.Acts[1]
               let key name = (StoryArc.keyOfName arc.Cast name).Value
-              let edit = RecastBeat(big.Key, key "Part Book", key "Listening Stone")
-              let kept world = StoryArc.kept world (ActBreak 1) [ edit ] |> fst
-              Expect.isEmpty (kept world) "the file's word"
-              let burnt = Evolve.fold world [ ItemDestroyed((thingOf "Part Book").Id, "burnt") ]
-              Expect.equal (kept burnt) [ edit ] "burnt, another may take its place"
-              let after = Evolve.fold burnt [ ArcEdited(edit, ActBreak 1) ]
+              let big = arc.Beats |> List.find (fun beat -> beat.Lead = act.Big.Lead)
+              let smaller = StoryArc.beatsOf 2 arc |> List.filter (_.Turn >> not) |> List.map _.Key
+
+              let edit = RecastBeat(big.Key, key act.Big.Waits.Head, key (List.last campaign.Things).Name)
+
+              Expect.isEmpty (StoryArc.kept world (ActBreak 1) [ edit ] |> fst) "while it exists it is the file's word"
+
+              // Act 2 in play with all its smaller events told, and then the thing is burnt.
+              let told =
+                  { opening with
+                      Number = 1
+                      Input = "We throw it on the fire."
+                      Events =
+                          [ ActEnded(1, 1)
+                            ActBegan(2, 1)
+                            yield! smaller |> List.map (fun key -> BeatReached(key, 1))
+                            ItemDestroyed((thingOf act.Big.Waits.Head).Id, "burnt") ] }
+
+              let lost = StoryArc.lost (Evolve.ofPages [ opening; told ]) |> List.map _.Key
+              Expect.equal lost [ big.Key ] "the big event cannot happen as written"
+
+              let told =
+                  { told with
+                      Arced = Some(lost |> List.map (fun key -> BeatGone(key, 1))) }
+
+              Expect.isNone (StoryArc.nextTurn (Evolve.ofPages [ opening; told ])) "and nothing is left to go on with"
+
+              let revision: ArcDraft.Revision =
+                  { Rewords =
+                      [ { Beat = StoryArc.beatKey big.Key
+                          What = "Somebody at Fern Farm tells of the last winter." } ]
+                    Routes = []
+                    Recasts =
+                      [ { Beat = StoryArc.beatKey big.Key
+                          From = StoryArc.castKey (key act.Big.Waits.Head)
+                          Toward = StoryArc.castKey (key (List.last campaign.Things).Name) } ]
+                    Replacements = []
+                    Owners = []
+                    Moves = []
+                    Turns = []
+                    Beats = []
+                    Throughline = [] }
+
+              let writer =
+                  { ArcStep.writer (Shared.create (new System.Net.Http.HttpClient()) Llm.defaults) with
+                      Revise =
+                          fun ids _ _ ->
+                              Expect.contains ids.Beats (StoryArc.beatKey big.Key) "the reviser may name the lost event"
+                              Threading.Tasks.Task.FromResult(Ok revision) }
+
+              let! (events: Event list, problem: string option) =
+                  ArcStep.revise writer [ opening; told ] None Threading.CancellationToken.None
+
+              Expect.isNone problem "no problem"
+
+              let after = Evolve.fold (Evolve.ofPages [ opening; told ]) events
               let beat = after.Arc.Value.Beats |> List.find (fun beat -> beat.Key = big.Key)
-              Expect.equal beat.Waits (Some [ key "Listening Stone" ]) "and is what it waits for"
+              Expect.equal (beat.Lost, beat.Waits) (None, Some []) "it can happen, and waits for nothing more"
+              Expect.equal beat.What revision.Rewords.Head.What "in new words"
+              Expect.isEmpty (StoryArc.lost after) "it is not lost again"
+              let there = Evolve.fold after [ PartyMoved((placeOf act.Big.Place).Id, after.Party) ]
+              Expect.equal (StoryArc.atParty there |> List.map _.Key) [ big.Key ] "the heroes find it at its place"
+          }
+
+          test "an act whose smaller events are lost goes on to its big one" {
+              let smaller = StoryArc.beatsOf 1 arc |> List.filter (_.Turn >> not) |> List.map _.Key
+              let without lost = Evolve.fold world (lost |> List.map (fun key -> BeatGone(key, 3)))
+              let reach (world: World) = StoryArc.turnInReach world 1 world.Arc.Value
+              Expect.isFalse (reach (without smaller[..0])) "one of three lost"
+              Expect.isTrue (reach (without smaller)) "all lost"
+
+              Expect.equal
+                  (StoryArc.aim (without smaller) |> Option.map _.Turn)
+                  (Some true)
+                  "the story leans on the big one"
+
+              // An ordinary plan's lost event is the reviser's matter, as ever.
+              let ordinary =
+                  { arc with
+                      Acts = arc.Acts |> List.map (fun act -> { act with Before = None }) }
+
+              let lost =
+                  Evolve.fold { world with Arc = Some ordinary } (smaller |> List.map (fun key -> BeatGone(key, 3)))
+
+              Expect.isFalse (reach lost) "not in another story"
+              Expect.equal (PlayersView.arcAsMet [ opening ] world ordinary) ordinary "whose arc is read as it is"
+          }
+
+          test "a file that its readers have no room for is refused" {
+              // Words of this length that no other number has, so that no name tells of another.
+              let words (seed: int) (length: int) =
+                  Seq.initInfinite (fun index ->
+                      let letters =
+                          $"{seed * 7919 + index * 104729:D7}" |> String.map (fun digit -> char (int digit + 49))
+
+                      $"Q{letters}x")
+                  |> Seq.truncate (length / 10 + 2)
+                  |> String.concat " "
+                  |> fun text -> (text.Substring(0, length - 1).TrimEnd() + "z").PadRight(length, 'z')
+
+              let named group number = words (group * 100 + number) 40
+              let places = List.init 12 (named 1)
+              let people = List.init 14 (named 2)
+              let things = List.init 8 (named 3)
+
+              let moment (act: int) (number: int) (place: string) : Campaign.Moment =
+                  let seed = 1000 * act + 10 * number
+
+                  { What = words (seed + 1) 200
+                    Lead = place + " " + words (seed + 2) 199
+                    Place = place
+                    Needs = []
+                    Waits = []
+                    Clues =
+                      [ for index, at in List.indexed (places |> List.except [ place ] |> List.truncate 3) ->
+                            { Text = words (seed + 3 + index) 240
+                              At = at } ] }
+
+              let largest =
+                  { campaign with
+                      Throughline = words 9001 240
+                      Ending = words 9002 240
+                      Situation = words 9003 240
+                      Places =
+                          places
+                          |> List.mapi (fun index name ->
+                              { campaign.Places.Head with
+                                  Name = name
+                                  Description = words (9100 + index) 240
+                                  Visual = words (9200 + index) 160 })
+                      Ways =
+                          [ for index in 0..15 ->
+                                let one = if index < 12 then "Railfoot" else places[index - 12]
+                                let other = if index < 12 then places[index] else places[index - 11]
+
+                                { From = one
+                                  To = other
+                                  There = words (9300 + index) 80
+                                  Back = words (9400 + index) 80 } ]
+                      People =
+                          people
+                          |> List.mapi (fun index name ->
+                              { campaign.People.Head with
+                                  Name = name
+                                  Role = words (9500 + index) 240
+                                  Wants = words (9600 + index) 240
+                                  Look = words (9700 + index) 160
+                                  Home = places[index % 12] })
+                      Things =
+                          things
+                          |> List.mapi (fun index name ->
+                              { campaign.Things.Head with
+                                  Name = name
+                                  Role = words (9800 + index) 240
+                                  Look = words (9900 + index) 160
+                                  At = people[index] })
+                      Acts =
+                          campaign.Acts
+                          |> List.mapi (fun index act ->
+                              { Question = words (8000 + index) 240
+                                Danger =
+                                  { Name = words (8100 + index) 60
+                                    Owner = people[index]
+                                    Wants = words (8200 + index) 240
+                                    Steps = List.init 5 (fun step -> words (8300 + 10 * index + step) 240) }
+                                Events = List.init 8 (fun number -> moment (index + 1) number places[number])
+                                Big = moment (index + 1) 9 places[9] }) }
+
+              let sizes events page =
+                  let world = Evolve.fold Evolve.empty events
+
+                  (Slice.resolversState false world page).Length,
+                  (ArcPrompts.reviseUser world page world.Arc.Value (ActBreak 1)).Length
+
+              // Every list and line at its limit: no line is at fault, but the plan as a whole is too long.
+              let events = Expect.wantOk (Campaign.opening ready.Spec largest) "each limit is kept"
+              let resolver, reviser = sizes events [ { opening with Events = events } ]
+              Expect.isLessThan resolver 12000 "the Resolver's state: ordinary stories have had 12,561 letters"
+              Expect.isGreaterThan reviser 20000 "too much for the reviser"
+              let reasons = Expect.wantError (CampaignStore.read (Json.serialize largest)) "refused"
+              Expect.stringContains (List.exactlyOne reasons) "the plan is too long" "and why"
+              Expect.isLessThan (sizes ready.Events [ opening ] |> snd) 16000 "ours has room to spare"
+
           }
 
           test "a start of the file's own with an hour or a purse that cannot be is refused" {
