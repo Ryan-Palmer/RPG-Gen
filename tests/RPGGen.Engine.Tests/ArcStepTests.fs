@@ -238,7 +238,8 @@ let private sideBeat key reached : Beat =
       Opened = None
       Pushed = None
       Reached = reached
-      Lost = None }
+      Lost = None
+      Waits = None }
 
 /// The calls made, without the notes of the checks and the place question (#469), which has its own tests.
 let private agents (fake: Fake) =

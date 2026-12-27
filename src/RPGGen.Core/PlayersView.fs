@@ -640,7 +640,7 @@ let unfound (world: World) (visited: Set<LocationId>) : Set<LocationId> =
 /// The names on page 0 that the players do not know from it: what the arc made there (a campaign file's far places and
 /// people too, #515), and on a sequel's (#223) also whoever and whatever is tagged hidden, and the places not found. [] for
 /// any other page. `world`: after the page's events.
-let secretNames (page: Page) (world: World) : string list =
+let openingSecrets (page: Page) (world: World) : string list =
     let sequel =
         page.Events
         |> List.exists (fun event ->

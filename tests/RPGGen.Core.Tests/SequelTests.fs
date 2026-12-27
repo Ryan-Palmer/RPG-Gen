@@ -701,7 +701,8 @@ let tests =
                     Opened = None
                     Pushed = None
                     Reached = reached
-                    Lost = None }
+                    Lost = None
+                    Waits = None }
 
               let side: SideQuest =
                   { Key = SideKey "s1"

@@ -1,6 +1,6 @@
 # A story from a campaign file (#515)
 
-27 December 2026. **Built: the reader, page 0, the card and our own campaign (section "What was built"). No story of it has been played, and no model was asked.** The page replaces the page of 25 December, which held one private file against #469's first design. Read on `v2` (`fec029026`) and on `claude/event-469` (`08cd7e152`).
+27 December 2026. **Built: the reader, page 0, the card and our own campaign (section "What was built"). No story of it has been played, and no model was asked.** This page tells nothing of our campaign's plot, for Ryan means to play it: do not open `campaigns/` or `CampaignTests.fs` if you do too. The page replaces the page of 25 December, which held one private file against #469's first design. The table below was read before #469 landed; "#469's branch" is now v2.
 
 **In short.** v2 can already hold a whole campaign: the plan that the game writes for itself has the same parts. What is missing is a reader for the file, a map with more than one ring of places, and people who are at home when the story starts. **The file is the same with or without #469.** That branch changes how well its events are met, not what is written down.
 
@@ -31,11 +31,11 @@ People and places that code makes on page 0, after the plan, stay off every page
 
 After page 0 it is an ordinary story. When an act ends, the reviser may reword or move what has not happened, as in every story; it cannot swap a person of the file for another, since all of them are in the world already.
 
-**Left out:** shut ways, wrong beliefs, more than one region, an editor. **The private file of 25 December will not load as it is:** its acts have 1, 8 and 2 events beside the big one, and v2 wants the same number in each. That is a change to the file, and a later choice.
+**Left out:** shut ways, wrong beliefs, more than one region, an editor. **The private file of 25 December will not load as it is:** it has the older shape, with no ways, homes or looks. That is a change to the file, and a later choice.
 
 ## What was built
 
-Our campaign is `campaigns/the-quiet-part.json`, set on the slate hill of Harrowslate ("Surprise me" has the same land). There a true note can open slate, crack it or wake it. The story is about one song and the silent part in it, so it could happen in no other land.
+Our campaign is `campaigns/the-quiet-part.json`, set on the slate hill of Harrowslate ("Surprise me" has the same land). What happens in it could happen in no other of our lands.
 
 | Piece | Where |
 |---|---|
@@ -46,12 +46,12 @@ Our campaign is `campaigns/the-quiet-part.json`, set on the slate hill of Harrow
 A file is an ordinary JSON file: copy ours to begin one. Its start is a land of ours (`{"Land": {"key": "..."}}`) or its own (`{"Own": ...}`, an `OpeningSpec`). An event has three lists of names:
 
 - **Needs**: people and things that are at its place already.
-- **Waits**: people and things from elsewhere. The event waits until the heroes bring them. Two of our three big events wait, each for a thing. **Neither build keeps this wait whole.** On v2 it is short: after 4 pages outside safe places with the event known, the event comes anyway, wherever they are. #469's branch never brings it to them, but there it waits only for people, not for things.
-- **Clues**: three, each with the place, person or thing that has it. At least two places other than the event's own must have one, so each event has a second way to be found. As in every story, only the clues of the one event that the story leans toward can be found at a time: heroes who go to Fern Farm first find Morwenna Pask there, and no clue.
+- **Waits**: people and things from elsewhere. The event does not happen until the heroes have brought them to its place, however long that takes, and coming back without them changes nothing. Nothing pushes it. At least two of its clues, at two different places, must name each of them, or the file is refused. Two of our three big events wait for a thing. The reviser may put another in its place only when it is dead or destroyed.
+- **Clues**: three, each with the place, person or thing that has it. At least two places other than the event's own must have one, so each event has a second way to be found. As in every story, only the clues of the one event that the story leans toward can be found at a time: heroes who go far off first meet whoever lives there, and find no clue.
 
 The server reads the files when it starts, and logs why one is left out. The fake engine reads only ours.
 
-**People at home** need no event to meet the heroes. When the party comes to the Splitting Sheds, the DM's side has Gwenna Slee there with her secret. The storyteller sees her look once the page is to name her, and never the secret (tested).
+**People at home** need no event to meet the heroes. When the party comes to a place, the DM's side has whoever lives there, with their secret. The storyteller sees their look once the page is to name them, and never the secret (tested).
 
 **Size.** The Resolver's state grows from about 800 tokens to at most 1,500 at the start of the story, by letters divided by four. The whole plan, which the reviser reads, is about 2,100. The window is 12,288. A late page was not measured.
 
@@ -61,22 +61,15 @@ The server reads the files when it starts, and logs why one is left out. The fak
 
 **Not run yet:** the opening with the real storyteller. It is tested with a stand-in for the model; the browser test uses the fake engine.
 
-**Marks without a model:** L1 all; L2 12 of 12; L3 0 (`CampaignTests.fs`, 12 tests). L2 found one fault first: an event too many stopped the reader with an error, where it should refuse the file. A fresh reviewer found more, all with a test now: two events with one Lead, two acts with one danger, a field written twice, and a file's Mace that became a guard's.
+**A told way is a short cut.** Since #469 a won look or question tells the way to an event's place, and draws a way there from where the party stands. In a campaign file this goes past the places between, whatever the file's own ways are. Our file is not harmed. A file that means a place to be reached only through another would be: it needs a rule that tells the next place on the way instead. Not built.
 
-## Acts of uneven length: a proposal, not built
+**The start.** An hour outside the day, negative gold and a count below one are refused.
 
-The private file has 1, 8 and 2 events beside its big ones. Four places depend on the even number:
+**Marks without a model:** L1 all; L2 12 of 12, and one more; L3 0 (`CampaignTests.fs`, 16 tests). L2 found one fault first: an event too many stopped the reader with an error, where it should refuse the file. A fresh reviewer found more, all with a test now: two events with one Lead, two acts with one danger, a field written twice, and a file's Mace that became a guard's.
 
-| Where | What it does | Change |
-|---|---|---|
-| `Campaign.planned` | refuses an act with another number | allow 1 to 8 |
-| `StoryArc.ofDetail` | refuses a draft with another number | take the number as an argument; the model's plans pass `nodesOf`, as now |
-| `StoryArc.nodesForTurn` | the big event comes in reach after all but one of the events | count this act's own events, not the story's |
-| The planner's schema and prompt | ask the model for that number | none: a file asks no model |
+## Acts of uneven length
 
-**The rule needs a choice.** "All but one" of 8 is 7, and a slow explorer would never see the big event. My pick: **half of them, rounded up, and at least one**. That makes 1 of 1, 1 of 2, 4 of 8, and 2 of 3 as now. Acts of 5, which only the long scale has, would go from 4 to 3; to leave those as they are, use the rule for files alone.
-
-About 20 lines and no model call. #469's branch also counts events for what it tells of the acts ahead (`comingBeats`), so build it after that decision.
+An act of a campaign file has 1 to 8 events beside its big one, and each act its own number. The big one is in reach after **half of them, rounded up**: 1 of 1, 1 of 2, 2 of 3 as in every story, 4 of 8. "All but one" would be 7 of 8, and a slow explorer would not come to it. Page 0 writes the number into each act (`Act.Before`). Every other story has none, and keeps the old rule. The private file's 1, 8 and 2 give 1, 4 and 1 (tried on a copy filled in to the new shape, kept out of the repo).
 
 ## Marks for the first run
 
@@ -85,7 +78,7 @@ About 20 lines and no model call. #469's branch also counts events for what it t
 | | Mark | Bar |
 |---|---|---|
 | L1 | Our file loads, and every event, clue, person, place and way of it is in the story's page 0 | all |
-| L2 | 12 spoiled copies (a name nobody has, a fourth event, a line too long, a place no way leads to, ...) are refused with the right reason | 12 of 12 |
+| L2 | 12 spoiled copies (a name nobody has, an event too many, a line too long, a place no way leads to, ...) are refused with the right reason | 12 of 12 |
 | L3 | Names of the file's people, things and far places in what the browser (the DM Screen aside) and the Narrator are sent at page 0, but for those the opening shows and the places next door on the map | 0 |
 
 **Played:** our campaign (`file`) against the same land, start and heroes with a plan by the model (`made`). Same build, 3 stories each, 36 turns, the player who follows leads. Two blind readers; a count stands when both say so. About 60 story minutes, so **about 30 GPU minutes** in two lanes (#469's stories took 9 to 10 minutes each).

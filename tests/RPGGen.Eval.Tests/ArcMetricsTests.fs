@@ -45,7 +45,8 @@ let private beat key turn what (routes: Route list) : Beat =
       Opened = None
       Pushed = None
       Reached = None
-      Lost = None }
+      Lost = None
+      Waits = None }
 
 let private arc: Arc =
     let route: Route =
@@ -70,7 +71,8 @@ let private arc: Arc =
                 TimeBound = false }
             Began = Some 0
             Ended = None
-            Detailed = true } ]
+            Detailed = true
+            Before = None } ]
       Beats =
         [ beat "a1" true "the bell lies broken up in the guild foundry" [ route; route; route ]
           beat "a2" false "the keeper admits he sold the key" [ route; route; route ] ]

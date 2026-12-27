@@ -194,7 +194,7 @@
         "Waits": ["Listening Stone"],
         "Clues": [
           { "Text": "Morwenna takes the Listening Stone down from the shelf. It belongs in the Great Chamber, she says, and it knows when to speak.", "At": "Morwenna Pask" },
-          { "Text": "Tobias had a stone once that rang before the hill did. He gave it to a girl in the fourth choir, who has a farm full of ferns now.", "At": "Tobias Nock" },
+          { "Text": "Tobias had a Listening Stone once, which rang before the hill did. He gave it to a girl in the fourth choir, who has a farm full of ferns now.", "At": "Tobias Nock" },
           { "Text": "A list is pinned to the door: all singers to the Great Chamber, with scarves. Under it is written in pencil: and who keeps quiet?", "At": "The Company House" }
         ]
       }

@@ -320,7 +320,8 @@ module SideQuests =
                   Opened = None
                   Pushed = None
                   Reached = None
-                  Lost = None }
+                  Lost = None
+                  Waits = None }
 
             let parts = [ "the obstacle", draft.Obstacle; "the setback", draft.Setback; "the climax", draft.Climax ]
 

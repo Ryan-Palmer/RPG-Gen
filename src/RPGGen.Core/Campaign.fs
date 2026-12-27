@@ -119,6 +119,9 @@ type Campaign =
         Things: Thing list
     }
 
+/// The most events an act may have before its big one.
+let private mostEvents = 8
+
 let private eventsOf (campaign: Campaign) =
     campaign.Acts
     |> List.indexed
@@ -188,6 +191,17 @@ let private faults (spec: Setup.OpeningSpec) (campaign: Campaign) : string list 
       if spec.Brief.IsSome || not spec.Given.IsEmpty then
           "the start may have no Brief and no Given people"
 
+      if spec.StartMinutes < 0 || spec.StartMinutes >= 24 * 60 then
+          $"the start's hour is {spec.StartMinutes} minutes after midnight; it must be from 0 to {24 * 60 - 1}"
+
+      for hero in spec.Party do
+          if hero.GoldGp < 0 then
+              $"{hero.Name} has {hero.GoldGp} gold"
+
+          for item in hero.Gear do
+              if item.Count < 1 then
+                  $"{hero.Name} has {item.Count} of {item.Name}"
+
       if campaign.Acts.Length <> StoryArc.actCount then
           $"there are {campaign.Acts.Length} acts, not {StoryArc.actCount}"
 
@@ -230,10 +244,11 @@ let private faults (spec: Setup.OpeningSpec) (campaign: Campaign) : string list 
               $"no way leads to {place.Name}"
 
       // The map shows a place next door by its name before any page does (#536).
-      for place in campaign.Places do
+      // And a way is told by its place's name (#469), but not when that gives away somebody unmet.
+      for place in places do
           for name in people @ things do
-              if PlayersView.mayTell (EntityRef.Character(CharacterId ""), name) place.Name then
-                  $"the name of {place.Name} tells of {name}"
+              if PlayersView.mayTell (EntityRef.Character(CharacterId ""), name) place then
+                  $"the name of {place} tells of {name}"
 
       for way in campaign.Ways do
           yield! known "a way" places "place" way.From
@@ -258,6 +273,9 @@ let private faults (spec: Setup.OpeningSpec) (campaign: Campaign) : string list 
           yield! blank $"{thing.Name}'s Look" thing.Look
 
       for number, act in List.indexed campaign.Acts do
+          if act.Events.Length < 1 || act.Events.Length > mostEvents then
+              $"act {number + 1} has {act.Events.Length} events before its big one, not 1 to {mostEvents}"
+
           if act.Danger.Owner <> StoryArc.nobody then
               yield! known $"act {number + 1}'s danger" people "person" act.Danger.Owner
 
@@ -278,6 +296,16 @@ let private faults (spec: Setup.OpeningSpec) (campaign: Campaign) : string list 
 
               if List.contains name (people @ things) && siteOf campaign name = event.Place then
                   $"{what}: {name} is at {event.Place} already, so it cannot wait for them"
+
+              // Nothing happens there without them, so the heroes must have two ways to learn of them.
+              let told =
+                  event.Clues
+                  |> List.filter (fun clue -> clue.Text.Contains(name, System.StringComparison.OrdinalIgnoreCase))
+                  |> List.map (fun clue -> siteOf campaign clue.At)
+                  |> List.distinct
+
+              if told.Length < 2 then
+                  $"{what}: it waits for {name}, and its clues name them at fewer than two places"
 
           if event.Clues.Length <> StoryArc.routes then
               $"{what} has {event.Clues.Length} clues, not {StoryArc.routes}"
@@ -359,7 +387,8 @@ let private planned (world: World) (campaign: Campaign) : Result<Event list, str
                       Needs = needs act.Big } }) }
 
     let detailed (arc: Arc) (number: int, act: Act) =
-        StoryArc.ofDetail
+        StoryArc.ofDetailOf
+            act.Events.Length
             world
             0
             number
@@ -382,20 +411,32 @@ let private planned (world: World) (campaign: Campaign) : Result<Event list, str
                           Routes = event.Clues |> List.map (fun clue -> { Text = clue.Text; Via = clue.At }) }) }
 
             StoryArc.withRoutes arc.Cast beats routes
-            |> Result.map (fun routed -> ActDetailed(number, routed, added)))
+            |> Result.map (fun routed ->
+                let waiting =
+                    List.zip routed (act.Events @ [ act.Big ])
+                    |> List.map (fun (beat, event) ->
+                        match event.Waits with
+                        | [] -> beat
+                        | names ->
+                            { beat with
+                                Waits = Some(names |> List.choose (StoryArc.keyOfName arc.Cast)) })
+
+                ActDetailed(number, waiting, added)))
         |> Result.mapError (List.map (fun problem -> $"act {number}: {problem}"))
 
-    let nodes = StoryArc.nodesOf world
+    match StoryArc.ofSpine world world.PartyLocation 0 spine with
+    | Error problems -> Error problems
+    | Ok arc ->
+        let arc =
+            { arc with
+                Acts =
+                    List.map2
+                        (fun (planned: RPGGen.Core.Act) (act: Act) ->
+                            { planned with
+                                Before = Some(StoryArc.beforeTurn act.Events.Length) })
+                        arc.Acts
+                        campaign.Acts }
 
-    let uneven =
-        [ for number, act in List.indexed campaign.Acts do
-              if act.Events.Length <> nodes then
-                  $"act {number + 1} has {act.Events.Length} events before its big one, not {nodes}" ]
-
-    match uneven, StoryArc.ofSpine world world.PartyLocation 0 spine with
-    | _ :: _, _ -> Error uneven
-    | [], Error problems -> Error problems
-    | [], Ok arc ->
         let acts = campaign.Acts |> List.indexed |> List.map (fun (index, act) -> detailed arc (index + 1, act))
 
         match
@@ -453,10 +494,12 @@ let missing (campaign: Campaign) (arc: Arc) : string list =
                       (event.What,
                        event.Lead,
                        Set.ofList (event.Place :: event.Needs @ event.Waits),
+                       Set.ofList event.Waits,
                        event.Clues |> List.map (fun clue -> clue.Text, Some clue.At))
                       (beat.What,
                        beat.Lead,
                        namesOf beat.Needs,
+                       beat.Waits |> Option.defaultValue [] |> namesOf,
                        beat.Routes
                        |> List.map (fun route -> route.Text, route.Via |> Option.map (fun key -> names[key]))) ]
 

@@ -69,6 +69,7 @@ let private pages =
                     Pace = ClockPace.Steady
                     TimeBound = false }
                 Detailed = true
+                Before = None
                 Began = Some 0
                 Ended = None } ]
           Beats =
@@ -82,7 +83,8 @@ let private pages =
                 Opened = None
                 Pushed = None
                 Reached = None
-                Lost = None } ]
+                Lost = None
+                Waits = None } ]
           Cast =
             [ cast "k1" "Start" CastPlace (Some(Location world.PartyLocation, 0))
               cast "k2" "Wenna Reed" CastPerson None

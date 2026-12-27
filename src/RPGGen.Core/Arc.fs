@@ -183,8 +183,13 @@ module StoryArc =
     /// Routes each beat needs.
     let routes = 3
 
-    /// Node beats reached before the turning point is in reach: all but one, so any one may be missed.
-    let nodesForTurn (world: World) = nodesOf world - 1
+    /// Node beats reached before an act's turning point is in reach: all but one, so any one may be missed, or as many as a
+    /// campaign file's act says (`beforeTurn`).
+    let private nodesForTurn (world: World) (act: Act) = act.Before |> Option.defaultValue (nodesOf world - 1)
+
+    /// Of a campaign file's act with this many smaller events, those before its turning point: half, rounded up, so that a
+    /// slow explorer of a long act comes to it (#515).
+    let beforeTurn (events: int) = (events + 1) / 2
 
     /// Turn pages outside safe places with no arc progress after which the aim's routes move to anywhere and a drift
     /// revision is due; twice this and the aim comes to the party (§7, the push).
@@ -296,7 +301,8 @@ module StoryArc =
 
     /// The turning point is in reach after `nodesForTurn` node beats, or once it has been opened (the push).
     let turnInReach (world: World) (number: int) (arc: Arc) =
-        reachedNodes number arc >= nodesForTurn world || turnOf number arc |> Option.exists _.Opened.IsSome
+        tryAct number arc |> Option.exists (fun act -> reachedNodes number arc >= nodesForTurn world act)
+        || turnOf number arc |> Option.exists _.Opened.IsSome
 
     /// The party stands in a place where nothing presses them: judged safe, or an open job's (#334).
     let isSafe (world: World) = World.isCalm world
@@ -834,7 +840,8 @@ module StoryArc =
                       Opened = None
                       Pushed = None
                       Reached = None
-                      Lost = None }
+                      Lost = None
+                      Waits = None }
 
                 let act =
                     { Number = number
@@ -848,7 +855,8 @@ module StoryArc =
                           TimeBound = false }
                       Began = if number = 1 then Some page else None
                       Ended = None
-                      Detailed = false }
+                      Detailed = false
+                      Before = None }
 
                 let problems =
                     lineProblems $"act {number}'s question" maxLine draft.Question
@@ -912,8 +920,9 @@ module StoryArc =
         let next = 1 + highest (actLetter number) (arc.Beats |> List.map (_.Key >> beatKey))
         Seq.initInfinite (fun index -> BeatKey $"{actLetter number}{next + index}")
 
-    /// An act's node beats and their new cast from call 2 (no routes yet: call 3). Each problem is a line.
-    let ofDetail
+    /// An act's `nodes` node beats and their new cast (no routes yet: call 3). Each problem is a line.
+    let ofDetailOf
+        (nodes: int)
         (world: World)
         (page: int)
         (number: int)
@@ -922,7 +931,6 @@ module StoryArc =
         : Result<Beat list * CastEntry list, string list> =
         let added, castProblems = castOf "k" world page arc.Cast detail.Cast
         let cast = arc.Cast @ added
-        let nodes = nodesOf world
         let drafts = detail.Beats |> List.truncate nodes
 
         let beats, beatProblems =
@@ -942,7 +950,8 @@ module StoryArc =
                   Opened = None
                   Pushed = None
                   Reached = None
-                  Lost = None },
+                  Lost = None
+                  Waits = None },
                 lineProblems what maxLine draft.What
                 @ beatLength what draft.What
                 @ lineProblems $"{what}'s lead" maxLine draft.Lead
@@ -960,6 +969,9 @@ module StoryArc =
         match problems with
         | [] -> Ok(beats, added)
         | _ -> Error problems
+
+    /// `ofDetailOf` with as many node beats as the story's length asks for (`nodesOf`).
+    let ofDetail (world: World) = ofDetailOf (nodesOf world) world
 
     /// The beats of an act with their routes from call 3: each beat keeps its first `routes` usable routes, and every
     /// beat must have that many. A route's site is a cast name or anywhere.
@@ -1235,17 +1247,24 @@ module StoryArc =
             let over = smaller.Length - waitingSmaller.Length
             let turns = beats |> List.filter (fun beat -> beat.Turn && waiting beat)
 
-            if over >= nodesForTurn world || waitingSmaller.IsEmpty then
+            if over >= nodesForTurn world act || waitingSmaller.IsEmpty then
                 waitingSmaller @ turns
             else
                 waitingSmaller
 
     /// The beats that wait where the party stands, in the order they may come. None while a side story is served, or once
     /// the book is closed.
+    /// One that still lacks what the heroes must bring (`Beat.Waits`) is not among them.
     let atParty (world: World) : Beat list =
         match world.Arc with
         | Some arc when arc.Closed.IsNone && world.Serving.IsNone && not (closing world) ->
-            comingBeats world arc |> List.filter (fun beat -> placeOf arc beat = Some world.PartyLocation)
+            let brought (beat: Beat) =
+                beat.Waits
+                |> Option.defaultValue []
+                |> List.forall (fun key -> tryCast key arc |> Option.exists (present world))
+
+            comingBeats world arc
+            |> List.filter (fun beat -> placeOf arc beat = Some world.PartyLocation && brought beat)
         | _ -> []
 
     /// The event of the current act that the party can be told of next (#469), with its place: one whose lead it has
@@ -1800,6 +1819,13 @@ module StoryArc =
                 editable beat
                 |> Option.orElse (usable toward)
                 |> Option.orElse (
+                    // What a campaign file's event waits for is the file's word, unless it is lost for good (#515).
+                    match tryBeat beat arc |> Option.bind _.Waits, tryCast from arc with
+                    | Some waits, Some entry when List.contains from waits && not (gone world entry) ->
+                        Some $"{beatKey beat} waits for {castKey from}"
+                    | _ -> None
+                )
+                |> Option.orElse (
                     if
                         tryBeat beat arc
                         |> Option.exists (fun held ->
@@ -2084,7 +2110,8 @@ module StoryArc =
                                 Opened = None
                                 Pushed = None
                                 Reached = None
-                                Lost = None }
+                                Lost = None
+                                Waits = None }
 
                           Some([ AddBeat keyed ], snd needs)
                   for line in revision.Throughline ->

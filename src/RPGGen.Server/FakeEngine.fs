@@ -86,7 +86,8 @@ let arc (page: int) (here: LocationId) : Arc =
           Opened = opened
           Pushed = None
           Reached = reached
-          Lost = None }
+          Lost = None
+          Waits = None }
 
     let act number question began detailed : Act =
         { Number = number
@@ -100,7 +101,8 @@ let arc (page: int) (here: LocationId) : Arc =
               TimeBound = false }
           Began = began
           Ended = None
-          Detailed = detailed }
+          Detailed = detailed
+          Before = None }
 
     { Throughline = mark "someone wants the harbour dark."
       Ending = mark "will the light burn again?"

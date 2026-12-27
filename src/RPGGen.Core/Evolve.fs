@@ -221,6 +221,7 @@ let applyEdit (edit: ArcEdit) (arc: Arc) : Arc =
         |> updateBeat key (fun beat ->
             { beat with
                 Needs = beat.Needs |> List.map (fun need -> if need = from then toward else need)
+                Waits = beat.Waits |> Option.map (List.map (fun need -> if need = from then toward else need))
                 Routes =
                     beat.Routes
                     |> List.map (fun route ->

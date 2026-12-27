@@ -80,20 +80,38 @@ let private spoiled: (string * string * string) list =
                       At = "The Old Bell" }
                   :: event.Clues.Tail }),
       "'The Old Bell' is no place, person or thing"
-      "a fourth event",
+      "a ninth event",
       firstAct (fun act ->
           { act with
               Events =
                   act.Events
-                  @ [ { act.Events.Head with
-                          What = "One more."
-                          Lead = "One more, at the Splitting Sheds."
-                          Clues =
-                              act.Events.Head.Clues
-                              |> List.map (fun clue ->
-                                  { clue with
-                                      Text = clue.Text + " Again." }) } ] }),
-      "act 1 has 4 events before its big one, not 3"
+                  @ [ for number in 4..9 do
+                          { act.Events.Head with
+                              What = $"Event {number}."
+                              Lead = $"Event {number}, at the Splitting Sheds."
+                              Clues =
+                                  act.Events.Head.Clues
+                                  |> List.map (fun clue ->
+                                      { clue with
+                                          Text = $"{clue.Text} {number}" }) } ] }),
+      "act 1 has 9 events before its big one, not 1 to 8"
+      "a condition that one clue tells of",
+      { campaign with
+          Acts =
+              campaign.Acts
+              |> List.map (fun act ->
+                  { act with
+                      Big =
+                          { act.Big with
+                              Clues =
+                                  act.Big.Clues
+                                  |> List.mapi (fun index clue ->
+                                      if index = 0 then
+                                          clue
+                                      else
+                                          { clue with
+                                              Text = clue.Text.Replace("Listening Stone", "stone") }) } }) },
+      "it waits for Listening Stone, and its clues name them at fewer than two places"
       "an act too few",
       { campaign with
           Acts = campaign.Acts.Tail },
@@ -216,7 +234,7 @@ let tests =
           }
 
           test "L2: each spoiled copy is refused for its own reason" {
-              Expect.equal spoiled.Length 12 "twelve"
+              Expect.equal spoiled.Length 13 "the twelve of the mark, and one"
 
               for what, text, reason in spoiled do
                   match CampaignStore.read text with
@@ -392,67 +410,140 @@ let tests =
           }
 
           test "an event waits at its place, and the big one until the heroes bring what it needs" {
-              let started, others = arc.Acts |> List.partition (fun act -> act.Number = 2)
+              for number, name in [ 2, "Part Book"; 3, "Listening Stone" ] do
+                  let act = campaign.Acts[number - 1]
+                  let thing = thingOf name
 
-              let lead = campaign.Acts[1].Big.Lead
-              let big = arc.Beats |> List.find (fun beat -> beat.Lead = lead)
+                  // The act in play, with as many of its smaller events told as the big one asks for.
+                  let ready =
+                      { world with
+                          Arc =
+                              Some
+                                  { arc with
+                                      Acts =
+                                          arc.Acts
+                                          |> List.map (fun act ->
+                                              if act.Number < number then { act with Ended = Some 9 }
+                                              elif act.Number = number then { act with Began = Some 9 }
+                                              else act)
+                                      Beats =
+                                          arc.Beats
+                                          |> List.map (fun beat ->
+                                              if beat.Act = number && not beat.Turn then
+                                                  { beat with Reached = Some 10 }
+                                              else
+                                                  beat) } }
 
-              // Act 2 in play, its big event opened by its clues.
-              let inAct2 =
-                  { world with
-                      Arc =
-                          Some
-                              { arc with
-                                  Acts =
-                                      (others
-                                       |> List.map (fun act ->
-                                           if act.Number = 1 then { act with Ended = Some 9 } else act))
-                                      @ (started |> List.map (fun act -> { act with Began = Some 9 }))
-                                      |> List.sortBy _.Number
-                                  Beats =
-                                      arc.Beats
-                                      |> List.map (fun beat ->
-                                          if beat.Key = big.Key then { beat with Opened = Some 12 } else beat) } }
+                  let at place (world: World) = Evolve.fold world [ PartyMoved((placeOf place).Id, world.Party) ]
 
-              let due (world: World) = StoryArc.nextTurn world |> Option.map _.What
+                  let carrying (world: World) = Evolve.fold world [ ItemTransferred(thing.Id, HeldBy world.Party.Head) ]
 
-              let atFarm =
-                  { inAct2 with
-                      PartyLocation = (placeOf "Fern Farm").Id }
+                  let due (world: World) = StoryArc.atParty world |> List.map _.What
+                  let there = ready |> at act.Big.Place
+                  Expect.isEmpty (due (ready |> at "Railfoot" |> carrying)) "it has its place"
+                  Expect.isEmpty (due there) "not without what it waits for"
+                  Expect.isEmpty (due (there |> at "Railfoot" |> at act.Big.Place)) "nor when they come back without it"
+                  Expect.equal (due (carrying there)) [ act.Big.What ] "with it, at the place"
+          }
 
-              let atFarm =
-                  atFarm.Party
-                  |> List.fold
-                      (fun world hero -> Evolve.fold world [ CharacterMoved(hero, atFarm.PartyLocation) ])
-                      atFarm
+          test "acts of another length: the big event is in reach after half of the others, rounded up" {
+              let more count (act: Campaign.Act) =
+                  { act with
+                      Events =
+                          [ for number in 1..count do
+                                { act.Events.Head with
+                                    What = $"Event {number} of {act.Danger.Name} happens."
+                                    Lead = $"Event {number} of {act.Danger.Name} is at {act.Events.Head.Place}."
+                                    Clues =
+                                        act.Events.Head.Clues
+                                        |> List.map (fun clue ->
+                                            { clue with
+                                                Text = $"{clue.Text} {number}" }) } ] }
 
-              let book = thingOf "Part Book"
+              let uneven =
+                  { campaign with
+                      Acts = List.map2 more [ 1; 8; 2 ] campaign.Acts }
 
-              let withBook =
-                  { atFarm with
-                      Items =
-                          atFarm.Items.Add(
-                              book.Id,
-                              { book with
-                                  Holder = HeldBy atFarm.Party.Head }
-                          ) }
+              let ready = Expect.wantOk (CampaignStore.read (Json.serialize uneven)) "acts of 1, 8 and 2"
+              let world = Evolve.fold Evolve.empty ready.Events
 
-              let inTown =
-                  { inAct2 with
-                      Items =
-                          inAct2.Items.Add(
-                              book.Id,
-                              { book with
-                                  Holder = HeldBy inAct2.Party.Head }
-                          ) }
+              let reached number told =
+                  let arc = world.Arc.Value
 
-              let allInTown =
-                  Evolve.fold inTown [ CharacterMoved((personOf "Morwenna Pask").Id, inTown.PartyLocation) ]
+                  let smaller =
+                      StoryArc.beatsOf number arc |> List.filter (_.Turn >> not) |> List.truncate told |> List.map _.Key
 
-              Expect.isNone (due inTown) "not in the town, with the book"
-              Expect.isNone (due allInTown) "nor with her and the book: it has its place"
-              Expect.isNone (due atFarm) "not without the book"
-              Expect.equal (due withBook) (Some campaign.Acts[1].Big.What) "with the book, at the farm"
+                  StoryArc.turnInReach
+                      world
+                      number
+                      { arc with
+                          Beats =
+                              arc.Beats
+                              |> List.map (fun beat ->
+                                  if List.contains beat.Key smaller then { beat with Reached = Some 3 } else beat) }
+
+              for number, half in [ 1, 1; 2, 4; 3, 1 ] do
+                  Expect.isFalse (reached number (half - 1)) $"act {number}: not after {half - 1}"
+                  Expect.isTrue (reached number half) $"act {number}: after {half}"
+
+              Expect.equal (arc.Acts |> List.map _.Before) [ Some 2; Some 2; Some 2 ] "ours: 2 of 3, as in every story"
+          }
+
+          test "the reviser may not take away what an event waits for, unless it is lost for good" {
+              let big = arc.Beats |> List.find (fun beat -> beat.Lead = campaign.Acts[1].Big.Lead)
+              let key name = (StoryArc.keyOfName arc.Cast name).Value
+              let edit = RecastBeat(big.Key, key "Part Book", key "Listening Stone")
+              let kept world = StoryArc.kept world (ActBreak 1) [ edit ] |> fst
+              Expect.isEmpty (kept world) "the file's word"
+              let burnt = Evolve.fold world [ ItemDestroyed((thingOf "Part Book").Id, "burnt") ]
+              Expect.equal (kept burnt) [ edit ] "burnt, another may take its place"
+              let after = Evolve.fold burnt [ ArcEdited(edit, ActBreak 1) ]
+              let beat = after.Arc.Value.Beats |> List.find (fun beat -> beat.Key = big.Key)
+              Expect.equal beat.Waits (Some [ key "Listening Stone" ]) "and is what it waits for"
+          }
+
+          test "a start of the file's own with an hour or a purse that cannot be is refused" {
+              let spec = ready.Spec
+
+              let refused change (reason: string) =
+                  match
+                      CampaignStore.read (
+                          Json.serialize
+                              { campaign with
+                                  Start = Campaign.Own(change spec) }
+                      )
+                  with
+                  | Ok _ -> failtest $"let through: {reason}"
+                  | Error reasons ->
+                      Expect.exists reasons (fun line -> line.Contains reason) (String.concat "; " reasons)
+
+              let hero change =
+                  { spec with
+                      Party = change spec.Party.Head :: spec.Party.Tail }
+
+              refused (fun spec -> { spec with StartMinutes = -100 }) "the start's hour is -100"
+              refused (fun spec -> { spec with StartMinutes = 1440 }) "the start's hour is 1440"
+              refused (fun _ -> hero (fun hero -> { hero with GoldGp = -5 })) "has -5 gold"
+
+              refused
+                  (fun _ ->
+                      hero (fun hero ->
+                          { hero with
+                              Gear = { hero.Gear.Head with Count = 0 } :: hero.Gear.Tail }))
+                  "has 0 of"
+
+              let own =
+                  { campaign with
+                      Start = Campaign.Own spec }
+
+              Expect.isOk (CampaignStore.read (Json.serialize own)) "as it is, it opens"
+          }
+
+          test "no place name of ours gives away somebody unmet, so every way can be told" {
+              for place in campaign.Places do
+                  Expect.isTrue
+                      (PlayersView.mayName [ opening ] world (Some (placeOf place.Name).Id) place.Name)
+                      place.Name
           }
 
           test "the folders: ours first, and a file that is none, or has an Id twice, is left out with its reasons" {
