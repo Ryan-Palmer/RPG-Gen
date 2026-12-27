@@ -116,7 +116,7 @@ All of A, C and D must pass, or it does not land.
 
 ## 9. Built, before any run
 
-28 December. The coordinator said yes to a step of its own, and to 15 GPU minutes in **eval mode** (as Gemma is loaded). `Core/LostPart.fs`, `Engine/Prompts/PartPrompts.fs`,
+27 December. The coordinator said yes to a step of its own, and to 15 GPU minutes in **eval mode** (as Gemma is loaded). `Core/LostPart.fs`, `Engine/Prompts/PartPrompts.fs`,
 `Engine/Steps/PartStep.fs`, one new event (`PartMoved`).
 
 **Part A: 0 faults** in 13 saved and 36 planted deaths (`marks-a.fsx`); nothing asked on any page of 1,649 stories without a loss (`losses.fsx`). The first try found 6 cases where the writer
