@@ -258,27 +258,42 @@ After the merge with `v2`, a won roll on somebody outside the plan goes to what 
 people say a way.
 
 `spikes/way-said-469/play.fsx`: saved pages on which a person of the plan is asked and a way is left, one whole turn
-each. There are 4 such pages in the saved event runs, so 4 are played and not 6. One blind reader, on each page with the
+each. 4 such pages were listed and played. (The listing was cut off: there are at least 2 more, `way-old2-bell-1` page 8
+and `way-old2-compass-2` page 14, not played.) One blind reader, on each page with the
 news in a person's mouth:
 
 - **S1:** the person tells of that place themselves, in their own words or as reported speech. All pages.
 - **S2:** nothing on the page goes against it (they know or saw nothing, or they are not there). All but one.
 - **S3:** the news is told once on the page, not twice. All but one.
 
-**Result: all three marks pass on the last build, 3 pages of 3.** One of the 4 saved pages had no won roll in its three
-tries. The first run failed S3 on all three pages (code's sentence and the person's reply told it twice). Two mends: code
-adds nothing when the reply names the place, and the note says a quoted way belongs in the reply. One page of three was
-still double after the first mend. So the pass is on pages the mends were made on: it is not an unseen test. About 3 GPU
-minutes (2 allowed). The reader's notes: two pages tag the quote twice ("he whispered, ...," Kaelen said), and the news
-follows from nothing around it.
+**Result: S3 failed on the run as set (0 of 3). After two mends the same pages pass all three marks, 3 of 3.** So it is
+not an unseen test. One of the 4 pages had no won roll in its three tries. First run: code's sentence and the person's
+reply told the news twice on every page. Mends: code adds nothing when the reply names the place, and the note says a
+quoted way belongs in the reply (one page was still double between the two). About 3 GPU minutes, 2 allowed. The
+reader's notes: two pages tag the quote twice ("he whispered, ...," Kaelen said), and the news follows from nothing
+around it. **Since the reader, not run on Gemma:** the small letter for "the Gutter-Rat" (it broke the first mend, which
+matched the name exactly; a turn test now covers it).
 
 ## Two more faults and what stops act 1 (27 December)
 
 - **The unshown given event** (the hut): the search for it failed on the same page, and code counted the event anyway.
   Now a given event whose page takes up none of its words (`StoryArc.takenUp`, the test that `unshown` used) is not
   recorded and waits. On the 11 given pages of the new runs it holds back the hut page and no other.
-- **The other logged event that no page shows** was a wrong yes of the "has it happened?" question (measured at 1 in 23).
-  Not mended.
-- **Act 1 ended** in 0 of 6 old stories and 1 of 6 new (by the page telling the turning point unasked). Of the 5 that
-  did not end, one had too few smaller events. In 4 enough had happened and the party stood at the turning point's place
-  afterwards, but it was never given: found due on 3 pages in all, and held or not told on each.
+- **The other logged event that no page shows** was a near match: the "has it happened?" question took a shaken Vane by
+  the empty crate for the planned gasping Vane who clutches it. Not mended.
+- **Act 1 ended** in 0 of 6 old stories and 1 of 6 new (compass 1: the page told the turning point unasked). Of the 5
+  new that did not, Bell 1 had too few smaller events. In the other 4 the party stood at the turning point's place on 13
+  pages after enough had happened: 3 had a smaller event ahead there; on 4 the party left with the next page; 2 were
+  given another event; 2 were the story's last page; 2 have no known cause (one found due and held or left out, one not
+  found due).
+
+## What no story has played
+
+The 12 stories ran `503203c71`. Not played since: the merge with `v2`, the held event that waits, the #444 guard, a
+person saying the way, the note's new sentence.
+
+- The #444 guard is wider than "a secret brought out goes first": any won social roll on somebody outside the plan stops
+  the way on that page, looks included, whether or not they hide anything. Code cannot know before the page is written.
+- The merge also makes an event wait on a page where a job is told, handed in or refused, or somebody is won over.
+- The placement question stays: code can only tell the way to an event with a place, and 11 of 24 act-1 events had none
+  in the plan (`event-place.md`).

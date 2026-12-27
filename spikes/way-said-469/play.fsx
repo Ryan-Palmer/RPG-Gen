@@ -49,7 +49,7 @@ for number, spec in fsi.CommandLineArgs[2..] |> Array.indexed do
                 let person =
                     World.present (Evolve.ofPages before)
                     |> List.tryFind (fun person ->
-                        WayClue.told page.Events |> Option.exists (fun words -> words.Contains person.Name))
+                        WayClue.told page.Events |> Option.exists (fun words -> words.Contains(person.Name, StringComparison.OrdinalIgnoreCase)))
 
                 let words = defaultArg (WayClue.told page.Events) "-"
                 printfn $"{number + 1} seed {seed}: {clock.Elapsed.TotalSeconds:F0} s; way: {words}"

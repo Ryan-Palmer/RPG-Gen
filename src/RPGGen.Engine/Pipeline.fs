@@ -1078,7 +1078,7 @@ let private writeTurn
             |> Option.map snd
             |> Option.filter (fun words ->
                 match line, wayPlace with
-                | Some line, Some place when words.Contains line.Speaker.Name ->
+                | Some line, Some place when words.Contains(line.Speaker.Name, StringComparison.OrdinalIgnoreCase) ->
                     not (StoryArc.namesPlace place line.Says)
                 | _ -> true)
 

@@ -26,6 +26,25 @@ let private cast name kind role : ArcDraft.Cast =
       Safety = ArcDraft.Dangerous
       Hub = ArcDraft.NotHub }
 
+/// Every closed question answered NO.
+let private saysNo =
+    { new HttpMessageHandler() with
+        member _.SendAsync(_, _) =
+            let body =
+                """{"choices":[{"logprobs":{"content":[{"token":"NO","top_logprobs":[{"token":"NO","logprob":0.0}]}]}}]}"""
+
+            Task.FromResult(
+                new HttpResponseMessage(
+                    HttpStatusCode.OK,
+                    Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json")
+                )
+            ) }
+
+/// What the Resolver writes: the beat, and what somebody answers.
+type private Written = { Beat: string; Reply: Reply option }
+
+let private plain = { Beat = "beat"; Reply = None }
+
 /// The opening page of an arc whose events wait at the Drowned Mill, away from the party.
 let private opening (people: ArcDraft.Cast list) =
     let fake = ArcStepTests.fakeWriter [ ArcStepTests.spine ]
@@ -75,19 +94,25 @@ let private look =
       Kind = Check("to see", SkillCheck Perception, Easy, Normal, None) }
 
 /// One turn that looks about, under the story's `seed`: the page and the Resolver's requests.
-let private turn (action: PlannedAction) (opening: Page) (seed: uint64) =
+let private turnWith
+    (odds: HttpMessageHandler)
+    (written: Written)
+    (action: PlannedAction)
+    (opening: Page)
+    (seed: uint64)
+    =
     task {
-        let engine = Shared.create (new HttpClient(new NoOdds())) Llm.defaults
+        let engine = Shared.create (new HttpClient(odds, false)) Llm.defaults
         let agent name (client: Microsoft.Extensions.AI.IChatClient) = Llm.agent client name "" 0.0f
 
         let resolver =
             new AskPersonTests.Scripted(
                 [ fun () ->
                       Json.serialize (
-                          { Beat = "beat"
+                          { Beat = written.Beat
                             Time = Moments 6
                             Ops = []
-                            Reply = None
+                            Reply = written.Reply
                             Illustration = { Shot = "shot"; Mood = "mood" }
                             Summary = "summary" }
                           : Resolution
@@ -130,6 +155,36 @@ let private turn (action: PlannedAction) (opening: Page) (seed: uint64) =
 
         return Expect.wantOk page "played", resolver.Requests
     }
+
+let private turn action opening seed = turnWith (new NoOdds()) plain action opening seed
+
+/// The opening page with Old Tam under `name`, made by the plan or not, and named so that the players can ask.
+let private withPerson (name: string) (ofPlan: bool) =
+    let page = opening []
+
+    let events =
+        page.Events
+        |> List.map (function
+            | CharacterCreated person when person.Id = tam -> CharacterCreated { person with Name = name }
+            | event -> event)
+
+    let made =
+        events
+        |> List.filter (function
+            | CharacterCreated person -> ofPlan && person.Id = tam
+            | _ -> false)
+
+    { page with
+        Events = events
+        Narration = $"{name} waits on the shingle."
+        Arced = Some made }
+
+let private ask =
+    { look with
+        Intent = "asks what he has heard"
+        Kind = Check("to hear it", SkillCheck Persuasion, Easy, Normal, Some(ObstacleId "old-tam")) }
+
+let private times (part: string) (text: string) = text.Split(part).Length - 1
 
 [<Tests>]
 let tests =
@@ -175,26 +230,7 @@ let tests =
           }
 
           testTask "a person of the plan who is asked says it, in their own mouth" {
-              let ask =
-                  { look with
-                      Intent = "asks Tam what he has heard"
-                      Kind = Check("to hear it", SkillCheck Persuasion, Easy, Normal, Some(ObstacleId "old-tam")) }
-
-              // Made by the plan: a won roll on anybody else goes to what they hide (#444).
-              let opening =
-                  let page = opening []
-
-                  { page with
-                      // Named, so that the players can ask him.
-                      Narration = "Old Tam waits on the shingle."
-                      Arced =
-                          Some(
-                              page.Events
-                              |> List.filter (function
-                                  | CharacterCreated person -> person.Id = tam
-                                  | _ -> false)
-                          ) }
-
+              let opening = withPerson "Old Tam" true
               let! turns = [ 1UL .. 12UL ] |> List.map (turn ask opening) |> Task.WhenAll
 
               let told =
@@ -206,4 +242,64 @@ let tests =
               Expect.stringContains words "Old Tam" "said by the one asked"
               Expect.stringContains words "Drowned Mill" "by its name"
               Expect.stringContains page.Narration words "on the page"
+          }
+
+          testTask "their reply names the place: the news is on the page once, also for a name with The" {
+              let opening = withPerson "The Ferryman" true
+
+              let written =
+                  { plain with
+                      Reply =
+                          Some
+                              { Who = ReplierId "old-tam"
+                                Says = "Lights have been moving at the Drowned Mill." } }
+
+              let! turns = [ 1UL .. 12UL ] |> List.map (turnWith (new NoOdds()) written ask opening) |> Task.WhenAll
+
+              let told = turns |> Array.filter (fun (page: Page, _) -> (WayClue.told page.Events).IsSome)
+
+              let page, _ = Expect.wantSome (Array.tryHead told) "a seed wins"
+              Expect.stringContains page.Narration "Lights have been moving" "their words"
+              Expect.equal (times "Drowned Mill" page.Narration) 1 "once"
+              // The storyteller is not handed the news a second time.
+              Expect.equal (times "Drowned Mill" page.Beat) 1 "their reply, and nothing of code's beside it"
+          }
+
+          testTask "a won roll on somebody outside the plan: what they hide goes first, and no way is told" {
+              let opening = withPerson "Old Tam" false
+              let! turns = [ 1UL .. 12UL ] |> List.map (turn ask opening) |> Task.WhenAll
+
+              let won =
+                  turns
+                  |> Array.filter (fun (page: Page, _) ->
+                      page.Rolls
+                      |> List.exists (function
+                          | Checked(_, _, _, _, success) -> success
+                          | _ -> false))
+
+              Expect.isNonEmpty won "a seed wins"
+              Expect.isTrue (won |> Array.forall (fun (page, _) -> (WayClue.told page.Events).IsNone)) "held"
+          }
+
+          testTask "an event whose page leaves it out records nothing and still waits" {
+              let opening, beat, _ = ArcStepTests.placedPages ()
+
+              let due =
+                  { opening with
+                      Arced = Some [ BeatDue(beat.Key, 0) ] }
+
+              let wait =
+                  { look with
+                      Kind = NoRoll "nothing to roll" }
+
+              let given (beatText: string) =
+                  task {
+                      let! page, _ = turnWith saysNo { plain with Beat = beatText } wait due 1UL
+                      return page.Events |> List.exists _.IsBeatGiven
+                  }
+
+              let! taken = given beat.What
+              let! left = given "They wait."
+              Expect.isTrue taken "told: it has happened"
+              Expect.isFalse left "left out: it has not"
           } ]

@@ -277,7 +277,7 @@ let private arrived (there: bool) (told: bool) =
     beat.Key, run (ArcStep.arrival calls world [ blank 3 ])
 
 /// The opening with its first smaller beat waiting where the party is, and its second at a far tower.
-let private placedPages () =
+let placedPages () =
     let world, beat = waitingHere ()
     let arc = world.Arc.Value
     let here = arc.Cast |> List.find (fun entry -> entry.Kind = CastPlace)
