@@ -1,6 +1,7 @@
 # A foe that attacks but stands next door (#541)
 
-27 Dec, no GPU, nothing built. Scripts and the readers' brief: `spikes/next-door-541/`.
+27 Dec. Scripts and the readers' brief: `spikes/next-door-541/`.
+**Result: parked. The rule below failed its first mark, harm: the danger step brought in 17 of 24 foes that truly were next door, where 1 was allowed. The condition was built (`b94994de0`) and is taken out again. See "The run".**
 **In short: #286's danger step was made to bring such a foe in, but it hardly ever asks about one that the page has just made. It looks for the foe's name, and the page says "a skeleton", not "Skeleton Guard". One condition lets it ask. No new question. It can reach at most 15 more of the 28 such foes since 24 December.**
 
 ## The count
@@ -62,6 +63,31 @@ Then all is as #286 has it: "does this page show it threatening the party?" and 
 **Mark 4 is met** (`asks.fsx`, the old and the new build, 30,122 ordinary pages since 22 December): 29,998 pages made no foe next door, and none asks anything else. Of the other 124, 87 now ask about the new foe.
 
 If 1 fails, nothing is built. **GPU: about 5 minutes,** the two short questions on 95 pages, three times each. No story needs to be played: what follows a yes is #286's own code.
+
+## The run
+
+`20261227-173732-541-threat`, 2.2 minutes, 95 pages, 3 tries each; every page gave the same answer three times.
+
+| Mark | Needed | Found | |
+|---|---|---|---|
+| 1. Harm: truly next door and brought in | at most 1 of 24 | **17** | **failed** |
+| 2. Catch: with the heroes and brought in | 17 of 25 | 18 | met |
+| 3. The hunt's page 6 | 3 of 3 | 3 of 3 | met |
+| 4. Other pages ask what they asked | none changed | 0 of 29,998 | met |
+
+The 35 pages read before tell the same: 13 of 15 with the heroes, and 8 of 13 next door.
+
+**Why.** The two questions do not tell near from far. "Something scrapes on the stairs below" gets YES at 1.00, as a lunge does, although the rule says that one only heard or far off does not threaten. Asked of a foe that stands with the party that does no harm, and so #286's own test could not show it. A bar higher than 0.8 cannot help: 12 of the 17 have 0.99 or more in all four answers.
+
+**#286 as it is in play is not hurt by this:** in 14,147 pages since 22 December it gave 140 warnings, and only 3 were about a foe brought from next door by its name (`brought.fsx`).
+
+## What would reopen it: the hero strikes first
+
+R2 at the first blow: a hero strikes at a foe that a page made next door, and neither has moved since. It comes in, and the blow is played. Not built.
+
+- **For it:** it cannot bring a fight to a slow explorer, since the hero begins it. No model. Of the 24 such foes since 1 December, 19 were with the heroes, none apart, 5 not settled. It frees the hunt's story on page 7.
+- **Against it:** it is rare, 5 foes in 14,147 pages since 22 December (4 with the heroes, 1 not settled). A foe that attacks while the heroes only guard themselves stays next door. It failed its first mark as written (29 of 37 blows), and all its cases have been read.
+- **Marks it would need:** on the 24 saved first blows, each is rolled and starts a fight; the 35 other blows at a foe one way off (fled, left behind) stay refused; no other saved page changes; and the foes that new runs bring in are read blind, with at most 1 in 10 truly apart.
 
 ## Limits
 
