@@ -1176,7 +1176,13 @@ let private writeTurn
             if play.IsSome || fallen.IsSome then "" else OutcomePrompts.note before after mechanics pages
 
         // Code's own words on what the player wrote (#389), above the storyteller's.
-        let above = if fallen.IsSome then Prompts.undone + "\n\n" else ""
+        // Else of a bad hurt that a hero still carries (#528).
+        let above =
+            if fallen.IsSome then Some Prompts.undone
+            elif play.IsSome || after.Combat.IsSome then None
+            else BadWounds.line header.Seed pages input allEvents after
+            |> Option.map (fun words -> words + "\n\n")
+            |> Option.defaultValue ""
 
         if above <> "" then
             emit (NarrationDelta above)

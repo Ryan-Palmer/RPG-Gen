@@ -181,3 +181,12 @@ Both tries of sections 3 to 5 asked the *Narrator* to tell the wound. The trade 
 | 6 | Tests: the days, the kinds of damage, no sentence twice; both cassettes replay | all |
 
 Marks 1 to 3 need no GPU and come first: a miss there ends it. Mark 4 and 5 need about 10 GPU minutes. The 92 pages of the two gates and the 110 of section 7 are spent; the pages must be new.
+
+## 9. Built for marks 1 to 3 (27 December, before any reader)
+
+The coordinator's yes covers marks 1 to 3; a miss there ends it. The build is `BadWounds.line` and `Tables/Wounds.fs` on `claude/wound-line-528`, not on v2.
+
+- **The kinds of hurt.** The harm that has cost the most since the hero was last whole names it: "wound" (a blade, teeth, an arrow), "bruises" (a club, a fall), "burns" (fire, acid, lightning), or no wound at all (cold, poison): 16 sentences for the first three, 8 for the last.
+- **The pages.** `line.fsx` tells every saved story since 15 December again with the line where play would put it. Of 10,532 different pages off a fight it is due on 180 (1.7%); 136 of them are unspent; 60 are drawn, at most 3 of a story. The spent pages are left out by the player's words.
+- **The readers.** Two for mark 3 (`reader-line-A.md`: 120 pages, half without the line, from the same stories) and two others for marks 1 and 2 (`reader-line-B.md`: the 60, with the page before).
+- **How it is counted.** Marks 1 and 2: a fault is one that both readers name. Mark 3: pages that both readers name, with the line less without it; at most 6.
