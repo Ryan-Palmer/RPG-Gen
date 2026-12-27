@@ -1,0 +1,16 @@
+{
+ "opening": "compass",
+ "script": [
+  "Mira searches the man's coat and the ledge around him for the silver compass.",
+  "\"You are coming down with us, away from the water,\" says Bram, and we take the Tide-Caller down into the cave with us.",
+  "Bram asks him what he hides about the night the compass was taken. \"Nobody will hurt you for it.\"",
+  "We leave the cave and go to the Pine Woods.",
+  "Mira looks for tracks among the trees."
+ ],
+ "from": {
+  "Run": "20261227-192213-hunt2-1",
+  "Scenario": "act2",
+  "Seed": 1,
+  "Page": 21
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "opening": "greyhollow",
+ "script": [
+  "Pip picks up his shortsword and the dead man's scimitar, and we go down the stair.",
+  "Pip throws his shortsword at whatever is scratching in the dark, and Hilde throws her warhammer at it.",
+  "Hilde strikes it again with her hammer, and Pip throws the scimitar at it.",
+  "Hilde bashes it with her shield to push it back, and Pip slashes at it with his shortsword.",
+  "We keep fighting."
+ ],
+ "from": {
+  "Run": "20261227-192213-hunt2-1",
+  "Scenario": "stair",
+  "Seed": 1,
+  "Page": 4
+ }
+}

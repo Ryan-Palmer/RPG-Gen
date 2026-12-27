@@ -1,0 +1,16 @@
+{
+ "opening": "compass",
+ "script": [
+  "We go back down to Cliff Foot and look at the stones of the path.",
+  "We go to The Black Cave.",
+  "\"Where is the gate you talk of?\" Mira asks the Tide-Caller. \"Show us.\"",
+  "Bram ties the Tide-Caller's hands with Mira's rope, so that he cannot go back to the ledge.",
+  "We sleep in the cave until the morning, one of us awake at a time."
+ ],
+ "from": {
+  "Run": "20261227-192916-hunt2-2",
+  "Scenario": "act2",
+  "Seed": 1,
+  "Page": 26
+ }
+}

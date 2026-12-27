@@ -1,4 +1,5 @@
 // #500: each turn of a set taken again by the build this script stands beside, with the saved reading of the line, so the same dice fall.
+// A sixth column in the set is a seed of its own for the dice (#499).
 // Head: this folder copied into a checkout of head.
 //   dotnet fsi spikes/exploring-500/play.fsx check|play <runs folder> <out.jsonl> <set> <minutes, a cap>   (play: Gemma, through gpu.sh)
 #load "../story-bugs/saved.fsx"
@@ -46,8 +47,8 @@ let clock = Diagnostics.Stopwatch.StartNew()
 let stories = Collections.Generic.Dictionary<string, StoryJudge.Story list>()
 
 for line in File.ReadAllLines(Path.Combine(__SOURCE_DIRECTORY__, "sets.tsv")) do
-    match line.Split '\t' with
-    | [| set; kind; run; name; number |] when set = set' && clock.Elapsed.TotalMinutes < cap ->
+    match line.Split '\t' |> List.ofArray with
+    | set :: kind :: run :: name :: number :: dice when set = set' && clock.Elapsed.TotalMinutes < cap ->
         if not (stories.ContainsKey run) then
             stories[run] <- StoryJudge.readStories (Path.Combine(runs, run)) |> Result.defaultWith failwith
         let scenario, seed = let parts = name.Split '/' in parts[0], int parts[1]
@@ -58,7 +59,7 @@ for line in File.ReadAllLines(Path.Combine(__SOURCE_DIRECTORY__, "sets.tsv")) do
             { LogVersion = Store.currentLogVersion
               Id = name
               Title = turn.Before.Bible.Title
-              Seed = Rng.scenarioSeed scenario seed
+              Seed = (match dice with own :: _ -> uint64 own | [] -> Rng.scenarioSeed scenario seed)
               Created = DateTimeOffset.UnixEpoch
               Parent = None
               Style = None

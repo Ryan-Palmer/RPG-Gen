@@ -1,0 +1,40 @@
+{
+ "opening": "greyhollow",
+ "setup": [
+  {
+   "CreateCharacter": {
+    "Name": "Cob Harrow",
+    "Pronouns": "He",
+    "Concept": "a grave robber who wants the hollow for himself",
+    "Visual": "heavy man with a shaved head and a leather coat",
+    "Description": "He blocks the way and says that this place is his.",
+    "StatBlock": "tough",
+    "Attitude": "Hostile",
+    "Place": "here",
+    "Carrying": [
+     "Heavy Sack"
+    ]
+   }
+  },
+  {
+   "CreateCharacter": {
+    "Name": "Nan Rook",
+    "Pronouns": "She",
+    "Concept": "a grave robber who works with Cob Harrow for a share",
+    "Visual": "small wiry woman with a red scarf",
+    "Description": "She stands behind Cob with a short blade.",
+    "StatBlock": "bandit",
+    "Attitude": "Hostile",
+    "Place": "here",
+    "Carrying": [
+     "Lantern"
+    ]
+   }
+  }
+ ],
+ "script": [
+  "We fight them.",
+  "We keep fighting.",
+  "We go at them again with everything we have."
+ ]
+}
