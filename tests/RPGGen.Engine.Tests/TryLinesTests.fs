@@ -141,6 +141,26 @@ let tests =
                   "her name stands for 'she', once"
           }
 
+          test
+              "a won try to get out of the way is told as a Dodge, a monk's Patient Defense beside another try is not (#547)" {
+              let dodging =
+                  FeatureStarted(
+                      mira,
+                      { Feature = Dodging
+                        Ends = None
+                        EndsAfterRound = Some 2 }
+                  )
+
+              let line answer = turn "Mira rolls away from the wolf" Acrobatics true |> settled [ dodging ] answer
+
+              Expect.stringEnds
+                  (line (Some(EdgeAnswer(wolf, Clear))) |> Option.get)
+                  "Mira is on guard now, and hard to hit."
+                  "told"
+
+              Expect.equal (line (Some(EdgeAnswer(wolf, NoEdge)))) None "the question of won tries is asked"
+          }
+
           test "a lost try says so first, then what did not come about" {
               let lost = turn "Mira shouts at the wolf to back off" Intimidation false
 
