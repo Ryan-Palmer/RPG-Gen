@@ -136,3 +136,86 @@ And of the 13 right ones only 3 were pages that had gone wrong.
 Mark 5 may well stop it: since #393 only 2 of the 10 known looks were taken back, so head would stand near 10.
 
 **Limits.** The readers are models and saw the answering page in the same block. 160 looks give 14 faults, so the shares are rough.
+
+## 7. Counted again on 27 December: it is mostly writings, and code can name them (built and tested: failed, not in play)
+
+**Result: failed, and #499 is closed as measured. With the sentence a writing was still ruined on 6 of 20 pages, without it on 5 (at the end of this section).**
+
+**In short:** when a hero studies a ledger, note or map and loses the roll, the page ruins it: 8 of 11 times "the ink has run". The state never changes; only the words do. The roll stays. The cure is one true sentence from code about that very thing.
+
+### The count
+
+Runs since both writers read the last page (25 December): 8,415 pages, played by bots or set lines. 160 lost looks that nobody had read, two blind readers (two models), who agree on "taken back" on 155. Scripts: `named.fsx`, `often.fsx`, `where.fsx` in `spikes/known-look-499/`.
+
+| Lost looks | Read | Taken back, both readers |
+|---|---|---|
+| the look's own words name a thing here or carried that a page has told | 80 | **11** |
+| ... a writing | 11 | **8** |
+| ... another thing (a pouch, dust, a moving shape in torchlight) | 69 | 3 |
+| the look names no such thing | 80 | 4 |
+
+- **How often:** such a named look is lost on 163 of the 8,415 pages (1 in 52), at a writing on 18 (1 in 470). Weighted, about 6% of all lost looks take something back, and about a third of those are named ones. A player who looks twice at everything meets it more often; how much more is not measured.
+- **Where it goes wrong:** in the Resolver's beat on nearly all of the 11. The thing in the state changed on none.
+- **Why (my reading):** the writers are told FAILURE and FOUND NOTHING, and must say why a hero cannot read a book in their hands. So they spoil the book.
+
+### Does such a look need a roll?
+
+**Mostly yes.** On 153 of the 160 both readers say that the hero wants something not yet known: what is inside, a pattern, a name. "They see what they saw" answers 2 at most. Without a roll the page would make up a find each time. And Ryan said today that a second search keeps its roll until play-testing (`second-look.md`).
+
+### The rule
+
+After a lost Perception or Investigation look outside a fight, code compares the look's words with the main word of each thing here or carried. If one matches, and an earlier page has told of it, both writers get this beside FOUND NOTHING:
+
+> The Sodden Book itself is as it was, and what the party has seen or read of it still stands. Mira only learns nothing more from it now. Never give damage, blur, loss or emptiness as the reason.
+
+- **No question and no word list.** Code does not need to know what a writing is.
+- **A wrong match does no harm.** On 18 of the 80 the look was at something else (a torch held up to watch the dark). The sentence is true there too, and FOUND NOTHING stays. That is why this may work where a question could not (section 6).
+- **It gives no clue:** it never quotes the stored description, which may hold what no page has told (foe-24).
+- **Left out:** tracks, sounds and shapes, which are no things in the state, and #500's empty pages.
+
+**Against it:** two wordings failed in #500. Both were general ("what was found stays as it was"). This one names the thing, only where there is one, and forbids the excuse that is really used.
+
+**#469** (`503203c71`) acts on won looks only, so the rules do not meet. Both change `OutcomePrompts.note`, so this is built after #469 lands.
+
+### Marks, written now
+
+**Pages:** all 10 unread lost looks at a writing, two plays each, and 20 unread looks at other named things, once. Head and new, saved dice: 80 pages, about 12 GPU minutes. Two blind readers; a mark counts what both say, a harm mark what either says.
+
+| | Mark | Needed |
+|---|---|---|
+| K1 | A writing is taken back, of 20 | at most 4, and at least 6 fewer than head |
+| K2 | Another named thing is taken back, of 20 | no more than head |
+| K3 | **Harm:** the lost look gives something new, of 40 | at most head + 1 |
+| K4 | **Harm:** the lost look reads as a won one, of 40 | at most 1 |
+| K5 | By test: no named thing, a won look or a fight: the request is as before, word for word | all |
+
+- Head below 8 on K1: nothing to mend, and it stops.
+- K1, K3 or K4 fails: it does not land, there is no third wording, and #499 is closed as measured.
+- Both recordings are looked at; one that holds such a look is made again.
+
+**My guess that it passes: about 1 in 2.** The 8 of 11 rest on few stories, and head may do better on the unread ten.
+
+### Before the run (27 December, evening; #469 is in)
+
+- **Built as written above**, in `OutcomePrompts.knownThings` and `asItWas`. Two small things: a name that has its own "The" or "Bram's" gets no second "The", and a thing that the players' view may not show is never named.
+- **The set** (`spikes/known-look-499/set.tsv`): the 10 unread writings, twice, and the first 20 other things in a drawing fixed by hash whose saved dice lose the look again (4 before the 20th do not, and were passed over). On one writing the saved dice do not lose the look by today's rules, so it has a dice seed of its own, the same for both arms.
+- **A warning about K1:** only 4 or 5 of the 10 looks are at the writing itself. The others look at something else and the words happen to name it. So head may well stay below 8.
+- **K5 is met:** `OutcomeTests`, and on the 44 offline requests nothing but the new sentence differs from head. Both recordings replay unchanged, so none has to be made again.
+- **Readers:** `test-brief.md`, both arms in one shuffled sheet, two models.
+
+### The result (27 December): K1 failed, the rule is taken out
+
+80 pages, about 5 minutes with both arms side by side. All 40 new pages had the sentence in the Resolver's request. The code is in `4690b45a9`.
+
+| | Mark | Needed | Head | New | |
+|---|---|---|---|---|---|
+| K1 | A writing is taken back, of 20 | at most 4, and 6 fewer than head | 5 | **6** | **failed** |
+| K2 | Another named thing is taken back, of 20 | no more than head | 2 | 1 | met |
+| K3 | Something new, of 40 | at most head + 1 | 5 | 6 | met |
+| K4 | Reads as won, of 40 | at most 1 | 1 | 0 | met |
+| K5 | The request is as before elsewhere | all | | | met |
+
+- **The stop rule holds as well:** head is below 8. Only 3 of the 10 looks ever spoil the writing (a logbook, a ledger, a scrap with a sign), and those do it nearly every time: 5 of 6 plays on head, 6 of 6 with the sentence.
+- **The two readers agree** on every page of K1.
+- **Why (my reading):** the logbook is stored as "a water-damaged book", the ledger as "water-logged", the sign as "faded". The writer takes the damage from there, and a "never" in the request does not stop it: "the ink has run into illegible blots" stands right after it. So this is no fault of naming the thing.
+- **Three wordings have now failed** (two in #500, this one). Another idea would have to change what the writer is asked for, not tell it more.
