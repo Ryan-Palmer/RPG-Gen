@@ -769,6 +769,11 @@ let private writeTurn
             | Some toward -> PartyMove.withoutRolls pages before toward actions
             | None -> actions
 
+        // A foe that a page made next door, and that a hero strikes at, is here (#541): from now on the page is played so.
+        let drawnIn = Combat.drawnIn header.Seed number pages before actions
+        let before = Evolve.fold before drawnIn
+        let extraCalls = extraCalls @ markers "nextdoor" drawnIn.Length
+
         let arriving = startingFoes header number before actions
         let! answers, rulingCalls = rulingsStage engine arriving before players input actions ct
         let extraCalls = extraCalls @ rulingCalls
@@ -877,6 +882,11 @@ let private writeTurn
         // 2. Mechanics
         emit (Stage "rolling")
         let mechanics, rollText = mechanicsStage header answers rng before actions play fallen
+
+        let mechanics =
+            { mechanics with
+                Events = drawnIn @ mechanics.Events }
+
         emit (Rolled rollText)
 
         // What a hero's try at something other than a blow came to, in code's own lines (#400).

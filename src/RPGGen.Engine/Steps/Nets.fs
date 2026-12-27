@@ -85,6 +85,8 @@ let all: Net list =
       acts "missedCast" (count "spellasked") (seconds "caster") (count "spellmade")
       // An attack with no blow in the player's words (#317).
       acts "strike" (count "strikeasked") (seconds "strikecheck") (count "strikenone")
+      // A blow at a foe that a page made next door, which comes in (#541, `Combat.drawnIn`).
+      acts "nextDoor" None None (count "nextdoor")
       // A blow at a thing (#314).
       acts "blow" (count "blowasked") (seconds "blowcheck") (count "blowplayed")
       net "target" (countOf "targetasked" "targets") (seconds "targets") None None

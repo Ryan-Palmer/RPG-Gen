@@ -892,6 +892,8 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
   `slip`, `partyMove`, `offer`, `cast`, `tiebreak`, and a fight's `foeOrders`, `fightHarm`, `fightXp`,
   `fightProne`. The nets and their keys are one table, `Engine/Steps/Nets.fs` (#326), which the page timings, the
   latency report and this report read; a new counter is one line there.
+- `nextDoor` (#541): foes that a page made next door and that a hero's blow brought in (`docs/design/next-door.md`): to
+  watch, with an aim of at most 1 in 10 truly next door.
 - `asked` and `person` (#263): the reader (fired: it found somebody to ask) and the person's own YES or NO (fired: they
   said no). Since #261 also what was wanted (`askedthing`, `askeddeed`, `askedreward`, `askedowed`) and
   `giftasked` (a gift the player's words tell, so the
