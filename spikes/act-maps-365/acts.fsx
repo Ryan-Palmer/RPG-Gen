@@ -7,6 +7,12 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
 
+/// The days on a measured way, by marches of eight hours.
+let days (world: World) one other =
+    world.Ways
+    |> List.tryFind (fun way -> way.Joins one other)
+    |> Option.map (fun way -> max 1 ((way.Miles * Srd.minutesPerMile Pace.Normal way.Terrain + 479) / 480))
+
 let median (numbers: int list) = if numbers.IsEmpty then 0 else (List.sort numbers)[numbers.Length / 2]
 
 let stories =
@@ -43,7 +49,7 @@ let rows =
                   | _ -> None
 
               let made = last.Locations.Keys |> Seq.filter (fun id -> not (world.Locations.ContainsKey id) && not (World.isRoadside last id)) |> List.ofSeq
-              let far = made |> List.filter (fun id -> last.Locations.Values |> Seq.exists (fun place -> (Road.days last place.Id id).IsSome))
+              let far = made |> List.filter (fun id -> last.Locations.Values |> Seq.exists (fun place -> (days last place.Id id).IsSome))
               {| At = $"{run}/{story.Scenario}/{story.Seed}"; Page = page; Pages = story.Pages.Length; World = world; Chart = chart; Sites = sites; Made = made; Far = far; Last = last |} ]
 
 printfn $"{rows.Length} stories began act 2, at page {rows |> List.map _.Page |> median} (median); {rows |> List.map (fun row -> row.Pages - row.Page - 1) |> median} pages after it (median)"
@@ -112,4 +118,4 @@ printfn $"\na clue at {world.Locations[elsewhere].Name} tells of Bell Tor, on th
 for event in laid do printfn $"  {event}"
 let after = Evolve.fold bound laid
 let gate, tor = LocationId "gate", LocationId "tor"
-printfn $"  the long road takes %A{Road.days after first gate} days; the new way %A{Road.days after elsewhere tor} (none: ten minutes)"
+printfn $"  the long road takes %A{days after first gate} days; the new way %A{days after elsewhere tor} (none: ten minutes)"

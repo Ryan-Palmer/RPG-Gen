@@ -476,7 +476,10 @@ let tests =
                                 "Rain."
                                 [ measured "inn" "mill" 6; measured "mill" "farm" 6; measured "ford" "inn" 2 ] ]
 
-                    Expect.isNone (far "mill" road) "in sight, but no page has named it"
+                    Expect.equal (far "mill" road) (Some "a few hours on foot") "no page has named it, but they may go"
+                    let stop id pages = (find id (chartOf pages)).MayBeStopped
+                    Expect.isTrue (stop "mill" road) "and a stop may come"
+                    Expect.isFalse (stop "ford" road) "not on a short walk"
                     Expect.isNone (far "farm" road) "named, but no way they know leads there"
                     Expect.isNone (far "ford" road) "two miles are a walk and no journey"
                     Expect.isNone (far "inn" road) "they are there"
@@ -487,6 +490,23 @@ let tests =
                     let back = named @ [ page 4 "The ford again." [ PartyMoved(LocationId "ford", [ mira ]) ] ]
                     Expect.equal (far "mill" back) (Some "a few hours on foot") "from where they are, by the inn"
                     Expect.isFalse (find "mill" (chartOf back)).MaySetOut "though the button waits at the inn"
+                    Expect.isFalse (stop "mill" back) "so no word on the road"
+
+                    let quiet =
+                        named
+                        @ [ page
+                                4
+                                "A cart, and back to the inn."
+                                [ RoadStopped
+                                      { Kind = RoadKind.Weather
+                                        Place = LocationId "inn"
+                                        From = LocationId "inn"
+                                        Next = LocationId "mill"
+                                        Goal = LocationId "mill"
+                                        Row = None
+                                        At = GameTime 0 } ] ]
+
+                    Expect.isTrue (stop "mill" quiet) "the same just after a stop, when none can come: it tells nothing"
 
                     let unmeasured = pages @ [ page 2 "The carter comes from Nettle Mill." [] ]
                     Expect.isNone (far "mill" unmeasured) "nobody has measured the way"
@@ -507,7 +527,7 @@ let tests =
                         Expect.equal (Road.onFoot minutes) $"{words} on foot" $"{minutes} minutes")
                 }
 
-                test "each region has sheets of its own, and a leaf tells what the party leaves (#365)" {
+                test "each region has sheets of its own, and the slip says how far the other one is (#365)" {
                     let quest id title =
                         QuestStarted
                             { Id = QuestId id
@@ -564,21 +584,20 @@ let tests =
                     Expect.equal before.Regions (Map [ 1, "the Low Country"; 2, "the High Moors" ]) "a sheet each"
                     Expect.equal (sheetOf "inn" before, sheetOf "moor" before) (Some 1, Some 2) "no place on two"
                     Expect.equal before.Leaving [ LocationId "inn", "the High Moors" ] "the road out"
-                    Expect.isNone (find "mill" before).Leaf "none within a region"
 
                     Expect.equal
-                        (find "moor" before).Leaf
-                        (Some
-                            { Leaving = "the Low Country"
-                              Toward = "the High Moors"
-                              Days = Some 3
-                              Open = [ "The missing son" ]
-                              Unseen = [ "Nettle Mill" ] })
-                        "what they know they leave: not the farm, only heard of, nor the crypt"
+                        (find "moor" before).FarOff
+                        (Some "three days on foot")
+                        "how far, though no page has named it"
+
+                    Expect.isTrue (find "moor" before).MayBeStopped "and that something may happen"
+
+                    Expect.isNone (find "mill" before).FarOff "a way that nobody has measured is short"
+                    Expect.isTrue (find "moor" before).MaySetOut "they may go"
 
                     let there = ready @ [ page 3 "Snow." [ PartyMoved(LocationId "moor", [ mira ]) ] ]
                     let after = chartOf there
-                    Expect.isNone (find "inn" after).Leaf "none on the way back"
+                    Expect.equal (find "inn" after).FarOff (Some "three days on foot") "as far back"
                     Expect.isTrue (find "inn" after).MaySetOut "the way back is open"
                     Expect.equal (Option.map fst after.Party) (Some 2) "on the new map"
 
@@ -725,7 +744,7 @@ let tests =
                         (Some laid[1].Spots[LocationId(id 0)])
                         "where it was laid out"
 
-                    // A stop on the crossing is not there yet, and the leaf has been read.
+                    // A stop on the crossing is not there yet, and they may turn back.
                     let stop =
                         match location "stop" "Roadside" [ "inn", []; id 0, [] ] with
                         | LocationCreated place ->
@@ -739,10 +758,10 @@ let tests =
                         @ [ page 2 "The act ends." (made true)
                             page 3 "A cart." [ stop; PartyMoved(LocationId "stop", [ mira ]) ] ]
 
-                    Expect.isNone (find (id 0) (chartOf halted)).Leaf "none on the road"
+                    Expect.isFalse (find (id 0) (chartOf halted)).State.IsVisited "not there yet"
 
                     let back = halted @ [ page 4 "Back." [ PartyMoved(LocationId "inn", [ mira ]) ] ]
-                    Expect.isSome (find (id 0) (chartOf back)).Leaf "they turned back: they have not been there"
+                    Expect.isFalse (find (id 0) (chartOf back)).State.IsVisited "they turned back"
                 }
 
                 test "a place gone past is in sight, by its road, and tells nothing of itself (#348)" {

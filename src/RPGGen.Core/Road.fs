@@ -361,11 +361,6 @@ let private movedOn (world: World) : Event list =
 /// A day's march, in minutes.
 let private day = Srd.marchingHoursPerDay * 60
 
-/// The days on the way between two places, when its length is known.
-let days (world: World) (one: LocationId) (other: LocationId) =
-    measure world one other
-    |> Option.map (fun _ -> max 1 ((minutesOf world (one, other) + day - 1) / day))
-
 /// How long a march is, as people say it. `minutes`: without the nights.
 let onFoot (minutes: int) =
     match (minutes + day - 1) / day with
@@ -378,15 +373,23 @@ let onFoot (minutes: int) =
     | 4 -> "four days on foot"
     | days -> $"{days} days on foot"
 
-/// How far a place is from the party, over places they have been to, when that is a journey. None as well when the players do
-/// not know the place, or no such way leads there.
-let farOff (known: Known) (world: World) (goal: LocationId) : string option =
+/// May something stop a march on this way: it has a spot between its ends, and is not itself part of a road (from a roadside
+/// to an end).
+let private hasSpot (world: World) (from: LocationId, next: LocationId) =
+    measure world from next |> Option.exists (fun way -> way.Miles >= 2)
+    && not (World.isRoadside world from || World.isRoadside world next)
+
+/// How far a place is from the party, over places they have been to, when that is a journey, and whether something may stop
+/// them on the way. That is by the ways alone, never by whether the road is quiet now, so that the players learn nothing
+/// from it. None as well when the players do not know the place, or no such way leads there.
+let farOff (known: Known) (world: World) (goal: LocationId) : (string * bool) option =
     if goal = world.PartyLocation || known.Unknown.Contains goal then
         None
     else
         route world known known.Been.Contains goal
         |> Option.filter (isJourney world)
-        |> Option.map (march world >> onFoot)
+        |> Option.map (fun path ->
+            onFoot (march world path), steps world.PartyLocation path |> List.exists (hasSpot world))
 
 /// When a camp made at minute `now` ends, with the last long rest over at `rested`: in the morning, so that a day on the
 /// road never begins at dusk. The long rest is eight hours, after an hour at least and once the last one is far enough
@@ -708,7 +711,7 @@ let private hitAt (world: World) (path: LocationId list) (minute: int) =
     let (from, next), start = starts world path |> List.findBack (fun (_, start) -> start < minute)
 
     match measure world from next with
-    | Some way when way.Miles >= 2 && not (World.isRoadside world from || World.isRoadside world next) ->
+    | Some way when hasSpot world (from, next) ->
         let pace = Srd.minutesPerMile Pace.Normal way.Terrain
 
         let gone =

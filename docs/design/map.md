@@ -92,7 +92,7 @@ The rule is one function, `Travel.maySetOut`.
 - The book turns to the new page. The clouds have parted the next time the map is opened. In the mock-up they part before your eyes; I would keep that by playing it
   when the map opens for the first time after a move.
 - The pages on a slip are links to those pages (#175, idea 3).
-- **How far it is (#469):** a line such as "A few hours on foot from here", in Core's words (`Road.onFoot`, `Road.farOff`). Only when the way there is a journey over places they have been to, and a page has named the place.
+- **How far it is (#469, #365):** one line, in Core's words (`Road.onFoot`, `Road.farOff`), only when the way there is a journey. With a button: "Four days on foot. Anything may happen on the road." Ryan, 27 December: a warning that "it is a travel time which might invoke an event". The words stand by the ways alone and are the same on a day when no stop can come, so they tell nothing. Without a button, and a page has named the place: "Four days on foot from here".
 
 ## 6. The first slice, as built
 

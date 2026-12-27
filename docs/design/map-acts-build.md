@@ -2,7 +2,7 @@
 
 27 December 2026. No code, no model. Counts: `spikes/act-maps-365/acts.fsx` and `ways.fsx`. The design is `map-acts.md`. Ryan: "One map per act sounds good."
 
-**In short.** The second map can be drawn today: its sheet, its name, the road out and the leaf were built on 24 December. **What is missing is a land to put on it.** Act 2 is written about the places of act 1, so nothing in it lies a journey away. The smallest build gives act 2 a land of ours, chosen by hand, before act 2 is written. One thing in it is not known, and a small test can tell: does the act then happen there?
+**In short.** The second map can be drawn today: its sheet, its name, and the road out were built on 24 December. **What is missing is a land to put on it.** Act 2 is written about the places of act 1, so nothing in it lies a journey away. The smallest build gives act 2 a land of ours, chosen by hand, before act 2 is written. One thing in it is not known, and a small test can tell: does the act then happen there?
 
 ## 1. What is there
 
@@ -10,7 +10,7 @@
 |---|---|
 | A region: a name and its places; no two share a sheet; a place made later joins its neighbour's region | built |
 | The scroll with the region's name, the road to the sheet's edge, "to the High Moors" | built |
-| The leaf before the first crossing | built, by the map's button only |
+| How far it is, on the place's slip | built; the only word of it before they set out |
 | Hidden until known: a region that nobody has told of has no sheet, no name, and is not counted | built and tested |
 | The long road as a journey: days, stops, camps (#348) | live |
 | Somebody or something tells the way to an event's place (#469) | live |
@@ -32,12 +32,11 @@ So a second map made from today's plans would be a sheet with an alley and a cel
 
 **For stories that begin in one of our 16 lands. The three tales and typed worlds keep one map:** a land of ours may not belong in their world (`region-plan.md`, S3).
 
-1. **By hand, for each of the 16:** which land lies beside it (another of the 16), how many days, a name for the map ("Redwater"), and the place where the road comes in. No question to a model.
+1. **By hand, for each of the 16:** which lands lie beside it and how many days off (**written**, 15 pairs with a reason each: `Tables/Neighbours.fs`). Still to write: a name for the map ("Redwater") and the place where the road comes in. No question to a model. All the roads go on foot, since a journey's pages tell of a march. Five lands have one neighbour only (the quarry, the caravan, the colleges, the mushroom terraces, the tide farms), so code must not send act 2 there when an act 3 has to follow.
 2. **When act 2 begins,** behind that page, code makes the next land's start and its three places, lays the long road to it from the place where the story began, and opens both regions. Nothing shows: no page has told of it. A new act moves nobody.
 3. **Then act 2's detail is written,** by the same request as today. It reads the known places, and now the new land is among them.
 4. **The heroes hear of it as of any place:** a won look or question tells the way (#469). The map then shows the road, and the button sets out.
-5. **The leaf** with Ryan's answers of section 4.
-6. **The limit that #469 named,** below.
+5. **The limit that #469 named,** below.
 
 Act 3 goes the same way.
 
@@ -56,23 +55,24 @@ M1 fails: the turning points of acts 2 and 3 would have to be written when their
 
 **My advice on order.** Ryan can answer section 4 now. The test can run at any time. But the build should wait until act 1 ends more often (#288): today about one reader in twelve would see a second map.
 
-## 4. Two answers from Ryan
+## 4. Two questions, and Ryan's answers
 
 Both pictures are the app's own map, with made-up places. They lie in `.run/365-sample/` of the main checkout.
 
-**1. After you cross to the second map, can you go back?** (`1-the-road.png`)
+**1. After you cross to the second map, can you go back?** (`1-the-road.png`) **Ryan, 27 December: "Yes, road stays open" (A).**
 
 - **A, my pick: yes, the road stays open.** Nothing is lost by going on, so a slow explorer need not empty the first map first. It is what is built.
 - **B: it shuts behind you.** The crossing weighs more, but what is left behind is lost.
 
-**2. The first time you set out for it, what do you see?** (`2-the-leaf.png`)
+**2. The first time you set out for it, what do you see?** (`2-the-leaf.png`) **Ryan, 27 December: "No summary" (C).**
 
 - **A, my pick: a leaf with what the heroes know:** how far, what is still open here, what they saw and did not visit. "Set out" or "Not yet".
-- **B: the leaf as built on 24 December.** It also says "what waits here goes on waiting" and "There may be more here that you have not heard of". There the game speaks, not the heroes. Ryan's rule came the day after: "we should only know what our characters know." So those two sentences go, whatever is chosen.
-- **C: no leaf.** Nothing stands in the way, but a journey of days starts on one press.
+- **B: the leaf as built on 24 December,** which also said two things that the heroes do not know.
+- **C: no leaf.** Nothing stands in the way, and a journey of days starts on one press.
+
+The leaf is deleted: code, styles and tests. The slip of any place a journey away that they may set out for says it in one line: "Four days on foot. Anything may happen on the road." If a road ever shuts behind the party, the game must warn them before they go (Ryan, 27 December).
 
 ## 5. Not in the smallest build
 
-- The leaf when the player types the journey. Today only the button opens it.
 - More than four places for a land. The rows hold 8 to 14, but only four have names and looks.
 - A first map laid out whole at the start (`map-acts.md`, section 2). It needs the same names and looks.

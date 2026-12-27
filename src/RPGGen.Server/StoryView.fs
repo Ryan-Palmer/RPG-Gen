@@ -116,8 +116,8 @@ type MapPlace =
         SetOut: bool
         /// How far it is from the party (Chart.Place).
         FarOff: string option
-        /// What to tell before setting out, the first time it leads to another region (#365).
-        Leaf: Chart.Leaf option
+        /// Something may stop the party on the way (Chart.Place).
+        MayBeStopped: bool
     }
 
 type RoadView =
@@ -471,7 +471,7 @@ let private mapView (pages: Page list) (world: World) : MapView =
                 Pages = place.Pages
                 SetOut = place.MaySetOut
                 FarOff = place.FarOff
-                Leaf = place.Leaf } ]
+                MayBeStopped = place.MayBeStopped } ]
       Roads =
         [ for (one, other), bend in chart.Roads do
               { From = Id.location one
