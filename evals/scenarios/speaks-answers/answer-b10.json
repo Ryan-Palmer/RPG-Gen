@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "We stay where we are, hands where he can see them."
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-22",
+    "Seed": 1,
+    "Page": 12
+  }
+}
