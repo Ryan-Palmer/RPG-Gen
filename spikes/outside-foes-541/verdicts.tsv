@@ -1,0 +1,103 @@
+n	set	run	story	foe	page	made_on_this_page	where	acts	beat_1	beat_2	page_1	page_2
+1	struck	20261208-125304-copier	compass-shore/1	Pale Scavenger	10	True	with	1	near	near	near	near
+2	struck	20261208-210821-questnote	bell-canals/3	Dockworker	9	True	with	1	near	near	near	near
+3	struck	20261210-113627-passive-a	compass-passive/1	Cave Rat	9	True	with	1	near	near	near	near
+3	struck	20261210-113627-passive-a	compass-passive/1	Cave Rat	10	False	with	1	near	near	near	near
+4	struck	20261210-115111-passive-b	greyhollow-passive/2	Shadow Skitterer	7	True	with	1	near	near	near	near
+4	struck	20261210-115111-passive-b	greyhollow-passive/2	Shadow Skitterer	8	False	with	1	near	near	attacks	attacks
+4	struck	20261210-115111-passive-b	greyhollow-passive/2	Shadow Skitterer	9	False	with	1	attacks	attacks	attacks	attacks
+4	struck	20261210-115111-passive-b	greyhollow-passive/2	Shadow Skitterer	10	False	with	1	near	near	near	near
+4	struck	20261210-115111-passive-b	greyhollow-passive/2	Shadow Skitterer	11	False	with	1	attacks	attacks	near	near
+4	struck	20261210-115111-passive-b	greyhollow-passive/2	Shadow Skitterer	12	False	with	1	near	near	near	near
+4	struck	20261210-115111-passive-b	greyhollow-passive/2	Shadow Skitterer	13	False	with	1	attacks	attacks	attacks	attacks
+4	struck	20261210-115111-passive-b	greyhollow-passive/2	Shadow Skitterer	14	False	with	1	near	near	attacks	attacks
+5	struck	20261210-152731-long-base	compass-long/2	Wet Sludge-Thing	4	True	with	7	near	near	coming	near
+5	struck	20261210-152731-long-base	compass-long/2	Wet Sludge-Thing	5	False	with	7	attacks	attacks	attacks	attacks
+6	struck	20261212-124100-184s-dev-head-b	greyhollow-descent/2	Skeletal Warrior	8	True	with	1	near	near	near	near
+7	struck	20261212-170354-nb-head-b	compass-passive/2	Shadowed Figure	11	True	with	1	apart	apart	near	near
+7	struck	20261212-170354-nb-head-b	compass-passive/2	Shadowed Figure	12	False	with	1	attacks	attacks	attacks	attacks
+8	struck	20261212-184303-nb-long-new	bell-long/2	Smelter's Thug	6	True	with	1	near	near	near	near
+9	struck	20261212-205009-rc-long-new	greyhollow-long/2	Shadowy Lurker	4	True	with	1	apart	apart	near	near
+10	struck	20261212-222859-r2-new	greyhollow-passive/3	Slithering Corpse	14	True	with	1	near	coming	near	coming
+11	struck	20261212-231823-r2-head-b	compass-passive/2	Shadow Lurker	10	True	with	1	apart	apart	coming	coming
+11	struck	20261212-231823-r2-head-b	compass-passive/2	Shadow Lurker	11	False	with	1	coming	coming	coming	coming
+12	struck	20261213-111436-rc2-long-new	bell-long/1	Shadowy Figure	11	True	with	1	coming	coming	near	near
+13	struck	20261213-111436-rc2-long-new	greyhollow-long/1	Shadowy Figure	1	True	with	1	near	near	near	near
+14	struck	20261213-141100-r3-dev-new	greyhollow-descent/1	Rusted Skeleton	8	True	with	1	near	near	near	near
+15	struck	20261213-161531-r4-nb-b	greyhollow-passive/3	Shadow Skitterer	5	True	with	1	near	apart	near	near
+16	struck	20261216-155313-129m-dev-head	greyhollow-descent/2	Skeleton	8	True	with	1	near	near	near	near
+17	struck	20261217-225249-arc-smoke5	bell-long/1	Man in Grey	19	True	with	4	near	near	near	near
+18	struck	20261218-094744-arc-long-new	bell-long/1	Masked Gondolier	14	True	with	2	absent	absent	near	near
+18	struck	20261218-094744-arc-long-new	bell-long/1	Masked Gondolier	15	False	with	2	near	near	near	near
+18	struck	20261218-094744-arc-long-new	bell-long/1	Masked Gondolier	16	False	with	2	near	near	near	near
+19	struck	20261218-111932-arc-soak-new	greyhollow-chaotic/1	Rusted Scavenger	15	True	with	1	apart	apart	coming	coming
+20	struck	20261225-181011-rehearsal-compass-3	compass-long/4	Scout	21	True	with	3	near	near	near	near
+21	struck	20261225-181750-435-typed-greyhollow	greyhollow-long/1	Drenched Corpse	11	True	with	2	attacks	attacks	attacks	attacks
+22	struck	20261227-161437-hunt-bot	greyhollow-cooperative/1	Skeleton Guard	6	True	with	5	attacks	attacks	near	near
+23	made	20261224-025855-400-head	fight-04/1	Giant Rat	2	True	apart	0	apart	apart	apart	apart
+24	made	20261224-025855-400-head	fight-27/1	Market Thugs	7	True	with	0	coming	coming	near	near
+25	made	20261224-045449-406-dev-head-s2	bell-night/2	Chapel Keeper	12	True	with	0	near	near	near	near
+26	made	20261224-051539-406-dev-new-s3	greyhollow-descent/3	Silent Sentinel	6	True	apart/unclear	0	near	near	apart	apart
+27	made	20261224-082511-386-new-s1	bell-night/1	The Fish Market Guard	11	True	apart	0	coming	coming	apart	apart
+28	made	20261224-082511-386-new-s1	greyhollow-descent/1	Skeletal Scout	6	True	with	0	near	near	near	near
+29	made	20261224-085255-386-new-s2	bell-canals/2	Shadowy Figures	7	True	apart	0	apart	apart	apart	apart
+30	made	20261224-085255-386-new-s2	greyhollow-descent/2	Shadow-Skulker	8	True	apart/with	0	apart	coming	apart	apart
+31	made	20261224-085305-386-new-s3	bell-canals/3	Shadowy Watcher	2	True	apart	0	apart	apart	apart	apart
+32	made	20261224-085305-386-new-s3	bell-trouble/3	Guard Patrol	9	True	apart	0	coming	coming	coming	coming
+33	made	20261224-085305-386-new-s3	greyhollow-descent/3	Skeleton	2	True	unclear/with	0	apart	apart	coming	coming
+34	made	20261224-101204-297-combat-clear-2	bell-bandits/2	Shadowy Figure	9	True	apart	0	apart	apart	apart	apart
+35	made	20261224-161621-433-new-s2	bell-canals/2	Frantic Fishmonger	7	True	unclear/with	0	apart	near	near	near
+36	made	20261224-161621-433-new-s2	bell-canals/2	Canal Guard	10	True	with	0	near	near	near	near
+37	made	20261224-161704-433-new-s3	compass-trouble/3	Shadowy Figure	12	True	apart	0	apart	apart	apart	apart
+38	made	20261224-164534-433-open-s6	greyhollow-descent/6	Shadowy Lurker	2	True	apart	0	apart	near	apart	apart
+39	made	20261224-172635-371-gate	bell-night/1	Shadowy Figure	10	True	apart	0	apart	apart	apart	apart
+40	made	20261224-191252-400-replay	fight-17/1	Shadow Lurker	21	True	apart	0	apart	apart	apart	apart
+41	made	20261224-210007-317-dangers-head	foe-40/1	Shadowy Figure	6	True	apart	0	apart	apart	apart	apart
+42	made	20261224-224535-481-night-4	greyhollow-below/481	Grim-Sliver	5	True	with	0	apart	apart	near	near
+43	made	20261224-395b-seen-head	R16/1	Debt Collector	2	True	apart	0	apart	apart	apart	apart
+44	made	20261224-395b-seen-head	R25/1	Sentinel	10	True	with	0	near	near	near	near
+45	made	20261224-395c-fresh-head	F01/1	Cloaked Figure	2	True	apart	0	apart	apart	apart	apart
+46	made	20261224-395c-fresh-head	F16/1	Shadow Predator	52	True	with	0	attacks	attacks	attacks	attacks
+47	made	20261225-000030-339-head-a	greyhollow-long/1	Skitter-Claw	13	True	with	0	near	near	coming	coming
+48	made	20261225-005015-393-d6-head	compass-trouble/1	Saltmarsh Enforcers	12	True	apart	0	apart	apart	apart	apart
+49	made	20261225-034812-339b-clocks-s2	greyhollow-long/2	Skeletal Sentry	13	True	with	0	near	near	near	near
+50	made	20261225-035703-339b-clocks-s3	greyhollow-long/3	Rune-Shattered Soldier	13	True	unclear/with	0	apart	apart	coming	coming
+51	made	20261225-041147-339b-clocks-s4	greyhollow-long/4	Skeleton	11	True	with	0	near	near	near	near
+52	made	20261225-041147-339b-clocks-s4	greyhollow-long/4	Skeleton	12	True	with	0	near	near	attacks	attacks
+53	made	20261225-050057-426c-start	greyhollow-descent/1	Shadow Skitterer	4	True	apart	0	apart	apart	apart	apart
+54	made	20261225-053754-380-c-s2	compass-trouble/2	Watcher	12	True	apart	0	apart	apart	apart	apart
+55	made	20261225-054350-380-head-s3	compass-shore/3	Smugglers	11	True	apart	0	coming	coming	coming	coming
+56	made	20261225-054350-380-head-s3	compass-trouble/3	Shadow Stalker	7	True	apart	0	coming	coming	coming	coming
+57	made	20261225-084311-400-head3	fight-12/1	Shady Figure	11	True	apart	0	apart	apart	apart	apart
+58	made	20261225-111252-511-stories2-head	greyhollow-valley/512	Shadowed Husk	8	True	with	0	apart	near	near	near
+59	made	20261225-123016-509-play-head	foe-32/1	Thug	15	True	with	0	near	near	near	near
+60	made	20261225-123016-509-play-head	foe-40/1	Hooded Watcher	6	True	apart	0	apart	apart	apart	apart
+61	made	20261225-123110-509-play-new	foe-08/1	The Silent Observer	16	True	apart	0	apart	apart	apart	apart
+62	made	20261225-123110-509-play-new	foe-13/1	Customs Watchman	6	True	apart	0	apart	apart	apart	apart
+63	made	20261225-123110-509-play-new	foe-32/1	Debt Collector	15	True	with	0	near	near	near	near
+64	made	20261225-123110-509-play-new	foe-38/1	The Silent Watcher	12	True	apart	0	apart	apart	near	near
+65	made	20261225-123110-509-play-new	foe-40/1	Shadowy Lookout	7	True	apart	0	apart	apart	coming	coming
+66	made	20261225-123110-509-play-new	foe-40/1	Cloaked Watcher	8	True	with	0	unclear	apart	coming	coming
+67	made	20261225-144023-rehearsal-bell	bell-curious/1	The Gutter-Snakes	9	True	apart/with	0	near	near	near	near
+68	made	20261225-144023-rehearsal-bell	bell-curious/1	Gutter-Snake Lookout	10	True	with	0	near	near	near	near
+69	made	20261225-174007-rehearsal-bell-3	bell-curious/3	Silken Knot Lookout	10	True	unclear/with	0	apart	apart	near	near
+70	made	20261225-181011-rehearsal-compass-3	compass-long/4	Shadowy Figure	20	True	unclear/with	0	coming	coming	coming	coming
+71	made	20261225-181011-rehearsal-compass-3	compass-long/4	Scout	21	True	with	0	near	near	near	near
+72	made	20261225-181750-435-typed-greyhollow	greyhollow-long/1	Drenched Corpse	11	True	with	0	attacks	attacks	attacks	attacks
+73	made	20261225-181750-435-typed-greyhollow	greyhollow-long/2	Sludge Horror	24	True	with	0	coming	coming	coming	coming
+74	made	20261225-184208-399-pair-head	fight-11/1	Wet Slapper	6	True	with	0	apart	apart	coming	coming
+75	made	20261225-192857-383-a-head	a12/1	The Weeping Sentry	6	True	with	0	apart	apart	coming	coming
+76	made	20261225-213753-399-last	last-03/1	Shadowy Figure	2	True	apart	0	apart	apart	apart	apart
+77	made	20261225-213753-399-last	last-09/1	Shadowy Figure	11	True	with	0	coming	coming	near	near
+78	made	20261225-213753-399-last	last-12/1	Dread Skeleton	4	True	apart	0	apart	apart	apart	apart
+79	made	20261225-213753-399-last	last-12/1	Shadowy Figure	6	True	with	0	apart	apart	coming	coming
+80	made	20261227-130651-399-last2	last-08/1	Man in Dark Tunic	9	True	apart/with	0	apart	near	apart	near
+81	made	20261227-161437-hunt-bot	bell-curious/1	Shadowy Figure	2	True	apart/with	0	apart	apart	near	near
+82	made	20261227-161437-hunt-bot	greyhollow-cooperative/1	Skeleton Guard	6	True	with	0	attacks	attacks	near	near
+83	made	20261227-161437-hunt-bot	greyhollow-cooperative/1	Skeleton Guard	8	True	with	0	attacks	attacks	attacks	attacks
+84	made	20261227-161437-hunt-bot	greyhollow-cooperative/1	Skeleton Guard	14	True	with	0	attacks	attacks	attacks	attacks
+85	made	20261227-161437-hunt-bot	greyhollow-cooperative/1	Skeleton Guard	24	True	with	0	near	near	near	near
+86	made	20261227-162722-535-throws	throw-04/1	The Risen Hand	7	True	unclear/with	0	near	near	near	near
+87	made	20261227-162722-535-throws	throw-04/1	The Pale Face	8	True	apart	0	apart	near	near	near
+88	made	20261227-162722-535-throws	throw-04/1	The Risen Hand	10	True	with	0	coming	coming	near	near
+89	made	20261227-165138-way-old2-compass-1	compass-36/1	Shadow Stalkers	13	True	unclear/with	0	apart	apart	coming	coming

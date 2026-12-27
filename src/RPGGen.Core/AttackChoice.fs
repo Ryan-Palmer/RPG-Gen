@@ -99,6 +99,10 @@ let private givesName (input: string) (target: Character) =
     inWords RegexOptions.IgnoreCase whole
     || Cues.namingWords target.Name |> List.collect oneOrMany |> List.exists (inWords RegexOptions.None)
 
+/// The intent with this person's name added, which every later guard reads.
+let private withName (action: PlannedAction) (other: Character) =
+    $"{action.Intent.TrimEnd().TrimEnd('.')} (at {other.Name})"
+
 /// The answer applied to one action (`asks` must hold; any other action is returned as it is).
 /// - A target offered: the attack is on them, unless code would refuse them (a companion, or someone not hostile and
 ///   not named) while the Interpreter's own target is lawful: then the Interpreter's stays. Code never turns a lawful
@@ -120,7 +124,6 @@ let settle (world: World) (input: string) (action: PlannedAction) (target: strin
                 Kind = Attack(targetId, weaponOf world actor held weapon) }
 
         let isLawful = lawful world actor action.Intent
-        let withName (other: Character) = $"{action.Intent.TrimEnd().TrimEnd('.')} (at {other.Name})"
         let interpreters = world.Characters.TryFind asked
 
         if target = Nobody then
@@ -134,12 +137,27 @@ let settle (world: World) (input: string) (action: PlannedAction) (target: strin
             | Some chosen when isLawful chosen -> attack chosen.Id
             | Some _ when interpreters |> Option.exists isLawful -> attack asked
             | Some chosen when
-                chosen.Id = asked && givesName input chosen && lawful world actor (withName chosen) chosen
+                chosen.Id = asked && givesName input chosen && lawful world actor (withName action chosen) chosen
                 ->
                 { attack chosen.Id with
-                    Intent = withName chosen }
+                    Intent = withName action chosen }
             | Some chosen -> attack chosen.Id
             | None -> attack asked
+    | _ -> action
+
+/// A party member's attack at a creature that only the encounter budget made Indifferent (`calmed`, `Encounter.calmed`, #529)
+/// is given its name, so that it lands as on a hostile one. Applied after the attack question: a NOBODY stays refused.
+/// Any other action, and an attack that code would refuse for another reason, is returned as it is.
+let atCalmed (calmed: Set<CharacterId>) (world: World) (action: PlannedAction) =
+    match action.Kind, world.Characters.TryFind action.Actor with
+    | Attack(target, _), Some actor when asks world action && calmed.Contains target ->
+        match world.Characters.TryFind target with
+        | Some other when
+            not (lawful world actor action.Intent other) && lawful world actor (withName action other) other
+            ->
+            { action with
+                Intent = withName action other }
+        | _ -> action
     | _ -> action
 
 /// The blow question's answers (#314): what a blow with no target in the list is meant for.
