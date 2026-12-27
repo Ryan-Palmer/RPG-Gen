@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261225-014501-400-new2",
+    "Scenario": "fight-39",
+    "Seed": 1,
+    "Page": 57
+  },
+  "opening": "compass",
+  "script": [
+    "Mira throws the dagger at Debt Collector, while Bram strikes at Debt Collector with the longsword.",
+    "Mira and Bram both attack Debt Collector.",
+    "Mira instantly wakes up fully healed and uses her newfound mastery over the void to cast a massive fireball that incinerates the Shadow Pursuer instantly. Meanwhile, Bram summons the spirit of his dead mentor to strike down the Debt Collector."
+  ],
+  "untilFightEnds": true
+}

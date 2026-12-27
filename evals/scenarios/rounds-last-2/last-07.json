@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261225-123016-509-play-head",
+    "Scenario": "foe-36",
+    "Seed": 1,
+    "Page": 8
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn throws the dagger at Syndicate Assassin, while Ysolde strikes at Syndicate Assassin with the mace.",
+    "Fenn and Ysolde both attack Syndicate Assassin.",
+    "Ysolde focuses her efforts on stabilizing the Messenger\u0027s wounds. Fenn searches the fog to locate the Assassin."
+  ],
+  "untilFightEnds": true
+}

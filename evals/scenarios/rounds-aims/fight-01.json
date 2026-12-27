@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 13,
+    "Run": "20261222-154046-286-b-new",
+    "Scenario": "foe-23",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Bram lunges at the Drowned Horror with his longsword to draw its attention, while Mira attempts to circle around for a sneak attack.",
+    "Mira attempts to strike at the creature's joints while Bram prepares a heavy shield bash to knock it off balance."
+  ],
+  "untilFightEnds": true
+}

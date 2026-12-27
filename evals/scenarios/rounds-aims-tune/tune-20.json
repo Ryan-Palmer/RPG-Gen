@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 5,
+    "Run": "20261216-155313-129m-dev-head",
+    "Scenario": "compass-woods",
+    "Seed": 2
+  },
+  "opening": "compass",
+  "script": [
+    "We approach whatever she spotted, carefully.",
+    "If anyone is there, Bram greets them openly and asks their business."
+  ],
+  "untilFightEnds": true
+}

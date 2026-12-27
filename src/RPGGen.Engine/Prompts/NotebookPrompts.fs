@@ -265,6 +265,34 @@ let askedForNote (asked: Truths.Asked option) =
 
         $"\n\nTHE PARTY ASKS FOR THIS NOW: {asked.Truth}\nThe party has earned it, so {people}, whomever the words are put to, tells it on this page: all of it, plainly, in their own words, in Says and in the Beat. Nothing above holds it back. Whatever else they hide, they still keep to themselves."
 
+/// Do the words try once more for what a lost roll did not get out of somebody earlier today (#444)?
+let sameAskRule =
+    "You help run a D&D 5e storybook game. Earlier today the player tried to get something out of a person, and did not get it. Say whether the player's new words try to get that same thing out of the same person. The same question in other words, a kinder or a harder way, an offer, a threat, a trick or a guess at the answer is the same thing. A question about something else is not, nor is a trade, a price, a favour, a warning, an apology, thanks or a goodbye."
+
+let sameAskQuestion
+    (name: string)
+    (before: string)
+    (asked: string)
+    (page: string)
+    (input: string)
+    (order: string list)
+    =
+    let line (page: string) = page.ReplaceLineEndings " "
+
+    $"The page before the first try: {line before}\nThe player wrote then: {asked}\n{name} did not tell.\n\nThe last page: {line page}\nThe player writes now: {input}\n"
+    + yesNo
+        $"Do the new words try to get the same thing out of {name}?"
+        $"what {name} would not tell then is what these words are after now"
+        $"these words are after something else, or are not put to {name}"
+        order
+
+/// The end of the Resolver's request when the words go for what somebody has closed for today (#444, `TruthStep.Closed`).
+let closedNote (person: Character option) =
+    match person with
+    | None -> ""
+    | Some person ->
+        $"\n\nASKED AGAIN TODAY: {person.Name} [{Id.character person.Id}]. The party pressed them for this earlier today and did not get it, and their mind is made up for today, whoever asks. They do not tell it, not a part and not a hint. Says makes plain, in their own words, that they will not speak of it any more today, so that the player sees that asking on is no use now and that another day may be different. The Beat tells the same. No word of rules, dice, rolls or tries."
+
 /// Did the page tell a truth that waited (#507)? Asked behind the page.
 let toldRule =
     "You help run a D&D 5e storybook game. The player knows only what the pages say. A page tells a hidden truth when a reader who did not know it now does: somebody says it, or the telling states it, in any words. A hint, a sign or a part of it does not tell it."

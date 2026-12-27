@@ -1,0 +1,13 @@
+{
+  "from": {
+    "Run": "20261212-213308-rc-dev-new",
+    "Scenario": "greyhollow-descent",
+    "Seed": 2,
+    "Page": 8
+  },
+  "opening": "greyhollow",
+  "script": [
+    "We deal with whatever we meet, carefully."
+  ],
+  "untilFightEnds": true
+}

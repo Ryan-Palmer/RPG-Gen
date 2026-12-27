@@ -180,6 +180,16 @@ FOOTING, BESIDE, HAND or OTHER, out of what the state allows (`WonTries.offered`
 eval fights and 10 made up. `blind.json`: 60 by a fresh writer (`spikes/won-tries-400/writer.md`), run once with the wording
 frozen; whoever words the question does not read it (spent 25 Dec). `RPGGen.Eval won-tries [--set blind] --repeats 3 --label <name>`.
 
+What a foe wants as a fight begins (#399, `docs/design/foe-aims.md` sections 12 to 18; `foes-2` and the fights of `rounds-aims`, `rounds-talk-1`, `rounds-talk-2`, `rounds-last` and `rounds-last-2` are spent): `RPGGen.Eval aims [--set robbers|foes-2] [--check]
+--label <name>`. Code gives most aims; only robbers are asked about. `evals/aims/*.json` say only where each fight is, so the runs
+must be there: `tune` (20) and `robbers` (8) for the wording, `foes-2` (30, once, with the wording frozen), `foes` (30, spent). The
+run's `sheet.txt` goes to two readers (`spikes/foe-aims-399/reader.md`, task 5); `labels.fsx` writes the sheets of task 4 and scores
+a rule of code against its marks.
+
+Words to the DM that would write on the sheets (`docs/design/sheet-talk.md`, #525): is a line stopped with the DM's reply, or
+played? `evals/sheets/tune.json`: 90 lines, `blind.json`: 100 by a fresh writer, run once.
+`RPGGen.Eval sheets [--set blind] [--check] --repeats 3 --label <name>`.
+
 ### 1b2a. Set-piece sets (#254; written 21 Dec, before any question was worded)
 
 `evals/setpieces/dev.json` (the two knights, 60 items, for tuning) and `blind.json` (the choir, 64 items by an

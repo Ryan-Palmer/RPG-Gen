@@ -357,6 +357,28 @@ let askEdges
             @ markers "edgeused" clear.Length
     }
 
+/// What one kind of foe wants (#399): its aim (`Aims.chosen`), each order's list with its odds, and the calls. No question for
+/// a kind with one aim only. The question holds who the foe is, so its span is the DM's.
+let askAim (engine: Engine) (world: World) (foes: Character list) (wants: string option) (page: string) ct =
+    task {
+        match Aims.mayWant foes.Head with
+        | [ only ] -> return only, [], []
+        | aims ->
+            let words = Creatures.letters aims.Length
+
+            let! answers =
+                [ aims; List.rev aims ]
+                |> inOrder (fun order ->
+                    task {
+                        let wording = AimPrompts.question world foes wants page order
+                        let! odds, call = askSecretOdds engine "aimcheck" AimPrompts.rule wording words ct
+                        return (order, odds), call
+                    })
+
+            let orders = answers |> List.map fst
+            return Aims.chosen orders, orders, answers |> List.map snd
+    }
+
 /// What a hero has from this won act (#400): the odds in each option order asked, the gain if it is clear in both, and the
 /// calls. `who`, `what`: the names.
 let askGain (engine: Engine) (intent: string) (actor: string) (rolled: string) who what (gains: WonTries.Gain list) ct =

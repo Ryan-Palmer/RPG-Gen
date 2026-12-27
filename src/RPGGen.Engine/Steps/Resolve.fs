@@ -35,14 +35,22 @@ let private resolve
             let! result, raw, call = Llm.runJson<Resolution> engine.Resolver "Resolution" schema prompt ct
             return result |> Result.map (fun resolution -> resolution, RoundTurns.Gaps.None), raw, call
         | Some round ->
-            let schema = Schema.roundResolution world round
+            let schema = Schema.roundResolution world (repliers |> List.tryHead |> Option.map _.Id) round
             let! result, raw, call = Llm.runJson<RoundResolution> engine.Resolver "Resolution" schema prompt ct
 
             let joined (answer: RoundResolution) =
                 let beat, gaps = RoundTurns.beat (Slice.name world) (Prompts.plainTurn world round) round answer.Turns
 
+                let reply =
+                    answer.Reply |> Option.map (Replies.shortened AimPrompts.mostWords AimPrompts.longestSentence)
+
+                // Cut to nothing, its own words are kept in the calls.
+                match reply with
+                | Some { Says = "" } -> Nets.replyDropped "TooLong" answer.Reply
+                | _ -> ()
+
                 { Beat = beat
-                  Reply = None
+                  Reply = reply
                   Time = Moments 6
                   Ops = answer.Ops
                   Illustration = answer.Illustration
@@ -67,8 +75,8 @@ type Attempt =
         /// Code changed a sum the reply (#379) may speak of: a quest's reward brought down (#312), or a price put right
         /// or a sale brought down (#329) while the reply names one; or a shop did not take a thing sold (#328).
         SumChanged: bool
-        /// The ops that take a hero's thing nobody spoke of (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`), left out before the rules see them. No repair is
-        /// asked for them; on the page they stand with the rejected ops, so the DM screen says which and why.
+        /// The ops that take a hero's thing nobody spoke of (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`), or a hero's weapon in a
+        /// fight (`LetGo.dropWeapons`), left out before the rules see them. No repair is asked for them; on the page they stand with the rejected ops, so the DM screen says which and why.
         Untold: Rejection list
     }
 
@@ -90,11 +98,13 @@ let private under (name: string) (ops: Op list) = ops |> List.map (fun op -> nam
 /// When a finished quest's reward was brought down (#312, PageLimit.lowered), the beat is followed by the sum that was paid,
 /// and code writes the summary, so no later page reads the larger one.
 /// `before`: the world before the page's mechanics; `pages`: the story before the page (an agreed price, #324).
+/// `actions`: the page's; on a round page every order played, where `mechanics.Played` is empty.
 let attempt
     (context: Decide.Context)
     (before: World)
     (mechanics: Mechanics.Outcome)
     (pages: Page list)
+    (actions: PlannedAction list)
     (input: string)
     (raw: Resolution)
     =
@@ -103,7 +113,17 @@ let attempt
     let plan = raw.Beat :: Replies.named world raw @ intents
     let told, taken = LetGo.dropUntold world input plan raw.Ops
     let told, handedOver = BetweenHeroes.dropUntold world input plan told
-    let untold = taken @ handedOver
+
+    let told, held =
+        // A party that gives up may lose its arms.
+        let isGivenUp = mechanics.Events |> List.contains (FightEnded FightEnd.Surrendered)
+
+        if context.RoundPage && not isGivenUp then
+            LetGo.dropWeapons world actions [ raw.Beat ] told
+        else
+            told, []
+
+    let untold = taken @ handedOver @ held
     let unstarted, startsDropped = SideQuests.dropStarts world told
     let afterFall, fallDropped = Mechanics.fallDamage unstarted
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
@@ -323,7 +343,17 @@ let private requestFor
     + AskedPrompts.resolverNote mechanics.World answer
     + CompanionPrompts.joinNote mechanics.World joining
     + NightPrompts.resolverNote mechanics.World mechanics.Events
-    + Prompts.replyNote won (repliers |> List.map (fun person -> person, AskPerson.aim mechanics.World person.Id))
+    + (if fight.IsSome then
+           ""
+       else
+           Prompts.replyNote won (repliers |> List.map (fun person -> person, AskPerson.aim mechanics.World person.Id)))
+
+/// What a round's request says of the foe who speaks (#399).
+let private speaksNote (before: World) (mechanics: Mechanics.Outcome) (play: RoundPlay) =
+    match play.Speaks with
+    | Some(foe, aim) ->
+        AimPrompts.lineNote before mechanics.World.Characters[foe] aim (Aims.quits play.Fight mechanics.Events foe)
+    | None -> ""
 
 /// What the rules need to judge an answer.
 let private contextFor
@@ -689,7 +719,7 @@ let private repairStage
             match second with
             | Ok judged ->
                 let tryOut =
-                    applied (attempt judged.Context before mechanics pages input) repairHanded >> withSum judged
+                    applied (attempt judged.Context before mechanics pages actions input) repairHanded >> withSum judged
 
                 let repair = tryOut judged.Answer
                 if isStopped then repair else better first repair
@@ -710,15 +740,17 @@ let private repairStage
 /// note and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropResolverProne, #117)
 /// before the side questions; None on every other page, where nothing differs. `answer`: what the person asked said
 /// (#263), a fact for the request's end and for the rules. `gift`: whose gift the player's words told (#261), for the rules. `joining`: what came of an ask to join the party (#224), the
-/// same way. `truth`: the earned truth the words ask for (#507), and who tells it. `dealing`: the party wants something of a
-/// person here (#449), who may hand them a thing. `telling`: the job that somebody here tells the party of (#334); at a job's
-/// place whoever stands in the way goes first. `press`: what the map's button for a place near by comes to (#435).
+/// same way. `truth`: the earned truth the words ask for (#507), and who tells it. `closed`: who will not tell what the
+/// words go for until tomorrow (#444). `dealing`: the party wants something of a person here (#449), who may hand them a
+/// thing. `telling`: the job that somebody here tells the party of (#334); at a job's place whoever stands in the way goes
+/// first. `press`: what the map's button for a place near by comes to (#435).
 let resolveWith
     (round: RoundPlay option)
     (answer: Asked.Answer option)
     (gift: CharacterId option)
     (joining: Recruit.Answer option)
     (truth: Truths.Asked option)
+    (closed: Character option)
     (dealing: bool)
     (telling: JobOffer.Offer option)
     (press: PartyMove.Press option)
@@ -785,6 +817,9 @@ let resolveWith
         let isLast = standing |> Option.exists _.IsLast
         let press = if isLast then None else press
 
+        // On a round page, the foe who says a line (#399).
+        let foe = round |> Option.bind _.Speaks |> Option.map (fun (foe, _) -> mechanics.World.Characters[foe])
+
         let standsNote =
             match standing with
             | Some { IsLast = true } -> NotebookPrompts.standsLastNote
@@ -798,30 +833,34 @@ let resolveWith
 
         // Nobody answers in place of the one who was asked (#491): code says who may, where it can.
         let! repliers, _, spokenCalls =
-            let ask perhaps people =
-                SideQuestions.spokenTo perhaps (askOdds engine "spokencheck") mechanics.World pages said people ct
+            if round.IsSome then
+                Threading.Tasks.Task.FromResult(Option.toList foe, [], [])
+            else
 
-            let addressed =
-                match speaker, truth, telling with
-                | Some person, _, _ -> Addressed.Only [ person ]
-                | None, Some asked, _ -> Addressed.Only asked.People
-                // Seen before or not: the page brings them forward.
-                | None, None, Some offer -> Addressed.Only [ offer.Asker ]
-                | None, None, None -> Addressed.onPage players company answer joining said
+                let ask perhaps people =
+                    SideQuestions.spokenTo perhaps (askOdds engine "spokencheck") mechanics.World pages said people ct
 
-            match addressed with
-            | Addressed.Only people ->
-                // Counted, so that play shows how often code leaves nobody to answer.
-                let silenced = people.IsEmpty && not company.IsEmpty
+                let addressed =
+                    match speaker, truth, telling with
+                    | Some person, _, _ -> Addressed.Only [ person ]
+                    | None, Some asked, _ -> Addressed.Only asked.People
+                    // Seen before or not: the page brings them forward.
+                    | None, None, Some offer -> Addressed.Only [ offer.Asker ]
+                    | None, None, None -> Addressed.onPage players company answer joining said
 
-                Threading.Tasks.Task.FromResult(
-                    (people,
-                     [],
-                     [ if silenced then
-                           marker "answernobody" ])
-                )
-            | Addressed.Perhaps people -> ask true people
-            | Addressed.AnyoneHere -> ask false company
+                match addressed with
+                | Addressed.Only people ->
+                    // Counted, so that play shows how often code leaves nobody to answer.
+                    let silenced = people.IsEmpty && not company.IsEmpty
+
+                    Threading.Tasks.Task.FromResult(
+                        (people,
+                         [],
+                         [ if silenced then
+                               marker "answernobody" ])
+                    )
+                | Addressed.Perhaps people -> ask true people
+                | Addressed.AnyoneHere -> ask false company
 
         // The party gives or shows what a job asked for, so the job is done as soon as its asker is there (#334).
         let handing =
@@ -838,14 +877,14 @@ let resolveWith
                 JobWords.refusing engine mechanics.World (lastBeat pages) said ct
 
         // A job that is over is paid once: whoever asked for it says no to more (`JobClosed`).
-        let closed = JobClosed.settledWith mechanics.World company
+        let jobsOver = JobClosed.settledWith mechanics.World company
 
         let answer =
             match answer with
             | Some({ Ask = { Person = who
                              Favour = Asked.Favour.Reward }
                      Yes = true } as answer) when
-                closed |> List.exists (fun job -> job.Asker = who && not job.Pay.IsFree)
+                jobsOver |> List.exists (fun job -> job.Asker = who && not job.Pay.IsFree)
                 || refusing |> List.exists (fun job -> job.Asker.Id = who)
                 ->
                 Some { answer with Yes = false }
@@ -857,17 +896,25 @@ let resolveWith
         // Whom the dice won over tells what they hide (#444).
         let won = if fight.IsSome then [] else Truths.wonOver before pages repliers actions mechanics.Rolls
 
+        // Whoever answers for today's refusal is one who may answer.
+        let closedNote (mayAnswer: Character list) =
+            closed
+            |> Option.filter (fun person -> mayAnswer |> List.exists (fun other -> other.Id = person.Id))
+            |> NotebookPrompts.closedNote
+
         let request = requestWith won
 
         let prompt =
             request
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
             + NotebookPrompts.askedForNote truth
+            + (round |> Option.map (speaksNote before mechanics) |> Option.defaultValue "")
+            + closedNote repliers
             + Prompts.goingNote mechanics.World press
             + (telling |> Option.map WorkPrompts.tellingNote |> Option.defaultValue "")
             + (handing |> List.map WorkPrompts.handingNote |> String.concat "")
             + (refusing |> List.map (fun job -> WorkPrompts.refusingNote job.Asker job.Goal) |> String.concat "")
-            + (closed
+            + (jobsOver
                |> List.choose (fun job ->
                    person job.Asker |> Option.map (fun asker -> WorkPrompts.closedNote asker job))
                |> String.concat "")
@@ -930,7 +977,8 @@ let resolveWith
         let slipDropped = under "slipdropped" slipDropped
         // A dropped op does not call for a repair.
         let first =
-            applied (attempt judged.Context before mechanics pages input) handed firstRaw |> withSum judged
+            applied (attempt judged.Context before mechanics pages actions input) handed firstRaw
+            |> withSum judged
 
         tagFirst span first slipDropped
 
@@ -958,6 +1006,7 @@ let resolveWith
             | Some person when not stoodAtFirst ->
                 requestWith (won |> List.filter (fun other -> other.Id = person.Id))
                 + NotebookPrompts.askedForNote (truth |> Option.bind (Truths.whoStillTells [ person ]))
+                + closedNote [ person ]
                 + standsNote person
             | _ -> prompt
 
@@ -1061,6 +1110,7 @@ let aftermath
 /// worlds with forced dice.
 let resolveStep engine before mechanics pages input actions rng emit ct =
     resolveWith
+        None
         None
         None
         None

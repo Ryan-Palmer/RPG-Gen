@@ -1,0 +1,17 @@
+{
+  "from": {
+    "Page": 11,
+    "Run": "20261222-173725-286-b-new-s2",
+    "Scenario": "foe-27",
+    "Seed": 2
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn draws his dagger and prepares to defend Ysolde, while Ysolde scrambles to her feet to find a weapon or an opening to escape.",
+    "Fenn tries to deflect the thug's attention or strike him to protect Ysolde, while Ysolde attempts to recover her footing and push back against her attacker.",
+    "Fenn draws his weapon to intercept the next blow while Ysolde scrambles to her feet to strike back at the thug looming over her.",
+    "Fenn tries to parry the scimitar away to create space for Ysolde, while Ysolde attempts to recover her footing and strike with her mace.",
+    "Fenn circles around to strike the thug's flank while Ysolde tries to push off the ground and swing her mace at the nearest attacker's legs."
+  ],
+  "untilFightEnds": true
+}

@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261217-225249-arc-smoke5",
+    "Scenario": "compass-long",
+    "Seed": 1,
+    "Page": 14
+  },
+  "opening": "compass",
+  "script": [
+    "Mira hurls the dagger at Hooded Figure, while Bram strikes at Hooded Figure with the longsword.",
+    "Mira and Bram both attack Hooded Figure.",
+    "Bram ignores the parried blow and attempts to shove the thug aside to reach Mira, while the hooded figure prepares to strike again."
+  ],
+  "untilFightEnds": true
+}

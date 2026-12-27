@@ -128,6 +128,7 @@
     <Compile Include="CompanionCheck.fs" />
     <Compile Include="Pay.fs" />
     <Compile Include="Commands.fs" />
+    <Compile Include="SheetTalk.fs" />
     <Compile Include="Ask.fs" />
     <Compile Include="MusicMoods.fs" />
     <Compile Include="Brief.fs" />
@@ -141,6 +142,7 @@
     <Compile Include="Combat/Leaving.fs" />
     <Compile Include="Combat/Edges.fs" />
     <Compile Include="Combat/WonTries.fs" />
+    <Compile Include="Combat/Aims.fs" />
     <Compile Include="Combat/FoeAi.fs" />
     <Compile Include="Combat/Round.fs" />
     <Compile Include="Combat.fs" />

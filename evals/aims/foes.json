@@ -1,0 +1,212 @@
+[
+  {
+    "Run": "20261225-112135-400-check4",
+    "Scenario": "b-two-11",
+    "Seed": 1,
+    "Page": 16,
+    "Kind": "commoner"
+  },
+  {
+    "Run": "20261225-112135-400-check4",
+    "Scenario": "a-four-4",
+    "Seed": 1,
+    "Page": 0,
+    "Kind": "cultist"
+  },
+  {
+    "Run": "20261225-112135-400-check4",
+    "Scenario": "b-two-03",
+    "Seed": 1,
+    "Page": 2,
+    "Kind": "ghoul"
+  },
+  {
+    "Run": "20261225-100836-400-harm-s2",
+    "Scenario": "fight-01",
+    "Seed": 2,
+    "Page": 27,
+    "Kind": "ogre"
+  },
+  {
+    "Run": "20261225-100836-400-harm-s2",
+    "Scenario": "fight-03",
+    "Seed": 2,
+    "Page": 3,
+    "Kind": "scout"
+  },
+  {
+    "Run": "20261225-041147-339b-clocks-s4",
+    "Scenario": "compass-long",
+    "Seed": 4,
+    "Page": 14,
+    "Kind": "shadow"
+  },
+  {
+    "Run": "20261225-112135-400-check4",
+    "Scenario": "a-four-3",
+    "Seed": 1,
+    "Page": 0,
+    "Kind": "bandit"
+  },
+  {
+    "Run": "20261225-014501-400-new2",
+    "Scenario": "fight-13",
+    "Seed": 1,
+    "Page": 57,
+    "Kind": "bandit-captain"
+  },
+  {
+    "Run": "20261225-075710-492-gate-head",
+    "Scenario": "guard-10",
+    "Seed": 1,
+    "Page": 16,
+    "Kind": "commoner"
+  },
+  {
+    "Run": "20261225-040813-339b-head-s4",
+    "Scenario": "greyhollow-long",
+    "Seed": 4,
+    "Page": 6,
+    "Kind": "goblin-warrior"
+  },
+  {
+    "Run": "20261225-112135-400-check4",
+    "Scenario": "b-two-10",
+    "Seed": 1,
+    "Page": 12,
+    "Kind": "guard"
+  },
+  {
+    "Run": "20261224-395c-fresh-new",
+    "Scenario": "F03",
+    "Seed": 1,
+    "Page": 27,
+    "Kind": "ogre"
+  },
+  {
+    "Run": "20261225-100836-400-harm-s2",
+    "Scenario": "fight-14",
+    "Seed": 2,
+    "Page": 6,
+    "Kind": "zombie"
+  },
+  {
+    "Run": "20261225-112135-400-check4",
+    "Scenario": "a-four-4",
+    "Seed": 1,
+    "Page": 0,
+    "Kind": "bandit"
+  },
+  {
+    "Run": "20261225-014501-400-new2",
+    "Scenario": "fight-39",
+    "Seed": 1,
+    "Page": 57,
+    "Kind": "bandit-captain"
+  },
+  {
+    "Run": "20261225-014501-400-new2",
+    "Scenario": "fight-14",
+    "Seed": 1,
+    "Page": 6,
+    "Kind": "goblin-warrior"
+  },
+  {
+    "Run": "20261225-112135-400-check4",
+    "Scenario": "b-two-11",
+    "Seed": 1,
+    "Page": 50,
+    "Kind": "guard"
+  },
+  {
+    "Run": "20261224-395b-seen-new",
+    "Scenario": "R17",
+    "Seed": 1,
+    "Page": 10,
+    "Kind": "ogre"
+  },
+  {
+    "Run": "20261225-100836-400-harm-s2",
+    "Scenario": "fight-17",
+    "Seed": 2,
+    "Page": 10,
+    "Kind": "zombie"
+  },
+  {
+    "Run": "20261225-112135-400-check4",
+    "Scenario": "b-two-01",
+    "Seed": 1,
+    "Page": 8,
+    "Kind": "bandit"
+  },
+  {
+    "Run": "20261224-395b-seen-new",
+    "Scenario": "R22",
+    "Seed": 1,
+    "Page": 57,
+    "Kind": "bandit-captain"
+  },
+  {
+    "Run": "20261225-001921-393-play-combat-head",
+    "Scenario": "greyhollow-goblins",
+    "Seed": 1,
+    "Page": 0,
+    "Kind": "goblin-warrior"
+  },
+  {
+    "Run": "20261225-112135-400-check4",
+    "Scenario": "b-two-13",
+    "Seed": 1,
+    "Page": 16,
+    "Kind": "guard"
+  },
+  {
+    "Run": "20261222-092249-288-head2",
+    "Scenario": "greyhollow-long",
+    "Seed": 1,
+    "Page": 13,
+    "Kind": "ogre"
+  },
+  {
+    "Run": "20261225-052211-380-head-s2",
+    "Scenario": "greyhollow-descent",
+    "Seed": 2,
+    "Page": 11,
+    "Kind": "zombie"
+  },
+  {
+    "Run": "20261225-112135-400-check4",
+    "Scenario": "b-two-04",
+    "Seed": 1,
+    "Page": 15,
+    "Kind": "bandit"
+  },
+  {
+    "Run": "20261224-191252-400-replay",
+    "Scenario": "fight-24",
+    "Seed": 1,
+    "Page": 57,
+    "Kind": "bandit-captain"
+  },
+  {
+    "Run": "20261225-112135-400-check4",
+    "Scenario": "b-two-16",
+    "Seed": 1,
+    "Page": 7,
+    "Kind": "guard"
+  },
+  {
+    "Run": "20261218-161907-arc-fix-smoke",
+    "Scenario": "compass-long",
+    "Seed": 1,
+    "Page": 10,
+    "Kind": "ogre"
+  },
+  {
+    "Run": "20261225-014501-400-new2",
+    "Scenario": "fight-42",
+    "Seed": 1,
+    "Page": 6,
+    "Kind": "scout"
+  }
+]

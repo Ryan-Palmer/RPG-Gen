@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 8,
+    "Run": "20261222-154754-286-b-head",
+    "Scenario": "foe-09",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde steps forward to intercept the hand with her warhammer while Pip retreats toward the fissure in the floor to find a way out.",
+    "Hilde stands her ground to guard the path, while Pip searches the area around the crack for any hidden passage or mechanism."
+  ],
+  "untilFightEnds": true
+}

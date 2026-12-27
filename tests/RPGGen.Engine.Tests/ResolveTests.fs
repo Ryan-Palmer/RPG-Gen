@@ -78,17 +78,19 @@ let private answer ops = { resolution with Ops = ops }
 /// The refused ops that would have changed nothing (#325).
 let private idleOf (attempt: Resolve.Attempt) = Nets.droppedAs "idledropped" attempt.Dropped
 
-/// `Resolve.attempt` on a page whose mechanics rolled nothing: `world` before and after them.
-let attempt context (world: World) (rested: bool) raw =
+/// `Resolve.attempt` on a page whose mechanics rolled nothing: `world` before and after them. `actions`: the page's.
+let private attemptWith events actions context (world: World) (rested: bool) raw =
     let mechanics: Mechanics.Outcome =
         { World = world
           Rolls = []
-          Events = []
+          Events = events
           Attacked = Set.empty
           Rested = rested
           Played = [] }
 
-    Resolve.attempt context world mechanics [] "" raw
+    Resolve.attempt context world mechanics [] actions "" raw
+
+let attempt context world rested raw = attemptWith [] [] context world rested raw
 
 /// The compass opening with Old Tam (friendly) on the beach, and his promise of 20 gold when `promised`.
 let withTam (promised: bool) =
@@ -252,6 +254,51 @@ let tests =
               Expect.equal first.Resolution.Ops [ SetFact("tide", "out") ] "not requested"
               Expect.equal first.Dropped [ "ruledropped", job ] "dropped by code"
               Expect.isFalse (first.Events |> List.exists _.IsQuestStarted) "no quest"
+          }
+
+          test
+              "in a round a hero who strikes with a sword keeps it; off a round page the page's words are enough (#399)" {
+              let tams = withTam false
+
+              let sword =
+                  tams.Items.Values
+                  |> Seq.find (fun item -> item.Name = "Shortsword" && item.Holder = HeldBy(CharacterId "mira"))
+
+              let take = TransferItem(sword.Id, Destination "old-tam")
+
+              let struck =
+                  { answer [ take ] with
+                      Beat = "Mira's shortsword finds its mark." }
+
+              let round events intent =
+                  let order: PlannedAction =
+                      { Actor = CharacterId "mira"
+                        Intent = intent
+                        Kind = Attack(CharacterId "old-tam", Some sword.Id) }
+
+                  attemptWith events [ order ] { context () with RoundPage = true } tams false struck
+
+              let thrown = round [] "Mira hurls her shortsword at Old Tam."
+              Expect.equal thrown.World.Items[sword.Id].Holder (HeldBy(CharacterId "old-tam")) "she threw it"
+              let yielded = round [ FightEnded FightEnd.Surrendered ] "Mira strikes at Old Tam."
+              Expect.isEmpty yielded.Untold "a party that gives up may lose its arms"
+              let round = round [] "Mira strikes at Old Tam with her shortsword."
+              Expect.equal round.World.Items[sword.Id].Holder sword.Holder "hers"
+              Expect.equal round.Dropped [ "untolddropped", take ] "counted"
+              Expect.equal (round.Untold |> List.map _.Op) [ take ] "and shown to the DM"
+
+              let slips =
+                  { struck with
+                      Beat = "Mira falls. Her shortsword slips from her fingers." }
+
+              let order: PlannedAction =
+                  { Actor = CharacterId "mira"
+                    Intent = "Mira strikes at Old Tam with her shortsword."
+                    Kind = Attack(CharacterId "old-tam", Some sword.Id) }
+
+              let fallen = attemptWith [] [ order ] { context () with RoundPage = true } tams false slips
+              Expect.isEmpty fallen.Untold "the round itself tells that it slipped"
+              Expect.isEmpty (attempt (context ()) tams false struck).Untold "judged by the words alone"
           }
 
           test "a MoveParty to where the party is is dropped: neither requested nor rejected, counted as shapedropped" {

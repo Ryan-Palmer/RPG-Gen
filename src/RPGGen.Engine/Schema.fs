@@ -395,12 +395,15 @@ let exactTopList (field: string) (count: int) (schemaJson: string) =
                 root.ToJsonString()
 
 /// The Resolver's schema on a round page (#210): the world's ids, the turns told as the turn enum, one line each.
-let roundResolution (world: World) (round: RoundTurns.Round) =
+/// `speaker`: the foe who says a line (#399); with none the schema has no `Reply`.
+let roundResolution (world: World) (speaker: CharacterId option) (round: RoundTurns.Round) =
     let turns = RoundTurns.ids round |> List.map Id.turn
 
     forType<RoundResolution>
         { Ids.ofWorld world with
             Turns = turns
+            Repliers = speaker |> Option.map Id.character |> Option.toList
+            MustReply = true
             Healers = [] }
     |> exactTopList "Turns" turns.Length
 

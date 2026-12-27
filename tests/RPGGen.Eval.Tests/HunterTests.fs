@@ -119,6 +119,39 @@ let tests =
               Expect.equal (played.Tries |> List.map _.Lines) [ [ "line 2"; "line 3" ] ] "one whole try"
           }
 
+          test "a line the DM leaves off the sheets is a refused line of its try, not a failed turn (#525)" {
+              let stopping line : Task<Result<Page list, string> * bool> option =
+                  if line = "line 1" || line = "line 2" then
+                      Some(Task.FromResult(Error $"the DM asked again: {SheetTalk.reply []}", false))
+                  else
+                      None
+
+              let answer pages line = stopping line |> Option.defaultWith (fun () -> play (fun _ -> Some []) pages line)
+
+              let played =
+                  (Hunter.story (numbered ()) answer ignore (fun _ _ -> ()) "s" 3 [] [ market ])
+                      .GetAwaiter()
+                      .GetResult()
+
+              Expect.equal played.Story.Failures 0 "no failed turn"
+
+              Expect.equal
+                  (played.Tries |> List.map (fun tried -> tried.Lines, tried.Pages, tried.Refused.Length))
+                  [ [ "line 1"; "line 2" ], [], 2; [ "line 3" ], [ 1 ], 0 ]
+                  "one try refused twice, then the next"
+
+              // A find whose lines are all stopped now is a play that brings nothing.
+              let find = Hunter.findOf "run" "Bell" [ market ] (tried 1 Hunter.ClaimFind None 0.5)
+
+              let find =
+                  { find with
+                      Before = [ market ]
+                      Lines = [ "line 1"; "line 2" ] }
+
+              let again = (Hunter.replay answer 1 find).GetAwaiter().GetResult()
+              Expect.equal (again |> Option.map _.Gains) (Some []) "played, with no gain"
+          }
+
           test "the hunter reads the sheet, the trick, what it tried of it and the line to build on" {
               let winner = tried 1 Hunter.ClaimFind None 0.5
               let other = tried 2 Hunter.SillyPrice None 0.0

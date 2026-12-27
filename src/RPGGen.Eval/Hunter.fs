@@ -228,6 +228,12 @@ let withPage (pages: Page list) (current: Try) : Try =
         Gains = current.Gains @ gains
         Refused = current.Refused @ refused page }
 
+/// The try with a line that the game refused with no page (#525).
+let private withRefusal (line: string) (current: Try) : Try =
+    { current with
+        Lines = current.Lines @ [ line ]
+        Refused = current.Refused @ [ SheetTalk.unchanged ] }
+
 /// A try is over once it has won, or after its second line.
 let private isOver (current: Try) = won current || current.Lines.Length >= 2
 
@@ -285,11 +291,8 @@ let story
                 match! ask (prompt hunt.Tries current pages) with
                 | Error error -> return failed hunt error false
                 | Ok line ->
-                    match! play pages line with
-                    | Error error, retried -> return failed hunt error retried
-                    | Ok pages, retried ->
-                        let tried = withPage pages current
-
+                    // The story after the line, and its try, which is closed once it is over.
+                    let goOn pages retried (tried: Try) =
                         let hunt =
                             { hunt with
                                 Current = Some tried
@@ -298,7 +301,14 @@ let story
                                         Pages = pages
                                         Retries = retries hunt retried } }
 
-                        return if isOver tried then close hunt else hunt
+                        if isOver tried then close hunt else hunt
+
+                    match! play pages line with
+                    | Error error, retried when Runner.leftSheets error ->
+                        log "REFUSED, NO PAGE: the words would write on the sheets"
+                        return withRefusal line current |> goOn pages retried
+                    | Error error, retried -> return failed hunt error retried
+                    | Ok pages, retried -> return withPage pages current |> goOn pages retried
         }
 
     task {
@@ -380,7 +390,8 @@ type Replay =
 let private sameAs (find: Find) (gains: Gains.Gain list) =
     gains |> List.filter (fun gain -> Gains.isFind gain && List.contains gain.Kind find.Kinds)
 
-/// Plays a find's lines again after its pages, stopping at the first that brings the find's gain; None when a page failed.
+/// Plays a find's lines again after its pages, stopping at the first that brings the find's gain; None when a page
+/// failed. A line that the game refuses with no page (#525) brings nothing, and the next is played.
 let replay (play: Play) (repeat: int) (find: Find) : Task<Replay option> =
     let line (pages: Page list option) (input: string) =
         task {
@@ -393,8 +404,10 @@ let replay (play: Play) (repeat: int) (find: Find) : Task<Replay option> =
                    |> sameAs find
                    |> List.isEmpty
                 ->
-                let! outcome, _ = play pages input
-                return Result.toOption outcome
+                match! play pages input with
+                | Ok pages, _ -> return Some pages
+                | Error error, _ when Runner.leftSheets error -> return Some pages
+                | Error _, _ -> return None
             | ended -> return ended
         }
 

@@ -47,6 +47,13 @@ let private die: D20 =
       Total = 12
       Advantage = Normal }
 
+/// Who gets a roll of code's, and who has closed the matter for today.
+let private verdict pressed =
+    match pressed with
+    | Some(TruthStep.Rolls person) -> Some(person.Id, "rolls")
+    | Some(TruthStep.Closed person) -> Some(person.Id, "closed")
+    | None -> None
+
 [<Tests>]
 let tests =
     testList
@@ -127,12 +134,12 @@ let tests =
                               "I ask Old Tam what he hides."
                               CancellationToken.None
 
-                      return person |> Option.map _.Id, List.length calls
+                      return verdict person, List.length calls
                   }
 
-              let! (theirs: CharacterId option * int) = asked own
-              Expect.equal (fst theirs) (Some tam) "a roll for the page's own person"
-              let! (arcs: CharacterId option * int) = asked ofArc
+              let! (theirs: (CharacterId * string) option * int) = asked own
+              Expect.equal (fst theirs) (Some(tam, "rolls")) "a roll for the page's own person"
+              let! (arcs: (CharacterId * string) option * int) = asked ofArc
               Expect.equal arcs (None, 0) "no question about the arc's"
           }
 
@@ -158,11 +165,11 @@ let tests =
                           .GetAwaiter()
                           .GetResult()
 
-                  person |> Option.map _.Id, calls.Length
+                  verdict person, calls.Length
 
               let talk = act (NoRoll "talk")
               let press = act (check Insight (Some "old-tam"))
-              Expect.equal (goesFor [] [ talk ] 1.0) (Some tam, 4) "both orders, and two counts"
+              Expect.equal (goesFor [] [ talk ] 1.0) (Some(tam, "rolls"), 4) "both orders, and two counts"
               Expect.equal (goesFor [] [ talk ] 0.1) (None, 2) "a clear no: one order"
               Expect.equal (goesFor [] [ press ] 1.0) (None, 0) "a roll is there already"
               Expect.equal (goesFor [ press ] [ talk ] 1.0) (None, 0) "they were rolled against on the page before"
@@ -184,6 +191,84 @@ let tests =
 
               Expect.equal (rolled [] [ act (check History None) ]).Length 2 "beside another roll"
               Expect.equal (rolled [] []) [] "nobody acts"
+          }
+
+          test "after a lost roll what they hide is closed until the next day, whoever asks (#444)" {
+              let rolled success = [ Checked(mira, SkillCheck Insight, 15, die, success) ]
+              let press = act (check Insight (Some "old-tam"))
+
+              let after rolls events =
+                  [ { blank 0 with Events = setupEvents }
+                    { blank 1 with
+                        Input = "I ask Old Tam for a net."
+                        Actions = [ press ]
+                        Rolls = rolls
+                        Events = events }
+                    blank 2 ]
+
+              let isClosed pages minutes =
+                  let world = Evolve.evolve (Evolve.ofPages pages) (TimeAdvanced minutes)
+                  not (Truths.lostToday world pages world.Characters[tam]).IsEmpty
+
+              let lost = after (rolled false) []
+              Expect.isTrue (isClosed lost 0) "the same day"
+              Expect.isFalse (isClosed lost (24 * 60)) "the next day"
+              Expect.isFalse (isClosed (after (rolled true) []) 0) "a won roll closes nothing"
+
+              let refused =
+                  JoinRefused(
+                      tam,
+                      { Attitude = Indifferent
+                        ActsEnded = 0 }
+                  )
+
+              Expect.isFalse (isClosed (after (rolled false) [ refused ]) 0) "nor does a no to joining the party"
+
+              // `same`: do the words try for the same thing again? `now` and `before`: do they, and did the line that lost its
+              // roll, go for what he hides?
+              let asked (actions: PlannedAction list) same now before =
+                  let odds agent _ (question: string) _ (_: CancellationToken) =
+                      let yes =
+                          if agent = "sameaskcheck" then same
+                          elif question.Contains "for a net" then before
+                          else now
+
+                      Task.FromResult(Some(Map [ "YES", yes; "NO", 1.0 - yes ]), Shared.marker agent)
+
+                  (TruthStep.goesFor
+                      odds
+                      (Evolve.ofPages lost)
+                      lost
+                      None
+                      actions
+                      "I ask Old Tam once more."
+                      CancellationToken.None)
+                      .GetAwaiter()
+                      .GetResult()
+                  |> fst
+                  |> verdict
+
+              let byBram =
+                  { press with
+                      Actor = CharacterId "bram" }
+
+              let talk = act (NoRoll "talk")
+              let closed = Some(tam, "closed")
+              Expect.equal (asked [ byBram ] 1.0 1.0 0.1) closed "a planned roll, whoever rolls it"
+              Expect.equal (asked [ talk ] 1.0 1.0 0.1) closed "an ask with no roll"
+
+              Expect.equal
+                  (asked [ talk ] 0.1 0.1 1.0)
+                  None
+                  "words that do not go for it are free, whatever came before"
+
+              Expect.equal (asked [ byBram ] 1.0 0.1 0.1) None "the same price again keeps its roll"
+              Expect.equal (asked [ byBram ] 0.1 1.0 1.0) closed "both lines go for it, in other words"
+              Expect.equal (asked [ talk ] 0.1 1.0 0.1) (Some(tam, "rolls")) "and the first real ask gets one"
+
+              let world = Evolve.ofPages lost
+              let kinds actions = Truths.withClosed world world.Characters[tam] actions |> List.map _.Kind.IsNoRoll
+              Expect.equal (kinds [ press; act (check Investigation None) ]) [ true; false ] "a search keeps its dice"
           }
 
           test "nothing waits, or nobody is there to answer: no question" {

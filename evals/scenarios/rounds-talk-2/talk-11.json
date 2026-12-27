@@ -1,0 +1,13 @@
+{
+  "from": {
+    "Run": "20261225-123016-509-play-head",
+    "Scenario": "foe-07",
+    "Seed": 1,
+    "Page": 30
+  },
+  "opening": "compass",
+  "script": [
+    "Mira presses her advantage against the wounded Shadow Pursuer while Bram prepares to interpose himself between his partner and the Debt Collector."
+  ],
+  "untilFightEnds": true
+}

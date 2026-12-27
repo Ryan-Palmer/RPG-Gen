@@ -33,6 +33,26 @@ let mayTell (pages: Page list) (company: Character list) =
     let ofArc = PlayersView.ofArc pages
     company |> List.filter (fun person -> not (ofArc.Contains(EntityRef.Character person.Id)))
 
+/// What came of each roll to get an answer out of this person: won or lost.
+let private outcomes (world: World) (person: Character) (actions: PlannedAction list) (rolls: RollResult list) =
+    actions
+    |> List.filter (fun action -> pressed world [ person ] [ action ] |> List.isEmpty |> not)
+    |> List.collect (fun action ->
+        rolls
+        |> List.choose (function
+            | Checked(actor, check, _, _, success) when
+                actor = action.Actor
+                && (match action.Kind with
+                    | Check(_, asked, _, _, _) -> asked = check
+                    | _ -> false)
+                ->
+                Some success
+            | Contested(actor, _, opponent, _, actorWins) when
+                actor = action.Actor && opponent = person.Id && action.Kind.IsContest
+                ->
+                Some actorWins
+            | _ -> None))
+
 /// Whom the party won over on this page (#444): somebody pressed for an answer who may tell what they hide (`mayTell`),
 /// every such roll against them won.
 let wonOver
@@ -42,30 +62,32 @@ let wonOver
     (actions: PlannedAction list)
     (rolls: RollResult list)
     =
-    let results (person: Character) =
-        actions
-        |> List.filter (fun action -> pressed world [ person ] [ action ] |> List.isEmpty |> not)
-        |> List.collect (fun action ->
-            rolls
-            |> List.choose (function
-                | Checked(actor, check, _, _, success) when
-                    actor = action.Actor
-                    && (match action.Kind with
-                        | Check(_, asked, _, _, _) -> asked = check
-                        | _ -> false)
-                    ->
-                    Some success
-                | Contested(actor, _, opponent, _, actorWins) when
-                    actor = action.Actor && opponent = person.Id && action.Kind.IsContest
-                    ->
-                    Some actorWins
-                | _ -> None))
-
     mayTell pages company
     |> List.filter (fun person ->
-        match results person with
+        match outcomes world person actions rolls with
         | [] -> false
         | results -> List.forall id results)
+
+/// Today's pages on which the party lost a roll to get an answer out of this person (#444, docs/design/hides.md), the
+/// newest first: when such a page went for what they hide, that is closed until the next day, whoever asks. No page of an
+/// ask to join the party, and none of a fight.
+let lostToday (world: World) (pages: Page list) (person: Character) =
+    let day (world: World) = World.minutes world.Clock / 1440
+
+    let isLost (page: Page) =
+        page.Round.IsNone
+        && outcomes world person page.Actions page.Rolls |> List.contains false
+        && not (
+            page.Events
+            |> List.exists (function
+                | JoinRefused(who, _) -> who = person.Id
+                | _ -> false)
+        )
+
+    let isToday (page: Page) =
+        day (Evolve.ofPages (pages |> List.takeWhile (fun other -> other.Number <= page.Number))) = day world
+
+    pages |> List.rev |> Seq.filter isLost |> Seq.takeWhile isToday |> List.ofSeq
 
 /// The page's actions with a roll to get out of this person what the words go for (#444), when none is there: a Persuasion
 /// check at Medium in place of the asker's act without a roll. `planned`: the Interpreter's own answer, which says whether it was a threat or a lie,
@@ -114,29 +136,42 @@ let withRoll (world: World) (person: Character) (planned: PlannedAction list) (a
                   Intent = $"presses {person.Name} for an answer"
                   Kind = roll } ]
 
+/// May this act be the asking of these people: a check or contest to get an answer out of them, or out of nobody named?
+/// No song or bluff that is put to nobody.
+let private mayAsk (world: World) (people: Character list) (action: PlannedAction) =
+    let isOf (person: CharacterId) = people |> List.exists (fun other -> other.Id = person)
+
+    List.contains action.Actor world.Party
+    && match action.Kind with
+       | Check(_, SkillCheck(Performance | Deception), _, _, None) -> false
+       | Check(_, check, _, _, None) -> getsAnswers check
+       | Check(_, check, _, _, Some(ObstacleId target)) -> getsAnswers check && isOf (CharacterId target)
+       | Contest(check, opponent, _) -> getsAnswers check && isOf opponent
+       | _ -> false
+
 /// The dice are not asked for what the party has earned: a check or contest to get an answer out of these people, or out
 /// of nobody named, needs no roll. Every other act keeps its own, a search on the same page too, and so does a song or a
 /// bluff put to nobody. Of two such rolls code cannot tell which is the asking (the other may be for a ring), so both
 /// stay; the truth is told whatever they say.
 let withoutRoll (world: World) (asked: Asked) (actions: PlannedAction list) =
-    let tells (person: CharacterId) = asked.People |> List.exists (fun teller -> teller.Id = person)
-
-    let mayBeTheAsking (action: PlannedAction) =
-        List.contains action.Actor world.Party
-        && match action.Kind with
-           | Check(_, SkillCheck(Performance | Deception), _, _, None) -> false
-           | Check(_, check, _, _, None) -> getsAnswers check
-           | Check(_, check, _, _, Some(ObstacleId target)) -> getsAnswers check && tells (CharacterId target)
-           | Contest(check, opponent, _) -> getsAnswers check && tells opponent
-           | _ -> false
-
-    let isOne = (actions |> List.filter mayBeTheAsking).Length = 1
+    let isAsking = mayAsk world asked.People
+    let isOne = (actions |> List.filter isAsking).Length = 1
 
     actions
     |> List.map (fun action ->
-        if isOne && mayBeTheAsking action then
+        if isOne && isAsking action then
             { action with
                 Kind = NoRoll "they have earned this answer, no roll needed" }
+        else
+            action)
+
+/// Nor for what somebody has closed for today (`lostToday`): no roll is left to get it out of them.
+let withClosed (world: World) (person: Character) (actions: PlannedAction list) =
+    actions
+    |> List.map (fun action ->
+        if mayAsk world [ person ] action then
+            { action with
+                Kind = NoRoll "they would not tell it today" }
         else
             action)
 

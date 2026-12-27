@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261225-123110-509-play-new",
+    "Scenario": "foe-19",
+    "Seed": 1,
+    "Page": 12
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde raises her shield to block the incoming strikes while Fenn draws his weapon to defend them both.",
+    "Ysolde attempts to interpose her shield between the attackers and the wounded Fenn. Fenn tries to scramble back toward the stairs to create distance.",
+    "Ysolde plants her feet to brace against the slick stone and swings her shield to push the attacker back. Fenn crawls toward Ysolde to seek cover behind her armor."
+  ],
+  "untilFightEnds": true
+}
