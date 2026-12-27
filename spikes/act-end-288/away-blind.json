@@ -1,0 +1,402 @@
+[
+ {
+  "Place": "Cliff Foot",
+  "Line": "Mira runs her hands along the chalk face, feeling for the draught Bram said he noticed.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Gull Inn",
+  "Line": "Bram pays for two beds and the pair of them turn in, boots by the door.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Fish Market",
+  "Line": "Ottoline asks the eel-seller whether she saw a man with a green satchel pass by this morning.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Black Cave",
+  "Line": "\"Hello? Is someone down there?\" Ysolde calls, cupping her hands.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Old Ferry Landing",
+  "Line": "Fenn steadies the punt while Ysolde clambers in, then pushes off into the current.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "Saint Orla's Steps",
+  "Line": "We climb to the next landing and look at the worn carving of the saint up close.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Customs House",
+  "Line": "Mira slips out after the clerk as he locks his drawer and hurries off, keeping ten paces behind him.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "Bess's Incline",
+  "Line": "Bram braces his shoulder against the runaway wagon so Mira can jam a stone under the wheel.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Slate Sheds",
+  "Line": "Ottoline draws her hatchet and goes straight for the man with the lantern.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Stair Down",
+  "Line": "Fenn lights the stub of candle and they go on down, counting the steps as they descend.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Shuttered Chapel",
+  "Line": "Ysolde decides we've seen enough dust for one day, and that our own hearth sounds good.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Deep Quarry",
+  "Line": "Mira follows the tapping sound behind the spoil heap, with Bram at her elbow.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Gull Inn",
+  "Line": "\"Another round for the table, and tell us about the wreck,\" says Bram, pulling up a stool.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "Cliff Foot",
+  "Line": "Ysolde and Fenn set out along the shingle toward the lighthouse winking in the distance.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Old Ferry Landing",
+  "Line": "Ottoline walks to the end of the jetty and peers at the frayed mooring rope.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Black Cave",
+  "Line": "Bram takes one look at those eyes in the dark, grabs Mira's sleeve and doesn't stop until there's sky overhead.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Customs House",
+  "Line": "Ysolde leafs through the tally ledger for any entry under the name Hale.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Fish Market",
+  "Line": "We'd better head back up the way we came before the tide turns.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "Saint Orla's Steps",
+  "Line": "Fenn binds Ysolde's scraped knee with a strip torn from his shirt.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "Bess's Incline",
+  "Line": "Mira and Bram spread their cloaks in the lee of the winding-house and take turns to keep watch while the other shuts their eyes.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Shuttered Chapel",
+  "Line": "Ottoline pries back one loose board from the window to let some light fall across the altar.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Slate Sheds",
+  "Line": "\"Lead on, then,\" Fenn tells the old cutter, and the two of us fall into step behind him.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Deep Quarry",
+  "Line": "Ysolde ties the rope round her waist and lowers herself to the ledge halfway down the pit wall while Fenn holds fast.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Stair Down",
+  "Line": "Mira says that's far enough, and she and Bram turn round and make for daylight.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Gull Inn",
+  "Line": "Ottoline slides a coin to the barmaid and asks, low, which of these men came off the night boat.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Old Ferry Landing",
+  "Line": "Bram tries the bell that summons the ferryman and waits by the post.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "Cliff Foot",
+  "Line": "Fenn whistles for the dog and they amble home for supper.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Customs House",
+  "Line": "Mira swings the inkstand hard at the officer's head before he can shout.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Black Cave",
+  "Line": "Ysolde holds her tinderbox low and examines the scratches leading further in, and we creep after them.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Fish Market",
+  "Line": "Ottoline trails the boy with the basket past the last stall and up the lane toward the chapel.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "Bess's Incline",
+  "Line": "\"Run!\" Fenn yells, and we pelt downhill without a backward glance.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "Saint Orla's Steps",
+  "Line": "Bram leaves a heel of bread in the offering niche and says a quiet word for his mother.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Deep Quarry",
+  "Line": "Mira wonders aloud whether the Gull's stew is still warm; she and Bram shoulder their packs and go to find out.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Slate Sheds",
+  "Line": "Ysolde kneels and turns over the split slates one by one, looking for chalk marks.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Shuttered Chapel",
+  "Line": "We go through the little door behind the pulpit into the vestry and have a look around.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Old Ferry Landing",
+  "Line": "Mira and Bram follow the towpath upriver, meaning to reach the mill before dark.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Fish Market",
+  "Line": "Fenn climbs onto an upturned crate to see over the crowd, scanning for the red hat.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Gull Inn",
+  "Line": "Ottoline shrugs on her wet coat and steps into the rain to see about that smoke beyond the headland.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Stair Down",
+  "Line": "Ysolde presses her ear to the wall where the dripping seems to have a rhythm.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Black Cave",
+  "Line": "Bram strikes first, bringing his staff down on the thing before it can unfold itself.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Customs House",
+  "Line": "\"Excuse me, who has the key to the bonded room?\" Fenn asks the porter.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "Saint Orla's Steps",
+  "Line": "Mira and Bram retrace their path to the fish stalls, since the old woman must have lied to them.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "Cliff Foot",
+  "Line": "Ottoline boosts herself onto the first shelf of rock to get a better view of the gull nests.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Slate Sheds",
+  "Line": "Ysolde and Fenn curl up among the sacking; the questions can wait until morning.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Deep Quarry",
+  "Line": "We shout down to the men at the bottom and ask what they've uncovered.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "Bess's Incline",
+  "Line": "Fenn sets off after the retreating wagon tracks, all the way to wherever they end.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Shuttered Chapel",
+  "Line": "Bram rings the little hand-bell from his pack to see whether anything answers from the loft.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Old Ferry Landing",
+  "Line": "\"Two across, and quick about it,\" says Ottoline, dropping into the ferryman's boat.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Gull Inn",
+  "Line": "Mira goes over to the corner where the one-eyed sailor sits alone and takes the seat opposite.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Fish Market",
+  "Line": "Bram flips the fishmonger's table into the bailiffs and we bolt down the nearest alley.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Black Cave",
+  "Line": "Fenn sits on a rock to empty the grit from his boot while Ysolde holds the light for him.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Stair Down",
+  "Line": "Ottoline has no wish to meet whatever is breathing below and backs up, step by step, until she is out in the open street.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Customs House",
+  "Line": "Ysolde and Fenn thank the collector, touch their caps and take the road to Saint Orla's.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "Cliff Foot",
+  "Line": "Mira holds up the brass spyglass and studies the far headland for any sign of the sloop.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "Bess's Incline",
+  "Line": "Ottoline walks up to the brakeman and asks him to show her how the cable is fixed.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Deep Quarry",
+  "Line": "Bram hefts his pick and charges the foreman, roaring.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Shuttered Chapel",
+  "Line": "Mira and Bram stretch out on the pews and let the candle burn itself out.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "Saint Orla's Steps",
+  "Line": "Ysolde reads the inscription on the lowest step aloud to Fenn: \"Go home, traveller.\"",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Slate Sheds",
+  "Line": "We squeeze between the racks toward the back, where we heard something scuffle.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Fish Market",
+  "Line": "Ottoline buys a kipper and, munching it, wanders off to see what's doing at the Customs House.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Old Ferry Landing",
+  "Line": "Fenn skips a stone across the water and asks Ysolde if she is still angry with him.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Gull Inn",
+  "Line": "Mira upends her chair and throws herself at the man who insulted Bram.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Stair Down",
+  "Line": "Bram offers his hand to help Mira over the broken step.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Black Cave",
+  "Line": "Ysolde and Fenn have had their fill of the dark; the inn's fire is calling, and they answer.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "Cliff Foot",
+  "Line": "\"We'll not leave until we find your brother,\" Ottoline promises the weeping girl, and sits beside her.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Customs House",
+  "Line": "Mira and Bram run for it as the alarm bell starts, out through the back window.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "Bess's Incline",
+  "Line": "We hop aboard the last empty wagon, knock out the chock and let it carry us wherever the rails end.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "Saint Orla's Steps",
+  "Line": "Fenn offers his arm to the old pilgrim and walks her all the way to her cottage across the bay.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Deep Quarry",
+  "Line": "Ysolde strikes a light and inspects the odd green seam, chipping a sample into her pouch.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Slate Sheds",
+  "Line": "Bram reckons the trail's gone cold here, so he whistles Mira over and they strike out for the hills.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Shuttered Chapel",
+  "Line": "Ottoline calls softly for the sexton and waits for an answer from the shadows.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Stair Down",
+  "Line": "Fenn and Ysolde make camp on the wide landing and sleep in turns.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Fish Market",
+  "Line": "Mira tells Bram to run and fetch some salt from the next stall to treat his cut.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Gull Inn",
+  "Line": "Ysolde and Fenn go upstairs to search the missing lodger's room.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "The Old Ferry Landing",
+  "Line": "Ottoline's had enough waiting: she wades in and strikes out for the far bank.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Black Cave",
+  "Line": "\"Stand and face us!\" Mira cries, loosing an arrow into the dark where the growl came from.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Customs House",
+  "Line": "Bram leans on the counter and spins the officer a long tale about his sick aunt's barrels.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "Cliff Foot",
+  "Line": "We've a long road back to Grandda's, so we'd best be starting on it now.",
+  "Meant": "GO"
+ },
+ {
+  "Place": "The Deep Quarry",
+  "Line": "Mira and Bram go over the lip and down the ladders to the lowest workings.",
+  "Meant": "STAY"
+ },
+ {
+  "Place": "Saint Orla's Steps",
+  "Line": "Ottoline spies a lamp bobbing out on the marsh and goes after it.",
+  "Meant": "GO"
+ }
+]

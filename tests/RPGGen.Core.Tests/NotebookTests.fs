@@ -66,8 +66,6 @@ let private clock: ProgressClock =
       Owner = Some tam
       Steps = [ "Tam sends word to a buyer"; "the buyer's cart arrives"; "the wreck is stripped and gone" ]
       Filled = 0
-      Every = 2
-      Waited = 0
       Stopped = false }
 
 let private scene: Scene =
@@ -430,8 +428,7 @@ let tests =
                       Clocks =
                           [ { clock with Filled = 3 }
                             { clock with
-                                Name = "Tam buys the reeve's silence"
-                                Every = 9 } ] }
+                                Name = "Tam buys the reeve's silence" } ] }
 
               let oneLeft = Notebook.advance (story twoPlans (quiet 1)) Notebook.noAnswers
               Expect.equal (oneLeft.Clocks |> List.map Notebook.running) [ false; true ] "one plan done, one running"
@@ -506,7 +503,7 @@ let tests =
               let pending =
                   { notebook with
                       Pending = [ Meanwhile "Tam sends word to a buyer" ]
-                      Clocks = [ { clock with Waited = 1 } ] }
+                      Clocks = [ { clock with Filled = 1 } ] }
 
               let pages = story pending (quiet 1)
               let fight = [ pages[0]; { pages[1] with Round = Some 1 } ]
@@ -537,7 +534,6 @@ let tests =
               Expect.equal merged.Secrets.Length 1 "the secret"
               Expect.equal merged.Secrets[0].Clues.Length 2 "both clues"
               Expect.equal merged.Clocks.Length 1 "the clock"
-              Expect.equal merged.Clocks[0].Every (Notebook.pagesPerStep ClockPace.Steady) "its pace"
               Expect.equal merged.Clocks[0].Filled 0 "not started"
 
               Expect.equal

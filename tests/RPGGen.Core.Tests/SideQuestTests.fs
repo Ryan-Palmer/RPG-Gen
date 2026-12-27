@@ -17,9 +17,7 @@ let private front name : Front =
     { Name = name
       Owner = None
       Wants = "to sell the bell"
-      Steps = [ "one"; "two"; "three" ]
-      Pace = ClockPace.Fast
-      TimeBound = false }
+      Steps = [ "one"; "two"; "three" ] }
 
 let private mainBeat key turn needs : Beat =
     { Key = BeatKey key

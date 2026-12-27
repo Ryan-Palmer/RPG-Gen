@@ -29,9 +29,7 @@ let gain (character: Character) (amount: int) =
 
 /// `amount` XP for every living hero, and any level-ups it brings (an animal has no levels, #319).
 let private grantXp (world: World) (amount: int) =
-    World.heroes world
-    |> List.filter (fun character -> character.Life <> Dead)
-    |> List.collect (fun character -> gain character amount)
+    livingHeroes world |> List.collect (fun character -> gain character amount)
 
 /// XP for every living party member, and any level-ups it brings.
 let awardXp (world: World) (size: XpAward) = grantXp world (Srd.xpAward size (partyLevel world))
@@ -48,7 +46,7 @@ let foeXp (world: World) (foe: CharacterId) =
 /// What each living party member earns for a fight (SRD 5.2.1): the stat-block XP of every foe defeated (Dead, Down,
 /// Yielded or Fled), shared among the heroes who are not Dead, rounded down.
 let fightXpEach (world: World) (defeated: CharacterId list) =
-    let sharers = World.heroes world |> List.filter (fun character -> character.Life <> Dead) |> List.length
+    let sharers = (livingHeroes world).Length
 
     if sharers = 0 then 0 else (defeated |> List.distinct |> List.sumBy (foeXp world)) / sharers
 

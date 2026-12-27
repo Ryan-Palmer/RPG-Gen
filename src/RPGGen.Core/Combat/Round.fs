@@ -123,9 +123,9 @@ let private attackWithLine
     | false, Near when inOrder -> strike state [ ZoneChanged(foe, Close) ] sources
     | _ -> strike state [] sources
 
-/// `attackWithLine` with a weapon, or with None the attacker's first line or an Unarmed Strike. `carried`: the spell that
+/// `attackWithLine` with a blow in hand or thrown (#540). `carried`: the spell that
 /// lands with the blow, if any (#405).
-let private attackCarrying carried (rng: Rng) start (state: State) (attacker: Combatant) targetId weapon =
+let private attackCarrying carried (rng: Rng) start (state: State) (attacker: Combatant) targetId (blow: Throws.Blow) =
     let world = state.Outcome.World
 
     let struck =
@@ -134,8 +134,8 @@ let private attackCarrying carried (rng: Rng) start (state: State) (attacker: Co
             state
             attacker
             targetId
-            (Sheet.attackWith world world.Characters[attacker.Id] weapon)
-            (fun world actor target -> Mechanics.strikeFor carried rng world actor target weapon)
+            (Throws.lineOf world world.Characters[attacker.Id] blow)
+            (fun world actor target -> Mechanics.strikeFor carried rng world actor target blow)
 
     match carried, List.rev struck.Outcome.Rolls with
     | Some(spell, _), blow :: before ->
@@ -150,7 +150,7 @@ let private attackCarrying carried (rng: Rng) start (state: State) (attacker: Co
     | _ -> struck
 
 let private attackTarget rng start state attacker targetId weapon =
-    attackCarrying None rng start state attacker targetId weapon
+    attackCarrying None rng start state attacker targetId (Throws.inHand weapon)
 
 /// A foe's attacks on its turn (#346), all at one target: at Hard its whole Multiattack (`Sheet.turnAttacks`), else one.
 /// The next is made only after an attack that left the target standing: a foe that spent the turn closing in has no
@@ -241,7 +241,7 @@ let private attackTurn
     (state: State)
     (attacker: Combatant)
     (actor: Character)
-    (intent: string)
+    (order: PlannedAction)
     (targetId: CharacterId)
     weapon
     carried
@@ -266,6 +266,8 @@ let private attackTurn
             | Some other -> foeAttacks rng start (fallback state attacker.Id) attacker other weapon
             | None -> onGuard state attacker
     | PartySide ->
+        let blow = Throws.blowOf world order weapon
+
         let fellThisRound =
             standingAtStart.Contains targetId
             && combatantOf combat targetId |> Option.exists (fun target -> target.Side = FoeSide)
@@ -273,7 +275,7 @@ let private attackTurn
 
         if fellThisRound then
             match partyRetarget world combat with
-            | Some other -> attackCarrying carried rng start (fallback state attacker.Id) attacker other weapon
+            | Some other -> attackCarrying carried rng start (fallback state attacker.Id) attacker other blow
             | None -> add (fallback state attacker.Id) (Skipped(attacker.Id, "no foe left standing")) []
         else
             // The party's guards, as outside a fight (Mechanics.step), plus the side: never a party combatant.
@@ -289,10 +291,11 @@ let private attackTurn
                 ->
                 refuse $"{actor.Name} will not attack {target.Name}, a companion"
             | Some target when
-                target.Attitude <> Hostile && not (Cues.namesSomeone target.Name (Id.character target.Id) intent)
+                target.Attitude <> Hostile
+                && not (Cues.namesSomeone target.Name (Id.character target.Id) order.Intent)
                 ->
                 refuse $"there is no such foe here ({target.Name} is not hostile)"
-            | Some _ -> attackCarrying carried rng start state attacker targetId weapon
+            | Some _ -> attackCarrying carried rng start state attacker targetId blow
 
 /// Flurry of Blows in a fight (#27; SRD 5.2.1: 1 Focus Point, two Unarmed Strikes as a Bonus Action). The foe is
 /// the one named if it still stands; one that fell this round, or none named, gives another (Close ones first).
@@ -500,8 +503,7 @@ let private takeTurn
             let roll, inspired = Mechanics.rollCheck rng world actor check state.HideDc Normal
             add state roll inspired
         | _ -> add state (Refused(actor.Id, "the opponent is not here")) []
-    | Attack(targetId, weapon) ->
-        attackTurn rng start standingAtStart state attacker actor order.Intent targetId weapon None
+    | Attack(targetId, weapon) -> attackTurn rng start standingAtStart state attacker actor order targetId weapon None
     // A class feature (#27): code's guards and `UseFeature.useFeature`, every die from the user's stream.
     | UseFeature(feature, target) ->
         let combat = currentCombat state start
@@ -533,8 +535,7 @@ let private takeTurn
     | Cast(SpellId(Spells.Carried carried), target :: _) when attacker.Side = PartySide ->
         match Mechanics.readySwing world actor order.Intent carried [] (Some target) with
         | Error reason -> add state (Refused(actor.Id, reason)) []
-        | Ok weapon ->
-            attackTurn rng start standingAtStart state attacker actor order.Intent target weapon (Some carried)
+        | Ok weapon -> attackTurn rng start standingAtStart state attacker actor order target weapon (Some carried)
     // A cast (#119): code's guards and `CastSpell.cast`, every die from the caster's stream. §8.2's range to zone
     // is not built: a spell reaches any foe in the fight, and a touch spell does not move the caster in.
     | Cast(spell, targets) ->
@@ -548,7 +549,7 @@ let private takeTurn
         let cast state targets =
             let dodging = state.Dodgers |> Set.filter (fun id -> dodges state world.Characters[id])
 
-            match Mechanics.castSpell dodging rng world actor order.Intent ally spell targets with
+            match Mechanics.castSpell dodging rng world actor order ally spell targets with
             | Error reason -> add state (Refused(actor.Id, reason)) []
             | Ok(rolls, events) ->
                 // The events with the first roll; a cast always has one (`castSpell`).
@@ -911,7 +912,7 @@ let private refuseExtras (plan: Plan) (combatant: Combatant) (state: State) =
                     let reason =
                         match order.Kind with
                         | Impossible why when plan.Leaving.IsOk || Leaving.tellsWhoStayed why -> why
-                        | _ -> "one action per round"
+                        | _ -> OneAction
 
                     bonusSeen, true, (if actionSeen then spare @ [ order, reason ] else spare))
             (false, false, [])

@@ -20,7 +20,6 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
-- **The rehearsal of the build Ryan plays** is ready (27 Dec, `spikes/rehearsal/go.sh <commit> <label> 6`, about 35 GPU minutes, on the coordinator's word): `docs/design/rehearsal-test.md`. **#528** counted below half too: the wound told on 10 of 181 later pages; a line by code is proposed, not built (`bad-wounds.md` sections 7, 8).
 - **#319** (25 Dec, live f6ef29d0): an animal can join the party with its own stat block; mark 6 failed, accepted by Ryan. `docs/design/animals.md`.
 - **#339** (25 Dec): the clocks are gone: no front moves by a count of pages, and no stall nudge comes. Nine stories an arm: pages that answer the player 85% against 79 to 80%, stuck pages 5% against 7%; the first run missed by one page and stands. **Left:** the pushes, until a turn can start at its place. `docs/design/clocks-339.md`.
 - **#484** (25 Dec): the places that the three sample worlds tell of are there from page 1, and "the customs house" is the Customs House. The first run failed mark M4 and stands; with a mark that counts the state against the page, on new lines, all pass (named place wrong 6 to 0 of 15). **Left:** #502, the page swaps one place for another. `docs/design/missing-place.md`.
@@ -78,6 +77,10 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #435 moved, but still on the way | `on-the-way.md` § 7, `on-the-way-cause.md`, `page-place.md` § 8 | three questions failed; as #384 |
 | #506 people on the road hold one thing back | `travellers-tell.md` | they fit 13 of 24 slow pages (20 needed); places that come with their kind and people (#327, #514) |
 | #498 a thing told is missing on arrival | `told-places.md` § 4 | the question found 24 of 24, but named a line on 3 of 24 plain pages (2 allowed); a different question and new pages |
+| #552 the page walks the party on, the log does not | `walk-stays.md` § 11: a place field named a wrong place on 18 of 180 pages | A new design; #435 is the same fault |
+| #495, #527 a torch burns again; somebody who left is there | `state-forgets.md`: 1 case since 24 Dec; 4 people in 24 stories | Seen in Ryan’s own play |
+| #513, #487 a hero spoken to acts; quiet words played as the deed | `talk-acts.md`: 17 of 11,291 pages, nearly all scripted lines | One question with fixed marks, not run |
+| #288 point to the event again; going-away words | `act-end.md`, `event-waits.md`: both failed | 80 blind lines are unread, for another design |
 
 ## Next step
 

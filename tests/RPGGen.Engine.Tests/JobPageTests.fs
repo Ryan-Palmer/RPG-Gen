@@ -573,8 +573,13 @@ let tests =
               Expect.contains stopped.Events (GoalRefused(HookKey "h1")) "stopped"
               Expect.equal (place stopped) kiln "she stands in front of them there"
 
+              for told in [ stopped.Beat; stopped.Summary ] do
+                  Expect.stringContains told "They do not get to" "the page is told so (#552)"
+                  Expect.stringContains told "Orra stops them." "and by whom"
+
               let! (free: Page), _, _, _ = playing (leaving []) (leaving [])
               Expect.equal (place free) town "nobody stops a party that only leaves"
+              Expect.isFalse (free.Beat.Contains "They do not get to") "and nothing is said"
 
               // The map's button says where they go, and code would make the move.
               let! (pressed: Page), _, _, _ =

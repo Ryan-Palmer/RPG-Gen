@@ -138,8 +138,7 @@ Ryan (23 Dec): "Depending on the size of the story, we could emulate bg3 in a ma
 
 - **One long road joins two regions:** a way of some days, from a place on this sheet to a place on the next. It is a way like any other, so the rules above hold. Each region has a sheet of its own. A sheet that is only full is not a
   region: the party walks freely between such sheets, with no warning.
-- **They are told plainly before they leave.** The first time they set out on it, nothing moves yet. The page says what they leave open here, by the names of the quests they know, and gives two buttons: "Go" and
-  "Not yet". It never says that they missed something they have not heard of.
+- **The place's slip says how far it is, and that anything may happen.** Nothing else comes before they go (Ryan, 27 December: "No summary"). A road that would shut behind them needs a warning first; there is none today.
 - **They may go back** by the same road, as long as the story has not shut it in plain sight. What ended with its act stays missed; the places and the people are still there.
 - A new act does not move them. They go when they choose to.
 

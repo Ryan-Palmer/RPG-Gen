@@ -45,12 +45,6 @@ type OpeningSpec =
       Brief: QuestBrief option // from the quest builder (#222); None: no event for it
       Given: GivenPerson list } // from the character library (#331); none: no event for it
 
-/// Ok if every rule holds, else what each broken one says.
-let require (rules: (bool * string) list) : Validation<unit, string> =
-    match rules |> List.filter (fst >> not) |> List.map snd with
-    | [] -> Ok()
-    | errors -> Error errors
-
 /// A level-1 PC with the id `id`: HP = hit die maximum + Con modifier (SRD), saves and skills from the class.
 let pcAs (id: CharacterId) (world: World) (spec: PcSpec) (location: LocationId) : Validation<Event list, string> =
     result {
@@ -70,7 +64,7 @@ let pcAs (id: CharacterId) (world: World) (spec: PcSpec) (location: LocationId) 
             |> List.length
 
         do!
-            require
+            Lookup.require
                 [ spec.Skills.Length = classData.SkillCount, $"{classData.Name} chooses {classData.SkillCount} skills"
                   worn (fun category -> category <> Srd.ArmorCategory.Shield) <= 1,
                   $"{spec.Name}: only one body armour can be worn"
@@ -236,7 +230,7 @@ let opening (spec: OpeningSpec) : Validation<Event list, string> =
 
         // Every character is checked against the start world, applicatively, so one bad character does not hide the
         // rest (and the empty-party error comes with them). Ids depend on earlier characters, so the build follows.
-        let! () = require [ not spec.Party.IsEmpty, "the party needs at least one character" ]
+        let! () = Lookup.require [ not spec.Party.IsEmpty, "the party needs at least one character" ]
         and! _ = spec.Party |> List.traverseValidationA (fun pc -> newPc startWorld pc start)
 
         let! _, events =

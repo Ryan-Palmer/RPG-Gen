@@ -216,10 +216,7 @@ let private linesLeft (world: World) (character: Character) : AttackProfile list
         |> List.filter (fun line ->
             gearOf statBlock line |> Option.forall (fun key -> kept |> List.contains (Weapon key)))
 
-/// The attack line a character uses with a weapon item (or unarmed / their stat block when None). A foe who has lost the
-/// weapon of its first line strikes with its next line, else with a weapon it came by, else unarmed (#534). A Monk's Martial
-/// Arts and a raging Barbarian's Rage Damage are in the numbers (#27).
-let attackWith (world: World) (character: Character) (weapon: ItemId option) : AttackProfile =
+let private lineWith (isThrown: bool) (world: World) (character: Character) (weapon: ItemId option) : AttackProfile =
     // An animal of the party's bites, whatever it carries (#319).
     let weapon = if character.Kind = PlayerCharacter && World.isAnimal character then None else weapon
 
@@ -261,15 +258,18 @@ let attackWith (world: World) (character: Character) (weapon: ItemId option) : A
             | Weapon key -> Srd.tryWeapon key
             | _ -> None)
 
-    // SRD 5.2.1 "Improvised Weapons": any other held object; no proficiency bonus, 1d4 damage.
+    let isMadeToThrow = fromItem |> Option.exists (fun data -> data.Properties |> List.contains "thrown")
+
+    // SRD 5.2.1 "Improvised Weapons": any other held object, or a weapon without the Thrown property that is thrown (#540);
+    // no proficiency bonus, 1d4 damage.
     let improvised =
         held
-        |> Option.filter (fun item -> not item.Kind.IsWeapon)
+        |> Option.filter (fun item -> not item.Kind.IsWeapon || (isThrown && not isMadeToThrow))
         |> Option.map (fun item ->
             { Name = item.Name
               ToHit = strength
               Damage = Dice.d 1 4 |> Dice.plus (strength + rageDamage character Strength)
-              DamageType = Bludgeoning
+              DamageType = fromItem |> Option.map _.DamageType |> Option.defaultValue Bludgeoning
               Ranged = false })
 
     // A commoner's one line has the name of the thing they took up, while they have it (#442).
@@ -308,9 +308,12 @@ let attackWith (world: World) (character: Character) (weapon: ItemId option) : A
 
             let abilityModifier = modifier character ability
 
-            // Versatile: both hands on it when no Shield is in the way (#360).
+            // Versatile: both hands on it when no Shield is in the way (#360), but never when it is thrown.
             let weaponDice =
-                if wieldsShield world character then weaponData.Damage else Srd.twoHandedDamage weaponData
+                if isThrown || wieldsShield world character then
+                    weaponData.Damage
+                else
+                    Srd.twoHandedDamage weaponData
 
             // Martial Arts Die: "roll 1d6 in place of the normal damage" of a Monk weapon, when that is better.
             let dice =
@@ -329,6 +332,21 @@ let attackWith (world: World) (character: Character) (weapon: ItemId option) : A
               Ranged = weaponData.Ranged }
     | None, None, first :: _ -> own first
     | None, None, [] -> unarmed
+
+/// The attack line a character uses with a weapon item (or unarmed / their stat block when None). A foe who has lost the
+/// weapon of its first line strikes with its next line, else with a weapon it came by, else unarmed (#534). A Monk's Martial
+/// Arts and a raging Barbarian's Rage Damage are in the numbers (#27).
+let attackWith (world: World) (character: Character) (weapon: ItemId option) : AttackProfile =
+    lineWith false world character weapon
+
+/// The line of this weapon when it is thrown (#540): a ranged attack, with the ability of a blow in reach (SRD 5.2.1, Thrown).
+/// Its name says so, for the dice and the page.
+let thrownWith (world: World) (character: Character) (weapon: ItemId) : AttackProfile =
+    let line = lineWith true world character (Some weapon)
+
+    { line with
+        Name = $"thrown {line.Name}"
+        Ranged = true }
 
 /// The conditions that stop a character acting, the heaviest first.
 let incapacitating = [ Unconscious; Petrified; Paralyzed; Stunned; Incapacitated ]
