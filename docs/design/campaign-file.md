@@ -94,6 +94,16 @@ An act of a campaign file has 1 to 8 events beside its big one, and each act its
 
 **Reported, with no bar:** acts that end (1 of 12 stories did in #469's run, so a bar would judge that fault and not the file), events shown in acts 2 and 3, seconds to the first page, and which story each reader would go on with. **Stop** if the first `file` story shows no event at all or makes a second copy of somebody. Three stories an arm show only a large fault.
 
+**The commands**, one story a GPU job, seeds 1 to 3 for each arm, the first `file` story alone (the stop rule):
+
+```
+RPGGen.Eval run campaign-515-file --seeds 1 --from-seed 1 --difficulty normal --label campaign-file-1
+RPGGen.Eval run campaign-515-made --seeds 1 --from-seed 1 --difficulty normal --label campaign-made-1
+dotnet fsi spikes/event-stories-469/sheets.fsx <out> <draw> file=<run>,... made=<run>,...
+```
+
+A scenario file with `"campaign": "<path from its own folder>"` in place of `"opening"` opens with that campaign's plan. The runs hold the plot: they stay in `evals/runs/`, which git ignores.
+
 ## To choose
 
 | | My pick | Else |

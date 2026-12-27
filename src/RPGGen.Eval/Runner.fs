@@ -50,7 +50,11 @@ type SavedStart =
 type Scenario =
     {
         Name: string
+        /// The key of a sample opening or a land; for a campaign, its Id.
         Opening: string
+        /// "campaign" in place of "opening" (#515): a campaign file, its path from the scenario's folder. The story opens
+        /// with the file's whole plan, as its card in the library does.
+        Campaign: CampaignStore.Ready option
         /// Ops applied after the opening, onto page 0's events (#105: fight scenarios open with foes present).
         /// Missing = none, so the dev and heldout scenarios are unchanged.
         Setup: Op list
@@ -95,8 +99,22 @@ let loadScenarios (folder: string) =
                 | Error error, _ -> failwith $"{file}: {error}"
             | _ -> failwith $"{file}: needs \"script\" or \"persona\""
 
+        let campaign =
+            match root with
+            | Prop "campaign" path ->
+                match CampaignStore.read (File.ReadAllText(Path.Combine(folder, path.GetString() |> string))) with
+                | Ok ready -> Some ready
+                | Error reasons ->
+                    let why = String.concat "; " reasons
+                    failwith $"{file}: campaign: {why}"
+            | _ -> None
+
         { Name = Path.GetFileNameWithoutExtension file
-          Opening = root.GetProperty("opening").GetString() |> string
+          Opening =
+            match campaign with
+            | Some ready -> ready.Campaign.Id
+            | None -> root.GetProperty("opening").GetString() |> string
+          Campaign = campaign
           Setup = setup
           Player = player
           From =
@@ -367,7 +385,10 @@ let chronicleStep
 let header (difficulty: StoryDifficulty option) (scenario: Scenario) (seed: int) =
     { LogVersion = Store.currentLogVersion
       Id = $"{scenario.Name}-s{seed}"
-      Title = Samples.scenarioOpenings[scenario.Opening].Bible.Title
+      Title =
+        match scenario.Campaign with
+        | Some ready -> ready.Campaign.Name
+        | None -> Samples.scenarioOpenings[scenario.Opening].Bible.Title
       // The dice seed mixes the scenario's name with the seed number (#7), so two scenarios with the same number do
       // not share dice; scorecards and story ids keep the number.
       // Seed 1 of a story played on from a saved page keeps that story's dice, so the same plan rolls the same again;
@@ -516,8 +537,6 @@ let playOneFrom
     (log: string -> unit)
     =
     task {
-        let opening = Samples.scenarioOpenings[scenario.Opening]
-
         let telling =
             { Engine = engine
               Header = header difficulty scenario seed
@@ -526,7 +545,15 @@ let playOneFrom
         let opened () =
             task {
                 let! page =
-                    underPage telling 0 (fun () -> Pipeline.opening engine opening ignoreEvent CancellationToken.None)
+                    underPage telling 0 (fun () ->
+                        match scenario.Campaign with
+                        | Some ready -> Pipeline.campaign engine ready.Events ignoreEvent CancellationToken.None
+                        | None ->
+                            Pipeline.opening
+                                engine
+                                Samples.scenarioOpenings[scenario.Opening]
+                                ignoreEvent
+                                CancellationToken.None)
 
                 return page |> Result.bind (withSetup scenario.Setup)
             }
