@@ -226,6 +226,44 @@ let tests =
                   "Vane stays open; Reed is not opened by his name"
           }
 
+          test "a name that is only a role opens in small letters, where its owner stands alone in it (#542)" {
+              let isSecret (names: string list) (moved: Event list) (words: string) =
+                  let _, arced = withPeople names
+
+                  let pages =
+                      [ page 0 "The tide is out." None
+                        page 1 "They walk on." (Some(arced @ moved))
+                        page 2 words None ]
+
+                  let after = Evolve.ofPages pages
+
+                  PlayersView.unrevealed pages "" after |> Set.contains (EntityRef.Character(idOf after names.Head))
+
+              let smugglers = isSecret [ "The Smugglers" ] []
+              Expect.isFalse (smugglers "Behind them the smugglers shifted.") "the smugglers"
+              Expect.isFalse (smugglers "He did not see the two hooded smugglers.") "with describing words"
+              Expect.isTrue (smugglers "The smuggler shifted.") "one is not the many"
+              Expect.isTrue (smugglers "Elara the Smuggler laughs.") "somebody's own name"
+              Expect.isTrue (smugglers "Many smugglers use this bay.") "smugglers at large"
+              Expect.isTrue (isSecret [ "The Hand" ] [] "She raised the trembling hand.") "a hand is a thing"
+              Expect.isTrue (isSecret [ "Saltmarsh Smugglers" ] [] "The smugglers shifted.") "no page told Saltmarsh"
+
+              Expect.isTrue
+                  (isSecret [ "The Smugglers"; "Saltmarsh Smugglers" ] [] "The smugglers shifted.")
+                  "which smugglers?"
+
+              let world', _ = withPeople [ "The Smugglers" ]
+
+              let elsewhere = world'.Locations.Keys |> Seq.find (fun place -> place <> world'.PartyLocation)
+
+              Expect.isTrue
+                  (isSecret
+                      [ "The Smugglers" ]
+                      [ CharacterMoved(idOf world' "The Smugglers", elsewhere) ]
+                      "The smugglers have a cave, he says.")
+                  "they are not here"
+          }
+
           test "a note is kept back when it may name a secret, though the words would not open it" {
               for name, text in
                   [ "Silas Vane", "Vane murdered the harbourmaster."

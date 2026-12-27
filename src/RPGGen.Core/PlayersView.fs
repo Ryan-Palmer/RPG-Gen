@@ -472,7 +472,52 @@ let private written (pages: Page list) : (string list * (EntityRef * string) lis
 
     pages |> List.scan folder ([], ([], [])) |> List.tail |> List.map snd
 
-/// What the arc made that the players do not know yet: no page's words open its name (`opens`; `writing`: the words of a page
+/// Roles of one word that are things as well: "her trembling hand" is not The Hand.
+let private thingsToo =
+    set [ "cloak"; "company"; "customs"; "debt"; "hand"; "shadow"; "voice"; "watch" ]
+
+/// Do these words say "the smugglers", in small letters and with at most two describing words, for a person whose whole name is
+/// one role (The Smugglers)? None for any other name (#542, docs/design/self-roll.md).
+let private smallRole (name: string) =
+    match nameWords name with
+    | [ only ], _ when isRole only && not (thingsToo.Contains((only.TrimEnd 's').ToLowerInvariant())) ->
+        let role = only.ToLowerInvariant()
+        let pattern = $@"\b[Tt]he\s+(?:[a-z-]+\s+){{0,2}}{Regex.Escape role}(?![A-Za-z0-9-]|['’]s)"
+        // Most pages do not have the word at all.
+        Some(fun (text: string) -> text.Contains(role, StringComparison.Ordinal) && Regex.IsMatch(text, pattern))
+    | _ -> None
+
+/// Is this person where the party is, and the only one there with that role?
+let private aloneInRole (world: World) (person: Character) =
+    let role (someone: Character) =
+        fst (nameWords someone.Name)
+        |> List.tryLast
+        |> Option.map (fun word -> (word.TrimEnd 's').ToLowerInvariant())
+
+    person.Life = Alive
+    && person.Location = world.PartyLocation
+    && not (person.Tags.Contains "hidden")
+    && world.Characters.Values
+       |> Seq.forall (fun other ->
+           other.Id = person.Id || other.Location <> world.PartyLocation || role other <> role person)
+
+/// Did a page show this person by their role in small letters, where they stood? What the party learns is the word that
+/// the page told. The world of a page is made only when its words fit: hardly any do.
+let private shownByRole (pages: Page list) (writing: string) (world: World) (id: CharacterId, name: string) =
+    match smallRole name with
+    | None -> false
+    | Some says ->
+        let isHere (there: World) = there.Characters.TryFind id |> Option.exists (aloneInRole there)
+
+        // The arc makes its people after the page's own words.
+        let worldOf (page: Page) =
+            let earlier = pages |> List.takeWhile (fun other -> other.Number < page.Number)
+            Evolve.ofPages (earlier @ [ { page with Arced = None } ])
+
+        (says writing && isHere world)
+        || pages |> List.exists (fun page -> says (ownWords page) && isHere (worldOf page))
+
+/// What the arc made that the players do not know yet: no page's words open its name (`opens`; `shownByRole`; `writing`: the words of a page
 /// being written and not stored yet, "" if none), it is not in the party or in their hands (`world`), and for a place, the party
 /// has never been there. `events`: that page's own.
 let private unrevealedOn (pages: Page list) (events: Event list) (writing: string) (world: World) : Set<EntityRef> =
@@ -500,7 +545,12 @@ let private unrevealedOn (pages: Page list) (events: Event list) (writing: strin
                     let others = names |> List.filter (fun (other, _) -> other <> entity)
                     near |> List.exists (opens others (entity, name)))
 
-        not seen && not (isOpened ()))
+        let isShown () =
+            match entity with
+            | EntityRef.Character id -> shownByRole pages writing world (id, name)
+            | _ -> false
+
+        not seen && not (isOpened ()) && not (isShown ()))
     |> List.map fst
     |> Set.ofList
 
