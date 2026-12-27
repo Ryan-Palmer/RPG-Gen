@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Ysolde and Fenn don't move. \"We were chasing somebody along the canal and we both fell, that's the commotion you saw,\" Ysolde tells them."
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-02",
+    "Seed": 1,
+    "Page": 8
+  }
+}

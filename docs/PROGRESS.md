@@ -92,7 +92,7 @@ The board has the order (`gh project view 1 --owner Ryan-Palmer --web`). Work in
 | #319 animal companions | `animals-319-74497b` |
 | #382, #392 refused and false acts | `refused-acts-392` |
 | #399, #400 fights on the page | `round-pages-400-224423` |
-| #399 foes want something and say so: reviewed and mended, last two sets of ten fights played, without the taking of gold (`claude/robbing-399`); a hero's weapon does not leave them on a plain blow. To do by the coordinator: `skirmish` recording, gate; Ryan to hear of the first failed test and of Hard fights that are easier to leave (`foe-aims.md` sections 16 to 18) | `foe-aims-399` |
+| #399 foes want something and say so: reviewed and mended, last two sets of ten fights played, without the taking of gold (`claude/robbing-399`); a hero's weapon does not leave them on a plain blow. Ryan said yes on 27 Dec; v2 with #509 and #444 merged in. To do by the coordinator: `skirmish` recording, gate; tell Ryan of the first failed test, if not yet done. Then #535, then #531 (`foe-aims.md` sections 16 to 18) | `foe-aims-399` |
 | In progress with no branch pushed yet | #441 |
 
 Rules that hold for every run: never judge a mark across a change of LM Studio's engine (`docs/evals.md`, #427); after a change to a prompt, schema or Core rule, `compass` and `skirmish` are recorded again once, on the merged branches.

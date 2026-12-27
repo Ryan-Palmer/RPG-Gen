@@ -83,6 +83,8 @@ let all: Net list =
     [ acts "attack" (countOf "attackasked" "attacker") (seconds "attacker") (count "attackchanged")
       // A cast the Interpreter missed (#333).
       acts "missedCast" (count "spellasked") (seconds "caster") (count "spellmade")
+      // An attack with no blow in the player's words (#317).
+      acts "strike" (count "strikeasked") (seconds "strikecheck") (count "strikenone")
       // A blow at a thing (#314).
       acts "blow" (count "blowasked") (seconds "blowcheck") (count "blowplayed")
       net "target" (countOf "targetasked" "targets") (seconds "targets") None None
@@ -173,6 +175,8 @@ let all: Net list =
       // Do the player's words speak to somebody here (#379)? It fires when they speak to nobody: no reply is asked for.
       acts "spokenTo" (count "spokenasked") (seconds "spokencheck") (count "spokennobody")
       acts "truthAskedFor" (count "truthquestion") (seconds "askedforcheck") (count "truthasked")
+      // What somebody hides, pressed for with no roll (#444): it fires when code adds the roll.
+      acts "hidesRolled" (count "hidesasked") (seconds "hidescheck") (count "hidesrolled")
       // The words are put to somebody by name, or to nobody who is here (#491): code leaves nobody to answer.
       acts "addressed" None None (count "answernobody")
       // The words of the person spoken to (#379): told, and added to the page by code.

@@ -800,9 +800,22 @@ let careNote (world: World) =
 
         $"\n\nPAID CARE: if the party pays {names} to tend a member's wound on this page, write one TendWound: the healer, the patient, the member who pays, and the price in gold (1 for a small hurt). It takes the coin and heals a little, so write no ChangeGold, Heal or AddCondition for it."
 
+/// After the reply note when the dice won somebody over (#444).
+let private wonNote (won: Character list) =
+    if won.IsEmpty then
+        ""
+    else
+        let people =
+            won
+            |> List.map (fun person -> $"- {person.Name} [{Id.character person.Id}]: {person.Concept}")
+            |> String.concat "\n"
+
+        $"\n\nWON OVER ON THIS PAGE:\n{people}\nThe player won the roll, so for them the rule above does not hold: if the player's words go for what this line says they hide, they tell it now, the thing itself and all of it, plainly, in their own words, in Says and in the Beat, not a hint and not a part. If the words are about something else, they still keep it to themselves."
+
 /// The reply note (#379, docs/design/people-answer.md), at the end of the Resolver's request when somebody here can
 /// answer: the pages whose schema has `Reply`. `company`: each with their aim in the arc, which nothing else tells it.
-let replyNote (company: (Character * string option) list) =
+/// `won`: whom the party won over on this page (#444), the one exception to the rule that nobody tells what they hide.
+let replyNote (won: Character list) (company: (Character * string option) list) =
     if company.IsEmpty then
         ""
     else
@@ -814,6 +827,7 @@ let replyNote (company: (Character * string option) list) =
             |> String.concat "\n"
 
         $"\n\nWHO CAN ANSWER:\n{people}\nReply, after the Beat: Who is the one of these people the player's words speak to, never a bystander, even when the Beat tells their answer already; or {Replies.nobody} when the player's words speak to none of them. Says is what that person answers aloud: one or two short sentences in their own voice, only the spoken words. Give the party something: a thing they know, want, ask for or refuse, with the reason. It agrees with the Beat, the dice and the ops: after a failed roll they do not give what was sought. They know only what they have seen and what their life would teach them. What they hide, and what the DM NOTES hold back, they never say or hint at, however hard they are pressed; they turn it aside with something else that is true to them. Says is empty when Who is {Replies.nobody}."
+        + wonNote (won |> List.filter (fun person -> company |> List.exists (fun (other, _) -> other.Id = person.Id)))
 
 let repairUser (original: string) (rejections: Rejection list) =
     let lines =

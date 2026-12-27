@@ -288,6 +288,7 @@ let private requestFor
     (answer: Asked.Answer option)
     (joining: Recruit.Answer option)
     (repliers: Character list)
+    (won: Character list)
     =
     let resolverSlice = Slice.resolversState fight.IsSome mechanics.World pages
 
@@ -343,7 +344,7 @@ let private requestFor
     + (if fight.IsSome then
            ""
        else
-           Prompts.replyNote (repliers |> List.map (fun person -> person, AskPerson.aim mechanics.World person.Id)))
+           Prompts.replyNote won (repliers |> List.map (fun person -> person, AskPerson.aim mechanics.World person.Id)))
 
 /// What a round's request says of the foe who speaks (#399).
 let private speaksNote (before: World) (mechanics: Mechanics.Outcome) (play: RoundPlay) =
@@ -703,7 +704,13 @@ let resolveWith
                 | Addressed.Perhaps people -> ask true people
                 | Addressed.AnyoneHere -> ask false company
 
-        let request = requestFor fight told engine before mechanics pages said actions answer joining repliers
+        let requestWith =
+            requestFor fight told engine before mechanics pages said actions answer joining repliers
+
+        // Whom the dice won over tells what they hide (#444).
+        let won = if fight.IsSome then [] else Truths.wonOver before pages repliers actions mechanics.Rolls
+
+        let request = requestWith won
 
         let prompt =
             request
@@ -772,7 +779,7 @@ let resolveWith
         let repairPrompt =
             match speaker with
             | Some person when repliers <> [ person ] ->
-                request
+                requestWith (won |> List.filter (fun other -> other.Id = person.Id))
                 + NotebookPrompts.askedForNote (truth |> Option.bind (Truths.whoStillTells [ person ]))
                 + standsNote person
                 + Prompts.goingNote mechanics.World press
