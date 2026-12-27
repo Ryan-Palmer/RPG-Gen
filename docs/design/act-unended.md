@@ -6,8 +6,9 @@ two earlier shapes and the dropped pointing rule are left out.
 
 **Act 1 ended in 8 of 21, all by page 20.** Generated worlds: 2 of 12. Stories from a campaign file: 6 of 9, but those
 are three sets of one scenario on another branch's build, so the two figures are not a fair comparison. An act ends when
-its turning point happens, and that waits for two smaller events (or none left). In 7 of the 8 the turning point was
-found due and given on the next page, so today's shape does work; in 1 the page told it unasked.
+its turning point happens, and that waits for two smaller events (or none left). Today's shape can do it: in 5 of the 8 the
+turning point was given on the page after it was first found due, in 2 it was given 5 and 11 pages after that, and in 1
+the page told it unasked.
 
 ## The 13 that did not end
 
@@ -20,9 +21,9 @@ every event told on the arriving page.
 |---|---|---|---|
 | The turning point was open, the party stood at its place, and it was not told | 6 (46%) | 5 | 5 |
 | Too few smaller events for the turning point to open | 4 (31%) | 1 | 3 |
-| It opened on page 35: too few pages | 1 | 1 | 1 |
-| The page has the party at its place, and the log has them elsewhere | 1 | 0 | 1 |
-| The party never stood at its place after it opened | 1 | 1 | 1 |
+| It opened on page 35: too few pages | 1 (8%) | 1 | 1 |
+| The page has the party at its place, and the log has them elsewhere | 1 (8%) | 0 | 1 |
+| The party never stood at its place after it opened | 1 (8%) | 1 | 1 |
 | Told, but not counted | 0 | | |
 | The turning point was lost (#486 part 1) | 0 | **#486 would have saved none of these** | |
 | **All** | **13** | **8** | **11** |
@@ -64,22 +65,24 @@ More pages of the same play would end few of these.
 **What this cannot say** is how a person fares. These players move on fast. A slow player gets more pages beside an
 event, which helps where the model was only unsure, and not where the event waits for a person.
 
-## One proposal, not built: a pressed way brings the event with it
+## One proposal, and it is small: a pressed way brings the event with it
 
-**When the party presses the map for a place where an event waits, that page tells the event.** Today no arriving page
-does: an event is found due only after a page at its place, and a page that moves the party holds it
+**When the party presses the map for a place near by where an event waits, that page tells the event.** Today no
+arriving page does: an event is found due only after a page at its place, and a page that moves the party holds it
 (`Arrival.waits`). On a press the destination is known to code before the Resolver is asked (`PartyMove.press`), so the
-note need not be conditional and no question is asked of the player's words. Walking into a place and finding it
-under way is what an event that waits there should do; nothing chases the party.
+note need not be conditional and no question is asked of the player's words. Walking into a place and finding it under
+way is what an event that waits there should do; nothing chases the party.
 
-- **Ceiling: 11 of 13**, the same as telling on every arriving page, against 8 for today's shape never held. Of 163
-  arriving pages in the 21 stories, 136 are presses (`We go to ...`), 3 of which code had to move itself.
-- **What speaks against it:** these players press, and a person may type, which gains nothing. The arriving page carries
-  more. An event counts once given, so a page that drops it loses it. Long ways are told by code and are not looked at
-  here. The dangers, fights and awaited people that hold an event today would hold it here too, so the true figure is
-  below 11.
-- **Next step, about 20 GPU minutes, marks to be frozen first:** press pages from saved stories, played with and without
-  the note: the page tells both the arrival and the event, and nothing of the line is lost.
+**It is not the cure for act 1: at most 2 of the 13 would end.** That is this change alone, on top of what each story
+told, with fights, dangers and awaited people still holding the event. The 11 in the table above needs every other hold
+and doubt gone as well. What it would do is let the party meet more: at most 31 events in the 13 stories, where 27
+happened. (127 of the 163 arriving pages in the 21 stories are presses for a near place.)
 
-One smaller fault is noted and not proposed: an event that waits for a person waits until the party leaves and comes
-back, so a player who stays is never given it (27 pages, 2 stories).
+- **Also against it:** a person may type the move, which gains nothing. The arriving page carries more. An event counts
+  once given, so a page that drops it loses it.
+- **If it is wanted,** about 20 GPU minutes first, marks frozen before: press pages from saved stories, played with and
+  without the note: the page tells both the arrival and the event, and nothing of the line is lost.
+
+**So no one change makes these acts end.** The waits are spread: an awaited person, a long fight, another event first,
+an unsure model, too few events. One smaller fault is noted and not proposed: an event that waits for a person waits
+until the party leaves and comes back, so a player who stays is never given it (27 pages, 2 stories).

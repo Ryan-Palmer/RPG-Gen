@@ -459,3 +459,81 @@ for why, found in
     |> List.countBy (fun (story, _, why) -> story, why)
     |> List.sort do
     printfn $"  {why}: {found}"
+
+// The proposal by itself: on top of what the story told, only a page on which a press took the party (a near way) tells
+// the event that waits where they arrive, and never past a fight, a danger or an awaited person. Nothing else is cured.
+let private pressedOnly (pages: Page list) (worlds: World list) =
+    let arc = (List.last worlds).Arc.Value
+    let beats = StoryArc.beatsOf 1 arc
+    let needed = StoryArc.nodesForTurn (List.last worlds)
+    let smaller = beats |> List.filter (fun beat -> not beat.Turn)
+    let turn = beats |> List.find _.Turn
+
+    [ 1 .. pages.Length - 1 ]
+    |> List.fold
+        (fun (told: Set<BeatKey>, ended: int option, arrivals, told') i ->
+            let saved =
+                Evolve.pageEvents pages[i]
+                |> List.choose (function
+                    | BeatReached(key, _) -> Some key
+                    | _ -> None)
+
+            let told = Set.union told (Set.ofList saved)
+            let over = smaller |> List.filter (fun beat -> told.Contains beat.Key) |> List.length
+            let open' = over >= needed || over = smaller.Length
+            let before, after = worlds[i - 1], worlds[i]
+
+            let near =
+                (pages[i].Input: string).StartsWith "We go "
+                && after.PartyLocation <> before.PartyLocation
+                && (match PartyMove.press (List.take i pages) before pages[i].Rolls after.PartyLocation with
+                    | Some(PartyMove.Goes _) -> true
+                    | _ -> false)
+
+            let now =
+                if not near || before.Combat.IsSome || before.Notebook.Danger.IsSome then
+                    None
+                else
+                    beats
+                    |> List.filter (fun beat ->
+                        not (told.Contains beat.Key)
+                        && (not beat.Turn || open')
+                        && StoryArc.placeOf arc beat = Some after.PartyLocation
+                        && (StoryArc.awaited after (List.take (i + 1) pages) beat).IsEmpty)
+                    |> List.sortBy _.Turn
+                    |> List.tryHead
+
+            let told = now |> Option.map (fun beat -> told.Add beat.Key) |> Option.defaultValue told
+
+            let ended = ended |> Option.orElse (if told.Contains turn.Key then Some i else None)
+
+            told, ended, arrivals + (if near then 1 else 0), told' + (if now.IsSome then 1 else 0))
+        (Set.empty, None, 0, 0)
+
+printfn "\n== The proposal alone, holds kept, near presses only"
+
+let private alone =
+    [ for name, pages in stories do
+          let worlds =
+              pages
+              |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
+              |> List.tail
+
+          let arc = (List.last worlds).Arc.Value
+          let _, ended, arrivals, told = pressedOnly pages worlds
+          let unended = arc.Acts |> List.exists (fun act -> act.Number = 1 && act.Ended.IsNone)
+          yield name, unended, ended, arrivals, told ]
+
+let private arrivalsNear = alone |> List.sumBy (fun (_, _, _, n, _) -> n)
+
+let private eventsTold =
+    alone |> List.filter (fun (_, u, _, _, _) -> u) |> List.sumBy (fun (_, _, _, _, t) -> t)
+
+let private nowEnd =
+    alone
+    |> List.choose (fun (name, unended, ended, _, _) ->
+        if unended then ended |> Option.map (fun page -> $"{name} p{page}") else None)
+
+let private listed = String.concat ", " nowEnd
+printfn $"  near press arrivals in all 21: {arrivalsNear}; events it would add in the unended stories: {eventsTold}"
+printfn $"  unended stories that end: {nowEnd.Length}: {listed}"
