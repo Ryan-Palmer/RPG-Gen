@@ -1,0 +1,60 @@
+# She, he and they among the people of a plan (#323)
+
+27 December. Written before any build or run. Nothing is built. **It waits for a choice between A and B (section 3).**
+
+## 1. The count (offline)
+
+`spikes/plan-people-323/recast-count.fsx`, over the 830 different plans of saved eval runs since 24 December. Unmet people of the first call, without bands: 835, about one a plan.
+
+- **he 699 (83%), she 73 (8%), they 63 (7%).** The people that an act's details add are the same: 183 he, 7 she (bands not taken out).
+- **The names repeat:** 242 of the 835 are called Vane, 147 Silas, 88 Kaelen. The runs play few worlds, so a player would see less of this.
+
+## 2. What #327 showed about handing people over
+
+| Version | Handed over | Kept | Plans that hang together | Outcome |
+|---|---|---|---|---|
+| Short roll | people with a trade, a threat, an owner, a stake | names in 46 of 48 | 36 of 48, today's 43 | failed |
+| Roll with places (P) | people with a trade, places, a trouble | names in 31 of 48 | 36 of 48, today's 48 | failed |
+| **Names alone (N)** | names with pronouns, nothing else | pronouns 101 of 101, names in 38 of 48 (42 needed) | 43 of 48, today's 44 | **failed two marks** |
+
+N is nearly what this ticket now asks for. Its rule, written before the run: if one mark fails, names do not go in alone. Two things speak for it: 9 of its 10 wrong names were bands,
+which it was allowed to name, and it lost 0.31 places a plan where 0.3 was allowed. Said after the run, neither changes the result. People with a trade were only ever tried with more parts beside them, and those plans came apart.
+
+## 3. Two ways
+
+**A. Hand the plan spare people** (name, pronouns, and perhaps a trade). A second run of N, or N with more in it. It changes the plan's request, beside #561's change.
+
+**B. Recast after the plan is written. My advice.** The model writes its plan as today. Then code, before the plan is stored:
+
+1. gives each unmet single person a name from one sound family of `PeopleNames`, in place of their own name, wherever the plan says it. Titles and by-names stay ("Captain", "the Broker"), and so do names that say what somebody is ("The Toll-Man", "Silt-Eye");
+2. deals pronouns from `Pronouns.deal`, and changes them only where the plan's words allow it:
+
+| The plan's words about a man | Of 699 | Code may make him |
+|---|---|---|
+| nothing says he | 158 | she or they |
+| only he, him or his, with nobody else in the sentence | 242 | she, by changing those words |
+| a noun ("fisherman", "his wife's locket"), a name that says it, or others in the sentence | 299 | stays he |
+
+- **Expected, by trying it on the saved plans:** he 62%, she 31%, they 5%. Not even, but nearly four times as many women.
+- **Does it read right?** I read 45 men made women: 44 do. In one the "his" was a hero's; the count did not look at the heroes' names, and the build must.
+- **The plan stays as sound as it was,** since only names and pronouns change. There is no new text for the model to read and no place is pushed out.
+- **Who is never touched:** anybody the player asked for or picked, anybody already in the world, and anybody named in its words or on a page. Plans that are already stored stay as they are.
+- **What it cannot do:** the men that a noun ties stay men. "They" stays rare.
+
+## 4. Marks for B
+
+The rules are made on the plans of section 1. **The test is the 87 plans of #561's run** (29 worlds), which none of this has seen: no GPU. One version, one test. For A, the marks would be N's, with bands counted apart.
+
+| # | Mark | Pass |
+|---|---|---|
+| 1 | Share of single people | he at most 68%, she at least 24%; they reported |
+| 2 | Only names and pronouns differ from the plan as the model wrote it | all 87, by code |
+| 3 | The words agree with who they are about. Two blind readers, each plan once, as written or recast: "does any he, she, they or name not fit?" | recast at most 2 plans more than as written |
+| 4 | The name suits the world. The same readers, yes or no for each person | recast at most 10 points below as written |
+| 5 | Two plans of different worlds share a word of a person's own name | at most 5% |
+| 6 | In play, pages call the recast people what they are (`spikes/pronouns-323/kept.fsx`, each miss read by hand) | at least 95% of sentences |
+
+- **Marks 1 to 5 first.** If one fails, B stops and nothing is run.
+- **Mark 6 needs the GPU:** `run dev`, at most 30 minutes in the normal queue. Fewer than 40 sentences: not decided, and said so.
+- Mark 1 has room below the expected share, because 87 plans hold only about 90 single people.
+- Later calls read the new names, so both cassettes are recorded again. One recording can serve this and #561.
