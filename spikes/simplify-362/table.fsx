@@ -1,4 +1,4 @@
-// A finished spike: it last compiled at v2 491947e3 (24 Dec). #373 to #375 changed `Illustrate.pagePrompt` after that; to run it again, check that commit out.
+// It last compiled at v2 5d850e9f2 (27 Dec).
 // #362: what a story's pages give outside a turn, for comparing two builds (see replay.fsx, run.sh): the rules' answer to
 // every act each party member could try there (each spell, feature, attack, check, order and command line), and what the
 // server reads from the pages (pictures' prompts, music, voices, the table sheet, the chart, the chronicle's request, a
@@ -66,7 +66,7 @@ let attempt (work: unit -> string) =
         "RAISED " + error.GetBaseException().Message
 
 let round (number: int) (world: World) foes (action: PlannedAction) =
-    match Combat.playRoundAnswered RulingAnswers.none None 11UL number world foes [] [ action ] with
+    match Combat.playRoundWith None 11UL number world foes [] [ action ] with
     | None -> "no round"
     | Some play -> $"{Json.serialize (play.Outcome.Rolls, play.Outcome.Events)} %A{play.Orders} {Json.serialize (Combat.close play.Outcome.World)}"
 

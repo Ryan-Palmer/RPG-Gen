@@ -105,7 +105,7 @@ let outsidePlot (pages: Page list) =
 /// What became of a party with nobody standing, no fight on: every living member is Down. `before`: the state as the page
 /// begins; `shows`: whether the players know of a way out. None on every other page.
 let after (shows: Exit -> bool) (storySeed: uint64) (page: int) (before: World) : Aftermath option =
-    let living world = World.heroes world |> List.filter (fun hero -> hero.Life <> Dead)
+    let living = Harm.livingHeroes
 
     if not (owed before) then
         None

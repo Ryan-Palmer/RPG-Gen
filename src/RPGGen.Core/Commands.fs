@@ -104,13 +104,7 @@ let private name (world: World) (id: CharacterId) =
     world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
 
 /// "SleightOfHand" -> "Sleight of Hand".
-let skillName (skill: Skill) =
-    let words =
-        string skill
-        |> Seq.mapi (fun index letter -> if index > 0 && Char.IsUpper letter then $" {letter}" else string letter)
-        |> String.concat ""
-
-    words.Replace(" Of ", " of ") // "of" stays lower case; other words keep their capital
+let skillName (skill: Skill) = Text.spaced (string skill)
 
 let private characterCandidate (character: Character) =
     { Value = character.Id

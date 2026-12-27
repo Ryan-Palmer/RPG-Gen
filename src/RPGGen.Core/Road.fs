@@ -1015,16 +1015,13 @@ let travel
 /// off. Half the time to one of `waiting`, the places where something waits that the party may miss, if it can be.
 let ride (rng: Rng) (pages: Page list) (waiting: Set<LocationId>) (world: World) : Event list =
     let known = known pages world
-    let came = List.tryLast pages |> Option.exists (_.Events >> List.exists _.IsPartyMoved)
+    let happened test = List.tryLast pages |> Option.exists (_.Events >> List.exists test)
+    let came = happened _.IsPartyMoved
 
     let metTraveller =
-        List.tryLast pages
-        |> Option.exists (
-            _.Events
-            >> List.exists (function
-                | RoadStopped stop -> stop.Kind = RoadKind.Traveller
-                | _ -> false)
-        )
+        happened (function
+            | RoadStopped stop -> stop.Kind = RoadKind.Traveller
+            | _ -> false)
 
     let oneIn =
         if metTraveller then Some rideFromTraveller

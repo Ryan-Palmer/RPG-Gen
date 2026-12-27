@@ -2,10 +2,13 @@
 module RPGGen.Core.Harm
 
 
+/// The heroes who are not dead (the downed count).
+let livingHeroes (world: World) = World.heroes world |> List.filter (fun hero -> hero.Life <> Dead)
+
 /// The average level of the living heroes (the downed count, the dead do not), rounded down: the SRD has no
 /// party-level rule, and its general "Round Down" rule applies to any division (SRD 5.2.1, #88).
 let partyLevel (world: World) =
-    match World.heroes world |> List.filter (fun character -> character.Life <> Dead) with
+    match livingHeroes world with
     | [] -> 1
     | members -> (members |> List.sumBy _.Level) / members.Length
 

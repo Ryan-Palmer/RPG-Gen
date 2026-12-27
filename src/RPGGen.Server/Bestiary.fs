@@ -144,11 +144,7 @@ let private life =
     | Dead -> "dead"
 
 /// "SleightOfHand" -> "sleight of hand"
-let private lowerWords (caseName: string) =
-    caseName
-    |> Seq.mapi (fun index letter -> if index > 0 && Char.IsUpper letter then $" {letter}" else string letter)
-    |> String.concat ""
-    |> _.ToLowerInvariant()
+let private lowerWords (caseName: string) = (Text.spaced caseName).ToLowerInvariant()
 
 /// The party members who struck them on a page (its attack rolls), by name.
 let private struckBy (world: World) (id: CharacterId) (page: Page) =

@@ -257,7 +257,7 @@ let pc (choice: PcChoice) : Validation<Setup.PcSpec, string> =
                                                                            |> String.concat ", "}""" ]
 
         do!
-            Setup.require (
+            Lookup.require (
                 text "a character's name" maxName choice.Name
                 @ nameRules $"{label}'s name" choice.Name
                 @ optionalText $"{label}'s concept" maxLine choice.Concept
@@ -290,7 +290,7 @@ let opening (choice: WorldChoice) : Validation<Setup.OpeningSpec, string> =
     validation {
         // and!: the world's errors and every character's errors are reported together.
         let! () =
-            Setup.require (
+            Lookup.require (
                 text "the title" maxTitle choice.Title
                 @ text "the genre" maxLine choice.Genre
                 @ optionalText "the tone" maxLine choice.Tone

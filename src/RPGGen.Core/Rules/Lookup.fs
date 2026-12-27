@@ -31,6 +31,7 @@ let spilled (world: World) (container: Item) =
     |> Seq.map (fun content -> ItemTransferred(content.Id, container.Holder))
     |> Seq.toList
 
+/// Ok if every rule holds, else what each broken one says.
 let require (rules: (bool * string) list) : Checked<unit> =
     match rules |> List.filter (fst >> not) |> List.map snd with
     | [] -> Ok()
