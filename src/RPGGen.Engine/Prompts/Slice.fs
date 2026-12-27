@@ -407,6 +407,8 @@ let facts (before: World) (after: World) (events: Event list) =
     let letGo id =
         match before.Items.TryFind id with
         | Some { Kind = Weapon _; Holder = HeldBy who } -> List.contains who before.Party
+        // Thrown on the page before, back in hand and thrown again.
+        | Some _ -> before.Lying.ContainsKey id
         | _ -> false
 
     // A pool's use spent on this page (#197): its count went down from the page's start. A rest's refill raises it.

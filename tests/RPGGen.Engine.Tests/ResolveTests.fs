@@ -346,6 +346,11 @@ let tests =
               Expect.stringContains (told thrown) "left at" "put down off a fight"
 
               Expect.stringContains (told (began :: thrown)) "Shortsword: now on the ground here" "thrown in one"
+
+              let again = Slice.facts after after (Throws.returned after @ thrown) |> String.concat "; "
+
+              Expect.stringContains again "Shortsword: now on the ground here" "thrown again in the next round"
+              Expect.isFalse (again.Contains "left at") "not left behind"
           }
 
           test "a MoveParty to where the party is is dropped: neither requested nor rejected, counted as shapedropped" {

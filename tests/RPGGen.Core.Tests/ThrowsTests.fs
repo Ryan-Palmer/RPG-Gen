@@ -78,8 +78,15 @@ let private struckName (outcome: RoundOutcome) =
 let private afterThrow = lazy (play [ 2 ] fight [ throwing ]).World
 let private back (current: World) = Evolve.fold current (Throws.returned current)
 
-/// The dagger laid down by an op of the Resolver.
-let private laidDown = lazy (Evolve.fold fight [ ItemTransferred(daggerId, InLocation here) ])
+/// The Resolver's op that lays a weapon down, as a round page applies it.
+let private layDown current id =
+    let applied =
+        Decide.applyInOrder { ctx [ 4 ] with RoundPage = true } current [ TransferItem(id, Destination "here") ]
+
+    Expect.isEmpty applied.Rejected "the op is taken"
+    applied
+
+let private laidDown = lazy (layDown fight daggerId).World
 
 
 [<Tests>]
@@ -248,6 +255,19 @@ let laid =
                     blow (Some sword.Id) "strikes with her shortsword"
                     said "keeps her hands up" ] do
                   Expect.equal (holder (play [ 2 ] laidDown.Value [ next ]).World) (InLocation here) next.Intent
+          }
+
+          test "a ready one is ready again, by a blow with it or after the fight" {
+              let laid = layDown fight sword.Id
+              Expect.isFalse ((ready laid.World).Contains sword.Id) "out of hand"
+              Expect.equal (Evolve.fold fight laid.Events) laid.World "the log folds to the same state"
+              Expect.isEmpty (Invariants.check fight laid.World) "the state is sound"
+
+              let struck = play [ 2 ] laid.World [ blow (Some sword.Id) "strikes the bandit with her shortsword" ]
+              Expect.equal (ready struck.World) (ready fight) "by a blow"
+
+              let won = Evolve.fold laid.World (Clock.endFight laid.World FightEnd.Won)
+              Expect.equal (ready won) (ready fight) "after the fight"
           }
 
           test "a blow with it picks it up, at no cost" {
