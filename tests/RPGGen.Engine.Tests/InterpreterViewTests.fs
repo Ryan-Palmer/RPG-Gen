@@ -233,7 +233,7 @@ let tests =
                   | other -> $"%A{other}"
 
               let words = "We go back to the north cove, and Mira shoots at Corvin."
-              let known = "Corvin Slate is at The North Cove, and the party must get there first"
+              let known = "Corvin Slate was left behind at The North Cove and did not follow"
               let unknown = "Corvin Slate is not here yet"
 
               Expect.equal (reason met words) known "they left him there"
@@ -248,9 +248,24 @@ let tests =
               Expect.equal (reason heardOf words) unknown "they never met him there"
 
               Expect.equal
-                  (reason met "Mira shoots at Corvin.")
+                  (reason (gone woods.Id) "Mira shoots at Corvin.")
                   "there is no corvin here to attack"
-                  "no other place named: as before"
+                  "he left, and no other place is named: as before"
+
+              Expect.equal (reason met "Mira shoots at Corvin.") known "the words need no place"
+
+              // An act whose words name nobody ("We keep fighting"), after the questions.
+              let late pages kind =
+                  let current = Evolve.ofPages pages
+                  let view = Interpret.view current pages
+                  (Targets.refuseLeftBehind view.Met view.Seen.World [ { shot with Kind = kind } ]).Head.Kind
+
+              let contest skill = Contest(SkillCheck skill, corvin.Id, SkillCheck Perception)
+              Expect.equal (late met shot.Kind) (Impossible known) "a blow"
+              Expect.equal (late met (contest Persuasion)) (Impossible known) "a word to him"
+              Expect.equal (late met (contest Stealth)) (contest Stealth) "hiding from him is rolled"
+              Expect.equal (late (gone woods.Id) shot.Kind) shot.Kind "he left: the dice step refuses it as before"
+              Expect.equal (late met (Attack(tam, None))) (Attack(tam, None)) "somebody here"
           }
 
           test "a bare word of a hidden person's name names someone absent; one a visible person shares does not" {

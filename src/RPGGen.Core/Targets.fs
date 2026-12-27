@@ -337,10 +337,23 @@ let private noneHere (mention: Mention) = $"there is no {mention.Phrase} here to
 let refusal (world: World) (story: string) (input: string) (target: CharacterId) =
     missed world story input target |> Option.map noneHere
 
-/// Why nobody can strike this person now, when the words name another place ("We go back to the cliff foot, and Mira shoots
-/// at Corvin", #544): the act is judged before the walk, and the page must not tell that they are gone. The place is told
-/// only when the party last met them there (`met`): else nobody can know that they are there. None: the words name no
-/// other place, or the person is dead or hidden.
+/// Why nobody here can be aimed at somebody whom the party left behind (#544): where they were left. A bare "not here" made
+/// the model tell that they had fled, and every later page kept to it. Only when the party last met them (`met`) where they
+/// still are: else nobody can know it. None too for the dead and the hidden.
+let private leftBehind (met: Map<CharacterId, LocationId>) (world: World) (person: Character) =
+    if
+        person.Location = world.PartyLocation
+        || person.Life = Dead
+        || person.Tags.Contains "hidden"
+        || met.TryFind person.Id <> Some person.Location
+    then
+        None
+    else
+        world.Locations.TryFind person.Location
+        |> Option.map (fun place -> $"{person.Name} was left behind at {place.Name} and did not follow")
+
+/// `leftBehind`; else, when the words name another place ("We go back to the cliff foot, and Mira shoots at Corvin"), only
+/// that they are not here yet, since the act is judged before the walk.
 let private elsewhere (met: Map<CharacterId, LocationId>) (world: World) (input: string) (person: Character) =
     let said = flat (Cues.outsideQuotes input)
 
@@ -348,14 +361,16 @@ let private elsewhere (met: Map<CharacterId, LocationId>) (world: World) (input:
         place.Id <> world.PartyLocation
         && said.Contains(flat (Regex.Replace(place.Name, "^the ", "", RegexOptions.IgnoreCase)))
 
-    if person.Life = Dead || person.Tags.Contains "hidden" then
-        None
-    else
-        match world.Locations.TryFind person.Location with
-        | Some place when isNamed place && met.TryFind person.Id = Some place.Id ->
-            Some $"{person.Name} is at {place.Name}, and the party must get there first"
-        | _ when world.Locations.Values |> Seq.exists isNamed -> Some $"{person.Name} is not here yet"
-        | _ -> None
+    leftBehind met world person
+    |> Option.orElseWith (fun () ->
+        if
+            person.Life <> Dead
+            && not (person.Tags.Contains "hidden")
+            && world.Locations.Values |> Seq.exists isNamed
+        then
+            Some $"{person.Name} is not here yet"
+        else
+            None)
 
 /// The acts the check reads: an attack, or a shove or grapple (a contest of strength). Not a talking contest: "bribe
 /// the guard" (Deception against a Hooded Watchman) loosely names the one it is aimed at.
@@ -528,3 +543,21 @@ let refuseAbsent
         match reason with
         | Some reason -> { action with Kind = Impossible reason }
         | None -> action)
+
+/// The acts still aimed at somebody left behind, once every question has picked its target ("We keep fighting", with the wolf
+/// still at the last place): refused as the dice would refuse them, with where they were left (`leftBehind`). Hiding from
+/// somebody is no act on them (#456).
+let refuseLeftBehind (met: Map<CharacterId, LocationId>) (world: World) (actions: PlannedAction list) =
+    actions
+    |> List.map (fun action ->
+        let target =
+            match action.Kind with
+            | Contest(SkillCheck Stealth, _, _) -> None
+            | Contest(_, opponent, _) -> Some opponent
+            | kind -> aimedAt kind
+
+        target
+        |> Option.bind world.Characters.TryFind
+        |> Option.bind (leftBehind met world)
+        |> Option.map (fun reason -> { action with Kind = Impossible reason })
+        |> Option.defaultValue action)

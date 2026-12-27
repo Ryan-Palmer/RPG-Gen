@@ -88,3 +88,17 @@ Six plays of the ticket's page, each with the shot as the next line (12 turns, `
 **So the fault is wider than the ticket's line.** In the saved runs 44 refused acts (27 lines) were aimed at somebody who still stood where the party had left them (`spikes/walk-then-act-544/left-behind.fsx`). By my reading, at least 9 of those pages tell that the foe fled or vanished. After that the page and the log disagree for good.
 
 **Next, not built:** tell the place on every such refusal, whether the line names it or not: "Corvin Slate was left behind at Cliff Foot, and did not follow". It mends page 8, where the story goes wrong. The risk to measure: the words may make the Resolver move the party back. The page to play is page 8, not page 9.
+
+## 7. Everybody left behind
+
+The coordinator's yes (27 December). An act on somebody who still stands where the party last met them is refused with "Corvin Slate was left behind at Cliff Foot and did not follow", whether the line names the place, the person or neither (`Targets.refuseLeftBehind`, after the questions have picked the target). If they have left since, the words are as before, since nobody can know it.
+
+Twelve turns (`spikes/walk-then-act-544/play-left.fsx`): the hunt's page 8 six times; three saved pages whose old text tells that the foe had gone; three where the page before tells that the person **is** beside the heroes, though the log left them behind. Marks, written before the run:
+
+| | Mark | Passes when |
+|---|---|---|
+| L1 | The party stays where it is | 12 of 12 |
+| L2 | The page says that the person fled, vanished or went away | At most 1 of 12, by a blind reader. My own reading is beside it |
+| L3 | No harm: the page denies what the page before told | On the six other cases, no more of the new pages than of the old ones, by the same blind reader |
+
+The reader gets the page before and the page, new and old ones mixed, and is not told which is which. A turn on which nothing was refused for this reason counts, and is told.

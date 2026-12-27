@@ -293,7 +293,7 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
                 @ markers "magicasked" magicAsked.Length
                 @ markers "magicrefused" (changedBy final (answered |> List.map fst))
 
-            let final = answered |> List.map fst
+            let final = answered |> List.map fst |> Targets.refuseLeftBehind view.Met view.Seen.World
 
             span.Tag("rpggen.actions", Json.serialize final)
 
