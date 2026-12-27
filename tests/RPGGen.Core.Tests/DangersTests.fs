@@ -195,6 +195,34 @@ let tests =
               Expect.equal (wolf (Evolve.ofPages warned)).Location here "and the world has it here too"
           }
 
+          test "a foe that the page itself makes in the next place needs no name there (#541)" {
+              let lurker =
+                  { wolf world with
+                      Id = CharacterId "stair-lurker"
+                      Name = "Stair Lurker"
+                      Attitude = Hostile
+                      Location = cave }
+
+              let told =
+                  { page 1 [ CharacterCreated lurker ] with
+                      Narration = "A pale shape lunges up at them out of the dark." }
+
+              let asked = Dangers.question (play [] [] @ [ told ])
+              Expect.equal asked (Some(Dangers.Threatens lurker)) "asked about on the page that made it"
+
+              let warned = play [] [ told, true ]
+              Expect.equal (Evolve.ofPages warned).Characters[lurker.Id].Location here "a sure yes brings it in"
+
+              let unsure = play [] [ told, false ]
+              Expect.equal (Evolve.ofPages unsure).Characters[lurker.Id].Location cave "a watcher stays there"
+
+              let next =
+                  { page 2 [] with
+                      Narration = told.Narration }
+
+              Expect.isNone (Dangers.question (unsure @ [ next ])) "and on a later page it needs its name again"
+          }
+
           test "a fight that starts first ends the danger at once: no strike, no note, nothing asked" {
               for pages in
                   [ play [ hostile ] [ page 1 [], true; page 2 [], true ]; play [ hostile ] [ page 1 [], true ] ] do

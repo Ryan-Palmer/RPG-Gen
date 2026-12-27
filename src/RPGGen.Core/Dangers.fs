@@ -108,7 +108,8 @@ let mayBegin (pages: Page list) (world: World) =
     && not (foughtLately pages)
 
 /// The foe already there that may be a danger: a Hostile one with the party, or one in the next place that the page
-/// names (the page has it here, the world does not). The strongest first.
+/// names (the page has it here, the world does not). One the page made there needs no name: it is told by its look, "a
+/// skeleton" (#541, docs/design/next-door.md). The strongest first.
 let private standing (page: Page) (world: World) =
     let nextDoor =
         world.Locations.TryFind world.PartyLocation
@@ -118,11 +119,18 @@ let private standing (page: Page) (world: World) =
     let foes = world.Characters.Values |> Seq.filter mayThreaten |> Seq.toList
     let here, elsewhere = foes |> List.partition (fun foe -> foe.Location = world.PartyLocation)
 
-    let named =
-        elsewhere
-        |> List.filter (fun foe -> nextDoor.Contains foe.Location && PlayersView.named foe.Name page.Narration)
+    let madeNow (foe: Character) =
+        page.Events
+        |> List.exists (function
+            | CharacterCreated made -> made.Id = foe.Id
+            | _ -> false)
 
-    (here |> List.sortByDescending Encounter.xp) @ (named |> List.sortByDescending Encounter.xp)
+    let shown =
+        elsewhere
+        |> List.filter (fun foe ->
+            nextDoor.Contains foe.Location && (madeNow foe || PlayersView.named foe.Name page.Narration))
+
+    (here |> List.sortByDescending Encounter.xp) @ (shown |> List.sortByDescending Encounter.xp)
     |> List.tryFind (fun foe -> fair world [ foe ])
 
 /// What the plot step must ask about the last page.

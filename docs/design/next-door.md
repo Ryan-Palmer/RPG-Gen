@@ -58,6 +58,9 @@ Then all is as #286 has it: "does this page show it threatening the party?" and 
 3. **The hunt's own page** (grey-bot 6) says yes in 3 of 3 tries.
 4. **Nothing else changes:** a page that made no foe next door asks what it asks today, on every saved page (no model).
 
+**Read before the run** (`marks.tsv`): of the 60 foes the readers agree on 25 with the heroes and 24 next door; 11 are not settled. A foe counts as brought in when 2 of its 3 tries bring it. So mark 1 allows 1 of 24, and mark 2 needs 17 of 25.
+**Mark 4 is met** (`asks.fsx`, the old and the new build, 30,122 ordinary pages since 22 December): 29,998 pages made no foe next door, and none asks anything else. Of the other 124, 87 now ask about the new foe.
+
 If 1 fails, nothing is built. **GPU: about 5 minutes,** the two short questions on 95 pages, three times each. No story needs to be played: what follows a yes is #286's own code.
 
 ## Limits
