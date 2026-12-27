@@ -88,13 +88,13 @@ let private strikeBy
     (world: World)
     (actor: Character)
     (target: Character)
-    (weapon: ItemId option)
+    (blow: Throws.Blow)
     (sources: Advantage list)
     =
     // A weapon, or any other held object as an improvised weapon (SRD); none means unarmed.
     let weaponHeld =
         result {
-            match weapon with
+            match blow.Weapon with
             | None -> return ()
             | Some weaponId ->
                 let! held = world.Items.TryFind weaponId |> Result.requireSome "no such weapon"
@@ -107,7 +107,7 @@ let private strikeBy
     |> Result.map (fun () ->
         let sources =
             [ yield! sources
-              if Sheet.heavyHampers world actor weapon then
+              if Sheet.heavyHampers world actor blow.Weapon then
                   Disadvantage ]
 
         let wielder =
@@ -120,16 +120,17 @@ let private strikeBy
                             Dex = score } }
             | None -> actor
 
-        land rng world actor target (Sheet.attackWith world wielder weapon) sources (fun roll ->
-            if sneak then UseFeature.sneakAttack rng world actor weapon roll else 0))
+        land rng world actor target (Throws.lineOf world wielder blow) sources (fun roll ->
+            if sneak then UseFeature.sneakAttack rng world actor blow.Weapon roll else 0))
 
 /// `strikeBy` with the weapon's own ability.
-let strikeWith sneak rng world actor target weapon sources = strikeBy None sneak rng world actor target weapon sources
+let private strikeWith sneak rng world actor target blow sources =
+    strikeBy None sneak rng world actor target blow sources
 
 /// `strikeWith` for a turn's one attack: Sneak Attack applies if it qualifies (a round's turn has one attack roll with
 /// a weapon; Flurry of Blows' Unarmed Strikes never qualify).
 let strike (rng: Rng) (world: World) (actor: Character) (target: Character) (weapon: ItemId option) sources =
-    strikeWith true rng world actor target weapon sources
+    strikeWith true rng world actor target (Throws.inHand weapon) sources
 
 /// A check, with a held Bardic Inspiration die (#27): the holder's failed check or saving throw rolls the die and adds
 /// it (`UseFeature.inspire`; code spends it on the first failure, docs/rules-cuts.md). The roll as it stands after the
@@ -387,21 +388,13 @@ let plainBlow (world: World) (order: PlannedAction) =
     | _ -> None
 
 /// `strike` for the blow that carries a spell, or for a plain attack with none.
-let strikeFor
-    (carried: (Spells.SpellData * Spells.HitSpell) option)
-    rng
-    world
-    (actor: Character)
-    target
-    weapon
-    sources
-    =
+let strikeFor (carried: (Spells.SpellData * Spells.HitSpell) option) rng world (actor: Character) target blow sources =
     let ability =
         match carried with
         | Some(_, { Swing = Spells.GuidedWeapon }) -> Sheet.casting actor |> Option.map _.Ability
         | _ -> None
 
-    strikeBy ability true rng world actor target weapon sources
+    strikeBy ability true rng world actor target blow sources
 
 /// The spell carried by a blow, once the blow is rolled (#405). A hit that left the target standing casts it: the slot
 /// goes and the spell lands. The attack's roll names both, with the damage of both; then the spell's own rolls. A miss, or
@@ -441,13 +434,13 @@ let landSpell (rng: Rng) (world: World) (spell: Spells.SpellData) (roll: RollRes
     | _ -> [ kept ], []
 
 /// The blow and the spell it carries, outside a round (`Round` has its own zones).
-let private swing rng world (actor: Character) intent (spell: Spells.SpellData, hit) (targets: CharacterId list) =
+let private swing rng world (actor: Character) (order: PlannedAction) (spell: Spells.SpellData, hit) targets =
     result {
         let! target = List.tryHead targets |> Result.requireSome (notCast spell "it needs a foe to strike")
-        let! weapon = readySwing world actor intent (spell, hit) targets (Some target)
+        let! weapon = readySwing world actor order.Intent (spell, hit) targets (Some target)
 
         let! roll, events =
-            strikeFor (Some(spell, hit)) rng world actor world.Characters[target] weapon []
+            strikeFor (Some(spell, hit)) rng world actor world.Characters[target] (Throws.blowOf world order weapon) []
             |> Result.mapError (notCast spell)
 
         let rolls, landed = landSpell rng (Evolve.fold world events) spell roll
@@ -468,7 +461,7 @@ let castSpell
     (rng: Rng)
     (world: World)
     (actor: Character)
-    (intent: string)
+    (order: PlannedAction)
     (ally: Character -> bool)
     (spell: SpellId)
     (targets: CharacterId list)
@@ -486,7 +479,7 @@ let castSpell
                 match
                     found
                     |> List.tryFind (fun target ->
-                        target.Attitude <> Hostile && target.Life <> Dead && not (names target intent))
+                        target.Attitude <> Hostile && target.Life <> Dead && not (names target order.Intent))
                 with
                 | Some target -> Error $"there is no such foe here ({target.Name} is not hostile)"
                 | None -> Ok()
@@ -501,7 +494,7 @@ let castSpell
         Spells.tryFind (Id.spell spell) |> Option.map _.Name |> Option.defaultValue (Id.spell spell)
 
     match guarded, request.Spell with
-    | Ok(), Spells.Carried carried -> swing rng world actor intent carried targets
+    | Ok(), Spells.Carried carried -> swing rng world actor order carried targets
     | _ ->
         guarded
         |> Result.bind (fun () ->
@@ -649,7 +642,7 @@ let private act
                     | Damaged(_, _, _, reason, _) -> reason.StartsWith $"{actor.Name}'s " && reason.Contains sneakMark
                     | _ -> false)
 
-            match strikeWith (not sneaked) rng world actor target weapon [] with
+            match strikeWith (not sneaked) rng world actor target (Throws.blowOf world action weapon) [] with
             | Error reason -> refuse outcome actor.Id reason
             | Ok(roll, events) ->
                 { commit outcome roll events with
@@ -657,7 +650,7 @@ let private act
     | Cast(spell, targets) ->
         let companion (target: Character) = target.Kind = PlayerCharacter || List.contains target.Id world.Party
 
-        match castSpell Set.empty rng world actor action.Intent companion spell targets with
+        match castSpell Set.empty rng world actor action companion spell targets with
         | Error reason -> refuse outcome actor.Id reason
         | Ok(rolls, events) ->
             // The targets of a harmful cast count as attacked: a Damage op for them is refused (Decide).
