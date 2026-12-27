@@ -1063,7 +1063,8 @@ type World =
         Serving: SideKey option
         /// The events in the night written for each act, by its number (#338); an empty list is an answer too.
         Nights: Map<int, NightEvent list>
-        /// The events that code has told the party the way to (#469): no other way is told to them.
+        /// The events that code has told the party the way to (#469), until the party has stood at their place (#288): no
+        /// other way is told to them meanwhile.
         WaysFound: Set<BeatKey>
         /// The beat that may be told on the page after the one named (#469).
         Due: (BeatKey * int) option

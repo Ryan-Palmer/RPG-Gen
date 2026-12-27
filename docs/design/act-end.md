@@ -71,7 +71,7 @@ without the pipeline's own guards.
 
 ### Marks, set before any run
 
-Today's `v2` against `v2` with the rule, 6 stories each (Bell and Compass, seeds 1 to 3), 36 turns, follower, eval mode.
+`v2` with #552 mended, against the same with the rule (#552 in both), 6 stories each (Bell and Compass, seeds 1 to 3), 36 turns, follower, eval mode.
 
 | | Mark | Bar |
 |---|---|---|
@@ -86,6 +86,36 @@ is about staying.
 
 **GPU: about 70 minutes** on two lanes (12 stories at 8 minutes each). A longer run is not needed to show this fault, and
 a longer follower run would not show what a slow person does.
+
+## The rule, built (27 December)
+
+`Evolve`: on `PartyMoved`, the ways to events at that place are forgotten. Nothing else changes, so a way can be told
+again only from somewhere else, and only while an event still waits there.
+
+Replayed with `chances.fsx`, no model: each of the 51 chances by itself now offers a way, and 50 of them the turning
+point's place (before: none). Carried forward, so that a way told on one chance counts until the party has stood there:
+1 or 2 ways a story, on turns 10 (Bell 1), 14 and 22 (Compass 2), 9 and 13 (Bell 3), 7 and 12 (Compass 3).
+
+## Why the turning point was due 3 times and not given
+
+The runs saved each closed question's odds (`calls.jsonl`).
+
+| Case | What happened | A fault? |
+|---|---|---|
+| Compass 3, turn 9 | Held by "do the words take the heroes away?": NO 0.45 and 0.66 for a search of the shore at that place; 0.8 in both orders is needed | A wrong wait, of a kind measured before the build (`event-next-page-marks.md`: 15 of 39 talking, searching and looking lines wait) |
+| Compass 3, turn 10 | Due again, and the party pressed the map's button away | No: told on the second page |
+| Compass 2, turn 21 | Due, and the party left (a truth was also just earned) | No |
+
+Not found due: Compass 2, turn 19 ("are the heroes there?" 0.68 in one order, asked again and found on turn 20), and
+Bell 3, turn 11 (the page did not have them there: 0.98 NO, and it was right).
+
+**The hunt's three stair pages** (9, 16, 19): the calls show the same question doing what it says. 9 and 19 are "We keep
+fighting" (read as setting out to fight, YES 0.99 in one order). 16 is "We climb back up the stair to the gate" (YES
+1.00): rightly held, and the log then left the party at the stair, which is #552.
+
+**No arrival fault mended.** The wrong waits are the question's wording, and a new wording is a new question with its
+own labelled set, not a code change. If returns are followed and the turning point is still lost, that is the next thing
+to try.
 
 ## Acts 2 and 3: events without a place
 

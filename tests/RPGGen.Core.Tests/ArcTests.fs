@@ -1209,6 +1209,34 @@ let private wayTests =
                   "the next"
           }
 
+          test
+              "a way counts as told until the party has stood there: then it points back, if an event still waits (#288)" {
+              let start = onMoor ()
+              let members = start.Party
+
+              let told (world: World) =
+                  StoryArc.wayToTell (fun _ -> true) world |> Option.map (fun (beat, _) -> beat.Key)
+
+              let walk (places: LocationId list) (world: World) =
+                  Evolve.fold world (places |> List.map (fun place -> PartyMoved(place, members)))
+
+              Expect.equal (told start) (Some(BeatKey "a2")) "first on offer, at the inn"
+              let found = Evolve.fold start [ WayFound(BeatKey "a2", "words", 1) ]
+              Expect.notEqual (told found) (Some(BeatKey "a2")) "told once"
+
+              let elsewhere = walk [ LocationId "foundry"; moor ] found
+              Expect.notEqual (told elsewhere) (Some(BeatKey "a2")) "another place visited: still told"
+
+              let inn = LocationId "gull-inn"
+              let back = walk [ inn; moor ] found
+              Expect.isFalse (back.WaysFound.Contains(BeatKey "a2")) "stood there"
+              Expect.equal (told back) (Some(BeatKey "a2")) "told again from elsewhere"
+              Expect.notEqual (told (walk [ inn ] found)) (Some(BeatKey "a2")) "never at the party's own place"
+
+              let happened = Evolve.fold back [ BeatReached(BeatKey "a2", 4) ]
+              Expect.notEqual (told happened) (Some(BeatKey "a2")) "nothing waits there now"
+          }
+
           test "every act: the way to each of the act's events is told, the turning point's when the others are over" {
               let start = onMoor ()
               let arc = arcOf start

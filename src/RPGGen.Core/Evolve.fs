@@ -282,6 +282,24 @@ let private closed (id: PromiseId) (world: World) =
 let private paidMore (id: PromiseId) (gold: int) (paid: Map<PromiseId, int>) =
     paid.Add(id, gold + (paid.TryFind id |> Option.defaultValue 0))
 
+/// The ways still counted as told once the party stands at `place` (#288): a way is told until the party has been there,
+/// so that one which leaves with an event still waiting can be pointed back.
+let private waysNotTo (place: LocationId) (world: World) =
+    match world.Arc with
+    | None -> world.WaysFound
+    | Some arc ->
+        let isPlace (key: CastKey) =
+            arc.Cast
+            |> List.exists (fun entry ->
+                entry.Key = key
+                && match entry.Bound with
+                   | Some(EntityRef.Location bound, _) -> bound = place
+                   | _ -> false)
+
+        world.WaysFound
+        |> Set.filter (fun found ->
+            arc.Beats |> List.exists (fun beat -> beat.Key = found && List.exists isPlace beat.Needs) |> not)
+
 let evolve (world: World) (event: Event) : World =
     match event with
     | StoryBegan(bible, start) ->
@@ -340,6 +358,7 @@ let evolve (world: World) (event: Event) : World =
 
         { moved with
             PartyLocation = toward
+            WaysFound = waysNotTo toward world
             Ride = None
             Going = None
             PaidHere =

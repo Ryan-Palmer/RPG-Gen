@@ -1259,7 +1259,7 @@ module StoryArc =
             let waits = beats |> List.filter waiting |> List.sortBy _.Turn
             let smaller = waits |> List.filter (fun beat -> not beat.Turn)
 
-            // Told once: two events of an act may wait at one place.
+            // Told once until the party has stood there (Evolve): two events of an act may wait at one place.
             let toldOf =
                 beats
                 |> List.filter (fun beat -> world.WaysFound.Contains beat.Key)
