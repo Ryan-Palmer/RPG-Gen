@@ -895,19 +895,7 @@ If J2 is missed, the job goes first.
 
 **What it does not show.** Whole pages were not written. And of the four lines that press for the hidden thing (first run, reported only), one went for it by the question, three times of three, and rolls before the job is told. On the other three the job is told on that page and nothing is rolled for the secret, unless the player's words themselves press (`JobOffer.settled`). The player has to ask again, once.
 
-## 5. Order
-
-1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 
-2. The six towns and the readers' sheet, frozen. **Then I ask for the 10 minutes.**
-3. Section 4, if it passes.
-
-## 6. What I am least sure of
-
-- **V2.** The people know what is so, and may only stand there, as in the old samples. #379 came after those and should help, but nobody has tried it on a job. The next thing to try would be `Shown`, the clue one can see, in the place's own line of the note.
-- **A job that is done and never ends:** once in eight sample stories. Where the end is a thing in the asker's hands, Core could see it. The first run counts whether that is needed.
-- **The map.** Two new places a town. On #365's fixed maps that needs an answer from #327's session.
-
-### 4v. An answer to an open offer brings no other job (#553, 27 Dec)
+### 4w. An answer to an open offer brings no other job (#553, 27 Dec)
 
 **Cause.** A job that was told is no longer in the list of jobs to tell. So words for its asker ("What does it pay?", "We will do it") name nobody in the list, and the work question is asked. It sees the player's words alone and says yes. Code then tells the next job in the list, which is somebody else's. The note for that job also takes the place of the first asker's answer, so nobody speaks of the pay.
 
@@ -921,6 +909,20 @@ If J2 is missed, the job goes first.
 
 **What it costs.** A plain "never while an offer is open" would hide the next job for good from a party that does not want the first, because nothing closes an offer. The word test keeps most of that: of the 20 lines of `work.json` that look for work, 14 pass it. The other six ("We'd like a job") bring no second job while the first asker waits here.
 
-**Not covered:** the same words after the job is taken. Nine such saved pages asked the question, and none got a wrong yes.
+**Not covered:** the same words after the job is taken. Eight such saved pages asked the question, and none got a wrong yes.
 
 **Replay, written before the run.** From the hunt's own first page, two seeds (`evals/scenarios/second-job-553`): `pay` and `yes` are the hunt's lines, `other` looks for other work. **R1:** no page of `pay` or `yes` tells a job or asks the work question. **R2:** `other` tells the second job. Reported, no mark: who answers about the pay, and whether "We will do it" takes the job.
+
+**Result** (`20261227-200759-553-replay`, build b9719a2f7, 8 new pages, under 3 minutes with the wait): **R1 passes**, 0 of 6 pages tell a job or ask the question; **R2 passes**, 2 of 2 tell the second job. The first asker answers about the pay on both pages, with the right sum, and each "We will do it" takes the job (4 of 4). One world, and lines that were known before the mend.
+
+## 5. Order
+
+1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 
+2. The six towns and the readers' sheet, frozen. **Then I ask for the 10 minutes.**
+3. Section 4, if it passes.
+
+## 6. What I am least sure of
+
+- **V2.** The people know what is so, and may only stand there, as in the old samples. #379 came after those and should help, but nobody has tried it on a job. The next thing to try would be `Shown`, the clue one can see, in the place's own line of the note.
+- **A job that is done and never ends:** once in eight sample stories. Where the end is a thing in the asker's hands, Core could see it. The first run counts whether that is needed.
+- **The map.** Two new places a town. On #365's fixed maps that needs an answer from #327's session.
