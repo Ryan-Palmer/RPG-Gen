@@ -120,4 +120,5 @@ eval.
 
 - The follower is a model that stays where the page is busy. D2 measures it, not Ryan.
 - A lead is a sight ("a sudden chill settles over the water"); as a person's news some may read badly (D5).
-- 11 of 24 events and turning points of the six rehearsal stories have no place at all, so nothing can point to them.
+- 11 of 24 events and turning points of the six rehearsal stories have no place. Most such events happen where the party
+  stands; in our tales some name a place of the world (`event-place.md`).

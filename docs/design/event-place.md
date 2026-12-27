@@ -52,3 +52,41 @@ aim or not, and that one find tells the lead** (earned and told, so no page tell
 ## Cost
 
 Up to 15 GPU minutes. If F is built, both cassettes must be recorded again.
+
+## Result (27 December): the field fails, the question after passes
+
+**An event with no place mostly happens where the party already stands.** Today's plans of the 8 unused worlds placed 29 of
+48 events. Asked afterwards about the 19 others, the model put 14 at the start, 2 elsewhere and 3 nowhere, and both
+readers agreed on 12 of the 13 they were shown.
+
+| | T, today | F, a field | Q, asked after |
+|---|---|---|---|
+| Events with a place (of 48) | 29 | 48 | 45 |
+| of them at the start | 14 | 15 | 30 |
+| **P1 fit**, both readers (bar 24 of 30) | 27 of 29 | **20 of 30: fail** | **29 of 30: pass** |
+| the same, places away from the start | 13 of 15 | 12 of 22 | 10 of 11 |
+| P2, hangs together, each reader | 3 of 8 | 2 of 8 | the plan is T's |
+| P4, later events with a clue at an earlier place that names it | 0 of 3 | 11 of 11 | not asked |
+
+- **F fails because the place is chosen after the event is written** (the schema writes `Place` last). In 7 of the 10 misses
+  both readers put the event at the start: its words said so already. A second wording with the place first is not tried.
+- **P2 measured nothing.** Today's plans got 3 of 8 where the records have 43 to 48 of 48: the brief was new and the sheet
+  showed no fronts. F lost n16 and n67 and gained n28.
+- **P4 is inside F only and by words.** Of its 11 clues, 8 point on from where they lie, and 3 are sights of the far place
+  given to an earlier one.
+- **The brief** of #486 was adapted: no opening page, and it took the turning points of acts 2 and 3.
+- **Today's own places** were moved by Q three times. The readers had not found two of them there (`OPEN`, `START`), but
+  today's fit is high, so **ask only where the plan has no place**.
+
+**Saved stories (reported, not blind, read by me).** The 11 placeless events of the six rehearsal stories, asked with the
+world's places on the list (`run/saved.txt`): 9 fit, about 6 of them away from the start (Fish Market, Customs House, the
+Side-Vent). One is wrong (a print near the Shuttered Chapel put at the Steps) and one names a place that was not listed.
+So in our tales, whose events name places of the world, the question does add places to go to. In a typed world with one
+place it does not.
+
+**What this says for the way on.** Placing events is cheap and safe (one closed question each, about 0.2 s). It does not
+by itself make an act travel: in the 8 gate worlds Q put 5 later events of act 1 away from the start, today's plans 3. Part 2
+could act on those alone.
+
+**Open:** Q with the world's places is untested blind. 7.5 GPU minutes of 15 were used. Runs, sheets, briefs and counts:
+`spikes/event-place-469/`.
