@@ -1,5 +1,7 @@
 /// #399, the last look before it lands: ten new fights with a foe who can talk and two spares, cut from saved runs (no model).
-///   dotnet fsi spikes/foe-aims-399/last.fsx   -> evals/scenarios/rounds-last. Prints names and counts, no story text.
+///   dotnet fsi spikes/foe-aims-399/last.fsx     -> evals/scenarios/rounds-last. Prints names and counts, no story text.
+///   dotnet fsi spikes/foe-aims-399/last.fsx 2   -> rounds-last-2: ten fights of two standing heroes. In the first round one lets go of a
+///   weapon (eight throws, two drops) and the other strikes; in the second both strike; the third has the saved words.
 /// First come those whose saved words throw, drop or give a weapon, then a hash's choice. None starts where a fight of an earlier
 /// #399 set starts. Hardly any saved words let go of a weapon in the first rounds, so in six fights the first round's are ours (`ours`).
 #load "sets.fsx"
@@ -11,9 +13,11 @@ open RPGGen.Engine
 open RPGGen.Eval
 open Sets
 
+let isSecond = fsi.CommandLineArgs |> Array.contains "2"
+
 let spentPages =
     let starts =
-        [ "rounds-aims"; "rounds-aims-four"; "rounds-aims-tune"; "rounds-talk-1"; "rounds-talk-2"; "rounds-3"; "rounds-4" ]
+        [ "rounds-aims"; "rounds-aims-four"; "rounds-aims-tune"; "rounds-talk-1"; "rounds-talk-2"; "rounds-3"; "rounds-4"; if isSecond then "rounds-last" ]
         |> List.collect (fun set -> Runner.loadScenarios (Path.Combine(root, "evals", "scenarios", set)))
         |> List.choose _.From
         |> List.map (fun from -> from.Scenario, from.Seed, from.Page)
@@ -24,7 +28,7 @@ let spentPages =
     |> Set.ofList
 
 let hash (text: string) =
-    Security.Cryptography.SHA256.HashData(Text.Encoding.UTF8.GetBytes("399-last " + text)) |> Convert.ToHexString
+    Security.Cryptography.SHA256.HashData(Text.Encoding.UTF8.GetBytes((if isSecond then "399-last-2 " else "399-last ") + text)) |> Convert.ToHexString
 
 let lets (world: World) (input: string) =
     let words = input.ToLowerInvariant()
@@ -53,7 +57,11 @@ let found =
                       |> List.map _.Input
                       |> List.truncate 3
 
-                  if world.Party.Length = 2 && foes |> List.exists (fun foe -> Srd.talks foe.StatBlock) then
+                  let stands id =
+                      world.Characters[id].Life = Alive
+                      && world.Items.Values |> Seq.exists (fun item -> item.Holder = HeldBy id && item.Kind.IsWeapon)
+
+                  if (not isSecond || (List.forall stands world.Party && script.Length = 3)) && world.Party.Length = 2 && foes |> List.exists (fun foe -> Srd.talks foe.StatBlock) then
                       story, page, foes, script, script |> List.exists (lets world) ]
     |> List.distinctBy (fun (_, page, _, _, _) -> page.Narration)
     |> List.sortBy (fun (_, page, _, _, letsGo) -> not letsGo, hash page.Narration)
@@ -76,9 +84,33 @@ let picked =
     found
     |> List.fold (fun kept (story, page, foes, script, letsGo) ->
         let isLike (other: Story, _, others, _, _) = (other.Scenario, other.Seed) = (story.Scenario, story.Seed) || not (Set.intersect (names others) (names foes)).IsEmpty
-        if List.length kept = 12 || kept |> List.exists isLike then kept else kept @ [ story, page, foes, script, letsGo ]) []
+        if List.length kept = (if isSecond then 10 else 12) || kept |> List.exists isLike then kept else kept @ [ story, page, foes, script, letsGo ]) []
 
-let folder = Path.Combine(root, "evals", "scenarios", "rounds-last")
+/// The words of the second set's first two rounds.
+let letting index (story: Story) (page: Page) (foes: Character list) =
+    let world = story.Worlds[story.Pages |> List.findIndex (fun one -> one.Number = page.Number)]
+    let name id = world.Characters[id].Name
+    let weapons id = world.Items.Values |> Seq.filter (fun item -> item.Holder = HeldBy id && item.Kind.IsWeapon) |> Seq.toList
+    let isKnife (item: Item) = item.Kind = Weapon "dagger"
+
+    // The one with a dagger lets go; else the second hero.
+    let one = world.Party |> List.tryFind (weapons >> List.exists isKnife) |> Option.defaultValue world.Party[1]
+    let other = world.Party |> List.find ((<>) one)
+    let thrown = weapons one |> List.sortByDescending isKnife |> List.head
+    let struck = weapons other |> List.head
+    let foe = (List.head foes).Name
+    let said (item: Item) = item.Name.ToLowerInvariant()
+
+    let first =
+        if index < 8 then
+            let verb = [ "throws"; "hurls" ][index % 2]
+            $"{name one} {verb} the {said thrown} at {foe}, while {name other} strikes at {foe} with the {said struck}."
+        else
+            $"{name one} drops the {said thrown} on the ground, while {name other} strikes at {foe} with the {said struck}."
+
+    [ first; $"{name one} and {name other} both attack {foe}." ]
+
+let folder = Path.Combine(root, "evals", "scenarios", (if isSecond then "rounds-last-2" else "rounds-last"))
 Directory.CreateDirectory folder |> ignore
 
 for index, (story, page, foes, script, letsGo) in List.indexed picked do
@@ -94,7 +126,11 @@ for index, (story, page, foes, script, letsGo) in List.indexed picked do
             (Path.Combine(folder, name + ".json"))
             {| from = startOf story.Run story.Scenario story.Seed page.Number
                opening = opening
-               script = (match ours.TryFind(index + 1) with Some words -> words :: List.tail script | None -> script)
+               script =
+                if isSecond then
+                    letting index story page foes @ List.skip 2 script
+                else
+                    (match ours.TryFind(index + 1) with Some words -> words :: List.tail script | None -> script)
                untilFightEnds = true |}
 
         printfn "%s: %s, %s, %d rounds of words, lets go: %b" name opening (foes |> List.map (fun foe -> Option.defaultValue "none" foe.StatBlock) |> String.concat " ") script.Length letsGo

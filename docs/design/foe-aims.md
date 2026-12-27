@@ -489,9 +489,37 @@ A fight began in all of the first ten, so the spares are not counted.
 |---|---|---|
 | A foe who can talk speaks | 8 of 10 | **10 of 10** |
 | A weapon gone against the order, or an op refused against it | none | **none** |
+| A weapon kept against the order (the coordinator asked for it; the marks above left it out by mistake) | none | **4: missed** |
 | Results told wrongly, by both readers | at most 1 | **1** (`last-10`: a man who only stops fighting "turned and fled") |
 
 - **One reader alone** marked a second page (`last-03`: a shove that code refused is told as done); the other saw it and let it pass. If one reader is enough, the count is 2 and the mark fails.
-- **What the weapon mark does not show.** It was written narrower than the order for this run, which said "no weapon gone or kept against the order". One weapon op was asked in the whole run: the mace that Ysolde drops, and it went through. A thrown dagger, a lobbed dagger and a hurled warhammer got no op, so the heroes keep them on the sheet; Fenn stabs with his on the next page after the page had it fly from his hand. By the wider words those three are weapons kept against the order. The guard is not the cause, as it only refuses ops: v2 has the same gap.
+- **The four kept weapons.** The order for the run said "no weapon gone or kept against the order"; the marks written before it left out "kept". A thrown dagger, a lobbed dagger, a hurled warhammer and a dropped quarterstaff (`last-08`, no round page) stayed on the heroes' sheets, and Fenn stabs with his on the next page after the page had it fly from his hand. **The guard refused none of them:** the Resolver asked no op. On the saved round pages before this run it asked one for 11 of 54 thrown weapons, most of them one line played many times (`throws.fsx`). So the gap is older than this branch; 0 of 3 does not show whether the new note makes it wider.
 - **Not played:** the surrender (it was taken as talk before the fight, with no round) and a gift that is accepted (the foe refused the dagger). Only tests cover those.
-- A foe did a deed that the log lacks on one page, by one reader: the same flight in `last-10`. No turn failed.
+- A foe did a deed that the log lacks on one page, by one reader: the same flight in `last-10`. One reader found the aim of `last-06` wrong: a many-limbed thing with a goblin's stat block talks and wants gold. No turn failed.
+
+## 18. The guard acts on plain blows only (27 Dec): marks before the run
+
+The list of ways to let go was the weak part: each verb it missed would keep a weapon against the player's word. Now it is the other way round (the coordinating session's proposal). **An op that takes a hero's weapon on a round page is refused only when every order of that hero is a blow by its words, with no word that may tell of letting go, and the Resolver's own lines do not have the weapon slip or fall.** All else goes through, as on v2: no blow, no order, an unknown verb, "with both hands". A weapon lost now and then is today's state; one kept against the player's word would be new. The surrender of the party still turns the guard off.
+
+The replay (`weapons.fsx`, no model, 3,930 round pages, 36 weapons taken):
+
+| The hero's order | Weapons | Now |
+|---|---|---|
+| Throws it | 12 | leaves |
+| A plain blow, and the foe has the weapon | 5 | **stays** |
+| Unclear, no blow, or told as slipped from the hand | 19 | leaves, as on v2 (the old guard kept them) |
+
+Of 84 weapons that an order throws, drops or gives on a round page, the guard would refuse an op for none (`throws.fsx`; three of the four kept ones are among them, the fourth is on no round page).
+
+**What the guard cannot do:** it only refuses ops. A thrown weapon for which the Resolver asks no op stays on the sheet with or without the guard. Only code that moves the thrown weapon itself would mend that.
+
+**The run** (`last.fsx 2`, `evals/scenarios/rounds-last-2`): ten new fights, at most three rounds. In the first round one hero throws (8) or drops (2) a weapon and the other strikes; in the second both strike. One arm, up to 8 minutes of GPU.
+
+| Mark | Limit |
+|---|---|
+| Fights where a foe who can talk speaks | at least 8 of 10 |
+| A hero's weapon that leaves on a plain blow | none |
+| An op refused by the guard though the hero's order throws, drops or gives the weapon | none: else #399 lands without the guard |
+| Pages with a result told wrongly, by both readers (`reader.md`, task 1) | at most 1; the count by either reader is reported beside it |
+
+Reported: thrown or dropped weapons that stay because no op was asked. The rate before was 11 of 54. **If it is none of the 8 throws, with none of the 3 before, the note's old words ("a dropped or taken weapon") come back.**

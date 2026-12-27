@@ -1,4 +1,5 @@
-/// #399: on saved round pages, a hero's own order that lets go of a weapon they hold (`LetGo`): did the Resolver ask an op for it? No model.
+/// #399: on saved round pages, a hero's own order that throws, drops or gives a weapon they hold: did the Resolver ask an op for it, and
+/// would the guard (`LetGo.dropWeapons`) refuse one? No model.
 ///   dotnet fsi spikes/foe-aims-399/throws.fsx   prints counts by run, never a story's text
 #load "../refs.fsx"
 
@@ -24,7 +25,18 @@ let rows =
                           for item in world.Items.Values do
                               match item.Kind, item.Holder with
                               | Weapon _, HeldBy owner when List.contains owner world.Party && not (item.Tags.Contains "destroyed") ->
-                                  let letsGo = LetGo.dropWeapons world page.Actions [ TransferItem(item.Id, Destination "here") ] |> snd |> List.isEmpty
+                                  let own = page.Actions |> List.filter (fun order -> order.Actor = owner)
+
+                                  let letsGo =
+                                      own
+                                      |> List.exists (fun order ->
+                                          Text.RegularExpressions.Regex.IsMatch(order.Intent, @"\b(?:throws?|hurls?|lobs?|toss(?:es)?|drops?|hands?|lays?)\b")
+                                          && Cues.namesThing order.Intent item)
+
+                                  let isRefused =
+                                      [ "here"; "somebody" ]
+                                      |> List.exists (fun toward ->
+                                          LetGo.dropWeapons world page.Actions [ page.Beat ] [ TransferItem(item.Id, Destination toward) ] |> snd |> List.isEmpty |> not)
 
                                   if letsGo then
                                       let isAsked =
@@ -37,9 +49,11 @@ let rows =
                                           page.Actions |> List.exists (fun order -> order.Actor = owner && order.Kind.IsAttack && Text.RegularExpressions.Regex.IsMatch(order.Intent, @"\b(?:throw|hurl|lob)"))
 
                                       let act = page.Actions |> List.filter (fun order -> order.Actor = owner) |> List.map _.Intent |> String.concat " "
-                                      {| Run = Path.GetFileName folder; Scenario = scenario; Text = page.Narration; Item = item.Id; Asked = isAsked; Throw = isThrow; Act = act |}
+                                      {| Run = Path.GetFileName folder; Scenario = scenario; Text = page.Narration; Item = item.Id; Asked = isAsked; Refused = isRefused; Throw = isThrow; Act = act |}
                               | _ -> () ]
     |> List.distinctBy (fun row -> row.Text, row.Item)
+
+printfn "the guard would refuse an op for %d of %d" (rows |> List.filter _.Refused).Length rows.Length
 
 for isNew, some in rows |> List.groupBy (fun row -> row.Run.Contains "399-last") do
     for isThrow, own in some |> List.groupBy _.Throw do

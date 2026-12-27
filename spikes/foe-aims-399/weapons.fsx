@@ -11,10 +11,10 @@ let runs = "I:/Repos/RPGGen/evals/runs"
 
 let until =
     match fsi.CommandLineArgs |> Array.toList |> List.tail with
-    | [ stamp ] -> stamp
+    | stamp :: _ -> stamp
     | _ -> "9"
 
-type Taken = { Run: string; Scenario: string; Page: int; Item: string; Toward: string; Stays: bool }
+type Taken = { Run: string; Scenario: string; Page: int; Item: string; Toward: string; Stays: bool; Act: string; Beat: string }
 
 let read (folder: string) =
     try
@@ -32,14 +32,16 @@ let takenOn (run: string) scenario (world: World) (page: Page) =
               | Some { Holder = HeldBy owner; Kind = Weapon _ }, HeldBy other when List.contains owner world.Party && List.contains other world.Party -> ()
               | Some({ Holder = HeldBy owner; Kind = Weapon _ } as item), _ when List.contains owner world.Party ->
                   let op = TransferItem(id, requested |> List.find (fst >> (=) id) |> snd)
-                  let kept, _ = LetGo.dropWeapons world page.Actions [ op ]
+                  let kept, _ = LetGo.dropWeapons world page.Actions [ page.Beat ] [ op ]
 
                   { Run = run
                     Scenario = scenario
                     Page = page.Number
                     Item = item.Name
                     Toward = (match holder with HeldBy _ -> "somebody" | _ -> "the ground")
-                    Stays = kept.IsEmpty }
+                    Stays = kept.IsEmpty
+                    Act = page.Actions |> List.filter (fun order -> HeldBy order.Actor = item.Holder) |> List.map (fun order -> $"{order.Intent} [{order.Kind.IsAttack}]") |> String.concat " / "
+                    Beat = page.Beat }
               | _ -> ()
           | _ -> () ]
 
@@ -75,3 +77,7 @@ for (stays, toward), rows in taken |> List.groupBy (fun one -> one.Stays, one.To
 
 for one in taken do
     printfn "  %s %s/%s p%d %s -> %s" (if one.Stays then "stays " else "leaves") one.Run one.Scenario one.Page one.Item one.Toward
+
+    // The words themselves, for the author of the rule: these are eval sets, never Ryan's stories.
+    if fsi.CommandLineArgs.Length > 2 then
+        printfn "      ACT %s\n      BEAT %s" one.Act one.Beat

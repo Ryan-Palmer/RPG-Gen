@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261221-235419-105-combat-a",
+    "Scenario": "bell-bandits",
+    "Seed": 2,
+    "Page": 0
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn throws the dagger at Crossbow Bandit, while Ysolde strikes at Crossbow Bandit with the mace.",
+    "Fenn and Ysolde both attack Crossbow Bandit.",
+    "Fenn throws his dagger at the crossbow bandit."
+  ],
+  "untilFightEnds": true
+}

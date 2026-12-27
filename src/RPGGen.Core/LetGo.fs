@@ -133,64 +133,46 @@ let dropUntold (world: World) (input: string) (texts: string list) (ops: Op list
 
     ops |> List.filter (untold >> Option.isNone), ops |> List.choose untold
 
-/// Somebody lets go of what the words after it name, up to the next preposition: "hurls his dagger at the thug", "throws at the wolf
-/// her spear", never "throws herself at him with her dagger". To put or slide a thing is so only when it goes down or away: "puts
-/// her sword through him" is a blow. A hand is no giving: "with both hands", "her off-hand dagger",
-/// "passes her sword to her other hand".
-let private letsGoOf =
-    let word =
-        @"(?!(?:with|at|and|then|to|in|into|for|against|from|by|on|onto|across|through|as|while|using)\b)[\w'’-]+"
+/// A blow and nothing else, by its words. A verb that is not here makes the order unclear.
+let private strikes =
+    wordOf
+        @"attack\w*|str(?:ikes?|iking|uck)|swing\w*|swung|stab\w*|slash\w*|shoot\w*|shot|fir(?:es?|ed|ing)|loos(?:es?|ed|ing)|lung(?:es?|ed|ing)|thrust\w*|hack\w*|chop\w*|smash\w*|slam\w*|bash\w*|jab\w*|hits?|hitting"
 
-    let throws =
-        $@"(?:throw(?:s|ing)?|threw|hurl\w*|toss\w*|fling\w*|flung|lob(?:s|bed|bing)?|chuck\w*|launch\w*)(?: (?:at|to|towards?) {word}(?: {word}){{0,2}})?"
-
-    let toOwnHand =
-        @"[^.,;]* (?:to|into) (?:his|her|their|my|your|the) (?:other|left|right|off|free)[ -]hand\b"
-
-    let gives =
-        @"drop\w*|giv(?:es?|ing)|gave|pass(?:es|ed|ing)?|offer\w*|surrender\w*|yield\w*|discard\w*|leav(?:es?|ing)|let(?:s|ting)? go of|cast(?:s|ing)? (?=down|aside|away)"
-
-    let hands =
-        @"(?<!\b(?:both|his|her|their|my|your|two|one|off|free|left|right|other|main|bare|own|each|the|a|in|by|\w+['’]s?) )hand(?:s|ed|ing)?"
-
-    let puts =
-        @"(?:lay(?:s|ing)?|laid|put(?:s|ting)?|set(?:s|ting)?|slid(?:es?|ing)?)(?=(?: [\w'’-]+){0,3} (?:down|aside|away|across|on|onto)\b)"
-
-    Regex(
-        $@"(?<!-)\b(?!(?:pass|toss|throw){toOwnHand})(?:{throws}|{gives}|{hands}|{puts})((?:(?: |(?<= )){word}){{1,6}})",
-        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+/// A word that may tell of a weapon let go, thrown or lost, whatever else it may mean: "with both hands" is unclear, too.
+let private mayPart =
+    wordOf (
+        @"throw\w*|threw|hurl\w*|toss\w*|fling\w*|flung|lob\w*|chuck\w*|launch\w*|sling\w*|slung|cast\w*|releas\w*|let\w*|drop\w*|giv\w*|gave"
+        + @"|(?<!-)hand(?:s|ed|ing)?|pass\w*|offer\w*|surrender\w*|yield\w*|discard\w*|abandon\w*|leav\w*|lay\w*|laid|puts?|putting|sets?|setting|slid\w*|trad\w*|swap\w*|los\w*"
     )
 
-let private letsGo (item: Item) (text: string) =
-    letsGoOf.Matches text
-    |> Seq.map _.Groups[1].Value
-    |> Seq.exists (fun phrase ->
-        named item phrase
-        || (named item text && Regex.IsMatch(phrase, @"^ (?:it|them)\b", RegexOptions.IgnoreCase)))
+/// The page's own plan has the weapon out of the hero's grip.
+let private isLost =
+    wordOf
+        @"drop\w*|slip\w*|fall\w*|fell|clatter\w*|skitter\w*|tumbl\w*|knock\w*|wrest\w*|wrench\w*|snatch\w*|disarm\w*|los(?:es?|ing|t)|flies|flew|spin\w*|spun"
 
-/// In a fight a hero's weapon leaves them only by their own act (#399): no rule disarms a hero, and the Resolver gives the foe
-/// the sword that has just struck it. The ops that take one from a hero who does not let go of it, each with its reason, and
-/// the others. `orders`: those of the round, where a hero's own words are. An order with no dice that names the weapon hands it to
-/// whoever is no enemy, whatever its verb.
-let dropWeapons (world: World) (orders: PlannedAction list) (ops: Op list) =
+/// In a fight a hero's weapon does not leave them on a plain blow (#399): the Resolver gives the foe the sword that has just struck
+/// it, and no rule disarms a hero. The ops that take one from a hero whose own orders of the round are blows and nothing else, each
+/// with its reason, and the others. Whatever is unclear goes through: a weapon lost now and then is better than one kept against
+/// the player's word. `orders`: those of the round; `lines`: the Resolver's own lines for the page.
+let dropWeapons (world: World) (orders: PlannedAction list) (lines: string list) (ops: Op list) =
+    let isPlainBlow (order: PlannedAction) =
+        order.Kind.IsAttack && strikes.IsMatch order.Intent && not (mayPart.IsMatch order.Intent)
+
+    let sentences = lines |> List.collect (fun line -> Regex.Split(line, @"(?<=[.!?;])\s+") |> List.ofArray)
+
     let refused op =
-        match op, taken world op with
-        | TransferItem(_, Destination toward), Some(owner, item) when item.Kind.IsWeapon ->
+        match taken world op with
+        | Some(owner, item) when item.Kind.IsWeapon ->
             let own = orders |> List.filter (fun order -> order.Actor = owner.Id)
+            let isTold = sentences |> List.exists (fun sentence -> named item sentence && isLost.IsMatch sentence)
 
-            let toFriend =
-                world.Characters.TryFind(CharacterId toward)
-                |> Option.exists (fun other -> other.Attitude <> Hostile)
-
-            let hands (order: PlannedAction) = toFriend && order.Kind.IsNoRoll && named item order.Intent
-
-            if own |> List.exists (fun order -> letsGo item order.Intent || hands order) then
-                None
-            else
+            if not own.IsEmpty && List.forall isPlainBlow own && not isTold then
                 Some
                     { Op = op
                       Errors =
-                        [ $"{owner.Name} does not let go of {item.Name} in this round, and nobody can take it; it stays with them" ] }
+                        [ $"{owner.Name} only strikes in this round and does not let go of {item.Name}; it stays with them" ] }
+            else
+                None
         | _ -> None
 
     ops |> List.filter (refused >> Option.isNone), ops |> List.choose refused

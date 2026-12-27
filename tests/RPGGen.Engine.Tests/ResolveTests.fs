@@ -273,13 +273,13 @@ let tests =
                   let order: PlannedAction =
                       { Actor = CharacterId "mira"
                         Intent = intent
-                        Kind = Dodge "" }
+                        Kind = Attack(CharacterId "old-tam", Some sword.Id) }
 
                   attemptWith events [ order ] { context () with RoundPage = true } tams false struck
 
               let thrown = round [] "Mira hurls her shortsword at Old Tam."
               Expect.equal thrown.World.Items[sword.Id].Holder (HeldBy(CharacterId "old-tam")) "she threw it"
-              let yielded = round [ FightEnded FightEnd.Surrendered ] "Mira yields."
+              let yielded = round [ FightEnded FightEnd.Surrendered ] "Mira strikes at Old Tam."
               Expect.isEmpty yielded.Untold "a party that gives up may lose its arms"
               let round = round [] "Mira strikes at Old Tam with her shortsword."
               Expect.equal round.World.Items[sword.Id].Holder sword.Holder "hers"

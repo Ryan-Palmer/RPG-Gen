@@ -139,98 +139,66 @@ let tests =
 /// #399, a hero's weapon in a fight.
 [<Tests>]
 let weaponTests =
-    let tam = CharacterId "old-tam"
+    let blow = Attack(CharacterId "old-tam", Some(ItemId "sword"))
 
-    let foe =
-        { carrying with
-            Characters =
-                carrying.Characters
-                |> Map.add
-                    tam
-                    { carrying.Characters[tam] with
-                        Attitude = Hostile } }
+    let order who kind intent : PlannedAction =
+        { Actor = who
+          Intent = intent
+          Kind = kind }
 
-    let leaves act id =
-        let order who intent : PlannedAction =
-            { Actor = who
-              Intent = intent
-              Kind = Dodge "" }
+    let leaves orders lines id = LetGo.dropWeapons carrying orders lines [ take id ] |> snd |> List.isEmpty
 
-        let orders = [ order owner act; order tam "Tam throws his sword away." ]
-
-        LetGo.dropWeapons foe orders [ take id ] |> snd |> List.isEmpty
-
-    let all expected lines =
+    let all expected kind lines =
         [ for id, act in lines do
-              test $"{id}: {act}" { Expect.equal (leaves act id) expected "" } ]
+              test $"{id}: {act}" { Expect.equal (leaves [ order owner kind act ] [] id) expected "" } ]
 
     testList
         "LetGo in a fight (#399)"
         [ testList
-              "the hero uses it, or does something else: it stays"
+              "a plain blow: it stays"
               (all
                   false
+                  blow
                   [ "sword", "Mira strikes at the man with her shortsword."
                     "bow", "Mira fires a longbow arrow at the archer."
-                    "knife", "Mira throws herself at the thug with her dagger."
-                    "knife", "Mira's breath is shallow; a hand reaches for the gold on her belt."
-                    "knife", "Mira slides her dagger between his ribs."
-                    "sword", "Mira puts her sword through him."
-                    "sword", "Mira gives a shout and swings her sword."
-                    "hammer", "Mira raises her warhammer in both hands."
-                    "hammer", "Mira swings with both hands her warhammer."
-                    "knife", "Mira stabs with her off-hand dagger."
-                    "knife", "Mira's hand finds her dagger."
-                    "sword", "Mira passes her sword to her other hand."
+                    "bow", "Mira looses an arrow at the archer."
                     "sword", "Mira swings her two-handed sword."
-                    "bow", "Mira passes the thug and draws her longbow." ])
+                    "sword", "Mira strikes with her handaxe."
+                    "sword", "Mira keeps attacking the thug." ])
           testList
-              "the hero lets go of it: it leaves"
+              "the hero lets go of it, or may do: it leaves"
               (all
                   true
+                  blow
                   [ "knife", "Mira hurls her dagger at the bandit."
                     "knife", "Mira draws her dagger and throws it at the bandit."
-                    "sword", "Mira drops the sword."
-                    "knife", "Mira passes her dagger to the thug."
-                    "knife", "Mira lobs the dagger at him."
-                    "knife", "Mira chucks her dagger."
-                    "knife", "Mira launches her dagger at the archer."
-                    "knife", "Mira throws at the wolf her dagger."
-                    "knife", "Mira tosses to the old man her dagger."
-                    "sword", "Mira puts her sword on the ground."
-                    "sword", "Mira casts aside her sword."
-                    "sword", "Mira lays down her weapons and yields."
-                    "bow", "Mira hands Tam her longbow." ])
+                    "knife", "Mira lunges and lobs the dagger at him."
+                    "knife", "Mira attacks by launching at the wolf her dagger."
+                    "knife", "Mira whips her dagger through the air at the wolf."
+                    "sword", "Mira strikes once and drops the sword."
+                    "hammer", "Mira swings with both hands her warhammer." ])
+          testList
+              "no blow: the page judges it, as before"
+              (all
+                  true
+                  (Dodge "")
+                  [ "sword", "Mira lays down her weapons and yields."
+                    "bow", "Mira hands Tam her longbow."
+                    "sword", "Mira sees to it that he gets her shortsword." ])
 
-          test "another's sword thrown away frees no hero's, and only a weapon is held" {
-              Expect.isFalse (leaves "Mira waits." "sword") "Tam threw his"
-              Expect.isTrue (leaves "Mira waits." "ledger") "no weapon: judged elsewhere"
-          }
+          test "with a second order, no order, or a page that tells of the loss, it leaves" {
+              let strike = order owner blow "Mira strikes at the man with her shortsword."
+              let shove = order owner (Dodge "") "Mira steps back."
+              let tams = order (CharacterId "old-tam") blow "Tam throws his sword away."
+              Expect.isTrue (leaves [ strike; shove ] [] "sword") "not only a blow"
+              Expect.isTrue (leaves [ tams ] [] "sword") "she has no order"
+              Expect.isFalse (leaves [ strike; tams ] [] "sword") "Tam's own order says nothing of hers"
 
-          test "an order with no dice hands the weapon it names to a friend, whatever its verb" {
-              let kept (attitude: Attitude) kind =
-                  let friend = tam
+              Expect.isTrue (leaves [ strike ] [ "Mira falls. Her shortsword slips from her grip." ] "sword") "told"
 
-                  let there =
-                      { carrying with
-                          Characters =
-                              carrying.Characters
-                              |> Map.add
-                                  friend
-                                  { carrying.Characters[friend] with
-                                      Attitude = attitude } }
+              Expect.isFalse
+                  (leaves [ strike ] [ "Mira strikes with her shortsword. The man falls." ] "sword")
+                  "not of the sword"
 
-                  let order: PlannedAction =
-                      { Actor = owner
-                        Intent = "Mira sees to it that he gets her shortsword."
-                        Kind = kind }
-
-                  LetGo.dropWeapons there [ order ] [ TransferItem(ItemId "sword", Destination "old-tam") ]
-                  |> snd
-                  |> List.length
-
-              Expect.equal (kept Friendly (NoRoll "")) 0 "a friend has it"
-              Expect.equal (kept Hostile (NoRoll "")) 1 "no foe gets it so"
-
-              Expect.equal (kept Friendly (Attack(tam, Some(ItemId "sword")))) 1 "a blow hands over nothing"
+              Expect.isTrue (leaves [ strike ] [] "ledger") "no weapon: judged elsewhere"
           } ]

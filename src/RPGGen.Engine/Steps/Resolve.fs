@@ -118,7 +118,10 @@ let attempt
         // A party that gives up may lose its arms.
         let isGivenUp = mechanics.Events |> List.contains (FightEnded FightEnd.Surrendered)
 
-        if context.RoundPage && not isGivenUp then LetGo.dropWeapons world actions told else told, []
+        if context.RoundPage && not isGivenUp then
+            LetGo.dropWeapons world actions [ raw.Beat ] told
+        else
+            told, []
 
     let untold = taken @ handedOver @ held
     let unstarted, startsDropped = SideQuests.dropStarts world told
