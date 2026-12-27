@@ -2,6 +2,8 @@
 
 25 December. A trace, a count, one rule tried on paper and dropped, and a proposal for one question. No model played, nothing in the app has changed.
 
+**Parked 27 December:** no question to the model for 14 acts. The cause, that nobody can join a running fight, goes on in `foes-companions.md`.
+
 **In short:** the scout was never in the fight, and the orders call can only choose from those who are. Code can find the person the words name. It cannot tell a hold from a rescue, or a blow from "turns his attention to". So it needs a question.
 
 ## The five pages

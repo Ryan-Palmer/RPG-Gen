@@ -1,5 +1,7 @@
 # Is a blow struck now? (#317, with #322)
 
+**27 Dec: in play, with better words, by #509: `answers-and-attacks.md`.** What follows is the first try.
+
 **24 Dec: tried and stopped. Marks A to F passed, mark G failed. Only the records are in v2.** The code (the question, the `strikes` command, the label `no-blow:<hero>`,
 and the script that read the marks) is on the branch `claude/ready-is-not-attack-317`, last code commit `f24a9202`, marks script `50ca32ca`. No command in v2 loads the two sets. Earlier tries: `ready.md` and `forced-names.md`.
 

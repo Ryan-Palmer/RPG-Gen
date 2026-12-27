@@ -36,6 +36,7 @@ let private pieces =
       "STEPS", "STE"
       "STRANGER", "STR"
       "STREETS", "ST"
+      "STRIKE", "ST"
       "STRUCK", "STR"
       "UNCLEAR", "UNC"
       "WALK", "WAL"

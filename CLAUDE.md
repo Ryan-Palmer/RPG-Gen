@@ -80,6 +80,7 @@ GPU: RTX 5090, 32.6 GB. Holly (`I:\Repos\Holly`) and RPGGen cannot run at the sa
     | `creatures` | what is a new creature by its look, and so which stat block; a person never gets a creature's (#406) | docs/design/more-creatures.md section 7; blind set spent |
     | `sales` | is a charged member selling their own thing, or paying (#274, #282) | docs/design/sale-direction.md, item-pay.md; only the tuning set is unspent; prints ids and odds, never a line's text |
     | `blows` | the attack step alone: blows at things, absent people, ordinary attacks (#314) | docs/design/blow-at-thing.md; blind set spent |
+    | `strikes` | does the player's text have this hero strike now (#509) | docs/design/ready-question.md; blind set spent |
     | `shops` | what a person sells as their trade, or nothing (#328) | docs/design/trade-1b.md; `--set blind\|blind2`, `blind` spent; `--check` needs no model |
     | `deals` | the page after a deal at the counter, with and without the line that tells of it (#328) | docs/design/trade-1b.md; `after-deal` spent; `--check` needs no model |
     | `casts` | is this act a member casting the spell the words name (#333) | docs/design/plain-casts.md; all but the seen set spent |
