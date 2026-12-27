@@ -76,7 +76,6 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #471 who paid at the counter | `trade-1b.md` § 11 (code on `claude/deal-payer-471`) | the page told that the sold thing is the trader’s for good, on a new set |
 | #474, #454 a gift told and never made | `never-made-gift.md` (code on `claude/never-made-474`) | such a gift lost in real play |
 | #435 moved, but still on the way | `on-the-way.md` § 7, `on-the-way-cause.md`, `page-place.md` § 8 | three questions failed; as #384 |
-| #499 a failed look takes back a find | `finds-kept.md` § 6 | a question would mend 3 to 5 of 14 faults in 160 failed looks; another idea |
 | #506 people on the road hold one thing back | `travellers-tell.md` | they fit 13 of 24 slow pages (20 needed); places that come with their kind and people (#327, #514) |
 | #498 a thing told is missing on arrival | `told-places.md` § 4 | the question found 24 of 24, but named a line on 3 of 24 plain pages (2 allowed); a different question and new pages |
 

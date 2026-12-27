@@ -781,7 +781,7 @@ type LeftWeapon =
         Owner: CharacterId
         /// It was equipped as it left the hand.
         WasReady: bool
-        /// Thrown (`WeaponThrown`): in hand again as the next round begins. Else laid down.
+        /// Thrown (`WeaponThrown`): in hand again as the next round or page begins. Else laid down.
         IsThrown: bool
     }
 
@@ -1018,7 +1018,7 @@ type World =
         /// What each foe of the fight wants (#399). Empty outside a fight.
         FoeAims: Map<CharacterId, FoeAim>
         /// The heroes' weapons that lie on the ground since somebody let go of them in this fight (#535), each with who held
-        /// it. Folded from `ItemTransferred` and `WeaponThrown`; empty outside a fight.
+        /// it. Folded from `ItemTransferred` and `WeaponThrown`. Outside a fight only what was thrown on the last page (#554).
         Lying: Map<ItemId, LeftWeapon>
         /// The DCs set so far (#135): at most one for an obstacle and a kind of check.
         Dcs: SetDc list

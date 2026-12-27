@@ -20,6 +20,9 @@ let private tam = CharacterId "old-tam"
 let private invited = "to become one of the party"
 let private willing = "The party asks you to join them"
 
+/// The odds of a line that is probably no ask to join, as Bram's shout to a man in the surf was read (#559).
+let private probablyNot = "PROBABLY NOT"
+
 /// A model that answers each odds question by the first of `answers` whose words it holds, else NO. The questions are
 /// kept.
 type Answers(answers: (string * string) list) =
@@ -42,9 +45,17 @@ type Answers(answers: (string * string) list) =
                 |> Option.map snd
                 |> Option.defaultValue "NO"
 
+            let shares = if word = probablyNot then [ "NO", 0.65; "YES", 0.35 ] else [ word, 0.99 ]
+
+            let tops =
+                shares
+                |> List.map (fun (word, share) -> $"""{{"token":"{word}","logprob":{log share}}}""")
+                |> String.concat ","
+
             let reply =
-                """{"choices":[{"logprobs":{"content":[{"token":"WORD","top_logprobs":[{"token":"WORD","logprob":-0.01}]}]}}]}"""
-                    .Replace("WORD", word)
+                """{"choices":[{"logprobs":{"content":[{"token":"WORD","top_logprobs":[TOPS]}]}}]}"""
+                    .Replace("WORD", fst shares.Head)
+                    .Replace("TOPS", tops)
 
             return
                 new HttpResponseMessage(
@@ -304,6 +315,22 @@ let tests =
                   Expect.equal (count "joinoutside" played) 1.0 $"{answer}: counted"
                   Expect.equal (count "personasked" played) 0.0 $"{answer}: nor asked for the deed"
                   Expect.isFalse (played.After.Refusals.ContainsKey tam) $"{answer}: he said no to nobody"
+          }
+
+          testTask "words that are probably no ask play as any other line: every later question is asked (#559)" {
+              for kind, want in [ talk, Asked.Want.Deed; sway, Asked.Want.Nothing ] do
+                  let line = "Where can we get a boat, Tam? What are you not telling us?"
+                  let read answer = play line kind want ((invited, answer) :: eager) []
+                  let! (plain: Played) = read "NO"
+                  let! (likely: Played) = read probablyNot
+                  let! (doubted: Played) = read "MAYBE"
+
+                  Expect.equal likely.Asked plain.Asked "the questions of a plain line"
+                  Expect.isGreaterThan likely.Asked.Length doubted.Asked.Length "a line in doubt skips some"
+                  Expect.isTrue likely.Offered.IsNone "no card"
+                  Expect.equal (count "joinoutside" likely) 0.0 "not counted as doubt"
+                  Expect.isFalse (likely.Resolver.Head.Contains "has not joined the party") "nothing about joining"
+                  Expect.isFalse (isIn likely) "and nobody joins"
           }
 
           testTask

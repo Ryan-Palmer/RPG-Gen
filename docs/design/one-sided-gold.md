@@ -137,3 +137,75 @@ What we have measured points both ways.
 ### If a real page shows the guess wrong
 
 Ask one closed question after the answer, only when `JobCoin` finds another source: is this coin the asker's pay for the job, yes or no, in both orders. That is 4 pages of 764. The Resolver's prompt and old logs stay as they are, and a recording changes only if one of its pages asks. It would replace the same half of `JobCoin`. Until then a doubt goes to the party, which costs a few gold.
+
+## Counted again for #555 (27 Dec): still no rule
+
+The question: can Core demand that what leaves one purse enters another, or that the event says why not? No model was used, and no code is changed.
+
+**The count.** All runs whose log is in gold: 182 runs, 9,975 different pages, 201 with gold moved (`gold.mjs`).
+
+| | Pages | What the strict rule would do |
+|---|---|---|
+| Both sides, the same sum | 7 | nothing |
+| The party gains and nobody pays | 123 | refuse finds, rewards and job pay. A person's purse mostly reads 0, so the missing minus would be refused too |
+| The party pays and nobody gains | 52 | refuse them. Of the 51 read for #538, 43 are a payment as it should be |
+| Another person gains and nobody pays | 15 | refuse 4 honest ones: see the next part |
+| Other | 4 | |
+
+`gold.mjs` prints 114 and 24 for the second and fourth rows: on 9 job-test pages it takes the heroes for other people. The table has them right.
+
+**"Or the event says why not."** On 78 of the 190 one-sided pages the log already does: a promise is paid or a quest ends there. On 112 nothing does (48 where the party gains, 51 where it pays, 13 where another gains; `why.mjs`). Those need a new field that the storyteller fills. It was weighed above and advised against, and nothing here changes that.
+
+### One way only: what another person gains, somebody must pay
+
+This catches all five pages of the hunt, so it was looked at alone. It is not clean:
+
+- **4 of the 15 pages are honest.** Twice the hero paid 5 gold on the page before, and the other's plus came one page late (the ferryman, the bathhouse keeper). Twice a hero paid in silver, which the log rounds to 0 for the hero (Thaddeus, Gammer Wen).
+- **On the other 11, no single cure is right:**
+
+| When the rule speaks | What it does |
+|---|---|
+| Drop the plus | Harms nobody, but the player sees no change: the hero still has the coin, or still lacks the reward |
+| Charge the hero | Right on 3 (supper, news, the bribe). Wrong on the toll that nobody paid, the pay that went to its giver, and 160 gold that no hero had |
+| Give it to the heroes | Right on 1, wall 6. On two others code writes the pay itself now |
+| Refuse it and ask for the page again | Not tested; it needs the GPU. On the silver pages it may charge 1 gold for a silver |
+
+### The five pages of the hunt
+
+| Page | Cause |
+|---|---|
+| `hunt2-5` wall 6: half the pay for a job not done, 7 gold | The answer has one `ChangeGold`, with the giver's name in place of the hero's. Core has no reason to refuse it. The loss is not for good: the 7 is not counted as given, so the job still owes all 15 when it is done (`given.fsx`) |
+| `380-head-s2` compass-woods 10: "a few coins" for news, 2 gold | The hero's minus is left out |
+| `509-play-head` foe-05, 5: a bribe, 5 gold | The same |
+| `379-blind2-new` bell-answers2-b, 10: a silver in a bowl | The same, and the silver is written as 1 gold. Its log is partly in copper, so it is not among the 15 |
+| `509-play-head` foe-27, 11: a thug's toll, 10 gold | Nobody pays: he only asks for it. The hero keeps the coin rightly, and the thug's plus is the fault |
+
+### A narrower rule: the one who asked for a job does not gain what nobody pays
+
+It would give the coin to the heroes. This is the only rule that would mend wall 6. Among the 15 pages the asker of a job gains, and no hero does, on 3 (`owers.mjs`):
+
+| Page | What the page tells | The rule |
+|---|---|---|
+| wall 6 | the giver pays half | right |
+| `334-trials` trial-16, 6 | the party lies that the job is done, and she pays nothing | wrong: she pays nothing. `JobAdvance` should then refuse the 15, as the job is open, so the cost is a page written again |
+| `334-after` after-05, 7 | a hero buys supper from him for 3 gold | wrong: the hero is paid for buying it |
+
+Player's words that part with coin could rule out the supper. Then it is 1 right and 1 page written again for nothing. **Not built:** one page in 9,975 shows neither that it helps nor that it is safe, and that party can still earn the whole 15. Three older pages where a giver gains by a promise in words are job endings (2) and an early part payment (1). Code writes the pay at a job's end now (`JobPaid`).
+
+### The 15 gold paid twice (#430): another cause
+
+Quarry 14 and 15 (`hunt2-4`, which goes on from `hunt2-3`). No rule about purses catches them: both payments look like any reward. Two other faults switched off the rules that pay a job once:
+
+1. **The job was never taken (#553).** The party said yes to Trelnar's job, and the log took Vrolda's. So `JobPaid` and `JobClosed` do not know that Trelnar's is done.
+2. **The party was not with her (#552).** The page walks back to her, and the log leaves the party in the store. So the rule against pay for a job only on offer (`JobAdvance`) does not see her.
+
+Page 14 is honest pay: they did the work. Page 15 is the fault. Its 50 experience for each hero is the answer's own `AwardXp`: nobody rolled, so no rule speaks against it. `JobClosed` refuses only the coin. Whether the page written again would leave the experience out is not known.
+
+- On 13,029 pages since 24 December, a job told and not taken was paid on these 2 only (`offers.fsx`).
+- **#552 and #553 belong together here.** With #552 mended alone, `JobAdvance` sees her and refuses both payments, the honest one too: the party gets nothing for its work.
+- With both mended and the job over, `JobClosed` refuses the second 15. With #553 mended alone it does not, for she is still not there.
+- Checked with today's rules on the saved pages, with only the coin in the answer (`mended.fsx`). The pages were not played again, so whether the job's end is seen on page 14 is not known.
+
+**What would open #555 again:** a second page where a giver gets the party's reward, with a job open and the page telling of the payment. Then one closed question on such a page (who has the coin now?) is a better cure than a rule: it would have been asked on 3 pages of 9,975.
+
+Scripts: `spikes/coin-555/` (`count.fsx`: the count through Core on what this build reads, with every page listed; `owers.mjs`, `why.mjs`, `given.fsx`, `offers.fsx`, `mended.fsx`; `show.fsx`: one page with its orders and purses).

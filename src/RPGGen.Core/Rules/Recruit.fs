@@ -171,16 +171,20 @@ let invitedOrders = [ invitedWords; List.rev invitedWords ]
 type Invited =
     | Asks
     | AsksNot
-    /// A claim, or no clear answer.
+    /// A claim, a likely ask that is not a clear one, or no answer.
     | Doubt
 
-/// A NO in the first order settles it, and only a clear YES there calls for the second (`again`).
+/// A NO at least this likely, beside a YES and a CLAIM together, is a no (#559): the line plays as any other. In the
+/// labelled sets no claim and no ask reaches it: YES leads in an ask in doubt, and a claim's NO is almost nothing.
+let private likelyNo = 0.5
+
+/// The first order settles it, but for a clear YES, which the second must repeat (`again`).
 let again (first: Map<string, float> option) = Odds.verdict threshold invitedWords [ first ] = Some "YES"
 
 let invited (odds: Map<string, float> option list) =
     match Odds.verdict threshold invitedWords odds with
     | Some "YES" when odds.Length = invitedOrders.Length -> Asks
-    | Some "NO" -> AsksNot
+    | _ when Odds.allAtLeast likelyNo invitedWords "NO" odds -> AsksNot
     | _ -> Doubt
 
 /// Someone the question can be about: here, seen, outside the party, able to act, and able to talk or an animal.
