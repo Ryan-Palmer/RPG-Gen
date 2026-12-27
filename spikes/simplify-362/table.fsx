@@ -172,7 +172,7 @@ let pictures (pages: Page list) (page: Page) =
 
         [ for style in Illustrate.styles do
               let cast = Illustrate.cast world shot.Shot page.Cast
-              Illustrate.pagePrompt style.Prompt shot place cast
+              Illustrate.pagePrompt style.Prompt shot (Illustrate.settingOf world shot page.Setting) cast
               Illustrate.coverPrompt style.Prompt "The Tale" place (Illustrate.coverCast world)
 
               for character in world.Characters.Values do
@@ -205,7 +205,7 @@ let counters (world: World) =
         else
             World.present world
             |> List.tryFind (fun character -> character.Kind = NonPlayer && character.Life = Alive)
-            |> Option.map (fun trader -> Evolve.fold world [ ShopSet(trader.Id, Trade.openShop (Rng.forPageMixed 7UL 7) world trader) ])
+            |> Option.map (fun trader -> Evolve.fold world [ ShopSet(trader.Id, Trade.openShop (Rng.forPageMixed 7UL 7) world Wares.General trader) ])
             |> Option.defaultValue world
 
     [ for trader in world.Shops.Keys do
