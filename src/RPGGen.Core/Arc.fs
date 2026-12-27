@@ -550,13 +550,20 @@ module StoryArc =
         | CastThing, Item _ -> true
         | _ -> false
 
+    /// Is this one person or creature by name? "The", "a" and "an" do not count (#537): a page made the plan's "The Iron
+    /// Sentry" as "Iron Sentry", so the plan called for it again after its death. Numbers and the words' order count.
+    let private sameBeing (first: string) (second: string) =
+        let words name = nameWords name |> List.filter (fun word -> not (List.contains word [ "the"; "a"; "an" ]))
+
+        not (words first).IsEmpty && words first = words second
+
     /// A non-player, place or thing already in the world with this name and kind: the entry is bound at once (§6).
     let private inWorld (world: World) (kind: CastKind) (name: string) =
         match kind with
         | CastPerson
         | CastCreature ->
             world.Characters.Values
-            |> Seq.tryFind (fun character -> character.Kind = NonPlayer && sameName character.Name name)
+            |> Seq.tryFind (fun character -> character.Kind = NonPlayer && sameBeing character.Name name)
             |> Option.map (fun character -> Character character.Id)
         | CastPlace ->
             world.Locations.Values
@@ -1089,7 +1096,7 @@ module StoryArc =
         |> List.map HubJudged
 
     /// The entries of `cast` that `events` bring in (§6): an unbound entry whose name has the same words as something
-    /// they created, of its kind. A place of the writer's own carries its `choices`.
+    /// they created, of its kind (a being's or a place's but for "the"). A place of the writer's own carries its `choices`.
     let private bindIn (page: int) (world: World) (events: Event list) (cast: CastEntry list) : Event list =
         created events
         |> List.fold
@@ -1099,7 +1106,11 @@ module StoryArc =
                     |> List.tryFind (fun entry ->
                         entry.Bound.IsNone
                         && kindMatches entry.Kind entity
-                        && (if entry.Kind = CastPlace then Slug.samePlace else sameName) entry.Name name
+                        && (match entry.Kind with
+                            | CastPerson
+                            | CastCreature -> sameBeing entry.Name name
+                            | CastPlace -> Slug.samePlace entry.Name name
+                            | CastThing -> sameName entry.Name name)
                         && not (matched |> List.exists (fun (held, _) -> held.Key = entry.Key)))
                 with
                 | Some entry -> matched @ [ entry, entity ]
