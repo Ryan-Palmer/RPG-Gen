@@ -181,3 +181,24 @@ Both tries of sections 3 to 5 asked the *Narrator* to tell the wound. The trade 
 | 6 | Tests: the days, the kinds of damage, no sentence twice; both cassettes replay | all |
 
 Marks 1 to 3 need no GPU and come first: a miss there ends it. Mark 4 and 5 need about 10 GPU minutes. The 92 pages of the two gates and the 110 of section 7 are spent; the pages must be new.
+
+## 9. Built for marks 1 to 3 (27 December, before any reader)
+
+The coordinator's yes covers marks 1 to 3; a miss there ends it. The build is `BadWounds.line` and `Tables/Wounds.fs` on `claude/wound-line-528`, not on v2.
+
+- **The kinds of hurt.** The harm that has cost the most since the hero was last whole names it: "wound" (a blade, teeth, an arrow), "bruises" (a club, a fall), "burns" (fire, acid, lightning), or no wound at all (cold, poison): 16 sentences for the first three, 8 for the last.
+- **The pages.** `line.fsx` tells every saved story since 15 December again with the line where play would put it. Of 10,532 different pages off a fight it is due on 180 (1.7%); 136 of them are unspent; 60 are drawn, at most 3 of a story. The spent pages are left out by the player's words.
+- **The readers.** Two for mark 3 (`reader-line-A.md`: 120 pages, half without the line, from the same stories) and two others for marks 1 and 2 (`reader-line-B.md`: the 60, with the page before).
+- **How it is counted.** Marks 1 and 2: a fault is one that both readers name. Mark 3: pages that both readers name, with the line less without it; at most 6.
+
+**The answers (27 December, `score-line.mjs`).** The marks hold, two of the three with nothing to spare.
+
+| # | Both readers | One or both | Needed | |
+|---|---|---|---|---|
+| 1 false beside the page | 1 of 60 ("bruises", where the page before has "shallow scrapes") | 1 | at most 1 | pass, nothing to spare |
+| 2 the hero does, wants or decides something | 0 | 0 | 0 | pass |
+| 3 the first paragraph does not belong | 6 of 60; without the line 0 of 60 | 17; without 0 | at most 6 more | pass, nothing to spare |
+
+- **The fault that mark 3 shows is real.** The storyteller does not know that the line is there. On 4 of the 6 the hero then moves "with practiced grace", scrambles up "with a hopeful grin" or is "nimble"; on the other 2 the hero is not on the page again. Most of the 11 that only one reader names are of the second kind: "the wound is never taken up".
+- **It is the other side of the old trade.** Told of the wound, the Narrator makes an act of it (section 5). Not told, it writes against it.
+- Marks 4 to 6 are not asked. Nothing is on v2: the build is on `claude/wound-line-528`, and `line.fsx` needs that build.
