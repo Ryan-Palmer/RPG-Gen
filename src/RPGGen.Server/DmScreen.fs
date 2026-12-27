@@ -255,6 +255,7 @@ let words (world: World) (event: Event) : string =
     | BeatPushed _
     | BeatReached _
     | BeatGone _
+    | PartMoved _
     | CastBound _
     // A look written for what the arc made (#243) names it, maybe before any page has: the arc's line.
     | LookWritten _

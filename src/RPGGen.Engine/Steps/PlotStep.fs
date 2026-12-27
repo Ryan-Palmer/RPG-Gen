@@ -35,6 +35,8 @@ type Plotter =
         Shops: ShopStep.Ask option
         /// The questions about the ways a page made (#348, RoadStep). None: they stay short walks (fakes, older tests).
         Ways: (CancellationToken -> RoadStep.Ask) option
+        /// A dead one's part goes to somebody else (#486, PartStep). None: a lost event stays lost (fakes, older tests).
+        Parts: PartStep.Calls option
     }
 
 /// The plot step's calls against the model. Never part of a turn: none is queued in `engine.Calls`.
@@ -62,7 +64,8 @@ let plotter (engine: Engine) : Plotter =
             task {
                 let! odds, _ = askSecretOdds engine agent rule question words ct
                 return odds
-            }) }
+            })
+      Parts = Some(PartStep.calls engine) }
 
 /// What the plot step did after a page.
 type PlotStep =
@@ -172,6 +175,14 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                             return [], [ $"the arc failed: {error.Message}" ]
                     }
                 | None -> Threading.Tasks.Task.FromResult([], [])
+
+            // After code has named the act's next turning point (#486), and before the reviser is asked about the loss.
+            let! parted, partProblem =
+                match calls.Arc, calls.Parts with
+                | Some writer, Some parts -> PartStep.step parts writer (withArc arcBefore pages) ct
+                | _ -> Threading.Tasks.Task.FromResult([], None)
+
+            let arcBefore = arcBefore @ parted
 
             // What a job that is over pays (#334): code's own rule, with no question.
             let pay = JobPayment.after pages
@@ -404,7 +415,9 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let problems =
                 arcProblems
-                @ List.choose id [ reviseProblem; nightProblem; dangerProblem; wayProblem; shopProblem; problem ]
+                @ List.choose
+                    id
+                    [ partProblem; reviseProblem; nightProblem; dangerProblem; wayProblem; shopProblem; problem ]
 
             // The looks (#243), last: after the plan, so they never take its time, with their own deadline inside the
             // caller's, and never after a round page (a fight's pages name no one new to the arc). Kept apart from the

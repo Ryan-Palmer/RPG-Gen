@@ -726,6 +726,12 @@ let evolve (world: World) (event: Event) : World =
     | BeatPushed(key, page) -> world |> moveBeat key (fun beat -> { beat with Pushed = Some page })
     | BeatReached(key, page) -> world |> moveBeat key (fun beat -> { beat with Reached = Some page })
     | BeatGone(key, page) -> world |> updateArc (updateBeat key (fun beat -> { beat with Lost = Some page }))
+    | PartMoved(_, _, _, made, cast) ->
+        world
+        |> updateArc (fun arc ->
+            { arc with
+                Beats = arc.Beats @ Option.toList made
+                Cast = arc.Cast @ cast })
     | CastBound(key, entity, page) ->
         let bound (entry: CastEntry) =
             { entry with

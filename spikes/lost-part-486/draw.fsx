@@ -9,7 +9,7 @@ open RPGGen.Core
 
 let stories =
     Directory.GetDirectories "I:/Repos/RPGGen/evals/runs"
-    |> Array.filter (fun run -> Path.GetFileName run >= "20261217" && Path.GetFileName run < "20261228" && File.Exists(Path.Combine(run, "pages.jsonl")))
+    |> Array.filter (fun run -> Path.GetFileName run >= "20261217" && Path.GetFileName run < "20261228" && not (run.Contains "campaign") && File.Exists(Path.Combine(run, "pages.jsonl")))
     |> Array.Parallel.collect (fun run ->
         try
             match RPGGen.Eval.StoryJudge.readStories run with

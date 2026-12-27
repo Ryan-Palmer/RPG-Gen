@@ -113,3 +113,19 @@ All of A, C and D must pass, or it does not land.
 - **The old event may hold a secret itself.** It was written to be shown on a page, so its own words are allowed.
 - **A writer that knows no role may use somebody against it** (a guild master who begs). L2 looks for that.
 - **9 of the 24 died where their event was to happen.** The fight may have been the event, and a new one tells it twice. Readers are asked; it is reported with no bar.
+
+## 9. Built, before any run
+
+28 December. The coordinator said yes to a step of its own, and to 15 GPU minutes in **eval mode** (as Gemma is loaded). `Core/LostPart.fs`, `Engine/Prompts/PartPrompts.fs`,
+`Engine/Steps/PartStep.fs`, one new event (`PartMoved`).
+
+**Part A: 0 faults** in 13 saved and 36 planted deaths (`marks-a.fsx`); nothing asked on any page of 1,649 stories without a loss (`losses.fsx`). The first try found 6 cases where the writer
+would have read the look of a place or thing that no page has shown. It now gets the name alone.
+
+**What the code changed of the page, before any answer was read:**
+
+- **B has 13 deaths, not 21 events:** one is asked about for each death, and some deaths took several.
+- **7 of the 49 deaths have nobody to ask about.** Their event has no place in the plan, and nobody the players met is left. The table in section 3 counted people not met yet there too, who have nowhere to be.
+  So at most 30 of the 36 in C can be kept. The bars stay.
+- **The cases of C were drawn again** by the same rule without the stories from campaign files: the coordinator wants none of this there (#515).
+- **Not in campaign stories:** v2 has no such stories yet. When #515 is in, `LostPart.wanted` gets the same line as `NewTurn.after`.

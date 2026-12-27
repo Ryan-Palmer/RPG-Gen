@@ -654,6 +654,9 @@ let arcDetail (nodes: int) =
     |> sizeAt [ "Cast" ] 0 (nodes + 1)
     |> sizeAt [ "Beats"; "Needs" ] 0 3
 
+/// A lost event written anew (#486).
+let part = forType<LostPart.Draft> Ids.Empty
+
 /// Call 3, routes: each of these beats (by key) once, three routes each, every site a cast name or anywhere.
 let arcRoutes (beats: string list) (sites: string list) =
     forType<ArcDraft.Routes> Ids.Empty

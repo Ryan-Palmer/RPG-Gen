@@ -207,6 +207,7 @@ let private plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
       Arc = Some fake.Writer
       Looks = None
       Shops = None
+      Parts = None
       Ways = None }
 
 let private step (calls: PlotStep.Plotter) (pages: Page list) =
