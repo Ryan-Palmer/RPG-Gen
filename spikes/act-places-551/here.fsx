@@ -15,25 +15,31 @@ let card (world: World) (arc: Arc) (beat: Beat) =
           "OTHER PLACES: " + String.Join(", ", placesOf world arc |> List.filter ((<>) here.Name))
           "PEOPLE AND THINGS: " + String.Join("; ", arc.Cast |> List.filter (fun entry -> entry.Kind <> CastPlace) |> List.map (fun entry -> $"{entry.Name} ({entry.Role})"))
           $"EVENT: {beat.What}" ]
-let mutable played, turns = [], []
-for run in Directory.GetDirectories "I:/Repos/RPGGen/evals/runs" |> Array.sort do
-    let file = Path.Combine(run, "pages.jsonl")
-    if Path.GetFileName run >= "20261217" && Path.GetFileName run < "20261227-2330" && File.Exists file then
-        let found = try (match Images.readSet file with Ok found -> found |> List.map (fun (_, _, pages) -> List.ofSeq pages) | Error _ -> []) with _ -> []
-        for pages in found do
-            let left (world: World) (arc: Arc) (beat: Beat) = (StoryArc.placeNeed arc.Cast beat).IsNone && (Words.byWords (placesOf world arc) beat.What).IsNone
-            for page, world in List.zip pages (Pacing.worldsOf pages) do
-                for event in Evolve.pageEvents page do
-                    match event, world.Arc with
-                    | ActDetailed(number, beats, _), Some arc when number > 1 ->
-                        for beat in beats do if left world arc beat then played <- (beat.What, "played", card world arc beat) :: played
-                    | _ -> ()
-            let world = Evolve.ofPages pages
-            match world.Arc with
-            | Some arc when pages.Length >= 20 ->
-                for beat in arc.Beats do
-                    if beat.Turn && beat.Act > 1 && left world arc beat then turns <- (beat.What, "turn", card world arc beat) :: turns
-            | _ -> ()
+let left (world: World) (arc: Arc) (beat: Beat) = (StoryArc.placeNeed arc.Cast beat).IsNone && (Words.byWords (placesOf world arc) beat.What).IsNone
+let stories =
+    [ for run in Directory.GetDirectories "I:/Repos/RPGGen/evals/runs" |> Array.sort do
+          let file = Path.Combine(run, "pages.jsonl")
+          if Path.GetFileName run >= "20261217" && Path.GetFileName run < "20261227-2330" && File.Exists file then
+              yield! (try (match Images.readSet file with Ok found -> found |> List.map (fun (_, _, pages) -> List.ofSeq pages) | Error _ -> []) with _ -> []) ]
+/// The events of acts 2 and 3 as play wrote them, and the turning points of stories of 20 pages or more. The last come first, as they were read.
+let played =
+    [ for pages in stories do
+          for page, world in List.zip pages (Pacing.worldsOf pages) do
+              for event in Evolve.pageEvents page do
+                  match event, world.Arc with
+                  | ActDetailed(number, beats, _), Some arc when number > 1 ->
+                      for beat in beats do if left world arc beat then beat.What, "played", card world arc beat
+                  | _ -> () ]
+    |> List.rev
+let turns =
+    [ for pages in stories do
+          let world = Evolve.ofPages pages
+          match world.Arc with
+          | Some arc when pages.Length >= 20 ->
+              for beat in arc.Beats do
+                  if beat.Turn && beat.Act > 1 && left world arc beat then beat.What, "turn", card world arc beat
+          | _ -> () ]
+    |> List.rev
 let first (what, _, _) = what
 let ofPlay = played |> List.distinctBy first
 let rest = turns |> List.distinctBy first |> List.filter (fun row -> not (ofPlay |> List.exists (fun other -> first other = first row))) |> List.sortBy (first >> hash)

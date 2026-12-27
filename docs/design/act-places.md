@@ -4,12 +4,14 @@ No model of ours was run for this page. Scripts and labels: `spikes/act-places-5
 
 ## In short
 
-- **The push cannot go.** Not every event can get a place: for 10 of 72 events that the rule in code leaves, two blind readers say
-  that no place we have fits. Side jobs' events can be pushed too. It is rare: 1 push in 48 stories.
+- **It is not shown that the push can go.** For 10 of 72 events that the rule in code leaves, two blind readers say that no
+  place we have fits. Those 72 are mostly turning points; of the 6 that play wrote, 1 is so. Side jobs' events can be pushed too.
+  The push is rare: 1 in 48 stories, for one of these events.
 - **A rule in code is right when it speaks (30 of 30), and it helps act 1 most.** Act 1's question lists only the start and the
   plan's places. 5 of its 25 different events on 27 December are told at a place of the world that was not on the list
   (the Fish Market, three times), and code put all 5 elsewhere, at the start.
-- **On acts 2 and 3 the rule says little:** 2 of the 8 placeless events, 37 of 565 placeless turning points.
+- **On acts 2 and 3 the rule says little:** 2 of the 8 placeless events, 37 of 565 placeless turning points. One of the 2 is the ticket's own
+  case: the Tide-Caller now waits on the Cliff Ledge.
 - **For the rest, "where the party stands" is not good enough:** 25 of 40, bar 36. A closed question is next, with marks set.
 
 ## The count (stories since #469 landed, `count.fsx`)
@@ -31,11 +33,13 @@ No model of ours was run for this page. Scripts and labels: `spikes/act-places-5
 ## What to build, and what to run
 
 1. **Code, no GPU:** the rule by words in every act, before the question, over the plan's and the world's places; a place of the
-   world gets an entry in the cast. `unmadePlaces` for the act that is on. The routes' prompt lists the cast, so a cassette whose
-   plan the rule changes must be recorded again. It touches `Arc.fs`: ask the session on #288 first.
+   world gets an entry in the cast. `unmadePlaces` for the act that is on. The two cassettes hold one asked event each, and
+   neither names a place, so the rule changes neither. It touches `Arc.fs`: ask the session on #288 first.
 2. **GPU, about 2 minutes:** the question on the 40 cards for wording (two tries at most), then once on the blind 32.
    72 events, two orders, about 0.2 s each. The script is not written yet; it follows `spikes/event-place-469/asked.fsx`.
 3. **If Q1 or Q2 fails:** build 1 alone. Those events stay as today, with the push.
+4. **For the coordinator:** an event whose place we do not have (the Lower Sluice, the Black Market) could stay without one, or
+   code could make the place it names, as act 1 makes its plan's places. Not tried.
 
 **Limit of the labels:** 66 of the 72 cards are turning points, with the party at the place of the story's last page. In play the act
 is written earlier. The two readers are one model.
@@ -49,6 +53,9 @@ Two blind readers, the brief `reader.md`.
 
 - **C1:** both say `PLACE` for at least 27 of the 30.
 - **C2:** both say `PLACE` for at most 2 of the 12 changed ones; else the reading measures nothing.
+
+**Not #486's test:** there, words alone gave the place for 17 of 30 events. Here the rule speaks only when the words put the event at a
+known place, and is silent on the rest. C2 is easy by design: the changed place is never in the event's words.
 
 **C1 passes, 30 of 30; C2 passes, 0 of 12** (both readers, no card where they differ; one model twice). This is how often the rule is
 right when it speaks, on events of act 1 mostly. How seldom it speaks on acts 2 and 3 is above.
@@ -78,3 +85,12 @@ readers with the same brief, run once. Right means: `HERE` the party's place, `T
 
 **The blind labels** (`blind.tsv`, read after the marks were committed): both `HERE` 11, `THERE` 1, `NOT` 5, `OPEN` 10; split 5.
 So Q1 asks for 14 of 17, where "always the party's place" gets 11, and Q2 for 8 of 10.
+
+**The list, fixed before any run:** the party's place, the places next to it (the neighbouring land), the plan's places, then the
+rest of the world's. Act 1 has six answer words, and 19 of the 72 cards have more places than that. So the answers are the
+digits 1 to 9, which `AnswerWords.fs` already holds, and NONE. A tenth place is left out (3 cards or fewer).
+
+**Reported, not marks:** where the `OPEN` cards land, here or elsewhere; and Q1 by kind. The gate has one `THERE` card, so Q1 tests
+mostly `HERE` against NONE. The 6 `THERE` cards of the wording set are the only other look at a place elsewhere.
+
+The labels in `here.tsv` and `blind.tsv` were copied from the readers' replies.
