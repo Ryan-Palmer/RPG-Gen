@@ -1,7 +1,8 @@
 // Events that have places (#469, docs/design/event-place.md): plans only, no page. Arm T is today's plan, arm F the plan
-// with a place chosen for every event and a clue laid at an earlier place. Needs Gemma.
-// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/event-place-469/plans.fsx <T|F> <set> <from> <to> <out.jsonl>
-// <set>: `tune` (spikes/act-journey/play-worlds.json) or `run` (the reserve worlds of act-journey/shut, in draw order).
+// with a place chosen for every event and a clue laid at an earlier place, arm J places written first. Needs Gemma.
+// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/event-place-469/plans.fsx <T|F|J> <set> <from> <to> <out.jsonl>
+// <set>: `tune` (spikes/act-journey/play-worlds.json) or `run` (the reserve worlds of act-journey/shut, in draw order;
+// the first 8 were round 1's).
 #load "../refs.fsx"
 #load "../act-journey/openings.fsx"
 
@@ -336,6 +337,139 @@ let private fieldWriter (engine: Engine) (startName: string) (held: Held) (write
         Detail = detail
         Routes = routes }
 
+// ---------- Places first (arm J) ----------
+
+/// Act 1's call writes `count` places after the start, in the order they are walked, before its events.
+let private waySchema (nodes: int) (count: int) =
+    let root = parse (Schema.arcDetail nodes)
+
+    let places =
+        parse
+            $"""{{"type":"array","minItems":{count},"maxItems":{count},"items":{{"type":"object","properties":{{"Name":{{"type":"string"}},"What":{{"type":"string"}},"Lives":{{"type":"string"}},"Safety":{{"type":"string","enum":["Safe","Dangerous"]}},"Hub":{{"type":"string","enum":["Hub","NotHub"]}}}},"required":["Name","What","Lives","Safety","Hub"],"additionalProperties":false}}}}"""
+
+    root |> putBefore "Cast" "Places" places
+    root.ToJsonString()
+
+let private wayAsk (startName: string) (count: int) (turn: string) (last: (string * string) option) =
+    let written =
+        match count with
+        | 1 -> "the one place"
+        | _ -> "the two places"
+
+    let beats =
+        match last with
+        | Some(name, _) -> $"Beat 1 happens at {startName}, beat 2 at the place you wrote, beat 3 at {name}."
+        | None -> $"Beat 1 happens at {startName}, beat 2 at your first new place, beat 3 at your second."
+
+    String.concat
+        "\n"
+        [ yield ""
+          yield ""
+          yield $"THE WAY OF THIS ACT: the party walks from {startName} to further places, in order."
+
+          match last with
+          | Some(name, role) ->
+              yield $"The last place on the way is {name}: {role}. First write Places: {written} the way goes through before it."
+          | None ->
+              yield $"First write Places: {written} the way goes to, in order. The act's turning point is: {turn} The last place is where that happens."
+
+          yield "For each: Name, What (what is there, one line), Lives (who lives or works there, or nobody), Safety, Hub. A place is somewhere a person can walk to and stand in, near enough to walk to. No place is the start or another place again."
+          yield $"Then the beats, one at each place, in this order. {beats} Each beat's What happens at its place and draws on what is there and who lives there." ]
+
+type private Way =
+    { mutable Turn: string
+      mutable Last: (string * string) option
+      mutable Places: string list }
+
+let private sameName (one: string) (other: string) =
+    String.Equals(bare (one.Trim()), bare (other.Trim()), StringComparison.OrdinalIgnoreCase)
+
+let private journeyWriter (engine: Engine) (startName: string) (way: Way) (writer: ArcStep.ArcWriter) =
+    let spine (prompt: string) (ct: CancellationToken) =
+        task {
+            let! result = writer.Spine prompt ct
+
+            match result with
+            | Ok made ->
+                let turn = made.Acts.Head.TurningPoint
+                way.Turn <- turn.What
+
+                way.Last <-
+                    turn.Needs
+                    |> List.tryPick (fun need ->
+                        made.Cast
+                        |> List.tryFind (fun entry ->
+                            entry.Kind = ArcDraft.Place
+                            && sameName entry.Name need
+                            && not (sameName entry.Name startName))
+                        |> Option.map (fun entry -> entry.Name, entry.Role))
+            | Error _ -> ()
+
+            return result
+        }
+
+    let detail (nodes: int) (prompt: string) (ct: CancellationToken) =
+        task {
+            let count = if way.Last.IsSome then 1 else 2
+            let request = prompt + wayAsk startName count way.Turn way.Last
+            let taken = startName :: (way.Last |> Option.map fst |> Option.toList)
+
+            let names (root: JsonObject) =
+                [ for place in root["Places"].AsArray() -> (text place["Name"]).Trim() ]
+
+            let repeated (root: JsonObject) =
+                let all = taken @ names root
+                all |> List.indexed |> List.exists (fun (i, one) -> all |> List.skip (i + 1) |> List.exists (sameName one))
+
+            let! written =
+                task {
+                    match! ask engine "detail" (waySchema nodes count) request ct with
+                    | Ok first when repeated first ->
+                        return!
+                            ask
+                                engine
+                                "detail"
+                                (waySchema nodes count)
+                                (request + "\n\nThe places must all differ from each other and from the start. Write again.")
+                                ct
+                    | first -> return first
+                }
+
+            match written with
+            | Error error -> return Error error
+            | Ok root ->
+                let added = names root
+                way.Places <- startName :: added @ (way.Last |> Option.map fst |> Option.toList)
+
+                for place in root["Places"].AsArray() do
+                    let what, lives, name = text place["What"], text place["Lives"], text place["Name"]
+                    place["Role"] <- JsonValue.Create($"{what} {lives}".Trim())
+                    place["Id"] <- JsonValue.Create name
+
+                let held =
+                    { Places = []
+                      Turn = None
+                      Nodes = []
+                      Misses = [] }
+
+                intoCast root "Places" held
+                let allPlaces = way.Places
+
+                for index, beat in List.indexed [ for beat in root["Beats"].AsArray() -> beat.AsObject() ] do
+                    let others =
+                        [ for need in beat["Needs"].AsArray() -> text need ]
+                        |> List.filter (fun need -> not (allPlaces |> List.exists (sameName need)))
+
+                    let here = allPlaces |> List.tryItem index |> Option.toList
+                    beat["Needs"] <- strings (here @ others)
+
+                return back<ArcDraft.Detail> root
+        }
+
+    { writer with
+        Spine = spine
+        Detail = detail }
+
 // ---------- One plan ----------
 
 let private placeOfBeat (arc: Arc) (beat: Beat) =
@@ -361,13 +495,41 @@ let private plan (engine: Engine) (arm: string) (id: string) (spec: Setup.Openin
               Nodes = []
               Misses = [] }
 
+        let way = { Turn = ""; Last = None; Places = [] }
+        let detailSeconds = Collections.Generic.List<float>()
+
         let writer =
             let today = ArcStep.writer engine
 
-            if arm = "F" then
-                fieldWriter engine startName held today
-            else
-                today
+            let armed =
+                match arm with
+                | "F" -> fieldWriter engine startName held today
+                | "J" -> journeyWriter engine startName way today
+                | _ -> today
+
+            { armed with
+                // Clues come after the events and are on no sheet of J: left out to save the GPU. Three empty ones each.
+                Routes =
+                    fun keys sites prompt ct ->
+                        if Environment.GetEnvironmentVariable "NO_CLUES" <> "1" then
+                            armed.Routes keys sites prompt ct
+                        else
+                            let clue: ArcDraft.Route =
+                                { Text = "A letter speaks of it."
+                                  Via = "anywhere" }
+
+                            let made: ArcDraft.Routes =
+                                { Beats = [ for key in keys -> { Beat = key; Routes = List.replicate 3 clue } ] }
+
+                            Task.FromResult(Ok made)
+                Detail =
+                    fun nodes prompt ct ->
+                        task {
+                            let clock = Stopwatch.StartNew()
+                            let! result = armed.Detail nodes prompt ct
+                            detailSeconds.Add clock.Elapsed.TotalSeconds
+                            return result
+                        } }
 
         let clock = Stopwatch.StartNew()
         let! drafted = ArcStep.draft writer world [] world.PartyLocation 0 CancellationToken.None
@@ -443,6 +605,15 @@ let private plan (engine: Engine) (arm: string) (id: string) (spec: Setup.Openin
                                      Kind = string entry.Kind
                                      Role = entry.Role |} ]
                            Events = events
+                           Ending = arc.Ending
+                           Acts =
+                            [ for act in arc.Acts ->
+                                  {| Question = act.Question
+                                     Front = act.Front.Name
+                                     Wants = act.Front.Wants
+                                     Steps = act.Front.Steps |} ]
+                           Way = way.Places
+                           DetailSeconds = List.ofSeq detailSeconds
                            Later = later.Length
                            WithoutWay = missing.Length
                            Misses = held.Misses
