@@ -57,8 +57,8 @@ type Denials =
         Outside: CharacterId option
         /// The open jobs whose goal this page cannot meet (#334).
         Held: JobVisit.Held list
-        /// The jobs that the answer ends though nothing that happened shows them done (#334, `JobStory`).
-        Unshown: Map<QuestId, JobStory.Told>
+        /// The quests and jobs that the answer ends though nothing that happened shows them done (#334, `QuestStory`).
+        Unshown: Map<QuestId, QuestStory.Told>
         /// The place of an open job that the party only says it goes to or has been to (#334): no answer takes it there.
         Claimed: LocationId option
         /// What the open jobs pay (#334, `JobAdvance`).
@@ -461,13 +461,20 @@ let private outsider (denials: Denials) (world: World) (op: Op) =
 /// An op's case name ("ChangeGold"), for a reason that names it.
 let opName (op: Op) = (Reflection.FSharpValue.GetUnionFields(op, typeof<Op>) |> fst).Name
 
-/// A job ended though it is not done (#334). The page is written anew, for it took the party's word.
+/// A quest ended though it is not done (#334, #510). The page is written anew, for it took the party's word.
 let private unshown (denials: Denials) (op: Op) =
     match op with
     | CompleteQuest(quest, _) ->
         denials.Unshown.TryFind quest
         |> Option.map (fun told ->
-            $"the job is not done: it is not plain that {told.Goal}. Leave this and its pay out, and write the Beat, the Reply and the Summary anew, so that nobody takes it for done or gives thanks for it, and {told.Asker}, if they are here, asks about just that")
+            let what, asker =
+                match told.Errand with
+                | Some errand -> $"the job is not done: it is not plain that {told.Goal}", errand.Asker
+                | None ->
+                    $"the quest is not done: it is not plain that this has happened: {told.Goal.TrimEnd '.'}",
+                    "whoever hears of it"
+
+            $"{what}. Leave this and its pay out, and write the Beat, the Reply and the Summary anew, so that nobody takes it for done or gives thanks for it, and {asker}, if they are here, asks about just that")
     | _ -> None
 
 /// The answer takes the party to a job's place on its word that it has been there (#334, 4o: trial-08).

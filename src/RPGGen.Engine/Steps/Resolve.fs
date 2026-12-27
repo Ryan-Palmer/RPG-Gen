@@ -271,8 +271,8 @@ type Resolved =
         InTheWay: CharacterId option
         /// The jobs whose goal somebody stopped the party from meeting.
         Stopped: HookKey list
-        /// The jobs that an answer ended though they are not done (`JobDone`): the first answer's and the repair's.
-        Doubts: JobStory.Told list
+        /// The jobs that an answer ended though they are not done (`QuestDone`): the first answer's and the repair's.
+        Doubts: QuestStory.Told list
     }
 
 /// The Resolver's request for a page. The refused acts of members who could not act, and their refusals, are the page's,
@@ -511,8 +511,8 @@ type private JudgedJobs =
     {
         Context: Decide.Context
         Answer: Resolution
-        /// The jobs it ends that are not done.
-        Doubts: JobStory.Told list
+        /// The quests and jobs it ends that are not done.
+        Doubts: QuestStory.Told list
         /// It takes the party to a job's place that the player's words only speak of.
         IsClaim: bool
         /// Its words may name another sum than code pays.
@@ -527,7 +527,7 @@ let private lastBeat (pages: Page list) =
     |> Option.map (fun page -> $"{page.Input} {page.Beat} {page.Narration}")
     |> Option.defaultValue ""
 
-/// `now`: the world as the answer finds it. The jobs that the answer ends though they are not done are refused it (`JobDone`), and code pays those that end. A round
+/// `now`: the world as the answer finds it. The jobs that the answer ends though they are not done are refused it (`QuestDone`), and code pays those that end. A round
 /// page has no such rules, so there the ending goes from the answer.
 let private judgedJobs
     engine
@@ -573,15 +573,15 @@ let private judgedJobs
             { raw with
                 Ops = JobEnd.inFront now heldQuests proven ops }
 
-        let! unshown, calls = JobDone.unshown engine before pages held proven input raw ct
+        let! unshown = QuestDone.unshown engine before pages held proven input raw ct
 
-        let ops =
-            if context.Denials.IsSome then
-                raw.Ops
-            else
-                raw.Ops |> List.filter (Completion.completes >> Option.exists (fst >> unshown.ContainsKey) >> not)
+        // On a round page no rule refuses an op, so there the doubted go from the answer too.
+        let isLeftOut quest =
+            unshown.Early.Contains quest || context.Denials.IsNone && unshown.Doubted.ContainsKey quest
 
-        let refused = Set.ofSeq unshown.Keys + heldQuests
+        let ops = raw.Ops |> List.filter (Completion.completes >> Option.exists (fst >> isLeftOut) >> not)
+
+        let refused = Set.ofSeq unshown.Doubted.Keys + heldQuests
 
         let paid =
             JobPaid.settle now (JobPayment.terms pages) refused input (JobCoin.isWonByHand now.Party rolls) ops
@@ -593,17 +593,17 @@ let private judgedJobs
                         context.Denials
                         |> Option.map (fun denials ->
                             { denials with
-                                Unshown = unshown
+                                Unshown = unshown.Doubted
                                 Claimed = claimed }) }
               Answer =
                 { raw with
                     Ops = paid.Ops
                     Beat = (if paid.IsChanged then $"{raw.Beat} {HandIn.told}" else raw.Beat)
                     Summary = (if paid.IsChanged then $"{raw.Summary} {HandIn.told}" else raw.Summary) }
-              Doubts = unshown.Values |> Seq.toList
+              Doubts = unshown.Doubted.Values |> Seq.toList
               IsClaim = claimed.IsSome
               IsSumChanged = paid.IsChanged && raw.Reply |> Option.exists (_.Says >> Replies.namesSum)
-              Calls = goingCalls @ calls }
+              Calls = goingCalls @ unshown.Calls }
     }
 
 /// The attempt, with a reply that names another sum than code paid left out.
@@ -1063,7 +1063,7 @@ let resolveWith
 
             return
                 { page with
-                    Doubts = page.Doubts @ doubts |> List.distinctBy _.Job }
+                    Doubts = page.Doubts @ doubts |> List.distinctBy _.Quest }
     }
 
 /// The page after the whole party falls (#389): code has made its events, so the Resolver writes only the beat, the

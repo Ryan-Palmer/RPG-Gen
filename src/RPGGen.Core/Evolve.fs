@@ -717,6 +717,8 @@ let evolve (world: World) (event: Event) : World =
             Seeded = world.Seeded.Add(place, page) }
     | GoalRefused key -> world |> updateJobPlace key (fun place -> { place with Stood = true })
     | JobDoubted key -> world |> updateJobPlace key (fun place -> { place with Doubted = true })
+    // Read from the pages (`QuestStory`).
+    | QuestDoubted _ -> world
     | JobTold key -> world |> updateJobPlace key (fun place -> { place with Told = true })
     | HookTaken(key, quest, page) ->
         { world with

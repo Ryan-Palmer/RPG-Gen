@@ -967,20 +967,28 @@ let private writeTurn
         // Whoever stopped the party from meeting a job's goal (#334) does so once.
         let closing = closing @ (resolverStep.Stopped |> List.map GoalRefused)
 
-        // A job that is not done though the page would have ended it (#334): the page says what is missing. A report is
+        // A quest or job that is not done though the page would have ended it (#334, #510): the page says what is missing. A report is
         // doubted once.
         let doubts =
-            let isOpen (told: JobStory.Told) =
-                resolved.Hooks |> List.exists (fun hook -> hook.Key = told.Job && World.isOpenJob resolved hook)
+            let isOpen (told: QuestStory.Told) = World.tryQuest told.Quest resolved |> Option.exists _.Status.IsActive
 
             resolverStep.Doubts |> List.filter isOpen
 
-        // The page may have brought the party to the asker.
-        let isReport (told: JobStory.Told) =
-            told.IsReport
-            || told.HasBeen && World.present resolved |> List.exists (fun person -> person.Name = told.Asker)
+        let doubted =
+            doubts
+            |> List.choose (fun told ->
+                match told.Errand with
+                | None -> Some(QuestDoubted told.Quest)
+                // The page may have brought the party to the asker.
+                | Some errand when
+                    told.IsReport
+                    || errand.HasBeen
+                       && World.present resolved |> List.exists (fun person -> person.Name = errand.Asker)
+                    ->
+                    Some(JobDoubted errand.Job)
+                | Some _ -> None)
 
-        let closing = closing @ (doubts |> List.filter isReport |> List.map (_.Job >> JobDoubted))
+        let closing = closing @ doubted
 
         // The job this page tells, unless whoever stands in the way had the page. Code adds what the page leaves out.
         let offer = telling.Offer |> Option.filter (fun _ -> resolverStep.InTheWay.IsNone)
@@ -1027,8 +1035,12 @@ let private writeTurn
         let undone =
             doubts
             |> List.map (fun told ->
-                let isHere = World.present after |> List.exists (fun person -> person.Name = told.Asker)
-                JobStory.missing isHere told)
+                let isHere =
+                    told.Errand
+                    |> Option.exists (fun errand ->
+                        World.present after |> List.exists (fun person -> person.Name = errand.Asker))
+
+                QuestStory.missing isHere told)
 
         let atJob =
             [ match resolverStep.InTheWay |> Option.bind (fun who -> World.tryCharacter who after) with
