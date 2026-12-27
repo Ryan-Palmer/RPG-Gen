@@ -168,3 +168,30 @@ Read from the code, not tried:
 - After the page the road step measures each new way (`RoadStep.measureNew`, `WayMeasured`).
 
 **To check before a build:** places made this way would be on the map at once, though the heroes have not heard of them.
+
+## Round 3: the ending has its own last place (coordinator, 27 December). Marks frozen before any run
+
+**Arm K.** As J, with one change of shape. The call gets act 1's turning point as text already written. It writes two
+places on the way, then `EndPlace`, where that event happens (a field of its own, so the schema holds it), then the three
+events: at the start and the two places on the way. None is asked for at the end place. Code gives the turning point the
+end place. Where the spine named a place, that is the end place and only the two before it are written.
+
+**Distances are left for the next round.** The last time distance was forced into stories that have none (a train, a
+table) it was the main cause of the failure (`act-journey.md` section 7), so it needs its own round and mark.
+
+**Worlds:** 7 new ones by an author who has seen neither the wording nor this page. K and today (T) on each.
+
+| | Mark | Bar |
+|---|---|---|
+| K1 | Fit, J1's sheet and brief: act 1's events of K and 2 later turning points, mixed with T's placed events | at least 24 of 30 |
+| K2 | Act 1 events that fit and both readers call AWAY | at least 6 |
+| K3 | One story, the same brief as J3 | K at least today's less 1, each reader |
+| K4 | Seconds for act 1's call | reported |
+| K5 | **The ending told early:** does one of act 1's three events already tell the ending event? | each of two readers: 0 of 7 K plans |
+| K6 | **The ending at the end of the way:** code gives it, so what counts is that both readers say it fits that place | at least 6 of 7 |
+
+**K5's brief is tried first** on round 2's 14 plans (I found 4 of J's 7 told early and none of today's). It counts only if each
+reader finds at least 3 of those 4 and at most 1 of today's 7.
+
+**GPU:** the 6.5 minutes left and 8 more.
+
