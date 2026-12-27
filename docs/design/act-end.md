@@ -92,9 +92,13 @@ a longer follower run would not show what a slow person does.
 `Evolve`: on `PartyMoved`, the ways to events at that place are forgotten. Nothing else changes, so a way can be told
 again only from somewhere else, and only while an event still waits there.
 
-Replayed with `chances.fsx`, no model: each of the 51 chances by itself now offers a way, and 50 of them the turning
-point's place (before: none). Carried forward, so that a way told on one chance counts until the party has stood there:
-1 or 2 ways a story, on turns 10 (Bell 1), 14 and 22 (Compass 2), 9 and 13 (Bell 3), 7 and 12 (Compass 3).
+Replayed with no model. **Over whole saved stories the rule adds 8 second pointers** (`seconds.fsx`, ways carried
+forward): Bell 1 turn 10, Bell 2 turn 7 (the Customs House, left unfollowed before), Compass 2 turns 14 and 22, Bell 3
+turns 9 and 13, Compass 3 turns 9 and 12. Six of them are to the turning point's place, in four stories.
+
+Of the 51 chances above, one was not a chance (Compass 3 turn 7, the page that told the way). Each of the other 50,
+taken by itself, now offers the turning point's place or its own; before, none offered the turning point's
+(`chances.fsx`). That figure counts every page as if no way had been told in between, so the 8 is the one to go by.
 
 ## Why the turning point was due 3 times and not given
 
@@ -103,7 +107,7 @@ The runs saved each closed question's odds (`calls.jsonl`).
 | Case | What happened | A fault? |
 |---|---|---|
 | Compass 3, turn 9 | Held by "do the words take the heroes away?": NO 0.45 and 0.66 for a search of the shore at that place; 0.8 in both orders is needed | A wrong wait, of a kind measured before the build (`event-next-page-marks.md`: 15 of 39 talking, searching and looking lines wait) |
-| Compass 3, turn 10 | Due again, and the party pressed the map's button away | No: told on the second page |
+| Compass 3, turn 10 | Due again, and the party pressed the map's button away: page 9 had ended with a cry from that place | Not of the arrival rule, but the page itself called the party off a due turning point |
 | Compass 2, turn 21 | Due, and the party left (a truth was also just earned) | No |
 
 Not found due: Compass 2, turn 19 ("are the heroes there?" 0.68 in one order, asked again and found on turn 20), and
@@ -112,6 +116,11 @@ Bell 3, turn 11 (the page did not have them there: 0.98 NO, and it was right).
 **The hunt's three stair pages** (9, 16, 19): the calls show the same question doing what it says. 9 and 19 are "We keep
 fighting" (read as setting out to fight, YES 0.99 in one order). 16 is "We climb back up the stair to the gate" (YES
 1.00): rightly held, and the log then left the party at the stair, which is #552.
+
+Pages 6, 7, 17 and 18 of that story asked no such question: each holds an attack at a foe that is not there, refused
+by the rules, and an attack makes an event wait whatever came of it. Page 8's like words were held by the question too
+(NO 0.00 in one order), so a change to that rule alone would likely free nothing. It is #383's family: blows at a foe
+that no page has made yet.
 
 **No arrival fault mended.** The wrong waits are the question's wording, and a new wording is a new question with its
 own labelled set, not a code change. If returns are followed and the turning point is still lost, that is the next thing

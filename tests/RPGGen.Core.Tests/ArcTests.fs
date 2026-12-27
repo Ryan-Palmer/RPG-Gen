@@ -1233,6 +1233,40 @@ let private wayTests =
               Expect.equal (told back) (Some(BeatKey "a2")) "told again from elsewhere"
               Expect.notEqual (told (walk [ inn ] found)) (Some(BeatKey "a2")) "never at the party's own place"
 
+              // The second pointer, as play tells it: back to a place that the map has already.
+              let first, _ = Expect.wantSome (WayClue.tell start [ blank ] (looked true) None) "the first"
+
+              let returned = Evolve.fold start first |> walk [ inn; moor ]
+
+              let pages =
+                  [ { blank with
+                        Events = first @ [ PartyMoved(inn, members); PartyMoved(moor, members) ] } ]
+
+              let again, words = Expect.wantSome (WayClue.tell returned pages (looked true) None) "again"
+              Expect.stringContains words "back" "they have been there"
+              Expect.isFalse (again |> List.exists _.IsExitAdded) "no second road"
+
+              // The turning point waits at the same place as the event that has happened.
+              let arc = arcOf back
+
+              let shared =
+                  { back with
+                      Arc =
+                          Some
+                              { arc with
+                                  Beats =
+                                      arc.Beats
+                                      |> List.map (fun beat ->
+                                          if beat.Key = BeatKey "a1" then
+                                              { beat with
+                                                  Needs = (StoryArc.tryBeat (BeatKey "a2") arc).Value.Needs }
+                                          elif beat.Turn || beat.Act <> 1 then
+                                              beat
+                                          else
+                                              { beat with Reached = Some 3 }) } }
+
+              Expect.equal (told shared) (Some(BeatKey "a1")) "the turning point, at a place pointed at before"
+
               let happened = Evolve.fold back [ BeatReached(BeatKey "a2", 4) ]
               Expect.notEqual (told happened) (Some(BeatKey "a2")) "nothing waits there now"
           }
