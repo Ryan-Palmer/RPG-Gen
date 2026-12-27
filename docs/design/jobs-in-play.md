@@ -895,6 +895,28 @@ If J2 is missed, the job goes first.
 
 **What it does not show.** Whole pages were not written. And of the four lines that press for the hidden thing (first run, reported only), one went for it by the question, three times of three, and rolls before the job is told. On the other three the job is told on that page and nothing is rolled for the secret, unless the player's words themselves press (`JobOffer.settled`). The player has to ask again, once.
 
+### 4w. An answer to an open offer brings no other job (#553, 27 Dec)
+
+**Cause.** A job that was told is no longer in the list of jobs to tell. So words for its asker ("What does it pay?", "We will do it") name nobody in the list, and the work question is asked. It sees the player's words alone and says yes. Code then tells the next job in the list, which is somebody else's. The note for that job also takes the place of the first asker's answer, so nobody speaks of the pay.
+
+**How often** (`spikes/second-job-553/count.fsx`, no model; every saved run that tells a job): 663 turn pages, 58 of them tell one. On four, the party had a job already.
+
+- Two are the fault, both from the hunt of 27 December: the only two pages with an open offer since jobs went live that day (16:15).
+- Two are right: the party had taken its job, and its words looked for more work.
+- In the trials before, 14 pages had an open offer and another job to tell. None told it. Those lines were a player-bot's ("Ysolde and Fenn accept Taziven's offer"), and the question said no.
+
+**Mend, in code.** While somebody here waits for an answer to their job (`JobPayment.onOffer`), the work question is asked only when the words may look for other work (`JobOffer.maySeekOther`: "any other work", "does anybody else here need a hand"). Whoever is spoken to by name still tells theirs. Once the job is taken, all is as before.
+
+**What it costs.** A plain "never while an offer is open" would hide the next job for good from a party that does not want the first, because nothing closes an offer. The word test keeps most of that: it wants words that point away from this job ("any work", "who else has work", "what else is there"). Of the 20 lines of `work.json` that look for work, written with no offer in mind, 7 pass. The others ("We'd like a job", "Anyone here hiring?") bring no second job while the first asker waits here.
+
+**Not covered:** the same words after the job is taken. Eight such saved pages asked the question, and none got a wrong yes.
+
+**Replay, written before the run.** From the hunt's own first page, two seeds (`evals/scenarios/second-job-553`): `pay` and `yes` are the hunt's lines, `other` looks for other work. **R1:** no page of `pay` or `yes` tells a job or asks the work question. **R2:** `other` tells the second job. Reported, no mark: who answers about the pay, and whether "We will do it" takes the job.
+
+**Result** (`20261227-200759-553-replay`, build b9719a2f7, 8 new pages, under 3 minutes with the wait): **R1 passes**, 0 of 6 pages tell a job or ask the question; **R2 passes**, 2 of 2 tell the second job. The first asker answers about the pay on both pages, with the right sum, and each "We will do it" takes the job (4 of 4). One world, and three lines that were known before the mend.
+
+**Changed after the replay.** The first word test let a bare "anybody", "hire" or "paid work" pass, so "Has anybody tried it before?" would still have reached the question. It is narrower now. The replay's three lines get the same answer from both versions (by test), so it was not run again.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 

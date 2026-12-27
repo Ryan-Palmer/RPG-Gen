@@ -75,6 +75,9 @@ let find
 
                         return (if spoken.IsEmpty then None else List.tryHead named), calls
                     }
+                // Somebody here has told a job and waits for the party's answer: these words are for them (#553).
+                | JobOffer.NoOne when not (JobPayment.onOffer world).IsEmpty && not (JobOffer.maySeekOther input) ->
+                    Task.FromResult(None, [])
                 | JobOffer.NoOne ->
                     task {
                         let! answers = askWork engine (world.Party |> List.map (Slice.name world)) input ct

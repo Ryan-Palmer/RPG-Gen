@@ -1,0 +1,13 @@
+{
+ "opening": "ladder-town-in-the-quarry",
+ "script": [
+  "\"What does it pay?\" asks Marn. \"And what is it really about?\"",
+  "\"Good, we will do it,\" says Iven. We ask the way and set out for it at once."
+ ],
+ "from": {
+  "Run": "20261227-192213-hunt2-1",
+  "Scenario": "quarry",
+  "Seed": 1,
+  "Page": 1
+ }
+}
