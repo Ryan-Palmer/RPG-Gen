@@ -87,7 +87,7 @@ If C or D fails, rule 1 lands alone: it is the bigger half and does not touch wh
 | C | exactly the 14; no place or thing (`opened.fsx`, old build against new) |
 | Time | Three turns each, old build then new: 0.149, 0.186, 0.262 ms a call against 0.151, 0.253, 0.249. The means are 0.199 and 0.218, a tenth more; the readings swing by more than that. The first version took 0.243, before the word was looked for ahead of the pattern |
 | D, E | both cassettes replay unchanged; all tests pass |
-| F | 6 of 6 pages, 18 of 18 answers name The Smugglers (`aim.fsx`, about 2 minutes) |
+| F | 6 of 6 pages, 18 of 18 answers name The Smugglers (`aim.fsx`; 4.9 minutes from the start of the wait in the queue to the end) |
 
 - **Rule 1** is `Mechanics.notAgainstSelf`, the check `againstSelf` in `Interpret`. It is counted in a page's trace with the other checks.
 - **Rule 2** is `PlayersView.shownByRole`. A story already saved is read by it too: a role that a page told in small letters is open from then on.
