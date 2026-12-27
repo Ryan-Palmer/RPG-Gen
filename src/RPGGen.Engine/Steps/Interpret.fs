@@ -323,7 +323,7 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
 /// The combat Interpreter (#99, docs/combat-rounds.md §5): the player's words as one order per party member for this
 /// round, with the combat-only schema (`Orders.RoundOrders`, role ids from `Schema.Ids.forFight`). Then, as outside a
 /// fight: `orderChecks` (`dropUnasked`, `dropForTheFallen` #116, the spell check #125, the jump check #129, the
-/// named-target check #132, the party only, `settleTrivial`), then the cast question (#441), the fist question (#558) and the object check. No roll or rest check: a round has
+/// named-target check #132, the party only, `settleTrivial`), then the cast question (#441) and the object check. No roll or rest check: a round has
 /// no rests, and every act in a fight is worth its roll. Nobody able to act: no call and no orders.
 let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View) (input: string) ct =
     task {
@@ -350,10 +350,6 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 let ordered, guards = tracedOrderChecks world view input raw
                 // The cast question, as outside a fight (#441).
                 let! actions, castCalls = askCasts engine view.Seen.World view.Slice input raw ordered ct
-                // A blow that the words make with the body (#558).
-                let! struck = actions |> inOrder (fun action -> askBody engine view.Seen.World input action ct)
-                let actions = struck |> List.map fst
-                let bodyCalls = struck |> List.collect snd
 
                 let! checkedActions, objectCalls =
                     checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct
@@ -361,7 +357,7 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 let trace = { Answer = raw; Guards = guards }
 
                 span.Tag("rpggen.actions", Json.serialize checkedActions)
-                return Ok(checkedActions, Some trace), Some call, leaveCalls @ castCalls @ bodyCalls @ objectCalls
+                return Ok(checkedActions, Some trace), Some call, leaveCalls @ castCalls @ objectCalls
     }
 
 /// Do the player's words in a fight give anybody something to do (#297)? The act question, on the words and the names alone.

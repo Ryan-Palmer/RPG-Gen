@@ -77,6 +77,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #435 moved, but still on the way | `on-the-way.md` § 7, `on-the-way-cause.md`, `page-place.md` § 8 | three questions failed; as #384 |
 | #506 people on the road hold one thing back | `travellers-tell.md` | they fit 13 of 24 slow pages (20 needed); places that come with their kind and people (#327, #514) |
 | #498 a thing told is missing on arrival | `told-places.md` § 4 | the question found 24 of 24, but named a line on 3 of 24 plain pages (2 allowed); a different question and new pages |
+| #558 a punch in a later round is struck with the weapon | `fist-for-weapon.md`, "Later rounds": asked of every order it mends 10 of 11 and harms 3 of 20; asked of fewer, 0 harmed and 5 of 8 left | UNARMED as a word of its own in the orders call, or a punch lost in Ryan's play |
 
 ## Next step
 

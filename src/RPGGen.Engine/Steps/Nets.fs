@@ -89,8 +89,6 @@ let all: Net list =
       acts "nextDoor" None None (count "nextdoor")
       // A held weapon that the attack question took with no word of a hand or foot (#543).
       acts "fist" (count "fistasked") (seconds "fistcheck") (count "fistarmed")
-      // A later round's order with a weapon, where the words tell of a blow with the body (#558). Its seconds are in "fist".
-      acts "body" (count "bodyasked") None (count "bodymade")
       // A blow at a thing (#314).
       acts "blow" (count "blowasked") (seconds "blowcheck") (count "blowplayed")
       net "target" (countOf "targetasked" "targets") (seconds "targets") None None

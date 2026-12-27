@@ -93,7 +93,7 @@ So 15 of 18 faults are cured, no written punch is lost, and the known cost was n
 
 **Not cured, and not from this change:** on 2 of the 17 gate body lines that became attacks (g15, g30) the attack question itself named the hero's weapon, so a written body blow is struck with it. The new question is asked only after UNARMED.
 
-## Later rounds (#558, 27 December)
+## Later rounds (#558, 27 December): two rules tried, parked, no code
 
 **The fault:** "Hilde punches Cob in the face with her bare fist", in round 2, was a warhammer blow. The second hunt found 2 of 4 different punches in later rounds played with the weapon.
 
@@ -148,3 +148,18 @@ One run, 2.6 GPU minutes (`answers.tsv`: ids and odds).
 3. **Cure:** of the 20 body lines that become an attack, at most 2 are struck with a weapon.
 
 If one fails, #558 is parked and the code comes out. Mark 4 stays missed.
+
+### Result of the second rule: mark 3 failed, #558 is parked
+
+One run, 1.7 GPU minutes (`answers-2.tsv`: the order's weapon, the blow as played, whether it was asked).
+
+| Mark | Needed | Found | |
+|---|---|---|---|
+| 1. Harm: weapon blows that lose the weapon | at most 1 of 20 | 0 of 19 attacks | met |
+| 3. Cure: body blows struck with a weapon | at most 2 | **5 of 8 attacks** | **failed** |
+
+- **Why:** on 4 of the 5 the orders call had already written the weapon into its own sentence. "pip punches cob" became "Pip strikes Cob Harrow with his shortsword", so the question was never asked. On the fifth ("uppercut the big lump") it was asked and in doubt.
+- **The two rules fail in opposite ways.** Asked of every order, the question mends 10 of 11 punches but takes the weapon from 3 of 20 misleading blows. Asked only when the sentence names no weapon, it harms none and leaves 5 of 8.
+- The other 12 body lines became contests, not attacks (9 of 20 in the first set became no attack either). A kick is then a try that does no harm by itself.
+- **The code** of the first rule is in `8308912dc`, of the second in `91237e20f`; the scripts here need those builds.
+- **What would reopen it:** a change where the weapon is picked. The orders call may leave the weapon out for an unarmed blow, but it seldom does: all 19 body blows of both sets came back with a weapon. The attack question of the first page has UNARMED as a word of its own. That is a change of prompt and schema, with both fight recordings made again.
