@@ -827,6 +827,16 @@ Where the readers differ, a third reads that piece. Four trials show a common fa
 
 Nothing is changed after the run. If it is to be mended: the note could say that a coin they give is a gift and is called one. That needs new lines.
 
+### 4u. Which coin is a job's: one function (27 Dec, after a fresh review)
+
+A reviewer read the branch and found honest gold refused or lost where two jobs, or a job and other income, meet. Written as tests first (`JobCoinTests`), all five faults were real: two jobs that end on one page paid only the second; an open job held back another's pay of a like sum; a shield sold as the job ended lost its price; so did a main quest's reward; and after a paid job a gift from "the innkeeper" was refused.
+
+**One cause.** An op says who gains coin, never from whom, and five places each guessed it. Now `JobCoin.ofJob` says it alone. It is given the page's payments and what else may have brought them: goods sold and their price, another quest's end, another promise, another purse that went down, a thing taken by hand, somebody else whom the player names, by name or trade. With nothing else there, the coin is the job's. Else only a payment of the job's own sum is, and only if every other source keeps one too. In doubt the coin stays with the party. `JobPaid` (the end), `JobAdvance` (before it), `JobPayment` (what was given) and `JobClosed` (after it) all ask it; the guess for open jobs in `Rewards.unfinished` is gone. `JobPaid` pays all jobs that end on a page at once.
+
+**On the saved pages** of all #334 runs that load (7 older run folders do not), old build against new: one page differs, and there the old build was wrong. It refused the pay for a finished job because another job on offer in that town paid the same.
+
+**What it lets through.** An asker's early or second payment on a page that also has another source that could explain it. A trade is known by the last word of a person's look, so "the landlord" does not find an innkeeper. On a round page of a fight an open job's pay is no longer held back, since no page rules run there.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 

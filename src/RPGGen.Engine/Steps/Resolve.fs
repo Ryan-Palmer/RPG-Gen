@@ -551,7 +551,7 @@ let private judgedJobs
 
         let refused = Set.ofSeq unshown.Keys + heldQuests
 
-        let paid = JobPaid.settle now (JobPayment.terms pages) refused ops
+        let paid = JobPaid.settle now (JobPayment.terms pages) refused input ops
 
         return
             { Context =

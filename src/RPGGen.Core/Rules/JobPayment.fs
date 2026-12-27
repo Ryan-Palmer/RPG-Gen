@@ -15,28 +15,14 @@ type Terms =
         Older: Set<PromiseId>
     }
 
-/// This coin is the pay of the job, whole or so near it that it is the whole: a sum shared out may be a coin or two short, and
-/// may be given whole to each hero. More than that is no pay of this job.
-let isWhole (world: World) (sum: int) (before: int) (gold: int64) =
-    let sum = int64 sum
-    let given = gold + int64 before
-
-    gold > 0L
-    && gold <= sum * int64 world.Party.Length
-    && (given * 10L >= sum * 9L || given >= sum - int64 world.Party.Length)
-
-let isWholePay (world: World) (terms: Terms) (gold: int64) = isWhole world terms.Sum terms.Given gold
-
-/// The same for the pay of a job that is only on offer.
-let isWholeOffer (world: World) (sum: int) (gold: int64) = isWhole world sum 0 gold
-
-/// What a job on offer would pay, for each whose asker is here: an answer may pay for it as the party agrees. No quest yet.
+/// What a job that the party was told of would pay, for each whose asker is here: an answer may pay for it as the party agrees. No quest yet.
 let onOffer (world: World) : (CharacterId * int) list =
     world.Hooks
     |> List.choose (fun hook ->
         match hook.Holder, hook.Taken with
         | ContactPerson who, None when
-            hook.Place.IsSome && World.present world |> List.exists (fun person -> person.Id = who)
+            hook.Place |> Option.exists _.Told
+            && World.present world |> List.exists (fun person -> person.Id = who)
             ->
             Some(who, SideQuests.gold world hook.Pay)
         | _ -> None)
@@ -45,38 +31,12 @@ let onOffer (world: World) : (CharacterId * int) list =
 let private isTold (page: Page) (person: Character) =
     not (Set.isEmpty (Set.intersect (Objects.words person.Name) (Objects.words page.Beat)))
 
-/// What the party sold `who` on this page, in gold: a job's own thing is no sale. None when a thing has no known price.
-let private soldTo (who: CharacterId) (events: Event list) (after: World) : int option =
-    let ofJobs = after.Hooks |> List.choose (_.Place >> Option.bind _.Thing)
-
-    (Some 0, events)
-    ||> List.fold (fun sum event ->
-        match sum, event with
-        | Some sum, ItemTransferred(item, taker) when taker = HeldBy who && not (List.contains item ofJobs) ->
-            after.Items.TryFind item
-            |> Option.bind (fun item ->
-                match Worth.treasure item with
-                | 0 -> Worth.toBuy item
-                | worth -> Some worth)
-            |> Option.map ((+) sum)
-        | _ -> sum)
-
-/// The coin that this page brought the party from `who`, who was there and spoken of, over the price of what the party
-/// sold them.
-let private givenOn (who: CharacterId) (older: Set<PromiseId>) (page: Page) (after: World) =
-    let events = Evolve.pageEvents page
-
-    let isHere = World.present after |> List.exists (fun person -> person.Id = who && isTold page person)
-
-    match soldTo who events after with
-    | Some price when isHere ->
-        events
-        |> List.sumBy (function
-            | GoldChanged(member', gold) when List.contains member' after.Party -> gold
-            | PromisePaid(id, gold) when older.Contains id -> -gold
-            | _ -> 0)
-        |> fun coin -> max 0 (coin - price)
-    | _ -> 0
+/// What `who` gave of the job's pay on this page, where they were there and spoken of.
+let private givenOn (who: CharacterId) (quest: QuestId) (sum: int) (older: Set<PromiseId>) (page: Page) (after: World) =
+    if World.present after |> List.exists (fun person -> person.Id = who && isTold page person) then
+        JobCoin.ofPage quest who older page after |> JobCoin.given sum
+    else
+        0
 
 let private termsOf (steps: (Page * World) list) (hook: Hook) : Terms option =
     match hook.Holder, hook.Taken with
@@ -87,13 +47,15 @@ let private termsOf (steps: (Page * World) list) (hook: Hook) : Terms option =
             let older =
                 atTaking.Promises |> List.filter (fun promise -> promise.From = who) |> List.map _.Id |> Set.ofList
 
+            let sum = SideQuests.gold atTaking hook.Pay
+
             { Quest = quest
               Asker = who
-              Sum = SideQuests.gold atTaking hook.Pay
+              Sum = sum
               Given =
                 steps
                 |> List.filter (fun (page, after) -> page.Number >= taken && World.isOpenJob after hook)
-                |> List.sumBy (fun (page, after) -> givenOn who older page after)
+                |> List.sumBy (fun (page, after) -> givenOn who quest sum older page after)
               Older = older })
     | _ -> None
 
@@ -131,8 +93,8 @@ let isOwed (world: World) (who: CharacterId) (hook: Hook) =
     world.Promises |> List.exists (fun promise -> promise.Open && isPayOf who hook promise.Id)
 
 /// The story has settled this job's pay itself, so code adds none: `who` still owes the party something they promised in
-/// words (the sum they agreed stands), or has paid such a promise since the job was taken; or a member's coin went up with
-/// them there, on the page that ended the quest.
+/// words (the sum they agreed stands), or has paid such a promise since the job was taken; or the page that ended the quest
+/// did it in front of them: there code pays (`JobPaid`).
 let private settledInWords (pages: Page list) (world: World) (who: CharacterId) (quest: QuestId) (taken: int) =
     let jobs = world.Hooks |> List.map (fun hook -> promiseId who hook.Key)
 
@@ -168,7 +130,8 @@ let private settledInWords (pages: Page list) (world: World) (who: CharacterId) 
                         | GoldChanged(who, gold) when List.contains who after.Party -> gold
                         | _ -> 0)
 
-                coin > 0 && World.present after |> List.exists (fun person -> person.Id = who)))
+                coin > 0
+                && World.present after |> List.exists (fun person -> person.Id = who && Sheet.canAct person)))
 
     theirs |> List.exists _.Open || paidSince || paidLoose
 

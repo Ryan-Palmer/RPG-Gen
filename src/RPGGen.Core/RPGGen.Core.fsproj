@@ -73,6 +73,7 @@
     <Compile Include="Rules/JobVisit.fs" />
     <Compile Include="Rules/JobStory.fs" />
     <Compile Include="Rules/Worth.fs" />
+    <Compile Include="Rules/JobCoin.fs" />
     <Compile Include="Rules/JobPayment.fs" />
     <Compile Include="Care.fs" />
     <Compile Include="Rules/Denials.fs" />
@@ -89,6 +90,7 @@
     <Compile Include="Rules/Addressed.fs" />
     <Compile Include="Rules/PageLimit.fs" />
     <Compile Include="Rules/Rewards.fs" />
+    <Compile Include="Rules/JobAnswer.fs" />
     <Compile Include="Rules/JobAdvance.fs" />
     <Compile Include="Rules/JobClosed.fs" />
     <Compile Include="Rules/Decide.fs" />

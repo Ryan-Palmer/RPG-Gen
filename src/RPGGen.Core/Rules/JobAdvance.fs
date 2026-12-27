@@ -1,56 +1,53 @@
-/// Part of a job's pay may come before it is done (#334, docs/design/jobs-in-play.md section 4c), but never all of it.
-/// `Rewards.unfinished` refuses the whole sum to the coin; this counts what was given before, and a sum so near the whole that it is
-/// the whole. The pay at the end is code's own (`JobPaid`), and what comes after it is `JobClosed`'s.
+/// Part of a job's pay may come before it is done (#334, docs/design/jobs-in-play.md section 4c), but never all of it: this counts
+/// what was given before, and a sum so near the whole that it is the whole. Which coin is the job's, `JobCoin` says. The pay at
+/// the end is code's own (`JobPaid`), and what comes after it is `JobClosed`'s.
 module RPGGen.Core.JobAdvance
 
-let private coins (accepted: (int * Op * World) list) =
-    accepted
-    |> List.choose (fun (index, op, world) ->
-        let isMember who = List.contains who world.Party
+/// The payments of an answer that give all of a job's pay before it is done, or what is left of it, by position, each with its
+/// reason; and the same for a job on offer, as the party says yes. `accepted`: as `Promises.duplicates` takes them; `after`:
+/// the world after them all.
+let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (after: World) : (int * string) list =
+    let people =
+        (accepted |> List.collect (fun (_, _, world) -> World.present world)) @ World.present after
+        |> List.distinctBy _.Id
 
-        match op with
-        | ChangeGold(who, gold) when gold > 0 && isMember who -> Some(index, int64 gold)
-        | CreateItem({ Category = ItemCategory.Treasure
-                       Worth = Some value
-                       Destination = Destination target }) when
-            value > 0 && Denials.holderOf world Set.empty target |> Option.exists isMember
-            ->
-            Some(index, int64 value)
-        | _ -> None)
+    let gold = Rewards.gains accepted |> Map.ofList
+    let goldAt index = gold.TryFind index |> Option.defaultValue 0L
 
-let private refusedFor (accepted: (int * Op * World) list) (after: World) (terms: JobPayment.Terms) =
-    let isOpen = World.tryQuest terms.Quest after |> Option.exists _.Status.IsActive
+    let whole quests asker sum before reason =
+        let moves =
+            JobAnswer.moves (fun _ -> false) quests [ asker ] people denials.Said denials.WonByHand accepted after
 
-    let isHere = World.present after |> List.exists (fun person -> person.Id = terms.Asker)
+        let pay = JobCoin.ofJob sum before moves
 
-    let coins = if isOpen && isHere then coins accepted else []
-    let total = coins |> List.sumBy snd
+        if JobCoin.isWhole moves.Party sum before (pay |> List.sumBy snd) then
+            pay |> List.map (fun (index, _) -> index, reason)
+        else
+            []
 
-    if JobPayment.isWholePay after terms total then
-        coins
-        |> List.map (fun (index, _) ->
-            index, "the job is not done yet, and its pay is never all given before: leave this out")
-    else
-        []
+    let taken =
+        denials.Jobs
+        |> List.collect (fun terms ->
+            match World.tryQuest terms.Quest after with
+            | Some quest when quest.Status.IsActive ->
+                let pay = whole [ quest.Id ] terms.Asker terms.Sum terms.Given (Rewards.notEnded quest.Title)
 
-/// The same for a job on offer, as the party says yes. Not when anybody but the asker takes goods: the coin may be their price.
-let private refusedOnOffer (accepted: (int * Op * World) list) (after: World) =
-    let coins = coins accepted
-    let total = coins |> List.sumBy snd
-    let takers = accepted |> List.choose (fun (_, op, world) -> Rewards.handedIn world op |> Option.map snd)
+                let isHere = World.present after |> List.exists (fun person -> person.Id = terms.Asker)
+                let gold = pay |> List.sumBy (fst >> goldAt)
+                let left = int64 (terms.Sum - terms.Given)
 
-    let isPaid (asker, sum) = takers |> List.forall ((=) asker) && JobPayment.isWholeOffer after sum total
+                // With the asker away, only the very sum is taken for their pay.
+                if isHere || gold = left || pay |> List.forall (fst >> goldAt >> (=) left) then pay else []
+            | _ -> [])
 
-    if JobPayment.onOffer after |> List.exists isPaid then
-        coins
-        |> List.map (fun (index, _) ->
-            index, "nobody pays for a job before it is done: leave this out, or give only a small part of it now")
-    else
-        []
+    let onOffer =
+        JobPayment.onOffer after
+        |> List.collect (fun (asker, sum) ->
+            whole
+                []
+                asker
+                sum
+                0
+                "nobody pays for a job before it is done: leave this out, or give only a small part of it now")
 
-/// The payments of an answer that give all of a job's pay before it is done, or what is left of it,
-/// by position, each with its reason. `terms`: of the jobs open before the page; `accepted`: as `Promises.duplicates` takes them; `after`: the world after
-/// them all.
-let refused (terms: JobPayment.Terms list) (accepted: (int * Op * World) list) (after: World) : (int * string) list =
-    (terms |> List.collect (refusedFor accepted after)) @ refusedOnOffer accepted after
-    |> List.distinctBy fst
+    taken @ onOffer |> List.distinctBy fst

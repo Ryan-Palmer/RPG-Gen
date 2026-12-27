@@ -182,14 +182,7 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
         |> Set.ofList
       Won = partyWon before rolls
       WonBy = partyWinners before rolls
-      WonByHand =
-        rolls
-        |> List.exists (function
-            | Checked(actor, SkillCheck skill, _, _, true) ->
-                List.contains actor before.Party
-                && List.contains skill [ Perception; Investigation; SleightOfHand; Stealth; Athletics ]
-            | Contested(actor, _, _, _, true) -> List.contains actor before.Party
-            | _ -> false)
+      WonByHand = JobCoin.isWonByHand before.Party rolls
       WonAgainst = against |> List.choose (fun (who, _, success) -> if success then Some who else None) |> Set.ofList
       FailedAgainst =
         against

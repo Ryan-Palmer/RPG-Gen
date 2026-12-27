@@ -96,54 +96,24 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
             && (job.Pay.IsNothing || World.tryQuest job.Quest start |> Option.exists _.Status.IsCompleted)
 
         let jobs = closed after |> List.filter isOver
-        let ofJobs = after.Hooks |> List.choose (_.Place >> Option.bind _.Thing)
-
-        /// The player deals with somebody else who is here: what comes may be theirs.
-        let isWithOther who =
-            let isNamed (person: Character) = Cues.namesSomeone person.Name (Id.character person.Id) denials.Said
-            let here = World.present start @ World.present after |> List.distinctBy _.Id
-            let asker = here |> List.filter (fun person -> person.Id = who)
-
-            here
-            |> List.exists (fun person -> person.Id <> who && not (isMember after person.Id) && isNamed person)
-            && not (asker |> List.exists isNamed)
-
-        /// A purse that somebody else holds out is theirs.
-        let isOthers who (world: World) (op: Op) =
-            match op with
-            | TransferItem(item, _) -> Denials.holderOf world Set.empty (Id.item item) <> Some who
-            | _ -> false
+        let people = World.present start @ World.present after |> List.distinctBy _.Id
 
         let ofJob (job: Closed) =
-            let isPayOf id = JobPayment.isPayOf job.Asker job.Job id
-
-            let gained =
-                accepted
-                |> List.sumBy (function
-                    | _, ChangeGold(who, gold), world when gold > 0 && isMember world who -> int64 gold
-                    | _ -> 0L)
-
             let sum = SideQuests.gold start job.Job.Pay
-            let isPay = JobPayment.isWhole after sum 0 gained
 
-            /// Goods are the coin's reason, but not where it comes to just the job's pay for a thing worth less: the job's own thing may
-            /// have another name by now.
-            let isSold (item: ItemId) =
-                let isWorth =
-                    after.Items.TryFind item |> Option.exists (fun item -> int64 (Promises.worth item) >= gained)
-
-                not (List.contains item ofJobs) && (isWorth || not isPay)
-
-            /// Another promise paid, a quest done or a thing sold: the coin beside it may be for that.
-            let hasReason =
-                denials.WonByHand && not isPay
-                || isWithOther job.Asker
-                || accepted
-                   |> List.exists (fun (_, op, world) ->
-                       match op with
-                       | PayPromise(id, _, _, _) -> not (isPayOf id)
-                       | CompleteQuest(quest, _) -> quest <> job.Quest
-                       | _ -> Rewards.handedIn world op |> Option.exists (fst >> isSold))
+            /// The coin that `JobCoin` gives to this job.
+            let pay =
+                JobAnswer.moves
+                    (JobPayment.isPayOf job.Asker job.Job)
+                    [ job.Quest ]
+                    [ job.Asker ]
+                    people
+                    denials.Said
+                    denials.WonByHand
+                    accepted
+                    after
+                |> JobCoin.ofJob sum 0
+                |> List.map fst
 
             let isHere (world: World) = World.present world |> List.exists (fun person -> person.Id = job.Asker)
 
@@ -173,7 +143,7 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
                         who = job.Asker && gold > 0 && not (ops |> List.exists _.IsStartQuest)
                         ->
                         Some(index, (if job.Pay.IsNothing then noPay else paidOnce))
-                    | _ when Rewards.isGain world op && not hasReason && not (isOthers job.Asker world op) ->
+                    | _ when List.contains index pay ->
                         Some(
                             index,
                             match job.Pay with

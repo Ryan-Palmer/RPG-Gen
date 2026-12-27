@@ -180,7 +180,8 @@ let private context (pages: Page list) : Decide.Context =
       Denials =
         Some
             { Denials.ofPage world [] with
-                Held = JobVisit.held world pages }
+                Held = JobVisit.held world pages
+                Jobs = JobPayment.terms pages }
       MayStopFighting = Set.empty
       RoundPage = false
       Budget = Decide.Budget.Unchecked }
@@ -387,10 +388,15 @@ let tests =
 
           test "an open job pays nothing, though the answer never asks to end it" {
               // The run of 25 Dec: "success" as the job's note, and its pay to each hero in plain coin.
+              let sum = SideQuests.gold (Evolve.ofPages [ taken true ]) Small
+
               let pages =
                   [ taken true
                     walkIn 1
-                    page 2 [ GoalRefused(HookKey "h1"); QuestNoted(quest, "The pay is 10 gold for the whole party.") ] ]
+                    page
+                        2
+                        [ GoalRefused(HookKey "h1")
+                          QuestNoted(quest, $"The pay is {sum} gold for the whole party, when it is done.") ] ]
 
               let world = Evolve.ofPages pages
 
@@ -401,9 +407,9 @@ let tests =
               let gold amount = ChangeGold(miraId, amount)
               let success = UpdateQuest(quest, "success")
               let award = AwardXp("done", XpAward.Moderate)
-              Expect.equal (refusedOf [ success; gold 10; award ]) [ gold 10; award ] "its pay, and the XP for it"
+              Expect.equal (refusedOf [ success; gold sum; award ]) [ gold sum; award ] "its pay, and the XP for it"
               Expect.isEmpty (refusedOf [ gold 7 ]) "another sum"
-              Expect.isEmpty (refusedOf [ CompleteQuest(quest, "done"); gold 10 ]) "the pay with the ending"
+              Expect.isEmpty (refusedOf [ CompleteQuest(quest, "done"); gold sum ]) "the pay with the ending"
           }
 
           test "what is in view is told when they walk in, once, and again when a look fails" {
@@ -1398,7 +1404,8 @@ let tests =
               Expect.equal (refusedOf start [ gold (sum - 1) ]) [ gold (sum - 1) ] "a coin short is the whole"
               Expect.equal (refusedOf given [ gold (sum - part) ]) [ gold (sum - part) ] "the rest too early"
 
-              let settle pages refused ops = JobPaid.settle (Evolve.ofPages pages) (JobPayment.terms pages) refused ops
+              let settle pages refused ops =
+                  JobPaid.settle (Evolve.ofPages pages) (JobPayment.terms pages) refused "" ops
 
               let coin (settled: JobPaid.Settled) =
                   settled.Ops
@@ -1454,7 +1461,7 @@ let tests =
               Expect.isEmpty (refusedAs onOffer [ gold part ]) "a part"
               Expect.isEmpty (refusedAs { onOffer with Hooks = [] } [ gold sum ]) "coin where no job is on offer"
 
-              let agreed = JobPaid.settle onOffer [] Set.empty [ PromiseReward(wend, sum, None, "the job") ]
+              let agreed = JobPaid.settle onOffer [] Set.empty "" [ PromiseReward(wend, sum, None, "the job") ]
               Expect.isEmpty agreed.Ops "nor on the page that takes it"
 
               let owing = (JobPayment.after (given @ [ page 5 [ QuestEnded(quest, Completed "done") ] ])).Head

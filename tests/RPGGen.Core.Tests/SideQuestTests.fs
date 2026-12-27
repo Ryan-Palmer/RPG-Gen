@@ -111,12 +111,6 @@ let private quiet first last = [ for number in first..last -> page number [] ]
 
 // ---------- The job ----------
 
-let private hookDraft title holder : SideDraft.Hook =
-    { Title = title
-      Goal = "Bring Pell home from the salt mill."
-      Holder = holder
-      Pay = Fair }
-
 let private beat what needs : SideDraft.Beat =
     { What = what
       Lead = $"the way to: {what}"
@@ -165,7 +159,14 @@ let private draft: SideDraft.Quest =
 
 let internal opened = Evolve.fold world [ ArcDrafted arc; HubJudged(here, true) ]
 
-let private hooks = SideQuests.ofHooks opened { Hooks = [ hookDraft "The Salt Mill" "old-tam" ] }
+let private hooks: Hook list =
+    [ { Key = HookKey "h1"
+        Title = "The Salt Mill"
+        Goal = "Bring Pell home from the salt mill."
+        Holder = ContactPerson(CharacterId "old-tam")
+        Pay = Fair
+        Taken = None
+        Place = None } ]
 
 let private hook = hooks.Head
 
@@ -261,27 +262,6 @@ let private hookTests =
               Expect.isFalse (SideQuests.toSeed none 2) "asked for, and nothing kept"
               let nextAct = Evolve.fold none [ ActEnded(1, 9); ActBegan(2, 9) ]
               Expect.isTrue (SideQuests.toSeed nextAct 9) "a new act"
-          }
-
-          test "code keeps usable drafts: a title, a line, an able holder, one a person, three in all" {
-              let drafts =
-                  [ hookDraft "One" "cliff-foot"
-                    hookDraft "ONE!" "cliff-foot"
-                    hookDraft "Two" "cliff-foot"
-                    hookDraft "Three" "cliff-foot"
-                    hookDraft "Four" "old-tam"
-                    hookDraft "Five" "old-tam"
-                    hookDraft "Six" "mira"
-                    hookDraft "Seven" "nobody-here"
-                    hookDraft "!" "old-tam"
-                    { hookDraft "Eight" "old-tam" with
-                        Goal = " " } ]
-
-              let made = SideQuests.ofHooks opened { Hooks = drafts }
-              Expect.equal (made |> List.map _.Title) [ "One"; "Two"; "Three" ] "kept"
-              Expect.equal (made |> List.map _.Key) [ HookKey "h1"; HookKey "h2"; HookKey "h3" ] "code's keys"
-              let people = SideQuests.ofHooks opened { Hooks = List.skip 3 drafts }
-              Expect.equal (people |> List.map _.Title) [ "Three"; "Four" ] "one of Tam's"
           }
 
           test "a hostile, dead or hidden person offers nothing" {

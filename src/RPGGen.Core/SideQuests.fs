@@ -1,21 +1,9 @@
 namespace RPGGen.Core
 
 /// The side-quest writer's drafts (#227, docs/design/side-quests-in-play.md): words by the model; code gives every key and
-/// checks every link (SideQuests.ofHooks, SideQuests.ofQuest).
+/// checks every link (SideQuests.ofQuest).
 [<RequireQualifiedAccess>]
 module SideDraft =
-    type Hook =
-        {
-            Title: string
-            /// What is asked, and when it is done.
-            Goal: string
-            /// The id of the party's place or of a person there (SideQuests.holders).
-            Holder: string
-            Pay: JobPay
-        }
-
-    type Hooks = { Hooks: Hook list }
-
     type Beat =
         {
             What: string
@@ -154,42 +142,6 @@ module SideQuests =
         allShapes |> List.filter (fun shape -> not (List.contains shape used))
 
     // ---------- Drafts ----------
-
-    /// The hooks a seeding call wrote, those code can use: a title and a line, a holder who can hold
-    /// one, at most `maxOffered`, and one a person. The rest are dropped.
-    let ofHooks (world: World) (draft: SideDraft.Hooks) : Hook list =
-        let able = holders world
-
-        let reference (contact: Contact) =
-            match contact with
-            | ContactPerson id -> Id.character id
-            | ContactPlace id -> Id.location id
-
-        let usable =
-            draft.Hooks
-            |> List.choose (fun hook ->
-                let title, goal = Notebook.tidy hook.Title, Notebook.tidy hook.Goal
-
-                able
-                |> List.tryFind (fun entity -> reference entity = hook.Holder)
-                |> Option.filter (fun _ -> Slug.ofName title <> "" && goal <> "")
-                |> Option.map (fun holder ->
-                    { Key = HookKey ""
-                      Title = title
-                      Goal = goal
-                      Holder = holder
-                      Pay = hook.Pay
-                      Taken = None
-                      Place = None }))
-            |> List.distinctBy (_.Title >> StoryArc.nameWords)
-
-        let ofPlace, ofPeople = usable |> List.partition _.Holder.IsContactPlace
-
-        ofPlace @ List.distinctBy _.Holder ofPeople
-        |> List.truncate maxOffered
-        |> List.mapi (fun index hook ->
-            { hook with
-                Key = HookKey $"h{world.Hooks.Length + index + 1}" })
 
     /// "Zelirel's" is "zelirel" (334-stories-first started a second quest for a job that it had just told).
     let private ownWords (text: string) =
