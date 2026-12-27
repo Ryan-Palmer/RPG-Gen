@@ -129,3 +129,6 @@ In the log, points 2, 3 and 4 hold no move of the party. The old build had its o
 - **It should lower fault 2, "the story stops":** #552 has the party arrive where the page takes it, and #469 with #288 tells it why to go on. Fault 1 and fault 3 have no fix that I know to be big enough to show.
 - **It is a look at a big step, not a gate:** nothing waits for it. What it must bring is the list of heavy faults, opened on their pages.
 - **Acts that end:** 0 of 12 before. 3 of 6 would be more than luck.
+- **The build, named before play: `a90a31aad`** (v2 of 27 December, 23:08; label `play-28`). #552 and #288 did not land, so the prediction above falls: I expect no fault to fall by enough to show, and 0 acts ended in the six.
+- **Beside the six, six stories of 36 pages** (Bell and Compass, seeds 1 to 3, the player who follows leads), as on 27 December: there 2 of 15 ended act 1. They are for the acts that end; they have no old side of the readers' marks.
+- **The question of this reading:** is it ready for a full playthrough, and what would annoy a player most? The answer comes from the heavy faults and where the readers were stuck, opened on their pages, not from the three verdicts.
