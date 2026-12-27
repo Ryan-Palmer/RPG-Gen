@@ -47,10 +47,15 @@ stay. Code's own holds stay as they are.
 **Marks, frozen before any answer.**
 
 - **Tuning set:** the 71 lines of `spikes/event-next-469/lines.json` and the 20 above.
-- **Blind set, run once:** 80 other lines from saved pages at a waiting place, drawn by code, each labelled STAY or GO by
-  two blind readers before the model sees it; a line they differ on is dropped.
+- **Blind set, run once** (changed before any answer, on the coordinator's word): 80 lines **written by another writer**
+  who sees no wording and none of the lines above, about half meant to stay and half to leave, fight, flee or sleep.
+  Two blind readers label each STAY or GO without the writer's meaning; a line they differ on is dropped.
 - **W1:** STAY lines go on: at least 9 in 10.
 - **W2:** GO lines that go on: at most 1 in 10 (the 71 lines had 3 of 32).
 - **W3:** the old wording is asked over the same blind set, so that the gain is read against it.
+- **W4, the other way round:** a line that truly leaves is still read as leaving. Of the GO lines, the new wording lets on
+  at most 2 more than the old one does.
+
+A line "goes on" when NO ("they stay") has 0.8 in both orders, as the code asks. All four marks, or the old words stay.
 
 It needs about 10 GPU minutes. It goes in after the point-again run of `act-end.md`, not into it.
