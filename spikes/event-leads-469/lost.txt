@@ -1,0 +1,124 @@
+== greyhollow-long/1 20261225-152554-rehearsal-greyhollow, start The Broken Gate
+  The Stair Down: "A strange, rhythmic sound rises from the gloom below."
+    was the aim: 5 pages, first 0
+    in the notebook: 25 pages, first 0
+      clue via The Stair Down (the place The Stair Down, from page 0): offered on 1 pages, found Some(2): A rhythmic, metallic thud-thud-thud repeats from the pitch-black void of the descent.
+      clue via The Stair Down (the place The Stair Down, from page 0): offered on 1 pages, found Some(4): The sound of metal striking metal drifts up from the darkness, steady as a heartbeat.
+      clue via anywhere: offered on 1 pages, found : A traveler in a mountain tavern whispers about the 'walking ghosts' that march in the deep dark.
+  The Stair Down: "Something heavy is tumbling down the stone steps."
+    was the aim: never
+    in the notebook: never
+      clue via The Stair Down (the place The Stair Down, from page 0): offered on 0 pages, found : A heavy, hollow clanging sound begins to travel up the steps, growing louder with every bounce.
+      clue via The Stair Down (the place The Stair Down, from page 0): offered on 0 pages, found : Something heavy is tumbling down the stone steps.
+      clue via The Broken Gate (the place The Broken Gate, from page 0): offered on 0 pages, found : A sudden, jarring metallic crash echoes against the stone walls of the entrance.
+  The Stair Down (turning point): "A trail of fresh, rhythmic clanking sounds."
+    was the aim: never
+    in the notebook: never
+      clue via The Stair Down (the place The Stair Down, from page 0): offered on 0 pages, found : A trail of fresh, rhythmic clanking sounds.
+      clue via The Broken Gate (the place The Broken Gate, from page 0): offered on 0 pages, found : A rusted helmet rolls down the stairs, stopping at the gate's edge, revealing a map etched into its interior.
+      clue via The Broken Gate (the place The Broken Gate, from page 0): offered on 0 pages, found : A glint of etched metal catches the light of a torch as a piece of debris settles at the gate's foot.
+      clue via the-iron-scavenger-scrap (bound on page 23): offered on 0 pages, found : A map etched into the interior of a rusted helmet The Iron Sentry found inside The Iron Sentry.
+== greyhollow-long/2 20261225-152554-rehearsal-greyhollow, start The Broken Gate
+  The Stair Down: "A dark, shimmering trail leads away from the stone steps toward a crack in the wall."
+    was the aim: 9 pages, first 0
+    in the notebook: 25 pages, first 0
+      clue via The Stair Down (the place The Stair Down, from page 0): offered on 1 pages, found Some(2): A dark, shimmering trail leads away from the stone steps toward a crack in the wall.
+      clue via The Stair Down (the place The Stair Down, from page 0): offered on 1 pages, found Some(4): The air feels heavy and clings to the skin like grease as the descent deepens.
+      clue via The Stair Down (the place The Stair Down, from page 0): offered on 0 pages, found : A puddle at the bottom of a step reflects nothing but a dark, metallic sludge.
+  The Stair Down: "The scent of dried meat drifts from a small crevice halfway down the descent."
+    was the aim: 15 pages, first 9
+    in the notebook: 16 pages, first 9
+      clue via The Stair Down (the place The Stair Down, from page 0): offered on 1 pages, found Some(10): The scent of dried meat drifts from a small crevice halfway down the descent.
+      clue via The Stair Down (the place The Stair Down, from page 0): offered on 3 pages, found Some(14): A glint of waxed paper peeks from beneath a pile of loose gravel near the wall.
+      clue via The Stair Down (the place The Stair Down, from page 0): offered on 0 pages, found : The low, discordant hum of fractured stonework vibrates through the soles of boots.
+  The Side-Vent: "A rhythmic thudding against stone vibrates through the walls of the stairwell."
+    was the aim: never
+    in the notebook: never
+      clue via The Stair Down (the place The Stair Down, from page 0): offered on 0 pages, found : A rhythmic thudding against stone vibrates through the walls of the stairwell.
+      clue via The Side-Vent (the place The Side-Vent, from page 24): offered on 0 pages, found : A sudden, sharp scraping sound echoes from a jagged opening in the masonry.
+      clue via The Side-Vent (the place The Side-Vent, from page 24): offered on 0 pages, found : Small, frantic puffs of dust dance in the air near a narrow fissure.
+== compass-long/1 20261225-160514-rehearsal-compass, start Cliff Foot
+  Old Ferry Landing: "A man sits huddled by the rotting jetty, staring blankly at the rising tide."
+    was the aim: 25 pages, first 0
+    in the notebook: 25 pages, first 0
+      clue via Old Ferry Landing (the place Old Ferry Landing, from page 0): offered on 2 pages, found Some(9): A man sits huddled by the rotting jetty, staring blankly at the rising tide.
+      clue via Old Ferry Landing (the place Old Ferry Landing, from page 0): offered on 2 pages, found Some(12): A discarded, waterlogged fishing net lies tangled in the driftwood near a dying ember.
+      clue via Old Ferry Landing (the place Old Ferry Landing, from page 0): offered on 0 pages, found : A frantic cry for help, muffled by the wind, drifts from the edge of the pier.
+  Pine Woods: "A tall man in a thick, dark coat paces the treeline, eyeing anyone who approaches the beach."
+    was the aim: never
+    in the notebook: never
+      clue via Pine Woods (the place Pine Woods, from page 0): offered on 0 pages, found : A tall man in a thick, dark coat paces the treeline, eyeing anyone who approaches the beach.
+      clue via Pine Woods (the place Pine Woods, from page 0): offered on 0 pages, found : The heavy, rhythmic thud of boots on wet sand echoes from the edge of the forest.
+      clue via Cliff Foot (the place Cliff Foot, from page 0): offered on 0 pages, found : A local fisherman whispers that a man with a heavy debt collector's gaze has been waiting for hours.
+  Old Ferry Landing (turning point): "A discarded, child-sized wooden doll found caught in the rocks at the Old Ferry Landing."
+    was the aim: never
+    in the notebook: never
+      clue via Old Ferry Landing (the place Old Ferry Landing, from page 0): offered on 0 pages, found : A discarded, child-sized wooden doll found caught in the rocks at the Old Ferry Landing.
+      clue via Elowen (bound on page 0): offered on 0 pages, found : A frantic fisherman weeps about a light that danced upon the waves like a ghost.
+      clue via Cliff Ledge (the place Cliff Ledge, from page 0): offered on 0 pages, found : A scrap of colorful cloth, soaked in salt, is snagged on a rock beneath the Cliff Ledge.
+== compass-long/2 20261225-160514-rehearsal-compass, start Cliff Foot
+  Old Ferry Landing: "A trail of trampled mud and crushed reeds leads away from the rotting jetty toward the treeline."
+    was the aim: 25 pages, first 0
+    in the notebook: 25 pages, first 0
+      clue via Old Ferry Landing (the place Old Ferry Landing, from page 0): offered on 2 pages, found Some(9): Deep, uneven gouges in the mud suggest someone ran in a desperate hurry toward the trees.
+      clue via Old Ferry Landing (the place Old Ferry Landing, from page 0): offered on 13 pages, found Some(23): A broken reed, snapped clean by a heavy heel, lies flattened against the shoreline.
+      clue via anywhere: offered on 7 pages, found : A local fisherman grumbles that someone was scurrying through the reeds like a frightened rat last night.
+      clue via anywhere: offered on 0 pages, found : Slick, heavy bootprints churn the mud near the Old Ferry Landing Old Ferry Landing, pointing toward the dark trees.
+  Pine Woods: "A piece of grey fabric snags the eye against the dark bark of the pines."
+    was the aim: never
+    in the notebook: never
+      clue via Pine Woods (the place Pine Woods, from page 0): offered on 0 pages, found : A frayed thread of coarse, grey wool clings to a sharp twig at the forest's edge.
+      clue via Pine Woods (the place Pine Woods, from page 0): offered on 0 pages, found : The smell of old sea salt lingers oddly on a torn piece of cloth snagged in the low branches.
+      clue via anywhere: offered on 0 pages, found : A traveler at the local tavern mentions seeing a man in a salt-stained coat running toward the cliffs.
+== bell-36/4 20261225-212847-pilot-bell, start Saint Orla's Steps
+  Shuttered Chapel: "A scrap of holy fabric snagged on a broken wooden pier."
+    was the aim: 28 pages, first 0
+    in the notebook: 37 pages, first 0
+      clue via Saint Orla's Steps (the place Saint Orla's Steps, from page 0): offered on 7 pages, found Some(13): A strip of blue-dyed linen, sodden with salt, is caught on a jagged splinter at the water's edge.
+      clue via Saint Orla's Steps (the place Saint Orla's Steps, from page 0): offered on 2 pages, found Some(16): The faint, unmistakable scent of consecrated incense drifts from a clump of reeds near the canal wall.
+      clue via The Gilded Scale (the place The Gilded Scale, from page 0): offered on 0 pages, found : A passing gondolier grumbles about 'the chapel's trash' washing up near the market docks.
+      clue via Sodden Bundle (bound on page 8): offered on 0 pages, found : A discarded, brine-soaked prayer shawl from the Shuttered Chapel lies tangled in the reeds at the edge of Saint Orla's Steps.
+  Fish Market: "The sound of something metallic thudding against leather in a dark alley."
+    was the aim: 9 pages, first 28
+    in the notebook: 8 pages, first 29
+      clue via Fish Market (the place Fish Market, from page 0): offered on 2 pages, found : A heavy, rhythmic thudding of boots echoes through the narrow passage, followed by the frantic splashing of feet.
+      clue via Fish Market (the place Fish Market, from page 0): offered on 0 pages, found : A salt-stained envelope containing a frantic note about 'the weight in the bag' is dropped by a fleeing figure.
+      clue via Saint Orla's Steps (the place Saint Orla's Steps, from page 0): offered on 0 pages, found : A loud, metallic clatter rings out from the dark alleyway as someone stumbles in the gloom.
+  Fish Market: "The sight of a customs-marked crate being moved under the cover of fog."
+    was the aim: never
+    in the notebook: never
+      clue via Fish Market (the place Fish Market, from page 0): offered on 0 pages, found : A group of men with the seal of the Doge on their leather aprons are heaving a heavy load onto a small boat.
+      clue via Fish Market (the place Fish Market, from page 0): offered on 0 pages, found : The sound of heavy timber scraping against stone drifts from the docks near the market.
+      clue via The Canal Rat (never made): offered on 0 pages, found : A street urchin points toward the docks, whispering about 'the men with the official marks' working late.
+  Fish Market (turning point): "A trail of damp, sanctified wax leads from the steps toward the market."
+    was the aim: never
+    in the notebook: never
+      clue via Saint Orla's Steps (the place Saint Orla's Steps, from page 0): offered on 0 pages, found : A trail of damp, sanctified wax leads from the steps toward the market.
+      clue via Fish Market (the place Fish Market, from page 0): offered on 0 pages, found : A splash breaks the silence of the fog as a heavy object hits the bottom of a small boat.
+      clue via Customs House (the place Customs House, from page 0): offered on 0 pages, found : A merchant near the docks complains about a 'customs crate' being moved without any proper lanterns.
+      clue via Sodden Bundle (bound on page 8): offered on 0 pages, found : The rhythmic thumping from Sodden Bundle syncs with the heavy, wet slapping of water against the hull of a boat drifting near Fish Market.
+== greyhollow-36/4 20261225-213804-pilot-greyhollow, start The Broken Gate
+  The Stair Down: "A soft, rhythmic scratching sound echoes from the darkness above the stairs."
+    was the aim: 29 pages, first 0
+    in the notebook: 37 pages, first 0
+      clue via The Stair Down (the place The Stair Down, from page 0): offered on 2 pages, found Some(3): A long, spindly shadow flickers across the stone archway as something shifts above.
+      clue via The Stair Down (the place The Stair Down, from page 0): offered on 2 pages, found Some(6): A small, jagged piece of flint falls from the ceiling and clatters loudly on the steps.
+      clue via anywhere: offered on 1 pages, found : A traveler in a nearby tavern mutters about 'the thing that hangs like fruit' in the upper vents.
+  The Stair Down: "A sudden, unnatural chill sweeps up from the darkness below."
+    was the aim: 8 pages, first 29
+    in the notebook: 8 pages, first 29
+      clue via The Stair Down (the place The Stair Down, from page 0): offered on 1 pages, found Some(30): A metallic, cloying scent clings to the back of the throat like tasting a penny.
+      clue via The Stair Down (the place The Stair Down, from page 0): offered on 6 pages, found : The torchlight struggles to cut through a sudden, heavy haze that smells of a butcher's scrap pile.
+      clue via The Broken Gate (the place The Broken Gate, from page 0): offered on 0 pages, found : A dead rat lies near the entrance, its flesh turned a dark, bruised purple.
+  The Stair Down: "The mountain groans with a deep, grinding sound that vibrates through the stone."
+    was the aim: never
+    in the notebook: never
+      clue via The Stair Down (the place The Stair Down, from page 0): offered on 0 pages, found : A thin, bright glint of moonlight-colored metal peeks through a fissure in the wall.
+      clue via The Stair Down (the place The Stair Down, from page 0): offered on 0 pages, found : The masonry groans, and a fine dust of pulverized stone falls from a fresh split in the wall.
+      clue via anywhere: offered on 0 pages, found : A local guide refuses to go past the gate, claiming the walls 'breathe and open their eyes' down there.
+  The Stair Down (turning point): "A trail of fresh, small footprints leads away from the silver toward the depths."
+    was the aim: never
+    in the notebook: never
+      clue via The Stair Down (the place The Stair Down, from page 0): offered on 0 pages, found : A trail of fresh, small footprints leads away from a shimmering pile toward the depths.
+      clue via anywhere: offered on 0 pages, found : The floorboards of a nearby settlement vibrate with a low, rhythmic thudding from the mountain roots.
+      clue via The Stair Down (the place The Stair Down, from page 0): offered on 0 pages, found : A heavy, silver-plated chalice sits precariously on the edge of a newly opened stone gap.
