@@ -77,7 +77,8 @@ let private lookNote (before: World) (now: World) (mechanics: Mechanics.Outcome)
 let note (before: World) (now: World) (mechanics: Mechanics.Outcome) (pages: Page list) =
     let found =
         match WayClue.told mechanics.Events with
-        | Some words -> $"\n\nTHE PARTY FINDS THIS ON THIS PAGE. Tell it as it stands, with the place's name: {words}"
+        | Some words ->
+            $"\n\nTHE PARTY FINDS THIS ON THIS PAGE. Tell it as it stands, with the place's name. If it is what a person says, that is their answer: Says holds it, and the Beat does not quote it: {words}"
         | None -> ""
 
     lookNote before now mechanics pages + found

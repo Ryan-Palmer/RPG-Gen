@@ -264,3 +264,21 @@ news in a person's mouth:
 - **S1:** the person tells of that place themselves, in their own words or as reported speech. All pages.
 - **S2:** nothing on the page goes against it (they know or saw nothing, or they are not there). All but one.
 - **S3:** the news is told once on the page, not twice. All but one.
+
+**Result: all three marks pass on the last build, 3 pages of 3.** One of the 4 saved pages had no won roll in its three
+tries. The first run failed S3 on all three pages (code's sentence and the person's reply told it twice). Two mends: code
+adds nothing when the reply names the place, and the note says a quoted way belongs in the reply. One page of three was
+still double after the first mend. So the pass is on pages the mends were made on: it is not an unseen test. About 3 GPU
+minutes (2 allowed). The reader's notes: two pages tag the quote twice ("he whispered, ...," Kaelen said), and the news
+follows from nothing around it.
+
+## Two more faults and what stops act 1 (27 December)
+
+- **The unshown given event** (the hut): the search for it failed on the same page, and code counted the event anyway.
+  Now a given event whose page takes up none of its words (`StoryArc.takenUp`, the test that `unshown` used) is not
+  recorded and waits. On the 11 given pages of the new runs it holds back the hut page and no other.
+- **The other logged event that no page shows** was a wrong yes of the "has it happened?" question (measured at 1 in 23).
+  Not mended.
+- **Act 1 ended** in 0 of 6 old stories and 1 of 6 new (by the page telling the turning point unasked). Of the 5 that
+  did not end, one had too few smaller events. In 4 enough had happened and the party stood at the turning point's place
+  afterwards, but it was never given: found due on 3 pages in all, and held or not told on each.

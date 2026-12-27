@@ -1197,6 +1197,11 @@ let private wayTests =
                   "the earned one first"
           }
 
+          test "a name with The takes a small letter after the quoted words" {
+              let words = WayClue.sentence false (Some "The Gutter-Rat") "Fish Market" 0
+              Expect.stringContains words "\" the Gutter-Rat said." "small"
+          }
+
           test "a person asked says it; a place the party has been to is named as back there, with no new way (#469)" {
               let friend =
                   { (arcWorld().Characters[tam]) with

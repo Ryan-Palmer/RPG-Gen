@@ -1060,8 +1060,30 @@ let private writeTurn
                 let isHere = World.present after |> List.exists (fun person -> person.Name = told.Asker)
                 JobStory.missing isHere told)
 
+        let wayPlace =
+            way
+            |> Option.bind (fun (events, _) ->
+                events
+                |> List.tryPick (function
+                    | WayFound(key, _, _) ->
+                        before.Arc
+                        |> Option.bind (fun arc ->
+                            StoryArc.tryBeat key arc |> Option.bind (fun beat -> StoryArc.placeNeed arc.Cast beat))
+                    | _ -> None))
+
+        // Code's sentence for the way (#469), unless the person who says it has named the place in their reply: once is
+        // enough.
+        let wayWords =
+            way
+            |> Option.map snd
+            |> Option.filter (fun words ->
+                match line, wayPlace with
+                | Some line, Some place when words.Contains line.Speaker.Name ->
+                    not (StoryArc.namesPlace place line.Says)
+                | _ -> true)
+
         let atJob =
-            [ yield! way |> Option.map snd |> Option.toList
+            [ yield! Option.toList wayWords
 
               match resolverStep.InTheWay |> Option.bind (fun who -> World.tryCharacter who after) with
               | Some person when line |> Option.forall (fun line -> line.Speaker.Id <> person.Id) ->
@@ -1185,18 +1207,9 @@ let private writeTurn
 
         // The way that code found (#469) follows the page's text when the storyteller did not name the place.
         let untoldWay =
-            way
-            |> Option.bind (fun (events, words) ->
-                events
-                |> List.tryPick (function
-                    | WayFound(key, _, _) ->
-                        before.Arc
-                        |> Option.bind (fun arc ->
-                            StoryArc.tryBeat key arc |> Option.bind (fun beat -> StoryArc.placeNeed arc.Cast beat))
-                    | _ -> None)
-                |> Option.filter (fun place -> not (StoryArc.namesPlace place narration))
-                |> Option.map (fun _ -> "\n\n" + words))
-            |> Option.defaultValue ""
+            match wayWords, wayPlace with
+            | Some words, Some place when not (StoryArc.namesPlace place narration) -> "\n\n" + words
+            | _ -> ""
 
         if untoldWay <> "" then
             emit (NarrationDelta untoldWay)

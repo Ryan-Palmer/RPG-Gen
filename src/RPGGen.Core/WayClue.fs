@@ -40,7 +40,14 @@ let sentence (back: bool) (speaker: string option) (place: string) (pick: int) :
     let chosen (frames: 'frame list) = frames[abs pick % frames.Length]
 
     match speaker with
-    | Some name -> chosen (if back then saidBack else said) name place
+    | Some name ->
+        let words = chosen (if back then saidBack else said) name place
+
+        // "The Gutter-Rat" takes a small letter inside a sentence.
+        if name.StartsWith("The ", StringComparison.Ordinal) then
+            words.Replace($"\" {name}", $"\" the {name.Substring 4}")
+        else
+            words
     | None -> chosen (if back then seenBack else seen) place
 
 /// Whether one of the party won a look or a question among `rolls`.
