@@ -2,7 +2,7 @@
 
 Ryan, 23 December: "Depending on the size of the story, we could emulate bg3 in a map per act?"
 
-**Ryan's answer, 23 December: "One map per act sounds good."** So each act has a map of its own (section 2). Section 6 says what is built. The pictures are in `.run/mockups/map-acts/` of the main checkout. They are drawn by today's map code; the road off the sheet, the red marks,
+**27 December: what is there, what is missing and the smallest build are in `map-acts-build.md`.** **Ryan's answer, 23 December: "One map per act sounds good."** So each act has a map of its own (section 2). Section 6 says what is built. The pictures are in `.run/mockups/map-acts/` of the main checkout. They are drawn by today's map code; the road off the sheet, the red marks,
 the map's own name and the leaf of section 4 are added for the mock-up.
 
 ## 1. In short
