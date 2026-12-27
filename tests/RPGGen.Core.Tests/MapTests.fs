@@ -923,6 +923,22 @@ let tests =
                     Expect.equal (barred (pages @ [ fight ]) "ford") (Error Travel.InAFight) "the fight comes first"
                 }
 
+                test "not when every living hero is down (#544)" {
+                    let fallen life =
+                        { Fixture.world with
+                            Combat = None
+                            Characters =
+                                Fixture.world.Characters
+                                |> Map.map (fun who hero ->
+                                    { hero with
+                                        Life = if who = mira then life else Down }) }
+
+                    let barred world = Travel.maySetOut (seen [] "" world) Set.empty (LocationId "anywhere")
+                    Expect.equal (barred (fallen Down)) (Error Travel.NobodyStands) "nobody can walk"
+                    Expect.equal (barred (fallen Dead)) (Error Travel.NobodyStands) "nor beside the dead"
+                    Expect.equal (barred (fallen Alive)) (Error Travel.NotNextToHere) "one on her feet: the ways decide"
+                }
+
                 test "not once the tale is over" {
                     let dead =
                         { Fixture.world with
