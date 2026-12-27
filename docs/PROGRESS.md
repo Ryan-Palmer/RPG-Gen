@@ -50,7 +50,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 |---|---|---|
 | #273 chained checks | `chained-checks.md` § 10 | #428 mended, then new marks and a new blind set |
 | #276 ordinary ties | `ordinary-ties.md` | the question's noise measured first |
-| #490 asking a price buys it | `ask-or-pay.md` | A design that does not ask the Resolver twice (it then makes things of its own) |
+| #490 asking a price buys it | `ask-or-pay.md`, `ask-or-buy.md` § 9: three designs, all failed | Nothing planned. The question is sound (0 of 162 paying lines misread); what the person says still closes the deal |
 | #384, #391, #410 who moved | `who-moved.md` § 7, 8; `page-place.md` § 8 | page and state disagree on 85 of 281 pages; asked of one page, 5 of 37 put right. A next try carries what earlier pages said, or has the page name its place |
 | #412, #430 promises paid twice or by another | `promise-once.md`, `paid-again.md` | #412's small rule waits for a decision |
 | #444 a won roll brings no secret out | `hides.md`: the smaller cure tells 10 of 24 (head 2, 16 needed), and none on a lost roll; `Hides` 4. Most misses had no roll at all | The roll check no longer asked about a roll to get an answer out of somebody; then new people and new marks |

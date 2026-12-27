@@ -123,7 +123,6 @@
     <Compile Include="PayerGear.fs" />
     <Compile Include="DealTalk.fs" />
     <Compile Include="PricedPromise.fs" />
-    <Compile Include="AskOrBuy.fs" />
     <Compile Include="LetGo.fs" />
     <Compile Include="BetweenHeroes.fs" />
     <Compile Include="PartyMove.fs" />

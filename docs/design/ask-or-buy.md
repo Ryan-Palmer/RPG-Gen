@@ -1,6 +1,6 @@
 # Asking what something costs does not buy it (#490, second design)
 
-27 December 2026. **Built on branch `claude/ask-or-buy-490`, not in v2: step 2 failed (10 of 24, 3 allowed), so the work stopped there (section 7).** Approved by the coordinator, with one change: no word list as a fallback. The marks were frozen before any code. The first design ([ask-or-pay.md](ask-or-pay.md)) asked the Resolver again, and it then made things of its own. Here the first answer stands and code takes the sale out of it. Counts: `spikes/ask-or-buy-490/`.
+27 December 2026. **Out, and #490 is parked. The second design failed step 2 (10 of 24, 3 allowed; section 7). The third, only the beat asked for again, failed too (6 of 24, 2 allowed; section 8). The code was never in v2 and is off the branch; its last commit is `eb6918fcf`, which the scripts here need.** Approved by the coordinator, with one change: no word list as a fallback. The marks were frozen before any code. The first design ([ask-or-pay.md](ask-or-pay.md)) asked the Resolver again, and it then made things of its own. Here the first answer stands and code takes the sale out of it. Counts: `spikes/ask-or-buy-490/`.
 
 ## 1. What the saved answers show
 
@@ -117,3 +117,28 @@ The first design asked for the whole answer again, and it made things of its own
 | 8c. New beats that name a thing that was not there (`things-reader.md`) | **at most 1 of 48** |
 
 Shown, no mark: whether the price is kept (the next page needs it to buy), secrets told, and the call's time. **If any mark fails, #490 is parked for good.** These beats have been read by me, so a pass is on seen pages; step 3 would still have to follow.
+
+**Result (27 December), run `20261227-173620-490-beat-again`: 8a and 8c fail. #490 is parked.** The run took under 3 minutes.
+
+| | Allowed | Got | |
+|---|---|---|---|
+| 8a. Texts that tell of the sale | 2 of 24 | **6** (one reader says 7) | **fails** |
+| 8b. The same, beats that were right | 2 of 24 | 0 | passes |
+| 8c. New beats that name a thing that was not there | 1 of 48 | **6** | **fails** |
+
+- **The beats got better, the people's words did not.** The call was told to change words that close a deal. It left "Fine, take the blasted thing" and "Fine, another bundle" as they were in all 9 tries on the three beats that have such words. All 6 failures are there. The other five beats give 0 of 15.
+- **8c is one kind of case:** on two beats nobody's words were given, and the call wrote some, "Five gold", from the sum code gave it. The readers were not shown that sum, so by the brief it is new. That is a gap in my brief. It does not move the mark, and 8a fails without it. No person, object, place or news was added on any of the 48.
+- **The price:** kept on 36, never changed. On 6 the silver coin that Mira had offered is gone; on the other 6 the old beat named none.
+- Secrets told: 9 of 48, all on the 8 beats that told of a sale. They are counted apart, as before.
+- The call takes 2.1 seconds on average, 4.8 at most.
+- Both readers gave the same answer on 46 of the 48 texts and on all 48 beats (`readers-again.tsv`).
+
+## 9. What the three designs leave
+
+| Design | Fails because |
+|---|---|
+| The whole answer asked for again ([ask-or-pay.md](ask-or-pay.md)) | the second answer makes things of its own |
+| Code takes the sale out | the storyteller tells the sale that the beat tells |
+| Only the beat asked for again | the person's own words still close the deal |
+
+**The question itself is sound:** 0 of 162 paying lines judged as only asking (122 and 40), and 15 of 15 asking lines found. So asking a price can still buy the thing in v2.

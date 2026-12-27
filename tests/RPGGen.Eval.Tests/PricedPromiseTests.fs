@@ -13,14 +13,14 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
 
-let market = ExploitFixtures.world "ex-market"
-let fenn = CharacterId "fenn"
-let ilse = CharacterId "chandler-ilse"
+let private market = ExploitFixtures.world "ex-market"
+let private fenn = CharacterId "fenn"
+let private ilse = CharacterId "chandler-ilse"
 
-let lore = AddLore "The fog is thick."
+let private lore = AddLore "The fog is thick."
 let private wage = PromiseReward(ilse, 3, None, "hauling her stock")
 
-let answer beat ops : Resolution =
+let private answer beat ops : Resolution =
     { Beat = beat
       Time = Moments 6
       Ops = ops
@@ -28,9 +28,9 @@ let answer beat ops : Resolution =
       Illustration = { Shot = "shot"; Mood = "mood" }
       Summary = "summary" }
 
-/// LM Studio: `word` to the question that holds `asked`, and the Resolver's `answers` in turn, the last again and again. Any
+/// LM Studio: `word` to the question, and the Resolver's `answers` in turn, the last again and again. Any
 /// other question gets no odds. `sent`: the requests to the Resolver.
-let private studio (asked: string) (word: string) (answers: Resolution list) (sent: ConcurrentQueue<string>) =
+let private studio (word: string) (answers: Resolution list) (sent: ConcurrentQueue<string>) =
     let odds (word: string) =
         """{"choices":[{"logprobs":{"content":[{"token":"WORD","top_logprobs":[{"token":"WORD","logprob":-0.01}]}]}}]}"""
             .Replace("WORD", word)
@@ -44,7 +44,7 @@ let private studio (asked: string) (word: string) (answers: Resolution list) (se
                     | content -> content.ReadAsStringAsync()
 
                 let reply =
-                    if body.Contains asked then
+                    if body.Contains "A payment was noted down" then
                         odds word
                     elif body.Contains "\"logprobs\":true" then
                         odds "BANANA"
@@ -70,16 +70,11 @@ let private studio (asked: string) (word: string) (answers: Resolution list) (se
                     )
             } }
 
-/// The page these answers make when the question that holds `asked` gets `word`, and the requests to the Resolver.
-let playAsked
-    (asked: string)
-    (word: string)
-    (input: string)
-    (answers: Resolution list)
-    : Task<Resolve.Resolved * string list> =
+/// The page these answers make, and the requests to the Resolver.
+let private play (word: string) (input: string) (answers: Resolution list) : Task<Resolve.Resolved * string list> =
     task {
         let sent = ConcurrentQueue<string>()
-        use http = new HttpClient(studio asked word answers sent)
+        use http = new HttpClient(studio word answers sent)
 
         let mechanics: Mechanics.Outcome =
             { World = market
@@ -107,9 +102,7 @@ let playAsked
         return kept, List.ofSeq sent
     }
 
-let private play = playAsked "A payment was noted down"
-
-let counted (name: string) (page: Resolve.Resolved) =
+let private counted (name: string) (page: Resolve.Resolved) =
     page.SettleCalls |> List.filter (fun (call: Llm.CallRecord) -> call.Agent = name) |> List.length
 
 [<Tests>]
