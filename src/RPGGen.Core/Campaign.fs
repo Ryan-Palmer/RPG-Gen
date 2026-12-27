@@ -108,8 +108,8 @@ type Campaign =
         Line: string
         Start: Start
         Throughline: string
-        /// Secret: what is really so behind the mystery, in one to three sentences. Only the Resolver reads it, so that it
-        /// makes up no other cause.
+        /// Secret: the real cause of what the heroes meet, in one to three sentences. Only the Resolver reads it, so that it
+        /// makes up no other cause. Leave out the heart of the secret: it does not keep it (#515, the second try).
         Truth: string
         /// The question the story ends on.
         Ending: string
