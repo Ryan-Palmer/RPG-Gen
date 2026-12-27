@@ -11,43 +11,37 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
         (accepted |> List.collect (fun (_, _, world) -> World.present world)) @ World.present after
         |> List.distinctBy _.Id
 
-    let gold = Rewards.gains accepted |> Map.ofList
-    let goldAt index = gold.TryFind index |> Option.defaultValue 0L
-
-    let whole quests asker sum before reason =
+    let whole quests asker sum before =
         let moves =
             JobAnswer.moves (fun _ -> false) quests [ asker ] people denials.Said denials.WonByHand accepted after
 
         let pay = JobCoin.ofJob sum before moves
 
-        if JobCoin.isWhole moves.Party sum before (pay |> List.sumBy snd) then
-            pay |> List.map (fun (index, _) -> index, reason)
-        else
-            []
+        if JobCoin.isWhole moves.Party sum before (JobCoin.total pay) then pay else []
+
+    let because reason = List.map (fun (gain: JobCoin.Gain) -> gain.At, reason)
 
     let taken =
         denials.Jobs
         |> List.collect (fun terms ->
             match World.tryQuest terms.Quest after with
             | Some quest when quest.Status.IsActive ->
-                let pay = whole [ quest.Id ] terms.Asker terms.Sum terms.Given (Rewards.notEnded quest.Title)
+                let pay = whole [ quest.Id ] terms.Asker terms.Sum terms.Given
 
                 let isHere = World.present after |> List.exists (fun person -> person.Id = terms.Asker)
-                let gold = pay |> List.sumBy (fst >> goldAt)
                 let left = int64 (terms.Sum - terms.Given)
 
                 // With the asker away, only the very sum is taken for their pay.
-                if isHere || gold = left || pay |> List.forall (fst >> goldAt >> (=) left) then pay else []
+                if isHere || JobCoin.total pay = left || pay |> List.forall (fun gain -> gain.Gold = left) then
+                    because (Rewards.notEnded quest.Title) pay
+                else
+                    []
             | _ -> [])
 
     let onOffer =
         JobPayment.onOffer after
         |> List.collect (fun (asker, sum) ->
-            whole
-                []
-                asker
-                sum
-                0
-                "nobody pays for a job before it is done: leave this out, or give only a small part of it now")
+            whole [] asker sum 0
+            |> because "nobody pays for a job before it is done: leave this out, or give only a small part of it now")
 
     taken @ onOffer |> List.distinctBy fst

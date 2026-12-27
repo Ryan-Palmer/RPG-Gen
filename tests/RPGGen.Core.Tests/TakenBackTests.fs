@@ -119,6 +119,8 @@ let tests =
                     "Each of us pays two gold to cross."
                     "They give all their gold to the widow."
                     "We hand our shares to the beggar."
+                    "Mira and Bram give Vance all the gold back."
+                    "They return their shares."
                     "Mira and Bram put their coins in the poor box."
                     "We leave our reward on the grave."
                     "Let's pool our money and get the cart."
@@ -151,4 +153,17 @@ let tests =
 
           test "where somebody gains it, it is a payment" {
               isPaid (given 10 10 0) "We nod to Vance." (minus 10 10 @ [ ChangeGold(vance, 20) ]) 20
+          }
+
+          test "a paid job's coin is refused by its own rule first, so the page is written again (#334)" {
+              let start = JobCoinTests.town [ JobCoinTests.jobOf "h1" JobCoinTests.wend Small JobCoinTests.first ]
+              let sum = SideQuests.gold (Evolve.ofPages [ start ]) Small
+              let mira, bram = sum - sum / 2, sum / 2
+
+              let ended = page 2 (QuestEnded(JobCoinTests.first, Completed "done") :: pay mira bram)
+
+              let _, applied = play [ start; ended ] "Mira nods to Wend." (minus mira bram)
+              Expect.hasLength applied.Rejected 2 "both are refused"
+              Expect.isTrue (applied.Rejected |> List.forall JobClosed.isRefusal) "by the job's rule"
+              Expect.isEmpty applied.Idle "none is dropped in silence"
           } ]

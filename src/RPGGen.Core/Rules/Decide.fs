@@ -1502,7 +1502,7 @@ let private refusedExcuses (world: World) (judged: (Op * Verdict) list) (applied
 
 /// Reject what only the whole answer shows to be wrong and apply the answer again, until a pass finds nothing new: a
 /// quest's end or a payment the rules refused (`refusedExcuses`), the reward of a quest that so did not end (`Rewards.unfinished`, #503), too
-/// much of a job's pay, or any once it is over (`JobAdvance`, `JobClosed`, #334; between them the heroes' new gold taken back, `TakenBack`, #538: dropped, not repaired), the duplicates of a payment, then the gifts nothing stands behind (`Gifts`, #261), then a treasure paid as coin too
+/// much of a job's pay, or any once it is over (`JobAdvance`, `JobClosed`, #334), then the heroes' other new gold taken back (`TakenBack`, #538: dropped, not repaired), the duplicates of a payment, then the gifts nothing stands behind (`Gifts`, #261), then a treasure paid as coin too
 /// (`TreasureCoin`, #353; not after a sum was lowered, for that can make two sums alike), then a thing handed over that is made again
 /// too (`FoundTwice`, #411), all on an exploration page, then a finished quest's reward promised beside its payment
 /// (`Rewards.repeated`, #350: dropped, not repaired; nor this after a sum was lowered), then the gains over the page's limit (`PageLimit.over`, #271), so a
@@ -1528,15 +1528,29 @@ let rec private settled
         [ fun () -> refuse (refusedExcuses world judged applied accepted)
           fun () -> refuse (Rewards.unfinished accepted applied.Rejected applied.World)
           fun () -> onPage (fun denials -> refuse (JobAdvance.refused denials accepted applied.World))
-          fun () -> onPage (fun denials -> TakenBack.payments denials accepted |> repeats TakenBack.reason)
           fun () -> onPage (fun denials -> refuse (JobClosed.refused denials accepted applied.World))
+          fun () -> onPage (fun denials -> TakenBack.payments denials accepted |> repeats TakenBack.reason)
           fun () -> onPage (fun _ -> refuse (Promises.duplicates accepted))
           fun () -> onPage (fun denials -> refuse (Gifts.unearned denials accepted (applied.Rejected |> List.map _.Op)))
           if not down then
               fun () ->
-                  onPage (fun _ ->
-                      TreasureCoin.again (idle |> List.map _.Op) accepted applied.World
-                      |> repeats "the same money as a treasure in this answer")
+                  onPage (fun denials ->
+                      // Where a job ends, code wrote the coin of its pay (`JobPaid`), and a stone found there is another thing.
+                      let isJobPaid =
+                          denials.Jobs
+                          |> List.exists (fun job ->
+                              job.Sum > 0
+                              && accepted
+                                 |> List.exists (fun (_, op, _) ->
+                                     match op with
+                                     | CompleteQuest(quest, _) -> quest = job.Quest
+                                     | _ -> false))
+
+                      if isJobPaid then
+                          []
+                      else
+                          TreasureCoin.again (idle |> List.map _.Op) accepted applied.World
+                          |> repeats "the same money as a treasure in this answer")
 
               fun () ->
                   onPage (fun denials ->

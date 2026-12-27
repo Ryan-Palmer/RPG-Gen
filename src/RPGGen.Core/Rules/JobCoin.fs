@@ -6,22 +6,36 @@ module RPGGen.Core.JobCoin
 
 open System.Text.RegularExpressions
 
+/// One payment to a member that may be the asker's, at its place in the answer or among the page's events.
+type Gain =
+    { At: int
+      Who: CharacterId
+      Gold: int64 }
+
 /// What else on a page may have brought the party coin.
 type Source =
-    /// Another quest's end, another promise, somebody else whom the player's words name.
-    | Another
-    /// Something sold, or coin that left somebody else's purse: no more than this. None: nobody knows how much, as for a thing found
-    /// or taken by hand; it explains any sum but the job's own.
-    | Worth of int64 option
+    /// Another quest ends.
+    | Quest
+    /// The player's words name somebody else who is here.
+    | Named
+    /// Won by a look or by hand.
+    | Found
+    /// A thing handed over that is no job's, and its price where one is known.
+    | Sold of price: int64 option
+    /// Out of somebody else's purse, or a promise of theirs: this much.
+    | Purse of gold: int64
+    /// The party itself paid this much: passed on, or a stake that comes back.
+    | Spent of gold: int64
 
 type Moves =
     {
-        /// Each payment to a member that may be the asker's, with its position.
-        Gains: (int * int64) list
+        Gains: Gain list
         Sources: Source list
         /// The members, for a sum may be given whole to each.
         Party: int
     }
+
+let total (gains: Gain list) = gains |> List.sumBy _.Gold
 
 /// This coin is the pay of the job, whole or so near it that it is the whole: a sum shared out may be a coin or two short, and
 /// may be given whole to each hero. More than that is no pay of this job. `before`: what was given of it.
@@ -31,82 +45,155 @@ let isWhole (party: int) (sum: int) (before: int) (gold: int64) =
 
     gold > 0L && gold <= sum * int64 party && (given * 10L >= sum * 9L || given >= sum - int64 party)
 
-let private total (gains: (int * int64) list) = gains |> List.sumBy snd
+/// How a payment comes to what the job still pays: to the coin, a little short of it, or the whole of it to every hero.
+type private Fit =
+    | Exact
+    | Near
+    | ToEach
 
-/// Shares of one payment are alike: 23 and 22 are 45, never one job's 23 and somebody's 22.
-let private payments (gains: (int * int64) list) =
-    (gains |> List.sortBy snd, [])
-    ||> List.foldBack (fun gain payments ->
-        match payments with
-        | (next :: _ as payment) :: others when snd next - snd gain <= 1L -> (gain :: payment) :: others
-        | _ -> [ gain ] :: payments)
+let private fit (moves: Moves) (sum: int) (before: int) (chosen: Gain list) : Fit option =
+    let left = int64 (sum - before)
+    let gold = total chosen
 
-let rec private choices (payments: (int * int64) list list) =
-    match payments with
-    | [] -> [ [] ]
-    | payment :: others ->
-        let without = choices others
-        without @ (without |> List.map (fun chosen -> payment :: chosen))
+    if gold = left then
+        Some Exact
+    // Shares rounded down lose less than a coin each.
+    elif gold < left && left - gold < int64 chosen.Length then
+        Some Near
+    elif chosen.Length = moves.Party && chosen |> List.forall (fun gain -> gain.Gold = left) then
+        Some ToEach
+    else
+        None
 
-/// The gains that are the pay of a job of this sum, of which `before` was given earlier.
-let ofJob (sum: int) (before: int) (moves: Moves) : (int * int64) list =
-    let whole = total moves.Gains
+/// One payment gives a member one share at most.
+let private payments (gains: Gain list) : Gain list list =
+    ([ [] ], gains |> List.groupBy _.Who)
+    ||> List.fold (fun payments (_, theirs) ->
+        payments
+        |> List.collect (fun payment -> payment :: (theirs |> List.map (fun gain -> payment @ [ gain ]))))
+    |> List.filter (List.isEmpty >> not)
 
-    let known =
-        moves.Sources
-        |> List.sumBy (function
-            | Worth(Some gold) -> gold
-            | _ -> 0L)
+let private isLike (one: Gain) (other: Gain) = abs (one.Gold - other.Gold) <= 1L
 
+/// Shares of one payment are alike, so what is left of a greater payment when some of its shares are taken shows it: a member
+/// whose share is not among them has more like shares left than one whose share is. The first hero may have more than the others.
+let private isTorn (chosen: Gain list) (rest: Gain list) =
+    chosen
+    |> List.exists (fun gain ->
+        let like = rest |> List.filter (isLike gain) |> List.countBy _.Who
+        let own = like |> List.tryFind (fst >> (=) gain.Who) |> Option.map snd |> Option.defaultValue 0
+
+        like
+        |> List.exists (fun (who, count) ->
+            count > own
+            && not (chosen |> List.exists (fun other -> other.Who = who && other.Gold >= gain.Gold - 1L))))
+
+/// Shares as code divides a sum: a coin or two apart, no more than there are shares.
+let private isEven (chosen: Gain list) =
+    let shares = chosen |> List.map _.Gold
+    List.max shares - List.min shares <= int64 shares.Length
+
+/// This source may be where the payment is from. On the page that ends the job (`isEnd`) code writes the pay itself, so a doubt
+/// would pay it twice: there the very sum is the job's, unless a thing sold may cost it. (`leavesOthers` keeps what another purse gave.)
+let private mayExplain (isEnd: bool) (gold: int64) (fit: Fit) (source: Source) =
+    match source with
+    | Sold price when fit.IsExact -> price |> Option.exists ((<=) gold)
+    | Sold _ -> true
+    | Purse _ -> false
+    | Spent spent -> not isEnd && gold <= spent
+    | Named -> not isEnd || fit.IsNear
+    | Quest -> not isEnd || not fit.IsExact
+    // What is found is any sum but the job's own.
+    | Found -> fit.IsNear
+
+/// A gain is left for each source that may explain one of these payments; and where somebody else's purse gave the very sum of
+/// a payment, that one is left.
+let private leavesOthers (isEnd: bool) (moves: Moves) (chosen: (Fit * Gain list) list) =
+    let rest = moves.Gains |> List.except (chosen |> List.collect snd)
+    let has gold gains = payments gains |> List.exists (fun payment -> total payment = gold)
+
+    chosen
+    |> List.forall (fun (fit, payment) ->
+        rest.Length >= (moves.Sources |> List.filter (mayExplain isEnd (total payment) fit) |> List.length))
+    && moves.Sources
+       |> List.forall (function
+           | Purse gold -> chosen.IsEmpty || has gold rest || not (has gold moves.Gains)
+           | _ -> true)
+
+/// The payments that may be this job's, the likeliest first: each comes to what it still pays.
+let private find (isEnd: bool) (sum: int) (before: int) (moves: Moves) : (Fit * Gain list) list =
+    if sum <= before then
+        []
+    else
+        payments moves.Gains
+        |> List.choose (fun chosen -> fit moves sum before chosen |> Option.map (fun fit -> fit, chosen))
+        |> List.filter (fun (fit, chosen) ->
+            not (isTorn chosen (moves.Gains |> List.except chosen)) && leavesOthers isEnd moves [ fit, chosen ])
+        // 15 to each of two is one pay given whole to both; beside another quest it may be one pay, and a reward shared.
+        |> List.sortBy (fun (fit, chosen) ->
+            (match fit with
+             | Exact -> 1
+             | ToEach -> if List.contains Quest moves.Sources then 3 else 0
+             | Near -> 2),
+            not (isEven chosen),
+            -(total chosen))
+
+/// The gains that are the pay of a job of this sum, of which `before` was given earlier: all, where nothing else may have
+/// brought them, and else no sum that is only near it or oddly shared, nor one that may be another quest's reward shared.
+let ofJob (sum: int) (before: int) (moves: Moves) : Gain list =
     if moves.Sources.IsEmpty then
         moves.Gains
-    elif not (List.contains Another moves.Sources) && isWhole moves.Party sum before whole && known < whole then
-        moves.Gains
     else
-        let left = int64 (sum - before)
-
-        let isPay (chosen: (int * int64) list list) =
-            let gold = chosen |> List.sumBy total
-
-            left > 0L && (gold = left || chosen |> List.forall (List.forall (snd >> (=) left)))
-
-        let payments = payments moves.Gains
-
-        // Each other source keeps a payment. More than ten payments on a page are not looked through.
-        (if payments.Length > 10 then [] else choices payments)
-        |> List.filter (fun chosen ->
-            not chosen.IsEmpty && isPay chosen && payments.Length - chosen.Length >= moves.Sources.Length)
-        |> List.sortBy List.length
-        |> List.tryHead
-        |> Option.map List.concat
+        find false sum before moves
+        |> List.tryFind (fun (fit, chosen) ->
+            fit.IsExact && isEven chosen || fit.IsToEach && not (List.contains Quest moves.Sources))
+        |> Option.map snd
         |> Option.defaultValue []
 
-/// The same on the page that ends the job, where code writes the pay itself (`JobPaid`), so the answer's must not stand beside it: a
-/// payment of what the job still owes, or a coin a head less, is its pay whatever else is there. Only the very price of a thing
-/// sold stays its price.
-let atEnd (sum: int) (before: int) (moves: Moves) : (int * int64) list =
-    match ofJob sum before moves with
-    | [] ->
-        let left = int64 (sum - before)
+/// The ways to find a payment for some of the jobs, of different gains: the greatest sum first, for a small one may look like
+/// a share of it.
+let private ways (jobs: (int * int) list) (moves: Moves) : (Fit * Gain list) list list =
+    ([ [], moves.Gains ], jobs |> List.sortByDescending (fun (sum, before) -> sum - before))
+    ||> List.fold (fun ways (sum, before) ->
+        ways
+        |> List.collect (fun (found, gains) ->
+            [ yield!
+                  [ for payment in find true sum before { moves with Gains = gains } ->
+                        found @ [ payment ], gains |> List.except (snd payment) ]
+              yield found, gains ]))
+    |> List.map fst
+    |> List.filter (leavesOthers true moves)
 
-        let isPay (payment: (int * int64) list) =
-            let gold = total payment
+/// The payments that the answer wrote for the jobs that it ends, each with its sum and what was given before: each job's own,
+/// else one for all of them, else those that can be told.
+let atEnd (jobs: (int * int) list) (moves: Moves) : Gain list list =
+    let ways = ways jobs moves
 
-            left > 0L
-            && not (List.contains (Worth(Some gold)) moves.Sources)
-            && (gold <= left && gold >= max 1L (left - int64 moves.Party)
-                || payment |> List.forall (snd >> (=) left))
+    let isSure (fit: Fit, _) = fit.IsExact || fit.IsToEach && not (List.contains Quest moves.Sources)
 
-        payments moves.Gains |> List.tryFind isPay |> Option.defaultValue []
-    | pay -> pay
+    let own = ways |> List.tryFind (fun way -> way.Length = jobs.Length && List.forall isSure way)
 
-/// The gold of them that counts as given for the job before it is done: a part of any size, over what the other sources bring.
+    let forAll =
+        find true (jobs |> List.sumBy fst) (jobs |> List.sumBy snd) moves |> List.tryFind (fst >> _.IsExact)
+
+    match own, forAll with
+    | Some way, _ -> way
+    | None, Some payment -> [ payment ]
+    | None, None -> ([], ways) ||> List.fold (fun best way -> if way.Length > best.Length then way else best)
+    |> List.map snd
+
+/// The gold of them that counts as given for the job before it is done: a part of any size, over what the other sources
+/// bring. A thing may sell for twice what the books say.
 let given (sum: int) (moves: Moves) : int =
     let known =
         moves.Sources
         |> List.map (function
-            | Worth gold -> gold
-            | Another -> None)
+            | Purse gold
+            | Spent gold -> Some gold
+            | Sold price -> price |> Option.map ((*) 2L)
+            | Quest
+            | Named
+            | Found -> None)
 
     let gold =
         if List.forall Option.isSome known then
@@ -194,29 +281,37 @@ let ofPage (quest: QuestId) (asker: CharacterId) (older: Set<PromiseId>) (page: 
             | GoldChanged(who, gold) when gold < 0 && isIt who -> -(int64 gold)
             | _ -> 0L)
 
-    let some gold = if gold > 0L then [ Worth(Some gold) ] else []
-
     { Gains =
         events
         |> List.indexed
         |> List.choose (function
-            | index, GoldChanged(who, gold) when gold > 0 && isMember who -> Some(index, int64 gold)
+            | index, GoldChanged(who, gold) when gold > 0 && isMember who ->
+                Some
+                    { At = index
+                      Who = who
+                      Gold = int64 gold }
             | _ -> None)
       Sources =
         [ yield!
               events
               |> List.collect (function
-                  | QuestEnded(ended, Completed _) when ended <> quest -> [ Another ]
-                  | PromisePaid(id, gold) when isOthersPromise id -> [ Worth(Some(int64 gold)) ]
+                  | QuestEnded(ended, Completed _) when ended <> quest -> [ Quest ]
+                  | PromisePaid(id, gold) when isOthersPromise id -> [ Purse(int64 gold) ]
                   | ItemTransferred(item, HeldBy taker) when
                       not (isMember taker) && not (List.contains item (ofJobs after))
                       ->
-                      [ Worth(after.Items.TryFind item |> Option.bind price) ]
+                      [ Sold(after.Items.TryFind item |> Option.bind price) ]
                   | _ -> [])
-          yield! some (gone isMember)
-          yield! some (gone (fun who -> who <> asker && not (isMember who)))
+          if gone isMember > 0L then
+              Spent(gone isMember)
+          let purses = gone (fun who -> who <> asker && not (isMember who))
+
+          if purses > 0L then
+              Purse purses
+
           if isWonByHand after.Party page.Rolls then
-              Worth None
+              Found
+
           if isWithOther after (World.present after) [ asker ] page.Input then
-              Another ]
-      Party = after.Party.Length }
+              Named ]
+      Party = after.Party |> List.except [ asker ] |> List.length }

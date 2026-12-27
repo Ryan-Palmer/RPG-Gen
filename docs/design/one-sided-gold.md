@@ -65,7 +65,7 @@ On the saved runs that this build reads (41 are not read), a hero pays on 135 di
 
 **What it can still get wrong:** 10 gold each earned, then 10 each paid within three pages, where the player's words name no payment ("we go aboard") and the answer writes neither the thing nor the taker's gain. Then the heroes keep 20 gold.
 
-It stands just before `JobClosed`, so a job's pay taken back in the same shares is dropped without a repair. Any other sum of half the pay or more is still refused there.
+It stands just after `JobClosed`, which speaks first where a job is over: there the coin is refused and the page is written again, for a page that tells of pay taken back counts against #334's mark U10. Of the 5 pages that rule has 3; this one has the kept promise and the share of loot.
 
 ## Scripts
 

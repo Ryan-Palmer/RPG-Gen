@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Mira dashes across the stones and cuts at the scout with her shortsword."
+  ],
+  "from": {
+    "Run": "20261225-075710-492-gate-head",
+    "Scenario": "guard-25",
+    "Seed": 1,
+    "Page": 8
+  }
+}

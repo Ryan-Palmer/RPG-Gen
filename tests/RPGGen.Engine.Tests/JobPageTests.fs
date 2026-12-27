@@ -1319,7 +1319,7 @@ let tests =
               let givenSaid events = (JobPayment.terms [ taken true; said events ]).Head.Given
               Expect.equal (givenSaid [ part ]) 3 "coin alone"
               Expect.equal (givenSaid [ toWend "stamp"; part ]) 3 "the job's own thing is no sale"
-              Expect.equal (givenSaid [ toWend "mira-rope"; part ]) 2 "a rope is a gold piece"
+              Expect.equal (givenSaid [ toWend "mira-rope"; part ]) 1 "a rope costs a gold piece, and may sell for two"
               Expect.equal (givenSaid [ toWend "mira-rope"; GoldChanged(miraId, 1) ]) 0 "its price"
               Expect.equal (given [ part ]) 0 "where the page does not speak of Wend"
           }
@@ -1405,7 +1405,7 @@ let tests =
               Expect.equal (refusedOf given [ gold (sum - part) ]) [ gold (sum - part) ] "the rest too early"
 
               let settle pages refused ops =
-                  JobPaid.settle (Evolve.ofPages pages) (JobPayment.terms pages) refused "" ops
+                  JobPaid.settle (Evolve.ofPages pages) (JobPayment.terms pages) refused "" false ops
 
               let coin (settled: JobPaid.Settled) =
                   settled.Ops
@@ -1461,7 +1461,7 @@ let tests =
               Expect.isEmpty (refusedAs onOffer [ gold part ]) "a part"
               Expect.isEmpty (refusedAs { onOffer with Hooks = [] } [ gold sum ]) "coin where no job is on offer"
 
-              let agreed = JobPaid.settle onOffer [] Set.empty "" [ PromiseReward(wend, sum, None, "the job") ]
+              let agreed = JobPaid.settle onOffer [] Set.empty "" false [ PromiseReward(wend, sum, None, "the job") ]
               Expect.isEmpty agreed.Ops "nor on the page that takes it"
 
               let owing = (JobPayment.after (given @ [ page 5 [ QuestEnded(quest, Completed "done") ] ])).Head
@@ -1509,6 +1509,39 @@ let tests =
               // She was the only one asked, and `play` checks that the repair says she stands in the way (#334).
               let! (hers: string) = play (Contest(SkillCheck Insight, CharacterId "orra", SkillCheck Deception))
               Expect.stringContains hers "THE PARTY ASKS FOR THIS NOW" "put to Orra: she still tells it"
+          }
+
+          testTask "a whole page: the repair she steps into tells nobody else that they were won over (#444)" {
+              let press who =
+                  task {
+                      let! (played: Page), _, (resolving: string list), _ =
+                          ReplyTests.playWith
+                              (new Cassette.Handler(Cassette.Replay "no-such-folder"))
+                              [ taken true; walkIn 1; page 2 [] ]
+                              // A won check brings her in before the first answer; a won contest does not.
+                              { talk with
+                                  Kind = Contest(SkillCheck Persuasion, CharacterId who, AbilityCheck Strength) }
+                              { ReplyTests.resolutionWith None with
+                                  Ops = [ CompleteQuest(quest, "done") ] }
+                              "Mira looks round the kiln."
+
+                      Expect.isTrue
+                          (played.Rolls
+                           |> List.exists (function
+                               | Contested(_, _, _, _, actorWins) -> actorWins
+                               | _ -> false))
+                          "won, with the story's own dice"
+
+                      Expect.hasLength resolving 2 "the answer and the repair"
+                      Expect.stringContains resolving[0] "WON OVER ON THIS PAGE" "in the first request"
+                      Expect.stringContains resolving[1] "IN THE WAY: Orra [orra]" "she steps in"
+                      return resolving[1]
+                  }
+
+              let! (pells: string) = press "pell"
+              Expect.isFalse (pells.Contains "WON OVER ON THIS PAGE") "Pell may not answer now"
+              let! (orras: string) = press "orra"
+              Expect.stringContains orras "WON OVER ON THIS PAGE:\n- Orra [orra]" "she was won over herself"
           }
 
           testTask "a whole page: a won roll brings her in before anything is told, and she says why" {

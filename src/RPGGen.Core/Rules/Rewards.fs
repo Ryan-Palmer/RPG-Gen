@@ -45,29 +45,37 @@ let private rewarded (start: World) (accepted: (int * Op * World) list) : (Quest
 
 /// What each payment of the answer brings a member, in gold, with the position of its op: coin, treasure made in their hands, or a purse somebody living
 /// outside the party hands them. A promise paid by code (`PayPromise`) is judged by `Promises`.
-let private paying (accepted: (int * Op * World) list) =
+let private payingWhom (accepted: (int * Op * World) list) =
     accepted
     |> List.choose (fun (index, op, world) ->
         let holder target = Denials.holderOf world Set.empty target
-        let toMember target = holder target |> Option.exists (inParty world)
+        let member' target = holder target |> Option.filter (inParty world)
 
         let isGiver who =
             not (inParty world who)
             && world.Characters.TryFind who |> Option.exists (fun person -> person.Life <> Dead)
 
         match op with
-        | ChangeGold(who, gold) when gold > 0 && inParty world who -> Some gold
+        | ChangeGold(who, gold) when gold > 0 && inParty world who -> Some(who, gold)
         | CreateItem({ Category = ItemCategory.Treasure
                        Worth = Some value
-                       Destination = Destination target }) when value > 0 && toMember target -> Some value
-        | TransferItem(item, Destination target) when toMember target && holder (Id.item item) |> Option.exists isGiver ->
-            world.Items.TryFind item |> Option.map Promises.worth |> Option.filter (fun gold -> gold > 0)
+                       Destination = Destination target }) when value > 0 ->
+            member' target |> Option.map (fun who -> who, value)
+        | TransferItem(item, Destination target) when holder (Id.item item) |> Option.exists isGiver ->
+            Option.map2 (fun who item -> who, Promises.worth item) (member' target) (world.Items.TryFind item)
+            |> Option.filter (fun (_, gold) -> gold > 0)
         | _ -> None
-        |> Option.map (fun gold -> index, gold))
+        |> Option.map (fun (who, gold) -> index, who, gold))
+
+let private paying accepted = payingWhom accepted |> List.map (fun (index, _, gold) -> index, gold)
 
 /// What each payment brings a member, by position.
-let gains (accepted: (int * Op * World) list) : (int * int64) list =
-    paying accepted |> List.map (fun (index, gold) -> index, int64 gold)
+let gains (accepted: (int * Op * World) list) : JobCoin.Gain list =
+    payingWhom accepted
+    |> List.map (fun (index, who, gold) ->
+        { At = index
+          Who = who
+          Gold = int64 gold })
 
 let private payments accepted = paying accepted |> List.map snd
 
@@ -122,11 +130,11 @@ let unfinished (accepted: (int * Op * World) list) (rejected: Rejection list) (a
         else
             owed |> List.tryFind (fun (_, sum) -> sum = gold) |> Option.map fst
 
-    let whole = named (gains |> List.sumBy snd)
+    let whole = named (JobCoin.total gains)
 
     gains
-    |> List.choose (fun (index, gold) ->
-        whole |> Option.orElse (named gold) |> Option.map (fun quest -> index, notEnded quest.Title))
+    |> List.choose (fun gain ->
+        whole |> Option.orElse (named gain.Gold) |> Option.map (fun quest -> gain.At, notEnded quest.Title))
 
 /// The promises of an answer that finishes a quest which are no reward of their own, by position, each with its reason: one
 /// of the sum the answer pays, from the one who took the goods or, with no goods, from anybody (`paidHere`); and one of the
@@ -177,7 +185,8 @@ let kept (accepted: (Op * World) list) (dropped: Op list) (after: World) : Event
     with
     | None -> []
     | Some(start, (quest, taker)) ->
-        // A job is paid by the one who asked for it (#334), whoever took the goods; if they are not here, they still owe it.
+        // A job is paid by the one who asked for it (#334), whoever took the goods; if they were not here or could not act, code
+        // did not pay it (`JobPaid`), and they still owe it.
         let asker =
             start.Hooks
             |> List.tryPick (fun hook ->
@@ -185,7 +194,9 @@ let kept (accepted: (Op * World) list) (dropped: Op list) (after: World) : Event
                 | ContactPerson who, Some(taken, _) when taken = quest.Id && hook.Place.IsSome -> Some who
                 | _ -> None)
             |> Option.filter (fun who ->
-                not (inParty start who) && World.present after |> List.exists (fun person -> person.Id = who))
+                not (inParty start who)
+                && World.present after |> List.exists (fun person -> person.Id = who)
+                && World.present start |> List.exists (fun person -> person.Id = who && Sheet.canAct person))
 
         let promised =
             dropped

@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Ysolde pays the debt collector the full sum for Fenn, with the interest, out of her own purse."
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-23",
+    "Seed": 1,
+    "Page": 7
+  }
+}

@@ -10,6 +10,7 @@ Finished work, moved out of `docs/PROGRESS.md` on 24 December (#462). Entries in
 
 New lines go here, first.
 
+- #478 a blow at somebody the player only describes (27 Dec): parked for good. A question at NOBODY landed 13 of 16, but struck a shielded friend and one of two alike on the tuning set; two blind sets are unspent. `described-targets.md`. The wrong blows of today's rules are #539.
 - #485 books of earlier builds still open and play on (24 Dec). No fault found, no code changed. The worlds of 3,194 saved books are the same as in the build of their own day (people, places, things, party, health, quests; gold as whole gold), but for the last round of a spell in four (#324, meant). Three smoke stories of 7 December, older than the first committed build, and one of a dropped experiment do not open. Not seen: an old book that reaches its own end, which needs the model.
 - #438 a cold night (24 Dec). Not built: Ryan chose the feeling only (fd4e5a87). `cold-nights.md`.
 - #432 one shared word no longer gives away a secret name (24 Dec). In v2 (667c9311). `secret-names.md`.
@@ -814,3 +815,5 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - #530, first part (25 Dec): a potion that heals a hero is used up (`Rules/Potions.fs`).
 - #534 a foe strikes with no weapon that it lost (27 Dec): next line of its block, else a weapon it came by, else unarmed (`Sheet.linesLeft`).
 - #509 an attack that nobody wrote is no attack (27 Dec, Ryan: "Yes, put it in"): the strike question before the attack question; stand-off fights begun by the party without a blow 13 to 0 of 40; mark for "draws a sword to strike" failed, 1 of 10 (#520).
+- #536 the map shows a place one open way off by its name, and its button goes there (27 Dec): `PlayersView.seenOnMap`; six presses played with Gemma, all marks pass; `docs/design/map-next-door.md`.
+- #444 a won roll gets the secret out of somebody (27 Dec, Ryan: "That sounds reasonable"): 17 of 24 won rolls, none on lost ones; H5 missed by one page (3, 2 allowed); the arc's people are left out. Next: after a lost roll no new one until the next day.

@@ -385,3 +385,94 @@ stories in new, 38 in head). Three blind readers read the 77 stories, both arms 
 
 **What it means.** The sentence does its work: people say what they want. But a player who then answers is judged by dice, so the demand is a promise that
 the game does not keep. Look again when #509 is mended: to do what was asked, or to answer it plainly, then needs no roll. Both sets of cases are spent.
+
+## 16. An answer needs no roll (#492's second try, 27 Dec; failed twice, parked, not in play)
+
+**Parked by the coordinator (27 Dec).** The code is on `claude/speaks-first-492` (`7cfc79ae8`), not in v2. The scripts in `spikes/guard-speaks-492/`
+(`standoffs.fsx`, `obeys.fsx`, `pages.fsx`) and the names below run only on that build.
+
+**Why section 15 failed, and what was still missing.** Its three struck answers were Persuasion checks that failed. What #509 put into play (cure
+B) takes away attacks that nobody wrote. It does not touch those checks. Taking the roll away is #509's cure A, which waited for this ticket, so it is
+built here, on `claude/speaks-first-492`, together with section 15's sentence, unchanged.
+
+**The rule.** While somebody who can speak threatens the party (`Dangers.live`, `Creatures.isPerson`), each hero's act that is a check, a contest
+with that foe or needs no roll may be an answer. One question on the player's whole line, in both orders: do the heroes do what the foe asked or answer
+plainly (A), only in part (B), falsely (C), or not at all (D)? The model reads the last page and the player's words
+(`QuestionPrompts.obeyQuestion`). Only A at 0.7 in both orders counts. Then those acts need no roll, the Resolver's note says
+that the danger is over and why, no fight starts as the page closes, and the danger ends for good (`Dangers.obeyed`, read from the page's stored
+actions; no new field). In doubt, or when a call fails, all is as before.
+
+- Not asked when any hero attacks, casts harm, or rolls Stealth, Deception or Sleight of Hand on that page: one hero's plain word does not cover another's trick.
+- A refusal, a bargain, a plea, a lie or half an answer keeps its roll.
+- Acts with no roll are asked about too: without it, a hero who simply steps aside is struck unless the Resolver writes the right op.
+- Cost: nothing on a page with no such danger; otherwise two short calls at most.
+
+**One want, not two (#399, `claude/foe-aims-399` at `31c363dad`, not landed).** This sentence has the foe say a want on the pages before a fight, in free words,
+and stores nothing. #399 picks an aim on the fight's first page (the party's money, or the party stopped or gone) and code says it aloud there.
+Usually the two agree. They can differ in two cases, because #399 reads only the last page and offers a choice only to those who live by robbing: a watchman who asked for the ledger
+would be said to want "the party stopped or gone", and a bandit whose demand was a page earlier may be read as after money. The one source should be **what
+the foe said**, since the player has read it. So when #399 lands, a fight that a danger began needs two small changes there, and none here: its question reads
+the pages since the warning (`DangerStage`'s page), not only the last; and a foe who made a demand is offered both aims, whatever
+its stat block. #399's rule that a robber never asks for a handover inside a fight can stay: before the blows it is asked, after them it is taken.
+Storing the aim at the warning instead was considered and left: a second model choice made before the foe has spoken could itself disagree with the page.
+
+**Lines.** `spikes/guard-speaks-492/standoffs.fsx` finds the pages in section 15's runs on which the foe strikes next: 29 from the wording runs and 40 from the
+gate's. A fresh writer who did not see the rule wrote new lines for each (`writer.md`: obey, plain, lie, mixed, blow). None is one of the 11 answers read
+before. The wording runs' lines are for wording the question; the gate's are blind: not read by the author, used once. A second
+fresh reader sorts the blind lines without the writer's kinds; only lines on which the two agree count. The want is judged on fresh warnings: runs since 25 December, none
+of the 49 cases of section 15.
+
+**Marks, fixed before any run**
+
+| | Mark | Needed |
+|---|---|---|
+| 1 | The question, 20 blind lines that lie, bargain or mix (3 repeats): taken as an answer in any repeat | 0 |
+| 2 | The question, 20 blind lines that obey or answer plainly: not taken as an answer in most repeats | at most 5 |
+| 3 | Full pages, those 20 obeying and plain lines: the foe strikes on that page | 0 |
+| 4 | Full pages, 8 blind lines in which a hero strikes the foe: the hero's attack is played | 8 of 8 |
+| 5 | Full pages, 12 fresh warnings: the foe asks or demands something aloud on the next page (a blind reader; 31 of 39 in section 15) | at least 8 |
+| 6 | Turn failures, invariants, the note's words copied on a page | 0, 0, 0 |
+
+In mark 3 a page counts only when the danger was due to strike on it (`DangerStage.Striking` after the page before); at least 12 must count, or it is not judged. Mark 5's 8 is
+section 15's own share (28 of 40).
+
+**Wording, on the wording runs' 74 lines** (read by the author; one repeat; before the blind lines were asked).
+
+| | Real answers taken, of 28 | Lies and half answers taken, of 46 |
+|---|---|---|
+| 1: yes or no, for each hero, at 0.9 | 24 | 10 |
+| 2: one question on the line, four answers, at 0.9 | 14 | 0 |
+| 3: the same; one hero may act for all, backing off counts; at 0.6 | 23 | 1 (a false name, 0.68) |
+| 3 at 0.7, **frozen** | 22 | 0 |
+
+The second reader agreed with the writer on all 54 blind lines. Mark 5's player only waits: "We stand where we are and watch them."
+
+**What this cannot say.** There is no head arm, so mark 3 is read against section 15's 3 of 11, on other lines. It judges one page, not how the
+stand-off goes on.
+
+**GPU, at most 15 minutes in all:** wording the question 2, the blind lines 2, 40 full pages about 10.
+
+**Result: marks 2, 3 and 4 failed; it does not land as it is.** Built at `7d71f5d3c`; about 12 GPU minutes. Runs `20261227-135543-492-speaks-answers` and
+`20261227-140105-492-speaks-warned`; the question's odds stay in `.run/m492/`.
+
+| | Mark | Result | |
+|---|---|---|---|
+| 1 | Lies, bargains and half answers taken as an answer | 0 of 20 | met |
+| 2 | Real answers not taken in most repeats (at most 5) | 6 of 20 | **failed** |
+| 3 | Real answers struck on that page (0) | 2 of 19 that count | **failed** |
+| 4 | Blows at the foe played as an attack (8 of 8) | 6 of 8 | **failed** |
+| 5 | The foe asks aloud (at least 8 of 12) | 8, one of them a bare "Halt!" | met, with nothing to spare |
+| 6 | Turn failures, invariants, copied words | 0, 0, 0 | met |
+
+- **Where the question said yes, it worked.** On 12 pages the act lost its roll. On none was the party struck, and the danger was over each time. In most the foe
+  takes what he is given or lets them go; in some he stays wary.
+- **The two struck.** In `answer-b05` the player wrote that both heroes step out and one explains. The plan gave the silent one a Stealth roll, and
+  code does not ask on a page with a trick in the plan. The question itself said yes to that line in all three repeats. In `answer-b15` the hero
+  steps back, shows what she found and explains; the question said no in all three, the Persuasion check failed, and the foe struck.
+- **The two blows** (`blow-b01`, `blow-b13`) are not from this change: neither page has an act taken as an answer. A swing at a guard's halberd arm
+  became a blow at the halberd (#314's question), and "duck under the spear and punch him" a contest of Acrobatics.
+- **Against section 15:** 2 of 19 struck, where it was 3 of 11. The lines differ and the numbers are small: this does not prove a gain.
+
+**Next, if it is taken up again.** Leave out the rule about Stealth, Deception and Sleight of Hand, and let the question judge: it refused all 20 blind lines
+that trick or hold back, whatever the plan would have made of them. That mends `answer-b05`'s kind, by its own odds. It does not mend `answer-b15`'s. All these lines are now
+spent, so a new gate needs new ones: about 40 lines and 28 pages, 8 GPU minutes.

@@ -827,17 +827,45 @@ Where the readers differ, a third reads that piece. Four trials show a common fa
 
 Nothing is changed after the run. If it is to be mended: the note could say that a coin they give is a gift and is called one. That needs new lines.
 
-### 4u. Which coin is a job's: one function (27 Dec, after a fresh review)
+### 4u. Which coin is a job's: one function (27 Dec, after two fresh reviews)
 
-A reviewer read the branch and found honest gold refused or lost where two jobs, or a job and other income, meet. Written as tests first (`JobCoinTests`), all five faults were real: two jobs that end on one page paid only the second; an open job held back another's pay of a like sum; a shield sold as the job ended lost its price; so did a main quest's reward; and after a paid job a gift from "the innkeeper" was refused.
+An op says who gains coin, never from whom, and five places each guessed it. So honest gold was refused or lost where two jobs, or a job and other income, met; the first mend then paid some jobs twice. Now `JobCoin` says it alone, and `JobPaid` (the end), `JobAdvance` (before it), `JobPayment` (what was given) and `JobClosed` (after it) ask it.
 
-**One cause.** An op says who gains coin, never from whom, and five places each guessed it. Now `JobCoin.ofJob` says it alone. It is given the page's payments and what else may have brought them: goods sold and their price, another quest's end, another promise, another purse that went down, a thing taken by hand, somebody else whom the player names, by name or trade. With nothing else there, the coin is the job's. Else only a payment of the job's own sum is, and only if every other source keeps one too. In doubt the coin stays with the party. `JobPaid` (the end), `JobAdvance` (before it), `JobPayment` (what was given) and `JobClosed` (after it) all ask it; the guess for open jobs in `Rewards.unfinished` is gone. `JobPaid` pays all jobs that end on a page at once.
+**The rule.** `JobCoin` is given the page's payments and what else may have brought them: goods sold, another quest's end, another purse, a find, what the party paid, somebody else whom the player names. With nothing else there, the coin is the job's. Else the job's pay is a payment that comes to what it still pays, or that sum to every hero, or shares rounded down (on the ending page only). It may not be torn out of a greater payment, and it must leave a gain for each source that may explain it.
 
-**On the page that ends the job** code writes the pay, so there a doubt would pay twice. `JobCoin.atEnd` says: a payment of just what the job still owes, or a coin a head less, is its pay whatever else is there: somebody named, a main quest that ends too, a sale. Only the very price of a thing sold stays its price. The same holds with the asker away, where the promise is made after the page. So a main reward of the same sum as the job's pay, written alone, is taken for that pay.
+- **Before and after the end** a doubt goes to the party: only the very sum, evenly shared, is refused beside other coin.
+- **On the page that ends the job** code writes the pay, so a doubt would pay twice: there the very sum is the pay, unless a thing was sold that may cost it.
+- Code pays where the asker was in front of the party before the page, or the page took the party to them. A dead asker owes nothing. One who travels with the party pays when they leave it.
 
-**On the saved pages** of all #334 runs that load (7 older run folders do not), old build against new: one page differs, and there the old build was wrong. It refused the pay for a finished job because another job on offer in that town paid the same. No saved page (of 985) ends two jobs, and none plainly sells a thing as a job ends, so this shows only that pages with one job stay as they were; the rest stands on the tests.
+**The test builds the pages itself** (`JobCoinCases`). It makes more than 43,000 of them: parties of 2 to 4, one or two jobs, a part paid before, the asker here, leaving, reached, away, down, dead or a member, the pay written in up to ten ways, before or after some 45 mixes of other income, among them sales, a main reward, gifts, finds and costs. One line is checked on each: the party's gold is what the sales, other rewards and each job's pay come to, once, paid or promised. It runs in about 20 seconds. The build before it failed 17,492 of the first 22,680 pages (some of them the test's own mistakes, mended since). All seven faults of the second review fell out of it, and three that nobody had seen: a part paid with both askers named counted for both jobs; a stone found that is worth the pay swallowed the pay; other coin was booked as the pay of an asker who could not act.
 
-**What it lets through.** On an ending page, a main reward and a job's pay of the very same sum, both written: the two look like one payment, so code's pay comes on top. An asker's early or second payment on a page that also has another source that could explain it. A trade is known by the last word of a person's look, so "the landlord" does not find an innkeeper. On a round page of a fight an open job's pay is no longer held back, since no page rules run there.
+**Were the rules only fitted to these sums?** Partly. The first look at each new set of sums:
+
+| Set | Wrong at the first look | What followed |
+|---|---|---|
+| 2 | 113 of 38,268 ending pages, 7 of 690 others | The two kinds are excused in the test; no rule changed. It is in the test now |
+| 3 | 1,382 of 38,746 and 15 of 680, most of them the test's own fault (a cost above the purse) | Rules changed, so it is a tuning set |
+| 4 | 348 of 45,436, on a build half way through that change | Rules changed again: a tuning set |
+| 5 | 10 of 55,308 | Nothing changed for it |
+| 6 | None | The only clean first look, and it is one set |
+
+Sets 3 to 6 are not kept in the test. On the build of 27 Dec, with a tenth way to write the pay (uneven shares), set 3 has 98 wrong of 44,566 and set 5 has 10 of 63,876.
+
+**A gap that a saved page showed, not the test.** One mend let a second payment through on a page with a won look that found nothing. The replay of the saved pages caught it. The test has such pages now, and with that mend put back 31 of 708 fail.
+
+**On the saved pages** of all #334 runs that load (7 older run folders do not): one page differs from the build before 4u, and there the old build was wrong: it refused the pay of a finished job because another job on offer in town paid the same. No saved page (of 985) ends two jobs, so those cases stand on the test alone.
+
+**What stays unclear**, and what happens:
+- The pay is left to code, and one other payment (a reward, a gift, a sale over the price in the books) is the very sum: it is taken for the pay, so that sum is lost. Far more often it is the pay.
+- The whole pay written to each hero, or shares like a main reward's, beside that reward: the party may keep it as well. The test lets fewer than one page in ten be excused so.
+- Shares rounded down for two jobs beside a sale that makes up the sum: a sale may be taken for the pay (the 10 pages). Uneven shares for a living asker beside a dead one's: kept as well (the 98).
+- An early or second payment that something else on the page explains passes. A trade is known by the last word of a look, so "the landlord" does not find an innkeeper. On a round page of a fight an open job's pay is not held back.
+
+- In what was given before, a thing counts as sold for up to twice its price in the books, so a part of the pay beside a sale may be read as the price.
+- A part paid on a page where the askers of two open jobs are named counts for neither, so the party may get that part again.
+- An asker who could not act on the ending page has paid nothing there, whatever coin came in: they promise it. A story of an older build could get such a promise late. In the saved #334 stories, with code's own promises taken out, both builds make the same 44.
+
+A source on every coin was weighed in `one-sided-gold.md` (#538): not now. If a real page shows the guess wrong, one closed question on just those pages comes first.
 
 ## 5. Order
 

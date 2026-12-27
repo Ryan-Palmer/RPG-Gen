@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Ysolde stops swimming and treads water, and Fenn stays sitting in the shallows. They wait for the Watchman."
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-38",
+    "Seed": 1,
+    "Page": 5
+  }
+}
