@@ -1,8 +1,8 @@
 # A place made inside a place (#560)
 
-27 December. A count and one design, with its marks. **Part 1 is built (section 4); part 2 waits for #552.** No model was used. Labels are by one reader, the author.
+27 December. A count and one design, with its marks. **Part 1 is in play (section 4). Part 2 as first designed is off, because #552's field failed; its new design is in sections 9 to 12 and waits for a yes.** No model was used. Labels are by one reader, the author.
 
-**In short:** about one new place in four is a part of the place that the party is already in. Code stops the plain ones by their names. The rest can be read from the field that #552 is building now, so no new question is needed.
+**In short:** about one new place in four is a part of the place that the party is already in. Code stops the plain ones by their names. For the rest no rule in code is clean, so part 2 is one closed question when a place is made.
 
 ## 1. The fault
 
@@ -65,7 +65,7 @@ The storyteller's answer makes the inside or the edge of a known place as a new 
 - I took out a looser form after reading those 33, so they are not a test of it. The looser form was wrong: "Cave Interior" for the Cave Mouth, "Chapel Interior" for the Chapel Alcove.
 - A cellar, a parlour or an upstairs room is never touched: their words are not on the list.
 
-**Part 2, from #552's field, when that has landed.** #552 (at work, not committed) has the storyteller's answer say where the page ends: where they are now, one of the places near by, on the way, or elsewhere ("a place that is not in this list, or a new one"). It comes before the orders. When the answer says one place and an order makes another, #552 only notes it (`Apart`) and the order stands.
+**Part 2 as first designed. Off since #552's field failed; sections 9 to 12 replace it, and its marks below.**  #552 (at work, not committed) has the storyteller's answer say where the page ends: where they are now, one of the places near by, on the way, or elsewhere ("a place that is not in this list, or a new one"). It comes before the orders. When the answer says one place and an order makes another, #552 only notes it (`Apart`) and the order stands.
 
 - **The rule:** the answer says "where they are now", and an order makes a new place and enters it. Then the place is not made, and the party stays.
 - **The words:** the value for here would say that its inside, its edge and every spot in it are here too, and that a cellar, a cave or a room behind a door of its own is a new place.
@@ -78,7 +78,7 @@ The storyteller's answer makes the inside or the edge of a known place as a new 
 
 **Part 1:** its tests, and a full read of what it speaks on in the next 200 story pages. No harm mark, since I have read the 33.
 
-**Part 2.** Wording on the 284 above. The gate is 150 pages drawn by hash from the 2,166 entered before 24 December, which I have not read; at most 2 of one pair of names, and no pair of the first set. The storyteller answers each page again. Only pages whose new answer makes a place count. Two blind readers, one after the other, say PART, OWN or UNSURE of that place. Where they differ it is UNSURE, which is told and not marked.
+**Part 2 (off, see section 12).** Wording on the 284 above. The gate is 150 pages drawn by hash from the 2,166 entered before 24 December, which I have not read; at most 2 of one pair of names, and no pair of the first set. The storyteller answers each page again. Only pages whose new answer makes a place count. Two blind readers, one after the other, say PART, OWN or UNSURE of that place. Where they differ it is UNSURE, which is told and not marked.
 
 | | Mark | Needed |
 |---|---|---|
@@ -92,7 +92,7 @@ The storyteller's answer makes the inside or the edge of a known place as a new 
 - If M1 or M2 fails there is no second gate, and part 1 stands without part 2.
 - **Recordings:** part 1 changes no prompt or schema, so both should replay. Part 2 changes the words of #552's field, so it is best recorded together with it.
 
-## 6. With #552
+## 6. With #552 (off: the field is not in play)
 
 - **Part 1 is apart from it:** another file, and another fault (#552 is about a page that tells a walk and writes no move).
 - **Part 2 waits for it.** It would change the same words and `PartyMove.ended`. If #552's marks fail, part 2 has nothing to read, and stops there.
@@ -107,4 +107,106 @@ The storyteller's answer makes the inside or the edge of a known place as a new 
 
 ## 8. Repeat it
 
-`dotnet build src/RPGGen.Eval`, then in `spikes/inner-place-560/`: `count.fsx 20261224 <out>`, `lost.fsx rows`, `control.fsx`, `names.fsx`, `twins.fsx`.
+`dotnet build src/RPGGen.Eval`, then in `spikes/inner-place-560/`: `count.fsx 20261224 <out>`, `lost.fsx rows`, `control.fsx`, `names.fsx`, `twins.fsx`. For sections 9 to 12: `after.fsx 20261224 <out>`, `cost.fsx rows`, `rules.fsx`, `draw.fsx`; labels in `labels-after.tsv`.
+
+## 9. Part 2 again: the count after part 1 (27 December, late)
+
+#552's field named a wrong place on 18 of 180 pages, so nothing can be read from it. The rule of section 4, "part 2", is off.
+
+**I know of no saved run with part 1 in its build.** It landed at 21:31. The runs do not store their build, but the branches that the later ones came from do not hold it. So I put today's rules over the saved pages (`after.fsx`). This count is wider than section 2's. It has the places that were made on one page and entered on a later one, it looks for the copy among all known places, and it has the runs of this evening.
+
+**375 places since 24 December are still made and entered:**
+
+| | Places | Pages in them | Longest stay |
+|---|---|---|---|
+| **a part** of a known place: a spot, an edge, an inside | 79 | 321 | 29 |
+| **a thing or a person, made as a place** (a ledger, a guard, a crate, a creature) | 9 | 93 | 23 |
+| a known place again, by another name | 6 | 34 | 18 |
+| a stage of a stair, as in section 2 | 32 | 225 | 22 |
+| rightly its own | 249 | | |
+
+**It is much worse in long stories.** The 40 stories of 36 pages of 27 December:
+
+- 46 of the 74 places entered are a part or a thing. The party is in one on **248 of 1,440 pages (17%)**, and in 26 of the 40 stories at least once.
+- **32 of the 46 were entered by the map's button.** The page makes "Customs House Ledger" as a place and does not enter it. The map then has a button for it, the player-bot presses it, and the party is inside a book. All 9 things came about this way. The bot presses more than a person may, so 17% is not a forecast for a reader.
+- In all other stories it is 48 places and 200 of 8,836 pages (2%), stages left out. Most of those stories are short.
+
+**Not all of these are what a question should stop.** I first labelled "a part" loosely. By the three meanings of section 11 the 94 copies are:
+
+| | Places | Pages in them |
+|---|---|---|
+| **a spot, an edge or an inside** | 59 | 241 |
+| **a thing or a person** | 9 | 93 |
+| its own after all: an alley, a hut | 6 | 50 |
+| unsure: under the piers, a landing at the market | 10 | 38 |
+| a copy of a place that it is not joined to | 10 | 26 |
+
+- **So the question can mend at most 68 of the 94.** In the 36-page stories that is 34 places and 192 of 1,440 pages (13%).
+- **The ten pages of #515's last run are not among them.** The party goes into a small building at the top of a slope, and a building is a place of its own here. To call it a part would also call the chapel by the steps a part. A campaign file could name such parts itself ("this building is at this place"), and code would then know. That is #515's to decide.
+
+**What it costs, at the 34 places in the 36-page stories:**
+
+| Left at the known place when the party went in | At how many of the 34 |
+|---|---|
+| Somebody, who is then "not here" for the rules | 18 |
+| A thing | 11 |
+| A clue | 9 |
+| Things found in the copy and left there | 13 |
+
+**Events: few.** Only stories where an event waits at its place can tell. There, 16 of the 34 places; at 7 of them 9 events waited. None came inside, 4 came later, 5 never. With the party at the right place about half of such waits are met (section 2), so a question that stops half of the copies would bring back two or so. **Part 2 is not a cure for lost events.** Its gain is people, things, and a map without a ledger on it.
+
+## 10. No rule in code is clean
+
+`rules.fsx`, on the 375:
+
+| A place is not made if | Right | Wrong (its own) |
+|---|---|---|
+| its name begins with the known place's name | 9 | 2 (a cellar, a parlour), and it finds only one in ten |
+| its text names the known place | 13 | 4 |
+| the known place's text has a word of its name | 18 | 126 |
+| a thing or a person in the state has its name | 0 | 0 |
+
+"Right" here is the looser label. **One rule is clean the other way:** when the known place's text has every word of the new name (a beach whose text tells of the cave mouth), the new place is its own, on 62 of 62. It was found on these pages, so they do not test it.
+
+## 11. The question
+
+When the storyteller's answer makes a place, before the order is carried out:
+
+> The party is at {X}: {its description}
+> New in the story: {Y}: {its description}. The way there: {way}.
+> What happened: {beat}
+> What is {Y}?
+> SAME: a spot in {X}, at its edge, or its inside. Someone who stands there is still at {X}.
+> THING: a thing, a creature or a person, and not a place.
+> OTHER: a place of its own. Another building, a room or cellar behind a door, a cave, an alley, a stair, another shore.
+
+- **SAME and THING together at 0.90 in both orders:** the place is not made, and the party stays. In any doubt it is made, as today.
+- **Asked only when the new place is joined to where the party is**, as #182's question does. Then "the party is at {X}" and "the party stays" are true. 90 of the 94 were joined so. The copies of a place that it is not joined to are not found.
+- **Not asked when {X}'s text has every word of the new name** (section 10).
+- **Asked for places that are not entered too**, since the map's button makes most of the trouble. It comes before #182's questions, so those have fewer false places to ask about.
+- **Not asked:** for a road that code makes, a place that the plan has by that name, a place part 1 stops, or in a fight.
+- **What is lost:** the spot has no button and no picture of its own. The player can still go there in words. A thing that was made only as a place is not in the state until a page makes it as a thing.
+- **Cost:** about one page in 17 (86 places on 1,440 pages), two short calls, about 0.3 s there. The storyteller's prompt does not change. A recording that makes a place needs its new calls, so both are probably recorded again if it lands.
+- The three answer words must be in `AnswerWords.fs` first.
+
+**Why this is not the failed question again.** #384, #435 and #552 asked where the party is, and a page seldom says. This asks what two written descriptions are to each other. The page need not say where anybody stands. That is a reason to try it, not a proof.
+
+## 12. Marks, before any answer
+
+**The sets.** For wording: the 375, which I have read; two rounds at most. For the gate: 240 places drawn by hash from pages before 24 December (`draw.fsx`, keys in `gate-keys.tsv`): 160 entered, 80 not, 218 pairs of names, none a pair of the first set. The 310 whose names I had seen in a list are left out, and I have read none of these pages. The first draw was made before I took those out; this is the second, by the same hash. They are from older and mostly shorter stories, so they hold few map buttons.
+
+**First, with no GPU:** two blind readers, one after the other, say SAME, THING, OTHER or UNSURE of each. A landing or other stage of a stair is called STAGE, told and not marked. **Stop here** if they agree on fewer than 85 in 100, or if they find fewer than 25 SAME and THING.
+
+| | Mark | Needed |
+|---|---|---|
+| Q1 | **Harm.** Both readers say OTHER, and the place is not made | at most 2 in 100, and at most 2 in 100 of the entered ones alone |
+| Q2 | **Help.** Both say SAME or THING, and it is not made | at least 50 in 100 |
+| Q3 | Time | at most 0.4 s at p95, in play mode |
+
+If Q1 or Q2 fails there is no second gate, and part 2 is closed. Part 1 stands.
+
+**Only if all pass, played stories:** four of 36 pages on each build, the same seeds. Marks: no failed turn; no more repaired pages than 2 over today's; a reader finds no page more than today's where the log has the party outside a place that is its own. Told, not marked: pages in copies (about 24 of 144 expected on today's build), and events. Four stories are too few to show that more events come.
+
+**GPU:** wording 2 x 2 minutes and the gate 1.5, so about 6 minutes with loading (from #502's 437 pages with two questions in 207 s). If it lands, both recordings come on top. The played part is asked for separately.
+
+**My advice:** let the two readers read first. That costs no GPU, and it can end this. If they agree and find enough, ask the question, for the map and the people. If only events matter, close part 2 now.
