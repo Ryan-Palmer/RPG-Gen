@@ -196,7 +196,8 @@ the way out for an honest player is then a way out for every page. Whether someb
 ## 10. Counted again (27 Dec): who is made, by where they come from
 
 `scripts/people-origins.fsx 20261224` over the pages of 2,240 saved stories since 24 December, nearly all of them eval stories. Each person counts once, by name and words, and not if an older
-log has them. 202 with no pronouns are left out: hand-written fixtures of the evals. "They" is split roughly, by words, into single people and bands.
+log has them. 202 with no pronouns are left out: they are from the evals' own situations and samples (their names were traced), and none is
+made by the app. "They" is split roughly, by words, into single people and bands.
 
 | Where they come from | Who chooses | she | he | they | bands | it |
 |---|---|---|---|---|---|---|
@@ -212,6 +213,7 @@ log has them. 202 with no pronouns are left out: hand-written fixtures of the ev
 - **The model still makes men.** Of those it calls she or he, 91% of the plan's and 97% of the page's are he. The plan is by far the larger source.
 - **Code is fair between she and he already, and made nobody they.** The people of a job count once for each deal, with new names each time, so the 384 come from at most 174 people in 58 rows.
 - The page's 47 "they" are mostly nameless foes: a lookout, an enforcer, a hooded figure.
+- **The road and page rows are not how often people are made.** A person of the road counts once by look, and one of a page once by name and words ("Guard, guard"), and not if seen before 24 December.
 - On 27 December alone the picture is the same: the plan 16 she and 121 he, the page 1 and 17.
 
 ## 11. What changed (27 Dec): they in the tables
@@ -231,7 +233,11 @@ One person in nine is they, as `Pronouns.deal` has it; that share is Ryan's to c
 - Two tests (`TablesTests`): the shares, and that a look agrees with its pronouns.
 - Names need nothing: those of the jobs are made for no sex, and people of the road have none.
 - Not touched: threats on the road, whose people are never drawn.
-- **Limits.** Of those who ask for a job only 2 of 58 are they, since nearly every row's story says his or her of the asker. The journey and job sets of the evals are built from these rows, so a new run
+- **Limits.** How pages tell of a job's or road's person who is they has not been seen: there were none, and a run needs the GPU. The nearest is the heroes who are they: 76 sentences name one
+  of four of them and hold a she or he, and in none is it the hero (`spikes/pronouns-323/kept.fsx`).
+- One rule may read them wrong: when somebody dies, `Deaths.isPlain` takes "they were dead" near the name as said of them, though it may be several people. Then code's own sentence of the death is left out. It is
+  so today for heroes who are they. Not measured.
+- Of those who ask for a job only 2 of 58 are they, since nearly every row's story says his or her of the asker. The journey and job sets of the evals are built from these rows, so a new run
   of them has a few other people than an old one.
 
 ## 12. An idea for the people a page makes (nothing built)
@@ -240,7 +246,7 @@ One person in nine is they, as `Pronouns.deal` has it; that share is Ryan's to c
 Ruvaro, she, a rope maker." `world-first.md` section 7 has it already, as a note with two or three.
 
 **Why it may work where two versions failed.** Those asked the model to follow a pronoun with nobody attached to it. A person who is handed over whole is kept: 46 of 48 plans in #327. The pages of the side jobs say the same
-(`she` or `he` in a sentence that names one person): 530 sentences agree with what code gave, and 52 do not. Most of the 52 are about somebody else in the sentence; read by one reader, not blind, about
+(`she` or `he` in a sentence that names one person): 530 sentences agree with what code gave, and 52 do not (`spikes/pronouns-323/kept.fsx`). Most of the 52 are about somebody else in the sentence; read by one reader, not blind, about
 8 of some 150 people were really called the wrong thing.
 
 **Why it may fail.** The beat may say "a weathered man" all the same. The model may bring the spare person in because they are there. And a nameless foe ("a lookout") wants no name, so most of the 47 "they" stay.

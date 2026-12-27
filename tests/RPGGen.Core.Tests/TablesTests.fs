@@ -147,22 +147,21 @@ let tests =
           }
 
           test "people: as many she as he, and one in nine they, as Pronouns.deal has it" {
+              let hand = Pronouns.deal (Rng.seeded 1UL)
+
               // A threat's people are never drawn: code makes its foes.
               let onTheRoad = met |> List.filter (_.Kind.IsThreat >> not) |> List.collect _.People
 
               for name, people in [ "jobs", ofJobs; "road", onTheRoad ] do
-                  let share pronouns =
-                      let some = people |> List.filter (fun person -> person.Pronouns = pronouns)
-                      float some.Length / float people.Length
+                  let share pronouns all =
+                      float (all |> List.filter ((=) pronouns) |> List.length) / float (List.length all)
 
-                  Expect.floatClose
-                      { absolute = 0.03; relative = 0.0 }
-                      (share Pronouns.They)
-                      (1.0 / 9.0)
-                      $"{name}: they"
-
-                  Expect.floatClose { absolute = 0.03; relative = 0.0 } (share Pronouns.She) (4.0 / 9.0) $"{name}: she"
-                  Expect.floatClose { absolute = 0.03; relative = 0.0 } (share Pronouns.He) (4.0 / 9.0) $"{name}: he"
+                  for pronouns in List.distinct hand do
+                      Expect.floatClose
+                          { absolute = 0.03; relative = 0.0 }
+                          (people |> List.map _.Pronouns |> share pronouns)
+                          (share pronouns hand)
+                          $"{name}: {pronouns}"
           }
 
           test
