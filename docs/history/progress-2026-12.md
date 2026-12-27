@@ -825,3 +825,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - #538 two heroes who each pay back just what they gained: left out of the answer (27 Dec); no rule for purchases (`one-sided-gold.md`).
 - #514 "Surprise me" in the library (27 Dec, Ryan: "Yes, build it"): one press begins in one of 16 lands of ours with two heroes of its own, one not played yet first; smoke run, every mark met on six short stories (`somewhere-new.md`).
 - #425, #493 counted again and left parked (27 Dec): 16 beings made twice on 8,806 pages (`known-already.md`). The hunt of 27 Dec: ten faults (`bug-hunt-27dec.md`), tickets #541 to #547.
+- #444 two faults of the day limit mended (27 Dec, Ryan: "Yes, put it in"): a first question wrongly closed in 1 of 24 (0 allowed, 5 before), a real second try closed as often as before (19); a long rest ends the limit, also one that a night event broke off (`hides.md`).

@@ -189,7 +189,7 @@ let all: Net list =
       acts "truthAskedFor" (count "truthquestion") (seconds "askedforcheck") (count "truthasked")
       // What somebody hides, pressed for with no roll (#444): it fires when code adds the roll.
       acts "hidesRolled" (count "hidesasked") (seconds "hidescheck") (count "hidesrolled")
-      acts "hidesClosed" (count "sameasked") (seconds "sameaskcheck") (count "hidesclosed")
+      acts "hidesClosed" (count "sameasked") (seconds "openupcheck") (count "hidesclosed")
       // The words are put to somebody by name, or to nobody who is here (#491): code leaves nobody to answer.
       acts "addressed" None None (count "answernobody")
       // The words of the person spoken to (#379): told, and added to the page by code.

@@ -25,11 +25,7 @@ let rows =
           let about (page: string) (said: string) =
               ask "hidescheck" NotebookPrompts.goesForRule (NotebookPrompts.goesForQuestion (field "name") (field "concept") page said)
 
-          let same =
-              ask
-                  "sameaskcheck"
-                  NotebookPrompts.sameAskRule
-                  (NotebookPrompts.sameAskQuestion (field "name") (field "before") (field "first") (field "refused") (field "second"))
+          let pressed = ask "openupcheck" NotebookPrompts.openUpRule (NotebookPrompts.openUpQuestion (field "name") (field "first"))
 
           let now, before = about (field "refused") (field "second"), about (field "before") (field "first")
           let yes answers = answers |> List.map fst |> Notebook.yes
@@ -37,11 +33,11 @@ let rows =
 
           {| Id = field "id"
              Want = field "want"
-             Closed = yes now && (yes before || yes same)
-             Same = share same
+             Closed = yes now && (yes before || yes pressed)
+             Pressed = share pressed
              Now = share now
              Before = share before
-             Seconds = [ same; now; before ] |> List.sumBy (List.sumBy (fun (_, call) -> call.Seconds))
+             Seconds = [ pressed; now; before ] |> List.sumBy (List.sumBy (fun (_, call) -> call.Seconds))
              First = field "first"
              Second = field "second" |} ]
 
@@ -52,4 +48,4 @@ for want, group in rows |> List.groupBy _.Want do
     printfn $"want {want}: closed {closed.Length}, free {free.Length}"
 
     for row in (if want = "YES" then free elif want = "NO" then closed else []) do
-        printfn $"   {row.Id} same {row.Same} now {row.Now} before {row.Before}\n      {row.First}\n      {row.Second}"
+        printfn $"   {row.Id} pressed {row.Pressed} now {row.Now} before {row.Before}\n      {row.First}\n      {row.Second}"
