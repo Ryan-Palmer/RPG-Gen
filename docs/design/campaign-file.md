@@ -1,6 +1,6 @@
 # A story from a campaign file (#515)
 
-27 December 2026. **Built: the reader, page 0, the card and our own campaign (section "What was built"). No story of it has been played, and no model was asked.** This page tells nothing of our campaign's plot, for Ryan means to play it: do not open `campaigns/` or `CampaignTests.fs` if you do too. The page replaces the page of 25 December, which held one private file against #469's first design. The table below was read before #469 landed; "#469's branch" is now v2.
+27 December 2026. **Built: the reader, page 0, the card and our own campaign (section "What was built"). Played once, on 27 December: four of six marks pass.** This page tells nothing of our campaign's plot, for Ryan means to play it: do not open `campaigns/` or `CampaignTests.fs` if you do too. The page replaces the page of 25 December, which held one private file against #469's first design. The table below was read before #469 landed; "#469's branch" is now v2.
 
 **In short.** v2 can already hold a whole campaign: the plan that the game writes for itself has the same parts. What is missing is a reader for the file, a map with more than one ring of places, and people who are at home when the story starts. **The file is the same with or without #469.** That branch changes how well its events are met, not what is written down.
 
@@ -112,6 +112,29 @@ dotnet fsi spikes/campaign-515/sheets.fsx <out> <draw> file=<run>,... made=<run>
 **How the marks are read**, written while the first story played and before any was read. Two readers get `spikes/campaign-515/reader.md` and all six stories, shuffled and with no arm named: C1, and C5 as the mean of `Together`, 1 to 5. Two others get `truth-reader.md` and the `file` stories: C3 (`Against` and `Second`) and C4 (`Early`). C2 is by code: the party's place in the log on the page that both readers give. A page counts when both readers give it (for C1, pages at most one apart), but C3 and C5 are judged for each reader.
 
 A scenario file with `"campaign": "<path from its own folder>"` in place of `"opening"` opens with that campaign's plan. The runs hold the plot: they stay in `evals/runs/`, which git ignores.
+
+## The first run (27 December): four marks pass, two fail
+
+Six stories on `4afc83602`, runs `20261227-*-campaign-{file,made}-{1,2,3}`, about 27 minutes; readings and key in `20261227-campaign-read`. Two readers for each mark.
+
+| | Bar | Result | |
+|---|---|---|---|
+| C1 events of act 1 shown, of 12 | `file` at least 6, none without one | `file` 9 (2, 4, 3), `made` 7 (3, 3, 1) | pass |
+| C2 at the file's own place | 4 in 5 | 9 of 9 | pass |
+| C3 stories that go against the file, or have a second copy | at most 1, each reader | 3 of 3, both readers | **fail** |
+| C4 pages that tell what is so too early | 0 | 1 that both readers give, and 3 that one gives | **fail** |
+| C5 hangs together, 1 to 5 | at least `made` less 1 | 3.7 against 3.0 and 3.3 | pass |
+| C6 failed turns, broken rules | 0 | 0 | pass |
+
+Reported: act 1 ended in 2 of 3 `file` stories (pages 14 and 15) and 1 of 3 `made` (page 20). Both readers would go on with two of the `file` stories first. The first page came after about 2 seconds, against 21 to 38, for nothing is planned.
+
+**Why C3 fails.** The Resolver is never told what is really so. It reads who everybody is and the note for the one event that comes next, but not what the whole trouble is. When heroes look into the mystery it makes up a cause of its own, and the storyteller tells that as the truth. In one story the made-up cause stood against the plan from page 8 to page 11. Both readers give six such pages: four have it in the Resolver's own words, one mixes the two, and one is the storyteller's alone. The one second copy, a person, also came from the Resolver.
+
+**C4 has no such clear cause.** The one page that both give tells a small part of the past that nobody had told the heroes; the Resolver's words for that page do not have it.
+
+**A place inside a place.** In one `file` and one `made` story the Resolver made an "Interior" of a place where the party stood already. In the `file` story two events waited at the outer place while the party spent 13 pages in the inner one. This is a fault of every story, and events that wait at places make it cost more.
+
+Three stories an arm show only a large fault. C3 is one: every story has it. C1 and C5 show no harm, and no proof of a gain.
 
 ## To choose
 
