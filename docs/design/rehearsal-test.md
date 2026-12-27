@@ -1,5 +1,7 @@
 # The rehearsal as a standing test
 
+**Use it to find faults and to look at a big step, never as a gate for a single fix** (25 December, after reading 2): stories of one build differ so much that whole-story scores cannot judge one. Twelve and twelve finds a fall of about 1.3 of 4 in "the story stops".
+
 Does a build hold together over a whole story better than the build of 25 December did? Twelve stories of the new build are read blind beside the stories of 25 December. The first reading is in `rehearsal.md`.
 
 ## The stories, frozen

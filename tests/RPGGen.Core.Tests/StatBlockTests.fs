@@ -76,6 +76,79 @@ let strikes =
               Expect.equal (attacks "scout") [ "Shortsword"; "Shortsword" ] ""
           } ]
 
+/// The state once this foe has no weapon of these names any more: Bram has them.
+let private disarmed names key (built: World) =
+    World.itemsHeldBy (CharacterId key) built
+    |> List.filter (fun item -> names |> List.contains item.Name)
+    |> List.map (fun item -> TransferItem(item.Id, Destination "bram"))
+    |> apply built
+    |> fst
+
+[<Tests>]
+let lostWeapons =
+    let built = withFoes [ "bandit-captain"; "guard"; "cultist"; "wolf"; "berserker" ]
+
+    let turn (world: World) key = Sheet.turnAttacks world (foe world key) |> List.map _.Name
+
+    testList
+        "a foe who lost a weapon does not strike with it (#534)"
+        [ test "every weapon in a stat block's gear is the weapon of one of its lines, and of only one" {
+              for block in Srd.statBlocks do
+                  let weapons = block.Gear |> List.filter (fun key -> (Srd.tryWeapon key).IsSome)
+
+                  Expect.equal
+                      (block.Attacks |> List.choose (Sheet.gearOf block) |> List.sort)
+                      (List.sort weapons)
+                      block.Key
+          }
+
+          test "with its weapons a foe strikes as its stat block says; nobody takes a bite away" {
+              Expect.equal (turn built "guard") [ "Spear" ] ""
+              Expect.equal (turn built "cultist") [ "Ritual Sickle" ] "its gear is a sickle"
+              Expect.equal (turn built "wolf") [ "Bite" ] ""
+          }
+
+          test "it strikes with its next line, at Hard with the whole Multiattack" {
+              let without = built |> disarmed [ "Scimitar" ] "bandit-captain"
+              Expect.equal (turn without "bandit-captain") [ "Pistol"; "Pistol" ] ""
+              Expect.equal (Sheet.attackWith without (foe without "bandit-captain") None).Name "Pistol" ""
+          }
+
+          test "with none of its weapons it strikes unarmed: its Strength and proficiency, 1 + Strength damage" {
+              let without = built |> disarmed [ "Greataxe" ] "berserker"
+              let line = Sheet.attackWith without (foe without "berserker") None
+              Expect.equal (line.Name, line.ToHit, line.Ranged) ("Unarmed Strike", 5, false) ""
+              Expect.equal line.Damage (Srd.unarmedDamage |> Dice.plus 3) ""
+
+              let without = built |> disarmed [ "Sickle" ] "cultist"
+              Expect.equal (turn without "cultist") [ "Unarmed Strike" ] ""
+          }
+
+          test "a broken weapon is a lost one, and one that comes back is used again" {
+              let spear = World.itemsHeldBy (CharacterId "guard") built |> List.find _.Kind.IsWeapon
+
+              let broken = Evolve.fold built [ ItemDestroyed(spear.Id, "snapped") ]
+              Expect.equal (turn broken "guard") [ "Unarmed Strike" ] ""
+
+              let without = built |> disarmed [ "Spear" ] "guard"
+              Expect.equal (turn without "guard") [ "Unarmed Strike" ] ""
+
+              let back = Evolve.fold without [ ItemTransferred(spear.Id, HeldBy(CharacterId "guard")) ]
+              Expect.equal (turn back "guard") [ "Spear" ] ""
+          }
+
+          test "it strikes with a weapon it came by before it strikes with its fists" {
+              let axe = World.itemsHeldBy (CharacterId "berserker") built |> List.find _.Kind.IsWeapon
+
+              let world =
+                  Evolve.fold
+                      (built |> disarmed [ "Spear" ] "guard")
+                      [ ItemTransferred(axe.Id, HeldBy(CharacterId "guard")) ]
+
+              Expect.equal (turn world "guard") [ "Greataxe" ] ""
+              Expect.equal (turn world "berserker") [ "Unarmed Strike" ] ""
+          } ]
+
 [<Tests>]
 let fightXp =
     testList
