@@ -114,17 +114,17 @@ let attempt
     let told, taken = LetGo.dropUntold world input plan raw.Ops
     let told, handedOver = BetweenHeroes.dropUntold world input plan told
 
-    let told, held =
+    let told, thrownAgain, held =
         // A party that gives up may lose its arms.
         let isGivenUp = mechanics.Events |> List.contains (FightEnded FightEnd.Surrendered)
 
         if context.RoundPage && not isGivenUp then
             let told, kept = LetGo.dropWeapons world actions [ raw.Beat ] told
             // What code has moved itself (#535).
-            let told, moved = Throws.dropMoved world mechanics.Events told
-            told, kept @ moved
+            let told, again, moved = Throws.dropMoved world mechanics.Events told
+            told, again, kept @ moved
         else
-            told, []
+            told, [], []
 
     let untold = taken @ handedOver @ held
     let unstarted, startsDropped = SideQuests.dropStarts world told
@@ -214,7 +214,9 @@ let attempt
         under "falldropped" (fallDropped |> List.map _.Op)
         @ under "shapedropped" (shapeDropped |> List.map _.Op)
         @ under "companionheld" companionHeld
-        @ under "ruledropped" (startsDropped @ (conditionsDropped @ appliedDropped @ xpDropped |> List.map _.Op))
+        @ under
+            "ruledropped"
+            (startsDropped @ thrownAgain @ (conditionsDropped @ appliedDropped @ xpDropped |> List.map _.Op))
         @ under "pricefixed" (priceFixed @ resold)
         @ under "idledropped" idle
         @ under "moneydropped" twice

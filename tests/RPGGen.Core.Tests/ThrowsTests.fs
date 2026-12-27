@@ -290,16 +290,24 @@ let after =
 [<Tests>]
 let guard =
     let outcome = play [ 2 ] fight [ throwing ]
-    let judged world events op = Throws.dropMoved world events [ op ] |> snd |> List.isEmpty |> not
+    let judged world events op = Throws.dropMoved world events [ op ] |> fun (_, _, refused) -> not refused.IsEmpty
     let toward target = TransferItem(daggerId, Destination target)
 
     testList
         "the Resolver and a weapon let go of (#535)"
         [ test "on its page nobody has it but another hero" {
-              for op in [ toward "bandit"; toward "here"; toward "mira"; DestroyItem(daggerId, "it breaks") ] do
+              for op in [ toward "bandit"; toward "mira"; DestroyItem(daggerId, "it breaks") ] do
                   Expect.isTrue (judged outcome.World outcome.Events op) $"{op}"
 
               Expect.isFalse (judged outcome.World outcome.Events (toward "bram")) "Bram catches it"
+          }
+
+          test "to say again that it lies there is no fault" {
+              for place in [ "here"; Id.location here ] do
+                  Expect.equal
+                      (Throws.dropMoved outcome.World outcome.Events [ toward place ])
+                      ([], [ toward place ], [])
+                      place
           }
 
           test "on a later page the hero may have it, and no foe" {

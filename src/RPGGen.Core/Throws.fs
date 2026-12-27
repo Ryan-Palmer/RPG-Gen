@@ -231,9 +231,9 @@ let regained (world: World) (ending: FightEnd) : Event list =
     | FightEnd.Surrendered
     | FightEnd.PartyFell -> []
 
-/// Where a weapon that a hero let go of is, code knows: the ops that move or break one, each with its reason, and the others.
-/// Another hero may still take it. `events`: the page's own by code, which may have ended the fight.
-let dropMoved (world: World) (events: Event list) (ops: Op list) : Op list * Rejection list =
+/// Where a weapon that a hero let go of is, code knows. The other ops; those that only say again that it lies there; and those that
+/// give it to a foe or break it, each with its reason. Another hero may still take it. `events`: the page's own by code.
+let dropMoved (world: World) (events: Event list) (ops: Op list) : Op list * Op list * Rejection list =
     let now =
         events
         |> List.choose (function
@@ -243,21 +243,34 @@ let dropMoved (world: World) (events: Event list) (ops: Op list) : Op list * Rej
 
     let isHeld id = now.Contains id || world.Lying.ContainsKey id
 
+    let isAgain op =
+        match op with
+        | TransferItem(id, Destination target) ->
+            now.Contains id
+            && not (world.Characters.ContainsKey(CharacterId target))
+            && not (world.Items.ContainsKey(ItemId target))
+        | _ -> false
+
     let refused op =
         match op with
         | TransferItem(id, Destination target) when isHeld id ->
             let isMember = List.contains (CharacterId target) world.Party
             // On a later page the owner may be told to have it again.
-            not isMember || (now.Contains id && Some(CharacterId target) = world.Lying.TryFind id)
-        | DestroyItem(id, _) -> isHeld id
-        | _ -> false
+            if not isMember || (now.Contains id && Some(CharacterId target) = world.Lying.TryFind id) then
+                Some id
+            else
+                None
+        | DestroyItem(id, _) when isHeld id -> Some id
+        | _ -> None
 
-    let because op =
-        match op with
-        | TransferItem(id, _)
-        | DestroyItem(id, _) ->
+    let again, others = ops |> List.partition isAgain
+
+    others |> List.filter (refused >> Option.isNone),
+    again,
+    others
+    |> List.choose (fun op ->
+        refused op
+        |> Option.map (fun id ->
             { Op = op
-              Errors = [ $"code already says where {world.Items[id].Name} is after the fight's throw or drop" ] }
-        | _ -> { Op = op; Errors = [] }
-
-    ops |> List.filter (refused >> not), ops |> List.filter refused |> List.map because
+              Errors =
+                [ $"{world.Items[id].Name} lies on the ground, where a hero threw or dropped it in this fight" ] }))

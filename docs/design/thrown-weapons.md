@@ -65,3 +65,23 @@ were in hand, in five nobody is given a weapon. Round 3: thrown again in three, 
 | Pages that tell of the weapon against the log, by both blind readers (`spikes/thrown-535/reader.md`) | at most 2 |
 
 Reported: pages wrong by either reader, ops left out, failed turns.
+
+### The result (run `20261227-162722-535-throws`, 4.9 minutes, build of `a2086e185`)
+
+| Mark | Limit | Result |
+|---|---|---|
+| Thrown or dropped in round 1: on the ground after the act | 9 of 10 | **10 of 10** (8 throws, 2 drops) |
+| A later blow refused or unarmed because the weapon lies there | none | **none**, but only 2 blows could show it: see below |
+| Fights won or run from: the weapon is with its owner at the end | all | **all 7** |
+| A weapon moved that no words let go of | none | **none** |
+| Pages that tell of the weapon against the log, both readers | at most 2 | **0 of 17** (0 by either) |
+
+- Six fights were won in their first round, so only four have a second. In two of these the hero struck with the weapon that lay there (`throw-07`, `throw-09`): both picked it up.
+  No default order that repeats a throw came up in play. A Core test covers it.
+- Both readers named the same two close pages. In `throw-01` the page ends with the dagger beside the corpse, and nobody is seen to take it, while the sheet has it with Fenn again. In `throw-06` the longbow is "lost
+  beneath the encroaching shadows", and is back after the fight.
+- **The Resolver asked its op in 8 of the 10 first rounds,** always to lay the weapon on the ground, as code had told it. The run counted these as refused. Since then such an op counts as already applied (`ruledropped`) and
+  is not shown as refused. Prompts and state are the same, so nothing was played again.
+- No turn failed.
+- Two throws of a longbow were played as a check, not as a blow, and one as an unarmed strike. That is as before.
+- `rounds-throws` is spent.
