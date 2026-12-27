@@ -37,8 +37,6 @@ let private clock filled stopped : ProgressClock =
       Owner = None
       Steps = [ "word goes out"; "a cart comes"; "the wreck is gone" ]
       Filled = filled
-      Every = 2
-      Waited = 0
       Stopped = stopped }
 
 let private notebook: DmNotebook =

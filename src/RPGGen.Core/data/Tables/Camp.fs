@@ -1,7 +1,6 @@
 /// Seeds for the night and for waking (#364, for #338).
 module RPGGen.Core.Tables.Camp
 
-open RPGGen.Core
 open RPGGen.Core.Tables.Rows
 
 let seeds: AtCamp list =

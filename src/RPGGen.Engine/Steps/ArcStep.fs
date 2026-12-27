@@ -788,7 +788,7 @@ let arrival (calls: Calls) (world: World) (pages: Page list) : Task<Event list> 
 
 /// The arc's events after the last of `pages`, before the notebook moves (§7, steps 1 to 3): the arc drafted if
 /// there is none yet (after a turn page), cast bound, places judged, the beat question, the act's end, the book closed,
-/// lost beats, and the current act detailed if it is not. The problems of failed calls are returned for the log.
+/// lost beats, the current act detailed if it is not, and another turning point for one that is lost. The problems of failed calls are returned for the log.
 let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Event list * string list> =
     task {
         match List.tryLast pages with
@@ -884,8 +884,11 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                     }
                 | _ -> Task.FromResult([], [])
 
-            // The side quests that code settles or ends, then whose page this was (#272). Nothing without a side quest.
             let world = Evolve.fold world detailed
+            let turned = NewTurn.after world
+            let world = Evolve.fold world turned
+
+            // The side quests that code settles or ends, then whose page this was (#272). Nothing without a side quest.
             let settled = SideQuests.after world last.Number
             let world = Evolve.fold world settled
 
@@ -903,7 +906,18 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 if JobDeal.isWanted world last.Number then deal calls.Ask world last.Number else Task.FromResult []
 
             let events =
-                drafted @ bound @ judged @ reached @ arrived @ closed @ lost @ detailed @ settled @ taken @ seeded
+                drafted
+                @ bound
+                @ judged
+                @ reached
+                @ arrived
+                @ closed
+                @ lost
+                @ detailed
+                @ turned
+                @ settled
+                @ taken
+                @ seeded
 
             let served =
                 if turnPage && not world.Sides.IsEmpty then

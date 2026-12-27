@@ -25,6 +25,7 @@
     <Compile Include="data/Tables/Troubles.fs" />
     <Compile Include="data/Tables/WorkThings.fs" />
     <Compile Include="data/Tables/Regions.fs" />
+    <Compile Include="data/Tables/Neighbours.fs" />
     <Compile Include="data/Tables/Openings.fs" />
     <Compile Include="Atlas.fs" />
     <Compile Include="Odds.fs" />
@@ -48,6 +49,7 @@
     <Compile Include="Notebook.fs" />
     <Compile Include="Arc.fs" />
     <Compile Include="Recast.fs" />
+    <Compile Include="NewTurn.fs" />
     <Compile Include="PersonLook.fs" />
     <Compile Include="SetPieces.fs" />
     <Compile Include="SideQuests.fs" />

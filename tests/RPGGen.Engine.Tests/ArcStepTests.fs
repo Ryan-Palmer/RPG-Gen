@@ -838,6 +838,52 @@ let tests =
               Expect.contains result.Arc (BeatReached(BeatKey "a2", 2)) "reached"
           }
 
+          test "a fight kills whom the turning point needs: the act has another after the same page (#486)" {
+              let opening, _, far = placedPages ()
+              let world = Evolve.ofPages [ opening ]
+              let netta = world.Characters.Values |> Seq.find (fun who -> who.Name = "Netta Crane")
+
+              let entry =
+                  { world.Arc.Value.Cast.Head with
+                      Key = CastKey "holder"
+                      Name = netta.Name
+                      Kind = CastPerson
+                      Bound = Some(Character netta.Id, 0) }
+
+              // The turning point needs Netta.
+              let events =
+                  opening.Events
+                  |> List.map (fun event ->
+                      match event with
+                      | ActDetailed(act, beats, cast) ->
+                          let beats =
+                              beats
+                              |> List.map (fun beat -> if beat.Turn then { beat with Needs = [ entry.Key ] } else beat)
+
+                          ActDetailed(act, beats, cast @ [ entry ])
+                      | other -> other)
+
+              let round life =
+                  [ { opening with Events = events }
+                    { blank 1 with
+                        Round = Some 1
+                        Events = [ LifeChanged(netta.Id, life) ] } ]
+
+              let turn = StoryArc.turnOf 1 world.Arc.Value |> Option.get
+
+              let after life = (step (plotter (fun _ -> false) (fakeWriter [ spine ])) (round life)).Arc
+
+              Expect.isFalse (after Alive |> List.exists _.IsArcEdited) "she lives: nothing"
+
+              Expect.equal
+                  (after Dead |> List.filter (fun event -> event.IsBeatGone || event.IsArcEdited))
+                  [ // Act 3 needs her for its own: that waits until the act is in play.
+                    BeatGone(BeatKey "c1", 1)
+                    BeatGone(turn.Key, 1)
+                    ArcEdited(MakeTurn far.Key, BeatLost turn.Key) ]
+                  "the last event with a place ends the act"
+          }
+
           test "an event that waits at a place is not pushed at the party; one that waits for a person is (#469)" {
               let pushes (placed: bool) =
                   let opening, beat, far = placedPages ()
@@ -1174,6 +1220,23 @@ let tests =
               Expect.contains result.Arc (ActBegan(2, 2)) "act 2 begins"
               Expect.isTrue (result.Arc |> List.exists (fun event -> event.IsActDetailed)) "act 2 detailed"
               Expect.contains (agents fake) "revise" "the act break revision is asked"
+              Expect.isFalse (result.Arc |> List.exists _.IsArcEdited) "with its own turning point"
+
+              // Act 2's own was lost while act 1 was in play (#486): it gets another once its events are written.
+              let lost =
+                  { ready with
+                      Arced = ready.Arced |> Option.map (fun events -> events @ [ BeatGone(BeatKey "b1", 1) ]) }
+
+              let result = step calls (opening @ [ lost; page ])
+
+              let steps =
+                  result.Arc
+                  |> List.choose (function
+                      | ActDetailed(number, _, _) -> Some $"detailed {number}"
+                      | ArcEdited(MakeTurn(BeatKey key), BeatLost(BeatKey "b1")) -> Some $"turn {key[0]}"
+                      | _ -> None)
+
+              Expect.equal steps [ "detailed 2"; "turn b" ] "one of act 2's new events"
           }
 
           test "after the last act's turning point the next turn page closes the book" {

@@ -3,7 +3,6 @@
 /// settled before the Resolver writes.
 module RPGGen.Engine.JoinStep
 
-open System.Threading
 open System.Threading.Tasks
 open RPGGen.Core
 open RPGGen.Engine.Shared
@@ -310,7 +309,7 @@ let settle (engine: Engine) (rng: Rng) (asking: Asking) (mechanics: Mechanics.Ou
             | Recruit.Joins ->
                 let! key, calls = if animal then blockFor engine person ct else classFor engine person action.Intent ct
 
-                let context = CompanionStep.context rng
+                let context = Decide.unchecked rng
                 let joined = Decide.applyInOrder context mechanics.World [ JoinParty(person.Id, key) ]
 
                 // The page's own acts may have changed who can join.

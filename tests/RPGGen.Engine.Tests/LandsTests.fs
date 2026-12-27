@@ -70,6 +70,28 @@ let tests =
               Expect.equal Lands.openings.Count 16 "no Id twice"
           }
 
+          test "the lands beside each other: ours, by a march of 2 to 5 days, and from each a second and a third (#365)" {
+              let pairs = Tables.Neighbours.neighbours |> List.map (fun row -> row.One, row.Other)
+              distinct (pairs |> List.map (fun (one, other) -> Set.ofList [ one; other ])) "no pair twice"
+
+              let beside id =
+                  pairs
+                  |> List.choose (fun (one, other) ->
+                      if one = id then Some other
+                      elif other = id then Some one
+                      else None)
+
+              for row in Tables.Neighbours.neighbours do
+                  Expect.notEqual row.One row.Other row.One
+                  Expect.isTrue (Lands.openings.ContainsKey row.One && Lands.openings.ContainsKey row.Other) row.Why
+                  Expect.isTrue (row.Days >= 2 && row.Days <= 5) row.Why
+                  Expect.isTrue (row.Why.EndsWith '.' && row.Why.Length <= 140) row.Why
+
+              for id, _ in lands do
+                  let onward = beside id |> List.collect beside |> List.filter ((<>) id)
+                  Expect.isNonEmpty onward $"{id}: no third land"
+          }
+
           test "a surprise is a land not told yet, and when all are told, the one told longest ago" {
               let title key = Lands.openings[key].Bible.Title
               let draw seed told = Lands.draw (Rng.seeded seed) told

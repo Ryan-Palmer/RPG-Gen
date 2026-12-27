@@ -116,8 +116,8 @@ type MapPlace =
         SetOut: bool
         /// How far it is from the party (Chart.Place).
         FarOff: string option
-        /// What to tell before setting out, the first time it leads to another region (#365).
-        Leaf: Chart.Leaf option
+        /// Something may stop the party on the way (Chart.Place).
+        MayBeStopped: bool
     }
 
 type RoadView =
@@ -274,15 +274,6 @@ type StoryView =
         People: Bestiary.PersonView list
     }
 
-/// "SleightOfHand" -> "Sleight of Hand"
-let words (caseName: string) =
-    let spaced =
-        caseName
-        |> Seq.mapi (fun index letter -> if index > 0 && Char.IsUpper letter then $" {letter}" else string letter)
-        |> String.concat ""
-
-    spaced.Replace(" Of ", " of ")
-
 let private abilityKeys =
     [ Strength, "STR"
       Dexterity, "DEX"
@@ -398,11 +389,11 @@ let memberView (portraitsOf: CharacterId -> string list) (world: World) (charact
       Skills =
         character.SkillProficiencies
         |> Seq.map (fun skill ->
-            { Name = words (string skill)
+            { Name = Commands.skillName skill
               Bonus = Sheet.skillBonus character skill
               Expertise = character.Expertise.Contains skill })
         |> Seq.toList
-      Conditions = character.Conditions |> Map.keys |> Seq.map (string >> words) |> Seq.toList
+      Conditions = character.Conditions |> Map.keys |> Seq.map (string >> Text.spaced) |> Seq.toList
       Exhaustion = character.Exhaustion
       Life = life character.Life
       Joined = character.Joined |> Option.map clock
@@ -471,7 +462,7 @@ let private mapView (pages: Page list) (world: World) : MapView =
                 Pages = place.Pages
                 SetOut = place.MaySetOut
                 FarOff = place.FarOff
-                Leaf = place.Leaf } ]
+                MayBeStopped = place.MayBeStopped } ]
       Roads =
         [ for (one, other), bend in chart.Roads do
               { From = Id.location one
@@ -488,7 +479,7 @@ let private mapView (pages: Page list) (world: World) : MapView =
 
 let private checkName =
     function
-    | SkillCheck skill -> $"{words (string skill)} check"
+    | SkillCheck skill -> $"{Commands.skillName skill} check"
     | AbilityCheck ability -> $"{ability} check"
     | SavingThrow ability -> $"{ability} saving throw"
 
@@ -1049,7 +1040,7 @@ let classes: ClassView list =
                     data.SkillChoices
                     |> List.map (fun skill ->
                         { Key = skill
-                          Name = words (string skill) })
+                          Name = Commands.skillName skill })
                   Expertise = Creation.expertiseCount data.Key
                   Suggested = suggested
                   Kit = kit.Gear |> List.map _.Name
