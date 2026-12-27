@@ -11,7 +11,6 @@ let bodily =
 
 let read file = File.ReadLines file |> Seq.filter (fun line -> line <> "" && line[0] <> '#') |> Seq.map _.Split('\t') |> List.ofSeq
 let here name = Path.Combine(__SOURCE_DIRECTORY__, name)
-let percent part whole = $"{part} of {whole}"
 
 let blows = read fsi.CommandLineArgs[1]
 let labels = read (here "labels.tsv") |> List.map (fun row -> (row[1], row[2]), row[0]) |> Map.ofList
@@ -32,8 +31,9 @@ for label, rows in lost |> List.groupBy (fun row -> labels[row[8], row[11]]) |> 
             if label = "body" || staysUnarmed row then
                 printfn $"      ? {row[8]} | {row[11]} | {row[13]}"
 
+let marked rows = rows |> List.filter (fun (row: string[]) -> row[15] = "changed") |> List.length
 let onQuestion = lost |> List.filter (fun row -> row[1] = "question")
-printfn $"attackchanged marked on {onQuestion |> List.filter (fun row -> row[15] = "changed") |> List.length} of {onQuestion.Length} question pages"
+printfn $"attackchanged marked on {marked onQuestion} of {onQuestion.Length} question pages"
 
 for name, isIn in [ "strike question not asked", (fun (row: string[]) -> row[14] = "-"); "strike question asked", (fun row -> row[14] <> "-") ] do
     let rows = blows |> List.filter (fun row -> isScope row && isIn row)
@@ -52,3 +52,15 @@ if File.Exists(here "fresh.tsv") then
         printfn $"fresh {group}: the rule reads a bodily blow in {hit.Length} of {rows.Length}"
         for row in rows do
             if bodily.IsMatch row[2] <> (group = "BODY") then printfn $"      {row[1]} | {row[2]}"
+
+// Does the Interpreter's sentence name the weapon it chose, or a blow only a weapon makes?
+let isNamed (row: string[]) =
+    let weapon = Regex.Replace(row[9].ToLowerInvariant(), "^(long|short|war|quarter)", "")
+    let act = Regex.Replace(row[13], "its bow|draws his knife", "") // the foe's
+
+    Regex.IsMatch(act, $@"{Regex.Escape weapon}|\b(?:sword|blade|weapon|stab|shoot|shot|arrow|dagger|mace|hammer|staff)", RegexOptions.IgnoreCase)
+
+for name, isIn in [ "names the weapon", isNamed; "does not", isNamed >> not ] do
+    let rows = blows |> List.filter (fun row -> isScope row && isIn row)
+    let gone = rows |> List.filter (fun row -> row[0] = "LOST")
+    printfn $"the act {name}: kept {rows.Length - gone.Length}, lost {gone.Length}"
