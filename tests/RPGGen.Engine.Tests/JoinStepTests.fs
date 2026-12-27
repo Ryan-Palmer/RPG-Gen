@@ -37,7 +37,7 @@ type Answers(answers: (string * string) list) =
             asked.Enqueue body
 
             let word =
-                answers @ [ "calls for a dice roll", "ROLL"; "without magic", "YES" ]
+                answers @ [ "calls for a dice roll", "ROLL"; "without magic", "YES"; "strike now?", "STRIKE" ]
                 |> List.tryFind (fun (words, _) -> body.Contains words)
                 |> Option.map snd
                 |> Option.defaultValue "NO"
