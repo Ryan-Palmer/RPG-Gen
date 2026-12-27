@@ -56,3 +56,41 @@ let made (seed: uint64) (world: World) (entries: CastEntry list) : Event list =
 
         let _, events, _ = Decide.applyOps context world (entries |> List.map creation)
         events
+
+/// The way to a beat's place from where a clue to it was found (#469), so that the map has a button: the place made with
+/// an exit from there if it is not made yet, else a way there and back if there is none. A place the party has been to needs
+/// no new way: the map already offers it.
+let wayTo (world: World) (visited: bool) (from: LocationId) (page: int) (beat: Beat) : Event list =
+    let own = world.Arc |> Option.bind (fun arc -> StoryArc.placeNeed arc.Cast beat)
+
+    let way (one: LocationId) (other: LocationId) =
+        if
+            world.Locations.TryFind one
+            |> Option.exists (fun place -> place.Exits |> List.exists (fun exit -> exit.To = other))
+        then
+            []
+        else
+            [ ExitAdded(
+                  one,
+                  { To = other
+                    Label = $"the way to {world.Locations[other].Name}"
+                    Tags = Set.empty }
+              ) ]
+
+    match own with
+    | None -> []
+    | Some entry ->
+        match StoryArc.entityOf entry |> Option.orElseWith (fun () -> StoryArc.namesake world entry) with
+        | Some(Location place) when world.Locations.ContainsKey place ->
+            // A namesake that the cast does not hold yet: bound, so that the event waits there.
+            let bound =
+                if entry.Bound.IsSome then
+                    []
+                else
+                    CastBound(entry.Key, Location place, page) :: StoryArc.choices world entry place
+
+            bound @ (if visited || place = from then [] else way from place @ way place from)
+        | Some _ -> []
+        | None ->
+            let events = made (uint64 (13 + page)) { world with PartyLocation = from } [ entry ]
+            events @ StoryArc.bind (Evolve.fold world events) page events

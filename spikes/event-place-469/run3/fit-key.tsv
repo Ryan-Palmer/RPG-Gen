@@ -1,0 +1,57 @@
+1	T	k6	1	True	Cell Row C	Cell Row C
+2	J	k3	1	False	The Grand Staircase	The Front Hall
+3	T	k1	2	True	The Red Hills	Tarrow's Well
+4	T	k6	1	False	Cell Row C	Cell Row C
+5	T	k6	3	True	The Lower Sump	Cell Row C
+6	J	k6	1	False	The Lock-up Corridor	Cell Row C
+7	T	k4	1	False	The Big Stump	The Big Stump
+8	J	k6	1	True	The Intersection of Row C	Cell Row C
+9	T	k3	2	True	The Conservatory	The Front Hall
+10	J	k5	1	False	Brasswater Depot	Brasswater Depot
+11	J	k5	1	False	Telegraph Shack	Brasswater Depot
+12	J	k1	1	True	The River Ford	Tarrow's Well
+13	T	k4	1	False	The Big Stump	The Big Stump
+14	T	k1	3	True	The Red Hills	Tarrow's Well
+15	J	k1	1	False	The Dry Creekbed	Tarrow's Well
+16	T	k2	3	True	The Command Core	The Seed Vault Hatch
+17	J	k2	1	True	The Maintenance Vent Access	The Seed Vault Hatch
+18	J	k4	1	True	The Deep Thicket	The Big Stump
+19	J	k6	1	False	The Sentry Post	Cell Row C
+20	J	k4	1	False	The Big Stump	The Big Stump
+21	J	k5	1	True	The Gilded Husk	Brasswater Depot
+22	T	k3	1	False	The Dining Hall	The Front Hall
+23	T	k7	3	True	The Echoing Vault	Gull's Perch
+24	J	k7	1	True	Gull's Perch Docks	Gull's Perch
+25	J	k3	2	True	The Study	The Front Hall
+26	T	k4	2	True	The Silver Meadow	The Big Stump
+27	T	k6	1	False	Cell Row C	Cell Row C
+28	T	k6	1	False	Cell Row C	Cell Row C
+29	T	k2	2	True	The Oxygen Garden	The Seed Vault Hatch
+30	T	k5	1	False	The Gilded Husk	Brasswater Depot
+31	T	k7	1	False	The Rusty Anchor	Gull's Perch
+32	J	k3	1	True	The Dining Hall	The Front Hall
+33	T	k1	1	True	Tarrow's Well	Tarrow's Well
+34	T	k7	2	True	The Echoing Vault	Gull's Perch
+35	J	k7	1	False	The Low-Tide Slums	Gull's Perch
+36	J	k1	1	False	The Whispering Gully	Tarrow's Well
+37	J	k4	1	False	Dandelion Down	The Big Stump
+38	J	k4	1	False	Glow-Worm Glade	The Big Stump
+39	J	k3	1	False	The Front Hall	The Front Hall
+40	J	k7	1	False	Gull's Perch	Gull's Perch
+41	J	k2	1	False	The Hydroponics Concourse	The Seed Vault Hatch
+42	T	k4	3	True	The Hollow Log	The Big Stump
+43	J	k3	1	False	The Gallery	The Front Hall
+44	J	k5	1	False	The Dust-Choked Track	Brasswater Depot
+45	J	k1	1	False	Tarrow's Well	Tarrow's Well
+46	T	k5	3	True	Brasswater Depot	Brasswater Depot
+47	T	k5	1	True	The Gilded Husk	Brasswater Depot
+48	T	k3	1	False	The Dining Hall	The Front Hall
+49	T	k5	1	False	Brasswater Depot	Brasswater Depot
+50	J	k2	1	False	The Frost-Rime Corridor	The Seed Vault Hatch
+51	T	k3	1	False	The Dining Hall	The Front Hall
+52	T	k3	3	True	The Wine Cellar	The Front Hall
+53	J	k1	3	True	The Red Hills	Tarrow's Well
+54	J	k2	1	False	The Seed Vault Hatch	The Seed Vault Hatch
+55	T	k1	1	False	Tarrow's Well	Tarrow's Well
+56	J	k6	1	False	Cell Row C	Cell Row C
+57	J	k7	1	False	The Rusty Anchor	Gull's Perch

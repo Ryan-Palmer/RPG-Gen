@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261223-145024-281-dev-head",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 3,
+    "Page": 9
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Pip tosses the longbow at Skittering Shadow, while Hilde strikes at Skittering Shadow with the warhammer.",
+    "Pip and Hilde both attack Skittering Shadow.",
+    "Pip and Hilde both attack Skittering Shadow."
+  ],
+  "untilFightEnds": true
+}

@@ -63,6 +63,16 @@ let tests =
                   "re-record skirmish once one is asked"
           }
 
+          testTask "no fist question is asked on the recording (#543)" {
+              // A miss reads as "no odds" and leaves the fist, so an asked question would go unseen here.
+              let! (pages: Page list) = playAll ()
+
+              Expect.equal
+                  (pages.Tail |> List.sumBy (fun page -> page.Timings["fistasked"]))
+                  0.0
+                  "re-record skirmish once one is asked"
+          }
+
           testTask "the strike question is answered on the recording (#509)" {
               // A miss reads as "no odds" and keeps the attack, so a question with no recording would go unseen here.
               let! (pages: Page list) = playAll ()

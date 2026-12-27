@@ -30,9 +30,11 @@ let spoilerStages =
 
 /// The companion questions (#224): that one was asked at all says the arc lets a person on the page join (and one never
 /// asked about may own a front), so without spoilers the call and the page's timings of it are left out whole.
-let private companionStage (name: string) = name.StartsWith "companion"
+/// So too the question asked only when an event waits where the party stands (#469).
+let private hiddenStage (name: string) =
+    name.StartsWith "companion" || name = "awaycheck" || name = "wherecheck" || name = "eventcheck"
 
-let private shows (spoilers: bool) (line: Store.CallLine) = spoilers || not (companionStage line.Stage)
+let private shows (spoilers: bool) (line: Store.CallLine) = spoilers || not (hiddenStage line.Stage)
 
 /// The root span of a page's run, and its tags.
 let rootName = "page"
@@ -271,6 +273,10 @@ let words (world: World) (event: Event) : string =
     | NightsWritten _
     | NightReady _ -> "the DM's plans for the nights change"
     | NightTold _ -> "an event in the night is told"
+    // Which event, and where, is the story's secret until a page tells it (#469).
+    | WayFound _
+    | BeatDue _
+    | BeatGiven _ -> "the DM's plans for the story change"
     // It may hold the spots of places that no page has shown yet (#327).
     | MapDrawn _ -> "the map is drawn further"
     | SequelBegan _ -> "the DM settles what the new book is about"
@@ -304,6 +310,7 @@ let words (world: World) (event: Event) : string =
     | EdgeEnded(who, kind) -> $"{character who} is no longer {plain kind}"
     | DeathSaveRolled(who, tally) ->
         $"{character who}'s death saves: {tally.Successes} successes, {tally.Failures} failures"
+    | WeaponThrown thing -> $"{item thing} was thrown: in hand again next round"
     | MercyBegan -> "Gentle: the first blow of this fight that would fell a hero will leave them at 1 HP"
     | HeroSpared who -> $"{character who} is left at 1 HP, still up: Gentle's one mercy of this fight is used"
     | FoeAimed(who, aim) ->
@@ -478,7 +485,11 @@ let ofPage (spoilers: bool) (before: World) (page: Page) (calls: Call list) : Pa
       FirstOps = page.FirstOps |> Option.defaultValue [] |> List.map Json.serialize
       FirstRejected = page.FirstRejected |> Option.map rejected |> Option.defaultValue []
       Events =
-        [ for event in page.Events do
+        // Without spoilers, that an event of the plan was given to this page, happened on it or ended an act is left
+        // out whole: it would say where one waited (#469).
+        let plan (event: Event) = event.IsBeatGiven || event.IsBeatReached || event.IsActEnded || event.IsActBegan
+
+        [ for event in page.Events |> List.filter (fun event -> spoilers || not (plan event)) do
               let told = words after event
 
               if not spoilers && (PlayersView.makesForArc page event || unknown |> List.exists told.Contains) then
@@ -507,7 +518,7 @@ let ofPage (spoilers: bool) (before: World) (page: Page) (calls: Call list) : Pa
               yield! entry.Events |> List.map (words after) ])
       Beat = page.Beat
       Summary = page.Summary
-      Timings = page.Timings |> Map.filter (fun name _ -> spoilers || not (companionStage name))
+      Timings = page.Timings |> Map.filter (fun name _ -> spoilers || not (hiddenStage name))
       Calls = calls }
 
 /// Every page of a story on the screen, oldest first, each with its latest run's calls; and the latest run after them

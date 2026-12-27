@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "535-starts",
+    "Scenario": "throw3-02",
+    "Seed": 1,
+    "Page": 7
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Pip hurls the shortsword at Goblin Archer, and Hilde throws the warhammer at Goblin Archer.",
+    "Hilde smites Goblin Archer with the warhammer, while Pip grabs the shortsword and climbs up out of reach."
+  ],
+  "untilFightEnds": true
+}

@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "535-starts-4",
+    "Scenario": "throw4-03",
+    "Seed": 1,
+    "Page": 12
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde lays the mace on the ground to show that she means no harm, while Fenn hurls the dagger at Drowned Thing.",
+    "Ysolde strikes Drowned Thing with the mace, while Fenn picks up the dagger and scrambles up to higher ground."
+  ],
+  "untilFightEnds": true
+}

@@ -51,6 +51,7 @@ let private before =
         ArcStep.draft writer start [] start.PartyLocation 0 CancellationToken.None
         |> _.GetAwaiter().GetResult()
         |> fun drafted -> Expect.wantOk drafted "drafted"
+        |> fun (events, problem) -> ArcStepTests.placeless events, problem
 
     [ { blank 0 with Events = wolfHere @ arc }
       { blank 1 with

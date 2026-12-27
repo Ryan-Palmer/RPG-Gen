@@ -76,7 +76,7 @@ type Attempt =
         /// or a sale brought down (#329) while the reply names one; or a shop did not take a thing sold (#328).
         SumChanged: bool
         /// The ops that take a hero's thing nobody spoke of (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`), or a hero's weapon in a
-        /// fight (`LetGo.dropWeapons`), left out before the rules see them. No repair is asked for them; on the page they stand with the rejected ops, so the DM screen says which and why.
+        /// fight (`LetGo.dropWeapons`; #535, `Throws.dropMoved`), left out before the rules see them. No repair is asked for them; on the page they stand with the rejected ops, so the DM screen says which and why.
         Untold: Rejection list
     }
 
@@ -114,14 +114,17 @@ let attempt
     let told, taken = LetGo.dropUntold world input plan raw.Ops
     let told, handedOver = BetweenHeroes.dropUntold world input plan told
 
-    let told, held =
+    let told, thrownAgain, held =
         // A party that gives up may lose its arms.
         let isGivenUp = mechanics.Events |> List.contains (FightEnded FightEnd.Surrendered)
 
         if context.RoundPage && not isGivenUp then
-            LetGo.dropWeapons world actions [ raw.Beat ] told
+            let told, kept = LetGo.dropWeapons world actions [ raw.Beat ] told
+            // What code has moved itself (#535).
+            let told, again, moved = Throws.dropMoved world told
+            told, again, kept @ moved
         else
-            told, []
+            told, [], []
 
     let untold = taken @ handedOver @ held
     let unstarted, startsDropped = SideQuests.dropStarts world told
@@ -137,7 +140,20 @@ let attempt
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
     let time = Clock.pageTime world rested raw.Time
     let timed = Evolve.fold world time
-    let paid = Rulings.applyPaying context before timed mechanics.Rolls ops
+    let judged = Rulings.applyPaying context before timed mechanics.Rolls ops
+
+    // A thing a new person carries that the answer also makes by itself is one thing (#545).
+    let paid =
+        let refused = (judged.Rejected @ List.map snd judged.Idle) |> List.map _.Op
+        let events = OneThing.settle timed raw.Beat ops refused judged.Events
+
+        if events = judged.Events then
+            judged
+        else
+            { judged with
+                Events = events
+                World = Evolve.fold timed (events @ judged.OvercomeXp) }
+
     let lateDropped = paid.XpDropped |> List.map _.Op
     let xpDropped = xpDropped @ paid.XpDropped
 
@@ -211,7 +227,9 @@ let attempt
         under "falldropped" (fallDropped |> List.map _.Op)
         @ under "shapedropped" (shapeDropped |> List.map _.Op)
         @ under "companionheld" companionHeld
-        @ under "ruledropped" (startsDropped @ (conditionsDropped @ appliedDropped @ xpDropped |> List.map _.Op))
+        @ under
+            "ruledropped"
+            (startsDropped @ thrownAgain @ (conditionsDropped @ appliedDropped @ xpDropped |> List.map _.Op))
         @ under "pricefixed" (priceFixed @ resold)
         @ under "idledropped" idle
         @ under "moneydropped" twice
@@ -321,6 +339,7 @@ let private requestFor
                     pages
                     (Dangers.strikes pages mechanics.World mechanics.Rolls)
                     (Denials.foundNothing before mechanics.Rolls)
+                    (WayClue.told mechanics.Events).IsSome
             else
                 ""
 
@@ -736,6 +755,34 @@ let private repairStage
         return kept, repairCall, repairSlipDropped, repairSettleCalls, repairMoveCheck, moveMade, drops, doubts
     }
 
+/// The event that waits here (#469), when this page may tell it: found due after the last page, nothing bigger going on
+/// (`Arrival.waits`), and the players' words leave it room. With the note for the Resolver. `ask`: the odds of one
+/// closed question, in each order.
+let arriving
+    (ask: (string list -> string) -> Threading.Tasks.Task<Map<string, float> option list>)
+    (before: World)
+    (mechanics: Mechanics.Outcome)
+    (pages: Page list)
+    (said: string)
+    (actions: PlannedAction list)
+    (moment: Arrival.Moment)
+    =
+    task {
+        let number = pages.Length
+
+        match StoryArc.dueOn before (number - 1) with
+        | Some beat when not (Arrival.waits mechanics.World mechanics.Events actions number moment) ->
+            let place = before.Locations[before.PartyLocation].Name
+            let! odds = ask (ArrivalPrompts.awayQuestion place said)
+
+            // Doubt waits.
+            if Odds.allAtLeast 0.8 [ "YES"; "NO" ] "NO" odds then
+                return Some(beat, ArrivalPrompts.resolverNote place beat.What)
+            else
+                return None
+        | _ -> return None
+    }
+
 /// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops. `round`: the
 /// round a round page plays (#99), which tells the turns (#210: one line each, joined into the beat), adds the combat
 /// note and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropResolverProne, #117)
@@ -891,9 +938,6 @@ let resolveWith
                 Some { answer with Yes = false }
             | _ -> answer
 
-        let requestWith =
-            requestFor fight told engine before mechanics pages said actions answer joining repliers
-
         // Whom the dice won over tells what they hide (#444).
         let won = if fight.IsSome then [] else Truths.wonOver before pages repliers actions mechanics.Rolls
 
@@ -903,12 +947,52 @@ let resolveWith
             |> Option.filter (fun person -> mayAnswer |> List.exists (fun other -> other.Id = person.Id))
             |> NotebookPrompts.closedNote
 
+        let! event =
+            // A pressed button (#435) takes the party away: nothing is told at the place left.
+            if round.IsSome || press.IsSome then
+                Threading.Tasks.Task.FromResult None
+            else
+                let moment: Arrival.Moment =
+                    { Answered = answer.IsSome || telling.IsSome || not handing.IsEmpty || not refusing.IsEmpty
+                      Joining = joining.IsSome
+                      InTheWay = standing.IsSome
+                      SpokenTo = repliers |> List.map _.Id
+                      Offered = SideQuests.offered before pages.Length
+                      Asked = truth.IsSome || not won.IsEmpty }
+
+                let ask question = yesNoOdds engine "awaycheck" ArrivalPrompts.rule question ct
+
+                arriving ask before mechanics pages said actions moment
+
+        let asBefore =
+            match event with
+            | Some(beat, _) ->
+                // One thing for this page: what the party has earned waits for another.
+                let given = Evolve.fold before [ BeatGiven(beat.Key, pages.Length) ]
+
+                { given with
+                    Notebook.Secrets =
+                        given.Notebook.Secrets
+                        |> List.filter (fun secret -> not (Notebook.earned secret) || secret.ToldOn.IsSome) }
+            | None -> before
+
+        let eventNote = event |> Option.map snd |> Option.defaultValue ""
+
+        let requestWith =
+            requestFor fight told engine asBefore mechanics pages said actions answer joining repliers
+
         let request = requestWith won
 
         let prompt =
             request
+            + eventNote
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
-            + NotebookPrompts.askedForNote truth
+            + NotebookPrompts.askedForNote (
+                truth
+                |> Option.map (fun asked ->
+                    { asked with
+                        Truth = StoryArc.withPlace before asked.Truth })
+            )
             + (round |> Option.map (speaksNote before mechanics) |> Option.defaultValue "")
             + closedNote repliers
             + Prompts.goingNote mechanics.World press
@@ -990,8 +1074,20 @@ let resolveWith
         let speaker = speaker |> Option.orElse (stopped |> List.tryHead |> Option.bind (_.By >> person))
 
         let resolved kept repairCall slips calls checks drops gaps keptCalls =
-            { resolvedFrom firstRaw first resolveCall kept repairCall slips calls checks drops gaps keptCalls with
-                Doubts = judged.Doubts
+            let written =
+                { resolvedFrom firstRaw first resolveCall kept repairCall slips calls checks drops gaps keptCalls with
+                    Doubts = judged.Doubts }
+
+            { written with
+                Events =
+                    written.Events
+                    // Given once: it has happened (#469), unless the page's beat left it out.
+                    @ (match event, before.Arc with
+                       | Some(beat, _), Some arc when
+                           StoryArc.takenUp arc beat (List.last pages).Narration written.Resolution.Beat
+                           ->
+                           StoryArc.givenTo arc pages.Length beat
+                       | _ -> [])
                 InTheWay = speaker |> Option.map _.Id |> Option.orElse (stopped |> List.tryHead |> Option.map _.By)
                 // Their first page is not the stop, and a repair that failed has told of none.
                 Stopped =
@@ -1006,7 +1102,14 @@ let resolveWith
             match speaker with
             | Some person when not stoodAtFirst ->
                 requestWith (won |> List.filter (fun other -> other.Id = person.Id))
-                + NotebookPrompts.askedForNote (truth |> Option.bind (Truths.whoStillTells [ person ]))
+                + eventNote
+                + NotebookPrompts.askedForNote (
+                    truth
+                    |> Option.bind (Truths.whoStillTells [ person ])
+                    |> Option.map (fun asked ->
+                        { asked with
+                            Truth = StoryArc.withPlace before asked.Truth })
+                )
                 + closedNote [ person ]
                 + standsNote person
             | _ -> prompt

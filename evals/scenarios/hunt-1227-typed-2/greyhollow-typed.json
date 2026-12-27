@@ -1,0 +1,19 @@
+{
+ "from": {
+  "Run": "20261227-161446-hunt-typed-1",
+  "Scenario": "greyhollow-typed",
+  "Seed": 1,
+  "Page": 6
+ },
+ "opening": "greyhollow",
+ "script": [
+  {
+   "Press": "We go down the stair."
+  },
+  "\"Rusk, put the blade down and give up. We will not hurt you,\" Hilde says.",
+  "Hilde knocks Rusk down with the flat of her hammer and tells him to give up.",
+  "\"What are you hiding down here, Rusk? Tell us,\" Hilde asks him.",
+  "Pip takes the notched scimitar from Rusk.",
+  "Pip gives the notched scimitar back to Rusk. \"Take it and go home.\""
+ ]
+}

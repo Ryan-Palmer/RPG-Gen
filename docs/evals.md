@@ -180,7 +180,7 @@ FOOTING, BESIDE, HAND or OTHER, out of what the state allows (`WonTries.offered`
 eval fights and 10 made up. `blind.json`: 60 by a fresh writer (`spikes/won-tries-400/writer.md`), run once with the wording
 frozen; whoever words the question does not read it (spent 25 Dec). `RPGGen.Eval won-tries [--set blind] --repeats 3 --label <name>`.
 
-What a foe wants as a fight begins (#399, `docs/design/foe-aims.md` sections 12 to 18; `foes-2` and the fights of `rounds-aims`, `rounds-talk-1`, `rounds-talk-2`, `rounds-last` and `rounds-last-2` are spent): `RPGGen.Eval aims [--set robbers|foes-2] [--check]
+What a foe wants as a fight begins (#399, `docs/design/foe-aims.md` sections 12 to 18; `foes-2` and the fights of `rounds-aims`, `rounds-talk-1`, `rounds-talk-2`, `rounds-last` and `rounds-last-2` are spent, as are `rounds-throws`, `-2`, `-3` and `-4` of #535): `RPGGen.Eval aims [--set robbers|foes-2] [--check]
 --label <name>`. Code gives most aims; only robbers are asked about. `evals/aims/*.json` say only where each fight is, so the runs
 must be there: `tune` (20) and `robbers` (8) for the wording, `foes-2` (30, once, with the wording frozen), `foes` (30, spent). The
 run's `sheet.txt` goes to two readers (`spikes/foe-aims-399/reader.md`, task 5); `labels.fsx` writes the sheets of task 4 and scores
@@ -883,7 +883,7 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
   out otherwise because of it. For a code drop or refusal the two are the same; a question that only lets go
   (`owner`: OTHER) or replaces the words' verdict (`ruling`) has no `Changed`.
 - The Interpreter's code checks (`dropUnasked`, `dropForTheFallen`, `ownWeapon` (#518), `refuseUnknown`,
-  `refuseBeyond`, `refuseAbsent`, `partyOnly`, `settleTrivial`; in older runs also `refuseLacking` and
+  `refuseBeyond`, `refuseAbsent`, `againstSelf` (#542), `partyOnly`, `settleTrivial`; in older runs also `refuseLacking` and
   `refuseAbsentAfterAttack`, cut by #326) come
   from each page's `Interpreted` trace (the raw answer and each check's verdict); runs saved
   before #259 have none, so these rows are absent there. A labelled run's outcomes keep the same trace.
@@ -892,6 +892,8 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
   `slip`, `partyMove`, `offer`, `cast`, `tiebreak`, and a fight's `foeOrders`, `fightHarm`, `fightXp`,
   `fightProne`. The nets and their keys are one table, `Engine/Steps/Nets.fs` (#326), which the page timings, the
   latency report and this report read; a new counter is one line there.
+- `nextDoor` (#541): foes that a page made next door and that a hero's blow brought in (`docs/design/next-door.md`): to
+  watch, with an aim of at most 1 in 10 truly next door.
 - `asked` and `person` (#263): the reader (fired: it found somebody to ask) and the person's own YES or NO (fired: they
   said no). Since #261 also what was wanted (`askedthing`, `askeddeed`, `askedreward`, `askedowed`) and
   `giftasked` (a gift the player's words tell, so the

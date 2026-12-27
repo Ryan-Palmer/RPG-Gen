@@ -502,6 +502,60 @@ let fights =
               Expect.equal (endings hands) 1 "a spell is spoken"
           }
 
+          test "a weapon thrown last round is in hand again, and the blow with the spell is made with it (#535)" {
+              let owned who name (current: World) =
+                  World.itemsHeldBy who current |> List.find (fun item -> item.Name = name) |> _.Id
+
+              let struck who (rolls: RollResult list) =
+                  rolls
+                  |> List.tryPick (function
+                      | Attacked(attacker, _, weapon, _, _, _, _, _) when attacker = who -> Some weapon
+                      | _ -> None)
+
+              for who, name, words, spell in
+                  [ pell, "Longsword", "Pell smites the ogre with a heavy blow from his longsword", "divine-smite"
+                    pell, "Longsword", "Pell smites the ogre", "divine-smite"
+                    wren, "Dagger", "Wren strikes the ogre truly", "true-strike" ] do
+                  let fight = fighting Close party
+
+                  // Wren stands in the fight for Rhea.
+                  let start =
+                      { fight with
+                          Combat =
+                              fight.Combat
+                              |> Option.map (fun combat ->
+                                  { combat with
+                                      Order =
+                                          combat.Order
+                                          |> List.map (fun one ->
+                                              if one.Id = rhea then { one with Id = wren } else one) }) }
+
+                  let item = owned who name start
+
+                  let thrown =
+                      (round
+                          (Map [ who, [ 2; 2 ] ])
+                          start
+                          [ act who $"hurls the {name} at the ogre" (Attack(ogre, Some item)) ])
+                          .World
+
+                  Expect.isTrue (thrown.Lying.ContainsKey item) $"{name} lies there"
+                  // As a round page begins.
+                  let thrown = Evolve.fold thrown (Throws.returned thrown)
+
+                  let orders =
+                      if spell = "divine-smite" then
+                          CastChoice.smites thrown words [ act who words (Attack(ogre, Some item)) ]
+                      else
+                          [ cast who words spell [ ogre ] ]
+
+                  Expect.isTrue orders.Head.Kind.IsCast $"a cast: {words}"
+                  let next = round (Map [ who, [ 15; 4; 4; 4; 4 ] ]) thrown orders
+                  let told = struck who next.Rolls |> Option.defaultValue "nothing"
+                  Expect.stringStarts told name words
+                  Expect.equal next.World.Items[item].Holder (HeldBy who) $"in hand: {words}"
+          }
+
           test "one who smites and then leaves can be struck as they go (#397)" {
               let withCave, _ =
                   apply

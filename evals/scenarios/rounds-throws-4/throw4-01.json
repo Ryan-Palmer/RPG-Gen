@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "535-starts-4",
+    "Scenario": "throw4-01",
+    "Seed": 1,
+    "Page": 8
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde throws the warhammer at Shadowy Scavenger, and Pip hurls the shortsword at Shadowy Scavenger.",
+    "Hilde smites Shadowy Scavenger with all her strength, while Pip snatches up the shortsword and rolls under Shadowy Scavenger\u0027s reach."
+  ],
+  "untilFightEnds": true
+}

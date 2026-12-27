@@ -1112,6 +1112,7 @@ const storyPanel = (name: Parameters<typeof panelContent>[0]) =>
       void openStory(id, undefined, true).catch(sayError);
     },
     newStory: (tale) => void beginStory({ Tale: tale }),
+    surprise: () => void beginStory({ Surprise: true }),
     sequel: (id) => void askNextBook(id),
     writeOwn: () => void writeOwn(),
     characters: () => void openCharacters(),

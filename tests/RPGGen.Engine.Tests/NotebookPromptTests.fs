@@ -122,7 +122,7 @@ let tests =
         "notebook prompts"
         [ test "an empty notebook adds nothing to the Resolver's request, and nor does a fight" {
               Expect.equal
-                  (NotebookPrompts.notebookNote world (pages 1) false false)
+                  (NotebookPrompts.notebookNote world (pages 1) false false false)
                   ""
                   "empty notebook: byte-identical request"
 
@@ -137,11 +137,11 @@ let tests =
                                 Fled = None
                                 Edges = None } }
 
-              Expect.equal (NotebookPrompts.notebookNote fighting (pages 2) false false) "" "no note in a fight"
+              Expect.equal (NotebookPrompts.notebookNote fighting (pages 2) false false false) "" "no note in a fight"
           }
 
           test "the note holds the scene, one clue here and what the people here want; never an unearned truth" {
-              let note = NotebookPrompts.notebookNote (withNotebook notebook) (pages 2) false false
+              let note = NotebookPrompts.notebookNote (withNotebook notebook) (pages 2) false false false
               Expect.stringStarts note "\n\nDM NOTES" "a per-request note after the request"
 
               Expect.stringContains
@@ -170,9 +170,9 @@ let tests =
                                     :: notebook.Secrets.Head.Clues.Tail } ] }
 
               // `pages 3` are pages 0 to 2: the note is for page 3, the page after the find.
-              let resting = NotebookPrompts.notebookNote (withNotebook found) (pages 3) false false
+              let resting = NotebookPrompts.notebookNote (withNotebook found) (pages 3) false false false
               Expect.isFalse (resting.Contains "CLUES THE PARTY CAN FIND") "no clue on the page after a find"
-              let next = NotebookPrompts.notebookNote (withNotebook found) (pages 4) false false
+              let next = NotebookPrompts.notebookNote (withNotebook found) (pages 4) false false false
               Expect.stringContains next "- clue-tam-carries (with Old Tam)" "then the clue with a person present"
               Expect.isFalse (next.Contains "clue-on-the-beach") "the found clue is not offered again"
               Expect.isFalse (next.Contains "clue-in-the-mill") "nor the one out of reach"
@@ -186,20 +186,21 @@ let tests =
                                 EarnedOn = Some 4
                                 ToldOn = None } ] }
 
-              let soon = NotebookPrompts.notebookNote (withNotebook earned) (pages 5) false false
+              let soon = NotebookPrompts.notebookNote (withNotebook earned) (pages 5) false false false
               Expect.stringContains soon "- hidden-truth-of-the-ferry" "told on the page after it is earned"
               Expect.isFalse (soon.Contains "record it with AddLore") "code records it, once it is told"
               Expect.isFalse (soon.Contains "clue-on-the-beach") "its clues are done with"
 
               Expect.stringContains
-                  (NotebookPrompts.notebookNote (withNotebook earned) (pages 12) false false)
+                  (NotebookPrompts.notebookNote (withNotebook earned) (pages 12) false false false)
                   "hidden-truth"
                   "page 12 still"
 
               let told = Notebook.told 12 [ notebook.Secrets.Head.Truth ] earned
 
               Expect.isFalse
-                  ((NotebookPrompts.notebookNote (withNotebook told) (pages 13) false false).Contains "hidden-truth")
+                  ((NotebookPrompts.notebookNote (withNotebook told) (pages 13) false false false).Contains
+                      "hidden-truth")
                   "then not"
           }
 
@@ -213,7 +214,7 @@ let tests =
                             Complication None ] }
 
               let note =
-                  NotebookPrompts.notebookNote (withNotebook pending) (pages (Notebook.sceneLong + 1)) false false
+                  NotebookPrompts.notebookNote (withNotebook pending) (pages (Notebook.sceneLong + 1)) false false false
 
               Expect.stringContains note "THE LAST SCENE IS OVER (old-question?)" "the scene is over"
               Expect.stringContains note "MEANWHILE, away from the party: step-two" "what happened off-page"

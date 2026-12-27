@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "535-starts",
+    "Scenario": "throw3-04",
+    "Seed": 1,
+    "Page": 12
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn flings the dagger at The Drowned Lurker, and Ysolde hurls the mace at The Drowned Lurker.",
+    "Ysolde scoops up the mace and shouts at The Drowned Lurker to surrender, while Fenn stabs The Drowned Lurker with the dagger."
+  ],
+  "untilFightEnds": true
+}

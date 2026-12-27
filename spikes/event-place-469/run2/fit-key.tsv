@@ -1,0 +1,63 @@
+1	T	n14	2	True	The Void Carriage	The Dining Carriage
+2	J	n73	1	False	The Kitchen Table	The Kitchen Table
+3	T	n69	1	False	The Counting Vault	Inside the Counting Vault
+4	J	n24	1	False	The Haze-Gate	The Overpass Camp
+5	J	n14	1	False	The Dining Carriage	The Dining Carriage
+6	T	n14	1	False	The Dining Carriage	The Dining Carriage
+7	T	n47	1	True	Furnace Alley	Furnace Alley
+8	T	n24	1	True	The Overpass Camp	The Overpass Camp
+9	J	n14	2	True	The Velvet Lounge	The Dining Carriage
+10	J	n69	1	False	The Ventilation Grate	Inside the Counting Vault
+11	J	n10	1	False	The Refectory	The Guest Cloister
+12	J	n14	1	False	The Corridor of Echoes	The Dining Carriage
+13	J	n10	1	False	The Courtyard	The Guest Cloister
+14	T	n73	3	True	The Copper Kettle	The Kitchen Table
+15	T	n14	1	False	The Dining Carriage	The Dining Carriage
+16	T	n73	1	False	The Kitchen Table	The Kitchen Table
+17	J	n69	1	True	The Bullion Stacks	Inside the Counting Vault
+18	T	n10	1	False	The Guest Cloister	The Guest Cloister
+19	J	n73	1	True	The Kitchen Table	The Kitchen Table
+20	J	n73	1	False	The Floorboard Plains	The Kitchen Table
+21	T	n73	1	False	The Kitchen Table	The Kitchen Table
+22	T	n47	1	False	Furnace Alley	Furnace Alley
+23	J	n24	1	True	The Overpass Camp	The Overpass Camp
+24	T	n24	3	True	The Dead City	The Overpass Camp
+25	J	n46	1	False	The Officers' Tent	The Officers' Tent
+26	J	n14	1	False	The Observation Deck	The Dining Carriage
+27	J	n14	1	True	The Dining Carriage	The Dining Carriage
+28	J	n47	1	False	The Low Docks	Furnace Alley
+29	J	n69	1	False	The Bullion Stacks	Inside the Counting Vault
+30	J	n46	1	False	The Sentries' Post	The Officers' Tent
+31	T	n10	2	True	The Echoing Hall	The Guest Cloister
+32	T	n10	1	False	The Guest Cloister	The Guest Cloister
+33	J	n47	1	True	The Blue Canal	Furnace Alley
+34	T	n47	2	True	The Sunken Atrium	Furnace Alley
+35	T	n69	3	True	The Ventilation Shaft	Inside the Counting Vault
+36	T	n14	1	False	The Dining Carriage	The Dining Carriage
+37	T	n46	1	False	The Camp Perimeter	The Officers' Tent
+38	J	n10	1	True	The Courtyard	The Guest Cloister
+39	T	n73	2	True	The Pantry Labyrinth	The Kitchen Table
+40	J	n73	1	False	The Table's Edge	The Kitchen Table
+41	J	n24	1	False	The Overpass Camp	The Overpass Camp
+42	J	n10	1	False	The Guest Cloister	The Guest Cloister
+43	T	n47	1	False	Furnace Alley	Furnace Alley
+44	T	n46	1	False	The Officers' Tent	The Officers' Tent
+45	J	n46	3	True	The High Command Pavilion	The Officers' Tent
+46	T	n10	1	False	The Guest Cloister	The Guest Cloister
+47	J	n69	1	False	Inside the Counting Vault	Inside the Counting Vault
+48	J	n47	1	False	The Blue Canal	Furnace Alley
+49	T	n69	1	True	The Ventilation Shaft	Inside the Counting Vault
+50	T	n73	1	False	The Kitchen Table	The Kitchen Table
+51	T	n24	1	False	The Smoldering Alley	The Overpass Camp
+52	T	n47	1	False	The Azure Canal	Furnace Alley
+53	T	n24	2	True	The Dead City	The Overpass Camp
+54	J	n46	1	False	The Mess Hall	The Officers' Tent
+55	T	n10	3	True	The Echoing Hall	The Guest Cloister
+56	T	n47	3	True	The Sunken Atrium	Furnace Alley
+57	T	n46	3	True	The Silent Orchard	The Officers' Tent
+58	J	n46	1	True	The Officers' Tent	The Officers' Tent
+59	J	n47	1	False	Furnace Alley	Furnace Alley
+60	J	n24	1	False	The Scrapyard Perimeter	The Overpass Camp
+61	T	n69	1	False	The Counting Vault	Inside the Counting Vault
+62	T	n24	1	False	The Overpass Camp	The Overpass Camp
+63	T	n46	1	False	The Officers' Tent	The Officers' Tent

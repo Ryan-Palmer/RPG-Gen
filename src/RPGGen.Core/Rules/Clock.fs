@@ -50,7 +50,8 @@ let timerEnd (world: World) (timer: RoundTimer) =
 /// each (minute expiries that are due end); a round timer due at this round's end ends its condition, unless a spell
 /// still holds it; every other timer becomes a minute expiry, counted from the minute the clock has reached (rounded
 /// up, so never early) with the rounds left rounded up to minutes (`ConditionTimed`: the condition is not new; nothing
-/// is recorded for one the character no longer has). A downed character's Unconscious and Prone stay as they are (healing ends them, as in `expiries`). Then `FightEnded`.
+/// is recorded for one the character no longer has). A weapon that a hero threw or laid down is theirs again if the party holds
+/// the field (`Throws.regained`, #535). A downed character's Unconscious and Prone stay as they are (healing ends them, as in `expiries`). Then `FightEnded`.
 let endFight (world: World) (ending: FightEnd) =
     match world.Combat with
     | None -> [ FightEnded ending ]
@@ -74,7 +75,7 @@ let endFight (world: World) (ending: FightEnd) =
                   elif there then
                       ConditionTimed(timer.Who, timer.Condition, GameTime(reached + (left + 9) / 10)) ]
 
-        time @ carried @ [ FightEnded ending ]
+        time @ carried @ Throws.regained after ending @ [ FightEnded ending ]
 
 /// How long a condition lasts when the model gives no minutes (#138, docs/design/conditions.md §2): the SRD 5.2.1's
 /// most common figure for it. None: no clock (Petrified lasts until magic removes it; Prone ends on the next act,

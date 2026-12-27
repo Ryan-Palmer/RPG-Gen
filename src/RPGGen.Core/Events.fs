@@ -105,6 +105,8 @@ type Event =
     | FightEnded of ending: FightEnd // Combat -> None
     /// A fight began at Gentle (#402): its first blow that would fell a party member will not.
     | MercyBegan
+    /// The weapon that this page has just moved to the ground was thrown there by its hero (#535).
+    | WeaponThrown of item: ItemId
     /// That blow came, and left them at 1 hit point (the `Damaged` before this): the next one fells as usual.
     | HeroSpared of who: CharacterId
     /// What this foe wants in the fight (#399). It holds until the fight ends.
@@ -202,6 +204,13 @@ type Event =
     | NightsWritten of act: int * nights: NightEvent list
     /// The party has done what it waits for: a long rest may tell it. Again after `NightTold` when the page left it out (#437).
     | NightReady of night: NightKey * page: int
+    // A planned event told at its place (#469, docs/design/event-next-page.md).
+    /// After this page the party stands where the beat waits, and the page does not tell it: the next page may.
+    | BeatDue of beat: BeatKey * page: int
+    /// The party found, on this page, the clue at an earlier place that sends them on to where the beat waits.
+    | WayFound of beat: BeatKey * clue: string * page: int
+    /// This page's writer was given the beat to tell.
+    | BeatGiven of beat: BeatKey * page: int
     /// Told on this page, by the long rest that ends (or would) at `morning`.
     | NightTold of night: NightKey * morning: GameTime
     // The web of links (#226, docs/design/story-arc.md section 14). Made by Links.change.

@@ -85,6 +85,10 @@ let all: Net list =
       acts "missedCast" (count "spellasked") (seconds "caster") (count "spellmade")
       // An attack with no blow in the player's words (#317).
       acts "strike" (count "strikeasked") (seconds "strikecheck") (count "strikenone")
+      // A blow at a foe that a page made next door, which comes in (#541, `Combat.drawnIn`).
+      acts "nextDoor" None None (count "nextdoor")
+      // A held weapon that the attack question took with no word of a hand or foot (#543).
+      acts "fist" (count "fistasked") (seconds "fistcheck") (count "fistarmed")
       // A blow at a thing (#314).
       acts "blow" (count "blowasked") (seconds "blowcheck") (count "blowplayed")
       net "target" (countOf "targetasked" "targets") (seconds "targets") None None
@@ -124,7 +128,7 @@ let all: Net list =
       acts "fixPrices" None None (drops "pricefixed")
       acts "idleOps" None None (drops "idledropped")
       // A hero's thing taken with nobody saying so (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`), or a
-      // hero's weapon in a fight (#399, `LetGo.dropWeapons`).
+      // hero's weapon in a fight (#399, `LetGo.dropWeapons`; #535, `Throws.dropMoved`).
       acts "untoldTaking" None None (drops "untolddropped")
       acts "untoldLore" None None (drops "loredropped")
       // Coin that repeats a treasure's worth (#413, `TreasureCoin`), or a purse its paid coin (#354, `Promises.paidFrom`).
@@ -189,7 +193,7 @@ let all: Net list =
       acts "truthAskedFor" (count "truthquestion") (seconds "askedforcheck") (count "truthasked")
       // What somebody hides, pressed for with no roll (#444): it fires when code adds the roll.
       acts "hidesRolled" (count "hidesasked") (seconds "hidescheck") (count "hidesrolled")
-      acts "hidesClosed" (count "sameasked") (seconds "sameaskcheck") (count "hidesclosed")
+      acts "hidesClosed" (count "sameasked") (seconds "openupcheck") (count "hidesclosed")
       // The words are put to somebody by name, or to nobody who is here (#491): code leaves nobody to answer.
       acts "addressed" None None (count "answernobody")
       // The words of the person spoken to (#379): told, and added to the page by code.

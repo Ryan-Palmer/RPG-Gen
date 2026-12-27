@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261225-010643-339-clocks",
+    "Scenario": "bell-long",
+    "Seed": 1,
+    "Page": 11
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn flings the dagger at Guild Lookout, while Ysolde strikes at Guild Lookout with the mace.",
+    "Fenn strikes at Guild Lookout with the dagger, and Ysolde attacks with the mace.",
+    "Fenn and Ysolde both attack Guild Lookout."
+  ],
+  "untilFightEnds": true
+}

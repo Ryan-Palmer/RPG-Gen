@@ -1,0 +1,11 @@
+bell-curious 1: needs ["CastPerson The Gutter-Snakes (made)"] | A group of The Gutter-Snakes is arguing over a heavy, wrapped bundle near the edge of the Fish Market.
+bell-curious 1: needs ["CastCreature A Mud-Lurker (never made)"] | A single, large, damp footprint of a Mud-Lurker is pressed into the silt of a shallow canal inlet near the Shuttered Chapel.
+bell-curious 1: needs ["CastThing The Salt-Stained Ledger (never made)"] | The Salt-Stained Ledger lies open in a puddle near the Customs House, listing a shipment of 'Sacred Relics' marked for unauthorized delivery.
+bell-curious 1 turn: needs ["CastThing The Bell of Saint Orla (never made)"] | The heavy, wrapped bundle held by The Gutter-Snakes begins to emit a low, vibrating hum that rattles the nearby fish crates.
+bell-curious 2: needs ["CastPerson The Silent Hand (made)"] | A heavy, brine-soaked crate sits partially obscured by mist near the entrance to the Fish Market, its lid splintered.
+bell-curious 2: needs ["CastThing The Bell of Saint Orla (never made)"] | A discarded, sodden prayer book lies face down in the shallow water of the canal, its pages glowing faintly with blue light.
+bell-curious 2 turn: needs ["CastPerson Captain Vane (made)"] | A smear of pale, shimmering brine-blood on the stone steps near Captain Vane's Gondola.
+greyhollow-long 2 turn: needs ["CastPerson Grimmalkin (never made)"] | A frantic, rhythmic scratching sounds from the direction of The Side-Vent, cutting through the heavy silence of the dark stairs.
+compass-long 1: needs ["CastPlace Cave Mouth (never made)"] | The rhythmic carvings on the jetty seem to pulse in time with the melodic humming coming from Cave Mouth, audible only when the tide is at its lowest.
+compass-long 2: needs ["CastCreature Black-Gull (never made)"] | Black-Gull circles a narrow fissure in the rock at the base of the cliff, shrieking at something unseen below.
+compass-long 2 turn: needs ["CastPerson The Scavenger (made)"; "CastThing Silver Compass (never made)"] | A glint of polished silver catches the moonlight from within a deep, narrow crack in the earth near the edge of the Rotting Hollow.

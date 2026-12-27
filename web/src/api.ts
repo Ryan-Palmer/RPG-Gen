@@ -728,8 +728,8 @@ export interface WorldChoice {
  */
 export type Written = { World: WorldChoice; Style: string; Difficulty: Difficulty; Brief?: QuestBrief; People?: string[] };
 
-/** What a new story begins from: one of the tales, or a world written in the wizard. */
-export type Beginning = { Tale: string } | Written;
+/** What a new story begins from: one of the tales, a land that the server draws, or a world written in the wizard. */
+export type Beginning = { Tale: string } | { Surprise: true } | Written;
 
 export const getCreation = () => getJson<CreationView>("/api/creation");
 

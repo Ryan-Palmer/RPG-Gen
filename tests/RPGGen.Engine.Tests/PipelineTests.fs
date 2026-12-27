@@ -60,6 +60,28 @@ let playAll () : Threading.Tasks.Task<Page list * Shared.TurnEvent list> =
         return pages, List.ofSeq events
     }
 
+/// What the recording answers to the setting question (#373) of each page, asked of the world after that page.
+let settingAnswers (pages: Page list) =
+    task {
+        use http = Cassette.httpClient (Cassette.Replay cassette)
+        let engine = Shared.create http Llm.defaults
+
+        return!
+            TaskSeq.ofList pages
+            |> TaskSeq.mapAsync (fun page ->
+                let world = Evolve.ofPages (pages |> List.takeWhile (fun other -> other.Number <= page.Number))
+
+                let place = World.tryLocation world.PartyLocation world
+                let shot = (Illustrate.shotOf page world).Shot
+
+                SideQuestions.settingOdds
+                    engine
+                    QuestionPrompts.settingRule
+                    (QuestionPrompts.settingQuestion place shot)
+                    CancellationToken.None)
+            |> TaskSeq.toListAsync
+    }
+
 [<Tests>]
 let tests =
     testList
@@ -83,16 +105,18 @@ let tests =
                   "Cast is Some on every turn page: re-record compass after a cast prompt change"
           }
 
-          testTask "the picture's setting is answered on the recording (#373: the setting questions replay)" {
-              // A cassette miss reads as "no odds", which would leave Setting None silently. An unclear answer is None too,
-              // so not every page is held to it.
+          testTask
+              "the picture's setting is asked with a recorded answer on every page (#373: the setting questions replay)" {
+              // A cassette miss reads as "no odds", which would leave Setting None silently. An unsure model leaves it None too,
+              // so each page's own question is asked again: its answer must be on the recording, sure or not.
               let! (pages: Page list), _ = playAll ()
-              let answered = pages |> List.filter _.Setting.IsSome |> List.length
+              let! (answers: Map<string, float> option list list) = settingAnswers pages
 
-              Expect.isGreaterThan
-                  (2 * answered)
-                  pages.Length
-                  "most pages have a Setting: re-record compass after a change to the setting questions"
+              Expect.isTrue
+                  (answers |> List.forall (fun orders -> not orders.IsEmpty && orders |> List.forall _.IsSome))
+                  "re-record compass after a change to the setting questions"
+
+              Expect.exists pages _.Setting.IsSome "a sure answer is kept on its page"
           }
 
           testTask "the recorded story replays page for page" {

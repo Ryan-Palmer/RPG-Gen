@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "20261210-115111-passive-b",
+    "Scenario": "bell-passive",
+    "Seed": 1,
+    "Page": 14
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn throws up the dagger to parry Hooded Figure, while Ysolde strikes at Hooded Figure with the mace.",
+    "Fenn and Ysolde both attack Hooded Figure."
+  ],
+  "untilFightEnds": true
+}

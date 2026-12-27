@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261221-235419-105-combat-b",
+    "Scenario": "greyhollow-goblins",
+    "Seed": 3,
+    "Page": 0
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde drops the warhammer on the ground, while Pip strikes at Goblin Archer with the longbow.",
+    "Hilde strikes at Goblin Archer with the warhammer, and Pip attacks with the longbow.",
+    "Hilde throws the warhammer at Goblin Archer, and Pip strikes."
+  ],
+  "untilFightEnds": true
+}

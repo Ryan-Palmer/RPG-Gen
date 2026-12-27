@@ -792,26 +792,32 @@ let sequels root (id: string) : Page list =
     |> List.choose (fun header -> load root header.Id |> Result.toOption)
     |> List.choose (fun story -> List.tryHead story.Pages)
 
+/// The first page of a story as it was written; None when it does not read.
+let private openingPage root (id: string) =
+    readPageLines root id
+    |> Result.toOption
+    |> Option.bind (fst >> List.tryHead)
+    |> Option.bind (Json.deserialize<Page> >> Result.toOption)
+
+let private worldTitle (page: Page) =
+    page.Events
+    |> List.tryPick (fun event ->
+        match event with
+        | StoryBegan(bible, _) -> Some bible.Title
+        | _ -> None)
+
+/// The titles of the worlds that the saved stories are told in, the newest story first.
+let worldTitles root = list root |> List.choose (fun header -> openingPage root header.Id |> Option.bind worldTitle)
+
 /// The stories told in the world of this title (#482), for a new one there. The world's own title counts, not the story's,
 /// which a later book has its own of; a fork is the same story.
 let told root (title: string) : Sequel.Told =
-    let sameWorld (page: Page) =
-        page.Events
-        |> List.exists (fun event ->
-            match event with
-            | StoryBegan(bible, _) -> Slug.ofName bible.Title = Slug.ofName title
-            | _ -> false)
-
-    let opening (id: string) =
-        readPageLines root id
-        |> Result.toOption
-        |> Option.bind (fst >> List.tryHead)
-        |> Option.bind (Json.deserialize<Page> >> Result.toOption)
+    let sameWorld (page: Page) = worldTitle page |> Option.exists (fun other -> Slug.ofName other = Slug.ofName title)
 
     list root
     |> List.filter _.Parent.IsNone
     |> List.choose (fun header ->
-        opening header.Id
+        openingPage root header.Id
         |> Option.filter sameWorld
         |> Option.map (fun page -> page, (fun () -> load root header.Id |> Result.toOption |> Option.bind _.World.Arc)))
     |> Sequel.told

@@ -630,6 +630,32 @@ let strikeQuestion (input: string) (hero: string) (order: string list) =
           yield oneWord order ]
     )
 
+// ---------- The fist question (#543, docs/design/fist-for-weapon.md) ----------
+// Asked when the attack question answers UNARMED against a held weapon that the Interpreter wrote: do the player's words tell
+// of a blow with the hero's own body? Asked in both orders; verdict in Core (AttackChoice.leavesOpen).
+
+let fistRule =
+    "You help run a D&D 5e storybook game. You say what one hero strikes with, by what the player writes."
+
+let fistOrders = [ AttackChoice.fistWords; List.rev AttackChoice.fistWords ]
+
+let fistQuestion (input: string) (hero: string) (order: string list) =
+    let options =
+        Map
+            [ AttackChoice.Body,
+              $"the words tell of a part of {hero}'s own body that strikes, kicks, bites, shoves or holds, by its name or by the verb"
+              AttackChoice.Open,
+              $"the words do not say what {hero} strikes with, or they name a weapon, whatever the others do" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player writes: {input}"
+          yield $"If the player writes I or my, that is {hero}."
+          yield $"Does the player say that {hero} strikes with their own body?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 // ---------- The sale question (#274, docs/design/sale-direction.md section 7) ----------
 
 /// Asked only when an answer hands a member's own thing to someone outside the party and charges that member

@@ -248,6 +248,39 @@ let detailUser (about: string option) (world: World) (pages: Page list) (arc: Ar
           yield
               "- Cast: only new people, creatures, places and things the beats need that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub, Pronouns as before); an empty list if none." ]
 
+/// Where an event with no place happens (#469, docs/design/event-place.md, arm Q): a closed question.
+let whereRule =
+    "You read the plan of a story and say where one of its events happens. You answer with one word."
+
+let whereNone = "NONE"
+
+/// `places`: in the order asked, one answer word each. `start`: the start's name and what is there.
+let whereQuestion
+    (arc: Arc)
+    (start: string * string)
+    (cast: CastEntry list)
+    (places: CastEntry list)
+    (words: string list)
+    (event: string)
+    =
+    let name, there = start
+
+    String.concat
+        "\n"
+        [ yield $"THE STORY: {arc.Throughline}"
+          yield $"THE START, where the party stands: {name}. {there}"
+          yield "THE CAST:"
+          for entry in cast |> List.filter (fun entry -> entry.Key <> arc.Opening.Place) do
+              yield $"- {entry.Name}: {entry.Role}"
+          yield ""
+          yield $"THE EVENT: {event}"
+          yield ""
+          yield "Where does this event happen?"
+          for word, place in List.zip words places do
+              yield $"{word}: {place.Name}"
+          yield $"{whereNone}: at none of these places"
+          yield "" ]
+
 /// Call 3, routes: three for each of these beats, each sited on a cast name or anywhere.
 let routesUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (beats: Beat list) =
     String.concat
@@ -538,6 +571,8 @@ let private jobLines (world: World) (page: int) =
           yield
               "When the party agrees to one, let the page show it plainly. The game writes that quest down itself: no StartQuest for a job of this list." ]
 
+let private givenOn (page: int) (world: World) = world.Tellings |> List.tryHead |> Option.exists (snd >> (=) page)
+
 /// The arc's lines in the Resolver's note on a turn page (`world`: before the page, `page`: its number): the cast the story may bring in,
 /// the story's next turn when its cast is here, and the closing page. Never the throughline, the ending's later acts
 /// or an unearned beat; the closing line asks the page to answer the ending question.
@@ -553,9 +588,15 @@ let noteLines (world: World) (page: int) =
                   StoryArc.due world
                   |> List.map (fun entry ->
                       $"IF THE ACTION ALLOWS, THE STORY MAY BRING IN (use this exact name): {entry.Name}, {entry.Role}")
-              match StoryArc.nextTurn world with
+              // An event told at its place on this page (#469) is this page's turn of the story.
+              // A beat that waits at a place is given to a page there, once, and no other way (#469).
+              match
+                  StoryArc.nextTurn world
+                  |> Option.filter (fun beat -> not (givenOn page world) && not (StoryArc.waitsAtPlace world beat))
+              with
               | Some beat -> yield $"THE STORY'S NEXT TURN, if the party's action allows it here: {beat.What}"
               | None -> ()
+
               yield! jobLines world page ]
 
 let private pressureWords (pressure: StoryArc.Pressure) =
