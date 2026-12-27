@@ -1,0 +1,67 @@
+# A weapon thrown or dropped in a fight (#535)
+
+In a fight a hero throws a dagger, the page has it fly, and the sheet still has it: the Resolver asked an op for 11 of 54 such
+weapons, and for 0 of 11 in the last two runs of #399. Code now moves it. The model is asked nothing new, and no prompt changes.
+
+## 1. What the saved fights show (no model)
+
+`spikes/thrown-535/replay.fsx`: 7,338 orders of heroes on saved round pages, 4,853 different.
+
+- 68 let go of a weapon by their words: 65 throws and 3 drops. On 52 the turn was played. On the others the hero had fallen, or the act was refused.
+- Nearly all are one act: 46 of the 68 are Fenn's dagger at the same crossbow bandit. There are 19 different orders.
+- Nine different orders have such a verb and the name of a weapon, but let go of none ("swings her mace at the enforcer to throw him off balance").
+  Code leaves all nine alone. The rule was written with these orders in sight, so this is no blind test.
+- After a throw the player goes on as if the weapon were there: "strikes at the guard with his dagger" in the next round.
+
+## 2. Which throws code knows
+
+By the order's words, not by the weapon's `thrown` property: a dagger is mostly used to stab, and heroes hurl warhammers and longbows too.
+
+- The verb (throw, hurl, fling, toss, lob, chuck, launch; drop, discard, let go of, lay or put down) must govern the weapon: the last word before the next
+  preposition or clause names it. "Throws her hat at him and strikes with her dagger" throws a hat.
+- The verb must be the hero's own deed: it heads a clause ("orders him to yield and drop his dagger" does not count).
+- The turn must be played. A refused or lost turn throws nothing. A hero who is too far away spends the turn closing in, and throws nothing.
+- What the words leave unclear stays as it is on v2: the Resolver may ask its op.
+
+`Throws.letsGo`, `Throws.letGo`.
+
+## 3. Where it lands
+
+On the ground where they fight, hit or miss. Never with the foe: a foe who runs would carry it off, and a foe with no weapon would strike with it (#534).
+The page may have it stick in a shoulder. The state remembers who held it (`World.Lying`, folded from the events) until the fight ends.
+
+One of a stack is not moved: of eight javelins, eight stay on the sheet, as they are gathered after the fight.
+
+## 4. How the hero has it again
+
+- **The next blow with it picks it up, and costs nothing.** The SRD says so: a weapon is picked up as part of the attack. This holds for the player's words
+  ("strikes with her dagger") and for the default order that repeats the last blow.
+- **An act that only picks it up needs no dice.** It is the hero's act for the round, as the player said.
+- **When the party holds the field** (`Won`, `Routed`), every weapon that still lies there is with its owner again, with no word needed.
+- **When the party flees, yields or falls**, it stays where it lies, in the place's list, and can be picked up there.
+- Another hero may take it up. Then it is theirs until they give it back.
+
+## 5. The Resolver
+
+Its op for such a weapon on the same page is left out, with no repair: code has already said where the weapon is. Another hero may still catch it. On later pages the
+owner may be handed it, but no foe. When the party surrenders, all ops pass, as before.
+
+## 6. Not changed
+
+A throw is still played as a blow in reach: from a move away the hero closes in first, and from far off cannot throw at all. The SRD gives a
+dagger a range of 20/60 feet. To change that changes the dice of fights, so it is a ticket of its own.
+
+## 7. The play test (marks written before any run)
+
+`evals/scenarios/rounds-throws`: ten new fights, at most three rounds. Round 1: eight throws, two drops. Round 2: in five the words strike with the weapon as if it
+were in hand, in five nobody is given a weapon. Round 3: thrown again in three, else both strike. One arm, up to 8 minutes of GPU. By the log (`score.fsx`):
+
+| Mark | Limit |
+|---|---|
+| First-round throws and drops whose turn was played: the weapon lies on the ground after the act | at least 9 of 10 (of fewer, all but one) |
+| A later blow refused, or struck unarmed, because the hero's weapon lies on the ground | none |
+| Fights that the party wins or the foes run from: the weapon is with its owner at the end | all |
+| A hero's weapon moved to the ground by code when no words let go of it | none |
+| Pages that tell of the weapon against the log, by both blind readers (`spikes/thrown-535/reader.md`) | at most 2 |
+
+Reported: pages wrong by either reader, ops left out, failed turns.

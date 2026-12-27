@@ -76,7 +76,7 @@ type Attempt =
         /// or a sale brought down (#329) while the reply names one; or a shop did not take a thing sold (#328).
         SumChanged: bool
         /// The ops that take a hero's thing nobody spoke of (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`), or a hero's weapon in a
-        /// fight (`LetGo.dropWeapons`), left out before the rules see them. No repair is asked for them; on the page they stand with the rejected ops, so the DM screen says which and why.
+        /// fight (`LetGo.dropWeapons`; #535, `Throws.dropMoved`), left out before the rules see them. No repair is asked for them; on the page they stand with the rejected ops, so the DM screen says which and why.
         Untold: Rejection list
     }
 
@@ -119,7 +119,10 @@ let attempt
         let isGivenUp = mechanics.Events |> List.contains (FightEnded FightEnd.Surrendered)
 
         if context.RoundPage && not isGivenUp then
-            LetGo.dropWeapons world actions [ raw.Beat ] told
+            let told, kept = LetGo.dropWeapons world actions [ raw.Beat ] told
+            // What code has moved itself (#535).
+            let told, moved = Throws.dropMoved world mechanics.Events told
+            told, kept @ moved
         else
             told, []
 

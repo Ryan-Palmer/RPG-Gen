@@ -990,6 +990,9 @@ type World =
         Mercy: bool
         /// What each foe of the fight wants (#399). Empty outside a fight.
         FoeAims: Map<CharacterId, FoeAim>
+        /// The heroes' weapons that lie on the ground since somebody let go of them in this fight (#535), each with who held
+        /// it. Folded from `ItemTransferred`; empty outside a fight.
+        Lying: Map<ItemId, CharacterId>
         /// The DCs set so far (#135): at most one for an obstacle and a kind of check.
         Dcs: SetDc list
         /// The story arc (#211). None: no arc yet, and every log written before it.
