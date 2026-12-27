@@ -39,7 +39,6 @@ let strip (row: Row) =
         | TendWound _ -> false
         | CreateItem item when named -> not (toMember item.Destination || item.Destination = Destination "here")
         | TransferItem(item, toward) when named -> not (toMember toward) || row.Holders.TryFind(Id.item item) = Some "party" || isMember (Id.item item)
-        | PayPromise(_, _, 0, _) when named -> false
         | Heal(who, _, _) -> not (List.contains who tended)
         | UpdateDescription(Character who, _) -> not (isMember (Id.character who))
         | _ -> true)
