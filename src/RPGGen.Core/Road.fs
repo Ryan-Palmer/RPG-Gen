@@ -934,7 +934,7 @@ let travel
     (world: World)
     (journey: Journey)
     : Event list =
-    let known = known pages world
+    let known = knownTo journey.Goal pages world
 
     let stop (hit: Hit) =
         let from, next = hit.Road

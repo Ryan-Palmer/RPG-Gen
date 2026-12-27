@@ -411,6 +411,28 @@ let tests =
                       Expect.isFalse (page.Shot.Value.Shot.Contains "Bram") page.Shot.Value.Shot
           }
 
+          test "a stop on the long road to a place that no page has named is called by both its ends (#536)" {
+              let pages =
+                  pagesWith []
+                  |> List.map (fun page ->
+                      { page with
+                          Events = setupEvents
+                          Arced = Some(made @ [ road 8 ]) })
+
+              let stops =
+                  [ 1UL .. 100UL ]
+                  |> List.choose (fun seed ->
+                      let page, _ = draftWith seed pages
+
+                      stopIn page
+                      |> Option.map (fun stop -> (Evolve.ofPages (pages @ [ page ])).Locations[stop.Place].Name))
+
+              Expect.isNonEmpty stops "some are stopped"
+
+              for name in stops do
+                  Expect.stringContains name "Far Ford" "the button named it"
+          }
+
           test "one that is stopped has one author; the next turn is shown what the page tells, and who is there" {
               let opened = pagesWith [ road 8 ]
               let before = Evolve.ofPages opened

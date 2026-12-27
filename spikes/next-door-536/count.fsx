@@ -20,7 +20,7 @@ type Place =
       From: int
       Until: int option // the page that named it
       Entered: bool
-      Tells: string list } // the arc's people and things not known yet that the name may tell
+      Tells: string list } // whether the map as built hides it still, for what its name tells
 
 /// The places the map hides after these pages though an open way of a place they have been to leads there.
 let nextDoor (pages: Page list) (world: World) =
@@ -92,28 +92,10 @@ let found =
                   Until = if List.last on = story.Pages.Length - 1 then None else Some(List.last on + 1)
                   Entered = story.Pages |> Seq.collect _.Events |> Evolve.visited |> Set.contains id
                   Tells =
-                    (let count = List.head on + 1
-                     let pages = List.truncate count story.Pages
-                     let world = Evolve.ofPages pages
-                     let seen = seen pages "" world
+                    [ let pages = List.truncate (List.head on + 1) story.Pages
 
-                     seen.ArcMade
-                     |> Seq.choose (fun entity ->
-                         match entity with
-                         | EntityRef.Character who when not (showsCharacter seen who) ->
-                             world.Characters.TryFind who |> Option.map _.Name
-                         | EntityRef.Item item when not (showsItem seen item) ->
-                             world.Items.TryFind item |> Option.map _.Name
-                         | _ -> None
-                         |> Option.map (fun name -> entity, name))
-                     // The arc's cast that is not made yet, by an id that nothing has.
-                     |> Seq.append
-                         [ for entry in world.Arc |> Option.map _.Cast |> Option.defaultValue [] do
-                               if entry.Bound.IsNone && not entry.Kind.IsCastPlace then
-                                   EntityRef.Item(ItemId "none"), entry.Name ]
-                     |> Seq.filter (fun hidden -> mayTell hidden final.Locations[id].Name)
-                     |> Seq.map snd
-                     |> List.ofSeq) } ] ]
+                      if (seenOnMap pages (Evolve.ofPages pages)).Unknown.Contains id then
+                          "hidden still" ] } ] ]
 
 let places = found |> List.collect (fun (_, _, _, places) -> places)
 let pages = found |> List.sumBy (fun (_, story, _, _) -> story.Pages.Length)
@@ -127,7 +109,7 @@ printfn
     places.Length
 
 printfn
-    "a name that may tell a person or thing not known yet: %d"
+    "still hidden, for a name that may tell of somebody or something: %d"
     (places |> List.filter (_.Tells.IsEmpty >> not) |> List.length)
 
 printfn

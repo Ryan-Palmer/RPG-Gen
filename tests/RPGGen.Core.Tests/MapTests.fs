@@ -249,20 +249,20 @@ let tests =
                         ((seen (sited []) "" (Evolve.ofPages (sited []))).Unknown.Contains(LocationId "shed"))
                         "every prompt still leaves it out"
 
-                    // The arc's people and things that nobody has met, made in the world or not yet.
-                    for name, kind in [ "Tar", CastPerson; "Tar Shed", CastThing ] do
-                        let secret =
-                            { Key = CastKey "k1"
-                              Kind = kind
-                              Name = name
-                              Role = ""
-                              Wants = None
-                              Bound = None
-                              Safe = false
-                              Hub = None
-                              Pronouns = None }
+                    // People and things that nobody has met: of the arc's cast or a side quest's, or in the world already.
+                    let secret name kind =
+                        { Key = CastKey "k1"
+                          Kind = kind
+                          Name = name
+                          Role = ""
+                          Wants = None
+                          Bound = None
+                          Safe = false
+                          Hub = None
+                          Pronouns = None }
 
-                        let arc =
+                    let arc cast =
+                        ArcDrafted
                             { Throughline = ""
                               Ending = ""
                               Opening =
@@ -271,13 +271,45 @@ let tests =
                                   Present = [] }
                               Acts = []
                               Beats = []
-                              Cast = [ secret ]
+                              Cast = cast
                               Closed = None }
 
-                        Expect.isFalse
-                            ((chartOf (sited [ ArcDrafted arc ])).Places
-                             |> List.exists (fun place -> place.Id = LocationId "shed"))
-                            $"a name that tells of {name} stays hidden"
+                    let side cast =
+                        SideQuestDrafted
+                            { Key = SideKey "s1"
+                              Hook = HookKey "h1"
+                              Quest = QuestId "q1"
+                              Shape = SideShape.Hunt
+                              Stakes = { Who = CastKey "k1"; Loses = "" }
+                              HandIn = None
+                              Cast = cast
+                              Beats = []
+                              Drafted = 1
+                              Stage = SideRunning }
+
+                    // As the arc makes one: nobody has read of it.
+                    let sealed' = CastMade.made 1UL (Evolve.ofPages pages) [ secret "Tar Shed" CastThing ]
+
+                    let shows pages = (chartOf pages).Places |> List.exists (fun place -> place.Id = LocationId "shed")
+
+                    for events, name in
+                        [ [ arc [ secret "Tar" CastPerson ] ], "one of the arc's"
+                          [ arc [ secret "Tar Shed" CastThing ] ], "a thing of the arc's"
+                          [ side [ secret "Tar" CastPerson ] ], "one of a side quest's"
+                          sealed', "a thing in the world" ] do
+                        Expect.isFalse (shows (sited events)) $"a name that tells of {name} stays hidden"
+
+                    // Drawn once, it stays, whoever is thought of later.
+                    let next = page 2 "They rest." []
+                    let kept = Chart.drawn (sited [] @ [ next ]) |> Option.toList
+
+                    let later =
+                        page 3 "They rest on." []
+                        |> fun page ->
+                            { page with
+                                Arced = Some [ arc [ secret "Tar" CastPerson ] ] }
+
+                    Expect.isTrue (shows (sited [] @ [ { next with Events = kept }; later ])) "no place goes back under"
                 }
 
                 test "a place not visited tells its name only" {

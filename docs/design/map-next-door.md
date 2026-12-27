@@ -21,7 +21,7 @@ Counted with `spikes/next-door-536/count.fsx` on the runs since 24 December that
 The 17 are eight taverns, a part of a market, four times the town of Saltmarsh, a vent, a pit, a scrap heap and a passage. Two were entered, and 15 were never named to the end of the story.
 
 **What would spoil something:** the name is all that is new, so only a name can. Of the 1,173:
-- 7 are "The Sentinel's Hallway", where the plan holds a Silent Sentinel that nobody has met. 2 more only share the word Saltmarsh with a gang of the plan's.
+- 7 are "The Sentinel's Hallway", where the plan holds a Silent Sentinel that nobody has met. 25 more are held back by the same rule, such as Saltmarsh and The Fish Market: most only share a word with somebody or something not met.
 - About 25 say what kind of place it is ("The Scavenger's Cache", "The Bone Pit"). An open way leads there, so the heroes can see that much.
 - What the place is for (its role, its event) is not in its name. It was never sent, and is not now.
 
@@ -29,7 +29,8 @@ The 17 are eight taverns, a part of a market, four times the town of Saltmarsh, 
 
 - **A place one open way from where the party stands or has been is on the map with its name**, in thin ink, as every other place in sight.
 - **Not a plain word such as "a cave".** Nearly every other place in sight has its name, so one without a name would point at the plan's own places. Also, nothing in play says yet what kind a place is (`KindJudged`), and its id is made from its name.
-- **A name that may tell of a person or a thing of the plan's that the party has not met stays under the cloud**, as before, until a page names it: 9 of 1,173, none of the 17. This is less than was asked for, for the same reason: a mark with no name would point at it.
+- **A name that may tell of a person or a thing of the plan's that the party has not met stays under the cloud**, as before, until a page names it: 32 of 1,173, none of the 17. The rule reads the plan's people and things, a side quest's, and what a sequel carries over. This is less than was asked for, for the same reason: a mark with no name would point at it.
+- **What the map has drawn once stays on it**, whoever is thought of later: a place that vanished would tell more.
 - Hidden as before: a hidden way and what lies behind it, whatever lies past the place next door, its description, its other ways, who is there.
 - Nothing is marked. A place of the plan's looks like any other in sight.
 
