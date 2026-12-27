@@ -118,3 +118,11 @@ On the six other cases the new pages tell it 5 times, the old ones 3 times. Two 
 The wide rule (commit `4dcfe169b`; `play-left.fsx` needs that build) is out. The first part stays: it changes 2 of 77 saved pages, and its play showed no harm (sections 4 and 6). It is not shown to do good either: on its six plays 2 or 3 pages still tell that he is gone, and both old pages did.
 
 **An idea, not built:** when nobody in the party has anything else to do, no page at all. Code answers, as it does for an unclear line in a fight (#297): "Corvin Slate was left behind at Cliff Foot. Go back to him, or do something else?" No model writes, so nothing can be made up. To count first: how many of the 44 acts were the whole turn, and what the reader is told when the page before had the foe beside them.
+
+**Counted since, and it speaks against the idea.** On 21 of the 38 pages nothing but refused acts was done (`left-behind.fsx`):
+
+- 11 are set lines of test stories, such as "We each strike at the nearest foe", played on after a flight. No player chose them there.
+- 8 are the player-bot's. The bot answers a page that has the foe beside the party while the log has it elsewhere. "He was left behind" would deny what the player has just read. That is the fault of #541 (`next-door.md`), and a refusal is the wrong place to mend it.
+- 2 are the hunt's one line.
+
+So "44 acts on 38 pages" overstated the fault: it counted all these alike. Advice: stop here.

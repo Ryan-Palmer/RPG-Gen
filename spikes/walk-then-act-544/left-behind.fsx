@@ -30,10 +30,13 @@ let rows =
                                   && not (List.contains person.Id world.Party)
                                   ->
                                   let knows = met.TryFind person.Id = Some person.Location && person.Life <> Dead
-                                  knows, $"{Path.GetFileName dir}/{story.Scenario}/{story.Seed} p{page.Number}", page.Input, person.Name, world.Locations[person.Location].Name, page.Beat
+                                  knows, $"{Path.GetFileName dir}/{story.Scenario}/{story.Seed} p{page.Number}", page.Input, person.Name, world.Locations[person.Location].Name, page.Beat, (page.Rolls |> List.forall _.IsRefused)
                               | _ -> ()
                       | _ -> () ]
 
-let known = rows |> List.filter (fun (knows, _, _, _, _, _) -> knows)
-printfn $"{rows.Length} refused acts at somebody elsewhere; {known.Length} at somebody who stands where the party left them, {(known |> List.distinctBy (fun (_, _, input, _, _, _) -> input)).Length} lines"
-File.WriteAllLines(fsi.CommandLineArgs[1], known |> List.map (fun (_, at, input, who, place, beat) -> $"{at} | {input} | {who} at {place}\n    {beat}\n"))
+let known = rows |> List.filter (fun (knows, _, _, _, _, _, _) -> knows)
+printfn $"{rows.Length} refused acts at somebody elsewhere; {known.Length} at somebody who stands where the party left them, {(known |> List.distinctBy (fun (_, _, input, _, _, _, _) -> input)).Length} lines"
+File.WriteAllLines(fsi.CommandLineArgs[1], known |> List.map (fun (_, at, input, who, place, beat, _) -> $"{at} | {input} | {who} at {place}\n    {beat}\n"))
+let whole = known |> List.filter (fun (_, _, _, _, _, _, all) -> all) |> List.distinctBy (fun (_, at, _, _, _, _, _) -> at)
+printfn $"on {whole.Length} pages nothing but refused acts was done:"
+for _, at, input, who, _, _, _ in whole do printfn $"  {at} | {who} | {input}"
