@@ -92,7 +92,7 @@ The Brute (two builds, one scene) is the same. So of the 4, 3 are the budget's; 
 
 | Mark | Needed | Found | |
 |---|---|---|---|
-| 1. Blows refused as "not hostile" at such a creature are rolled | all | 25 of 25 (12 different pages, 7 different lines) | met |
+| 1. Blows refused as "not hostile" at such a creature are rolled | all | 25 of 25: the 12 different pages of the mark and 13 copies of them; 7 different lines | met |
 | 2. Meant for somebody else, by two blind readers | 0 | **first build: 1 of 9 lines.** After the change that line is not touched: 0 of 7 | **missed, then mended** |
 | 3. Nothing else changes, on every saved page since 1 December (`struck.fsx`) | 0 | 0 blows that were not refused so | met |
 
@@ -101,4 +101,4 @@ The Brute (two builds, one scene) is the same. So of the 4, 3 are the budget's; 
 
 **Requests to the model:** the Interpreter's and the attack question's are untouched, since the rule comes after them. On a page where it fires, the later ones tell of the fight. The two recorded stories replay as they were: no new recording.
 **Not covered:** a spell or a feature at such a creature; one that was renamed in the repair; stories saved without the first answer.
-**Limit:** if the hostile question (calm pages) and the budget both worked on one creature, the rule reads it as the budget's. None of the 42 saved ones with that counter is such a case.
+**Limit:** if the hostile question (calm pages) and the budget both worked on one creature, the rule reads it as the budget's. Of the 86 different pages that made such a creature, 29 have the hostile question's counter, and it is 0 on all 29; the other pages are too old to tell.
