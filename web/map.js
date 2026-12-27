@@ -274,7 +274,7 @@ function pageLinks(pages, here, actions) {
 }
 const listed = (names) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`);
 /** What the slip of a place tells. `look` turns to another place: the end of a way is a link, on whichever sheet it is. */
-function about(place, view, actions, look, tell) {
+function about(place, view, actions, look) {
     const from = view.Map.Places.filter((other) => other.Ways.some((way) => way.To === place.Id));
     // Why there is no button: the way is not known, or it leaves from somewhere else.
     const barred = place.State === "heard"
@@ -282,27 +282,19 @@ function about(place, view, actions, look, tell) {
         : place.State === "sight" && !from.some((other) => other.Here)
             ? `The way there leaves from ${listed(from.map((other) => other.Name))}.`
             : "We cannot set out for it now.";
-    const setOut = () => actions.travel(place.Id, place.Name, place.State === "visited");
-    const go = button({ class: "map-go", "data-go": place.Id, text: place.State === "visited" ? "Go back there" : "Go there" }, () => place.Leaf ? tell(place, setOut) : setOut());
+    const go = button({ class: "map-go", "data-go": place.Id, text: place.State === "visited" ? "Go back there" : "Go there" }, () => actions.travel(place.Id, place.Name, place.State === "visited"));
     return [
         el("h3", { class: "map-slip-name", text: place.Name }),
         el("p", { class: "map-when" }, ...(place.State === "visited"
             ? [place.Here ? "We are here \u00b7 " : "We were here ", ...pageLinks(place.Pages, place.Here, actions)]
             : [place.State === "sight" ? "We have not been there" : "We have only heard of it"])),
-        place.FarOff ? el("p", { class: "map-far", text: `${place.FarOff[0].toUpperCase()}${place.FarOff.slice(1)} from here` }) : null,
+        place.FarOff ? el("p", { class: "map-far", text: `${place.FarOff[0].toUpperCase()}${place.FarOff.slice(1)}${place.MayBeStopped ? ". Anything may happen." : " from here"}` }) : null,
         place.Description ? el("p", { class: "map-what", text: place.Description }) : null,
         place.Ways.length
             ? el("ul", { class: "map-ways", "aria-label": "Ways out" }, ...place.Ways.map((way) => el("li", {}, el("i", { text: way.Label }), " \u2192 ", button({ class: "map-page", text: way.ToName }, () => look(way.To)))))
             : null,
         place.Here || view.Ended ? null : place.SetOut ? go : el("p", { class: "map-barred", text: barred }),
     ];
-}
-/** Before the party first leaves a region (#365): what they know they leave open there. `shut` puts the leaf away. */
-function leafOf(leaf, setOut, shut) {
-    const list = (heading, lines) => (lines.length ? el("div", {}, el("h4", { text: heading }), el("ul", {}, ...lines.map((text) => el("li", { text })))) : null);
-    const days = ["", "a day", "two days", "three days", "four days", "five days", "six days", "a week"][leaf.Days ?? 0] ?? `${leaf.Days} days`;
-    const road = days ? `The road to ${within(leaf.Toward)} takes ${days}.` : `This is the road to ${within(leaf.Toward)}.`;
-    return el("div", { class: "map-veil" }, el("section", { class: "map-leaf", role: "dialog", tabindex: "-1", "aria-modal": "true", "aria-labelledby": "map-leaf-title" }, el("h3", { id: "map-leaf-title", text: `Before you leave ${within(leaf.Leaving)}` }), el("p", { text: `${road} It stays open: you may come back the same way, and what waits here goes on waiting.` }), el("div", { class: "map-left" }, list("Still open here", leaf.Open), list("Seen, and not yet visited", leaf.Unseen)), el("p", { text: "There may be more here that you have not heard of." }), el("p", { class: "map-leaf-choice" }, button({ class: "map-go", text: "Set out" }, setOut), button({ class: "map-stay", text: "Not yet" }, shut))));
 }
 // ---------- The panel ----------
 /** The map as the Places ribbon opens it: a sheet, a slip for the place that is clicked, and the way to the other sheets. */
@@ -337,16 +329,6 @@ export function mapPanel(view, actions) {
         slip.hidden = true;
     };
     const region = () => view.Map.Regions.find((one) => one.Sheet === number)?.Name;
-    const leaf = () => root.querySelector(".map-veil");
-    const shutLeaf = () => {
-        leaf()?.remove();
-        slip.querySelector(".map-go")?.focus();
-    };
-    const tell = (place, setOut) => {
-        root.append(leafOf(place.Leaf, setOut, shutLeaf));
-        root.querySelector(".map-stay").focus();
-    };
-    const told = before?.querySelector(".map-veil");
     const turnTo = (to) => {
         if (to === number)
             return;
@@ -366,7 +348,7 @@ export function mapPanel(view, actions) {
         turnTo(place.At.Sheet);
         spotAt(root.dataset.open)?.classList.remove("open");
         const close = button({ class: "map-shut", "aria-label": "Put the slip away", text: "\u00d7" }, shut);
-        slip.replaceChildren(close, ...about(place, view, actions, (toward) => { show(toward); spotAt(toward)?.focus(); }, tell).filter((part) => part instanceof HTMLElement));
+        slip.replaceChildren(close, ...about(place, view, actions, (toward) => { show(toward); spotAt(toward)?.focus(); }).filter((part) => part instanceof HTMLElement));
         slip.setAttribute("aria-label", place.Name);
         slip.hidden = false;
         root.dataset.open = id;
@@ -408,24 +390,15 @@ export function mapPanel(view, actions) {
         show(id);
         // The button is told with what the slip says of the place, once.
         const first = slip.querySelector(".map-go") ?? slip.querySelector(".map-shut");
-        const words = slip.querySelectorAll(".map-when, .map-what, .map-barred");
+        const words = slip.querySelectorAll(".map-when, .map-far, .map-what, .map-barred");
         words.forEach((part, index) => (part.id = `map-slip-${index}`));
         first?.setAttribute("aria-describedby", Array.from(words, (part) => part.id).join(" "));
         first?.focus();
     });
     const elsewhere = places.filter((place) => !place.At); // a name too long for any sheet
     const root = el("div", { class: "map" }, el("h2", { class: "panel-title visually-hidden", text: "The map" }), pane, back, on, which, slip, elsewhere.length ? el("p", { class: "map-elsewhere", text: `Not on the map: ${elsewhere.map((place) => place.Name).join(", ")}` }) : null);
-    // Escape puts the leaf away first, then the slip, then the map.
+    // Escape puts the slip away first, then the map.
     root.addEventListener("keydown", (event) => {
-        const choices = leaf()?.querySelectorAll("button");
-        if (choices && event.key === "Tab") {
-            event.preventDefault();
-            choices[document.activeElement === choices[0] ? 1 : 0].focus();
-        }
-        if (choices && event.key === "Escape") {
-            event.stopPropagation();
-            return shutLeaf();
-        }
         if (event.key !== "Escape" || slip.hidden || small.matches)
             return;
         event.stopPropagation();
@@ -443,9 +416,6 @@ export function mapPanel(view, actions) {
                 show(open);
             pane.scrollTo({ left, top });
             spotAt(focused)?.focus();
-            // The leaf too, but only where there still is one: else the button would take a turn.
-            if (told && placed.find((place) => place.Id === open)?.Leaf)
-                slip.querySelector(".map-go")?.click();
             return;
         }
         // On a narrow screen the sheet slides under the thumb: it opens where the party is, with their place's slip.

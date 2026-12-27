@@ -687,8 +687,6 @@ let spoilers =
                     Owner = None
                     Steps = front.Steps
                     Filled = 1
-                    Every = 4
-                    Waited = 0
                     Stopped = false }
 
               let world =

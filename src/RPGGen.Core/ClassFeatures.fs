@@ -101,15 +101,7 @@ let sneakAttackDice (attacker: Character) (critical: bool) =
 // ---------- features the model is offered (#27 wiring; docs/design/class-features.md section 2) ----------
 
 let private cues =
-    Features.usable
-    |> List.map (fun entry ->
-        entry.Key,
-        System.Text.RegularExpressions.Regex(
-            $@"\b(?:{entry.Cue})\b",
-            System.Text.RegularExpressions.RegexOptions.IgnoreCase
-            ||| System.Text.RegularExpressions.RegexOptions.CultureInvariant
-        ))
-    |> Map.ofList
+    Features.usable |> List.map (fun entry -> entry.Key, Cues.wholeWords [ entry.Cue ]) |> Map.ofList
 
 /// Whose features the Interpreter is offered this turn, and which: the feature kind and its note are there only when
 /// the player's words name a feature, so every other turn keeps the schema and prompt it had before (#119 measured

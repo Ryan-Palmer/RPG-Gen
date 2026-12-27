@@ -28,6 +28,10 @@ let private tables =
       "rumours", rumours |> List.map (fun row -> $"{row.Text} {row.Really}"), [ "{other}"; "{thing}"; "{place}" ]
       "things", things |> List.map (fun row -> $"{row.Nature}. {row.Past}"), [] ]
 
+/// The people of the side jobs.
+let private ofJobs =
+    Troubles.troubles |> List.collect (fun row -> [ row.Asker; row.First.Who; row.Second.Who ])
+
 let private settings =
     [ Setting.City
       Setting.Coast
@@ -140,6 +144,43 @@ let tests =
                   Expect.isTrue (row.Trades.Length >= 2 && row.Trades.Length <= 3) row.Name
                   Expect.isTrue (isSentence row.See && isSentence row.Ask) row.Name
                   Expect.isLessThanOrEqual (words row.Name) 4 row.Name
+          }
+
+          test "people: as many she as he, and one in nine they, as Pronouns.deal has it" {
+              let hand = Pronouns.deal (Rng.seeded 1UL)
+
+              // A threat's people are never drawn: code makes its foes.
+              let onTheRoad = met |> List.filter (_.Kind.IsThreat >> not) |> List.collect _.People
+
+              for name, people in [ "jobs", ofJobs; "road", onTheRoad ] do
+                  let share pronouns all =
+                      float (all |> List.filter ((=) pronouns) |> List.length) / float (List.length all)
+
+                  for pronouns in List.distinct hand do
+                      Expect.floatClose
+                          { absolute = 0.03; relative = 0.0 }
+                          (people |> List.map _.Pronouns |> share pronouns)
+                          (share pronouns hand)
+                          $"{name}: {pronouns}"
+          }
+
+          test
+              "people: the first word of a look that says she or he agrees with the pronouns, and nobody who is they has one" {
+              // Not "his wife" or "her old father", who are kin of another in the row, nor "speaking to her".
+              let word =
+                  Regex(
+                      @"\b(?:(?<she>she|(?<!to )her(?! (old )?father)|\w*woman|girl|widow|bride|\w*wife|\w*maid|laundress|seamstress|actress)|(?<he>he|his(?! (wife|cousin))|him|\w*man(?!')|boy|widower|groom))\b",
+                      RegexOptions.IgnoreCase
+                  )
+
+              for person in ofJobs @ (met |> List.collect _.People) do
+                  let found = word.Match person.Look
+
+                  match person.Pronouns with
+                  | Pronouns.She -> Expect.isFalse found.Groups["he"].Success person.Look
+                  | Pronouns.He -> Expect.isFalse found.Groups["she"].Success person.Look
+                  | Pronouns.They
+                  | Pronouns.It -> Expect.isFalse found.Success person.Look
           }
 
           test "the road: ids once each, and each kind keeps its rules" {

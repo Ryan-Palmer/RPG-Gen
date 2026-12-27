@@ -14,6 +14,16 @@ let private wordToken = Regex(@"[a-z']*[a-z][a-z']*", RegexOptions.CultureInvari
 /// The lower-cased words of a text: letters and apostrophes, either kind ("mira's", "don't"). A quote mark alone is no word.
 let words (text: string) = wordToken.Matches(straighten (text.ToLowerInvariant())) |> Seq.map _.Value |> Seq.toArray
 
+/// "SleightOfHand" -> "Sleight of Hand": a case's name as words.
+let spaced (caseName: string) =
+    let words =
+        caseName
+        |> Seq.mapi (fun index letter ->
+            if index > 0 && System.Char.IsUpper letter then $" {letter}" else string letter)
+        |> String.concat ""
+
+    words.Replace(" Of ", " of ") // "of" stays lower case; other words keep their capital
+
 /// Number words a distance or a price may be written in.
 let private numberWords =
     Map

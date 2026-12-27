@@ -420,6 +420,18 @@ type RegionRow =
         Ties: RegionTies option
     }
 
+/// Two of our regions that lie beside each other (#365). The road between them goes both ways.
+type NeighbourRow =
+    {
+        /// The `Id` of one region, and of the other.
+        One: string
+        Other: string
+        /// How long the road is, on foot.
+        Days: int
+        /// Why they lie there, by the ways that the rows tell of.
+        Why: string
+    }
+
 /// How a book can begin (#514): a short scene in one place, with a way out that leads into a region.
 type OpeningRow =
     {

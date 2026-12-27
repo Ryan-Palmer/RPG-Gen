@@ -192,3 +192,77 @@ the way out for an honest player is then a way out for every page. Whether someb
 
 **What stays on the branch**: `Pronouns.deal` (for #327, if its roll is built; nothing else calls it), a new name clearing the old pronouns (`Evolve.ReplaceCast`), both people sets
 (both seen now, for tuning only), the pronoun labels of `resolver-labelled`, and the counts. The field, its list and its scorer (`score.fsx`) are at 7c1ef5fd.
+
+## 10. Counted again (27 Dec): who is made, by where they come from
+
+`scripts/people-origins.fsx 20261224` over the pages of 2,240 saved stories since 24 December, nearly all of them eval stories. Each person counts once, by name and words, and not if an older
+log has them. 202 with no pronouns are left out: they are from the evals' own situations and samples (their names were traced), and none is
+made by the app. "They" is split roughly, by words, into single people and bands.
+
+| Where they come from | Who chooses | she | he | they | bands | it |
+|---|---|---|---|---|---|---|
+| Heroes | written by hand | 11 | 11 | 7 | 3 | 0 |
+| The opening's other people | written by hand, or the first page's setup | 20 | 17 | 6 | 1 | 0 |
+| **The plan's cast**, people | the arc writer | **87** | **851** | 87 | 460 | 2 |
+| of them, made in the world | the arc writer | 30 | 328 | 14 | 124 | 0 |
+| The plan's creatures | the arc writer | 14 | 37 | 81 | 114 | 639 |
+| Side jobs | code, from `Troubles` (#364) | 180 | 204 | **0** | 0 | 0 |
+| The road | code, from `OnTheRoad` | 4 | 2 | 0 | 0 | 1 |
+| **The page's own answer** | the Resolver | **3** | **89** | 47 | 15 | 83 |
+
+- **The model still makes men.** Of those it calls she or he, 91% of the plan's and 97% of the page's are he. The plan is by far the larger source.
+- **Code is fair between she and he already, and made nobody they.** The people of a job count once for each deal, with new names each time, so the 384 come from at most 174 people in 58 rows.
+- The page's 47 "they" are mostly nameless foes: a lookout, an enforcer, a hooded figure.
+- **The road and page rows are not how often people are made.** A person of the road counts once by look, and one of a page once by name and words ("Guard, guard"), and not if seen before 24 December.
+- On 27 December alone the picture is the same: the plan 16 she and 121 he, the page 1 and 17.
+
+## 11. What changed (27 Dec): they in the tables
+
+One person in nine is they, as `Pronouns.deal` has it; that share is Ryan's to change.
+
+| Table | she | he | they |
+|---|---|---|---|
+| Side jobs, before | 86 | 88 | 0 |
+| Side jobs, now | 76 | 79 | 19 |
+| The road, those that can be met, before | 68 | 71 | 1 |
+| The road, now | 61 | 64 | 15 |
+
+- **33 people in 33 rows, read by hand.** No look changed. Where the row's words said she or he of that person, they now say neither ("asked everybody who passed", not "she asked"). In 21 of the 33 only the field changed.
+- **Nobody already in a story changes.** A job's words and people are stored when it is dealt. A stop on the road stores its people; its row's words are read on the page of the stop only, and the look, by
+  which a later page knows somebody of the road, is as it was.
+- Two tests (`TablesTests`): the shares, and that a look agrees with its pronouns.
+- Names need nothing: those of the jobs are made for no sex, and people of the road have none.
+- Not touched: threats on the road, whose people are never drawn.
+- **Limits.** How pages tell of a job's or road's person who is they has not been seen: there were none, and a run needs the GPU. The nearest is the heroes who are they: 76 sentences name one
+  of four of them and hold a she or he, and in none is it the hero (`spikes/pronouns-323/kept.fsx`).
+- One rule may read them wrong: when somebody dies, `Deaths.isPlain` takes "they were dead" near the name as said of them, though it may be several people. Then code's own sentence of the death is left out. It is
+  so today for heroes who are they. Not measured.
+- Of those who ask for a job only 2 of 58 are they, since nearly every row's story says his or her of the asker. The journey and job sets of the evals are built from these rows, so a new run
+  of them has a few other people than an old one.
+
+## 12. An idea for the people a page makes (nothing built)
+
+**A spare person, ready-made.** Code deals one person for the page (a name from `PeopleNames`, pronouns from `Pronouns.deal`, a trade) and the Resolver's request names them: "Somebody new whom nobody has described is
+Ruvaro, she, a rope maker." `world-first.md` section 7 has it already, as a note with two or three.
+
+**Why it may work where two versions failed.** Those asked the model to follow a pronoun with nobody attached to it. A person who is handed over whole is kept: 46 of 48 plans in #327. The pages of the side jobs say the same
+(`she` or `he` in a sentence that names one person): 530 sentences agree with what code gave, and 52 do not (`spikes/pronouns-323/kept.fsx`). Most of the 52 are about somebody else in the sentence; read by one reader, not blind, about
+8 of some 150 people were really called the wrong thing.
+
+**Why it may fail.** The beat may say "a weathered man" all the same. The model may bring the spare person in because they are there. And a nameless foe ("a lookout") wants no name, so most of the 47 "they" stay.
+
+**Marks, to be fixed with numbers of answers before any run**, on a new unseen set (both people sets have been read), head beside it:
+
+| | Mark |
+|---|---|
+| 1 | What the player or an earlier page said of somebody is kept: no miss (failed by the second version) |
+| 2 | Of undescribed people made, at least 80% have the spare person's pronouns, in the beat and in the record |
+| 3 | Of single people made, he at most 60% and she at least 30% |
+| 4 | No more people than head on lines that need nobody (15% at most; failed by the first version), and no fewer on lines that do (failed by the second) |
+| 5 | The Resolver set is no worse than head beside it |
+| 6 | In stories, nobody is brought in only because the request named them: read blind |
+
+**Stop rule:** one version, one run. If mark 1, 2 or 4 fails, the page's half of #323 is closed for good.
+
+It changes the Resolver's request, so `compass` and `skirmish` are recorded again. **The plan's cast would gain more** (851 he against 89) from the same thing: people handed to the arc writer with a name and
+pronouns. That worked in #327, whose plans failed for other reasons.

@@ -394,14 +394,16 @@ let answer (world: World) (speaker: CharacterId option) (question: string) : str
             | [] -> party
             | some -> some
 
-        // Nobody asked about (a first-person question with no speaker): no answer, so the question goes to the DM
+        // Nobody to answer for (a first-person question with no speaker): no answer, so the question goes to the DM
         // rather than an empty answer (#146).
-        let eachOf (asked: Character list) (line: Character -> string) =
-            match asked |> List.map line with
-            | [] -> None
-            | lines -> Some(String.concat " " lines)
+        let say (lines: string list) = if lines.IsEmpty then None else Some(String.concat " " lines)
+        let each (line: Character -> string) = speakers |> List.map line |> say
 
-        let each = eachOf speakers
+        // Asked of the whole party, only the casters answer (unless nobody casts).
+        let eachCaster (casts: Character -> bool) (line: Character -> string) =
+            match List.filter casts speakers with
+            | _ :: _ as casters when speakers = party -> casters |> List.map line |> say
+            | _ -> each line
 
         match topicOf party aboutParty text with
         | None -> None
@@ -409,23 +411,9 @@ let answer (world: World) (speaker: CharacterId option) (question: string) : str
         | Some HitPoints -> each hpText
         | Some Conditions -> each conditionsText
         | Some HitDice -> each hitDiceText
-        | Some Slots ->
-            // Asked of the whole party, only the casters answer (unless nobody casts).
-            let casters =
-                speakers
-                |> List.filter (fun character ->
-                    character.Resources |> Map.exists (fun name _ -> Spellcasting.isSlotPool name))
-
-            let asked = if speakers = party && not casters.IsEmpty then casters else speakers
-            eachOf asked slotsText
-        | Some KnownSpells ->
-            let casters = speakers |> List.filter (fun character -> character.Spells.IsSome)
-            let asked = if speakers = party && not casters.IsEmpty then casters else speakers
-            eachOf asked spellsText
-        | Some(Uses name) ->
-            match speakers |> List.choose (poolText name) with
-            | [] -> None
-            | lines -> Some(String.concat " " lines)
+        | Some Slots -> slotsText |> eachCaster (_.Resources >> Map.exists (fun name _ -> Spellcasting.isSlotPool name))
+        | Some KnownSpells -> spellsText |> eachCaster _.Spells.IsSome
+        | Some(Uses name) -> speakers |> List.choose (poolText name) |> say
 
 // ---------- Facts told at the table (#120) ----------
 
@@ -469,7 +457,6 @@ let cannotTell = "You can't tell from here."
 /// hidden), the party's items and what lies here (never anything hidden or destroyed), and the quests.
 let visible (world: World) =
     let here = world.PartyLocation
-    let live (item: Item) = not (item.Tags.Contains "destroyed" || item.Tags.Contains "hidden")
 
     let characters =
         (world.Party |> List.choose world.Characters.TryFind)
@@ -479,7 +466,7 @@ let visible (world: World) =
 
     let items =
         (world.Party |> List.collect (fun id -> World.itemsHeldBy id world)) @ World.itemsAt here world
-        |> List.filter live
+        |> List.filter Lookup.inSight
         |> List.map _.Id
         |> List.distinct
 
@@ -502,9 +489,6 @@ let private told (world: World) (op: Op) : string list =
     | UpdateDescription _ -> []
     | _ -> [ "a table answer may only set facts, lore or a description" ]
 
-/// The aside for a DM's answer and the facts it tells: each op is checked against what is known (`told`), then
-/// decided against the world like any other op. All or nothing: if any is refused, the answer becomes `cannotTell`
-/// and no fact is set, so the DM never invents what the world contradicts. No dice are drawn and no time passes.
 /// A fact the world already holds just as told (the same fact value, lore line or description): nothing to add.
 let private restates (world: World) (op: Op) =
     match op with
@@ -526,6 +510,9 @@ let private nameOnly (world: World) (fact: TableFact) =
     | Describe(Item id, text) -> world.Items.TryFind id |> Option.exists (fun item -> bare item.Name = bare text)
     | _ -> false
 
+/// The aside for a DM's answer and the facts it tells: each op is checked against what is known (`told`), then
+/// decided against the world like any other op. All or nothing: if any is refused, the answer becomes `cannotTell`
+/// and no fact is set, so the DM never invents what the world contradicts. No dice are drawn and no time passes.
 let settle (world: World) (question: string) (answer: string) (facts: TableFact list) : Aside =
     // What only restates the world, or only names who or what it describes, is dropped, not refused: it adds nothing.
     let requested =
@@ -544,18 +531,7 @@ let settle (world: World) (question: string) (answer: string) (facts: TableFact 
 
     let events, rejected =
         if refusedByCode.IsEmpty then
-            let noDice = Rng.fixedRolls []
-
-            let _, events, rejected =
-                Decide.applyOps
-                    { Rng = noDice
-                      AttackedThisPage = Set.empty
-                      Denials = None
-                      MayStopFighting = Set.empty
-                      RoundPage = false
-                      Budget = Decide.Budget.Unchecked }
-                    world
-                    requested
+            let _, events, rejected = Decide.applyOps (Decide.unchecked (Rng.fixedRolls [])) world requested
 
             events, rejected
         else

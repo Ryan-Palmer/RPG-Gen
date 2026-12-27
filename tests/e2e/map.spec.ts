@@ -155,7 +155,7 @@ test("where the way has miles, Go back there is a page of its own: the journey (
 
   await openMap(page, id);
   await panel(page).locator(".map-spot.visited:not(.here)").click();
-  await expect(panel(page).locator(".map-far")).toHaveText("A few hours on foot from here");
+  await expect(panel(page).locator(".map-far")).toHaveText("A few hours on foot. Anything may happen.");
   await panel(page).locator(".map-go").click();
   await expect(page.locator("#book")).toHaveAttribute("data-page", "2");
   await expect(page.locator("#right-page .live")).toHaveCount(0);
@@ -229,12 +229,13 @@ test("a map of two sheets: the reader turns between them, and a way leads from o
   await expect(map.locator(".map-slip .map-when")).toContainText("We are here");
 });
 
-test("the first way to another region opens a leaf that tells what stays behind (#365)", async ({ page }) => {
+test("the first way to another region says how many days it takes, and sets out at once (#365)", async ({ page }) => {
   await changeStory(page, (view) => {
     const [here, there] = [true, false].map((at) => view.Map.Places.find((place: { Here: boolean }) => place.Here === at));
     there.At = { Sheet: 2, X: 640, Y: 470 };
     there.SetOut = true;
-    there.Leaf = { Leaving: "The Low Country", Toward: "The High Moors", Days: 4, Open: ["The miller's son"], Unseen: ["Osier Fen"] };
+    there.FarOff = "four days on foot";
+    there.MayBeStopped = true;
     view.Map.Roads = [];
     view.Map.Regions = [{ Sheet: 1, Name: "The Low Country" }, { Sheet: 2, Name: "The High Moors" }];
     view.Map.Leaving = [{ From: here.Id, Region: "The High Moors" }];
@@ -249,25 +250,9 @@ test("the first way to another region opens a leaf that tells what stays behind 
   let turns = 0;
   await page.route(`**/api/stories/${story}/turns`, (route) => { turns++; return route.abort(); });
   await map.locator(".map-spot").click();
+  await expect(map.locator(".map-far")).toHaveText("Four days on foot. Anything may happen.");
+  await shot(page, "map-slip-days", 400);
   await map.locator(".map-slip .map-go").click();
-  const leaf = map.getByRole("dialog", { name: "Before you leave the Low Country" });
-  await expect(leaf).toContainText("takes four days");
-  await expect(leaf.locator("li")).toHaveText(["The miller's son", "Osier Fen"]);
-  await expect(leaf.getByRole("button", { name: "Not yet" })).toBeFocused();
-  // A click on its words keeps the keys with the leaf.
-  await leaf.locator("li").first().click();
-
-  // Not yet, and Escape: the leaf goes, the map stays, and no turn is taken.
-  await page.keyboard.press("Escape");
-  await expect(leaf).toHaveCount(0);
-  await expect(map.locator(".map-slip .map-go")).toBeFocused();
-  await map.locator(".map-slip .map-go").click();
-  await leaf.getByRole("button", { name: "Not yet" }).click();
-  await expect(leaf).toHaveCount(0);
-  expect(turns).toBe(0);
-
-  await map.locator(".map-slip .map-go").click();
-  await leaf.getByRole("button", { name: "Set out" }).click();
   await expect.poll(() => turns).toBe(1);
 });
 
