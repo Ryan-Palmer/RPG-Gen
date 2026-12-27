@@ -1,0 +1,70 @@
+# Asking what something costs does not buy it (#490, second design)
+
+27 December 2026. **A proposal: nothing is built, no GPU used.** The first design ([ask-or-pay.md](ask-or-pay.md)) asked the Resolver again, and it then made things of its own. Here the first answer stands and code takes the sale out of it. Counts: `spikes/ask-or-buy-490/`.
+
+## 1. What the saved answers show
+
+**The 8 charged pages (`20261225-025822-490-step2-head`, 5 lines that only ask, 3 tries each):**
+
+| Line | Charged | What code takes out | What is left | The beat, with the person's words |
+|---|---|---|---|---|
+| Hanne's rope | 1 | 2 gold, the rope | nothing | She agrees to sell and names 2 gold. **Fits** |
+| Osric waits | 1 | 2 gold | nothing | He asks 2 gold for the night. **Fits** |
+| A gold piece off the mirror | 3 | 1 gold, the mirror (once written as a promise kept) | once, a small quest | She agrees to a lower price. **Fits, 3 of 3** |
+| The strap on the pack | 3 | 1 gold, once a spool of thread | nothing | She names a copper. **Fits, 3 of 3** |
+
+So none of the 8 beats tells of a sale made. The sale was in the ops, and from there in the text ("Mira produced two gold pieces from her pouch").
+
+**The later run (`20261225-062604-490-step2-d`)** shows it once. Its question said "only asks" on 9 of the 15 pages. The first answers were not saved, only the second ones. One of those still sold the rope, and code took the sale out: the beat fits ("agrees to a price", "Two gold for the coil"), and the text tells of no payment. That is the only page ever played this way.
+
+**So I took every saved page since 12 December with a payment on a line that only asks: 80 pages, 22 lines** (the 8 are among them; one line gives 17 pages, one 12). The beats are judged by my reading alone, not by blind readers.
+
+| | Pages | After code's cut |
+|---|---|---|
+| A price is named or agreed | 63 | **the beat fits** |
+| The person gives it, and no price is named (bread, a letter under seal) | 8 | the beat fits if **only the coin goes and the gift stays** |
+| The person offers it free, in words that speak of coin | 1 | the beat stays, but the free care is lost |
+| **The beat tells of the sale** (coin taken, the ware or the secret handed over) | **8** | does not fit |
+
+42 of the 80 summaries speak of a deal ("negotiates the purchase"), and later pages read them.
+
+## 2. The rule
+
+1. **When.** A member pays, or somebody outside the party gains coin, and it is no fight page. Then the old question is asked, unchanged, from the player's words alone, in both orders. Only NOT at 0.9 in both goes on. Any doubt plays as today.
+2. **The coin goes:** what members pay, what the seller gains, paid care and the healing beside it.
+3. **The ware goes with it if the beat or the reply names a price** (a word check: gold, copper, cost, fee, sell, free and such). The ware is what a member gets on this page from outside the party, what is made for them or laid "here", and a promise kept with a thing and no coin. So is a new description of a member ("his strap is mended"). If no price is named it was a gift: the thing stays, only the coin goes.
+4. **Everything else stays:** quest rewards paid on the same page, clues, places. A promise of coin still goes to #287's question.
+5. The same cut is made on a repair's answer. The question is not asked again, and nor is the Resolver.
+
+**The next page can buy.** The price stays in the beat, and code already takes a price told on the last two pages as agreed (#324).
+
+## 3. When the beat tells of the sale
+
+- **The storyteller gets no payment among its facts, and one last sentence on the beat, written by code:** "No coin changes hands on this page: the heroes have only asked, and what is for sale stays with its owner." On a gift page only the first half, up to the colon. The summary gets it too, so no later page reads a purchase. Code does the same today when a quest's reward is brought down (#312).
+- **That goes on every such page,** so it does not depend on seeing the sale. What I do not know is whether the storyteller obeys it against a beat that says otherwise. The run's first step tests just that.
+- **If it does not,** code also cuts the sentences that tell of a sale, found by words ("accepts the coins", "the transaction is quick"). My list finds all 8, with 1 false find in the other 72, but I wrote it after reading them. Of 1,274 other honest pages with a sale it finds one in 611. So it is weak on new wording, and is the second choice.
+- **What neither mends:** the person's own reply. On 2 of the 80 pages it hands the thing over ("Fine, take the blasted thing").
+
+## 4. Marks, written before any code
+
+| Step | | Passes when | GPU |
+|---|---|---|---|
+| 0. Saved pages, no model | the 80 answers through the real code | no coin paid on any; no ware on the 72 where coin or a price is spoken of; the gift kept on all 8; every quest reward kept | 0 |
+| **1. The question on 40 new purchase lines** ("Done.", "asks the price and pays it"), by a fresh author who does not see this page | judged NOT | **0 of 40** (so far 0 of 122) | under 1 min |
+| 2. The storyteller alone on the 8 beats that tell of a sale, 3 tries | the text still tells of coin or the ware changing hands | at most 3 of 24; one change allowed, the cut of section 3 | 1 min, 2 with the change |
+| 3. Whole pages: the 5 asking lines and the 6 purchases, 3 tries, new build only | | | about 7 min |
+| 3a. | set can judge: the question took a sale out | on at least 5 of 15 asking pages, else no verdict | |
+| 3b. | a member pays, or gets the ware, on the asking pages | at most 1 of 15 | |
+| **3c.** | **purchases refused by the question** | **0 of 18**; paid at least 14 (v2's count then) | |
+| 3d. | the text of an asking page tells of coin paid or the ware handed over | at most 1 of 15 | |
+
+- Two blind readers judge steps 2 and 3d. A failed mark stays failed, and the first failure stops the run.
+- **No head arm:** the build saves the first answer beside what code left, so each page shows what v2 would have charged. "At least 14" compares with a build of 25 December, so it is a floor, not an A/B.
+- Longest case about 10 minutes. The last three runs of step 3's kind took 6 to 9 minutes for 39 turns; this one has 33.
+
+## 5. Limits
+
+- A thing handed over with no coin in the answer is not looked at: it plays as the gift it was.
+- Work paid for and told as done in other ops (a tag, a fact) stays.
+- A won roll on a price now wins the price, not the sale. The player says "Done" on the next page.
+- Size: one small Core file, one question back from commit `ef73a471`, the sentence and tests, about 150 lines. No switch, no change to the Resolver's prompt.
