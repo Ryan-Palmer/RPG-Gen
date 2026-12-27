@@ -728,11 +728,44 @@ let askStrike (engine: Engine) (world: World) (input: string) (action: PlannedAc
                 @ markers "strikefailed" (answers |> List.filter (fst >> Option.isNone) |> List.length)
     }
 
+/// The fist question (#543, docs/design/fist-for-weapon.md): do the player's words leave open what this hero strikes with?
+/// Asked again in the other order only when the first says so. With each order's odds and call.
+let askFist (engine: Engine) (input: string) (hero: string) (ct: CancellationToken) =
+    task {
+        let! answers =
+            askClosed
+                engine
+                "fistcheck"
+                QuestionPrompts.fistRule
+                AttackChoice.fistWords
+                AttackChoice.leavesOpen
+                (QuestionPrompts.fistQuestion input hero)
+                QuestionPrompts.fistOrders
+                ct
+
+        return AttackChoice.leavesOpen (answers |> List.map fst), answers
+    }
+
+/// The attack question's weapon answer, or the Interpreter's own weapon when UNARMED would take it from the hero and the
+/// player's words name no part of the body (`askFist`). Any other answer is returned as it is, with no call.
+let private keepWeapon engine (world: World) (input: string) (action: PlannedAction) (answer: string) ct =
+    task {
+        match AttackChoice.weaponTaken world action answer with
+        | None -> return answer, []
+        | Some weapon ->
+            let! isOpen, answers = askFist engine input world.Characters[action.Actor].Name ct
+
+            // Counted in the page timings (#259): asked, and the weapon given back.
+            return
+                (if isOpen then Id.item weapon.Id else answer),
+                (answers |> List.map snd) @ [ marker "fistasked" ] @ markers "fistarmed" (if isOpen then 1 else 0)
+    }
+
 /// The attack question (#180, docs/design/attack-questions.md) for one action: for a party member's attack
 /// (`AttackChoice.asks`), whom it is aimed at (the people and creatures here, or NOBODY) and what it is made with (the
 /// attacker's own weapons, IMPROVISED or UNARMED), as one small structured call; `AttackChoice.settle` applies the
 /// answer. Any other action is returned as it is, with no call. A failed call keeps the Interpreter's attack, and
-/// code's guards decide as before #180. After a NOBODY, the blow question (#314) in both orders says whether the blow is
+/// code's guards decide as before #180. An UNARMED against a held weapon is checked (`keepWeapon`). After a NOBODY, the blow question (#314) in both orders says whether the blow is
 /// meant for a thing; `AttackChoice.settleBlow` applies it.
 let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
     task {
@@ -757,10 +790,18 @@ let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAc
                 let (WieldId weapon) = reply.Weapon
                 span.Tag("rpggen.attack.target", target)
                 span.Tag("rpggen.attack.weapon", weapon)
+                let isAttack = (AttackChoice.settle world input action target weapon).Kind.IsAttack
+
+                let! weapon, fistCalls =
+                    if isAttack then
+                        keepWeapon engine world input action weapon ct
+                    else
+                        Threading.Tasks.Task.FromResult(weapon, [])
+
                 let settled = AttackChoice.settle world input action target weapon
 
                 if target <> AttackChoice.Nobody then
-                    return settled, [ call ]
+                    return settled, call :: fistCalls
                 else
                     let! answers =
                         askClosed
@@ -778,7 +819,8 @@ let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAc
                     // Counted in the page timings (#259): asked, and the act the answer changed.
                     return
                         final,
-                        call :: (answers |> List.map snd)
+                        call :: fistCalls
+                        @ (answers |> List.map snd)
                         @ [ marker "blowasked" ]
                         @ markers "blowplayed" (if final <> settled then 1 else 0)
             | Error error ->

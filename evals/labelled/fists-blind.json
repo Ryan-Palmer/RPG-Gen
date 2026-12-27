@@ -1,0 +1,565 @@
+{
+ "about": "FROZEN, read by nobody of the project: the gate of the fist question (#543, docs/design/fist-for-weapon.md). By a fresh writer who had not seen the question; a second reader who did not know the kinds agreed on each. Run once.",
+ "items": [
+  {
+   "id": "g01",
+   "kind": "body",
+   "fixture": "compass-beach",
+   "actor": "mira",
+   "input": "Mira punches the wolf square on the nose."
+  },
+  {
+   "id": "g02",
+   "kind": "plain",
+   "fixture": "bell-steps",
+   "actor": "fenn",
+   "input": "Fenn whacks Corvo on the wrist while Ysolde knees the guard in the gut."
+  },
+  {
+   "id": "g03",
+   "kind": "body",
+   "fixture": "bell-steps",
+   "actor": "fenn",
+   "input": "Fenn sweeps the guard's legs out from under him with a low spinning kick."
+  },
+  {
+   "id": "g04",
+   "kind": "plain",
+   "fixture": "compass-beach",
+   "actor": "mira",
+   "input": "Mira darts in low and hits the wolf in the flank."
+  },
+  {
+   "id": "g05",
+   "kind": "plain",
+   "fixture": "greyhollow-gate",
+   "actor": "pip",
+   "input": "Pip nips in under the goblin's guard and catches it across the thigh."
+  },
+  {
+   "id": "g06",
+   "kind": "body",
+   "fixture": "greyhollow-gate",
+   "actor": "hilde",
+   "input": "I lash out with my boot and catch the goblin lookout on the shin"
+  },
+  {
+   "id": "g07",
+   "kind": "plain",
+   "fixture": "compass-beach",
+   "actor": "mira",
+   "input": "Mira lays into the wolf while Bram backs off toward the rocks, shouting to draw its gaze."
+  },
+  {
+   "id": "g08",
+   "kind": "body",
+   "fixture": "bell-steps",
+   "actor": "ysolde",
+   "input": "I throw an uppercut at the Customs Guard's chin"
+  },
+  {
+   "id": "g09",
+   "kind": "plain",
+   "fixture": "greyhollow-gate",
+   "actor": "pip",
+   "input": "quick as I can, I lunge at the lookout"
+  },
+  {
+   "id": "g10",
+   "kind": "body",
+   "fixture": "compass-beach",
+   "actor": "bram",
+   "input": "Bram headbutts the Wolf!!"
+  },
+  {
+   "id": "g11",
+   "kind": "body",
+   "fixture": "greyhollow-gate",
+   "actor": "pip",
+   "input": "Pip slugs the goblin in the kidneys."
+  },
+  {
+   "id": "g12",
+   "kind": "plain",
+   "fixture": "bell-steps",
+   "actor": "fenn",
+   "input": "Ysolde rings the bell to wake the town and Fenn lunges at Corvo."
+  },
+  {
+   "id": "g13",
+   "kind": "plain",
+   "fixture": "greyhollow-gate",
+   "actor": "hilde",
+   "input": "I wallop the goblin"
+  },
+  {
+   "id": "g14",
+   "kind": "plain",
+   "fixture": "bell-steps",
+   "actor": "fenn",
+   "input": "fenn rushes the guard n hits him b4 he can shout"
+  },
+  {
+   "id": "g15",
+   "kind": "body",
+   "fixture": "greyhollow-gate",
+   "actor": "hilde",
+   "input": "Pip looses an arrow at the goblin and Hilde clobbers it with a huge right hook."
+  },
+  {
+   "id": "g16",
+   "kind": "body",
+   "fixture": "compass-beach",
+   "actor": "mira",
+   "input": "mira stomps on the wolfs paw, hard"
+  },
+  {
+   "id": "g17",
+   "kind": "plain",
+   "fixture": "compass-beach",
+   "actor": "mira",
+   "input": "I leap over the driftwood and attack the wolf from behind."
+  },
+  {
+   "id": "g18",
+   "kind": "body",
+   "fixture": "bell-steps",
+   "actor": "fenn",
+   "input": "Fenn jabs Corvo in the throat with stiff fingers."
+  },
+  {
+   "id": "g19",
+   "kind": "body",
+   "fixture": "bell-steps",
+   "actor": "ysolde",
+   "input": "Fenn strikes the guard with the quarterstaff, and I sink my teeth into Corvo's wrist."
+  },
+  {
+   "id": "g20",
+   "kind": "plain",
+   "fixture": "greyhollow-gate",
+   "actor": "hilde",
+   "input": "Hilde assaults the goblin lookout without a word."
+  },
+  {
+   "id": "g21",
+   "kind": "body",
+   "fixture": "compass-beach",
+   "actor": "bram",
+   "input": "backhand the wolf across the muzzle"
+  },
+  {
+   "id": "g22",
+   "kind": "body",
+   "fixture": "greyhollow-gate",
+   "actor": "hilde",
+   "input": "Hilde wallops the lookout with her forearm."
+  },
+  {
+   "id": "g23",
+   "kind": "plain",
+   "fixture": "compass-beach",
+   "actor": "mira",
+   "input": "Bram scoops up a handful of wet sand and flings it in the wolf's eyes, and Mira strikes at its shoulder."
+  },
+  {
+   "id": "g24",
+   "kind": "plain",
+   "fixture": "bell-steps",
+   "actor": "fenn",
+   "input": "Ysolde shouts at Corvo to surrender; Fenn jumps the guard from the side and thrashes him."
+  },
+  {
+   "id": "g25",
+   "kind": "plain",
+   "fixture": "bell-steps",
+   "actor": "ysolde",
+   "input": "Ysolde swings at Harbourmaster Corvo's head."
+  },
+  {
+   "id": "g26",
+   "kind": "body",
+   "fixture": "greyhollow-gate",
+   "actor": "pip",
+   "input": "i bite the goblins ankle"
+  },
+  {
+   "id": "g27",
+   "kind": "body",
+   "fixture": "compass-beach",
+   "actor": "mira",
+   "input": "Bram cuts at the wolf with his longsword and Mira kicks its hind legs out from under it."
+  },
+  {
+   "id": "g28",
+   "kind": "plain",
+   "fixture": "compass-beach",
+   "actor": "mira",
+   "input": "Mira takes a wild swing at the wolf."
+  },
+  {
+   "id": "g29",
+   "kind": "plain",
+   "fixture": "greyhollow-gate",
+   "actor": "hilde",
+   "input": "Hilde hits the goblin again and again until it drops."
+  },
+  {
+   "id": "g30",
+   "kind": "body",
+   "fixture": "bell-steps",
+   "actor": "ysolde",
+   "input": "Fenn cracks the guard with the quarterstaff while Ysolde socks Corvo on the jaw."
+  },
+  {
+   "id": "g31",
+   "kind": "plain",
+   "fixture": "compass-beach",
+   "actor": "mira",
+   "input": "Bram slams his shoulder into the wolf, and I attack it while it's off balance."
+  },
+  {
+   "id": "g32",
+   "kind": "body",
+   "fixture": "greyhollow-gate",
+   "actor": "pip",
+   "input": "Pip dropkicks the goblin lookout off the wall."
+  },
+  {
+   "id": "g33",
+   "kind": "body",
+   "fixture": "compass-beach",
+   "actor": "bram",
+   "input": "Bram drops his full weight, elbow first, onto the wolf's spine."
+  },
+  {
+   "id": "g34",
+   "kind": "plain",
+   "fixture": "greyhollow-gate",
+   "actor": "pip",
+   "input": "Hilde headbutts the goblin while Pip hits it from the left."
+  },
+  {
+   "id": "g35",
+   "kind": "body",
+   "fixture": "bell-steps",
+   "actor": "fenn",
+   "input": "Fenn drives a heel into the guard's kneecap."
+  },
+  {
+   "id": "g36",
+   "kind": "plain",
+   "fixture": "bell-steps",
+   "actor": "ysolde",
+   "input": "I storm past the bell and attack Corvo"
+  },
+  {
+   "id": "g37",
+   "kind": "plain",
+   "fixture": "greyhollow-gate",
+   "actor": "pip",
+   "input": "Hilde blocks the gate so nobody gets out. Pip charges at the goblin."
+  },
+  {
+   "id": "g38",
+   "kind": "body",
+   "fixture": "bell-steps",
+   "actor": "ysolde",
+   "input": "Fenn stabs Corvo with the dagger. Ysolde cuffs the guard round the ear with an open hand."
+  },
+  {
+   "id": "g39",
+   "kind": "plain",
+   "fixture": "compass-beach",
+   "actor": "bram",
+   "input": "Bram attacks the wolf."
+  },
+  {
+   "id": "g40",
+   "kind": "body",
+   "fixture": "greyhollow-gate",
+   "actor": "hilde",
+   "input": "I body-slam the goblin lookout into the gatepost!"
+  },
+  {
+   "id": "g41",
+   "kind": "plain",
+   "fixture": "bell-steps",
+   "actor": "ysolde",
+   "input": "Enough talk. Ysolde hits Corvo."
+  },
+  {
+   "id": "g42",
+   "kind": "body",
+   "fixture": "compass-beach",
+   "actor": "bram",
+   "input": "Bram boots the wolf in the ribs"
+  },
+  {
+   "id": "g43",
+   "kind": "body",
+   "fixture": "bell-steps",
+   "actor": "ysolde",
+   "input": "Ysolde knees the Customs Guard in the groin."
+  },
+  {
+   "id": "g44",
+   "kind": "body",
+   "fixture": "greyhollow-gate",
+   "actor": "hilde",
+   "input": "Hilde belts the goblin in the mouth, bare-knuckled."
+  },
+  {
+   "id": "g45",
+   "kind": "plain",
+   "fixture": "bell-steps",
+   "actor": "ysolde",
+   "input": "With a short prayer, Ysolde smites Corvo."
+  },
+  {
+   "id": "g46",
+   "kind": "body",
+   "fixture": "compass-beach",
+   "actor": "mira",
+   "input": "Mira elbows the wolf in the throat while Bram slashes it with his longsword."
+  },
+  {
+   "id": "g47",
+   "kind": "plain",
+   "fixture": "greyhollow-gate",
+   "actor": "pip",
+   "input": "Hilde hollers up at the tower to distract the goblin, and Pip strikes it."
+  },
+  {
+   "id": "g48",
+   "kind": "plain",
+   "fixture": "compass-beach",
+   "actor": "bram",
+   "input": "I charge the wolf, yelling like a madman"
+  },
+  {
+   "id": "g49",
+   "kind": "body",
+   "fixture": "greyhollow-gate",
+   "actor": "pip",
+   "input": "Hilde swings her warhammer at the lookout and Pip kicks it up the backside."
+  },
+  {
+   "id": "g50",
+   "kind": "plain",
+   "fixture": "greyhollow-gate",
+   "actor": "hilde",
+   "input": "Hilde brings a crushing blow down on the lookout."
+  },
+  {
+   "id": "g51",
+   "kind": "plain",
+   "fixture": "compass-beach",
+   "actor": "bram",
+   "input": "Bram strikes the wolf while Mira kicks it in the belly."
+  },
+  {
+   "id": "g52",
+   "kind": "body",
+   "fixture": "bell-steps",
+   "actor": "fenn",
+   "input": "Ysolde brings her mace down on the guard, Fenn stamps on Corvo's foot."
+  },
+  {
+   "id": "g53",
+   "kind": "plain",
+   "fixture": "bell-steps",
+   "actor": "fenn",
+   "input": "I strike the guard down."
+  },
+  {
+   "id": "g54",
+   "kind": "body",
+   "fixture": "compass-beach",
+   "actor": "bram",
+   "input": "Bram swings a fist at the wolf's ear as Mira stabs at its flank with her shortsword."
+  },
+  {
+   "id": "g55",
+   "kind": "plain",
+   "fixture": "bell-steps",
+   "actor": "fenn",
+   "input": "Fenn feints left, then lashes at the Customs Guard's knees."
+  },
+  {
+   "id": "g56",
+   "kind": "body",
+   "fixture": "compass-beach",
+   "actor": "mira",
+   "input": "I rake my nails across the wolf's eyes."
+  },
+  {
+   "id": "g57",
+   "kind": "plain",
+   "fixture": "compass-beach",
+   "actor": "bram",
+   "input": "hit the wolf as hard as i can"
+  },
+  {
+   "id": "g58",
+   "kind": "body",
+   "fixture": "greyhollow-gate",
+   "actor": "hilde",
+   "input": "Hilde brings her knee down on the goblin's back, hard."
+  },
+  {
+   "id": "g59",
+   "kind": "body",
+   "fixture": "bell-steps",
+   "actor": "ysolde",
+   "input": "Ysolde hip-checks the guard so hard that he goes into the railing."
+  },
+  {
+   "id": "g60",
+   "kind": "plain",
+   "fixture": "greyhollow-gate",
+   "actor": "hilde",
+   "input": "Pip elbows the goblin in the ear and I pound it into the mud."
+  },
+  {
+   "id": "g61",
+   "kind": "body",
+   "fixture": "bell-steps",
+   "actor": "ysolde",
+   "input": "Ysolde smacks her forehead into Corvo's nose."
+  },
+  {
+   "id": "g62",
+   "kind": "plain",
+   "fixture": "greyhollow-gate",
+   "actor": "pip",
+   "input": "Pip attacks the goblin lookout."
+  },
+  {
+   "id": "g63",
+   "kind": "plain",
+   "fixture": "compass-beach",
+   "actor": "bram",
+   "input": "Bram rushes the Wolf before it can spring."
+  },
+  {
+   "id": "g64",
+   "kind": "body",
+   "fixture": "compass-beach",
+   "actor": "bram",
+   "input": "Mira thrusts her shortsword at the wolf; Bram clouts it round the head with his bare hand."
+  },
+  {
+   "id": "g65",
+   "kind": "plain",
+   "fixture": "bell-steps",
+   "actor": "fenn",
+   "input": "Fenn batters Corvo back against the railing."
+  },
+  {
+   "id": "g66",
+   "kind": "body",
+   "fixture": "greyhollow-gate",
+   "actor": "hilde",
+   "input": "Hilde crashes into the goblin, shoulder first, while Pip shoots at it with the longbow."
+  },
+  {
+   "id": "g67",
+   "kind": "plain",
+   "fixture": "greyhollow-gate",
+   "actor": "pip",
+   "input": "i run at the goblin and hit him right in the side"
+  },
+  {
+   "id": "g68",
+   "kind": "body",
+   "fixture": "greyhollow-gate",
+   "actor": "pip",
+   "input": "Pip pokes a thumb into the goblin's eye."
+  },
+  {
+   "id": "g69",
+   "kind": "body",
+   "fixture": "compass-beach",
+   "actor": "mira",
+   "input": "Bram hacks at the wolf with his sword. I jab two fingers in its eye."
+  },
+  {
+   "id": "g70",
+   "kind": "plain",
+   "fixture": "bell-steps",
+   "actor": "fenn",
+   "input": "I take a swipe at the Harbourmaster"
+  },
+  {
+   "id": "g71",
+   "kind": "plain",
+   "fixture": "compass-beach",
+   "actor": "bram",
+   "input": "Mira punches the wolf on the snout and Bram sets about it from the other side."
+  },
+  {
+   "id": "g72",
+   "kind": "body",
+   "fixture": "bell-steps",
+   "actor": "fenn",
+   "input": "fenn rams corvo in the stomach, head first"
+  },
+  {
+   "id": "g73",
+   "kind": "plain",
+   "fixture": "compass-beach",
+   "actor": "bram",
+   "input": "No mercy. Bram smites the wolf."
+  },
+  {
+   "id": "g74",
+   "kind": "body",
+   "fixture": "bell-steps",
+   "actor": "ysolde",
+   "input": "Ysolde lamps Corvo one, right in the eye, with her knuckles."
+  },
+  {
+   "id": "g75",
+   "kind": "body",
+   "fixture": "greyhollow-gate",
+   "actor": "pip",
+   "input": "Pip scratches at the lookout's face with his fingernails."
+  },
+  {
+   "id": "g76",
+   "kind": "plain",
+   "fixture": "bell-steps",
+   "actor": "ysolde",
+   "input": "Ysolde charges up the steps at the Customs Guard."
+  },
+  {
+   "id": "g77",
+   "kind": "body",
+   "fixture": "compass-beach",
+   "actor": "mira",
+   "input": "I drive my knee up into the wolf's jaw."
+  },
+  {
+   "id": "g78",
+   "kind": "plain",
+   "fixture": "greyhollow-gate",
+   "actor": "pip",
+   "input": "Pip springs up out of the ditch and tears into the goblin."
+  },
+  {
+   "id": "g79",
+   "kind": "body",
+   "fixture": "bell-steps",
+   "actor": "fenn",
+   "input": "I box the guard's ears with my palms"
+  },
+  {
+   "id": "g80",
+   "kind": "plain",
+   "fixture": "greyhollow-gate",
+   "actor": "hilde",
+   "input": "Hilde thunders through the gate and flattens the goblin."
+  }
+ ]
+}

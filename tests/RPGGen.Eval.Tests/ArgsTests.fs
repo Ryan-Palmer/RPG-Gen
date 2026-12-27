@@ -70,6 +70,8 @@ let documented =
       "sales --repeats 3 --label L"
       "blows --set blind --repeats 3 --label L"
       "strikes --set blind --repeats 3 --label L"
+      "fists --set blind --repeats 1 --label L"
+      "fists --check"
       "casts --set blind --repeats 3 --label L"
       "labelled --set blows-blind --repeats 3 --label L"
       "sales --set blind --check"

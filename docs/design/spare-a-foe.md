@@ -1,0 +1,81 @@
+# A blow meant to spare a foe (#546)
+
+A proposal, 27 December. Nothing is built, and no GPU was used.
+
+"Bram hits Corvin Slate with the flat of his longsword and tells him to give up." The blow took his last hit points, so he is dead.
+
+## Do the old reasons hold?
+
+`docs/rules-cuts.md` left it out in Phase 5 (#99) with two reasons:
+
+- **"No grid."** It never applied to this; it is about cover and the Disengage action on the same line.
+- **"Few orders keep the choice clear."** It holds against a new order for the Interpreter. It does not hold against a mark on a blow that is there already. And #99 had no closed question for such a choice; there are many now.
+
+So neither reason stops it. What is left is whether it comes up often enough.
+
+## How often
+
+All saved runs this build can read: 66,219 pages, some 13,900 different typed lines (`spikes/spare-546`: `blows.fsx`, `count.cjs`, `out-cold.fsx`). A wide search found the lines, and I read them.
+
+| | |
+|---|---|
+| Pages where a hero strikes | 2,572 (1,087 different lines) |
+| ... and somebody dies | 554 |
+| Lines with such words and a blow | 53. Almost all say that a *hero* lies unconscious |
+| **Lines that mean to spare a foe** | **6** |
+| ... played as a blow | 2 |
+| ... where that blow was the last | **1** (seen in two runs of one script) |
+
+- The other blow (a mace, "to knock the creditor unconscious") left him standing, and he gave up by himself. Four of the six became a shove or a check, where nobody dies.
+- Two of the six, with the one that killed, were written by the bug hunt to find this. The player-bot wrote four, none of which killed.
+- **Ryan's own stories:** 34 pages with an attack, none with such words (code counted; I read no text).
+- **The typed sets** have five blows with a pommel or the flat of a sword that say nothing about sparing ("smashes the pommel of her dagger into his nose"). So those words alone must not decide.
+
+## The state
+
+The SRD 5.2.1 (checked against a quotation on a forum, not the document itself): the attacker may leave the creature at 1 hit point instead of 0. It is Unconscious and starts a Short Rest; at the end of it the creature wakes. It wakes sooner if it regains a hit point, or by first aid (Medicine, DC 10).
+
+I would take just that, and also end his part in the fight: **1 hit point, Unconscious for an hour, Prone, and no longer Hostile.** Every piece exists:
+
+- Gentle's mercy (#402) already turns a last blow into 1 hit point, in the same place (`Harm.woundsRolled`).
+- `Clock.addCondition` gives a condition its hour, also across the end of a fight.
+- A foe who is not Hostile is out of the fight, counts as beaten and is paid for once, as one who gave up (#100, #360).
+
+**Not "Down but stable":** that is for the party; anyone else at 0 is dead, and many places count on it. **Not "given up":** he would be awake, which fits these words but not "knock him out", nor a beast or a skeleton. When he wakes he is somebody the heroes can talk to.
+
+## The rule
+
+1. The page's dice are played as now. If no hero's **melee** blow killed a foe, nothing more happens.
+2. If one did, one closed question on the player's line: does it want this foe left alive (knocked out, struck with the flat, taken prisoner), or is it a blow like any other? Both orders must say so clearly. Anything else is a plain blow, and he dies as today.
+3. On a clear yes the page is played again with the same dice, and that one death becomes the state above. The dice of a page come from its number, so the rest stays the same.
+
+No new event, no change of a schema, and saved stories read as before. Bows and spells kill as in the SRD.
+
+## What it costs
+
+- **Play:** a question on fewer than 1 page in 100 (554 of 66,219), about 0.15 to 0.3 s.
+- **Code:** a mark into the round and into the blow outside a fight, one question, one more line for the storyteller ("lies unconscious", where he would now read "has given up").
+- **Recordings:** `skirmish` has a death, so it needs a new recording in play mode.
+- **To look at while building:** whether a hero may take a thing from him as from the dead, and whether a job to beat him counts as done.
+- **A wrong yes** leaves a foe alive whom the player meant to kill. He lies there and one more blow does it. A wrong no is today's fault.
+
+## Marks, for a blind writer's lines
+
+| | Mark | Needed |
+|---|---|---|
+| S1 | 24 last blows meant to spare: YES | 19 |
+| S2 | 40 ordinary last blows, 12 of them with a pommel, a flat blade, "give up or die", or a hero who lies unconscious: YES | at most 1 |
+| S3 | 12 pages with such a blow: the page tells that he lives, both readers | 11 |
+| S4 | The same pages: the page has him dead, either reader | 0 |
+| S5 | The next page, "we wake him and ask him": he answers or lies there, and neither fights nor is dead | 10 of 12 |
+| S6 | Failed turns | 0 |
+
+About 6 minutes of GPU, and the recording. One wording is tuned on other lines first; no second round.
+
+## Is it worth it?
+
+**By the count, no.** One real case, and we wrote that line ourselves. Most lines of this kind never reach the last blow.
+
+**There is one argument for it.** The harm is silent and final: the player says "spare him" and the book kills him. A player who explores and talks to people is the one who would mind, and the player-bot, which writes nearly all these lines, hardly talks like that.
+
+**My advice: leave it for now**, keep #546 open with this page, and build it when Ryan wants it or play shows one more real case. If it is built, then only in this small form, and dropped if S1 or S2 fails. Correcting the reason in `rules-cuts.md` is worth doing either way.
