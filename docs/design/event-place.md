@@ -246,3 +246,16 @@ it explores."
 - **Missing:** a place next to where the party has been that no page has named is not seen at all. Ryan's words have it
   seen. For way places, code would have to show the adjoining one by name.
 
+## Round 4: one object for each stop (coordinator, 27 December). Marks frozen before any run
+
+The last round on this wording of the plan. **Arm L.** The call writes `EndPlace` first (where the spine's sentence
+already happens, if it says so, else the last place of the way), then `Stop1`, `Stop2`, `Stop3`, each one object: the
+place, how it is reached from the stop before, then its event. `Stop1` is the start by the schema. There is no list of
+events apart from the places. The turning point is given as text and takes the end place, which may now be the start.
+
+**Worlds:** 7 new ones by a new author, L and today on the same 7. **Marks: round 3's, unmoved** (K1 to K6, read as L1 to
+L6): fit at least 24 of 30; away at least 6; one story at least today's less 1 for each reader; seconds reported; told
+early 0 of 7 for each reader (today's own count is reported beside it); the ending fits its place at least 6 of 7.
+
+**GPU:** 8.5 minutes.
+
