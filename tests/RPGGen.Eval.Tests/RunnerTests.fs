@@ -31,6 +31,18 @@ let private scenario: Runner.Scenario =
       From = None
       UntilFightEnds = false }
 
+/// A scenario of this name that plays on from page 3 of a saved story (its scenario and seed), or none.
+let private scenarioFrom name start : Runner.Scenario =
+    { scenario with
+        Name = name
+        From =
+            start
+            |> Option.map (fun (saved, seed) ->
+                { Run = "a-run"
+                  Scenario = saved
+                  Seed = seed
+                  Page = 3 }) }
+
 /// An opening page with these events.
 let private opening events : Page = { Blank.page 0 with Events = events }
 
@@ -342,6 +354,21 @@ let tests =
                       Expect.isTrue scenario.UntilFightEnds $"{scenario.Name} stops"
                       Expect.isSome scenario.From $"{scenario.Name} starts from a page"
                       Expect.isLessThanOrEqual scenario.Player.Turns 6 $"{scenario.Name} plays at most six rounds"
+          }
+
+          test "seed 1 of a story played on from a saved page keeps that story's dice; other seeds and stories do not" {
+              let seedOf scenario seed = (Runner.header None scenario seed).Seed
+              let playedOn = scenarioFrom "played-on" (Some("bell-long", 3))
+
+              Expect.equal (seedOf playedOn 1) (seedOf (scenarioFrom "bell-long" None) 3) "the saved story's own"
+              Expect.equal (seedOf playedOn 2) (seedOf (scenarioFrom "played-on" None) 2) "seed 2 is another play"
+
+              Expect.equal
+                  ([ 1..3 ] |> List.map (seedOf playedOn) |> List.distinct |> List.length)
+                  3
+                  "three seeds, three plays"
+
+              Expect.equal (Runner.header None playedOn 1).Id "played-on-s1" "the story keeps its own id"
           }
 
           test "the roads set (#451): its places are on the map, and the button takes the party there and on" {
