@@ -1,0 +1,60 @@
+run	story	page	fight	refusal	verdict	light	page_gives_it	first_given_by
+20261224-025855-400-head	fight-07/1	10	fight	Pip has no dagger	lacks	-	-	-
+20261224-030303-400-new	fight-07/1	10	fight	Pip has no dagger	lacks	-	-	-
+20261224-030303-400-new	fight-26/1	13	fight	Ysolde has no breathing	wrong	-	-	-
+20261224-081353-398-l-new-b1	act-greyhollow-2/1	6	fight	Pip has no lunch	wrong	-	-	-
+20261224-082042-398-l-old-b1	act-greyhollow-2/1	6	fight	Pip has no lunch	wrong	-	-	-
+20261224-085305-386-new-s3	compass-woods/3	7	-	Bram has no business	wrong	-	-	-
+20261224-112603-379-blind2-new	compass-answers2-b/1	6	-	Bram has no dented pan	lacks	-	yes	page
+20261224-113250-379-blind2-head	bell-answers2-a/1	5	-	Fenn has no sword	wrong	-	-	-
+20261224-113250-379-blind2-head	compass-answers2-b/1	6	-	Bram has no dented pan	lacks	-	-	-
+20261224-191252-400-replay	fight-07/1	10	fight	Pip has no dagger	lacks	-	-	-
+20261224-191252-400-replay	fight-26/1	13	fight	Ysolde has no breathing	wrong	-	-	-
+20261224-210007-317-dangers-head	foe-10/1	13	fight	Fenn has no components	lacks	-	-	-
+20261224-210007-317-dangers-head	foe-23/1	14	-	Mira has no bruised ribs	wrong	-	-	-
+20261224-210007-317-dangers-head	foe-23/1	18	-	Mira has no almond-scented timber	wrong	-	-	-
+20261224-210007-317-dangers-head	foe-31/1	17	-	Fenn has no sludge	wrong	-	-	-
+20261224-210007-317-dangers-head	foe-35/1	9	fight	Pip has no inkwell	lacks	-	-	-
+20261224-210016-317-dangers-new	foe-09/1	13	-	Pip has no dagger	lacks	-	-	-
+20261224-210016-317-dangers-new	foe-12/1	6	-	Hilde has no light	wrong	party-has-light	-	-
+20261224-210016-317-dangers-new	foe-14/1	9	-	Pip has no dagger	lacks	-	-	-
+20261225-010643-339-clocks	compass-long/1	4	-	Bram has no heavy, waterlogged nets	wrong	-	-	-
+20261225-010643-339-clocks	greyhollow-long/1	1	-	Pip has no parchment	told-before	-	yes	beat
+20261225-010943-339-head-b	greyhollow-long/1	1	-	Pip has no light source	lacks	party-has-light	-	-
+20261225-014425-400-head2	fight-04/1	10	fight	Pip has no dagger	lacks	-	-	-
+20261225-014501-400-new2	fight-04/1	10	fight	Pip has no dagger	lacks	-	-	-
+20261225-030531-493-new	compass-market/3	12	-	Mira has no something	wrong	-	-	-
+20261225-030956-493-old	compass-market/1	12	-	Mira has no something	wrong	-	-	-
+20261225-030956-493-old	compass-market/3	12	-	Mira has no something	wrong	-	-	-
+20261225-035938-339b-head-s3	greyhollow-long/3	12	fight	Pip has no daggers	lacks	-	-	-
+20261225-041147-339b-clocks-s4	greyhollow-long/4	1	-	Pip has no parchment	told-before	-	yes	beat
+20261225-064808-end288-compass-1	compass-long/1	14	-	Bram has no driftwood barrier	wrong	-	-	-
+20261225-064808-end288-compass-1	compass-long/1	14	-	Bram has no driftwood barrier	wrong	-	-	-
+20261225-075208-end288-greyhollow-1	greyhollow-long/1	2	-	Pip has no lantern	lacks	another-light	-	-
+20261225-075208-end288-greyhollow-1	greyhollow-long/1	10	-	Hilde has no blade	wrong	-	-	-
+20261225-075710-492-gate-head	guard-17/1	9	-	Pip has no sling	lacks	-	-	-
+20261225-094312-end288-bell-2	bell-long/2	16	-	Ysolde has no light	told-before	-	yes	beat
+20261225-102807-end288-greyhollow-2	greyhollow-long/2	1	-	Pip has no parchment	told-before	-	yes	beat
+20261225-102807-end288-greyhollow-2	greyhollow-long/2	10	-	Pip has no dagger	lacks	-	-	-
+20261225-123016-509-play-head	foe-26/1	9	-	Pip has no dagger	lacks	-	-	-
+20261225-123016-509-play-head	foe-35/1	13	fight	Pip has no dagger	lacks	-	-	-
+20261225-123110-509-play-new	foe-26/1	12	-	Hilde has no gauntlets	wrong	-	-	-
+20261225-123110-509-play-new	foe-37/1	6	fight	Fenn has no components	lacks	-	-	-
+20261225-144023-rehearsal-bell	bell-curious/1	17	-	Ysolde has no relic	wrong	-	-	-
+20261225-152554-rehearsal-greyhollow	greyhollow-long/1	1	-	Pip has no charcoal	told-before	-	yes	beat
+20261225-152554-rehearsal-greyhollow	greyhollow-long/2	16	-	Pip has no light	told-before	party-has-light	yes	beat
+20261225-152554-rehearsal-greyhollow	greyhollow-long/2	24	-	Pip has no dagger	lacks	-	-	-
+20261225-175343-rehearsal-greyhollow-3	greyhollow-long/4	1	-	Pip has no parchment	told-before	-	yes	beat
+20261225-175343-rehearsal-greyhollow-3	greyhollow-long/4	10	-	Pip has no dagger	lacks	-	-	-
+20261225-181750-435-typed-greyhollow	greyhollow-long/2	1	-	Pip has no charcoal	told-before	-	yes	page
+20261225-181750-435-typed-greyhollow	greyhollow-long/2	3	-	Pip has no light	lacks	party-has-light	-	-
+20261225-181750-435-typed-greyhollow	greyhollow-long/2	9	-	Pip has no dagger	lacks	-	-	-
+20261225-191404-435-last-greyhollow-1	greyhollow-long/1	7	-	Pip has no light	told-before	party-has-light	yes	beat
+20261225-191404-435-last-greyhollow-1	greyhollow-long/1	16	-	Pip has no light	told-before	party-has-light	yes	beat
+20261225-194209-528-wounds	wound-3/1	60	-	Ysolde has no magic	wrong	-	-	-
+20261227-131950-way-old-compass-1	compass-36/1	26	-	Mira has no torch	told-before	another-light	yes	page
+20261227-131950-way-old-compass-1	compass-36/1	27	-	Mira has no torch	told-before	another-light	yes	beat
+20261227-165138-way-old2-compass-1	compass-36/1	35	-	Mira has no light	told-before	party-has-light	-	-
+20261227-192916-hunt2-2	stair/1	6	-	Pip has no shortsword	told-before	-	-	-
+20261227-192916-hunt2-2	stair/1	8	-	Pip has no shortsword	told-before	-	yes	beat
+20261227-213152-again-new-compass-2	compass-36/2	31	-	Mira has no supplies	wrong	-	-	-
