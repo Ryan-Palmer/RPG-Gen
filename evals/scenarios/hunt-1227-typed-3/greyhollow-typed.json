@@ -1,0 +1,23 @@
+{
+ "from": {
+  "Run": "20261227-163219-hunt-typed-2",
+  "Scenario": "greyhollow-typed",
+  "Seed": 1,
+  "Page": 12
+ },
+ "opening": "greyhollow",
+ "script": [
+  "\"Give up, Rusk, or I shoot,\" says Pip, and aims his longbow at him.",
+  "\"Now tell us what you are hiding down here,\" Hilde says to Rusk.",
+  "Hilde kneels by Rusk, binds his wound and asks him who else is down here.",
+  "We go back up the stair to the broken gate.",
+  "\"Dagna, who did you see carry the lantern into the hollow?\" Hilde asks kindly.",
+  "\"Dagna, we will pay you five gold for what you saw,\" Pip says.",
+  "We make our camp by the gate and sleep until morning.",
+  "\"Good morning, Dagna. Will you tell us now who carried the lantern?\" Hilde asks her.",
+  "We go down the stair again with our weapons ready.",
+  "Pip picks up the notched scimitar and gives it to Hilde.",
+  "Hilde strikes at whatever comes up the stair.",
+  "We keep fighting."
+ ]
+}

@@ -41,10 +41,12 @@ type UndoRequest = { LastPage: ShownPage option }
 /// A fork's body: the page the new telling branches from.
 type ForkRequest = { Page: int option }
 
-/// A new story: a world written in the wizard, or a tale (Backend.Tales key); neither: the first tale.
+/// A new story: a world written in the wizard, a tale (Backend.Tales key), or a surprise; none of them: the first tale.
 type NewStoryRequest =
     {
         Tale: string option
+        /// Begin in one of our lands, which code draws (docs/design/somewhere-new.md). Missing: not.
+        Surprise: bool option
         World: Creation.WorldChoice option
         /// With a written world: the art style preset (#10, an `Illustrate.styles` key). Its prompt replaces the world's
         /// ArtStyle text. Missing: the world's ArtStyle text as written.
@@ -169,9 +171,10 @@ let creation: HttpHandler = fun next ctx -> json StoryView.creation next ctx
 /// What a new-story request body asks to begin from, and its title. An empty body: the first tale. A written world is
 /// built and checked by Creation.opening here, before any story folder exists; unreadable JSON is an error, never
 /// quietly the first tale. Every reason it is refused, one per line. With it, the difficulty asked for (#154).
-/// `fromLibrary`: the character of the library with this id.
+/// `fromLibrary`: the character of the library with this id. `draw`: the land that a surprise begins in.
 let newStoryOf
     (fromLibrary: string -> Result<CharacterLibrary.LibraryCharacter, string>)
+    (draw: unit -> Tale option)
     (tales: Tale list)
     (body: string)
     : Result<string * Beginning * StoryDifficulty option, string list> =
@@ -179,6 +182,7 @@ let newStoryOf
         if String.IsNullOrWhiteSpace body then
             Ok
                 { Tale = None
+                  Surprise = None
                   World = None
                   Style = None
                   Difficulty = None
@@ -263,6 +267,8 @@ let newStoryOf
                 |> List.tryFind (fun tale -> tale.Key = key)
                 |> Option.map fromTale
                 |> Result.requireSome [ $"no tale '{key}'" ]
+            | None, None when request.Surprise = Some true ->
+                draw () |> Option.map fromTale |> Result.requireSome [ "there is no land to begin in" ]
             | None, None ->
                 tales |> List.tryHead |> Option.map fromTale |> Result.requireSome [ "there are no tales to begin" ]
 
@@ -270,7 +276,7 @@ let newStoryOf
 
 /// What a new-story request body asks to begin from, and its title (`newStoryOf` without the difficulty).
 let beginningOf (tales: Tale list) (body: string) =
-    newStoryOf (fun _ -> Error "no such character in the library") tales body
+    newStoryOf (fun _ -> Error "no such character in the library") (fun () -> None) tales body
     |> Result.map (fun (title, beginning, _) -> title, beginning)
 
 let private requestedBeginning (services: Services) (ctx: HttpContext) =
@@ -280,7 +286,11 @@ let private requestedBeginning (services: Services) (ctx: HttpContext) =
 
         let fromLibrary id = CharacterStore.load services.Characters id |> Result.map _.Character
 
-        return newStoryOf fromLibrary services.Backend.Tales body
+        let draw () =
+            let rng = Rng.seeded (uint64 (Random.Shared.NextInt64()))
+            Backend.surprise rng services.Stories services.Backend.Lands
+
+        return newStoryOf fromLibrary draw services.Backend.Tales body
     }
 
 /// Check a new-story request without beginning it: the wizard shows the reasons beside its form, and only a request

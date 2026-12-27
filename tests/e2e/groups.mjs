@@ -35,6 +35,7 @@ const seconds = {
   "chronicle.spec.ts": 8,
   "walk.spec.ts": 20,
   "ready.spec.ts": 4,
+  "surprise.spec.ts": 4,
   "bind.spec.ts": 3,
   "fork.spec.ts": 2,
   "origin.spec.ts": 1,

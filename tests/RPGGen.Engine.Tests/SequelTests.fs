@@ -775,5 +775,8 @@ let tests =
                   let told = Store.told stories (title.ToUpperInvariant() + "!")
                   Expect.isEmpty told.Known "nothing was picked"
                   Expect.equal told.Unknown.Length 1 "one story with a plan"
+
+                  Expect.equal (Store.worldTitles stories) [ title; title; title ] "by the world's title, a fork's too"
+
                   Expect.equal (Store.told stories "Another World") Sequel.noneTold "none there")
           } ]
