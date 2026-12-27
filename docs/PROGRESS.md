@@ -79,6 +79,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #498 a thing told is missing on arrival | `told-places.md` § 4 | the question found 24 of 24, but named a line on 3 of 24 plain pages (2 allowed); a different question and new pages |
 | #552 the page walks the party on, the log does not | `walk-stays.md` § 11: a place field named a wrong place on 18 of 180 pages | A new design; #435 is the same fault |
 | #495, #527 a torch burns again; somebody who left is there | `state-forgets.md`: 1 case since 24 Dec; 4 people in 24 stories | Seen in Ryan’s own play |
+| #528 a bad wound is not mentioned again | `bad-wounds.md`: told on 10 of 181 later pages; three shapes tried, the last one passes with nothing to spare and the storyteller writes against it | Ryan misses it in play |
 | #513, #487 a hero spoken to acts; quiet words played as the deed | `talk-acts.md`: 17 of 11,291 pages, nearly all scripted lines | One question with fixed marks, not run |
 | #288 point to the event again; going-away words | `act-end.md`, `event-waits.md`: both failed | 80 blind lines are unread, for another design |
 
