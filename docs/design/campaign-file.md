@@ -46,21 +46,21 @@ Our campaign is `campaigns/the-quiet-part.json`, set on the slate hill of Harrow
 A file is an ordinary JSON file: copy ours to begin one. Its start is a land of ours (`{"Land": {"key": "..."}}`) or its own (`{"Own": ...}`, an `OpeningSpec`). An event has three lists of names:
 
 - **Needs**: people and things that are at its place already.
-- **Waits**: people and things from elsewhere. The event does not happen until the heroes have brought them to its place, however long that takes, and coming back without them changes nothing. Nothing pushes it. At least two of its clues, at two different places, must name each of them, and so must its Lead, or the file is refused: the Lead may be all that the heroes hear. Two of our three big events wait for a thing. When one is dead or destroyed, the reviser gives the event to somebody or something else; it then waits at its place for the heroes alone, since nothing would tell them to bring another. An act whose smaller events are lost goes on to its big one.
+- **Waits**: people and things from elsewhere. The event does not happen until the heroes have brought them to its place, however long that takes, and coming back without them changes nothing. Nothing pushes it. At least two of its clues, at two different places, must name each of them, and so must its Lead, or the file is refused: the Lead may be all that the heroes hear. Two of our three big events wait for a thing. When one is dead or destroyed, the reviser gives the event to somebody or something else; it then waits at its place for the heroes alone, and no longer for a thing to be brought, since nothing would tell them to bring another. An act whose smaller events are lost goes on to its big one.
 - **Clues**: three, each with the place, person or thing that has it. At least two places other than the event's own must have one, so each event has a second way to be found. As in every story, only the clues of the one event that the story leans toward can be found at a time: heroes who go far off first meet whoever lives there, and find no clue.
 
 The server reads the files when it starts, and logs why one is left out. The fake engine reads only ours.
 
 **People at home** need no event to meet the heroes. When the party comes to a place, the DM's side has whoever lives there, with their secret. The storyteller sees their look once the page is to name them, and never the secret (tested).
 
-**Size.** Letters at page 0, by `CampaignTests.fs`; about four make a token:
+**Size,** in letters; about four make a token (an estimate, no token was counted):
 
-| | Ours | A file at every limit | Most in the ordinary stories saved |
-|---|---|---|---|
-| The Resolver's state | 5,625 | 10,623 | 12,561 |
-| The reviser's request | 15,354 | 36,024: refused | 17,866 |
+| | Ours at the start | A file at every limit | Ours, the most in 36 turns | Most in the ordinary stories saved |
+|---|---|---|---|---|
+| The Resolver's state | 5,625 | 10,623 | 14,221 | 12,561 |
+| The reviser's request | 19,138 | 46,430: refused | 26,387 | 17,866 |
 
-The longest story saved added 12,000 letters to the reviser's request. So a file is refused when that request starts with more than 20,000: with its rules and an answer of 3,000 tokens it then stays under the window of 12,288. Each list and line has a limit too: 12 places, 14 people, 8 things, 16 ways; a name 40 letters, a look 160, a way 80, other lines 240.
+The reader refuses a file when the reviser's request starts with more than 20,000 letters, with everybody counted as met. **Ours is close to that.** An ordinary story added at most 12,000 letters, ours 9,700. So a file at the limit comes to about 32,000 letters, or 8,000 tokens; with the rules and an answer of 3,000 tokens it should stay under the window of 12,288. The run had a window of 24,576, so it does not prove that. Each list and line has a limit too: 12 places, 14 people, 8 things, 16 ways; a name 40 letters, a look 160, a way 80, other lines 240.
 
 **Tied is not met.** Everybody of the file is tied to the plan on page 0, and two readers took "tied" as "met": the reviser at an act's end, and the events in the night. Both now read a campaign file's arc as the party has met it (`PlayersView.arcAsMet`). Any other story's arc is read as before: on 39,856 pages of 2,938 saved stories, what the reviser and the night step are sent, the arc's aim and the state are the same, byte for byte, as on v2 `34ba94dba` (`spikes/campaign-515/same.fsx`). The build before this mend differs on 26,897 of them. The DM Screen hides the file's far places until its spoiler toggle is on.
 
@@ -115,7 +115,7 @@ A scenario file with `"campaign": "<path from its own folder>"` in place of `"op
 
 ## The first run (27 December): four marks pass, two fail
 
-Six stories on `4afc83602`, runs `20261227-*-campaign-{file,made}-{1,2,3}`, about 27 minutes; readings and key in `20261227-campaign-read`. Two readers for each mark.
+Six stories on `4afc83602`, runs `20261227-*-campaign-{file,made}-{1,2,3}`, about 27 minutes; readings and key in `20261227-campaign-read`. Two readers for each mark: for C1 and C5 blind, for C3 and C4 with the plan before them.
 
 | | Bar | Result | |
 |---|---|---|---|
@@ -126,13 +126,19 @@ Six stories on `4afc83602`, runs `20261227-*-campaign-{file,made}-{1,2,3}`, abou
 | C5 hangs together, 1 to 5 | at least `made` less 1 | 3.7 against 3.0 and 3.3 | pass |
 | C6 failed turns, broken rules | 0 | 0 | pass |
 
-Reported: act 1 ended in 2 of 3 `file` stories (pages 14 and 15) and 1 of 3 `made` (page 20). Both readers would go on with two of the `file` stories first. The first page came after about 2 seconds, against 21 to 38, for nothing is planned.
+Reported: by the log, events of acts 2 and 3: 3 in `file`, 1 in `made` (the readers had act 1's list only). Act 1 ended in 2 of 3 `file` stories (pages 14 and 15) and 1 of 3 `made` (page 20). Both readers would go on with two of the `file` stories first. The first page came after about 2 seconds, against 21 to 38, for nothing is planned.
 
-**Why C3 fails.** The Resolver is never told what is really so. It reads who everybody is and the note for the one event that comes next, but not what the whole trouble is. When heroes look into the mystery it makes up a cause of its own, and the storyteller tells that as the truth. In one story the made-up cause stood against the plan from page 8 to page 11. Both readers give six such pages: four have it in the Resolver's own words, one mixes the two, and one is the storyteller's alone. The one second copy, a person, also came from the Resolver.
+**Why C3 fails: more than one cause.** What the Resolver was sent is built again from the saved pages. Both readers give six pages that go against the file:
+
+| Pages | What was sent | |
+|---|---|---|
+| 3 | Nowhere what the whole trouble really is: the file's Throughline was in none of the ten states looked at. The Resolver makes up a cause of its own. Two of the three are in an inner copy of a place (below), so the state also lacks the person who knows most | not told |
+| 2 | The place's description, or the secret role of the person who is there, says it, and the Resolver writes something else. The one second copy, a person, is from here too | told, not kept |
+| 1 | The Resolver has it right, and the storyteller turns it round | the storyteller |
 
 **C4 has no such clear cause.** The one page that both give tells a small part of the past that nobody had told the heroes; the Resolver's words for that page do not have it.
 
-**A place inside a place.** In one `file` and one `made` story the Resolver made an "Interior" of a place where the party stood already. In the `file` story two events waited at the outer place while the party spent 13 pages in the inner one. This is a fault of every story, and events that wait at places make it cost more.
+**A place inside a place.** In two `file` and two `made` stories the Resolver made an inside or an edge of a place where the party stood already as a new place. In one `file` story two events waited at the outer place while the party spent 13 pages in the inner one. This is a fault of every story, and events that wait at places make it cost more.
 
 Three stories an arm show only a large fault. C3 is one: every story has it. C1 and C5 show no harm, and no proof of a gain.
 

@@ -687,11 +687,12 @@ let tests =
                                 Events = List.init 8 (fun number -> moment (index + 1) number places[number])
                                 Big = moment (index + 1) 9 places[9] }) }
 
+              // As the store measures it: before any page, so everybody counts as met.
               let sizes events page =
                   let world = Evolve.fold Evolve.empty events
 
                   (Slice.resolversState false world page).Length,
-                  (ArcPrompts.reviseUser world page world.Arc.Value (ActBreak 1)).Length
+                  (ArcPrompts.reviseUser world [] world.Arc.Value (ActBreak 1)).Length
 
               // Every list and line at its limit: no line is at fault, but the plan as a whole is too long.
               let events = Expect.wantOk (Campaign.opening ready.Spec largest) "each limit is kept"
@@ -700,8 +701,7 @@ let tests =
               Expect.isGreaterThan reviser 20000 "too much for the reviser"
               let reasons = Expect.wantError (CampaignStore.read (Json.serialize largest)) "refused"
               Expect.stringContains (List.exactlyOne reasons) "the plan is too long" "and why"
-              Expect.isLessThan (sizes ready.Events [ opening ] |> snd) 16000 "ours has room to spare"
-
+              Expect.isLessThanOrEqual (sizes ready.Events [ opening ] |> snd) 20000 "ours fits"
           }
 
           test "a start of the file's own with an hour or a purse that cannot be is refused" {
