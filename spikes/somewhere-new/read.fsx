@@ -70,17 +70,32 @@ let args = fsi.CommandLineArgs |> List.ofArray |> List.tail
 
 match args with
 | [ "lines" ] ->
-    let write (set: string) (keys: string list) =
+    let writeWith (lines: Setup.OpeningSpec -> string list) (set: string) (keys: string list) =
         let folder = Path.Combine("evals", "scenarios", set)
         Directory.CreateDirectory folder |> ignore
         for key in keys do
-            let lines = script Samples.scenarioOpenings[key] |> List.map Json.serialize |> String.concat ",\n    "
+            let lines = lines Samples.scenarioOpenings[key] |> List.map Json.serialize |> String.concat ",\n    "
             File.WriteAllText(Path.Combine(folder, $"{key}-smoke.json"), $"{{\n  \"opening\": \"{key}\",\n  \"script\": [\n    {lines}\n  ]\n}}\n")
 
+    let write = writeWith script
     write "somewhere-tales" tales
     let lands = Samples.scenarioOpenings |> Map.keys |> Seq.filter (fun key -> not (List.contains key ("lone" :: tales))) |> List.ofSeq
     // The first six by the hash; the rule that gave each its kind of start is the same order (section 6).
     write "somewhere-lands" (lands |> List.sortBy (fun key -> hash ("somewhere-new" + key)) |> List.truncate 6)
+    // After the pass: the other ten, their openings alone.
+    writeWith (fun _ -> []) "somewhere-rest" (lands |> List.sortBy (fun key -> hash ("somewhere-new" + key)) |> List.skip 6)
+
+| [ "rest"; out; run ] ->
+    Directory.CreateDirectory out |> ignore
+
+    [ for index, (scenario, _, pages) in List.indexed (stories run) do
+          let _, spec = (specOf scenario).Value
+          let heroes = spec.Party |> List.map (fun hero -> $"- {hero.Name}: {hero.Concept}") |> String.concat "\n"
+          $"## {index + 1}\n\nTHE WORLD: {spec.Bible.Title}. {spec.Bible.Genre}. Magic: {spec.Bible.Magic}. Limits: {spec.Bible.Limits}.\n\nTHE HEROES:\n{heroes}\n\nWHERE IT STARTS: {spec.StartName}. {spec.StartDescription}\n\nTHE FIRST PAGE:\n\n{pages.Head.Narration}\n" ]
+    |> fun parts -> File.WriteAllLines(Path.Combine(out, "openings.md"), parts)
+
+    for index, (scenario, _, pages) in List.indexed (stories run) do
+        printfn "%d %s, %d broken invariants" (index + 1) scenario (Invariants.checkPage Evolve.empty pages.Head |> List.length)
 
 | "pack" :: out :: runs ->
     let all =
