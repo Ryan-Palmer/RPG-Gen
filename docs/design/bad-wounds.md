@@ -202,3 +202,5 @@ The coordinator's yes covers marks 1 to 3; a miss there ends it. The build is `B
 - **The fault that mark 3 shows is real.** The storyteller does not know that the line is there. On 4 of the 6 the hero then moves "with practiced grace", scrambles up "with a hopeful grin" or is "nimble"; on the other 2 the hero is not on the page again. Most of the 11 that only one reader names are of the second kind: "the wound is never taken up".
 - **It is the other side of the old trade.** Told of the wound, the Narrator makes an act of it (section 5). Not told, it writes against it.
 - Marks 4 to 6 are not asked. Nothing is on v2: the build is on `claude/wound-line-528`, and `line.fsx` needs that build.
+
+**Dropped (28 December, the coordinator, on my advice).** Two tries failed and a third shape is patching in circles. It is parked with this count, to be opened again if Ryan misses it in play.
