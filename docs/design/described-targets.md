@@ -14,10 +14,10 @@ Run `20261227-140755-478-nobody-tune`: the 85 tuning lines from the Interpreter 
 
 - **d36:** the hero steps in front of the marsh spirit and breaks a boat hook that pokes at it. The question struck the spirit, the one being shielded.
 - **d15:** "the one in the brown cloak", and two people wear one. The question chose one of them.
-- **Both were near the bar before:** in three earlier runs of the same wording d36 crossed it once and d15 once. So this is not one unlucky answer, and with 0.9 as the bar it would come back.
+- **Both were near the bar before:** the same wording was asked about them alone twice, and both crossed it in one of the two runs. So this is not one unlucky answer, and with 0.9 as the bar it would come back.
 - **The place was right.** 16 of 33 struck lines reached the question, against 3 before, and 13 landed. What fails is the certainty: the model can be 0.9 sure, in both orders, of the wrong person.
 - **One line has no result (d63):** the step says it let a blow through, and the score did not find it among the acts, perhaps because another act of the same page was refused. It does not change the verdict.
-- **The blind lines were not run.** `described-blind.json` and `described-nobody.json` (36 lines) are unspent and unread.
+- **The blind lines were not run.** `described-blind.json` and `described-nobody.json` (36 lines) are unspent, and nobody who worded or built the question has read them.
 
 **Seen beside it: today's rules already strike a bystander on some of these lines,** with no call of this question. The Interpreter writes the name of somebody listed into its own words, and that is enough:
 
