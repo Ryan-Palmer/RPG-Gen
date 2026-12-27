@@ -121,38 +121,50 @@ measured, and the mark does not pass by default.
 
 **GPU:** the 7.5 minutes left and 10 more.
 
-## Result of places first (27 December): all marks pass, and the walk does not lead to the act's end
+## Result of places first (27 December): all marks pass, but the act's end is not at the end of the way
 
-7 unread worlds, J and today (T) side by side, clue call left out in both. Files: `spikes/event-place-469/run2/`.
+7 unread worlds, J and today (T) side by side, clue call left out in both. Files: `spikes/event-place-469/run2/`; counted by
+`journey-score.fsx`.
 
 | | Mark | J | Today, same worlds | Bar |
 |---|---|---|---|---|
 | J1 | event and place fit, both readers | 26 of 30 | 26 of 33 | 24 of 30 |
-| J2 | act 1 events away from the start that fit | 15 | 6 | at least 6 |
+| J2 | act 1 events that fit and both readers call away from the start | 8 | 2 | at least 6 |
 | J3 | one story, each reader | 6 and 6 of 7 | 7 and 6 of 7 | J at least today's less 1 |
 | J4 | seconds for act 1's call, median | 4.4 | 4.6 | reported |
 
-The one-story brief was tried first: 8 of 8 true plans and 0 of 8 spoiled ones, both readers. The spoiled ones (another world's
-events) are easy to see, so it would catch a gross break, not a weak thread. The turning point's question adds about 2 s.
+- **J1 by kind:** dealt events (the three of act 1) 19 of 21; act 1's turning points 7 of 7 (placed by the question
+  asked afterwards); two later turning points, both placed by the spine, 0 of 2.
+- **J2** counted by place names alone would be 15 and 6, but names count "The Counting Vault" as away from "Inside the
+  Counting Vault". The readers' own AWAY answers are the figure. No event at the start can count, and code puts events 2 and
+  3 elsewhere.
+- **J3** passes at its edge, and both readers failed the same J plan (n10) for the harm looked for: loose events with no thread.
+  The brief was tried first (8 of 8 true plans, 0 of 8 spoiled, both readers); the spoiled ones are easy to see.
+- The turning point's question adds about 2 s.
 
 **What the marks do not show:**
 
-- **The act's end is not at the end of the way.** The spine named no place for act 1's turning point in any of the 7, so
-  the call was told it happens at the last place, and it was asked for afterwards. The answer was the last place in 1 of 7
-  and **the start in 4.** The spine's sentence is fixed before the places exist. So the party walks out and comes back.
-- **The walks are short.** Three rooms of a train, a vault or a cloister; a table and its floor. The call was asked for
-  places near enough to walk to. It is movement, not a journey.
-- J2 is mostly by construction: code puts events 2 and 3 away. The fit mark is what tests it.
+- **The act's end does not lie at the end of the way.** The spine named no place for act 1's turning point in any of the 7,
+  so the call was told it happens at the last place, and it was asked for afterwards. The answer was the last place in 1 of
+  7 and **the start in 4.** The spine's sentence is fixed before the places exist. So the party walks out and comes back.
+- **A new fault: the third event retells the turning point** in 4 of the 7 J plans (n47, n73, n10, n69; my reading, not
+  blind), and in none of today's 7. The call is told that the last place is where the turning point happens, and writes it
+  there as an event too. It would spoil "the event given once".
+- **3 later turning points still have no place** after asking (of 21 J turning points).
+- **The walks are short:** rooms of a train, a vault or a cloister; a table and its floor. It is movement, not a journey.
 
-**GPU:** about 18.5 minutes over both rounds, 1 more than allowed (today's plans on the 8 play worlds took 4 minutes).
+**GPU:** this round about 11 minutes of 17.5 allowed; with round 1, 18.5 minutes.
 
 ## How the places would become real (before any build)
 
-Today a cast place is made by `CastMade.creation`: `CreateLocation` with an exit from where the party is, when a clue is
-sited or a page names it. For a way, code would make the act's places when the act's events are written, each with its exit
-from the one before (`ConnectTo` = the previous place, not "here"), and bind the cast entries to them. After the page, the
-road step measures each new way as it does now (`RoadStep.measureNew`, then `WayMeasured`).
+Read from the code, not tried:
 
-To check before a build: that one batch of ops can connect to a place made just before it (not tried), and that the map and
-the exits do not show places the heroes have not heard of.
+- `CreateLocation` makes a place and, with `ConnectTo`, an exit each way (`Decide.decideCreateLocation`). `ConnectTo` is "here"
+  or the id of a place in the world, and a list of ops is applied one after another. So code can make the way as a chain:
+  each place connected to the id the one before was given. A place of the same name beside it is reused.
+- Code would do this when the act's events are written, and bind the cast entries by name (`StoryArc.bind`). Today a cast
+  place is made by `CastMade.creation`, joined to "here", when a clue is sited or a page names it.
+- The other places made early are a sample world's `Setup.Nearby` (#484), on the map from page 1 and joined to the start.
+- After the page the road step measures each new way (`RoadStep.measureNew`, `WayMeasured`).
 
+**To check before a build:** places made this way would be on the map at once, though the heroes have not heard of them.
