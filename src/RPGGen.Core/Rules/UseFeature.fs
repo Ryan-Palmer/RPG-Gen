@@ -65,6 +65,17 @@ let private channelFor (classKey: string option) (use': FeatureUse) =
     | (FeatureUse.DivineSpark _ | FeatureUse.TurnUndead | FeatureUse.DivineSense), _ -> false
     | _ -> true
 
+/// A Dodge that is more than an order: a monk's Patient Defense, or a won try to get out of the way (#547). It lasts until
+/// their next turn, which is on the next round page: kept as a feature in effect (the round ends it when that turn begins;
+/// the round after next and a minute are backstops).
+let dodging (world: World) (combat: Combat) (who: CharacterId) =
+    FeatureStarted(
+        who,
+        { Feature = Dodging
+          Ends = Some(GameTime(World.minutes world.Clock + 1))
+          EndsAfterRound = Some(combat.Round + 1) }
+    )
+
 /// Use a class feature (SRD 5.2.1, levels 1 to 3). Refused unless the user can act, their class has the feature at
 /// their level, its pool has the uses (or Hit Points, for Lay on Hands) left, and the target suits it (present, not
 /// dead; another creature for Bardic Inspiration and Divine Spark). Then the use is spent and code rolls the effect.
@@ -193,21 +204,10 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : Checked<Feature
                           Events = spend :: hurt @ provoked found }
                 else
                     Ok(only (heal found amount))
-            // The Dodge lasts until the monk's next turn, which is on the next round page: kept as a feature in effect
-            // (the round ends it when that turn begins; the round after next and a minute are backstops). Outside a
-            // fight there is nobody to dodge.
+            // Outside a fight there is nobody to dodge.
             | FeatureUse.PatientDefense, _ ->
                 match world.Combat with
-                | Some combat ->
-                    Ok(
-                        unrolled
-                            [ FeatureStarted(
-                                  user.Id,
-                                  { Feature = Dodging
-                                    Ends = Some(GameTime(World.minutes world.Clock + 1))
-                                    EndsAfterRound = Some(combat.Round + 1) }
-                              ) ]
-                    )
+                | Some combat -> Ok(unrolled [ dodging world combat user.Id ])
                 | None -> Ok(unrolled [])
             | (FeatureUse.TurnUndead | FeatureUse.DivineSense | FeatureUse.FlurryOfBlows | FeatureUse.StepOfTheWind), _ ->
                 Ok(unrolled [])

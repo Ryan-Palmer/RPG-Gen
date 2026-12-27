@@ -153,7 +153,7 @@ let private hasEdge (world: World) (who: CharacterId) kind =
 
 /// What a won try did by its turn's own events: an edge, a hold, a knock-down, a hero freed or out of danger. None when
 /// the dice gave nothing, and the question is asked.
-let private byTheDice (world: World) (events: Event list) (made: Try) =
+let private byTheDice (world: World) (events: Event list) (answer: RulingAnswer option) (made: Try) =
     let name = Slice.name world
     let actor = made.Order.Actor
 
@@ -175,6 +175,14 @@ let private byTheDice (world: World) (events: Event list) (made: Try) =
             | EdgeKind.Unbalanced -> Some $"{name edge.On} is shaken, and the next blow from there will go badly"
             | EdgeKind.Hidden -> Some $"{name actor} is out of the foes' sight"
             | EdgeKind.Steeled -> None
+        // The answer tells it from a monk's Patient Defense beside another try.
+        | FeatureStarted(who, { Feature = Dodging }) when
+            who = actor
+            && (match answer with
+                | Some(EdgeAnswer(_, Clear)) -> true
+                | _ -> false)
+            ->
+            Some $"{name actor} is on guard now, and hard to hit"
         | ConditionAdded(foe, (Grappled | Restrained), _) when made.Against = Some foe ->
             Some $"{name actor} has hold of {name foe}"
         | ConditionAdded(foe, Prone, _) when made.Against = Some foe -> Some $"{name foe} is down on the ground"
@@ -273,7 +281,7 @@ let private missed (world: World) (events: Event list) (answer: RulingAnswer opt
 /// What code can say of a try before the question: its result, or that the question is to be asked (None). `world` and
 /// `events`: as the turn ended, and its own.
 let known (world: World) (events: Event list) (answer: RulingAnswer option) (made: Try) =
-    if made.IsWon then byTheDice world events made else Some(missed world events answer made)
+    if made.IsWon then byTheDice world events answer made else Some(missed world events answer made)
 
 /// The turn's line: the try with `result` (empty when nothing is known of what it gave), then whatever else the turn's dice did (`others`, in the storyteller's words).
 /// A lost try's result comes first: an act told as a fact, with "and fails" after it, was told as done.

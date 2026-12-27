@@ -1,0 +1,522 @@
+[
+  {
+    "Id": "blind-01",
+    "Actor": "Ysolde",
+    "Foe": "Dire Boar",
+    "Check": "Acrobatics",
+    "Intent": "Ysolde springs out of the way of the charging boar.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-02",
+    "Actor": "Ansel",
+    "Foe": "Gnoll",
+    "Check": "Acrobatics",
+    "Intent": "Ansel darts between the brawling gnolls to reach his brother's side.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-03",
+    "Actor": "Bram",
+    "Foe": "Cult Assassin",
+    "Check": "Acrobatics",
+    "Intent": "gives ground quickly so the assassin's knives fall short",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-04",
+    "Actor": "Hesketh",
+    "Foe": "Iron Spider",
+    "Check": "Athletics",
+    "Intent": "Hesketh runs from the iron spider, wanting only to be beyond its legs.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-05",
+    "Actor": "Stellan",
+    "Foe": "Kobold Trapper",
+    "Check": "Strength",
+    "Intent": "Stellan strains at the bars of the cage to bend them apart.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-06",
+    "Actor": "Zelda",
+    "Foe": "Smuggler Boss",
+    "Check": "Acrobatics",
+    "Intent": "Zelda spins away from the smuggler's cutlass and snatches the key from his belt.",
+    "Label": "SECOND"
+  },
+  {
+    "Id": "blind-07",
+    "Actor": "Edric",
+    "Foe": "Stone Giant",
+    "Check": "Athletics",
+    "Intent": "Edric drops into the ditch and lies low while the giant's rocks sail over.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-08",
+    "Actor": "Tamsin",
+    "Foe": "Giant Scorpion",
+    "Check": "Acrobatics",
+    "Intent": "Tamsin rolls clear as the scorpion's sting stabs down at her.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-09",
+    "Actor": "Bettany",
+    "Foe": "Marsh Troll",
+    "Check": "Dexterity",
+    "Intent": "Bettany ducks under the marsh troll's swinging fist.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-10",
+    "Actor": "Clemence",
+    "Foe": "Rooftop Thief",
+    "Check": "Athletics",
+    "Intent": "Clemence catches the gutter as she slides, and hauls herself back onto the roof tiles.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-11",
+    "Actor": "Oriel",
+    "Foe": "Giant Rat",
+    "Check": "Strength",
+    "Intent": "Oriel hoists the unconscious guard across her shoulders.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-12",
+    "Actor": "Rosamund",
+    "Foe": "Sahuagin Raider",
+    "Check": "Acrobatics",
+    "Intent": "Rosamund grabs the rail and steadies herself as the deck pitches under her.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-13",
+    "Actor": "Colm",
+    "Foe": "Spined Devil",
+    "Check": "Dexterity",
+    "Intent": "Colm hides himself behind the altar until the devil's spines stop flying.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-14",
+    "Actor": "Ravenna",
+    "Foe": "Brass Turret",
+    "Check": "Dexterity",
+    "Intent": "tries to keep the anvil between herself and the brass turret so it can't hit her",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-15",
+    "Actor": "Jorund",
+    "Foe": "Ballista Crew",
+    "Check": "Athletics",
+    "Intent": "Jorund presses himself against the gatehouse wall where the ballista bolts can't find him.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-16",
+    "Actor": "Marguerite",
+    "Foe": "War Ogre",
+    "Check": "Athletics",
+    "Intent": "Marguerite pushes the fallen shelf off her legs and struggles upright.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-17",
+    "Actor": "Mirela",
+    "Foe": "Pit Fighter",
+    "Check": "Acrobatics",
+    "Intent": "Mirela skips backwards out of range of the pit fighter's chain.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-18",
+    "Actor": "Oksana",
+    "Foe": "Lizardfolk Hunter",
+    "Check": "Acrobatics",
+    "Intent": "Oksana slips free of the melee and puts twenty feet between herself and the lizardfolk's spear.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-19",
+    "Actor": "Godric",
+    "Foe": "Bronze Automaton",
+    "Check": "Dexterity",
+    "Intent": "Godric lets the automaton's fist whistle by and drives his spear into its gears.",
+    "Label": "SECOND"
+  },
+  {
+    "Id": "blind-20",
+    "Actor": "Magnus",
+    "Foe": "Orc Raider",
+    "Check": "Acrobatics",
+    "Intent": "Magnus dives across the hall to land beside the wounded Edda.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-21",
+    "Actor": "Piers",
+    "Foe": "Ghast",
+    "Check": "Strength",
+    "Intent": "tries to get up off the floor even with the heavy pack on",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-22",
+    "Actor": "Fitch",
+    "Foe": "Harbour Thug",
+    "Check": "Athletics",
+    "Intent": "Fitch clambers up the rigging to cut the cargo net loose.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-23",
+    "Actor": "Halvar",
+    "Foe": "Ice Troll",
+    "Check": "Acrobatics",
+    "Intent": "Halvar digs his heels in to stop himself skidding across the frozen lake.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-24",
+    "Actor": "Pim",
+    "Foe": "Goblin Archer",
+    "Check": "Dexterity",
+    "Intent": "Pim jumps aside so that the arrow misses him.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-25",
+    "Actor": "Gwilym",
+    "Foe": "Fire Imp",
+    "Check": "Dexterity",
+    "Intent": "Gwilym races for the well so he can fill a bucket for the flames.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-26",
+    "Actor": "Isolde",
+    "Foe": "Cult Priest",
+    "Check": "Acrobatics",
+    "Intent": "Isolde dashes up the altar steps to snuff out the ritual candles.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-27",
+    "Actor": "Brannoch",
+    "Foe": "Spectre",
+    "Check": "Dexterity",
+    "Intent": "Brannoch hurries over to the cleric and kneels by her.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-28",
+    "Actor": "Ivo",
+    "Foe": "Sewer Ghoul",
+    "Check": "Dexterity",
+    "Intent": "Ivo leans out of the ghoul's grasp and punches it in the jaw.",
+    "Label": "SECOND"
+  },
+  {
+    "Id": "blind-29",
+    "Actor": "Aldous",
+    "Foe": "Basilisk",
+    "Check": "Dexterity",
+    "Intent": "Aldous creeps round to the basilisk's blind side for a cleaner shot.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-30",
+    "Actor": "Alaric",
+    "Foe": "Bugbear",
+    "Check": "Acrobatics",
+    "Intent": "Alaric scrambles to his feet after the bugbear's shove.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-31",
+    "Actor": "Imke",
+    "Foe": "Pirate Gunner",
+    "Check": "Acrobatics",
+    "Intent": "Imke bolts for the mast and shrinks behind it as the gunner takes aim.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-32",
+    "Actor": "Ulric",
+    "Foe": "Hired Blade",
+    "Check": "Athletics",
+    "Intent": "goes and stands shoulder to shoulder with Hanne against the hired blade",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-33",
+    "Actor": "Delphine",
+    "Foe": "Mud Elemental",
+    "Check": "Athletics",
+    "Intent": "Delphine heaves herself up out of the mud and stands again.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-34",
+    "Actor": "Saffi",
+    "Foe": "Wyvern",
+    "Check": "Acrobatics",
+    "Intent": "Saffi cartwheels away from the wyvern's lashing tail.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-35",
+    "Actor": "Thessaly",
+    "Foe": "Cave Bat",
+    "Check": "Acrobatics",
+    "Intent": "Thessaly throws her arms wide to keep her balance on the rope bridge.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-36",
+    "Actor": "Corvin",
+    "Foe": "Bandit Captain",
+    "Check": "Acrobatics",
+    "Intent": "Corvin twists sideways so the captain's rapier slides past his ribs.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-37",
+    "Actor": "Emeric",
+    "Foe": "Duelling Master",
+    "Check": "Acrobatics",
+    "Intent": "moves round to the left so the sun is in the duellist's eyes and not his",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-38",
+    "Actor": "Torvald",
+    "Foe": "Frost Wyrm",
+    "Check": "Acrobatics",
+    "Intent": "Torvald tumbles through the open doorway and flattens himself beside it, safe from the wyrm's breath.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-39",
+    "Actor": "Mathilde",
+    "Foe": "Orc Berserker",
+    "Check": "Acrobatics",
+    "Intent": "Mathilde ducks the berserker's axe and slashes his thigh as she comes up.",
+    "Label": "SECOND"
+  },
+  {
+    "Id": "blind-40",
+    "Actor": "Willa",
+    "Foe": "Steam Golem",
+    "Check": "Acrobatics",
+    "Intent": "Willa scrambles along the pipes until she is right above the golem's open boiler.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-41",
+    "Actor": "Verity",
+    "Foe": "Giant Toad",
+    "Check": "Athletics",
+    "Intent": "Verity wades through the pool to join Kip on the far bank.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-42",
+    "Actor": "Harkon",
+    "Foe": "Frost Giant",
+    "Check": "Athletics",
+    "Intent": "Harkon jumps over the giant's sweeping club, then brings his maul down on its toes.",
+    "Label": "SECOND"
+  },
+  {
+    "Id": "blind-43",
+    "Actor": "Severin",
+    "Foe": "Armoured Knight",
+    "Check": "Acrobatics",
+    "Intent": "Severin circles behind the knight, looking for the gap in his backplate.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-44",
+    "Actor": "Dunstan",
+    "Foe": "Zombie Ogre",
+    "Check": "Athletics",
+    "Intent": "Dunstan retreats up the corridor to get well away from the zombie's grasping hands.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-45",
+    "Actor": "Tobiah",
+    "Foe": "Giant Crab",
+    "Check": "Athletics",
+    "Intent": "Tobiah kicks off the seabed and swims up beyond the crab's snapping pincers.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-46",
+    "Actor": "Bertil",
+    "Foe": "Gelatinous Horror",
+    "Check": "Dexterity",
+    "Intent": "Bertil hunts for a firm place to stand on the slimy stones.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-47",
+    "Actor": "Lunet",
+    "Foe": "Wight",
+    "Check": "Acrobatics",
+    "Intent": "Lunet hops down off the tomb and withdraws so the wight cannot lay a hand on her.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-48",
+    "Actor": "Boric",
+    "Foe": "Skeleton Horde",
+    "Check": "Strength",
+    "Intent": "Boric lifts the fallen portcullis high enough for the others to crawl under.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-49",
+    "Actor": "Nadia",
+    "Foe": "Crypt Guardian",
+    "Check": "Acrobatics",
+    "Intent": "Nadia rolls under the closing gate to get at the winch on the other side.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-50",
+    "Actor": "Kestra",
+    "Foe": "Highwayman",
+    "Check": "Acrobatics",
+    "Intent": "Kestra flips from her back to her feet with one kick of her legs.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-51",
+    "Actor": "Garrick",
+    "Foe": "Saw Automaton",
+    "Check": "Dexterity",
+    "Intent": "get away from that saw thing before it cuts him, says Garrick, moving off fast",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-52",
+    "Actor": "Petra",
+    "Foe": "Tower Construct",
+    "Check": "Athletics",
+    "Intent": "Petra scales the bookcase to reach the glowing crystal on its top shelf.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-53",
+    "Actor": "Hamo",
+    "Foe": "Clockwork Sentry",
+    "Check": "Dexterity",
+    "Intent": "tries to dodge the sentry's hammer arm",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-54",
+    "Actor": "Fenwick",
+    "Foe": "Ettin",
+    "Check": "Dexterity",
+    "Intent": "Fenwick wants to step back out of the ettin's reach.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-55",
+    "Actor": "Osgood",
+    "Foe": "Minotaur",
+    "Check": "Acrobatics",
+    "Intent": "Osgood rolls onto his knees and rises, ready to carry on the fight.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-56",
+    "Actor": "Liesl",
+    "Foe": "Werewolf",
+    "Check": "Athletics",
+    "Intent": "Liesl sprints to Tomas so that he does not have to stand alone.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-57",
+    "Actor": "Hob",
+    "Foe": "Wolf Pack Leader",
+    "Check": "Athletics",
+    "Intent": "Hob wants to run to the bell and ring it for help.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "blind-58",
+    "Actor": "Leofric",
+    "Foe": "Skeleton Knight",
+    "Check": "Dexterity",
+    "Intent": "Leofric watches the skeleton's blade closely and sidesteps when it falls.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-59",
+    "Actor": "Barnaby",
+    "Foe": "Swarm Of Stirges",
+    "Check": "Strength",
+    "Intent": "Barnaby drags a tavern bench over himself so the stirges can't get at him.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-60",
+    "Actor": "Nerys",
+    "Foe": "Ghoul",
+    "Check": "Dexterity",
+    "Intent": "Nerys sways back from the ghoul's claws and lets them rake empty air.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-61",
+    "Actor": "Philippa",
+    "Foe": "Kobold Slinger",
+    "Check": "Dexterity",
+    "Intent": "Philippa takes cover behind the water trough from the slingers' stones.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-62",
+    "Actor": "Rurik",
+    "Foe": "Stone Golem",
+    "Check": "Athletics",
+    "Intent": "Rurik throws himself flat before the golem's sweeping arm can take his head off.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-63",
+    "Actor": "Zennor",
+    "Foe": "Giant Python",
+    "Check": "Acrobatics",
+    "Intent": "wriggles about so the python can't get its fangs into her",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-64",
+    "Actor": "Quilla",
+    "Foe": "Chained Mastiff",
+    "Check": "Dexterity",
+    "Intent": "Quilla edges off to where the mastiff's chain will not let it follow.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "blind-65",
+    "Actor": "Wilf",
+    "Foe": "Hobgoblin Crossbowman",
+    "Check": "Dexterity",
+    "Intent": "Wilf crouches behind an upturned cart to stay out of the crossbowman's sight.",
+    "Label": "CLEAR"
+  }
+]
