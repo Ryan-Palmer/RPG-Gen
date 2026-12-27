@@ -310,7 +310,7 @@ let words (world: World) (event: Event) : string =
     | EdgeEnded(who, kind) -> $"{character who} is no longer {plain kind}"
     | DeathSaveRolled(who, tally) ->
         $"{character who}'s death saves: {tally.Successes} successes, {tally.Failures} failures"
-    | WeaponThrown thing -> $"{item thing} was thrown: in hand again next round"
+    | WeaponThrown thing -> $"{item thing} was thrown: in hand again as the next page begins"
     | MercyBegan -> "Gentle: the first blow of this fight that would fell a hero will leave them at 1 HP"
     | HeroSpared who -> $"{character who} is left at 1 HP, still up: Gentle's one mercy of this fight is used"
     | FoeAimed(who, aim) ->
