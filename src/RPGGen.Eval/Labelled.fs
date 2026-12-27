@@ -327,7 +327,7 @@ let summarise (outcomes: Outcome list) =
 let recheck (pages: Page list) (world: World) (input: string) (actions: PlannedAction list) =
     Spellcasting.refuseUnknown world input actions
     |> Jumps.refuseBeyond world input
-    |> (let view = Interpret.view world pages in Targets.refuseAbsent view.Seen.World view.Slice input)
+    |> (let view = Interpret.view world pages in Targets.refuseAbsent view.Met view.Seen.World view.Slice input)
     |> List.map (fun action ->
         if action.Kind.IsImpossible || Objects.mayCue input then
             action

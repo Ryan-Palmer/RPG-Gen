@@ -194,6 +194,65 @@ let tests =
               Expect.isFalse plain.Head.Kind.IsImpossible "an attack on someone in plain sight stands"
           }
 
+          test "a shot after a walk: the reason tells where he is only when the party can know it (#544)" {
+              let place id name =
+                  { world.Locations[here] with
+                      Id = LocationId id
+                      Name = name
+                      Exits = [] }
+
+              let cove, woods = place "north-cove" "The North Cove", place "alder-woods" "Alder Woods"
+
+              let corvin =
+                  { oldTam with
+                      Id = CharacterId "corvin-slate"
+                      Name = "Corvin Slate"
+                      Attitude = Hostile
+                      Location = cove.Id }
+
+              let made = [ LocationCreated cove; LocationCreated woods; CharacterCreated corvin ]
+              let went (toward: LocationId) = PartyMoved(toward, world.Party)
+              let page number events = { blank number with Events = events }
+              let opening = page 0 setupEvents
+
+              // They stood beside him at the cove, and walked away.
+              let met = [ opening; page 1 (made @ [ went cove.Id ]); page 2 [ went here ] ]
+              let gone toward = met @ [ page 3 [ CharacterMoved(corvin.Id, toward) ] ]
+              let heardOf = [ opening; page 1 made ]
+
+              let shot =
+                  { Actor = mira
+                    Intent = "Mira shoots at Corvin"
+                    Kind = Attack(corvin.Id, None) }
+
+              let reason pages words =
+                  let current = Evolve.ofPages pages
+
+                  match (Interpret.answerChecks current (Interpret.view current pages) words [ shot ]).Head.Kind with
+                  | Impossible reason -> reason
+                  | other -> $"%A{other}"
+
+              let words = "We go back to the north cove, and Mira shoots at Corvin."
+              let known = "Corvin Slate is at The North Cove, and the party must get there first"
+              let unknown = "Corvin Slate is not here yet"
+
+              Expect.equal (reason met words) known "they left him there"
+              Expect.equal (reason met "Mira shoots at Corvin, then we go to the north cove.") known "in either order"
+              Expect.equal (reason (gone woods.Id) words) unknown "he left behind their backs: nothing tells it"
+
+              Expect.equal
+                  (reason (gone woods.Id) "We go to the alder woods, and Mira shoots at Corvin.")
+                  unknown
+                  "nor that he is where they guess"
+
+              Expect.equal (reason heardOf words) unknown "they never met him there"
+
+              Expect.equal
+                  (reason met "Mira shoots at Corvin.")
+                  "there is no corvin here to attack"
+                  "no other place named: as before"
+          }
+
           test "a bare word of a hidden person's name names someone absent; one a visible person shares does not" {
               let person id name tags =
                   { oldTam with

@@ -55,7 +55,7 @@ let private by actor check : PlannedAction =
 let private athletics = by "mira" (SkillCheck Athletics)
 
 let private refusedCheck (current: World) (input: string) (action: PlannedAction) =
-    Targets.refuseAbsent current "" input [ action ] |> List.exactlyOne |> _.Kind.IsImpossible
+    Targets.refuseAbsent Map.empty current "" input [ action ] |> List.exactlyOne |> _.Kind.IsImpossible
 
 let private attack actor target : PlannedAction =
     { Actor = CharacterId actor
@@ -152,7 +152,7 @@ let tests =
                       Intent = "heals"
                       Kind = UseFeature(FeatureId "lay-on-hands", Some wolfId) } ]
 
-              let kinds = Targets.refuseAbsent scene "" input actions |> List.map _.Kind
+              let kinds = Targets.refuseAbsent Map.empty scene "" input actions |> List.map _.Kind
 
               Expect.isTrue kinds[0].IsImpossible "the attack"
               Expect.isTrue kinds[1].IsImpossible "the shove"
@@ -183,7 +183,9 @@ let tests =
 
           test "#256 the refusal names the person as the world writes it" {
               let kind =
-                  Targets.refuseAbsent hiddenTam "" "Mira trips Tam." [ athletics ] |> List.exactlyOne |> _.Kind
+                  Targets.refuseAbsent Map.empty hiddenTam "" "Mira trips Tam." [ athletics ]
+                  |> List.exactlyOne
+                  |> _.Kind
 
               Expect.equal kind (Impossible "Old Tam is not here") "the reason"
           }

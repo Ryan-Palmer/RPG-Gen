@@ -552,6 +552,15 @@ let present (world: World) =
     World.present world
     |> List.filter (fun character -> List.contains character.Id world.Party || not (character.Tags.Contains "hidden"))
 
+/// Where the party last stood beside each person, as each page ended (#544). They may have left since.
+let lastMet (pages: Page list) : Map<CharacterId, LocationId> =
+    ((Evolve.empty, Map.empty), pages)
+    ||> List.fold (fun (world, met) page ->
+        let after = Evolve.fold world (Evolve.pageEvents page)
+
+        after, (met, present after) ||> List.fold (fun met person -> Map.add person.Id after.PartyLocation met))
+    |> snd
+
 /// Places the players have not found (#77): never visited (`visited`), and every way to them hidden.
 let unfound (world: World) (visited: Set<LocationId>) : Set<LocationId> =
     let waysTo (place: LocationId) =
