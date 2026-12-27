@@ -114,17 +114,12 @@ match args with
         $"## {first[story]}\n\n{world spec}\n\n{told}\n")
     |> fun parts -> File.WriteAllLines(Path.Combine(out, "openings.md"), parts)
 
-    all
-    |> List.sortBy (fun (_, _, story, _) -> second[story])
-    |> List.map (fun (_, spec, story, pages) ->
+    let planned (_, spec: Setup.OpeningSpec, story: string, pages: Page list) =
         let arc = pages.Head.Events |> List.tryPick (function ArcDrafted arc -> Some arc | _ -> None)
-        $"""## {second[story]}
+        let plan = arc |> Option.map planOf |> Option.defaultValue "NO PLAN"
+        $"## {second[story]}\n\nTHE WORLD: {spec.Bible.Title}. {spec.Bible.Genre}. It starts at {spec.StartName}.\n\n{plan}\n"
 
-THE WORLD: {spec.Bible.Title}. {spec.Bible.Genre}. It starts at {spec.StartName}.
-
-{arc |> Option.map planOf |> Option.defaultValue "NO PLAN"}
-""")
-    |> fun parts -> File.WriteAllLines(Path.Combine(out, "plans.md"), parts)
+    File.WriteAllLines(Path.Combine(out, "plans.md"), all |> List.sortBy (fun (_, _, story, _) -> second[story]) |> List.map planned)
 
     [ for key, spec, story, pages in all ->
           { Opening = first[story]
@@ -174,7 +169,7 @@ THE WORLD: {spec.Bible.Title}. {spec.Bible.Genre}. It starts at {spec.StartName}
     let astray land = moves land |> List.filter elsewhere |> List.length
     mark "N3" $"page and state both right {right true} of 12 land moves, {right false} of 12 tale moves (6, and at most 2 fewer)" (right true >= 6 && right true >= right false - 2)
     mark "N4" $"state goes elsewhere {astray true} of 12 land moves, {astray false} of 12 tale moves (1)" (astray true <= 1)
-    let bad land = keys |> List.filter (fun key -> key.Land = land) |> List.sumBy (fun key -> key.Failed + key.Invariants)
+    let bad land = keys |> List.filter (fun key -> key.Land = land) |> List.sumBy (fun key -> key.Failed + key.Invariants) |> (+) (6 - count land (fun _ -> true)) // a start that failed left no story
     mark "N6" $"failed starts or turns, broken invariants: {bad true} in the lands, {bad false} in the tales (0)" (bad true = 0)
     for key in keys |> List.sortBy (fun key -> not key.Land, key.Story) do
         let kinds = read |> List.map (fun (_, _, plans) -> plans[key.Plan][2]) |> String.concat " / "
