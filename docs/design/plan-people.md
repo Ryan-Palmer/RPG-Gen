@@ -1,6 +1,6 @@
 # She, he and they among the people of a plan (#323)
 
-27 December. Written before any build or run. Nothing is built. **It waits for a choice between A and B (section 3).**
+27 December. Written before any build or run. **The coordinator chose B (27 December, late), with the conditions of section 5.** Marks of section 4 as changed there, before any code was written.
 
 ## 1. The count (offline)
 
@@ -58,3 +58,23 @@ The rules are made on the plans of section 1. **The test is the 87 plans of #561
 - **Mark 6 needs the GPU:** `run dev`, at most 30 minutes in the normal queue. Fewer than 40 sentences: not decided, and said so.
 - Mark 1 has room below the expected share, because 87 plans hold only about 90 single people.
 - Later calls read the new names, so both cassettes are recorded again. One recording can serve this and #561.
+
+## 5. The conditions, and what they change (before any code)
+
+1. **Only people nobody has met.** Anybody in the world, on a page, in the player's opening or brief, from the library or a campaign file stays.
+2. **All or nothing for each person.** Name, pronouns and every line of the plan that speaks of them change together. If code is not sure, the person is left alone, name too. Not sure is:
+   a word with a sex in it (father, widow, king, fisherman) in their own lines or in a line that names them; a he, him or his in a line that names somebody else or holds another person ("the messenger");
+   a he in a line that names nobody; a word of their name in another name.
+3. **The same story gives the same people.** The dice come from the story itself (its heroes, its place, its plan), as for the jobs of a town (#334). What is stored is the changed plan, so old saves stay as they are.
+4. **New names** come from one sound family for each plan, and none is like a name that the story has. The names of the table were read once against known D&D names.
+5. **What went wrong in the one bad change of 45.** "Vane | A debt collector ... To squeeze Fenn for his mounting debts." Fenn is a hero, and the debts are Fenn's. The count looked for others only in the plan's cast, not among the heroes. It is a test now.
+
+One in nine is dealt to they. Where a line says "he", they would need another verb, so the next card is taken: they will come out a little under one in nine of those changed.
+
+**The marks.** 1 to 6 stand, but mark 1's bars were set for looser rules. The strict rules will leave more men alone, so its numbers are fixed again from the tuning plans (those of section 1), before the test plans are read. Added:
+
+| # | Mark | Pass |
+|---|---|---|
+| 7 | No plan where somebody has two names or mixed pronouns: by code on every test plan, and by the readers of mark 3 on their sample | none |
+
+**The test plans** (#561's run) hold no wants of the cast and no leads, as its runner was already going. Those lines are checked on the tuning plans only.
