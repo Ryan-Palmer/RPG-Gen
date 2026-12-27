@@ -1,6 +1,6 @@
 # A lie ends an ordinary quest (#510)
 
-**Status:** a plan, 27 Dec. Nothing is built and no model has run. The marks in section 5 are frozen when the coordinator agrees, before any line is written.
+**Status:** agreed by the coordinator on 27 Dec, and the marks of section 5 are frozen as they stood at 9afc27757. If the 25 of 26 of T1 fails, jobs keep their old reading and only quests change. Work stops at the first failed mark.
 
 ## 1. The fault
 
