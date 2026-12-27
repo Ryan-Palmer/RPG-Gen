@@ -2,6 +2,8 @@
 
 25 December, on paper: no code, no GPU. Asked for: what stands ready when a hero looks, so that a won look is always answered.
 
+**Parked, 27 December.** Ryan was asked the question under "The shape" and answered: "Let's keep the roll until play testing". So nothing is built, and a second search rolls as today. The 40 frozen pages (`spikes/won-looks-500/set.tsv`) stay unread for that day.
+
 **This shape does not do that.** It mends lost looks. The won looks that came to nothing stay as they are; the reasons are below.
 
 ## What the six stories say
@@ -68,7 +70,7 @@ By code alone, no new question and no new wording:
 4. From there all is as today for a won look: the clue on offer is in the notes, and the writers answer the look.
 5. After a page with a won look it starts afresh. So a first look always has its roll.
 
-**Ryan's rules.** #382 stays whole: a *failed* look gives no clue. No clock, nothing chases them, and nothing on the screen says "look again". It rewards a slow explorer. But it changes what a lost roll means, **so Ryan should be asked before it is built:** "When a search fails and nothing presses the heroes, may a second, slower search find it without a roll?"
+**Ryan's rules.** #382 stays whole: a *failed* look gives no clue. No clock, nothing chases them, and nothing on the screen says "look again". It rewards a slow explorer. But it changes what a lost roll means, **so Ryan was asked first (27 December: not before play testing):** "When a search fails and nothing presses the heroes, may a second, slower search find it without a roll?"
 
 **On "a failed look may give something harmless":** I do not think it crosses #382. But three tries at it failed, and this does not need it.
 
