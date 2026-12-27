@@ -158,7 +158,7 @@ Runs since both writers read the last page (25 December): 8,415 pages, played by
 
 ### Does such a look need a roll?
 
-**Mostly yes.** On 151 of the 160 both readers say that the hero wants something not yet known: what is inside, a pattern, a name. "They see what they saw" answers 2 at most. Without a roll the page would make up a find each time. And Ryan said today that a second search keeps its roll until play-testing (`second-look.md`).
+**Mostly yes.** On 153 of the 160 both readers say that the hero wants something not yet known: what is inside, a pattern, a name. "They see what they saw" answers 2 at most. Without a roll the page would make up a find each time. And Ryan said today that a second search keeps its roll until play-testing (`second-look.md`).
 
 ### The rule
 
