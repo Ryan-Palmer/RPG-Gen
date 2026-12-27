@@ -1,5 +1,5 @@
 // Three counts over saved pages. No model.   dotnet fsi spikes/hunt-1227b/joins2.fsx [from]
-//  JOB: a job told while the party already knows of another and has not finished it.  PURSE: gold that a page gives to somebody outside the party, with none taken from a hero.
+//  JOB: a job told while the party already knows of another and has not finished it.  PURSE: gold that a page gives to somebody outside the party, with no line that charges a hero (older logs hold copper, which reads as 0).
 //  BEAT: a planned event reached on a page, whose person (named in its words) stands at another place than the party.
 #load "../story-bugs/saved.fsx"
 open System.IO
@@ -25,7 +25,7 @@ for turn in turns do
         match event with
         | JobTold key when turn.Before.Hooks |> Seq.exists (fun hook -> hook.Key <> key && hook.Place |> Option.exists _.Told) -> tell "JOB" turn (string key)
         | JobTold _ -> tell "job1" turn ""
-        | GoldChanged(who, gold) when gold > 0 && not (List.contains who party) && not (events |> List.exists (function GoldChanged(hero, sum) -> sum < 0 && List.contains hero party | _ -> false)) -> tell "PURSE" turn $"{Id.character who} {gold}"
+        | GoldChanged(who, gold) when gold > 0 && not (List.contains who party) && not (events |> List.exists (function GoldChanged(hero, sum) -> sum <= 0 && List.contains hero party | _ -> false)) -> tell "PURSE" turn $"{Id.character who} {gold}"
         | BeatReached(key, _) ->
             let here = turn.After.PartyLocation
             for arc in turn.After.Arc |> Option.toList do
