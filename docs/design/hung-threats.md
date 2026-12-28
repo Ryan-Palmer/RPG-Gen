@@ -139,3 +139,12 @@ A new story meets the rule too seldom: part 1 acts in 19 of 120. So play on from
 - **The next rehearsal:** the stories `play-28b-*` have now been read for a design. They cannot be its proof.
 
 Scripts, all without a model: `spikes/hung-threats-383/` (`sort.fsx` and `chain.fsx` section 2 and 4, `look.fsx` and `marks.fsx` section 5, `told.fsx` and `real.fsx` section 6).
+
+## 10. Built (28 December): what is fixed before any run
+
+The coordinator said yes to both parts, as commits that can land apart, with three cares: the creature's name does not reach the Narrator before a page has met it; it does nothing off the page; none is made where the party has slept or in a safe place.
+
+- **Part 1:** `Core/Signs.fs` and `Engine/Steps/SignStep.fs`. The place must be judged not safe, with no open job and never slept in. Its name stays hidden from the Narrator by the rule that hides all that the plan makes (`PlayersView`).
+- **Part 2:** `Dangers.isAwaited`. A side quest's people stay as they were.
+
+**K0, wider than section 7:** all 62 creatures of the plans in the stories since 20 December that had a sign found, not only my 22 (`creatures.tsv`). Two blind readers agree on 59: 43 are beings, 16 are not. **The mark: none of the 16 is made, and at least 37 of the 43 are.** The other 3 do not count.
