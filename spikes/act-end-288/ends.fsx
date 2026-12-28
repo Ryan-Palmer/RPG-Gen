@@ -12,12 +12,16 @@ let private runs = "I:/Repos/RPGGen/evals/runs"
 let private out = fsi.CommandLineArgs[1]
 
 type Item =
-    { Arm: string
-      Label: string
-      Page: int
-      Path: string
-      Turn: bool
-      Text: string }
+    {
+        Arm: string
+        Label: string
+        Page: int
+        Path: string
+        Turn: bool
+        /// The notebook recorded a danger before the page: the rule with the fault would have held it.
+        OldHeld: bool
+        Text: string
+    }
 
 let private has (key: string) (page: Page) = page.Timings.TryFind key |> Option.exists (fun value -> value > 0.0)
 
@@ -167,6 +171,7 @@ let private story (arm: string) (label: string) =
                     Page = number
                     Path = path page
                     Turn = beat.Turn
+                    OldHeld = worlds[number - 1].Notebook.Danger.IsSome
                     Text =
                       $"THE PAGE BEFORE:\n{pages[number - 1].Narration}\n\nTHE PLAYERS WROTE: {page.Input}\n\nTHIS PAGE:\n{page.Narration}\n\nTHE PLANNED EVENT: {beat.What}\nITS PLACE: {place}\n" } ]
 
@@ -193,7 +198,8 @@ File.WriteAllText(
 File.WriteAllLines(
     Path.Combine(out, "key.tsv"),
     items
-    |> List.mapi (fun index item -> $"{index + 1}\t{item.Arm}\t{item.Path}\t{item.Label}\t{item.Page}\t{item.Turn}")
+    |> List.mapi (fun index item ->
+        $"{index + 1}\t{item.Arm}\t{item.Path}\t{item.Label}\t{item.Page}\t{item.Turn}\t{item.OldHeld}")
 )
 
 printfn $"\nitems: {items.Length}"
