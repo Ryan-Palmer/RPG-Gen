@@ -57,7 +57,7 @@ Three signs were tried against the readers. None is good enough: a wrong "yes" o
 
 The third looked good only on the cases that suggested it. On the older ones it is wrong on 5 of 11: 3 real others, and 2 bands kept as one entry, where a wrong "yes" may do little harm.
 
-What is left is one closed question, "is this the one we know?". #425 asks for 40 fresh cases of the same name before that is set. There are 18 since 27 December. The 22 older ones read here lie in the days that #425 counted, so they are not fresh. Neither is its other condition, a double fought in Ryan's own play.
+What is left is one closed question, "is this the one we know?". #425 asks for 40 fresh cases of the same name before that is set. There are 18 since 27 December. The 22 older ones read here lie in the days that #425 counted, so they are not fresh. Its other condition, a double fought in Ryan's own play, was not looked for here.
 
 ## Seen on the way, not proven
 
