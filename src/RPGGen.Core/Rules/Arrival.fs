@@ -1,5 +1,4 @@
-/// When an event that waits at a place must go on waiting (#469, docs/design/event-given-once.md), and for how long it
-/// may (#288, docs/design/act-holds.md).
+/// When an event that waits at a place must go on waiting (#469, docs/design/event-given-once.md).
 module RPGGen.Core.Arrival
 
 /// What the resolver step knows of the page beside its actions and events.
@@ -19,12 +18,6 @@ type Moment =
         Asked: bool
     }
 
-/// Held already (#288): the last page began here too, with this beat waiting and allowed, and did not tell it. `before`:
-/// the world before that page; `now`: after it. Leaving begins the count again.
-let held (before: World) (now: World) (beat: Beat) : bool =
-    before.PartyLocation = now.PartyLocation
-    && StoryArc.atParty before |> List.exists (fun other -> other.Key = beat.Key)
-
 /// A fight, a danger in play, or a hero down: no event is put on top of it.
 let busy (world: World) : bool =
     world.Combat.IsSome
@@ -32,18 +25,6 @@ let busy (world: World) : bool =
     || world.Party
        |> List.choose world.Characters.TryFind
        |> List.exists (fun character -> character.Life <> Dead && not (Sheet.canAct character))
-
-/// What holds even an event that was held already (#288): leaving, fighting, fleeing, danger, a hero down and rest. Every
-/// other hold gives way to it.
-let stops (world: World) (events: Event list) (actions: PlannedAction list) : bool =
-    let departs (action: PlannedAction) =
-        match action.Kind with
-        | TakeRest _
-        | Attack _
-        | Flee _ -> true
-        | _ -> false
-
-    busy world || events |> List.exists _.IsPartyMoved || actions |> List.exists departs
 
 /// Leaving, fighting, fleeing, danger and rest make it wait, and so does anything that needs a page of its own: an answer
 /// to what was asked, an ask to join, somebody in the way, a job's holder spoken to, a truth just earned, a complication

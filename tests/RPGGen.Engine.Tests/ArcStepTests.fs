@@ -272,7 +272,6 @@ let private arrived (there: bool) (told: bool) =
     let calls: ArcStep.Calls =
         { Ask = fun _ _ _ -> failwith "both questions are asked for sure"
           Sure = fun _ rule _ -> Task.FromResult(if rule = ArrivalPrompts.shownRule then told else there)
-          SureNot = fun _ _ _ -> Task.FromResult false
           Writer = (fakeWriter [ spine ]).Writer }
 
     beat.Key, run (ArcStep.arrival calls world [ blank 3 ])
@@ -339,7 +338,6 @@ let arrivalTests =
               let calls: ArcStep.Calls =
                   { Ask = fun _ _ _ -> failwith "nothing is asked"
                     Sure = fun _ _ _ -> failwith "nothing is asked"
-                    SureNot = fun _ _ _ -> Task.FromResult false
                     Writer = (fakeWriter [ spine ]).Writer }
 
               let given =
@@ -361,7 +359,6 @@ let arrivalTests =
                               asked.Enqueue(question [ "YES"; "NO" ])
 
                           Task.FromResult true
-                    SureNot = fun _ _ _ -> Task.FromResult false
                     Writer = (fakeWriter [ spine ]).Writer }
 
               let pages =
@@ -382,7 +379,6 @@ let arrivalTests =
               let calls: ArcStep.Calls =
                   { Ask = fun _ _ _ -> Task.FromResult false
                     Sure = fun _ rule _ -> Task.FromResult(rule <> ArrivalPrompts.shownRule)
-                    SureNot = fun _ _ _ -> Task.FromResult false
                     Writer = (fakeWriter [ spine ]).Writer }
 
               let events, _ = run (ArcStep.before calls [ opening; blank 1 ] CancellationToken.None)
@@ -439,7 +435,6 @@ let arrivalTests =
               let calls: ArcStep.Calls =
                   { Ask = fun _ _ _ -> failwith "both questions are asked for sure"
                     Sure = fun _ rule _ -> Task.FromResult(rule <> ArrivalPrompts.shownRule)
-                    SureNot = fun _ _ _ -> Task.FromResult false
                     Writer = (fakeWriter [ spine ]).Writer }
 
               Expect.equal (run (ArcStep.arrival calls shaped pages)) [ BeatDue(second.Key, 3) ] "the second is given"
@@ -500,61 +495,6 @@ let arrivalTests =
               | None -> failtest "expected the note"
 
               Expect.isNone (arriving 0.5) "doubt waits"
-          }
-
-          test "an event held for a page gives way to doubt and to a talk, never to leaving or a stand-off (#288)" {
-              let world, beat = waitingHere ()
-              let due = Evolve.fold world [ BeatDue(beat.Key, 1) ]
-              // The same place and need as `waitingHere`, told by events, so that the pages alone hold it.
-              let waiting = StoryArc.tryBeat beat.Key world.Arc.Value |> Option.get
-
-              let opening =
-                  { openingPage () with
-                      Events =
-                          (openingPage ()).Events
-                          @ [ CastBound(waiting.Needs.Head, EntityRef.Location world.PartyLocation, 0)
-                              ActDetailed(1, [ waiting ], []) ] }
-
-              let pages = [ opening; blank 1 ]
-
-              let outcome (after: World) : Mechanics.Outcome =
-                  { World = after
-                    Events = []
-                    Rolls = []
-                    Attacked = Set.empty
-                    Rested = false
-                    Played = [] }
-
-              let talk: Arrival.Moment =
-                  { Answered = true
-                    Joining = false
-                    InTheWay = false
-                    SpokenTo = []
-                    Offered = []
-                    Asked = false }
-
-              let ask (share: float) _ =
-                  let odds = Some(Map [ "YES", share; "NO", 1.0 - share ])
-                  Task.FromResult [ odds; odds ]
-
-              let arriving share after = run (Resolve.arriving (ask share) due (outcome after) pages "We talk." [] talk)
-
-              match arriving 0.5 due with
-              | Some(given, _, path) ->
-                  Expect.equal given.Key beat.Key "the beat"
-                  Expect.equal path "eventlimit" "the limit gave it"
-              | None -> failtest "expected the note"
-
-              Expect.isNone (arriving 1.0 due) "sure leaving still takes it"
-
-              let standOff =
-                  { due with
-                      Notebook.Danger =
-                          Some
-                              { Foe = world.Party.Head
-                                Stage = DangerStage.Warned 1 } }
-
-              Expect.isNone (arriving 0.0 standOff) "nothing on top of a stand-off"
           }
 
           test "a press brings the event of the place come to, unless somebody is in the way (#288)" {

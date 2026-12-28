@@ -764,9 +764,8 @@ let private repairStage
     }
 
 /// The event that waits here (#469), when this page may tell it: found due after the last page, nothing bigger going on
-/// (`Arrival.waits`), and the players' words leave it room. One that a page of this stay has held already (#288) gives
-/// way only to `Arrival.stops` and to words that are sure to take them away. With the note for the Resolver, and whether
-/// the limit gave it. `ask`: the odds of one closed question, in each order.
+/// (`Arrival.waits`), and the players' words leave it room. With the note for the Resolver and the path's name. `ask`:
+/// the odds of one closed question, in each order.
 let arriving
     (ask: (string list -> string) -> Threading.Tasks.Task<Map<string, float> option list>)
     (before: World)
@@ -780,26 +779,16 @@ let arriving
         let number = pages.Length
 
         match StoryArc.dueOn before (number - 1) with
-        | None -> return None
-        | Some beat ->
-            let previous = Evolve.ofPages (List.truncate (pages.Length - 1) pages)
-            let held = Arrival.held previous before beat
-            let waits = Arrival.waits mechanics.World mechanics.Events actions number moment
+        | Some beat when not (Arrival.waits mechanics.World mechanics.Events actions number moment) ->
+            let place = before.Locations[before.PartyLocation].Name
+            let! odds = ask (ArrivalPrompts.awayQuestion place said)
 
-            if (held && Arrival.stops mechanics.World mechanics.Events actions) || (not held && waits) then
-                return None
+            // Doubt waits.
+            if Odds.allAtLeast 0.8 [ "YES"; "NO" ] "NO" odds then
+                return Some(beat, ArrivalPrompts.resolverNote place beat.What, "eventdue")
             else
-                let place = before.Locations[before.PartyLocation].Name
-                let! odds = ask (ArrivalPrompts.awayQuestion place said)
-                let stays = Odds.allAtLeast 0.8 [ "YES"; "NO" ] "NO" odds
-                let leaves = Odds.allAtLeast 0.8 [ "YES"; "NO" ] "YES" odds
-
-                // Doubt waits, until the event has been held a page: then only sure leaving does.
-                if stays || (held && not leaves) then
-                    let path = if stays && not waits then "eventdue" else "eventlimit"
-                    return Some(beat, ArrivalPrompts.resolverNote place beat.What, path)
-                else
-                    return None
+                return None
+        | _ -> return None
     }
 
 /// The event that waits where a press takes the party (#288, docs/design/act-holds.md), told on the page that arrives.
@@ -1325,7 +1314,7 @@ let pageTimings
           "retried", structured |> List.filter _.Retried.IsSome |> List.length |> float
           "total", totalSeconds
           // Which path gave this page its event (#288); only the one that did.
-          for path in [ "eventoffered"; "eventdue"; "eventlimit"; "eventpress" ] do
+          for path in [ "eventoffered"; "eventdue"; "eventpress" ] do
               if resolved.SettleCalls |> List.exists (fun call -> call.Agent = path) then
                   path, 1.0
           yield! Nets.read counted ]

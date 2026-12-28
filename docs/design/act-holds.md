@@ -128,3 +128,5 @@ Act 1 ended in 3 of 6 head stories (p8, p11, p34) and 4 of 6 new (p4, p7, p9, p1
 - The stories ran on the build at `fa8fa46a4` (before pages recorded their path). The saved pages were played three times and the third set was read.
 - #551 (events placed where they wait) is not in either arm.
 - Nothing from this build lands as it is. A press-only build is proposed on its own branch; its page marks are the ones above, and no act-end run was made of it.
+
+`claude/act-press-288` is the press alone: the limit and its `SureNot` question are out, the rest is as run. The spikes `played.fsx` and `items.fsx` call the limit's code and build only on `claude/act-holds-288`.
