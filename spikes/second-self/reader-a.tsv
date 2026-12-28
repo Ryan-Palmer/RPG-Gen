@@ -1,0 +1,203 @@
+s1	same	Scavenger	Same furred, bright-eyed creature the heroes were tracking through the ferns
+s2	new	-	Official lawmen breaching the chapel, not the debt-collecting gang
+s3	new	-	A Doge's officer arrives; nobody listed is a lawman
+s4	new	-	Undead thing climbs out of the canal for the first time
+s5	new	-	A stranger stumbles from the sea; never linked to Kaelen
+s6	new	-	Guild first named by the ledger; not on the list
+s7	new	-	Hulking timber and chain construct, nothing like the rat
+s8	new	-	Velvet-clad man works beside the scarred dockworker
+s9	new	-	Armed men at the pier, distinct from the Tollman and Vane
+s10	new	-	Lawman arrives as the thugs flee
+s11	new	-	Urchin gang not listed before; no known member either
+s12	unsure	Rubble-Gnasher	Unseen wet-furred beast; could be the giant rat, never settled
+s13	new	-	Unknown hooded thief with a crate; nothing points to Vane
+s14	new	-	Local fisherman threatened on the jetty; Kaelen lies elsewhere
+s15	new	-	Unknown scarred smuggler inside the chapel; not treated as Vane
+s16	new	-	Gaunt stranger faces Silas, who is present too
+s17	new	-	Watch patrol arrives; no guard was known
+s18	band	The Silt-Walkers	One fanatic of the approaching Silt-Walkers
+s19	new	-	Market vendor met for the first time
+s20	new	-	Singer in silks appears on the slate; nobody listed fits
+s21	new	-	First sight of the stranger; nobody listed is on the pages
+s22	new	-	Massive guard by the gondola, one of unlisted smugglers
+s23	same	The Water-Rat	The man in the muck is called the Water-Rat next page
+s24	new	-	No fishmonger or other person here was known
+s25	band	Toll-Takers	One of the three Toll-Takers stepping from the alley
+s26	new	-	Aproned guard met first at the Customs House
+s27	new	-	Two guards stand at the entrance; this is the second
+s28	same	Elowen	Frightened scavenger clutching a heavy satchel, exactly as Elowen is listed
+s29	new	-	Unknown traveller with a satchel by the hall door
+s30	same	Shadowy Figure	The watched shadowy figure is revealed as the Silt-Walker scout
+s31	new	-	Courier with broken leg; the stranger here fights standing
+s32	new	-	Pale cave watcher, while the drowning man coughs below
+s33	new	-	Watch patrol appears; none known before
+s34	band	Silent Crew	One of the entranced crewmen of the patrol boat
+s35	new	-	Aproned worker with a knife; the debt collector arrives separately
+s36	new	-	A second skeleton joins the first on the page
+s37	new	-	Many-limbed creature climbs up; only a messenger was known
+s38	new	-	The massive one of two hooded figures, beside Figure 2
+s39	new	-	Lone tired warehouse guard, not the canal patrol squad
+s40	new	-	Hooded boatman arrives by gondola, unlike anybody listed
+s41	new	-	Stout lantern guard comes out; no guard was known
+s42	new	-	Wood monster attacks while both wounded men lie there
+s43	new	-	Guild not on the list before; only Kaelen was
+s44	new	-	Towering armed silhouette by the woods, not the wounded smuggler
+s45	new	-	Wiry man stands beside the hulking Thug 1
+s46	new	-	Unknown hooded middleman; nothing on the pages identifies him as Vane
+s47	new	-	Pale child behind crates, separate from the gondolier
+s48	unsure	Skeleton Guard	Another from the stairs, or a page 14 bowman; not settled
+s49	new	-	Silent silhouette in the fog; nothing suggests the urchin Pips
+s50	new	-	Bloated sludge-weeping monster, never seen before
+s51	new	-	Masked attacker; the shadow-men are not on the list
+s52	new	-	A hulking pale horror, nothing like the trembling scavenger
+s53	band	The Silent Crew	Lookout posted where the Crew's thieves had just been
+s54	new	-	Innkeeper met for the first time in his own inn
+s55	new	-	Armed hulking watcher in furs, first seen in the treeline
+s56	unsure	-	Cellar under the arcade; pages never say if the earlier smuggler
+s57	new	-	Lone weary captain on the steps, not one of those known
+s58	new	-	Armed thug from the fog, not the terrified dockworker
+s59	band	Enforcer	Leader of the returning enforcers; known entry is one enforcer
+s60	new	-	Explicitly a second hooded figure working beside the first
+s61	band	Saltmarsh Smugglers	Two hooded smugglers of the known crew on this coast
+s62	same	Giant Cave-Cricket	The very cricket they are tracking comes back at them
+s63	new	-	Guard with lantern walks in, first seen here
+s64	band	Toll-Takers	Leader at the centre of the three Toll-Takers
+s65	band	Shadow Stalkers	One of the pale shapes that rush from the woods
+s66	same	Injured Survivor	The trembling person under the jetty now gives his name
+s67	new	-	Two liveried men arrive, nobody listed matches them
+s68	new	-	Waterlogged monster, unlike the smugglers and the sick man
+s69	new	-	Translucent glowing creature first seen here, not Kaelen
+s70	new	-	A rat in the market, first seen here
+s71	new	-	Armed assailant standing over the fisherman, first seen here
+s72	new	-	Three coated men appear apart from the scavenger
+s73	new	-	Named informant, nothing links him to the nervous gondolier
+s74	same	Skeleton Guard	Second skeleton already came up the stairs the page before
+s75	new	-	Briar creature drops from the trees; the Blight-Walker is dead
+s76	new	-	Weary villager at his cottage, first met here
+s77	new	-	A real rat with silk, not the human sifter
+s78	new	-	Two patrolling enforcers with spears, not the lone customs guard
+s79	new	-	Person under the jetty, not the furred scavenger
+s80	same	Drowned Scavenger	Same corpse that began climbing out the page before
+s81	new	-	Boatman hired here, first seen
+s82	new	-	Armed fishmonger, not the young urchin
+s83	new	-	Gang of urchins, not the lone hooded stranger with the pole
+s84	new	-	Leather-clad enforcers, not the urchin gang or Vane
+s85	new	-	Marked dock laborer, none of the people known
+s86	new	-	Trembling guard from the alley, first seen here
+s87	new	-	Stout Company guard steps from the hut, not orc Kettler
+s88	new	-	The robbed merchant on the ground, not thug or Vane
+s89	new	-	Figure up on the ledge while the dying man lies below
+s90	same	Salt-Crab	The story's one Salt-Crab makes its appearance at the jetty
+s91	new	-	Many-limbed predator stalking the wounded scavenger
+s92	new	-	Two armed oarsmen on a black gondola, not the frantic gondolier
+s93	unsure	-	Silent watching silhouette may be the Gondola Shadow; never settled
+s94	new	-	Man in silks stumbles in while the traveler lies there
+s95	new	-	Sweating man with a load; nothing marks him as Vane
+s96	new	-	Grey-furred beast at the grain, not Elowen
+s97	new	-	Merchant guild, none of the people or gangs known
+s98	band	Saltmarsh Debt Collectors	One watcher from the known gang of collectors
+s99	same	Sludge-Breather	The breathing shape behind the hut, still the one creature
+s100	new	-	Boy found in the crawlspace while Kaelen is outside
+s101	new	-	The smuggler gang, not any townsperson listed
+s102	new	-	Sea monster, neither Kaelen nor the debt agent
+s103	new	-	First watchman to appear; nobody like him on the list
+s104	new	-	Group of undead first met at the landing
+s105	same	Man in Silk	Silk-clad man from the canal, found by following his silver footprints
+s106	new	-	Bailiff arrives for the first time, apart from the market watchman
+s107	new	-	No boatman on the list; he is not the grinder or labourer
+s108	new	-	Unknown small watcher by the alley, first seen here
+s109	new	-	Three thugs stepping out for the first time
+s110	same	Skeleton Guard	Story shows two skeletons only; list already holds three
+s111	new	-	City guard squad, nobody like it on the list
+s112	new	-	Second of two thieves; the known one is the lookout
+s113	new	-	Courier pulled from the canal, first seen here
+s114	band	The Saltmarsh Debt	Youth said to be from that group, which carries his satchel
+s115	new	-	Man muttering over kelp, first met in the market
+s116	band	Saltmarsh Debt Collectors	One of the three men listed as a group
+s117	new	-	Stout scarred man beside the velvet-clad smuggler; not a hooded porter
+s118	new	-	No fishmonger on the list; not Vane or the thug
+s119	unsure	-	Comes from below, yet the first armour vanishes and fight continues
+s120	new	-	Unseen buyer; nobody like him on the list
+s121	band	The Silverscale Syndicate	A messenger of the listed syndicate
+s122	same	Captain Vane	Grizzled watcher in the market, then called the gondolier
+s123	new	-	Lone attacker from the trees, not either thug at the landing
+s124	band	The Guild of Scales	An enforcer for the listed guild
+s125	same	Drowning Man	Same coughing man in the surf, one page later
+s126	new	-	Wounded bowman in the hut; own companions, never taken for Kaelen
+s127	new	-	Hooded figure in the black gondola; nothing makes him Vane
+s128	new	-	Panicked scholar, nobody like him on the list
+s129	new	-	Young woman found for the first time
+s130	new	-	Enforcer steps out against Kaelen, first seen here
+s131	new	-	Merchant, not the gondolier Vane
+s132	unsure	-	Hungry-eyed scavenger by the same woods; may be earlier or another
+s133	band	Saltmarsh Thieves' Guild	Enforcer of the listed guild
+s134	new	-	Unnamed man from the brake hut, not the orc or clerk
+s135	same	Hungry Bandit	The same grey-furred creature they were fighting, now dead
+s136	new	-	One of several strangers moving the crate, not Silas
+s137	new	-	Attacker standing over the merchant, first seen here
+s138	new	-	Wounded man found in the alley for the first time
+s139	same	Hooded Figure	The approaching hooded figure is the stranger who lunges
+s140	new	-	Man with a sack, first met at the crates
+s141	new	-	Man in leather armour with a crate, first seen here
+s142	new	-	Patrol of guards, not on the list before
+s143	band	Smuggler Scout	First of the approaching figures listed as three in one
+s144	new	-	The first lurker is dead; another drops from the rafters
+s145	new	-	Nervous dockhand, nobody like him on the list
+s146	new	-	Barefoot runner; the only known man is dead
+s147	new	-	Scarred man beside the wiry one, two different men
+s148	same	Kaelen	Dying courier clutching the same waterproofed cylinder
+s149	new	-	Treated as a stranger with his own bundle; Fenn holds Kaelen's relic
+s150	new	-	Hooded strangers have no entry on the list yet
+s151	new	-	Gaunt creature met in the tunnel, not a thief
+s152	new	-	Man in the doorway, first seen here
+s153	new	-	Drowned victim told of by the survivor, a different man
+s154	new	-	A small girl, Elias's daughter, not Elias himself
+s155	unsure	-	Smugglers returning; pages never say whether they belong to the Guild
+s156	same	Kaelen	Wounded young man hiding in the trees, exactly as Kaelen is described
+s157	new	-	A collection agent after Mira, not the fisherman
+s158	new	-	Two stalkers fight; this is the second of the pair
+s159	new	-	Silent watcher in the fog, neither Vane nor the fishmonger
+s160	new	-	A dockworker unlike the grinder, the cook or the boat
+s161	new	-	A market fishwife met for the first time
+s162	unsure	-	Smugglers' captive could be Kaelen the lookout; pages never settle it
+s163	new	-	Another smuggler by name; Kaelen is present as himself
+s164	new	-	City enforcers in grey livery, first seen here
+s165	new	-	Scavenger hunting sunken silver, not the figure with the sack
+s166	new	-	Group of porters unloading a skiff, apart from Vane
+s167	new	-	Three armed men, none of them known townsfolk
+s168	new	-	Children by the Customs House, not the known men
+s169	new	-	A large rodent, not the labourers
+s170	new	-	A guard of the Watch, first seen here
+s171	new	-	The rower hired here; the known gondola is a boat
+s172	new	-	A sludge creature first seen here
+s173	unsure	-	Bow and shortsword match two earlier guards; may be another one
+s174	new	-	A beast's shape in the woods while the courier lies dying
+s175	unsure	-	Blue satchel and panic suggest Blue-Stain, but nobody recognises him
+s176	new	-	A soaked man climbs from the canal, a stranger
+s177	new	-	Worker in yellow slicker, unlike old Grendel or Mudge
+s178	new	-	A cave hermit, not fisherman, beast or collector
+s179	new	-	Raiders from the trees, whom Elara fears
+s180	new	-	A stranger pulled from the canal
+s181	unsure	-	Hooded watcher could be a Silt-Walker; pages do not say
+s182	new	-	A dock worker with a grudge, none of the known ones
+s183	band	The Silt-Walkers	Oryn is described as the Silt-Walkers' lookout
+s184	new	-	A sentry, not the sludge creature
+s185	same	Vine-Strangler	The creature that vanished into the canopy is returning
+s186	new	-	A bearded guard, first seen here
+s187	same	Brine-Slinker	They followed its glowing trail and found that very creature
+s188	new	-	Ragged man inside the chapel while the guard stands outside
+s189	new	-	Leader of three men in oilskins, not the smuggler Kaelen
+s190	new	-	A sea beast in the cove, first seen here
+s191	new	-	The oarsman beside the hooded gondolier, a second person
+s192	new	-	Smugglers in the alley, not a known person or group
+s193	new	-	A rodent dragging metal, not Captain Vane
+s194	new	-	A gang of urchins, none of the known people
+s195	new	-	A living crew on the ledge; Silas's membership never told
+s196	new	-	A street urchin, unlike the dockworker or the captain
+s197	unsure	-	The Traveling Singer may be one of the trio; never settled
+s198	unsure	-	Scavenger resembles the Water-Rat, but met elsewhere and never named
+s199	new	-	A gondolier, not the Water-Rat
+s200	new	-	A stern guard, not dockworker or craftsman
+s201	new	-	Burly stranger with a crate; the party already knows Vane
+s202	new	-	A brine monster bursting from the crate
+s203	band	Saltmarsh Debt Collector	The three men, one of whom is listed already
