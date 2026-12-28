@@ -1,0 +1,14 @@
+{
+  "opening": "compass",
+  "from": {
+    "Run": "20261227-192916-hunt2-2",
+    "Scenario": "quarry",
+    "Seed": 1,
+    "Page": 7
+  },
+  "script": [
+    "Marn takes a shovel down, signs the slate in Istoldry's name, and we walk back to The Middle Ledge with it.",
+    "We push past him and go to The Middle Ledge.",
+    "We tell Vrolda what happened."
+  ]
+}

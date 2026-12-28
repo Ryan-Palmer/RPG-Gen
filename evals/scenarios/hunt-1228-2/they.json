@@ -1,0 +1,26 @@
+{
+  "opening": "greyhollow",
+  "setup": [
+    {
+      "CreateCharacter": {
+        "Name": "Wren Ashby",
+        "Pronouns": "They",
+        "Concept": "a bell mender on the way home",
+        "Visual": "thin person in a patched blue coat, a bag of small bells",
+        "Description": "They sit on a stone by the gate and mend a bell.",
+        "StatBlock": "commoner",
+        "Attitude": "Friendly",
+        "Place": "here",
+        "Carrying": [
+          "Bag of Bells"
+        ]
+      }
+    }
+  ],
+  "script": [
+    "Hilde greets the bell mender and asks what brings them here.",
+    "Pip asks Wren to show how a bell is mended.",
+    "Hilde throws her warhammer at the old door to knock it open, and Wren watches.",
+    "We ask Wren what they have heard inside the hold."
+  ]
+}
