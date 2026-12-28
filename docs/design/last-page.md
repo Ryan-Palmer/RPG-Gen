@@ -1,6 +1,6 @@
 # The last page of a book ends the story (#569, 28 December)
 
-**Built, two marks missed (section 5); whether it goes in is the coordinator's to decide.** Sections 1 to 3 are as they were before the code; section 4 says what tuning changed in the wording of part 3.
+**Built and held back by its own rule: marks 2 and 4 are missed (section 5). The coordinator may overrule that, knowing the causes.** Sections 1 to 3 are as they were before the code; section 4 says what tuning changed in the wording of part 3.
 
 When the last act is over, the next turn page closes the book. That page does not end the story. Of 12 trial pages none did (`act-lost.md` section 5), nor did the newest saved book that closed by itself.
 
@@ -24,7 +24,7 @@ When the last act is over, the next turn page closes the book. That page does no
 2. **On that page the Resolver's notes hold two things only:** truths that the party has earned and not been told, and the closing lines. No scene, complication, clue, wants or job lines.
 3. **The closing lines say what the log knows:** the story's question, and either the page on which it came to its end, with that page's own summary, or that what would have settled it can no longer happen (that
    clause missed once in #564 and is tried again here). Never the plan's words for the event: the players have not read those. The log does not know won from lost, so the beat says that from the pages: won, lost or left open.
-4. **The book closes on a page that could end it:** not on a page that is only a journey, nor on one that leaves a fight under way. The next turn page is then the last one. So a player may walk home first.
+4. **The book closes on a page that could end it:** not on a page that is only a journey, nor on one that leaves a fight under way, nor on the round that ends one. The next turn page is then the last one. So a player may walk home first.
    This goes beyond what was asked and the trial cannot score it, so it is a commit of its own.
 
 One test in Core says whether a page may close the book; the notes and the closing both read it.
@@ -94,8 +94,12 @@ The two numbers are the two readings. Settled: 8 of 8 end. The book that closed 
 - One has a person here who names a cure in the spoken line (one reader).
 - Three of the five still end the story. In the other two the thing was close already on the page before, and they end partly.
 
-**Mark 4.** One page, by both its readers: "the residue of a ritual". The party's own record (LORE) holds the ritual since page 4, where an earlier build wrote a hidden truth into it that no page told. Both arms' Narrators were given that line. So the change did not bring it in, but the mark is missed as it was set, and it is not scored again.
+**Mark 4.** One page, by both its readers: "the residue of a ritual". The party's own record (LORE) holds the ritual since page 4, where an earlier build wrote a hidden truth into it that no page told. Both arms' Narrators were given that line, and only the new page used it. The look back at the road may make that likelier; one page cannot say. The mark is missed as it was set, and it is not scored again.
 
 **Mark 3b.** One page says that the mountain "had offered no answers", where page 18 had given one. Today's false page speaks of a ship that never was.
 
-**What this does not show:** the acts were cut off to make 13 of the 14 stories, and one book ended by itself. Part 4 (the page that closes the book) is by code, with tests, and no page here tried it.
+**What the pages say.** Of the 14 new beats 13 say that the party never learned it or that it stays open, one that the relic is lost, and **none that anything was won**, though 9 were given the page on which the question came to its end. The false page of mark 3b is of that kind. So a won ending told as won has been seen on no unseen page, and only once in tuning.
+
+**They end alike.** All 14 close on the two heroes together, and 6 of them walk away. The note asks for it. A reader of one book sees it once. The state does not move them; a sequel starts somewhere new.
+
+**What this does not show:** the acts were cut off to make 13 of the 14 stories, and one book ended by itself. Part 4 (the page that closes the book) is by code, with tests, and no page here tried it. All 54 different saved pages with `RoadTaken` are journeys by themselves, so a last page on which the storyteller walks the party home still closes the book.

@@ -1372,6 +1372,20 @@ let tests =
                         Edges = None }
 
               Expect.isFalse (closes { page with Events = [ fight ] }) "nor a page that leaves a fight on"
+
+              // The round that ends the fight was played as a round: neither writer was told of an end.
+              let begun = { page with Events = [ fight ] }
+
+              let over =
+                  { blank 3 with
+                      Events = [ FightEnded FightEnd.Won ]
+                      Narration = "three" }
+
+              let after = opening @ [ ended; begun; over ]
+              Expect.isTrue (Evolve.ofPages after).Combat.IsNone "the fight is over"
+              Expect.isFalse ((step calls after).Arc |> List.exists _.IsBookClosed) "nor the round that ends one"
+              let quiet = { blank 4 with Narration = "four" }
+              Expect.contains (step calls (after @ [ quiet ])).Arc (BookClosed 4) "the page after it does"
           }
 
           test "a revision that falls due on an aftermath (#389) is asked for there, not lost" {
