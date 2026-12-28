@@ -1,0 +1,41 @@
+id (looks.tsv)	where	event	the request names it in
+W0020	not made	later act	nowhere
+W0069	not made	later act	nowhere
+W0008	elsewhere	no event	state
+W0178	not made	no event	state + story so far
+W0146	not made	this act	nowhere
+W0145	elsewhere	this act	state + story so far
+W0056	elsewhere	no event	state + story so far
+W0126	here	no event	state + story so far
+W0096	not made	this act	nowhere
+W0079	not made	later act	nowhere
+W0298	not made	no event	state + story so far
+W0001	not made	later act	nowhere
+W0111	not made	later act	nowhere
+W0242	not made	later act	nowhere
+W0166	not made	later act	nowhere
+W0002	not made	no event	nowhere
+W0307	not made	this act	nowhere
+W0061	elsewhere	no event	state + story so far
+W0088	not made	no event	DM's note + state + story so far + last page
+W0228	not made	later act	nowhere
+W0170	not made	this act	nowhere
+W0099	not made	no event	nowhere
+W0336	not made	no event	nowhere
+W0017	not made	this act	nowhere
+W0101	elsewhere	this act	state + story so far
+W0070	elsewhere	this act	DM's note + state + story so far
+W0019	not made	later act	nowhere
+W0243	not made	later act	nowhere
+W0029	not made	later act	nowhere
+W0112	elsewhere	no event	state + story so far
+W0050	elsewhere	later act	DM's note + state + story so far
+W0119	elsewhere	no event	state
+W0072	elsewhere	this act	DM's note + state
+W0085	not made	later act	nowhere
+W0322	elsewhere	this act	state + story so far + player's line
+W0077	not made	no event	nowhere
+W0179	elsewhere	this act	state + story so far
+W0028	not made	no event	nowhere
+W0082	not made	this act	nowhere
+W0012	not made	later act	nowhere

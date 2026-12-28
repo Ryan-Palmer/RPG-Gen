@@ -1,0 +1,41 @@
+id (looks.tsv)	where	kind	event	party	goal	met later	pages left	party A	party B	shown A	shown B	meet A	meet B
+W0020	not made	CastPerson	event of a later act	stayed	-	never	27	LOOKED	LOOKED	NOTHING	NOTHING	MADE	MADE
+W0069	not made	CastThing	event of a later act	moved	-	never	11	LOOKED	LOOKED	AGAIN	AGAIN	MADE	MADE
+W0008	in the world, 2 away	CastPerson	no event	stayed	-	p+14	30	WENT	WENT	AGAIN	AGAIN	MOVED	MOVED
+W0178	not made	CastCreature	no event	stayed	-	never	6	WENT	WENT	AGAIN	AGAIN	MADE	MADE
+W0146	not made	CastPlace	event here	moved	-	never	31	WENT	LOOKED	AGAIN	AGAIN	MADE	MADE
+W0145	in the world, 2 away	CastPerson	event 2 away	moved	-	never	26	WENT	WENT	MET	OTHER	MOVED	MOVED
+W0056	in the world, 2 away	of the world only	no event	moved	-	never	8	WENT	WENT	OTHER	OTHER	NOT_IT	NOT_IT
+W0126	here	of the world only	no event	moved	-	never	27	WENT	WENT	NOTHING	AGAIN	MOVED	MOVED
+W0096	not made	CastPerson	event 2 away	moved	-	p+12	24	WENT	WENT	NOTHING	NOTHING	MADE	MADE
+W0079	not made	CastCreature	event of a later act	stayed	-	never	7	WENT	WENT	AGAIN	AGAIN	MADE	MADE
+W0298	not made	of the world only	no event	stayed	-	never	5	LOOKED	CALLED	AGAIN	AGAIN	MADE	MADE
+W0001	not made	CastCreature	event of a later act	moved	-	never	1	LEFT	LEFT	AGAIN	AGAIN	MADE	MADE
+W0111	not made	CastPerson	event of a later act	moved	-	never	34	WENT	WENT	NOTHING	AGAIN	MADE	MADE
+W0242	not made	CastCreature	event of a later act	stayed	-	never	9	WENT	WENT	AGAIN	AGAIN	MADE	MADE
+W0166	not made	CastCreature	event of a later act	moved	-	never	2	WENT	WENT	AGAIN	AGAIN	MADE	MADE
+W0002	not made	CastCreature	no event	moved	-	never	11	WENT	WENT	AGAIN	AGAIN	MADE	MADE
+W0307	not made	CastPerson	event 2 away	stayed	-	never	24	WENT	WENT	OTHER	OTHER	MADE	MADE
+W0061	in the world, 2 away	CastPerson	no event	moved	-	never	11	WENT	WENT	OTHER	OTHER	THERE	THERE
+W0088	not made	of the world only	no event	stayed	-	never	3	CALLED	LOOKED	AGAIN	AGAIN	MADE	MADE
+W0228	not made	CastCreature	event of a later act	stayed	-	never	4	WENT	WENT	OTHER	MET	NOT_IT	MADE
+W0170	not made	CastCreature	event 1 away	moved	went to its place	never	30	WENT	WENT	AGAIN	AGAIN	MADE	MADE
+W0099	not made	CastPerson	no event	moved	-	never	27	LOOKED	LOOKED	AGAIN	AGAIN	MADE	MADE
+W0336	not made	CastPerson	no event	moved	-	never	11	WENT	WENT	MET	MET	MADE	MADE
+W0017	not made	CastPerson	event here	stayed	-	never	4	CALLED	CALLED	OTHER	OTHER	NOT_IT	NOT_IT
+W0101	in the world, 2 away	CastPerson	event 1 away	moved	-	never	32	WENT	WENT	MET	MET	MOVED	MOVED
+W0070	in the world, 1 away	CastPerson	event 1 away	stayed	-	never	1	WENT	LOOKED	AGAIN	NOTHING	MOVED	PLAYER
+W0019	not made	CastCreature	event of a later act	stayed	-	never	2	LOOKED	LOOKED	NOTHING	NOTHING	MADE	MADE
+W0243	not made	CastPerson	event of a later act	stayed	-	never	1	HID	CALLED	AGAIN	AGAIN	MADE	MADE
+W0029	not made	CastCreature	event of a later act	stayed	-	never	18	LOOKED	LOOKED	NOTHING	NOTHING	MADE	MADE
+W0112	in the world, 1 away	of the world only	no event	stayed	-	never	3	WENT	HID	AGAIN	AGAIN	MOVED	PLAYER
+W0050	in the world, 1 away	CastPerson	event of a later act	moved	-	p+17	28	LOOKED	WENT	MET	MET	MOVED	MOVED
+W0119	in the world, 3 away	of the world only	no event	stayed	-	never	15	LOOKED	LOOKED	OTHER	OTHER	NOT_IT	NOT_IT
+W0072	in the world, 1 away	CastPerson	event 1 away	moved	-	never	22	HID	HID	MET	MET	PLAYER	PLAYER
+W0085	not made	CastCreature	event of a later act	moved	-	never	31	WENT	LEFT	AGAIN	AGAIN	MADE	MADE
+W0322	in the world, 2 away	CastPerson	event 1 away	moved	-	never	17	WENT	WENT	OTHER	OTHER	NOT_IT	NOT_IT
+W0077	not made	CastPerson	no event	stayed	-	never	15	WENT	WENT	AGAIN	AGAIN	MADE	MADE
+W0179	in the world, 3 away	CastPerson	event 2 away	moved	-	never	8	WENT	WENT	AGAIN	AGAIN	MOVED	MOVED
+W0028	not made	of the world only	no event	stayed	-	never	9	WENT	WENT	MET	MET	MADE	MADE
+W0082	not made	CastPerson	event 1 away	moved	-	never	22	WENT	WENT	OTHER	OTHER	MADE	MADE
+W0012	not made	CastCreature	event of a later act	stayed	-	never	8	LOOKED	LOOKED	AGAIN	AGAIN	MADE	MADE

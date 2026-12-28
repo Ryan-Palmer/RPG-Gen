@@ -8,7 +8,7 @@
 - **Where somebody is at that place, or its event brings somebody, the sound is worth having:** 19 new signs were met, 12 hung on. **Where nobody is, 3 were met and 12 hung on.**
 - **The proposal:** code tells of a sound only where there is somebody to hear. Else it picks one of its other sentences. It adds no call, no field and no prompt.
 - **It is small.** It touches about 1 in 6 of the stories in which code tells a way, and it began none of the 13 hung threads for certain. It stops new ones.
-- **The Resolver's own signs** mostly do have somebody in the world or the plan who fits. I have no design for them that I trust; section 3 says why.
+- **The Resolver's own signs:** readers find somebody of the world or the plan who fits for 46 of 74. But for most of those who were never made, the writer had not been told of them (`signs-unmet.md`), so the fit is the readers' and not the writer's. I have no design that I trust; section 3 says why.
 - **Clues:** nothing here for code to refuse or bind. Binding by the event's cast is wrong on 9 of 21.
 
 "Presence" or "sign" here: a sound, a shadow or a shape of somebody alive that the page does not plainly show. All readers are the same model, so their agreement is worth less than it looks.
@@ -40,7 +40,7 @@
 | Nobody fits, by both | 16 |
 | They differ | 12 |
 
-Of the 46, 28 are not in the world yet, 9 are next door, 6 farther off and 3 stand there. **On 40 of the 45 that have a later page the party did not meet them within four pages.** So a sign with nobody at all behind it is the smaller part (about 5% of won looks). The common case is somebody who is there on paper and never comes out.
+Of the 46, 28 are not in the world yet, 9 are next door, 6 farther off and 3 stand there. **On 40 of the 45 that have a later page the party did not meet them within four pages.** So a sign with nobody at all behind it is the smaller part (about 5% of won looks). The common case is somebody who is there on paper and never comes out; `signs-unmet.md` asks why, and whether the writer knew of them.
 
 ## 2. Code's own sentence
 
@@ -88,7 +88,7 @@ I saw this split after the count, and 26 pages are few. So it is a lead, and sec
 - **The readers want more than that.** On 42 of the 46 both say that seeing the being plainly would be fair. But their sheet did not say that an event waits for 25 of these 42, 20 of them elsewhere.
 - **"There is nobody here" is seldom the answer.** Readers chose it on 1 or 2 of 74. Of the 16 signs with nobody behind them they wanted 10 shown, and there is nobody to show.
 - **A closed field, "whom does this look show?", with only the world's people in it** is what I would try if this must be tried again. It has a warning on file: the nearest design (`waiting-dangers.md`, section 8) answered 16 of 22, but on quiet pages it brought a danger on 8 of 24, and in 5 of 48 cases the same creature stood in the story twice. It would reach at most about 26 of the 74, before misses.
-- c4735c8b's part 1 (the plan's creature is made where its event waits, when its sign is found) reaches 10 of the 28 who are not in the world yet, if their sign counts as a clue found. Eleven others are people, whom it does not make. **Play that first.**
+- c4735c8b's part 1 (the plan's creature is made where its event waits, when its sign is found) reaches few of the 28 who are not in the world yet: 12 are creatures, and 9 of these belong to a later act, whose clues are not out (corrected after `signs-unmet.md`; I had written 10). Play it for the hung threads, not for these.
 
 ## 4. The clues
 
