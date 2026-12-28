@@ -1,0 +1,16 @@
+{
+  "opening": "compass",
+  "from": {
+    "Run": "20261227-171316-535-throws-2",
+    "Scenario": "throw2-06",
+    "Seed": 1,
+    "Page": 3
+  },
+  "script": [
+    "Mira hurls her dagger at the Scavenger Leader.",
+    "Bram finds his footing on the wet stones and cuts at the Scavenger Leader with his longsword. Mira throws her dagger at him again.",
+    "Bram shoves the leader back and then strikes him; Mira scrambles up and hurls her dagger at him.",
+    "We do the same again.",
+    "We fight on until they fall."
+  ]
+}

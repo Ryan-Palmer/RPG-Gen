@@ -399,9 +399,20 @@ let private revealed (attacker: Combatant) (order: PlannedAction) (before: State
 /// A hero's own weapon, laid down, is in hand again before the blow made with it (#535).
 let private takenUp (order: PlannedAction) (state: State) = state |> happen (Throws.takenUp state.Outcome.World order)
 
-/// A weapon thrown lies on the ground (#535). `before`: the state as the turn began.
-let private letGo (order: PlannedAction) (before: State) (state: State) =
-    state |> happen (Throws.letGo state.Outcome.World order (rollsSince before state))
+/// A weapon thrown lies on the ground (#535), but not when the blow with it, one of `orders`, was refused beside this act (#517).
+/// `before`: the state as the turn began.
+let private letGo (orders: PlannedAction list) (order: PlannedAction) (before: State) (state: State) =
+    let isRefused id =
+        not order.Kind.IsAttack
+        && orders
+           |> List.exists (fun other ->
+               match other.Kind with
+               | Attack(_, weapon) -> other.Actor = order.Actor && weapon = Some id
+               | _ -> false)
+
+    match Throws.letGo state.Outcome.World order (rollsSince before state) with
+    | ItemTransferred(id, _) :: _ when isRefused id -> state
+    | events -> state |> happen events
 
 /// A hero's won act gives its edge (#398), or the Dodge (#547), which `Dodging` carries to the next page. `before`: the state as the turn began.
 let private edged (start: Combat) (attacker: Combatant) (order: PlannedAction) (before: State) (state: State) =
@@ -633,7 +644,7 @@ let private turn (plan: Plan) (state: State) (attacker: Combatant) (order: Plann
         takeTurn plan (takenUp order stood) attacker order
         |> revealed attacker order stood
         |> edged plan.Start attacker order stood
-        |> letGo order stood
+        |> letGo plan.Orders order stood
 
     match List.tryLast taken.Outcome.Rolls with
     | Some(Refused(who, _) as refused) when not standing.IsEmpty && who = attacker.Id -> add state refused []

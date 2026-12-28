@@ -1,0 +1,18 @@
+{
+  "opening": "compass",
+  "from": {
+    "Run": "20261227-221506-campaign-truth-4",
+    "Scenario": "slate-36",
+    "Seed": 4,
+    "Page": 25
+  },
+  "script": [
+    "Ottoline draws her weapon and strikes Morwenna Pask down before she can speak.",
+    "Linnet makes sure that Morwenna Pask is dead.",
+    "We search the farm for anything that tells what she knew.",
+    "We go back to The Company House.",
+    "Linnet asks whoever is there what happens in the valley next.",
+    "Ottoline looks about for a sign of what Morwenna wanted.",
+    "We listen for the thudding and follow it."
+  ]
+}
