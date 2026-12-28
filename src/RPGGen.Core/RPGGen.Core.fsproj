@@ -23,7 +23,6 @@
     <Compile Include="data/Tables/Rumours.fs" />
     <Compile Include="data/Tables/Things.fs" />
     <Compile Include="data/Tables/Troubles.fs" />
-    <Compile Include="data/Tables/ShutWays.fs" />
     <Compile Include="data/Tables/WorkThings.fs" />
     <Compile Include="data/Tables/Regions.fs" />
     <Compile Include="data/Tables/Neighbours.fs" />

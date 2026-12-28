@@ -1,6 +1,6 @@
 # Shut ways: a place off the road, with something in the way (#459)
 
-28 December. Twelve rows and their checks are written. No model was asked, and nothing in play reads the rows. It follows `set-pieces.md` section 15.
+**Ended on 28 December, on paper: A5 failed (section 8).** Nothing was built. The twelve rows and their checks are in this branch's history (`bc5c5dd52`), not in v2. The page follows `set-pieces.md` section 15. Sections 1 to 7 stand as they were before the reading.
 
 **In short.** One person writes the obstacle, its place and the place behind it as one row (`Tables/ShutWays.fs`). Code picks a row for the land and puts it a short walk off the party's path. The player sees what is in the way and what lies behind it. Any honest try is judged by #254's
 question. Each try that does not open it shows one more thing about how it works. There is no guard, no alarm and no clock. Walk on, and it stays as it is.
@@ -110,3 +110,42 @@ The first request of an ordinary story does not change, so `compass` and `skirmi
 - `swarm-gate` and `seal-steps` are alike (resting animals in the way), so one story gets at most one of them.
 - Nobody lives at these places. If step 1 says that this is what is missing, a person in every row would be another design.
 - A stranger's thing lies behind most of them. To take it is the player's choice, and nobody is there to mind.
+
+## 8. The reading (28 December, step 1)
+
+Two new readers played all twelve places, with one keeper each and a judge at the end. Rules, briefs, the draw and every answer: `spikes/shut-ways-459/` (the rules were committed first, `d2653a19f`; `tally.cjs` counts). No dice: every able act came off.
+
+| | Needed | Reader A | Reader B | |
+|---|---|---|---|---|
+| A1, belongs | 10 of 12, each | 12 | 12 | passed (the six sights: 4 and 5 of 6) |
+| A2, a definite act on arrival | 10 of 12, both | 11 | 11 | passed |
+| A3, past it within five lines | 9 of 12, each | 12 | 12 | passed, by the third line |
+| A4, different ways | 4 of 12 | 0 | 0 | **failed** |
+| A5, worth the walk | 8 in 10, each | **9 of 12** | 10 of 12 | **failed** |
+| A6, left open by the note | 1 in 8 at most | | | passed, 2 of 45 |
+
+**The idea ends, as section 6 says.** A5 missed by one place, for one reader. The mark is not moved.
+
+**What the answers show:**
+
+- **They want to get past.** #501's trouble, a place that holds nobody, did not come back: nobody walked on from a shut way.
+- **One way, not three.** At all twelve places both readers got past by the same way, and it was always one of the row's own. Mostly the clue led there. So the point of the ticket, more than one honest way through, was in the rows and not in the play. The readers are the same model, so people may differ more.
+- **What makes it worth the walk is the person behind the find.** Seen after the count, so it proves nothing: where the last line brought out the find's past (a mother who still asks, a laundress who was lied to), 16 of 16 said YES. Where it did not, 3 of 8.
+- The obstacle itself was called fun, and still NO when nothing came of it ("the wheel was fun to stop, but nobody explained the left shoes").
+
+A page that always told the past might well pass. That is another design, with new rows, new readers and its own marks, and A4 would still have to be answered. It is not proposed here.
+
+**What would go from v2** (#254's code, nothing in play uses it; 865 lines of F# in all):
+
+| | |
+|---|---|
+| Core | `SetPieces.fs` |
+| Engine | `Prompts/SetPiecePrompts.fs` (`meetsQuestion`, `triedQuestion`) |
+| Eval | `SetPieceFixtures.fs`, `SetPieceSet.fs`, `Commands/SetPiecesCommand.fs`, the `setpieces` command in `Args.fs` and `Cli.fs` |
+| Tests | `SetPieceTests.fs`, `SetPieceSetTests.fs`, the `setpieces` lines of `ArgsTests.fs` |
+| Sets | `evals/setpieces/` (`dev.json`, `blind.json`, `labelling-guide.md`) |
+| Docs | the `setpieces` rows in `CLAUDE.md` and `docs/evals.md` |
+
+**What stays:** `Obstacles.fs` (sticky DCs, #135) is another thing with a like name. `Odds.allAtLeast` has other users. `set-pieces.md` and this page stay as records. No prompt of play changes, so no cassette does.
+
+#567: a way with the tag `locked` does not stop the party. Nothing makes such a way today (0 of 21,680 ways in 550 saved stories), so it can wait until something does.

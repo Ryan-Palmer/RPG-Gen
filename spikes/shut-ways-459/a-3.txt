@@ -1,0 +1,12 @@
+P10 | YES | The attic of shops that never opened is a lovely find, though my search gave little.
+P18 | YES | A kind little letter with a real person behind it, whom I could go and meet.
+P11 | NO | Nice baths, but the game led nowhere and I learned nothing about who plays.
+P07 | YES | The hats, the lost shift and the daughter give me somebody to bring news to.
+P05 | YES | A sly secret about a perry seller in town; I would look him up.
+P01 | Ketterin looks along the hooks for a street that has more keys than houses. | More keys than houses means spare keys to somebody's door, and I want to know whose.
+P06 | Corrie tries on the finished pair to see which foot each shoe is for. | Two sizes in one pair must be made for one particular person.
+P13 | Wilmot looks in the notebook for the last names written and whether he and Sunniva are among them. | If we are in it, the watcher was here just now.
+P12 | Fitch takes some herring from the nets and lays a trail of it along the beach, away from the steps. | The noses went up at the herring, so fish will move them.
+P03 | Iven looks closely at the painted meadow for a painter's name or the names of the ponies. | Somebody loved these ponies, and I would like to know who.
+P09 | Merrin reads the marks on the seed trays and looks for the wind that is blowing today. | Sowing by winds is a puzzle that a tide-table wizard would love.
+P14 | Joss reads the page of type backwards, letter by letter, and says the words aloud to Ketterin. | An unprinted page on a hidden press must say something somebody feared.

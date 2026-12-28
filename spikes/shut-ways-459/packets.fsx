@@ -1,4 +1,5 @@
 /// #459, step 1: the readers' packets and the keeper's rows, drawn by dice. dotnet fsi packets.fsx <out folder>
+/// The rows are not in v2: build commit d2653a19f to run it.
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Core.dll"
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Engine.dll"
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Eval.dll"
