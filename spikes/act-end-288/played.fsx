@@ -194,6 +194,16 @@ for candidate in spread 12 presses @ spread 24 limits do
                        Given = given
                        Event = beat |> Option.map _.What |> Option.defaultValue ""
                        Before = (List.last candidate.Before).Narration
+                       Place =
+                        beat
+                        |> Option.bind (StoryArc.placeOf world.Arc.Value)
+                        |> Option.map (World.placeName world)
+                        |> Option.defaultValue ""
+                       Turn = beat |> Option.exists _.Turn
+                       Away =
+                        (beat |> Option.bind (StoryArc.placeOf world.Arc.Value))
+                        <> Some (Evolve.fold world (Evolve.pageEvents page)).PartyLocation
+                       Busy = Arrival.busy world
                        Page = page |},
                     Json.options
                 )
