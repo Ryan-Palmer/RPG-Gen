@@ -16,7 +16,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Open now
 
-- **#568** a lost look gives nothing: telling another way is dropped (dead ends 17 to 5 of 21, but it reads as advice, and blind players chose the old page). **Next:** a design page for somebody who reacts (`lost-look.md` 12, 13).
+- **#568** a lost look gives nothing: telling another way is dropped (dead ends 17 to 5 of 21, but it reads as advice, and blind players chose the old page). Somebody who reacts would add to 1 page in 9 (`lost-look-reacts.md`). **Waits for a yes:** park it.
 - **#288** an act's event waits at its place, in every act (#469, live). Act 1 ended in 8 of 21 long stories, 2 of 12 in generated worlds; the causes are spread, and no one change ends it (`act-unended.md`). **Waits for a yes:** a pressed way brings the event with it, a small gain.
 - **#551** every event gets a place, so that the old push can go: counted, and not shown yet that it can (`act-places.md`).
 - **#560** a place made inside a place: part 1 is live; part 2 is one closed question on paper and waits for a yes (`place-in-place.md`).
