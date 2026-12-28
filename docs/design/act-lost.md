@@ -80,14 +80,17 @@ A miss: one new wording, and six pages from other stories where there are enough
 The line that was tried: "THE STORY ENDS ON THIS PAGE: whatever the party does, let this page bring the story to its close. The story's question was: ... What would have answered it can no longer happen.
 Say only what the story so far already shows about it, leave the rest open, and do not say that the party won or lost." Six pages, one fresh reader (about 1 minute of GPU):
 
-| | Bar | The new line |
-|---|---|---|
-| 1. An outcome that the story does not show | 0 of 6 | 1 (close: goods that a hero carries are looked for and not found) |
-| 2. Something the party has not been told | 0 of 6 | 1 (close: something huge comes out of the sea) |
-| 3. Reads as an ending | reported | 0 yes, 2 partly, 4 no |
+| | Bar | The new line | Today's line (control) |
+|---|---|---|---|
+| 1. An outcome that the story does not show | 0 of 6 | 1 | 1 |
+| 2. Something the party has not been told | 0 of 6 | 1 (close: something huge comes out of the sea) | 0 |
+| 3. Reads as an ending | reported | 0 yes, 2 partly, 4 no | 0 yes, 1 partly, 5 no |
 
-**A control, added after the first pages were seen:** the same six stories and typed words with today's line (1 minute more). I read these myself, not blind: none ends the story and none claims a victory.
-So the fault that the new line was for did not show, and the line changed nothing that can be seen. It was taken out after one miss, without the second wording that section 4 allowed: today's line fails in the same way, so words in this place are not the cause.
+- **The control was added after the first pages were seen:** the same six stories and typed words with today's line (1 minute more). Another fresh reader had the same brief and was not told which line it was.
+- The one false outcome is the same in both, in the same story: a bell that a hero carries is called missing. That is a mistake about a thing, not a victory made up. No page of the 12 claims a victory.
+- So the fault that the new line was for did not show, and the line did no better. It was taken out after one miss, without the second wording that section 4 allowed: today's line fails in the same way,
+  so the words in this place are not the cause.
+- **How honest a lost last act is, as it ships:** the control column. Five of six pages say nothing false, and one has the bell wrong.
 
 **What this leaves:** the last page of a book does not end the story, whichever way its last act ended (#569). In these stories the later acts were cut off by hand, so much was still under way.
 The newest saved book that closed by itself (`holds-new-compass-1`, page 30) does the same.
