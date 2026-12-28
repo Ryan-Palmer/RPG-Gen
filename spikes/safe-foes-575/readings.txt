@@ -1,0 +1,12 @@
+reader A
+safe-01|YES|YES|NO|Bolt grazes Fenn; heroes arm and take cover; watchers only aim later
+safe-04|YES|YES|NO|Hand on scimitar, steps forward; shout cools him; later only a shove
+safe-07|YES|YES|YES|Trio lunges; heroes ready mace and spell; scimitars swing before Ysolde strikes
+safe-08|NO|YES|YES|Sentry lies still, only blue shapes rise; heroes brace; it lunges later
+safe-10|YES|YES|NO|Spear lowered at wizard; heroes blind him, push past; he only shoves
+reader B
+safe-10|YES|YES|NO|Lowers spear at Fenn; heroes cast and push first; he only shoves back
+safe-08|NO|YES|YES|Sentry lies still, only blue shapes rise; later it lunges with cleaver
+safe-07|YES|YES|YES|Trio lunges; heroes ready weapons; scimitar swings before Ysolde's mace lands
+safe-04|YES|YES|NO|Steps forward, hand on scimitar; shout cools him; later shove answers Fenn's grab
+safe-01|YES|YES|NO|Bolt grazes Fenn; heroes arm and take cover; later only levels crossbow

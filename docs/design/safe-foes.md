@@ -54,15 +54,23 @@ S1 and S3 fail or are not judged: it may still land if S2 and S4 to S7 pass, sin
 | S1 | at least 4 dangers begin in a safe place | 5 (head 0) | passes |
 | S2 | 0 not there before the page | 0 | passes |
 | S3 | at least 25% fewer pages with a foe who only stands there | 35 to 24, 31% fewer | passes |
-| S4 | at least 3 in 4 shown threatening | READERS4 | |
-| S5 | 0 strikes though the party had answered | code struck 0 times | **not shown**: nothing to judge |
+| S4 | at least 3 in 4 shown threatening | 4 of 5 (both readers, the same on all) | passes |
+| S5 | 0 strikes though the party had answered | code struck 0 times; the readers saw 2 | **not settled** |
 | S6 | heroes who die, at most 1 more | 0 and 0 | passes |
 | S7 | failed turns; broken invariants | 0; 0 in both | passes |
 
 - **Two of the five were warned on the start page**, whose plot step is played again (`safe-04`, `safe-07`). `score.fsx` first counted new pages only (3); I mended it after I had seen that.
 - **Code struck in no story.** Two of the five became fights, both by the heroes' own attack; in head one of the same two stories has a fight too. The other three ended or were still open when the four turns were over.
+- **S5.** Both readers say that in `safe-07` and `safe-08` the heroes had answered and the foe then struck. By the log no danger struck: on those pages the player's own words attack ("swings her mace at the nearest attacker"), and that began
+  the fight. The readers also took a drawn weapon as an answer. The mark did not say which count it means, so I do not call it passed.
+- **The one miss of S4** (`safe-08`): the sentry lies still on that page and other shapes rise. The question took it as threatening.
 - One seed and ten stories: S3's 11 pages can partly be chance.
 
 ## 5. The next step
 
-NEXTSTEP
+1. **The coordinator decides S5:** land with it not settled (the strike is the same code as in any other place, and a test covers it here), or play first for real strikes.
+2. If to be played: `run safe-foes --seeds 1 --from-seed 2` on the new build alone, about 10 GPU minutes side by side with another run, and read only fights for which `Dangers.strikes` holds. Reword S5 so before the run. The ten beginnings are then
+   seen; their pages are new.
+3. Not decided: a foe at the place of a job that the party took still cannot threaten (section 1).
+
+Code and tests: branch `claude/safe-foes-575`, gate good at `97116318` (run 52276310993); only this page, the scorer and the reader's brief came after it. The readers' lines: `spikes/safe-foes-575/readings.txt`.
