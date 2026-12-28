@@ -25,8 +25,8 @@ type ArcWriter =
         /// An act's events in the night (#338): what each may wait for and who may come, in words.
         Nights:
             string list -> string list -> string -> CancellationToken -> Task<Result<Night.NightDraft.Nights, string>>
-        /// "Where does this event happen?" (#469): the question and its answer words; the odds of each.
-        Where: string -> string list -> CancellationToken -> Task<Result<Map<string, float>, string>>
+        /// "Where does this event happen?" (#469): the rule, the question and its answer words; the odds of each.
+        Where: string -> string -> string list -> CancellationToken -> Task<Result<Map<string, float>, string>>
         /// Which of several jobs did a page take: the words that may answer, and the question for an option order; the odds in
         /// each order.
         Which: string list -> (string list -> string) -> CancellationToken -> Task<Map<string, float> option list>
@@ -94,11 +94,11 @@ let writer (engine: Engine) : ArcWriter =
         fun afters people prompt ct ->
             run<Night.NightDraft.Nights> engine "nights" (Schema.nights afters people) prompt ct
       Where =
-        fun question answers ct ->
+        fun rule question answers ct ->
             task {
-                // With no odds the event is put where the story starts, and the step says why.
+                // With no odds an event of act 1 is put where the story starts, a later one nowhere, and the step says why.
                 try
-                    let! odds, _ = askSecretOdds engine "wherecheck" ArcPrompts.whereRule question answers ct
+                    let! odds, _ = askSecretOdds engine "wherecheck" rule question answers ct
 
                     return
                         match odds with
@@ -308,7 +308,7 @@ let private placed
             let ask (order: CastEntry list) =
                 task {
                     let question = ArcPrompts.whereQuestion arc start cast order words beat.What
-                    let! odds = calls.Where question (words @ [ ArcPrompts.whereNone ]) ct
+                    let! odds = calls.Where ArcPrompts.whereRule question (words @ [ ArcPrompts.whereNone ]) ct
 
                     return
                         odds
@@ -337,6 +337,72 @@ let private placed
                 { beat with
                     Needs = beat.Needs @ [ best ] },
                 problems
+    }
+
+/// The same for a later act (#551): asked over the places round the party, the plan's and the world's, and NONE is taken, so
+/// the event may keep no place. With it any new cast entry, and the problems.
+let private placedNow
+    (calls: ArcWriter)
+    (world: World)
+    (page: int)
+    (arc: Arc)
+    (planned: CastEntry list)
+    (told: CastEntry list)
+    (ct: CancellationToken)
+    (beat: Beat)
+    =
+    task {
+        let here = world.Locations[world.PartyLocation]
+        let places = StoryArc.placesFromHere world planned |> List.truncate 9
+        let digits = [ 1 .. places.Length ] |> List.map string
+
+        let cast =
+            planned
+            |> List.filter (fun entry -> entry.Name <> here.Name)
+            |> List.map (fun entry -> $"{entry.Name}: {entry.Role}")
+
+        let ask (order: string list) =
+            task {
+                let question =
+                    ArcPrompts.whereNowQuestion
+                        arc.Throughline
+                        (here.Name, here.Description)
+                        cast
+                        (List.zip digits order)
+                        beat.What
+
+                let! odds = calls.Where ArcPrompts.whereNowRule question (digits @ [ ArcPrompts.whereNone ]) ct
+
+                return
+                    odds
+                    |> Result.map (fun found ->
+                        let oddsOf answer = found.TryFind answer |> Option.defaultValue 0.0
+
+                        (None, oddsOf ArcPrompts.whereNone)
+                        :: [ for digit, place in List.zip digits order -> Some place, oddsOf digit ])
+            }
+
+        let! first = ask places
+        let! second = ask (List.rev places)
+
+        let best =
+            match [ first; second ] |> List.collect (Result.defaultValue []) with
+            | [] -> None
+            | odds -> odds |> List.groupBy fst |> List.maxBy (snd >> List.sumBy snd) |> fst
+
+        let problems =
+            [ first; second ]
+            |> List.choose (function
+                | Error error -> Some $"the place of {StoryArc.beatKey beat.Key}: {error}"
+                | Ok _ -> None)
+            |> List.distinct
+
+        let beat, more =
+            match best with
+            | Some name -> StoryArc.placedAt world page (planned @ told) name beat
+            | None -> beat, []
+
+        return beat, more, problems
     }
 
 /// An act's node beats and routes (calls 2 and 3), as one `ActDetailed`. `about`: what a sequel's opening tells the
@@ -380,31 +446,30 @@ let private detailWith
             | Ok(nodes, added) ->
                 let planned = arc.Cast @ added
 
-                // First by the event's own words (#551), over the plan's places and the world's. Two events may share a new entry.
-                let drafted, told =
+                // First by the event's own words (#551), over the plan's places and the world's; then by the question. Two events
+                // may share a new entry.
+                let! beats, told, placeProblems =
                     nodes @ (StoryArc.turnOf number arc |> Option.filter StoryArc.waiting |> Option.toList)
-                    |> List.mapFold
-                        (fun told beat ->
-                            let beat, more = StoryArc.placedByWords world page (planned @ told) beat
-                            beat, told @ more)
-                        []
+                    |> TaskSeq.ofList
+                    |> TaskSeq.foldAsync
+                        (fun (beats, told, problems) beat ->
+                            task {
+                                let beat, more = StoryArc.placedByWords world page (planned @ told) beat
+                                let told = told @ more
+
+                                if (StoryArc.placeNeed (planned @ told) beat).IsSome then
+                                    return beats @ [ beat ], told, problems
+                                elif number = 1 then
+                                    let! beat, more = placed calls world arc planned ct beat
+                                    return beats @ [ beat ], told, problems @ more
+                                else
+                                    let! beat, more, failed = placedNow calls world page arc planned told ct beat
+                                    return beats @ [ beat ], told @ more, problems @ failed
+                            })
+                        ([], [], [])
 
                 let added = added @ told
                 let cast = planned @ told
-
-                // Act 1 only: the question speaks of where the party starts.
-                let! withPlaces =
-                    drafted
-                    |> TaskSeq.ofList
-                    |> TaskSeq.mapAsync (fun beat ->
-                        if number = 1 && (StoryArc.placeNeed cast beat).IsNone then
-                            placed calls world arc planned ct beat
-                        else
-                            Task.FromResult(beat, []))
-                    |> TaskSeq.toListAsync
-
-                let beats = List.map fst withPlaces
-                let placeProblems = List.collect snd withPlaces
 
                 let keys = beats |> List.map (_.Key >> StoryArc.beatKey)
                 // A place and a thing may share a name.

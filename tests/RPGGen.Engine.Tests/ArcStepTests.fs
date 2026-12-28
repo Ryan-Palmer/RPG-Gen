@@ -140,7 +140,7 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                 Task.FromResult [ yes; yes ]
           Nights = fun _ _ _ _ -> Task.FromResult(Ok { Nights = [] })
           Where =
-            fun question answers _ ->
+            fun _ question answers _ ->
                 asked.Enqueue("wherecheck", question)
                 Task.FromResult(Ok Map.empty)
           Which = fun _ _ _ -> Task.FromResult []
@@ -527,7 +527,7 @@ let private wayTests =
                               )
                       // The mill, whichever word it stands at.
                       Where =
-                          fun question _ _ ->
+                          fun _ question _ _ ->
                               let line = question.Split '\n' |> Array.find (fun line -> line.EndsWith ": Drowned Mill")
 
                               Task.FromResult(Ok(Map [ line.Split(':').[0], 1.0 ])) }
@@ -574,7 +574,7 @@ let private wayTests =
                                                       What = $"A stranger waits at {place}." }) }
                               )
                       Where =
-                          fun question _ _ ->
+                          fun _ question _ _ ->
                               Expect.isFalse (question.Contains "A stranger waits") "not asked"
                               Task.FromResult(Error "no odds") }
 
@@ -1183,7 +1183,7 @@ let tests =
 
               let writer =
                   { fake.Writer with
-                      Where = fun _ _ _ -> Task.FromResult(Error "transport: gone") }
+                      Where = fun _ _ _ _ -> Task.FromResult(Error "transport: gone") }
 
               let _, problem =
                   Expect.wantOk
@@ -1243,6 +1243,60 @@ let tests =
                       | _ -> None)
 
               Expect.equal steps [ "detailed 2"; "turn b" ] "one of act 2's new events"
+          }
+
+          test "an event of a later act is asked for its place from where the party stands, and may have none (#551)" {
+              let fake = fakeWriter [ spine ]
+
+              let drafted =
+                  Expect.wantOk
+                      (run (ArcStep.draft fake.Writer world [] world.PartyLocation 0 CancellationToken.None))
+                      "drafted"
+                  |> fst
+
+              let ready = Evolve.fold world (drafted @ [ ActEnded(1, 1); ActBegan(2, 1) ])
+              let here = world.Locations[world.PartyLocation].Name
+
+              let detailed (odds: Result<Map<string, float>, string>) =
+                  let writer =
+                      { fake.Writer with
+                          Where =
+                              fun rule question answers _ ->
+                                  Expect.equal rule ArcPrompts.whereNowRule "the later acts' rule"
+                                  Expect.stringContains question $"WHERE THE PARTY STANDS NOW: {here}." "from here"
+                                  Expect.contains answers "NONE" "it may be nowhere"
+                                  // The party's place, whichever digit it has.
+                                  let line = question.Split '\n' |> Array.find (fun line -> line.EndsWith $": {here}")
+
+                                  Task.FromResult(
+                                      odds
+                                      |> Result.map (fun found ->
+                                          found
+                                          |> Map.toList
+                                          |> List.map (fun (word, at) ->
+                                              (if word = "here" then line.Split(':').[0] else word), at)
+                                          |> Map.ofList)
+                                  ) }
+
+                  let event, problems =
+                      Expect.wantOk (run (ArcStep.detailAct writer ready [] 2 1 CancellationToken.None)) "detailed"
+
+                  let after = Evolve.fold ready [ event ]
+                  let arc = after.Arc.Value
+
+                  StoryArc.beatsOf 2 arc |> List.map (StoryArc.placeOf arc), problems
+
+              let asked, problems = detailed (Ok(Map [ "here", 0.9; "NONE", 0.1 ]))
+              Expect.isNonEmpty asked "the act has events"
+              Expect.allEqual asked (Some world.PartyLocation) "where the party stands"
+              Expect.isEmpty problems "no problem"
+
+              let nowhere, _ = detailed (Ok(Map [ "here", 0.2; "NONE", 0.8 ]))
+              Expect.allEqual nowhere None "no place fits"
+
+              let failed, problems = detailed (Error "transport: gone")
+              Expect.allEqual failed None "no answer, no place"
+              Expect.isNonEmpty problems "and it says why"
           }
 
           test "after the last act's turning point the next turn page closes the book" {

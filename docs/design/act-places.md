@@ -1,6 +1,8 @@
 # Every event of an act gets a place (#551, 27 December)
 
-No model of ours was run for this page. Scripts and labels: `spikes/act-places-551/`.
+Scripts, labels and runs: `spikes/act-places-551/`. **Built 28 December:** an event without a place in the plan gets one by its own
+words, in every act; if they name none, act 1 asks its question as before, and acts 2 and 3 ask a new one, where NONE is taken.
+The gate passed with nothing to spare. The rest of this page is in the order it was written; "In short" is from before the question was run.
 
 ## In short
 
@@ -109,7 +111,22 @@ The labels in `here.tsv` and `blind.tsv` were copied from the readers' replies.
 |---|---|---|
 | Q1, right of 17 (always here: 6) | 13 | 13, the same four wrong |
 | Q2, `OPEN` given a place, of 16 | 15, here 6 | 16, here 10 |
-| Cards with odds below 0.4 | 14 | 1 |
+| Cards with odds below 0.4 | 15 | 1 |
 
 **Wording 2 goes to the gate**, chosen before the blind run: with wording 1 the model often begins with another word, so the
 odds are lost. On this set neither reaches 4 of 5 (14 of 17).
+
+## The gate (28 December, one run, `run/blind-2.tsv`): both marks pass, exactly at the bar
+
+| | Mark | Right | Bar |
+|---|---|---|---|
+| Q1 | agreed cards, not `OPEN` | **14 of 17** (always here: 11) | 14 |
+| | `HERE`, `THERE`, `NOT` | 11 of 11, 1 of 1, 2 of 5 | reported |
+| Q2 | `OPEN` given a place | **8 of 10**, here 4 | 8 |
+
+- **Weak side:** an event whose place we do not have (a tavern, a hallway) is often put at a listed place: 3 of 5 here, 1 of 5 in
+  the wording set. Both sets together: 27 of 34, just under 4 of 5.
+- **Built:** `ArcStep.placedNow` for acts 2 and 3. The app's question is the one that was run, on all 72 cards (`words-same.fsx`).
+  An act has 4 events and few need it: about 0.4 s for each.
+- **The push stays** for the events that keep no place (NONE), and for side jobs.
+- **Not seen in play:** no story was run on this build. `count.fsx` on the next long runs shows how many events keep no place.

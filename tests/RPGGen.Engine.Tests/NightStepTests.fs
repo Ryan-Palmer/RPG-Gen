@@ -25,7 +25,7 @@ let private writer (answers: Result<NightDraft.Nights, string> list) =
           Spine = fun _ _ -> none ()
           Detail = fun _ _ _ -> none ()
           Routes = fun _ _ _ _ -> none ()
-          Where = fun _ _ _ -> Task.FromResult(Error "no odds")
+          Where = fun _ _ _ _ -> Task.FromResult(Error "no odds")
           Revise = fun _ _ _ -> none ()
           Nights =
             fun afters people prompt _ ->

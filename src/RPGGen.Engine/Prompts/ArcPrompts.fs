@@ -281,6 +281,37 @@ let whereQuestion
           yield $"{whereNone}: at none of these places"
           yield "" ]
 
+/// The same for an event of a later act (#551, docs/design/act-places.md): from where the party stands as the act is
+/// written, over the world's places too. Its answers are digits, and NONE is taken.
+let whereNowRule =
+    "You read the plan of a story and say where one of its events happens. You answer with one digit, or NONE."
+
+/// `here`: the name of the party's place and what is there. `cast`: a line for each. `places`: each with its answer.
+let whereNowQuestion
+    (throughline: string)
+    (here: string * string)
+    (cast: string list)
+    (places: (string * string) list)
+    (event: string)
+    =
+    let name, there = here
+
+    String.concat
+        "\n"
+        [ yield $"THE STORY: {throughline}"
+          yield $"WHERE THE PARTY STANDS NOW: {name}. {there}"
+          yield "THE CAST:"
+          yield! cast |> List.map (fun line -> $"- {line}")
+          yield ""
+          yield $"THE EVENT: {event}"
+          yield ""
+          yield "Where does this event happen?"
+          yield! places |> List.map (fun (digit, place) -> $"{digit}: {place}")
+          yield $"{whereNone}: the event names or plainly needs another kind of place, which is not listed"
+          yield
+              $"If the event does not say where, and it could happen where the party stands, answer the number of {name}."
+          yield "" ]
+
 /// Call 3, routes: three for each of these beats, each sited on a cast name or anywhere.
 let routesUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (beats: Beat list) =
     String.concat

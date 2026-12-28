@@ -63,7 +63,7 @@ let private opening (people: ArcDraft.Cast list) =
                                     Cast = people @ [ cast "Drowned Mill" ArcDraft.Place "where it waits" ] })
                     }
             Where =
-                fun question _ _ ->
+                fun _ question _ _ ->
                     let line = question.Split '\n' |> Array.find (fun line -> line.EndsWith ": Drowned Mill")
 
                     Task.FromResult(Ok(Map [ line.Split(':').[0], 1.0 ])) }

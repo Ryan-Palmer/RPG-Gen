@@ -1248,53 +1248,67 @@ module StoryArc =
 
         clauses |> List.tryPick inClause |> Option.map (fun (_, _, place) -> place)
 
-    /// The beat waiting at the place of the cast or of the world that its own words put it at (#551), when the plan gives
-    /// it none. A place that only the world has gets a cast entry, returned to be added.
-    let placedByWords (world: World) (page: int) (cast: CastEntry list) (beat: Beat) : Beat * CastEntry list =
-        let castPlaces = cast |> List.filter (fun entry -> entry.Kind = CastPlace)
-        let worldPlaces = world.Locations.Values |> Seq.toList
+    let private placeNames (places: string list) = places |> List.distinctBy (bareName >> _.ToLowerInvariant())
 
-        let named =
-            if (placeNeed cast beat).IsSome then
-                None
-            else
-                placeByWords
-                    ((worldPlaces |> List.map _.Name) @ (castPlaces |> List.map _.Name)
-                     |> List.distinctBy (bareName >> _.ToLowerInvariant()))
-                    beat.What
+    /// The places an event of a later act may be given, by name (#551): where the party stands, the places next to it, the
+    /// plan's, then the rest of the world's.
+    let placesFromHere (world: World) (cast: CastEntry list) : string list =
+        let here = world.Locations[world.PartyLocation]
 
+        placeNames
+            [ here.Name
+              yield! here.Exits |> List.choose (fun exit -> world.Locations.TryFind exit.To |> Option.map _.Name)
+              yield! cast |> List.filter (fun entry -> entry.Kind = CastPlace) |> List.map _.Name
+              yield! world.Locations.Values |> Seq.map _.Name ]
+
+    /// The beat waiting at this place of the cast or of the world (#551). A place that only the world has gets a cast entry,
+    /// returned to be added.
+    let placedAt (world: World) (page: int) (cast: CastEntry list) (name: string) (beat: Beat) : Beat * CastEntry list =
         let withNeed (entry: CastEntry) =
             { beat with
                 Needs = beat.Needs @ [ entry.Key ] }
 
-        match named with
-        | None -> beat, []
-        | Some name ->
-            let location = worldPlaces |> List.tryFind (fun place -> place.Name = name)
+        let location = world.Locations.Values |> Seq.tryFind (fun place -> place.Name = name)
 
-            let held =
-                castPlaces
-                |> List.tryFind (fun entry ->
-                    sameName (bareName entry.Name) (bareName name)
-                    || (location.IsSome && entityOf entry = (location |> Option.map (_.Id >> Location))))
+        let held =
+            cast
+            |> List.filter (fun entry -> entry.Kind = CastPlace)
+            |> List.tryFind (fun entry ->
+                sameName (bareName entry.Name) (bareName name)
+                || (location.IsSome && entityOf entry = (location |> Option.map (_.Id >> Location))))
 
-            match held, location with
-            | Some entry, _ -> withNeed entry, []
-            | None, Some place ->
-                let entry =
-                    { Key = Seq.head (castKeys "k" cast)
-                      Kind = CastPlace
-                      Name = place.Name
-                      Role = tidy place.Description
-                      Wants = None
-                      Bound = Some(Location place.Id, page)
-                      Safe = false
-                      // Nobody was asked about these.
-                      Hub = None
-                      Pronouns = None }
+        match held, location with
+        | Some entry, _ -> withNeed entry, []
+        | None, Some place ->
+            let entry =
+                { Key = Seq.head (castKeys "k" cast)
+                  Kind = CastPlace
+                  Name = place.Name
+                  Role = tidy place.Description
+                  Wants = None
+                  Bound = Some(Location place.Id, page)
+                  Safe = false
+                  // Nobody was asked about these.
+                  Hub = None
+                  Pronouns = None }
 
-                withNeed entry, [ entry ]
-            | None, None -> beat, []
+            withNeed entry, [ entry ]
+        | None, None -> beat, []
+
+    /// The beat waiting at the place of the cast or of the world that its own words put it at (#551), when the plan gives
+    /// it none.
+    let placedByWords (world: World) (page: int) (cast: CastEntry list) (beat: Beat) : Beat * CastEntry list =
+        let places =
+            placeNames
+                [ yield! world.Locations.Values |> Seq.map _.Name
+                  yield! cast |> List.filter (fun entry -> entry.Kind = CastPlace) |> List.map _.Name ]
+
+        match placeNeed cast beat with
+        | Some _ -> beat, []
+        | None ->
+            placeByWords places beat.What
+            |> Option.map (fun name -> placedAt world page cast name beat)
+            |> Option.defaultValue (beat, [])
 
     /// The places of the current act's waiting events that are not made yet (#469, every act #551): the map has them
     /// from the act's start.
