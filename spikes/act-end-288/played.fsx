@@ -160,21 +160,21 @@ for candidate in spread 12 presses @ spread 24 limits do
     match play candidate with
     | None -> printfn $"{candidate.Story} p{candidate.Before.Length}: no page to read"
     | Some page ->
-        let paths =
-            [ "eventpress"; "eventlimit"; "eventdue" ]
-            |> List.filter (fun key -> page.Timings.TryFind key |> Option.exists (fun value -> value > 0.0))
+        let given = page.Events |> List.exists _.IsBeatGiven
 
-        let listed = String.concat "," paths
-        printfn $"{candidate.Story} p{page.Number}: {listed}"
+        // A candidate that names a destination is a press; the others are held ones.
+        let path = if candidate.Toward.IsSome then "eventpress" else "eventlimit"
+        let told = if given then path else "no event"
+        printfn $"{candidate.Story} p{page.Number}: {told}"
 
-        if not paths.IsEmpty then
+        if given then
             let line =
                 JsonSerializer.Serialize(
                     {| Story = candidate.Story
                        Scenario = candidate.Scenario
                        Seed = candidate.Seed
                        Folder = candidate.Folder
-                       Path = paths.Head
+                       Path = path
                        Page = page |},
                     Json.options
                 )

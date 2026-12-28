@@ -1320,4 +1320,8 @@ let pageTimings
           "salvaged", structured |> List.filter _.Salvaged |> List.length |> float
           "retried", structured |> List.filter _.Retried.IsSome |> List.length |> float
           "total", totalSeconds
+          // Which path gave this page its event (#288); only the one that did.
+          for path in [ "eventdue"; "eventlimit"; "eventpress" ] do
+              if resolved.SettleCalls |> List.exists (fun call -> call.Agent = path) then
+                  path, 1.0
           yield! Nets.read counted ]
