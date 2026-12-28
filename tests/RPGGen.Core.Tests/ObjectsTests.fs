@@ -136,6 +136,79 @@ let objects =
               refused "bram" "Bram draws his legendary weapon." "legendary weapon"
           }
 
+          test "his light is any torch or lantern of the party here (#392)" {
+              let holding name (holder: Holder) =
+                  let rope = world.Items.Values |> Seq.find (fun item -> item.Name = "Rope")
+
+                  let lit =
+                      { rope with
+                          Id = ItemId "lit"
+                          Name = name
+                          Holder = holder }
+
+                  { world with
+                      Items = world.Items.Add(lit.Id, lit) }
+
+              let mira world words input = Objects.check world world.Characters[CharacterId "mira"] input (Some words)
+
+              let steady = "Mira holds her light steady."
+              let hers = HeldBy(CharacterId "mira")
+              let brams = HeldBy(CharacterId "bram")
+
+              Expect.equal (mira world "her light" steady) (Some "Mira has no light") "nobody has one"
+
+              for name in [ "Torch"; "Lit Torch"; "Bundle of Torches"; "Hooded Lantern"; "Oil Lamp"; "Candle" ] do
+                  Expect.isNone (mira (holding name hers) "her light" steady) $"her own {name}"
+                  Expect.isNone (mira (holding name brams) "her light" steady) $"Bram's {name}"
+
+              Expect.isNone
+                  (mira (holding "Torch" brams) "light source" "Mira lifts her light source high.")
+                  "by its other name"
+
+              for name in [ "Lamplighter's Badge"; "Rope" ] do
+                  Expect.isSome (mira (holding name hers) "her light" steady) $"no light: {name}"
+
+              Expect.isSome (mira (holding "Torch" (InLocation world.PartyLocation)) "her light" steady) "on the ground"
+
+              let spent = holding "Torch" brams
+
+              let spent =
+                  { spent with
+                      Items =
+                          spent.Items
+                          |> Map.map (fun _ item ->
+                              if item.Name = "Torch" then
+                                  { item with
+                                      Tags = item.Tags.Add "destroyed" }
+                              else
+                                  item) }
+
+              Expect.isSome (mira spent "her light" steady) "destroyed"
+
+              let apart = holding "Torch" brams
+
+              let apart =
+                  { apart with
+                      Characters =
+                          apart.Characters
+                          |> Map.map (fun id character ->
+                              if id = CharacterId "bram" then
+                                  { character with
+                                      Location = LocationId "elsewhere" }
+                              else
+                                  character) }
+
+              Expect.isSome (mira apart "her light" steady) "with a hero who is elsewhere"
+
+              Expect.isSome
+                  (mira (holding "Torch" brams) "enchanted light" "Mira raises her enchanted light.")
+                  "an adjective claims more"
+
+              Expect.isSome
+                  (mira (holding "Lantern" brams) "her torch" "Mira raises her torch.")
+                  "a lantern is no torch"
+          }
+
           test "words, not letters: 'she' is not 'shield'; 'crossbow' is not 'longsword'" {
               refused "mira" "Mira rings the bell she is carrying." "the bell she is carrying"
               refused "bram" "Bram aims his crossbow." "crossbow"
