@@ -16,6 +16,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Open now
 
+- **Rehearsal** of `e2a874ad1` (28 Dec): **not ready for a full playthrough**. Act 1 ends in 6 of 12 long stories (`a90a31aad`: 0 of 6), but 2 of the known 6 (needed 3); readers do not feel it: hung danger 12.5 pages of 24 (13.2), would read on in 3 of 12 stories (3). Nothing broke (`rehearsal-test.md`, reading 4).
 - **#288** an act's event waits at its place, in every act (#469, live). Act 1 ended in 8 of 21 long stories, 2 of 12 in generated worlds; the causes are spread, and no one change ends it (`act-unended.md`). **Waits for a yes:** a pressed way brings the event with it, a small gain.
 - **#551** every event gets a place, so that the old push can go: counted, and not shown yet that it can (`act-places.md`).
 - **#560** a place made inside a place: part 1 is live; part 2 is one closed question on paper and waits for a yes (`place-in-place.md`).

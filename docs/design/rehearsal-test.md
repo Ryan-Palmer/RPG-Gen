@@ -189,3 +189,33 @@ Close behind: something that mattered is dropped (11 pages in four of six storie
 - One missed mark makes the answer "no", and the answer names it. If only mark 2 misses, by a fall too small for this test, the answer is "not shown".
 - Even with all five, this says that stories move and act 1 ends. A book has three acts: how many books close in 36 pages is told beside it, with no mark.
 - **I expect** marks 1 and 3 to pass, mark 2 to fall short (fights are likelier, but most hung threats are in the text only and no change reaches those), and nothing on lost rolls or the prose, as no change was made to them.
+
+**Result (28 December): not ready. Marks 1, 2 and 5 are missed; 3 and 4 are met.** Answers, key and sheet: `spikes/rehearsal/readers/reading-4/`.
+
+| | Mark | Found | |
+|---|---|---|---|
+| 1 | Act 1 ends | unseen **4 of 6**, known **2 of 6** (needed 3 and 3). `a90a31aad`: 0 of the 6 known. No book closes in 36 pages; one story ends act 2 | missed |
+| 2 | A danger that never comes | 12.48 pages of 24, old 13.15: a fall of 0.67, needed 6.61: **not shown**. Neither of the other two ROSE | missed |
+| 3 | Nothing breaks | 18 stories: no failed turn, no broken state, no page twice, no hero dead | met |
+| 4 | Nothing new worse | no other code higher by 0.75. The largest rise is `ignored`, 0.19 to 0.72 (0.05 to 1.02) | met |
+| 5 | Would read on, 3 or more from two of three | **3 of 12** (needed 8); the old side, read by the same people: 3 of 12 | missed |
+
+The other two faults: a try gives nothing 2.27, old 2.60; the story stops 2.70, old 2.84: both not shown. Would read on: 2.36, old 2.31.
+
+Counted on pages (two of three readers; 360 turn pages a side):
+
+| | New | Old |
+|---|---|---|
+| Pages with a danger that hangs | 187, in 10 of 12 stories | 209, in 12 of 12 |
+| Turns with every check lost where the page gives nothing | 40 of 92 | 48 of 89 |
+| All pages where a try gives nothing | 59 | 67 |
+| Pages that repeat the same pictures and sounds | 91 | 86 |
+| Pages with the word "rhythmic" | 217 | 204 |
+| Stories that readers call stuck for good | 5 | 3 |
+
+- **What got better is the plot under the page:** more events arrive and act 1 ends in 6 of 12 long stories. **The readers do not feel it:** in the six where it ended, would read on is 2 and 2 (the middle of three readers) and 2, 3, 3, 2 (one reader each).
+- **What hangs** is mostly a sound, a shape or a light: thumping in a cave (36 of 36 pages), a pale shape in the surf (21 of 24), lanterns that come nearer for 12 pages. Whether each is on the sheet or in the text only was not counted.
+- **To watch: `ignored`.** 8 pages in 5 new stories, 1 page in the old. Of the seven opened, the plainest: the heroes climb the stairs and stay on the landing (greyhollow-long 1, pages 21 and 22); they ask for Cliff Foot and the sheet sends them to Old Ferry Landing (compass-36 1, page 20); a dagger held ready becomes a failed spell (bell-36 3, page 36). Many codes are looked at, so it may be luck.
+- **A slip of the machine:** a creature with no voice says aloud "It says nothing, for it has no voice to speak." (compass-36 3, pages 10 and 12).
+- **Limits:** the three readers are one model and often give the same page numbers, so three readings are less than three opinions. The unseen six had one reader each. The known six were tuned on and still missed their mark; the unseen six did better, so 2 against 4 is within luck.
+- **My guess before play** was wrong on mark 1 and right on marks 2 and 3.
