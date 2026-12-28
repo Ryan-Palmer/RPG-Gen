@@ -66,9 +66,13 @@ let private calls: ArcStep.Calls =
       Sure =
         fun agent rule question ->
             Threading.Tasks.Task.FromResult(Odds.allAtLeast 0.9 [ "YES"; "NO" ] "YES" (odds agent rule question))
+      SureNot =
+        fun agent rule question ->
+            Threading.Tasks.Task.FromResult(Odds.allAtLeast 0.9 [ "YES"; "NO" ] "NO" (odds agent rule question))
       Writer = ArcStep.writer engine }
 
 let private out = Path.Combine(here, "out.jsonl")
+
 if from = 1 then
     File.WriteAllText(out, "")
 
@@ -92,13 +96,12 @@ let rec private go (card: int) (given: int) (left: JsonElement list) =
                 found
                 |> List.ofSeq
                 |> List.pick (fun (scenario, seed, pages) ->
-                    if scenario = text "Scenario" && string seed = text "Seed" then
-                        Some(List.ofSeq pages)
-                    else
-                        None)
+                    if scenario = text "Scenario" && string seed = text "Seed" then Some(List.ofSeq pages) else None)
 
         let story =
-            Store.load (Store.StoriesRoot(Path.Combine(runs, text "Run", "stories"))) $"""{text "Scenario"}-s{text "Seed"}"""
+            Store.load
+                (Store.StoriesRoot(Path.Combine(runs, text "Run", "stories")))
+                $"""{text "Scenario"}-s{text "Seed"}"""
 
         let pages = all |> List.filter (fun page -> page.Number <= number)
         let line = (all |> List.find (fun page -> page.Number = number + 1)).Input
@@ -135,9 +138,7 @@ let rec private go (card: int) (given: int) (left: JsonElement list) =
                            Before = last.Narration
                            Place = place
                            What = beat.What
-                           Next =
-                            StoryArc.leadFrom (Evolve.ofPages ready) beat
-                            |> Option.toObj
+                           Next = StoryArc.leadFrom (Evolve.ofPages ready) beat |> Option.toObj
                            New = page.Narration
                            NewSeconds = seconds
                            Head =

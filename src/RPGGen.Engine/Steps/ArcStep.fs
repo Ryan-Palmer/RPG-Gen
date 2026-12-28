@@ -630,6 +630,8 @@ type Calls =
         Ask: string -> string -> (string list -> string) -> Task<bool>
         /// The same, answered YES only when the model is sure (#469: "are the heroes there?").
         Sure: string -> string -> (string list -> string) -> Task<bool>
+        /// The same, answered YES only when the model is sure that it is NO.
+        SureNot: string -> string -> (string list -> string) -> Task<bool>
         Writer: ArcWriter
     }
 
@@ -720,7 +722,9 @@ let private stay (pages: Page list) : Page list * bool =
 /// The event that waits where the party stands, after a turn page (#469, docs/design/event-given-once.md): when the page
 /// has the heroes at the place and no page of their stay tells it already, the next page may be given it. Nothing is
 /// asked after a page that was given one: one event a page, and never one on the heels of another. While a person it
-/// needs is elsewhere it waits, until the party comes back and finds them still gone. `world`: after `pages`.
+/// needs is elsewhere it waits, until the party comes back and finds them still gone. An event held already for a page of
+/// this stay (#288) is due on a doubt too: only a sure "not there" holds it, and a page that told another one does not.
+/// `world`: after `pages`.
 let arrival (calls: Calls) (world: World) (pages: Page list) : Task<Event list> =
     task {
         let last = List.last pages
@@ -733,19 +737,26 @@ let arrival (calls: Calls) (world: World) (pages: Page list) : Task<Event list> 
             |> List.tryFind (StoryArc.awaited world pages >> List.isEmpty)
             |> Option.orElse (List.tryHead beats)
 
+        let previous = Evolve.ofPages (List.truncate (pages.Length - 1) pages)
+        let held = here |> Option.exists (Arrival.held previous world)
+
         match world.Arc, here with
         | Some arc, Some beat when
             world.Combat.IsNone
             && world.Notebook.Danger.IsNone
-            && not (last.Events |> List.exists _.IsBeatGiven)
+            && (held || not (last.Events |> List.exists _.IsBeatGiven))
             ->
             let place = world.Locations[world.PartyLocation].Name
+            let question = ArrivalPrompts.thereQuestion place last.Input last.Narration
 
             let! there =
-                calls.Sure
-                    "eventcheck"
-                    ArrivalPrompts.rule
-                    (ArrivalPrompts.thereQuestion place last.Input last.Narration)
+                if held then
+                    task {
+                        let! gone = calls.SureNot "eventcheck" ArrivalPrompts.rule question
+                        return not gone
+                    }
+                else
+                    calls.Sure "eventcheck" ArrivalPrompts.rule question
 
             if not there then
                 return []

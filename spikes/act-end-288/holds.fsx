@@ -319,6 +319,8 @@ type private Cure =
         KeepStandOff: bool
         KeepAwaited: bool
         KeepLeaves: bool
+        /// The "are the heroes there?" question of the page before, sure in both orders that they are not.
+        KeepNotThere: bool
     }
 
 let private asked =
@@ -326,7 +328,8 @@ let private asked =
       Limit = None
       KeepStandOff = false
       KeepAwaited = false
-      KeepLeaves = false }
+      KeepLeaves = false
+      KeepNotThere = false }
 
 /// Replays a story's own pages with the cure added to what it told, until act 1 ends. Gives the page that told the
 /// turning point, and the events the cure told.
@@ -396,6 +399,15 @@ let private replay (cure: Cure) (story: Story) : int option * Added list =
                         && not (yesOdds call).IsEmpty
                         && yesOdds call |> List.forall (fun yes -> yes >= 0.8))
 
+                let notThere =
+                    story.Calls
+                    |> List.exists (fun call ->
+                        call.Page = number - 1
+                        && call.Stage = "eventcheck"
+                        && call.Question.Contains "are the heroes at"
+                        && not (yesOdds call).IsEmpty
+                        && yesOdds call |> List.forall (fun yes -> yes <= 0.1))
+
                 let flees =
                     page.Actions
                     |> List.exists (fun action ->
@@ -436,6 +448,7 @@ let private replay (cure: Cure) (story: Story) : int option * Added list =
                         && not flees
                         && not (cure.KeepStandOff && standOff)
                         && not (cure.KeepLeaves && leaves)
+                        && not (cure.KeepNotThere && notThere)
                         ->
                         here
                         |> List.filter (fun beat ->
@@ -544,6 +557,19 @@ for limit in [ 1; 2 ] do
             KeepStandOff = true
             KeepAwaited = true }
     |> ignore
+
+printfn "\n-- the built form: strict, and a sure no still holds"
+
+report
+    "(c1) press and strict, sure 'they leave' and sure 'not there' hold"
+    { asked with
+        Press = true
+        Limit = Some 1
+        KeepStandOff = true
+        KeepAwaited = true
+        KeepLeaves = true
+        KeepNotThere = true }
+|> ignore
 
 printfn "\n-- not asked: no page is held"
 report "(b0)" { asked with Limit = Some 0 } |> ignore
