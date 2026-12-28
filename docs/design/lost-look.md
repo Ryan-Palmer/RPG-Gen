@@ -142,3 +142,17 @@ What the misses show, read after the count:
 2. **Then one line for a thing at hand and a thing further off:** "This look does not settle it. A longer one, from closer by, would have a better chance." The question keeps ACT and NONE. Read back on the 66 spent looks, 1 wrong line is left of 46, and 20 looks still get none: 50 right (76%), still under the 80% of section 6. So it needs marks of its own, a new paper fit, and pages nobody has read (about 85 are left).
 
 The words and the spent looks fit each other here, so these numbers are the best case.
+
+## 11. Does the line help at all? (marks written 28 December, before the run; agreed by the coordinator)
+
+The rehearsal's 21 pages with a lost look and nothing won, played by v2 and by this branch. In this branch's arm the kind of line comes from a blind labeller, not from Gemma, and the Advantage is taken out, so the dice are the same and only the line is measured. 42 pages, at most 10 GPU minutes. The 21 are spent by this.
+
+Three blind readers, both arms shuffled and unnamed, `gate-reader.md`. A page counts when two of the three say so, as in the rehearsal.
+
+| | |
+|---|---|
+| **The idea is dropped** | more than 7 of the 21 are still dead ends, or fewer than 6 fewer than v2's |
+| Noted by each reader, for every page | the line reads as a rule told to the player (RULES); it gives a clue away (CLUE, MORE) |
+
+If more than 2 of the 21 read as a rule, or more than 1 gives a clue away, that is a fault for the next design to mend, and it is reported as such.
+If the idea stands, the question is designed again and shown to the coordinator before any run.
