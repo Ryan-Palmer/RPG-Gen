@@ -127,7 +127,7 @@ So at least 51 of 74 need somebody new, and at most 23 have one. (An event with 
 
 ## 6. Marks, frozen now
 
-**Step 1, the two questions alone** (about 5 GPU minutes). The set: `follow-questions.tsv`, 30 stretches of eight pages, about 240 pages, from saved stories of 20 to 27 December. Out are 322 runs named in any file about signs or dangers (`spent-runs.txt`: #383, #286, #472, #501, #570), and any story that begins as one of those does. Work on other questions may have read some of them. **62 clean stories are left:** 30 here, 32 for step 2. Two blind readers label them by `follow-reader.md`, without a heading that names the sign, before the question is run. With fewer than 25 follows of an unseen sign it is no test: new stories must be played for it first (with 15, a question as good as the last one would fail nearly every second time).
+**Step 1, the two questions alone** (about 5 GPU minutes). The set: `follow-questions.tsv`, 30 stretches of eight pages, about 240 pages, from saved stories of 20 to 27 December. Out are 322 runs named in any file about signs or dangers (`spent-runs.txt`: #383, #286, #472, #501, #570), and any story that begins as one of those does. Work on other questions may have read some of them. **62 clean stories are left:** 30 here, 32 for step 2. Two blind readers label them by `follow-reader.md`, without a heading that names the sign, before the question is run. With fewer than 25 follows of an unseen sign it is no test: new stories must be played for it first (with 15, a question as good as the last one would fail the first mark of 65% one time in three).
 
 | | Mark |
 |---|---|
