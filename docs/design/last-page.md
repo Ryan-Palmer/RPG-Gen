@@ -61,3 +61,12 @@ Also: `compass` and `skirmish` replay as they are (no last page is in them), and
 A miss of mark 3b or 4 holds the change back. A miss of 1, 2 or 3a: what each part did is looked at, and the coordinator decides.
 
 **Not tested by this:** a whole book that has come to its own end; the saved ones are cut.
+
+## 4. Tuning (four runs of the 7 tuning stories, 213 s of GPU time; one of the 8 has no story file any more)
+
+| Run | What was seen | What was changed after it |
+|---|---|---|
+| 1 | Stopped after 4 pages. Pages rest, but on the fog, the storm and "the secrets", and a beat may end on a new sound | The closing lines moved from the DM's notes to the very end of the Resolver's request |
+| 2 | 2 of 7 beats do not say how the question stands. "Can no longer happen" made one page call it unanswered whether the two lived through a fight that they had won | That clause is gone: code does not know that much. The page's last two sentences are about the people |
+| 3 | 3 of 7 beats leave out the closing sentence, which was to come last | It comes first, and begins with "In the end" |
+| 4 | All 7 beats have it. One page still makes a sound of its own | Nothing: the words are frozen here, before any unseen page |

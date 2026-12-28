@@ -602,14 +602,12 @@ let lastPageNote (world: World) (pages: Page list) =
     match world.Arc with
     | Some arc when StoryArc.mayClose world world ->
         let known =
-            match
-                StoryArc.settledOn arc
-                |> Option.bind (fun number -> pages |> List.tryFind (fun page -> page.Number = number))
-            with
-            | Some page -> $"What came of it, on page {page.Number}: {page.Summary}"
-            | None -> "What would have settled it can no longer happen."
+            StoryArc.settledOn arc
+            |> Option.bind (fun number -> pages |> List.tryFind (fun page -> page.Number = number))
+            |> Option.map (fun page -> $"\nWhat came of it, on page {page.Number}: {page.Summary}")
+            |> Option.defaultValue ""
 
-        $"\n\nTHIS IS THE LAST PAGE OF THE BOOK.\nThe question of the whole story: {arc.Ending}\n{known}\nWrite the Beat in two parts. First, what comes of the player's words, finished within the page. Then one last sentence that answers the question of the whole story as the party knows it now: won, lost or left unanswered, only as the pages so far show it. What nobody has found out stays unknown, and that sentence may say so.\nNothing begins on this page: no danger, no arrival, no find, no new sound, person or place."
+        $"\n\nTHIS IS THE LAST PAGE OF THE BOOK.\nThe question of the whole story: {arc.Ending}{known}\nOn this page the Beat has one more sentence, and it comes first. It begins with \"In the end\" and answers the question of the whole story for the party: what they have won or lost, as the pages so far show it. If the pages do not show the answer, it says that they never learned it. After it, tell what comes of the player's words, finished within the page.\nNothing begins on this page: no danger, no arrival, no find, no new sound, person or place."
     | _ -> ""
 
 /// The arc's lines in the plotter's request (§7): the act's question with the place's safety, the aim, the callback.

@@ -1299,7 +1299,8 @@ let tests =
               let question = before.Arc.Value.Ending
               let note = ArcPrompts.lastPageNote before pages
               Expect.stringContains note "THIS IS THE LAST PAGE OF THE BOOK" "told"
-              Expect.stringContains note $"{question}\nWhat would have settled it can no longer happen." "it never came"
+              Expect.stringContains note question "the question"
+              Expect.isFalse (note.Contains "What came of it") "nothing settled it"
 
               // What settled it is told by the page's own summary, never in the plan's words.
               let won = Evolve.fold before [ BeatReached(BeatKey "c1", 1) ]
