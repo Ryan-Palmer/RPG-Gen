@@ -66,6 +66,7 @@ let private listening (asked: string -> unit) (yes: string -> bool) : PlotStep.P
       Looks = None
       Shops = None
       Ways = None
+      Signs = None
       Beside = None }
 
 let private plotter = listening ignore

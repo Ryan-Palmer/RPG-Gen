@@ -33,6 +33,8 @@ type Plotter =
         Looks: LookStep.Writer option
         /// The question what a new person sells (#328). None: nobody is asked about (fakes, older tests).
         Shops: ShopStep.Ask option
+        /// The questions what a creature of the plan is (#383, SignStep). None: none is made (fakes, older tests).
+        Signs: (CancellationToken -> RoadStep.Ask) option
         /// The questions about the ways a page made (#348, RoadStep). None: they stay short walks (fakes, older tests).
         Ways: (CancellationToken -> RoadStep.Ask) option
         /// The question where somebody is whom the log has elsewhere (#573). None: nobody is asked about (fakes, older tests).
@@ -59,6 +61,12 @@ let plotter (engine: Engine) : Plotter =
       Arc = Some(ArcStep.writer engine)
       Looks = Some(LookStep.writer engine)
       Shops = Some(ShopStep.asker engine)
+      Signs =
+        Some(fun ct agent rule question words ->
+            task {
+                let! odds, _ = askSecretOdds engine agent rule question words ct
+                return odds
+            })
       Ways =
         Some(fun ct agent rule question words ->
             task {
@@ -315,6 +323,24 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let pages = withArc nights pages
 
+            // The plan's creatures whose sign the party has found (#383): made at their event's place. A fault leaves them
+            // unmade, for the next page.
+            let! signs, signProblem =
+                match calls.Signs with
+                | Some ask when last.Number > 0 && not outsidePlot ->
+                    task {
+                        try
+                            let! made = (SignStep.step (ask ct) pages).WaitAsync ct
+                            return made, None
+                        with
+                        | :? OperationCanceledException when ct.IsCancellationRequested ->
+                            return raise (OperationCanceledException ct)
+                        | error -> return [], Some $"the plan's creatures were not made: {error.Message}"
+                    }
+                | _ -> Threading.Tasks.Task.FromResult([], None)
+
+            let pages = withArc signs pages
+
             // The danger on its way to the party (#286), once the notebook and the arc have moved. A fault leaves it as it
             // was, and then it does not strike: nobody judged the page (Dangers.strikes).
             let! danger, dangerEvents, dangerProblem =
@@ -363,7 +389,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
             let pages = withArc (ways @ shops) pages
 
             let arcEvents =
-                beside @ arcBefore @ toldLore @ arcAfter @ revised @ nights @ dangerEvents @ ways @ shops
+                beside @ arcBefore @ toldLore @ arcAfter @ revised @ nights @ signs @ dangerEvents @ ways @ shops
 
             let world = Evolve.ofPages pages
             let wanted = Notebook.needs (World.parked world) advanced
@@ -429,7 +455,14 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                 arcProblems
                 @ List.choose
                     id
-                    [ besideProblem; reviseProblem; nightProblem; dangerProblem; wayProblem; shopProblem; problem ]
+                    [ besideProblem
+                      reviseProblem
+                      nightProblem
+                      signProblem
+                      dangerProblem
+                      wayProblem
+                      shopProblem
+                      problem ]
 
             // The looks (#243), last: after the plan, so they never take its time, with their own deadline inside the
             // caller's, and never after a round page (a fight's pages name no one new to the arc). Kept apart from the

@@ -58,6 +58,7 @@ let private fake (answer: string -> string -> Map<string, float> option) (planne
           Looks = None
           Shops = None
           Ways = None
+          Signs = None
           Beside = None } }
 
 let private step (model: Fake) (story: Page list) =
@@ -454,6 +455,7 @@ let tests =
                     Looks = None
                     Shops = None
                     Ways = None
+                    Signs = None
                     Beside = None }
 
               let quiet =

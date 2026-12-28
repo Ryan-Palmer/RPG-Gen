@@ -13,35 +13,48 @@ type Ask<'call> = string -> string -> string -> string list -> Task<Map<string, 
 
 let private orders (options: 'option list) = [ options; List.rev options ]
 
+let private put (ask: Ask<'call>) agent wording (order: 'option list) =
+    task {
+        let! odds, call = ask agent CreaturePrompts.rule (wording order) (letters order.Length)
+        return (order, odds), call
+    }
+
+/// What kind of thing somebody new is, from their name, concept and look; None: a person, nothing alive, or not sure. With
+/// the calls made.
+let kind (ask: Ask<'call>) (name: string) (concept: string) (look: string) : Task<Kind option * 'call list> =
+    task {
+        let! answers =
+            orders kinds
+            |> untilShort
+                (List.forall (surelyPerson >> not))
+                (put ask "kindcheck" (CreaturePrompts.kindQuestion name concept look))
+
+        let calls = answers |> List.map snd
+
+        match answers with
+        | [ _; _ ] -> return kindOf (answers |> List.map fst), calls
+        | _ -> return None, calls
+    }
+
+/// Which creature of this kind it is; None: none of them, or not sure.
+let within (ask: Ask<'call>) (kind: Kind) name concept look : Task<Creature option * 'call list> =
+    task {
+        let! answers =
+            orders (Creatures.within kind)
+            |> inOrder (put ask "creaturecheck" (CreaturePrompts.creatureQuestion name concept look))
+
+        return creatureOf (answers |> List.map fst), answers |> List.map snd
+    }
+
 /// What a new character is, from its name, concept and look; None: a person, none of the creatures, or not sure. With the
 /// calls made.
 let creature (ask: Ask<'call>) (name: string) (concept: string) (look: string) : Task<Creature option * 'call list> =
     task {
-        let put agent wording (order: 'option list) =
-            task {
-                let! odds, call = ask agent CreaturePrompts.rule (wording order) (letters order.Length)
-                return (order, odds), call
-            }
-
-        let! kindAnswers =
-            orders kinds
-            |> untilShort
-                (List.forall (surelyPerson >> not))
-                (put "kindcheck" (CreaturePrompts.kindQuestion name concept look))
-
-        let kindCalls = kindAnswers |> List.map snd
-
-        match kindAnswers with
-        | [ _; _ ] ->
-            match kindOf (kindAnswers |> List.map fst) with
-            | Some kind ->
-                let! answers =
-                    orders (within kind)
-                    |> inOrder (put "creaturecheck" (CreaturePrompts.creatureQuestion name concept look))
-
-                return creatureOf (answers |> List.map fst), kindCalls @ (answers |> List.map snd)
-            | None -> return None, kindCalls
-        | _ -> return None, kindCalls
+        match! kind ask name concept look with
+        | Some kind, calls ->
+            let! creature, more = within ask kind name concept look
+            return creature, calls @ more
+        | None, calls -> return None, calls
     }
 
 /// Those who look alike are asked about once ("Skeleton 1", "Skeleton 2"; the first answer's and the repair's).

@@ -323,6 +323,7 @@ let stepTests =
                     Looks = None
                     Shops = None
                     Ways = None
+                    Signs = None
                     Beside = None }
 
               let! opened = written stories broken (RPGGen.Engine.Log.text >> logged.Enqueue) [] (page 0) ignore

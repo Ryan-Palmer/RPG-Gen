@@ -90,6 +90,7 @@ let private askedAfter (input: string) (acts: PlannedAction list) =
           Looks = None
           Shops = None
           Ways = None
+          Signs = None
           Beside = None }
 
     (PlotStep.plotStep calls (before @ [ page ]) CancellationToken.None).GetAwaiter().GetResult()
