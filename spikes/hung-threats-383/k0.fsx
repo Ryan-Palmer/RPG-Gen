@@ -27,7 +27,7 @@ let ask: RoadStep.Ask =
 let rows =
     [ for cells in read "creatures.tsv" do
           let entry: CastEntry =
-              { Key = CastKey 1
+              { Key = CastKey "k1"
                 Name = cells[1]
                 Pronouns = None
                 Kind = CastCreature
