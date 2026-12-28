@@ -7,10 +7,11 @@ Scripts, labels and runs: `spikes/act-places-551/`. The page is in the order it 
 - **Built, in every act:** an event with no place in the plan waits where its own words put it. Two readers agree on 30 of 30.
 - **It helps act 1 too.** Act 1's question lists only the start and the plan's places. 5 of its 25 different events on 27 December
   name a place of the world that was not on the list (the Fish Market, three times), and all 5 were put at the start.
-- **Built, for acts 2 and 3:** if the words name no place, a closed question from where the party stands. It passed its gate exactly at
-  the bar: 14 of 17 (bar 14) and 8 of 10 (bar 8). "Always where the party stands" failed: 25 of 40, bar 36.
+- **Not in play yet, on `claude/act-places-551`:** for acts 2 and 3, if the words name no place, a closed question from where the party
+  stands. It waits for four long stories (coordinator, 28 December), as it passed its gate only just at the bar: 14 of 17 (bar 14) and 8 of 10 (bar 8). "Always where the party stands" failed: 25 of 40, bar 36.
 - **The push stays.** Some events keep no place, side jobs use it, and an event that the plan's reviser adds later (`AddBeat`) gets
   neither the rule nor the question. It is rare: 1 push in 48 stories.
+- **Built too:** the places of an act's events are made as the act starts, in every act.
 - **What changes in play:** a newly placed event is not pushed any more; it happens only where it waits. A wrong place, or a
   "here" that the party has left, can hold an act up. Not seen in play yet: no story was run on this build.
 
@@ -126,7 +127,7 @@ odds are lost (not looked at). On this set neither reaches 4 of 5 (14 of 17).
   the wording set. Both sets together: 27 of 34, just under 4 of 5.
 - **How thin:** of the 6 cards where "always here" is wrong, the question gets 3. Wording 2 leans to "here", and it was written when
   the counts of the blind labels were known (11 `HERE` of 17), though not the texts of the cards.
-- **Built:** `ArcStep.placedNow` for acts 2 and 3. The app's words and its list of places are those that were run, on all 72 cards
+- **Built on `claude/act-places-551`:** `ArcStep.placedNow` for acts 2 and 3. The app's words and its list of places are those that were run, on all 72 cards
   (`words-same.fsx`, `here.fsx`).
   An act has 4 events and few need it: about 0.4 s for each.
 - **The push stays** for the events that keep no place (NONE), and for side jobs.
