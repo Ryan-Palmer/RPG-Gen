@@ -276,6 +276,24 @@ let private arrived (there: bool) (told: bool) =
 
     beat.Key, run (ArcStep.arrival calls world [ blank 3 ])
 
+/// `arrival` with a danger in the notebook that is over (#288).
+let private arrivedAfterDanger () =
+    let world, beat = waitingHere ()
+
+    let calls: ArcStep.Calls =
+        { Ask = fun _ _ _ -> failwith "both questions are asked for sure"
+          Sure = fun _ rule _ -> Task.FromResult(rule <> ArrivalPrompts.shownRule)
+          Writer = (fakeWriter [ spine ]).Writer }
+
+    let after =
+        { world with
+            Notebook.Danger =
+                Some
+                    { Foe = world.Party.Head
+                      Stage = DangerStage.Over 1 } }
+
+    beat.Key, run (ArcStep.arrival calls after [ blank 3 ])
+
 /// The opening with its first smaller beat waiting where the party is, and its second at a far tower.
 let placedPages () =
     let world, beat = waitingHere ()
@@ -488,12 +506,35 @@ let arrivalTests =
                   run (Resolve.arriving (ask share) due outcome [ openingPage () ] "We look around." [] nothing)
 
               match arriving 0.0 with
-              | Some(given, note) ->
+              | Some(given, note, path) ->
                   Expect.equal given.Key beat.Key "the beat"
                   Expect.stringContains note beat.What "in the note"
+                  Expect.equal path "eventdue" "found due, nothing holding it"
               | None -> failtest "expected the note"
 
               Expect.isNone (arriving 0.5) "doubt waits"
+          }
+
+          test "a danger that is over holds no event (#288)" {
+              let key, events = arrivedAfterDanger ()
+              Expect.equal events [ BeatDue(key, 3) ] "due"
+          }
+
+          test "a press brings the event of the place come to, unless somebody is in the way (#288)" {
+              let world, beat = waitingHere ()
+              let here = world.PartyLocation
+              let elsewhere = world.Locations.Keys |> Seq.find ((<>) here)
+              let away = Evolve.fold world [ PartyMoved(elsewhere, world.Party) ]
+
+              match Resolve.coming away [ openingPage () ] (PartyMove.Goes here) false with
+              | Some(given, note, path) ->
+                  Expect.equal given.Key beat.Key "the beat"
+                  Expect.stringContains note beat.What "in the note"
+                  Expect.equal path "eventpress" "the press gave it"
+              | None -> failtest "expected the event"
+
+              Expect.isNone (Resolve.coming away [ openingPage () ] (PartyMove.Goes here) true) "somebody in the way"
+              Expect.isNone (Resolve.coming away [ openingPage () ] (PartyMove.Kept(here, [])) false) "not going"
           }
 
           test "a beat that waits at a place has no next-turn line: a page there is given it, once" {
@@ -554,6 +595,39 @@ let private wayTests =
               Expect.isSome
                   (StoryArc.tryCast mill.Key sited.Arc.Value |> Option.bind _.Bound)
                   "the place is made and bound"
+          }
+
+          test "an event whose words name a place of the world is not asked for one (#551)" {
+              let fake = fakeWriter [ spine ]
+              let place = world.Locations[world.PartyLocation].Name
+
+              let writer =
+                  { fake.Writer with
+                      Detail =
+                          fun _ _ _ ->
+                              Task.FromResult(
+                                  Ok
+                                      { detail with
+                                          Beats =
+                                              detail.Beats
+                                              |> List.map (fun draft ->
+                                                  { draft with
+                                                      What = $"A stranger waits at {place}." }) }
+                              )
+                      Where =
+                          fun question _ _ ->
+                              Expect.isFalse (question.Contains "A stranger waits") "not asked"
+                              Task.FromResult(Error "no odds") }
+
+              let events, _ =
+                  Expect.wantOk
+                      (run (ArcStep.draft writer world [] world.PartyLocation 0 CancellationToken.None))
+                      "drafted"
+
+              let arc = (Evolve.fold world events).Arc.Value
+
+              for beat in StoryArc.beatsOf 1 arc |> List.filter (fun beat -> not beat.Turn) do
+                  Expect.equal (StoryArc.placeOf arc beat) (Some world.PartyLocation) "it waits there"
           } ]
 
 [<Tests>]

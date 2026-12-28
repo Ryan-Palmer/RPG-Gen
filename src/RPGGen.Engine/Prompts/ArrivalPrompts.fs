@@ -58,6 +58,22 @@ let resolverNote (place: string) (what: string) =
           what
           $"In the beat, first what the party did; then this, plainly, in front of them at {place}. Do not bring in anew a person or thing that is here already, and move nobody who is held or elsewhere. Stop there. The party answers on the next page: do not say what they think, say, do or decide about it." ]
 
+/// The Resolver's note on a page on which a press brings the party to the event (#288), after the note that says they go.
+/// `others`: who is there already, outside the party.
+let comingNote (place: string) (what: string) (others: string list) =
+    let present =
+        match others with
+        | [] -> ""
+        | names ->
+            let listed = String.concat ", " names
+            $" At {place} already: {listed}."
+
+    String.concat
+        "\n"
+        [ "\n\nWHAT HAPPENS THERE AS THEY COME (your own plan, hidden from the players until this page tells it):"
+          what
+          $"In the beat, first their way to {place}; then this, plainly, in front of them as they come to it.{present} Do not bring in anew a person or thing that is there already, and move nobody who is held or elsewhere. Stop there. The party answers on the next page: do not say what they think, say, do or decide about it." ]
+
 /// The Narrator's note when a person's words and an event share a page: the words come first, then the event.
 let orderNote (line: Replies.Line option) (events: Event list) =
     match line with
