@@ -16,13 +16,13 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Open now
 
-- **#288** a book can end: events are told on arrival, and a finished danger holds none back (live, 28 Dec, `act-holds.md`). Act 1 ended in 4 of 6 long stories. A told way may be told once more (`act-ways.md`). **Next:** the second rehearsal.
+- **#288** a book can end: events are told on arrival, and a finished danger holds none back (live, 28 Dec, `act-holds.md`). Act 1 ended in 4 of 6 long stories. A told way may be told once more (`act-ways.md`). The second rehearsal says not ready (`rehearsal-test.md`, reading 4): a danger that hangs, lost looks, act 1 left in 6 of 12. **Next:** the cause of those.
 - **#560** a place made inside a place: live for places not entered at once. **Left:** copies that the party enters on the page that makes them (`place-in-place.md`).
 - **#486** another event becomes the turning point when its person dies: live. The dead one's part given to somebody else failed both wordings and is parked (`lost-part.md`).
 - **#365** a map for each act: the sheet and the road are live. **Left:** a land for act 2 to stand on (`map-acts-build.md`).
 - **#328** trade: live. **Next:** Ryan tries the screen. **Left:** the deal's line could say who paid (#471, parked).
 - **#362** smaller Core and Engine: groups 1 to 4 are live. **Left:** `Pipeline.fs` and `Resolve.fs`, after #515.
-- **#515** a story from a campaign file: waits for Ryan (pages still go against the file in 2 of 3 stories). **#569** the last page of a book: waits for Ryan (two marks missed, `last-page.md`). **#531** part B, a robber who takes a fallen hero's gold: after Ryan has played part A.
+- **#515** a story from a campaign file: Ryan said yes (28 Dec). **Next:** bring the branch up to date, gate, review, merge. **#531** part B, a robber who takes a fallen hero's gold: after Ryan has played part A.
 - **#337** the goal the party believes: `claude/belief-337` cannot land as it is (`book-shape.md`).
 
 ## Counted or tried, then parked

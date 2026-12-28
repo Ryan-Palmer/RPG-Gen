@@ -890,5 +890,10 @@ let lineNote (line: Replies.Line option) =
     | Some line ->
         $"\n\n{line.Speaker.Name}'s words are already written. Put them on the page exactly, in quotation marks, and make plain whose words they are. Nobody else is quoted: tell what the party says without quotation marks. The page is no longer for it."
 
+/// The last note of the Narrator's request on the book's last page (#569, docs/design/last-page.md): its standing orders end every
+/// page on a moment that invites the next deed.
+let lastPageNote =
+    "\n\nTHIS IS THE LAST PAGE OF THE BOOK. For this page the rule to end on a moment that invites the next deed does not hold: there is no next deed. The page may run to 200 words. In its first half tell what happens; a sound, a shadow or a sign in the beat that nobody settles is left out. In its second half the story comes to rest: tell how it ended for the party, as the beat's first sentence has it, in your own words, and look back in a sentence or two on the road that brought them here, from the story so far. Nothing new stirs, and nobody waits for anything. The last two sentences are about the people, not about the place, a sound or a secret: how they are now, with each other, as they rest or turn for home. The last sentence closes the book."
+
 let openingUser (slice: string) =
     $"{slice}\nThis is the first page. Open the story: set the scene at the party's location and introduce each member of the party by name and look, then leave them on the edge of adventure."

@@ -494,6 +494,17 @@ module StoryArc =
         | Some arc when arc.Closed.IsNone -> arc.Acts |> List.tryLast |> Option.exists (fun act -> act.Ended.IsSome)
         | _ -> false
 
+    /// This page may be the book's last (#569, docs/design/last-page.md): the last act was over as it began, and no fight is on
+    /// or was: a page that only ends a fight is a round.
+    /// `before`: the world as the page begins; `now`: as far as the page has come.
+    let mayClose (before: World) (now: World) = closing before && before.Combat.IsNone && now.Combat.IsNone
+
+    /// The page on which the last act's turning point happened; None when it was lost (#564).
+    let settledOn (arc: Arc) : int option =
+        arc.Acts
+        |> List.tryLast
+        |> Option.bind (fun act -> beatsOf act.Number arc |> List.filter _.Turn |> List.tryPick _.Reached)
+
     /// The book is closed: it takes no more turns.
     let closed (world: World) = world.Arc |> Option.exists (fun arc -> arc.Closed.IsSome)
 

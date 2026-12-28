@@ -384,7 +384,8 @@ let private requestFor
     + (if fight.IsSome then
            ""
        else
-           Prompts.replyNote won (repliers |> List.map (fun person -> person, AskPerson.aim mechanics.World person.Id)))
+           Prompts.replyNote won (repliers |> List.map (fun person -> person, AskPerson.aim mechanics.World person.Id))
+           + ArcPrompts.lastPageNote before pages)
 
 /// What a round's request says of the foe who speaks (#399), and of the gold that robbers ask for (#531).
 let private speaksNote (before: World) (mechanics: Mechanics.Outcome) (play: RoundPlay) =

@@ -576,30 +576,41 @@ let private jobLines (world: World) (page: int) =
 let private givenOn (page: int) (world: World) = world.Tellings |> List.tryHead |> Option.exists (snd >> (=) page)
 
 /// The arc's lines in the Resolver's note on a turn page (`world`: before the page, `page`: its number): the cast the story may bring in,
-/// the story's next turn when its cast is here, and the closing page. Never the throughline, the ending's later acts
-/// or an unearned beat; the closing line asks the page to answer the ending question.
+/// and the story's next turn when its cast is here. Never the throughline, the ending's later acts or an unearned beat.
 let noteLines (world: World) (page: int) =
     match world.Arc with
     | None -> []
     | Some arc when arc.Closed.IsSome -> []
-    | Some arc ->
-        if StoryArc.closing world then
-            [ $"THE STORY ENDS ON THIS PAGE: whatever the party does, let this page bring the story to its close, answering this question: {arc.Ending}" ]
-        else
-            [ yield!
-                  StoryArc.due world
-                  |> List.map (fun entry ->
-                      $"IF THE ACTION ALLOWS, THE STORY MAY BRING IN (use this exact name): {entry.Name}, {entry.Role}")
-              // An event told at its place on this page (#469) is this page's turn of the story.
-              // A beat that waits at a place is given to a page there, once, and no other way (#469).
-              match
-                  StoryArc.nextTurn world
-                  |> Option.filter (fun beat -> not (givenOn page world) && not (StoryArc.waitsAtPlace world beat))
-              with
-              | Some beat -> yield $"THE STORY'S NEXT TURN, if the party's action allows it here: {beat.What}"
-              | None -> ()
+    | Some _ ->
+        [ yield!
+              StoryArc.due world
+              |> List.map (fun entry ->
+                  $"IF THE ACTION ALLOWS, THE STORY MAY BRING IN (use this exact name): {entry.Name}, {entry.Role}")
+          // An event told at its place on this page (#469) is this page's turn of the story.
+          // A beat that waits at a place is given to a page there, once, and no other way (#469).
+          match
+              StoryArc.nextTurn world
+              |> Option.filter (fun beat -> not (givenOn page world) && not (StoryArc.waitsAtPlace world beat))
+          with
+          | Some beat -> yield $"THE STORY'S NEXT TURN, if the party's action allows it here: {beat.What}"
+          | None -> ()
 
-              yield! jobLines world page ]
+          yield! jobLines world page ]
+
+/// The last note of the Resolver's request on the book's last page (#569, docs/design/last-page.md), empty on every other: the
+/// story's question, and what the log knows of it, in the players' own words: the summary of the page that settled it, never the
+/// plan's words for the event. `world`: before the page.
+let lastPageNote (world: World) (pages: Page list) =
+    match world.Arc with
+    | Some arc when StoryArc.mayClose world world ->
+        let known =
+            StoryArc.settledOn arc
+            |> Option.bind (fun number -> pages |> List.tryFind (fun page -> page.Number = number))
+            |> Option.map (fun page -> $"\nWhat came of it, on page {page.Number}: {page.Summary}")
+            |> Option.defaultValue ""
+
+        $"\n\nTHIS IS THE LAST PAGE OF THE BOOK.\nThe question of the whole story: {arc.Ending}{known}\nOn this page the Beat has one more sentence, and it comes first. It begins with \"In the end\" and answers the question of the whole story for the party: what they have won or lost, as the pages so far show it. If the pages do not show the answer, it says that they never learned it. After it, tell what comes of the player's words, finished within the page.\nNothing begins on this page: no danger, no arrival, no find, no new sound, person or place."
+    | _ -> ""
 
 /// What is really so, for the Resolver of a campaign file's story, on every page (#515). "" for any other story. The
 /// storyteller is never sent it.

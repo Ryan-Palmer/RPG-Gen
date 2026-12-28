@@ -861,7 +861,12 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
 
             let world = Evolve.fold world arrived
 
-            let closed = if turnPage && StoryArc.closing shown then [ BookClosed last.Number ] else []
+            // Never on a page that could not end the story (#569): a journey by itself, or one that leaves a fight on.
+            let closed =
+                if turnPage && StoryArc.mayClose shown world && not (last.Events |> List.exists _.IsRoadTaken) then
+                    [ BookClosed last.Number ]
+                else
+                    []
 
             let world = Evolve.fold world closed
             let lost = StoryArc.lost world |> List.map (fun beat -> BeatGone(beat.Key, last.Number))
