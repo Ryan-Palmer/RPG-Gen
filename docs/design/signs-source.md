@@ -1,6 +1,6 @@
 # Where a sign with nothing behind it comes from (#383)
 
-28 December 2026. Counts and blind readers on saved pages; no GPU, nothing built. It follows `hung-threats.md`.
+28 December 2026. Counts and blind readers on saved pages; then the filter was built and run (section 8). **Live since 28 December.** It follows `hung-threats.md`.
 
 **In short.**
 
@@ -167,7 +167,7 @@ The same forecast on the 344 known pages is right on 60 of the 85 that it calls 
 **Why S6 fails, looked up after the run:**
 - **On 4 pages the new build tells no way, and none was due.** The step that reads the player's line comes before the changed code; there it asked for no roll of a look (3 pages) or for a roll of History (1).
 - **On 3 pages the way is told, but `packs.fsx` counts a place only if a road or a button leads there from where the party now stands.** The party had walked on. The same three miss in v2. By a looser count, written after the run (`ways-on-map.fsx`), the place is on the map on all 40 pages of v2 and on all 36 told ways of the new build.
-- So I see no fault of the filter in it, but the mark was mine and it is not met. The coordinator decides.
+- So I see no fault of the filter in it, but the mark was mine and it is not met. **Ryan said yes to landing it on 28 December, told of the missed mark first.**
 
 **"No other page's request changes"** has no test of its own. The evidence: only the choice of the sentence changed, the saved play in the Engine tests replays unchanged, and a Core test shows that a sound may still be told where somebody is.
 
