@@ -339,14 +339,14 @@ test.describe("the book", () => {
   test("the library lists stories and New story writes an opening", async ({ page }) => {
     await open(page);
     await page.getByRole("button", { name: "New story" }).click(); // opens the library at its tales
-    await expect(page.locator(".tale:has([data-tale])")).toHaveCount(1); // the fake engine has one tale
+    await expect(page.locator(".tale:has([data-tale])")).toHaveCount(2); // the fake engine has one tale, and there is our campaign (#515)
     await expect(page.locator(".own-tale")).toHaveCount(1); // and the wizard's card
-    await expect(page.locator(".tale-party")).toHaveText("with Mira and Bram");
+    await expect(page.locator(".tale-party").first()).toHaveText("with Mira and Bram");
     await expect(page.locator(".volume")).toHaveCount(2);
     await snap(page, "library");
 
     page.once("dialog", (dialog) => void dialog.accept());
-    await page.locator("[data-tale]").click();
+    await page.locator('[data-tale="canned"]').click();
     await expect(page.locator("#right-page .live")).toBeVisible();
     await expect(page.locator("#right-page .live")).toHaveCount(0);
     await settledOn(page, 0);
@@ -412,7 +412,7 @@ test.describe("the book", () => {
     await snap(page, "first-run");
 
     empty = false;
-    await page.locator("[data-tale]").click(); // no story open, so no confirmation
+    await page.locator('[data-tale="canned"]').click(); // no story open, so no confirmation
     await expect(book(page)).not.toHaveClass(/closed/);
     await expect(page.locator("#right-page .live")).toBeVisible();
     await expect(page.locator("#right-page .live")).toHaveCount(0);

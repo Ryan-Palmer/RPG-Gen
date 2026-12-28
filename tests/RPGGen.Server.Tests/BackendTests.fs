@@ -12,7 +12,7 @@ let tests =
     testList
         "backend"
         [ test "the library lists the three sample tales, each with its title, genre and party" {
-              let backend, _, _ = Backend.live ()
+              let backend, _, _ = Backend.live []
               Expect.equal (backend.Tales |> List.map _.Key) [ "compass"; "bell"; "greyhollow" ] "in library order"
 
               let compass = backend.Tales.Head
@@ -22,7 +22,7 @@ let tests =
           }
 
           test "a surprise begins in the land that is drawn, and no list of the page's names a land" {
-              let backend, _, _ = Backend.live ()
+              let backend, _, _ = Backend.live []
               let land = backend.Lands.Head
               Expect.equal backend.Lands.Length Lands.openings.Count "every land"
 
@@ -40,7 +40,7 @@ let tests =
           }
 
           test "every tale and every land has its opening, by the key it is begun with" {
-              let backend, _, _ = Backend.live ()
+              let backend, _, _ = Backend.live []
 
               for tale in backend.Tales @ backend.Lands do
                   Expect.equal
@@ -72,7 +72,7 @@ let tests =
           }
 
           testTask "a tale the library does not have is refused before any call" {
-              let backend, _, _ = Backend.live ()
+              let backend, _, _ = Backend.live []
 
               let! opened =
                   backend.Opening

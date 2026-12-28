@@ -312,6 +312,8 @@ let private causeText (cause: Revision) (arc: Arc) =
 
 /// The reviser's request (§8): the trigger, the arc's future, what is already true, the story so far.
 let reviseUser (world: World) (pages: Page list) (arc: Arc) (cause: Revision) =
+    let arc = PlayersView.arcAsMet pages world arc
+
     let fixedLines =
         [ yield! arc.Beats |> List.filter _.Reached.IsSome |> List.map (fun beat -> $"- {beat.What}")
           yield!
@@ -609,6 +611,21 @@ let lastPageNote (world: World) (pages: Page list) =
 
         $"\n\nTHIS IS THE LAST PAGE OF THE BOOK.\nThe question of the whole story: {arc.Ending}{known}\nOn this page the Beat has one more sentence, and it comes first. It begins with \"In the end\" and answers the question of the whole story for the party: what they have won or lost, as the pages so far show it. If the pages do not show the answer, it says that they never learned it. After it, tell what comes of the player's words, finished within the page.\nNothing begins on this page: no danger, no arrival, no find, no new sound, person or place."
     | _ -> ""
+
+/// What is really so, for the Resolver of a campaign file's story, on every page (#515). "" for any other story. The
+/// storyteller is never sent it. Nor has the book's last page it (#569): that answers from what the pages have shown, and what the
+/// party never learned stays untold. `world`: before the page.
+let truthNote (world: World) =
+    match world.Arc |> Option.bind _.Truth with
+    | None -> ""
+    | Some _ when StoryArc.mayClose world world -> ""
+    | Some truth ->
+        $"""
+
+WHAT IS REALLY SO (secret: the players must find it out for themselves):
+{truth}
+- Never tell it: not in the Beat, not in what anybody says, not in a fact, a line of lore or a thing. The same holds for what the state says of a person that the party has not been told. Only what the notes give for this page may tell a part of it, and no more than their own words say: a clue, what the party has earned or finds, what a person they won over tells, an event, or the story's close.
+- Never write anything against it, and give no other cause for what the party meets. Where a note goes against it, this holds. When they look into it and the notes give no answer, tell what they see and hear, and leave the cause open."""
 
 /// The arc's lines in the plotter's request (§7): the act's question with the place's safety, the aim, the callback.
 let plotLines (world: World) (pages: Page list) =

@@ -4,9 +4,11 @@
 module RPGGen.Core.NewTurn
 
 /// The act in play when its turning point is lost, with the lost event and the act's others that can still happen.
+/// None in a campaign file's story (#515): there the reviser gives the file's own event to somebody else, and is asked again
+/// after each turn page until it has. Another turning point would make two of them, and an act ended here would lose it.
 let private turnLost (world: World) : (Arc * Act * Beat * Beat list) option =
     match world.Arc with
-    | Some arc when arc.Closed.IsNone ->
+    | Some arc when arc.Closed.IsNone && not (StoryArc.fromFile arc) ->
         StoryArc.current arc
         |> Option.bind (fun act ->
             let turns, smaller = StoryArc.beatsOf act.Number arc |> List.partition _.Turn

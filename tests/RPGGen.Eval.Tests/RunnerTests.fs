@@ -23,9 +23,27 @@ type private Unreachable() =
         Interlocked.Increment(&requests) |> ignore
         Task.FromException<HttpResponseMessage>(HttpRequestException "connection refused")
 
+/// An HTTP handler that keeps what it is asked and fails it (a test's own sink).
+type private Overheard() =
+    inherit HttpMessageHandler()
+    let asked = System.Collections.Concurrent.ConcurrentQueue<string>()
+    member _.Asked = List.ofSeq asked
+
+    override _.SendAsync(request, ct) =
+        task {
+            match request.Content with
+            | null -> ()
+            | content ->
+                let! body = content.ReadAsStringAsync ct
+                asked.Enqueue body
+
+            return raise (HttpRequestException "connection refused")
+        }
+
 let private scenario: Runner.Scenario =
     { Name = "unreachable"
       Opening = "compass"
+      Campaign = None
       Setup = []
       Player = Runner.Scripted [ Runner.Say "Mira looks around."; Runner.Say "Bram waits." ]
       From = None
@@ -76,6 +94,7 @@ let tests =
               let bot: Runner.Scenario =
                   { Name = "b"
                     Opening = "bell"
+                    Campaign = None
                     Setup = []
                     Player = Runner.Bot(EvalPrompts.Cooperative, 24)
                     From = None
@@ -497,6 +516,39 @@ let tests =
 
               Expect.equal (pages.Length, failures) (1, 1) "words need the model, which is away"
               Expect.exists logged _.Contains("NO ROAD") "and the log says why"
+          }
+
+          testTask
+              "a campaign's story opens with its file's plan, beside one of the same land whose plan is made (#515)" {
+              let one set =
+                  Runner.loadScenarios (Path.Combine(Context.repoRoot, "evals", "scenarios", set)) |> List.exactlyOne
+
+              let file, made = one "campaign-515-file", one "campaign-515-made"
+              let ready = Expect.wantSome file.Campaign "the file"
+              Expect.isNone made.Campaign "none"
+              Expect.equal ready.Campaign.Start (RPGGen.Core.Campaign.Land made.Opening) "the same land"
+              Expect.equal ready.Spec Samples.scenarioOpenings[made.Opening] "so the same start and heroes"
+              Expect.equal file.Player (Runner.Bot(EvalPrompts.Follower, 36)) "the player who follows leads"
+              Expect.equal made.Player file.Player "in both"
+              Expect.equal (Runner.header None file 1).Title ready.Campaign.Name "the campaign's title"
+
+              // What each asks a model for first: the page of the file's own opening, or a plan.
+              let first (scenario: Runner.Scenario) =
+                  task {
+                      let overheard = new Overheard()
+
+                      let! (pages: Page list, failures: int, _) =
+                          Runner.playOne (Shared.create (new HttpClient(overheard)) Llm.defaults) None scenario 1 ignore
+
+                      Expect.equal (pages.Length, failures) (0, 37) "no model"
+                      return overheard.Asked.Head
+                  }
+
+              let! (fromFile: string) = first file
+              let! (planned: string) = first made
+              let situation = (Json.serialize ready.Campaign.Situation).Trim '"'
+              Expect.isTrue (fromFile.Contains situation) "the file's own opening"
+              Expect.isFalse (planned.Contains situation) "nothing of the file"
           }
 
           test "a run without a journey reports no roads (#451)" {

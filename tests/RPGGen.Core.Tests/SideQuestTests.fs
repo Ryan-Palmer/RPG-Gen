@@ -30,7 +30,8 @@ let private mainBeat key turn needs : Beat =
       Opened = None
       Pushed = None
       Reached = None
-      Lost = None }
+      Lost = None
+      Waits = None }
 
 let private castEntry key kind name bound : CastEntry =
     { Key = CastKey key
@@ -58,13 +59,15 @@ let private arc: Arc =
             Front = front "Oriel's shipment"
             Began = Some 0
             Ended = None
-            Detailed = true }
+            Detailed = true
+            Before = None }
           { Number = 2
             Question = "Who buys it?"
             Front = front "The sale"
             Began = None
             Ended = None
-            Detailed = true } ]
+            Detailed = true
+            Before = None } ]
       Beats =
         [ mainBeat "a1" true [ CastKey "k2" ]
           { mainBeat "a2" false [ CastKey "k1" ] with
@@ -72,7 +75,8 @@ let private arc: Arc =
       Cast =
         [ castEntry "k1" CastPlace "Cliff Foot" (Some(Location here, 0))
           castEntry "k2" CastPerson "Netta Crane" None ]
-      Closed = None }
+      Closed = None
+      Truth = None }
 
 let private page number events : Page =
     { Number = number

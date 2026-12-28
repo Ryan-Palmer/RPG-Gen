@@ -272,7 +272,8 @@ let tests =
                               Acts = []
                               Beats = []
                               Cast = cast
-                              Closed = None }
+                              Closed = None
+                              Truth = None }
 
                     let side cast =
                         SideQuestDrafted

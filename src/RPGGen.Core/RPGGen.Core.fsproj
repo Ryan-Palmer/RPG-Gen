@@ -145,6 +145,7 @@
     <Compile Include="CharacterLibrary.fs" />
     <Compile Include="Sequel.fs" />
     <Compile Include="Invariants.fs" />
+    <Compile Include="Campaign.fs" />
     <Compile Include="Tactics.fs" />
     <Compile Include="Combat/Types.fs" />
     <Compile Include="Combat/Initiative.fs" />

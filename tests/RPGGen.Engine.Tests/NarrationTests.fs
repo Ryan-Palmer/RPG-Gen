@@ -17,6 +17,10 @@ open RPGGen.Engine
 type StubChat(deltas: string seq) =
     let produced = ConcurrentQueue<string>()
     let disposed = TaskCompletionSource()
+    let asked = ConcurrentQueue<string>()
+
+    /// The words of every message it was sent.
+    member _.Asked = asked |> String.concat "\n"
 
     member _.Produced = produced.Count
     member _.Disposed = disposed.Task.IsCompleted
@@ -24,7 +28,9 @@ type StubChat(deltas: string seq) =
     interface IChatClient with
         member _.GetResponseAsync(_, _, _) = failwith "the narrator only streams"
 
-        member _.GetStreamingResponseAsync(_, _, _) =
+        member _.GetStreamingResponseAsync(messages, _, _) =
+            messages |> Seq.iter (_.Text >> asked.Enqueue)
+
             taskSeq {
                 try
                     for text in deltas do
@@ -43,6 +49,16 @@ type Offline() =
     inherit HttpMessageHandler()
 
     override _.SendAsync(request, _) = raise (HttpRequestException $"no live calls in tests: {request.RequestUri}")
+
+/// `Offline`, and it counts what it refuses.
+type private Counting() =
+    inherit HttpMessageHandler()
+    let refused = ConcurrentQueue<unit>()
+    member _.Refused = refused.Count
+
+    override _.SendAsync(request, _) =
+        refused.Enqueue()
+        raise (HttpRequestException $"no live calls in tests: {request.RequestUri}")
 
 /// An engine whose Narrator is the stub, with no notebook (so an opening drafts no arc) and an HTTP client that fails
 /// every request (the other agents are never called by an opening).
@@ -120,6 +136,63 @@ let tests =
 
               Expect.isLessThanOrEqual stub.Produced (Llm.maxProseDeltas + 1) "nothing read past the cap"
               Expect.isTrue stub.Disposed "the stream (the HTTP response) was disposed"
+          }
+
+          testTask "a campaign's page 0 is told with its own plan, and no other is asked for (#515)" {
+              let root = RepoRoot.find (IO.DirectoryInfo __SOURCE_DIRECTORY__)
+              let text = IO.File.ReadAllText(IO.Path.Combine(root, "campaigns", "the-quiet-part.json"))
+              let ready = Expect.wantOk (CampaignStore.read text) "reads"
+              let stub = new StubChat([ "It rained on the rails." ])
+
+              let engineOf (others: Counting) (stub: StubChat) notebook =
+                  { Shared.create (new HttpClient(others)) Llm.defaults with
+                      Narrator = Llm.agent stub "narrator" Prompts.narrator 0.9f
+                      Notebook = notebook }
+
+              // An opening without a plan asks only about its picture's setting.
+              let plain = new Counting()
+
+              let! (_: Result<RPGGen.Core.Page, string>) =
+                  Pipeline.opening
+                      (engineOf plain (new StubChat([ "It rained." ])) false)
+                      Samples.compass
+                      ignore
+                      CancellationToken.None
+
+              let others = new Counting()
+              let engine = engineOf others stub true
+
+              let! (outcome: Result<RPGGen.Core.Page, string>) =
+                  Pipeline.campaign engine ready.Events ignore CancellationToken.None
+
+              let page = Expect.wantOk outcome "told"
+              Expect.equal (List.truncate ready.Events.Length page.Events) ready.Events "the file's page 0"
+              let drafts = page.Events |> List.filter _.IsArcDrafted
+              Expect.equal drafts.Length 1 "one plan"
+              Expect.equal page.Narration "It rained on the rails." "in the storyteller's words"
+              Expect.equal others.Refused plain.Refused "nothing is asked that an opening with no plan does not ask"
+
+              // L3 on the words that are sent.
+              let campaign = ready.Campaign
+              Expect.stringContains stub.Asked campaign.Situation "what goes on as the book opens"
+
+              for secret in
+                  [ campaign.Throughline
+                    campaign.Ending
+                    yield! campaign.Places |> List.map _.Name
+                    yield! campaign.Things |> List.map _.Name
+                    for person in campaign.People do
+                        person.Role
+
+                        if person.Home <> "Railfoot" then
+                            person.Name
+                    for act in campaign.Acts do
+                        act.Question
+
+                        for event in act.Big :: act.Events do
+                            event.What
+                            event.Lead ] do
+                  Expect.isFalse (stub.Asked.Contains secret) $"told to the storyteller: {secret}"
           }
 
           test "the cap leaves clear headroom over the longest recorded narration" {

@@ -47,7 +47,8 @@ let private arc: Arc =
       Acts = []
       Beats = []
       Cast = []
-      Closed = None }
+      Closed = None
+      Truth = None }
 
 /// A closed book whose one turn page's events are `events`, its words `narration`; `made`: what its arc made after it.
 let private closedBook (events: Event list) (narration: string) (made: Event list) =
@@ -701,7 +702,8 @@ let tests =
                     Opened = None
                     Pushed = None
                     Reached = reached
-                    Lost = None }
+                    Lost = None
+                    Waits = None }
 
               let side: SideQuest =
                   { Key = SideKey "s1"

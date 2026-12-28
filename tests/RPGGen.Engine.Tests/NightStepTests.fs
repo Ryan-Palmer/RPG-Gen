@@ -67,6 +67,7 @@ let private pages =
                     Wants = ""
                     Steps = [ "one"; "two"; "three" ] }
                 Detailed = true
+                Before = None
                 Began = Some 0
                 Ended = None } ]
           Beats =
@@ -80,13 +81,15 @@ let private pages =
                 Opened = None
                 Pushed = None
                 Reached = None
-                Lost = None } ]
+                Lost = None
+                Waits = None } ]
           Cast =
             [ cast "k1" "Start" CastPlace (Some(Location world.PartyLocation, 0))
               cast "k2" "Wenna Reed" CastPerson None
               cast "k3" "The Salt Mill" CastPlace None
               cast "k4" "Pell" CastPerson None ]
-          Closed = None }
+          Closed = None
+          Truth = None }
 
     [ { blank 0 with
           Events = setupEvents @ [ ArcDrafted arc ] }

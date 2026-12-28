@@ -59,7 +59,8 @@ let private arc: Arc =
                 Steps = [ "arc-front-hidden step" ] }
             Began = Some 0
             Ended = None
-            Detailed = true } ]
+            Detailed = true
+            Before = None } ]
       Beats =
         [ { Key = BeatKey "a1"
             Act = 1
@@ -73,7 +74,8 @@ let private arc: Arc =
             Opened = None
             Pushed = None
             Reached = None
-            Lost = None } ]
+            Lost = None
+            Waits = None } ]
       Cast =
         [ { Key = CastKey "k1"
             Pronouns = None
@@ -84,7 +86,8 @@ let private arc: Arc =
             Bound = None
             Safe = false
             Hub = None } ]
-      Closed = None }
+      Closed = None
+      Truth = None }
 
 /// The fixture with one more page whose events add a hidden room behind a hidden exit, notebook entries, a fact and
 /// lore, and whose Resolver answer carries ops, rejections and a beat.

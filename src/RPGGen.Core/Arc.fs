@@ -183,8 +183,16 @@ module StoryArc =
     /// Routes each beat needs.
     let routes = 3
 
-    /// Node beats reached before the turning point is in reach: all but one, so any one may be missed.
-    let nodesForTurn (world: World) = nodesOf world - 1
+    /// The plan was written beforehand in a campaign file (#515), not by the model.
+    let fromFile (arc: Arc) = arc.Acts |> List.exists _.Before.IsSome
+
+    /// Node beats reached before an act's turning point is in reach: all but one, so any one may be missed, or as many as a
+    /// campaign file's act says (`beforeTurn`).
+    let private nodesForTurn (world: World) (act: Act) = act.Before |> Option.defaultValue (nodesOf world - 1)
+
+    /// Of a campaign file's act with this many smaller events, those before its turning point: half, rounded up, so that a
+    /// slow explorer of a long act comes to it (#515).
+    let beforeTurn (events: int) = (events + 1) / 2
 
     /// Turn pages outside safe places with no arc progress after which the aim's routes move to anywhere and a drift
     /// revision is due; twice this and the aim comes to the party (§7, the push).
@@ -295,11 +303,15 @@ module StoryArc =
         beatsOf number arc |> List.filter (fun beat -> not beat.Turn && beat.Reached.IsSome) |> List.length
 
     /// The turning point is in reach after `nodesForTurn` node beats, once it has been opened (the push), or when the act's
-    /// node beats are written and none of them waits any more (some were lost, #486).
+    /// node beats are written and none of them waits any more (some were lost, #486). In a campaign file's act a lost one
+    /// counts as a reached one: nothing writes another in its place (#515).
     let turnInReach (world: World) (number: int) (arc: Arc) =
         let nodes = beatsOf number arc |> List.filter (fun beat -> not beat.Turn)
 
-        reachedNodes number arc >= nodesForTurn world
+        let lostNodes (act: Act) = if act.Before.IsSome then nodes |> List.filter _.Lost.IsSome |> List.length else 0
+
+        tryAct number arc
+        |> Option.exists (fun act -> reachedNodes number arc + lostNodes act >= nodesForTurn world act)
         || turnOf number arc |> Option.exists _.Opened.IsSome
         || (not nodes.IsEmpty && not (List.exists waiting nodes))
 
@@ -851,7 +863,8 @@ module StoryArc =
                       Opened = None
                       Pushed = None
                       Reached = None
-                      Lost = None }
+                      Lost = None
+                      Waits = None }
 
                 let act =
                     { Number = number
@@ -863,7 +876,8 @@ module StoryArc =
                           Steps = steps }
                       Began = if number = 1 then Some page else None
                       Ended = None
-                      Detailed = false }
+                      Detailed = false
+                      Before = None }
 
                 let problems =
                     lineProblems $"act {number}'s question" maxLine draft.Question
@@ -918,7 +932,8 @@ module StoryArc =
                   Acts = List.map fst acts
                   Beats = List.map snd acts
                   Cast = cast
-                  Closed = None }
+                  Closed = None
+                  Truth = None }
         | _ -> Error problems
 
     /// The next free beat keys of an act ("a2", "a3", ...), never reused.
@@ -927,8 +942,9 @@ module StoryArc =
         let next = 1 + highest (actLetter number) (arc.Beats |> List.map (_.Key >> beatKey))
         Seq.initInfinite (fun index -> BeatKey $"{actLetter number}{next + index}")
 
-    /// An act's node beats and their new cast from call 2 (no routes yet: call 3). Each problem is a line.
-    let ofDetail
+    /// An act's `nodes` node beats and their new cast (no routes yet: call 3). Each problem is a line.
+    let ofDetailOf
+        (nodes: int)
         (world: World)
         (page: int)
         (number: int)
@@ -937,7 +953,6 @@ module StoryArc =
         : Result<Beat list * CastEntry list, string list> =
         let added, castProblems = castOf "k" world page arc.Cast detail.Cast
         let cast = arc.Cast @ added
-        let nodes = nodesOf world
         let drafts = detail.Beats |> List.truncate nodes
 
         let beats, beatProblems =
@@ -957,7 +972,8 @@ module StoryArc =
                   Opened = None
                   Pushed = None
                   Reached = None
-                  Lost = None },
+                  Lost = None
+                  Waits = None },
                 lineProblems what maxLine draft.What
                 @ beatLength what draft.What
                 @ lineProblems $"{what}'s lead" maxLine draft.Lead
@@ -975,6 +991,9 @@ module StoryArc =
         match problems with
         | [] -> Ok(beats, added)
         | _ -> Error problems
+
+    /// `ofDetailOf` with as many node beats as the story's length asks for (`nodesOf`).
+    let ofDetail (world: World) = ofDetailOf (nodesOf world) world
 
     /// The beats of an act with their routes from call 3: each beat keeps its first `routes` usable routes, and every
     /// beat must have that many. A route's site is a cast name or anywhere.
@@ -1331,17 +1350,24 @@ module StoryArc =
             let over = smaller.Length - waitingSmaller.Length
             let turns = beats |> List.filter (fun beat -> beat.Turn && waiting beat)
 
-            if over >= nodesForTurn world || waitingSmaller.IsEmpty then
+            if over >= nodesForTurn world act || waitingSmaller.IsEmpty then
                 waitingSmaller @ turns
             else
                 waitingSmaller
 
     /// The beats that wait where the party stands, in the order they may come. None while a side story is served, or once
     /// the book is closed.
+    /// One that still lacks what the heroes must bring (`Beat.Waits`) is not among them.
     let atParty (world: World) : Beat list =
         match world.Arc with
         | Some arc when arc.Closed.IsNone && world.Serving.IsNone && not (closing world) ->
-            comingBeats world arc |> List.filter (fun beat -> placeOf arc beat = Some world.PartyLocation)
+            let brought (beat: Beat) =
+                beat.Waits
+                |> Option.defaultValue []
+                |> List.forall (fun key -> tryCast key arc |> Option.exists (present world))
+
+            comingBeats world arc
+            |> List.filter (fun beat -> placeOf arc beat = Some world.PartyLocation && brought beat)
         | _ -> []
 
     /// The event of the current act that the party can be told of next (#469), with its place: one whose lead it has
@@ -1857,13 +1883,21 @@ module StoryArc =
             let currentNumber = current arc |> Option.map _.Number |> Option.defaultValue arc.Acts.Length
             let actBreak = cause.IsActBreak
 
-            let editable (key: BeatKey) =
+            // A campaign file's lost beat may be given to somebody else (#515): the file's acts may have no other to go on with.
+            let regained (key: BeatKey) (from: CastKey) =
+                fromFile arc
+                && tryBeat key arc |> Option.exists (_.Needs >> List.contains from)
+                && tryCast from arc |> Option.exists (gone world)
+
+            let editableIf (mayBeLost: bool) (key: BeatKey) =
                 match tryBeat key arc with
                 | None -> Some $"there is no beat {beatKey key}"
                 | Some beat when beat.Reached.IsSome -> Some $"{beatKey key} has happened"
-                | Some beat when beat.Lost.IsSome -> Some $"{beatKey key} is lost"
+                | Some beat when beat.Lost.IsSome && not mayBeLost -> Some $"{beatKey key} is lost"
                 | Some beat when beat.Act < currentNumber -> Some $"{beatKey key} is in an ended act"
                 | Some _ -> None
+
+            let editable = editableIf false
 
             let usable (key: CastKey) =
                 match tryCast key arc with
@@ -1873,8 +1907,15 @@ module StoryArc =
 
             match edit with
             | RecastBeat(beat, from, toward) ->
-                editable beat
+                editableIf (regained beat from) beat
                 |> Option.orElse (usable toward)
+                |> Option.orElse (
+                    // What a campaign file's event waits for is the file's word, unless it is lost for good (#515).
+                    match tryBeat beat arc |> Option.bind _.Waits, tryCast from arc with
+                    | Some waits, Some entry when List.contains from waits && not (gone world entry) ->
+                        Some $"{beatKey beat} waits for {castKey from}"
+                    | _ -> None
+                )
                 |> Option.orElse (
                     if
                         tryBeat beat arc
@@ -1922,7 +1963,8 @@ module StoryArc =
                 |> Option.orElse (route.Via |> Option.bind usable)
                 |> Option.orElse (if tidy route.Text = "" then Some "a route needs words" else None)
             | RewordBeat(beat, what) ->
-                editable beat
+                // A campaign file's lost beat may be reworded before it is given to somebody else (#515).
+                editableIf (fromFile arc) beat
                 |> Option.orElse (
                     if tidy what = "" then Some "a beat needs words"
                     elif what.Trim().Length > maxWhat then Some $"a beat is at most {maxWhat} characters"
@@ -2160,7 +2202,8 @@ module StoryArc =
                                 Opened = None
                                 Pushed = None
                                 Reached = None
-                                Lost = None }
+                                Lost = None
+                                Waits = None }
 
                           Some([ AddBeat keyed ], snd needs)
                   for line in revision.Throughline ->
@@ -2229,6 +2272,8 @@ module StoryArc =
 
             let lostBeat =
                 arc.Beats
+                // A campaign file's big event first (#515): the act cannot end until somebody has it, and code makes no other.
+                |> List.sortBy (fun beat -> not (fromFile arc && turnLost && beat.Turn))
                 |> List.tryFind (fun beat ->
                     beat.Lost.IsSome && tryAct beat.Act arc |> Option.exists (fun act -> act.Ended.IsNone))
                 |> Option.filter (fun beat -> turnLost || not (answered pages (BeatLost beat.Key)))

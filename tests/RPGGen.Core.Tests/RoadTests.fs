@@ -153,7 +153,8 @@ let private turningOn entity : Arc =
                 Steps = [] }
             Began = Some 1
             Ended = None
-            Detailed = true } ]
+            Detailed = true
+            Before = None } ]
       Beats =
         [ { Key = BeatKey "b1"
             Act = 1
@@ -165,7 +166,8 @@ let private turningOn entity : Arc =
             Opened = None
             Pushed = None
             Reached = None
-            Lost = None } ]
+            Lost = None
+            Waits = None } ]
       Cast =
         [ { Key = key
             Kind = CastPerson
@@ -176,7 +178,8 @@ let private turningOn entity : Arc =
             Safe = false
             Hub = None
             Pronouns = None } ]
-      Closed = None }
+      Closed = None
+      Truth = None }
 
 let private invariantsHold (before: World) (after: World) = Expect.isEmpty (Invariants.check before after) "invariants"
 
@@ -1141,7 +1144,8 @@ let tests =
                               Some
                                   [ ArcDrafted
                                         { turningOn (Location kiln) with
-                                            Closed = None }
+                                            Closed = None
+                                            Truth = None }
                                     BookClosed 1 ] } ]
 
               let sequel = Expect.wantOk (Sequel.ofBook "The Road" pages) "a sequel"

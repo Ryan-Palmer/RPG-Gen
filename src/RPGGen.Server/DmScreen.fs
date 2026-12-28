@@ -458,7 +458,7 @@ let ofPage (spoilers: bool) (before: World) (page: Page) (calls: Call list) : Pa
     let after = Evolve.fold before page.Events
 
     let name id = after.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
-    let unknown = if spoilers then [] else PlayersView.carriedNames page after
+    let unknown = if spoilers then [] else PlayersView.openingSecrets page after
 
     let dice =
         (Slice.rolls after page.Rolls).Split('\n')

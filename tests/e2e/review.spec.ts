@@ -306,7 +306,7 @@ test.describe("streams that end early (#65)", () => {
     await open(page);
     await page.getByRole("button", { name: "New story" }).click();
     page.once("dialog", (dialog) => void dialog.accept());
-    await page.locator("[data-tale]").click();
+    await page.locator('[data-tale="canned"]').click();
     await expect(page.locator("#status")).toContainText("could not begin");
     await expect(page.locator("#status")).toHaveClass(/error/);
   });

@@ -41,10 +41,12 @@ let private arc: Arc =
                 Steps = [] }
             Began = Some 0
             Ended = None
-            Detailed = true } ]
+            Detailed = true
+            Before = None } ]
       Beats = []
       Cast = []
-      Closed = None }
+      Closed = None
+      Truth = None }
 
 let private hook key who title goal : Hook =
     { Key = HookKey key

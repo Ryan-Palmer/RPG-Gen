@@ -441,6 +441,9 @@ type Beat =
         /// The act's turning point.
         Turn: bool
         Needs: CastKey list
+        /// Of its needs, those that a campaign file has elsewhere (#515): it does not happen until the party has brought
+        /// them, however long that takes. None in every other story.
+        Waits: CastKey list option
         Routes: Route list
         /// The page on which its lead was earned or it was pushed to the party: from then on its "next turn" line is
         /// offered whenever its cast is present (story-arc.md §7). Not in the design's sketch: code needs to read it.
@@ -484,6 +487,9 @@ type Act =
         Ended: int option
         /// Its node beats and routes are written.
         Detailed: bool
+        /// How many of its smaller events come before its turning point is in reach, in a campaign file's act (#515), which
+        /// has as many as the file says. None in every other story: `StoryArc.nodesForTurn`.
+        Before: int option
     }
 
 type Arc =
@@ -497,6 +503,8 @@ type Arc =
         Cast: CastEntry list
         /// The page after which the book closed (§6): it takes no more turns.
         Closed: int option
+        /// What is really so behind it all, from a campaign file (#515). Only the Resolver is sent it.
+        Truth: string option
     }
 
 /// A small typed change to the arc's future (§8). Core refuses any that touches what a page has shown (Arc.fs).

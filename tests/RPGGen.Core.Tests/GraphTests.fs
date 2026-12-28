@@ -34,7 +34,8 @@ let private beat: Beat =
       Opened = None
       Pushed = None
       Reached = None
-      Lost = None }
+      Lost = None
+      Waits = None }
 
 let private arc: Arc =
     { Throughline = ""
@@ -46,7 +47,8 @@ let private arc: Arc =
       Acts = []
       Beats = [ beat ]
       Cast = []
-      Closed = None }
+      Closed = None
+      Truth = None }
 
 let private blankPage: Page =
     { Number = 0

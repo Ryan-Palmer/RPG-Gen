@@ -77,6 +77,7 @@
     <Compile Include="TakenBackPageTests.fs" />
     <Compile Include="JobTellingTests.fs" />
     <Compile Include="DangerStepTests.fs" />
+    <Compile Include="CampaignTurnTests.fs" />
     <Compile Include="ShopStepTests.fs" />
     <Compile Include="AfterPageWordsTests.fs" />
     <Compile Include="JourneyStepTests.fs" />
