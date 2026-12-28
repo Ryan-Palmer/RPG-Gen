@@ -161,7 +161,7 @@ One tuning run and the one run, 78 GPU seconds in all. **A guard was added after
 | 4. Time for both orders, p95 | at most 1 s | 0.46 s | the same |
 | 5. Replay of the saved stories | nothing changes | | nothing but the person's place |
 
-**The guard: nobody whose name another living person has too, or has in theirs.** 16 of the 132 moves would have set a second Kaelen, Salt-Crab or Blackwood Crew beside a hostile one who was there already: doubles in five replays of three fights. The readers cannot see it, since on the page they are one person. The run's one wrong move is of the same kind: the page names "Silt-Eye's Creditor", and Silt-Eye is only owed for. The rule is a plain one and was not tuned, and it costs 8 right answers of the 30.
+**The guard: nobody whose name another living person has too, or has in theirs.** 16 of the 132 moves would have set a second Kaelen, Salt-Crab or Blackwood Crew beside a hostile one who was there already: doubles in five stories of three scenarios. The readers cannot see it, since on the page they are one person. The run's one wrong move is of the same kind: the page names "Silt-Eye's Creditor", and Silt-Eye is only owed for. The rule is a plain one and was not tuned, and it costs 8 right answers of the 30.
 
 - **Mark 3** was read among 16 cases that the question had left alone, so that the readers could not tell which were moves. Of those 16, 4 were with the heroes: missed, as today.
 - **Mark 4** was timed in eval mode with another run on the card. In play it is not measured.
