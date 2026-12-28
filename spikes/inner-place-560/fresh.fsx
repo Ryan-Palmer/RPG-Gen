@@ -18,5 +18,5 @@ let rows =
           for nth, place in List.indexed news do
               if turn.After.Locations.ContainsKey place.Id && not (place.Name.StartsWith "Roadside") then
                   turn, nth, place ]
-printfn "%d runs, %d pages, %d places made, %d stopped by the word list" (turns |> List.distinctBy _.Run |> List.length) turns.Length rows.Length (rows |> List.filter (fun (_, _, place) -> Slug.isThing place.Name) |> List.length)
-File.WriteAllLines(out, "run\tstory\tpage\tnth\tlisted" :: (rows |> List.map (fun (turn, nth, place) -> $"{turn.Run}\t{turn.Story}\t{turn.Page.Number}\t{nth}\t{Slug.isThing place.Name}")))
+printfn "%d runs, %d pages, %d places made" (turns |> List.distinctBy _.Run |> List.length) turns.Length rows.Length
+File.WriteAllLines(out, "run\tstory\tpage\tnth" :: (rows |> List.map (fun (turn, nth, place) -> $"{turn.Run}\t{turn.Story}\t{turn.Page.Number}\t{nth}")))

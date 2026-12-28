@@ -846,26 +846,55 @@ let tests =
               Expect.isFalse (far.Locations.ContainsKey made.PartyLocation) "two places off, it is not taken for it"
           }
 
-          test "a thing or a person is no place, unless the party goes into it now (#560)" {
-              let make name enters =
+          test "a new place is asked about only when it is made here and not gone into (#560)" {
+              let make name connectTo enters =
                   CreateLocation
                       { Name = name
                         Description = "told"
                         Visual = "v"
-                        ConnectTo = Some(Place "here")
+                        ConnectTo = connectTo
                         WayThere = "on"
                         WayBack = "back"
                         PartyEntersNow = enters }
 
-              for name in [ "Customs House Ledger"; "The Shadowy Figure"; "Discarded Crate"; "City Watch Patrol" ] do
-                  decide [ 1 ] world (make name false) |> rejectedWith 1
+              let here = Some(Place "here")
+              let isAsked world ops op = (PartOf.asked world ops op).IsSome
+              let ledger = make "Customs Ledger" here false
 
-              for name in
-                  [ "Behind the Crate"; "Alcove behind the crates"; "The Guard Post"; "Crate Yard"; "Corpse Alley" ] do
-                  Expect.isTrue (Result.isOk (decide [ 1 ] world (make name false))) $"a place: {name}"
+              Expect.isTrue (isAsked world [ ledger ] ledger) "made and not gone into"
+              Expect.isTrue (isAsked world [] (make "Customs Ledger" None false)) "joined to nothing is joined to here"
 
-              let made, _ = apply world [ make "The King's Guard" true ]
-              Expect.isFalse (world.Locations.ContainsKey made.PartyLocation) "an inn they walk into"
+              let entered = make "The Yard" here true
+              Expect.isFalse (isAsked world [ entered ] entered) "gone into"
+              Expect.isFalse (isAsked world [ ledger; entered ] ledger) "the page takes them on"
+
+              let yard, _ = apply world [ entered ]
+              let start = world.PartyLocation
+
+              Expect.isFalse
+                  (isAsked yard [] (make "The Lane" (Some(Place(Id.location start))) false))
+                  "joined to somewhere else"
+
+              Expect.isFalse (isAsked yard [] (make "The Yard" here false)) "there already"
+              Expect.isFalse (isAsked yard [] (make "The Yard Interior" here false)) "its inside, by its name"
+
+              let told =
+                  { yard with
+                      Locations =
+                          yard.Locations
+                          |> Map.add
+                              yard.PartyLocation
+                              { yard.Locations[yard.PartyLocation] with
+                                  Description = "A cave mouth sits above." } }
+
+              Expect.isFalse (isAsked told [] (make "The Cave Mouth" here false)) "told of before"
+          }
+
+          test "no place of its own: a part and a thing together are sure in both orders (#560)" {
+              let odds same thing other = Some(Map [ PartOf.same, same; PartOf.thing, thing; PartOf.other, other ])
+              Expect.isTrue (PartOf.isNoPlace [ odds 0.5 0.45 0.05; odds 0.92 0.0 0.08 ]) "sure"
+              Expect.isFalse (PartOf.isNoPlace [ odds 0.99 0.0 0.01; odds 0.6 0.2 0.2 ]) "one order is not"
+              Expect.isFalse (PartOf.isNoPlace [ odds 1.0 0.0 0.0; None ]) "odds missing"
           }
 
           test "two inns each have a Common Room; the far one is not taken for the near one (#368)" {

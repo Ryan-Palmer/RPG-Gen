@@ -476,6 +476,31 @@ let oneWord (order: string list) =
     let words = String.Join(", ", order)
     $"Answer with one word: {words}."
 
+/// Is a new place a part of the place where the party is, a thing, or a place of its own (#560, docs/design/place-in-place.md)?
+let partRule =
+    "You help keep the map of a D&D storybook. You say whether something new in the story is a place of its own."
+
+let partQuestion (at: Location) (spec: NewLocation) (beat: string) (order: string list) =
+    let options =
+        Map
+            [ PartOf.same,
+              $"a part of {at.Name}: a nook, a corner, a stall, a wall, its edge, its inside. Somebody who stands there would still say that they are at {at.Name}"
+              PartOf.thing, "no place at all: an object, a creature or a person"
+              PartOf.other,
+              "a place of its own: another building, a room behind a door, a cave, an alley, a stair, a path that leads away, a boat to go aboard, the open water" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The party is at {at.Name}: {at.Description}"
+          yield $"What happened: {beat}"
+          yield $"New in the story: {spec.Name}. {spec.Description}"
+          if spec.WayThere.Trim() <> "" then
+              yield $"The way there: {spec.WayThere}"
+          yield $"What is {spec.Name}?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 /// The cast question (#183, docs/design/picture-cast.md): is this person in the page's picture? Asked after the page,
 /// once for each person present outside the standing party, in both option orders.
 let castRule =

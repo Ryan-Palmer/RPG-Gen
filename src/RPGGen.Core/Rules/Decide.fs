@@ -581,6 +581,16 @@ let private placeNamed (world: World) (spec: NewLocation) (connect: LocationId o
     |> List.tryPick (fun isIt -> named |> List.tryFind isIt)
     |> Option.orElseWith (fun () -> if isPlannedPlace world spec.Name then None else whole ())
 
+/// The place that a CreateLocation is joined to, when it would really be a new one: not one that is there already
+/// (`placeNamed`), and not one that the plan has by that name (#560).
+let newPlaceAt (world: World) (spec: NewLocation) =
+    let joint = spec.ConnectTo |> Option.traverseResult (place world) |> Result.toOption
+
+    match joint |> Option.map (Option.defaultValue world.PartyLocation) with
+    | Some at when (placeNamed world spec (Some at)).IsNone && not (isPlannedPlace world spec.Name) ->
+        world.Locations.TryFind at
+    | _ -> None
+
 let private decideCreateLocation (world: World) (spec: NewLocation) : Checked<Event list> =
     validation {
         let joint = spec.ConnectTo |> Option.traverseResult (place world)
@@ -594,15 +604,6 @@ let private decideCreateLocation (world: World) (spec: NewLocation) : Checked<Ev
         and! connect = joint
 
         and! () = require [ notBlank "Name" spec.Name; notBlank "Visual" spec.Visual ]
-
-        // It would get a button on the map, and the party would go into it (#560). A place that they enter now is taken as one.
-        and! () =
-            require
-                [ known.IsSome
-                  || spec.PartyEntersNow
-                  || isPlannedPlace world spec.Name
-                  || not (Slug.isThing spec.Name),
-                  "this is a thing or a person, not a place: make it with CreateItem or CreateCharacter, or leave it out" ]
 
         let enters = spec.PartyEntersNow && id <> world.PartyLocation
 

@@ -23,36 +23,26 @@ let words (name: string) = Regex.Matches(bare name, "[a-z']{3,}") |> Seq.map _.V
 let isToldOf card = let name = words card.made in not name.IsEmpty && Set.isSubset name (words card.knownText)
 let isAsked card = card.isHere && not card.inFight && not (isToldOf card)
 
-let rule = "You help keep the map of a D&D storybook. You say whether something new in the story is a place of its own."
-let answers = [ "SAME"; "THING"; "OTHER" ]
+// The words that play asks (QuestionPrompts.partQuestion, Core PartOf).
+let rule, answers = QuestionPrompts.partRule, PartOf.answers
 
-let question (card: Card) (order: string list) =
-    let options =
-        Map
-            [ "SAME", $"a part of {card.known}: a nook, a corner, a stall, a wall, its edge, its inside. Somebody who stands there would still say that they are at {card.known}"
-              "THING", "no place at all: an object, a creature or a person"
-              "OTHER", "a place of its own: another building, a room behind a door, a cave, an alley, a stair, a path that leads away, a boat to go aboard, the open water" ]
-
-    String.concat
-        "\n"
-        [ yield $"The party is at {card.known}: {card.knownText}"
-          yield $"What happened: {card.beat}"
-          yield $"New in the story: {card.made}. {card.madeText}"
-          if card.way <> "" then yield $"The way there: {card.way}"
-          yield $"What is {card.made}?"
-          yield! QuestionPrompts.optionLines options order
-          yield QuestionPrompts.oneWord order ]
+let question (card: Card) =
+    QuestionPrompts.partQuestion
+        { Id = LocationId "known"; Name = card.known; Description = card.knownText; Visual = ""; Exits = []; Tags = Set.empty }
+        { Name = card.made; Description = card.madeText; Visual = ""; ConnectTo = None; WayThere = card.way; WayBack = ""; PartyEntersNow = false }
+        card.beat
 
 match args[0] with
 | "check" ->
     printfn "answer words: %A; %d cards, %d asked, %d told of in the known place's text" (AnswerWords.problems answers) cards.Length (cards |> List.filter isAsked |> List.length) (cards |> List.filter isToldOf |> List.length)
     printfn "%s\n%s" rule (question (cards |> List.find isAsked) answers)
+| "texts" -> File.WriteAllLines(args[2], [ for card in cards |> List.filter isAsked do for order in PartOf.orders -> Json.serialize [ rule; question card order ] ])
 | _ ->
     let engine = Shared.create (Cassette.httpClient Cassette.Live) Llm.defaults
     let mode = (ModelGuard.detect "the new-place question").Result
     let clock = Diagnostics.Stopwatch.StartNew()
     for card in cards |> List.filter isAsked do
         let watch = Diagnostics.Stopwatch.StartNew()
-        let odds = (askClosed engine "newthing" rule answers everyOrder (question card) [ answers; List.rev answers ] CancellationToken.None).Result |> List.map fst
+        let odds = (askClosed engine "newthing" rule answers everyOrder (question card) PartOf.orders CancellationToken.None).Result |> List.map fst
         File.AppendAllText(args[2], Json.serialize {| id = card.id; odds = odds; seconds = watch.Elapsed.TotalSeconds |} + "\n")
     printfn "done %A in %.0f s" mode clock.Elapsed.TotalSeconds

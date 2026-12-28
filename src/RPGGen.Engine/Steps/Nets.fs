@@ -158,6 +158,8 @@ let all: Net list =
       // A reward given whole to each member (#350).
       acts "reward" None None (kept "rewardshared")
       acts "slip" (count "slipasked") (seconds "slipcheck") (kept "slipchanged")
+      // A place made that is a part of the place where the party is, or a thing (#560).
+      acts "part" (count "partasked") (seconds "partcheck") (kept "partdropped")
       // #274, #280.
       acts "sale" (count "saleasked") (seconds "salecheck") (kept "saleturned")
       // A promise of coin for what the promiser does (#287).

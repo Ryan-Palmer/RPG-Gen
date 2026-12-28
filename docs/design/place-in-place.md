@@ -263,3 +263,34 @@ The two are shelters: a nook under a bridge a walk away from the steps, and a ho
 **GPU:** 212 s of questions in all (74, 77, 55, 6), of the 8 minutes allowed.
 
 **Advice:** build the smaller use, take the word list out, and play it before it lands: four long stories on each build, with section 12's marks. No code for the question is written.
+
+## 15. The smaller use, and its marks (28 December, before any answer)
+
+The coordinator chose section 14's advice: the word list is out (`Slug.isThing`), and the question is asked only of a place that the party does not go into on that page.
+
+**In the code.** `PartOf.asked` (Core) says when: a new place joined to where the party is, on a page that moves nobody of the party, not in a fight, not told of in the known place's text, not already there, not planned. `Settle.partCheck` asks, last of the side questions, on the first answer and on a repair alike. SAME and THING together at 0.9 in both orders: the place is not made (`partdropped`). The words are section 13's: all 994 questions of the two sets, written by the spike and by the engine, are the same byte for byte. Both recordings replay unchanged.
+
+**What hangs on a dropped place: nothing.** The orders name existing places only (the schema lists them), so nothing in the same answer can be put in a place that it makes.
+
+**Why a gate of its own.** I saw the split by entered or not after the answers. And stories cannot measure harm: the six stories to compare with make 8 such places in 216 pages, so four new ones will ask about five times.
+
+**The gate:** 240 places not gone into, from pages before 24 December, one for each pair of names, no pair of the first gate, not read by me (`draw.fsx later`, `gate-later-keys.tsv`). Two blind readers with the same brief, before any answer. Asked once.
+
+| | Mark |
+|---|---|
+| L0. The readers | agree on at least 85 in 100; at least 50 both OTHER, at least 40 both SAME or THING |
+| L1. Harm: both say OTHER, and it is stopped | at most 2 in 100 |
+| L2. Help: both say SAME or THING, and it is stopped | at least 50 in 100 |
+
+If L1 or L2 fails, no stories are played and part 2 is closed.
+
+**The stories:** `event-469-bell` and `event-469-compass`, seeds 1 and 2, 36 pages each, Normal, eval mode. To compare: the rehearsal's six stories of the same two (seeds 1 to 3, `20261228-*-play-28-event-*`). Two blind readers label every place asked about, dropped or kept, mixed with the 8 of the other build.
+
+| | Mark |
+|---|---|
+| S1. Real places stopped | none that both readers call OTHER |
+| S2. Copies left | at most half of those asked about that both call SAME or THING. With fewer than 4 of them: told, not judged |
+| S3. Time | at most 0.4 s at p95 for a page that asks (eval mode; play mode is not measured) |
+| S4. Repairs | none for an order that names a dropped place |
+
+Told, not judged: pages repaired and pages with a refused order (5 and 3 of 216 in the other build), pages spent in copies, and what becomes of a dropped creature or thing. These stories can show harm in play. They cannot show that it is under 2 in 100; the gate does that.
