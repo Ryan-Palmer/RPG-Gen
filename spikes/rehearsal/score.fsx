@@ -142,12 +142,18 @@ let read (folder: string) =
         |> List.map (fun (reader, answer) ->
             reader, { answer with Faults = answer.Faults |> List.map (fun fault -> { fault with Pages = fault.Pages |> List.filter (holds answer.Story) }) |> List.filter (_.Pages.IsEmpty >> not) })
 
+    // Pages of a danger that never comes are told as pages of 24: a story of 36 pages has them scaled down.
+    let turns = key |> List.map (fun source -> source.Code, source.Pages - 1) |> Map.ofList
+    let scale (answer: Answer) = 24.0 / float turns[answer.Story]
+
     printfn $"quotes found {quotes |> List.filter id |> List.length}, not {quotes |> List.filter not |> List.length}; readers {readers.Length}"
-    key, kept
+    key, kept, scale
 
 let score (folder: string) =
-    let key, answers = read folder
-    let world (source: Source) = source.Scenario.Split('-')[0]
+    let key, answers, scale = read folder
+    let mains = mains |> List.map (fun main -> if main.Name.StartsWith "3" then { main with Of = fun answer -> main.Of answer * scale answer } else main)
+    // A world told in 24 pages and in 36 are two rows: each is compared with its own.
+    let world (source: Source) = source.Scenario.Replace("-curious", "").Replace("-long", "")
     let worlds = key |> List.map world |> List.distinct
     let ofStory (source: Source) = answers |> List.filter (fun (_, answer) -> answer.Story = source.Code) |> List.map snd
     let cell group place value = key |> List.filter (fun source -> source.Group = group && world source = place) |> List.map (ofStory >> List.map value >> mean)
