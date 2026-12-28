@@ -197,7 +197,7 @@ Close behind: something that mattered is dropped (11 pages in four of six storie
 | 1 | Act 1 ends | unseen **4 of 6**, known **2 of 6** (needed 3 and 3). `a90a31aad`: 0 of the 6 known. No book closes in 36 pages; one story ends act 2 | missed |
 | 2 | A danger that never comes | 12.48 pages of 24, old 13.15: a fall of 0.67, needed 6.61: **not shown**. Neither of the other two ROSE | missed |
 | 3 | Nothing breaks | 18 stories: no failed turn, no broken state, no page twice, no hero dead | met |
-| 4 | Nothing new worse | no other code higher by 0.75. The largest rise is `ignored`, 0.19 to 0.72 (0.05 to 1.02) | met |
+| 4 | Nothing new worse | no other code higher by 0.75. Two rose by less, clear of 0: `ignored` 0.19 to 0.72 (0.05 to 1.02) and `puppet` 0.04 to 0.44 (0.01 to 0.79). No reader names a hero dead or lost | met |
 | 5 | Would read on, 3 or more from two of three | **3 of 12** (needed 8); the old side, read by the same people: 3 of 12 | missed |
 
 The other two faults: a try gives nothing 2.27, old 2.60; the story stops 2.70, old 2.84: both not shown. Would read on: 2.36, old 2.31.
@@ -215,7 +215,12 @@ Counted on pages (two of three readers; 360 turn pages a side):
 
 - **What got better is the plot under the page:** more events arrive and act 1 ends in 6 of 12 long stories. **The readers do not feel it:** in the six where it ended, would read on is 2 and 2 (the middle of three readers) and 2, 3, 3, 2 (one reader each).
 - **What hangs** is mostly a sound, a shape or a light: thumping in a cave (36 of 36 pages), a pale shape in the surf (21 of 24), lanterns that come nearer for 12 pages. Whether each is on the sheet or in the text only was not counted.
-- **To watch: `ignored`.** 8 pages in 5 new stories, 1 page in the old. Of the seven opened, the plainest: the heroes climb the stairs and stay on the landing (greyhollow-long 1, pages 21 and 22); they ask for Cliff Foot and the sheet sends them to Old Ferry Landing (compass-36 1, page 20); a dagger held ready becomes a failed spell (bell-36 3, page 36). Many codes are looked at, so it may be luck.
+- **To watch: the page does not do what the player wrote** (`ignored` and `puppet`): named by two readers 12 times in the new stories, 2 in the old. The unseen six have neither code from their one reader, so it may be luck.
+  - Most of `ignored` is **a walk that does not happen**, with no word why: down or up the stairs (greyhollow-long 1, pages 5, 21, 22), to the cave (compass-36 3, page 16). The place in the log did not change either, and the log shows no refusal. On compass-36 1, page 20, they ask for Cliff Foot and the sheet sends them to Old Ferry Landing. A lead and no finding: changes since `a90a31aad` touch how places are made and entered (#560).
+  - `puppet` is a bribe taken for silence (bell-curious 1, page 2) and panic that nobody wrote (bell-36 2, pages 24 and 32).
+- **Worse beside the marks, not proved:** 16 readings of 36 call the story stuck for good (old 10), and 8 give "the story stops" its top mark (old 1).
+- **Better at the other end:** two new stories have no page with a hung danger (old: none), and two score 1.0 and 0.7 on "the story stops" (the best old one: 2.0). The new build is more spread, not better all over.
+- **Mark 1 is missed by one story,** and #288's own run got 4 of 6 on these same seeds the same night. The "no" does not rest on it: mark 5 is missed by far.
 - **A slip of the machine:** a creature with no voice says aloud "It says nothing, for it has no voice to speak." (compass-36 3, pages 10 and 12).
 - **Limits:** the three readers are one model and often give the same page numbers, so three readings are less than three opinions. The unseen six had one reader each. The known six were tuned on and still missed their mark; the unseen six did better, so 2 against 4 is within luck.
 - **My guess before play** was wrong on mark 1 and right on marks 2 and 3.
