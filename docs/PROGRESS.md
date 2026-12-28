@@ -16,6 +16,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Open now
 
+- **#383** a danger that hangs: the 187 pages of reading 4 sorted by code, no GPU (`hung-threats.md`). 137 have nobody in the log, and on 99 of those nothing in the plan can bring the thing. **Next:** a yes or no to the proposal (a foe of the plan is a real foe; reaches 44 pages at most).
 - **#288** a book can end: events are told on arrival, and a finished danger holds none back (live, 28 Dec, `act-holds.md`). Act 1 ended in 4 of 6 long stories. A told way may be told once more (`act-ways.md`). **Next:** the second rehearsal.
 - **#560** a place made inside a place: live for places not entered at once. **Left:** copies that the party enters on the page that makes them (`place-in-place.md`).
 - **#486** another event becomes the turning point when its person dies: live. The dead one's part given to somebody else failed both wordings and is parked (`lost-part.md`).
@@ -41,7 +42,6 @@ Read the page before you take one up. The figures are there, or in the history f
 | #351 names of checks | `one-check-list.md`, `forced-names.md` | A cure that also stops the needless roll, against today's build; the blind set is unread |
 | #371, #372, #376 to #378 pictures and portraits | `picture-moment.md`, `portraits.md` | A shot line that knows who does what, on new pages; #372 alone perhaps |
 | #380 nothing behind the first mystery | `first-mystery-next.md`, `earned-shown.md` | Truths made to be told or shown from the start: on paper first |
-| #383 a danger neither comes nor goes | `waiting-dangers.md` | A new idea on paper; "it waits" was the answer that failed |
 | #387, #472 pages that end on a noise | `page-endings.md`, `beat-noise.md` § 4 | A design not about length that quiets the beats and keeps the place; 120 pages are unread |
 | #412, #430 promises paid twice or by another | `promise-once.md`, `paid-again.md` § 6 | #412: a decision on its small rule. #430: seen in Ryan's play |
 | #425 a creature made twice | `made-twice.md` | Seen in play, or doubles that are fought become common |

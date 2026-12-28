@@ -20,7 +20,9 @@ let threads =
 let has (pattern: string) (text: string) = Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase)
 
 type Row =
-    { Thread: string
+    { Inside: bool
+      After: bool
+      Thread: string
       Page: int
       Kind: string
       Why: string
@@ -50,7 +52,7 @@ let rowsOf (thread: string[]) =
 
     printfn "%-36s its words on the thread's pages %s, on the story's others %s" name (rate inside) (rate outside)
 
-    [ for turn in inside do
+    [ for turn in turns do
           let page, before, world = turn.Page, turn.Before, turn.After
 
           let made =
@@ -114,7 +116,9 @@ let rowsOf (thread: string[]) =
                   | _ -> false)
               |> List.length
 
-          { Thread = name
+          { Inside = page.Number >= first && page.Number <= last
+            After = page.Number > last
+            Thread = name
             Page = page.Number
             Kind = kind
             Why = why
@@ -126,7 +130,16 @@ let rowsOf (thread: string[]) =
             Lasting = lasting } ]
 
 let rows = threads |> List.map (fun thread -> $"{thread[1]}{thread[3]}", rowsOf thread)
-let all = rows |> List.collect snd
+let control = rows |> List.collect snd |> List.filter _.After
+let rows' = rows |> List.map (fun (key, these) -> key, these |> List.filter _.Inside)
+let all = rows' |> List.collect snd
+
+printfn "\nCARRIERS on the pages of a thread, and on the same story's pages after it (all kinds)"
+for carrier in all |> List.collect (_.Named >> Set.toList) |> List.distinct do
+    let share (these: Row list) =
+        let hits = these |> List.filter _.Named.Contains(carrier) |> List.length
+        $"{hits} of {these.Length} ({100 * hits / max 1 these.Length}%%)"
+    printfn "  %-18s %-20s after it %s" carrier (share all) (share control)
 printfn "\nPAGES %d" all.Length
 for (kind, why), these in all |> List.groupBy (fun row -> row.Kind, row.Why) |> List.sortBy fst do
     let threads = these |> List.countBy _.Thread |> List.map (fun (name, count) -> $"{name} {count}") |> String.concat ", "
@@ -142,7 +155,7 @@ printfn "%3d  the player's line names it; %d of these with a roll won" (noLog |>
 printfn "%3d  lasting lines (fact, lore, tag, description) written on these pages that name it" (noLog |> List.sumBy _.Lasting)
 
 printfn "\nHOW IT BEGAN: the first page of each thread"
-for _, these in rows do
+for _, these in rows' do
     let first = these.Head
     let named = String.concat ", " first.Named
     printfn "%s p%d: named before by [%s]; in the player's line %b, in the beat %b, on the page %b" first.Thread first.Page named first.InInput first.InBeat first.Told

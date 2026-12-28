@@ -1,4 +1,4 @@
-// #383: whom the plan has behind the clues of the hung dangers: each secret and its clues at the thread's last page, the
+// #383: whom the plan has behind the clues of the hung dangers: each secret and its clues at the thread's first page, the
 // event it is made of, and the cast that event needs; then the cast, made or not. No model. Build first.
 #load "../story-bugs/saved.fsx"
 
