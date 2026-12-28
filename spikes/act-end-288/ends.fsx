@@ -64,6 +64,29 @@ let private story (arm: string) (label: string) =
         |> List.map _.Number
 
     printfn $"  events given: {told}"
+
+    // Whether events come too thick: the pages from one to the next, and those told just after a fight or a danger.
+    let givenOn = given |> List.map snd |> List.sort
+    let gaps = givenOn |> List.pairwise |> List.map (fun (first, second) -> second - first)
+
+    let endsOn =
+        [ for number in 1 .. pages.Length - 1 do
+              let foughtOn (page: int) = pages[page].Round.IsSome
+
+              // The last round page of a fight.
+              if foughtOn number && (number = pages.Length - 1 || not (foughtOn (number + 1))) then
+                  yield number
+
+              let inPlay (world: World) = world.Notebook.Danger |> Option.exists (_.Stage.IsOver >> not)
+
+              if inPlay worlds[number - 1] && not (inPlay worlds[number]) then
+                  yield number ]
+
+    let after =
+        givenOn
+        |> List.filter (fun page -> endsOn |> List.exists (fun ended -> page - ended = 1 || page - ended = 2))
+
+    printfn $"  pages between events: %A{gaps}; told just after a fight or danger: %A{after}"
     printfn $"  offered and not taken up: %A{offeredOnly}"
 
     for act in arc.Acts do
