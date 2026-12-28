@@ -722,7 +722,7 @@ let private closeStage
 
     let gaveWay =
         givesWay
-        |> Option.map (fun reason -> DangerPrompts.told resolved reason yielding)
+        |> Option.map (fun reason -> DangerPrompts.told resolved pages.Length reason yielding)
         |> Option.filter ((<>) "")
 
     let closing = closing @ Dangers.yielded yielding

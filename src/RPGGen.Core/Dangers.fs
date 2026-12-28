@@ -93,6 +93,16 @@ let live (pages: Page list) (world: World) =
     current world.Notebook
     |> Option.filter (fun danger -> not (foughtLately pages) && stands world danger)
 
+/// A danger that has the party's attention: it can still go on, or its foe gives way on the page after the last of `pages`
+/// (#570). No event is put on top of it.
+let holds (pages: Page list) (world: World) =
+    let isGivingWay =
+        match world.Notebook.Danger, List.tryLast pages with
+        | Some({ Stage = DangerStage.GivingWay on } as danger), Some last -> last.Number = on && menaces world danger
+        | _ -> false
+
+    isGivingWay || (live pages world).IsSome
+
 /// A new danger may begin after the last of `pages` (`world`: the state after it): none in play or just over, no
 /// fight now or lately, no hero down, not in a safe place, and the book not about to close.
 let mayBegin (pages: Page list) (world: World) =

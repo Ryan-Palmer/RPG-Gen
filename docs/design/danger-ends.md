@@ -64,6 +64,10 @@ changes the state as the page closes. No new question to the model.
 
 All the foes there who would have struck give way together. If the fight was not fair, only the danger's own foe does.
 
+**The words.** Each sentence has two to four forms by who the foe is (a robber, a guard, a beast, the mindless) and why; the form changes from page to page. None names a weapon, a place or a cause that code does not know (`Prompts/DangerPrompts.fs`).
+
+**Events.** No event of the arc lands on the page on which a foe gives way (`Dangers.holds`; #288 uses it).
+
 **The player comes first.** The Resolver's note says that the party's act happens first, and that no blow lands. If the player starts a fight, or the answer moves, holds or wins the foe over, code adds nothing.
 
 **Strikes.** A look, or a check of what a hero knows or bears, no longer holds one back. Any other won roll still does, twice at most.
