@@ -66,8 +66,7 @@ Read the page before you take one up. The figures are there, or in the history f
 | #528 a bad wound never mentioned again | `bad-wounds.md` § 8 | Ryan misses it in play, or a yes to one line written by code |
 | #561 the story plan without steps | `plan-steps.md` | A set of plans large enough to tell a small harm |
 | #568 a line after a lost look | `lost-look.md`, `lost-look-reacts.md` | Ryan misses it in play; then "somebody who is there reacts", judged by which page players choose |
-- **#572, an event is here and its person elsewhere:** 47 of 173 stories, but act 1 ends as often as without it. The rule failed 2 of 6 marks
-  (`event-without.md`); the build stays on `claude/away-572-build`, not to be merged. In 19 of 72 cases the log is behind the page.
+| #572 the event is here, its person elsewhere | `event-without.md` (build: `claude/away-572-build`, not to be merged) | The log mended where a page brings the person there; or fresh pairs for the narrower rule |
 
 ## Next step
 
