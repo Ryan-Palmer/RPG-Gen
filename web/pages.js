@@ -158,10 +158,12 @@ export function rightPage(page, context) {
     // A chapter's first page: a vine down the margin beside its illuminated initial (book.css).
     chapter ? svg(vine, "vine") : null, narration, ...ledgers(context.deals ?? []), context.ended ? el("p", { class: "tale-end-line", text: "Here the tale ends." }) : null), 
     // Under the text, not in it, so that it is in reach however long the page.
-    ...traders(context), ...(context.going ? [goingOn(context.going.Name, () => context.goOn?.())] : []), el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }));
+    ...traders(context), ...(context.going ? [goingOn(context.going.Name, () => context.goOn?.())] : []), ...(context.demand ? [asksForGold(context.demand, () => context.pay?.())] : []), el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }));
 }
 /** The road stopped them on the way: the button goes on (#348). */
 const goingOn = (name, goOn) => el("div", { class: "trader-here going-on" }, el("p", {}, "On the road to ", el("b", { text: name })), button({ class: "seal-button", text: "Go on" }, goOn));
+/** A robber waits for the party's gold: the button pays it (#531). */
+const asksForGold = (demand, pay) => el("div", { class: "trader-here ransom" }, el("p", {}, el("b", { text: demand.By }), ` asks for ${demand.Sum}, and will leave with it.`), button({ class: "seal-button", text: `Pay ${demand.Sum}` }, pay));
 const stageWords = {
     interpreting: "The scribe reads your words…",
     rolling: "The dice are cast…",

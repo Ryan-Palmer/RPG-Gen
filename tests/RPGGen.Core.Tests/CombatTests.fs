@@ -121,14 +121,18 @@ let private genEvent =
         [ 2, genCombat |> Gen.map FightBegan
           3, Gen.choose (1, 10) |> Gen.map RoundBegan
           3, genCombatant |> Gen.map CombatantJoined
-          2, Gen.map2 (fun id how -> CombatantLeft(id, how)) who (Gen.elements [ LeftHow.Fled; LeftHow.Yielded ])
+          2,
+          Gen.map2
+              (fun id how -> CombatantLeft(id, how))
+              who
+              (Gen.elements [ LeftHow.Fled; LeftHow.Yielded; LeftHow.Paid ])
           2, Gen.map2 (fun id zone -> ZoneChanged(id, zone)) who (Gen.elements [ Close; Near; Far ])
           2, genTimer |> Gen.map RoundTimerSet
           2, genTimer |> Gen.map (fun timer -> RoundTimerCleared(timer.Who, timer.Condition))
           3, Gen.map2 (fun id tally -> DeathSaveRolled(id, tally)) who genTally
           2, Gen.map2 (fun id life -> LifeChanged(id, life)) who (Gen.elements [ Alive; Down; Dead ])
           1,
-          Gen.elements [ FightEnd.Won; FightEnd.Fled; FightEnd.Surrendered; FightEnd.PartyFell ]
+          Gen.elements [ FightEnd.Won; FightEnd.Fled; FightEnd.Surrendered; FightEnd.PartyFell; FightEnd.BoughtOff ]
           |> Gen.map FightEnded ]
 
 /// A log after the fixture's setup page: 1-6 pages of combat events, the cuts between pages anywhere.

@@ -127,6 +127,10 @@ let substantive (event: Event) =
     | WeaponThrown _
     | HeroSpared _
     | FoeAimed _
+    | RansomAsked _
+    | RansomMet
+    | RansomPaid _
+    | RansomReturned _
     | ResourceGranted _
     | SpellsSet _
     | ConcentrationStarted _

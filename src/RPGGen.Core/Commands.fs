@@ -191,13 +191,21 @@ let fightVerbs =
         Usage = "/yield [words]"
         Help = "the whole party gives up the fight" } ]
 
+/// Offered only while robbers ask for gold (#531).
+let private payVerb =
+    { Verb = "pay"
+      Usage = "/pay"
+      Help = "the party gives the robbers the gold they ask for, and they leave" }
+
 /// Commands that make no sense while a fight is on: the round has no time for them (leaving is `/flee`).
 let private notInFight = [ "rest"; "go"; "recruit" ]
 
 /// The commands on offer: the fight's in a fight (without those that wait for peace), the others outside one.
 let verbsFor (world: World) =
     if world.Combat.IsSome then
-        fightVerbs @ (verbs |> List.filter (fun verb -> not (List.contains verb.Verb notInFight)))
+        (if (Ransom.stands world).IsSome then [ payVerb ] else [])
+        @ fightVerbs
+        @ (verbs |> List.filter (fun verb -> not (List.contains verb.Verb notInFight)))
     else
         verbs
 
@@ -504,7 +512,7 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
     let known = available |> List.map (fun verb -> $"/{verb.Verb}") |> String.concat ", "
 
     let usage verb =
-        fightVerbs @ verbs
+        payVerb :: fightVerbs @ verbs
         |> List.tryFind (fun candidate -> candidate.Verb = verb)
         |> Option.map _.Usage
         |> Option.defaultValue ""
@@ -515,6 +523,9 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
     | Some character ->
         match verb with
         | "" -> Error $"type a command after the slash: {known}"
+        | "pay" when (Ransom.stands world).IsNone -> Error "nobody asks the party for gold now, so /pay has no use"
+        | "pay" when argument <> "" -> Error "/pay gives the robbers the whole sum they ask for; type it alone"
+        | "pay" -> Ransom.paying world [] |> Result.requireSome "nobody can pay now"
         | _ when fightVerbs |> List.exists (fun candidate -> candidate.Verb = verb) && world.Combat.IsNone ->
             Error $"there is no fight, so /{verb} has no use now"
         | _ when world.Combat.IsSome && List.contains verb notInFight ->
@@ -565,6 +576,9 @@ let private parts (line: string) =
     |> List.map _.Trim()
     |> List.filter (fun part -> part <> "")
 
+/// Whether a turn's input is the command that pays the robbers (#531).
+let pays (input: string) = isCommand input && fst (verbAndArgument input) = "pay"
+
 /// One order of a fight line: `mira: /dodge` is for Mira, `/dodge` for the default actor.
 let private order (world: World) (defaultActor: CharacterId) (part: string) =
     let colon = part.IndexOf ':'
@@ -590,7 +604,15 @@ let private wholeParty (world: World) (order: PlannedAction) =
 /// A refused part refuses the whole line. `/flee` and `/yield` are the whole party's, so they stand alone.
 let private fightLine (world: World) (defaultActor: CharacterId) (input: string) =
     result {
-        let! orders = parts (input.Trim()) |> List.traverseResultM (order world defaultActor)
+        let parts = parts (input.Trim())
+
+        let isPaying (part: string) = pays (part.Substring(part.IndexOf ':' + 1))
+
+        do!
+            (parts.Length <= 1 || not (List.exists isPaying parts))
+            |> Result.requireTrue "/pay is the whole party's order; give it alone"
+
+        let! orders = parts |> List.traverseResultM (order world defaultActor)
         let actions = List.concat orders
 
         return!
@@ -780,6 +802,7 @@ let private forActor (world: World) (actor: Character) =
         | "go"
         | "flee" ->
             [ argument "exit" None false (exits world |> List.map (fun exit -> choice exit.Label (Id.location exit.To))) ]
+        | "pay"
         | "dodge" -> []
         | "yield" -> [ argument "words" None true [] ]
         | "attack" ->

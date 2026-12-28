@@ -844,9 +844,30 @@ let private startingDodgers (dodging: Set<CharacterId>) (world: World) (start: C
     |> List.filter (fun id -> dodging.Contains id || world.Characters.TryFind id |> Option.exists (Active.has Dodging))
     |> Set.ofList
 
+/// Robbers who are paid go first (#531), before anybody's nerve is tried and before a won fight is closed. With no other foe
+/// left that ends the fight, and the party goes too if it meant to.
+let private payRobbers (plan: Plan) (played: State) =
+    let paid = Ransom.paid plan.Leaving.IsOk played.Outcome.World
+    let after = played |> happen paid
+    let world = after.Outcome.World
+    let fight = currentCombat after plan.Start
+
+    if paid.IsEmpty || not (standingOn world fight FoeSide).IsEmpty then
+        after
+    else
+        let moved =
+            match plan.Leaving with
+            | Ok toward -> [ PartyMoved(toward, world.Party) ]
+            | Error _ -> []
+
+        after |> happen (moved @ Clock.endFight world FightEnd.BoughtOff @ Xp.endOfFight world fight)
+
 /// Whoever fled or yielded ends the fight, or the party leaves, once every turn is played.
-let private closeFight (plan: Plan) (played: State) =
+let private closeFight (plan: Plan) (turnsPlayed: State) =
+    let played = payRobbers plan turnsPlayed
+
     match plan.Leaving, plan.Surrender with
+    | _ when played.Outcome.World.Combat.IsNone -> played
     | Ok toward, _ -> leave plan.StreamOf plan.Start (plan.Orders @ played.Outcome.Added) played toward
     | _, Ok() ->
         played

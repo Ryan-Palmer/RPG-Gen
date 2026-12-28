@@ -1,0 +1,271 @@
+/// What robbers ask for in a fight, and the party that pays it (#531, docs/design/robbers.md section 7): half of the
+/// party's gold, asked once as the first round ends. Code moves the gold; the model only reads whether the words pay.
+module RPGGen.Core.Ransom
+
+open System.Text.RegularExpressions
+
+/// The least sum that robbers ask for: for less they only fight.
+let private least = 5
+
+let private combat (world: World) = world.Combat |> Option.map _.Order |> Option.defaultValue []
+
+let private foes (world: World) =
+    combat world
+    |> List.filter (fun one -> one.Side = FoeSide)
+    |> List.choose (fun one -> world.Characters.TryFind one.Id)
+
+let private standsHere (world: World) (one: Character) = one.Life = Alive && one.Location = world.PartyLocation
+
+/// The robbers who still stand in the fight, in initiative order.
+let gang (world: World) =
+    foes world
+    |> List.filter (fun foe ->
+        standsHere world foe && foe.Attitude = Hostile && world.FoeAims.TryFind foe.Id = Some FoeAim.Rob)
+
+/// The heroes here whose gold counts, the richest first.
+let private purses (world: World) =
+    World.heroes world
+    |> List.filter (fun hero -> hero.Life <> Dead && hero.Location = world.PartyLocation && hero.Purse > 0)
+    |> List.sortByDescending _.Purse
+
+let private canPay (world: World) =
+    World.heroes world |> List.exists (fun hero -> standsHere world hero && Sheet.canAct hero)
+
+/// The way out that robbers take: one the players can see.
+let private wayOut (world: World) =
+    world.Locations.TryFind world.PartyLocation
+    |> Option.bind (fun place ->
+        place.Exits
+        |> List.tryFind (fun exit -> not (exit.Tags.Contains "hidden" || exit.Tags.Contains "locked")))
+
+/// The demand as the fight's first round ends, if there is one: by the robber worth the most XP who can talk.
+let asked (world: World) =
+    let gang = gang world
+    let sum = (purses world |> List.sumBy _.Purse) + 1 |> fun gold -> gold / 2
+
+    let speaker =
+        gang
+        |> List.filter (fun foe -> Sheet.canAct foe && Srd.talks foe.StatBlock)
+        |> List.sortByDescending (fun foe -> Xp.foeXp world foe.Id)
+        |> List.tryHead
+
+    let wasPaid = foes world |> List.exists (fun foe -> world.Bribed.ContainsKey foe.Id)
+
+    match speaker with
+    | Some speaker when world.Ransom.IsNone && sum >= least && not wasPaid && canPay world && (wayOut world).IsSome ->
+        [ RansomAsked(speaker.Id, sum) ]
+    | _ -> []
+
+/// The demand that the party can still meet.
+let stands (world: World) =
+    world.Ransom
+    |> Option.filter (fun ransom ->
+        not (gang world).IsEmpty && canPay world && (purses world |> List.sumBy _.Purse) >= ransom.Sum)
+
+/// Who speaks for the robbers: the one who asked, or the next who stands.
+let speaker (world: World) (ransom: RansomDemand) =
+    let gang = gang world
+    gang |> List.tryFind (fun foe -> foe.Id = ransom.By) |> Option.orElse (List.tryHead gang)
+
+// ---------- a round in which the party pays ----------
+
+let private ofThrowing =
+    Regex(@"\b(?:toss|throw|fling|hurl|lob|chuck|drop)(?:s|es|ing)?\b", RegexOptions.IgnoreCase)
+
+let private ofGold = Regex(@"\b(?:gold|coins?|purses?|money|pouch|payment)\b", RegexOptions.IgnoreCase)
+
+let private ofHarm =
+    Regex(
+        @"\b(?:attack|strik|stab|slash|hit|cut|swing|punch|kick|shoot|charg|lung|smash|kill)\w*",
+        RegexOptions.IgnoreCase
+    )
+
+/// Whether this hero's order is a blow, a hold, a shove or a harmful spell. An "attack" that only tosses the gold is none.
+let private isBlow (world: World) (order: PlannedAction) =
+    let isFoe id = combat world |> List.exists (fun one -> one.Id = id && one.Side = FoeSide)
+
+    match order.Kind with
+    | Attack(_, weapon) ->
+        let namesWeapon =
+            weapon |> Option.bind world.Items.TryFind |> Option.exists (Cues.namesThing order.Intent)
+
+        namesWeapon
+        || ofHarm.IsMatch order.Intent
+        || not (ofThrowing.IsMatch order.Intent && ofGold.IsMatch order.Intent)
+    | Contest(SkillCheck(Stealth | Persuasion | Deception | Intimidation | Insight), _, _) -> false
+    | Contest(_, foe, _) -> isFoe foe
+    | kind -> (harmfulCast kind).IsSome || usableOf kind |> Option.exists (fun entry -> entry.Aim = Features.Foe)
+
+/// An act that goes on beside the paying: a spell or a feature that harms nobody, a wound tended, or leaving.
+let private goesOn (order: PlannedAction) =
+    match order.Kind with
+    | Cast _
+    | UseFeature _
+    | Flee _
+    | Check(_, SkillCheck Medicine, _, _, _) -> true
+    | _ -> false
+
+/// The heroes' orders in a round in which the words pay: one hands over the gold, and the others keep their peace or go on
+/// with an act that harms nobody. None when somebody strikes: then nothing is paid, and the orders are the player's own.
+let paying (world: World) (orders: PlannedAction list) : PlannedAction list option =
+    match stands world with
+    | Some ransom when not (orders |> List.exists (isBlow world)) ->
+        let able = World.heroes world |> List.filter (fun hero -> standsHere world hero && Sheet.canAct hero)
+
+        let kept = orders |> List.filter goesOn
+
+        let busy id = kept |> List.exists (fun order -> order.Actor = id && not (isBonusFeature order.Kind))
+
+        let payer = able |> List.sortByDescending (fun hero -> not (busy hero.Id), hero.Purse) |> List.tryHead
+
+        let taker = speaker world ransom |> Option.map _.Name |> Option.defaultValue "the robbers"
+
+        let quiet: PlannedAction list =
+            [ for hero in able do
+                  if not (busy hero.Id) then
+                      { Actor = hero.Id
+                        Intent =
+                          (if Some hero.Id = (payer |> Option.map _.Id) then
+                               $"{hero.Name} hands over the gold that {taker} asks for"
+                           else
+                               $"{hero.Name} keeps still and strikes nobody")
+                        Kind = NoRoll "no blow is struck" } ]
+
+        Some(quiet @ kept)
+    | _ -> None
+
+/// Whether the party pays in the round that runs.
+let isMet (world: World) = world.Ransom |> Option.exists _.IsMet
+
+/// Who gives how much: the richest first.
+let private shares (gold: int) (heroes: Character list) =
+    heroes
+    |> List.mapFold
+        (fun left hero ->
+            let share = min left hero.Purse
+            (hero.Id, share), left - share)
+        gold
+    |> fst
+    |> List.filter (fun (_, share) -> share > 0)
+
+/// The end of a round in which the party pays: the gold goes, once, and the robbers with it. `leaves`: the party goes
+/// itself, and the robbers stay behind. Nothing when no hero still stands, or no robber.
+let paid (leaves: bool) (world: World) =
+    match world.Ransom, gang world with
+    | Some({ IsMet = true } as ransom), (_ :: _ as gang) when
+        World.heroes world |> List.exists (standsHere world)
+        && (purses world |> List.sumBy _.Purse) >= ransom.Sum
+        ->
+        let taker = speaker world ransom |> Option.map _.Id |> Option.defaultValue gang.Head.Id
+
+        [ RansomPaid(taker, gang |> List.map _.Id, shares ransom.Sum (purses world))
+          for foe in gang do
+              // Nobody holds on to somebody they have paid.
+              for condition in [ Grappled; Restrained ] do
+                  if foe.Conditions.ContainsKey condition then
+                      ConditionRemoved(foe.Id, condition)
+
+              CombatantLeft(foe.Id, LeftHow.Paid)
+
+              match wayOut world with
+              | Some way when not leaves -> CharacterMoved(foe.Id, way.To)
+              | _ -> () ]
+    | _ -> []
+
+/// The gold that comes back as a fight ends: the sum that was paid, from each robber who was paid, fought again, is beaten
+/// here and still has that much. To those who paid it, or to another hero for one who is dead or gone.
+let returned (world: World) =
+    let living =
+        World.heroes world
+        |> List.filter (fun hero -> hero.Life <> Dead && hero.Location = world.PartyLocation)
+
+    [ for foe in foes world do
+          match world.Bribed.TryFind foe.Id, living with
+          | Some(_ :: _ as paid), first :: _ when
+              foe.Purse >= (paid |> List.sumBy snd)
+              && foe.Location = world.PartyLocation
+              && (foe.Life <> Alive || foe.Attitude <> Hostile)
+              ->
+              let back =
+                  paid
+                  |> List.map (fun (payer, share) ->
+                      let owner = living |> List.tryFind (fun hero -> hero.Id = payer) |> Option.defaultValue first
+
+                      owner.Id, share)
+                  |> List.groupBy fst
+                  |> List.map (fun (owner, own) -> owner, own |> List.sumBy snd)
+
+              RansomReturned(foe.Id, back)
+          | _ -> () ]
+
+/// Whether code keeps the gold on this round page: a demand stood as it began or was made on it, or a robber who was paid is
+/// in the fight.
+let private holdsGold (before: World) (events: Event list) =
+    before.Ransom.IsSome
+    || events |> List.exists (fun event -> event.IsRansomAsked || event.IsRansomPaid)
+    || foes before |> List.exists (fun foe -> before.Bribed.ContainsKey foe.Id)
+
+/// The answer's own orders for that gold, dropped: code moves it, and else the party would pay twice. They are gold from a
+/// hero, gold to or from a robber, the same sum to a hero, and a hero's thing in a robber's hands. A lower price that
+/// the dice won (`mayStop`: the foes with a cause to stop) stands when the answer has every robber stop for it.
+let dropGold (before: World) (after: World) (events: Event list) (mayStop: Set<CharacterId>) (ops: Op list) =
+    let isRobber id =
+        before.Bribed.ContainsKey id
+        || before.FoeAims.TryFind id = Some FoeAim.Rob
+        || after.FoeAims.TryFind id = Some FoeAim.Rob
+
+    let isHero id = List.contains id before.Party
+
+    let sums =
+        [ yield! before.Ransom |> Option.map _.Sum |> Option.toList
+          for event in events do
+              match event with
+              | RansomAsked(_, gold) -> gold
+              | RansomPaid(_, _, shares) -> yield! shares |> List.map snd
+              | _ -> ()
+          for foe in foes before do
+              match before.Bribed.TryFind foe.Id with
+              | Some shares ->
+                  shares |> List.sumBy snd
+                  yield! shares |> List.map snd
+              | None -> () ]
+
+    let isSettled =
+        let gang = gang after
+
+        not gang.IsEmpty
+        && gang
+           |> List.forall (fun foe ->
+               mayStop.Contains foe.Id
+               && ops
+                  |> List.exists (function
+                      | SetAttitude(who, attitude) -> who = foe.Id && attitude <> Hostile
+                      | _ -> false))
+
+    let isCodes op =
+        match op with
+        | ChangeGold(who, gold) -> isRobber who || (isHero who && (gold < 0 || List.contains gold sums))
+        | TransferItem(id, Destination target) ->
+            isRobber (CharacterId target)
+            && (match before.Items.TryFind id with
+                | Some { Holder = HeldBy owner } -> isHero owner
+                | _ -> false)
+        | _ -> false
+
+    if not (holdsGold before events) || isSettled then
+        ops, []
+    else
+        ops |> List.partition (isCodes >> not)
+
+/// Whether a robber's line speaks of another sum than the one that code asks for. "No one" and "two of you" are no sums.
+let asksOther (gold: int) (says: string) =
+    let named =
+        Regex.Matches(says, $@"\b{Text.number}\b", RegexOptions.IgnoreCase)
+        |> Seq.choose (fun found -> Text.numberOf found.Value)
+        |> Seq.filter (fun number -> number > 2)
+        |> Set.ofSeq
+
+    Set.union named (Text.sums says) |> Set.exists ((<>) gold)
+
+/// Whether a page names the sum.
+let isTold (gold: int) (narration: string) = (Text.sums narration).Contains gold

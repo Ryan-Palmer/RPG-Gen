@@ -147,8 +147,16 @@ let returned (world: World) = regain world (fun _ left -> left.IsThrown && List.
 
 /// As a fight ends: every one, if the party holds the field.
 let regained (world: World) (ending: FightEnd) =
-    regain world (fun id left ->
-        isWhereOwnerStands world id left && (ending = FightEnd.Won || ending = FightEnd.Routed))
+    let isTheirs =
+        match ending with
+        | FightEnd.Won
+        | FightEnd.Routed
+        | FightEnd.BoughtOff -> true
+        | FightEnd.Fled
+        | FightEnd.Surrendered
+        | FightEnd.PartyFell -> false
+
+    regain world (fun id left -> isTheirs && isWhereOwnerStands world id left)
 
 /// The hero's own weapon, laid down, that this blow is made with. A cast has no weapon, so its words name it
 /// (`CastChoice.smites`).

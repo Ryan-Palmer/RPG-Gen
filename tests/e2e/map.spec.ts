@@ -101,6 +101,20 @@ test("the map and the button under a stopped page send the place itself, not onl
   expect(sent[1]).toMatchObject({ Input: "We go on to Far Mill.", Toward: "far-mill" });
 });
 
+test("robbers who ask for gold: the button under the page pays it (#531)", async ({ page }) => {
+  await changeStory(page, (view) => {
+    view.Demand = { By: "Rask", Sum: "13 gold" };
+  });
+  const sent: { Input: string }[] = [];
+  await page.route(`**/api/stories/${story}/turns`, (route) => { sent.push(route.request().postDataJSON()); return route.abort(); });
+  await open(page, `/#/${story}`);
+  await expect(page.locator(".ransom")).toHaveText("Rask asks for 13 gold, and will leave with it.Pay 13 gold");
+  await shot(page, "ransom");
+  await page.locator(".ransom").getByRole("button", { name: "Pay 13 gold" }).click();
+  await expect.poll(() => sent.length).toBe(1);
+  expect(sent[0]).toMatchObject({ Input: "/pay" });
+});
+
 test("the way on stays under the page after its last steps (#479)", async ({ page, request }) => {
   const id = await fork(request, 0);
   await page.route(`**/api/stories/${id}`, async (route) => {

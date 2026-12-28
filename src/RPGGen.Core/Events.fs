@@ -111,6 +111,14 @@ type Event =
     | HeroSpared of who: CharacterId
     /// What this foe wants in the fight (#399). It holds until the fight ends.
     | FoeAimed of who: CharacterId * aim: FoeAim
+    /// A robber asks for this sum, and the robbers go once it is paid (#531).
+    | RansomAsked of by: CharacterId * gold: int
+    /// The party pays in the round that begins: nobody strikes at a robber, nor they at anybody.
+    | RansomMet
+    /// The gold went to the robber, from each who paid. `gang`: all who go for it.
+    | RansomPaid of robber: CharacterId * gang: CharacterId list * shares: (CharacterId * int) list
+    /// The robber was beaten later, and these heroes have the gold again.
+    | RansomReturned of robber: CharacterId * shares: (CharacterId * int) list
     // Spellcasting (#24). Slots are Resources: ResourceSet spends and refills them; ResourceGranted sets a whole pool
     // (new slots at a level-up).
     | ResourceGranted of who: CharacterId * resource: string * pool: Resource

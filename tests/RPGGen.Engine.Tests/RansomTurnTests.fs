@@ -1,0 +1,243 @@
+/// Robbers who ask for the party's gold (#531, docs/design/robbers.md sections 7 and 8), through whole turns with a stand-in
+/// model: what is asked, what moves, and what the page says.
+module RPGGen.Engine.Tests.RansomTurnTests
+
+open System.Collections.Concurrent
+open System.Net
+open System.Net.Http
+open System.Threading
+open System.Threading.Tasks
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+
+/// Answers the question about the gold with these words in turn, and no other question.
+type private Server(words: string list) =
+    inherit HttpMessageHandler()
+    let asked = ConcurrentQueue<string>()
+    member _.Asked = asked.Count
+
+    override _.SendAsync(request, ct) =
+        task {
+            let! body =
+                match request.Content with
+                | null -> Task.FromResult ""
+                | content -> content.ReadAsStringAsync ct
+
+            if body.Contains "Do the heroes give the robbers" then
+                asked.Enqueue body
+                let word = words[asked.Count - 1]
+
+                let reply =
+                    """{"choices":[{"logprobs":{"content":[{"token":"WORD","top_logprobs":[{"token":"WORD","logprob":-0.01}]}]}}]}"""
+                        .Replace("WORD", word)
+
+                return
+                    new HttpResponseMessage(
+                        HttpStatusCode.OK,
+                        Content = new StringContent(reply, System.Text.Encoding.UTF8, "application/json")
+                    )
+            else
+                return new HttpResponseMessage(HttpStatusCode.BadRequest)
+        }
+
+let private setup = Setup.opening Samples.compass |> Result.defaultWith (failwithf "opening: %A")
+let private start = Evolve.fold Evolve.empty setup
+
+let private miraId, private bramId, private raskId =
+    CharacterId "mira", CharacterId "bram", CharacterId "rask"
+
+let private rask =
+    { start.Characters[miraId] with
+        Id = raskId
+        Name = "Rask"
+        Kind = NonPlayer
+        Attitude = Hostile
+        Concept = "a bandit"
+        Purse = 2
+        StatBlock = Some "bandit" }
+
+let private one id side zone initiative =
+    { Id = id
+      Side = side
+      Initiative = initiative
+      Zone = zone }
+
+/// The party has 25 gold.
+let private gold =
+    [ GoldChanged(miraId, 15 - start.Characters[miraId].Purse)
+      GoldChanged(bramId, 10 - start.Characters[bramId].Purse) ]
+
+let private fightBegan =
+    FightBegan
+        { Round = 1
+          Order = [ one miraId PartySide None 20; one bramId PartySide None 19; one raskId FoeSide (Some Close) 5 ]
+          Timers = []
+          StartedOnPage = 1
+          Fled = None
+          Edges = None }
+
+let private road =
+    { start.Locations[start.PartyLocation] with
+        Id = LocationId "coast-road"
+        Name = "Coast Road"
+        Exits = [] }
+
+/// The page on which Rask asked for 13 gold, before the turn.
+let private demanded =
+    [ { NotebookPromptTests.blank 0 with
+          Events = setup
+          Narration = "The rain falls." }
+      { NotebookPromptTests.blank 1 with
+          Round = Some 1
+          Events =
+              gold
+              @ [ LocationCreated road
+                  ExitAdded(
+                      start.PartyLocation,
+                      { Label = "along the coast road"
+                        To = road.Id
+                        Tags = Set.empty }
+                  )
+                  CharacterCreated rask
+                  fightBegan
+                  FoeAimed(raskId, FoeAim.Rob)
+                  RansomAsked(raskId, 13)
+                  RoundBegan 2 ]
+          Narration = "Rask wants 13 gold." } ]
+
+let private act name intent kind : Orders.Order =
+    { Actor = MemberId name
+      Intent = intent
+      Kind = kind }
+
+let private strike = act "bram" "Bram strikes Rask" (Orders.OrderKind.Attack(TargetId "rask", None))
+
+/// A turn after these pages: the answers about the gold, the orders read, the Resolver's ops and the storyteller's page.
+let private turn pages input words orders ops narration =
+    task {
+        let server = new Server(words)
+        use http = new HttpClient(server)
+
+        let resolution: RoundResolution =
+            { Turns = []
+              Reply = None
+              Ops = ops
+              Illustration =
+                { Shot = "the party and Rask"
+                  Mood = "tense" }
+              Summary = "They faced Rask." }
+
+        let read: Orders.RoundOrders = { Orders = orders; Leave = None }
+
+        let engine =
+            { Shared.create http Llm.defaults with
+                Notebook = false
+                Orders = DrawnInTests.agent "orders" (Json.serialize read)
+                Resolver = DrawnInTests.agent "resolver" (Json.serialize resolution)
+                Narrator = DrawnInTests.agent "narrator" narration }
+
+        let! page = Pipeline.turn engine PipelineTests.header pages input ignore CancellationToken.None
+        return Expect.wantOk page "played", server.Asked
+    }
+
+let private after (page: Page) = Evolve.ofPages (demanded @ [ page ])
+let private purses (world: World) = [ miraId; bramId; raskId ] |> List.map (fun id -> world.Characters[id].Purse)
+let private isPaid (page: Page) = page.Events |> List.exists _.IsRansomPaid
+
+[<Tests>]
+let tests =
+    testList
+        "robbers who ask for gold, through a turn (#531)"
+        [ testTask "words that pay: the sum moves once, Rask goes, and the page says so" {
+              // The Resolver tries to move it too.
+              let ops = [ ChangeGold(miraId, -13); ChangeGold(raskId, 13) ]
+
+              let! (page: Page), (asked: int) =
+                  turn demanded "Fine. Take the gold." [ "YES"; "YES" ] [] ops "Mira holds out the purse."
+
+              let world = after page
+              Expect.equal asked 2 "both orders of the question"
+              Expect.equal (purses world) [ 2; 10; 15 ] "13 gold, once"
+              Expect.isNone world.Combat "the fight is over"
+              Expect.notEqual world.Characters[raskId].Location world.PartyLocation "Rask is gone"
+              Expect.stringEnds page.Narration "The party has paid Rask 13 gold, and Rask leaves with it." "said"
+              Expect.stringContains page.Summary "has paid Rask 13 gold" "and kept for later pages"
+              Expect.equal page.Timings["ransomdropped"] 2.0 "the Resolver's own orders are dropped"
+              Expect.isFalse (page.Rolls |> List.exists _.IsAttacked) "no blow"
+          }
+
+          testTask "/pay does the same and asks nothing" {
+              let! (page: Page), (asked: int) = turn demanded "/pay" [] [] [] "The purse changes hands: 13 gold."
+              Expect.equal asked 0 "a command"
+              Expect.equal (purses (after page)) [ 2; 10; 15 ] "13 gold"
+              Expect.isFalse (page.Narration.Contains "The party has paid") "the page has named the sum"
+          }
+
+          testTask "an answer that is not clear pays nothing, and the page keeps the demand open" {
+              for words in [ [ "YES"; "NO" ]; [ "NO" ] ] do
+                  let! (page: Page), _ =
+                      turn
+                          demanded
+                          "Mira holds up her purse and thinks."
+                          words
+                          [ act "mira" "Mira holds up her purse" (Orders.OrderKind.Talk "she thinks") ]
+                          [ ChangeGold(miraId, -13) ]
+                          "Mira weighs the purse, 13 gold in it."
+
+                  let world = after page
+                  Expect.isFalse (isPaid page) $"{words}"
+                  Expect.equal (purses world) [ 15; 10; 2 ] "nothing moved"
+                  Expect.isSome (Ransom.stands world) "it stands"
+
+                  Expect.stringEnds
+                      page.Narration
+                      "Nothing has been paid: Rask still asks for 13 gold, and will leave once it is paid."
+                      "said, though the page names the sum"
+          }
+
+          testTask "a blow beside the payment: nothing is paid, the blow is played, and the page says why" {
+              let! (page: Page), _ =
+                  turn demanded "Take it! Bram strikes as Rask reaches out." [ "YES"; "YES" ] [ strike ] [] "Steel."
+
+              Expect.isFalse (isPaid page) "no gold"
+              Expect.isTrue (page.Rolls |> List.exists _.IsAttacked) "the blow"
+              Expect.stringContains page.Narration "No gold changes hands while a hero strikes." "why"
+          }
+
+          testTask "with no demand nothing is asked, and /pay is refused" {
+              let quiet =
+                  demanded
+                  |> List.map (fun page ->
+                      { page with
+                          Events = page.Events |> List.filter (_.IsRansomAsked >> not) })
+
+              let! (page: Page), (asked: int) = turn quiet "Bram strikes Rask." [] [ strike ] [] "Steel."
+              Expect.equal asked 0 "no question"
+              Expect.isFalse (page.Timings.ContainsKey "ransomdropped") "the timings are as before"
+
+              let world = Evolve.ofPages quiet
+              Expect.isError (Commands.ofInput world "/pay" |> Option.get) "refused"
+              let offered current = Commands.verbsFor current |> List.exists (fun verb -> verb.Verb = "pay")
+              Expect.isFalse (offered world) "not in the quill's list"
+              Expect.isTrue (offered (Evolve.ofPages demanded)) "in it while the demand stands"
+              Expect.isError (Commands.ofInput (Evolve.ofPages demanded) "/pay 5" |> Option.get) "only the whole sum"
+
+              Expect.isError
+                  (Commands.ofInput (Evolve.ofPages demanded) "/pay; bram: /dodge" |> Option.get)
+                  "it stands alone"
+          }
+
+          test "the page's own words for each course" {
+              let world = Evolve.ofPages demanded
+              let asked = RansomPrompts.course start world false [] |> Option.get
+              Expect.equal (RansomPrompts.below world asked "Rask wants thirteen gold.") None "the sum is on the page"
+
+              Expect.equal
+                  (RansomPrompts.below world asked "Rask wants your money.")
+                  (Some "Rask asks the party for 13 gold, and will leave once it is paid.")
+                  "it is not"
+
+              Expect.stringContains (RansomPrompts.reminder world) "/pay" "under the DM's question"
+              Expect.equal (RansomPrompts.reminder start) "" "no demand"
+          } ]
