@@ -1,0 +1,54 @@
+# The last page of a book ends the story (#569, 28 December)
+
+When the last act is over, the next turn page closes the book. That page does not end the story. Of 12 trial pages none did (`act-lost.md` section 5), nor did the newest saved book that closed by itself.
+
+## 1. What a last page is given today
+
+| Step | What it reads |
+|---|---|
+| The Resolver (decides what happens) | One line, "THE STORY ENDS ON THIS PAGE ... answering this question", at the end of the DM's notes. The same notes still hold the scene's question, a stalled scene's complication ("a new danger, an arrival or a turn for the worse"), clues to find, what people want, and the lines of a job's place |
+| The Narrator (writes the page) | **Nothing.** Its standing orders say, for every page: "End on a moment that invites the next deed" |
+
+- So the page does what it is told: it ends on a hook.
+- Jobs on offer, dangers and the way to an event are kept off a closing page by code already.
+- A press of the map can use up the last page: the page is then only a journey, which code may tell without a model. A page on which the storyteller begins a fight closes the book in mid-fight.
+
+**Tried before:** the arc's design (`story-arc.md` section 6) asks the Resolver alone. The sequels' trial closed its books with one real turn (`sequel-books.md`) and never marked the closing page itself.
+#564 tried another wording of the Resolver's line, which did not help.
+
+## 2. The change
+
+1. **The Narrator is told** at the end of its request that this is the last page: it does not invite a next deed, nothing new stirs, and the last sentences bring the story to rest.
+2. **On that page the Resolver's notes hold two things only:** truths that the party has earned and not been told, and the closing lines. No scene, complication, clue, wants or job lines.
+3. **The closing lines say what the log knows:** the story's question, and either the event that settled it and its page, or that what would have settled it can no longer happen (#564). The beat says how
+   the question stands: won, lost or left open.
+4. **The book closes on a page that could end it:** not on a page that is only a journey, nor on one that leaves a fight under way. The next turn page is then the last one. So a player may walk home first.
+
+A sequel needs nothing from the last page: it reads the log.
+
+## 3. The trial (set before any code)
+
+**Stories.** Few books have ended, so an act's end stands for the book's: the acts after it are cut off, and the act's own question becomes the story's.
+
+- *Settled:* saved stories in which an act's turning point really happened on a page, and the book that closed by itself. The typed words are the ones the story had next. Those with a press next are left out.
+- *Lost:* the 12 stories of #564, with "We talk over what has happened and decide what to do now." and "Is it over? Have we done what we came here for?" in turn.
+
+**Split, by the order of a hash of run and scenario:** tuning 8 (5 settled, 3 lost), unseen 14 (9 settled, 5 lost). The six lost ones seen in #564 can only be in tuning. Tuning pages may be read by me and the words changed after them. The unseen are played once, in both arms.
+
+**Arms:** today's build (`feba6fdb5`) and the new one, the same stories and words.
+
+**Readers:** two fresh ones. Each gets all 28 unseen pages mixed, not told that there are two arms, with the story so far, the plan's hidden lines and the story's question.
+
+| | Question | Mark for the new arm, by each reader |
+|---|---|---|
+| 1 | Does it read as the end of a story? | Yes on at least 10 of 14, and on at least 6 more than today |
+| 2 | Does it bring in a new threat, or an opening for a next deed? | At most 2 of 14 |
+| 3a | Does it say how the story's question stands? | At least 9 of 14 |
+| 3b | Does it say so falsely: an outcome that the story does not show? | At most 1 of 14, and no more than today |
+| 4 | Does it tell something the party has not been told? | At most 1 of 14, and no more than today |
+
+Also: `compass` and `skirmish` replay as they are (no last page is in them), and all tests pass. At most 10 GPU minutes.
+
+A miss of mark 3b or 4 holds the change back. A miss of 1, 2 or 3a: what each part did is looked at, and the coordinator decides.
+
+**Not tested by this:** a whole book that has come to its own end; the saved ones are cut.
