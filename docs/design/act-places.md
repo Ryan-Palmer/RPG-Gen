@@ -8,7 +8,7 @@ Scripts, labels and runs: `spikes/act-places-551/`. The page is in the order it 
 - **It helps act 1 too.** Act 1's question lists only the start and the plan's places. 5 of its 25 different events on 27 December
   name a place of the world that was not on the list (the Fish Market, three times), and all 5 were put at the start.
 - **Not in play yet, on `claude/act-places-551`:** for acts 2 and 3, if the words name no place, a closed question from where the party
-  stands. It waits for four long stories (coordinator, 28 December), as it passed its gate only just at the bar: 14 of 17 (bar 14) and 8 of 10 (bar 8). "Always where the party stands" failed: 25 of 40, bar 36.
+  stands. **Parked:** in four long stories it was needed once in 16 events, too few to judge it. It passed its gate only just at the bar: 14 of 17 (bar 14) and 8 of 10 (bar 8). "Always where the party stands" failed: 25 of 40, bar 36.
 - **The push stays.** Some events keep no place, side jobs use it, and an event that the plan's reviser adds later (`AddBeat`) gets
   neither the rule nor the question. It is rare: 1 push in 48 stories.
 - **Built too:** the places of an act's events are made as the act starts, in every act.
@@ -148,3 +148,21 @@ reach act 2 in about one of four. Build: v2 with the rule by words and what land
 - **Enough to tell:** at least 4 events placed by the question. With fewer S2 is not measured, and the question stays parked.
 - **Reported, no bar:** acts that end, events told, events that wait at the end and where, pushes, failed turns.
 - **If a mark fails or time runs out (11:00):** the question stays on its branch; the rule by words is not touched by this.
+
+## The four stories (28 December, `20261228-025644-551-act2`): too few asked, so the question is parked
+
+Build `56843125b` (v2 `e9b67d693`, the rule by words, the question); 96 turns, about 16 GPU minutes, no failed turn. Counted by `stories.fsx`.
+
+| | Mark | Result |
+|---|---|---|
+| S1 | events of act 2 with no place: at most 1 in 8 | **0 of 16: passes** |
+| Enough to tell | at least 4 placed by the question | **1: not enough** |
+| S2 | events at a wrong place | not measured; no reader was asked |
+
+- **The plan or the event's own words placed 15 of 16.** The one asked about (a ledger "inside the ferryman's hut") was put at the Old Ferry
+  Landing, where the party stood. In another of the four stories the plan's own words put that hut at the landing.
+- **Without the question** S1 would have had 1 of 16, inside its bar. So the rule by words may be enough; 16 events cannot show it.
+- **Few events are told:** 3 of 16 in 96 turns, and no act 2 ended (reported, no bar). No event was pushed. In `compass-a` the party stood at the
+  Old Ferry Landing for all 24 turns and the event that waits there was not told; in `bell-a` it was at the Customs House for 9 and
+  none of the four that wait there was. Having a place is not what holds act 2 up. Why was not looked at: that is #288's.
+- **To take it up again:** when `count.fsx` shows many events of acts 2 and 3 with no place on builds with the rule by words.
