@@ -161,7 +161,7 @@ Close behind: something that mattered is dropped (11 pages in four of six storie
 
 **Limits:** the player is a model that follows leads and rarely forces a scene; a person who does so may get out sooner. No pictures, voice or music were on, and nobody pressed a button: this says nothing about the app around the story. The readers see the dice, so a lost roll may look emptier to them.
 
-### 4. The same rehearsal on `e2a874ad1` (written 28 December, 05:10, before any story)
+### 4. The same rehearsal on `e2a874ad1` (written 28 December, 04:54, before any story)
 
 - **New:** `e2a874ad1`, label `play-28b`. **Old:** the 12 stories of `a90a31aad` (reading 3). The same sets, seeds, players, brief and three readers; all 24 stories are read afresh, mixed, by readers who know nothing of reading 3.
 - **The sheet** now takes the 36-page stories too: Bell and Compass of 36 pages are rows of their own, and a danger's pages are scaled to 24. On reading 3 it prints what it printed before.
