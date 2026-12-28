@@ -239,7 +239,7 @@ Three stories on `86df31891`, runs `20261228-*-campaign-cause-{7,8,9}`, 24 GPU m
 
 Reported: act 1 ended in 2 of 3 stories (pages 9 and 25). The third stayed at one place from page 13 to the last, and its big event waited at another. All 10 events came at the file's own place, and by the log 4 events of act 2 followed. `Together` is 3.7 and 3.3. Two pages are on the arc's own leak count, each the page of an event of the file; that is no part of C6. The readings are in the ignored `evals/runs/20261227-cause-read` of this session's worktree.
 
-**What it shows, on three stories:** without the heart of the secret in the line, no page told it. Stories still go against the file, a little less than without a line. That gain is not proved: the dice and readers are new, and #560 is mended in this build.
+**What it shows, on three stories:** without the heart of the secret in the line, no page told it outright. One page comes near it (story 7, page 12, from the Resolver; neither reader gives it), as one did in the first run. Stories still go against the file, a little less than without a line. That gain is not proved: the dice and readers are new, and #560 is mended in this build.
 
 **My advice, by the table set before the run:** land with the line, for 4 pages (or 5) are fewer than 6. **To decide (Ryan):** land with the line; land without it (a commit that takes `f810a6d18` and what follows it back out); or not land yet. This shape is not tried again. The gate has not run on this branch.
 
