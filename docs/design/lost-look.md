@@ -117,3 +117,28 @@ The ceiling uses a stronger reader's answers. Gemma's own are still to be counte
 About 25 in all, 30 at most. A dead end is the rehearsal's own word: "leaves nothing: no cost, no news, no new way". The readers see the dice, the same in both arms; a page whose dice differ between the arms is left out and counted.
 No model has run yet. Tests on v2 `817cc0c1` merged: Core 1,948, Engine 822, Eval 807, Server 393, 0 failed.
 With no answer from the question the 68 pages ask what v2 asks (`play.fsx check`: the same first 300 characters of the note on all 59 whose Resolver request the check reaches; 9 stop before it).
+
+## 9. The question fails (28 December, 0.4 GPU minutes, waiting included)
+
+Gemma in eval mode, 66 labelled looks of the 60 pages, median 0.27 s for the two orders. (The script asked about a 67th act, by a hero who also lost a look. It has no label and play would not ask it, so it is left out.)
+
+| | Looks | Needed |
+|---|---|---|
+| Right | **39 (59%)** | 80% |
+| A wrong line | **12** | at most 1 in 10 (6) |
+| No clear answer, so no line | 20 | - |
+
+**So the tuning and the gate were not run, and this does not land.** No page was written with the rule. Whether such a line mends a dead end is still not known, with the Advantage or without it.
+
+What the misses show, read after the count:
+- **11 of the 12 wrong lines are NEAR for a thing at hand.** Gemma mixes up "go over it slowly" and "go closer". The twelfth is ACT where a labeller says NONE.
+- 20 looks had no clear answer, so the page would have stayed as it is today.
+
+**The gate's set has no page that the Advantage touches** (`sets.fsx` leaves out pages after a lost look). So that gate, when it runs, measures the line without the Advantage.
+
+## 10. If it is tried once more (a proposal, not agreed)
+
+1. **First ask whether the line works at all.** The rehearsal's 21 tuning pages, with the kind picked by a blind labeller in place of Gemma: about 3 GPU minutes. More than 7 of 21 still dead ends: the idea is dropped, whatever the question can do.
+2. **Then one line for a thing at hand and a thing further off:** "This look does not settle it. A longer one, from closer by, would have a better chance." The question keeps ACT and NONE. Read back on the 66 spent looks, 1 wrong line is left of 46, and 20 looks still get none: 50 right (76%), still under the 80% of section 6. So it needs marks of its own, a new paper fit, and pages nobody has read (about 85 are left).
+
+The words and the spent looks fit each other here, so these numbers are the best case.
