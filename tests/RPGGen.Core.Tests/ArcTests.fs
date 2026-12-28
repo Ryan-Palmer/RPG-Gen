@@ -930,6 +930,28 @@ let private editTests =
               let world = Evolve.fold start (lost all)
               Expect.isEmpty (NewTurn.after world) "no other turning point"
 
+              // What the party has found out is theirs still, and nothing but the plan has changed.
+              let fed = StoryArc.feed world false (StoryArc.feed start false start.Notebook)
+
+              let found =
+                  { fed with
+                      Secrets =
+                          fed.Secrets
+                          |> List.map (fun secret ->
+                              { secret with
+                                  Clues = secret.Clues |> List.map (fun clue -> { clue with FoundOn = Some 4 }) }) }
+
+              let knowing = Evolve.fold world [ NotebookUpdated found ]
+              let gone = Evolve.fold knowing (NewTurn.ended knowing 6)
+              Expect.isNonEmpty found.Secrets "a clue was found"
+              Expect.equal { gone with Arc = knowing.Arc } knowing "nothing else"
+
+              Expect.isTrue
+                  (found.Secrets
+                   |> List.forall (fun secret ->
+                       (StoryArc.feed gone false gone.Notebook).Secrets |> List.contains secret))
+                  "the next act's notebook keeps it"
+
               Expect.isEmpty
                   (NewTurn.ended
                       { world with

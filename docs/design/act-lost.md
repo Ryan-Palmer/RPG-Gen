@@ -16,7 +16,7 @@ Of the saved stories since 20 December, 14 lost the turning point of the act in 
 - It comes before the step that writes an act's events, so the next act is written on the same page.
 - It is recorded as `ActEnded` and `ActBegan`, without `BeatReached`: the event did not happen, and the record does not say so. An old story opens as before.
 - **The last act:** its end lets the next turn page close the book, as today.
-- **What the page after is told.** A middle act: nothing new. No page is told that an act ended. The last act: today's line asks the page to answer
+- **What the page after is told.** A middle act: nothing about the end. The storyteller gets the next act's lines, as after any act. The last act: today's line asks the page to answer
   the story's question. When the last turning point was lost, the line says instead that the thing that would have settled it can no longer
   happen, that the page must not say that the heroes won or lost it, and that it leaves open what is open. It names nobody.
 - **Campaign stories (#515)** are not on v2 yet. That branch guards #486's rule, and there a lost event may be given to somebody else.
@@ -60,4 +60,7 @@ From saved pages, no model.
 - **The closing line has no eval run.** It was written without a model, and no page has been written with it. It is used only for a last act whose turning
   points are all lost; every other last page has today's line, letter for letter.
 - An act ended so has an `ActEnded` with no `BeatReached` of a turning point on its page. `ActsEnded` in the plot metrics counts both kinds.
+- What the players can see of it is what any act's end brings: a hub may have new jobs, and somebody who refused to join may be asked again. What the party has found out and carries stays: the two
+  events change the plan and nothing else (a test).
+- The next act's events can be written to need the dead one again, for nothing refuses that. They are then lost on the next page and these rules act once more.
 - The party gets no lead into the next act from this end. After a turning point it gets one, for having been there. The clues and the told ways of the new act work as always.

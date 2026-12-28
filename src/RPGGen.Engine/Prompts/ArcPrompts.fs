@@ -582,7 +582,7 @@ let noteLines (world: World) (page: int) =
     | Some arc when arc.Closed.IsSome -> []
     | Some arc ->
         if StoryArc.closing world && StoryArc.unanswered arc then
-            [ $"THE STORY ENDS ON THIS PAGE: whatever the party does, let this page bring the story to its close. What would have answered the story's question can no longer happen. Say only what the story so far already shows about it, leave the rest open, and do not say that the party won or lost: {arc.Ending}" ]
+            [ $"THE STORY ENDS ON THIS PAGE: whatever the party does, let this page bring the story to its close. The story's question was: {arc.Ending} What would have answered it can no longer happen. Say only what the story so far already shows about it, leave the rest open, and do not say that the party won or lost." ]
         elif StoryArc.closing world then
             [ $"THE STORY ENDS ON THIS PAGE: whatever the party does, let this page bring the story to its close, answering this question: {arc.Ending}" ]
         else

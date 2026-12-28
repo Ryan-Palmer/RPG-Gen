@@ -301,6 +301,49 @@ let tests =
               Expect.isEmpty (attempt (context ()) tams false struck).Untold "judged by the words alone"
           }
 
+          test "a thing that somebody took up in the round and died with is not made again in their hands (#565)" {
+              let tams = withTam false
+              let tam = CharacterId "old-tam"
+
+              let pin: Item =
+                  { Id = ItemId "belaying-pin"
+                    Name = "Belaying Pin"
+                    Kind = Gear
+                    Description = ""
+                    Holder = HeldBy tam
+                    Quantity = 1
+                    Tags = Set.empty }
+
+              let events = [ ItemCreated pin; TookUp(tam, OwnThing.Thing pin.Id); LifeChanged(tam, Dead) ]
+
+              let again =
+                  CreateItem
+                      { Name = "Belaying Pin"
+                        Description = "A heavy wooden pin."
+                        Category = ItemCategory.Weapon
+                        SrdKey = Some "club"
+                        Worth = None
+                        Destination = Destination "old-tam"
+                        Quantity = 1 }
+
+              let page roundPage =
+                  attemptWith
+                      events
+                      []
+                      { context () with
+                          RoundPage = roundPage }
+                      (Evolve.fold tams events)
+                      false
+                      (answer [ again ])
+
+              let pins (attempt: Resolve.Attempt) =
+                  attempt.World.Items.Values |> Seq.filter (fun item -> item.Name = pin.Name) |> Seq.length
+
+              Expect.equal (pins (page true)) 1 "one pin"
+              Expect.isEmpty (page true).Rejected "and no repair is asked for"
+              Expect.equal (pins (page false)) 2 "only on a round"
+          }
+
           test "a weapon that code has laid on the ground in a round does not go to the foe (#535)" {
               let tams = withTam false
               let mira = CharacterId "mira"
