@@ -296,3 +296,22 @@ If L1 or L2 fails, no stories are played and part 2 is closed.
 Told, not judged: pages repaired and pages with a refused order (5 and 3 of 216 in the other build), pages spent in copies, and what becomes of a dropped creature or thing. These stories can show harm in play. They cannot show that it is under 2 in 100; the gate does that.
 
 **The gate's result** (asked once, 218 of 240, 56 s): **passed.** L0: the readers agree on 237 of 240 (99%), 134 OTHER, 83 copies (61 SAME, 22 THING). L1: 2 of 134 stopped (1.5%): a hollow by the mouth of a cave, a shack a few paces from a pier. L2: 42 of 83 (50.6%; 42 needed): 27 SAME, 15 THING. The help mark is met with none to spare. The readers are two of one model, so their 99% is not two people's.
+
+**The stories' result** (28 December, code of `c7950f6c4`, runs `20261228-*-560-part-*`, 144 pages): **no mark is missed, and there is little to judge.** The question was put on 2 pages.
+
+| | Mark | Result |
+|---|---|---|
+| S1. Real places stopped | none | none. One place was dropped, the muck at the foot of the steps: both readers say STAGE |
+| S2. Copies left | at most half | not judged: neither of the two asked about is SAME or THING to the readers |
+| S3. Time on a page that asks | 0.4 s | 0.25 s and 0.13 s |
+| S4. Repairs for a dropped place | none | none. No repaired page asked the question |
+
+The other place, a gondola, was made (both readers: OTHER). The two readers agree on all ten cards.
+
+**The same question on the other build's 8 places** (asked afterwards, 2 s; not a mark): it stops 3 of the 4 that both readers call SAME or THING, and none of the 4 real ones. One of the three is a drowned creature that was made as a place: the party was "in" it for 8 pages.
+
+**Told:** 7 of 144 pages repaired and 4 with a refused order (5 and 3 of 216 in the other build). The causes are other things: people made twice, a tool, XP. The two builds also differ in the fight rules and in the words for the plan and the notebook, so this is no measure of the question.
+
+**What it does not cure.** A copy that the party goes into on the page that makes it is not asked about. It came in these stories too: two pages after the muck was dropped, the page made "a stretch of the marble steps" by another name, took the party there, and they stayed for 17 of the 36 pages. (My reading; no reader saw it.) On such places the first gate missed its harm mark, so they stay open.
+
+**GPU:** 37 minutes, of the 40 allowed.
