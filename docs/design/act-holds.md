@@ -65,7 +65,7 @@ A **healthy page** is a page of one of the 8 stories where act 1 ended without a
 **(c), one page, passes your line of 5** (6 as written, 5 strict). Build first: the pressed page's note, and a count of
 pages held for each event. Then 6 stories with it and 6 without, 36 turns, side by side: **about 1 GPU hour**.
 
-Generated worlds (the run's two): act 1 ended in 2 of 12 saved stories, and (c) lifts the ceiling to 6 of 12. Six
+Generated worlds (the run's two): act 1 ended in 2 of 12 saved stories, and (c) lifts the ceiling to 6 of 12 (strict 5). Six
 stories cannot tell 1 of 6 from 3 of 6 with certainty, so the page marks decide and the ends are read beside them.
 
 Marks, frozen before the run, two blind readers, on the pages that the new rule gave an event:
