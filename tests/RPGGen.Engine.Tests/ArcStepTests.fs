@@ -1293,7 +1293,7 @@ let tests =
 
               Expect.stringContains
                   (NotebookPrompts.notebookNote before (opening @ [ ended ]) false false false)
-                  "THE STORY ENDS ON THIS PAGE"
+                  "THIS IS THE LAST PAGE OF THE BOOK"
                   "the closing line"
 
               let result = step calls (opening @ [ ended; { blank 2 with Narration = "two" } ])
@@ -1364,7 +1364,7 @@ let tests =
 
               Expect.stringContains
                   (NotebookPrompts.notebookNote after pages false false false)
-                  "THE STORY ENDS ON THIS PAGE"
+                  "THIS IS THE LAST PAGE OF THE BOOK"
                   "told"
 
               let result = step calls (pages @ [ { blank 3 with Narration = "three" } ])
