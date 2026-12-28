@@ -212,8 +212,15 @@ Readers: `reader.md`; two for each story, who do not know the arms. Counted by `
 
 Where the rule did nothing, hanging fell more. So chance between two runs moves these numbers at least as much as the rule does, and this test had no head against head to measure it. The fewer falls may be chance too.
 
-**Why it does so little: the question does not say yes.** The rule asked "does this foe threaten the party?" about the foe on 46 pages and got a sure yes on 12. For the Customs Watchman (8 pages) and the Shadowy Figure (9 pages, the case this part was made for) it never did. **Opening the rule to the plan's foes is not enough. The next thing to look at is what those pages say when a foe stands there and the answer is not a sure yes.** No look at that has been made.
+**Two reasons, and they are different** (`asked.fsx`, the odds that the run kept):
 
-**P3 and P7 do not look like the rule's work, but the marks were not moved.** The two "from nowhere" are other beings: a walking corpse and glass shapes from the canal. In the story with three Drowned Men no danger of theirs ever began; the Resolver made them.
+1. **Where the danger begins, the pages hang nearly as before.** In 9 of the 12 stories it began on the start page itself, before the first page that counts. Hanging still fell only from 26 to 22. So more dangers alone would not pass P1.
+2. **In the other 6 the danger never begins, and the answer is mostly a plain no.** The rule asked about the foe on 46 pages; 16 passed "does the page show it threatening them?", and 12 of these passed "is it an enemy?" too. On 27 of the other 30 pages YES had 0.14 at most in both orders. On 23 of the 30 the page does not have the foe's name (by its words; the page may call it something else). The Shadowy Figure got nine plain noes, and it is the case this part was made for.
 
-**Where the code is.** `claude/plan-foes-383` has part 2 with its tests, `claude/signs-383` has part 1 without tests. `k0.fsx` runs only on the second. `select.fsx` and `preflight.fsx` give these results only on the first. The 18 points and K0's list are spent.
+**So the log and the page part here:** the log has an enemy who stands beside the party, and the page tells of somebody or something else. A rule that waits for the page to show the threat cannot act on that. Why pages leave such a foe out is not known.
+
+**P3 and P7, by my reading, are not the rule's foes, but the marks were not moved.** The two "from nowhere" are other beings: glass shapes from the canal, in a story where no danger of the foe began, and a walking corpse, on the page after the Boatman's danger had ended. For the second I cannot rule out that the end of the danger made room for it. In the story with three Drowned Men no danger of theirs ever began; the Resolver made them.
+
+**The saved stories' own next pages** (promised in section 11) tell little: many end soon, so there are 61 pages, with the foe standing there on 29.
+
+**Where the code is.** `claude/plan-foes-383` has part 2 with its tests, `claude/signs-383` has part 1 without tests. `k0.fsx` runs only on the second. `select.fsx` and `preflight.fsx` give these results only on the first. The 18 points and K0's list are spent. The readers' answers and the key are in `spikes/hung-threats-383/readings/`.
