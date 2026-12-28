@@ -1175,16 +1175,14 @@ module StoryArc =
 
     // ---------- After a page: the act ----------
 
-    /// The arc events of a reached beat on page `page` (§7): `BeatReached`, and when it is the turning point,
-    /// `ActEnded` and the next act's `ActBegan` (the next act is detailed by the caller).
-    let reached (arc: Arc) (page: int) (beat: Beat) : Event list =
-        [ yield BeatReached(beat.Key, page)
-          if beat.Turn then
-              yield ActEnded(beat.Act, page)
+    /// The act's end on page `page`, and the next one's beginning (the next act is detailed by the caller).
+    let ended (arc: Arc) (page: int) (act: int) : Event list =
+        ActEnded(act, page)
+        :: (tryAct (act + 1) arc |> Option.map (fun next -> ActBegan(next.Number, page)) |> Option.toList)
 
-              match tryAct (beat.Act + 1) arc with
-              | Some next -> yield ActBegan(next.Number, page)
-              | None -> () ]
+    /// The arc events of a reached beat on page `page` (§7): `BeatReached`, and the act's end when it is the turning point.
+    let reached (arc: Arc) (page: int) (beat: Beat) : Event list =
+        BeatReached(beat.Key, page) :: (if beat.Turn then ended arc page beat.Act else [])
 
     // ---------- An event told at its place (#469) ----------
 

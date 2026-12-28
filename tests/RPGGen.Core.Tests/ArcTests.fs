@@ -910,6 +910,43 @@ let private editTests =
               Expect.isEmpty (next (Evolve.fold start none)) "nothing left to take its place"
           }
 
+          test "code ends an act when none of its events can still happen, and the next one begins (#564)" {
+              let start = arcWorld ()
+              let lost keys = [ for key in keys -> BeatGone(BeatKey key, 5) ]
+              let all = [ "a1"; "a2"; "a3"; "a4" ]
+              let nextAct = [ ActEnded(1, 6); ActBegan(2, 6) ]
+              let over events = NewTurn.ended (Evolve.fold start events) 6
+
+              Expect.isEmpty (over []) "all wait"
+              Expect.isEmpty (over (lost [ "a2"; "a3"; "a4" ])) "its turning point waits"
+              Expect.isEmpty (over (lost [ "a1"; "a2"; "a3" ])) "one can take its place (#486)"
+              Expect.equal (over (lost all)) nextAct "none is left"
+
+              Expect.equal
+                  (over (BeatReached(BeatKey "a2", 3) :: lost [ "a1"; "a3"; "a4" ]))
+                  nextAct
+                  "one had happened before"
+
+              let world = Evolve.fold start (lost all)
+              Expect.isEmpty (NewTurn.after world) "no other turning point"
+
+              Expect.isEmpty
+                  (NewTurn.ended
+                      { world with
+                          Serving = Some(SideKey "s1") }
+                      6)
+                  "not while a side job is played"
+
+              // Act 2 is a sketch: its events are written first.
+              let second = Evolve.fold world (nextAct @ lost [ "b1" ])
+              Expect.isEmpty (NewTurn.ended second 7) "a sketch"
+
+              let last = Evolve.fold second [ ActEnded(2, 7); ActBegan(3, 7); ActDetailed(3, [], []) ]
+              let last = Evolve.fold last (lost [ "c1" ])
+              Expect.equal (NewTurn.ended last 8) [ ActEnded(3, 8) ] "the last act has no next"
+              Expect.isTrue (StoryArc.closing (Evolve.fold last (NewTurn.ended last 8))) "the book can close"
+          }
+
           test "the reviser is asked once about a turning point that code replaced (#486)" {
               let arc, detailed = drafted ()
               let lost = BeatGone(BeatKey "a1", 2)
