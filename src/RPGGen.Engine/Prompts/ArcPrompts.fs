@@ -595,21 +595,22 @@ let noteLines (world: World) (page: int) =
 
           yield! jobLines world page ]
 
-/// The Resolver's lines on the book's last page (#569, docs/design/last-page.md): the story's question, and what the log knows of
-/// it, in the players' own words: the summary of the page that settled it, never the plan's words for the event.
-let lastPageLines (arc: Arc) (pages: Page list) =
-    let known =
-        match
-            StoryArc.settledOn arc
-            |> Option.bind (fun number -> pages |> List.tryFind (fun page -> page.Number = number))
-        with
-        | Some page -> $"It came to its end on page {page.Number}: {page.Summary}"
-        | None -> "What would have settled it can no longer happen."
+/// The last note of the Resolver's request on the book's last page (#569, docs/design/last-page.md), empty on every other: the
+/// story's question, and what the log knows of it, in the players' own words: the summary of the page that settled it, never the
+/// plan's words for the event. `world`: before the page.
+let lastPageNote (world: World) (pages: Page list) =
+    match world.Arc with
+    | Some arc when StoryArc.mayClose world world ->
+        let known =
+            match
+                StoryArc.settledOn arc
+                |> Option.bind (fun number -> pages |> List.tryFind (fun page -> page.Number = number))
+            with
+            | Some page -> $"What came of it, on page {page.Number}: {page.Summary}"
+            | None -> "What would have settled it can no longer happen."
 
-    [ "THIS IS THE LAST PAGE OF THE BOOK. Let what the player wrote happen, and let the story end with it."
-      $"The question of the whole story: {arc.Ending} {known}"
-      "The Beat's last sentence says plainly how that question stands for the party now: won, lost or left unanswered, only as the pages so far show it. What nobody has found out stays unknown, and the Beat may say so."
-      "Whatever still moves or sounds here falls behind the party or grows quiet. Nothing begins on this page: no danger, no arrival, no find, no new person or place." ]
+        $"\n\nTHIS IS THE LAST PAGE OF THE BOOK.\nThe question of the whole story: {arc.Ending}\n{known}\nWrite the Beat in two parts. First, what comes of the player's words, finished within the page. Then one last sentence that answers the question of the whole story as the party knows it now: won, lost or left unanswered, only as the pages so far show it. What nobody has found out stays unknown, and that sentence may say so.\nNothing begins on this page: no danger, no arrival, no find, no new sound, person or place."
+    | _ -> ""
 
 /// The arc's lines in the plotter's request (§7): the act's question with the place's safety, the aim, the callback.
 let plotLines (world: World) (pages: Page list) =

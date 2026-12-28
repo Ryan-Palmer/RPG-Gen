@@ -140,6 +140,7 @@ let play () =
         let key = sprintf "%s-%02d" part (index + 1)
         if clock.Elapsed.TotalSeconds > 210.0 then printfn "%s: not played, the clock" key
         else
+          try
             let saved = Store.load (Store.StoriesRoot(Path.Combine(story.Folder, "stories"))) $"{story.Scenario}-s{story.Seed}" |> Result.defaultWith (fun error -> failwithf "%A" error)
             match (Pipeline.turnOrAsk engine saved.Header story.Ready (Shared.PlayerTurn.first story.Line.Value) ignore CancellationToken.None).Result with
             | Ok(Shared.Turned.Written page) ->
@@ -147,5 +148,6 @@ let play () =
                 File.WriteAllText(Path.Combine(out, key + ".txt"), $"{story.Kind} {story.Run} {story.Scenario}\nQ {(Evolve.ofPages story.Ready).Arc.Value.Ending}\nTYPED {story.Line.Value}\nLAST SUMMARY {(List.last story.Ready).Summary}\nFIGHT {page.Round} {(Evolve.ofPages (story.Ready @ [ page ])).Combat.IsSome}\nBEAT {page.Beat}\nPAGE {page.Narration}\n")
                 printfn "%s: written, %.0f s so far" key clock.Elapsed.TotalSeconds
             | other -> printfn "%s: no page, %.300A" key other
+          with error -> printfn "%s: no page, %s" key error.Message
 
 if not dry then play ()

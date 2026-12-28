@@ -183,7 +183,7 @@ let private drafted () =
     let people = ArcStep.openingPeople arcWorld
     events @ people
 
-let private openingPage () =
+let openingPage () =
     { blank 0 with
         Events = setupEvents @ drafted () }
 
@@ -1291,10 +1291,52 @@ let tests =
               let before = Evolve.ofPages (opening @ [ ended ])
               Expect.isTrue (StoryArc.closing before) "closing"
 
+              let pages =
+                  opening
+                  @ [ { ended with
+                          Summary = "The vault stands open." } ]
+
+              let question = before.Arc.Value.Ending
+              let note = ArcPrompts.lastPageNote before pages
+              Expect.stringContains note "THIS IS THE LAST PAGE OF THE BOOK" "told"
+              Expect.stringContains note $"{question}\nWhat would have settled it can no longer happen." "it never came"
+
+              // What settled it is told by the page's own summary, never in the plan's words.
+              let won = Evolve.fold before [ BeatReached(BeatKey "c1", 1) ]
+              let note = ArcPrompts.lastPageNote won pages
+              Expect.stringContains note $"{question}\nWhat came of it, on page 1: The vault stands open." "it came"
+              let turn = (StoryArc.tryBeat (BeatKey "c1") won.Arc.Value).Value
+              Expect.isFalse (note.Contains turn.What) "not the plan's words"
+
+              Expect.equal (ArcPrompts.lastPageNote (Evolve.ofPages opening) opening) "" "no other page has it"
+
+              // Beside it the DM's notes hold nothing that would begin something.
+              let stirred =
+                  { before with
+                      Notebook =
+                          { before.Notebook with
+                              Scene =
+                                  Some
+                                      { Question = "Who knocks?"
+                                        Endings = []
+                                        Began = 1 }
+                              Pending = [ Complication None ] } }
+
+              Expect.equal (NotebookPrompts.notebookNote stirred pages false false false) "" "no scene, no complication"
+              let going = Evolve.fold stirred [ ActBegan(3, 1) ]
+
+              let going =
+                  { going with
+                      Arc =
+                          going.Arc
+                          |> Option.map (fun arc ->
+                              { arc with
+                                  Acts = arc.Acts |> List.map (fun act -> { act with Ended = None }) }) }
+
               Expect.stringContains
-                  (NotebookPrompts.notebookNote before (opening @ [ ended ]) false false false)
-                  "THIS IS THE LAST PAGE OF THE BOOK"
-                  "the closing line"
+                  (NotebookPrompts.notebookNote going pages false false false)
+                  "COMPLICATION"
+                  "on any other page"
 
               let result = step calls (opening @ [ ended; { blank 2 with Narration = "two" } ])
               Expect.contains result.Arc (BookClosed 2) "closed"
@@ -1362,10 +1404,7 @@ let tests =
               let after = Evolve.ofPages pages
               Expect.isFalse (StoryArc.closed after) "still open"
 
-              Expect.stringContains
-                  (NotebookPrompts.notebookNote after pages false false false)
-                  "THIS IS THE LAST PAGE OF THE BOOK"
-                  "told"
+              Expect.stringContains (ArcPrompts.lastPageNote after pages) "THIS IS THE LAST PAGE OF THE BOOK" "told"
 
               let result = step calls (pages @ [ { blank 3 with Narration = "three" } ])
               Expect.contains result.Arc (BookClosed 3) "closed on the page that was told"
