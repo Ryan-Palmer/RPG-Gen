@@ -60,23 +60,40 @@ A **healthy page** is a page of one of the 8 stories where act 1 ended without a
   by then. A slow player would meet it more often.
 - **Not asked, for scale:** with no page held at all, (c) ends 10 of 13 and (b) 7.
 
-## The run, if it is given
+## Built (28 December)
 
-**(c), one page, passes your line of 5** (6 as written, 5 strict). Build first: the pressed page's note, and a count of
-pages held for each event. Then 6 stories with it and 6 without, 36 turns, side by side: **about 1 GPU hour**.
+The strict form, and two sure answers hold as well. With them the replay still ends 5 of 13.
 
-Generated worlds (the run's two): act 1 ended in 2 of 12 saved stories, and (c) lifts the ceiling to 6 of 12 (strict 5). Six
-stories cannot tell 1 of 6 from 3 of 6 with certainty, so the page marks decide and the ends are read beside them.
+- A page that began at the event's place and did not tell it has **held** it. On the next page a doubt no longer holds
+  it. A fight, a danger, a hero down, a rest, leaving, a person the event needs who is elsewhere, a sure "they are not
+  there" and a sure "these words take them away" still do. Leaving begins the count again.
+- A press to a near place tells the event that waits there, on that page. A fight, a danger, a hero down, somebody in
+  the way or an absent person holds it.
+- A page records which path gave its event: `eventdue` (as before), `eventlimit` or `eventpress`.
 
-Marks, frozen before the run, two blind readers, on the pages that the new rule gave an event:
+## Marks, set before any page was read
 
-| Mark | Passes |
-|---|---|
-| M1 the page tells the event | at least 9 in 10 |
-| M2 the page drops what the player's line did, or tells the event to a party that is walking away | at most 1 in 5 |
-| M3 the event needs a person who was elsewhere, and the page contradicts where that person is | at most 1 in 5 |
-| M4 one page tells two events | none |
-| M5 act 1 ends | in more stories with the rule than without |
+Run: `v2` at `06c241353` (head) against this build (new), 6 stories each (Bell and Compass, seeds 1 to 3), 36 turns,
+follower, difficulty Normal, eval mode. Also: saved pages where the new rule gives an event, played once from their page
+and line by the new build (the run alone gives too few pages from the limit).
 
-I would build the **strict** form. It gives up one story of six, and it tells nothing during a stand-off or without the
-people whom the event needs.
+Two blind readers read every page that was given an event, of both arms and the saved pages, without knowing which is
+which.
+
+**Harm: each must be zero on the new rule's pages (`eventlimit`, `eventpress`).** A reader's mark counts when both say it.
+
+| | Mark | Checked by |
+|---|---|---|
+| H1 | the event is told to a party that is walking away | readers |
+| H2 | the event is put on top of a stand-off or a fight | code and readers |
+| H3 | the event reads as dropped in from nowhere | readers |
+| H4 | a turning point is told while the party's page ends away from its place | code |
+
+| | Mark | Passes |
+|---|---|---|
+| P1 | the new rule's page tells the event | at least 9 in 10 |
+| P2 | no page tells two events | code |
+| P3 | the page drops what the player's line did | at most 1 in 5 |
+
+The same marks are reported for `eventdue` pages of both arms, so that a harm can be set beside today's rate. Act ends
+are reported with no bar: six stories cannot tell 1 from 3.
