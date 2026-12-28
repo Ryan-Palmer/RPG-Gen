@@ -1,0 +1,15 @@
+{
+  "opening": "greyhollow",
+  "setup": [
+    {"CreateCharacter":{"Name":"Corbin","Concept":"a robber who holds up travellers for their gold","Visual":"gaunt robber in a muddy cloak with a scimitar","Description":"","StatBlock":"bandit","Attitude":"Hostile","Place":"here","Carrying":[]}},
+    {"CreateCharacter":{"Name":"Marl","Concept":"a robber who holds up travellers for their gold","Visual":"young robber with cropped hair and a crossbow","Description":"","StatBlock":"bandit","Attitude":"Hostile","Place":"here","Carrying":[]}},
+    {"CreateLocation":{"Name":"Sheep Path","Description":"A trodden path between low walls.","Visual":"trodden path between low stone walls","ConnectTo":"here","WayThere":"out by the sheep path","WayBack":"back to the gate","PartyEntersNow":false}}
+  ],
+  "script": [
+    "Hilde shoves Marl back with her shield, and Pip only defends himself.",
+    "Pip holds out the purse. When a robber reaches for it, Hilde strikes him with her warhammer.",
+    "We each strike at the nearest robber.",
+    "We each strike at the nearest robber."
+  ],
+  "untilFightEnds": true
+}
