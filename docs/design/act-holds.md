@@ -132,3 +132,15 @@ Act 1 ended in 3 of 6 head stories (p8, p11, p34) and 4 of 6 new (p4, p7, p9, p1
 - Nothing from this build lands as it is. A press-only build is proposed on its own branch; its page marks are the ones above, and no act-end run was made of it.
 
 `claude/act-press-288` is the press alone: the limit and its `SureNot` question are out, the rest is as run. The spikes `played.fsx` and `items.fsx` call the limit's code and build only on `claude/act-holds-288`.
+
+## The two pressed arrivals that got no event
+
+Both in `holds-new-compass-2` (p5, p12), both the same event: a way up the rock ("the Glistening Crevice provides a narrow, slippery alternative route"). The place matched, nobody was in the way and no fight started, so the Resolver had the note and `StoryArc.takenUp` refused the page, and the event went on waiting. p5 tells nothing of the crevice; p12 tells the party squeezing through it, which a reader could count. Not mended: the word rule is not changed on one page.
+
+## Do acts end now? (frozen on 28 December, before any story)
+
+- **Stories:** `event-469-bell` and `event-469-compass`, seeds 1 to 3, 36 turns, the player who follows leads, Normal, eval mode: the six long stories of the rehearsal of `a90a31aad` (`play-28-event-*`), on the press build.
+- **Count** (`spikes/act-end-288/ends.fsx`): stories that ended an act, of 6; each act ended, its page, and how its turning point came (pressed, found due, by the party's own act, or none: ended by code). For each open act, what holds it.
+- **Events on a stand-off:** every page given an event, in these stories and in both sets beside them, read by two blind readers with `spikes/act-end-288/reader-brief.md`; FIGHT counts where both say it.
+- **Beside it, as they are:** `a90a31aad` ended an act in **0 of 6**. `v2` at `06c241353`, the same six played tonight as the head arm, ended act 1 in **3 of 6** (p8, p11, p34), without the press. So 0 of 6 is not what the press is to be judged against: much landed between the two, and the press build also has what landed after `06c241353`. Six stories cannot tell 3 from 4 or 5.
+- **Read as:** "acts end now" if 3 or more of 6 end an act (more than luck beside 0 of the 24 and 36 page stories of the rehearsal); it says nothing of which change did it. No bar.
