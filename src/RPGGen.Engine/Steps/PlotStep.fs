@@ -35,6 +35,8 @@ type Plotter =
         Shops: ShopStep.Ask option
         /// The questions about the ways a page made (#348, RoadStep). None: they stay short walks (fakes, older tests).
         Ways: (CancellationToken -> RoadStep.Ask) option
+        /// The question where somebody is whom the log has elsewhere (#573). None: nobody is asked about (fakes, older tests).
+        Beside: BesideStep.Ask option
     }
 
 /// The plot step's calls against the model. Never part of a turn: none is queued in `engine.Calls`.
@@ -62,7 +64,8 @@ let plotter (engine: Engine) : Plotter =
             task {
                 let! odds, _ = askSecretOdds engine agent rule question words ct
                 return odds
-            }) }
+            })
+      Beside = Some(BesideStep.asker engine) }
 
 /// What the plot step did after a page.
 type PlotStep =
@@ -87,6 +90,7 @@ let private lookDeadline = TimeSpan.FromSeconds 45.0
 /// The plot step after the last of `pages` (#30): the DM's notebook moved on by one page.
 /// 1. After a turn page with a notebook in play, two narrow questions about the page (the scene answered, each clue
 ///    that was on offer found); YES needs both option orders (Notebook.yes), and any failure answers no.
+/// 1b. First of all: somebody whom the page has with the heroes while the log has them elsewhere is moved (#573, BesideStep).
 /// 2. Code moves the notebook (Notebook.advance): no model, no dice.
 ///    Then each earned truth that waits is asked about: did the page tell it (#507)? Told, it goes into the lore.
 ///    Then the danger on its way to the party moves (#286, DangerStep): at most two questions.
@@ -160,6 +164,24 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                       Sure =
                         fun agent rule question -> ask (Odds.allAtLeast 0.9 [ "YES"; "NO" ] "YES") agent rule question
                       Writer = writer })
+
+            // Who the page has with the heroes though the log has them elsewhere (#573): before the arc, whose event may wait
+            // for just that person. A fault leaves them where they were.
+            let! beside, besideProblem =
+                match calls.Beside with
+                | Some ask ->
+                    task {
+                        try
+                            let! moves = (BesideStep.step ask pages ct).WaitAsync ct
+                            return moves, None
+                        with
+                        | :? OperationCanceledException when ct.IsCancellationRequested ->
+                            return raise (OperationCanceledException ct)
+                        | error -> return [], Some $"who is with the heroes was not asked: {error.Message}"
+                    }
+                | None -> Threading.Tasks.Task.FromResult([], None)
+
+            let pages = withArc beside pages
 
             let! arcBefore, arcProblems =
                 match arcCalls with
@@ -340,7 +362,8 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let pages = withArc (ways @ shops) pages
 
-            let arcEvents = arcBefore @ toldLore @ arcAfter @ revised @ nights @ dangerEvents @ ways @ shops
+            let arcEvents =
+                beside @ arcBefore @ toldLore @ arcAfter @ revised @ nights @ dangerEvents @ ways @ shops
 
             let world = Evolve.ofPages pages
             let wanted = Notebook.needs (World.parked world) advanced
@@ -404,7 +427,9 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let problems =
                 arcProblems
-                @ List.choose id [ reviseProblem; nightProblem; dangerProblem; wayProblem; shopProblem; problem ]
+                @ List.choose
+                    id
+                    [ besideProblem; reviseProblem; nightProblem; dangerProblem; wayProblem; shopProblem; problem ]
 
             // The looks (#243), last: after the plan, so they never take its time, with their own deadline inside the
             // caller's, and never after a round page (a fight's pages name no one new to the arc). Kept apart from the

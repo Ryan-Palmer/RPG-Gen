@@ -1,8 +1,8 @@
 # The log falls behind the page about people (#573)
 
-28 December. No GPU, nothing built. Asked for after #572 (`event-without.md`).
+28 December. Asked for after #572 (`event-without.md`). Sections 1 to 7 are the count and the proposal, made with no GPU. **Section 9: the question passed all its marks and is built.**
 
-**The fault is real, about 1 page in 23, but almost nobody follows the party. The person is simply at the new place, because the Resolver's own beat puts them there and it writes no order for it. The harm is an event of the plan that waits for somebody who is there already: 6 of the 41 stories with a wrong case, for up to 18 pages. No sign in code is good enough, so the proposal is one closed question, asked only when a page names somebody whom the log has elsewhere. It needs about 2 GPU minutes.**
+**The fault is real, about 1 page in 23, but almost nobody follows the party. The person is simply at the new place, because the Resolver's own beat puts them there and it writes no order for it. The harm is an event of the plan that waits for somebody who is there already: 6 of the 41 stories with a wrong case, for up to 18 pages. No sign in code is good enough, so the proposal is one closed question, asked only when a page names somebody whom the log has elsewhere.**
 
 ## 1. What there is today
 
@@ -149,6 +149,32 @@ Any of 1 to 4 failed: parked with the record, no second round.
 
 **Fixed after tuning, before the run:** the first wording, unchanged (`ask.fsx`), and a least share of 0.95 for "with the heroes" in both orders. On the 77 read cases (22 s) that moves 31 of 43 who are with the heroes and 0 of 31 who are not; at 0.9 it moves 1 of the 31. The labels of the 74 unread: 43 with the heroes, 30 not, 1 split. So mark 1 is at most 1 of 30, and mark 2 at least 22 of 43.
 
+## 9. The run, and what is built
+
+One run after one tuning run, 78 GPU seconds in all.
+
+| | Mark | Result |
+|---|---|---|
+| 1. Moved, of the unread that are not with the heroes | at most 1 of 30 | **1**: held, with nothing to spare |
+| 2. Moved, of the unread that are with the heroes | at least 22 of 43 | **30** |
+| 3. Of 20 moves nobody had read, wrong by both readers | at most 1 | **0**, all 20 right by both |
+| 4. Time for both orders, p95 | at most 1 s | **0.46 s** |
+| 5. Replay: what changes later in the saved stories | nothing | nothing but the person's place |
+
+- **The one wrong move:** a man who is only named, as somebody owed money, while his creditor stands there. No least share takes it out: both orders are quite sure.
+- **Mark 3** was read among 16 cases that the question had left alone, so that the readers could not tell which were moves. Of those 16, 4 were with the heroes: missed, as today.
+- **How often:** it would have asked on 248 of the 4,508 pages (1 in 18) and moved somebody on 120 (1 in 38), in 42 stories. In play it will be less: once moved, a person is not asked about again until the party leaves them.
+- **Mark 5** (`replay.fsx`): 129 moves put into the saved stories, the pages after them folded again. Quests, side stories, fights, payments and captors are the same. 5 of the moved keep a shop. At the moment of the move, 6 events in 6 stories wait no more. Recorded pages cannot show what a story would have done next.
+
+**Built:**
+- Core `Beside`: who is asked about, and what is sure. Nobody dead, held (Grappled or Restrained), hostile, in a fight, or whom the same page moved or made. At most 3 people a page.
+- `BesidePrompts` and `BesideStep`: the question. Its words are those of the run, letter for letter (548 compared).
+- It is the first part of the plot step, before the arc asks whether an event is due, so an event that waits only for that person comes on the same page (test in `ArcStepTests`). A failed question moves nobody.
+- The move is recorded with the arc's events. No page is told of it, so nobody arrives a second time.
+- No other prompt changes, and both cassettes replay as they are.
+
+**Not measured:** whole stories played with it. To watch: a person who stays with the party's old place in the plan's mind, and a shopkeeper who is away from the shop.
+
 ## Files
 
-`spikes/log-behind/`: `collect.fsx` (the lists), `draw.cjs`, `reader.md`, `measure.fsx` (origin and harm), `join.cjs`, `signs.cjs`, `rule.cjs`, `waits.fsx` (the events that wait), `kinds.md`, `kinds-draw.cjs`, `kinds.cjs`, and the readers' answers.
+`spikes/log-behind/`: `collect.fsx` (the lists), `draw.cjs`, `reader.md`, `measure.fsx` (origin and harm), `join.cjs`, `signs.cjs`, `rule.cjs`, `waits.fsx` (the events that wait), `kinds.md`, `kinds-draw.cjs`, `kinds.cjs`, the readers' answers, `ask.fsx`, `score.cjs`, `moves-draw.cjs` and `replay.fsx`.

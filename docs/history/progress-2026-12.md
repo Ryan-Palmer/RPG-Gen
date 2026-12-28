@@ -891,3 +891,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - Doubles counted (28 Dec, no GPU; `second-self.md`): 20 in 3,917 pages, 1 turning point spoiled; code cannot tell them from strangers, nothing built, #425 stays parked.
 - #288 a told way may be told once more when the event it was told for is over (28 Dec; `act-ways.md`): both stories stuck in act 1 went on and ended it; 72 more tellings in 2,950 saved stories. Acts ended in 3 of 6 with it and 2 of 6 without: too few to tell.
 - #572 the person an event needs is somewhere else, counted (28 Dec; `event-without.md`): 47 of 173 stories; in 19 of 72 cases the page has the person there and the log is behind. A rule failed two of six marks and is parked on `claude/away-572-build`.
+- #573 the log leaves people behind whom the page has there (28 Dec; `log-behind.md`): one closed question after the page; all five marks held, 78 GPU seconds.

@@ -1,0 +1,62 @@
+/// People whom a page has with the heroes while the log has them elsewhere (#573, docs/design/log-behind.md): mostly
+/// somebody left behind when the party moved, and simply there on the next page. One question about each, after the page
+/// (Engine BesideStep); a sure answer puts them there in the log, so that an event waits no longer for somebody who is there.
+module RPGGen.Core.Beside
+
+open System
+
+/// Where the page leaves the person.
+[<RequireQualifiedAccess>]
+type Where =
+    | With
+    | Apart
+    /// Only spoken or thought of.
+    | Told
+
+let letters = [ "A"; "B"; "C" ]
+
+/// The answers as each order lists them.
+let orders =
+    let listed = [ Where.With; Where.Apart; Where.Told ]
+    [ listed; List.rev listed ]
+
+/// The least share that a sure answer has in every order.
+let private sure = 0.95
+
+/// Is the person with the heroes? `answers`: each order asked, with the odds of its letters.
+let isWith (answers: (Where list * Map<string, float> option) list) =
+    not answers.IsEmpty
+    && answers
+       |> List.forall (fun (order, odds) ->
+           let letter = letters[List.findIndex ((=) Where.With) order]
+           Odds.allAtLeast sure letters letter [ odds ])
+
+/// The most people asked about after one page.
+let private mostAsked = 3
+
+/// The people to ask about after the last of `pages`: its words name them outside speech, and the log has them elsewhere.
+/// Not in a fight; not the dead or the held; not a foe, who comes only through the fight's budget; and not somebody
+/// whom this page itself moved or made.
+let asked (pages: Page list) : Character list =
+    match List.rev pages with
+    | last :: earlier when last.Number > 0 && last.Round.IsNone ->
+        let before = Evolve.ofPages (List.rev earlier)
+        let after = Evolve.fold before (Evolve.pageEvents last)
+
+        if before.Combat.IsSome || after.Combat.IsSome then
+            []
+        else
+            let told = Cues.outsideQuotes last.Narration
+
+            after.Characters.Values
+            |> Seq.filter (fun person ->
+                person.Kind = NonPlayer
+                && person.Life <> Dead
+                && person.Attitude <> Hostile
+                && not (Sheet.held person)
+                && person.Location <> after.PartyLocation
+                && (before.Characters.TryFind person.Id |> Option.map _.Location) = Some person.Location
+                && told.Contains(person.Name, StringComparison.OrdinalIgnoreCase))
+            |> Seq.truncate mostAsked
+            |> Seq.toList
+    | _ -> []
