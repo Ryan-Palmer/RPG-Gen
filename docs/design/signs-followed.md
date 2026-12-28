@@ -1,6 +1,8 @@
 # Whoever follows a sign finds something (#383)
 
-28 December 2026. **A design on paper. Nothing is built and no GPU was used.** The marks and unseen sets were fixed before any run, and changed twice on the same morning, before anybody had labelled or opened a set: once because the first set held a run of #383 and two marks could not both hold, once after a critical read by c4735c8b (Q1, Q2b, F3, F8 to F10, the list in question 2). It answers the coordinator's question after `signs-unmet.md`.
+28 December 2026. **Dropped on the same day: its questions failed on the unseen set (section 9). Nothing is built.** What stands is the count in section 1.
+
+**A design on paper. Nothing is built and no GPU was used.** The marks and unseen sets were fixed before any run, and changed twice on the same morning, before anybody had labelled or opened a set: once because the first set held a run of #383 and two marks could not both hold, once after a critical read by c4735c8b (Q1, Q2b, F3, F8 to F10, the list in question 2). It answers the coordinator's question after `signs-unmet.md`.
 
 **In short.** When the players follow a sign and win, somebody is there, chosen by code, on that page. I would build it without keeping "open signs": one question about the player's own act is enough, and it can afford to miss. **The question is the risk: it failed once.** So test the question alone first, about 5 GPU minutes.
 
@@ -189,3 +191,29 @@ They are in `followed.fsx`. Two tunings on spent sets (the acts of `heard-threat
 3. Build, then step 2, against a v2 that holds what passed.
 
 Files, in `spikes/signs-383/`: `follow.fsx` (the threads page by page), `follow-reader.md`, `cause-reader.md`, `fit-reader.md`, their labels `follow.tsv` and `causes.tsv` (ids and codes only), `draw-follow.fsx`, `spent-runs.txt`, `follow-questions.tsv`, `follow-played.tsv`.
+
+## 9. Result of step 1 (28 December): the idea ends
+
+The two readers agree on 236 of the 240 unseen pages: 35 won follows, 30 lost ones, 9 pages of getting ready, 162 others. 8 of the 9 could be asked about; a third writer who saw no question added two (`follow-ready-extra.jsonl`). The questions were run once: 1,134 calls, 168 s.
+
+| | Needed | Found |
+|---|---|---|
+| Q1: a sure GO, and now, on the follows | at least 55% | **21 of 35 (60%): holds** |
+| Q2: the same on other pages | at most 1 of 162 | **5: fails** |
+| Q2b: the same on pages of getting ready | 0 of 10 | **1: fails** |
+| Q3: a cause that both readers accept | at least 80% | **15 of 21 (71%): fails** |
+| Q3: a cause that both call wrong | at most 5% | **4 of 21 (19%): fails** |
+
+**The false yeses, by my reading** (after the run):
+- On 3 pages a sign is near and the hero does something else: they look for a lost purse, reach for a book, take their share of silver. The question takes any act near a sign for a follow. **That is a new way to fail**, not the one that question 1b was made for.
+- One hero looks into a crate that chimed: a riddle, and nobody unseen.
+- One is arguable: the player's line speaks of money, but the game itself had made the hero's act "investigate the splash".
+- The page of getting ready: a torch held high before an ambush, "now" at 0.21 where 0.20 would have stopped it. Without it Q2 still fails.
+
+**The causes:** the readers are not easy to please. Of 19 other causes drawn at random they both refused 13 and both accepted 3. On 2 of the 21 pages no cause had any share.
+
+**Why it ends.** The follow question has now failed twice, on two unseen sets, in two different ways, and choosing who is there fails by itself. No third wording: that would be tuning on what the last set showed.
+
+**What stands, for whoever comes next:** players who follow a sign and win are answered 3 times in 45. The need is real; a closed question about the player's act is not good enough to act on. In the 240 ordinary pages 65 follow a sign, so it is no rare thing.
+
+Files: `followed.fsx`, `follow-blind-reader.md`, `follow-labels.tsv`, `follow-asked.tsv`, `follow-cause-reader.md`, `follow-causes.tsv`. The set `follow-questions.tsv` is spent; `follow-played.tsv` (32 stretches) is unread.
