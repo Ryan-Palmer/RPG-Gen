@@ -1,0 +1,50 @@
+# Why the open acts stayed open, and the events from nowhere (#288)
+
+28 December, no GPU. The six mended stories of `act-holds.md`. Counts: `ways.fsx`, `ways2.fsx`, `dropped.fsx` in
+`spikes/act-end-288/`. The player is a bot.
+
+## Was the party told the way to the turning point?
+
+| Story | open act | turning point in reach | way told to its place | what happened |
+|---|---|---|---|---|
+| bell-1 | 1 | from p7 (the party left on p8) | p6, for a smaller event | never told again |
+| compass-3 | 1 | from p8 (the party had left) | p1, for a smaller event | never told again |
+| bell-2 | 2 | p35 | p32 | followed on p33; the story ended |
+| bell-3 | 3 | not yet | p18, for a smaller event | not followed |
+| compass-1 | 2 | not yet | p29 | followed on p30 |
+| compass-2 | 2 | not yet (act began p34) | no | |
+
+**One cause for both act-1 stories.** A place is told once in an act (`toldOf` in `StoryArc.wayToTell`), also after
+the event it was told for has been reached. The turning point at the same place is then never told. Later pages of
+bell-1 name the place, but give no way to it.
+
+**No written clue could have done it.** In bell-1 two of the three clues of the turning point are at its own place,
+and the third leads into the Fish Market. In compass-3 all three are at its own place. The notebook marked the lead
+as earned (bell-1 p28, compass-3 p13); that tells the player nothing by itself.
+
+**Told ways are mostly taken:** 19 told in the six, the party went on the next page for 15, later for 1, never for 3
+(compass-1 p8; bell-3 p17 and p18).
+
+**Proposal:** a telling stops counting once its own event is reached (in `toldOf`, only beats that still wait). With
+the rule's own conditions otherwise, the turning point's way would be told once more at the next won look or
+question: p9 in bell-1 (27 pages left), p11 in compass-3 (25 left, in place of the sentence for the Pine Woods). No hint, nothing on a quiet page. In bell-1 an
+older telling of another place was still not followed, so that story also shows that a way can be ignored. Not built,
+and whether the party then goes is not measured.
+
+## The three events read as dropped in from nowhere
+
+| Page | what the text had done | can code see it? |
+|---|---|---|
+| compass-2 p34 (turning point) | the man was carried into the pines; the event's words name him | partly |
+| compass-1 p6 | a bag had been examined in the woods; the event puts it at the Landing | no: the bag is not in the state |
+| bell-3 p12 | a stakeout under way; an unrelated candleholder breaks it | no: nothing names it |
+
+**The man is two characters.** The cast person the event needs (Kaelen) stayed at Cliff Foot in the state. On p12 the
+text made a second character, "Wounded Traveler", who went to the pines. The event's words speak of the second one.
+So "is the needed person here?" passes, and a search for the cast name finds nothing.
+
+**Check tried:** hold an event whose words name a person who is elsewhere or dead. Of 35 event pages it flags 5: 1 of
+the 3 dropped in, and 4 that both readers took as fine. **Do not hold on it.**
+
+**Proposal:** no code rule. The fault behind the worst case is the second character for one man; count how often a
+story makes one before anything is built.
