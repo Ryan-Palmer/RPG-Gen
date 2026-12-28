@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 7,
+    "Run": "20261224-085305-386-new-s3",
+    "Scenario": "bell-canals",
+    "Seed": 3
+  },
+  "opening": "bell",
+  "persona": "cooperative",
+  "turns": 4
+}

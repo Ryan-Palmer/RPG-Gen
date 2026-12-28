@@ -232,7 +232,7 @@ let tests =
                   "then it gives way"
           }
 
-          test "it ends when the party has left, the foe is won over, the place is safe or a fight was fought" {
+          test "it ends when the party has left, the foe is won over or a fight was fought" {
               let ends events = stageAfter (play [ hostile ] [ page 1 [], true; page 2 events, true ])
 
               let over = Some(DangerStage.Over 2)
@@ -241,11 +241,6 @@ let tests =
 
               Expect.equal (ends [ AttitudeChanged(wolfId, Indifferent) ]) over "won over"
               Expect.equal (ends [ LifeChanged(wolfId, Down) ]) over "down"
-
-              Expect.equal
-                  (ends [ PlaceJudged(here, true) ])
-                  (Some(DangerStage.GivingWay 2))
-                  "a safe place: the next page tells it"
 
               let ready = play [ hostile ] [ page 1 [], true; page 2 [], true ]
               let left = Evolve.fold (Evolve.ofPages ready) [ CharacterMoved(wolfId, cave) ]
@@ -256,7 +251,7 @@ let tests =
               Expect.isNone (Dangers.question (fought @ [ page 4 []; page 5 [] ])) "and none begins this soon after"
           }
 
-          test "only a small fight, never the story's own people, never in a safe place" {
+          test "only a small fight, never the story's own people" {
               let asks events = Dangers.question (play (hostile :: events) [] @ [ page 1 [] ])
 
               Expect.isSome (asks []) "a wolf (50 XP) fits half of 100"
@@ -267,7 +262,6 @@ let tests =
                       Attitude = Hostile }
 
               Expect.isNone (asks [ CharacterCreated two ]) "two do not"
-              Expect.isNone (asks [ PlaceJudged(here, true) ]) "a safe place"
               Expect.isNone (asks [ LifeChanged(CharacterId "bram", Down) ]) "a hero down"
 
               let casters =
@@ -282,6 +276,51 @@ let tests =
               Expect.isFalse (Dangers.suits withDog (Some "skeleton")) "their dog is no fighter (#319)"
               Expect.isTrue (Dangers.suits casters (Some "wolf")) "a wolf is fair"
               Expect.isTrue (Dangers.suits world (Some "skeleton")) "with a fighter there it is fair too"
+          }
+
+          test "in a safe place a foe who is already there threatens and strikes, and nobody comes to (#575)" {
+              let safe = [ hostile; PlaceJudged(here, true) ]
+              let ready = play safe [ page 1 [], true; page 2 [], true ]
+              Expect.equal (stageAfter (play safe [ page 1 [], true ])) (Some(DangerStage.Warned 1)) "it threatens"
+              Expect.equal (stageAfter ready) (Some(DangerStage.Striking(1, 0))) "unanswered: it strikes next"
+
+              let world = Evolve.ofPages ready
+              Expect.isTrue (Dangers.strikes ready world [] []) "on this page"
+              Expect.isNonEmpty (Dangers.attack world []) "the fight"
+              Expect.isEmpty (Dangers.attack world [ CharacterMoved(wolfId, here) ]) "one who came on the page does not"
+
+              let judged = play [ hostile ] [ page 1 [], true; page 2 [ PlaceJudged(here, true) ], true ]
+
+              Expect.equal
+                  (stageAfter judged)
+                  (Some(DangerStage.Striking(1, 0)))
+                  "judged safe on the way: it stands there"
+
+              Expect.isFalse
+                  (Dangers.mayBegin (play safe [ page 1 [], false ]) (Evolve.ofPages ready))
+                  "none is brought"
+
+              let away = CharacterMoved(wolfId, cave) :: safe
+              let comes = play away [ page 1 [ CharacterMoved(wolfId, here) ], true ]
+              Expect.isNone (stageAfter comes) "it has just come: no danger on that page"
+
+              let next =
+                  { page 1 [] with
+                      Narration = "The Wolf stands over them, hackles up." }
+
+              Expect.isNone (Dangers.question (play away [] @ [ next ])) "one next door is not brought"
+
+              let followed =
+                  play
+                      [ hostile; PlaceJudged(cave, true) ]
+                      [ page 1 [], true
+                        page
+                            2
+                            [ PartyMoved(cave, [ CharacterId "mira"; CharacterId "bram" ])
+                              CharacterMoved(wolfId, cave) ],
+                        true ]
+
+              Expect.equal (stageAfter followed) (Some(DangerStage.GivingWay 2)) "one who follows them there gives way"
           }
 
           test "a foe in the next place counts only when the page names it, and is then moved here" {
