@@ -1,8 +1,8 @@
 # A thing the player only claims to have (#392)
 
-27 December. A count, no model run, and nothing built. Scripts and labels: `spikes/false-claims-392/`.
+27 December. A count, no model run. **Built: the rule for "his light" (last part), and nothing else.** Scripts and labels: `spikes/false-claims-392/`.
 
-**Advice: build nothing against false claims.** They are now rare, they almost never become a thing on the sheet, and a firm line to the storyteller would be wrong more often than right. One small change in code is proposed instead: a torch or lantern that the party carries answers to "his light". It stops wrong refusals; it is no cure for false claims.
+**Advice: build nothing against false claims.** They are now rare, they almost never become a thing on the sheet, and a firm line to the storyteller would be wrong more often than right. One small change in code is made instead: a torch or lantern that the party carries answers to "his light". It stops wrong refusals; it is no cure for false claims.
 
 ## What was counted
 
@@ -52,7 +52,7 @@ Not counted here: told gifts and shares of loot ("receive the sack of gemstones 
 
 A false refusal costs an honest player more than words: "Bram has no driftwood barrier" also stopped his search for the oil, and twice a page answered a missing dagger by taking away the shortsword that he does have (in words only).
 
-## Proposed: a light in the party answers to "his light"
+## Built: a light in the party answers to "his light"
 
 The object check already accepts a thing that anybody present carries: "Pip raises his torch" passes with Hilde's Torch. It does not know that a Torch is a light. So "Hilde has no light" was said to the hero who holds it.
 
@@ -67,7 +67,9 @@ Marks, set before any code; none needs the GPU:
 3. With no light in the party, "his light" is still refused.
 4. Both cassettes replay without a new recording.
 
-The risk, which code cannot test: an act let go is judged by the Interpreter and told by the Resolver, which can make a thing. The rule would not be played before it goes in.
+**All four pass** (`light.fsx`: 7 of 7 let go, 52 of 52 the same words; `ObjectsTests`; both cassettes replay). In code: `Objects.partyLight`.
+
+The risk, which code cannot test: an act let go is judged by the Interpreter and told by the Resolver, which can make a thing. The rule was not played.
 
 Not proposed: moving the Torch on the sheet when the page moves it. Nothing in the rules asks who holds it.
 

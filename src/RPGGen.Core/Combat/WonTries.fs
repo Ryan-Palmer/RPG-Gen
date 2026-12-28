@@ -33,9 +33,7 @@ let watched (began: World) (action: PlannedAction) =
         let standing = Edges.foes began fight
 
         let all =
-            standing
-            @ (fight.Order |> List.filter (fun one -> one.Side = FoeSide) |> List.map _.Id)
-            @ Option.defaultValue [] fight.Fled
+            standing @ (CombatOrders.allOn fight FoeSide |> List.map _.Id) @ Option.defaultValue [] fight.Fled
             |> List.distinct
 
         let isNamed =

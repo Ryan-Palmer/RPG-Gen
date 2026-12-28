@@ -673,7 +673,7 @@ let tests =
                               Edges = None } ]
 
               let orders =
-                  [ act "Mira attempts to stand up and strike the wolf with her mace" (check Acrobatics)
+                  [ act "Mira attempts to spot an opening and strike the wolf with her mace" (check Perception)
                     act "Mira swings her mace at the wolf" (Attack(wolf, None)) ]
 
               let play =
