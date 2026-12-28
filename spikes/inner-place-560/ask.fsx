@@ -29,9 +29,9 @@ let answers = [ "SAME"; "THING"; "OTHER" ]
 let question (card: Card) (order: string list) =
     let options =
         Map
-            [ "SAME", $"a spot in {card.known}, at its edge, or its inside. Somebody who stands there would still say that they are at {card.known}"
-              "THING", "a thing, a creature or a person, and not a place"
-              "OTHER", "a place of its own: another building, a room or cellar behind a door, a cave, an alley, a stair, a path that leads away, another shore, the water of a canal" ]
+            [ "SAME", $"a part of {card.known}: a nook, a corner, a stall, a wall, its edge, its inside. Somebody who stands there would still say that they are at {card.known}"
+              "THING", "no place at all: an object, a creature or a person"
+              "OTHER", "a place of its own: another building, a room behind a door, a cave, an alley, a stair, a path that leads away, a boat to go aboard, the open water" ]
 
     String.concat
         "\n"
