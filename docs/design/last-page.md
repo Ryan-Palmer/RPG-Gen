@@ -103,3 +103,11 @@ The two numbers are the two readings. Settled: 8 of 8 end. The book that closed 
 **They end alike.** All 14 close on the two heroes together, and 6 of them walk away. The note asks for it. A reader of one book sees it once. The state does not move them; a sequel starts somewhere new.
 
 **What this does not show:** the acts were cut off to make 13 of the 14 stories, and one book ended by itself. Part 4 (the page that closes the book) is by code, with tests, and no page here tried it. All 54 different saved pages with `RoadTaken` are journeys by themselves, so a last page on which the storyteller walks the party home still closes the book.
+
+## 6. Where the hidden thing of mark 4 came from (#571, counted after the marks, no GPU)
+
+- **It is mended since 25 December.** #507 keeps an earned truth that no page has told out of the lore and the facts (`Truths.withoutLore`). Before it, pages wrote such a truth there 1,446 times on 45,173 different pages; since it, **0 on 4,974** (`spikes/untold-lore-571/count.fsx`). The count goes by the truth's words, so before #507 it also holds some that a page told in other words.
+- Since #507 a truth that is not yet earned shares words with new lore or a fact 29 times: 27 share them with the truth's own clue, which a page may tell, and 2 only name the same bell or gang.
+- **Four of the 14 unseen stories began before #507** and carry such a line: 11 to 14, all of the lost kind. The page that mark 4 found is 14.
+- On the other ten no reader found a hidden thing on a new page; on today's pages one reader found one. This cut was made after the marks were read, so **mark 4 stays missed as it was set**.
+- None of the 38 stories in the player's own folder has a notebook, so none can hold such a line. **No code was written.**
