@@ -160,3 +160,67 @@ Close behind: something that mattered is dropped (11 pages in four of six storie
 - **The 36-page stories** (one reader each, so softer): the same three. Same prose 6 of 6, a try gives nothing 6 of 6, goes nowhere 5 of 6. In Compass 2 and 3 Elowen, the woman in distress of the opening, is simply gone. One heavy fault of another kind, Bell 1: a hero who climbs out of a shallow canal rolls a natural 1 on page 34 and goes under, and the last two pages only search for them in vain; the log has them in the party, alive. (In `event/key.json` "New" is Bell and "Old" is Compass; both are this build.)
 
 **Limits:** the player is a model that follows leads and rarely forces a scene; a person who does so may get out sooner. No pictures, voice or music were on, and nobody pressed a button: this says nothing about the app around the story. The readers see the dice, so a lost roll may look emptier to them.
+
+### 4. The same rehearsal on `e2a874ad1` (written 28 December, 04:54, before any story)
+
+- **New:** `e2a874ad1`, label `play-28b`. **Old:** the 12 stories of `a90a31aad` (reading 3). The same sets, seeds, players, brief and three readers; all 24 stories are read afresh, mixed, by readers who know nothing of reading 3.
+- **The sheet** now takes the 36-page stories too: Bell and Compass of 36 pages are rows of their own, and a danger's pages are scaled to 24. On reading 3 it prints what it printed before.
+
+**What was used since for tuning, so that a gain on it proves less:**
+
+| Stories | Used since |
+|---|---|
+| Six of 36 pages (`event-469-bell`, `-compass`, seeds 1 to 3) | **Yes, much.** #288, #551 and #560 counted, played and judged on just these sets and seeds, and #288 saw act 1 end in 4 of 6 on almost this build. An act that ends here is a repeat, no proof |
+| Six of 24 pages (`rehearsal-*`, seeds 1 and 2) | Lightly. #568 played their 21 lost-look pages and dropped its idea, so nothing of it is in the build. No change was tuned on them that I can find. But the night's work was aimed at the faults that reading 3 named |
+| #570's 24 stand-offs | Not of these sets; one page of `play-28-event-compass-1` is in its count of old endings |
+
+- **So six more, for the acts only: `play-28b-unseen-*`**, the same two worlds of 36 pages, seeds 5 to 7. No run has used these seeds (seed 4 was a pilot). The opening is the same, so they are unseen stories of a seen world. One reader each, no old side.
+
+**"Ready for a full playthrough" needs all five:**
+
+| | Mark | Why this number |
+|---|---|---|
+| 1 | Act 1 ends in at least **3 of the 6 unseen** stories, and in at least 3 of the 6 known ones | `a90a31aad`: 0 of 6 |
+| 2 | "A danger that never comes" **FELL** on the sheet, and neither of the other two faults ROSE | FELL needs about 6.6 pages of 24. A true fall of 9 is found 8 times in 10, one of 6.6 only half the time: a miss is "not shown", not "no better" |
+| 3 | No failed turn, no broken state, no page told twice, in all 18 stories; no hero dies without a fight or a warning on the page | as reading 3 |
+| 4 | Nothing new is worse: no other code higher by 0.75 or more with its 90% interval clear of 0; no hero dead or out of the story in more than 1 of 18 | 20 codes are looked at, so one or two may pass 90% by luck; hence the size too |
+| 5 | Two of three readers give "would read on" 3 or more in at least **8 of the 12** stories | a story can lose its faults and still be dull. `a90a31aad`: 3 of the 6 that three people read |
+
+- One missed mark makes the answer "no", and the answer names it. If only mark 2 misses, by a fall too small for this test, the answer is "not shown".
+- Even with all five, this says that stories move and act 1 ends. A book has three acts: how many books close in 36 pages is told beside it, with no mark.
+- **I expect** marks 1 and 3 to pass, mark 2 to fall short (fights are likelier, but most hung threats are in the text only and no change reaches those), and nothing on lost rolls or the prose, as no change was made to them.
+
+**Result (28 December): not ready. Marks 1, 2 and 5 are missed; 3 and 4 are met.** Answers, key and sheet: `spikes/rehearsal/readers/reading-4/`.
+
+| | Mark | Found | |
+|---|---|---|---|
+| 1 | Act 1 ends | unseen **4 of 6**, known **2 of 6** (needed 3 and 3). `a90a31aad`: 0 of the 6 known. No book closes in 36 pages; one story ends act 2 | missed |
+| 2 | A danger that never comes | 12.48 pages of 24, old 13.15: a fall of 0.67, needed 6.61: **not shown**. Neither of the other two ROSE | missed |
+| 3 | Nothing breaks | 18 stories: no failed turn, no broken state, no page twice, no hero dead | met |
+| 4 | Nothing new worse | no other code higher by 0.75. Two rose by less, clear of 0: `ignored` 0.19 to 0.72 (0.05 to 1.02) and `puppet` 0.04 to 0.44 (0.01 to 0.79). No reader names a hero dead or lost | met |
+| 5 | Would read on, 3 or more from two of three | **3 of 12** (needed 8); the old side, read by the same people: 3 of 12 | missed |
+
+The other two faults: a try gives nothing 2.27, old 2.60; the story stops 2.70, old 2.84: both not shown. Would read on: 2.36, old 2.31.
+
+Counted on pages (two of three readers; 360 turn pages a side):
+
+| | New | Old |
+|---|---|---|
+| Pages with a danger that hangs | 187, in 10 of 12 stories | 209, in 12 of 12 |
+| Turns with every check lost where the page gives nothing | 40 of 92 | 48 of 89 |
+| All pages where a try gives nothing | 59 | 67 |
+| Pages that repeat the same pictures and sounds | 91 | 86 |
+| Pages with the word "rhythmic" | 217 | 204 |
+| Stories that readers call stuck for good | 5 | 3 |
+
+- **What got better is the plot under the page:** more events arrive and act 1 ends in 6 of 12 long stories. **The readers do not feel it:** in the six where it ended, would read on is 2 and 2 (the middle of three readers) and 2, 3, 3, 2 (one reader each).
+- **What hangs** is mostly a sound, a shape or a light: thumping in a cave (36 of 36 pages), a pale shape in the surf (21 of 24), lanterns that come nearer for 12 pages. Whether each is on the sheet or in the text only was not counted.
+- **To watch: the page does not do what the player wrote** (`ignored` and `puppet`): named by two readers 12 times in the new stories, 2 in the old. The unseen six have neither code from their one reader, so it may be luck.
+  - Most of `ignored` is **a walk that does not happen**, with no word why: down or up the stairs (greyhollow-long 1, pages 5, 21, 22), to the cave (compass-36 3, page 16). The place in the log did not change either, and the log shows no refusal. On compass-36 1, page 20, they ask for Cliff Foot and the sheet sends them to Old Ferry Landing. A lead and no finding: changes since `a90a31aad` touch how places are made and entered (#560).
+  - `puppet` is a bribe taken for silence (bell-curious 1, page 2) and panic that nobody wrote (bell-36 2, pages 24 and 32).
+- **Worse beside the marks, not proved:** 16 readings of 36 call the story stuck for good (old 10), and 8 give "the story stops" its top mark (old 1).
+- **Better at the other end:** two new stories have no page with a hung danger (old: none), and two score 1.0 and 0.7 on "the story stops" (the best old one: 2.0). The new build is more spread, not better all over.
+- **Mark 1 is missed by one story,** and #288's own run got 4 of 6 on these same seeds the same night. The "no" does not rest on it: mark 5 is missed by far.
+- **A slip of the machine:** a creature with no voice says aloud "It says nothing, for it has no voice to speak." (compass-36 3, pages 10 and 12).
+- **Limits:** the three readers are one model and often give the same page numbers, so three readings are less than three opinions. The unseen six had one reader each. The known six were tuned on and still missed their mark; the unseen six did better, so 2 against 4 is within luck.
+- **My guess before play** was wrong on mark 1 and right on marks 2 and 3.
