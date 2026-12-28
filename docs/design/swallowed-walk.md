@@ -1,12 +1,14 @@
 # The walk that a roll swallows (#574)
 
 **Counted and tried, not built (28 December).** The question failed its harm mark on both gates; sections 1 and 8 are what to keep. The rule code is on
-`claude/swallowed-walk`, not in v2; the scripts here that ask or replay need it.
+`claude/swallowed-walk`, not in v2; the scripts here that draw, ask or replay need it.
 
 The second rehearsal (`rehearsal-test.md`, reading 4) says "not ready". On some of its pages the player walks and looks, the
 Interpreter returns only the look, and nobody goes anywhere. This page counts how often, and proposes one change.
 
 ## 1. How often
+
+The brief has one kind for "a new place" and "further in the same place", so they are counted together as "on".
 
 1,156 of the players' own lines since 26 December, off fights: all 703 of both rehearsals' own stories, all of the six unseen stories, and
 240 by chance from other runs. Two blind readers said of each where it takes the party, with #435's brief; they
@@ -145,14 +147,25 @@ The labellers agree on 161 of 162 lines: 83 go, 78 do not. Asked once (1.0 minut
 | 3 pages | | not played |
 
 Four of the five are the same case: one hero goes to the place, and the other stays or does something beside it. The fifth has them turn
-towards it. V2 moved nobody on any of the five, so each would be a new wrong move. On all 205 lines of both gates that do not go, v2 itself moved
-the party on 24 (12%): its own wrong moves are more common than the question's, and nothing here mends them.
+towards it.
+
+**In play the harm would be less than five.** The rule itself would ask about 49 of the 162 (`gate-2-asked.txt`):
+
+| | lines | a move | the log moved |
+|---|---|---|---|
+| asked in play, go | 18 | 17 | 7 |
+| asked in play, do not go | 31 | **2** | 4 |
+| the others, go | 65 | 64 | 35 |
+| the others, do not go | 47 | 3 | 8 |
+
+V2 moved nobody on the two (K016, K105), so they would be new wrong moves. The mark was set on all 162 and stays failed; the 31 are too few to say more. On all
+205 lines of both gates that do not go, v2 itself moved the party on 24 (12%), and nothing here mends that.
 
 **For whoever takes it up:**
 
-- The use is not in doubt: 81 of 83 unseen lines; the log moved 42 of them. Only the harm is.
+- The use is not in doubt: 81 of 83 unseen lines, and 17 of the 18 that play would ask about, of which the log moved 7. Only the harm is.
 - The words cost it, not the limit alone. Read after the run, a limit of 0.9 would have let 2 of 78 through (and 2 of the 148 tuned on), with 79 of 83 right. That
-  is a hint and no result: it needs unseen lines, and those since 22 December are used up.
+  misses the mark too (1 allowed), and there are no unseen lines left to try it on.
 - The case that is left is a party that splits. Play has no answer to it ("the party moves together"): v2 keeps them, or moves both. An answer
   to that (`one-goes.md`) would take away most of this harm.
 - A line that names no place, and one that goes further in, is the larger part of what the rehearsal's readers met (pages 21 and 22), and no design here
