@@ -16,6 +16,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Open now
 
+- **#383** a sound only where somebody is there: built on `claude/signs-source`, five of six marks hold (`signs-source.md` § 8). **Next:** the coordinator's word on S6, then merge.
 - **#288** a book can end: events are told on arrival, and a finished danger holds none back (live, 28 Dec, `act-holds.md`). Act 1 ended in 4 of 6 long stories. A told way may be told once more (`act-ways.md`). **Next:** the second rehearsal.
 - **#560** a place made inside a place: live for places not entered at once. **Left:** copies that the party enters on the page that makes them (`place-in-place.md`).
 - **#486** another event becomes the turning point when its person dies: live. The dead one's part given to somebody else failed both wordings and is parked (`lost-part.md`).

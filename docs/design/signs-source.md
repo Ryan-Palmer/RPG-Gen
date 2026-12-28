@@ -149,19 +149,39 @@ The same forecast on the 344 known pages is right on 60 of the 85 that it calls 
 - The readers' briefs: `reader.md`, `who-reader.md`, `clue-reader.md`, `frame-reader.md`.
 - Labels, without text or names: `looks.tsv`, `whose.tsv`, `clues.tsv`, `frames.tsv`, `there.tsv`. `where.fsx` also needs the names that the readers gave; these are not committed, as they come from the stories' text. The threads of section 4 come from `spikes/hung-threats-383/sort.fsx`.
 
-## 8. The run (28 December): all marks hold
+## 8. The run (28 December): S1 to S5 hold; S6 fails as it was written
 
-48 of the 70 pages count; the first 40 were used. Runs `20261228-074550-signs-1-head`, `-080114-signs-1-new`, `-080220-signs-2-head`, `-081028-signs-2-new`; about 46 minutes of GPU (45 allowed after one asking; 30 had been reckoned with a pace twice too quick). The two sign readers agree on 76 of 80.
+48 of the 70 pages count; the first 40 were used. Runs `20261228-074550-signs-1-head`, `-080114-signs-1-new`, `-080220-signs-2-head`, `-081028-signs-2-new`; about 46 minutes of GPU, where 30 and then 45 were allowed (my pace was reckoned twice too quick). The two sign readers agree on 76 of 80.
 
-| | Needed | v2 | New |
-|---|---|---|---|
-| S1: a new sign on the first page | at most 14, and 10 fewer | 29 | **8** |
-| S2: a new sign that hangs over the next three pages | 6 fewer | 15 | **5** |
-| S3: the players' choice, where both readers choose the same | new at least 45% | 12 | **25 of 37 (68%)** |
-| S4: the party reaches the place in three pages | at most 6 fewer | 29 | **28** |
-| S5: a won look with no answer | at most 2 more | 0 | **1** |
-| S6: the told way's place is on the page and the map; failed turns | every page; 0 | 40 of 40; 0 | **36 of 36**; 0 |
+| | Needed | v2 | New | |
+|---|---|---|---|---|
+| S1: a new sign on the first page | at most 14, and 10 fewer | 29 | **8** | holds |
+| S2: a new sign that hangs over the next three pages | 6 fewer | 15 | **5** | holds |
+| S3: the players' choice, where both readers choose the same | new at least 45% | 12 | **25 of 37 (68%)** | holds |
+| S4: the party reaches the place in three pages | at most 6 fewer | 29 | **28** | holds |
+| S5: a won look with no answer | at most 2 more | 0 | **1** | holds |
+| S6: way and place on the page, on every page | 40 | 40 | **36** | **fails** |
+| S6: and on the map, on every page (`packs.fsx`) | 40 | **36** | **33** | **fails, in v2 too** |
+| S6: failed turns | 0 | 0 | 0 | holds |
 
-- **On 4 pages the new build tells no way, and none was due:** the step that reads the player's line, before any changed code, asked for no look there (3 pages) or for another kind (1). S6 is read as "wherever a way is told". Without these four pages S1 is 26 against 7 and S3 is 23 against 11.
-- **S3 was only a guard, but it came out clearly for the new build:** a coin gives 25 or more of 37 about 2 times in 100. Forty pairs, and both readers are one model.
-- **Reported only:** new signs that are met or explained within three pages: 5 in v2, 2 in the new build. The loss foreseen in section 5 is real, and small beside the 10 fewer that hang.
+**Why S6 fails, looked up after the run:**
+- **On 4 pages the new build tells no way, and none was due.** The step that reads the player's line comes before the changed code; there it asked for no roll of a look (3 pages) or for a roll of History (1).
+- **On 3 pages the way is told, but `packs.fsx` counts a place only if a road or a button leads there from where the party now stands.** The party had walked on. The same three miss in v2. By a looser count, written after the run (`ways-on-map.fsx`), the place is on the map on all 40 pages of v2 and on all 36 told ways of the new build.
+- So I see no fault of the filter in it, but the mark was mine and it is not met. The coordinator decides.
+
+**"No other page's request changes"** has no test of its own. The evidence: only the choice of the sentence changed, the saved play in the Engine tests replays unchanged, and a Core test shows that a sound may still be told where somebody is.
+
+**How firm S1 to S3 are:**
+
+| | S1, v2 and new | S2, v2 and new |
+|---|---|---|
+| All 40 | 29, 8 | 15, 5 |
+| Without the 4 pages with no way | 26, 7 | 13, 5 |
+| Without 3 pages where v2's own page repeats the sentence about sounds in other words, so that it was not cut | 26, 7 | 13, 5 |
+| Without all 12 pages where such words are left anywhere (28 pages) | 18, 6 | 9, 4 |
+
+- S2 is the least firm: on the 28 strictest pages it is 5 fewer.
+- S3: chance put the new build first on 25 of the 40, and readers lean a little to the first. It wins 17 of 24 when first and 8 of 13 when second, so it is liked in both places. It shows that the change does no harm, and probably some good; both readers are one model.
+- Reported only: new signs that are met or explained within three pages: 5 in v2, 2 in the new build. The loss foreseen in section 5 is real, and smaller than the 10 fewer that hang.
+
+Labels: `run-signs.tsv`, `run-pairs.tsv`.
