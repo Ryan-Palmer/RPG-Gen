@@ -245,7 +245,7 @@ Reported: act 1 ended in 2 of 3 stories (pages 9 and 25). The third stayed at on
 
 ## Going live (28 December): the rules that landed meanwhile
 
-Ryan was told that C3 failed, that C4 passes and that ordinary stories stay as they are, and said: "Yes, put it in". It goes live with the line. Before that, every rule that landed in v2 since `a90a31aad` was read (up to `45ecc6eeb`): does it move, replace, drop or invent an event, a person or a place of a file?
+Ryan was told that C3 failed, that C4 passes and that ordinary stories stay as they are, and said: "Yes, put it in". It goes live with the line. Before that, every rule that landed in v2 since `a90a31aad` was read (up to `45ecc6eeb`, and #569): does it move, replace, drop or invent an event, a person or a place of a file?
 
 | Rule | In a file's story | |
 |---|---|---|
@@ -261,10 +261,11 @@ Ryan was told that C3 failed, that C4 passes and that ordinary stories stay as t
 | #565 a thing that a person fights with is not made twice | Drops only the second one | nothing needed; it helps |
 | #288 a press brings the event that waits there; a told way is told again; a danger that is over holds nothing | They use the list of events that may come (`atParty`), which keeps what the heroes must bring | nothing needed |
 | #288, #383 code's own sentence for a way | It makes up a sign (tracks, a sound) that leads to the file's event, and a direct way there that the file does not have. So it was in all three runs | nothing new; the direct ways are the next step |
+| #569 the last page ends the book | A file's last act closes with it (tested). Its note gives the question that the file ends on and the players' own summary of the page that settled it. But the `Truth`'s own rule let the story's close tell a part of it, also when the party never learned it | **mended**: the last page is not sent the `Truth`. The roles of the people who are there still reach the Resolver, as in every story |
 | #561 the plotter's aims have no steps | It may give a person of the file an aim of its own, as it could a clock before. The file's dangers keep their steps | nothing new |
 | #323 people cast anew, #486 part 2 | Parked, no code | |
 
-**Ordinary stories stay the same:** of 47,171 saved pages, compared with v2 at `45ecc6eeb`, only the 333 pages of our own nine campaign stories differ. No story has been played on this build.
+**Ordinary stories stay the same:** of 47,171 saved pages, compared with v2 at `45ecc6eeb`, only the 333 pages of our own nine campaign stories differ (before #569 was merged in, which changes both sides alike). No story has been played on this build.
 
 **Left open:** if the reviser's answer is refused each time, the act of a file does not end. It is asked again after each turn page.
 

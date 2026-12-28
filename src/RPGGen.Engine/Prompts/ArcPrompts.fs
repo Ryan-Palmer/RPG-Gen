@@ -613,10 +613,12 @@ let lastPageNote (world: World) (pages: Page list) =
     | _ -> ""
 
 /// What is really so, for the Resolver of a campaign file's story, on every page (#515). "" for any other story. The
-/// storyteller is never sent it.
+/// storyteller is never sent it. Nor has the book's last page it (#569): that answers from what the pages have shown, and what the
+/// party never learned stays untold. `world`: before the page.
 let truthNote (world: World) =
     match world.Arc |> Option.bind _.Truth with
     | None -> ""
+    | Some _ when StoryArc.mayClose world world -> ""
     | Some truth ->
         $"""
 

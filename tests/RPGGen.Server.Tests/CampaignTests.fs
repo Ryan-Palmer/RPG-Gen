@@ -603,6 +603,67 @@ let tests =
                   Expect.isEmpty (StoryArc.unmadePlaces inAct) $"act {act}: its places are on the map from page 0"
           }
 
+          testTask "the big event of the last act ends the book on the next page, which is sent nothing unearned (#569)" {
+              let big = (StoryArc.turnOf 3 arc).Value
+
+              let settled =
+                  { opening with
+                      Number = 1
+                      Input = "We stand still."
+                      Summary = "The day was over."
+                      Events =
+                          [ ActEnded(1, 1)
+                            ActBegan(2, 1)
+                            ActEnded(2, 1)
+                            ActBegan(3, 1)
+                            yield! StoryArc.reached arc 1 big ] }
+
+              let pages = [ opening; settled ]
+              let before = Evolve.ofPages pages
+              Expect.isTrue (StoryArc.mayClose before before) "the last act is over"
+
+              // The whole of what the Resolver is sent of the plan on that page.
+              let sent =
+                  ArcPrompts.lastPageNote before pages
+                  + NotebookPrompts.notebookNote before pages false false false
+                  + ArcPrompts.truthNote before
+
+              Expect.stringContains sent campaign.Ending "the question that the file ends on"
+              Expect.stringContains sent settled.Summary "and what its pages say of it"
+
+              let secrets =
+                  [ campaign.Truth
+                    campaign.Throughline
+                    for act in campaign.Acts do
+                        for event in moments act do
+                            event.What
+                            event.Lead
+                            yield! event.Clues |> List.map _.Text
+                    yield! campaign.People |> List.collect (fun person -> [ person.Role; person.Wants ])
+                    yield! campaign.Things |> List.map _.Role ]
+
+              for secret in secrets do
+                  Expect.isFalse (sent.Contains secret) "nothing else of the file"
+
+              Expect.isNonEmpty (ArcPrompts.truthNote world) "every other page has the cause"
+
+              let calls: ArcStep.Calls =
+                  { Ask = fun _ _ _ -> Threading.Tasks.Task.FromResult false
+                    Sure = fun _ _ _ -> Threading.Tasks.Task.FromResult false
+                    Writer = ArcStep.writer (Shared.create (new System.Net.Http.HttpClient()) Llm.defaults) }
+
+              let last =
+                  { opening with
+                      Number = 2
+                      Input = "We go home."
+                      Events = [] }
+
+              let! (events: Event list, _: string list) =
+                  ArcStep.before calls (pages @ [ last ]) Threading.CancellationToken.None
+
+              Expect.contains events (BookClosed 2) "the book is closed"
+          }
+
           test "an act whose smaller events are lost goes on to its big one" {
               let smaller = StoryArc.beatsOf 1 arc |> List.filter (_.Turn >> not) |> List.map _.Key
               let without lost = Evolve.fold world (lost |> List.map (fun key -> BeatGone(key, 3)))
