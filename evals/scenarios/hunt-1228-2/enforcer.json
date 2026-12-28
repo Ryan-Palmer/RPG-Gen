@@ -1,0 +1,15 @@
+{
+  "opening": "compass",
+  "from": {
+    "Run": "20261227-172822-way-old2-compass-3",
+    "Scenario": "compass-36",
+    "Seed": 3,
+    "Page": 12
+  },
+  "script": [
+    "Mira hides behind the crate and hurls her dagger at the figure in the trees.",
+    "Bram gets up on the crate and strikes the enforcer with his longsword. Mira hurls her dagger at him again.",
+    "Bram catches his breath and strikes again. Mira runs in and stabs him with her shortsword.",
+    "We fight on."
+  ]
+}

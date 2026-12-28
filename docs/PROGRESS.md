@@ -4,21 +4,17 @@
 
 Read `CLAUDE.md`, then this file, then the current phase in `docs/PLAN.md`.
 
-This page holds only open work, on two screens. A new entry goes first under "Last done", three lines at most, with its design document. When its ticket closes, it becomes one line in `docs/history/progress-2026-12.md`. That file also has every older entry, gate and result. Decisions: `docs/DECISIONS.md` (index at the top).
+This page holds only open work, in about 80 lines. A new entry goes first under "Open now", three lines at most, with its design page. When its ticket closes, or is parked, it becomes one line in `docs/history/progress-2026-12.md`; a parked one also gets one short row below. Pages named here without a folder are in `docs/design/`. Decisions: `docs/DECISIONS.md` (index at the top).
 
 ## Current phase: 6 — Long stories and quality
 
-The storybook can be played in full: pictures, voices, music, fights, spells, travel and a map, a story arc, sequels. The work now on the board is Phase 6 in `docs/PLAN.md`. What the plan set out for phases 1 to 5 is in play, but no play checkpoint has been held, and #9 (the picture judge) and #14 (voice) are still open.
+The storybook can be played in full: pictures, voices, music, fights, spells, travel and a map, a story arc, side jobs, sequels. Ryan has not held a play checkpoint yet.
 
-### Checklist
-
-- [ ] Play checkpoint: Ryan plays the full storybook (#155; it replaces checkpoint 1, #3).
-- [ ] A book can end: act 1 is almost never left (#288, with #335, #336, #337 and #339).
-- [ ] The world is made first, and the story woven through it (#327).
-- [x] Side quests in play (#272, #334): live 27 Dec, run `20261225-212334-334-after`, 9 of 9 honest jobs ended.
+- [ ] Play checkpoint: Ryan plays the full storybook (#155).
+- [ ] A book can end: act 1 is seldom left (#288).
 - [ ] Long-story soak of 50 pages or more (#32), and the story judge calibrated on Ryan's scores (#33).
 
-## Last done
+## Open now
 
 - **#551** (28 Dec): an act's event with no place in the plan waits where its own words put it, in every act (30 of 30), and an act's places are made as it starts. **Next:** a question for the rest of acts 2 and 3 is on `claude/act-places-551`: it passed only just at the bar, and waits for four long stories after #288. `docs/design/act-places.md`.
 - **#561** (28 Dec), not in v2: the plotter writes aims, not clocks that move, and reads about 145 tokens less a page. The story plan's half passed its marks and is parked. **Next:** gate and land `claude/plotter-aims-561`; no recording is needed. `docs/design/plan-steps.md`.
@@ -44,79 +40,72 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - #328 trade in real stories, step 1b and step 3 (24 Dec; `docs/design/trade-1b.md`). The plot step asks what a new person sells; the next page is told of the deals; a finished deal is not charged again; a sale in words to a shopkeeper pays what the counter pays. Marks 1 to 5 pass, mark 4 on its limit; mark 6 holds for priced things. **Next:** Ryan tries the screen; the deal's line could say plainly who paid.
 - #365 a map for each act (24 Dec, live; `docs/design/map-acts.md`). Nothing opens a second map until #327 does.
 - #381, #387, #393 why every page sounds the same (23 Dec, offline part live; `docs/design/same-pages.md`). `RPGGen.Eval sameness <run>` measures it. The wordings are being tried on the branches below.
+- **#288** an act's event waits at its place, in every act (#469, live). Act 1 ended in 8 of 21 long stories, 2 of 12 in generated worlds; the causes are spread, and no one change ends it (`act-unended.md`). **Waits for a yes:** a pressed way brings the event with it, a small gain.
+- **#551** every event gets a place, so that the old push can go: counted, and not shown yet that it can (`act-places.md`).
+- **#560** a place made inside a place: part 1 is live; part 2 is one closed question on paper and waits for a yes (`place-in-place.md`).
+- **#486** another event becomes the turning point when its person dies: live. **Left:** the dead one's part given to somebody else, by the reviser (`clue-moves.md`).
+- **#365** a map for each act: the sheet and the road are live. **Left:** a land for act 2 to stand on (`map-acts-build.md`).
+- **#328** trade: live. **Next:** Ryan tries the screen. **Left:** the deal's line could say who paid (#471, parked).
+- **#362** smaller Core and Engine: groups 1 to 4 are live. **Left:** `Pipeline.fs` and `Resolve.fs`, after #515, #531 and #560.
+- **#515** a story from a campaign file, **#531** robbers take gold (`robbers.md`), **#459** obstacles written by hand: in progress, see the tickets.
+- **#337** the goal the party believes: `claude/belief-337` cannot land as it is (`book-shape.md`).
 
-**Counted or tried, then parked. Read the design before you take one up:**
+## Counted or tried, then parked
+
+Read the page before you take one up. The figures are there, or in the history file under "Parked, the figures".
 
 | Ticket | Record | What would reopen it |
 |---|---|---|
 | #273 chained checks | `chained-checks.md` § 10 | #428 mended, then new marks and a new blind set |
-| #276 ordinary ties | `ordinary-ties.md` | the question's noise measured first |
-| #490 asking a price buys it | `ask-or-pay.md` | A design that does not ask the Resolver twice (it then makes things of its own) |
-| #384, #391, #410 who moved | `who-moved.md` § 7, 8; `page-place.md` § 8 | page and state disagree on 85 of 281 pages; asked of one page, 5 of 37 put right. A next try carries what earlier pages said, or has the page name its place |
-| #412, #430 promises paid twice or by another | `promise-once.md`, `paid-again.md` | #412's small rule waits for a decision |
-| #444 a won roll brings no secret out | `hides.md`: the smaller cure tells 10 of 24 (head 2, 16 needed), and none on a lost roll; `Hides` 4. Most misses had no roll at all | The roll check no longer asked about a roll to get an answer out of somebody; then new people and new marks |
-| #380 the first mystery has nothing behind it | `first-mystery-next.md` (code on `claude/truth-380-next`): the plan has good causes, but in 14 of 40 nobody in it could tell them. `earned-shown.md` (code on `claude/earned-shown-380`): the model cannot write a proof to be found instead, 10 of 40 | Truths that are made to be told or shown from the start: a new idea on paper first |
-| #455, #450 what a hero picks up or puts down | `picked-up-put-down.md` § 8: 4 of 16 let-go things leave the hero | finds go missing in play; then a yes/no question and a wider trigger |
-| #493, #497 somebody arrives twice; talk pages built alike | `arrives-again.md`: two forms each | #493: a way to show the last page that cannot be copied |
-| #425 a creature made twice | `made-twice.md` | none seen so far |
-| #428 a shot after a lure | `blow-at-thing.md` § 7 | seen in Ryan's own play |
-| #371, #372 the shot line from the page | `picture-moment.md` | another design, on new pages; #372 alone perhaps |
-| #376, #377, #378 portraits | `portraits.md` | a shot line that knows who does what (#371 failed) |
-| #351 names of checks | `one-check-list.md`, `forced-names.md` | a cure that also stops the needless roll |
-| #317, #322 getting ready to strike | `ready-question.md` (code on `claude/ready-is-not-attack-317`) | lines from stand-offs like the failed ones, and a new blind set |
-| #283 breath under water | `breath.md` | count again since #277, #281 and #293 |
+| #276 ordinary ties | `ordinary-ties.md` | The question's noise measured first |
+| #283 breath under water | `breath.md` | Count again since #277, #281 and #293 |
+| #288 pointing again; going-away words | `act-end.md`, `event-waits.md` | Another design; 80 blind lines are unread |
 | #298 options panel | `options-panel.md` § 10 | Ryan's five questions, after play |
-| #387 pages that end on a noise | `docs/design/page-endings.md`: two designs; the second passed seven gate marks and failed the place | A design that quiets the beats (#472's did not); then "end where the beat ends" (`efb60fad`) with something that keeps the place |
-| #383 a danger neither comes nor goes | `waiting-dangers.md`: the page answers on 16 of 22 (head 3, 80% needed), but quiet pages get an unasked danger on 8 of 24 | A new idea on paper; "it waits" was the answer that failed |
-| #436 small acts no page tells | `lost-acts.md` § 9: the note leaves 6 of 57 against 8 | A count that head loses enough of them now (4 of 47 pages); the unseen set is unread |
-| #426 people point to places that are nowhere | `local-names.md` § 10: 7 of 33 against 11 of 28, 4 secrets told; only the one rule for the same place landed | A design that chooses the place first, as a closed choice, by a writer who does not see what the DM hides |
-| #486 a clue whose holder is lost moves to a new one | `clue-healing.md`, `clue-facts.md` § 6 (code on `claude/heal-clues-486`) | #380's arm C lands: a beat then has a cause for a clue to tell |
-| #492 a foe who can speak says what they want | `dangers.md` § 15: 31 of 39 against 8 of 38, but 3 of 11 plain answers were struck | #509 is mended: an answer needs no roll |
-| #502 the page goes to another place than the one named | `swapped-place.md` § 7: a question on the move sends back 1 of 43 wrong ones | A design that knows how the ways run, or play shows it often (1 in 22 of the moves asked about in saved play) |
-| #472 beats that end on a noise | `docs/design/beat-noise.md` § 4: shorter beats end on a noise as often | A design that is not about length, with a mark on the page's own ending; 120 unread pages wait in `gate-pages.json` |
-| #471 who paid at the counter | `trade-1b.md` § 11 (code on `claude/deal-payer-471`) | the page told that the sold thing is the trader’s for good, on a new set |
-| #474, #454 a gift told and never made | `never-made-gift.md` (code on `claude/never-made-474`) | such a gift lost in real play |
-| #435 moved, but still on the way | `on-the-way.md` § 7, `on-the-way-cause.md`, `page-place.md` § 8 | three questions failed; as #384 |
-| #506 people on the road hold one thing back | `travellers-tell.md` | they fit 13 of 24 slow pages (20 needed); places that come with their kind and people (#327, #514) |
-| #498 a thing told is missing on arrival | `told-places.md` § 4 | the question found 24 of 24, but named a line on 3 of 24 plain pages (2 allowed); a different question and new pages |
-| #552 the page walks the party on, the log does not | `walk-stays.md` § 11: a place field named a wrong place on 18 of 180 pages | A new design; #435 is the same fault |
-| #495, #527 a torch burns again; somebody who left is there | `state-forgets.md`: 1 case since 24 Dec; 4 people in 24 stories | Seen in Ryan’s own play |
-| #513, #487 a hero spoken to acts; quiet words played as the deed | `talk-acts.md`: 17 of 11,291 pages, nearly all scripted lines | One question with fixed marks, not run |
-| #453 a journey by typed words | `typed-journeys.md`: an offer under the page would be useful on 1 page in 350 | Ryan types a journey and the page does not go |
-| #528 a bad wound never mentioned again | `bad-wounds.md`: told on 10 of 181 later pages; two tries failed | Ryan misses it in play |
-| #323 the plan makes mostly men | `plan-people.md`: a recast failed names and pronouns; a narrower one leaves 75% men | Code can tell what names suit a world |
-| #288 point to the event again; going-away words | `act-end.md`, `event-waits.md`: both failed | 80 blind lines are unread, for another design |
+| #317, #322, #520 getting ready to strike | `answers-and-attacks.md`, `ready-question.md` | #520 seen in Ryan's play; #322's plain moves counted again (not done since #509) |
+| #323 the plan makes mostly men | `plan-people.md` | Code can tell what names suit a world |
+| #351 names of checks | `one-check-list.md`, `forced-names.md` | A cure that also stops the needless roll, against today's build; the blind set is unread |
+| #371, #372, #376 to #378 pictures and portraits | `picture-moment.md`, `portraits.md` | A shot line that knows who does what, on new pages; #372 alone perhaps |
+| #380 nothing behind the first mystery | `first-mystery-next.md`, `earned-shown.md` | Truths made to be told or shown from the start: on paper first |
+| #383 a danger neither comes nor goes | `waiting-dangers.md` | A new idea on paper; "it waits" was the answer that failed |
+| #387, #472 pages that end on a noise | `page-endings.md`, `beat-noise.md` § 4 | A design not about length that quiets the beats and keeps the place; 120 pages are unread |
+| #412, #430 promises paid twice or by another | `promise-once.md`, `paid-again.md` § 6 | #412: a decision on its small rule. #430: seen in Ryan's play |
+| #425 a creature made twice | `made-twice.md` | Seen in play, or doubles that are fought become common |
+| #426 people point to places that are nowhere | `local-names.md` § 10 | The place chosen first, as a closed choice, by a writer who does not see what the DM hides |
+| #428 a shot after a lure | `blow-at-thing.md` § 7 | Seen in Ryan's own play |
+| #435, #384, #391, #410, #552 page and log disagree on the place | `page-place.md` § 8, `walk-stays.md` § 11, `who-moved.md` § 7, 8, `on-the-way.md` § 7 | A design that carries what earlier pages said, or has the page name its place |
+| #435 one hero goes and all are moved | `one-goes.md` | Ryan minds it in play |
+| #436 small acts no page tells | `lost-acts.md` § 9 | A count that head loses enough of them now; the unseen set is unread |
+| #450, #455 what a hero picks up or puts down | `picked-up-put-down.md` § 8 | Finds go missing in play; then a yes/no question and a wider trigger |
+| #453 a journey by typed words | `typed-journeys.md` | Ryan types a journey and the page does not go |
+| #471 who paid at the counter | `trade-1b.md` § 11 | The page told that the sold thing is the trader's for good, on a new set |
+| #474, #454 a gift told and never made | `never-made-gift.md` | Such a gift lost in real play |
+| #486 a clue moves to a new holder | `clue-healing.md`, `clue-facts.md` § 6 | #380 gives a beat a cause for a clue to tell |
+| #490 asking a price buys it | `ask-or-pay.md`, `ask-or-buy.md` § 9 | A design in which answer, beat and spoken words all leave the deal out |
+| #492 a foe who can speak says what they want | `dangers.md` § 15 to 17 | The next step at the end of § 16; "an answer needs no roll" was built and failed |
+| #493, #497 arrives twice; talk pages built alike | `arrives-again.md` | #493: a way to show the last page that cannot be copied |
+| #495, #527 a torch burns again; somebody who left is there | `state-forgets.md` | Seen in Ryan's own play |
+| #498 a thing told is missing on arrival | `told-places.md` § 4 | A different question, and new pages |
+| #502 the page goes to another place than the one named | `swapped-place.md` § 7 | A design that knows how the ways run, or play shows it often |
+| #506 people on the road hold one thing back | `travellers-tell.md` | Places that come with their kind and people (#327, #514) |
+| #440, #476, #487, #513 an act or an order nobody wrote | `talk-acts.md` § 4, `invented-acts.md` § 8, `stray-orders.md` | A player meets it; then the one question of `talk-acts.md`, marks fixed, not run. #476: 60 lines are unseen |
+| #528 a bad wound never mentioned again | `bad-wounds.md` § 8 | Ryan misses it in play, or a yes to one line written by code |
+| #561 the story plan without steps | `plan-steps.md` | A set of plans large enough to tell a small harm |
 
 ## Next step
 
-The board has the order (`gh project view 1 --owner Ryan-Palmer --web`). Work in progress on 24 December, with its branch (`claude/…`):
+The board has the order: https://github.com/users/Ryan-Palmer/projects/1. New ideas go to GitHub as issues, not here: https://github.com/Ryan-Palmer/RPG-Gen/issues.
 
-| Work | Branch |
-|---|---|
-| #335 the turning point at its place; #336 events that wait; #337 a wrong belief; #339 no clocks | `act-one-arrival-288`, `events-336`, `belief-337`, `clocks-go-339` (must not land; `clocks-alone-339` did) |
-| #319 animal companions | `animals-319-74497b` |
-| #382, #392 refused and false acts | `refused-acts-392` |
-| In progress with no branch pushed yet | #441 |
-
-Rules that hold for every run: never judge a mark across a change of LM Studio's engine (`docs/evals.md`, #427); after a change to a prompt, schema or Core rule, `compass` and `skirmish` are recorded again once, on the merged branches.
+For every run: never judge a mark across a change of LM Studio's engine (`docs/evals.md`, #427); after a change to a prompt, schema or Core rule, record `compass` and `skirmish` again once, on the merged branches.
 
 SRD text: `.run/srd/srd.txt` (if missing, extract it again with `.run/tools/Scripts/python.exe` and pypdf).
 
-## Open questions for Ryan
+## For Ryan
 
-- #360: the choices of play still open in `docs/design/srd-audit.md`, "For Ryan".
+- #360: the choices of play still open in `srd-audit.md`, "For Ryan". #480: three matters of taste from the second walk as a new player.
 - Holly: since the `HF_HOME` move, start Holly once to see that it still finds its models.
 
-**To watch when Ryan plays:**
+**To watch in play:**
 
-- #303: does a secret come too early, on a mere smell or sound?
-- #398: does a clever act in a fight feel worth it? #397: do near foes strike fairly as the party leaves?
-- #338: are the evenings you write played (#436)?
-- #223: does the next book feel like a repeat?
-- #318: does it matter that the DM does not notice one hero left out of a fight line?
-- #393: does a page ever repeat the page before it almost word for word? 1 of 411 turn pages did, after the same failed act was tried again.
-- #339: do scenes still get their answer without the clocks? 16 against 24 in the test, but it varies a lot between runs.
-
-## Later (ideas outside the current phase)
-
-New ideas go to GitHub as issues, not here: https://github.com/Ryan-Palmer/RPG-Gen/issues and the board https://github.com/users/Ryan-Palmer/projects/1 (lanes Backlog, Next, In progress, Waiting on Ryan, Done; labels `decision`, `rules`, `eval`, `pictures`, `ui`, `voice`, `infra`, `phase-N`).
+- Secrets and scenes: does a secret come too early, on a mere smell or sound (#303)? Do scenes still get their answer without the clocks, 16 against 24 in the test (#339)?
+- Fights: does a clever act feel worth it (#398)? Do near foes strike fairly as the party leaves (#397)? Does it matter that one hero left out of a fight line is not noticed (#318)?
+- Pages: are the evenings you write played (#338, #436)? Does a page repeat the page before it almost word for word, as 1 of 411 did after the same failed act (#393)? Does the next book feel like a repeat (#223)?

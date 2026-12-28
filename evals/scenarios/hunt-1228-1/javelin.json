@@ -1,0 +1,37 @@
+{
+  "opening": "greyhollow",
+  "setup": [
+    {
+      "CreateCharacter": {
+        "Name": "Cob Harrow",
+        "Pronouns": "He",
+        "Concept": "a grave robber who wants the hollow for himself",
+        "Visual": "heavy man with a shaved head, a leather coat, two short blades",
+        "Description": "He blocks the way with both blades drawn and says that this place is his.",
+        "StatBlock": "bandit-captain",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": [
+          "Heavy Sack"
+        ]
+      }
+    },
+    {
+      "CreateItem": {
+        "Name": "Javelins",
+        "Category": "Weapon",
+        "SrdKey": "javelin",
+        "Description": "Five short javelins.",
+        "Destination": "hilde",
+        "Quantity": 5
+      }
+    }
+  ],
+  "script": [
+    "Hilde throws a javelin at Cob, and Pip looses an arrow at him.",
+    "Hilde throws another javelin at Cob. Pip hurls his shortsword at him and then hides.",
+    "Hilde catches her breath, gets a firm footing and hurls her warhammer at Cob. Pip shoots.",
+    "We keep on.",
+    "Hilde shoves Cob to the ground and hits him with her warhammer. Pip picks up his sword and stabs him."
+  ]
+}
