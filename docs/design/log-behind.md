@@ -147,6 +147,8 @@ What was known then: the totals that the readers reported over all 244 scenes to
 
 Any of 1 to 4 failed: parked with the record, no second round.
 
+**Fixed after tuning, before the run:** the first wording, unchanged (`ask.fsx`), and a least share of 0.95 for "with the heroes" in both orders. On the 77 read cases (22 s) that moves 31 of 43 who are with the heroes and 0 of 31 who are not; at 0.9 it moves 1 of the 31. The labels of the 74 unread: 43 with the heroes, 30 not, 1 split. So mark 1 is at most 1 of 30, and mark 2 at least 22 of 43.
+
 ## Files
 
 `spikes/log-behind/`: `collect.fsx` (the lists), `draw.cjs`, `reader.md`, `measure.fsx` (origin and harm), `join.cjs`, `signs.cjs`, `rule.cjs`, `waits.fsx` (the events that wait), `kinds.md`, `kinds-draw.cjs`, `kinds.cjs`, and the readers' answers.
