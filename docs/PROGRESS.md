@@ -20,6 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
+- **#531, part A** (28 Dec): robbers ask for half of the party's gold and leave once it is paid. Built on `claude/ransom-531`, marks without a model pass. **Not for v2 until M1 to M5 pass** (no switch). Part B, a robber who takes a fallen hero's gold, waits until part A has been played. `docs/design/robbers.md` sections 7 to 10.
 - **#319** (25 Dec, live f6ef29d0): an animal can join the party with its own stat block; mark 6 failed, accepted by Ryan. `docs/design/animals.md`.
 - **#339** (25 Dec): the clocks are gone: no front moves by a count of pages, and no stall nudge comes. Nine stories an arm: pages that answer the player 85% against 79 to 80%, stuck pages 5% against 7%; the first run missed by one page and stands. **Left:** the pushes, until a turn can start at its place. `docs/design/clocks-339.md`.
 - **#484** (25 Dec): the places that the three sample worlds tell of are there from page 1, and "the customs house" is the Customs House. The first run failed mark M4 and stands; with a mark that counts the state against the page, on new lines, all pass (named place wrong 6 to 0 of 15). **Left:** #502, the page swaps one place for another. `docs/design/missing-place.md`.

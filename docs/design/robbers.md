@@ -135,3 +135,19 @@ A payment by words that also has a hero strike is a "no" by rule 6, and is not i
 - The robbers ask at the end of the first round, after the first blows, and not before the fight.
 - The party cannot offer another thing than the gold; haggling is a check, as now.
 - A robber who takes a fallen hero's gold (part B) is not in.
+
+## 10. Built (28 December), before any run with the model
+
+The code is `Core/Ransom.fs` (the demand, the payment, what comes back), `Engine/Prompts/RansomPrompts.fs` (the question and code's sentences) and `RansomCommand.fs` (the set). Nothing is asked and no request changes unless robbers have asked for gold.
+
+Marks C1 to C14 pass: `RansomTests`, `RansomTurnTests`, `StoryViewTests`, the browser test in `map.spec.ts`, and both cassettes as they were recorded.
+
+**The runs, frozen before the first:**
+
+| Step | Command | GPU |
+|---|---|---|
+| Wording | `ransom --repeats 3` (24 lines, `evals/ransom/tune.json`) | 2 minutes |
+| M1, M2 | `ransom --set blind --repeats 3`, once (40 lines written by another agent, not read by the author) | 2 minutes |
+| M3 to M6 | `run ransom --seeds 1` (the 6 that pay), `run ransom-refused --seeds 1` (2 tricks, 2 fight on); about 30 round pages at 14 seconds and 10 openings | 2 x 5 minutes |
+
+A fight in which the robbers' aim does not come out as the money has no demand. It is reported and does not count for or against M3 to M6; another of the same kind is written in its place.
