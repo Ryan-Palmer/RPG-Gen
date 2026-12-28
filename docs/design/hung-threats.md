@@ -2,7 +2,9 @@
 
 28 December. A count and one proposal. No model was called and nothing is built.
 
-**On 137 of the 187 hung pages nobody is in the log. On 99 of those, nothing in the plan can bring the thing any more. The first idea, that a won look brings the waiting event, fails on marks that blind readers had already given. The proposal is smaller: a creature of the plan is made when its sign is found, and a foe of the plan may be a danger when no event waits for them. It reaches at most 44 of the 187 pages.**
+**The largest kind is a sign with nothing behind it, and I have no code-only proposal for it.** On 137 of the 187 hung pages nobody is in the log, and on 99 of those nothing in the plan can bring the thing now. Code cannot see a sign that lives only in words.
+
+**The proposal is for what code can reach: 26 to 43 of the 187 pages.** A creature of the plan is made when its sign is found, and a foe of the plan may be a danger when no event waits for them. Another idea, that a won look brings the waiting event, fails on marks that blind readers had already given.
 
 ## 1. What was counted
 
@@ -31,31 +33,37 @@ The 187 pages of the second rehearsal (`rehearsal-test.md`, reading 4) that at l
 | only a clue of the notebook | 12 | the lanterns |
 | nothing at all | 19 | jetty 10, alcove 9 |
 
-"Later act" leans on my names: I took the ceiling for the plan's Rune-Eater and the thumping for its Tide-Wraith.
+**The 53 lean on my names.** I took the ceiling for the plan's Rune-Eater and the thumping for its Tide-Wraith. The thumping began as a clue to the ferryman's event, and that was told on page 2, so the clue was spent. Later the plan wrote the thumping into acts 2 and 3, after the pages had told it for a long time. So these 53 do not show that ending acts sooner would cure them.
 
 ## 3. How the 137 pages began (my reading)
 
 | First words | Pages |
 |---|---|
 | A clue of the notebook | 67 |
-| The Resolver's own beat, nearly always after a won look | 65 |
+| The Resolver's own beat, nearly always after a won look | 55 |
 | An event of the plan, told | 5 |
-| The opening, the Narrator, a complication | 0 |
+| The Narrator, with nothing of it in the beat (the sound in the Silver Hook) | 10 |
+| The opening, a complication | 0 |
+
+The 50 pages in the log: the Toll-Keepers (18) came from the plan, the Shadowy Figure (20) from the Resolver's beat with an order that made it, and 12 are the last pages of threads in this table.
 
 ## 4. Why it goes on
 
-A line keeps a sign going only if it names the sign more often during the thread than after it. The control is the 71 later pages of the same stories.
+What names the sign in the Resolver's request, on the 137 pages:
 
-| What the Resolver is given | names it in the thread | after it |
-|---|---|---|
-| **the last page** | **66%** | **23%** |
-| clue or earned truth | 10% | 1% |
-| people and things | 31% | 16% |
-| story so far | 88% | 100% |
-| facts and lore | 58% | 59% |
-| scene question | 39% | 46% |
+| | Pages |
+|---|---|
+| story so far | 120 |
+| the last page | 91 |
+| facts and lore | 88 |
+| scene question | 62 |
+| a clue or an earned truth | 17 |
+| **only the story so far and the last page** | **31** |
+| only those, and lines that the Resolver wrote itself (facts, lore, places, things) | 60 |
 
-**The last page carries it.** The scene question, the facts and the lore name it as often when it no longer hangs. So letting a sign go by taking its line out of the prompts would not end it: the next page is written from the last one.
+- **No line of the note is needed.** On 31 pages only the history named the sign, and it went on.
+- **No line of the note is enough.** On later pages of the same stories, the scene question, the facts and the lore name the sign as often as before (46% and 39%, 59% and 58%), and those pages are in no hung thread. This control is weak: 56 of its 71 pages are one story, counted up to three times.
+- **So the history is the likely carrier, but this is not proved.** To let a sign go by taking its line out of the prompts would leave those 31 pages as they are, and probably more.
 
 ## 5. Tried on paper and dropped: a won look brings the event that waits here
 
@@ -79,37 +87,40 @@ Two holes in code, each checked in the log.
 
 - When: a clue that leads to its event is found, or its event is told.
 - Where: at the place of that event. It stays there. It has no clock and never follows the party.
-- How: `CastMade` makes it, as it makes the plan's people at the opening. It is not Hostile until a page turns it so.
+- How: `CastMade` makes it, as it makes the plan's people at the opening. Today it makes everybody "here" and with no stat block, so it must take the event's place. The questions of #406 choose the block, within the party's budget: the block decides whether part 2 can hold.
+- If somebody of that name is in the log already, they are taken and nobody new is made (`StoryArc.namesake`).
+- It is not Hostile until a page turns it so.
 - **Creatures only.** An event may name a person who is not there ("a payment to The Silversmith").
-- **Living things only.** 8 of the 22 creatures below are a hum, a glow or a tide. The kind question of #406 has the answer "none"; with that answer nobody is made. This adds a few closed calls after the page, and only when a sign is found.
+- **Living things only.** By my reading 8 of the 22 creatures below are a hum, a glow or a tide. The kind question of #406 has the answer "none"; with that answer nobody is made. This adds a few closed calls after the page, and only when a sign is found.
 
-**Part 2. A foe of the plan may be a danger when no event waits for them.** `Dangers` skips all of the plan's people because "their part is written". On 36 of the 44 pages where such a foe stood Hostile before the party, no event waited for them: nothing was written. The Shadowy Figure stood there so for 13 pages. Its danger began before it joined the plan; then the rule let it "hold back", which changes nothing in the log. With part 2 the rules of #286 and #570 hold: it warns, it strikes, or it gives way and goes.
+**Part 2. A foe of the plan may be a danger when no event waits for them.** `Dangers` skips all of the plan's people because "their part is written". On 36 of the 44 pages where such a foe stood Hostile before the party, no event waited for them: nothing was written. The Shadowy Figure stood there so for 12 pages with no danger in play. Its danger began before it joined the plan; then the rule let it "hold back", which changes nothing in the log. With part 2 the rules of #286 and #570 hold: it warns, it strikes, or it gives way and goes.
 
-Part 1 needs part 2: whoever part 1 makes is always of the plan.
+**How the two fit.** Whoever part 1 makes is of the plan, and often its event still waits. Until that event is told, part 2 does not hold for it: the party can go to it, look at it, speak to it or strike it, but it starts nothing itself. Its event is its own way to act. Once the event is told and no other waits for it, part 2 holds. So for the thing in the surf the first gain is only that it can be met; K1 measures whether that is enough.
 
 ### Reach, on paper
 
-| | In the 187 pages, at most | In 120 long stories |
-|---|---|---|
-| Part 1 | 31 (surf 21, market 5, dog 5) | 22 creatures in 19 stories; 16 were never made in play; 14 of the 22 are living things |
-| Part 2 | 13 (the Shadowy Figure) | 36 pages, 8 foes |
-| **Both** | **44 (24%)** | |
+| | With the party beside it | Its whole threads | In 120 long stories |
+|---|---|---|---|
+| Part 1 | 14 (surf 5, market 4, dog 5) | 31 (surf 21, market 5, dog 5) | 22 creatures in 19 stories; 16 were never made in play; 14 of the 22 live |
+| Part 2 | 12 (the Shadowy Figure) | 12 | 36 pages, 8 foes |
+| **Both** | **26 (14%)** | **43 (23%)** | |
 
-**This is an upper limit.** A foe in the log is no cure by itself: 50 of the 187 pages have one.
+**Reach is not cure.** 50 of the 187 pages have a foe in the log and hang all the same. The thumping counts as 0: part 1 would make the Tide-Wraith too, but at the landing, and the thumping is in the cave.
 
 ## 7. Marks, frozen before any run
 
-A new story meets the rule too seldom: part 1 acts in 19 of 120. So play on from saved pages, as `run dangers` does: the 14 living creatures and the 8 foes, 8 pages each, head and new. Four creatures and four foes come from the stories read here (`play-28b-*`). They are played but do not count, which leaves **14 points**.
+A new story meets the rule too seldom: part 1 acts in 19 of 120. So play on from saved pages, as `run dangers` does: the 14 living creatures and the 8 foes, 8 pages each, head and new. Four creatures and four foes come from the stories read here (`play-28b-*`). They are played but do not count, which leaves **14 points**. Copies of one saved story are taken out first; if fewer than 12 points are left, these numbers are set again before any run.
 
 | | Mark |
 |---|---|
-| K0 | First, the kind question alone on the 22 creatures: none of the 8 that do not live is made, and at least 12 of the 14 living ones are. If it fails, part 1 stops |
-| K1 | The thing is met, fought or gone within 8 pages: at least 9 of 14, and at least 4 more than head |
+| K0 | A check, not a proof, because I wrote the rule from this list. Two blind readers say which of the 22 creatures live. The kind question alone then makes none that do not, and at least 6 of 7 that do. If it fails, part 1 stops |
+| K1 | The thing is met or gone within 8 pages. By code: an act or a blow is aimed at it in the log, or it is dead, fled or moved off: at least 9 of 14, and at least 4 more than head |
 | K2 | Pages that both of two blind readers mark as a hanging danger: at most half of head's |
 | K3 | A foe or creature that both readers call "from nowhere": at most 1 more than head |
 | K4 | Heroes dead: no more than head. Heroes down: at most 2 more |
 | K5 | Events lost because their person or creature died or left: at most 1 more than head |
 | K6 | Failed turns: 0 |
+| K7 | One being twice in the log: 0. The second design for #383 failed here |
 
 **Cost:** about 350 pages, so roughly 40 minutes of GPU by the pace of the last rehearsal. No schema changes. The cassettes may need a new recording if a creature is made in them.
 
@@ -123,8 +134,8 @@ A new story meets the rule too seldom: part 1 acts in 19 of 120. So play on from
 
 ## 9. For other sessions
 
-- **#288:** 90 of 138 events above never came, yet readers mostly agree with holding them on those pages. The loss is not in the holding rule alone.
-- **#573** landed after this build. It may bring some of the 19 "at another place" pages back. Not counted.
+- **#288:** 90 of 138 events above never came, yet readers mostly agree with holding them on those pages. So a looser rule is not the cure.
+- **#573** landed after this build was played. It may bring some of the 19 "at another place" pages back. Not counted.
 - **The next rehearsal:** the stories `play-28b-*` have now been read for a design. They cannot be its proof.
 
 Scripts, all without a model: `spikes/hung-threats-383/` (`sort.fsx` and `chain.fsx` section 2 and 4, `look.fsx` and `marks.fsx` section 5, `told.fsx` and `real.fsx` section 6).

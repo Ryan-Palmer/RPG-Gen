@@ -16,7 +16,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Open now
 
-- **#383** a danger that hangs: the 187 pages of reading 4 sorted by code, no GPU (`hung-threats.md`). 137 have nobody in the log, and on 99 of those nothing in the plan can bring the thing. **Next:** a yes or no to the proposal (a foe of the plan is a real foe; reaches 44 pages at most).
+- **#383** a danger that hangs: the 187 pages of reading 4 sorted by code, no GPU (`hung-threats.md`). 137 have nobody in the log, and on 99 of those nothing in the plan can bring the thing. **Next:** a yes or no to the proposal (a foe of the plan is a real foe; reaches 26 to 43 pages; the largest kind has no code-only cure yet).
 - **#288** a book can end: events are told on arrival, and a finished danger holds none back (live, 28 Dec, `act-holds.md`). Act 1 ended in 4 of 6 long stories. A told way may be told once more (`act-ways.md`). **Next:** the second rehearsal.
 - **#560** a place made inside a place: live for places not entered at once. **Left:** copies that the party enters on the page that makes them (`place-in-place.md`).
 - **#486** another event becomes the turning point when its person dies: live. The dead one's part given to somebody else failed both wordings and is parked (`lost-part.md`).
