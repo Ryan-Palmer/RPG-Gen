@@ -20,6 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
+- **#560** part 2 (28 Dec): the closed question missed its harm mark by one place (2 of 97, 1 allowed); help 35 of 64. All harm is on places entered at once: 0 of 97 on the others. The word list for things found none of 3 new ones. `docs/design/place-in-place.md` section 14. **Next:** the coordinator's choice: ask only about places not entered, or close.
 - **#319** (25 Dec, live f6ef29d0): an animal can join the party with its own stat block; mark 6 failed, accepted by Ryan. `docs/design/animals.md`.
 - **#339** (25 Dec): the clocks are gone: no front moves by a count of pages, and no stall nudge comes. Nine stories an arm: pages that answer the player 85% against 79 to 80%, stuck pages 5% against 7%; the first run missed by one page and stands. **Left:** the pushes, until a turn can start at its place. `docs/design/clocks-339.md`.
 - **#484** (25 Dec): the places that the three sample worlds tell of are there from page 1, and "the customs house" is the Customs House. The first run failed mark M4 and stands; with a mark that counts the state against the page, on new lines, all pass (named place wrong 6 to 0 of 15). **Left:** #502, the page swaps one place for another. `docs/design/missing-place.md`.
