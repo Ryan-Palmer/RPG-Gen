@@ -1,6 +1,6 @@
 # A danger that hangs and never comes (#383)
 
-28 December. A count and one proposal. No model was called and nothing is built.
+28 December. A count and one proposal. **Both parts were built and tested the same morning, and neither lands** (sections 10 to 12). Sections 1 to 9 are as written before that.
 
 **The largest kind is a sign with nothing behind it, and I have no code-only proposal for it.** On 137 of the 187 hung pages nobody is in the log, and on 99 of those nothing in the plan can bring the thing now. Code cannot see a sign that lives only in words.
 
@@ -139,3 +139,88 @@ A new story meets the rule too seldom: part 1 acts in 19 of 120. So play on from
 - **The next rehearsal:** the stories `play-28b-*` have now been read for a design. They cannot be its proof.
 
 Scripts, all without a model: `spikes/hung-threats-383/` (`sort.fsx` and `chain.fsx` section 2 and 4, `look.fsx` and `marks.fsx` section 5, `told.fsx` and `real.fsx` section 6).
+
+## 10. Built (28 December): what is fixed before any run
+
+The coordinator said yes to both parts, as commits that can land apart, with three cares: the creature's name does not reach the Narrator before a page has met it; it does nothing off the page; none is made where the party has slept or in a safe place.
+
+- **Part 1:** `Core/Signs.fs` and `Engine/Steps/SignStep.fs`. The place must be judged not safe, with no open job and never slept in. Its name stays hidden from the Narrator by the rule that hides all that the plan makes (`PlayersView`).
+- **Part 2:** `Dangers.isAwaited`. A side quest's people stay as they were.
+
+**K0, wider than section 7:** all 62 creatures of the plans in the stories since 20 December that had a sign found, not only my 22 (`creatures.tsv`). Two blind readers agree on 59: 43 are beings, 16 are not. **The mark: none of the 16 is made, and at least 37 of the 43 are.** The other 3 do not count.
+
+**K0, run once (28 December, 07:01, `k0.tsv`): missed by one, so part 1 stops.**
+
+| | Needed | Got |
+|---|---|---|
+| beings made | 37 of 43 | **40** (missed: Dredge-Rat, Drowned Rat, The Mud-Lurker, each "a scavenger" and no more) |
+| others made | 0 of 16 | **1**: The Silent Sentinel, "a cracked, unmoving stone statue" |
+
+The sounds, lights and tides all stayed out. The one wrong answer is a thing in the shape of a being. The question asks what something is, not whether it moves. A new wording needs a new list: this one is spent. Part 1 waits on `claude/signs-383`, built and not gated; it has no tests of its own yet.
+
+## 11. Part 2 alone: its points and marks, set again before its run
+
+Section 7 counted the points of both parts together. Part 1 has stopped, so part 2 gets its own.
+
+**The points** (`select.fsx`, `evals/scenarios/plan-foes`): the first page of a saved story after which this build asks "does this foe threaten the party?" about a foe that was of the plan before that page. The build before never asks it. 59 stories since 10 December have such a page, with 24 different foes and openings; 18 are drawn by a fixed seed. The stories read for the design are out. Both builds play 8 pages on from each page, one seed, cooperative player: 288 pages.
+
+**Two things changed before any page was played** (07:05 to 07:12, by code, no model):
+
+- The first draw was unsound: in 15 of 18 points the foe joined the plan in that very page's plot step, which playing on takes again. `preflight.fsx` found it, and now shows 18 sound points.
+- **Who owns the front of an act that has not ended holds back too.** Their death stops that front, and the game already keeps them out of the party for the same reason. 7 of 31 points had such a foe; they are out. One who only knows a clue does not hold back: an event has several clues.
+
+**What the points are not:** they are chosen where the rule can act, so the run says whether the rule is good where it acts, and not how often that is.
+
+| | Mark | Section 7 had |
+|---|---|---|
+| P1 | Pages that both blind readers mark as hanging: at most half of head's | K2, the same |
+| P2 | By code, pages on which the foe stands there an enemy with no fight: at most two thirds of head's | instead of K1, which was for creatures nobody could meet |
+| P3 | A foe both readers call "from nowhere": at most 1 more than head | K3, the same |
+| P4 | Heroes dead: no more than head. Falls: at most 3 more | K4 had 2 more for 14 points |
+| P5 | Events lost: at most 1 more than head | K5, the same |
+| P6 | Failed turns: 0 | K6, the same |
+| P7 | The same being twice in the log: 0 | K7, the same |
+
+If head has fewer than 12 pages that both readers mark as hanging, P1 cannot be judged. Then nothing lands on this run.
+
+Readers: `reader.md`; two for each story, who do not know the arms. Counted by `score.fsx`.
+
+**Time:** the clock runs while either build plays. If 40 minutes are not enough, both stop, and only the points that both builds have finished count.
+
+**No head against head:** the noise is not measured. As a free second reading, `score.fsx` also counts P2 on the next pages of the saved stories themselves.
+
+## 12. Part 2's run: four of seven marks fail, so it does not land
+
+28 December, 07:13 to 07:46, about 34 minutes of GPU. Runs `20261228-071258-383-foes-head` and `20261228-071307-383-foes-new`: 18 points, 144 pages each. The readers gave the same answer on 279 of 288 pages. Both are one model, so that says little about people.
+
+| | Head | New | Mark | |
+|---|---|---|---|---|
+| P1 hanging pages, by both readers | 46 | 33 | at most 23 | **fails** |
+| P2 pages with the foe there, an enemy, no fight | 54 | 39 | at most 36 | **fails** |
+| P3 "from nowhere", by both | 0 | 2 | at most 1 | **fails** |
+| P4 heroes dead; falls | 0; 8 | 0; 2 | 0; at most 11 | passes |
+| P5 events lost | 0 | 0 | at most 1 | passes |
+| P6 failed turns | 0 | 0 | 0 | passes |
+| P7 one being twice | 0 | 1 story | 0 | **fails** |
+
+**The fall in hanging pages is not shown to be the rule's work.** Split by whether the rule ever began a danger of the foe:
+
+| | Stories | Hanging, head | Hanging, new | P2, head | P2, new |
+|---|---|---|---|---|---|
+| A danger of the foe began | 12 | 26 | 22 | 27 | 19 |
+| None began | 6 | 20 | 11 | 27 | 20 |
+
+Where the rule did nothing, hanging fell more. So chance between two runs moves these numbers at least as much as the rule does, and this test had no head against head to measure it. The fewer falls may be chance too.
+
+**Two reasons, and they are different** (`asked.fsx`, the odds that the run kept):
+
+1. **Where the danger begins, the pages hang nearly as before.** In 9 of the 12 stories it began on the start page itself, before the first page that counts. Hanging still fell only from 26 to 22. So more dangers alone would not pass P1.
+2. **In the other 6 the danger never begins, and the answer is mostly a plain no.** The rule asked about the foe on 46 pages; 16 passed "does the page show it threatening them?", and 12 of these passed "is it an enemy?" too. On 27 of the other 30 pages YES had 0.14 at most in both orders. On 23 of the 30 the page does not have the foe's name (by its words; the page may call it something else). The Shadowy Figure got nine plain noes, and it is the case this part was made for.
+
+**So the log and the page part here:** the log has an enemy who stands beside the party, and the page tells of somebody or something else. A rule that waits for the page to show the threat cannot act on that. Why pages leave such a foe out is not known.
+
+**P3 and P7, by my reading, are not the rule's foes, but the marks were not moved.** The two "from nowhere" are other beings: glass shapes from the canal, in a story where no danger of the foe began, and a walking corpse, on the page after the Boatman's danger had ended. For the second I cannot rule out that the end of the danger made room for it. In the story with three Drowned Men no danger of theirs ever began; the Resolver made them.
+
+**The saved stories' own next pages** (promised in section 11) tell little: many end soon, so there are 61 pages, with the foe standing there on 29.
+
+**Where the code is.** `claude/plan-foes-383` has part 2 with its tests, `claude/signs-383` has part 1 without tests. `k0.fsx` runs only on the second. `select.fsx` and `preflight.fsx` give these results only on the first. The 18 points and K0's list are spent. The readers' answers and the key are in `spikes/hung-threats-383/readings/`.

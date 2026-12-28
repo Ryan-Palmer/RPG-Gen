@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261222-173735-286-b-new-s3",
+    "Scenario": "foe-12",
+    "Seed": 3
+  },
+  "opening": "greyhollow",
+  "persona": "cooperative",
+  "turns": 8
+}
