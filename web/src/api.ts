@@ -267,6 +267,8 @@ export interface StoryView {
   Map: MapView;
   /** Where a journey that was stopped on the road was going (#348). */
   Going?: { Id: string; Name: string };
+  /** The gold that a robber asks the party for (#531), while they wait for it. */
+  Demand?: { By: string; Sum: string };
   Journal: JournalEntry[];
   Chapters: ChapterView[];
   Recap?: Recap;

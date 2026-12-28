@@ -154,6 +154,8 @@ function context(page: Page): PageContext {
     traders: open?.People.filter((person) => person.Trades),
     trade: (trader) => void openTrade(trader),
     going: open?.Going,
+    demand: open?.Demand,
+    pay: () => send("/pay"),
     goOn: () => state.view?.Going && travel(state.view.Going.Id, `We go on to ${state.view.Going.Name}.`),
   };
 }

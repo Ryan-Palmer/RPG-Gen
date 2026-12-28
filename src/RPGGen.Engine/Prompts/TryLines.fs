@@ -404,6 +404,8 @@ let losses (before: World) (after: World) (fight: Combat) (events: Event list) =
         | None, _, Some Alive when gaveUp -> Some "has given up and fights no more"
         | Some LeftHow.Yielded, _, Some Alive -> Some "has given up and fights no more"
         | Some LeftHow.Fled, _, Some Alive -> Some "has run from the fight and is gone"
+        // `RansomPrompts.told` says it for the whole gang (#531).
+        | Some LeftHow.Paid, _, Some Alive -> None
         | _, was, Some Dead when one.Side = FoeSide && was <> Some Dead -> Some "is dead"
         | _, was, Some Down when was <> Some Down && was <> Some Dead -> Some "has fallen, and lies unconscious"
         | _ -> None
