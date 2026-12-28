@@ -21,6 +21,9 @@ Known then: the totals that code gives (section 2), and my own reading of the 23
 told by such a word alone, and nobody read them. So: 60 of these, one for each being, new seed, the same brief and two readers (`draw-loose.fsx`). The size is then (faults of the first 60 / 60 × 258) + (faults of these / 60 × 329),
 against the same mark, 1 in 100 of 4,775 pages. The cause line covers the faults of both draws together.
 
+**A third draw, fixed before its answers.** The players' view's own test takes a foe as named by a part of the name too ("Customs House" for Customs Guard). On 45 of its 236 foe pages the whole name is not there. Up to 30 of
+these, one for each being, new seed, the same brief and readers (`draw-part.fsx`); the size gets (faults / cases × 45) more, against the same mark. The 191 pages with the whole name stay taken as told.
+
 ## 1. The 23 pages of the test
 
 I read these myself, not blind. They come from 8 foes in 8 stories, chosen because the plan waited for the foe.

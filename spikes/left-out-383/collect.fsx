@@ -17,6 +17,10 @@ let tells (name: string) (text: string) =
     || Regex.Matches(name, "[A-Za-z]{4,}")
        |> Seq.exists (fun word -> Regex.IsMatch(text, $@"\b{word.Value}(s|es)?\b", RegexOptions.IgnoreCase))
 
+/// The whole name, without its "The", in any case.
+let isWhole (name: string) (text: string) =
+    text.Contains(Regex.Replace(name, "^(The|A|An) ", ""), StringComparison.OrdinalIgnoreCase)
+
 let flat (text: string) = Regex.Replace(text, @"\s+", " ").Trim()
 
 type Row =
@@ -35,6 +39,8 @@ type Row =
       // By the players' view's own test alone, without the loose words ("shadows" for Shadow Skulker).
       Strict: bool
       StrictBeat: bool
+      Whole: bool
+      WholeBeat: bool
       New: bool
       Moved: bool
       Since: int
@@ -81,6 +87,8 @@ let rows =
                                   InPage = tells one.Name page.Narration
                                   Strict = PlayersView.named one.Name page.Narration
                                   StrictBeat = PlayersView.named one.Name page.Beat
+                                  Whole = isWhole one.Name page.Narration
+                                  WholeBeat = isWhole one.Name page.Beat
                                   New = isNew
                                   Moved = isMoved
                                   Since = last
@@ -91,8 +99,8 @@ let rows =
 
 File.WriteAllLines(
     args[2],
-    "run\tstory\tpage\tid\tname\tattitude\ttalks\ttags\trequest\tinput\tbeat\tinpage\tnew\tmoved\tsince\tstrict\tstrictbeat"
-    :: [ for row in rows -> $"{row.Run}\t{row.Story}\t{row.Page}\t{row.Id}\t{row.Name}\t{row.Attitude}\t{row.Talks}\t{row.Tags}\t{row.InRequest}\t{row.InInput}\t{row.InBeat}\t{row.InPage}\t{row.New}\t{row.Moved}\t{row.Since}\t{row.Strict}\t{row.StrictBeat}" ]
+    "run\tstory\tpage\tid\tname\tattitude\ttalks\ttags\trequest\tinput\tbeat\tinpage\tnew\tmoved\tsince\tstrict\tstrictbeat\twhole\twholebeat"
+    :: [ for row in rows -> $"{row.Run}\t{row.Story}\t{row.Page}\t{row.Id}\t{row.Name}\t{row.Attitude}\t{row.Talks}\t{row.Tags}\t{row.InRequest}\t{row.InInput}\t{row.InBeat}\t{row.InPage}\t{row.New}\t{row.Moved}\t{row.Since}\t{row.Strict}\t{row.StrictBeat}\t{row.Whole}\t{row.WholeBeat}" ]
 )
 
 let share (these: Row list) (test: Row -> bool) = let hits = these |> List.filter test |> List.length in $"{hits}/{these.Length} ({100 * hits / max 1 these.Length}%%)"
