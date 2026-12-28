@@ -70,3 +70,24 @@ from the page before the first such page.
 
 - P1: with the change, the way is told again in both stuck stories.
 - Reported, too few for a mark: does the party go there within two pages; does the act end.
+
+## The results (28 December)
+
+**Saved stories** (2,950, 44,891 pages): M1 0, M2 0, M3 holds (a place is told twice in an act in 76 cases, never
+more). 72 pages in 71 stories tell that did not before; tellings per 36 pages 2.74 to 2.80. The rule is rare.
+
+**Play test** (runs `way-again-off` and `way-again-on`, no failed turn; `ways-play.fsx`):
+
+| Story | turning point's way told: without / with | party went (with) | act ended: without / with |
+|---|---|---|---|
+| stuck bell-1 | no / p10 | p11 | no / p11 |
+| stuck compass-3 | no / p13 | p14 | p15 / p14 |
+| other 1 (bell) | no / no | | no / no |
+| other 2 (compass) | p9 / p9 | p10 | p11 / p12 |
+| other 3 (bell) | no / no (a smaller event's way, p10; followed) | p11 | no / no |
+| other 4 (compass) | no / p14 | no | no / no |
+
+**P1 passes:** the way is told again in both stuck stories, and the party went on the next page both times. Acts ended
+in 2 of 6 without the change and 3 of 6 with it: too few to say the change ends more acts.
+
+Built on `claude/act-ways-288`; the full gate passed at `8462aaed` (run 52229201869).

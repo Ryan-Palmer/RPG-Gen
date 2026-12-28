@@ -16,7 +16,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Open now
 
-- **#288** an act's event waits at its place, in every act (#469, live). Act 1 ended in 8 of 21 long stories, 2 of 12 in generated worlds; the causes are spread, and no one change ends it (`act-unended.md`). **Waits for a yes:** a pressed way brings the event with it, a small gain.
+- **#288** press and finished-danger mend in `v2`. `claude/act-ways-288` (gate good `8462aaed`): a told place is told again for its next event (`act-ways.md`; play test: both stuck stories then ended act 1). **Waits:** landing.
 - **#551** every event gets a place, so that the old push can go: counted, and not shown yet that it can (`act-places.md`).
 - **#560** a place made inside a place: part 1 is live; part 2 is one closed question on paper and waits for a yes (`place-in-place.md`).
 - **#486** another event becomes the turning point when its person dies: live. The dead one's part given to somebody else failed both wordings and is parked (`lost-part.md`).
