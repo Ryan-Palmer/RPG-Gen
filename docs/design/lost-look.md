@@ -104,3 +104,16 @@ The labellers' answers on the 66 looks of the question's set overlap on 65. On `
 
 The answer words are SLOW (time), NEAR (closer), ACT and NONE: CLOSER is written in two pieces. Three ways to say each. An answer that is not clear in both orders gives no line, and the note is v2's.
 The ceiling uses a stronger reader's answers. Gemma's own are still to be counted.
+
+## 8. What is asked of the GPU (written before any model run)
+
+| Step | Minutes | Go on only if |
+|---|---|---|
+| The question on 60 pages (`question.fsx`) | 1 to 2 | 80% right, and a wrong line on at most 1 look in 10 |
+| Tuning: the rehearsal's 21 pages, new build, one or two wordings | 3 to 6 | at most 7 dead ends |
+| The gate: 68 pages, head and new (`play.fsx`) | 16 | - |
+| If it passes: a new `compass` recording | 3 | - |
+
+About 25 in all, 30 at most. A dead end is the rehearsal's own word: "leaves nothing: no cost, no news, no new way". The readers see the dice, the same in both arms; a page whose dice differ between the arms is left out and counted.
+No model has run yet. Tests on v2 `817cc0c1` merged: Core 1,948, Engine 822, Eval 807, Server 393, 0 failed.
+With no answer from the question the 68 pages ask what v2 asks (`play.fsx check`: the same first 300 characters of the note on all 59 whose Resolver request the check reaches; 9 stop before it).
