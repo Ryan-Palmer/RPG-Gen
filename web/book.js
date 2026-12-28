@@ -49,7 +49,7 @@ export class Book {
         }
         // No leaf with reduced motion, when the pages are stacked on a narrow screen (see book.css), or in a hidden
         // tab (animations do not run there, so the leaf would hang until the fallback timer).
-        const stacked = window.matchMedia("(max-width: 800px), (max-aspect-ratio: 1/1)").matches;
+        const stacked = window.matchMedia("(max-width: 800px), (max-aspect-ratio: 1/1), (max-height: 500px)").matches;
         if (document.hidden || reducedMotion() || stacked) {
             this.show(spread);
             // The reader was at the foot of the last page: go to the top of this one (its words, while it is being written).

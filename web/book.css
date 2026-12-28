@@ -1221,6 +1221,7 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
 .plain-button:hover { background: rgba(178, 125, 42, 0.12); }
 .plain-button.quiet { font-size: 0.85rem; color: var(--faded); border-color: rgba(43, 29, 20, 0.25); }
 .status { margin: 0.25rem 0 0; min-height: 1.1em; font-size: 0.85rem; font-style: italic; color: var(--faded); text-align: center; }
+.status::first-letter, .quill-note::first-letter, .panel-note::first-letter { text-transform: uppercase; } /* a server's reason begins small */
 .status.error { color: var(--vermilion); font-style: normal; }
 
 /* The quill's command popup (#89): above the quill, which sits at the foot of the screen. */
@@ -1253,7 +1254,7 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* ---------- Small screens: one page above the other, no turning leaf ---------- */
 
-@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+@media (max-width: 800px), (max-aspect-ratio: 1/1), (max-height: 500px) {
   body { overflow: auto; height: auto; }
   .desk { padding: 1.2rem 0.8rem; }
   .book { height: auto; width: 100%; aspect-ratio: auto; max-width: none; container-type: normal; }
@@ -1440,7 +1441,8 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
 .setting-group > legend { padding: 0; margin-bottom: 0.2rem; font-variant: small-caps; letter-spacing: 0.08em; color: var(--ink-soft); }
 .settings-panel .choice { font-size: 0.95rem; }
 .another-tune {
-  flex-basis: 100%; margin-top: 0.3rem; padding: 0.35em 1em; border: 1px solid rgba(43, 29, 20, 0.5);
+  /* A line of its own that does not widen the settings under the reader's hand: its border and gap are taken back. */
+  width: 0; min-width: 100%; margin: 0.3rem calc(-1rem - 2px) 0 0; padding: 0.35em 0; border: 1px solid rgba(43, 29, 20, 0.5);
   background: transparent; color: var(--ink-soft); font: inherit; font-size: 0.95rem; cursor: pointer;
 }
 .another-tune:disabled { opacity: 0.7; border-style: dotted; cursor: default; }
@@ -1451,7 +1453,7 @@ html[data-text-size="small"] { --text-scale: 0.88; }
 html[data-text-size="large"] { --text-scale: 1.18; }
 html[data-text-size="larger"] { --text-scale: 1.38; }
 @container (min-height: 0px) { .book > .spread { font-size: clamp(12.5px, calc(2.15cqh * var(--text-scale)), 30px); } }
-@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+@media (max-width: 800px), (max-aspect-ratio: 1/1), (max-height: 500px) {
   .book, .book > .spread { font-size: calc(15px * var(--text-scale)); }
 }
 
@@ -1474,7 +1476,7 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 
 /* ---------- Narrow screens: one page, plate above text, swipe or buttons to turn (#51) ---------- */
 
-@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+@media (max-width: 800px), (max-aspect-ratio: 1/1), (max-height: 500px) {
   /* The two stacked halves read as one sheet: one shadow around both, no seam. */
   .page.left, .page.right { box-shadow: inset 0 0 50px rgba(120, 84, 40, 0.22); }
   .spread { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45); border-radius: 4px; }
@@ -1585,7 +1587,7 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .map-turn:hover { color: var(--vermilion); }
 .map-which { position: absolute; left: 0; right: 0; bottom: 0.25em; margin: 0; text-align: center; font-size: 0.9em; font-style: italic; color: var(--ink-soft); pointer-events: none; }
 .map-elsewhere { position: absolute; left: 0; right: 0; bottom: 0.2em; margin: 0; text-align: center; font-size: 0.85em; font-style: italic; color: var(--faded); }
-@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+@media (max-width: 800px), (max-aspect-ratio: 1/1), (max-height: 500px) {
   /* The sheet is wider than the hand: it slides under the thumb, with the slip below it. */
   .panel[data-panel="places"] { inset: 0.6rem; width: auto; aspect-ratio: auto; font-size: calc(15px * var(--text-scale)); }
   .book:has(> .panel[data-panel="places"]:not([hidden])) .ribbons { left: auto; }
@@ -1633,7 +1635,7 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .table-talk-check { margin-top: 0.35rem; }
 .table-talk-choices { display: flex; gap: 0.5rem; }
 
-@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+@media (max-width: 800px), (max-aspect-ratio: 1/1), (max-height: 500px) {
   .table-talk { position: relative; right: auto; bottom: auto; width: 100%; max-height: none; margin: 0.8rem 0 0; transform: none; }
 }
 
@@ -1657,7 +1659,7 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .previously-name { font-style: italic; }
 .previously-list { list-style: none; margin: 0; padding: 0; }
 .previously-item + .previously-item { margin-top: 0.3rem; }
-@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+@media (max-width: 800px), (max-aspect-ratio: 1/1), (max-height: 500px) {
   .previously { position: relative; left: auto; top: auto; order: -1; width: 100%; max-height: none; margin: 0 0 1.2rem; transform: none; }
 }
 
@@ -1712,7 +1714,7 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .screen-calls th { text-align: left; font-weight: normal; font-variant: small-caps; color: var(--faded); border-bottom: 1px solid rgba(43, 29, 20, 0.3); }
 .screen-calls td { padding: 0.15em 0.5em 0.15em 0; vertical-align: top; }
 .screen-calls .screen-seconds, .screen-calls .screen-odds { white-space: nowrap; font-variant-numeric: tabular-nums; }
-@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+@media (max-width: 800px), (max-aspect-ratio: 1/1), (max-height: 500px) {
   /* A phone: a call is a line (stage, time, trace) with its question and odds under it. */
   .screen-section { margin-left: 0; }
   .screen-calls thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
