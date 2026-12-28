@@ -2,8 +2,8 @@
 
 27 and 28 December. Two halves, run together, decided apart by the coordinator on 28 December.
 
-- **The plotter's half goes on:** `claude/plotter-aims-561`. It lands with the next change that records both cassettes, or
-  by itself at a quiet moment. See "The plotter's half alone".
+- **The plotter's half goes on:** `claude/plotter-aims-561`. It needs no recording: the
+  cassettes hold no plotter request. See "The plotter's half alone".
 - **The story plan's half is parked:** `claude/plan-steps-561` (`249868b54`). It passed its four frozen marks, but it saves
   about 2 seconds once a story, and the counts lean one way: plans good in both readings 20 against 22 and 24, fronts
   with an owner 67 against 71 and 70, secrets earned 16 against 19, scenes answered 14 against 18. Each is inside the
@@ -114,5 +114,5 @@ are put in their new form first, and then the two builds are compared.
 **Not measured:** this half played alone. The 12 pairs above had both halves, and in them the plotter wrote no aim of its
 own.
 
-**Until it is recorded,** 19 tests that replay the two cassettes fail (17 Engine, 1 Server, 1 Eval), as the requests are new.
-All others pass.
+**No recording is needed.** The recorded play has no plot step, so neither cassette holds a plotter request, and both still
+replay. All four test projects pass. The 19 tests that failed on `claude/plan-steps-561` were the story plan's half.
