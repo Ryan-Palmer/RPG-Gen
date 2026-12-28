@@ -19,7 +19,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - **#288** an act's event waits at its place, in every act (#469, live). Act 1 ended in 8 of 21 long stories, 2 of 12 in generated worlds; the causes are spread, and no one change ends it (`act-unended.md`). **Waits for a yes:** a pressed way brings the event with it, a small gain.
 - **#551** every event gets a place, so that the old push can go: counted, and not shown yet that it can (`act-places.md`).
 - **#560** a place made inside a place: part 1 is live; part 2 is one closed question on paper and waits for a yes (`place-in-place.md`).
-- **#486** another event becomes the turning point when its person dies: live. **Left:** the dead one's part given to somebody else, by the reviser (`clue-moves.md`).
+- **#486** another event becomes the turning point when its person dies: live. The dead one's part given to somebody else failed both wordings and is parked (`lost-part.md`).
 - **#365** a map for each act: the sheet and the road are live. **Left:** a land for act 2 to stand on (`map-acts-build.md`).
 - **#328** trade: live. **Next:** Ryan tries the screen. **Left:** the deal's line could say who paid (#471, parked).
 - **#362** smaller Core and Engine: groups 1 to 4 are live. **Left:** `Pipeline.fs` and `Resolve.fs`, after #515, #531 and #560.
@@ -66,6 +66,7 @@ Read the page before you take one up. The figures are there, or in the history f
 | #440, #476, #487, #513 an act or an order nobody wrote | `talk-acts.md` § 4, `invented-acts.md` § 8, `stray-orders.md` | A player meets it; then the one question of `talk-acts.md`, marks fixed, not run. #476: 60 lines are unseen |
 | #528 a bad wound never mentioned again | `bad-wounds.md` § 8 | Ryan misses it in play, or a yes to one line written by code |
 | #561 the story plan without steps | `plan-steps.md` | A set of plans large enough to tell a small harm |
+| #568 a line after a lost look | `lost-look.md`, `lost-look-reacts.md` | Ryan misses it in play; then "somebody who is there reacts", judged by which page players choose |
 
 ## Next step
 
