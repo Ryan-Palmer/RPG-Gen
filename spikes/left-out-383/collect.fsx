@@ -32,6 +32,9 @@ type Row =
       InInput: bool
       InBeat: bool
       InPage: bool
+      // By the players' view's own test alone, without the loose words ("shadows" for Shadow Skulker).
+      Strict: bool
+      StrictBeat: bool
       New: bool
       Moved: bool
       Since: int
@@ -76,6 +79,8 @@ let rows =
                                   InInput = tells one.Name page.Input
                                   InBeat = tells one.Name page.Beat
                                   InPage = tells one.Name page.Narration
+                                  Strict = PlayersView.named one.Name page.Narration
+                                  StrictBeat = PlayersView.named one.Name page.Beat
                                   New = isNew
                                   Moved = isMoved
                                   Since = last
@@ -86,8 +91,8 @@ let rows =
 
 File.WriteAllLines(
     args[2],
-    "run\tstory\tpage\tid\tname\tattitude\ttalks\ttags\trequest\tinput\tbeat\tinpage\tnew\tmoved\tsince"
-    :: [ for row in rows -> $"{row.Run}\t{row.Story}\t{row.Page}\t{row.Id}\t{row.Name}\t{row.Attitude}\t{row.Talks}\t{row.Tags}\t{row.InRequest}\t{row.InInput}\t{row.InBeat}\t{row.InPage}\t{row.New}\t{row.Moved}\t{row.Since}" ]
+    "run\tstory\tpage\tid\tname\tattitude\ttalks\ttags\trequest\tinput\tbeat\tinpage\tnew\tmoved\tsince\tstrict\tstrictbeat"
+    :: [ for row in rows -> $"{row.Run}\t{row.Story}\t{row.Page}\t{row.Id}\t{row.Name}\t{row.Attitude}\t{row.Talks}\t{row.Tags}\t{row.InRequest}\t{row.InInput}\t{row.InBeat}\t{row.InPage}\t{row.New}\t{row.Moved}\t{row.Since}\t{row.Strict}\t{row.StrictBeat}" ]
 )
 
 let share (these: Row list) (test: Row -> bool) = let hits = these |> List.filter test |> List.length in $"{hits}/{these.Length} ({100 * hits / max 1 these.Length}%%)"
@@ -112,3 +117,7 @@ printfn "\n-- Hostile only, by when last told"
 let foes = shown |> List.filter (fun row -> row.Attitude = "Hostile")
 for since in [ -1; 1; 2; 3; 4; 5 ] do line $"last told {since} pages ago" (foes |> List.filter (fun row -> not row.New && (if since = 5 then row.Since >= 5 else row.Since = since)))
 printfn "\ntags of these kinds: %A" (shown |> List.collect (fun row -> row.Tags.Split ',' |> List.ofArray) |> List.filter (fun tag -> Regex.IsMatch(tag, "depart|gone|fled|left|vanish|disappear|away|retreat|escap")) |> List.countBy id |> List.sortByDescending snd |> List.truncate 25)
+
+printfn "\n-- by the strict test"
+for attitude, these in shown |> List.groupBy _.Attitude do
+    printfn "%s: page %s, beat %s; page by a loose word only %d; beat yes: page %s; beat no: page %s" attitude (share these _.Strict) (share these _.StrictBeat) (these |> List.filter (fun row -> row.InPage && not row.Strict) |> List.length) (share (these |> List.filter _.StrictBeat) _.Strict) (share (these |> List.filter (_.StrictBeat >> not)) _.Strict)

@@ -15,6 +15,10 @@ Known then: the totals that code gives (section 2), and my own reading of the 23
 - **A proposal only if** the faults among foes come to at least 1 in 100 of all pages outside fights, scaled from the draw. Else: say so and stop.
 - `reserve.tsv`: the foes that were not drawn, unread, kept for a test.
 
+**A second draw, fixed before its answers.** The first draw missed pages: `collect.fsx` took a foe as told when any longer word of the name stood on the page, so "shadows" told of Shadow Skulker. 329 foe pages were
+told by such a word alone, and nobody read them. So: 60 of these, one for each being, new seed, the same brief and two readers (`draw-loose.fsx`). The size is then (faults of the first 60 / 60 × 258) + (faults of these / 60 × 329),
+against the same mark, 1 in 100 of 4,775 pages. The cause line covers the faults of both draws together.
+
 ## 1. The 23 pages of the test
 
 I read these myself, not blind. They come from 8 foes in 8 stories, chosen because the plan waited for the foe.
