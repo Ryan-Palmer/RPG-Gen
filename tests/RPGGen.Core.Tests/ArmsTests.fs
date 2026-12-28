@@ -249,7 +249,8 @@ let tests =
               let calm = met { person with Attitude = Indifferent }
 
               let page =
-                  Combat.playRoundAnswered [] RulingAnswers.none None 7UL 3 calm [ who, Near ] [] [] |> Option.get
+                  Combat.playRoundAnswered None [] RulingAnswers.none None 7UL 3 calm [ who, Near ] [] []
+                  |> Option.get
 
               Expect.equal
                   (Evolve.fold calm page.Outcome.Events).Characters[who].FightsWith

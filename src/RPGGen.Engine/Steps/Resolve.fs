@@ -379,12 +379,20 @@ let private requestFor
        else
            Prompts.replyNote won (repliers |> List.map (fun person -> person, AskPerson.aim mechanics.World person.Id)))
 
-/// What a round's request says of the foe who speaks (#399).
+/// What a round's request says of the foe who speaks (#399), and of the gold that robbers ask for (#531).
 let private speaksNote (before: World) (mechanics: Mechanics.Outcome) (play: RoundPlay) =
-    match play.Speaks with
-    | Some(foe, aim) ->
-        AimPrompts.lineNote before mechanics.World.Characters[foe] aim (Aims.quits play.Fight mechanics.Events foe)
-    | None -> ""
+    let asks foe =
+        mechanics.Events
+        |> List.tryPick (function
+            | RansomAsked(by, gold) when by = foe -> Some gold
+            | _ -> None)
+
+    RansomPrompts.resolverNote before mechanics.World mechanics.Events
+    + match play.Speaks with
+      | Some(foe, aim) ->
+          let quits = Aims.quits play.Fight mechanics.Events foe
+          AimPrompts.lineNote before mechanics.World.Characters[foe] aim quits (asks foe)
+      | None -> ""
 
 /// What the rules need to judge an answer.
 let private contextFor
@@ -427,23 +435,43 @@ let private contextFor
       // The tier is the story's difficulty's (#154).
       Budget = Decide.budgetFor tier pages }
 
-/// On a round page, drop the answer's harm, XP and Prone (the dice and code own them): the answer and the dropped ops.
-let private dropFight (fight: Combat option) (mechanics: Mechanics.Outcome) (resolution: Resolution) =
+/// On a round page, drop the answer's harm, XP and Prone (the dice and code own them), and its orders for the gold that
+/// robbers ask for (#531): the answer and the dropped ops.
+let private dropFight
+    (fight: Combat option)
+    (before: World)
+    (actions: PlannedAction list)
+    (mechanics: Mechanics.Outcome)
+    (resolution: Resolution)
+    =
     match fight with
     | None -> resolution, []
     | Some fight ->
         let unharmed, harm, xp = Combat.dropResolverOps fight resolution.Ops
         let kept, prone = Combat.dropResolverProne fight mechanics.Rolls mechanics.Events unharmed
 
+        let kept, paid =
+            let mayStop = Combat.stopCauses mechanics.World actions mechanics.Rolls
+            Ransom.dropGold before mechanics.World mechanics.Events mayStop kept
+
         { resolution with Ops = kept },
-        under Nets.harmDropped harm @ under Nets.xpDropped xp @ under Nets.proneDropped prone
+        under Nets.harmDropped harm
+        @ under Nets.xpDropped xp
+        @ under Nets.proneDropped prone
+        @ under Nets.ransomDropped paid
 
 /// The answer without what code decides: a fight's harm (`dropFight`), or, outside a fight, the lore that gives away a
 /// truth no page has told (#507). No told check runs behind a round's page, so its lore stands. Public
 /// for its test.
-let dropOwn (fight: Combat option) (mechanics: Mechanics.Outcome) (resolution: Resolution) =
+let dropOwn
+    (fight: Combat option)
+    (before: World)
+    (actions: PlannedAction list)
+    (mechanics: Mechanics.Outcome)
+    (resolution: Resolution)
+    =
     if fight.IsSome then
-        dropFight fight mechanics resolution
+        dropFight fight before actions mechanics resolution
     else
         let ops, untold = Truths.withoutLore mechanics.World (Notebook.waiting mechanics.World) resolution.Ops
 
@@ -697,7 +725,7 @@ let private repairStage
         let! second, repairSlipDropped, repairMoveCheck, repairSettleCalls, repairDrops, repairHanded =
             match unsettledRepair with
             | Ok(repair, _) ->
-                let undropped, drops = dropOwn fight mechanics repair
+                let undropped, drops = dropOwn fight before actions mechanics repair
 
                 settleAll engine tier mechanics.World pages dealing press actions input creatures undropped ct
                 |> Task.map (fun (settled, dropped, moveCheck, calls, _, handed) ->
@@ -1021,7 +1049,7 @@ let resolveWith
             resolve engine mechanics.World repliers mustReply told prompt ct |> Task.map withExtras
 
         span.Tag("rpggen.turngaps", $"{turnGaps.Missing} {turnGaps.Dropped} {turnGaps.Doubled}")
-        let undropped, firstDrops = dropOwn fight mechanics unsettled
+        let undropped, firstDrops = dropOwn fight before actions mechanics unsettled
 
         let dealing = dealing && round.IsNone
 

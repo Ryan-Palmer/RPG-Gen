@@ -133,9 +133,14 @@ let foeOrders
 
     let held: PlannedAction list =
         [ for foe in holding ->
-              { Actor = foe.Id
-                Intent = $"{name foe.Id} lets them go"
-                Kind = Dodge "lets the party go" } ]
+              if Aims.of' world foe.Id = Some FoeAim.Rob then
+                  { Actor = foe.Id
+                    Intent = $"{name foe.Id} strikes no blow and waits for the gold"
+                    Kind = Dodge "is paid" }
+              else
+                  { Actor = foe.Id
+                    Intent = $"{name foe.Id} lets them go"
+                    Kind = Dodge "lets the party go" } ]
 
     let _, _, picked =
         choosing

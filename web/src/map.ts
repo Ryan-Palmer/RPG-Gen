@@ -360,7 +360,7 @@ export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
   const last = Math.max(1, ...placed.map((place) => place.At.Sheet));
   const slip = el("section", { class: "map-slip", hidden: true });
   const pane = el("div", { class: "map-pane" });
-  const small = matchMedia("(max-width: 800px), (max-aspect-ratio: 1/1)");
+  const small = matchMedia("(max-width: 800px), (max-aspect-ratio: 1/1), (max-height: 500px)");
   // Drawn again while it is open (a page or a picture came): the sheet, the slip, the scroll and the focus are kept.
   const before = document.querySelector<HTMLElement>(".map");
 

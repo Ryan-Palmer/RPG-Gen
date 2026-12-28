@@ -23,7 +23,7 @@ const chooser = (hero: MemberView): HTMLSelectElement =>
     ...pronouns.map(([value, text]) => el("option", { value, text })),
   );
 
-export function nextBookForm(title: string, heroes: MemberView[], begin: (lines: HeroLine[]) => void): HTMLElement {
+export function nextBookForm(title: string, heroes: MemberView[], begin: (lines: HeroLine[]) => void): HTMLFormElement {
   const written = heroes.map((hero) => ({
     hero,
     line: Object.assign(el("textarea", { name: hero.Id, maxlength: longest, rows: 2 }), { value: hero.Concept }),

@@ -1,0 +1,18 @@
+P01 | YES | Joss walks out along the thickest joist, arms spread, while Ketterin holds the rope tied round his waist. | Hundreds of keys on a nosy bridge; I want to know whose doors they open.
+P16 | YES | Marn climbs the ladder to the boat and looks into the barrels. | Somebody expects a flood; the ladder is there and I must see.
+P10 | YES | Joss climbs over the top of the wardrobe and drops down into the attic. | Painted shop signs hidden in an attic smell of an old quarrel.
+P18 | YES | Pell crosses alone under the slope, softly and quickly, while Dorrin watches the snow and stays back. | I want to read those letters, but the heavy one should not go.
+P04 | YES | Corrie sits down in the stocks and opens the book at the marked place. | Funny and harmless; the marked page may say who gets punished so kindly.
+P15 | NO | Ketterin kneels at the nailed well and looks down through the gap where the plank is up. | The worn path tells which well matters. Wrong: ground wells do not fit on a bridge.
+P11 | YES | Iven counts the time between the bursts, and they run past the hole right after one ends. | A hot bath with a view is worth a little timing.
+P06 | YES | Odda follows the water upstream to look for a sluice gate that would stop the wheel. | Bog folk run everything by sluices; stop the water and the door is free.
+P08 | NO | WALK ON | Somebody stole six feet of grazing; clear enough, nothing I want here. Wrong: common grazing does not fit on a bridge.
+P13 | YES | Wilmot climbs the beech trunk up to the platform and looks through the spyglass. | Somebody watches this path, and I want to see what they see.
+P12 | YES | Garrow speaks softly to the heaviest seal on the lowest step and offers it a bit of food from his pack. | Seals are lovely; move the big one and the others may follow.
+P17 | YES | Odda asks one of the people carrying chairs what is coming out of that blue sky. | They know something we do not, and asking is quickest.
+P03 | YES | Marn climbs up over the heap of stone in the tub and crawls through into the stable. | Who paints a sky for pit ponies? The gap over the top looks passable.
+P02 | YES | Dorrin calls out a greeting and looks about for whoever hangs their washing here. | A gallows made into a home; I want to meet the person.
+P07 | YES | Marn ties a rope round her waist, gives Iven the end, and swims through with her face in the gap. | Only a cart's length, daylight beyond, and a baffling stack of hats.
+P09 | YES | Brida looks along the cliff for another way down to the cove. | A garden in a boat is charming, but I don't trust a winch without a handle.
+P14 | YES | Joss calls across the water to ask whether anybody is at home in the hut. | A drifting house is odd; try a shout before getting wet.
+P05 | YES | Odda lights some damp grass and lets the smoke drift gently over the swarm on the gate. | Smoke calms bees, and I want to know why barrels lie on a roof.

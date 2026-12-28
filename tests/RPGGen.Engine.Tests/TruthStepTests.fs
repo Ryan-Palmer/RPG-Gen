@@ -412,7 +412,7 @@ let tests =
                     Fled = None
                     Edges = None }
 
-              let kept fight = (Resolve.dropOwn fight mechanics resolution |> fst).Ops
+              let kept fight = (Resolve.dropOwn fight here [] mechanics resolution |> fst).Ops
               Expect.equal (kept (Some fight)) [ AddLore truth ] "in a fight"
               Expect.isEmpty (kept None) "on any other page it waits for a page that tells it"
           }

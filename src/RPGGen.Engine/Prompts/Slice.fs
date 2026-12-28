@@ -502,6 +502,15 @@ let facts (before: World) (after: World) (events: Event list) =
           | CombatantJoined combatant -> $"{characterName combatant.Id} joins the fight"
           | CombatantLeft(who, LeftHow.Fled) -> $"{characterName who} flees the fight"
           | CombatantLeft(who, LeftHow.Yielded) -> $"{characterName who} yields"
+          | CombatantLeft(who, LeftHow.Paid) -> $"{characterName who} fights no more: the gold is paid"
+          | RansomAsked(by, gold) ->
+              $"{characterName by} asks the party for {Gold.words gold}, and will leave once it is paid"
+          | RansomPaid(robber, _, shares) ->
+              for payer, gold in shares do
+                  $"{characterName payer} pays {characterName robber} {Gold.words gold}"
+          | RansomReturned(robber, shares) ->
+              for owner, gold in shares do
+                  $"{characterName owner} takes back the {Gold.words gold} that was paid to {characterName robber}"
           | ZoneChanged(who, zone) -> $"{characterName who} is now {Zone.words zone}"
           | EdgeWon edge ->
               match edge.Kind with
@@ -521,6 +530,7 @@ let facts (before: World) (after: World) (events: Event list) =
           | FightEnded FightEnd.Fled -> "the party escapes the fight"
           | FightEnded FightEnd.Surrendered -> "the party surrenders"
           | FightEnded FightEnd.PartyFell -> "the whole party has fallen"
+          | FightEnded FightEnd.BoughtOff -> "the fight is over: the robbers have their gold"
           | FightEnded FightEnd.Routed -> "the foes break off and are gone; the fight is over, but they live"
           // Class features in effect (#27). A Dodge's end is not news.
           | FeatureStarted(who, held) ->
@@ -594,6 +604,9 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | TookUp(who, _)
     | GoldChanged(who, _)
     | CombatantLeft(who, _)
+    | RansomAsked(who, _)
+    | RansomPaid(who, _, _)
+    | RansomReturned(who, _)
     | CompanionLeft(who, _, _)
     | JoinRefused(who, _)
     | ZoneChanged(who, _)

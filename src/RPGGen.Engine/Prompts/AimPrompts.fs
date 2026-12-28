@@ -92,17 +92,26 @@ let private saysLast (aim: FoeAim) (how: LeftHow) =
         | FoeAim.Feed -> "wanted the party dead"
 
     match how with
+    | LeftHow.Paid ->
+        "has the party's gold now and fights no more. The words mock the party or are pleased with the gold. They ask for nothing more, and offer and promise nothing"
     | LeftHow.Fled ->
         $"{came}, but is hurt and runs from the fight in this round. The words are called back over the shoulder, and show what they came for or why they run. They offer and promise nothing"
-    | _ ->
+    | LeftHow.Yielded ->
         $"{came}, but is hurt and gives up in this round. The words show what they came for, and that it is not worth dying for. They offer and promise nothing"
 
 /// At the end of the Resolver's request on a page where a foe speaks (its schema has `Reply`). `quits`: how it goes out of
-/// the fight in this round, if it does.
-let lineNote (world: World) (speaker: Character) (aim: FoeAim) (quits: LeftHow option) =
-    let says = quits |> Option.map (saysLast aim) |> Option.defaultWith (fun () -> says (place world) aim)
+/// the fight in this round, if it does. `asks`: the gold that the speaker asks for in it (#531).
+let lineNote (world: World) (speaker: Character) (aim: FoeAim) (quits: LeftHow option) (asks: int option) =
+    let says =
+        match quits, asks with
+        | Some how, _ -> saysLast aim how
+        | None, Some gold ->
+            $"asks the party for {Gold.words gold} and will leave once it is paid. The words ask for that sum, {Gold.words gold}, and for no other"
+        | None, None -> says (place world) aim
 
-    $"\n\nONE ENEMY SPEAKS: {speaker.Name} [{Id.character speaker.Id}], who {says}.\nReply, after the Turns: Says is what {speaker.Name} calls out in this round, in their own voice: one sentence of {mostWords} words at most, only the spoken words. No price, no promise beyond the one above, nothing about what the dice did. What the DM NOTES hold back they never say or hint at. Write nobody's spoken words in the Turns."
+    let price = if asks.IsSome then "No other price" else "No price"
+
+    $"\n\nONE ENEMY SPEAKS: {speaker.Name} [{Id.character speaker.Id}], who {says}.\nReply, after the Turns: Says is what {speaker.Name} calls out in this round, in their own voice: one sentence of {mostWords} words at most, only the spoken words. {price}, no promise beyond the one above, nothing about what the dice did. What the DM NOTES hold back they never say or hint at. Write nobody's spoken words in the Turns."
 
 /// At the end of the storyteller's request on the page where the aims are chosen and no foe says it: `told`'s sentence.
 let shownNote (told: string) =
