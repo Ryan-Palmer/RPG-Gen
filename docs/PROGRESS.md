@@ -16,14 +16,13 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Open now
 
-- **#288** an act's event waits at its place, in every act (#469, live). Act 1 ended in 8 of 21 long stories, 2 of 12 in generated worlds; the causes are spread, and no one change ends it (`act-unended.md`). **Waits for a yes:** a pressed way brings the event with it, a small gain.
-- **#551** every event gets a place, so that the old push can go: counted, and not shown yet that it can (`act-places.md`).
-- **#560** a place made inside a place: part 1 is live; part 2 is one closed question on paper and waits for a yes (`place-in-place.md`).
+- **#288** a book can end: events are told on arrival, and a finished danger holds none back (live, 28 Dec, `act-holds.md`). Act 1 ended in 4 of 6 long stories. **Next:** a told way may be told once more (`act-ways.md`, `claude/act-ways-288`), and the second rehearsal.
+- **#560** a place made inside a place: live for places not entered at once. **Left:** copies that the party enters on the page that makes them (`place-in-place.md`).
 - **#486** another event becomes the turning point when its person dies: live. The dead one's part given to somebody else failed both wordings and is parked (`lost-part.md`).
 - **#365** a map for each act: the sheet and the road are live. **Left:** a land for act 2 to stand on (`map-acts-build.md`).
 - **#328** trade: live. **Next:** Ryan tries the screen. **Left:** the deal's line could say who paid (#471, parked).
-- **#362** smaller Core and Engine: groups 1 to 4 are live. **Left:** `Pipeline.fs` and `Resolve.fs`, after #515, #531 and #560.
-- **#515** a story from a campaign file, **#531** robbers take gold (`robbers.md`), **#459** obstacles written by hand: in progress, see the tickets.
+- **#362** smaller Core and Engine: groups 1 to 4 are live. **Left:** `Pipeline.fs` and `Resolve.fs`, after #515.
+- **#515** a story from a campaign file: waits for Ryan (pages still go against the file in 2 of 3 stories). **#569** the last page of a book: waits for Ryan (two marks missed, `last-page.md`). **#531** part B, a robber who takes a fallen hero's gold: after Ryan has played part A.
 - **#337** the goal the party believes: `claude/belief-337` cannot land as it is (`book-shape.md`).
 
 ## Counted or tried, then parked
