@@ -1,6 +1,6 @@
 # Plans without steps and pace (#561)
 
-27 December. Built on `claude/plan-steps-561`, not run. Marks frozen before any model call.
+27 December. Marks frozen before any model call. **Run the same night: all four marks pass (Results). It waits for both cassettes.**
 
 ## Why
 
@@ -54,6 +54,36 @@ round that records, `run dev --seeds 3` on both builds: failed or refused plot s
 secrets, scenes and agendas are reported.
 
 **GPU:** 87 plans at about 25 s, some 35 minutes at one a time. Then both cassettes are recorded again.
+
+## Results (27 December, frozen marks)
+
+| | T1 | T2 | N | Bar | |
+|---|---|---|---|---|---|
+| P1, first reading | 23 | 24 | 23 | 21 | pass |
+| P1, second reading | 23 | 24 | **21** | 21 | pass, on the bar |
+| P2, tokens | 1,340 | 1,350 | **1,133** | 1,195 | pass: 212 fewer, 16% |
+| P3, written again / failed | 17 / 0 | 14 / 0 | 14 / 0 | 19 / 0 | pass |
+| P4, owner and want, of 87 | 71 | 70 | 67 | 65 | pass |
+
+- **P1 is not proof of no harm.** Both readers say yes to 20 of N's plans, 22 of T1's and 24 of T2's: a little lower, inside
+  what 29 plans can tell. The readers' reasons are the usual ones (an ending that settles nothing, a thread dropped).
+- **Seconds** of the first call: 9.9, 12.5 and 8.1, but the arms did not share the GPU alike. By the tokens it is about 2 s.
+- About half of all plans, in every arm, are refused by code once and written again. So the saving counts one and a half
+  times: about 300 tokens a start.
+
+**The plotter's half, `run dev`** (`20261227-232241-561-head`, `20261227-233445-561-new`): both runs were stopped by hand at
+the hour that was allowed. Compared: the 12 stories that both had finished, not the 24 planned (`plays.fsx`).
+
+| 12 stories, 156 pages each | Today | New |
+|---|---|---|
+| Plot steps missing or with a problem | 0 | 0 |
+| Clues found / secrets earned / scenes answered | 29 / 19 / 18 | 30 / 16 / 14 |
+| Pages that leak a secret / echo the note | 2 / 0 | 1 / 1 |
+| Aims standing, with an owner, at the end | 12, 5 | 12, 3 |
+
+- The echo page is harmless: it repeats a thing that the party could see.
+- **Not shown:** the plotter wrote no aim of its own in either run, as the front fills the need. So the new words for an aim
+  are only tested by the schema and the unit tests. A story whose front's owner dies would be the first to use them.
 
 ## Until it is recorded
 
