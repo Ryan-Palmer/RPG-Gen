@@ -234,6 +234,15 @@ let private paidTests =
               Expect.equal (purse world' miraId + purse world' bramId) 12 "paid"
           }
 
+          test "a robber who could not act as the paid round began strikes nobody in it" {
+              let met = Evolve.fold demanded [ RansomMet ]
+              let combat = met.Combat.Value
+              let filled, _ = CombatOrders.withDefaults met combat [] []
+
+              for robber in gangIds do
+                  Expect.isTrue (filled |> List.exists (fun one -> one.Actor = robber && one.Kind.IsDodge)) "holds"
+          }
+
           test "C9, C4: going after them starts no fight, and they never ask again" {
               let world' = Evolve.fold (after (pay 5UL demanded [])) [ PartyMoved(way, [ miraId; bramId ]) ]
 
@@ -274,6 +283,9 @@ let private blowTests =
           test "throwing the purse is no blow; throwing it with a blow is" {
               let toss = order miraId "tosses her purse at the captain's feet" (Attack(captainId, None))
               Expect.isSome (Ransom.paying demanded [ toss ]) "only the purse"
+
+              let charge = order miraId "throws the purse to the cutthroat in charge" (Attack(captainId, None))
+              Expect.isSome (Ransom.paying demanded [ charge ]) "no blow in the words for him"
               let both = order miraId "tosses the purse and stabs the captain" (Attack(captainId, None))
               Expect.isNone (Ransom.paying demanded [ both ]) "a trick"
           }
@@ -369,11 +381,24 @@ let private resolverTests =
               let sword = demanded.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy miraId) |> _.Id
 
               let ops =
-                  [ TransferItem(sword, Destination "captain")
-                    TransferItem(sword, Destination "bram")
-                    gold bramId 40 ]
+                  [ TransferItem(sword, Destination "captain"); TransferItem(sword, Destination "bram"); AwardXp("a good deed", Low) ]
 
               Expect.equal (kept demanded demanded [] ops) ops.Tail "only the first"
+          }
+
+          test "a return is not paid twice: not shared out, nor in a fight that began on the page" {
+              let won = beatenLater 0
+              let shared = [ gold miraId 7; gold bramId 6; gold captainId -13 ]
+              Expect.isEmpty (kept won won [] shared) "shared out"
+              Expect.isEmpty (kept { won with Combat = None } won [] [ gold miraId 13 ]) "the fight's first page"
+          }
+
+          test "loot of a beaten gang stands, both halves; while one still waits, neither does" {
+              let ops = [ gold miraId 8; gold captainId -8 ]
+              let beaten = Evolve.fold demanded (gangIds |> List.map (fun id -> LifeChanged(id, Dead)))
+              Expect.equal (kept demanded beaten [] ops) ops "the field is won"
+              Expect.isEmpty (kept demanded beaten [] [ gold miraId -13 ]) "nobody pays the dead"
+              Expect.isEmpty (kept demanded demanded [] ops) "one waits"
           }
 
           test "in a fight without a demand nothing is dropped" {
@@ -392,6 +417,9 @@ let private resolverTests =
           test "C12: a line that asks for another sum" {
               for says in [ "Thirteen gold, or bleed."; "Thirteen gold for the two of you!"; "Your money, now." ] do
                   Expect.isFalse (Ransom.asksOther 13 says) says
+
+              Expect.isFalse (Ransom.asksOther 151 "A hundred and fifty-one gold!") "past a hundred"
+              Expect.isTrue (Ransom.asksOther 151 "200 gold!") "in figures"
 
               for says in [ "Fifty gold!"; "Give us 20 gold pieces."; "Ten gold each." ] do
                   Expect.isTrue (Ransom.asksOther 13 says) says

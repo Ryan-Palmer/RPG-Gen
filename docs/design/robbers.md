@@ -82,7 +82,7 @@ Where this section differs from section 3, this one holds.
 1. **The demand** is made at the end of the fight's first round, by the robber who can talk and is worth the most XP. It is an event (`RansomAsked`), so a saved story keeps it. The sum is half of the gold that the heroes here carry, rounded up, and does not change.
 2. **No demand** when the sum is under 5 gold (the party has 8 or less), when no robber who can talk still stands, when the fight ended in that round, when nobody of the party can act, when the robbers have no way out that the players can see, or when one of the robbers was paid before.
 3. **It is said on the page.** The beat opens with code's sentence, the robber's line may ask for that sum and no other, and code adds its sentence under the page if the page does not have the sum.
-4. **It stands** until the robbers are paid, beaten or gone. No page counts down, and nothing gets worse by waiting except the fight. It lapses if the party no longer has the sum.
+4. **It stands** until the robbers are paid, beaten or gone. No page counts down, and nothing gets worse by waiting except the fight. It does not stand while the party has less than the sum.
 5. **Paying** is `/pay`, or words that the closed question reads as paying the whole sum. An unclear answer is no. After any round in which the demand stands and nothing was paid, code's sentence on the page says that it is still open, with the robber's name and the sum, so that a player who meant yes can say it again. While it stands, the latest page also has a button under its text that pays, and `/pay` is in the quill's list. The question is asked only while a demand stands, and before the question whether the words give anybody an act.
    On a clear yes the heroes' own words are still read once for a blow (rule 6). Apart from that, code writes what each hero does, as it does for `/yield`: one hands the gold over, the others keep still.
 6. **No blow in the same round.** An attack, a hold or shove, or a harmful spell or feature by a hero means that nothing is paid. An "attack" whose words are only of throwing or tossing the gold is no blow. Code says so on the page, and the demand still stands.
@@ -90,7 +90,7 @@ Where this section differs from section 3, this one holds.
    If the party itself leaves in that round, the robbers stay behind and let it go.
 8. **The end:** `BoughtOff` when no other foe stands. XP for foes beaten before, none for the robbers who go. Otherwise the fight goes on without them.
 9. **Once.** The event ends the demand, and the robbers who were paid never ask again. They are no longer hostile, so meeting them on the road starts no fight; the players may still strike at them.
-   On every round page while a demand stands, and on the paid page, the Resolver's orders that move a hero's gold or a robber's, or hand a hero's thing to a robber, are dropped: else the party would pay twice.
+   On every round page while a demand stands, and on the paid page, the Resolver's orders that move a hero's gold or a robber's, or hand a hero's thing to a robber, are dropped: else the party would pay twice. The same holds in a fight with a robber who still owes what they were paid. Gold on a fallen robber lies there until the fight is over. Once the robbers who asked are beaten, only gold and things that a hero would hand over are dropped.
 10. **Coming back:** a paid robber who is beaten later and lies or stands here as the fight ends gives the gold back, by code (`RansomReturned`): the same sum as was paid, once, and only if the robber still has that much. Else code gives nothing.
 11. **All else is as today.** Refusing, haggling, lying and striking are played by the rules that are there. A won talk lets the Resolver have the foes stop, as now, and then nothing is owed.
 
@@ -139,6 +139,8 @@ A payment by words that also has a hero strike is a "no" by rule 6, and is not i
 ## 10. Built (28 December), before any run with the model
 
 The code is `Core/Ransom.fs` (the demand, the payment, what comes back), `Engine/Prompts/RansomPrompts.fs` (the question and code's sentences) and `RansomCommand.fs` (the set). Nothing is asked and no request changes unless robbers have asked for gold.
+
+A fresh reader found eight faults before the gate, and all are mended with tests: gold back twice in a fight won on its first page, half of a loot dropped, a healed robber who struck in the paid round, a demand on a page whose talk had ended the fight, "/pay;", a "cutthroat" read as a cut, sums past a hundred in words. The eighth is the rule: a demand sleeps while the party has too little gold.
 
 Marks C1 to C14 pass: `RansomTests`, `RansomTurnTests`, `StoryViewTests`, the browser test in `map.spec.ts`, and both cassettes as they were recorded.
 

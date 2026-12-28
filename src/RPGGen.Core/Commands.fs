@@ -577,7 +577,10 @@ let private parts (line: string) =
     |> List.filter (fun part -> part <> "")
 
 /// Whether a turn's input is the command that pays the robbers (#531).
-let pays (input: string) = isCommand input && fst (verbAndArgument input) = "pay"
+let pays (input: string) =
+    match parts (input.Trim()) with
+    | [ part ] -> isCommand part && fst (verbAndArgument part) = "pay"
+    | _ -> false
 
 /// One order of a fight line: `mira: /dodge` is for Mira, `/dodge` for the default actor.
 let private order (world: World) (defaultActor: CharacterId) (part: string) =

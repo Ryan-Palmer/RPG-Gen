@@ -5,6 +5,7 @@ module RPGGen.Engine.Tests.RansomTurnTests
 open System.Collections.Concurrent
 open System.Net
 open System.Net.Http
+open System.Text.RegularExpressions
 open System.Threading
 open System.Threading.Tasks
 open Expecto
@@ -24,9 +25,15 @@ type private Server(words: string list) =
                 | null -> Task.FromResult ""
                 | content -> content.ReadAsStringAsync ct
 
-            if body.Contains "Do the heroes give the robbers" then
-                asked.Enqueue body
-                let word = words[asked.Count - 1]
+            let isPaying = body.Contains "Do the heroes give the robbers"
+            // What the foes want: the money, under whichever letter it stands.
+            let money = Regex.Match(body, @"([A-Z]): the party.{1,6}s money or goods")
+
+            if isPaying || money.Success then
+                if isPaying then
+                    asked.Enqueue body
+
+                let word = if isPaying then words[asked.Count - 1] else money.Groups[1].Value
 
                 let reply =
                     """{"choices":[{"logprobs":{"content":[{"token":"WORD","top_logprobs":[{"token":"WORD","logprob":-0.01}]}]}}]}"""
@@ -114,7 +121,7 @@ let private act name intent kind : Orders.Order =
 let private strike = act "bram" "Bram strikes Rask" (Orders.OrderKind.Attack(TargetId "rask", None))
 
 /// A turn after these pages: the answers about the gold, the orders read, the Resolver's ops and the storyteller's page.
-let private turnSaying reply pages input words orders ops narration =
+let private turnSeeded seed reply pages input words orders ops narration =
     task {
         let server = new Server(words)
         use http = new HttpClient(server)
@@ -137,9 +144,20 @@ let private turnSaying reply pages input words orders ops narration =
                 Resolver = DrawnInTests.agent "resolver" (Json.serialize resolution)
                 Narrator = DrawnInTests.agent "narrator" narration }
 
-        let! page = Pipeline.turn engine PipelineTests.header pages input ignore CancellationToken.None
+        let! page =
+            Pipeline.turn
+                engine
+                { PipelineTests.header with
+                    Seed = seed }
+                pages
+                input
+                ignore
+                CancellationToken.None
+
         return Expect.wantOk page "played", server.Asked
     }
+
+let private turnSaying reply pages = turnSeeded PipelineTests.header.Seed reply pages
 
 let private turn pages = turnSaying None pages
 
@@ -182,6 +200,7 @@ let tests =
               Expect.equal asked 0 "a command"
               Expect.equal (purses (after page)) [ 2; 10; 15 ] "13 gold"
               Expect.isFalse (page.Narration.Contains "The party has paid") "the page has named the sum"
+              Expect.isTrue (List.forall Commands.pays [ "/pay"; "/PAY"; "/pay;"; " /pay ; " ]) "however it is typed"
           }
 
           testTask "an answer that is not clear pays nothing, and the page keeps the demand open" {
@@ -236,6 +255,59 @@ let tests =
               Expect.isError
                   (Commands.ofInput (Evolve.ofPages demanded) "/pay; bram: /dodge" |> Option.get)
                   "it stands alone"
+          }
+
+          testTask "robbers who are talked down on the page where they ask do not ask on it" {
+              // The fight is on, and nobody has said yet what Rask wants.
+              let unasked =
+                  demanded
+                  |> List.map (fun page ->
+                      { page with
+                          Events =
+                              page.Events |> List.filter (fun event -> not (event.IsRansomAsked || event.IsFoeAimed)) })
+
+              let talk =
+                  act
+                      "mira"
+                      "Mira tells Rask to give up"
+                      (Orders.OrderKind.Contest(SkillCheck Persuasion, TargetId "rask", SkillCheck Insight))
+
+              let reply =
+                  Some
+                      { Who = ReplierId "rask"
+                        Says = "Your gold, now!" }
+
+              let! pages =
+                  [ 1UL .. 12UL ]
+                  |> List.map (fun seed ->
+                      task {
+                          let! (page: Page), _ =
+                              turnSeeded
+                                  seed
+                                  reply
+                                  unasked
+                                  "Mira tells Rask to give up."
+                                  []
+                                  [ talk ]
+                                  [ SetAttitude(raskId, Indifferent) ]
+                                  "Rain."
+
+                          return page
+                      })
+                  |> Task.WhenAll
+
+              let isOver (page: Page) = page.Events |> List.exists _.IsFightEnded
+              let talkedDown, others = pages |> List.ofArray |> List.partition isOver
+              Expect.isNonEmpty talkedDown "some rolls are won"
+              Expect.isNonEmpty others "and some are not"
+
+              for page in talkedDown do
+                  Expect.isFalse (page.Events |> List.exists _.IsRansomAsked) "no demand in the log"
+                  Expect.isFalse (page.Narration.Contains "gold") "nor on the page"
+
+              for page in others do
+                  Expect.isTrue (page.Events |> List.exists _.IsRansomAsked) "asked"
+                  Expect.stringContains page.Narration "Rask asks the party for 13 gold" "and said"
           }
 
           test "the page's own words for each course" {

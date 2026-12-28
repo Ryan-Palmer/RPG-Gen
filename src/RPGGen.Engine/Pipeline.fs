@@ -1117,6 +1117,17 @@ let private writeTurn
 
         let after = Evolve.fold resolved closing
 
+        // Robbers who gave up or fell to the Resolver's own words on the page where they asked: they ask for nothing (#531).
+        let isTakenBack = mechanics.Events |> List.exists _.IsRansomAsked && (Ransom.stands after).IsNone
+
+        let mechanics, after =
+            if isTakenBack then
+                { mechanics with
+                    Events = mechanics.Events |> List.filter (_.IsRansomAsked >> not) },
+                { after with Ransom = None }
+            else
+                mechanics, after
+
         // A party member's death may come after the Resolver wrote (the page's death save, a fall's damage), so code adds
         // it to the beat and the summary (#290): the Narrator, the plate's caption and every later page read them.
         let died = Deaths.between before after
@@ -1147,7 +1158,7 @@ let private writeTurn
             |> Option.map (
                 Result.bind (fun line ->
                     match ransom with
-                    | _ when resolverStep.SumChanged -> Error Replies.SumChanged
+                    | _ when resolverStep.SumChanged || isTakenBack -> Error Replies.SumChanged
                     | Some(RansomPrompts.Asked { Sum = gold })
                     | Some(RansomPrompts.Open({ Sum = gold }, _))
                     | Some(RansomPrompts.Paid(_, gold, _, _)) when Ransom.asksOther gold line.Says ->

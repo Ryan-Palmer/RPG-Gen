@@ -76,7 +76,7 @@ let private ofGold = Regex(@"\b(?:gold|coins?|purses?|money|pouch|payment)\b", R
 
 let private ofHarm =
     Regex(
-        @"\b(?:attack|strik|stab|slash|hit|cut|swing|punch|kick|shoot|charg|lung|smash|kill)\w*",
+        @"\b(?:attack(?:s|ing)?|strik(?:es?|ing)|stab(?:s|bing)?|slash(?:es|ing)?|hit(?:s|ting)?|cut(?:s|ting)?|swing(?:s|ing)?|punch(?:es|ing)?|kick(?:s|ing)?|shoot(?:s|ing)?|charg(?:es|ing)|lung(?:es?|ing)|smash(?:es|ing)?|kill(?:s|ing)?)\b",
         RegexOptions.IgnoreCase
     )
 
@@ -198,16 +198,11 @@ let returned (world: World) =
               RansomReturned(foe.Id, back)
           | _ -> () ]
 
-/// Whether code keeps the gold on this round page: a demand stood as it began or was made on it, or a robber who was paid is
-/// in the fight.
-let private holdsGold (before: World) (events: Event list) =
-    before.Ransom.IsSome
-    || events |> List.exists (fun event -> event.IsRansomAsked || event.IsRansomPaid)
-    || foes before |> List.exists (fun foe -> before.Bribed.ContainsKey foe.Id)
-
-/// The answer's own orders for that gold, dropped: code moves it, and else the party would pay twice. They are gold from a
-/// hero, gold to or from a robber, the same sum to a hero, and a hero's thing in a robber's hands. A lower price that
-/// the dice won (`mayStop`: the foes with a cause to stop) stands when the answer has every robber stop for it.
+/// The answer's own orders for that gold on a round page, dropped: code moves it, and else the party would pay twice, or get
+/// it back twice. While a robber waits for the gold, on the page where it is paid, and while one who was paid is in the fight,
+/// they are all gold of a hero or a robber (both halves of a loot too: it lies there still when the fight is over), and a
+/// hero's thing in a robber's hands. Once the robbers who asked are beaten, only what a hero would hand over. A lower price
+/// that the dice won (`mayStop`: the foes with a cause to stop) stands when the answer has every robber stop for it.
 let dropGold (before: World) (after: World) (events: Event list) (mayStop: Set<CharacterId>) (ops: Op list) =
     let isRobber id =
         before.Bribed.ContainsKey id
@@ -215,24 +210,9 @@ let dropGold (before: World) (after: World) (events: Event list) (mayStop: Set<C
         || after.FoeAims.TryFind id = Some FoeAim.Rob
 
     let isHero id = List.contains id before.Party
-
-    let sums =
-        [ yield! before.Ransom |> Option.map _.Sum |> Option.toList
-          for event in events do
-              match event with
-              | RansomAsked(_, gold) -> gold
-              | RansomPaid(_, _, shares) -> yield! shares |> List.map snd
-              | _ -> ()
-          for foe in foes before do
-              match before.Bribed.TryFind foe.Id with
-              | Some shares ->
-                  shares |> List.sumBy snd
-                  yield! shares |> List.map snd
-              | None -> () ]
+    let gang = gang after
 
     let isSettled =
-        let gang = gang after
-
         not gang.IsEmpty
         && gang
            |> List.forall (fun foe ->
@@ -242,9 +222,16 @@ let dropGold (before: World) (after: World) (events: Event list) (mayStop: Set<C
                       | SetAttitude(who, attitude) -> who = foe.Id && attitude <> Hostile
                       | _ -> false))
 
-    let isCodes op =
+    let isAsked = before.Ransom.IsSome || (events |> List.exists _.IsRansomAsked)
+
+    // The fight may begin on this page: then only the world after it has its foes.
+    let isOwed =
+        foes before @ foes after
+        |> List.exists (fun foe -> before.Bribed.TryFind foe.Id |> Option.exists (List.isEmpty >> not))
+
+    let isHandedOver op =
         match op with
-        | ChangeGold(who, gold) -> isRobber who || (isHero who && (gold < 0 || List.contains gold sums))
+        | ChangeGold(who, gold) -> (isHero who && gold < 0) || (isRobber who && gold > 0)
         | TransferItem(id, Destination target) ->
             isRobber (CharacterId target)
             && (match before.Items.TryFind id with
@@ -252,20 +239,33 @@ let dropGold (before: World) (after: World) (events: Event list) (mayStop: Set<C
                 | _ -> false)
         | _ -> false
 
-    if not (holdsGold before events) || isSettled then
-        ops, []
-    else
-        ops |> List.partition (isCodes >> not)
+    let isCodes op =
+        match op with
+        | ChangeGold(who, _) -> isHero who || isRobber who
+        | _ -> isHandedOver op
 
-/// Whether a robber's line speaks of another sum than the one that code asks for. "No one" and "two of you" are no sums.
+    if isSettled then
+        ops, []
+    elif isOwed || (events |> List.exists _.IsRansomPaid) || (isAsked && not gang.IsEmpty) then
+        ops |> List.partition (isCodes >> not)
+    elif isAsked then
+        ops |> List.partition (isHandedOver >> not)
+    else
+        ops, []
+
+/// Whether a robber's line speaks of another sum than the one that code asks for. "No one" and "two of you" are no sums. A
+/// sum past a hundred is read in figures only: "a hundred and fifty-one" has two numbers for the word reader.
 let asksOther (gold: int) (says: string) =
     let named =
         Regex.Matches(says, $@"\b{Text.number}\b", RegexOptions.IgnoreCase)
-        |> Seq.choose (fun found -> Text.numberOf found.Value)
+        |> Seq.map _.Value
+        |> Seq.filter (fun number -> gold <= 100 || Seq.forall System.Char.IsDigit number)
+        |> Seq.choose Text.numberOf
         |> Seq.filter (fun number -> number > 2)
         |> Set.ofSeq
 
-    Set.union named (Text.sums says) |> Set.exists ((<>) gold)
+    let sums = if gold <= 100 then Text.sums says else Set.empty
+    Set.union named sums |> Set.exists ((<>) gold)
 
 /// Whether a page names the sum.
 let isTold (gold: int) (narration: string) = (Text.sums narration).Contains gold
