@@ -264,5 +264,5 @@ Ruvaro, she, a rope maker." `world-first.md` section 7 has it already, as a note
 
 **Stop rule:** one version, one run. If mark 1, 2 or 4 fails, the page's half of #323 is closed for good.
 
-It changes the Resolver's request, so `compass` and `skirmish` are recorded again. **The plan's cast would gain more** (851 he against 89) from the same thing: people handed to the arc writer with a name and
-pronouns. That worked in #327, whose plans failed for other reasons.
+It changes the Resolver's request, so `compass` and `skirmish` are recorded again. **The plan's cast would gain more** (851 he against 87).
+*Corrected the same evening:* this page said that handing people over "worked in #327". It did not. The 46 of 48 is one mark of a version that failed, and names with pronouns alone were run too, and failed. `plan-people.md` has the figures.

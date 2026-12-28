@@ -10,22 +10,20 @@ module Plot =
     /// Field order is the reasoning order: the truth, then the ways to it.
     type Secret = { Truth: string; Clues: Clue list }
 
-    /// Someone's plan (or a danger): what they want, then the steps in order, the outcome last.
-    type Clock =
+    /// Someone's aim, or a danger. No steps and no pace (#561): nothing moves it on (#339).
+    type Aim =
         { Name: string
           Owner: OwnerId
-          Wants: string
-          Steps: string list
-          Pace: ClockPace }
+          Wants: string }
 
     type Scene =
         { Question: string
           Endings: string list }
 
-    /// A whole plan: what is hidden, what is in motion, then the scene the party is in.
+    /// A whole plan: what is hidden, who wants what, then the scene the party is in.
     type Plan =
         { Secrets: Secret list
-          Clocks: Clock list
+          Aims: Aim list
           Scene: Scene }
 
     /// Only the next scene (the usual refresh, when a scene's question has been answered).
@@ -42,11 +40,6 @@ module Notebook =
 
     /// The most clues a secret keeps.
     let maxClues = 3
-
-    /// The fewest and most steps a clock may have.
-    let minSteps = 2
-
-    let maxSteps = 6
 
     /// The most ways a scene may end.
     let maxEndings = 4
@@ -84,7 +77,10 @@ module Notebook =
 
     let isEmpty (notebook: DmNotebook) = notebook = DmNotebook.Empty
 
-    let running (clock: ProgressClock) = not clock.Stopped && clock.Filled < clock.Steps.Length
+    /// Every step was done, in a story from before #339. An aim with no steps (#561) is never done.
+    let isDone (clock: ProgressClock) = not clock.Steps.IsEmpty && clock.Filled >= clock.Steps.Length
+
+    let running (clock: ProgressClock) = not clock.Stopped && not (isDone clock)
 
     let earned (secret: Secret) = secret.EarnedOn.IsSome
 
@@ -460,17 +456,14 @@ module Notebook =
         Some(CharacterId owner)
         |> Option.filter (fun id -> owner <> nobody && isNonPlayer world id && alive world id)
 
-    let private clockOf (world: World) (draft: Plot.Clock) : (ProgressClock * string) option =
-        let steps = tidyAll draft.Steps |> List.truncate maxSteps
-
+    let private clockOf (world: World) (draft: Plot.Aim) : (ProgressClock * string) option =
         match tidy draft.Name with
         | "" -> None
-        | _ when steps.Length < minSteps -> None
         | name ->
             Some(
                 { Name = name
                   Owner = ownerOf world draft.Owner
-                  Steps = steps
+                  Steps = []
                   Filled = 0
                   Stopped = false },
                 tidy draft.Wants
@@ -541,7 +534,7 @@ module Notebook =
         let clocks =
             if wanted.Clock then
                 let room = maxRunningClocks - (notebook.Clocks |> List.filter running |> List.length)
-                plan.Clocks |> List.choose (clockOf world) |> List.truncate (max 0 room)
+                plan.Aims |> List.choose (clockOf world) |> List.truncate (max 0 room)
             else
                 []
 

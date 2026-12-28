@@ -385,7 +385,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                                                     next
                                                     |> Result.map (fun (next: Plot.NextScene) ->
                                                         ({ Secrets = []
-                                                           Clocks = []
+                                                           Aims = []
                                                            Scene = next.Scene }
                                                         : Plot.Plan))
                                             }

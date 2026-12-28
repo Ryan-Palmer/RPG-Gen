@@ -164,15 +164,21 @@ let takenUp (world: World) (order: PlannedAction) =
     regain world (fun id left -> isWhereOwnerStands world id left && isStruckWith world order id left)
 
 /// The Resolver's ops without those on a weapon that lies on the ground: the other ops, those that only say again that it lies
-/// there, and those that give it to a foe or break it, each with its reason. A hero may take it.
+/// there or that make it there a second time, and those that give it to a foe or break it, each with its reason. A hero may take it.
 let dropMoved (world: World) (ops: Op list) : Op list * Op list * Rejection list =
     let isMember id = List.contains (CharacterId id) world.Party
+
+    let isLyingKind key = world.Lying |> Map.exists (fun id left -> left.IsThrown && world.Items[id].Kind = Weapon key)
 
     let aboutLying, others =
         ops
         |> List.partition (function
             | TransferItem(id, Destination target) -> world.Lying.ContainsKey id && not (isMember target)
             | DestroyItem(id, _) -> world.Lying.ContainsKey id
+            | CreateItem { SrdKey = Some key
+                           Destination = Destination target } ->
+                // Not with somebody whom the same answer makes.
+                isLyingKind key && (target = "here" || world.Locations.ContainsKey(LocationId target))
             | _ -> false)
 
     let again, wrong =
@@ -180,7 +186,7 @@ let dropMoved (world: World) (ops: Op list) : Op list * Op list * Rejection list
         |> List.partition (function
             | TransferItem(_, Destination target) ->
                 not (world.Characters.ContainsKey(CharacterId target) || world.Items.ContainsKey(ItemId target))
-            | _ -> false)
+            | op -> op.IsCreateItem)
 
     others,
     again,

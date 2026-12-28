@@ -36,12 +36,10 @@ let private plotter: PlotStep.Plotter =
             Task.FromResult(
                 Ok(
                     { Secrets = []
-                      Clocks =
+                      Aims =
                         [ { Name = "A plan"
                             Owner = OwnerId Notebook.nobody
-                            Wants = ""
-                            Steps = [ "one"; "two"; "three" ]
-                            Pace = ClockPace.Fast } ]
+                            Wants = "" } ]
                       Scene = { Question = "What now?"; Endings = [] } }
                     : Plot.Plan
                 )
