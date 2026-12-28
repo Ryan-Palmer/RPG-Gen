@@ -2,7 +2,6 @@
 /// page repeats earlier prose, and which turn pages are stuck. Nothing in play reads them (#339), but for the phrases.
 module RPGGen.Core.Pacing
 
-open System.Text.RegularExpressions
 
 /// Words that make no phrase on their own.
 let stopWords =
@@ -181,7 +180,6 @@ let substantive (event: Event) =
     | TemporaryHpGained _ -> false
 
 /// The share of a page's distinct phrases already used on any earlier page (the per-page RepetitionAcross).
-/// The share of a page's distinct phrases already used on any earlier page (the per-page RepetitionAcross).
 let repeatedShare (narrations: string list) (index: int) =
     let distinct = narrations[index] |> phrases |> Set.ofArray
 
@@ -205,40 +203,14 @@ let stuckRuns (stuck: bool option list) =
 
     (if current > 0 then current :: finished else finished) |> List.rev
 
-/// A party member failed a check or lost a contest among `rolls`. A missed attack is not counted: the fight goes on.
-let private failed (party: CharacterId list) (rolls: RollResult list) =
-    rolls
+/// A party member failed a check or lost a contest on the page. A missed attack is not counted: the fight goes on.
+let failedRoll (party: CharacterId list) (page: Page) =
+    page.Rolls
     |> List.exists (fun roll ->
         match roll with
         | Checked(actor, _, _, _, false)
         | Contested(actor, _, _, _, false) -> List.contains actor party
         | _ -> false)
-
-/// A party member failed a check or lost a contest on the page (`failed`).
-let failedRoll (party: CharacterId list) (page: Page) = failed party page.Rolls
-
-/// One turn page's three tests.
-type TurnFlags =
-    { SamePlace: bool // the party is where it was before the page
-      NoNews: bool // no substantive event
-      Repeated: bool } // its repeated share is at least stallRepeat
-
-    /// All three.
-    member flags.Stuck = flags.SamePlace && flags.NoNews && flags.Repeated
-
-/// The tests for each page after the opening, in order; `worlds[index]` is the state after page `index`. None for a
-/// round page (never scored; it ends a run).
-let turnFlags (pages: Page list) (worlds: World list) : TurnFlags option list =
-    let narrations = pages |> List.map _.Narration
-
-    [ for index in 1 .. pages.Length - 1 ->
-          if pages[index].Round.IsSome then
-              None
-          else
-              Some
-                  { SamePlace = worlds[index - 1].PartyLocation = worlds[index].PartyLocation
-                    NoNews = not (pages[index].Events |> List.exists substantive)
-                    Repeated = repeatedShare narrations index >= stallRepeat } ]
 
 /// The state after each page, the opening first.
 let worldsOf (pages: Page list) =

@@ -311,4 +311,52 @@ person saying the way, the note's new sentence.
 Replayed over 10 saved stories that reached act 2, with a won look on every page and no model: no invariant fault. Walking
 each later act tells one way for each place. None of those stories has more than one region map: in a book that has,
 a way to a place already made in another region would draw a road straight to it (act 1 too).
-A way also counts as told when the page only names its place (#550).
+
+## A place that is only named (#550, 27 December)
+
+Code dropped its own sentence when the page, or the reply of the person asked, named the place for any reason, and the
+way still counted as told. **Counted first** (`spikes/told-549/ways.fsx`, no model): 81 different pages tell a way, and
+**on none of them** is the place named and the way left out (my reading). So this is a guard, not a cure for something
+seen; closing the ticket without it is the other choice.
+
+**The rule** (`WayClue.tells`): the page tells the way when a sentence that names the place has a sign (tracks, sounds,
+lights ...) and a word of direction. Otherwise code's sentence follows. The same for a reply.
+
+| | Built: the sign in the same sentence | Also in the sentence before |
+|---|---|---|
+| Pages that told the way and get code's sentence as well | 5 of 81 | 3 of 81 |
+| Pages with no way of code's that name a waiting event's place and would pass | 82 of 745 (11%) | 139 (19%) |
+
+Before, all 745 would have passed. The narrower one is built: a wrong "told" costs the event, a wrong "not told" a second
+pointer. The 5 say it in other words ("splashing", "a hollow thud"). The words were chosen on these same pages.
+**Known:** about 5 saved pages have a person say the way, all in code's own words. A reply in other words now gets code's
+sentence too, which is the double telling that S3 mended. The person who "jerked a thumb back toward" a place now names it
+in what they say. No story has played any of this.
+
+## A near match counted as the event (#549, 27 December): counted, no rule built
+
+182 times in the saved stories the question "does the page show the event?" was asked of a finished page; 18 were a yes.
+Two blind readers (`spikes/told-549/reader.md`, `read.tsv`) read those 18 and 14 of the others, mixed. They agree on all
+32, but are one model, so that is weak.
+
+- **The ticket's own page (Vane by the empty crate) both read as shown,** against the readers of the 12 stories.
+- **4 of the 18 yeses are not the event:** an adrift gondola (a sunken crate), Rats who fish something out (a giggle), a
+  cart that slides back (it only shudders), shingle that dances (a thrumming). With the ticket's page, 5 of 18. The last
+  two pages have a beginning of it. None of the 14 noes was shown.
+
+**No rule holds on both sets** (`names.mjs`, `words.fsx`; the labelled pages are those of `event-one-thing.md`):
+
+| Rule | Wrong yeses stopped | Right yeses lost |
+|---|---|---|
+| The limit at 0.98, not 0.9 | play 2 of 4, labelled **0 of 3** | play 1 of 14, labelled 3 of 83 |
+| The names in the event must be on the page | play 3 of 4, labelled 2 of 3 | play 3 of 14, labelled 22 of 83 |
+| A share of the event's words, 0.4 or more | play 1 of 4 | play 0 of 14 |
+
+In play the only three yeses under 0.98 are the two pages with nothing of the event and the ticket's page; every other is
+0.99 or more. So the limit is a candidate, since a wrong yes costs the event and a lost right yes only tells it again.
+It is not built because it was read off these 18 pages and stops none on the labelled ones. The other two choices: a new
+wording ("or its start" lets the beginnings in; needs the GPU and unseen pages), or accept the rate.
+
+## Not landed
+
+The rule for #550 described here is not in v2: the fault was on none of 81 saved pages, and the rule would tell the way twice on 5 of them (coordinator, 27 December). The code is on `claude/event-told-549`.

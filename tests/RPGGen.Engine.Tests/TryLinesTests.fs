@@ -574,4 +574,119 @@ let tests =
                   "no foe before this round, and none after it"
 
               Expect.isEmpty (TryLines.losses after after fight []) "told once"
+          }
+
+          test "a blow that was refused beside a try is not told as struck (#517)" {
+              let blow = act "Mira swings her mace at the wolf" (Attack(wolf, None))
+
+              let beside intent isWon extra =
+                  let alone = turn intent Acrobatics isWon
+
+                  { alone with
+                      Orders = alone.Orders @ [ extra ]
+                      Rolls = alone.Rolls @ [ Refused(mira, CombatOrders.OneAction) ] }
+
+              let line turn = Prompts.tryLine world turn (made turn) "Wolf is hampered"
+
+              let won = beside "Mira attempts to stand up and strike the wolf with her mace." true blow
+
+              Expect.equal
+                  (line won)
+                  "Mira manages to stand up. Wolf is hampered. Mira strikes no blow at Wolf: there is no time for both."
+                  "the won half, and the blow refused"
+
+              let lost = line (beside "Mira tries to regain her balance and strike the nearest wolf" false blow)
+              Expect.isFalse (lost.Contains "and strike") "nor in a lost try"
+              Expect.stringEnds lost "Mira strikes no blow at Wolf: there is no time for both." "told all the same"
+
+              let watch = beside "Mira keeps her eye on the crate and the wolf" true blow
+              Expect.stringContains (line watch) "on the crate and the wolf" "words with no blow in them stay"
+
+              // With code's own line, both writers read it; without one, the Narrator still hears of the refusal.
+              let struck =
+                  { won with
+                      Orders =
+                          [ blow
+                            act "shoves Bram out of the way" (Contest(SkillCheck Athletics, wolf, SkillCheck Athletics)) ]
+                      Rolls =
+                          [ Attacked(mira, wolf, "mace", d20 15, 12, true, false, 3)
+                            Refused(mira, CombatOrders.OneAction) ] }
+
+              Expect.contains
+                  (Prompts.roundDice world (roundOf [ struck ]))
+                  "Mira has no time left for this, and does not do it: Mira shoves Bram out of the way"
+                  "a shove refused beside a blow"
+          }
+
+          test "what a refused extra leaves out: harmless acts, the same act twice, and leaving (#517)" {
+              let blow = act "Mira strikes the wolf" (Attack(wolf, None))
+              let refusal = Refused(mira, CombatOrders.OneAction)
+
+              let undoneOf orders rolls =
+                  TryLines.undone
+                      { turn "Mira stands up" Acrobatics true with
+                          Orders = orders
+                          Rolls = rolls @ [ refusal ] }
+
+              let stands = act "Mira stands up" (check Acrobatics)
+              let hit = Attacked(mira, wolf, "mace", d20 15, 12, true, false, 3)
+              Expect.equal (undoneOf [ stands; blow ] []) [ blow ] "a blow"
+              Expect.isEmpty (undoneOf [ stands; act "Mira looks round" (check Perception) ] []) "a glance"
+              Expect.isEmpty (undoneOf [ stands; act "Mira draws her dagger" (NoRoll "easy") ] []) "a blade drawn"
+              Expect.isEmpty (undoneOf [ blow; blow ] [ hit ]) "written twice"
+
+              Expect.isEmpty
+                  (undoneOf
+                      [ blow
+                        { blow with
+                            Intent = "Mira cuts at the wolf" } ]
+                      [ hit ])
+                  "the foe was struck"
+
+              Expect.isEmpty (undoneOf [ stands; blow; act "leaves" (Flee(LocationId "cave")) ] []) "the party leaves"
+              Expect.isEmpty (undoneOf [ stands; blow ] [ Skipped(mira, "unconscious") ]) "she fell before her turn"
+
+              // As the others leave, the shove is played before the words written first.
+              let shove = act "Mira shoves the wolf" (Contest(SkillCheck Athletics, wolf, SkillCheck Athletics))
+              let shoved = Contested(mira, d20 15, wolf, d20 3, true)
+              Expect.isEmpty (undoneOf [ act "Mira shouts" (NoRoll "easy"); shove ] [ shoved ]) "it has its dice"
+          }
+
+          test "in a round as play runs it, the blow refused beside a check is in code's line (#517)" {
+              let fighting =
+                  Evolve.fold
+                      world
+                      [ FightBegan
+                            { Round = 2
+                              Order =
+                                [ { Id = mira
+                                    Side = PartySide
+                                    Initiative = 15
+                                    Zone = None }
+                                  { Id = wolf
+                                    Side = FoeSide
+                                    Initiative = 10
+                                    Zone = Some Near } ]
+                              Timers = []
+                              StartedOnPage = 3
+                              Fled = None
+                              Edges = None } ]
+
+              let orders =
+                  [ act "Mira attempts to spot an opening and strike the wolf with her mace" (check Perception)
+                    act "Mira swings her mace at the wolf" (Attack(wolf, None)) ]
+
+              let play =
+                  Combat.playRoundWith None 11UL 5 fighting [] [] orders
+                  |> Option.defaultWith (fun () -> failtest "a round is played")
+
+              let round = RoundTurns.ofRound fighting play.Outcome.World play.Orders play.Outcome
+              let engine = Shared.create (new HttpClient(new Always("NOTHING"))) Llm.defaults
+
+              let told, _ =
+                  (SideQuestions.tellTries engine RulingAnswers.none round play.Outcome CancellationToken.None).Result
+
+              let _, line, _ = told |> List.find (fun (who, _, _) -> who = mira)
+              Expect.stringEnds line "Mira strikes no blow at Wolf: there is no time for both." "the refusal"
+              Expect.isFalse (line.Contains "strike the wolf") "her try has no blow in it"
           } ]

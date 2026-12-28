@@ -1,5 +1,7 @@
 # Refused acts, false claims and failed looks (#382, #392)
 
+**27 December:** counted again on newer pages, with a small proposal in code: `false-claims.md`.
+
 23 December 2026. **Built: the failed look alone (section 8). The rest of this design failed its marks (section 7) and is not in the code.** Scripts: `spikes/refused-acts/`. Marks are in section 4, set before any run.
 
 ## 1. What the saved stories show

@@ -1,7 +1,6 @@
 /// How a book can begin (#514): a short scene in one place, with a way out that leads into a region.
 module RPGGen.Core.Tables.Openings
 
-open RPGGen.Core
 open RPGGen.Core.Tables.Rows
 
 let openings: OpeningRow list =

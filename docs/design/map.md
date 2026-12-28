@@ -41,7 +41,7 @@ Most of it is there: `Location` with its `Exits`, `PartyLocation`, `Evolve.visit
   A road that would cross something, and a way between two sheets, is not drawn, so **a slip must list every way from its place.** The end of a way is a link to that place, on whichever sheet it is.
 - **Today's stories have one sheet:** the most places in a saved story is 11. A new sheet starts only when one is full. An act does not start one: the acts belong to the DM's arc, and places do not say which act they are in.
 - **Regions** (agreed with #348's session): when an act moves elsewhere, its region gets its own sheet, and one long road joins the two. The party may go back over it while the story has not shut it in plain sight.
-  Before they first set out over it, the page says plainly what they leave. A sheet that is only full is not a region: the party walks between such sheets freely, with no warning.
+  Its slip says how many days it takes, and nothing else comes before they set out (Ryan, 27 December). A sheet that is only full is not a region: the party walks between such sheets freely, with no warning.
 - The belief is #288's own record (`Goal`, `Place`). The map reads it and never the truth.
 - What is uncovered is **not stored**. It follows from the log, as `visited` does now.
 
@@ -92,7 +92,7 @@ The rule is one function, `Travel.maySetOut`.
 - The book turns to the new page. The clouds have parted the next time the map is opened. In the mock-up they part before your eyes; I would keep that by playing it
   when the map opens for the first time after a move.
 - The pages on a slip are links to those pages (#175, idea 3).
-- **How far it is (#469):** a line such as "A few hours on foot from here", in Core's words (`Road.onFoot`, `Road.farOff`). Only when the way there is a journey over places they have been to, and a page has named the place.
+- **How far it is (#469, #365):** one line, in Core's words (`Road.onFoot`, `Road.farOff`), only when the way there is a journey. With a button: "Four days on foot. Anything may happen." Ryan, 27 December: a warning that "it is a travel time which might invoke an event". The words stand by the ways alone, and are the same when no stop can come (a day after the last one, or a short road that has had its stop), so they tell nothing. From a spot on the road where they were stopped, the rest of that road brings no other stop, so the slip says only how far. Without a button, and a page has named the place: "Four days on foot from here".
 
 ## 6. The first slice, as built
 

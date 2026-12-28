@@ -316,8 +316,7 @@ let private plainWordSpells = set [ "light"; "fear"; "darkness"; "silence"; "sle
 let private placeWords = set [ "across"; "into"; "over"; "around"; "through"; "throughout"; "along" ]
 
 /// Things that cast light without a spell.
-let private lightSources =
-    Regex(@"\b(?:lanterns?|torch(?:es)?|lamps?|candles?)\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+let private lightSources = Cues.wholeWords [ "lanterns?"; "torch(?:es)?"; "lamps?"; "candles?" ]
 
 /// A plain-word spell name used as a figure of speech (#144): followed by a preposition of place, or Light in a
 /// sentence that names a light source.
@@ -331,10 +330,19 @@ let private figureOfSpeech (spell: Spells.SpellData) (sentence: string) (after: 
     plainWordSpells.Contains name
     && (nextWord |> Option.exists placeWords.Contains || (name = "light" && lightSources.IsMatch sentence))
 
+/// The player's own sentences: quoted lines are left out.
+let sentences (text: string) = (Cues.outsideQuotes text).Split([| '.'; '!'; '?'; ';' |]) |> List.ofArray
+
+/// The only party member with an action, if there is just one.
+let soleActor (world: World) (actors: CharacterId list) =
+    match actors |> List.filter (fun actor -> List.contains actor world.Party) |> List.distinct with
+    | [ actor ] -> world.Characters.TryFind actor
+    | _ -> None
+
 /// Each cast of an SRD spell by its full name in the text, outside quotes: the words before it in its sentence, and the
 /// spell. Not a plain-word spell used as a figure of speech ("casts fear into the wolf", #144).
 let private castsIn (text: string) =
-    [ for sentence in (Cues.outsideQuotes text).Split([| '.'; '!'; '?'; ';' |]) do
+    [ for sentence in sentences text do
           for cue in castCue.Matches sentence do
               let after = sentence.Substring(cue.Index + cue.Length)
 
@@ -362,15 +370,7 @@ let private castsNamed (world: World) (input: string) (actions: PlannedAction li
 
     let personWords = party |> List.collect nameWords |> Set.ofList
 
-    let soleActor =
-        match
-            actions
-            |> List.map _.Actor
-            |> List.filter (fun actor -> List.contains actor world.Party)
-            |> List.distinct
-        with
-        | [ actor ] -> world.Characters.TryFind actor
-        | _ -> None
+    let soleActor = soleActor world (actions |> List.map _.Actor)
 
     let casts (spell: Spells.SpellData) (character: Character) =
         actions

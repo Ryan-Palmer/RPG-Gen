@@ -1294,6 +1294,10 @@ module World =
         else
             world.Locations.TryFind place |> Option.map _.Name |> Option.defaultValue (Id.location place)
 
+    /// A character's name, or the id where the world holds none.
+    let characterName (world: World) (id: CharacterId) =
+        world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
+
     let itemsHeldBy id (world: World) =
         world.Items |> Map.values |> Seq.filter (fun item -> item.Holder = HeldBy id) |> Seq.toList
 

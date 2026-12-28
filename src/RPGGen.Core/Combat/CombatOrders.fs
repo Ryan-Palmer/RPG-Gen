@@ -3,11 +3,23 @@ module RPGGen.Core.CombatOrders
 
 open RPGGen.Core.Initiative
 
+/// Why an order past a combatant's one action is refused (`Round.refuseExtras`).
+[<Literal>]
+let OneAction = "one action per round"
+
 let standing (world: World) (id: CharacterId) =
     world.Characters.TryFind id
     |> Option.exists (fun character -> character.Life = Alive && character.Location = world.PartyLocation)
 
 let combatantOf (combat: Combat) (id: CharacterId) = combat.Order |> List.tryFind (fun combatant -> combatant.Id = id)
+
+let isOn (combat: Combat) (side: Side) (id: CharacterId) =
+    combatantOf combat id |> Option.exists (fun combatant -> combatant.Side = side)
+
+let inOrder (combat: Combat) (id: CharacterId) = (combatantOf combat id).IsSome
+
+/// Everyone in the order on one side, standing or not.
+let allOn (combat: Combat) (side: Side) = combat.Order |> List.filter (fun combatant -> combatant.Side = side)
 
 let private otherSide side =
     match side with
@@ -55,11 +67,10 @@ let fighters (world: World) (combat: Combat) =
 /// initiative order (§6; the downed are left out while anyone stands, as D2 proposes).
 let foeTargetAmong (counts: CharacterId -> bool) (world: World) (combat: Combat) =
     standingOn world combat PartySide
-    |> List.filter (fun combatant -> counts combatant.Id)
-    |> List.mapi (fun position combatant -> (world.Characters[combatant.Id].Hp.Current, position), combatant.Id)
-    |> List.sortBy fst
+    |> List.map _.Id
+    |> List.filter counts
+    |> List.sortBy (fun id -> world.Characters[id].Hp.Current)
     |> List.tryHead
-    |> Option.map snd
 
 /// `foeTargetAmong` every standing member.
 let foeTarget (world: World) (combat: Combat) = foeTargetAmong (fun _ -> true) world combat
@@ -70,13 +81,14 @@ let fleesTo (order: PlannedAction) =
     | Flee toward -> Some toward
     | _ -> None
 
-/// A party member's new target when theirs fell earlier in the round: a standing foe, Close ones first, then in
-/// initiative order.
-let partyRetarget (world: World) (combat: Combat) =
+/// The standing foes, Close ones first, then in initiative order.
+let nearestFoes (world: World) (combat: Combat) =
     standingOn world combat FoeSide
     |> List.sortBy (fun combatant -> if combatant.Zone = Some Close then 0 else 1)
-    |> List.tryHead
-    |> Option.map _.Id
+    |> List.map _.Id
+
+/// A party member's new target when theirs fell earlier in the round.
+let partyRetarget (world: World) (combat: Combat) = nearestFoes world combat |> List.tryHead
 
 // ---------- who the player's words leave out (#297, docs/design/unclear-action.md) ----------
 
@@ -104,6 +116,22 @@ let question (world: World) (who: CharacterId list) =
 
 // ---------- default orders (§5, §6) ----------
 
+let attackedLast (lastRound: PlannedAction list) attacker target =
+    lastRound |> List.exists (fun action -> action.Actor = attacker && blowAt action.Kind = Some target)
+
+/// How many foes these orders send at each target.
+let sentAt (combat: Combat) (orders: PlannedAction list) =
+    orders
+    |> List.choose (fun order ->
+        match order.Kind with
+        | Attack(target, _) when isOn combat FoeSide order.Actor -> Some target
+        | _ -> None)
+    |> List.countBy id
+    |> Map.ofList
+
+/// One more foe goes for this target.
+let sentToo target (sent: Map<CharacterId, int>) = sent.Add(target, (sent.TryFind target |> Option.defaultValue 0) + 1)
+
 /// The party member a foe with no order attacks (#118): attacks are spread, so the standing member fewest foes
 /// already go for this round (`assigned`); ties go to whoever attacked this foe last round (the nearest threat),
 /// then to the foe's own last target, then to the lowest current HP, then to the earlier in the initiative order.
@@ -114,22 +142,14 @@ let spreadTarget
     (assigned: Map<CharacterId, int>)
     (foe: CharacterId)
     =
-    let attacked attacker target =
-        lastRound |> List.exists (fun action -> action.Actor = attacker && blowAt action.Kind = Some target)
-
     standingOn world combat PartySide
-    |> List.mapi (fun position combatant ->
-        let id = combatant.Id
-
-        (assigned.TryFind id |> Option.defaultValue 0,
-         (if attacked id foe then 0 else 1),
-         (if attacked foe id then 0 else 1),
-         world.Characters[id].Hp.Current,
-         position),
-        id)
-    |> List.sortBy fst
+    |> List.map _.Id
+    |> List.sortBy (fun id ->
+        assigned.TryFind id |> Option.defaultValue 0,
+        (if attackedLast lastRound id foe then 0 else 1),
+        (if attackedLast lastRound foe id then 0 else 1),
+        world.Characters[id].Hp.Current)
     |> List.tryHead
-    |> Option.map snd
 
 /// Whom a free attack spell was cast at (#423): a cantrip that harms and has one target. Not one with an area, which
 /// could catch a friend, nor one the caster does not know (its cast was refused, and would be again).
@@ -189,7 +209,7 @@ let defaultsToward
         |> List.map _.Actor
         |> Set.ofList
 
-    let name id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
+    let name = World.characterName world
 
     let needing =
         combat.Order
@@ -206,32 +226,19 @@ let defaultsToward
             $" with the {world.Items[weapon].Name}", action.Kind
         | _ -> "", action.Kind
 
-    let isFoe id = combatantOf combat id |> Option.exists (fun combatant -> combatant.Side = FoeSide)
-
-    let given =
-        orders
-        |> List.choose (fun order ->
-            match order.Kind with
-            | Attack(target, _) when isFoe order.Actor -> Some target
-            | _ -> None)
-        |> List.countBy id
-        |> Map.ofList
-
     let _, foeTargets =
         needing
         |> List.filter (fun combatant -> combatant.Side = FoeSide)
         |> List.fold
             (fun (assigned: Map<CharacterId, int>, picks: Map<CharacterId, CharacterId>) foe ->
                 match spreadTarget world combat lastRound assigned foe.Id with
-                | Some target ->
-                    assigned.Add(target, (assigned.TryFind target |> Option.defaultValue 0) + 1),
-                    picks.Add(foe.Id, target)
+                | Some target -> sentToo target assigned, picks.Add(foe.Id, target)
                 | None -> assigned, picks)
-            (given, Map.empty)
+            (sentAt combat orders, Map.empty)
 
     let yielding =
         orders
-        |> List.tryFind (fun order -> not (isFoe order.Actor) && order.Kind.IsYield)
+        |> List.tryFind (fun order -> not (isOn combat FoeSide order.Actor) && order.Kind.IsYield)
         |> Option.map _.Kind
 
     let defaults =

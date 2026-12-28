@@ -22,7 +22,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 - **#561** (27 Dec), not run and not in v2: plans with no steps and no pace, as no clock moves. About 240 of 1,385 tokens less a plan. On `claude/plan-steps-561`; it waits for the next round that records (87 plans, about 35 minutes, then both cassettes). `docs/design/plan-steps.md`.
 - **#319** (25 Dec, live f6ef29d0): an animal can join the party with its own stat block; mark 6 failed, accepted by Ryan. `docs/design/animals.md`.
-- **#339** (25 Dec): the clocks are gone: no front moves by a count of pages, and no stall nudge comes. Nine stories an arm: pages that answer the player 85% against 79 to 80%, stuck pages 5% against 7%; the first run missed by one page and stands. The fields only they read are out too (27 Dec). **Left:** the pushes, for an act's event with no place (#551). `docs/design/clocks-339.md`.
+- **#339** (25 Dec): the clocks are gone: no front moves by a count of pages, and no stall nudge comes. Nine stories an arm: pages that answer the player 85% against 79 to 80%, stuck pages 5% against 7%; the first run missed by one page and stands. **Left:** the pushes, until a turn can start at its place. `docs/design/clocks-339.md`.
 - **#484** (25 Dec): the places that the three sample worlds tell of are there from page 1, and "the customs house" is the Customs House. The first run failed mark M4 and stands; with a mark that counts the state against the page, on new lines, all pass (named place wrong 6 to 0 of 15). **Left:** #502, the page swaps one place for another. `docs/design/missing-place.md`.
 - **#476** (25 Dec), parked: a hero who is only a spell's target may still get a refused order. The closed question dropped 2 of 37 true acts (1 allowed); 60 unseen lines are left. `docs/design/stray-orders.md`.
 - **#393** (25 Dec): both writers read the whole last page, except on a round page, and contradict it less: 18.5 of 102 pages against 46 (6.5 against 45 in the first gate). All marks pass, in play too. #381 and #388 failed: the stock words are Gemma's own. First words come no later. `docs/design/same-pages.md`.
@@ -78,6 +78,12 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #435 moved, but still on the way | `on-the-way.md` § 7, `on-the-way-cause.md`, `page-place.md` § 8 | three questions failed; as #384 |
 | #506 people on the road hold one thing back | `travellers-tell.md` | they fit 13 of 24 slow pages (20 needed); places that come with their kind and people (#327, #514) |
 | #498 a thing told is missing on arrival | `told-places.md` § 4 | the question found 24 of 24, but named a line on 3 of 24 plain pages (2 allowed); a different question and new pages |
+| #552 the page walks the party on, the log does not | `walk-stays.md` § 11: a place field named a wrong place on 18 of 180 pages | A new design; #435 is the same fault |
+| #495, #527 a torch burns again; somebody who left is there | `state-forgets.md`: 1 case since 24 Dec; 4 people in 24 stories | Seen in Ryan’s own play |
+| #513, #487 a hero spoken to acts; quiet words played as the deed | `talk-acts.md`: 17 of 11,291 pages, nearly all scripted lines | One question with fixed marks, not run |
+| #453 a journey by typed words | `typed-journeys.md`: an offer under the page would be useful on 1 page in 350 | Ryan types a journey and the page does not go |
+| #528 a bad wound never mentioned again | `bad-wounds.md`: told on 10 of 181 later pages; two tries failed | Ryan misses it in play |
+| #288 point to the event again; going-away words | `act-end.md`, `event-waits.md`: both failed | 80 blind lines are unread, for another design |
 
 ## Next step
 

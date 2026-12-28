@@ -26,7 +26,8 @@ type Answer =
 
 type Source = { Code: string; Group: string; Run: string; Scenario: string; Seed: int; Pages: int }
 
-/// One of the three faults that decide. The noise is of 25 December: the spread between two stories of one world and build, 6 degrees of freedom.
+/// One of the three faults that decide. The noise is the larger of two readings: the spread between two stories of one world and build,
+/// on 25 December (6 degrees of freedom: 0.48, 0.38, 5.31) and in reading 2 (18: 0.60, 0.96, 6.73).
 /// Fault 1 has 0.75 and not the 0.48 of that spread: its two readers differ so much (1.06) that their mean alone carries 1.06 / sqrt 2.
 type Main = { Name: string; Unit: string; Noise: float; Of: Answer -> float }
 
@@ -38,8 +39,8 @@ let standoffPages (answer: Answer) =
 
 let mains =
     [ { Name = "1 a try gives nothing"; Unit = "mark 0-4"; Noise = 0.75; Of = spoil "dead-end" }
-      { Name = "2 the story stops"; Unit = "mark 0-4"; Noise = 0.38; Of = spoil "goes-nowhere" }
-      { Name = "3 a danger that never comes"; Unit = "pages of 24"; Noise = 5.31; Of = standoffPages } ]
+      { Name = "2 the story stops"; Unit = "mark 0-4"; Noise = 0.96; Of = spoil "goes-nowhere" }
+      { Name = "3 a danger that never comes"; Unit = "pages of 24"; Noise = 6.73; Of = standoffPages } ]
 
 /// Three faults are tested, one-sided, with 5% for a false alarm in any of them.
 let falseAlarm = 0.05 / 3.0
@@ -75,6 +76,16 @@ let plan () =
             |> Seq.length
 
         float found / 20000.0
+
+    // What a run of six, nine or twelve new stories can tell beside the twelve old ones that are played.
+    printfn "\n## beside the twelve old stories, three readers: how often a true fall is found, and from where the sheet says FELL"
+
+    for main in { mains[0] with Name = "1 with three readers"; Noise = 0.61 } :: mains.Tail do
+        for fresh in [ 6; 9; 12 ] do
+            let from = critical falseAlarm (6 + fresh) * main.Noise * Math.Sqrt(1.0 / 12.0 + 1.0 / float fresh)
+            let falls = if main.Unit = "mark 0-4" then [ 0.75; 1.0; 1.5; 2.0 ] else [ 5.0; 7.0; 9.0; 11.0 ]
+            let found = falls |> List.map (fun fall -> $"{fall}: {100.0 * power main.Noise 12 fresh fall:F0}%%") |> String.concat ", "
+            printfn $"{main.Name}, {fresh} new: FELL from {from:F2}; {found}"
 
     let sizes = [ 6; 9; 12; 18; 24; 30; 36; 48; 60 ]
     // A noise from six degrees of freedom may be too small: the upper 80% limit is 1.4 times as large.

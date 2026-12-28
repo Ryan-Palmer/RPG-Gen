@@ -1,7 +1,6 @@
 /// Short and long rests: Hit Dice, Arcane Recovery, and when a rest may start.
 module RPGGen.Core.Rest
 
-open FsToolkit.ErrorHandling
 open RPGGen.Core.Harm
 open RPGGen.Core.Clock
 

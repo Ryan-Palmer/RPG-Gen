@@ -39,6 +39,7 @@ let out = argument "--out" |> Option.get
 let shard, shards = (argument "--shard" |> Option.get).Split '/' |> fun parts -> int parts[0], int parts[1]
 let show = argument "--show"
 let awards = fsi.CommandLineArgs |> Array.contains "--awards"
+let settles = fsi.CommandLineArgs |> Array.contains "--settle"
 let calm = fsi.CommandLineArgs |> Array.contains "--calm"
 let runs = File.ReadAllLines((argument "--runs").Value)
 
@@ -65,6 +66,8 @@ let mutable script = Unchecked.defaultof<Script>
 let requests = List<string>()
 let mutable resolutions = 0
 let tags = List<string>()
+/// What the page timings counted, over every page played: `said-<shard>.txt` says which side questions came up.
+let nets = Dictionary<string, float>()
 
 let pick (random: Random) (items: 'a[]) = items[random.Next items.Length]
 
@@ -218,7 +221,7 @@ type Fake() =
                 | _ when root.TryGetProperty "logprobs" |> fst -> reply "application/json" (closedAnswer prompt)
                 | _ -> reply "application/json" (chat (pick (streamOf prompt) script.Words) "null")
 
-let secondsKeys = set (Nets.secondsKeys @ [ "interpret"; "resolve"; "repair"; "narrate"; "narrate_first"; "total"; "cast"; "arc" ])
+let secondsKeys = set (Nets.secondsKeys @ [ "interpret"; "resolve"; "repair"; "narrate"; "narrate_first"; "total"; "cast"; "arc"; "actcheck"; "setting"; "words" ])
 
 /// The page without its seconds; every key's name stays.
 let timeless (page: Page) =
@@ -298,6 +301,7 @@ let play (key: string) (mode: Mode) (before: Page list) (page: Page) =
             | Error error -> "ERROR " + error
             | Ok written ->
                 kind <- if written.Round.IsSome then "round" else "turn"
+                for KeyValue(net, times) in written.Timings do nets[net] <- (match nets.TryGetValue net with | true, before -> before + times | _ -> times)
                 let step = (PlotStep.plotStep (PlotStep.plotter engine) (before @ [ written ]) CancellationToken.None).Result
                 Json.serialize (timeless written) + "\n" + Json.serialize step
         with error ->
@@ -317,6 +321,48 @@ let play (key: string) (mode: Mode) (before: Page list) (page: Page) =
 
     if show = Some key then
         File.WriteAllText(Path.Combine(out, "show.txt"), String.concat "\n----\n" [ yield! requests; result; told; String.concat "\n" tags ])
+
+/// `--settle`: `Settle.settle` alone on a saved world, on made-up answers that ask what no saved page does: a sale or a payment
+/// in goods, a payer's things handed over, a deal at the counter told again, a map button pressed, and a stray wound.
+let settled (key: string) (before: Page list) (page: Page) =
+    script <- { Mode = Mixed; Page = page; Foes = []; Words = words before page }
+    let world = Evolve.ofPages before
+    let random = streamOf key
+    let heroes = world.Party |> List.choose world.Characters.TryFind |> Array.ofList
+    let others = World.present world |> List.filter (fun one -> not (List.contains one.Id world.Party)) |> Array.ofList
+    let goods = heroes |> Array.collect (fun hero -> World.itemsHeldBy hero.Id world |> List.map (fun item -> hero, item) |> Array.ofList)
+
+    if others.Length > 0 && goods.Length > 0 then
+        for turn in 0 .. 11 do
+            requests.Clear()
+            let (hero, item), other = pick random goods, pick random others
+            let gold = 1 + random.Next 9
+            let gives = TransferItem(item.Id, Destination(Id.character other.Id))
+            let ops =
+                [ match turn % 4 with
+                  | 0 | 1 -> yield! [ gives; ChangeGold(hero.Id, -gold); ChangeGold(other.Id, gold) ]
+                  | 2 -> yield! [ gives; ChangeGold(hero.Id, -gold) ]
+                  | _ -> yield! [ Damage(hero.Id, "a slip", Severity.Nuisance, Bludgeoning); ChangeGold(hero.Id, -gold); ChangeGold(other.Id, gold) ]
+                  for quest in world.Quests.Values |> Seq.truncate 1 do CompleteQuest(quest.Id, "it is done")
+                  if turn > 5 then yield! page.Requested |> List.truncate 3 ]
+            let input = if turn % 2 = 0 then $"{hero.Name} hands {other.Name} the {item.Name} for {gold} gold." else $"{hero.Name} pays {other.Name} {gold} gold."
+            let toward = pick random (Array.ofSeq world.Locations.Keys)
+            let press = match random.Next 6 with 0 -> Some(PartyMove.Goes toward) | 1 -> Some(PartyMove.Kept(toward, [ hero ])) | _ -> None
+            let deals = if turn % 3 = 2 then [ other.Id, $"{hero.Name} bought a rope for 1 gold" ] else []
+            let resolution = { Beat = "They trade."; Reply = None; Time = Minutes 5; Ops = ops; Illustration = { Shot = "a"; Mood = "b" }; Summary = "They trade." }
+
+            let result, calls =
+                try
+                    let after, slips, move, calls = (Settle.settle engine world deals press page.Actions input resolution CancellationToken.None).Result
+                    Json.serialize (after, slips, move), calls |> List.map _.Agent
+                with error ->
+                    "RAISED " + error.GetBaseException().Message, []
+
+            for call in calls do nets[call] <- (match nets.TryGetValue call with | true, times -> times + 1.0 | _ -> 1.0)
+            let called = String.concat " " calls
+            let asked = String.concat "----" requests
+            let isRaised = result.StartsWith "RAISED"
+            writer.WriteLine $"{key}/settle-{turn}\t{short result}\t{short called}\t{requests.Count} {short asked}\t{isRaised}"
 
 /// A page `--awards` plays.
 let mayPay (page: Page) =
@@ -359,7 +405,12 @@ for run in runs do
         at <- at + 1
 
         if at % shards = shard then
-            for index in 1 .. pages.Length - 1 do
+            if settles then
+                for index in 1 .. 3 .. pages.Length - 1 do
+                    let key = $"{Path.GetFileName run}/{story}/{pages[index].Number}"
+                    settled key (List.take index pages) pages[index]
+            else
+              for index in 1 .. pages.Length - 1 do
                 for mode in (if calm then (if (foesHere (List.take index pages)).IsEmpty then [] else [ Saved; Mixed ]) elif not awards then [ Saved; Mixed; Wild ] elif mayPay pages[index] then [ Saved; Mixed ] else []) do
                     let key = $"{Path.GetFileName run}/{story}/{pages[index].Number}/{mode}"
 
@@ -369,3 +420,4 @@ for run in runs do
             writer.Flush()
 
 writer.Close()
+File.WriteAllLines(Path.Combine(out, $"said-{shard}.txt"), nets |> Seq.map (fun pair -> $"{pair.Value}\t{pair.Key}"))

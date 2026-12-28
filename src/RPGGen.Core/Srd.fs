@@ -28,7 +28,7 @@ type ClassData =
       Armor: ArmorTraining
       StartingGoldGp: int } // option B of the starting equipment
 
-let private allSkills =
+let allSkills =
     [ Acrobatics
       AnimalHandling
       Arcana

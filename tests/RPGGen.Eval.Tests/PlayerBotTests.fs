@@ -160,7 +160,7 @@ let tests =
                     Pages = []
                     MaySetOut = true
                     FarOff = None
-                    Leaf = None }
+                    MayBeStopped = false }
 
               let turn go input = Runner.followerTurn [ place ] { Go = go; Input = input }
 

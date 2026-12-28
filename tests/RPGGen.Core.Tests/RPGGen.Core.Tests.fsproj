@@ -44,6 +44,7 @@
     <Compile Include="EvolveTests.fs" />
     <Compile Include="CombatTests.fs" />
     <Compile Include="CombatRoundTests.fs" />
+    <Compile Include="OneActTests.fs" />
     <Compile Include="CreatureAbilityTests.fs" />
     <Compile Include="DragonBreathTests.fs" />
     <Compile Include="CreatureTests.fs" />
@@ -75,6 +76,7 @@
     <Compile Include="TradeTests.fs" />
     <Compile Include="DangersTests.fs" />
     <Compile Include="NextDoorTests.fs" />
+    <Compile Include="CalmedTests.fs" />
     <Compile Include="CompanionTests.fs" />
     <Compile Include="AnimalTests.fs" />
     <Compile Include="CompanionCheckTests.fs" />

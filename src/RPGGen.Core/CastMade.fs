@@ -46,15 +46,9 @@ let made (seed: uint64) (world: World) (entries: CastEntry list) : Event list =
     if entries.IsEmpty then
         []
     else
-        let context: Decide.Context =
-            { Rng = Rng.seeded seed
-              AttackedThisPage = Set.empty
-              Denials = None
-              MayStopFighting = Set.empty
-              RoundPage = false
-              Budget = Decide.Budget.Unchecked }
+        let _, events, _ =
+            Decide.applyOps (Decide.unchecked (Rng.seeded seed)) world (entries |> List.map creation)
 
-        let _, events, _ = Decide.applyOps context world (entries |> List.map creation)
         events
 
 /// The way to a beat's place from where a clue to it was found (#469), so that the map has a button: the place made with

@@ -45,6 +45,50 @@ let ofTurn (world: World) (turn: RoundTurns.Told) =
               IsDemand = false }
     | _ -> None
 
+/// The orders of this turn that would have done something to somebody, and that the rules refused because the hero had acted
+/// already (#517). Other extras (a glance, a blade drawn) are harmless, and the page may tell them. None for a hero who fell
+/// before their turn or who leaves, and not the played act written twice. As others leave, `Leaving.rank` may play a later
+/// order than the first, so an act that has its dice is never told as undone.
+let undone (turn: RoundTurns.Told) =
+    let isRefused = turn.Rolls |> List.contains (Refused(turn.Who, CombatOrders.OneAction))
+
+    let hasDice kind =
+        turn.Rolls
+        |> List.exists (fun roll ->
+            match kind, roll with
+            | Attack(target, _), Attacked(who, whom, _, _, _, _, _, _)
+            | Contest(_, target, _), Contested(who, _, whom, _, _) -> who = turn.Who && whom = target
+            | _ -> false)
+
+    let isLost =
+        turn.Rolls
+        |> List.exists (function
+            | Skipped _
+            | DeathSave _ -> true
+            | _ -> false)
+
+    match turn.Orders |> List.filter (fun order -> not (ActionKinds.isBonusFeature order.Kind)) with
+    | played :: extras when isRefused && not isLost && not (turn.Orders |> List.exists _.Kind.IsFlee) ->
+        extras
+        |> List.filter (fun order ->
+            order.Intent <> played.Intent
+            && not (hasDice order.Kind)
+            && (match order.Kind with
+                | Attack _ -> true
+                | Contest(check, _, _) -> check <> SkillCheck Stealth
+                | Cast _ -> Leaving.takesAction played
+                | _ -> false))
+    | _ -> []
+
+/// The order without a blow that its words tell too, when that blow was refused: "stands up and strikes the figure with her
+/// mace" is "stands up".
+let private withoutBlow (actor: string) (refused: PlannedAction list) (order: PlannedAction) =
+    match OneAct.blowBegins [ actor ] (refused |> List.filter _.Kind.IsAttack) order.Intent with
+    | Some index when index > 0 ->
+        { order with
+            Intent = order.Intent.Substring(0, index) }
+    | _ -> order
+
 /// A sentence: a capital first, and a full stop unless it has its own end.
 let private sentence (words: string) =
     let words = words.Trim()
@@ -86,6 +130,16 @@ let private tried (actor: string) (order: PlannedAction) =
     elif Regex.IsMatch(intent, @"^[a-z]+ing\b") then $"{actor} is {intent}"
     elif Char.IsLower intent[0] then $"{actor} {intent}"
     else $"{actor}: {intent}"
+
+/// What was refused because the hero had acted already (`undone`), a sentence for each (#517).
+let undoneLines (world: World) (turn: RoundTurns.Told) =
+    let hero = Slice.name world turn.Who
+
+    undone turn
+    |> List.map (fun order ->
+        match order.Kind with
+        | Attack(target, _) -> $"{hero} strikes no blow at {Slice.name world target}: there is no time for both"
+        | _ -> $"{hero} has no time left for this, and does not do it: {tried hero order}")
 
 /// The same after a success, where a word for trying reads as a failure: "struggles to find her footing" is "manages to
 /// find her footing", and "struggles to her feet" is "gets to her feet". Only the actor's own trying: at the start, or after
@@ -282,6 +336,11 @@ let private missed (world: World) (events: Event list) (answer: RulingAnswer opt
 /// `events`: as the turn ended, and its own.
 let known (world: World) (events: Event list) (answer: RulingAnswer option) (made: Try) =
     if made.IsWon then byTheDice world events answer made else Some(missed world events answer made)
+
+/// The try without the blow that was refused beside it (#517).
+let withoutRefused (world: World) (turn: RoundTurns.Told) (made: Try) =
+    { made with
+        Order = withoutBlow (Slice.name world turn.Who) (undone turn) made.Order }
 
 /// The turn's line: the try with `result` (empty when nothing is known of what it gave), then whatever else the turn's dice did (`others`, in the storyteller's words).
 /// A lost try's result comes first: an act told as a fact, with "and fails" after it, was told as done.

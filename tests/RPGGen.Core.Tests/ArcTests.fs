@@ -852,6 +852,80 @@ let private editTests =
               Expect.equal (StoryArc.turnOf 1 (arcOf after) |> Option.map _.Key) (Some(BeatKey "a3")) "the new turn"
           }
 
+          test
+              "code gives an act another turning point when its own is lost, and it comes once the others are over (#486)" {
+              let start = arcWorld ()
+              let gone = [ BeatGone(BeatKey "a1", 5) ]
+
+              let next (world: World) =
+                  NewTurn.after world
+                  |> List.choose (function
+                      | ArcEdited(MakeTurn(BeatKey key), BeatLost(BeatKey lost)) -> Some(key, lost)
+                      | _ -> None)
+
+              /// The world with this event's needs changed.
+              let needing key needs (world: World) =
+                  { world with
+                      Arc =
+                          world.Arc
+                          |> Option.map (fun arc ->
+                              { arc with
+                                  Beats =
+                                      arc.Beats
+                                      |> List.map (fun held ->
+                                          if held.Key = BeatKey key then { held with Needs = needs } else held) }) }
+
+              let place = (arcOf start).Cast |> List.find (fun entry -> entry.Kind = CastPlace) |> _.Key
+
+              let unplaced =
+                  [ "a2"; "a3"; "a4" ] |> List.fold (fun world key -> needing key [ CastKey "k2" ] world) start
+
+              Expect.isEmpty (next start) "its own still waits"
+              Expect.isEmpty (next (Evolve.fold start [ BeatGone(BeatKey "a2", 5) ])) "a smaller one lost"
+              Expect.equal (next (Evolve.fold unplaced gone)) [ "a4", "a1" ] "the last"
+              let placed = needing "a3" [ place ] unplaced
+              Expect.equal (next (Evolve.fold placed gone)) [ "a3", "a1" ] "the last that has a place"
+
+              let opened = Evolve.fold placed (BeatOpened(BeatKey "a3", 3) :: gone)
+              Expect.equal (next opened) [ "a4", "a1" ] "not one whose lead the party has"
+
+              let turned = Evolve.fold placed gone
+              let turned = Evolve.fold turned (NewTurn.after turned)
+              Expect.isEmpty (next turned) "once"
+
+              // Of the two others one is lost: the turning point comes though only one has happened.
+              let over = Evolve.fold turned [ BeatReached(BeatKey "a2", 6); BeatGone(BeatKey "a4", 7) ]
+              Expect.equal (StoryArc.aim over |> Option.map _.Key) (Some(BeatKey "a3")) "the story leans on it"
+
+              Expect.equal
+                  (StoryArc.reached (arcOf over) 9 (beat "a3" over))
+                  [ BeatReached(BeatKey "a3", 9); ActEnded(1, 9); ActBegan(2, 9) ]
+                  "and it ends the act"
+
+              let none = gone @ [ for key in [ "a2"; "a3"; "a4" ] -> BeatReached(BeatKey key, 4) ]
+              Expect.isEmpty (next (Evolve.fold start none)) "nothing left to take its place"
+          }
+
+          test "the reviser is asked once about a turning point that code replaced (#486)" {
+              let arc, detailed = drafted ()
+              let lost = BeatGone(BeatKey "a1", 2)
+              let turn = ArcEdited(MakeTurn(BeatKey "a4"), BeatLost(BeatKey "a1"))
+
+              let pages asked =
+                  [ pageAt 0 (setupEvents @ [ ArcDrafted arc; detailed ])
+                    pageAt 1 []
+                    { pageAt 2 [] with
+                        Arced = Some([ lost; turn ] @ asked) } ]
+
+              Expect.equal (StoryArc.trigger (pages [])) (Some(BeatLost(BeatKey "a1"))) "asked"
+
+              let later =
+                  pages [ ArcRevised(BeatLost(BeatKey "a1"), 2) ] @ [ for number in 3..12 -> pageAt number [] ]
+
+              let isLoss = List.truncate >> fun cut -> StoryArc.trigger (cut later) |> Option.exists _.IsBeatLost
+              Expect.isFalse ([ 4..13 ] |> List.exists isLoss) "never again"
+          }
+
           testProperty "no kept edit changes a reached beat, a lost one, or a bound entry's name"
           <| fun (picks: (int * int * int) list) ->
               let start =

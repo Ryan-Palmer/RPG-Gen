@@ -54,7 +54,7 @@ let private stab: PlannedAction =
       Intent = "Mira stabs the skeleton guard"
       Kind = Attack(guardId, None) }
 
-let private agent name (reply: string) =
+let agent name (reply: string) =
     let client =
         { new IChatClient with
             member _.GetResponseAsync(_, _, _) = Task.FromResult(ChatResponse(ChatMessage(ChatRole.Assistant, reply)))

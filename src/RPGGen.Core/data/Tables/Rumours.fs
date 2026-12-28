@@ -1,7 +1,6 @@
 /// What people say, and what is so (#364).
 module RPGGen.Core.Tables.Rumours
 
-open RPGGen.Core
 open RPGGen.Core.Tables.Rows
 
 let rumours: Rumour list =
