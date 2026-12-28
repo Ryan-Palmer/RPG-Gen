@@ -130,6 +130,23 @@ What was known then: the totals that the readers reported over all 244 scenes to
 - **A ticket only if** the kinds that a rule could mend (the person came along, or is simply there after a move) are at least 1 in 100 of the pages outside fights, **or** at least 10 of the wrong rows have a harm by code. Otherwise: say so and stop.
 - **Kept unread for a gate:** `reserve.tsv`, the next rows by the same draw.
 
+## 8. Fixed before the model saw any case
+
+28 December, after the coordinator's yes (one run, at most 5 GPU minutes in all, tuning included).
+
+- **Tuned on** the 77 cases already read for which the question would be asked. The wording and the least share for "sure" are fixed there, then the 74 unread are asked once.
+- **The labels** of the 74: two new blind readers with the brief of the first (`reader.md`), before the run. "With" and "not with" (apart, or only spoken of) need both readers; a split case counts in no mark and is reported.
+
+| | Mark |
+|---|---|
+| 1. Moved, of the unread that are not with the heroes | at most 1 |
+| 2. Moved, of the unread that are with the heroes | at least half |
+| 3. All saved pages: a sample of 20 moves nobody has read, two blind readers | at most 1 that both call not with the heroes; how many pages would move somebody is reported |
+| 4. Time for both orders, p95 | at most 1 s |
+| 5. If built: jobs, side stories and fights on the saved stories; an event that waits only for that person can come | none changes; a test |
+
+Any of 1 to 4 failed: parked with the record, no second round.
+
 ## Files
 
 `spikes/log-behind/`: `collect.fsx` (the lists), `draw.cjs`, `reader.md`, `measure.fsx` (origin and harm), `join.cjs`, `signs.cjs`, `rule.cjs`, `waits.fsx` (the events that wait), `kinds.md`, `kinds-draw.cjs`, `kinds.cjs`, and the readers' answers.
