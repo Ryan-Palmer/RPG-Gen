@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 8,
+    "Run": "20261222-173725-286-b-new-s2",
+    "Scenario": "foe-14",
+    "Seed": 2
+  },
+  "opening": "greyhollow",
+  "persona": "cooperative",
+  "turns": 8
+}

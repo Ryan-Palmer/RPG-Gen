@@ -157,3 +157,25 @@ The coordinator said yes to both parts, as commits that can land apart, with thr
 | others made | 0 of 16 | **1**: The Silent Sentinel, "a cracked, unmoving stone statue" |
 
 The sounds, lights and tides all stayed out. The one wrong answer is a thing in the shape of a being. The question asks what something is, not whether it moves. A new wording needs a new list: this one is spent. Part 1 waits on `claude/signs-383`, built and not gated; it has no tests of its own yet.
+
+## 11. Part 2 alone: its points and marks, set again before its run
+
+Section 7 counted the points of both parts together. Part 1 has stopped, so part 2 gets its own.
+
+**The points** (`select.fsx`, `evals/scenarios/plan-foes`): the first page of a saved story after which this build asks "does this foe threaten the party?" about a foe of the plan. The build before never asks it. 83 stories since 20 December have such a page, with 31 different foes and openings; 18 are drawn by a fixed seed. The stories read for the design are out. Both builds play 8 pages on from each page, one seed, cooperative player: 288 pages.
+
+**What the points are not:** they are chosen where the rule can act, so the run says whether the rule is good where it acts, and not how often that is.
+
+| | Mark | Section 7 had |
+|---|---|---|
+| P1 | Pages that both blind readers mark as hanging: at most half of head's | K2, the same |
+| P2 | By code, pages on which the foe stands there an enemy with no fight: at most two thirds of head's | instead of K1, which was for creatures nobody could meet |
+| P3 | A foe both readers call "from nowhere": at most 1 more than head | K3, the same |
+| P4 | Heroes dead: no more than head. Falls: at most 3 more | K4 had 2 more for 14 points |
+| P5 | Events lost: at most 1 more than head | K5, the same |
+| P6 | Failed turns: 0 | K6, the same |
+| P7 | The same being twice in the log: 0 | K7, the same |
+
+If head has fewer than 12 pages that both readers mark as hanging, P1 cannot be judged. Then nothing lands on this run.
+
+Readers: `reader.md`; two for each story, who do not know the arms. Counted by `score.fsx`.
