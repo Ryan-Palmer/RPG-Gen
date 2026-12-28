@@ -1344,9 +1344,10 @@ module StoryArc =
             let waits = beats |> List.filter waiting |> List.sortBy _.Turn
             let smaller = waits |> List.filter (fun beat -> not beat.Turn)
 
-            // Told once: two events of an act may wait at one place.
+            // Told once: two events of an act may wait at one place. A telling is spent once its own event is over, so
+            // that the way to the next one there can be told again (#288).
             let toldOf =
-                beats
+                waits
                 |> List.filter (fun beat -> world.WaysFound.Contains beat.Key)
                 |> List.choose (placeNeed arc.Cast >> Option.map _.Key)
 

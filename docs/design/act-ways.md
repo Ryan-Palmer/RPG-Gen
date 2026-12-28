@@ -48,3 +48,46 @@ the 3 dropped in, and 4 that both readers took as fine. **Do not hold on it.**
 
 **Proposal:** no code rule. The fault behind the worst case is the second character for one man; count how often a
 story makes one before anything is built.
+
+## The build, and its marks (frozen on 28 December, before any count)
+
+The coordinator said yes to the first proposal. **The rule:** a telling counts against a place only while the event it
+was told for still waits (`toldOf` in `StoryArc.wayToTell`).
+
+**Over the saved stories** (`ways-count.fsx`: every won look or question of every saved story that has an arc, the
+ways told carried forward page by page, today's build beside the new one):
+
+- M1: no sentence names the place where the party stands: 0.
+- M2: no event's way is told twice: 0.
+- M3: no place is told more than twice in one act: 0. If it breaks, the rule gets a cap of two for each place and act,
+  and the count runs again.
+- Reported: how many pages tell that did not before, and in how many stories.
+
+**Play test** (Gemma, the follower bot, up to 15 GPU minutes), with the change and without it, the same dice:
+`mend-bell-1` from page 8 and `mend-compass-3` from page 10 (5 turns each), and four more (4 turns each): of the saved
+36-page `event-469` stories with an act open and a page that tells only with the change, the first four by run name,
+from the page before the first such page.
+
+- P1: with the change, the way is told again in both stuck stories.
+- Reported, too few for a mark: does the party go there within two pages; does the act end.
+
+## The results (28 December)
+
+**Saved stories** (2,950, 44,891 pages): M1 0, M2 0, M3 holds (a place is told twice in an act in 76 cases, never
+more). 72 pages in 71 stories tell that did not before; tellings per 36 pages 2.74 to 2.80. The rule is rare.
+
+**Play test** (runs `way-again-off` and `way-again-on`, no failed turn; `ways-play.fsx`):
+
+| Story | turning point's way told: without / with | party went (with) | act ended: without / with |
+|---|---|---|---|
+| stuck bell-1 | no / p10 | p11 | no / p11 |
+| stuck compass-3 | no / p13 | p14 | p15 / p14 |
+| other 1 (bell) | no / no | | no / no |
+| other 2 (compass) | p9 / p9 | p10 | p11 / p12 |
+| other 3 (bell) | no / no (a smaller event's way, p10; followed) | p11 | no / no |
+| other 4 (compass) | no / p14 | no | no / no |
+
+**P1 passes:** the way is told again in both stuck stories, and the party went on the next page both times. Acts ended
+in 2 of 6 without the change and 3 of 6 with it: too few to say the change ends more acts.
+
+Built on `claude/act-ways-288`; the full gate passed at `8462aaed` (run 52229201869).
