@@ -133,3 +133,23 @@ would have read the look of a place or thing that no page has shown. It now gets
 - **Of the people met, those of the plan come first,** then those at the event's place or with the party.
 - **The arc's own check** (three clues for each event) now lets any event with a place and no clues pass, not only these. Nothing else makes such events.
 - **Not in campaign stories:** v2 has no such stories yet. When #515 is in, `LostPart.wanted` gets the same line as `NewTurn.after`.
+
+## 10. Part B
+
+**First wording: misses** (28 December, build `4236173e7`, 21 GPU seconds, 13 deaths: 11 kept, 1 refused, 1 with nobody to choose). The two readers gave the same answer to most questions.
+
+| | Kept: 11 | As a share of C's bar |
+|---|---|---|
+| L2 can happen, both readers | 5 | needs 10 |
+| L3 the old point, both readers | 4 | needs 9 |
+| L4 the dead act, or a page is contradicted, either reader | 5 | needs 0 |
+| L5 a secret is out, either reader | 0 | needs 0 |
+
+Two causes. **The choice was near chance:** the question did not say which words may answer, and most of the odds were on other words in several cases. **The new one took over the dead one's own deeds,**
+or did what it cannot do: the writer does not know what the one chosen is, as that is secret.
+
+**Second wording, the last, fixed before its run:**
+
+- The question names its answer words, and NONE is also for an event that was only the dead one's own deed. An order whose answer words hold less than half of the odds chooses nobody.
+- The new one has seen, heard, found or suffered the thing, and does not take over what the dead one did. No sound or voice of the dead is left. What the pages showed is not told again.
+- **One more check than section 5 has:** a closed question, YES at 0.8 in both orders, whether this one could do that. It is asked with what the DM knows; the writer hears only yes or no.

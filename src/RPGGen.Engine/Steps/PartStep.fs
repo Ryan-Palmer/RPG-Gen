@@ -56,6 +56,9 @@ let choose (calls: Calls) (world: World) (beat: Beat) (gone: CastEntry) (list: C
         return chosen answers
     }
 
+/// The threshold of the question whether the new event can happen, as the arc's own check of a situation has.
+let private honest = 0.8
+
 /// The event written anew, with one more try when code or a check refuses it.
 let write
     (calls: Calls)
@@ -66,7 +69,8 @@ let write
     (carrier: Carrier)
     (ct: CancellationToken)
     : Task<Result<Draft, string>> =
-    let prompt = PartPrompts.writeUser (Evolve.ofPages pages) pages beat gone carrier
+    let world = Evolve.ofPages pages
+    let prompt = PartPrompts.writeUser world pages beat gone carrier
 
     let once (prompt: string) =
         task {
@@ -82,6 +86,19 @@ let write
                                 let! ok = ArcStep.passes writer check draft.What ct
                                 return if ok then None else Some $"What: {words}"
                             })
+
+                    let! odds =
+                        writer.Odds
+                            "partcheck"
+                            ArcPrompts.checkRule
+                            (PartPrompts.honestQuestion world gone carrier draft.What)
+                            ct
+
+                    let failed =
+                        if Odds.allAtLeast honest [ "YES"; "NO" ] "YES" odds then
+                            failed
+                        else
+                            failed @ [ Some $"What: {PartPrompts.honestFailed gone carrier}" ]
 
                     return
                         match List.choose id failed with

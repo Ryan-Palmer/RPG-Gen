@@ -218,9 +218,11 @@ let carriers (pages: Page list) (beat: Beat) : Carrier list =
         left @ met @ things @ place @ unmet
 
 /// The one chosen: the most odds over both orders, if it beats NONE in each. `answers`: for each order, every carrier's odds
-/// and NONE's; a failed order chooses nobody.
+/// and NONE's; a failed order chooses nobody, and nor does one whose answer words hold less than half of the odds.
 let chosen (answers: ((Carrier * float) list * float) option list) : Carrier option =
-    match List.choose id answers with
+    let answered (odds: (Carrier * float) list, none) = List.sumBy snd odds + none >= 0.5
+
+    match answers |> List.choose (Option.filter answered) with
     | [] -> None
     | read when read.Length < answers.Length -> None
     | read ->

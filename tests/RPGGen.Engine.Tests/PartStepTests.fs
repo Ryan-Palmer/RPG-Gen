@@ -215,6 +215,11 @@ let tests =
               Expect.equal (LostPart.chosen [ order 0.6 0.3 0.1; order 0.5 0.4 0.1 ]) (Some one) "both"
               Expect.isNone (LostPart.chosen [ order 0.9 0.0 0.1; order 0.3 0.1 0.6 ]) "one order only"
               Expect.isNone (LostPart.chosen [ order 0.9 0.0 0.1; None ]) "a failed order"
+
+              Expect.isNone
+                  (LostPart.chosen [ order 0.9 0.0 0.1; order 0.2 0.1 0.0 ])
+                  "an order that mostly said something else"
+
               Expect.equal (LostPart.chosen [ order 0.7 0.2 0.1; order 0.2 0.6 0.1 ]) (Some one) "the most over both"
               Expect.isNone (LostPart.chosen [ order 0.8 0.0 0.2; order 0.0 0.9 0.1 ]) "the most loses to NONE in one"
           }
