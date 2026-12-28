@@ -66,7 +66,6 @@ Read the page before you take one up. The figures are there, or in the history f
 | #528 a bad wound never mentioned again | `bad-wounds.md` § 8 | Ryan misses it in play, or a yes to one line written by code |
 | #561 the story plan without steps | `plan-steps.md` | A set of plans large enough to tell a small harm |
 | #568 a line after a lost look | `lost-look.md`, `lost-look-reacts.md` | Ryan misses it in play; then "somebody who is there reacts", judged by which page players choose |
-| #573 the log leaves people behind whom the page has there | `log-behind.md` | About 2 GPU minutes for one closed question; unread cases are kept |
 
 ## Next step
 
