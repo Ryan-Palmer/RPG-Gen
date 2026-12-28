@@ -29,8 +29,9 @@ let isCast (world: World) (id: CharacterId) =
     (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
     |> List.exists (fun entry -> StoryArc.entityOf entry = Some(Character id))
 
-/// The story's own whose part is written still (#383): an event that has not happened needs them, or they are a side
-/// quest's. Never a danger. Once no event waits for them, they are a foe like any other.
+/// The story's own whose part is written still (#383): an event that has not happened needs them, an act that has not
+/// ended is their doing (their death stops its front), or they are a side quest's. Never a danger. Everybody else of the
+/// plan is a foe like any other; one who only knows a clue is one of its several ways.
 let private isAwaited (world: World) (id: CharacterId) =
     let isTheirs (entry: CastEntry) = StoryArc.entityOf entry = Some(Character id)
 
@@ -43,7 +44,10 @@ let private isAwaited (world: World) (id: CharacterId) =
             |> List.exists (fun beat ->
                 beat.Reached.IsNone
                 && beat.Lost.IsNone
-                && beat.Needs |> List.exists (fun key -> List.contains key keys)))
+                && beat.Needs |> List.exists (fun key -> List.contains key keys))
+            || arc.Acts
+               |> List.exists (fun act ->
+                   act.Ended.IsNone && act.Front.Owner |> Option.exists (fun key -> List.contains key keys)))
 
     isArcs || (world.Sides |> List.exists (_.Cast >> List.exists isTheirs))
 

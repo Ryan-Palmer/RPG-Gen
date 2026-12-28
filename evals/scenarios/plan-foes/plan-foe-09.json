@@ -1,9 +1,9 @@
 {
   "from": {
-    "Page": 12,
-    "Run": "20261221-192146-253-dev-new",
-    "Scenario": "bell-trouble",
-    "Seed": 2
+    "Page": 11,
+    "Run": "20261225-144023-rehearsal-bell",
+    "Scenario": "bell-curious",
+    "Seed": 1
   },
   "opening": "bell",
   "persona": "cooperative",

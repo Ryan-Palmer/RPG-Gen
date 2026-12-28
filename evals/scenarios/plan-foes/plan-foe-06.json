@@ -1,9 +1,9 @@
 {
   "from": {
-    "Page": 9,
-    "Run": "20261225-184208-399-pair-head",
-    "Scenario": "fight-13",
-    "Seed": 1
+    "Page": 14,
+    "Run": "20261222-173725-286-b-new-s2",
+    "Scenario": "foe-08",
+    "Seed": 2
   },
   "opening": "bell",
   "persona": "cooperative",

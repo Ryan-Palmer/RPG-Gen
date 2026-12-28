@@ -1,8 +1,8 @@
 {
   "from": {
-    "Page": 2,
-    "Run": "20261222-154046-286-b-new",
-    "Scenario": "foe-03",
+    "Page": 50,
+    "Run": "20261222-154754-286-b-head",
+    "Scenario": "foe-06",
     "Seed": 1
   },
   "opening": "bell",

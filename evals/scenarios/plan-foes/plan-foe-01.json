@@ -1,11 +1,11 @@
 {
   "from": {
-    "Page": 14,
-    "Run": "20261224-210007-317-dangers-head",
-    "Scenario": "foe-04",
+    "Page": 6,
+    "Run": "20261225-183722-399-t3",
+    "Scenario": "tune-14",
     "Seed": 1
   },
-  "opening": "compass",
+  "opening": "bell",
   "persona": "cooperative",
   "turns": 8
 }

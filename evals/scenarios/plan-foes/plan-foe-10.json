@@ -1,11 +1,11 @@
 {
   "from": {
-    "Page": 11,
-    "Run": "20261227-180841-535-throws-4",
-    "Scenario": "throw4-06",
-    "Seed": 1
+    "Page": 12,
+    "Run": "20261224-045449-406-dev-head-s2",
+    "Scenario": "bell-trouble",
+    "Seed": 2
   },
-  "opening": "compass",
+  "opening": "bell",
   "persona": "cooperative",
   "turns": 8
 }

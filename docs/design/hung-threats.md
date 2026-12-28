@@ -162,7 +162,12 @@ The sounds, lights and tides all stayed out. The one wrong answer is a thing in 
 
 Section 7 counted the points of both parts together. Part 1 has stopped, so part 2 gets its own.
 
-**The points** (`select.fsx`, `evals/scenarios/plan-foes`): the first page of a saved story after which this build asks "does this foe threaten the party?" about a foe of the plan. The build before never asks it. 83 stories since 20 December have such a page, with 31 different foes and openings; 18 are drawn by a fixed seed. The stories read for the design are out. Both builds play 8 pages on from each page, one seed, cooperative player: 288 pages.
+**The points** (`select.fsx`, `evals/scenarios/plan-foes`): the first page of a saved story after which this build asks "does this foe threaten the party?" about a foe that was of the plan before that page. The build before never asks it. 59 stories since 10 December have such a page, with 24 different foes and openings; 18 are drawn by a fixed seed. The stories read for the design are out. Both builds play 8 pages on from each page, one seed, cooperative player: 288 pages.
+
+**Two things changed before any page was played** (07:05 to 07:12, by code, no model):
+
+- The first draw was unsound: in 15 of 18 points the foe joined the plan in that very page's plot step, which playing on takes again. `preflight.fsx` found it, and now shows 18 sound points.
+- **Who owns the front of an act that has not ended holds back too.** Their death stops that front, and the game already keeps them out of the party for the same reason. 7 of 31 points had such a foe; they are out. One who only knows a clue does not hold back: an event has several clues.
 
 **What the points are not:** they are chosen where the rule can act, so the run says whether the rule is good where it acts, and not how often that is.
 
@@ -179,3 +184,7 @@ Section 7 counted the points of both parts together. Part 1 has stopped, so part
 If head has fewer than 12 pages that both readers mark as hanging, P1 cannot be judged. Then nothing lands on this run.
 
 Readers: `reader.md`; two for each story, who do not know the arms. Counted by `score.fsx`.
+
+**Time:** the clock runs while either build plays. If 40 minutes are not enough, both stop, and only the points that both builds have finished count.
+
+**No head against head:** the noise is not measured. As a free second reading, `score.fsx` also counts P2 on the next pages of the saved stories themselves.

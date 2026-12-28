@@ -16,12 +16,17 @@ let openingOf (scenario: string) =
     |> Array.tryHead
     |> Option.map (fun file -> JsonDocument.Parse(File.ReadAllText file).RootElement.GetProperty("opening").GetString())
 
-/// The first page after which this build asks about a foe of the plan, and the foe.
+/// The first page after which this build asks about a foe of the plan, and the foe. The page's own plot step is left out,
+/// as playing on takes it again: the foe was of the plan before it.
 let firstPage (name: string) story =
     Saved.turns (name, story)
     |> Seq.tryPick (fun turn ->
-        match Dangers.question (turn.Earlier @ [ turn.Page ]) with
-        | Some(Dangers.Threatens foe) when Dangers.isCast turn.After foe.Id -> Some(turn.Page.Number, foe.Name)
+        let pages = turn.Earlier @ [ { turn.Page with Plotted = None; Arced = None } ]
+        let world = Evolve.ofPages pages
+
+        match Dangers.question pages with
+        | Some(Dangers.Threatens foe) when Dangers.isCast world foe.Id && world.Combat.IsNone ->
+            Some(turn.Page.Number, foe.Name)
         | _ -> None)
 
 let found =

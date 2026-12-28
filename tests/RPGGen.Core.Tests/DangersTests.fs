@@ -286,7 +286,7 @@ let tests =
 
           test "a foe of the plan is a danger once no event waits for them (#383)" {
               // The wolf is the plan's Oriel, whom a later act's turning point needs.
-              let planned (change: Beat -> Beat) (world: World) =
+              let plannedBy owns (change: Beat -> Beat) (world: World) =
                   let arc = Expect.wantOk (StoryArc.ofSpine world here 0 ArcTests.spine) "an arc"
 
                   ArcDrafted
@@ -299,13 +299,51 @@ let tests =
                                           Bound = Some(Character wolfId, 0) }
                                   else
                                       entry)
-                          Beats = arc.Beats |> List.map change }
+                          Beats = arc.Beats |> List.map change
+                          Acts =
+                              if owns then
+                                  arc.Acts
+                              else
+                                  arc.Acts
+                                  |> List.map (fun act ->
+                                      { act with
+                                          Front = { act.Front with Owner = None } }) }
 
+              let planned = plannedBy false
               let told (beat: Beat) = { beat with Reached = Some 0 }
               let asks change = Dangers.question (play [ hostile; planned change world ] [] @ [ page 1 [] ])
 
               Expect.isNone (asks id) "an event still needs it: its part is written"
               Expect.isSome (asks told) "its events have happened"
+
+              Expect.isNone
+                  (Dangers.question (play [ hostile; plannedBy true told world ] [] @ [ page 1 [] ]))
+                  "an act that is its doing has not ended"
+
+              let side =
+                  { Key = SideKey "s1"
+                    Hook = HookKey "h1"
+                    Quest = QuestId "job"
+                    Shape = Hunt
+                    Stakes = { Who = CastKey "s1k1"; Loses = "" }
+                    HandIn = None
+                    Cast =
+                      [ { Key = CastKey "s1k1"
+                          Kind = CastCreature
+                          Name = "Wolf"
+                          Role = ""
+                          Wants = None
+                          Bound = Some(Character wolfId, 0)
+                          Safe = false
+                          Hub = None
+                          Pronouns = None } ]
+                    Beats = []
+                    Drafted = 0
+                    Stage = SideRunning }
+
+              Expect.isNone
+                  (Dangers.question (play [ hostile; SideQuestDrafted side ] [] @ [ page 1 [] ]))
+                  "a job's own foe"
 
               let ready = play [ hostile ] [ page 1 [], true; page 2 [], false ]
               let now = Evolve.ofPages ready

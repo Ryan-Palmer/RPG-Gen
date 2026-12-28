@@ -1,9 +1,9 @@
 {
   "from": {
-    "Page": 8,
-    "Run": "20261222-154046-286-b-new",
-    "Scenario": "foe-09",
-    "Seed": 1
+    "Page": 10,
+    "Run": "20261223-095107-286-c2-head",
+    "Scenario": "greyhollow-descent",
+    "Seed": 3
   },
   "opening": "greyhollow",
   "persona": "cooperative",
