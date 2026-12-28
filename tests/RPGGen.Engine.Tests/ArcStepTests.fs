@@ -1342,6 +1342,37 @@ let tests =
               Expect.contains result.Arc (BookClosed 2) "closed"
           }
 
+          test "the book closes only on a page that could end it (#569)" {
+              let calls = plotter (fun _ -> false) (fakeWriter [ spine ])
+              let opening = recorded (step calls [ openingPage () ]) [ openingPage () ]
+
+              let ended =
+                  { blank 1 with
+                      Arced = Some [ ActEnded(1, 1); ActBegan(2, 1); ActEnded(2, 1); ActBegan(3, 1); ActEnded(3, 1) ]
+                      Narration = "one" }
+
+              let closes (page: Page) = (step calls (opening @ [ ended; page ])).Arc |> List.contains (BookClosed 2)
+              let page = { blank 2 with Narration = "two" }
+              Expect.isTrue (closes page) "closed"
+
+              Expect.isFalse
+                  (closes
+                      { page with
+                          Events = [ RoadTaken([], 60) ] })
+                  "a journey by itself does not end the story (#569)"
+
+              let fight =
+                  FightBegan
+                      { Round = 1
+                        Order = []
+                        Timers = []
+                        StartedOnPage = 2
+                        Fled = None
+                        Edges = None }
+
+              Expect.isFalse (closes { page with Events = [ fight ] }) "nor a page that leaves a fight on"
+          }
+
           test "a revision that falls due on an aftermath (#389) is asked for there, not lost" {
               let fake = fakeWriter [ spine ]
               let calls = plotter (fun _ -> false) fake
