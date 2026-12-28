@@ -1,0 +1,62 @@
+Y	A Black Dog	A mangy, unnaturally silent stray	Animal dog
+N	Deep-Echo	A rhythmic, metallic thumping that vibrates through the stone floor.	not made
+Y	Dockside Rat	a scavenger that feeds on spilled grease	Animal rat
+Y	Dredge-Rat	A scavenger living in the canal muck	not made
+Y	Drowned Rat	A scavenger looking for scraps in the canal muck.	not made
+Y	Hollowed Grunts	The restless, mindless remains of dwarf miners.	Dead zombie
+Y	Injured Gull	A frantic, wing-clipped bird that fell from the sky.	Animal -
+Y	Rune-Warden Kaelen	A spectral guardian bound to the gate's mechanism.	Dead ghost
+N	Runic Blight	A corrupting energy leaking from shattered inscriptions.	not made
+Y	Shadow-Moth	Small, soot-colored insects that flicker like dying flames.	Animal -
+Y	Silt-Eye	A stray, mangy dog with milky white eyes that follows the scent of salt	Animal dog
+Y	Silt-Hounds	A pack of starving, grey-furred coastal wolves.	Animal wolf
+Y	Silt-Rat	A frantic, twitching scavenger that lives in the cracks of the masonry.	Animal rat
+Y	Skitter-Claw	A giant, pale spider that weaves webs through broken rune-stones.	Animal spider
+N	The Black Tide	A viscous, oily substance that flows against the natural movement of the waves.	not made
+N	The Blue Glow	An unnatural, pulsing light emanating from within a wooden crate.	not made
+Y	The Brine-Wight	A bloated, salt-crusted corpse rising from the surf.	Dead zombie
+N	The Canal Silt	A thick, unnatural sludge that clings to the pilings and muffles sound.	not made
+Y	The Chained Echoes	a group of restless, rattling spirits trapped in the stairwell	Dead ghost
+N	The Deep Resonance	a heavy, rhythmic thrumming that pulses through the soles of one's feet	not made
+N	The Deep Surge	A rogue, surging swell of black water and foam that defies the tide.	not made
+N	The Discordant Echo	A localized pocket of warped, singing air	not made
+Y	The Dockside Rat	a starving, scavenger dog that follows the scent of fish and silver	Animal dog
+Y	The Drowned Hand	A predatory spirit of the salt and silt.	Dead -
+Y	The Echo-Mites	tiny, translucent insects that vibrate in perfect unison with the quarry's song	Animal -
+Y	The Echo-Wights	Shadowy remnants of dwarven sentries seeking their lost commands.	Dead ghost
+Y	The Echo-Wights	Undead warriors bound to the broken runes of the hold.	Dead wight
+Y	The Echoing Dead	The restless spirits of dwarves whose runes have been defaced.	Dead ghost
+N	The Echoing Screech	A sound that rings through the tunnels whenever a rune is touched.	not made
+Y	The Echoing Skulls	A group of restless, animated skeletal warriors bound by broken runes.	Dead skeleton
+split	The Fallen Guard	A cluster of ancient, rusted armor pieces and bone fragments that twitch when footsteps grow too loud.	Dead -
+Y	The Ferryman's Ghost	A restless spirit tethered to the landing.	Dead ghost
+Y	The Fog-Stalker	A massive, predatory eel that hunts in the narrowest canals.	Animal -
+Y	The Fog-Wraith	A localized, sentient swirl of mist that reacts to heavy magic	Dead -
+Y	The Hollowed	A swarm of animated, rune-scarred corpses.	Dead zombie
+Y	The Hollowed	A swarm of pale, sightless insects that feed on rune-heat.	Animal -
+Y	The Hollowed	Dwarven corpses animated by broken runes.	Dead zombie
+N	The Hum	A low, vibrating dissonance emanating from the deep quarry.	not made
+Y	The Iron Sentry	A hollow suit of plate armor held together by spite and broken runes.	Made armour
+N	The Low Hum	A vibration felt in the marrow of the bones.	not made
+Y	The Mud-Lurker	A scavenger picking through the canal muck near Saint Orla's Steps.	not made
+Y	The Rattle-Clad	Undead warriors bound by broken sigils.	Dead skeleton
+N	The Resonant Hum	A low-frequency vibration emanating from the deep quarry.	not made
+Y	The Rune-Shattered	Undead warriors bound by broken protective sigils.	Dead zombie
+Y	The Rust-Pitted Sentry	a small, twitching clockwork spider-drone	Made -
+Y	The Rust-Stalker	A scavenger creature made of jagged metal and shadow	Made guardian
+U	The Rusted Sentinel	A suit of plate mail standing motionless in a doorway, its visor leaking grey sand.	Made armour
+U	The Rusted Sentries	The remains of ancient guardians, motionless but unnervingly upright.	Made guardian
+N	The Rusted Sentry	A single, motionless dwarven corpse slumped against a wall, its hands still gripped around a broken axe.	not made
+Y	The Shadow Guard	A relentless group of spectral sentinels bound to the mountain's perimeter.	Dead ghost
+Y	The Silent Guard	Animated suits of rusted armor patrolling the halls.	Made armour
+N	The Silent Sentinel	A cracked, unmoving stone statue guarding the first landing.	Made -
+Y	The Silent Sentinel	An iron-clad suit of armor animated by a flickering blue rune.	Made armour
+Y	The Silent Sentinels	Animated suits of rusted plate armor guarding the stairs.	Made armour
+Y	The Silent Sentry	An animated suit of rusted armor guarding the first stairs.	Made armour
+Y	The Skittering	A swarm of blind, pale insects that feed on magic.	Animal -
+N	The Swelling Tide	The rising, aggressive sea water rushing into the cove.	not made
+Y	The Tide-Wraith	A swirling mass of salt spray and vengeful intent.	Dead -
+Y	The Unfinished Patrol	A group of animated, hollowed-out dwarven skeletons still marching in loose, rhythmic formation.	Dead skeleton
+Y	The Watchers in the Dark	Shadowy sentinels that flicker in the periphery of vision	Dead shadow
+N	The Watchful Eye	A massive, unblinking stone eye carved into the ceiling of the stairwell.	not made
+Y	the-unraveling-dead	the restless spirits of the fallen dwarves	Dead ghost

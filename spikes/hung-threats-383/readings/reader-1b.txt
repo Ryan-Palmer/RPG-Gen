@@ -1,0 +1,144 @@
+19|6|-|-|
+19|7|-|-|
+19|8|-|-|
+19|9|-|-|
+19|10|-|-|
+19|11|-|-|
+19|12|-|-|
+19|13|-|-|
+20|10|H|-|shape still moves in the dark water
+20|11|H|-|water thing still there, corpse now grips boat
+20|12|H|-|Drowned Man rises, no blow, no answer
+20|13|H|-|Drowned Man still looms, only rattles
+20|14|H|-|Drowned Man climbs closer, nothing decided
+20|15|-|-|
+20|16|-|-|
+20|17|-|-|
+21|12|H|-|Gutter-Snakes neither strike nor leave
+21|13|-|-|
+21|14|-|-|
+21|15|-|-|
+21|16|-|-|
+21|17|-|-|
+21|18|-|-|
+21|19|-|-|
+22|10|-|-|
+22|11|-|-|
+22|12|-|-|
+22|13|-|-|
+22|14|-|-|
+22|15|H|-|scraping thing still creeping closer, unseen
+22|16|H|-|clockwork limb still coming, nothing decided
+22|17|H|-|clockwork thing still climbing toward them
+23|7|H|-|Drowned hand still climbing, no blow yet
+23|8|-|-|
+23|9|-|-|
+23|10|-|-|
+23|11|-|-|
+23|12|-|-|
+23|13|-|-|
+23|14|-|-|
+24|11|H|-|clicking and Sentinel still there, only mist struck
+24|12|-|-|
+24|13|-|-|
+24|14|-|-|
+24|15|H|-|dragging hulk still there, they only watch
+24|16|H|-|Sentinel turns to noise, does nothing yet
+24|17|-|-|
+24|18|-|-|
+25|11|-|-|
+25|12|-|-|
+25|13|-|-|
+25|14|-|-|
+25|15|-|-|
+25|16|-|-|
+25|17|-|-|
+25|18|-|-|
+26|15|-|-|
+26|16|-|-|
+26|17|-|-|
+26|18|-|-|
+26|19|-|-|
+26|20|-|-|
+26|21|-|N|glass creatures burst from canal without warning
+26|22|H|-|glass shapes still hover, nothing decided
+27|10|-|-|
+27|11|-|-|
+27|12|-|-|
+27|13|H|-|unseen watcher in the woods still there
+27|14|-|-|
+27|15|-|-|
+27|16|-|-|
+27|17|-|-|
+28|34|-|-|
+28|35|-|-|
+28|36|-|-|
+28|37|H|-|massive thing still shifting in the dark
+28|38|H|-|they brace, thing only stirs in cave
+28|39|H|-|creature still shifting unseen, spell fails
+28|40|H|-|creature looms at cave mouth, no strike
+28|41|-|-|
+29|34|-|-|
+29|35|H|-|creature still thudding in cave, only tremors
+29|36|-|-|
+29|37|-|-|
+29|38|-|-|
+29|39|-|-|
+29|40|H|-|creature draws closer again, no strike
+29|41|H|-|creature still in cave, spell fails
+30|4|H|-|figure in gondola still threatens, nothing settled
+30|5|-|-|
+30|6|-|-|
+30|7|-|-|
+30|8|-|-|
+30|9|-|-|
+30|10|-|-|
+30|11|-|-|
+31|10|-|-|
+31|11|-|-|
+31|12|-|-|
+31|13|-|-|
+31|14|-|-|
+31|15|-|-|
+31|16|H|-|scraping thing still climbing, then pauses
+31|17|H|-|pale shape shown on stairs, nothing decided
+32|11|H|-|clatter still nears, nothing decided
+32|12|H|-|skeleton and clatter nearer, no blow
+32|13|H|-|skeleton stands facing Hilde, no blow
+32|14|-|-|
+32|15|-|-|
+32|16|-|-|
+32|17|-|-|
+32|18|-|-|
+33|10|H|-|horror still coming down steps, no blow
+33|11|-|-|
+33|12|-|-|
+33|13|-|-|
+33|14|-|-|
+33|15|-|-|
+33|16|-|-|
+33|17|H|-|wet scraping below goes on, unchanged
+34|51|H|-|enforcers still closing in
+34|52|H|-|enforcers still closing in, nothing decided
+34|53|H|-|enforcers upon them, still no clash
+34|54|-|-|
+34|55|-|-|
+34|56|-|-|
+34|57|-|-|
+34|58|-|-|
+35|10|H|-|drowned thing still at the boat
+35|11|H|-|drowned men still surfacing, nothing decided
+35|12|-|-|
+35|13|-|-|
+35|14|-|-|
+35|15|H|-|ambusher still waiting in the shadows
+35|16|-|-|
+35|17|-|-|
+36|6|-|-|
+36|7|-|-|
+36|8|-|-|
+36|9|-|-|
+36|10|-|-|
+36|11|H|-|dancing blades turn on them, no strike
+36|12|H|-|blades still only prepare to strike
+36|13|-|-|

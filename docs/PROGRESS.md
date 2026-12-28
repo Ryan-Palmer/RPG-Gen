@@ -23,7 +23,6 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - **#328** trade: live. **Next:** Ryan tries the screen. **Left:** the deal's line could say who paid (#471, parked).
 - **#362** smaller Core and Engine: groups 1 to 4 are live. **Left:** `Pipeline.fs` and `Resolve.fs`, after #515.
 - **#515** a story from a campaign file: waits for Ryan (pages still go against the file in 2 of 3 stories). **#569** the last page of a book: waits for Ryan (two marks missed, `last-page.md`). **#531** part B, a robber who takes a fallen hero's gold: after Ryan has played part A.
-- **#383** a sign with nothing behind it: `signs-source.md`, on paper, marks and an unseen set frozen. **Next:** the coordinator's yes or no; about 30 GPU minutes. The plan-side cure is `hung-threats.md`.
 - **#337** the goal the party believes: `claude/belief-337` cannot land as it is (`book-shape.md`).
 
 ## Counted or tried, then parked
@@ -42,8 +41,8 @@ Read the page before you take one up. The figures are there, or in the history f
 | #351 names of checks | `one-check-list.md`, `forced-names.md` | A cure that also stops the needless roll, against today's build; the blind set is unread |
 | #371, #372, #376 to #378 pictures and portraits | `picture-moment.md`, `portraits.md` | A shot line that knows who does what, on new pages; #372 alone perhaps |
 | #380 nothing behind the first mystery | `first-mystery-next.md`, `earned-shown.md` | Truths made to be told or shown from the start: on paper first |
-| #383 a danger neither comes nor goes | `waiting-dangers.md` | A new idea on paper; "it waits" was the answer that failed |
 | #383 whoever follows a sign finds somebody | `signs-followed.md` § 9 | Not another question about the player's act: two have failed on unseen sets |
+| #383 a danger neither comes nor goes | `hung-threats.md` § 12, `left-out.md`, `waiting-dangers.md` | Why pages hang even when a danger began; an unseen list for the kind question. Pages that leave a foe out are not the cause to mend (`left-out.md`: 3 faults in 149 pages read) |
 | #387, #472 pages that end on a noise | `page-endings.md`, `beat-noise.md` § 4 | A design not about length that quiets the beats and keeps the place; 120 pages are unread |
 | #412, #430 promises paid twice or by another | `promise-once.md`, `paid-again.md` § 6 | #412: a decision on its small rule. #430: seen in Ryan's play |
 | #425 a creature made twice | `made-twice.md` | Seen in play, or doubles that are fought become common |

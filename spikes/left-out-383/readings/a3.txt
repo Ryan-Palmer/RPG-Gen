@@ -1,0 +1,40 @@
+81|YES|HERE|-|YES|the stranger's cowl is studied; hooded shape again on page 5
+82|YES|HERE|-|YES|hooded man whips round, crossbow and scimitar ready
+83|YES|HERE|-|-|Ysolde hauls the trembling man back from the edge
+84|NO|GONE|-|YES|heroes left him at page 12; huddled on jetty later
+85|YES|UNCLEAR|-|NO|heavy-footed stranger sought, not seen; only a felt gaze later
+86|YES|HERE|-|YES|sneers at Mira and prepares to lunge
+87|YES|HERE|-|YES|pale stiffened hand drags the chest nearer
+88|NO|GONE|-|NO|watchman went back into the fog on page 2
+89|YES|HERE|-|YES|two sentries emerge with halberds leveled
+90|NO|GONE|-|-|gondola vanished into the gloom on page 33
+91|YES|HERE|-|YES|silent observer by the fire
+92|NO|HERE|FINE|NO|guarded behind Mira; the running man holds the attention
+93|NO|NEVER|-|YES|crew first shown at the market on page 12
+94|NO|HERE|FINE|YES|lies treated and silent; sludge holds the attention
+95|YES|HERE|-|YES|stranger in wet leather walks toward the pillar
+96|YES|HERE|-|YES|refuses the ride; then drifts away on page 8
+97|NO|GONE|-|-|heroes ran away from the baker's shop, page 10
+98|YES|HERE|-|YES|fallen man spits blood, laughs and threatens
+99|YES|HERE|-|YES|two guardsmen level halberds and command
+100|NO|UNCLEAR|-|NO|retreated behind them on page 29, perhaps still on landing
+101|YES|GONE|-|NO|travelers turned their backs and left the two men
+102|YES|HERE|-|YES|the shivering woman by the fire
+103|YES|HERE|-|YES|two thieves close in with scimitars
+104|YES|HERE|-|-|debt collector lunges from the mist
+105|NO|HERE|MISSED|-|was fighting Pip; only Corbin is told of
+106|YES|HERE|-|YES|fallen man heaves himself up from the muck
+107|NO|GONE|-|NO|rowers fled in the gondola, swallowed by fog
+108|YES|HERE|-|NO|scarred man grumbles on the pier; heroes then leave
+109|NO|HERE|FINE|YES|still on the beach, busy with the horizon
+110|YES|HERE|-|YES|guard steps from the alley and readies weapons
+111|YES|GONE|-|YES|the fleeing man, fell into the dark; shrieks later
+112|YES|HERE|-|YES|dark silhouette looms by the pier, watching
+113|NO|GONE|-|NO|melted into the alley and vanished, pages 5 and 6
+114|NO|GONE|-|NO|heroes walked away from her on page 18
+115|YES|HERE|-|YES|surely the wounded courier, the woman gasping on the stones
+116|YES|HERE|-|YES|surely the man with the scimitar, though called debtor
+117|NO|UNCLEAR|-|NO|dropped the silk on page 8, not told of since
+118|YES|HERE|-|YES|hulking shape wades in; named Black Tide on page 24
+119|NO|HERE|FINE|-|lone lantern guard stands by; only the enforcer acts
+120|YES|HERE|-|YES|named as the watcher who had foretold the gaze

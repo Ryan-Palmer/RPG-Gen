@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 6,
+    "Run": "20261225-183722-399-t3",
+    "Scenario": "tune-14",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "persona": "cooperative",
+  "turns": 8
+}
