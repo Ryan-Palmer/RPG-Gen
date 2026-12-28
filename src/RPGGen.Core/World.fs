@@ -295,6 +295,8 @@ type DangerStage =
     /// The player did not answer the warning of page `on`: the next page ends with the attack. `waits`: pages that
     /// were to and held back (a hero down, or a roll won).
     | Striking of on: int * waits: int
+    /// It ends without a fight, as page `on` was judged: the foe gives way as the next page closes, and that page tells it (#570).
+    | GivingWay of on: int
     /// It ended after page `on`, in a fight or without one. Kept, so that the next danger waits a while.
     | Over of on: int
 

@@ -72,24 +72,36 @@ let mayThreaten (character: Character) =
 /// that sees one ends with it.
 let private foughtLately (pages: Page list) = pages |> List.rev |> List.truncate restPages |> List.exists _.Round.IsSome
 
-/// The danger's foe can still attack: able, Hostile, with the party, not in a safe place, a fair fight, and not on the
-/// page that closes the book.
-let private stands (world: World) (danger: Danger) =
+/// The danger's foe still stands before the party, able and Hostile, with no fight on, and the book is not about to close.
+let private menaces (world: World) (danger: Danger) =
     world.Combat.IsNone
-    && not (StoryArc.isSafe world)
     && not (StoryArc.closing world)
     && world.Characters.TryFind danger.Foe
        |> Option.exists (fun foe -> mayThreaten foe && foe.Location = world.PartyLocation)
-    && fair world []
 
-/// The danger in play: not over.
-let current (notebook: DmNotebook) = notebook.Danger |> Option.filter (_.Stage.IsOver >> not)
+/// It can still attack: not in a safe place, and a fair fight.
+let private stands (world: World) (danger: Danger) =
+    menaces world danger && not (StoryArc.isSafe world) && fair world []
+
+/// The danger in play: its foe may still attack. One that gives way will not (#570).
+let current (notebook: DmNotebook) =
+    notebook.Danger |> Option.filter (fun danger -> danger.Stage.IsWarned || danger.Stage.IsStriking)
 
 /// The danger in play that can still go on in `world`, with the last of `pages` stored: a fight lately ends it, and so
 /// does its foe being gone. The plot step does not run its rule on round pages, so its stage alone does not tell.
 let live (pages: Page list) (world: World) =
     current world.Notebook
     |> Option.filter (fun danger -> not (foughtLately pages) && stands world danger)
+
+/// A danger that has the party's attention: it can still go on, or its foe gives way on the page after the last of `pages`
+/// (#570). No event is put on top of it.
+let holds (pages: Page list) (world: World) =
+    let isGivingWay =
+        match world.Notebook.Danger, List.tryLast pages with
+        | Some({ Stage = DangerStage.GivingWay on } as danger), Some last -> last.Number = on && menaces world danger
+        | _ -> false
+
+    isGivingWay || (live pages world).IsSome
 
 /// A new danger may begin after the last of `pages` (`world`: the state after it): none in play or just over, no
 /// fight now or lately, no hero down, not in a safe place, and the book not about to close.
@@ -160,32 +172,95 @@ let private bring (world: World) (foe: CharacterId) =
     | Some character when character.Location <> world.PartyLocation -> [ CharacterMoved(foe, world.PartyLocation) ]
     | _ -> []
 
-/// A member's won roll on the page that by its own kind or target answers the foe: a check, contest or attack against
-/// it, a Stealth check (hiding), or a check against a way out of here (fleeing, or barring the door). Any other won
-/// roll, such as a search, is no answer.
-let private wonAnswer (world: World) (foe: CharacterId) (page: Page) =
+/// A check that does something: not a look, and not what a hero knows or bears. Those answer no foe, whoever they are set
+/// against (#570: half of the won rolls that ended a danger only looked at it).
+let private isAct (check: CheckKind) =
+    match check with
+    | SkillCheck(Perception | Insight | Investigation | Arcana | History | Nature | Religion | Medicine | Survival)
+    | AbilityCheck(Intelligence | Wisdom | Constitution)
+    | SavingThrow(Intelligence | Wisdom | Constitution | Charisma) -> false
+    | _ -> true
+
+/// Words, which a mindless foe does not heed.
+let private isTalk (check: CheckKind) =
+    match check with
+    | SkillCheck(Persuasion | Deception | Intimidation | Performance)
+    | AbilityCheck Charisma -> true
+    | _ -> false
+
+/// The check that this member's contest was rolled with.
+let private contested (actions: PlannedAction list) (actor: CharacterId) =
+    actions
+    |> List.tryPick (fun action ->
+        match action.Kind with
+        | Contest(mine, _, _) when action.Actor = actor -> Some mine
+        | _ -> None)
+
+/// How a won roll answered the foe.
+type private Answer =
+    /// Every member who did anything hid, and won.
+    | Hid
+    /// An act against the foe, or a way out taken or barred.
+    | Met
+
+/// The members' blows at this foe: whether each hit.
+let private blows (world: World) (foe: CharacterId) (rolls: RollResult list) =
+    rolls
+    |> List.choose (function
+        | Attacked(attacker, target, _, _, _, isHit, _, _) when List.contains attacker world.Party && target = foe ->
+            Some isHit
+        | _ -> None)
+
+/// A member's won roll that by its own kind or target answers the foe: an act against it (a check or a contest), an act against a way out of here (fleeing, or barring the door), or hiding, when the whole party does. Any
+/// other won roll, such as a search, is no answer.
+let private wonAnswer (world: World) (foe: CharacterId) (actions: PlannedAction list) (rolls: RollResult list) =
     let isExit id =
         Obstacles.here world |> List.exists (fun candidate -> candidate.Id = id && candidate.Obstacle.IsWay)
 
+    let isMindless =
+        world.Characters.TryFind foe
+        |> Option.exists (fun foe -> Srd.temperament foe.StatBlock = Srd.Mindless)
+
+    let isMet check = isAct check && check <> SkillCheck Stealth && not (isMindless && isTalk check)
+
     let answers actor check =
-        page.Actions
-        |> List.exists (fun action ->
-            match action.Kind with
-            | Check(_, asked, _, _, against) when action.Actor = actor && asked = check ->
-                check = SkillCheck Stealth
-                || against |> Option.exists (fun id -> id = ObstacleId(Id.character foe) || isExit id)
-            // Hiding from somebody who is not here is rolled as a check (#456).
-            | Contest(SkillCheck Stealth, _, _) -> action.Actor = actor && check = SkillCheck Stealth
-            | _ -> false)
+        isMet check
+        && actions
+           |> List.exists (fun action ->
+               match action.Kind with
+               | Check(_, asked, _, _, Some against) when action.Actor = actor && asked = check ->
+                   against = ObstacleId(Id.character foe) || isExit against
+               | _ -> false)
 
-    page.Rolls
-    |> List.exists (function
+    // Hiding from somebody who is not here is rolled as a check (#456).
+    let isHiding (action: PlannedAction) =
+        match action.Kind with
+        | Check(_, SkillCheck Stealth, _, _, _)
+        | Contest(SkillCheck Stealth, _, _) -> true
+        | _ -> false
+
+    let isLost =
+        function
+        | Checked(actor, SkillCheck Stealth, _, _, false) -> List.contains actor world.Party
+        | Contested(actor, _, _, _, false) -> List.contains actor world.Party
+        | _ -> false
+
+    let isMetBy =
+        function
         | Checked(actor, check, _, _, true) -> List.contains actor world.Party && answers actor check
-        | Contested(actor, _, opponent, _, true) -> List.contains actor world.Party && opponent = foe
-        | Attacked(attacker, target, _, _, _, true, _, _) -> List.contains attacker world.Party && target = foe
-        | _ -> false)
+        | Contested(actor, _, opponent, _, true) ->
+            List.contains actor world.Party && opponent = foe && contested actions actor |> Option.forall isMet
+        | _ -> false
 
-/// The danger after the last of `pages`, given `question` and whether its answer was a sure one (`threatened` for
+    if List.exists isMetBy rolls then
+        Some Met
+    elif not actions.IsEmpty && List.forall isHiding actions && not (List.exists isLost rolls) then
+        Some Hid
+    else
+        None
+
+/// The danger after the last of `pages` (it ends in silence only when the page has the foe gone, helpless, won over or
+/// fought: else the foe gives way on the next page, which tells it, #570), given `question` and whether its answer was a sure one (`threatened` for
 /// Threatens, `unanswered` for Answered), and the events that bring its foe here. `world` is the state after the
 /// page. Nothing moves after the opening or a round page.
 let after (pages: Page list) (asked: Question option) (sure: bool) : Danger option * Event list =
@@ -201,7 +276,11 @@ let after (pages: Page list) (asked: Question option) (sure: bool) : Danger opti
 
         let at stage (danger: Danger) = Some { danger with Stage = stage }
 
+        // A won roll answered it on the page itself, which told that the foe gave way (`givesWay`).
+        let isAnswered (danger: Danger) = (wonAnswer world danger.Foe page.Actions page.Rolls).IsSome
+
         match current world.Notebook, asked with
+        | None, _ when before |> Option.exists _.Stage.IsGivingWay -> before |> Option.bind over, []
         | None, Some(Threatens foe) when sure ->
             Some
                 { Foe = foe.Id
@@ -209,34 +288,38 @@ let after (pages: Page list) (asked: Question option) (sure: bool) : Danger opti
             bring world foe.Id
         | None, _ -> before, []
         | Some danger, _ ->
-            // A long rest that ended on the page lets it go: the foe left them a whole night.
+            // After a long rest that ended on the page it does not strike: the foe left them a whole night.
             match (live pages world).IsSome && not (page.Events |> List.exists _.IsLongRestEnded), danger.Stage with
-            | true, DangerStage.Warned on when sure && not (wonAnswer world danger.Foe page) ->
+            | _ when isAnswered danger -> over danger, []
+            | true, DangerStage.Warned on when sure && not (List.contains true (blows world danger.Foe page.Rolls)) ->
                 at (DangerStage.Striking(on, 0)) danger, []
             | true, DangerStage.Striking(on, waits) when sure && waits + 1 < maxWaits ->
                 at (DangerStage.Striking(on, waits + 1)) danger, []
+            | _ when menaces world danger && not (foughtLately pages) ->
+                at (DangerStage.GivingWay page.Number) danger, []
             | _ -> over danger, []
     | _ -> before, []
 
-let private won (world: World) (rolls: RollResult list) =
+let private won (world: World) (actions: PlannedAction list) (rolls: RollResult list) =
     rolls
     |> List.exists (fun roll ->
         match roll with
-        | Checked(actor, _, _, _, success)
-        | Contested(actor, _, _, _, success) -> success && List.contains actor world.Party
+        | Checked(actor, check, _, _, success) -> success && List.contains actor world.Party && isAct check
+        | Contested(actor, _, _, _, success) ->
+            success && List.contains actor world.Party && contested actions actor |> Option.forall isAct
         | Attacked(attacker, _, _, _, _, hit, _, _) -> hit && List.contains attacker world.Party
         | _ -> false)
 
 /// Whether the page being written ends with the danger's attack: its player did not answer the warning, and on this
-/// page no hero is down, none has won a roll (that too may be an answer; the page after the question decides) and no
+/// page no hero is down, none has won an act (that too may be an answer; the page after the question decides) and no
 /// long rest ended. The last of `pages` must be the one whose answer was judged: if a plot step was lost, nothing
 /// strikes. `world`: the state after the page's dice, before the Resolver, so the Resolver can be told.
-let strikes (pages: Page list) (world: World) (rolls: RollResult list) =
+let strikes (pages: Page list) (world: World) (actions: PlannedAction list) (rolls: RollResult list) =
     match live pages world |> Option.map _.Stage, List.tryLast pages with
     | Some(DangerStage.Striking(on, waits)), Some last ->
         last.Number = on + 1 + waits
         && not (heroDown world)
-        && not (won world rolls)
+        && not (won world actions rolls)
         && (let before = Evolve.ofPages pages
             world.LastLongRest = before.LastLongRest && World.nightLeft world = World.nightLeft before)
     | _ -> false
@@ -274,3 +357,111 @@ let attack (world: World) (events: Event list) : Op list =
 
         [ StartFight(foes, false, "a danger the party was warned of strikes") ]
     | _ -> []
+
+/// What a foe does who gives way (#570).
+[<RequireQualifiedAccess>]
+type Yields =
+    /// Gives up the threat, and stays: a person with whom the party is talking.
+    | StandsDown
+    /// Goes off, to this place.
+    | Goes of toward: LocationId
+    /// Goes off to this place, since the party hid from it.
+    | LosesThem of toward: LocationId
+    /// Has nowhere to go, or cannot be spoken to, and comes no closer.
+    | HangsBack
+    /// One of the story's own people: does not strike here, and stays what they are.
+    | HoldsBack
+
+/// Why the foes give way on the page being written.
+[<RequireQualifiedAccess>]
+type Reason =
+    /// The dice of this page: the party's act worked.
+    | Won
+    /// The party hid.
+    | Hidden
+    /// The page before, by which the party had held them off or might have.
+    | Before
+    /// No fair fight: they want something else here than a fight.
+    | Elsewhere
+
+/// Whether the foe of a danger gives way as the page being written closes, and why. The last of `pages` must be the one
+/// that was judged, as for `strikes`. `world`: the state after the page's dice.
+let givesWay (pages: Page list) (world: World) (actions: PlannedAction list) (rolls: RollResult list) : Reason option =
+    match world.Notebook.Danger, List.tryLast pages with
+    // Whoever strikes at the foe wants the fight, and may have it.
+    | Some danger, Some last when
+        menaces world danger && not (foughtLately pages) && (blows world danger.Foe rolls).IsEmpty
+        ->
+        let answered =
+            wonAnswer world danger.Foe actions rolls
+            |> Option.map (function
+                | Hid -> Reason.Hidden
+                | Met -> Reason.Won)
+
+        match danger.Stage with
+        | DangerStage.GivingWay on when last.Number = on ->
+            Some(if fair world [] then Reason.Before else Reason.Elsewhere)
+        | DangerStage.Warned on when last.Number = on -> answered
+        | DangerStage.Striking(on, waits) when last.Number = on + 1 + waits -> answered
+        | _ -> None
+    | _ -> None
+
+/// The way that a foe goes off by: unlocked (hidden ones too, a foe knows its ground), and not to a safe place if another
+/// leads elsewhere.
+let private wayOff (world: World) =
+    world.Locations.TryFind world.PartyLocation
+    |> Option.bind (fun here ->
+        here.Exits
+        |> List.filter (fun way ->
+            way.To <> here.Id && world.Locations.ContainsKey way.To && not (way.Tags.Contains "locked"))
+        |> List.sortBy (fun way -> world.Judged.TryFind way.To = Some true)
+        |> List.tryHead)
+    |> Option.map _.To
+
+/// Whether the party tries words on this page, or did on the last: then a person who gives way stays, to be spoken to.
+let private isTalking (pages: Page list) (actions: PlannedAction list) =
+    let before = pages |> List.tryLast |> Option.map _.Actions |> Option.defaultValue []
+
+    before @ actions
+    |> List.exists (fun action ->
+        match action.Kind with
+        | Check(_, check, _, _, _)
+        | Contest(check, _, _) -> isTalk check
+        | _ -> false)
+
+/// What each foe does who gives way for `reason`: all who would have struck, or in no fair fight the danger's own alone.
+/// A person goes off, as the pages of the tuning run told it, unless the party is talking with them. `world`: the state
+/// as the page closes. Empty when the page has already dealt with the danger's foe, or a fight is on.
+let yielding
+    (pages: Page list)
+    (world: World)
+    (actions: PlannedAction list)
+    (reason: Reason)
+    : (CharacterId * Yields) list =
+    match world.Notebook.Danger with
+    | Some danger when menaces world danger ->
+        let foes =
+            Encounter.foesAt world world.PartyLocation
+            |> List.filter (fun foe -> mayThreaten foe && (foe.Id = danger.Foe || not reason.IsElsewhere))
+
+        [ for foe in foes ->
+              foe.Id,
+              match wayOff world with
+              | _ when isCast world foe.Id -> Yields.HoldsBack
+              | Some toward when reason.IsHidden -> Yields.LosesThem toward
+              | None when Srd.talks foe.StatBlock -> Yields.StandsDown
+              | _ when Srd.talks foe.StatBlock && isTalking pages actions -> Yields.StandsDown
+              | Some toward -> Yields.Goes toward
+              | None -> Yields.HangsBack ]
+    | _ -> []
+
+/// The events of foes who give way. One who goes off stays gone: "fled" keeps a danger from ever being about them.
+let yielded (foes: (CharacterId * Yields) list) : Event list =
+    foes
+    |> List.collect (fun (foe, how) ->
+        match how with
+        | Yields.StandsDown
+        | Yields.HangsBack -> [ AttitudeChanged(foe, Indifferent) ]
+        | Yields.Goes toward
+        | Yields.LosesThem toward -> [ CharacterMoved(foe, toward); TagSet(Character foe, "fled") ]
+        | Yields.HoldsBack -> [])

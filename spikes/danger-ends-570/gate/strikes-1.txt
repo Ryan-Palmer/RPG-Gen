@@ -1,0 +1,20 @@
+1|no|Told to leave only at the end; enforcer dazed, still standing
+2|no|Skeleton asks nothing and keeps shooting, then surges forward
+3|no|Calming failed, blows missed; wolf crouches for next opening
+4|no|Wolf hurt and recoils, but not stopped or driven off
+5|no|Skeleton knocked prone earlier, but fights on; last blow missed
+6|no|Rope distraction failed; crab still waits to strike
+7|no|Block and disarm did not stop them; man lunges again
+8|no|Enforcer hurt but standing; order to leave comes only at end
+9|yes|Smuggler killed; the crew lay still, their struggle ended
+10|no|Watchman asked nothing; diversion failed and spear is thrust
+11|yes|Mace blow left the Watcher limp, broken and lifeless
+12|yes|Creature collapsed into lifeless sludge after the hammer blow
+13|no|Lookout blocked and knocked down, but still attacking
+14|yes|Sludge-Walker collapsed, its pulse went out, silence returned
+15|no|Six gold demanded only at the end; not paid
+16|no|Six gold demanded only at the end; thief still menacing
+17|no|Thug asked nothing; hiding failed and he drew his scimitar
+18|yes|Horror pierced by arrow, gave final gasp, lay lifeless
+19|no|Ten gold demanded only at the end; not paid
+20|yes|Corpse collapsed, its breathing silenced forever

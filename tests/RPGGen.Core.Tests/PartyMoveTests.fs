@@ -253,7 +253,7 @@ let tests =
 
               let goes events rolls toward =
                   let pages = after events
-                  PartyMove.press pages (Evolve.ofPages pages) rolls toward = Some(PartyMove.Goes toward)
+                  PartyMove.press pages (Evolve.ofPages pages) [] rolls toward = Some(PartyMove.Goes toward)
 
               let rolledFor check who isWon =
                   let die =
@@ -342,7 +342,7 @@ let tests =
                       [ { NotebookTests.blank with
                             Events = setupEvents @ events } ]
 
-                  match PartyMove.press pages (Evolve.ofPages pages) [] cave with
+                  match PartyMove.press pages (Evolve.ofPages pages) [] [] cave with
                   | Some(PartyMove.Kept(_, stuck)) -> stuck |> List.map _.Id
                   | _ -> []
 
