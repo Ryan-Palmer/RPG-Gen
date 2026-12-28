@@ -149,7 +149,7 @@ Marks C1 to C14 pass: `RansomTests`, `RansomTurnTests`, `StoryViewTests`, the br
 | Step | Command | GPU |
 |---|---|---|
 | Wording | `ransom --repeats 3` (24 lines, `evals/ransom/tune.json`) | 2 minutes |
-| M1, M2 | `ransom --set blind --repeats 3`, once (40 lines written by another agent, not read by the author) | 2 minutes |
+| M1, M2 | `ransom --set blind --repeats 3`, once (40 lines written by another agent, not read by the author; a second reader who did not see the labels gave them all the same) | 2 minutes |
 | M3 to M6 | `run ransom --seeds 1` (the 6 that pay), `run ransom-refused --seeds 1` (2 tricks, 2 fight on); about 30 round pages at 14 seconds and 10 openings | 2 x 5 minutes |
 
 A fight in which the robbers' aim does not come out as the money has no demand. It is reported and does not count for or against M3 to M6; another of the same kind is written in its place.
