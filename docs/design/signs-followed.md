@@ -1,6 +1,6 @@
 # Whoever follows a sign finds something (#383)
 
-28 December 2026. **A design on paper. Nothing is built and no GPU was used.** The marks and unseen sets were fixed before any run, and changed twice on the same morning, before anybody had labelled or opened a set: once because the first set held a run of #383 and two marks could not both hold, once after a critical read by c4735c8b (Q2b, F3, F8, F9, the list in question 2). It answers the coordinator's question after `signs-unmet.md`.
+28 December 2026. **A design on paper. Nothing is built and no GPU was used.** The marks and unseen sets were fixed before any run, and changed twice on the same morning, before anybody had labelled or opened a set: once because the first set held a run of #383 and two marks could not both hold, once after a critical read by c4735c8b (Q1, Q2b, F3, F8 to F10, the list in question 2). It answers the coordinator's question after `signs-unmet.md`.
 
 **In short.** When the players follow a sign and win, somebody is there, chosen by code, on that page. I would build it without keeping "open signs": one question about the player's own act is enough, and it can afford to miss. **The question is the risk: it failed once.** So test the question alone first, about 5 GPU minutes.
 
@@ -127,22 +127,22 @@ So at least 51 of 74 need somebody new, and at most 23 have one. (An event with 
 
 ## 6. Marks, frozen now
 
-**Step 1, the two questions alone** (about 5 GPU minutes). The set: `follow-questions.tsv`, 30 stretches of eight pages, about 240 pages, from saved stories of 20 to 27 December. Out are 322 runs named in any file about signs or dangers (`spent-runs.txt`: #383, #286, #472, #501, #570), and any story that begins as one of those does. Work on other questions may have read some of them. **62 clean stories are left:** 30 here, 32 for step 2. Two blind readers label them by `follow-reader.md`, without a heading that names the sign, before the question is run. With fewer than 15 follows of an unseen sign it is no test: new stories must be played for it first.
+**Step 1, the two questions alone** (about 5 GPU minutes). The set: `follow-questions.tsv`, 30 stretches of eight pages, about 240 pages, from saved stories of 20 to 27 December. Out are 322 runs named in any file about signs or dangers (`spent-runs.txt`: #383, #286, #472, #501, #570), and any story that begins as one of those does. Work on other questions may have read some of them. **62 clean stories are left:** 30 here, 32 for step 2. Two blind readers label them by `follow-reader.md`, without a heading that names the sign, before the question is run. With fewer than 25 follows of an unseen sign it is no test: new stories must be played for it first (with 15, a question as good as the last one would fail nearly every second time).
 
 | | Mark |
 |---|---|
-| Q1 | A sure GO, and now, on at least 65% of the follows |
+| Q1 | A sure GO, and now, on at least 55% of the follows (14 of 25). Section 1: a question that sees half still reaches 54 pages. There is no near miss: 13 of 25 fails |
 | Q2 | The same on at most 1% of the pages that are neither a follow nor READY |
 | Q2b | The same on **no** READY page, in any repeat. The two errors of the last try were both of this kind. With fewer than 10 READY pages in the set, written ones by a third reader make up 10 |
 | Q3 | On the follows that Q1 found: a cause that both of two readers accept, at least 80%; one that both call wrong for the sign, at most 5% |
 
 All three hold, or nothing is built.
 
-**Step 2, played** (about 30 GPU minutes). From `follow-played.tsv` (32 other stretches): the first page of each where both readers say the players follow an unseen sign and win, and nobody unmet is there. That page is played again and four more, v2 and new. At least 24 such pages, 36 at most. **32 stretches will hardly give 24, so new stories must probably be played first:** GPU time that is not in the 30 minutes.
+**Step 2, played** (about 30 GPU minutes). From `follow-played.tsv` (32 other stretches): the first page of each where both readers say the players follow an unseen sign and win, and nobody unmet is there. That page is played again and four more, v2 and new. The replay uses the saved story's own dice, but a page told otherwise may roll otherwise: code checks that the act was won again in both, and a point where it was not does not count. At least 24 such pages, 36 at most. **32 stretches will hardly give 24, so new stories must probably be played first:** GPU time that is not in the 30 minutes.
 
 **Ten more pages** are played the same way where both readers say READY or OTHER with an unseen sign near: a being made on any of them is a fault (F9).
 
-F1 to F4 and F8 count the points where the new build **acted**; the design can act on about half of them (65% times 80%), so it must act on at least 12, or the run is no result.
+F1 to F4 and F8 count the points where the new build **acted**; the design can act on about half of them (55% to 70%, times 80%), so it must act on at least 12, or the run is no result.
 
 | | Mark |
 |---|---|
@@ -154,6 +154,7 @@ F1 to F4 and F8 count the points where the new build **acted**; the design can a
 | F6 | Heroes dead: no more than v2. Heroes down: at most 1 more |
 | F8 | "The same sign is explained twice, by two different beings", by both: 0. Four pages are short, so this can only catch it early |
 | F9 | A being made on one of the ten pages without a follow: 0 |
+| F10 | On **all** points, acted or not: F4, F5 and F6 hold too |
 | F7 | Failed turns 0. A page without a follow sends the same requests as v2 to the writers (unit test) |
 
 F2 is almost given by the line that the writers get. It shows that they obey, not that the page is better.
