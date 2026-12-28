@@ -1,0 +1,41 @@
+card	kind	reader A	reader B	place	event
+1	played	HERE	HERE		A trail of iridescent, salty slime coats the stones of the shore path leading toward the Pine Woods.
+2	turn	OPEN	OPEN		Captain Vane is seen negotiating with a corrupt official on a pier.
+3	turn	NOT	HERE		The Silent Watch descends upon the docks, their heavy boots clattering against the stone as they prepare to arrest everyone present.
+4	turn	OPEN	OPEN		The stolen bell rings out a single, mournful note as it is struck against the stone, signaling its location to all in the fog.
+5	turn	OPEN	OPEN		The Toll-Master's ledger is found discarded in a trash heap, showing payments from the Silent Hand.
+6	turn	NOT	NOT		A violent, high-pitched scream of metal rings out from the Sinking Vault.
+7	turn	THERE	THERE	Saint Orla's Steps	The Bell of Orla begins to ring with a sound that only those with religious training can hear, vibrating through the very stones of Saint Orla's Steps.
+8	turn	HERE	HERE		The Iron Maw buckles under the pressure of the rising sea, flooding the chamber.
+9	turn	NOT	HERE		Bram's Brother is discovered alive but broken, trapped in a tide-locked chamber within the Whispering Cave.
+10	turn	OPEN	OPEN		The Drowned Saint's Echo manifests, causing the bell to crack and its magical energy to bleed into the water.
+11	turn	OPEN	OPEN		The Fog-Dwellers' skirmish is interrupted by a sudden, unnatural freezing of the rain.
+12	played	NOT	NOT		The Silver Tuning Fork begins to hum a low, mournful counter-note that briefly stabilizes the shaking ground near the edge of the quarry.
+13	played	OPEN	OPEN		Elowen reveals that the charm is actively pulling the tide higher, threatening the village.
+14	turn	NOT	HERE		The Relic emits a low, bone-shaking hum that causes the cave ceiling to buckle.
+15	turn	OPEN	OPEN		The Grand Bell cracks, releasing a shockwave of sonic energy that levels the nearby piers.
+16	turn	OPEN	OPEN		The Bell of Orla begins to ring on its own, its holy resonance causing the Silt-Walker to manifest into a physical, vulnerable form.
+17	played	HERE	HERE		The Silver Compass hums with a low, vibrating frequency that rattles the loose pebbles on the shore path.
+18	turn	OPEN	OPEN		Old Man Harl offers a way into the Whispering Cave in exchange for silence regarding his charms.
+19	turn	NOT	HERE		Captain Vane's ship is seen through the cave mouth, but it is being pulled toward the rocks by the surging tide.
+20	turn	NOT	NOT		A frantic argument breaks out in a corner booth of a crowded tavern [k6]. It is overheard by a nervous waiter who drops a tray of glasses near the party.
+21	played	OPEN	OPEN		The Iron Box begins to leak a thick, silver liquid that refuses to mix with the salt water.
+22	turn	OPEN	OPEN		[k3] reveals that [k6] is actively pulling the tide higher, threatening [k9].
+23	turn	NOT	NOT		The Bell of Saint Orla rings out a single, thunderous note in the Lower Sluice, momentarily freezing the rising waters in mid-surge.
+24	turn	OPEN	OPEN		The Toll-Master is caught attempting to bribe a local priest to declare the chapel's land 'unstable'.
+25	turn	OPEN	OPEN		The Harbor Master's bell rings out, signaling the arrival of the tide and the end of the night.
+26	turn	OPEN	OPEN		The Bell of Orla is struck by a bolt of lightning from a sudden, magical storm, causing the floodwaters to recede instantly and leaving the truth of the theft laid bare in the mud.
+27	turn	HERE	HERE		The Tide-Breaker seizes up, causing a massive tremor that collapses the secret entrance.
+28	turn	HERE	HERE		The Salt-Wight rises from the cave floor to confront whoever holds the Silver Compass.
+29	turn	HERE	HERE		A massive, unnatural swell crashes against the cliffs, sweeping the pier into the sea.
+30	turn	THERE	THERE	The Grotto of Sighs	The Sea-Wight surges into the Grotto of Sighs, claiming the Iron Key as the tide rushes in.
+31	played	THERE	THERE	Cliff Foot	A massive tentacle rises from the surf and drags a piece of the cliff into the sea.
+32	turn	NOT	NOT		Silas the Pale and two hooded men emerge from the treeline, demanding the crate and the letter.
+33	turn	OPEN	OPEN		The Customs Watchman is revealed to be acting under the direct, suspicious orders of Captain Vane.
+34	turn	OPEN	HERE		The Echo-Wraith emerges from the water, drawn to the vibrations of the bell.
+35	turn	THERE	THERE	The Rune-Forge	The Core-Engine shudders and begins to crack, releasing a wave of pure, unrefined magic that restores the broken runes.
+36	turn	OPEN	HERE		The Tide-Wife emerges from the surf, manifesting as a towering pillar of seawater to reclaim the silver.
+37	turn	THERE	THERE	Olaf's Cottage	A frantic tapping comes from beneath the floorboards of the cottage's cellar.
+38	turn	THERE	THERE	Fish Market	A sudden, unnatural violet flare pulses from the roof of a warehouse adjacent to Fish Market, momentarily turning the falling rain into shards of falling amethyst before the fog swallows it again.
+39	turn	OPEN	HERE		The Fog-Walkers emerge from the surf in a silent, terrifying procession.
+40	turn	OPEN	OPEN		The Bell of Saint Orla begins to ring with a terrifying, dissonant sound that curdles the fog, signaling the ritual's climax.

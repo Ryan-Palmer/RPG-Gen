@@ -14,11 +14,10 @@ let fallen (world: World) (combat: Combat) =
     if standingOn world combat PartySide |> List.isEmpty then
         []
     else
-        combat.Order
+        allOn combat PartySide
         |> List.filter (fun combatant ->
-            combatant.Side = PartySide
-            && world.Characters.TryFind combatant.Id
-               |> Option.exists (fun character -> character.Life = Down && character.Location = world.PartyLocation))
+            world.Characters.TryFind combatant.Id
+            |> Option.exists (fun character -> character.Life = Down && character.Location = world.PartyLocation))
 
 /// The last round in which a breath is used on a single hero too (#407): later it waits for two.
 let private earlyRounds = 2
@@ -120,35 +119,15 @@ let foeOrders
     (orders: PlannedAction list)
     =
     let already = orders |> List.map _.Actor |> Set.ofList
-    let name id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
-
-    let struck attacker target =
-        lastRound |> List.exists (fun action -> action.Actor = attacker && blowAt action.Kind = Some target)
-
-    let given =
-        orders
-        |> List.choose (fun order ->
-            match order.Kind with
-            | Attack(target, _) when
-                combatantOf combat order.Actor |> Option.exists (fun combatant -> combatant.Side = FoeSide)
-                ->
-                Some target
-            | _ -> None)
-        |> List.countBy id
-        |> Map.ofList
-
+    let name = World.characterName world
     let standingMembers = standingOn world combat PartySide
     let weakest = foeTarget world combat
     let downed = fallen world combat
 
     let able =
-        combat.Order
+        standingOn world combat FoeSide
         |> List.filter (fun combatant ->
-            combatant.Side = FoeSide
-            && not (already.Contains combatant.Id)
-            && standing world combatant.Id
-            && world.Characters.TryFind combatant.Id |> Option.exists Sheet.canAct
-            && (outOfFight world combatant).IsNone)
+            not (already.Contains combatant.Id) && Sheet.canAct world.Characters[combatant.Id])
 
     let holding, choosing = able |> List.partition (fun foe -> Aims.holdsBlow world combat orders foe.Id)
 
@@ -173,7 +152,7 @@ let foeOrders
                               { Id = partyMember.Id
                                 Down = down
                                 Weakest = Some partyMember.Id = weakest
-                                StruckMe = struck partyMember.Id foe.Id
+                                StruckMe = attackedLast lastRound partyMember.Id foe.Id
                                 Spread = Some partyMember.Id = spread } ]
 
                 let choice =
@@ -205,13 +184,13 @@ let foeOrders
                           Intent = intent
                           Kind = Attack(target, None) }
 
-                    assigned.Add(target, (assigned.TryFind target |> Option.defaultValue 0) + 1),
+                    sentToo target assigned,
                     (if temperament = Srd.Pack && not (packs.ContainsKey block) then
                          packs.Add(block, target)
                      else
                          packs),
                     picked @ [ order ])
-            (given, Map.empty, [])
+            (sentAt combat orders, Map.empty, [])
 
     held @ picked
 
@@ -226,8 +205,7 @@ let leader (world: World) (combat: Combat) =
         |> Option.defaultValue 0
 
     match
-        combat.Order
-        |> List.filter (fun combatant -> combatant.Side = FoeSide)
+        allOn combat FoeSide
         |> List.map (fun combatant -> xp combatant.Id, combatant.Id)
         |> List.sortByDescending fst
     with
@@ -316,13 +294,11 @@ let moraleWith
                 && after.Characters.TryFind id |> Option.exists (fun character -> character.Life <> Alive))
 
         let lastOfSeveral =
-            let foes = fight.Order |> List.filter (fun combatant -> combatant.Side = FoeSide)
             let gone = fight.Fled |> Option.defaultValue []
-            foes.Length + gone.Length > 1 && (standingOn after current FoeSide).Length = 1
+            (allOn fight FoeSide).Length + gone.Length > 1 && (standingOn after current FoeSide).Length = 1
 
         // The fallen leader is not standing, so it never checks.
-        fight.Order
-        |> List.filter (fun combatant -> combatant.Side = FoeSide)
+        allOn fight FoeSide
         |> List.fold
             (fun (world: World, rolls, events) combatant ->
                 let bloodied =

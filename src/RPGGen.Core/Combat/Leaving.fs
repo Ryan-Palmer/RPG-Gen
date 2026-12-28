@@ -6,13 +6,8 @@ let private stayed = "so the party does not leave"
 
 /// Why nobody left, as the page tells it: "Bram stays, so the party does not leave".
 let private staying (world: World) (who: CharacterId list) =
-    let names =
-        who
-        |> List.map (fun id ->
-            world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id))
-
-    let verb = if names.Length = 1 then "stays" else "stay"
-    $"{Names.joinAnd names} {verb}, {stayed}"
+    let verb = if who.Length = 1 then "stays" else "stay"
+    $"{who |> List.map (World.characterName world) |> Names.joinAnd} {verb}, {stayed}"
 
 /// Whether a refusal says that someone stayed.
 let tellsWhoStayed (reason: string) = reason.EndsWith stayed
