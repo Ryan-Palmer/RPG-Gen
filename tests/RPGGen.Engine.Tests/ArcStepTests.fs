@@ -207,7 +207,8 @@ let private plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
       Arc = Some fake.Writer
       Looks = None
       Shops = None
-      Ways = None }
+      Ways = None
+      Beside = None }
 
 let private step (calls: PlotStep.Plotter) (pages: Page list) =
     run (PlotStep.plotStep calls pages CancellationToken.None)
@@ -929,6 +930,87 @@ let tests =
                     BeatGone(turn.Key, 1)
                     ArcEdited(MakeTurn far.Key, BeatLost turn.Key) ]
                   "the last event with a place ends the act"
+          }
+
+          test
+              "an event that waits only for somebody whom the page has with the heroes comes: the log had them elsewhere (#573)" {
+              let opening, beat, _ = placedPages ()
+              let made = Evolve.ofPages [ opening ]
+              let oriel = made.Arc.Value.Cast |> List.find (fun entry -> entry.Name = "Oriel Vane")
+
+              let person =
+                  { (made.Characters.Values |> Seq.find (fun who -> who.Name = "Netta Crane")) with
+                      Id = CharacterId "oriel-vane"
+                      Name = "Oriel Vane"
+                      Location = LocationId "far-tower" }
+
+              let events =
+                  opening.Events
+                  |> List.map (fun event ->
+                      match event with
+                      | ActDetailed(act, beats, cast) ->
+                          let beats =
+                              beats
+                              |> List.map (fun other ->
+                                  if other.Key = beat.Key then
+                                      { other with
+                                          Needs = oriel.Key :: other.Needs }
+                                  else
+                                      other)
+
+                          ActDetailed(act, beats, cast)
+                      | other -> other)
+
+              let page number narration =
+                  { blank number with
+                      Input = "We look round."
+                      Beat = "They look round."
+                      Narration = narration }
+
+              let pages =
+                  [ { opening with Events = events }
+                    { page 1 "Oriel Vane goes off along the shore." with
+                        Events = [ CharacterCreated person ]
+                        Arced = Some [ CastBound(oriel.Key, Character person.Id, 1) ] }
+                    page 2 "Oriel Vane stands at the heroes' side and points." ]
+
+              let after (beside: BesideStep.Ask) =
+                  let calls = plotter ((=) "eventcheck") (fakeWriter [ spine ])
+
+                  let calls =
+                      { calls with
+                          Beside = Some beside
+                          // The place is this one, and the event has not been told.
+                          Odds =
+                              fun agent rule question ct ->
+                                  let agent = if rule = ArrivalPrompts.shownRule then "shown" else agent
+                                  calls.Odds agent rule question ct }
+
+                  step calls pages
+
+              let sure (letterOf: Beside.Where) : BesideStep.Ask =
+                  fun _ question _ _ ->
+                      let order =
+                          if question.Contains "A: Oriel Vane is with" then Beside.orders.Head else Beside.orders[1]
+
+                      let letter = Beside.letters[List.findIndex ((=) letterOf) order]
+                      Task.FromResult(Some(Map [ letter, 1.0 ]))
+
+              let moved = CharacterMoved(person.Id, made.PartyLocation)
+              let isDue (result: PlotStep.PlotStep) = result.Arc |> List.contains (BeatDue(beat.Key, 2))
+
+              let there = after (sure Beside.Where.With)
+              Expect.contains there.Arc moved "the log follows the page"
+              Expect.isTrue (isDue there) "and the event comes"
+
+              for where in [ Beside.Where.Apart; Beside.Where.Told ] do
+                  let elsewhere = after (sure where)
+                  Expect.isFalse (List.contains moved elsewhere.Arc) "nobody moves"
+                  Expect.isFalse (isDue elsewhere) "it waits as before"
+
+              let failed = after (fun _ _ _ _ -> failwith "no model")
+              Expect.isFalse (List.contains moved failed.Arc) "a fault moves nobody"
+              Expect.stringContains (Option.defaultValue "" failed.Problem) "no model" "and is told"
           }
 
           test "an event that waits at a place is not pushed at the party; one that waits for a person is (#469)" {

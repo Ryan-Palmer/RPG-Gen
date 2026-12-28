@@ -1,8 +1,8 @@
 # The log falls behind the page about people (#573)
 
-28 December. No GPU, nothing built. Asked for after #572 (`event-without.md`).
+28 December. Asked for after #572 (`event-without.md`). Sections 1 to 7 are the count and the proposal, made with no GPU. **Section 9: the question passed all its marks and is built.**
 
-**The fault is real, about 1 page in 23, but almost nobody follows the party. The person is simply at the new place, because the Resolver's own beat puts them there and it writes no order for it. The harm is an event of the plan that waits for somebody who is there already: 6 of the 41 stories with a wrong case, for up to 18 pages. No sign in code is good enough, so the proposal is one closed question, asked only when a page names somebody whom the log has elsewhere. It needs about 2 GPU minutes.**
+**The fault is real, about 1 page in 23, but almost nobody follows the party. The person is simply at the new place, because the Resolver's own beat puts them there and it writes no order for it. The harm is an event of the plan that waits for somebody who is there already: 6 of the 41 stories with a wrong case, for up to 18 pages. No sign in code is good enough, so the proposal is one closed question, asked only when a page names somebody whom the log has elsewhere.**
 
 ## 1. What there is today
 
@@ -130,6 +130,53 @@ What was known then: the totals that the readers reported over all 244 scenes to
 - **A ticket only if** the kinds that a rule could mend (the person came along, or is simply there after a move) are at least 1 in 100 of the pages outside fights, **or** at least 10 of the wrong rows have a harm by code. Otherwise: say so and stop.
 - **Kept unread for a gate:** `reserve.tsv`, the next rows by the same draw.
 
+## 8. Fixed before the model saw any case
+
+28 December, after the coordinator's yes (one run, at most 5 GPU minutes in all, tuning included).
+
+- **Tuned on** the 77 cases already read for which the question would be asked. The wording and the least share for "sure" are fixed there, then the 74 unread are asked once.
+- **The labels** of the 74: two new blind readers with the brief of the first (`reader.md`), before the run. "With" and "not with" (apart, or only spoken of) need both readers; a split case counts in no mark and is reported.
+
+| | Mark |
+|---|---|
+| 1. Moved, of the unread that are not with the heroes | at most 1 |
+| 2. Moved, of the unread that are with the heroes | at least half |
+| 3. All saved pages: a sample of 20 moves nobody has read, two blind readers | at most 1 that both call not with the heroes; how many pages would move somebody is reported |
+| 4. Time for both orders, p95 | at most 1 s |
+| 5. If built: jobs, side stories and fights on the saved stories; an event that waits only for that person can come | none changes; a test |
+
+Any of 1 to 4 failed: parked with the record, no second round.
+
+**Fixed after tuning, before the run:** the first wording, unchanged (`ask.fsx`), and a least share of 0.95 for "with the heroes" in both orders. On the 77 read cases (22 s) that moves 31 of 43 who are with the heroes and 0 of 31 who are not; at 0.9 it moves 1 of the 31. The labels of the 74 unread: 43 with the heroes, 30 not, 1 split. So mark 1 is at most 1 of 30, and mark 2 at least 22 of 43.
+
+## 9. The run, and what is built
+
+One tuning run and the one run, 78 GPU seconds in all. **A guard was added after the run**, so the marks are given twice: as run, and for what the build asks (the same saved answers, fewer of them).
+
+| | Mark | As run | As built |
+|---|---|---|---|
+| 1. Moved, of the unread that are not with the heroes | at most 1 of 30 | 1 | **0** |
+| 2. Moved, of the unread that are with the heroes | at least 22 of 43 | 30 | **22**, just enough |
+| 3. Of 20 moves nobody had read, wrong by both readers | at most 1 | 0 | 0 |
+| 4. Time for both orders, p95 | at most 1 s | 0.46 s | the same |
+| 5. Replay of the saved stories | nothing changes | | nothing but the person's place |
+
+**The guard: nobody whose name another living person has too, or has in theirs.** 16 of the 132 moves would have set a second Kaelen, Salt-Crab or Blackwood Crew beside a hostile one who was there already: doubles in five stories of three scenarios. The readers cannot see it, since on the page they are one person. The run's one wrong move is of the same kind: the page names "Silt-Eye's Creditor", and Silt-Eye is only owed for. The rule is a plain one and was not tuned, and it costs 8 right answers of the 30.
+
+- **Mark 3** was read among 16 cases that the question had left alone, so that the readers could not tell which were moves. Of those 16, 4 were with the heroes: missed, as today.
+- **Mark 4** was timed in eval mode with another run on the card. In play it is not measured.
+- **How often:** of 4,508 pages it would ask on 206 (1 in 22) and move somebody on 95 (1 in 47). In play it will be less: once moved, a person is not asked about again until the party leaves them.
+- **Mark 5** (`replay.fsx`): 98 moves put into the saved stories, the pages after them folded again. Quests, side stories, fights, payments and captors are the same. 4 of the moved keep a shop, and 1 was the foe of a danger that is over. At the moment of the move 6 events in 6 stories wait no more. Recorded pages cannot show what a story would have done next.
+
+**Built:**
+- Core `Beside`: who is asked about, and what is sure. Nobody dead, held (Grappled or Restrained), hostile, in a fight, or whom the same page moved or made. At most 3 people a page.
+- `BesidePrompts` and `BesideStep`: the question. Its words are those of the run, letter for letter (548 compared).
+- It is the first part of the plot step, before the arc asks whether an event is due, so an event that waits only for that person comes on the same page (test in `ArcStepTests`). A failed question moves nobody.
+- The move is recorded with the arc's events. The next request lists the person among those here and does not tell of a move (test in `DangerStepTests`), so nobody arrives a second time.
+- No other prompt changes. Both cassettes replay, but they hold no plot step, so they say nothing of this question.
+
+**Not measured:** whole stories played with it. To watch: a shopkeeper who is away from the shop. The question has no command and no frozen set in `evals/`; its cases can be built again only while the runs of 27 and 28 December are kept.
+
 ## Files
 
-`spikes/log-behind/`: `collect.fsx` (the lists), `draw.cjs`, `reader.md`, `measure.fsx` (origin and harm), `join.cjs`, `signs.cjs`, `rule.cjs`, `waits.fsx` (the events that wait), `kinds.md`, `kinds-draw.cjs`, `kinds.cjs`, and the readers' answers.
+`spikes/log-behind/`: `collect.fsx` (the lists), `draw.cjs`, `reader.md`, `measure.fsx` (origin and harm), `join.cjs`, `signs.cjs`, `rule.cjs`, `waits.fsx` (the events that wait), `kinds.md`, `kinds-draw.cjs`, `kinds.cjs`, the readers' answers, `ask.fsx`, `score.cjs`, `moves-draw.cjs` and `replay.fsx`.

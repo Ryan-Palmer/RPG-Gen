@@ -1571,6 +1571,83 @@ let private wayTests =
               Expect.isEmpty (StoryArc.awaited dead named beat) "not the dead"
           }
 
+          test "who is asked about: a person the page names whom the log has elsewhere (#573)" {
+              let start = placed ()
+
+              let person =
+                  { (start.Characters[tam]) with
+                      Id = CharacterId "oriel"
+                      Name = "Oriel"
+                      Attitude = Indifferent
+                      Location = LocationId "gull-inn" }
+
+              let names (person: Character) (change: Page -> Page) =
+                  let earlier =
+                      { blank with
+                          Number = 1
+                          Events =
+                              [ for who in start.Characters.Values -> CharacterCreated who ]
+                              @ [ CharacterCreated person ] }
+
+                  let last =
+                      change
+                          { blank with
+                              Number = 2
+                              Narration = "Oriel watches from the door." }
+
+                  Beside.asked [ earlier; last ] |> List.map _.Name
+
+              Expect.equal (names person id) [ "Oriel" ] "asked about"
+
+              for why, person, change in
+                  [ "dead", { person with Life = Dead }, id
+                    "a foe", { person with Attitude = Hostile }, id
+                    "held",
+                    { person with
+                        Conditions = person.Conditions.Add(Restrained, None) },
+                    id
+                    "with the party already",
+                    { person with
+                        Location = Evolve.empty.PartyLocation },
+                    id
+                    "only in speech",
+                    person,
+                    (fun (page: Page) ->
+                        { page with
+                            Narration = "\"Where is Oriel?\" asks Tam." })
+                    "a round", person, (fun page -> { page with Round = Some 1 })
+                    "moved by this page",
+                    person,
+                    (fun page ->
+                        { page with
+                            Events = [ CharacterMoved(person.Id, LocationId "far-off") ] }) ] do
+                  Expect.isEmpty (names person change) why
+
+              let another name (page: Page) =
+                  { page with
+                      Events =
+                          [ CharacterCreated
+                                { person with
+                                    Id = CharacterId "other"
+                                    Name = name } ] }
+
+              Expect.isEmpty (names person (another "Oriel")) "two of one name: which of them?"
+              Expect.isEmpty (names person (another "Oriel's Creditor")) "the page may name the other"
+              Expect.equal (names person (another "Netta")) [ "Oriel" ] "somebody else does not matter"
+          }
+
+          test "only a sure 'with the heroes' in both orders moves somebody (#573)" {
+              let answers first second =
+                  List.zip
+                      Beside.orders
+                      [ Some(Map [ "A", first; "B", 1.0 - first ]); Some(Map [ "C", second; "B", 1.0 - second ]) ]
+
+              Expect.isTrue (Beside.isWith (answers 0.97 0.96)) "sure twice"
+              Expect.isFalse (Beside.isWith (answers 0.97 0.94)) "sure once"
+              Expect.isFalse (Beside.isWith [ Beside.orders.Head, None ]) "no odds"
+              Expect.isFalse (Beside.isWith []) "not asked"
+          }
+
           test "an event's own words put it at a place, not where something goes, comes from or belongs (#551)" {
               let places = [ "Fish Market"; "Fish Market Stall"; "The Customs House"; "Pine Woods" ]
 
