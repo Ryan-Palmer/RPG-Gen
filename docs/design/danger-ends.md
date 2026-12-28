@@ -56,9 +56,9 @@ changes the state as the page closes. No new question to the model.
 
 | Who | What | State |
 |---|---|---|
-| a person | gives up the threat, and stays: the party can talk to them | Indifferent |
-| a beast or the mindless | goes away | in the next place, tag `fled`, so it is never a danger again |
-| the same, with no open way out | hangs back | Indifferent |
+| a person, when the party tries words on this page or the last | gives up the threat, and stays | Indifferent |
+| any other person, a beast, the mindless | goes away | in the next place, tag `fled`, so it is never a danger again |
+| the same, with no open way out | hangs back (a person stays) | Indifferent |
 | anybody the whole party has hidden from | loses sight of them, and goes away | as above |
 | one of the story's own people | holds back: they want something else than a fight here | not changed: their part is written |
 
@@ -95,6 +95,12 @@ Tuning: `danger-ends-tune`, 12 of the `foe-NN` and `guard-NN`, which have been r
 | 7 | Failed turns; broken invariants | 0; 0 |
 
 Fewer than 8 dangers in new that end without a fight: mark 2 is not judged.
+
+**Tuning** (`20261228-035606-570-tune-new`, 12 read stand-offs, 62 pages, about 10 minutes; only a tuning number). 12 dangers ended: 6 in a fight (5 of them begun by the danger's own strike), 5 with the foe giving way on the page of a won
+act, 1 by the party leaving; none with the foe still there. Two changes came from reading it. In 3 of the 4 cases where the state had a person stay, the page had them make off: now a person stays only while the party is talking with them, and the
+sentence says that they stay. Once the Resolver copied the sentence, and it came twice: now code leaves its own out.
+
+Told beside the marks: how many dangers end in a fight, in new and in head; and on how many pages the foe goes or stays as the state has it.
 
 ## 5. GPU
 

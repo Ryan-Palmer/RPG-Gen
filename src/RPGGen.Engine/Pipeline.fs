@@ -718,7 +718,9 @@ let private closeStage
         if play.IsSome then None else Dangers.givesWay pages mechanics.World played mechanics.Rolls
 
     let yielding =
-        givesWay |> Option.map (Dangers.yielding (Evolve.fold resolved closing)) |> Option.defaultValue []
+        givesWay
+        |> Option.map (Dangers.yielding pages (Evolve.fold resolved closing) played)
+        |> Option.defaultValue []
 
     let gaveWay =
         givesWay
@@ -1267,6 +1269,9 @@ let private writeTurn
 
         /// Code's sentence for the gold that robbers ask for or have: in the beat when it is news, and in the summary always.
         let ransomTold = ransom |> Option.map (RansomPrompts.told after)
+
+        // The Resolver may have copied it from its note.
+        let gaveWay = gaveWay |> Option.filter (answered.Beat.Contains >> not)
 
         let ransomNews = if ransom |> Option.exists _.IsOpen then None else ransomTold
 

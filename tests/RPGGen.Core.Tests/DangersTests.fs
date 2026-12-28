@@ -134,7 +134,7 @@ let tests =
               let now = Evolve.ofPages ready
               Expect.equal (Dangers.givesWay ready now [] []) (Some Dangers.Reason.Before) "as this page closes"
 
-              let gone = Dangers.yielding now Dangers.Reason.Before
+              let gone = Dangers.yielding ready now [] Dangers.Reason.Before
 
               match gone with
               | [ who, Dangers.Yields.Goes toward ] ->
@@ -149,7 +149,7 @@ let tests =
                       Locations = now.Locations |> Map.map (fun _ place -> { place with Exits = [] }) }
 
               Expect.equal
-                  (Dangers.yielding shut Dangers.Reason.Before)
+                  (Dangers.yielding ready shut [] Dangers.Reason.Before)
                   [ wolfId, Dangers.Yields.HangsBack ]
                   "with no way out it hangs back"
 
@@ -159,8 +159,17 @@ let tests =
                           now.Characters
                           |> Map.map (fun id one -> if id = wolfId then { one with StatBlock = Some "bandit" } else one) }
 
-              let stands = Dangers.yielding person Dangers.Reason.Before
-              Expect.equal stands [ wolfId, Dangers.Yields.StandsDown ] "a person stays, to be spoken to"
+              let talking =
+                  [ { Actor = CharacterId "mira"
+                      Intent = "talk"
+                      Kind = Check("", SkillCheck Persuasion, Medium, Normal, None) } ]
+
+              Expect.isTrue
+                  (Dangers.yielding ready person [] Dangers.Reason.Before |> List.forall (snd >> _.IsGoes))
+                  "a person goes off too"
+
+              let stands = Dangers.yielding ready person talking Dangers.Reason.Before
+              Expect.equal stands [ wolfId, Dangers.Yields.StandsDown ] "but stays when the party is talking with them"
 
               Expect.equal
                   (Evolve.fold person (Dangers.yielded stands)).Characters[wolfId].Attitude
@@ -170,7 +179,10 @@ let tests =
               let struck = Attacked(CharacterId "mira", wolfId, "dagger", failing, 12, false, false, 0)
               Expect.isNone (Dangers.givesWay ready now [] [ struck ]) "not from a hero who strikes at it"
               let won = Evolve.fold now [ AttitudeChanged(wolfId, Indifferent) ]
-              Expect.isEmpty (Dangers.yielding won Dangers.Reason.Before) "nor when the page won it over already"
+
+              Expect.isEmpty
+                  (Dangers.yielding ready won [] Dangers.Reason.Before)
+                  "nor when the page won it over already"
           }
 
           test "a page that shows no threat begins nothing" {

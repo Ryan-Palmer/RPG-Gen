@@ -361,7 +361,7 @@ let attack (world: World) (events: Event list) : Op list =
 /// What a foe does who gives way (#570).
 [<RequireQualifiedAccess>]
 type Yields =
-    /// Gives up the threat, and stays: a person, who can be spoken to.
+    /// Gives up the threat, and stays: a person with whom the party is talking.
     | StandsDown
     /// Goes off, to this place.
     | Goes of toward: LocationId
@@ -418,9 +418,26 @@ let private wayOff (world: World) =
         |> List.tryHead)
     |> Option.map _.To
 
+/// Whether the party tries words on this page, or did on the last: then a person who gives way stays, to be spoken to.
+let private isTalking (pages: Page list) (actions: PlannedAction list) =
+    let before = pages |> List.tryLast |> Option.map _.Actions |> Option.defaultValue []
+
+    before @ actions
+    |> List.exists (fun action ->
+        match action.Kind with
+        | Check(_, check, _, _, _)
+        | Contest(check, _, _) -> isTalk check
+        | _ -> false)
+
 /// What each foe does who gives way for `reason`: all who would have struck, or in no fair fight the danger's own alone.
-/// `world`: the state as the page closes. Empty when the page has already dealt with the danger's foe, or a fight is on.
-let yielding (world: World) (reason: Reason) : (CharacterId * Yields) list =
+/// A person goes off, as the pages of the tuning run told it, unless the party is talking with them. `world`: the state
+/// as the page closes. Empty when the page has already dealt with the danger's foe, or a fight is on.
+let yielding
+    (pages: Page list)
+    (world: World)
+    (actions: PlannedAction list)
+    (reason: Reason)
+    : (CharacterId * Yields) list =
     match world.Notebook.Danger with
     | Some danger when menaces world danger ->
         let foes =
@@ -432,7 +449,8 @@ let yielding (world: World) (reason: Reason) : (CharacterId * Yields) list =
               match wayOff world with
               | _ when isCast world foe.Id -> Yields.HoldsBack
               | Some toward when reason.IsHidden -> Yields.LosesThem toward
-              | _ when Srd.talks foe.StatBlock -> Yields.StandsDown
+              | None when Srd.talks foe.StatBlock -> Yields.StandsDown
+              | _ when Srd.talks foe.StatBlock && isTalking pages actions -> Yields.StandsDown
               | Some toward -> Yields.Goes toward
               | None -> Yields.HangsBack ]
     | _ -> []

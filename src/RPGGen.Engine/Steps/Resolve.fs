@@ -357,7 +357,7 @@ let private requestFor
                     (Dangers.strikes pages mechanics.World actions mechanics.Rolls)
                     (Denials.foundNothing before mechanics.Rolls)
                     (WayClue.told mechanics.Events).IsSome
-                + (givesWay |> Option.map (DangerPrompts.note mechanics.World pages.Length) |> Option.defaultValue "")
+                + (givesWay |> Option.map (DangerPrompts.note pages mechanics.World actions) |> Option.defaultValue "")
             else
                 ""
 
