@@ -182,7 +182,7 @@ A fight in which the robbers' aim does not come out as the money has no demand. 
 **Seen beside the marks:**
 
 - The richest hero paid, also when the player named another: "Fenn hands over the gold" and "says Pip, and gives" became Ysolde and Hilde, on the page and in the log. Rule 7 is changed since. In both cases the named hero had too little (5 gold of 6, 6 of 8), so the same hero would pay today, and the page would say why. The three fights still to run play the new rule: in two the named hero has the sum, in one they have too little.
-- Robbers paid **before** any fight are not in part A: of 5 such payments 4 went wrong between page and log (gold lost by nobody, gained by nobody, or the robbers gone on the page only). A ticket of its own.
+- Robbers paid **before** any fight are not in part A: of 5 such payments 4 went wrong between page and log: twice the robbers have the coin on the page and the hero still has it, once a hero loses it and nobody gains it, once the robber refuses it on the page and has it in the log. #566, counted in `paid-early.md`.
 
 **The last three** (`20261228-023536-531-three`, 3 GPU minutes, with the new rule for who pays): all had a demand, and all count. Hilde and Ysolde, whom the player named, paid; for Mira, who had 8 gold of 10, Bram paid, and the page ends "Mira alone has too little, so Bram has paid Odo 10 gold, and the robbers leave with it."
 
