@@ -114,14 +114,14 @@ let private act name intent kind : Orders.Order =
 let private strike = act "bram" "Bram strikes Rask" (Orders.OrderKind.Attack(TargetId "rask", None))
 
 /// A turn after these pages: the answers about the gold, the orders read, the Resolver's ops and the storyteller's page.
-let private turn pages input words orders ops narration =
+let private turnSaying reply pages input words orders ops narration =
     task {
         let server = new Server(words)
         use http = new HttpClient(server)
 
         let resolution: RoundResolution =
             { Turns = []
-              Reply = None
+              Reply = reply
               Ops = ops
               Illustration =
                 { Shot = "the party and Rask"
@@ -140,6 +140,8 @@ let private turn pages input words orders ops narration =
         let! page = Pipeline.turn engine PipelineTests.header pages input ignore CancellationToken.None
         return Expect.wantOk page "played", server.Asked
     }
+
+let private turn pages = turnSaying None pages
 
 let private after (page: Page) = Evolve.ofPages (demanded @ [ page ])
 let private purses (world: World) = [ miraId; bramId; raskId ] |> List.map (fun id -> world.Characters[id].Purse)
@@ -165,6 +167,14 @@ let tests =
               Expect.stringContains page.Summary "has paid Rask 13 gold" "and kept for later pages"
               Expect.equal page.Timings["ransomdropped"] 2.0 "the Resolver's own orders are dropped"
               Expect.isFalse (page.Rolls |> List.exists _.IsAttacked) "no blow"
+          }
+
+          testTask "a robber's line that names another sum is not told (C12)" {
+              for says, isTold in
+                  [ "A pleasure, and thirteen gold the richer!", true; "Fifty gold! We are rich!", false ] do
+                  let reply = Some { Who = ReplierId "rask"; Says = says }
+                  let! (page: Page), _ = turnSaying reply demanded "/pay" [] [] [] "The purse changes hands."
+                  Expect.equal (page.Narration.Contains says) isTold says
           }
 
           testTask "/pay does the same and asks nothing" {

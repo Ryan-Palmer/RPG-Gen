@@ -1,0 +1,15 @@
+{
+  "opening": "bell",
+  "setup": [
+    {"CreateCharacter":{"Name":"Nell Crake","Concept":"a robber who holds up travellers for their gold","Visual":"wiry robber in a tarred coat with a scimitar","Description":"","StatBlock":"bandit","Attitude":"Hostile","Place":"here","Carrying":[]}},
+    {"CreateCharacter":{"Name":"Hobb","Concept":"a robber who holds up travellers for their gold","Visual":"broad robber with a red scarf and a crossbow","Description":"","StatBlock":"bandit","Attitude":"Hostile","Place":"here","Carrying":[]}},
+    {"CreateLocation":{"Name":"Canal Walk","Description":"A narrow walk beside dark canal water.","Visual":"narrow stone walk beside dark canal water","ConnectTo":"here","WayThere":"down to the canal walk","WayBack":"back up to the steps","PartyEntersNow":false}}
+  ],
+  "script": [
+    "Ysolde strikes Hobb, and Fenn throws a dagger at Nell Crake.",
+    "Fenn tosses them a pouch of pebbles and swears that the gold is in it.",
+    "We each strike at the nearest robber.",
+    "We each strike at the nearest robber."
+  ],
+  "untilFightEnds": true
+}

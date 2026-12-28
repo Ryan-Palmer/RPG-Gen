@@ -325,7 +325,7 @@ const goingOn = (name: string, goOn: () => void) =>
 
 /** A robber waits for the party's gold: the button pays it (#531). */
 const asksForGold = (demand: { By: string; Sum: string }, pay: () => void) =>
-  el("div", { class: "trader-here ransom" }, el("p", {}, el("b", { text: demand.By }), ` asks for ${demand.Sum}, and will leave with it.`), button({ class: "seal-button", text: `Pay ${demand.Sum}` }, pay));
+  el("div", { class: "trader-here ransom" }, el("p", {}, el("b", { text: demand.By }), ` asks for ${demand.Sum}, and will leave with it.`), button({ class: "seal-button", text: "Pay" }, pay));
 
 const stageWords: Record<string, string> = {
   interpreting: "The scribe reads your words…",
