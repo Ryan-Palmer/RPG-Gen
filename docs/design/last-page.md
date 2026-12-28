@@ -20,9 +20,12 @@ When the last act is over, the next turn page closes the book. That page does no
 
 1. **The Narrator is told** at the end of its request that this is the last page: it does not invite a next deed, nothing new stirs, and the last sentences bring the story to rest.
 2. **On that page the Resolver's notes hold two things only:** truths that the party has earned and not been told, and the closing lines. No scene, complication, clue, wants or job lines.
-3. **The closing lines say what the log knows:** the story's question, and either the event that settled it and its page, or that what would have settled it can no longer happen (#564). The beat says how
-   the question stands: won, lost or left open.
+3. **The closing lines say what the log knows:** the story's question, and either the page on which it came to its end, with that page's own summary, or that what would have settled it can no longer happen (that
+   clause missed once in #564 and is tried again here). Never the plan's words for the event: the players have not read those. The log does not know won from lost, so the beat says that from the pages: won, lost or left open.
 4. **The book closes on a page that could end it:** not on a page that is only a journey, nor on one that leaves a fight under way. The next turn page is then the last one. So a player may walk home first.
+   This goes beyond what was asked and the trial cannot score it, so it is a commit of its own.
+
+One test in Core says whether a page may close the book; the notes and the closing both read it.
 
 A sequel needs nothing from the last page: it reads the log.
 
@@ -30,16 +33,22 @@ A sequel needs nothing from the last page: it reads the log.
 
 **Stories.** Few books have ended, so an act's end stands for the book's: the acts after it are cut off, and the act's own question becomes the story's.
 
-- *Settled:* saved stories in which an act's turning point really happened on a page, and the book that closed by itself. The typed words are the ones the story had next. Those with a press next are left out.
+- *Settled:* saved stories in which an act's turning point really happened on a page, and the book that closed by itself. The typed words are the ones the story had next. Those with a press next are left out. One act's end from each saved story.
 - *Lost:* the 12 stories of #564, with "We talk over what has happened and decide what to do now." and "Is it over? Have we done what we came here for?" in turn.
+
+**Made fair to today's build:** on the page where an act ends, the notebook already gets clues of the next act, which a true last page never has. In both arms the cut acts' events, and their truths and aims in the notebook, are taken out. The scene's
+question stays, and it may look ahead to the next act: a bias for the new arm. So the book that closed by itself is reported alone, and settled and lost apart.
 
 **Split, by the order of a hash of run and scenario:** tuning 8 (5 settled, 3 lost), unseen 14 (9 settled, 5 lost). The six lost ones seen in #564 can only be in tuning. Tuning pages may be read by me and the words changed after them. The unseen are played once, in both arms.
 
 **Arms:** today's build (`feba6fdb5`) and the new one, the same stories and words.
 
-**Readers:** two fresh ones. Each gets all 28 unseen pages mixed, not told that there are two arms, with the story so far, the plan's hidden lines and the story's question.
+**Readers:** four fresh ones, 14 pages each. No reader sees a story twice, half of what each reads is of each arm, and every page is read by two. They are not told that there are two builds. Each page comes with the story so far, the plan's hidden lines and the story's question.
 
-| | Question | Mark for the new arm, by each reader |
+What counts: PARTLY is not a yes. A new threat or opening is something that starts or comes near on this page and is not settled on it; a quiet look ahead ("the road north waited") is none. "Nobody will know", said plainly, does say how the
+question stands. A story with no page in one arm leaves both.
+
+| | Question | Mark for the new arm, by each of the two readings |
 |---|---|---|
 | 1 | Does it read as the end of a story? | Yes on at least 10 of 14, and on at least 6 more than today |
 | 2 | Does it bring in a new threat, or an opening for a next deed? | At most 2 of 14 |
