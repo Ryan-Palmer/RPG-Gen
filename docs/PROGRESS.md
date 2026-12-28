@@ -41,7 +41,7 @@ Read the page before you take one up. The figures are there, or in the history f
 | #351 names of checks | `one-check-list.md`, `forced-names.md` | A cure that also stops the needless roll, against today's build; the blind set is unread |
 | #371, #372, #376 to #378 pictures and portraits | `picture-moment.md`, `portraits.md` | A shot line that knows who does what, on new pages; #372 alone perhaps |
 | #380 nothing behind the first mystery | `first-mystery-next.md`, `earned-shown.md` | Truths made to be told or shown from the start: on paper first |
-| #383 a danger neither comes nor goes | `hung-threats.md` § 12, `waiting-dangers.md` | Why pages leave out an enemy whom the log has beside the party (23 of 30 such pages), and why pages hang even when a danger began; an unseen list for the kind question |
+| #383 a danger neither comes nor goes | `hung-threats.md` § 12, `left-out.md`, `waiting-dangers.md` | Why pages hang even when a danger began; an unseen list for the kind question. Pages that leave a foe out are not the cause to mend (`left-out.md`: 3 faults in 149 pages read) |
 | #387, #472 pages that end on a noise | `page-endings.md`, `beat-noise.md` § 4 | A design not about length that quiets the beats and keeps the place; 120 pages are unread |
 | #412, #430 promises paid twice or by another | `promise-once.md`, `paid-again.md` § 6 | #412: a decision on its small rule. #430: seen in Ryan's play |
 | #425 a creature made twice | `made-twice.md` | Seen in play, or doubles that are fought become common |
