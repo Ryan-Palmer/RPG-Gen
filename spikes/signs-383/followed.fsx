@@ -1,6 +1,6 @@
 // Whoever follows a sign finds something (#383, docs/design/signs-followed.md), step 1: the questions alone.
 //   dotnet fsi followed.fsx cases <runs> <questions.tsv> <out folder>   no model: packet-follow.md for the readers, cases.jsonl for the questions
-//   dotnet fsi followed.fsx tune <runs> <out.tsv>                       Gemma: the spent acts of heard-threats and the 74 signs of looks.tsv
+//   dotnet fsi followed.fsx tune <runs> <out.tsv> <first tuning.tsv>    Gemma: the spent acts of heard-threats and the 74 signs of looks.tsv
 //   dotnet fsi followed.fsx ask <cases.jsonl> <out.tsv> [<ids to ask three times>]   Gemma: the unseen pages
 //   dotnet fsi followed.fsx show                                        no model: prints the three questions
 #load "../story-bugs/saved.fsx"
@@ -117,6 +117,23 @@ let whoQuestion (pages: string) (input: string) (order: Cause option list) =
         "Who or what fits what the heroes heard, felt or glimpsed and have not seen plainly?"
         (order |> List.map (Option.map _.Text >> Option.defaultValue "none of these fits, or nothing here is still unknown"))
 
+// One cause at a time.
+let fitWords = [ "YES"; "NO" ]
+
+let fitRule =
+    "You help run a D&D storybook game. The last pages let the heroes hear, feel or glimpse somebody or something that was not shown. You judge one answer to who or what it was. Be strict: a pale hand is no crab's, and a light tread is no walking corpse's."
+
+let fitQuestion (pages: string) (cause: Cause) =
+    String.Join(
+        "\n",
+        [ $"The last pages:\n{pages}\n"
+          "Think of what the heroes heard, felt or glimpsed here and have not seen plainly: its sound, its size and shape, how it moves, and the place."
+          $"Could it have been this: {cause.Text}?"
+          "YES: this explains all that the pages told of it, and nothing they told has to be taken back."
+          "NO: something that they told does not fit this."
+          "Answer with one word: YES, NO." ]
+    )
+
 let causes (earlier: Page list) (world: World) =
     let told = earlier |> List.map _.Narration |> String.concat " "
     let isUnmet (person: Character) = person.Life <> Dead && not (List.contains person.Id world.Party) && not (told.Contains(person.Name, StringComparison.OrdinalIgnoreCase))
@@ -208,14 +225,26 @@ let goShare (case: Case) =
     |> Option.map (List.map (fun share -> share "GO") >> List.min)
     |> Option.defaultValue 0.0
 
-let nowShare (case: Case) =
+/// The odds of "now" in each order.
+let nowShares (case: Case) =
     let letters = Creatures.letters 2
 
     [ [ now; ready ]; [ ready; now ] ]
-    |> List.map (fun order -> odds nowRule (nowQuestion case order) letters |> Option.map (fun found -> order, found))
-    |> List.map (Option.bind (fun (order, found) -> Creatures.shares [ (order, Some found) ] |> Option.map (List.find (fst >> (=) now) >> snd)))
-    |> List.map (Option.defaultValue 0.0)
-    |> List.min
+    |> List.map (fun order ->
+        odds nowRule (nowQuestion case order) letters
+        |> Option.bind (fun found -> Creatures.shares [ (order, Some found) ])
+        |> Option.map (List.find (fst >> (=) now) >> snd)
+        |> Option.defaultValue 0.0)
+
+/// What it turns out to be: the cause that fits best, if any has a share at all (0.02). Frozen after two tunings: dice among
+/// several good ones were accepted less often (67 to 73% against 77%). One of those who might be meant already
+/// (`Meant`) in front: nobody is made.
+/// Each cause asked about alone: the odds that it fits. A list to pick from gave "a walking corpse" on 48 of 74 signs.
+let fitShares (pages: string) (listed: Cause list) =
+    [ for cause in listed ->
+          let share = odds fitRule (fitQuestion pages cause) fitWords |> Option.bind (fun found -> Odds.sharesInEveryOrder fitWords [ Some found ])
+          Some cause, share |> Option.map (fun shares -> shares.Head "YES") |> Option.defaultValue 0.0 ]
+    |> List.sortByDescending snd
 
 let whoShares (pages: string) input (listed: Cause list) =
     let options = (listed |> List.map Some) @ [ None ]
@@ -274,25 +303,27 @@ match args[1] with
 | "tune" ->
     let clock = Diagnostics.Stopwatch.StartNew()
     let old = Path.Combine(__SOURCE_DIRECTORY__, "../heard-threats-383")
+    // The acts that question 1 let through in the first tuning, and two in five of the signs.
+    let chosen = File.ReadAllLines args[4] |> Array.map (fun line -> line.Split '\t') |> Array.filter (fun row -> row[0] = "act" && float row[3] >= sure) |> Array.map (fun row -> row[1]) |> Set.ofArray
     let acts =
         [ for file in [ "tune.jsonl"; "blind.jsonl" ] do
               for line in File.ReadAllLines(Path.Combine(old, file)) do
                   let case = Text.Json.Nodes.JsonNode.Parse(line).AsObject()
                   let text (name: string) = case[name].GetValue<string>()
-                  if text "Label" <> "OTHER" then
+                  if chosen.Contains(text "Id") then
                       text "Label", { Id = text "Id"; Pages = text "Pages"; Here = text "Here"; Input = text "Input"; Actor = text "Actor"; Act = text "Act"; Causes = [] } ]
 
     use out = new StreamWriter(args[3])
     for label, case in acts do
-        out.WriteLine(String.Join("\t", "act", case.Id, label, cell (goShare case), cell (nowShare case)))
+        out.WriteLine(String.Join("\t", "act", case.Id, label, "-", nowShares case |> List.map cell |> String.concat ","))
 
-    let signs = File.ReadAllLines(Path.Combine(__SOURCE_DIRECTORY__, "causes.tsv")) |> Array.skip 1 |> Array.map (fun line -> line.Split('\t')[0]) |> Set.ofArray
+    let signs = File.ReadAllLines(Path.Combine(__SOURCE_DIRECTORY__, "causes.tsv")) |> Array.skip 1 |> Array.map (fun line -> line.Split('\t')[0]) |> Array.indexed |> Array.filter (fun (index, _) -> index % 5 < 2) |> Array.map snd |> Set.ofArray
     for line in File.ReadAllLines(Path.Combine(__SOURCE_DIRECTORY__, "looks.tsv")) |> Array.skip 1 do
         let row = line.Split '\t'
         if signs.Contains row[0] then
             let turn = Saved.turns (row[1], storyOf args[2] row[1] row[2]) |> List.find (fun turn -> turn.Page.Number = int row[3])
             let pages = turn.Earlier @ [ turn.Page ]
-            out.WriteLine(String.Join("\t", "sign", row[0], "", told (whoShares (lastTwo pages) "" (causes pages turn.After))))
+            out.WriteLine(String.Join("\t", "sign", row[0], "", told (fitShares (lastTwo pages) (causes pages turn.After))))
     printfn $"{asked.Value} calls took {clock.Elapsed.TotalSeconds:F0} s"
 | "ask" ->
     let clock = Diagnostics.Stopwatch.StartNew()
@@ -303,8 +334,8 @@ match args[1] with
     for case in cases do
         for repeat in 1 .. (if thrice.Contains case.Id then 3 else 1) do
             let go = goShare case
-            let isNow = if go >= sure then nowShare case else 0.0
-            let who = if isNow >= sure && repeat = 1 then told (whoShares case.Pages case.Input case.Causes) else ""
+            let isNow = if go >= sure then List.max (nowShares case) else 0.0
+            let who = if isNow > 1.0 - sure && repeat = 1 then told (fitShares case.Pages case.Causes) else ""
             out.WriteLine(String.Join("\t", case.Id, case.Actor, repeat, cell go, cell isNow, who))
     printfn $"{asked.Value} calls took {clock.Elapsed.TotalSeconds:F0} s"
 | other -> failwith $"unknown: {other}"

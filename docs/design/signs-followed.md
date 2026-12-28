@@ -103,7 +103,7 @@ So at least 51 of 74 need somebody new, and at most 23 have one. (An event with 
    - foes that code finds fair for this party (`Dangers.limit`, `Dangers.suits`): among them wolves, robbers, a giant rat, a skeleton, a zombie, goblins, kobolds;
    - none of these.
 
-   If one of the first group leads, nobody is made: somebody here is named to the writers as the one they heard; a being whose event may come here is left to its event, and the page plays as today. (A guard "no event may come here" would stop all of the chapel and the jetty, whose events are about something else: c4735c8b ran it.) Otherwise everything with a fair share fits. **The dice choose among those.** "None of these" or nobody sure: the page plays as today.
+   If one of the first group leads, nobody is made: somebody here is named to the writers as the one they heard; a being whose event may come here is left to its event, and the page plays as today. (A guard "no event may come here" would stop all of the chapel and the jetty, whose events are about something else: c4735c8b ran it.) Otherwise everything with a fair share fits. **The best one is taken (the dice were tried and dropped, section 6).** "None of these" or nobody sure: the page plays as today.
 3. **Code makes them** at the party's place, awake and not hidden. A foe is Hostile only if the kind always is (the walking dead, wolves); the rest are Indifferent. A Hostile one warns first and never strikes before the players' turn (#286).
 4. **One line to both writers**, in code's words, "Tell it as it stands": *What they heard is a giant rat, here and in plain sight. This is all there is to it.*
 
@@ -160,6 +160,18 @@ F1 to F4 and F8 count the points where the new build **acted**; the design can a
 F2 is almost given by the line that the writers get. It shows that they obey, not that the page is better.
 
 **F1 comes first:** if the players do not want it, the rest does not matter.
+
+### The words as frozen (28 December, before any reader saw the set)
+
+They are in `followed.fsx`. Two tunings on spent sets (the acts of `heard-threats.md`, the 74 signs), 883 calls, 138 s:
+
+| Question | Tried | Frozen |
+|---|---|---|
+| 1, GO or OTHER | `heard-threats.md`'s words: a sure GO on 29 of 37 follows and 2 of 18 READY acts | the same |
+| 1b, now or getting ready | Sure "now" in both orders keeps 15 of the 29 | Stopped only by a sure "getting ready": keeps 28 of 29 and stops both READY acts |
+| 2, who fits | One lettered list: "a walking corpse" on 48 of 74, a choice that both readers had accepted on 45% | Each cause alone, YES or NO. **The best one is taken, no dice:** accepted on 22 of 30 signs; 6 more get another cause, 2 get none |
+
+**So the dice are gone.** Among several good causes they were accepted less often. On these used signs Q3 would fail narrowly (22 of 30, 80% needed). The mark stays.
 
 ## 7. Risks and weak points
 
