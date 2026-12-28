@@ -214,11 +214,12 @@ test("a phone held sideways shows one page above the other, wide enough to read"
 
 test("a book that closes, and another telling of it, keep the keyboard's place", async ({ page, request }) => {
   await open(page, `/#/${await newStory(request)}`);
-  const first = page.url();
   await turn(page, "They live happily ever after", 1);
   await expect(page.locator("#end-next")).toBeFocused();
+  const asked = await hold(page, "**/fork");
   await page.locator("#end-fork").press("Enter");
-  await expect(page).not.toHaveURL(first.replace(/\/\d+$/, "/1"));
+  await expect(page.locator("#status")).toHaveText("The other telling is being set down…");
+  asked.release();
   await expect(page.locator("#tale-end")).toBeHidden();
   await expect(quill(page)).toBeFocused();
   await expect(page.locator("#status")).toBeEmpty();

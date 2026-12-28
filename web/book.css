@@ -1221,7 +1221,7 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
 .plain-button:hover { background: rgba(178, 125, 42, 0.12); }
 .plain-button.quiet { font-size: 0.85rem; color: var(--faded); border-color: rgba(43, 29, 20, 0.25); }
 .status { margin: 0.25rem 0 0; min-height: 1.1em; font-size: 0.85rem; font-style: italic; color: var(--faded); text-align: center; }
-.status::first-letter, .quill-note::first-letter { text-transform: uppercase; } /* a server's reason begins small */
+.status::first-letter, .quill-note::first-letter, .panel-note::first-letter { text-transform: uppercase; } /* a server's reason begins small */
 .status.error { color: var(--vermilion); font-style: normal; }
 
 /* The quill's command popup (#89): above the quill, which sits at the foot of the screen. */

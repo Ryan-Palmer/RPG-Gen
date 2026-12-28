@@ -20,7 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
-- **#480** (28 Dec): the third walk as a new player: ten faults mended (a reload while a turn waits, words out of sight on a phone, a phone held sideways, the keyboard's place). Camp and side jobs are not walked: the fake engine plays neither. **Left:** five matters of taste for Ryan.
+- **#480** (28 Dec): the third walk as a new player: ten faults mended (a reload while a turn waits, words out of sight on a phone, a phone held sideways, the keyboard's place). Camp and side jobs are not walked: the fake engine plays neither. **Left:** six matters of taste for Ryan.
 - **#561** (28 Dec), not in v2: the plotter writes aims, not clocks that move, and reads about 145 tokens less a page. The story plan's half passed its marks and is parked. **Next:** gate and land `claude/plotter-aims-561`; no recording is needed. `docs/design/plan-steps.md`.
 - **#319** (25 Dec, live f6ef29d0): an animal can join the party with its own stat block; mark 6 failed, accepted by Ryan. `docs/design/animals.md`.
 - **#339** (25 Dec): the clocks are gone: no front moves by a count of pages, and no stall nudge comes. Nine stories an arm: pages that answer the player 85% against 79 to 80%, stuck pages 5% against 7%; the first run missed by one page and stands. **Left:** the pushes, until a turn can start at its place. `docs/design/clocks-339.md`.
