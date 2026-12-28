@@ -418,7 +418,6 @@ let detailAct (calls: ArcWriter) = detailWith None calls
 /// `ArcDrafted`, then act 1 in detail, then the writer's hub answers for places already here (#508). A failed spine is
 /// an error (the story goes on without an arc, and it is asked for after the next turn page); a failed detail keeps the
 /// spine (the detail is asked for after the next page).
-/// The people whom nobody has met yet are recast before anything is stored (#323, Recast.people).
 /// `about` as for `detailWith`.
 let draftWith
     (about: string option)
@@ -478,28 +477,14 @@ let draftWith
 
                     return
                         Ok(
-                            [ yield!
-                                  Recast.people
-                                      world
-                                      pages
-                                      [ ArcDrafted { arc with Cast = cast }; ActDetailed(number, beats, added) ]
+                            [ ArcDrafted { arc with Cast = cast }
+                              ActDetailed(number, beats, added)
                               yield! StoryArc.hubsHeld world (cast @ added) ],
                             problem
                         )
                 | Ok(detailed, _) ->
-                    return
-                        Ok(
-                            [ yield! Recast.people world pages [ ArcDrafted arc; detailed ]
-                              yield! StoryArc.hubsHeld world arc.Cast ],
-                            None
-                        )
-                | Error error ->
-                    return
-                        Ok(
-                            [ yield! Recast.people world pages [ ArcDrafted arc ]
-                              yield! StoryArc.hubsHeld world arc.Cast ],
-                            Some error
-                        )
+                    return Ok([ ArcDrafted arc; detailed; yield! StoryArc.hubsHeld world arc.Cast ], None)
+                | Error error -> return Ok([ ArcDrafted arc; yield! StoryArc.hubsHeld world arc.Cast ], Some error)
     }
 
 let draft (calls: ArcWriter) = draftWith None calls
@@ -879,7 +864,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
 
                         return
                             match result with
-                            | Ok(event, problems) -> Recast.people world pages [ event ], problems
+                            | Ok(event, problems) -> [ event ], problems
                             | Error error -> [], [ error ]
                     }
                 | _ -> Task.FromResult([], [])

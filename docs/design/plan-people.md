@@ -1,6 +1,6 @@
 # She, he and they among the people of a plan (#323)
 
-27 December. Written before any build or run. **The coordinator chose B (27 December, late), with the conditions of section 5.** Marks of section 4 as changed there, before any code was written.
+**Built, tested, failed marks 4 and 7, not in play (section 7).** 27 December. Written before any build or run. **The coordinator chose B (27 December, late), with the conditions of section 5.** Marks of section 4 as changed there, before any code was written.
 
 ## 1. The count (offline)
 
@@ -93,3 +93,27 @@ whether two more arms of today's plan are made on the same worlds (58 plans, abo
 - `checks.fsx` finds no fault. I read every line whose pronoun changed (81 plans): all read right.
 - First the rules freed only 53 men, by word lists that were too coarse ("the Doge's law", "Vane's men", "Saint Orla's Steps", "a drunken sailor ... he"). Those are mended here, on these plans. "A man was seen", "his buyer" and "the messenger" still keep a man as he was.
 - **The bars of mark 1:** he at most 72%, she at least 14%. The test plans hold about 90 single people, so chance alone moves a share by about 5 points; the bars give 7.
+
+## 7. The test: marks 4 and 7 fail, so B stops (28 December)
+
+87 plans on 29 worlds: #561's T2 and two more arms of the same prompt (`run/`), with 171 single people. The code was frozen before any was opened (`Recast.fs` 3212a4f37). 62 people changed, in 43 plans.
+Before anyone read them, the readers' sheets got the cast's wants, the leads and the heroes' names, which held most of the changed words. Verdicts: `verdicts.tsv`.
+
+| # | Mark | Result | |
+|---|---|---|---|
+| 4 | Names suit the world, at most 10 points below | recast 99 of 118 (84%), as written 117 of 118 (99%): **15 points below** | **fails** |
+| 7 | Nobody with two names or mixed pronouns | by code none; **the readers found 2** | **fails** |
+| 1 | he at most 72%, she at least 14% | he 77% to 58%, she 11% to 27%, they 12% to 15% | passes |
+| 2 | Only names and pronouns differ | no fault in 87 | passes |
+| 3 | Words that do not fit, at most 2 plans more | 3 plans against 1 | passes, at the limit |
+| 5 | A shared name word, at most 5% of pairs | 12.9% to 3.0% | passes |
+| 6 | In play | not run, as the rule says | - |
+
+**Why the names fail.** The table's sounds are those of fantasy. In 12 kinds of world none of 29 new names was wrong. In the other nine (Victorian, Gothic, jungle adventure, western, space, deep sea, after the fall, fairytale) 18 of 23 were:
+"Jintix" for a Victorian, "Krondrel" for an aunt in the jungle. The 19th "no" is an old name of the writer's. The tuning plans were nearly all fantasy, so they could not show this; a tuning set must hold the worlds of the test.
+
+**Why pronouns mix.** A lead with no name and no "he": "The sound of a man's voice carries through the fog", and the shouting man is now a woman. The rules saw doubt in such a line only when it had a he, him or his.
+
+**What is left.** Nothing of this is in play. The build is on branch `claude/plan-people-323-build`; the scripts here that call `Recast` need it. These 87 plans are spent.
+A second version would keep the writer's name and deal only the pronouns where the name says no sex (a surname, a title, a by-name), and take "a man" anywhere as doubt.
+That ends mark 4's fault by its making, but leaves "Vane" in story after story, and frees fewer people: all those called Silas, Kaelen or Arthur stay he. Count that first, on saved plans, before anything is built. It needs new test plans.

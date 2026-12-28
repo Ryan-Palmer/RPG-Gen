@@ -708,33 +708,6 @@ let tests =
               Expect.equal (agents failing) [ "spine"; "spine" ] "two tries"
           }
 
-          test "the people of a plan are recast before it is stored (#323)" {
-              let hers =
-                  { spine with
-                      Cast =
-                          spine.Cast
-                          |> List.map (fun entry ->
-                              if entry.Kind = ArcDraft.Person then
-                                  { entry with
-                                      Pronouns = Some Pronouns.She }
-                              else
-                                  entry) }
-
-              let fake = fakeWriter [ hers ]
-
-              let events, _ =
-                  Expect.wantOk
-                      (run (ArcStep.draft fake.Writer world [] world.PartyLocation 0 CancellationToken.None))
-                      "drafted"
-
-              let people names = names |> List.filter (fun name -> name = "Netta Crane")
-              let names = (Evolve.fold world events).Arc.Value.Cast |> List.map _.Name
-              Expect.isNonEmpty (spine.Cast |> List.map _.Name |> people) "the writer's Netta"
-              Expect.isEmpty (people names) $"nobody has met her, so she has another name: %A{names}"
-              let text = $"%A{events}"
-              Expect.isFalse (text.Contains "Netta") "in every line"
-          }
-
           test "the opening's people are made where the story starts and bound; the brief is the situation" {
               let opened = Evolve.fold Evolve.empty (openingPage ()).Events
               let netta = opened.Characters.Values |> Seq.find (fun who -> who.Name = "Netta Crane")
