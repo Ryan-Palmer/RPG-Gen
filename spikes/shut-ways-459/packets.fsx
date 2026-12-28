@@ -86,14 +86,18 @@ for reader in [ 1; 2 ] do
 
 File.WriteAllLines(Path.Combine(out, "key.tsv"), places |> List.map (fun (key, (id, kind, _, _, (scenario, page, _))) -> $"{key}\t{id}\t{kind}\t{scenario}\t{page}"))
 
+let partyOf (story: string) =
+    let start = story.IndexOf "**The party:**"
+    story[start .. story.IndexOf "**The page before" - 1].Trim()
+
 let rowText (row: ShutWay) =
     let clues = row.Clues |> List.mapi (fun index clue -> $"- Clue {index + 1}: {clue}") |> String.concat "\n"
     $"- See: {row.See}\n- Effect: {row.Effect}\n- Note: {row.Note}\n{clues}\n- Beyond: {row.Beyond}. {row.BeyondSee}\n- Find: {row.Find}\n- Past: {row.Past}"
 
 places
-|> List.choose (fun (key, (id, kind, _, _, _)) ->
+|> List.choose (fun (key, (id, kind, _, _, (_, _, story))) ->
     if kind = "row" then
-        ShutWays.shutWays |> List.find (fun row -> row.Id = id) |> rowText |> sprintf "# %s\n\n%s\n" key |> Some
+        ShutWays.shutWays |> List.find (fun row -> row.Id = id) |> rowText |> sprintf "# %s\n\n%s\n\n%s\n" key (partyOf story) |> Some
     else
         None)
 |> String.concat "\n"
