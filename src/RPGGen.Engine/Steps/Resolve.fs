@@ -1162,7 +1162,8 @@ let resolveWith
                     && (path <> "eventpress"
                         || (StoryArc.placeOf arc beat = Some written.World.PartyLocation && written.World.Combat.IsNone))
                     ->
-                    Some(StoryArc.givenTo arc pages.Length beat, path)
+                    // After a press nobody has moved its people there yet (#572).
+                    Some(StoryArc.foundThere written.World pages beat @ StoryArc.givenTo arc pages.Length beat, path)
                 | _ -> None
 
             { written with

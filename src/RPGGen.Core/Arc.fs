@@ -1392,25 +1392,44 @@ module StoryArc =
     let waitsAtPlace (world: World) (beat: Beat) =
         world.Serving.IsNone && world.Arc |> Option.exists (fun arc -> (placeOf arc beat).IsSome)
 
-    /// The people a beat needs whom a page has named and who live elsewhere: the event waits for them. The dead are not
-    /// waited for (their beat is lost and revised), and nor is one whom no page has named: nobody knows where they are.
-    let awaited (world: World) (pages: Page list) (beat: Beat) : CastEntry list =
+    /// Do a beat's words name this person, by any word of a name of theirs ("Kaelen's boat" names Kaelen)?
+    let private wordsName (beat: Beat) (names: string list) =
+        let own = names |> List.collect nameWords |> List.except [ "the"; "a"; "an"; "of"; "and"; "s" ]
+        nameWords beat.What |> List.exists (fun word -> List.contains word own)
+
+    /// The people whom a beat needs and its words name, alive and not where the party is. The others it needs are never
+    /// missed (#572): a scene of a boat or a sound happens without its owner. The dead are not waited for: their beat is
+    /// lost and revised.
+    let private missing (world: World) (beat: Beat) : (CastEntry * Character) list =
         match world.Arc with
         | None -> []
         | Some arc ->
             beat.Needs
             |> List.choose (fun key -> tryCast key arc)
-            |> List.filter (fun entry ->
+            |> List.choose (fun entry ->
                 match entityOf entry with
-                | Some(Character id) ->
-                    World.tryCharacter id world
-                    |> Option.exists (fun character ->
-                        character.Life <> Dead
-                        && character.Location <> world.PartyLocation
-                        && pages
-                           |> List.exists (fun page ->
-                               page.Narration.Contains(character.Name, StringComparison.OrdinalIgnoreCase)))
-                | _ -> false)
+                | Some(Character id) -> World.tryCharacter id world |> Option.map (fun character -> entry, character)
+                | _ -> None)
+            |> List.filter (fun (entry, character) ->
+                character.Life <> Dead
+                && character.Location <> world.PartyLocation
+                && wordsName beat [ entry.Name; character.Name ])
+
+    let private isNamedIn (pages: Page list) (character: Character) =
+        pages
+        |> List.exists (fun page -> page.Narration.Contains(character.Name, StringComparison.OrdinalIgnoreCase))
+
+    /// The missing people whom a page has named: the event waits for them, since the players may know where they are.
+    let awaited (world: World) (pages: Page list) (beat: Beat) : CastEntry list =
+        missing world beat |> List.filter (snd >> isNamedIn pages) |> List.map fst
+
+    /// The missing people whom no page has named are at the event's place (#572): they are moved to the party there, so
+    /// that the log has them where the page will show them.
+    let foundThere (world: World) (pages: Page list) (beat: Beat) : Event list =
+        missing world beat
+        |> List.map snd
+        |> List.filter (isNamedIn pages >> not)
+        |> List.map (fun character -> CharacterMoved(character.Id, world.PartyLocation))
 
     /// Words of three letters or more, without a plural s, and without those that any sentence has.
     let private contentWords (text: string) : Set<string> =

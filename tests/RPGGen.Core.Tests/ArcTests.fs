@@ -1518,7 +1518,8 @@ let private wayTests =
 
               let beat =
                   { (beat "a2" world) with
-                      Needs = [ oriel.Key ] }
+                      Needs = [ oriel.Key ]
+                      What = "Oriel's boat lies split on the steps." }
 
               let world = Evolve.fold world [ CharacterCreated person; CastBound(oriel.Key, Character person.Id, 0) ]
 
@@ -1530,6 +1531,23 @@ let private wayTests =
               Expect.equal (StoryArc.awaited world named beat |> List.map _.Name) [ "Oriel" ] "waited for"
               let dead = Evolve.fold world [ LifeChanged(person.Id, Dead) ]
               Expect.isEmpty (StoryArc.awaited dead named beat) "not the dead"
+
+              Expect.equal
+                  (StoryArc.foundThere world [] beat)
+                  [ CharacterMoved(person.Id, world.PartyLocation) ]
+                  "nobody has heard of them, so they are here (#572)"
+
+              Expect.isEmpty (StoryArc.foundThere world named beat) "a page has them elsewhere, and that stays true"
+              Expect.isEmpty (StoryArc.foundThere dead [] beat) "the dead stay where they fell"
+              let here = Evolve.fold world [ CharacterMoved(person.Id, world.PartyLocation) ]
+              Expect.isEmpty (StoryArc.foundThere here [] beat) "here already"
+
+              let without =
+                  { beat with
+                      What = "A shawl hangs on a rock." }
+
+              Expect.isEmpty (StoryArc.awaited world named without) "its words do without them (#572)"
+              Expect.isEmpty (StoryArc.foundThere world [] without) "and nobody is moved for it"
           }
 
           test "an event's own words put it at a place, not where something goes, comes from or belongs (#551)" {

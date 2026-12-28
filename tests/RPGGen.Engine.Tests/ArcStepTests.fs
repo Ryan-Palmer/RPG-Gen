@@ -437,6 +437,7 @@ let arrivalTests =
                                           if beat.Key = first.Key then
                                               { beat with
                                                   Needs = tam.Key :: place
+                                                  What = $"{tam.Name} hides something."
                                                   Turn = false }
                                           elif beat.Key = second.Key then
                                               { beat with Needs = place }
@@ -456,6 +457,26 @@ let arrivalTests =
                     Writer = (fakeWriter [ spine ]).Writer }
 
               Expect.equal (run (ArcStep.arrival calls shaped pages)) [ BeatDue(second.Key, 3) ] "the second is given"
+
+              // Nobody has heard of them: they are where their event is, and it is due (#572).
+              let who =
+                  match tam.Bound with
+                  | Some(EntityRef.Character id, _) -> id
+                  | _ -> failwith "bound"
+
+              let unheard =
+                  { shaped with
+                      Characters =
+                          shaped.Characters.Add(
+                              who,
+                              { shaped.Characters[who] with
+                                  Name = "Nobody Yet" }
+                          ) }
+
+              Expect.equal
+                  (run (ArcStep.arrival calls unheard pages))
+                  [ CharacterMoved(who, unheard.PartyLocation); BeatDue(first.Key, 3) ]
+                  "the first is given, with its person there"
           }
 
           test "a given page: it has happened, and the party has the way to the next one" {

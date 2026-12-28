@@ -777,7 +777,7 @@ let arrival (calls: Calls) (world: World) (pages: Page list) : Task<Event list> 
                 if already then
                     return StoryArc.reached arc last.Number beat
                 elif returned || (StoryArc.awaited world pages beat).IsEmpty then
-                    return [ BeatDue(beat.Key, last.Number) ]
+                    return StoryArc.foundThere world pages beat @ [ BeatDue(beat.Key, last.Number) ]
                 else
                     return []
         | _ -> return []
