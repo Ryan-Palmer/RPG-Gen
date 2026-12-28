@@ -161,3 +161,24 @@ A fight in which the robbers' aim does not come out as the money has no demand. 
 **The first ten fights** (`20261228-013545-531-pay`, `20261228-014146-531-refused`): in four of them (`pay-3`, `pay-4`, `trick-1`, `fight-2`) both heroes struck in round 1, the robbers gave up in it, and so no demand was made (rule 2). The rule above for a replacement speaks only of a fight whose aim is not the money. Written before the next run: it is used here too, as these fights also have no demand. The four are played again as `ransom-again`, with the same words except that nobody strikes in round 1. The first ones are reported and not counted.
 
 **The four again** (`20261228-015545-531-again`): only `fight-2` had a demand. In `pay-3` and `pay-4` no fight began, as nobody struck, and in `trick-1` the foes wanted the party gone. Counted until here, all with a demand: 4 that pay, 2 that fight on, 1 trick. No counted fight failed. Still wanted: 2 that pay and 1 trick. Written before their run (`ransom-shove`): the fight begins with a shove, which wounds nobody; one spare of each kind, and **every fight in which a demand is made counts**.
+
+**The shoves** (`20261228-021008-531-shove`): a shove outside a fight begins none, so the three that pay had no demand. `trick-3` and `trick-4` got one on page 2 and count.
+
+**Where the marks stand, over the 9 fights with a demand:**
+
+| Mark | Result |
+|---|---|
+| M1, M2 | pass: 0 of 20, 1 of 20 |
+| M3 | 9 of 9 right: the sum moves once in the 4 that pay, nothing moves in the 5 others (10 wanted). In `trick-3` and `trick-4` the trick came just before the demand; only `trick-2` played one against an open demand |
+| M4 | 4 of 4 over on the paid page (**6 wanted, so not met yet**) |
+| M5 | 0 of 27 pages wrong, both readers |
+| M6 | 9 of 9 first pages name the sum, all without code's sentence |
+
+19 fights were played for these 9: 5 ended in round 1 or had robbers with another aim, 5 had no fight begun. No fight with a demand was left out. GPU 22 minutes, 2 over what was allowed.
+
+**Still to run:** `run ransom-three --seeds 1`, three fights that pay (2 wanted, 1 spare; all with a demand count), written before their run: a real blow begins the fight and a third robber stands, so that the gang seldom breaks in round 1. About 4 minutes.
+
+**Seen beside the marks:**
+
+- The richest hero pays, also when the player names another: "Fenn hands over the gold" and "says Pip, and gives" became Ysolde and Hilde, on the page and in the log. By rule 7; for Ryan to judge.
+- Robbers paid **before** any fight are not in part A: of 5 such payments 4 went wrong between page and log (gold lost by nobody, gained by nobody, or the robbers gone on the page only). A ticket of its own.
