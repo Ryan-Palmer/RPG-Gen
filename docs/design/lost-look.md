@@ -64,3 +64,31 @@ Ryan's words: no clue (the line leaves open whether something is there); no cloc
 | 9 | By test: a page with no lost look has the same requests as v2; nobody is harmed or loses a thing | all |
 
 The rehearsal's 21 pages are for tuning only: at most two wordings, read by me. If more than 7 of the 21 are still dead ends, the gate is not run.
+
+## 5. The paper fit failed (28 December, no model run)
+
+| 35 lost looks | Reader one | Reader two | Both | Needed |
+|---|---|---|---|---|
+| The line fits | 27 | 27 | **25** | 28 |
+| The line hints | 0 | 0 | 0 | at most 1 |
+| It gives a sensible next thing | 28 | 30 | 28 | - |
+
+**So code does not pick from the check alone.** The skill does not say what the look was: a wait for somebody to shoot, a guard who is walking up, a sound a street away studied "by Investigation", a reach for a book that floats by.
+
+## 6. The second design: one closed question picks (written before any count)
+
+On a page with a lost look, one question for each, in both orders of the answers: what would serve this look better? The answers are a closed list, and code still owns the words and the Advantage.
+
+| Answer | Line, one of its ways |
+|---|---|
+| TIME, a thing at hand | "One quick look does not settle it. Gone over slowly, it might be settled." |
+| CLOSER, something further off | "It cannot be told from here. Somebody who goes closer would have a better chance." |
+| ACT, a watch or a wait | "Watching alone does not tell. They would have to do something, and see what comes of it." |
+| NONE, no look, or none of these | no line: the note is v2's |
+
+**The ceiling first, still no model run.** On 30 new pages (`paper-2`) a blind labeller picks the answer; then two other blind readers judge the lines as before. Go on only if both say "fits" on at least 80% of the looks that get a line, a hint on at most 1, and at most 1 look in 4 is NONE.
+
+**Then the question alone** on 60 other pages (`question`, about a minute of GPU): a look counts as right if the answer is one that either of two blind labellers gave. At least 80% right, else it is not built in. After that the gate of section 4, with one mark more, since mark 1 asks for just what the line gives:
+
+| 10 | Which of the two pages would you rather get, as the player? (blind pair, both readers) | new on at least 60% of the pages where both choose the same |
+|---|---|---|

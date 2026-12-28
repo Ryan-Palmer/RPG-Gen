@@ -1,4 +1,4 @@
-// #568: the pages, drawn once by code from the saved runs. No model.
+// #568: the pages, drawn once by code from the saved runs. No model. (paper-2 was added after paper was read; the other rows did not move.)
 //   dotnet fsi spikes/lost-look-568/sets.fsx <runs folder> > spikes/lost-look-568/sets.tsv
 // tune: the rehearsal's own pages (reading 3) with a lost look. paper and gate: pages of other stories, one from a story.
 // lost: every party roll failed. both: a hero lost a look and somebody won a roll.
@@ -48,3 +48,5 @@ eprintfn $"""tune {tune.Length}; others {others.Length} pages; to draw from: los
 for turn in of' "lost" |> List.truncate 30 do row "paper" "lost" turn
 for turn in of' "lost" |> List.skip 30 |> List.truncate 42 do row "gate" "lost" turn
 for turn in of' "both" |> List.truncate 26 do row "gate" "both" turn
+for turn in of' "lost" |> List.skip 72 |> List.truncate 30 do row "paper-2" "lost" turn
+for turn in of' "lost" |> List.skip 102 |> List.truncate 60 do row "question" "lost" turn
