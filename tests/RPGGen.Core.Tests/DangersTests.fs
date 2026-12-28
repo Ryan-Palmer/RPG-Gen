@@ -284,6 +284,39 @@ let tests =
               Expect.isTrue (Dangers.suits world (Some "skeleton")) "with a fighter there it is fair too"
           }
 
+          test "a foe of the plan is a danger once no event waits for them (#383)" {
+              // The wolf is the plan's Oriel, whom a later act's turning point needs.
+              let planned (change: Beat -> Beat) (world: World) =
+                  let arc = Expect.wantOk (StoryArc.ofSpine world here 0 ArcTests.spine) "an arc"
+
+                  ArcDrafted
+                      { arc with
+                          Cast =
+                              arc.Cast
+                              |> List.map (fun entry ->
+                                  if entry.Name = "Oriel" then
+                                      { entry with
+                                          Bound = Some(Character wolfId, 0) }
+                                  else
+                                      entry)
+                          Beats = arc.Beats |> List.map change }
+
+              let told (beat: Beat) = { beat with Reached = Some 0 }
+              let asks change = Dangers.question (play [ hostile; planned change world ] [] @ [ page 1 [] ])
+
+              Expect.isNone (asks id) "an event still needs it: its part is written"
+              Expect.isSome (asks told) "its events have happened"
+
+              let ready = play [ hostile ] [ page 1 [], true; page 2 [], false ]
+              let now = Evolve.ofPages ready
+
+              let yields change =
+                  Dangers.yielding ready (Evolve.fold now [ planned change now ]) [] Dangers.Reason.Before
+
+              Expect.equal (yields id |> List.map snd) [ Dangers.Yields.HoldsBack ] "it holds back for its event"
+              Expect.isTrue (yields told |> List.forall (snd >> _.IsGoes)) "with none it gives way like any foe"
+          }
+
           test "a foe in the next place counts only when the page names it, and is then moved here" {
               let away = [ hostile; CharacterMoved(wolfId, cave) ]
               Expect.isNone (Dangers.question (play away [] @ [ page 1 [] ])) "not on the page"

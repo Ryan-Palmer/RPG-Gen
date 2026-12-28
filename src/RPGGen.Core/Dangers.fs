@@ -24,18 +24,36 @@ let suits (world: World) (statBlock: string option) =
 
     not (casters && statBlock = Some "skeleton")
 
-/// The story's own people (the arc's and the side quests' cast): never a danger, their part is written.
+/// The story's own people: the arc's and the side quests' cast.
 let isCast (world: World) (id: CharacterId) =
     (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
     |> List.exists (fun entry -> StoryArc.entityOf entry = Some(Character id))
 
-/// The Hostile foes at the party's place, with `joining` counted there too, are few and weak enough, and none is the
-/// story's own.
+/// The story's own whose part is written still (#383): an event that has not happened needs them, or they are a side
+/// quest's. Never a danger. Once no event waits for them, they are a foe like any other.
+let private isAwaited (world: World) (id: CharacterId) =
+    let isTheirs (entry: CastEntry) = StoryArc.entityOf entry = Some(Character id)
+
+    let isArcs =
+        world.Arc
+        |> Option.exists (fun arc ->
+            let keys = arc.Cast |> List.filter isTheirs |> List.map _.Key
+
+            arc.Beats
+            |> List.exists (fun beat ->
+                beat.Reached.IsNone
+                && beat.Lost.IsNone
+                && beat.Needs |> List.exists (fun key -> List.contains key keys)))
+
+    isArcs || (world.Sides |> List.exists (_.Cast >> List.exists isTheirs))
+
+/// The Hostile foes at the party's place, with `joining` counted there too, are few and weak enough, and the
+/// story still needs none of them.
 let private fair (world: World) (joining: Character list) =
     let foes = Encounter.foesAt world world.PartyLocation @ joining |> List.distinctBy _.Id
 
     foes |> List.sumBy Encounter.xp <= limit world
-    && foes |> List.forall (fun foe -> suits world foe.StatBlock && not (isCast world foe.Id))
+    && foes |> List.forall (fun foe -> suits world foe.StatBlock && not (isAwaited world foe.Id))
 
 let heroDown (world: World) =
     world.Party |> List.choose world.Characters.TryFind |> List.exists (fun hero -> hero.Life = Down)
@@ -369,7 +387,7 @@ type Yields =
     | LosesThem of toward: LocationId
     /// Has nowhere to go, or cannot be spoken to, and comes no closer.
     | HangsBack
-    /// One of the story's own people: does not strike here, and stays what they are.
+    /// One whom an event of the story still needs: does not strike here, and stays what they are.
     | HoldsBack
 
 /// Why the foes give way on the page being written.
@@ -447,7 +465,7 @@ let yielding
         [ for foe in foes ->
               foe.Id,
               match wayOff world with
-              | _ when isCast world foe.Id -> Yields.HoldsBack
+              | _ when isAwaited world foe.Id -> Yields.HoldsBack
               | Some toward when reason.IsHidden -> Yields.LosesThem toward
               | None when Srd.talks foe.StatBlock -> Yields.StandsDown
               | _ when Srd.talks foe.StatBlock && isTalking pages actions -> Yields.StandsDown
