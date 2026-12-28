@@ -53,6 +53,7 @@ let words =
               let world = Evolve.ofPages Fixture.story.Pages
               let who = world.Party.Head
               Expect.stringContains (DmScreen.words world (GoldChanged(who, 0))) "purse stays as it was" "0 gold"
+              Expect.equal (DmScreen.words world (TimeAdvanced 1)) "a minute passes" "one minute"
           }
 
           test "every event of the canned story has words, and damage keeps its numbers" {

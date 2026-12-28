@@ -135,6 +135,7 @@
     <Compile Include="PartyMove.fs" />
     <Compile Include="CompanionCheck.fs" />
     <Compile Include="Pay.fs" />
+    <Compile Include="Ransom.fs" />
     <Compile Include="Commands.fs" />
     <Compile Include="SheetTalk.fs" />
     <Compile Include="Ask.fs" />

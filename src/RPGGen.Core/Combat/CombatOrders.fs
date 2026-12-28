@@ -252,6 +252,9 @@ let defaultsToward
                      toward |> Option.map (fun toward -> $"{name combatant.Id} leaves with the others", Flee toward)
                  | PartySide when isAnimal && yielding.IsSome ->
                      yielding |> Option.map (fun kind -> $"{name combatant.Id} goes with the party", kind)
+                 // Nobody strikes in a round in which the party pays the robbers (#531).
+                 | PartySide when Ransom.isMet world -> None
+                 | FoeSide when Ransom.isMet world && world.FoeAims.TryFind combatant.Id = Some FoeAim.Rob -> None
                  | PartySide ->
                      lastRound
                      |> List.tryPick (fun action ->

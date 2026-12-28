@@ -2,6 +2,7 @@
 # The whole rehearsal of one build up to the readers (docs/design/rehearsal-test.md): build, play, check, count the acts, draw the readers' files.
 # Needs the coordinator's yes for the GPU: about 35 minutes for six stories, 70 for twelve. From the root of a worktree, in the background:
 #   bash spikes/rehearsal/go.sh <commit> <label> [6|12]
+#   EVENTS=1 bash spikes/rehearsal/go.sh ...       also plays six 36-page event stories (docs/design/way-on.md) in the other lane, about 55 minutes: the measure for acts that end
 #   CHECK=1 bash spikes/rehearsal/go.sh ...        builds and stops before the first story: no GPU
 # The build is its own worktree, .run/build-<label>, so nothing that lands meanwhile changes it.
 set -eu
@@ -38,7 +39,16 @@ echo "READY $(git rev-parse --short HEAD), $size stories, old: $(tail -1 .run/ac
 [ -n "${CHECK:-}" ] && exit 0
 # The old twelve were played in eval mode. The switch (dev.ps1 mode eval) is the coordinator's, not this script's.
 lms ps | grep gemma-4-26b | grep -q 24576 || { lms ps; echo "Gemma is not in eval mode: nothing played"; exit 3; }
+others=
+if [ -n "${EVENTS:-}" ]; then
+  # One story a job, so that both lanes stay full. A story that fails does not stop the others.
+  ( for story in "bell 1" "compass 1" "bell 2" "compass 2" "bell 3" "compass 3"; do
+      run="$label-event-${story/ /-}"
+      bash /i/Repos/RPGGen/.run/gpu.sh "$run" .run/eval-new/RPGGen.Eval.exe run "event-469-${story% *}" --seeds 1 --from-seed "${story#* }" --difficulty normal --label "$run" > ".run/$run.log" 2>&1 || { echo "FAILED $run"; tail -5 ".run/$run.log"; }
+    done ) & others=$!
+fi
 for first in $firsts; do bash spikes/rehearsal/play.sh "$label" .run/eval-new "$first"; done
+[ -z "$others" ] || { wait $others; echo "== acts, the event stories"; dotnet fsi spikes/rehearsal/acts.fsx $(ls -d "$runs"/*-"$label"-event-*); }
 for folder in $(folders "${fresh#,}"); do grep -qE '"Mode": *"eval"' "$folder/settings.json" || { echo "$folder was not played in eval mode"; exit 1; }; done
 draw=${DRAW:-$RANDOM}
 echo "== acts, new"; dotnet fsi spikes/rehearsal/acts.fsx $(folders "${fresh#,}")
