@@ -254,6 +254,7 @@ Ryan was told that C3 failed, that C4 passes and that ordinary stories stay as t
 | The reviser is asked about one lost event at a time, the first in the list | With the big one and a smaller one lost it could be asked about the smaller one again and again. That mattered little while code could end the act or make another big event | **mended**: a file's big event first (`StoryArc.trigger`). Ordinary stories ask as before |
 | #551 an event waits where its own words put it, and an act's places are made as it starts | Nothing to do: every act is written on page 0, each event has its place, and every place is on the map. A test says so | nothing needed |
 | #573 somebody whom the page has with the heroes is there in the log too | It can take a person of the file from their home, but only after the page has shown them elsewhere. Kept at home in the log, they would be in two places at once, which is what C3 counts. An event at their home then waits for them, and happens without them once the heroes come back there, as after any move | nothing needed; known |
+| #573, when an event waits until the heroes bring a person | Such a move counts as brought. That is right when the heroes led them along and the Resolver wrote no move. But a page that has them there by a slip opens the event too. The Resolver's own move did so before. Ours waits only for things, which this rule never moves | **open**, no guard |
 | #570 the foe of a danger gives way and goes off | The people of a plan are never a danger and stay where they are (`Dangers.isCast`) | nothing needed |
 | #531 robbers who are paid leave | A bandit of a file goes off like one who flees, because the player paid. Ours has no such person | nothing needed; known |
 | #560 a place that is only a part of another, or a thing, is not made | It drops only a place that the page makes, never one of the file | nothing needed; it helps |
@@ -262,6 +263,8 @@ Ryan was told that C3 failed, that C4 passes and that ordinary stories stay as t
 | #288, #383 code's own sentence for a way | It makes up a sign (tracks, a sound) that leads to the file's event, and a direct way there that the file does not have. So it was in all three runs | nothing new; the direct ways are the next step |
 | #561 the plotter's aims have no steps | It may give a person of the file an aim of its own, as it could a clock before. The file's dangers keep their steps | nothing new |
 | #323 people cast anew, #486 part 2 | Parked, no code | |
+
+**Ordinary stories stay the same:** of 47,171 saved pages, compared with v2 at `45ecc6eeb`, only the 333 pages of our own nine campaign stories differ. No story has been played on this build.
 
 **Left open:** if the reviser's answer is refused each time, the act of a file does not end. It is asked again after each turn page.
 
