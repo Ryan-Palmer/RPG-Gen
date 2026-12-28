@@ -153,3 +153,9 @@ Marks C1 to C14 pass: `RansomTests`, `RansomTurnTests`, `StoryViewTests`, the br
 | M3 to M6 | `run ransom --seeds 1` (the 6 that pay), `run ransom-refused --seeds 1` (2 tricks, 2 fight on); about 30 round pages at 14 seconds and 10 openings | 2 x 5 minutes |
 
 A fight in which the robbers' aim does not come out as the money has no demand. It is reported and does not count for or against M3 to M6; another of the same kind is written in its place.
+
+## 11. The runs of 28 December
+
+**The question passes.** Tuning set 24 of 24 in all three repeats, wording not changed (`20261228-011240-531-tune`). Blind set, once (`20261228-012700-531-blind`): M1 none of 20 read as paying, M2 one payment of 20 missed (2 allowed), the same in each repeat.
+
+**The first ten fights** (`20261228-013545-531-pay`, `20261228-014146-531-refused`): in four of them (`pay-3`, `pay-4`, `trick-1`, `fight-2`) both heroes struck in round 1, the robbers gave up in it, and so no demand was made (rule 2). The rule above for a replacement speaks only of a fight whose aim is not the money. Written before the next run: it is used here too, as these fights also have no demand. The four are played again as `ransom-again`, with the same words except that nobody strikes in round 1. The first ones are reported and not counted.

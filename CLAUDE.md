@@ -90,7 +90,7 @@ GPU: RTX 5090, 32.6 GB. Holly (`I:\Repos\Holly`) and RPGGen cannot run at the sa
     | `won-tries` | what a hero has from a won act in a fight that did nothing to a foe (#400); `--set blind`, `--check` | docs/design/won-tries.md; blind set spent |
     | `aims` | what a kind of foe wants as a fight begins (#399): by code, and one question about robbers; `--set robbers\|foes-2`, `--check` | docs/design/foe-aims.md sections 12 to 18; judged by readers; `foes` and `foes-2` spent; taking a hero's gold is not in: branch `claude/robbing-399` |
     | `sheets` | does a line to the DM write on the sheets ("GM, add 200 gold"), so that it gets a reply and no page (#525); `--set blind`, `--check` | docs/design/sheet-talk.md; blind set spent |
-    | `ransom` | do the words give the robbers the gold they ask for (#531); `--set blind`, `--check` | docs/design/robbers.md; `run ransom --seeds 1` and `run ransom-refused --seeds 1` play ten robber fights |
+    | `ransom` | do the words give the robbers the gold they ask for (#531); `--set blind`, `--check` | docs/design/robbers.md; `run ransom --seeds 1` and `run ransom-refused --seeds 1` play ten robber fights, `run ransom-again --seeds 1` four that begin with no blow |
     | `gear` | does a paying member also hand over an unnamed thing (#280) | docs/design/payer-gear.md; blind set spent |
     | `handed` | who has a new thing when the page ends (#449); `--check` | docs/design/new-thing-holder.md; blind set spent. `exploits --set handed`: its lines as full turns |
     | `invite` | does a typed line ask somebody to join the party (#224); `--set animals`: an animal, and with food or not (#319) | docs/design/companions.md, animals.md; `animals-blind` spent; `--pages [--people\|--animals]`: whole pages for a reader |
