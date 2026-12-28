@@ -97,3 +97,34 @@ which.
 
 The same marks are reported for `eventdue` pages of both arms, so that a harm can be set beside today's rate. Act ends
 are reported with no bar: six stories cannot tell 1 from 3.
+
+## Result (28 December): the limit fails H2; the press passes
+
+12 stories (6 head, 6 new; no failed turns) and the saved pages: 60 pages with an event, read by two blind readers (`spikes/act-end-288/reader-brief.md`; marks count when both say it).
+
+The path of each run page is from that story's calls (`after-run.fsx`): the key's `eventlimit` was inferred and held pages that today's rule gives too. "Limit only" below is a page only the limit gave.
+
+| | press (run 18 + saved 12) | limit only, run (5) | limit, saved (11) | today's rule, new arm (5) | head (9) |
+|---|---|---|---|---|---|
+| H1 party walking away | 0 | 0 | 0 (1 by one reader) | 0 | 0 |
+| H2 on a stand-off or fight | **0** | **3** | 0 | 2 | 1 |
+| H3 from nowhere | 0 (1 by one reader) | 0 | 0 | 0 | 0 |
+| H4 turning point told away | 0 | 0 | 0 | 0 | 0 |
+| P3 player's act dropped | 0 | 0 | 0 | 0 | 0 |
+| told (readers) | 30 of 30 | 4 of 5 | 10 of 11 | 5 of 5 | 9 of 9 |
+
+- **P1 press:** 32 pressed arrivals had an event (20 in the run, 12 saved); 30 pages were given it and told it.
+- **P1 limit:** saved pages 10 of 11. In the run, one given page tells no event (both readers): that event is lost.
+- **P2:** no page was given two events. One new-arm story had events on two pages running by the limit (`holds-new-bell-2` p16, p17), and one more (`holds-new-bell-3` p10).
+- **H2 by code was wrong:** it counted 0, because it knows only the notebook's danger. The stand-offs are foes on the page that no record names a danger.
+- The five pages as first labelled (`eventlimit` 5 of 19) include two that today's rule gives (compass-1 p15, compass-2 p10).
+
+### Act ends (no bar)
+
+Act 1 ended in 3 of 6 head stories (p8, p11, p34) and 4 of 6 new (p4, p7, p9, p10). One new story ended all three acts and closed the book on p29. In the new arm, pressed events came before all four act-1 ends; the turning point itself was pressed once (p4), given by today's rule twice, and once not given by code at all. 4 against 3 is inside noise. Act 1 ending on p4 is very early: a pace question.
+
+### To know
+
+- The stories ran on the build at `fa8fa46a4` (before pages recorded their path). The saved pages were played three times and the third set was read.
+- #551 (events placed where they wait) is not in either arm.
+- Nothing from this build lands as it is. A press-only build is proposed on its own branch; its page marks are the ones above, and no act-end run was made of it.
