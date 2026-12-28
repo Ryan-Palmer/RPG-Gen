@@ -214,6 +214,23 @@ let clearQuestion (intent: string) (actor: string) (rolled: string) (order: (str
     let lines, words = rulingLines order
     $"Action: {intent}\n{actor} rolls {rolled} for their own part. If {actor} succeeds, is {actor} harder to hit?\n{lines}\nAnswer with one word: {words}."
 
+/// What a lost look lacked (#568, docs/design/lost-look.md): SLOW, NEAR, ACT (`LostLook.answers`) or NONE.
+let lostLookRule =
+    "You help run a D&D 5e storybook game. A hero looked, listened or searched, and the roll failed. You read the page before and the action, and say what would serve the hero better on the next try."
+
+let lostLookOptions =
+    [ "SLOW", "the thing is in the hero's hands or right beside them: they should go over it more slowly"
+      "NEAR",
+      "what they look at or listen for is further off, or out of sight: somebody should go closer or to a better place"
+      "ACT",
+      "they watch, wait or listen for whether something happens, or for how somebody behaves: they should do something, such as call out, ask or step forward"
+      "NONE", "the action is no look at all: a reach, a blow, a wait to strike" ]
+
+/// `page`: the last page's text, which says where the thing is.
+let lostLookQuestion (page: string) (place: string) (actor: string) (intent: string) (order: (string * string) list) =
+    let lines, words = rulingLines order
+    $"The place: {place}\nThe page before:\n{page}\n\nAction of {actor}: {intent}\nWhat would serve this look better?\n{lines}\nAnswer with one word: {words}."
+
 /// What a hero has from a won act that did nothing to a foe (#400, docs/design/won-tries.md): a digit for each gain that
 /// the state allows (`WonTries.offered`), then OTHER.
 let gainRule =

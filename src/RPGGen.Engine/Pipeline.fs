@@ -833,6 +833,9 @@ let private writeTurn
                 Helping.joined before joining.Actions
             | _ -> joining.Actions
 
+        // What the page said of a lost look is true: the next one goes better (#568).
+        let actions = LostLook.eased before pages actions
+
         let asked = joining.Asked
 
         // A truth the party has earned, asked for (#507): it is told, and no roll can hide it.
@@ -910,7 +913,15 @@ let private writeTurn
         let play = play |> Option.map (withSpeaker before pages mechanics)
         let extraCalls = extraCalls @ tryCalls
         let! mechanics, joinAnswer, joinCalls = JoinStep.settle engine rng joining.Asking mechanics ct
-        let extraCalls = extraCalls @ asked.Calls @ joining.Calls @ telling.Calls @ joinCalls
+
+        // What each lost look lacked (#568): both writers tell it, and the next look goes better (`LostLook.eased`).
+        let! lacks, lackCalls =
+            if play.IsSome || fallen.IsSome then
+                Threading.Tasks.Task.FromResult([], [])
+            else
+                askLacks engine before pages mechanics.Played ct
+
+        let extraCalls = extraCalls @ asked.Calls @ joining.Calls @ telling.Calls @ joinCalls @ lackCalls
 
         // A round page's actions are every order played, the defaults included, in initiative order.
         let played = play |> Option.map _.Orders |> Option.defaultValue actions
@@ -980,6 +991,7 @@ let private writeTurn
                     (AskPerson.dealing before asked)
                     telling.Offer
                     press
+                    lacks
                     (Encounter.tierFor header.Difficulty)
                     engine
                     before
@@ -1184,7 +1196,7 @@ let private writeTurn
 
         // A look that found nothing (#382), in the same words as the Resolver read. An aftermath has its own note.
         let outcomeNote =
-            if play.IsSome || fallen.IsSome then "" else OutcomePrompts.note before after mechanics pages
+            if play.IsSome || fallen.IsSome then "" else OutcomePrompts.note before after mechanics lacks pages
 
         // Code's own words on what the player wrote (#389), above the storyteller's.
         let above = if fallen.IsSome then Prompts.undone + "\n\n" else ""

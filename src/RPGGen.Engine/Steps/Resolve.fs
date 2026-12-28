@@ -319,6 +319,7 @@ let private requestFor
     (answer: Asked.Answer option)
     (joining: Recruit.Answer option)
     (repliers: Character list)
+    (lacks: (PlannedAction * LostLook.Lack) list)
     (won: Character list)
     =
     let resolverSlice = Slice.resolversState fight.IsSome mechanics.World pages
@@ -338,7 +339,7 @@ let private requestFor
             Prompts.combatNote fight.Round isPartly (Prompts.downNote before mechanics.World fight))
         |> Option.defaultWith (fun () ->
             Prompts.unableNote before mechanics.World (actions |> List.map _.Actor)
-            + OutcomePrompts.note before mechanics.World mechanics pages)
+            + OutcomePrompts.note before mechanics.World mechanics lacks pages)
 
     let pacing =
         match fight with
@@ -799,7 +800,7 @@ let arriving
 /// same way. `truth`: the earned truth the words ask for (#507), and who tells it. `closed`: who will not tell what the
 /// words go for until tomorrow (#444). `dealing`: the party wants something of a person here (#449), who may hand them a
 /// thing. `telling`: the job that somebody here tells the party of (#334); at a job's place whoever stands in the way goes
-/// first. `press`: what the map's button for a place near by comes to (#435).
+/// first. `press`: what the map's button for a place near by comes to (#435). `lacks`: what each lost look lacked (#568).
 let resolveWith
     (round: RoundPlay option)
     (answer: Asked.Answer option)
@@ -810,6 +811,7 @@ let resolveWith
     (dealing: bool)
     (telling: JobOffer.Offer option)
     (press: PartyMove.Press option)
+    (lacks: (PlannedAction * LostLook.Lack) list)
     (tier: XpAward)
     (engine: Engine)
     (before: World)
@@ -987,7 +989,7 @@ let resolveWith
         let eventNote = event |> Option.map snd |> Option.defaultValue ""
 
         let requestWith =
-            requestFor fight told engine asBefore mechanics pages said actions answer joining repliers
+            requestFor fight told engine asBefore mechanics pages said actions answer joining repliers lacks
 
         let request = requestWith won
 
@@ -1233,6 +1235,7 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
         false
         None
         None
+        []
         Encounter.defaultTier
         engine
         before

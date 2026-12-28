@@ -92,3 +92,15 @@ On a page with a lost look, one question for each, in both orders of the answers
 
 | 10 | Which of the two pages would you rather get, as the player? (blind pair, both readers) | new on at least 60% of the pages where both choose the same |
 |---|---|---|
+
+## 7. The ceiling holds (28 December, no model run)
+
+The labellers' answers on the 66 looks of the question's set overlap on 65. On `paper-2` 35 looks: 18 CLOSER, 7 TIME, 7 ACT, 3 NONE (at most 1 in 4).
+
+| 32 lines, picked by a labeller | Reader one | Reader two | Both | Needed |
+|---|---|---|---|---|
+| The line fits | 28 | 30 | **27 (84%)** | 80% |
+| The line hints | 0 | 0 | 0 | at most 1 |
+
+The answer words are SLOW (time), NEAR (closer), ACT and NONE: CLOSER is written in two pieces. Three ways to say each. An answer that is not clear in both orders gives no line, and the note is v2's.
+The ceiling uses a stronger reader's answers. Gemma's own are still to be counted.

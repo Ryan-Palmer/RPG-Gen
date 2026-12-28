@@ -35,21 +35,23 @@ let private plainSight (seen: PlayersView.Seen) (clues: Set<string> list) =
     let place = world.Locations.TryFind here |> Option.map _.Name |> Option.toList
     place @ people @ things @ ways |> List.distinct |> String.concat "; "
 
-/// The party's failed looks, as they were meant.
-let private failedLooks (before: World) (mechanics: Mechanics.Outcome) =
-    mechanics.Played
-    |> List.choose (fun (action, rolls) ->
-        match before.Characters.TryFind action.Actor, action.Kind with
-        | Some actor, Check _ when Sheet.canAct actor && Denials.failedLook before.Party actor.Id rolls ->
+/// The party's failed looks, as they were meant, each with what it lacked, if the question said (#568).
+let private failedLooks (before: World) (mechanics: Mechanics.Outcome) (lacks: (PlannedAction * LostLook.Lack) list) =
+    LostLook.lost before mechanics.Played
+    |> List.choose (fun action ->
+        before.Characters.TryFind action.Actor
+        |> Option.filter Sheet.canAct
+        |> Option.map (fun actor ->
             // Told of by name: some intents leave the actor out ("looks under the boat").
             let said = action.Intent.Trim().TrimEnd '.'
-            Some(if (Spellcasting.namedAt actor said).IsSome then said else $"{actor.Name}: {said}")
-        | _ -> None)
+
+            (if (Spellcasting.namedAt actor said).IsSome then said else $"{actor.Name}: {said}"),
+            lacks |> List.tryFind (fst >> (=) action) |> Option.map snd))
 
 /// The note, at the end of the Resolver's request and of the storyteller's. `now`: the world its reader is shown (after
 /// the dice, and for the storyteller after the page's ops too), which says what is in plain sight.
-let private lookNote (before: World) (now: World) (mechanics: Mechanics.Outcome) (pages: Page list) =
-    match failedLooks before mechanics with
+let private lookNote (before: World) (now: World) (mechanics: Mechanics.Outcome) lacks (pages: Page list) =
+    match failedLooks before mechanics lacks with
     | [] -> ""
     | looks ->
         let clues =
@@ -64,21 +66,30 @@ let private lookNote (before: World) (now: World) (mechanics: Mechanics.Outcome)
             else
                 "This look itself gives no clue, and no hint that there is something to find."
 
-        [ yield! looks |> List.map (fun look -> $"FOUND NOTHING: {look}.")
+        let isTold = looks |> List.exists (snd >> Option.isSome)
+
+        [ yield!
+              looks
+              |> List.mapi (fun index (look, lack) ->
+                  match lack with
+                  | Some lack -> $"NOT SETTLED: {look}. {LostLook.words pages.Length index lack}"
+                  | None -> $"FOUND NOTHING: {look}.")
+          if isTold then
+              "Tell this of each look that is NOT SETTLED, once and plainly, in the story's own words: what stands in the way, and what would do better. That is the answer to the look. Do not say that something is there, nor that nothing is, and spoil nothing that they looked at."
           $"In plain sight here: {sight}."
           $"Tell something of what is in plain sight. {noClue}"
           // What a job's place shows (#334) is no find: the players have been told of it.
           for shown in JobVisit.inSight before pages do
-              $"FOUND NOTHING means nothing more than this, which the party has seen already and still sees: {shown} Never write that it is gone, blank or empty of meaning; only that they cannot tell yet what it means." ]
+              $"This look that failed means nothing more than this, which the party has seen already and still sees: {shown} Never write that it is gone, blank or empty of meaning; only that they cannot tell yet what it means." ]
         |> String.concat "\n"
         |> sprintf "\n\nWHAT CAME OF IT (true, whatever the player's words say):\n%s"
 
 /// The note of `lookNote`, and the way that code found on this page (#469), which both writers tell.
-let note (before: World) (now: World) (mechanics: Mechanics.Outcome) (pages: Page list) =
+let note (before: World) (now: World) (mechanics: Mechanics.Outcome) lacks (pages: Page list) =
     let found =
         match WayClue.told mechanics.Events with
         | Some words ->
             $"\n\nTHE PARTY FINDS THIS ON THIS PAGE. Tell it as it stands, with the place's name. If it is what a person says, that is their answer: Says holds it, and the Beat does not quote it: {words}"
         | None -> ""
 
-    lookNote before now mechanics pages + found
+    lookNote before now mechanics lacks pages + found

@@ -110,6 +110,8 @@ let all: Net list =
       net "rest" (count "restasked") (seconds "restcheck") None (count "restadded")
       acts "noMagic" (count "magicasked") (seconds "magiccheck") (count "magicrefused")
       net "ruling" (count "rulingasked") (seconds "rulingcheck") (count "rulingused") None
+      // What a lost look lacked (#568): it fires when both writers get a line for it.
+      net "lostLook" (count "lostlookasked") (seconds "lostlook") (count "lostlooktold") None
       // What a hero's won act gives in a fight (#398).
       net "edge" (count "edgeasked") (seconds "edgecheck") (count "edgeused") None
       // Whether an act that does nothing to the foe gets the hero out of the way (#547): it fires when it does.

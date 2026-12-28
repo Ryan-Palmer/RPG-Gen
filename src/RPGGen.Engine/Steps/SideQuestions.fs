@@ -298,6 +298,48 @@ let private rolledFor (kind: ActionKind) =
     | Contest(check, _, _) -> checkName check
     | _ -> "a check"
 
+/// What each lost look of a turn page lacked (#568): the looks whose answer is clear in both orders, and the calls.
+let askLacks
+    (engine: Engine)
+    (world: World)
+    (pages: Page list)
+    (played: (PlannedAction * RollResult list) list)
+    (ct: CancellationToken)
+    =
+    task {
+        let page = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
+
+        let place = world.Locations.TryFind world.PartyLocation |> Option.map _.Name |> Option.defaultValue ""
+
+        let! asked =
+            LostLook.lost world played
+            |> inOrder (fun action ->
+                task {
+                    let! answers =
+                        askClosed
+                            engine
+                            "lostlook"
+                            QuestionPrompts.lostLookRule
+                            (List.map fst QuestionPrompts.lostLookOptions)
+                            everyOrder
+                            (QuestionPrompts.lostLookQuestion page place (Slice.name world action.Actor) action.Intent)
+                            (QuestionPrompts.rulingOrders QuestionPrompts.lostLookOptions)
+                            ct
+
+                    return
+                        LostLook.verdict (List.map fst answers) |> Option.map (fun lack -> action, lack),
+                        List.map snd answers
+                })
+
+        let lacks = asked |> List.choose fst
+
+        return
+            lacks,
+            (asked |> List.collect snd)
+            @ markers "lostlookasked" asked.Length
+            @ markers "lostlooktold" lacks.Length
+    }
+
 /// What this act gives against the foe if it is won (#398): the odds in each option order asked, the answer if they are
 /// clear in both, and the calls.
 let askEdge (engine: Engine) (intent: string) (actor: string) (rolled: string) (foe: string) (ct: CancellationToken) =

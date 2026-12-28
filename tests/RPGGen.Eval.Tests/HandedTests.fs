@@ -288,6 +288,7 @@ let tests =
                       true
                       None
                       None
+                      []
                       Encounter.defaultTier
                       (Shared.create http Llm.defaults)
                       hall
