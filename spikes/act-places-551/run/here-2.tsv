@@ -1,0 +1,41 @@
+card	agreed	place	odds	right	event
+1	HERE	Old Ferry Landing	0.89	True	A trail of iridescent, salty slime coats the stones of the shore path leading toward the Pine Woods.
+2	OPEN	Saint Orla's Steps	1.00	False	Captain Vane is seen negotiating with a corrupt official on a pier.
+3	split	The Black Market Auction	0.76	False	The Silent Watch descends upon the docks, their heavy boots clattering against the stone as they prepare to arrest everyone present.
+4	OPEN	Shuttered Chapel	0.94	False	The stolen bell rings out a single, mournful note as it is struck against the stone, signaling its location to all in the fog.
+5	OPEN	Customs House Alley	0.43	False	The Toll-Master's ledger is found discarded in a trash heap, showing payments from the Silent Hand.
+6	NOT	NONE	0.91	True	A violent, high-pitched scream of metal rings out from the Sinking Vault.
+7	THERE	Saint Orla's Steps	1.00	True	The Bell of Orla begins to ring with a sound that only those with religious training can hear, vibrating through the very stones of Saint Orla's Steps.
+8	HERE	Inner Chamber	1.00	True	The Iron Maw buckles under the pressure of the rising sea, flooding the chamber.
+9	split	Cliff Foot	0.91	False	Bram's Brother is discovered alive but broken, trapped in a tide-locked chamber within the Whispering Cave.
+10	OPEN	The Submerged Chamber	0.97	False	The Drowned Saint's Echo manifests, causing the bell to crack and its magical energy to bleed into the water.
+11	OPEN	Cliff Foot	0.85	False	The Fog-Dwellers' skirmish is interrupted by a sudden, unnatural freezing of the rain.
+12	NOT	NONE	0.74	True	The Silver Tuning Fork begins to hum a low, mournful counter-note that briefly stabilizes the shaking ground near the edge of the quarry.
+13	OPEN	Cliff Foot	0.39	False	Elowen reveals that the charm is actively pulling the tide higher, threatening the village.
+14	split	The Smuggler's Debt	0.99	False	The Relic emits a low, bone-shaking hum that causes the cave ceiling to buckle.
+15	OPEN	Chapel Bell Tower	0.45	False	The Grand Bell cracks, releasing a shockwave of sonic energy that levels the nearby piers.
+16	OPEN	Chapel Side Entrance	0.52	False	The Bell of Orla begins to ring on its own, its holy resonance causing the Silt-Walker to manifest into a physical, vulnerable form.
+17	HERE	Cliff Foot	0.54	False	The Silver Compass hums with a low, vibrating frequency that rattles the loose pebbles on the shore path.
+18	OPEN	Cliff Foot	0.80	False	Old Man Harl offers a way into the Whispering Cave in exchange for silence regarding his charms.
+19	split	Cliff Foot	0.42	False	Captain Vane's ship is seen through the cave mouth, but it is being pulled toward the rocks by the surging tide.
+20	NOT	NONE	0.92	True	A frantic argument breaks out in a corner booth of a crowded tavern [k6]. It is overheard by a nervous waiter who drops a tray of glasses near the party.
+21	OPEN	Cliff Foot	0.49	False	The Iron Box begins to leak a thick, silver liquid that refuses to mix with the salt water.
+22	OPEN	Cliff Foot	0.90	False	[k3] reveals that [k6] is actively pulling the tide higher, threatening [k9].
+23	NOT	NONE	0.69	True	The Bell of Saint Orla rings out a single, thunderous note in the Lower Sluice, momentarily freezing the rising waters in mid-surge.
+24	OPEN	Customs House	0.99	False	The Toll-Master is caught attempting to bribe a local priest to declare the chapel's land 'unstable'.
+25	OPEN	The Ferry Landing	0.47	False	The Harbor Master's bell rings out, signaling the arrival of the tide and the end of the night.
+26	OPEN	Saint Orla's Steps	0.44	False	The Bell of Orla is struck by a bolt of lightning from a sudden, magical storm, causing the floodwaters to recede instantly and leaving the truth of the theft laid bare in the mud.
+27	HERE	Inner Chamber	1.00	True	The Tide-Breaker seizes up, causing a massive tremor that collapses the secret entrance.
+28	HERE	Sea-Cave	1.00	True	The Salt-Wight rises from the cave floor to confront whoever holds the Silver Compass.
+29	HERE	The Ferry Landing	1.00	False	A massive, unnatural swell crashes against the cliffs, sweeping the pier into the sea.
+30	THERE	The Grotto of Sighs	1.00	True	The Sea-Wight surges into the Grotto of Sighs, claiming the Iron Key as the tide rushes in.
+31	THERE	Cliff Foot	0.54	True	A massive tentacle rises from the surf and drags a piece of the cliff into the sea.
+32	NOT	The Iron Cove	0.94	False	Silas the Pale and two hooded men emerge from the treeline, demanding the crate and the letter.
+33	OPEN	Saint Orla's Steps	0.97	False	The Customs Watchman is revealed to be acting under the direct, suspicious orders of Captain Vane.
+34	split	Saint Orla's Steps	1.00	False	The Echo-Wraith emerges from the water, drawn to the vibrations of the bell.
+35	THERE	NONE	0.53	False	The Core-Engine shudders and begins to crack, releasing a wave of pure, unrefined magic that restores the broken runes.
+36	split	Cliff Foot	0.49	False	The Tide-Wife emerges from the surf, manifesting as a towering pillar of seawater to reclaim the silver.
+37	THERE	Olaf's Cottage	1.00	True	A frantic tapping comes from beneath the floorboards of the cottage's cellar.
+38	THERE	Fish Market	1.00	True	A sudden, unnatural violet flare pulses from the roof of a warehouse adjacent to Fish Market, momentarily turning the falling rain into shards of falling amethyst before the fog swallows it again.
+39	split	Cliff Foot	1.00	False	The Fog-Walkers emerge from the surf in a silent, terrifying procession.
+40	OPEN	Saint Orla's Steps	1.00	False	The Bell of Saint Orla begins to ring with a terrifying, dissonant sound that curdles the fog, signaling the ritual's climax.

@@ -102,3 +102,14 @@ The labels in `here.tsv` and `blind.tsv` were copied from the readers' replies.
 - `unmadePlaces` makes the places of the act that is on, not of act 1 alone.
 - The app's rule and the one the readers judged agree on all 5,832 events of the saved plans (`same.fsx`).
 - Both cassettes replay as they are. No story was played with it yet.
+
+## The question: wording (28 December, `ask.fsx`, runs in `run/`)
+
+| Wording set, 40 cards | 1: act 1's words | 2: "one digit, or NONE", and "here" when the event does not say |
+|---|---|---|
+| Q1, right of 17 (always here: 6) | 13 | 13, the same four wrong |
+| Q2, `OPEN` given a place, of 16 | 15, here 6 | 16, here 10 |
+| Cards with odds below 0.4 | 14 | 1 |
+
+**Wording 2 goes to the gate**, chosen before the blind run: with wording 1 the model often begins with another word, so the
+odds are lost. On this set neither reaches 4 of 5 (14 of 17).
