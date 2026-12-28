@@ -16,7 +16,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Open now
 
-- **#569** the last page of a book ends the story: 11 of 14 unseen pages do, today's none. Built on `claude/last-page-569` and held by its own rule: two marks missed, causes known (`last-page.md`). **Waits for** the coordinator's decision.
+- **#569** the last page of a book ends the story: 11 of 14 unseen pages do, today's none. Built on `claude/last-page-569` and held by its own rule: two marks missed, causes known (`last-page.md`). **Waits for** Ryan's decision.
 - **#288** an act's event waits at its place, in every act (#469, live). Act 1 ended in 8 of 21 long stories, 2 of 12 in generated worlds; the causes are spread, and no one change ends it (`act-unended.md`). **Waits for a yes:** a pressed way brings the event with it, a small gain.
 - **#551** every event gets a place, so that the old push can go: counted, and not shown yet that it can (`act-places.md`).
 - **#560** a place made inside a place: part 1 is live; part 2 is one closed question on paper and waits for a yes (`place-in-place.md`).
