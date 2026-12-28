@@ -854,3 +854,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - #362 group 3: 333 fewer lines (27 Dec). Left: Pipeline, Resolve, Settle, Combat.
 - #323 one in nine of the job and road tables' people is they; the model's own people are still nearly all men (`fair-mix.md`).
 - #549, #550 counted and closed: 4 of 18 events counted too soon, no clean rule; a place only named was on 0 of 81 pages (`way-to-event.md`).
+- Rehearsal of 25 Dec (e137a9f7b beside 22 Dec): no crash; 3 of 6 stop in one scene, tries find nothing in all six (`rehearsal.md` section 5); read again beside the build of 28 Dec.
