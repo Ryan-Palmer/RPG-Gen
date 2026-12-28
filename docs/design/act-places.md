@@ -132,3 +132,19 @@ odds are lost (not looked at). On this set neither reaches 4 of 5 (14 of 17).
   An act has 4 events and few need it: about 0.4 s for each.
 - **The push stays** for the events that keep no place (NONE), and for side jobs.
 - **Not seen in play:** no story was run on this build. `count.fsx` on the next long runs shows how many events keep no place.
+
+## Four long stories: marks set before they were played (28 December)
+
+The question passed only just, and wording 2 leans to "here", so it lands only after stories (coordinator). Set
+`evals/scenarios/act2-551`, one seed: four saved stories played on for 24 turns, each from the page after which act 2 was written. That
+page's plot step is taken again by the build under test, so act 2 is written anew, with the question. Whole stories from page 0 would
+reach act 2 in about one of four. Build: v2 with the rule by words and what lands of #288, plus the question. At most 40 GPU minutes.
+
+- **S1, no place:** of the events of acts 2 and 3 as they are written, at most 1 in 8 has no place in the world by the end (16 of
+  52 in act 2 before).
+- **S2, a wrong place:** every event that the question placed is read by two blind readers, with the page that tells it if one does,
+  mixed with events placed by the plan. At most 1 that a page tells is at a place that both find wrong, and at most 1 in 5 of all that
+  the question placed.
+- **Enough to tell:** at least 4 events placed by the question. With fewer S2 is not measured, and the question stays parked.
+- **Reported, no bar:** acts that end, events told, events that wait at the end and where, pushes, failed turns.
+- **If a mark fails or time runs out (11:00):** the question stays on its branch; the rule by words is not touched by this.

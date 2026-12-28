@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 11,
+    "Run": "20261228-020056-holds-head-compass-2",
+    "Scenario": "compass-36",
+    "Seed": 2
+  },
+  "opening": "compass",
+  "persona": "cooperative",
+  "turns": 24
+}
