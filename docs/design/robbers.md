@@ -133,6 +133,7 @@ A payment by words that also has a hero strike is a "no" by rule 6, and is not i
 - No XP for robbers who leave with the gold.
 - No demand under 5 gold.
 - The robbers ask at the end of the first round, after the first blows, and not before the fight.
+- The hero whom the player names pays, if they have the sum; else the richest, and the page says so.
 - The party cannot offer another thing than the gold; haggling is a check, as now.
 - A robber who takes a fallen hero's gold (part B) is not in.
 
@@ -182,3 +183,19 @@ A fight in which the robbers' aim does not come out as the money has no demand. 
 
 - The richest hero paid, also when the player named another: "Fenn hands over the gold" and "says Pip, and gives" became Ysolde and Hilde, on the page and in the log. Rule 7 is changed since. In both cases the named hero had too little (5 gold of 6, 6 of 8), so the same hero would pay today, and the page would say why. The three fights still to run play the new rule: in two the named hero has the sum, in one they have too little.
 - Robbers paid **before** any fight are not in part A: of 5 such payments 4 went wrong between page and log (gold lost by nobody, gained by nobody, or the robbers gone on the page only). A ticket of its own.
+
+**The last three** (`20261228-023536-531-three`, 3 GPU minutes, with the new rule for who pays): all had a demand, and all count. Hilde and Ysolde, whom the player named, paid; for Mira, who had 8 gold of 10, Bram paid, and the page ends "Mira alone has too little, so Bram has paid Odo 10 gold, and the robbers leave with it."
+
+**The marks over all 12 fights with a demand (34 pages):**
+
+| Mark | Result |
+|---|---|
+| M1, M2 | pass: 0 of 20, 1 of 20 |
+| M3 | pass: 12 of 12 (7 pay, 2 fight on, 3 trick) |
+| M4 | pass: 7 of 7 over on the paid page |
+| M5 | pass: 0 of 34 pages wrong, both readers. The nearest to a fault: "the robbers turned away" where one of three had given up before and was not paid |
+| M6 | pass: 12 of 12, all without code's sentence |
+
+Limits: 22 fights were played for these 12, and three rounds of replacements were written, each before its run. Only one trick was played against an open demand. The last three were played before v2's newer fight code (#535 and others) was merged in.
+
+**Not a mark, seen by both readers:** a paid page often leaves out the player's own words ("Take it and choke on it").
