@@ -98,6 +98,7 @@
     <Compile Include="Rules/JobClosed.fs" />
     <Compile Include="Rules/TakenBack.fs" />
     <Compile Include="Rules/Decide.fs" />
+    <Compile Include="Rules/PartOf.fs" />
     <Compile Include="Rules/OneThing.fs" />
     <Compile Include="Rules/Arrival.fs" />
     <Compile Include="Creatures.fs" />
@@ -134,6 +135,7 @@
     <Compile Include="PartyMove.fs" />
     <Compile Include="CompanionCheck.fs" />
     <Compile Include="Pay.fs" />
+    <Compile Include="Ransom.fs" />
     <Compile Include="Commands.fs" />
     <Compile Include="SheetTalk.fs" />
     <Compile Include="Ask.fs" />

@@ -112,6 +112,20 @@ let private slipCheck (world: World) (input: string) (beat: string) (ops: Op lis
           Changes = Slips.onlySlipped
           Becomes = None })
 
+/// The part check (Core/Rules/PartOf.fs, #560): each place that the answer makes and the party does not go into; one that is a
+/// part of the place where they are, or a thing or a person, is not made.
+let private partCheck (world: World) (beat: string) (ops: Op list) (op: Op) =
+    PartOf.asked world ops op
+    |> Option.map (fun (at, spec) ->
+        { Name = "part"
+          Changed = "partdropped"
+          Rule = QuestionPrompts.partRule
+          Words = PartOf.answers
+          Orders = PartOf.orders
+          Wording = QuestionPrompts.partQuestion at spec beat
+          Changes = PartOf.isNoPlace
+          Becomes = None })
+
 /// The payer's gear check (Core/PayerGear.fs, #280): each thing of a paying member's own that the answer hands to someone
 /// outside the party, and the player's words do not name, is asked about from those words; a clear KEEP drops the
 /// handover.
@@ -346,7 +360,7 @@ let private settleMove (engine: Engine) (world: World) press (input: string) (re
 /// The side questions on a Resolver answer, in order, once each promise kept has its payment filled in (`Payments.fill`,
 /// #270; a promise the answer pays only in part is counted as "promisepart") and a price written twice beside paid care is dropped (`Care.once`,
 /// #250; counted in the page timings as "caredropped"): the hostile check, the quest check, the finish and reward checks (#347, #350), the slip check, the payer's
-/// gear check (#280), the sale check (#274), then the party-move check (#182). The deal check (#328) goes first: what it drops
+/// gear check (#280), the sale check (#274), then the party-move check (#182) and the part check (#560). The deal check (#328) goes first: what it drops
 /// needs no other question. `deals`: those settled at a counter since the last page. Returns the settled answer, the ops the slip check dropped, the move question as asked,
 /// and the side questions' calls.
 let settle
@@ -391,6 +405,12 @@ let settle
         let! afterMove, moveCheck, moveCalls =
             settleMove engine world press input { resolution with Ops = afterSales } ct
 
+        // After the move check: a place that it sends them into is not asked about.
+        let! afterParts, _, partCalls =
+            settleOps engine (partCheck world resolution.Beat afterMove.Ops) afterMove.Ops ct
+
+        let afterMove = { afterMove with Ops = afterParts }
+
         // The beat and the summary were written of the whole sum for each (#350).
         let settled = if oneSum.IsNone then afterMove else telling HandIn.told afterMove
 
@@ -408,4 +428,5 @@ let settle
             @ gearCalls
             @ saleCalls
             @ moveCalls
+            @ partCalls
     }

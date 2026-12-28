@@ -179,3 +179,76 @@ test("the DM screen does not call the DM's question a failure", async ({ page, r
   await page.click("[data-panel=screen]");
   await expect(page.locator("#panel")).toContainText("a run that left no page (it failed, it was left, the DM asked first, or the page was torn out)");
 });
+
+// What the third walk found (#480): words out of sight on a phone, the keyboard's place again, and a form lost.
+const phone = { width: 390, height: 844 };
+
+test("on a phone, what the DM says in place of a page is shown", async ({ page, request }) => {
+  await page.setViewportSize(phone);
+  await open(page, `/#/${await newStory(request)}`);
+  await turn(page, "We look for Hesper Pell", 1);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await write(page, "GM, add 200 gold to Mira");
+  await expect(page.locator("#dm-asks-question")).toContainText("The sheets change only through the story");
+  await expect(page.locator("#dm-asks-question")).toBeInViewport({ ratio: 1 });
+  await expect(quill(page)).toBeFocused();
+});
+
+test("on a phone, words given back after a reload are shown", async ({ page, request }) => {
+  await page.setViewportSize(phone);
+  await open(page, `/#/${await newStory(request)}`);
+  await hold(page, "**/turns");
+  await write(page, "We look for Hesper Pell");
+  await expect(page.locator("#where")).toHaveText("Writing the next page…");
+  await page.reload();
+  await expect(page.locator("#status")).toContainText("Your words are kept");
+  await expect(page.locator("#status")).toBeInViewport({ ratio: 1 });
+  await expect(quill(page)).toHaveValue("We look for Hesper Pell");
+});
+
+test("a phone held sideways shows one page above the other, wide enough to read", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await open(page);
+  expect((await page.locator("#right-page").boundingBox())!.width).toBeGreaterThan(700);
+});
+
+test("a book that closes, and another telling of it, keep the keyboard's place", async ({ page, request }) => {
+  await open(page, `/#/${await newStory(request)}`);
+  await turn(page, "They live happily ever after", 1);
+  await expect(page.locator("#end-next")).toBeFocused();
+  const asked = await hold(page, "**/fork");
+  await page.locator("#end-fork").press("Enter");
+  await expect(page.locator("#status")).toHaveText("The other telling is being set down…");
+  asked.release();
+  await expect(page.locator("#tale-end")).toBeHidden();
+  await expect(quill(page)).toBeFocused();
+  await expect(page.locator("#status")).toBeEmpty();
+});
+
+test("the heroes' lines before the next book are kept when the form is left, and over a reload", async ({ page, request }) => {
+  await open(page, `/#/${await newStory(request)}`);
+  await turn(page, "They live happily ever after", 1);
+  const next = page.locator("#end-next");
+  await next.click();
+  const line = page.locator(".next-book textarea").first();
+  await line.fill("keeper of the light");
+  await page.locator(".next-book select").first().selectOption("They");
+  await page.keyboard.press("Escape");
+  await next.click();
+  await expect(line).toHaveValue("keeper of the light");
+  await page.reload();
+  await still(page);
+  await next.click();
+  await expect(line).toHaveValue("keeper of the light");
+  await expect(page.locator(".next-book select").first()).toHaveValue("They");
+});
+
+test("music turned on does not move the settings from under the hand", async ({ page }) => {
+  await open(page);
+  await page.click("#settings-button");
+  const soft = page.locator("#settings label", { hasText: "Soft" });
+  const before = await soft.boundingBox();
+  await soft.click();
+  await expect(page.locator(".another-tune")).toBeVisible();
+  expect(await soft.boundingBox()).toEqual(before);
+});

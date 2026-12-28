@@ -48,7 +48,7 @@ point at once.**
   lost before it began gets another when its events are written, and a saved story that is stuck is mended on its next page.
 - It is recorded as the edit the reviser could have made (`MakeTurn`). No question, no words, no new prompt.
 - The reviser is still asked about the loss, once, as for any lost event, and no longer after every page.
-- No smaller event waits: nothing is done. One saved story of the seven is so.
+- No smaller event waits: nothing is done here. One saved story of the seven is so. Since 28 December the act then ends (#564, `act-lost.md`).
 
 ## 3. Marks (set before the build)
 

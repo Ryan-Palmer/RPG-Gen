@@ -378,18 +378,30 @@ let private detailWith
             match detailed with
             | Error error -> return Error $"act {number}'s beats: {error}"
             | Ok(nodes, added) ->
-                let cast = arc.Cast @ added
-                let drafted = nodes @ (StoryArc.turnOf number arc |> Option.filter StoryArc.waiting |> Option.toList)
+                let planned = arc.Cast @ added
 
-                // Act 1 only: the question and the way there speak of where the party starts.
+                // First by the event's own words (#551), over the plan's places and the world's. Two events may share a new entry.
+                let drafted, told =
+                    nodes @ (StoryArc.turnOf number arc |> Option.filter StoryArc.waiting |> Option.toList)
+                    |> List.mapFold
+                        (fun told beat ->
+                            let beat, more = StoryArc.placedByWords world page (planned @ told) beat
+                            beat, told @ more)
+                        []
+
+                let added = added @ told
+                let cast = planned @ told
+
+                // Act 1 only: the question speaks of where the party starts.
                 let! withPlaces =
-                    if number = 1 then
-                        drafted
-                        |> TaskSeq.ofList
-                        |> TaskSeq.mapAsync (placed calls world arc cast ct)
-                        |> TaskSeq.toListAsync
-                    else
-                        Task.FromResult(drafted |> List.map (fun beat -> beat, []))
+                    drafted
+                    |> TaskSeq.ofList
+                    |> TaskSeq.mapAsync (fun beat ->
+                        if number = 1 && (StoryArc.placeNeed cast beat).IsNone then
+                            placed calls world arc planned ct beat
+                        else
+                            Task.FromResult(beat, []))
+                    |> TaskSeq.toListAsync
 
                 let beats = List.map fst withPlaces
                 let placeProblems = List.collect snd withPlaces
@@ -855,6 +867,8 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             let lost = StoryArc.lost world |> List.map (fun beat -> BeatGone(beat.Key, last.Number))
 
             let world = Evolve.fold world lost
+            let ended = if turnPage then NewTurn.ended world last.Number else []
+            let world = Evolve.fold world ended
 
             let! detailed, detailProblems =
                 match world.Arc |> Option.bind StoryArc.current with
@@ -898,6 +912,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 @ arrived
                 @ closed
                 @ lost
+                @ ended
                 @ detailed
                 @ turned
                 @ settled

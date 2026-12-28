@@ -6,8 +6,10 @@ module RPGGen.Server.Tests.TurnWaitsTests
 open System
 open System.Collections.Concurrent
 open System.IO
+open System.Threading
 open System.Threading.Tasks
 open Expecto
+open Giraffe
 open Microsoft.AspNetCore.Http
 open RPGGen.Core
 open RPGGen.Engine
@@ -106,6 +108,12 @@ let private stillWaiting (work: Task) =
         return not (obj.ReferenceEquals(first, work))
     }
 
+/// A request whose reader may leave.
+let private leaving (left: CancellationToken) (handler: HttpHandler) (body: string) : Task =
+    let context = Http.request "POST" body
+    context.RequestAborted <- left
+    handler Http.finish context
+
 [<Tests>]
 let tests =
     testList
@@ -202,6 +210,46 @@ let tests =
                               (File.ReadAllText(Path.Combine(folder, "pictures.jsonl")))
                               ""
                               "and so is its line"
+                      })
+          }
+
+          testTask
+              "a turn and a fork whose reader left while the picture was drawn do nothing, and the words sent again are written" {
+              do!
+                  withOpening (fun stories id ->
+                      task {
+                          let scene = scene stories false
+                          let words = """{"Input":"look around"}"""
+
+                          let first = Program.takeTurn scene.Services id Http.finish (Http.request "POST" words)
+
+                          do! within "the first picture to start" scene.Drawing
+                          use left = new CancellationTokenSource()
+
+                          let turn =
+                              leaving
+                                  left.Token
+                                  (Program.takeTurn scene.Services id)
+                                  """{"Input":"follow the needle"}"""
+
+                          let fork = leaving left.Token (Program.fork scene.Services id) """{"Page":0}"""
+                          let! waiting = stillWaiting (Task.WhenAny(turn, fork))
+                          Expect.isTrue waiting "both wait for the picture"
+                          left.Cancel()
+
+                          let again = Http.request "POST" """{"Input":"follow the needle"}"""
+                          let sentAgain = Program.takeTurn scene.Services id Http.finish again
+                          scene.Release()
+                          do! within "all of them" (Task.WhenAll(first :> Task, turn, fork, sentAgain))
+                          Expect.equal again.Response.StatusCode 200 "written, not refused"
+                          let loaded = Expect.wantOk (Store.load stories id) "loads"
+
+                          Expect.equal
+                              (loaded.Pages |> List.map _.Input)
+                              [ ""; "look around"; "follow the needle" ]
+                              "one page for the words sent twice"
+
+                          Expect.equal (Store.list stories).Length 1 "no second telling"
                       })
           }
 

@@ -148,6 +148,9 @@ type DealView = { Trader: string; Line: string }
 /// Where the party was going when the road stopped it (#348): the button under the page goes on.
 type GoingView = { Id: string; Name: string }
 
+/// The gold that a robber asks the party for (#531): the page's button pays it.
+type DemandView = { By: string; Sum: string }
+
 /// A chronicle entry (#29) as the Journal shows it: what happened on pages From to Through.
 type ChronicleView =
     { From: int
@@ -253,6 +256,8 @@ type StoryView =
         Map: MapView
         /// Where the stopped journey was going, while the party may go on (#348).
         Going: GoingView option
+        /// While robbers wait for their gold (#531).
+        Demand: DemandView option
         Journal: JournalEntry list
         /// The story's chapters, decided by code from the log (#39; Chapters.ofPages).
         Chapters: Chapters.ChapterView list
@@ -887,6 +892,13 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
         |> Option.map (fun toward ->
             { Id = Id.location toward
               Name = world.Locations[toward].Name })
+      Demand =
+        Ransom.stands world
+        |> Option.bind (fun ransom ->
+            Ransom.speaker world ransom
+            |> Option.map (fun robber ->
+                { By = robber.Name
+                  Sum = Gold.words ransom.Sum }))
       Journal =
         story.Pages
         |> List.map (fun page ->

@@ -81,12 +81,12 @@ let tests =
           }
 
           test "a foe's note offers only what code keeps" {
-              let note aim = AimPrompts.lineNote world world.Characters[rask] aim None
+              let note aim = AimPrompts.lineNote world world.Characters[rask] aim None None
               Expect.stringContains (note FoeAim.DriveOff) "nobody will follow" "the party may go"
               Expect.stringContains (note FoeAim.Rob) "no bargain" "nothing can be handed over in a round"
               Expect.isFalse ((note FoeAim.Feed).Contains "nobody will follow") "no way out"
 
-              let last = AimPrompts.lineNote world world.Characters[rask] FoeAim.DriveOff
+              let last how = AimPrompts.lineNote world world.Characters[rask] FoeAim.DriveOff how None
 
               Expect.stringContains (last (Some LeftHow.Yielded)) "gives up in this round" "its last words"
               Expect.stringContains (last (Some LeftHow.Fled)) "runs from the fight" "as it runs"

@@ -424,6 +424,26 @@ let writesOnSheets (engine: Engine) (input: string) ct =
                 return alone (booking |> List.map fst), answers @ booking
     }
 
+/// Do the player's words give the robbers the gold they ask for (#531)? Only when YES holds nearly all the odds in both
+/// orders: gold that nobody meant to give is worse than a payment said twice. With each order's odds and call.
+let paysRansom (engine: Engine) (world: World) (ransom: RansomDemand) (input: string) ct =
+    task {
+        let holds = Odds.allAtLeast 0.9 [ "YES"; "NO" ] "YES"
+
+        let! answers =
+            askClosed
+                engine
+                "ransomcheck"
+                RansomPrompts.rule
+                [ "YES"; "NO" ]
+                holds
+                (RansomPrompts.question world ransom input)
+                QuestionPrompts.yesNoOrders
+                ct
+
+        return holds (answers |> List.map fst), answers
+    }
+
 /// The player's words in a fight (#297): whom the DM asks about, and the orders.
 type FightWords =
     {

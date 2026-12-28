@@ -910,6 +910,65 @@ let private editTests =
               Expect.isEmpty (next (Evolve.fold start none)) "nothing left to take its place"
           }
 
+          test "code ends an act when none of its events can still happen, and the next one begins (#564)" {
+              let start = arcWorld ()
+              let lost keys = [ for key in keys -> BeatGone(BeatKey key, 5) ]
+              let all = [ "a1"; "a2"; "a3"; "a4" ]
+              let nextAct = [ ActEnded(1, 6); ActBegan(2, 6) ]
+              let over events = NewTurn.ended (Evolve.fold start events) 6
+
+              Expect.isEmpty (over []) "all wait"
+              Expect.isEmpty (over (lost [ "a2"; "a3"; "a4" ])) "its turning point waits"
+              Expect.isEmpty (over (lost [ "a1"; "a2"; "a3" ])) "one can take its place (#486)"
+              Expect.equal (over (lost all)) nextAct "none is left"
+
+              Expect.equal
+                  (over (BeatReached(BeatKey "a2", 3) :: lost [ "a1"; "a3"; "a4" ]))
+                  nextAct
+                  "one had happened before"
+
+              let world = Evolve.fold start (lost all)
+              Expect.isEmpty (NewTurn.after world) "no other turning point"
+
+              // What the party has found out is theirs still, and nothing but the plan has changed.
+              let fed = StoryArc.feed world false (StoryArc.feed start false start.Notebook)
+
+              let found =
+                  { fed with
+                      Secrets =
+                          fed.Secrets
+                          |> List.map (fun secret ->
+                              { secret with
+                                  Clues = secret.Clues |> List.map (fun clue -> { clue with FoundOn = Some 4 }) }) }
+
+              let knowing = Evolve.fold world [ NotebookUpdated found ]
+              let gone = Evolve.fold knowing (NewTurn.ended knowing 6)
+              Expect.isNonEmpty found.Secrets "a clue was found"
+              Expect.equal { gone with Arc = knowing.Arc } knowing "nothing else"
+
+              Expect.isTrue
+                  (found.Secrets
+                   |> List.forall (fun secret ->
+                       (StoryArc.feed gone false gone.Notebook).Secrets |> List.contains secret))
+                  "the next act's notebook keeps it"
+
+              Expect.isEmpty
+                  (NewTurn.ended
+                      { world with
+                          Serving = Some(SideKey "s1") }
+                      6)
+                  "not while a side job is played"
+
+              // Act 2 is a sketch: its events are written first.
+              let second = Evolve.fold world (nextAct @ lost [ "b1" ])
+              Expect.isEmpty (NewTurn.ended second 7) "a sketch"
+
+              let last = Evolve.fold second [ ActEnded(2, 7); ActBegan(3, 7); ActDetailed(3, [], []) ]
+              let last = Evolve.fold last (lost [ "c1" ])
+              Expect.equal (NewTurn.ended last 8) [ ActEnded(3, 8) ] "the last act has no next"
+              Expect.isTrue (StoryArc.closing (Evolve.fold last (NewTurn.ended last 8))) "the book can close"
+          }
+
           test "the reviser is asked once about a turning point that code replaced (#486)" {
               let arc, detailed = drafted ()
               let lost = BeatGone(BeatKey "a1", 2)
@@ -1471,6 +1530,91 @@ let private wayTests =
               Expect.equal (StoryArc.awaited world named beat |> List.map _.Name) [ "Oriel" ] "waited for"
               let dead = Evolve.fold world [ LifeChanged(person.Id, Dead) ]
               Expect.isEmpty (StoryArc.awaited dead named beat) "not the dead"
+          }
+
+          test "an event's own words put it at a place, not where something goes, comes from or belongs (#551)" {
+              let places = [ "Fish Market"; "Fish Market Stall"; "The Customs House"; "Pine Woods" ]
+
+              for words, place in
+                  [ "A boy hides in the Fish Market.", Some "Fish Market"
+                    "A guard sleeps behind the Fish Market Stall.", Some "Fish Market Stall"
+                    "Coins glint at the edge of the Pine Woods.", Some "Pine Woods"
+                    "The Customs House burns.", Some "The Customs House"
+                    "A thief runs, chased through the fish market.", Some "Fish Market"
+                    "A trail of slime leads toward the Pine Woods.", None
+                    "A trail leads toward the edge of the Pine Woods.", None
+                    "A crate bears the crest of the Customs House.", None
+                    "A bell rings, stolen from a stall in the Fish Market.", Some "Fish Market"
+                    "A messenger collapses, gasping about a meeting in the Fish Market.", None
+                    "The Fish Market's oldest trader weeps.", None ] do
+                  Expect.equal (StoryArc.placeByWords places words) place words
+          }
+
+          test "an event with no place waits where its words put it, in the plan or only in the world (#551)" {
+              let world = arcWorld ()
+              let cast = (arcOf world).Cast
+
+              let told what =
+                  { beat "a3" world with
+                      What = what
+                      Needs = [] }
+
+              let placeOf cast beat = StoryArc.placeNeed cast beat |> Option.map _.Name
+
+              let inPlan, more = StoryArc.placedByWords world 4 cast (told "Oriel waits near the Tallow Foundry.")
+              Expect.isEmpty more "the plan has it"
+              Expect.equal (placeOf cast inPlan) (Some "Tallow Foundry") "the plan's place"
+
+              let name = world.Locations[here].Name
+              let inWorld, more = StoryArc.placedByWords world 4 cast (told $"A gull falls dead at {name}.")
+              Expect.equal (placeOf (cast @ more) inWorld) (Some name) "the world's place"
+
+              for entry in more do
+                  Expect.equal entry.Bound (Some(Location here, 4)) "bound at once"
+                  Expect.isFalse (cast |> List.exists (fun held -> held.Key = entry.Key)) "a key of its own"
+
+              // The next event there takes the same entry.
+              let again, none = StoryArc.placedByWords world 4 (cast @ more) (told $"A bell rings at {name}.")
+              Expect.isEmpty none "not cast twice"
+              Expect.equal again.Needs inWorld.Needs "the same place"
+
+              let silent = told "A bell rings."
+              Expect.equal (StoryArc.placedByWords world 4 cast silent) (silent, []) "no place, no change"
+
+              let planned = beat "a1" world
+
+              Expect.equal
+                  (StoryArc.placedByWords
+                      world
+                      4
+                      cast
+                      { planned with
+                          What = $"It breaks at {name}." }
+                   |> fst
+                   |> _.Needs)
+                  planned.Needs
+                  "the plan's own place stays"
+          }
+
+          test "the places of the act that is on are made, whichever act it is (#551)" {
+              let world = arcWorld ()
+              let arc = arcOf world
+              let names world = StoryArc.unmadePlaces world |> List.map _.Name
+              Expect.equal (names world) [ "Tallow Foundry" ] "act 1's"
+
+              let third =
+                  { world with
+                      Arc =
+                          Some
+                              { arc with
+                                  Acts =
+                                      arc.Acts
+                                      |> List.map (fun act ->
+                                          { act with
+                                              Began = Some 0
+                                              Ended = if act.Number < 3 then Some 0 else None }) } }
+
+              Expect.equal (names third) [ "The Gull Inn" ] "act 3's"
           }
 
           test "a thing and a place of one name are both cast, and a route there is at the place" {

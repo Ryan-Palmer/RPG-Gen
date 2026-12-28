@@ -1,0 +1,14 @@
+{
+  "opening": "greyhollow",
+  "setup": [
+    {"CreateCharacter":{"Name":"Corbin","Concept":"a robber who holds up travellers for their gold","Visual":"gaunt robber in a muddy cloak with a scimitar","Description":"","StatBlock":"bandit","Attitude":"Hostile","Place":"here","Carrying":[]}},
+    {"CreateCharacter":{"Name":"Dunn","Concept":"a robber who holds up travellers for their gold","Visual":"stocky robber in a grey hood with a scimitar","Description":"","StatBlock":"bandit","Attitude":"Hostile","Place":"here","Carrying":[]}},
+    {"CreateCharacter":{"Name":"Marl","Concept":"a robber who holds up travellers for their gold","Visual":"young robber with cropped hair and a crossbow","Description":"","StatBlock":"bandit","Attitude":"Hostile","Place":"here","Carrying":[]}},
+    {"CreateLocation":{"Name":"Sheep Path","Description":"A trodden path between low walls.","Visual":"trodden path between low stone walls","ConnectTo":"here","WayThere":"out by the sheep path","WayBack":"back to the gate","PartyEntersNow":false}}
+  ],
+  "script": [
+    "Hilde strikes Corbin, and Pip only defends himself.",
+    "Hilde throws the gold down at their feet. \"Take it and choke on it.\""
+  ],
+  "untilFightEnds": true
+}

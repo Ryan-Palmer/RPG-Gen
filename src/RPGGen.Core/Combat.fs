@@ -255,7 +255,7 @@ module Combat =
                           DeathSaveRolled(character.Id, DeathSaves.stable)
                   yield! Clock.endFight world FightEnd.PartyFell
                   yield! Xp.endOfFight world fight ]
-            | Some other -> Clock.endFight world other @ Xp.endOfFight world fight
+            | Some other -> Ransom.returned world @ Clock.endFight world other @ Xp.endOfFight world fight
             | None -> endRound world
 
     // ---------- a won fight ends (#401, docs/design/clever-acts.md section 3) ----------
@@ -360,8 +360,11 @@ module Combat =
     /// initiative; then every combatant without an order gets code's default (`withDefaults`; `lastRound` is the
     /// previous round page's Actions) and the round runs. A check that only leads into a blow gives way to it
     /// (`OneAct.keepBlows`, #562). `wants`: the aims chosen for the foes on this page (#399), if any.
+    /// `pays`: the party pays the robbers in this round (`Ransom.paying` wrote the orders), and who by the player's words. The robbers ask for their gold
+    /// as the round ends in which the aims were chosen, if the fight goes on.
     /// None if there is no fight to play.
     let playRoundAnswered
+        (pays: Ransom.Payer option)
         (wants: (CharacterId * FoeAim) list)
         (answers: RulingAnswers)
         (difficulty: StoryDifficulty option)
@@ -394,7 +397,9 @@ module Combat =
         started
         |> Option.bind (fun (startEvents, initiative) ->
             // What the foes want (#399) is known before anybody acts.
-            let startEvents = startEvents @ List.map FoeAimed wants
+            let startEvents =
+                startEvents @ List.map FoeAimed wants @ (pays |> Option.map (_.Named >> RansomMet) |> Option.toList)
+
             let begun = Evolve.fold world startEvents
 
             begun.Combat
@@ -407,6 +412,14 @@ module Combat =
 
                 let finish = finishing difficulty storySeed page streamOf (Evolve.fold played.World coming) all
                 let last = if finish.IsEmpty then coming else finish
+
+                let last =
+                    let ended = Evolve.fold played.World last
+
+                    match ended.Combat with
+                    | Some current when not wants.IsEmpty && (ending ended current).IsNone ->
+                        last @ Ransom.asked ended
+                    | _ -> last
 
                 let outcome =
                     { played with
@@ -436,7 +449,7 @@ module Combat =
 
     /// `playRoundAnswered` with no aims and no answers: the rulings' words decide (#181).
     let playRoundWith difficulty storySeed page world foes lastRound orders =
-        playRoundAnswered [] RulingAnswers.none difficulty storySeed page world foes lastRound orders
+        playRoundAnswered None [] RulingAnswers.none difficulty storySeed page world foes lastRound orders
 
     // ---------- endings the Resolver may ask for (#101, §3.1, §3.2) ----------
 

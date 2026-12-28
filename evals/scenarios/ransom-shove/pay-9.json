@@ -1,0 +1,13 @@
+{
+  "opening": "compass",
+  "setup": [
+    {"CreateCharacter":{"Name":"Rask","Concept":"a robber who holds up travellers for their gold","Visual":"lean robber in a patched oilskin with a scimitar","Description":"","StatBlock":"bandit","Attitude":"Hostile","Place":"here","Carrying":[]}},
+    {"CreateCharacter":{"Name":"Odo","Concept":"a robber who holds up travellers for their gold","Visual":"heavy robber with a broken nose and a crossbow","Description":"","StatBlock":"bandit","Attitude":"Hostile","Place":"here","Carrying":[]}},
+    {"CreateLocation":{"Name":"Gull Track","Description":"A narrow track along the top of the shingle.","Visual":"narrow track above a grey beach","ConnectTo":"here","WayThere":"up to the track","WayBack":"down to the beach","PartyEntersNow":false}}
+  ],
+  "script": [
+    "Bram shoves Rask back with his shield, and Mira only defends herself.",
+    "\"Take it, then,\" says Bram, and he gives them the gold they ask for."
+  ],
+  "untilFightEnds": true
+}
