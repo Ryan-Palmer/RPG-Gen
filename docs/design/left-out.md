@@ -2,8 +2,10 @@
 
 28 December. A count on saved pages, asked for after `hung-threats.md` section 12. No GPU, no build.
 
-**Result: no proposal.** By name, a page leaves out 31% of the foes who stand there. But most of those are told in other words, and most of the rest had already gone by the
-pages. A foe who is there, is not told of and is missed by a reader: 2 of 60 cases, about 1 page in 500 (mark: 1 in 100). The two do not share a cause.
+**Result: no proposal.** A foe who stands there, is not told of and is missed by a reader is on about 3 of 1,000 pages (mark: 10). In 120 foe pages without the plain name there are 3 such faults;
+101 tell of the foe in other words. The three share a shape: two foes stand there and the beat follows one. But code cannot see it: a check for the missing name would be wrong about 39 times in 40.
+
+**The larger thing beside it:** 9 of those 120 foes had gone by the pages. On 7 of them the log had missed it, about 6 pages in 1,000 (section 3).
 
 ## Fixed before the readers' answers
 
@@ -37,57 +39,70 @@ So "23 of 30 pages leave the foe out" was too strong: it was a test by name. Nin
 
 1. **In the Narrator's request?** Yes on 21 of 23, not on the 2 where the heroes were elsewhere. (Rebuilt with this build: the request itself is not saved.) The line gives the name,
    "Hostile", hit points, conditions, what they carry and one sentence of looks. Nothing in it says what the foe is doing.
-2. **In the Resolver's beat?** On none of the 9 pages that simply leave them out. On those the page follows a beat that has moved on to the player's new act.
+2. **In the Resolver's beat?** On 3 of 23, in other words (Skeletal Hand 2, Skeleton 1), and the page tells of the foe on all 3. On none of the 9 that simply leave them out: there the beat has moved on to the player's new act.
 3. **Left behind or moved?** On 6 pages gone by the pages and kept by the log.
 4. **Only foes?** No. See section 2.
 
 ## 2. All pages
 
-Stories from 27 December to 05:00 on 28 December, 4,775 different pages outside fights. 3,219 times somebody stands there and is in the request (`collect.fsx`). "Told" is by code: the name or one of its longer words.
+Stories from 27 December to 05:00 on 28 December, 4,775 different pages outside fights. 3,219 times somebody stands there and is in the request (`collect.fsx`). Code cannot tell
+well whether a page tells of somebody, so there are two tests. **Name** is the players' view's own test. **Loose** also takes any longer word of the name, in any case.
 
-| | Page tells | Beat tells | Page tells when the beat does | Page tells when the beat does not |
-|---|---|---|---|---|
-| Hostile | 565 of 823 (68%) | 69% | 493 of 568 (86%) | 72 of 255 (28%) |
-| Indifferent | 892 of 1,736 (51%) | 51% | 87% | 12% |
-| Friendly | 378 of 660 (57%) | 57% | 89% | 13% |
+| | Page, name | Page, loose | Beat, loose | Loose: page when the beat does | Loose: page when the beat does not |
+|---|---|---|---|---|---|
+| Hostile | 236 of 823 (28%) | 565 (68%) | 69% | 493 of 568 (86%) | 72 of 255 (28%) |
+| Indifferent | 691 of 1,736 (39%) | 892 (51%) | 51% | 87% | 12% |
+| Friendly | 176 of 660 (26%) | 378 (57%) | 57% | 89% | 13% |
 
-- **Foes are left out least.** It is everybody who stands there, and for most of them it is ordinary: a page need not name each person in the room.
-- **The page goes with the beat.** This shows that they go together, not that a better beat would mend it.
-- **It grows with time.** A foe told of on the last page is told again on 83% of pages; one last told of five or more pages ago, on 13%.
-- **The request does not lose foes.** 1,386 more times somebody is there and not in the request, because the plan has them and no page has shown them, or they are marked hidden. None of these is Hostile.
-- 258 times a foe is left out by name, on 241 pages.
+- **It is everybody, not only foes.** For most of them it is ordinary: a page need not name each person in the room.
+- **The page goes with the beat.** By the name test too: a foe named in the beat is named on 57% of pages, else on 6%. This shows that they go together, not that a better beat would mend it.
+- **It grows with time.** By the loose test a foe told of on the last page is told again on 83% of pages; one last told of five or more pages ago, on 13%.
+- **The request does not lose foes.** 1,386 more times somebody is there and not in the request, since the players may not know of them yet. None of these is Hostile.
 
 ## 3. What the blind readers say
 
-120 cases, one for each being, two readers. They agree on 118 (told) and 116 (where). Both are one kind of model, so agreement is worth less than it looks. I read 11 of the 42 "told" answers beside their pages and found none wrong.
+Two readers, one case for each being. Both are one kind of model, so agreement is worth less than it looks. I read 11 of the "told" answers of the first draw beside their pages and found none wrong.
 
-| | 60 foes left out by name | 40 others |
+| | Foes, neither test finds them (60 of 258) | Foes, a loose word only (60 of 329) | Others, neither test (40) |
+|---|---|---|---|
+| Told in other words ("a man with a scarred jaw") | 42 | 59 | 12 |
+| Gone, by the pages | 9 | 0 | 10 |
+| Not shown on any page that the readers saw | 3 | 0 | 3 |
+| There, and no reader would ask | 1 | 0 | 7 |
+| **There and missed: a fault** | **2** | **1** | **2** |
+| Not settled, or the readers differ | 3 | 0 | 6 |
+
+The 20 foes of the control were all found told. The three "not shown" are no fault of play: two stand there from the start of a story made for a test, and the third was told of on a page before those that the readers saw.
+
+**The faults among foes.**
+
+| | Two foes | Whom the beat follows |
 |---|---|---|
-| Told in other words ("a man with a scarred jaw") | 42 | 12 |
-| Gone, by the pages | 9 | 10 |
-| Not shown yet by any page they saw | 3 | 3 |
-| There, and no reader would ask | 1 | 7 |
-| **There and missed: a fault** | **2** | **2** |
-| Not settled, or the readers differ | 3 | 6 |
+| Shadow Pursuer, `399-last2` last-03 p51 | and the Debt Collector | the Collector lunges; of the other only "the approaching shadow" |
+| Marl, `531-shove` pay-7 p2 | and Corbin | Corbin; no word of Marl |
+| Thug 2, `again-head-compass-2` p19 | and Thug 1 | Thug 1; of the other only "the thugs struggle to rise" |
 
-All 20 foes of the control were found told.
+I saw the shape after the count, on three cases, so it is a hint and not a finding.
 
-- **The two faults.** Shadow Pursuer (`399-last2`, last-03, p51): the beat tells of them, the page does not. Marl (`531-shove`, pay-7, p2): neither does. One is the Narrator's, one the Resolver's.
-- **The size.** 2 of 60 of 241 pages is about 8 of 4,775 pages, 0.2%. The draw takes one page for each foe, so long gaps count too little; weighted by its left-out pages (12 of 171) it is about 0.4%.
-  Both are under the mark of 1%.
-- **The gone foes are the larger group of the rest.** I read the log of the 9: on 2 it had moved them, and the heroes came to the same place later. On 7 it missed something: five who left (four told in the page or the
-  beat, one lost in the fog), one killed in the telling, and one whom the heroes ran from. This is the side that `gone-people.md` (#527) counted, with the advice to leave it. By pages it weighs more here (50 of 171),
-  because a foe who has gone stays in the log for long; not every one of those pages was read.
+**The size.** 2 of 60 × 258 and 1 of 60 × 329 is 14 of 4,775 pages, 0.3%. A foe left out for long counts too little in a draw of one page each; weighted by those pages it is about 22, 0.5%. Both are under the mark of 1%.
+
+**By when the foe was last told of** (first draw): never before, 27 of 29 are told in other words; on the page before, 13 of 21; two or more pages before, 2 of 10, and 5 of the 10 have gone. So a missing name means "described" when the foe is new and "gone" when they are old.
+
+**The gone foes.** I read the log of the 9. On 2 it had moved them, and the heroes came to the same place later. On 7 it missed something: five who left (four told in the page or the beat, one lost in the fog), one killed in the
+telling, and one whom the heroes ran from. 7 of 60 × 258 is about 30 pages, 0.6%; more when weighted, for a foe who has gone stays in the log for long (the 9 hold 50 of the 171 left-out pages of these foes, not all read).
+`gone-people.md` (#527) counted the leavings themselves, 1 in 50 pages with somebody there, and advised to leave it; the figures count different things and do not contradict each other. No reader stops at it. But a rule that trusts
+the log about who is there, as part 2 of #383 did, asks about foes who are gone.
 
 ## 4. What follows
 
-- **No cause is clear, so there is no proposal.** The lines were: behind half of the faults, and at least 1 page in 100. Neither is met.
+- **No proposal, by the lines.** The size is under the mark. The cause line is met only by the shape seen afterwards, and its second half is not met: before the page is written code sees a missing name, and 117 of 120 such pages are no fault.
 - **For #383:** the plan's foe did not fail to threaten because pages drop foes in general. On 9 of the 23 pages the beat went on with the player's act and left a waiting foe standing, and 7 of the 9 are two foes. That is too few to build on.
 - **`reserve.tsv`** has 54 more foes, unread, for whoever takes this up.
 
 ## 5. What this cannot say
 
-- The players are mostly bots, and many stories share a beginning. 4 of the 120 cases share their page with another case. The draw left out the stories of #383's own design and test; the totals of section 2 do not.
+- The players are mostly bots, and many stories share a beginning. 4 of the first 120 cases share their page with another case. The draws left out the stories of #383's own design and test; the totals of section 2 do not.
 - The 23 pages were read by me alone, knowing what I looked for.
-- 2 faults are few: up to 7 of 60 would not be surprising, and that is still under 1 page in 100 by the count of foes (0.6%), but not by the weighted one.
+- 3 faults are few. Three times as many would reach the mark.
+- Foes found by the name test (236) were taken as told. A page can name a foe and still not say what they do; that was not counted.
 - Whether a reader is pulled out of the story by it was asked of models, not of a person.
