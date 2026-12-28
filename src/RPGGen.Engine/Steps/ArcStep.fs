@@ -748,7 +748,7 @@ let arrival (calls: Calls) (world: World) (pages: Page list) : Task<Event list> 
         match world.Arc, here with
         | Some arc, Some beat when
             world.Combat.IsNone
-            && world.Notebook.Danger.IsNone
+            && (Dangers.live pages world).IsNone
             && not (last.Events |> List.exists _.IsBeatGiven)
             ->
             let place = world.Locations[world.PartyLocation].Name

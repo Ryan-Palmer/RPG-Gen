@@ -72,7 +72,27 @@ let private playOn pages turns =
 let tests =
     testList
         "dangers"
-        [ test
+        [ test "a waiting event is held by a danger that can still go on, and by none that is over (#288)" {
+              let warned = play [ hostile ] [ page 1 [], true ]
+              let world = Evolve.ofPages warned
+              Expect.isTrue (Arrival.busy warned world) "warned"
+
+              let over =
+                  { world with
+                      Notebook.Danger =
+                          world.Notebook.Danger
+                          |> Option.map (fun danger ->
+                              { danger with
+                                  Stage = DangerStage.Over 1 }) }
+
+              Expect.isFalse (Arrival.busy warned over) "over: the notebook keeps it, and it holds nothing"
+
+              // The notebook does not move on a round page, so its stage still reads as warned.
+              let fought = warned @ [ roundPage 2 ]
+              Expect.isFalse (Arrival.busy fought (Evolve.ofPages fought)) "a fight has ended it"
+          }
+
+          test
               "a foe already there: the page that shows the threat warns, no answer comes, then the page ends in a fight" {
               let warned = play [ hostile ] [ page 1 [], true ]
               Expect.equal (stageAfter warned) (Some(DangerStage.Warned 1)) "the page was the warning"

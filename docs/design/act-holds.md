@@ -132,3 +132,38 @@ Act 1 ended in 3 of 6 head stories (p8, p11, p34) and 4 of 6 new (p4, p7, p9, p1
 - Nothing from this build lands as it is. A press-only build is proposed on its own branch; its page marks are the ones above, and no act-end run was made of it.
 
 `claude/act-press-288` is the press alone: the limit and its `SureNot` question are out, the rest is as run. The spikes `played.fsx` and `items.fsx` call the limit's code and build only on `claude/act-holds-288`.
+
+## The two pressed arrivals that got no event
+
+Both in `holds-new-compass-2` (p5, p12), both the same event: a way up the rock ("the Glistening Crevice provides a narrow, slippery alternative route"). The place matched, nobody was in the way and no fight started, so the Resolver had the note and `StoryArc.takenUp` refused the page, and the event went on waiting. p5 tells nothing of the crevice; p12 tells the party squeezing through it, which a reader could count. Not mended: the word rule is not changed on one page.
+
+## Do acts end now? (frozen on 28 December, before any story)
+
+- **Stories:** `event-469-bell` and `event-469-compass`, seeds 1 to 3, 36 turns, the player who follows leads, Normal, eval mode: the six long stories of the rehearsal of `a90a31aad` (`play-28-event-*`), on the press build.
+- **Count** (`spikes/act-end-288/ends.fsx`): stories that ended an act, of 6; each act ended, its page, and how its turning point came (pressed, found due, by the party's own act, or none: ended by code). For each open act, what holds it.
+- **Events on a stand-off:** every page given an event, in these stories and in both sets beside them, read by two blind readers with `spikes/act-end-288/reader-brief.md`; FIGHT counts where both say it.
+- **Beside it, as they are:** `a90a31aad` ended an act in **0 of 6**. `v2` at `06c241353`, the same six played tonight as the head arm, ended act 1 in **3 of 6** (p8, p11, p34), without the press. So 0 of 6 is not what the press is to be judged against: much landed between the two, and the press build also has what landed after `06c241353`. Six stories cannot tell 3 from 4 or 5.
+- **Read as:** "acts end now" if 3 or more of 6 end an act (more than luck beside 0 of the 24 and 36 page stories of the rehearsal); it says nothing of which change did it. No bar.
+
+## A finished danger held every later event (28 December)
+
+The notebook keeps a danger whose stage is `Over`. `ArcStep.arrival`, `Arrival.waits` and `Arrival.busy` asked only whether one was recorded, so after a story's first danger no event was told again (since #469 put the three checks in). `Night.fs` and `Dangers.current` did ask for the stage. Found while counting what held events in #551's stories.
+
+The three now ask `Dangers.live`: the danger can still go on. It is `live` and not `current` because the notebook's stage does not move on round pages, so a danger that a fight ended still reads as warned until the next plot step. A side job that ends is cleared by `Evolve`, a scene's question is cleared when answered and the notebook's notes are replaced each plot step: no other finished thing was read this way.
+
+The count "Do acts end now?" is kept as frozen, on the mended build. **Added before any story of it**, to see whether events now come too thick: the pages from one told event to the next in a story, and the events told one or two pages after a fight's last round or after a danger turns `Over` or stops being recorded.
+
+**Mark for landing the mend, frozen before any of its stories was read.** Of the events told in the six replays on pages that the faulty rule would have held (a danger recorded in the notebook before the page), count those on a stand-off or menace, both blind readers, the same FIGHT question. **Passes at 1 in 9 or fewer** (with fewer than 9 such pages, at most 1). Not zero, as for the hold limit: today's rule without the fault put 1 of its 9 pages on one (`v2`'s arm), so a bar of zero would turn down the mend for a rate the rule has anyway. The hold limit was a new path and had to add no harm; this one gives a rule back its own behaviour.
+
+### The 16 pages that a finished danger held and both readers called right to hold
+
+From #551's four stories (`held.fsx`, two blind readers with `held-brief.md`, `sixteen.fsx`). On none of the 16 did the state have a hostile creature where the party was.
+
+| Story | Pages | What ended the danger | Readers |
+|---|---|---|---|
+| compass-a | 11 (p22 to p32) | a fight that was played; the foe is gone | 9 threat, 2 fight: the pages go on with cultists and shadows that the state does not have |
+| bell-a | 5 (p28 to p33) | on p14, "warned: a won roll answered it" | 5 busy: the players' own act fills the page |
+
+So on these the rule did not end a danger too early where it hurts: the 11 menaces are in the text only.
+
+**Across 22 stories** (`over.fsx`: these four, the rehearsal's six long ones, and the twelve of the hold run), 16 dangers were ended. In **13** the foe was still alive, hostile and where the party was: the answer was not a sure no (7), the fight was not fair (4), a won roll answered (2). That is the rehearsal's first fault, a danger that never comes, and it is the other side of the mend: after it, an event can be told beside such a foe.
