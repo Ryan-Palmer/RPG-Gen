@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 50,
+    "Run": "20261222-154754-286-b-head",
+    "Scenario": "foe-06",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "persona": "cooperative",
+  "turns": 8
+}
