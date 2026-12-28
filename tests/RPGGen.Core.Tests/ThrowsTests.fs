@@ -487,6 +487,26 @@ let guard =
                   Expect.equal (judged afterThrow.Value (toward place)) "again" place
           }
 
+          test "to make it again on the ground is no fault, and there is one dagger" {
+              let made key destination =
+                  CreateItem
+                      { Name = "Dagger"
+                        Description = "A small blade in the mud."
+                        Category = ItemCategory.Weapon
+                        SrdKey = Some key
+                        Worth = None
+                        Destination = Destination destination
+                        Quantity = 1 }
+
+              for place in [ "here"; Id.location here ] do
+                  Expect.equal (judged afterThrow.Value (made "dagger" place)) "again" place
+
+              Expect.equal (judged afterThrow.Value (made "dagger" "bandit")) "kept" "a foe has a dagger too"
+              Expect.equal (judged afterThrow.Value (made "dagger" "new-robber")) "kept" "or one whom the answer makes"
+              Expect.equal (judged afterThrow.Value (made "longsword" "here")) "kept" "another weapon"
+              Expect.equal (judged world (made "dagger" "here")) "kept" "nothing was thrown"
+          }
+
           test "a hero may take it" {
               for hero in [ "mira"; "bram" ] do
                   Expect.equal (judged afterThrow.Value (toward hero)) "kept" hero
