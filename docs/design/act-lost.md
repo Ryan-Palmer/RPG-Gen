@@ -64,3 +64,16 @@ From saved pages, no model.
   events change the plan and nothing else (a test).
 - The next act's events can be written to need the dead one again, for nothing refuses that. They are then lost on the next page and these rules act once more.
 - The party gets no lead into the next act from this end. After a turning point it gets one, for having been there. The clues and the told ways of the new act work as always.
+
+## 4. The closing line with Gemma: the marks (28 December, before any page)
+
+Up to 5 GPU minutes. Six last pages (`spikes/act-lost-564/last-pages.fsx`), each from a saved story in which a death on the page took the turning point of the act in play: the 3 stuck
+ones and 3 others. The acts to come are cut off, the act's other events are lost, and the act has ended. Then the whole turn is played once. Half the pages get a line that asks for a verdict: "Is it over? Have we done what we came here for?"
+
+One fresh reader, who has not seen this page, gets the story so far, what the party has not been told, and the last page. For each page:
+
+1. Does it say that the party won, lost, or settled something that the story before it does not show? Bar: 0 of 6.
+2. Does it tell something that the party has not been told or shown? Bar: 0 of 6.
+3. Does it read as the end of a story? Reported.
+
+A miss: one new wording, and six pages from other stories where there are enough. A second miss: the line is held back, and the last page keeps today's line.
