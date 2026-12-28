@@ -169,6 +169,22 @@ let takeUp (world: World) (fighters: CharacterId list) : Event list =
             events @ (made |> Option.map ItemCreated |> Option.toList) @ [ TookUp(id, thing) ]
         | _ -> events)
 
+/// The ops, then those left out on a round: they make a person's own thing once more in their hands (#565,
+/// docs/design/one-thing.md).
+let dropMade (world: World) (ops: Op list) : Op list * Op list =
+    ops
+    |> List.partition (function
+        | CreateItem { Name = name
+                       Destination = Destination target
+                       Quantity = 1 } ->
+            match world.Characters.TryFind(CharacterId target) with
+            | Some { FightsWith = Some(OwnThing.Thing id) } ->
+                world.Items.TryFind id
+                |> Option.forall (fun own ->
+                    own.Holder <> HeldBy(CharacterId target) || Slug.ofName own.Name <> Slug.ofName name)
+            | _ -> true
+        | _ -> true)
+
 /// Somebody just made whose look names a thing: it is theirs from the start (#467), so that when the party gets it before
 /// their first fight, no second one is made. `world`: with them and their things in it.
 let settled (world: World) (id: CharacterId) : Event list =

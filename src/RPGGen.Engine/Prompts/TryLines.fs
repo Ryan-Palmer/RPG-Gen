@@ -81,23 +81,12 @@ let undone (turn: RoundTurns.Told) =
     | _ -> []
 
 /// The order without a blow that its words tell too, when that blow was refused: "stands up and strikes the figure with her
-/// mace" is "stands up". The part after an "and" goes when a verb opens it and it shares a word with a refused blow.
+/// mace" is "stands up".
 let private withoutBlow (actor: string) (refused: PlannedAction list) (order: PlannedAction) =
-    let told (text: string) =
-        Cues.words text
-        |> Set.filter (fun word -> word.Length > 3 && not ((Cues.words actor).Contains word))
-
-    let blows = refused |> List.filter _.Kind.IsAttack |> List.map (_.Intent >> told) |> Set.unionMany
-
-    let blow =
-        Regex.Matches(order.Intent, @",? and (?:then )?(?!(?:the|a|an|his|her|their|its)\b)(?=[a-z])")
-        |> Seq.tryFind (fun joint ->
-            not (Set.intersect blows (told (order.Intent.Substring(joint.Index + joint.Length)))).IsEmpty)
-
-    match blow with
-    | Some joint when joint.Index > 0 ->
+    match OneAct.blowBegins [ actor ] (refused |> List.filter _.Kind.IsAttack) order.Intent with
+    | Some index when index > 0 ->
         { order with
-            Intent = order.Intent.Substring(0, joint.Index) }
+            Intent = order.Intent.Substring(0, index) }
     | _ -> order
 
 /// A sentence: a capital first, and a full stop unless it has its own end.
@@ -415,6 +404,8 @@ let losses (before: World) (after: World) (fight: Combat) (events: Event list) =
         | None, _, Some Alive when gaveUp -> Some "has given up and fights no more"
         | Some LeftHow.Yielded, _, Some Alive -> Some "has given up and fights no more"
         | Some LeftHow.Fled, _, Some Alive -> Some "has run from the fight and is gone"
+        // `RansomPrompts.told` says it for the whole gang (#531).
+        | Some LeftHow.Paid, _, Some Alive -> None
         | _, was, Some Dead when one.Side = FoeSide && was <> Some Dead -> Some "is dead"
         | _, was, Some Down when was <> Some Down && was <> Some Dead -> Some "has fallen, and lies unconscious"
         | _ -> None

@@ -614,13 +614,7 @@ WHAT IS REALLY SO (secret: the players must find it out for themselves):
 - Never tell it: not in the Beat, not in what anybody says, not in a fact, a line of lore or a thing. The same holds for what the state says of a person that the party has not been told. Only what the notes give for this page may tell a part of it, and no more than their own words say: a clue, what the party has earned or finds, what a person they won over tells, an event, or the story's close.
 - Never write anything against it, and give no other cause for what the party meets. Where a note goes against it, this holds. When they look into it and the notes give no answer, tell what they see and hear, and leave the cause open."""
 
-let private pressureWords (pressure: StoryArc.Pressure) =
-    match pressure with
-    | StoryArc.Low -> "the front far from its end"
-    | StoryArc.Rising -> "the front rising"
-    | StoryArc.Close -> "the front close to its end"
-
-/// The arc's lines in the plotter's request (§7): the act's question with the tension level, the aim, the callback.
+/// The arc's lines in the plotter's request (§7): the act's question with the place's safety, the aim, the callback.
 let plotLines (world: World) (pages: Page list) =
     match world.Arc, StoryArc.tension world with
     | Some arc, Some tension ->
@@ -629,15 +623,10 @@ let plotLines (world: World) (pages: Page list) =
 
         let place = if tension.Safe then "a safe place" else "a place of danger"
 
-        let front =
-            tension.Front
-            |> Option.map (fun pressure -> ", " + pressureWords pressure)
-            |> Option.defaultValue ""
-
         [ yield ""
           yield "THE STORY'S DIRECTION (yours alone):"
           match act with
-          | Some act -> yield $"- Act {tension.Act} of {tension.Of}: {act.Question} The party is in {place}{front}."
+          | Some act -> yield $"- Act {tension.Act} of {tension.Of}: {act.Question} The party is in {place}."
           | None -> ()
           match StoryArc.aim world with
           | Some beat ->

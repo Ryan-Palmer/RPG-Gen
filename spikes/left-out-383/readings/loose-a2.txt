@@ -1,0 +1,30 @@
+31|YES|HERE|-|YES|smugglers grip weapons and shift uncomfortably on the jetty
+32|YES|HERE|-|YES|thug speaks and advances on Ysolde
+33|NO|HERE|MISSED|YES|only larger thug told; wiry armed one, just felled, unmentioned
+34|YES|HERE|-|YES|dockworker hoists his crate and growls
+35|YES|GONE|-|NO|fled the page before; silhouette still fleeing ahead, then left
+36|YES|HERE|-|YES|bloated corpse rises from the sludge and comes closer
+37|YES|HERE|-|YES|first raider bursts from treeline, three attackers close in
+38|YES|HERE|-|YES|insulted guard rises from skiff with club and spear
+39|YES|HERE|-|YES|two guards emerge from fog, spears leveled
+40|YES|HERE|-|YES|scavengers spill out from the pines
+41|YES|HERE|-|YES|pale many-limbed creature lit up, climbs toward the ledge
+42|YES|HERE|-|YES|lookout returns, levels crossbow and threatens
+43|YES|HERE|-|-|second thief takes satchel and demands more
+44|YES|HERE|-|YES|two skeletal scavengers turn toward the light
+45|YES|HERE|-|YES|bloated limb stays suspended, waiting
+46|YES|HERE|-|YES|guard stands immovable, then advances with spear
+47|YES|HERE|-|-|guard struck on the arm, guardsmen demand surrender
+48|YES|HERE|-|YES|hooded figure swings mace and loses footing
+49|YES|HERE|-|YES|scarred bandit waits beside the road ahead
+50|YES|HERE|-|YES|crew haul crates in the cavern, watched by heroes
+51|YES|HERE|-|YES|hooded figure turns and answers about the relic
+52|YES|HERE|-|YES|enforcer aims crossbow at Fenn
+53|YES|HERE|-|NO|burner on stool gestures vaguely; heroes then leave
+54|YES|HERE|-|YES|two skeletal scavengers turn toward the light
+55|YES|HERE|-|-|giant insect reaches the gate and touches the runes
+56|YES|GONE|-|-|wolf fled the page before; only its tracks told
+57|YES|HERE|-|YES|skeleton lunges, is knocked prone, struggles to rise
+58|YES|HERE|-|YES|guard's silhouette approaches and breaks through the haze
+59|YES|HERE|-|YES|smuggler grips weapon and warns the priestess
+60|YES|HERE|-|YES|gondolier rises from doorway and levels his spear

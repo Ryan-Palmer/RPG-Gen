@@ -1,0 +1,144 @@
+1|13|H|-|Debt Collector still poised with spear, no blow
+1|14|-|-|
+1|15|-|-|
+1|16|-|-|
+1|17|-|-|
+1|18|-|-|
+1|19|-|-|
+1|20|-|-|
+2|10|H|-|skeletal hand still scratching, torch fails
+2|11|-|-|
+2|12|H|-|unseen clicking thing circles above, nothing happens
+2|13|-|-|
+2|14|H|-|unseen voice mimic still out there
+2|15|H|-|breathing thing nearer, still unseen
+2|16|H|-|clicking creature skitters above, stays a phantom
+2|17|-|-|
+3|12|-|-|
+3|13|-|-|
+3|14|-|-|
+3|15|H|-|gang turns, reaches for knives, no blow
+3|16|H|-|gang draws blades and closes in only
+3|17|H|-|gang still closing, leader reaches for pistol
+3|18|-|-|
+3|19|-|-|
+4|10|-|-|
+4|11|H|-|scratching in fissure goes on, cannot be stopped
+4|12|-|-|
+4|13|-|-|
+4|14|-|-|
+4|15|H|-|dragging thing on stair only grows louder
+4|16|H|-|dragging thing still below, still unseen
+4|17|H|-|hammer hits stone, things still scuttle unseen
+5|10|-|-|
+5|11|-|-|
+5|12|-|-|
+5|13|-|-|
+5|14|-|-|
+5|15|-|-|
+5|16|-|-|
+5|17|-|-|
+6|13|-|-|
+6|14|-|-|
+6|15|-|-|
+6|16|-|-|
+6|17|-|-|
+6|18|-|-|
+6|19|-|-|
+6|20|-|-|
+7|10|H|-|skeletal hand still clawing, nothing done
+7|11|H|-|swing meets air, hand still comes
+7|12|H|-|hand and clicking still close in
+7|13|-|-|
+7|14|H|-|thing above falls, nothing settled in dark
+7|15|-|-|
+7|16|-|-|
+7|17|-|-|
+8|10|-|-|
+8|11|H|-|massive shape still ascending the stair
+8|12|-|-|
+8|13|H|-|same thing still climbing the stairs
+8|14|H|-|thing reaches top step, no blow yet
+8|15|-|-|
+8|16|H|-|pale entity looms and nears again
+8|17|-|-|
+9|11|H|-|metal scraping in chamber louder, still unseen
+9|12|H|-|noise stops, unseen movement still about
+9|13|H|-|Skulker drifts closer, no blow
+9|14|-|-|
+9|15|-|-|
+9|16|-|-|
+9|17|-|-|
+9|18|-|-|
+10|13|-|-|
+10|14|-|-|
+10|15|H|-|guards still coming to investigate
+10|16|H|-|guards still near, armed shadow steps out
+10|17|-|N|walking corpse from canal, no sign before
+10|18|-|-|
+10|19|-|-|
+10|20|-|-|
+11|4|H|-|lurking skeleton now seen, only poised
+11|5|H|-|skeleton lunges closer, clash still to come
+11|6|-|-|
+11|7|-|-|
+11|8|-|-|
+11|9|-|-|
+11|10|-|-|
+11|11|-|-|
+12|4|-|-|
+12|5|-|-|
+12|6|-|-|
+12|7|-|-|
+12|8|-|-|
+12|9|-|-|
+12|10|-|-|
+12|11|H|-|unseen men's footsteps still only approaching
+13|4|-|-|
+13|5|-|-|
+13|6|-|-|
+13|7|-|-|
+13|8|-|-|
+13|9|-|-|
+13|10|-|-|
+13|11|-|-|
+14|51|H|-|enforcers still only stepping closer
+14|52|H|-|enforcers step closer again, plea ignored
+14|53|H|-|enforcers threaten arrest, still only approach
+14|54|H|-|flight fails, patrol still searching for them
+14|55|H|-|patrol only pauses, still over them
+14|56|-|-|
+14|57|-|-|
+14|58|-|-|
+15|10|-|-|
+15|11|-|-|
+15|12|-|-|
+15|13|H|-|unseen metal thing answers, still in gloom
+15|14|H|-|clanking thing races closer, not yet there
+15|15|-|-|
+15|16|-|-|
+15|17|-|-|
+16|13|H|-|Debt Collector steps nearer, spell fizzles
+16|14|H|-|swing meets nothing, Collector just looms
+16|15|H|-|Collector stands and waits, refuses to engage
+16|16|H|-|Collector takes one more slow step
+16|17|-|-|
+16|18|H|-|Ysolde falls back, Collector still approaching
+16|19|H|-|footsteps still drawing closer, no blow
+16|20|H|-|swing misses, Collector still looms over them
+17|15|H|-|watchman still about to blow whistle
+17|16|-|-|
+17|17|H|-|patrol still approaching, nobody away yet
+17|18|H|-|patrol still coming, they huddle below
+17|19|H|-|patrol overhead, they hide and wait
+17|20|-|-|
+17|21|-|-|
+17|22|-|-|
+18|7|H|-|Drowned Hand still hauling itself up
+18|8|-|-|
+18|9|-|-|
+18|10|-|-|
+18|11|-|-|
+18|12|-|-|
+18|13|-|-|
+18|14|-|-|

@@ -18,11 +18,28 @@ type Moment =
         Asked: bool
     }
 
+/// A fight, a danger in play, or a hero down: no event is put on top of it. A danger is in play while it can still go on
+/// (`Dangers.holds`, with the last of `pages` stored): the notebook keeps one that is over, and its stage does not move on
+/// round pages.
+let busy (pages: Page list) (world: World) : bool =
+    world.Combat.IsSome
+    || Dangers.holds pages world
+    || world.Party
+       |> List.choose world.Characters.TryFind
+       |> List.exists (fun character -> character.Life <> Dead && not (Sheet.canAct character))
+
 /// Leaving, fighting, fleeing, danger and rest make it wait, and so does anything that needs a page of its own: an answer
 /// to what was asked, an ask to join, somebody in the way, a job's holder spoken to, a truth just earned, a complication
 /// due. Talk and the party's own acts do not: they are answered first. `world`: after the page's dice; `number`: the
 /// page's.
-let waits (world: World) (events: Event list) (actions: PlannedAction list) (number: int) (moment: Moment) : bool =
+let waits
+    (pages: Page list)
+    (world: World)
+    (events: Event list)
+    (actions: PlannedAction list)
+    (number: int)
+    (moment: Moment)
+    : bool =
     let departs (action: PlannedAction) =
         match action.Kind with
         | TakeRest _
@@ -40,7 +57,7 @@ let waits (world: World) (events: Event list) (actions: PlannedAction list) (num
     || moment.Asked
     || moment.InTheWay
     || world.Combat.IsSome
-    || world.Notebook.Danger.IsSome
+    || Dangers.holds pages world
     || world.Notebook.Pending |> List.exists _.IsComplication
     || world.Notebook.Secrets |> List.exists (fun secret -> secret.EarnedOn = Some(number - 1))
     || events |> List.exists _.IsPartyMoved

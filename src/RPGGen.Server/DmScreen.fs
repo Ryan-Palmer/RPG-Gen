@@ -215,6 +215,7 @@ let words (world: World) (event: Event) : string =
     | PromiseKept id -> $"promise {Id.promise id} is paid"
     | PromisePaid(id, gold) -> $"promise {Id.promise id} is paid {Gold.words gold} in part"
     | PromiseLapsed id -> $"promise {Id.promise id} lapses (its promiser is dead, or the promised item left them)"
+    | TimeAdvanced 1 -> "a minute passes"
     | TimeAdvanced minutes -> $"{minutes} minutes pass"
     | SecondsPassed seconds -> $"{seconds} seconds pass"
     | LongRestEnded at -> $"the long rest has its eight hours at {time at}"
@@ -321,6 +322,14 @@ let words (world: World) (event: Event) : string =
             | FoeAim.Feed -> "to eat"
 
         $"{character who} wants {wants}"
+    | RansomAsked(by, gold) -> $"{character by} asks the party for {gold} gold, and will leave once it is paid"
+    | RansomMet _ -> "the party pays the robbers: neither side strikes at the other in this round"
+    | RansomPaid(robber, gang, shares) ->
+        let paid = shares |> List.map (fun (who, gold) -> $"{character who} {gold}")
+        $"""{character robber} is paid: {String.Join(", ", paid)} gold; {gang.Length} of them leave, without XP"""
+    | RansomReturned(robber, shares) ->
+        let back = shares |> List.map (fun (who, gold) -> $"{character who} {gold}")
+        $"""the gold paid to {character robber} comes back: {String.Join(", ", back)}"""
     | FightEnded ending -> $"the fight ends: {plain ending}"
     | ResourceGranted(who, resource, pool) -> $"{character who} gets {resource} {pool.Current}/{pool.Max}"
     | SpellsSet(who, spells) -> $"""{character who}'s spells: {String.Join(", ", spells)}"""

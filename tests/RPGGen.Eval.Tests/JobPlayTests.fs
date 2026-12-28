@@ -36,12 +36,10 @@ let private plotter: PlotStep.Plotter =
             Task.FromResult(
                 Ok(
                     { Secrets = []
-                      Clocks =
+                      Aims =
                         [ { Name = "A plan"
                             Owner = OwnerId Notebook.nobody
-                            Wants = ""
-                            Steps = [ "one"; "two"; "three" ]
-                            Pace = ClockPace.Fast } ]
+                            Wants = "" } ]
                       Scene = { Question = "What now?"; Endings = [] } }
                     : Plot.Plan
                 )
@@ -61,7 +59,8 @@ let private plotter: PlotStep.Plotter =
               Noted = ignore }
       Looks = None
       Shops = None
-      Ways = None }
+      Ways = None
+      Beside = None }
 
 let private plotted (pages: Page list) (next: Page) =
     let step =

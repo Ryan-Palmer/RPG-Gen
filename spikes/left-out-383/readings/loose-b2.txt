@@ -1,0 +1,30 @@
+60|YES|HERE|-|YES|gondolier rises from doorway, levels his spear
+59|YES|HERE|-|YES|smuggler grips weapon and warns the priestess off
+58|YES|HERE|-|YES|guard's silhouette and boots draw closer through the mist
+57|YES|HERE|-|YES|skeleton lunges, is knocked prone, struggles to rise
+56|YES|GONE|-|-|fled the page before; only its tracks told of
+55|YES|HERE|-|-|giant insect reaches the glowing gate
+54|YES|HERE|-|YES|two scavengers turn their sockets toward the light
+53|YES|HERE|-|NO|burner on stool whispers; heroes leave him afterwards
+52|YES|HERE|-|YES|enforcer levels crossbow at Fenn
+51|YES|HERE|-|YES|hooded figure turns and speaks of the relic
+50|YES|HERE|-|YES|crew heave crates, watched from the gloom
+49|YES|HERE|-|YES|scarred bandit waits ahead beside the road
+48|YES|HERE|-|YES|hooded figure swings mace and loses footing
+47|YES|HERE|-|-|guard struck on arm, guardsmen demand surrender
+46|YES|HERE|-|YES|guard stands unmoved, then advances down the stairs
+45|YES|HERE|-|YES|bloated limb stays suspended, waiting
+44|YES|HERE|-|YES|two skeletal scavengers face the torchlight
+43|YES|HERE|-|-|second thief takes satchel and demands more
+42|YES|HERE|-|YES|lookout returns, aims crossbow and threatens
+41|YES|HERE|-|YES|creature lit by torch, scrabbles up toward ledge
+40|YES|HERE|-|YES|scavengers spill out from the pines
+39|YES|HERE|-|YES|two guards emerge at dawn with spears leveled
+38|YES|HERE|-|YES|insulted guard rises from skiff and drifts closer
+37|YES|HERE|-|YES|first raider bursts from treeline, three closing in
+36|YES|HERE|-|YES|bloated corpse rises from the sludge
+35|YES|GONE|-|NO|wounded enforcer fled; seen running ahead through mist
+34|YES|HERE|-|YES|dockworker hoists crate and growls he is leaving
+33|NO|HERE|MISSED|YES|only larger thug told; wiry one, also prone, unmentioned
+32|YES|HERE|-|YES|thug turns on Ysolde and advances
+31|YES|HERE|-|YES|smugglers grip weapons, refuse to answer

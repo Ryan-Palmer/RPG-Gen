@@ -28,6 +28,8 @@ let empty: World =
       Combat = None
       Mercy = false
       FoeAims = Map.empty
+      Ransom = None
+      Bribed = Map.empty
       Lying = Map.empty
       Dcs = []
       Arc = None
@@ -84,6 +86,13 @@ let private updateCharacter id update (world: World) =
         { world with
             Characters = world.Characters.Add(id, update character) }
     | None -> world
+
+/// Gold between a robber and the heroes (#531): to them (1) or from them (-1).
+let private moveShares sign robber shares (world: World) =
+    let pay who gold = updateCharacter who (fun one -> { one with Purse = one.Purse + gold })
+
+    shares
+    |> List.fold (fun world (hero, gold) -> world |> pay hero (sign * gold) |> pay robber (-sign * gold)) world
 
 let private updateNight key update (world: World) =
     { world with
@@ -570,7 +579,16 @@ let evolve (world: World) (event: Event) : World =
     | LookRefused _ -> world
     | NotebookUpdated notebook -> { world with Notebook = notebook }
     | FightBegan combat -> { world with Combat = Some combat }
-    | RoundBegan round -> world |> updateCombat (fun combat -> { combat with Round = round })
+    | RoundBegan round ->
+        // A payment that did not come about in its round is off (#531); the demand is not.
+        { world with
+            Ransom =
+                world.Ransom
+                |> Option.map (fun ransom ->
+                    { ransom with
+                        IsMet = false
+                        Named = None }) }
+        |> updateCombat (fun combat -> { combat with Round = round })
     | CombatantJoined joiner ->
         world
         |> updateCombat (fun combat ->
@@ -585,7 +603,11 @@ let evolve (world: World) (event: Event) : World =
                 { combat with
                     Order = ahead @ [ joiner ] @ behind })
     | CombatantLeft(who, how) ->
-        world
+        // Robbers who were paid are no longer enemies (#531).
+        (if how = LeftHow.Paid then
+             world |> updateCharacter who (fun foe -> { foe with Attitude = Indifferent })
+         else
+             world)
         |> updateCombat (fun combat ->
             // A foe that runs is kept on the fight's record for its XP (#136).
             let ran =
@@ -639,6 +661,7 @@ let evolve (world: World) (event: Event) : World =
                 Combat = None
                 Mercy = false
                 FoeAims = Map.empty
+                Ransom = None
                 Lying = Map.empty
                 Characters = world.Characters |> Map.map (fun _ -> carryRounds combat.Round) }
         | None -> world
@@ -660,6 +683,31 @@ let evolve (world: World) (event: Event) : World =
     | FoeAimed(who, aim) ->
         { world with
             FoeAims = world.FoeAims.Add(who, aim) }
+    | RansomAsked(by, gold) ->
+        { world with
+            Ransom =
+                Some
+                    { By = by
+                      Sum = gold
+                      IsMet = false
+                      Named = None } }
+    | RansomMet named ->
+        { world with
+            Ransom =
+                world.Ransom
+                |> Option.map (fun ransom ->
+                    { ransom with
+                        IsMet = true
+                        Named = named }) }
+    | RansomPaid(robber, gang, shares) ->
+        { moveShares -1 robber shares world with
+            Ransom = None
+            Bribed =
+                gang
+                |> List.fold (fun bribed foe -> Map.add foe (if foe = robber then shares else []) bribed) world.Bribed }
+    | RansomReturned(robber, shares) ->
+        { moveShares 1 robber shares world with
+            Bribed = world.Bribed.Add(robber, []) }
     | ResourceGranted(who, name, pool) ->
         world
         |> updateCharacter who (fun character ->

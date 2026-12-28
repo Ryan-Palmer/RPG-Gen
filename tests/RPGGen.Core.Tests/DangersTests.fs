@@ -38,6 +38,13 @@ let private play (opening: Event list) (turns: (Page * bool) list) =
 
 let private stageAfter pages = (Evolve.ofPages pages).Notebook.Danger |> Option.map _.Stage
 
+let private failing: D20 =
+    { Faces = [ 3 ]
+      Kept = 3
+      Modifier = 0
+      Total = 3
+      Advantage = Normal }
+
 let private success who =
     Checked(
         CharacterId who,
@@ -72,22 +79,45 @@ let private playOn pages turns =
 let tests =
     testList
         "dangers"
-        [ test
+        [ test "a waiting event is held by a danger that can still go on, and by none that is over (#288)" {
+              let warned = play [ hostile ] [ page 1 [], true ]
+              let world = Evolve.ofPages warned
+              Expect.isTrue (Arrival.busy warned world) "warned"
+
+              let over =
+                  { world with
+                      Notebook.Danger =
+                          world.Notebook.Danger
+                          |> Option.map (fun danger ->
+                              { danger with
+                                  Stage = DangerStage.Over 1 }) }
+
+              Expect.isFalse (Arrival.busy warned over) "over: the notebook keeps it, and it holds nothing"
+
+              // The notebook does not move on a round page, so its stage still reads as warned.
+              let fought = warned @ [ roundPage 2 ]
+              Expect.isFalse (Arrival.busy fought (Evolve.ofPages fought)) "a fight has ended it"
+          }
+
+          test
               "a foe already there: the page that shows the threat warns, no answer comes, then the page ends in a fight" {
               let warned = play [ hostile ] [ page 1 [], true ]
               Expect.equal (stageAfter warned) (Some(DangerStage.Warned 1)) "the page was the warning"
-              Expect.isFalse (Dangers.strikes warned (Evolve.ofPages warned) []) "never on the page after the warning"
+
+              Expect.isFalse
+                  (Dangers.strikes warned (Evolve.ofPages warned) [] [])
+                  "never on the page after the warning"
 
               let unanswered = play [ hostile ] [ page 1 [], true; page 2 [], true ]
               Expect.equal (stageAfter unanswered) (Some(DangerStage.Striking(1, 0))) "a sure no: it strikes next"
               let now = Evolve.ofPages unanswered
-              Expect.isTrue (Dangers.strikes unanswered now []) "the page being written ends with the attack"
+              Expect.isTrue (Dangers.strikes unanswered now [] []) "the page being written ends with the attack"
 
               Expect.isTrue
-                  ((PartyMove.press warned (Evolve.ofPages warned) [] cave).IsSome)
+                  ((PartyMove.press warned (Evolve.ofPages warned) [] [] cave).IsSome)
                   "the button leads away from a warning (#435)"
 
-              Expect.isFalse ((PartyMove.press unanswered now [] cave).IsSome) "and not from the attack"
+              Expect.isFalse ((PartyMove.press unanswered now [] [] cave).IsSome) "and not from the attack"
 
               let began, _ = Combat.ambush 7UL 3 now (Dangers.attack now [])
 
@@ -100,18 +130,79 @@ let tests =
               Expect.equal (stageAfter over) (Some(DangerStage.Over 3)) "the danger ends with the fight"
           }
 
-          test "an answer, or an answer nobody is sure of, ends it, and no new one comes for three pages" {
+          test
+              "an answer, or an answer nobody is sure of, ends it on the next page, and no new one comes for three pages" {
               let turns = [ page 1 [], true; page 2 [], false ]
-              Expect.equal (stageAfter (play [ hostile ] turns)) (Some(DangerStage.Over 2)) "let go"
+              let givingWay = play [ hostile ] turns
+              Expect.equal (stageAfter givingWay) (Some(DangerStage.GivingWay 2)) "the next page tells that it ends"
+              Expect.isNone (Dangers.question (givingWay @ [ page 3 [] ])) "nothing more is asked about it"
+              Expect.isFalse (Dangers.strikes givingWay (Evolve.ofPages givingWay) [] []) "and it does not strike"
+              Expect.isTrue (Arrival.busy givingWay (Evolve.ofPages givingWay)) "no event lands on that page"
 
-              let later = play [ hostile ] (turns @ [ for number in 3..5 -> page number [], true ])
+              let later = play [ hostile ] (turns @ [ for number in 3..6 -> page number [], true ])
 
-              Expect.equal (stageAfter later) (Some(DangerStage.Over 2)) "rests on pages 3, 4 and 5"
+              Expect.equal (stageAfter later) (Some(DangerStage.Over 3)) "rests on pages 4, 5 and 6"
 
               Expect.equal
-                  (stageAfter (playOn later [ page 6 [], true ]))
-                  (Some(DangerStage.Warned 6))
-                  "and may come again on page 6"
+                  (stageAfter (playOn later [ page 7 [], true ]))
+                  (Some(DangerStage.Warned 7))
+                  "and may come again on page 7"
+          }
+
+          test "who gives way goes off, stands down or hangs back, and the story's own hold back (#570)" {
+              let ready = play [ hostile ] [ page 1 [], true; page 2 [], false ]
+              let now = Evolve.ofPages ready
+              Expect.equal (Dangers.givesWay ready now [] []) (Some Dangers.Reason.Before) "as this page closes"
+
+              let gone = Dangers.yielding ready now [] Dangers.Reason.Before
+
+              match gone with
+              | [ who, Dangers.Yields.Goes toward ] ->
+                  Expect.equal who wolfId "the wolf"
+                  let after = Evolve.fold now (Dangers.yielded gone)
+                  Expect.equal after.Characters[wolfId].Location toward "it went"
+                  Expect.isFalse (Dangers.mayThreaten after.Characters[wolfId]) "and is never a danger again"
+              | other -> failwithf "a beast goes off: %A" other
+
+              let shut =
+                  { now with
+                      Locations = now.Locations |> Map.map (fun _ place -> { place with Exits = [] }) }
+
+              Expect.equal
+                  (Dangers.yielding ready shut [] Dangers.Reason.Before)
+                  [ wolfId, Dangers.Yields.HangsBack ]
+                  "with no way out it hangs back"
+
+              let person =
+                  { now with
+                      Characters =
+                          now.Characters
+                          |> Map.map (fun id one -> if id = wolfId then { one with StatBlock = Some "bandit" } else one) }
+
+              let talking =
+                  [ { Actor = CharacterId "mira"
+                      Intent = "talk"
+                      Kind = Check("", SkillCheck Persuasion, Medium, Normal, None) } ]
+
+              Expect.isTrue
+                  (Dangers.yielding ready person [] Dangers.Reason.Before |> List.forall (snd >> _.IsGoes))
+                  "a person goes off too"
+
+              let stands = Dangers.yielding ready person talking Dangers.Reason.Before
+              Expect.equal stands [ wolfId, Dangers.Yields.StandsDown ] "but stays when the party is talking with them"
+
+              Expect.equal
+                  (Evolve.fold person (Dangers.yielded stands)).Characters[wolfId].Attitude
+                  Indifferent
+                  "and is no enemy now"
+
+              let struck = Attacked(CharacterId "mira", wolfId, "dagger", failing, 12, false, false, 0)
+              Expect.isNone (Dangers.givesWay ready now [] [ struck ]) "not from a hero who strikes at it"
+              let won = Evolve.fold now [ AttitudeChanged(wolfId, Indifferent) ]
+
+              Expect.isEmpty
+                  (Dangers.yielding ready won [] Dangers.Reason.Before)
+                  "nor when the page won it over already"
           }
 
           test "a page that shows no threat begins nothing" {
@@ -123,15 +214,22 @@ let tests =
           test "the strike holds back for a won roll or a hero down, twice at most" {
               let ready = play [ hostile ] [ page 1 [], true; page 2 [], true ]
               let now = Evolve.ofPages ready
-              Expect.isFalse (Dangers.strikes ready now [ success "mira" ]) "a hero won a roll"
-              Expect.isTrue (Dangers.strikes ready now [ success "wolf" ]) "the foe's own roll is no answer"
+              Expect.isFalse (Dangers.strikes ready now [] [ success "mira" ]) "a hero won a roll"
+              Expect.isTrue (Dangers.strikes ready now [] [ success "wolf" ]) "the foe's own roll is no answer"
+
+              let look = Checked(CharacterId "mira", SkillCheck Perception, 12, { failing with Total = 15 }, true)
+              Expect.isTrue (Dangers.strikes ready now [] [ look ]) "nor is a look (#570)"
               let down = Evolve.fold now [ LifeChanged(CharacterId "bram", Down) ]
-              Expect.isFalse (Dangers.strikes ready down []) "a hero is down"
+              Expect.isFalse (Dangers.strikes ready down [] []) "a hero is down"
               Expect.isEmpty (Dangers.attack down []) "nor if the page put one down"
 
               let once = playOn ready [ page 3 [], true ]
               Expect.equal (stageAfter once) (Some(DangerStage.Striking(1, 1))) "held back once"
-              Expect.equal (stageAfter (playOn once [ page 4 [], true ])) (Some(DangerStage.Over 4)) "then let go"
+
+              Expect.equal
+                  (stageAfter (playOn once [ page 4 [], true ]))
+                  (Some(DangerStage.GivingWay 4))
+                  "then it gives way"
           }
 
           test "it ends when the party has left, the foe is won over, the place is safe or a fight was fought" {
@@ -143,7 +241,11 @@ let tests =
 
               Expect.equal (ends [ AttitudeChanged(wolfId, Indifferent) ]) over "won over"
               Expect.equal (ends [ LifeChanged(wolfId, Down) ]) over "down"
-              Expect.equal (ends [ PlaceJudged(here, true) ]) over "a safe place"
+
+              Expect.equal
+                  (ends [ PlaceJudged(here, true) ])
+                  (Some(DangerStage.GivingWay 2))
+                  "a safe place: the next page tells it"
 
               let ready = play [ hostile ] [ page 1 [], true; page 2 [], true ]
               let left = Evolve.fold (Evolve.ofPages ready) [ CharacterMoved(wolfId, cave) ]
@@ -202,7 +304,7 @@ let tests =
                   Expect.isSome (Dangers.live pages (Evolve.ofPages pages)) "in play before the fight"
                   let fought = pages @ [ roundPage number; roundPage (number + 1) ]
                   let now = Evolve.ofPages fought
-                  Expect.isFalse (Dangers.strikes fought now []) "no second fight"
+                  Expect.isFalse (Dangers.strikes fought now [] []) "no second fight"
                   Expect.isNone (Dangers.live fought now) "and nobody is told of it"
                   Expect.isNone (Dangers.question (fought @ [ page (number + 2) [] ])) "nor asked"
           }
@@ -216,8 +318,8 @@ let tests =
           test "a page nobody judged brings no strike" {
               let ready = play [ hostile ] [ page 1 [], true; page 2 [], true ]
               let lost = ready @ [ page 3 [] ]
-              Expect.isTrue (Dangers.strikes ready (Evolve.ofPages ready) []) "judged: it strikes"
-              Expect.isFalse (Dangers.strikes lost (Evolve.ofPages lost) []) "page 3's plot step was lost"
+              Expect.isTrue (Dangers.strikes ready (Evolve.ofPages ready) [] []) "judged: it strikes"
+              Expect.isFalse (Dangers.strikes lost (Evolve.ofPages lost) [] []) "page 3's plot step was lost"
           }
 
           test "a hidden foe threatens no one" {
@@ -326,12 +428,24 @@ let tests =
               Expect.equal (after (answer athletics exit true)) over "a way out"
               Expect.equal (after (answer persuasion (Some(ObstacleId "wolf")) false)) strikes "a lost roll"
               Expect.equal (after (answer (SkillCheck Perception) None true)) strikes "a won search"
+              let wolf = Some(ObstacleId "wolf")
+              Expect.equal (after (answer (SkillCheck Perception) wolf true)) strikes "a look at the foe (#570)"
+              Expect.equal (after (answer (SkillCheck Insight) wolf true)) strikes "a guess at what it wants"
+
+              let givesWay page2 =
+                  let pages = play [ hostile ] [ page 1 [], true ]
+                  Dangers.givesWay pages (Evolve.ofPages pages) page2.Actions page2.Rolls
+
+              Expect.equal (givesWay (answer athletics wolf true)) (Some Dangers.Reason.Won) "at once, on that page"
+              Expect.equal (givesWay (answer (SkillCheck Stealth) None true)) (Some Dangers.Reason.Hidden) "hidden"
+              Expect.isNone (givesWay (answer athletics wolf false)) "not for a lost roll"
+              Expect.isNone (givesWay (answer (SkillCheck Perception) wolf true)) "nor for a look"
 
               let hit target =
                   { page 2 [] with
                       Rolls = [ Attacked(mira, target, "dagger", roll, 12, true, false, 1) ] }
 
-              Expect.equal (after (hit wolfId)) over "hit the foe"
+              Expect.equal (after (hit wolfId)) (Some(DangerStage.GivingWay 2)) "hit the foe, with no fight"
               Expect.equal (after (hit (CharacterId "bram"))) strikes "hit someone else"
               let contest = Contested(mira, roll, wolfId, roll, true)
               Expect.equal (after { page 2 [] with Rolls = [ contest ] }) over "won a contest with it"
@@ -342,12 +456,12 @@ let tests =
 
               Expect.equal
                   (stageAfter (play [ hostile ] [ page 1 [], true; rested, true ]))
-                  (Some(DangerStage.Over 2))
-                  "over"
+                  (Some(DangerStage.GivingWay 2))
+                  "it does not strike"
 
               let ready = play [ hostile ] [ page 1 [], true; page 2 [], true ]
               let slept = Evolve.fold (Evolve.ofPages ready) [ LongRestEnded(GameTime 900) ]
-              Expect.isFalse (Dangers.strikes ready slept []) "nor does it strike on the page of the rest"
+              Expect.isFalse (Dangers.strikes ready slept [] []) "nor does it strike on the page of the rest"
           }
 
           test "the page that closes the book brings no strike, and no danger begins there" {
@@ -370,7 +484,7 @@ let tests =
               let now = Evolve.ofPages pages
               Expect.isTrue (StoryArc.closing now) "the next page closes the book"
               Expect.isTrue (now.Notebook.Danger |> Option.exists _.Stage.IsStriking) "a danger was about to strike"
-              Expect.isFalse (Dangers.strikes pages now []) "no strike"
+              Expect.isFalse (Dangers.strikes pages now [] []) "no strike"
               Expect.isEmpty (Dangers.attack now []) "no fight"
               Expect.isNone (Dangers.live pages now) "no note"
 

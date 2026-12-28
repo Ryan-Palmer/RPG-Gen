@@ -295,6 +295,8 @@ type DangerStage =
     /// The player did not answer the warning of page `on`: the next page ends with the attack. `waits`: pages that
     /// were to and held back (a hero down, or a roll won).
     | Striking of on: int * waits: int
+    /// It ends without a fight, as page `on` was judged: the foe gives way as the next page closes, and that page tells it (#570).
+    | GivingWay of on: int
     /// It ended after page `on`, in a fight or without one. Kept, so that the next danger waits a while.
     | Over of on: int
 
@@ -322,8 +324,8 @@ type DmNotebook =
           Pending = []
           Danger = None }
 
-/// How fast a clock would move, in the drafts of the plotter's clocks and the arc's fronts (#211). Asked for still, since
-/// the prompts and schemas are as they were, and not kept: no clock moves (#339).
+/// How fast a front would move, in the draft of the story's plan (#211). Asked for still, as the plan's prompt and schema
+/// are as they were (#561, the half that is parked), and not kept: no clock moves (#339).
 [<RequireQualifiedAccess>]
 type ClockPace =
     | Fast
@@ -770,12 +772,25 @@ type Edge =
 /// What a foe wants in a fight (#399). Set by a `FoeAimed` event; a foe without one fights to the end.
 [<RequireQualifiedAccess>]
 type FoeAim =
-    /// To have the party's money. It shows in the words alone: nothing is taken yet (#399).
+    /// To have the party's money: they ask for half of it, and go once it is paid (`Ransom`, #531).
     | Rob
     /// To have the party gone, kept out or stopped.
     | DriveOff
     /// To eat, or to have at the living.
     | Feed
+
+/// What the robbers of the fight ask for (#531).
+type RansomDemand =
+    {
+        /// The robber who asked.
+        By: CharacterId
+        /// In gold. Not named so: old logs have copper under that name (`CopperLogs`).
+        Sum: int
+        /// The party pays it in the round that runs.
+        IsMet: bool
+        /// The hero whom the player's words have pay it.
+        Named: CharacterId option
+    }
 
 /// A hero's weapon that lies on the ground since they let go of it in this fight (#535).
 type LeftWeapon =
@@ -807,6 +822,8 @@ type Combat =
 type LeftHow =
     | Fled
     | Yielded
+    /// A robber whom the party has paid (#531). No XP: nobody has beaten them.
+    | Paid
 
 /// How a fight ends. Won: every foe is down, dead or no longer hostile. Fled: the party left by a Flee order.
 /// Routed: no foe stands here, but one is still alive and hostile somewhere else (XP only for foes that fled, #136). PartyFell: D3, Ryan's call.
@@ -817,6 +834,8 @@ type FightEnd =
     | Surrendered
     | PartyFell
     | Routed
+    /// The robbers have their gold, and no other foe stands (#531).
+    | BoughtOff
 
 // ---------- Sticky DCs (#135, docs/design/sticky-dcs.md) ----------
 
@@ -1019,6 +1038,11 @@ type World =
         Mercy: bool
         /// What each foe of the fight wants (#399). Empty outside a fight.
         FoeAims: Map<CharacterId, FoeAim>
+        /// What the robbers of this fight ask for (#531), until it is paid or the fight ends.
+        Ransom: RansomDemand option
+        /// Each robber whom the party has paid (#531), and who paid how much to them; the others of their gang with nothing.
+        /// They never ask again.
+        Bribed: Map<CharacterId, (CharacterId * int) list>
         /// The heroes' weapons that lie on the ground since somebody let go of them in this fight (#535), each with who held
         /// it. Folded from `ItemTransferred` and `WeaponThrown`. Outside a fight only what was thrown on the last page (#554).
         Lying: Map<ItemId, LeftWeapon>
@@ -1309,6 +1333,10 @@ module World =
             "the roadside"
         else
             world.Locations.TryFind place |> Option.map _.Name |> Option.defaultValue (Id.location place)
+
+    /// A character's name, or the id where the world holds none.
+    let characterName (world: World) (id: CharacterId) =
+        world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
 
     let itemsHeldBy id (world: World) =
         world.Items |> Map.values |> Seq.filter (fun item -> item.Holder = HeldBy id) |> Seq.toList

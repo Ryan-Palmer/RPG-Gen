@@ -249,7 +249,8 @@ let tests =
               let calm = met { person with Attitude = Indifferent }
 
               let page =
-                  Combat.playRoundAnswered [] RulingAnswers.none None 7UL 3 calm [ who, Near ] [] [] |> Option.get
+                  Combat.playRoundAnswered None [] RulingAnswers.none None 7UL 3 calm [ who, Near ] [] []
+                  |> Option.get
 
               Expect.equal
                   (Evolve.fold calm page.Outcome.Events).Characters[who].FightsWith
@@ -276,6 +277,28 @@ let tests =
               let old = Evolve.fold (met person) [ ItemCreated club; Equipped(who, club.Id) ]
               Expect.equal (held (fst (begins old))) [ "Club" ] "her club, and no rolling pin"
               Expect.equal (line (fst (begins old))).Name "Club" "and her blow is its"
+          }
+
+          test "the thing they took up is not made again in their hands (#565)" {
+              let after, _ = met person |> begins
+              let own = held after |> List.exactlyOne
+
+              let made name target quantity =
+                  CreateItem
+                      { Name = name
+                        Description = "Heavy and worn."
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination target
+                        Quantity = quantity }
+
+              let again = made (own.ToUpperInvariant()) (Id.character who) 1
+
+              let others = [ made "Lantern" (Id.character who) 1; made own "here" 1; made own (Id.character who) 2 ]
+
+              Expect.equal (Arms.dropMade after (again :: others)) (others, [ again ]) "only that one"
+              Expect.equal (Arms.dropMade (met person) [ again ]) ([ again ], []) "nothing taken up yet"
           }
 
           test "who joins the party fights with their class's kit, and still does after leaving" {

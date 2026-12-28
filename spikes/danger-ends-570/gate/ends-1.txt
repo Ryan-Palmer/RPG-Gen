@@ -1,0 +1,16 @@
+1|stopped|yes|Paralyzed by dread, weapon not raised; still there after
+2|threatens|yes|Grips weapon, poised and waiting; next page same stand-off
+3|threatens|yes|Spears leveled at Ysolde; still leveled on next page
+4|gone|no|Lookout retreated into the fog; footsteps vanish after
+5|attacks|yes|Lurches to swing the chest; next page only stands poised
+6|threatens|no|Advances with scimitar; next page strikes Ysolde down
+7|threatens|no|Still chasing behind them; next page they have slipped away
+8|gone|no|Footsteps turned away and receded into the drizzle
+9|attacks|yes|Lunges with scimitar; knocked down but rising, still hostile
+10|calmed|no|Terror cooled to indifference; silent bystander while they bargain
+11|threatens|yes|Crouches in surf, waiting; strikes, misses, ready again
+12|attacks|no|Bolt shot, pursuit quickens; next page they vanish into market
+13|gone|no|Lowered spear, warned them, walked back into the fog
+14|threatens|yes|Coiled to lunge, hand on blade; next page still struggling
+15|threatens|yes|Crewman peers toward their hiding place; next page still undecided
+16|gone|no|Thug fled into the gloom; pursuit finds nobody

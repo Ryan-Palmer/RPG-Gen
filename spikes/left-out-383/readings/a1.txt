@@ -1,0 +1,40 @@
+1|YES|HERE|-|YES|Scarred man steps out with scimitar and crossbow
+2|NO|HERE|MISSED|YES|Was holding the note on the slate pile; not mentioned
+3|YES|HERE|-|YES|Figure with scimitar rises from the fog
+4|NO|NEVER|-|NO|Only a name in an overheard quarrel
+5|YES|HERE|-|YES|Silhouette with a scimitar at the cave mouth
+6|YES|HERE|-|YES|Hulking man lunges for the crate
+7|YES|HERE|-|YES|Lies there and answers Fenn
+8|YES|HERE|-|YES|Skeletal figure with shortbow and shortsword takes aim
+9|NO|HERE|MISSED|YES|Attacking with raised mace just before; only the collector told
+10|NO|GONE|-|-|Retreated into the trees two pages before
+11|NO|GONE|-|YES|Heroes fled to chapel; then guard simply stands there
+12|YES|HERE|-|YES|Creature returns, poised in the branches
+13|NO|HERE|FINE|YES|Catatonic beside them; can well stand by unmentioned
+14|NO|GONE|-|NO|Guards took the gold and departed
+15|YES|HERE|-|YES|One of the two bandits motionless on the jetty
+16|NO|UNCLEAR|-|YES|Left wounded on the stair; heroes descend there again
+17|YES|HERE|-|YES|Scavengers spill out from the pines
+18|YES|HERE|-|YES|Pip ties her wrists
+19|YES|HERE|-|YES|Hollow suits of armour raise their weapons
+20|NO|HERE|FINE|NO|Same market, talk with him was over
+21|YES|HERE|-|YES|Masked figure steps from the mist with weapons
+22|YES|HERE|-|YES|Crew hauls the crate at the cave's rear
+23|NO|GONE|-|NO|Left at the jetty; later arrives by a told entrance
+24|NO|NEVER|-|YES|Not shown yet; next page has him attacking unintroduced
+25|YES|GONE|-|NO|Speaks, then walks on into the fog
+26|YES|HERE|-|-|Rask's companion, exchanges a look with him
+27|YES|HERE|-|YES|The man gasping, sprawled on the floor
+28|YES|HERE|-|YES|One of three armed men staring at them
+29|YES|GONE|-|NO|Man in stained tunic flees into the alley
+30|YES|HERE|-|YES|One of two figures circling the shoreline
+31|YES|HERE|-|YES|Scraping sound and white bony fingers on the steps
+32|YES|GONE|-|NO|Masked watcher melts back and vanishes completely
+33|NO|HERE|FINE|YES|Heroes are back in his market; nothing pressing
+34|YES|HERE|-|YES|Specter drifts silently before them
+35|YES|HERE|-|-|Scavenger stands watching the fallen pair
+36|YES|HERE|-|-|Man with cudgel smashes a crate at the landing
+37|NO|GONE|-|NO|Killed and left behind in the woods
+38|YES|HERE|-|YES|One of the two bandits motionless on the jetty
+39|YES|HERE|-|YES|Two bandits remain by the pier with the crate
+40|NO|GONE|-|NO|Retreated long before; the footsteps are not surely theirs

@@ -61,6 +61,7 @@ let private breakTitle
             | FightEnd.Surrendered
             // The foes left the field: the party holds it, though one still lives elsewhere.
             | FightEnd.Routed -> $"After the Battle at {place}"
+            | FightEnd.BoughtOff -> $"After the Robbery at {place}"
             | FightEnd.Fled -> $"The Flight from {place}"
             | FightEnd.PartyFell -> $"After the Fall at {place}")
 

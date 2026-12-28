@@ -2,11 +2,6 @@
 module RPGGen.Engine.Settle
 
 open System
-open System.Diagnostics
-open System.Net.Http
-open System.Threading
-open FsToolkit.ErrorHandling
-open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
@@ -26,6 +21,17 @@ type private OpCheck =
         Becomes: Op option
     }
 
+/// A question put, with what the page timings count of it: its odds in each order, whether they change the answer, and its
+/// calls, then `asked` once, and `changed` as often as `count` says when they do.
+let private put engine agent rule words verdict wording orders (asked: string) (changed: string) (count: int) ct =
+    task {
+        let! answers = askClosed engine agent rule words verdict wording orders ct
+        let odds = answers |> List.map fst
+        let isSo = verdict odds
+
+        return odds, isSo, (answers |> List.map snd) @ [ marker asked ] @ markers changed (if isSo then count else 0)
+    }
+
 /// Each op a check asks about, in answer order. Returns the ops after it, each op asked about with its odds and whether
 /// it changed, and the calls and counts.
 let private settleOps (engine: Engine) (check: Op -> OpCheck option) (ops: Op list) ct =
@@ -37,8 +43,8 @@ let private settleOps (engine: Engine) (check: Op -> OpCheck option) (ops: Op li
                     match check op with
                     | None -> return Some op, None, []
                     | Some check ->
-                        let! answers =
-                            askClosed
+                        let! odds, changed, calls =
+                            put
                                 engine
                                 $"{check.Name}check"
                                 check.Rule
@@ -46,17 +52,12 @@ let private settleOps (engine: Engine) (check: Op -> OpCheck option) (ops: Op li
                                 check.Changes
                                 check.Wording
                                 check.Orders
+                                $"{check.Name}asked"
+                                check.Changed
+                                1
                                 ct
 
-                        let odds = answers |> List.map fst
-                        let changed = check.Changes odds
-
-                        return
-                            (if changed then check.Becomes else Some op),
-                            Some(op, odds, changed),
-                            (answers |> List.map snd)
-                            @ [ marker $"{check.Name}asked" ]
-                            @ markers check.Changed (if changed then 1 else 0)
+                        return (if changed then check.Becomes else Some op), Some(op, odds, changed), calls
                 })
 
         return
@@ -102,15 +103,27 @@ let private questCheck (world: World) (input: string) (beat: string) (op: Op) =
 let private slipCheck (world: World) (input: string) (beat: string) (ops: Op list) (op: Op) =
     Slips.askedAbout ops op
     |> Option.map (fun who ->
-        let name = world.Characters.TryFind who |> Option.map _.Name |> Option.defaultValue (Id.character who)
-
         { Name = "slip"
           Changed = "slipchanged"
           Rule = QuestionPrompts.slipRule
           Words = Slips.answers
           Orders = QuestionPrompts.slipOrders
-          Wording = QuestionPrompts.slipQuestion name (Some input) beat
+          Wording = QuestionPrompts.slipQuestion (World.characterName world who) (Some input) beat
           Changes = Slips.onlySlipped
+          Becomes = None })
+
+/// The part check (Core/Rules/PartOf.fs, #560): each place that the answer makes and the party does not go into; one that is a
+/// part of the place where they are, or a thing or a person, is not made.
+let private partCheck (world: World) (beat: string) (ops: Op list) (op: Op) =
+    PartOf.asked world ops op
+    |> Option.map (fun (at, spec) ->
+        { Name = "part"
+          Changed = "partdropped"
+          Rule = QuestionPrompts.partRule
+          Words = PartOf.answers
+          Orders = PartOf.orders
+          Wording = QuestionPrompts.partQuestion at spec beat
+          Changes = PartOf.isNoPlace
           Becomes = None })
 
 /// The payer's gear check (Core/PayerGear.fs, #280): each thing of a paying member's own that the answer hands to someone
@@ -155,8 +168,8 @@ let judgeSale (engine: Engine) (world: World) (input: string) (ops: Op list) ct 
         match found with
         | None -> return Sales.toHeroes world ops, None, repeated
         | Some(sale, settled) ->
-            let! answers =
-                askClosed
+            let! odds, sold, calls =
+                put
                     engine
                     "salecheck"
                     QuestionPrompts.saleRule
@@ -164,16 +177,12 @@ let judgeSale (engine: Engine) (world: World) (input: string) (ops: Op list) ct 
                     Sales.isSale
                     (QuestionPrompts.saleQuestion sale input)
                     QuestionPrompts.saleOrders
+                    "saleasked"
+                    "saleturned"
+                    1
                     ct
 
-            let odds = answers |> List.map fst
-            let sold = Sales.isSale odds
-
-            // Counted in the page timings: asked, and turned.
-            return
-                Sales.toHeroes world (if sold then settled else ops),
-                Some odds,
-                (answers |> List.map snd) @ [ marker "saleasked" ] @ markers "saleturned" (if sold then 1 else 0)
+            return Sales.toHeroes world (if sold then settled else ops), Some odds, calls
     }
 
 /// The deal check (Core/DealTalk.fs, #328): on the page after a deal at the counter (`deals`: each with its trader, in the
@@ -185,14 +194,10 @@ let judgeDeal (engine: Engine) (world: World) deals (input: string) (ops: Op lis
         match DealTalk.asked world deals ops with
         | [] -> return ops, None, []
         | repeated ->
-            let named =
-                deals
-                |> List.map (fun (trader, deal) ->
-                    (world.Characters.TryFind trader |> Option.map _.Name |> Option.defaultValue (Id.character trader)),
-                    deal)
+            let named = deals |> List.map (fun (trader, deal) -> World.characterName world trader, deal)
 
-            let! answers =
-                askClosed
+            let! odds, ended, calls =
+                put
                     engine
                     "dealcheck"
                     QuestionPrompts.dealRule
@@ -200,17 +205,15 @@ let judgeDeal (engine: Engine) (world: World) deals (input: string) (ops: Op lis
                     DealTalk.isEnded
                     (QuestionPrompts.dealQuestion named input)
                     QuestionPrompts.dealOrders
+                    "dealasked"
+                    "dealdropped"
+                    repeated.Length
                     ct
-
-            let odds = answers |> List.map fst
-            let ended = DealTalk.isEnded odds
 
             return
                 (if ended then ops |> List.filter (fun op -> not (List.contains op repeated)) else ops),
                 Some odds,
-                (answers |> List.map snd)
-                @ [ marker "dealasked" ]
-                @ markers "dealdropped" (if ended then repeated.Length else 0)
+                calls
     }
 
 /// The party-move questions as asked (#182): the first question's words and odds in each order (QuestionPrompts.moveOrders;
@@ -299,6 +302,12 @@ let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (
             (stillAnswers |> List.map snd) @ (goneAnswers |> List.map snd) @ (whereAnswers |> List.map snd)
     }
 
+/// The answer with these words after its beat and its summary, for this page and the later ones.
+let private telling (words: string) (resolution: Resolution) =
+    { resolution with
+        Beat = $"{resolution.Beat} {words}"
+        Summary = $"{resolution.Summary} {words}" }
+
 /// The party-move check (Core/PartyMove.fs, #182): when the answer shows a move that does not land, ask whether the
 /// party has left and where it is; code makes the move. Returns the answer (changed only when the party moves), the
 /// check as asked (None when not asked) and the calls. Any failure changes nothing.
@@ -312,10 +321,8 @@ let private settleMove (engine: Engine) (world: World) press (input: string) (re
                 $"They do not get to {World.placeName world toward}: {PartyMove.why stuck}, and nobody leaves without them."
 
             return
-                { resolution with
-                    Ops = PartyMove.stay world resolution.Ops
-                    Beat = $"{resolution.Beat} {kept}"
-                    Summary = $"{resolution.Summary} {kept}" },
+                { telling kept resolution with
+                    Ops = PartyMove.stay world resolution.Ops },
                 None,
                 []
         | Some(PartyMove.Goes toward), _ ->
@@ -325,10 +332,8 @@ let private settleMove (engine: Engine) (world: World) press (input: string) (re
                 let arrived = $"The party comes to {World.placeName world toward}."
 
                 return
-                    { resolution with
-                        Ops = ops
-                        Beat = $"{resolution.Beat} {arrived}"
-                        Summary = $"{resolution.Summary} {arrived}" },
+                    { telling arrived resolution with
+                        Ops = ops },
                     None,
                     markers "pressmoved" 1
         | None, None -> return resolution, None, []
@@ -355,7 +360,7 @@ let private settleMove (engine: Engine) (world: World) press (input: string) (re
 /// The side questions on a Resolver answer, in order, once each promise kept has its payment filled in (`Payments.fill`,
 /// #270; a promise the answer pays only in part is counted as "promisepart") and a price written twice beside paid care is dropped (`Care.once`,
 /// #250; counted in the page timings as "caredropped"): the hostile check, the quest check, the finish and reward checks (#347, #350), the slip check, the payer's
-/// gear check (#280), the sale check (#274), then the party-move check (#182). The deal check (#328) goes first: what it drops
+/// gear check (#280), the sale check (#274), then the party-move check (#182) and the part check (#560). The deal check (#328) goes first: what it drops
 /// needs no other question. `deals`: those settled at a counter since the last page. Returns the settled answer, the ops the slip check dropped, the move question as asked,
 /// and the side questions' calls.
 let settle
@@ -400,14 +405,14 @@ let settle
         let! afterMove, moveCheck, moveCalls =
             settleMove engine world press input { resolution with Ops = afterSales } ct
 
+        // After the move check: a place that it sends them into is not asked about.
+        let! afterParts, _, partCalls =
+            settleOps engine (partCheck world resolution.Beat afterMove.Ops) afterMove.Ops ct
+
+        let afterMove = { afterMove with Ops = afterParts }
+
         // The beat and the summary were written of the whole sum for each (#350).
-        let settled =
-            if oneSum.IsNone then
-                afterMove
-            else
-                { afterMove with
-                    Beat = $"{afterMove.Beat} {HandIn.told}"
-                    Summary = $"{afterMove.Summary} {HandIn.told}" }
+        let settled = if oneSum.IsNone then afterMove else telling HandIn.told afterMove
 
         return
             settled,
@@ -423,4 +428,5 @@ let settle
             @ gearCalls
             @ saleCalls
             @ moveCalls
+            @ partCalls
     }

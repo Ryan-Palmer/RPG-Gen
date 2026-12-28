@@ -341,6 +341,22 @@ type private Unwritten =
     | Asks of question: string * invites: CharacterId option
     | Broke of error: string
 
+/// What the player's words come to about the gold that robbers ask for (#531).
+type private Payment =
+    | NotPaid
+    | Pays of Ransom.Payer
+    /// The words pay, and a hero strikes in them too: nothing is paid.
+    | Struck
+
+/// The player's words, read.
+type private Heard =
+    { Actions: PlannedAction list
+      Call: Llm.CallRecord
+      Extra: Llm.CallRecord list
+      Said: string // the words the page is told from
+      Trace: InterpreterTrace option
+      Payment: Payment }
+
 /// Stage 1, Interpret; a slash command (Core/Commands.fs, #89) is parsed by code instead, with no model call, and a
 /// command that does not fit the world fails the turn with its reason. The Resolver and Narrator read a
 /// command as its actions' intents; the page keeps what was typed. While a fight runs (#99), the player's
@@ -349,8 +365,8 @@ type private Unwritten =
 /// line can hold an order for each (`/attack wolf; bram: /dodge`). Once asked, the words are played: code's defaults act
 /// for those left out (`CombatOrders.withDefaults`), as they do for a hero whom other words leave out.
 /// The Interpreter's DCs then take the story's bias (#154, `Mechanics.biasDc`); a command's fixed Medium is kept.
-/// Returns the actions, the Interpreter's call, the extra calls, the words the page keeps and the Interpreter's raw
-/// answer with its checks' verdicts (#259; None for a command).
+/// While robbers ask for gold (#531), whether the words pay it is asked first: they need give nobody another act.
+/// The trace is the Interpreter's raw answer with its checks' verdicts (#259; None for a command).
 let private interpretStage
     (engine: Engine)
     (header: StoryHeader)
@@ -378,8 +394,53 @@ let private interpretStage
 
                 return
                     result
-                    |> Result.map (fun (actions, call, extra, said, trace) ->
-                        actions, call, List.map snd asked @ extra, said, trace)
+                    |> Result.map (fun (heard: Heard) ->
+                        { heard with
+                            Extra = List.map snd asked @ heard.Extra })
+        }
+
+    /// Words that pay (#531): the orders are code's, unless a hero strikes in the words too. `asked`: the question's calls.
+    let payingWords (fight: Combat) (asked: Llm.CallRecord list) =
+        task {
+            let! read, call, extra = interpretOrders engine before fight view input ct
+
+            return
+                read
+                |> Result.mapError Broke
+                |> Result.map (fun (orders, trace) ->
+                    let actions, payment =
+                        let payer = Ransom.payer before input orders
+
+                        match Ransom.paying before payer orders with
+                        | Some paying -> paying, Pays payer
+                        | None -> orders, Struck
+
+                    { Actions = biased actions
+                      Call = call |> Option.defaultValue commandCall
+                      Extra = asked @ extra
+                      Said = input
+                      Trace = trace
+                      Payment = payment })
+        }
+
+    let fightWords fight (asked: Llm.CallRecord list) =
+        task {
+            let! read = readFightWords engine before fight view input ct
+
+            return
+                read
+                |> Result.mapError Broke
+                |> Result.bind (fun words ->
+                    if answering || words.AskAbout.IsEmpty then
+                        Ok
+                            { Actions = biased words.Orders
+                              Call = words.Call |> Option.defaultValue commandCall
+                              Extra = asked @ words.Extra
+                              Said = input
+                              Trace = words.Trace
+                              Payment = NotPaid }
+                    else
+                        Error(Asks(CombatOrders.question before words.AskAbout + RansomPrompts.reminder before, None)))
         }
 
     // A command names only what the players can see (`players`: PlayersView.world), as the quill offers and checks.
@@ -394,29 +455,24 @@ let private interpretStage
                     interpreted
                     |> withExtras
                     |> Result.map (fun ((actions, trace), call, extra) ->
-                        biased actions, call, extra, input, Some trace)
+                        { Actions = biased actions
+                          Call = call
+                          Extra = extra
+                          Said = input
+                          Trace = Some trace
+                          Payment = NotPaid })
                     |> Result.mapError Broke
             }
     | None, Some fight ->
-        unlessForSheets
-        <| fun () ->
+        match Ransom.stands before with
+        | None -> unlessForSheets (fun () -> fightWords fight [])
+        | Some ransom ->
             task {
-                let! read = readFightWords engine before fight view input ct
+                emit (Stage "interpreting")
 
-                return
-                    read
-                    |> Result.mapError Broke
-                    |> Result.bind (fun words ->
-                        if answering || words.AskAbout.IsEmpty then
-                            Ok(
-                                biased words.Orders,
-                                words.Call |> Option.defaultValue commandCall,
-                                words.Extra,
-                                input,
-                                words.Trace
-                            )
-                        else
-                            Error(Asks(CombatOrders.question before words.AskAbout, None)))
+                match! Interpret.paysRansom engine before ransom input ct with
+                | true, asked -> return! payingWords fight (List.map snd asked)
+                | false, asked -> return! unlessForSheets (fun () -> fightWords fight (List.map snd asked))
             }
     | Some parsed, _ ->
         span.Tag("rpggen.command", parsed |> Result.either Json.serialize id)
@@ -430,7 +486,13 @@ let private interpretStage
                 | _ -> []
 
             if leftOut.IsEmpty then
-                Ok(actions, commandCall, [], Commands.said actions, None)
+                Ok
+                    { Actions = actions
+                      Call = commandCall
+                      Extra = []
+                      Said = Commands.said actions
+                      Trace = None
+                      Payment = if Commands.pays input then Pays Ransom.anybody else NotPaid }
             else
                 Error(Asks(CombatOrders.question before leftOut, None)))
         |> Threading.Tasks.Task.FromResult
@@ -520,6 +582,7 @@ let private withSpeaker (before: World) (pages: Page list) (mechanics: Mechanics
 
 /// A round page (#99): the fight runs, or a party attack that passes every guard starts one (round 1).
 let private playStage
+    (pays: Ransom.Payer option)
     (header: StoryHeader)
     (number: int)
     (before: World)
@@ -534,7 +597,7 @@ let private playStage
         | Some _, Some last when last.Round.IsSome -> last.Actions
         | _ -> []
 
-    Combat.playRoundAnswered wants answers header.Difficulty header.Seed number before arriving lastRound actions
+    Combat.playRoundAnswered pays wants answers header.Difficulty header.Seed number before arriving lastRound actions
 
 /// What a round's play did, as a page's mechanics. Public for the Resolver's labelled set.
 let roundMechanics (play: RoundPlay) : Mechanics.Outcome =
@@ -612,7 +675,8 @@ let private triesStage
 
 /// The events that close the page, and the rolls they made. The round closes after the Resolver's ops: the fight's
 /// end (with code's fight XP) or the next round. Off a round page, an accepted StartFight begins a fight with
-/// initiative rolled now, and so does a danger that strikes; round 1 is the next page.
+/// initiative rolled now, and so does a danger that strikes; round 1 is the next page. The foes of a danger that ends
+/// here give way (#570): code's sentence for it comes last.
 let private closeStage
     (header: StoryHeader)
     (number: int)
@@ -621,6 +685,7 @@ let private closeStage
     (resolved: World)
     (resolverStep: Resolved)
     (mechanics: Mechanics.Outcome)
+    (played: PlannedAction list)
     (play: RoundPlay option)
     =
     let resolution, rejected = resolverStep.Resolution, resolverStep.Rejected
@@ -634,7 +699,7 @@ let private closeStage
 
             // A danger the party was warned of and did not answer attacks now (#286), as the Resolver was told.
             let struck =
-                if Dangers.strikes pages mechanics.World mechanics.Rolls then
+                if Dangers.strikes pages mechanics.World played mechanics.Rolls then
                     Dangers.attack resolved (mechanics.Events @ resolverStep.Events)
                 else
                     []
@@ -654,10 +719,25 @@ let private closeStage
 
             closing @ saves, ambushRolls @ saveRolls
 
+    let givesWay =
+        if play.IsSome then None else Dangers.givesWay pages mechanics.World played mechanics.Rolls
+
+    let yielding =
+        givesWay
+        |> Option.map (Dangers.yielding pages (Evolve.fold resolved closing) played)
+        |> Option.defaultValue []
+
+    let gaveWay =
+        givesWay
+        |> Option.map (fun reason -> DangerPrompts.told resolved pages.Length reason yielding)
+        |> Option.filter ((<>) "")
+
+    let closing = closing @ Dangers.yielded yielding
+
     // Sticky DCs (#135): whatever the page changed forgets the DCs set on it (the guard is alerted, the door is
     // barred). Nothing on a page that changes nothing with a DC.
     let events = mechanics.Events @ resolverStep.Events @ closing
-    closing @ Obstacles.forgotten (Evolve.fold resolved closing) events, ambushRolls
+    closing @ Obstacles.forgotten (Evolve.fold resolved closing) events, ambushRolls, gaveWay
 
 /// The Resolver's words that a page is told from: what they name, the players may know.
 let private writing (resolution: Resolution) =
@@ -769,10 +849,20 @@ let private writeTurn
             Aftermath.after (PlayersView.showsExit view.Seen before.PartyLocation) header.Seed number before
 
         // 1. Interpret
-        let! actions, interpretCall, extraCalls, said, interpreted =
+        let! heard =
             match fallen with
-            | Some _ -> TaskResult.ok ([], marker "aftermath", [], input, None)
+            | Some _ ->
+                TaskResult.ok
+                    { Actions = []
+                      Call = marker "aftermath"
+                      Extra = []
+                      Said = input
+                      Trace = None
+                      Payment = NotPaid }
             | None -> interpretStage engine header ready players view sent span emit ct
+
+        let actions, interpretCall, extraCalls = heard.Actions, heard.Call, heard.Extra
+        let said, interpreted = heard.Said, heard.Trace
 
         let actions =
             match sent.Toward with
@@ -807,7 +897,14 @@ let private writeTurn
                 aimsStage engine arriving before pages ct
 
         let extraCalls = extraCalls @ aimCalls
-        let play = playStage header number before pages answers wants arriving actions
+
+        let pays =
+            match heard.Payment with
+            | Pays payer -> Some payer
+            | NotPaid
+            | Struck -> None
+
+        let play = playStage pays header number before pages answers wants arriving actions
 
         // The person asked answers (#263), before the dice: on the model's reading of the player's words, never a
         // command's or a round's. Someone asked to join the party (#224) is asked by the words or by the command.
@@ -968,7 +1065,7 @@ let private writeTurn
             if play.IsSome then
                 None
             else
-                sent.Toward |> Option.bind (PartyMove.press pages mechanics.World mechanics.Rolls)
+                sent.Toward |> Option.bind (PartyMove.press pages mechanics.World played mechanics.Rolls)
 
         // 3. Resolve, with one repair pass
         let! resolverStep =
@@ -1014,11 +1111,11 @@ let private writeTurn
         let first, firstRejected = resolverStep.First.Resolution.Ops, resolverStep.First.Rejected
 
         // Nothing strikes and nobody rolls to live on an aftermath: it is all in its events.
-        let closing, ambushRolls =
+        let closing, ambushRolls, gaveWay =
             if fallen.IsSome then
-                [], []
+                [], [], None
             else
-                closeStage header number pages before resolved resolverStep mechanics play
+                closeStage header number pages before resolved resolverStep mechanics played play
 
         // The first page to walk a way as a journey gives it its length (#348).
         let closing =
@@ -1051,11 +1148,26 @@ let private writeTurn
 
         let after = Evolve.fold resolved closing
 
+        // Robbers who gave up or fell to the Resolver's own words on the page where they asked: they ask for nothing (#531).
+        let isTakenBack = mechanics.Events |> List.exists _.IsRansomAsked && (Ransom.stands after).IsNone
+
+        let mechanics, after =
+            if isTakenBack then
+                { mechanics with
+                    Events = mechanics.Events |> List.filter (_.IsRansomAsked >> not) },
+                { after with Ransom = None }
+            else
+                mechanics, after
+
         // A party member's death may come after the Resolver wrote (the page's death save, a fall's damage), so code adds
         // it to the beat and the summary (#290): the Narrator, the plate's caption and every later page read them.
         let died = Deaths.between before after
 
         let allEvents = mechanics.Events @ resolverStep.Events @ closing
+
+        // The gold that robbers ask for (#531): what became of it on this page.
+        let ransom =
+            if play.IsSome then RansomPrompts.course before after heard.Payment.IsStruck allEvents else None
 
         // The words of the person spoken to (#379), checked against what the page tells without them.
         let reply =
@@ -1075,7 +1187,14 @@ let private writeTurn
 
             Replies.check after (PlayersView.seenOn pages allEvents told after) won told answered.Reply
             |> Option.map (
-                Result.bind (fun line -> if resolverStep.SumChanged then Error Replies.SumChanged else Ok line)
+                Result.bind (fun line ->
+                    match ransom with
+                    | _ when resolverStep.SumChanged || isTakenBack -> Error Replies.SumChanged
+                    | Some(RansomPrompts.Asked { Sum = gold })
+                    | Some(RansomPrompts.Open({ Sum = gold }, _))
+                    | Some(RansomPrompts.Paid { Gold = gold }) when Ransom.asksOther gold line.Says ->
+                        Error Replies.SumChanged
+                    | _ -> Ok line)
             )
 
         let line = reply |> Option.bind Result.toOption
@@ -1153,6 +1272,14 @@ let private writeTurn
                     foe.Life = Alive && foe.Attitude = Hostile && foe.Location = before.PartyLocation))
             |> AimPrompts.told before
 
+        /// Code's sentence for the gold that robbers ask for or have: in the beat when it is news, and in the summary always.
+        let ransomTold = ransom |> Option.map (RansomPrompts.told after)
+
+        // The Resolver may have copied it from its note.
+        let gaveWay = gaveWay |> Option.filter (answered.Beat.Contains >> not)
+
+        let ransomNews = if ransom |> Option.exists _.IsOpen then None else ransomTold
+
         match reply with
         | Some(Error why) -> Nets.replyDropped (string why) answered.Reply
         | _ -> ()
@@ -1163,13 +1290,15 @@ let private writeTurn
                     (if wanting = "" then answered.Beat else $"{wanting} {answered.Beat}")
                     |> Replies.toldAfter line
                     |> withJob
-                    |> fun beat -> String.concat " " (beat :: lost)
+                    |> fun beat -> String.concat " " (beat :: lost @ Option.toList ransomNews @ Option.toList gaveWay)
                     |> Deaths.toldAfter died
                 Summary =
                     String.concat
                         " "
                         [ yield answered.Summary
                           yield! atJob
+                          yield! Option.toList ransomTold
+                          yield! Option.toList gaveWay
                           match offer with
                           | Some offer -> yield $"{offer.Asker.Name} told the party of a job: {offer.Goal}"
                           | None -> () ]
@@ -1266,6 +1395,18 @@ let private writeTurn
 
         let narration = narration + below
 
+        // The robbers' sum, when the page does not name it, and that an unpaid demand is still open (#531).
+        let belowRansom =
+            ransom
+            |> Option.bind (fun course -> RansomPrompts.below after course narration)
+            |> Option.map ((+) "\n\n")
+            |> Option.defaultValue ""
+
+        if belowRansom <> "" then
+            emit (NarrationDelta belowRansom)
+
+        let narration = narration + belowRansom
+
         // The picture cast (#183): who the picture's shot shows, kept on the page.
         // Asked of the people the players can see once this page is read (PlayersView.worldWith, #238): its narration,
         // summary and shot.
@@ -1297,6 +1438,16 @@ let private writeTurn
             // A job told, and what code had to add of it (#334).
             |> Map.add "jobtold" (if offer.IsSome then 1.0 else 0.0)
             |> Map.add "jobadded" (if (untold narrated).IsSome then 1.0 else 0.0)
+            |> fun timings ->
+                if ransom.IsNone then
+                    timings
+                else
+                    // The gold robbers ask for (#531): orders for it that code dropped, and its sentence under the page.
+                    timings
+                    |> Map.add
+                        Nets.ransomDropped
+                        (float (Nets.droppedAs Nets.ransomDropped resolverStep.Dropped).Length)
+                    |> Map.add "ransomadded" (if belowRansom <> "" then 1.0 else 0.0)
 
         let page =
             { Number = number

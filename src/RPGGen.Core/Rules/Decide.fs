@@ -542,6 +542,12 @@ let private decideCreateItem (world: World) (spec: NewItem) : Checked<Event list
                     Tags = Set.empty } ]
     }
 
+/// Does the arc or a side story have a place of this name that no page has made yet?
+let private isPlannedPlace (world: World) (name: string) =
+    [ yield! world.Arc |> Option.map _.Cast |> Option.defaultValue []
+      yield! world.Sides |> List.collect _.Cast ]
+    |> List.exists (fun entry -> entry.Kind = CastPlace && entry.Bound.IsNone && Slug.samePlace entry.Name name)
+
 /// The place a CreateLocation names that is already there (#368): the same name but for case and "the". Two inns may
 /// each have a Common Room, so the name is enough only for the place it is to be joined to (the party's when it names
 /// none) or one right beside that; farther off the description must be word for word the same too.
@@ -564,12 +570,6 @@ let private placeNamed (world: World) (spec: NewLocation) (connect: LocationId o
         |> Seq.filter (fun location -> Slug.samePlace spec.Name location.Name)
         |> Seq.toList
 
-    let isPlanned () =
-        [ yield! world.Arc |> Option.map _.Cast |> Option.defaultValue []
-          yield! world.Sides |> List.collect _.Cast ]
-        |> List.exists (fun entry ->
-            entry.Kind = CastPlace && entry.Bound.IsNone && Slug.samePlace entry.Name spec.Name)
-
     let whole () =
         world.Locations.Values
         |> Seq.tryFind (fun location ->
@@ -579,7 +579,17 @@ let private placeNamed (world: World) (spec: NewLocation) (connect: LocationId o
 
     [ (fun (location: Location) -> location.Id = joint); beside; toldTheSame ]
     |> List.tryPick (fun isIt -> named |> List.tryFind isIt)
-    |> Option.orElseWith (fun () -> if isPlanned () then None else whole ())
+    |> Option.orElseWith (fun () -> if isPlannedPlace world spec.Name then None else whole ())
+
+/// The place that a CreateLocation is joined to, when it would really be a new one: not one that is there already
+/// (`placeNamed`), and not one that the plan has by that name (#560).
+let newPlaceAt (world: World) (spec: NewLocation) =
+    let joint = spec.ConnectTo |> Option.traverseResult (place world) |> Result.toOption
+
+    match joint |> Option.map (Option.defaultValue world.PartyLocation) with
+    | Some at when (placeNamed world spec (Some at)).IsNone && not (isPlannedPlace world spec.Name) ->
+        world.Locations.TryFind at
+    | _ -> None
 
 let private decideCreateLocation (world: World) (spec: NewLocation) : Checked<Event list> =
     validation {

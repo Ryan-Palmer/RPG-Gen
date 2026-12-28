@@ -1,0 +1,6 @@
+{
+  "from": { "Run": "20261228-032358-mend-bell-1", "Scenario": "bell-36", "Seed": 1, "Page": 8 },
+  "opening": "bell",
+  "persona": "follower",
+  "turns": 5
+}

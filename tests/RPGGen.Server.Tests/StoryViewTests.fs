@@ -27,7 +27,48 @@ let private withPage (events: Event list) : Store.Story =
 let tests =
     testList
         "story view"
-        [ test "round-page rolls (#95): initiative and death saves have dice; a lost or spent turn is not a refusal" {
+        [ test "the gold that robbers ask for is on the view while the demand stands (#531)" {
+              let world = Evolve.ofPages fixture.Pages
+              let hero = world.Characters[world.Party.Head]
+
+              let robber =
+                  { hero with
+                      Id = CharacterId "rask"
+                      Name = "Rask"
+                      Kind = NonPlayer
+                      Attitude = Hostile
+                      StatBlock = Some "bandit" }
+
+              let one id side : Combatant =
+                  { Id = id
+                    Side = side
+                    Initiative = 5
+                    Zone = None }
+
+              let demanded =
+                  [ GoldChanged(hero.Id, 20)
+                    CharacterCreated robber
+                    FightBegan
+                        { Round = 1
+                          Order = [ one hero.Id PartySide; one robber.Id FoeSide ]
+                          Timers = []
+                          StartedOnPage = 1
+                          Fled = None
+                          Edges = None }
+                    FoeAimed(robber.Id, FoeAim.Rob)
+                    RansomAsked(robber.Id, 13) ]
+
+              Expect.equal
+                  (StoryView.ofStory (withPage demanded)).Demand
+                  (Some { By = "Rask"; Sum = "13 gold" })
+                  "shown"
+
+              let over = demanded @ [ FightEnded FightEnd.Won ]
+              Expect.isNone (StoryView.ofStory (withPage over)).Demand "gone with the fight"
+              Expect.isNone view.Demand "none before"
+          }
+
+          test "round-page rolls (#95): initiative and death saves have dice; a lost or spent turn is not a refusal" {
               let world = Evolve.ofPages fixture.Pages
               let mira, bram = CharacterId "mira", CharacterId "bram"
 

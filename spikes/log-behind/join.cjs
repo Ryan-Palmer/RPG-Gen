@@ -1,0 +1,11 @@
+// node spikes/log-behind/join.cjs <measures.tsv>
+const fs=require("fs"),L=f=>fs.readFileSync(f,"utf8").trim().split(/\r?\n/).map(l=>l.split("\t")),D="spikes/log-behind/",m=f=>new Map(L(D+f).map(p=>[p[0],p]))
+const all=L(process.argv[2]),by=new Map(all.map(r=>[r[0],r])),a=m("reader-a.tsv"),b=m("reader-b.tsv"),tab=(t,f,rows)=>{const c={};rows.forEach(r=>{const k=f(r);c[k]=(c[k]||0)+1});console.log(t,c)}
+const rows=L(D+"key.tsv").map(k=>{const p=a.get(k[0]),q=b.get(k[0]),x=by.get(k[6]);return{id:k[0],kind:k[1],where:p[1]==q[1]?p[1]:"split",how:p[2]==q[2]?p[2]:[p[2],q[2]].sort().join("/"),next:p[3]==q[3]?p[3]:"split",why:p[4]+" | "+q[4],x,origin:x[6],wrote:x[7],near:x[9],harm:{refused:x[10],brought:x[11],double:x[12],waits:x[13]},named:+x[14],run:k[2]+" "+k[3]+" p"+k[4]+" "+k[5]}})
+console.log("agree where",rows.filter(r=>r.where!="split").length,"how",rows.filter(r=>!r.how.includes("/")).length,"of",rows.length)
+for(const k of["MOVE","AWAY","STAY","SENT"]){const s=rows.filter(r=>r.kind==k);console.log("\n##",k,s.length,"of",all.filter(r=>r[1]==k).length);tab("where",r=>r.where,s);tab("where, how",r=>r.where+" "+r.how,s);if(k=="MOVE")tab("name near, where",r=>r.near+" "+r.where,s);tab("origin, where",r=>r.origin+": "+r.where,s)}
+const wrong=rows.filter(r=>(["MOVE","AWAY"].includes(r.kind)&&r.where=="WITH")||(["STAY"].includes(r.kind)&&r.where=="APART"));const any=r=>Object.values(r.harm).includes("True")
+const h=(t,s)=>console.log(t,s.length,Object.fromEntries(["refused","brought","double","waits"].map(k=>[k,s.filter(r=>r.harm[k]=="True").length])),"any",s.filter(any).length)
+console.log();h("wrong MOVE",wrong.filter(r=>r.kind=="MOVE"));h("wrong AWAY",wrong.filter(r=>r.kind=="AWAY"));h("wrong STAY",wrong.filter(r=>r.kind=="STAY"));h("STAY right",rows.filter(r=>r.kind=="STAY"&&r.where=="WITH"));h("AWAY right",rows.filter(r=>r.kind=="AWAY"&&r.where!="WITH"));h("MOVE right",rows.filter(r=>r.kind=="MOVE"&&r.where!="WITH"))
+console.log("\nwritten for them in the whole MOVE list",all.filter(r=>r[1]=="MOVE"&&r[7]!="-").map(r=>r.slice(2,8).join(" ")))
+if(process.argv[3])wrong.forEach(r=>console.log(r.id,r.kind,r.how,r.next,"|",r.origin,"|",r.wrote,"| named",r.named,"|",r.run,"|",JSON.stringify(Object.keys(r.harm).filter(k=>r.harm[k]=="True")),"|",r.why))

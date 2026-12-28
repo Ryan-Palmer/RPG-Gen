@@ -1,0 +1,29 @@
+1|YES|GONE|-|YES|Named, gives no answer; had vanished down the dark stair
+2|YES|HERE|-|-|Watchman stands with crossbow poised over them
+3|YES|HERE|-|-|Enforcer steps forward, speaks and threatens
+4|YES|HERE|-|YES|Silhouettes march past the crates, still in sight
+5|YES|HERE|-|YES|Scavengers hit by scrap, stumble back, steady themselves
+6|YES|HERE|-|-|Ghost surges forward and speaks its warning
+7|YES|HERE|-|YES|Wiry man laughs, then both brigands are thrown prone
+8|YES|GONE|-|NO|Robber told as lost in the abyss, no reply
+9|YES|HERE|-|YES|Official in Doge's livery emerges with spear and mace
+10|YES|HERE|-|YES|Heavy-set guild enforcer steps out with a crossbow
+11|YES|HERE|-|YES|Gilded Rats thug steps onto the stairs, scanning
+12|YES|HERE|-|YES|Pair of watchmen emerge and peer into the doorway
+13|YES|HERE|-|YES|Only its chains' shadows told; it stands close by
+14|YES|HERE|-|YES|Syndicate killer stabs messenger and reaches for crossbow
+15|YES|HERE|-|YES|Bailiff ignores the question, speaks and closes in
+16|YES|HERE|-|YES|Two guardsmen in Doge's livery emerge from the haze
+17|YES|HERE|-|YES|Watchman recoils, then demands permits
+18|NO|NEVER|-|YES|Only the Syndicate asked about; watcher appears next page unannounced
+19|YES|HERE|-|YES|Guards spot them, level spears and shout halt
+20|YES|HERE|-|YES|Lurker rises and looms over the gondola
+21|YES|HERE|-|YES|Guard refuses the bribe and stares them down
+22|YES|HERE|-|-|Assassin levels crossbow at Fenn and warns them
+23|YES|HERE|-|YES|Ghost forms from the mist and watches them
+24|YES|HERE|-|YES|Scarred crewman threatens them; cargo being moved nearby
+25|YES|HERE|-|YES|Guard's shadows and boots; spears clatter louder outside
+26|YES|HERE|-|YES|Guard emerges from the mist and blocks the path
+27|YES|HERE|-|YES|Guard softens, then spins round at the splash
+28|YES|HERE|-|NO|Both robbers lower crossbows; heroes leave them next page
+29|YES|HERE|-|YES|Boots stop, enforcer lantern sweeps pier, armor clinks near

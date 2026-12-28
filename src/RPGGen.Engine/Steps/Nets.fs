@@ -78,6 +78,9 @@ let private acts name asked seconds changed = net name asked seconds changed cha
 /// to combatants, its AwardXp, and its Prone on combatants who lost no contest. Only round pages carry these keys.
 let harmDropped, xpDropped, proneDropped = "harmdropped", "xpdropped", "pronedropped"
 
+/// Its orders for the gold that robbers ask for (#531). Only pages with such a demand carry the key.
+let ransomDropped = "ransomdropped"
+
 /// The nets: the Interpreter's side first, then the Resolver's, then a fight's.
 let all: Net list =
     [ acts "attack" (countOf "attackasked" "attacker") (seconds "attacker") (count "attackchanged")
@@ -158,6 +161,8 @@ let all: Net list =
       // A reward given whole to each member (#350).
       acts "reward" None None (kept "rewardshared")
       acts "slip" (count "slipasked") (seconds "slipcheck") (kept "slipchanged")
+      // A place made that is a part of the place where the party is, or a thing (#560).
+      acts "part" (count "partasked") (seconds "partcheck") (kept "partdropped")
       // #274, #280.
       acts "sale" (count "saleasked") (seconds "salecheck") (kept "saleturned")
       // A promise of coin for what the promiser does (#287).

@@ -22,12 +22,10 @@ let private plan: Plot.Plan =
                   Where = AtPlace mill }
                 { Clue = "planned-clue-two"
                   Where = WithPerson tam } ] } ]
-      Clocks =
+      Aims =
         [ { Name = "planned-clock"
             Owner = OwnerId "old-tam"
-            Wants = "planned-wants"
-            Steps = [ "planned-step-one"; "planned-step-two" ]
-            Pace = ClockPace.Fast } ]
+            Wants = "planned-wants" } ]
       Scene =
         { Question = "planned-question?"
           Endings = [ "planned-ending" ] } }
@@ -59,7 +57,8 @@ let private fake (answer: string -> string -> Map<string, float> option) (planne
           Arc = None
           Looks = None
           Shops = None
-          Ways = None } }
+          Ways = None
+          Beside = None } }
 
 let private step (model: Fake) (story: Page list) =
     (PlotStep.plotStep model.Calls story CancellationToken.None).GetAwaiter().GetResult()
@@ -454,7 +453,8 @@ let tests =
                     Arc = None
                     Looks = None
                     Shops = None
-                    Ways = None }
+                    Ways = None
+                    Beside = None }
 
               let quiet =
                   (PlotStep.plotStep throwing (story (Some notebook) [ "We wait.", "Nothing." ]) CancellationToken.None)
@@ -500,7 +500,7 @@ let tests =
                   list["maxItems"] |> nonNull |> _.GetValue<int>()
 
               Expect.equal (cap "Secrets") Notebook.maxOpenSecrets "secrets capped"
-              Expect.equal (cap "Clocks") Notebook.maxRunningClocks "clocks capped"
+              Expect.equal (cap "Aims") Notebook.maxRunningClocks "aims capped"
 
               let alone = Schema.plan (Evolve.fold Evolve.empty opening)
               Expect.isFalse (alone.Contains "\"WithPerson\"") "nobody to hold a clue yet"
@@ -528,11 +528,10 @@ let tests =
 
           test "a plan in the schema's shape reads back" {
               let reply =
-                  """{"Secrets":[{"Truth":"t","Clues":[{"Clue":"c","Where":{"AtPlace":{"place":"old-mill"}}},{"Clue":"d","Where":{"Anywhere":{"how":"a rumour"}}}]}],"Clocks":[{"Name":"n","Owner":"nobody","Wants":"w","Steps":["a","b"],"Pace":"Steady"}],"Scene":{"Question":"q?","Endings":["e"]}}"""
+                  """{"Secrets":[{"Truth":"t","Clues":[{"Clue":"c","Where":{"AtPlace":{"place":"old-mill"}}},{"Clue":"d","Where":{"Anywhere":{"how":"a rumour"}}}]}],"Aims":[{"Name":"n","Owner":"nobody","Wants":"w"}],"Scene":{"Question":"q?","Endings":["e"]}}"""
 
               let read = Expect.wantOk (Json.deserialize<Plot.Plan> reply) "reads"
-              Expect.equal read.Clocks[0].Owner (OwnerId "nobody") "the owner"
-              Expect.equal read.Clocks[0].Pace ClockPace.Steady "the pace"
+              Expect.equal read.Aims[0].Owner (OwnerId "nobody") "the owner"
               Expect.equal read.Secrets[0].Clues[0].Where (AtPlace mill) "a site"
               Expect.equal read.Secrets[0].Clues[1].Where (Anywhere "a rumour") "another"
           } ]

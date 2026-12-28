@@ -19,6 +19,9 @@ module Combat =
     /// At most this many combatants in a fight (§6): every role list stays well under the schema's 16-item cap.
     let private maxCombatants = 8
 
+    /// How many foes there is room for beside the party.
+    let private room (world: World) = max 0 (maxCombatants - (partyEntrants world).Length)
+
     /// Whether an attack is made from a distance (#360): a weapon that shoots or is thrown (#540), a spell with a range in feet or more
     /// (not Self or Touch: Burning Hands starts at the caster's hands), or Divine Spark (30 feet).
     let private fromRange (world: World) (action: PlannedAction) =
@@ -148,8 +151,6 @@ module Combat =
     /// every other present, living, Hostile NonPlayer, Near; cut to `maxCombatants` with the party. Nobody attacked:
     /// no foes (attitude alone never starts a fight).
     let startingFoes (world: World) (attacked: (CharacterId * Zone) list) =
-        let room = max 0 (maxCombatants - (partyEntrants world).Length)
-
         let others =
             World.present world
             |> List.filter (fun character ->
@@ -160,7 +161,7 @@ module Combat =
             |> List.sortBy (fun character -> Id.character character.Id)
             |> List.map (fun character -> character.Id, Near)
 
-        if attacked.IsEmpty then [] else attacked @ others |> List.truncate room
+        if attacked.IsEmpty then [] else attacked @ others |> List.truncate (room world)
 
     /// Who dodged last round (its orders), still protected until their own turn this round.
     let lastDodgers (lastRound: PlannedAction list) =
@@ -181,12 +182,10 @@ module Combat =
     /// combatant (harm in a fight comes from the dice; a Fall stays, for a shove off a ledge) and AwardXp (code awards
     /// the fight's XP when it is won). Returns the kept ops, the harm dropped and the XP dropped.
     let dropResolverOps (fight: Combat) (ops: Op list) =
-        let inFight id = fight.Order |> List.exists (fun combatant -> combatant.Id = id)
-
         let harm, rest =
             ops
             |> List.partition (function
-                | Damage(who, _, _, _) -> inFight who
+                | Damage(who, _, _, _) -> inOrder fight who
                 | _ -> false)
 
         let xp, kept = rest |> List.partition _.IsAwardXp
@@ -212,13 +211,11 @@ module Combat =
                 | _ -> None)
             |> Set.ofList
 
-        let inFight id = fight.Order |> List.exists (fun combatant -> combatant.Id = id)
-
         let prone, kept =
             ops
             |> List.partition (function
                 | AddCondition(who, _, _) when edged.Contains who -> true
-                | AddCondition(who, Prone, _) -> inFight who && not (losers.Contains who)
+                | AddCondition(who, Prone, _) -> inOrder fight who && not (losers.Contains who)
                 | _ -> false)
 
         kept, prone
@@ -230,12 +227,11 @@ module Combat =
     /// party that flees or yields ends the fight in the round itself (`round`: Fled, Surrendered).
     let ending (world: World) (fight: Combat) =
         let fighting =
-            fight.Order
-            |> List.filter (fun combatant -> combatant.Side = FoeSide)
+            allOn fight FoeSide
             |> List.choose (fun combatant -> world.Characters.TryFind combatant.Id)
             |> List.filter (fun foe -> foe.Life = Alive && foe.Attitude = Hostile)
 
-        if fight.Order |> List.forall (fun combatant -> combatant.Side = PartySide) then
+        if (allOn fight FoeSide).IsEmpty then
             // Every foe left the fight alive (#100: they fled): Routed (XP for those that fled, #136).
             Some FightEnd.Routed
         elif fighting |> List.exists (fun foe -> foe.Location = world.PartyLocation) then
@@ -259,7 +255,7 @@ module Combat =
                           DeathSaveRolled(character.Id, DeathSaves.stable)
                   yield! Clock.endFight world FightEnd.PartyFell
                   yield! Xp.endOfFight world fight ]
-            | Some other -> Clock.endFight world other @ Xp.endOfFight world fight
+            | Some other -> Ransom.returned world @ Clock.endFight world other @ Xp.endOfFight world fight
             | None -> endRound world
 
     // ---------- a won fight ends (#401, docs/design/clever-acts.md section 3) ----------
@@ -291,7 +287,8 @@ module Combat =
 
     let private heroesUp (world: World) =
         world.Party
-        |> List.filter (fun id -> world.Characters.TryFind id |> Option.exists (fun hero -> hero.Life = Alive))
+        |> List.choose world.Characters.TryFind
+        |> List.filter (fun hero -> hero.Life = Alive)
         |> List.length
 
     /// Every hero who can act strikes the nearest foe with the weapon in hand.
@@ -337,10 +334,7 @@ module Combat =
     let decided difficulty (storySeed: uint64) page (world: World) (lastRound: PlannedAction list) =
         match world.Combat with
         | Some fight when (ending world fight).IsNone ->
-            let foes =
-                fight.Order
-                |> List.filter (fun combatant -> combatant.Side = FoeSide)
-                |> List.choose (fun combatant -> world.Characters.TryFind combatant.Id)
+            let foes = allOn fight FoeSide |> List.choose (fun combatant -> world.Characters.TryFind combatant.Id)
 
             let left = standingOn world fight FoeSide |> List.sumBy (fun one -> world.Characters[one.Id].Hp.Current)
 
@@ -352,11 +346,8 @@ module Combat =
 
             // Stops at the first failure too many.
             2 * left <= (foes |> List.sumBy _.Hp.Max)
-            && Seq.init tries (fun index -> index + 1)
-               |> Seq.filter failed
-               |> Seq.truncate (tries - triesWon + 1)
-               |> Seq.length
-               |> (fun failures -> failures <= tries - triesWon)
+            && seq { 1..tries } |> Seq.filter failed |> Seq.truncate (tries - triesWon + 1) |> Seq.length
+               <= tries - triesWon
         | _ -> false
 
     /// The events that finish a won fight on this page (`FoeAi.overcome`); none while it is still a fight.
@@ -367,9 +358,13 @@ module Combat =
 
     /// Play a round page: on round 1 (`world` has no fight and `foes` is not empty) the fight starts first, with
     /// initiative; then every combatant without an order gets code's default (`withDefaults`; `lastRound` is the
-    /// previous round page's Actions) and the round runs. `wants`: the aims chosen for the foes on this page (#399), if any.
+    /// previous round page's Actions) and the round runs. A check that only leads into a blow gives way to it
+    /// (`OneAct.keepBlows`, #562). `wants`: the aims chosen for the foes on this page (#399), if any.
+    /// `pays`: the party pays the robbers in this round (`Ransom.paying` wrote the orders), and who by the player's words. The robbers ask for their gold
+    /// as the round ends in which the aims were chosen, if the fight goes on.
     /// None if there is no fight to play.
     let playRoundAnswered
+        (pays: Ransom.Payer option)
         (wants: (CharacterId * FoeAim) list)
         (answers: RulingAnswers)
         (difficulty: StoryDifficulty option)
@@ -402,7 +397,9 @@ module Combat =
         started
         |> Option.bind (fun (startEvents, initiative) ->
             // What the foes want (#399) is known before anybody acts.
-            let startEvents = startEvents @ List.map FoeAimed wants
+            let startEvents =
+                startEvents @ List.map FoeAimed wants @ (pays |> Option.map (_.Named >> RansomMet) |> Option.toList)
+
             let begun = Evolve.fold world startEvents
 
             begun.Combat
@@ -411,10 +408,18 @@ module Combat =
                 let streamOf = streams storySeed page fight
 
                 let all, defaulted, played, coming =
-                    playBegun answers difficulty streamOf begun fight lastRound orders
+                    playBegun answers difficulty streamOf begun fight lastRound (OneAct.keepBlows begun orders)
 
                 let finish = finishing difficulty storySeed page streamOf (Evolve.fold played.World coming) all
                 let last = if finish.IsEmpty then coming else finish
+
+                let last =
+                    let ended = Evolve.fold played.World last
+
+                    match ended.Combat with
+                    | Some current when not wants.IsEmpty && (ending ended current).IsNone ->
+                        last @ Ransom.asked ended
+                    | _ -> last
 
                 let outcome =
                     { played with
@@ -444,7 +449,7 @@ module Combat =
 
     /// `playRoundAnswered` with no aims and no answers: the rulings' words decide (#181).
     let playRoundWith difficulty storySeed page world foes lastRound orders =
-        playRoundAnswered [] RulingAnswers.none difficulty storySeed page world foes lastRound orders
+        playRoundAnswered None [] RulingAnswers.none difficulty storySeed page world foes lastRound orders
 
     // ---------- endings the Resolver may ask for (#101, §3.1, §3.2) ----------
 
@@ -474,7 +479,7 @@ module Combat =
                     | Contested(actor, _, _, _, true) -> party actor && social actor
                     | _ -> false)
 
-            let foes = fight.Order |> List.filter (fun combatant -> combatant.Side = FoeSide) |> List.map _.Id
+            let foes = allOn fight FoeSide |> List.map _.Id
 
             if persuaded then
                 // One that held when told to give up is not talked down by the Resolver either (#398).
@@ -497,8 +502,6 @@ module Combat =
                 | StartFight(foes, surprised, _) -> Some(foes, surprised)
                 | _ -> None)
 
-        let room = max 0 (maxCombatants - (partyEntrants world).Length)
-
         let foes =
             starts
             |> List.collect fst
@@ -510,7 +513,7 @@ module Combat =
                     && foe.Location = world.PartyLocation
                     && foe.Life = Alive
                     && foe.Attitude = Hostile))
-            |> List.truncate room
+            |> List.truncate (room world)
 
         if world.Combat.IsSome || foes.IsEmpty then
             [], []

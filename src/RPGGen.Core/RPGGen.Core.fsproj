@@ -98,11 +98,13 @@
     <Compile Include="Rules/JobClosed.fs" />
     <Compile Include="Rules/TakenBack.fs" />
     <Compile Include="Rules/Decide.fs" />
+    <Compile Include="Rules/PartOf.fs" />
     <Compile Include="Rules/OneThing.fs" />
     <Compile Include="Rules/Arrival.fs" />
     <Compile Include="Creatures.fs" />
     <Compile Include="Rules/Handed.fs" />
     <Compile Include="Rules/Trade.fs" />
+    <Compile Include="Rules/Beside.fs" />
     <Compile Include="Aftermath.fs" />
     <Compile Include="Road.fs" />
     <Compile Include="Chart.fs" />
@@ -134,6 +136,7 @@
     <Compile Include="PartyMove.fs" />
     <Compile Include="CompanionCheck.fs" />
     <Compile Include="Pay.fs" />
+    <Compile Include="Ransom.fs" />
     <Compile Include="Commands.fs" />
     <Compile Include="SheetTalk.fs" />
     <Compile Include="Ask.fs" />
@@ -147,6 +150,7 @@
     <Compile Include="Combat/Types.fs" />
     <Compile Include="Combat/Initiative.fs" />
     <Compile Include="Combat/CombatOrders.fs" />
+    <Compile Include="Combat/OneAct.fs" />
     <Compile Include="Combat/Leaving.fs" />
     <Compile Include="Combat/Edges.fs" />
     <Compile Include="Combat/WonTries.fs" />

@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 15,
+    "Run": "20261225-040813-339b-head-s4",
+    "Scenario": "bell-long",
+    "Seed": 4
+  },
+  "opening": "bell",
+  "persona": "cooperative",
+  "turns": 5
+}

@@ -521,6 +521,18 @@ let private playable (story: Store.Story) =
     elif StoryArc.closed story.World then Error tellClosed
     else Ok story
 
+/// Take the pen once no picture is being drawn. Not for a reader who left meanwhile (a reload): the words they send again
+/// wait beside this request, and would find the pen taken by a turn that nobody reads.
+let private claimDrawn (services: Services) (ctx: HttpContext) scribe =
+    task {
+        do! Pictures.settled services.Pictures
+
+        if ctx.RequestAborted.IsCancellationRequested then
+            return Error Scribe.Busy
+        else
+            return! Scribe.claim scribe
+    }
+
 let takeTurn (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
         task {
@@ -534,10 +546,8 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                 let scribe = Scribe.forStory id
                 // The last page's picture is drawn while its turn still holds the pen: wait for it (and any other
                 // picture) rather than be refused, and begin model calls only once it is done (DECISIONS, 9 Dec).
-                do! Pictures.settled services.Pictures
-
                 // Claim before loading, so the pages this turn builds on cannot change under it.
-                match! Scribe.claim scribe with
+                match! claimDrawn services ctx scribe with
                 | Error refusal -> return! refused refusal next ctx
                 | Ok claim ->
                     try
@@ -661,10 +671,9 @@ let fork (services: Services) (id: string) : HttpHandler =
             | None -> return! problem 400 "say which page to fork from" next ctx
             | Some _ when not (Store.exists services.Stories id) -> return! problem 404 $"no story '{id}'" next ctx
             | Some page ->
-                do! Pictures.settled services.Pictures
                 let scribe = Scribe.forStory id
 
-                match! Scribe.claim scribe with
+                match! claimDrawn services ctx scribe with
                 | Error refusal -> return! refused refusal next ctx
                 | Ok claim ->
                     try

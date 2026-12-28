@@ -176,7 +176,7 @@ let withoutRolls (pages: Page list) (world: World) (toward: LocationId) (actions
 
 /// Where a press for a place near by leaves them. None: as any words would, when foes hold them prisoner, a danger strikes on
 /// this page, or a hero lost a roll of the body, which the way asked for (`isOnTheWay`). `now`: after the dice.
-let press (pages: Page list) (now: World) (rolls: RollResult list) (toward: LocationId) =
+let press (pages: Page list) (now: World) (actions: PlannedAction list) (rolls: RollResult list) (toward: LocationId) =
     let isStuck (member': Character) = member'.Life <> Dead && (not (Sheet.canAct member') || Sheet.held member')
 
     let isLost =
@@ -190,7 +190,7 @@ let press (pages: Page list) (now: World) (rolls: RollResult list) (toward: Loca
     if
         not (Road.isNear pages now toward)
         || not (Road.captors pages).IsEmpty
-        || Dangers.strikes pages now rolls
+        || Dangers.strikes pages now actions rolls
     then
         None
     elif not stuck.IsEmpty then
@@ -236,15 +236,22 @@ let goTo (world: World) (toward: LocationId) (ops: Op list) =
         Some(here @ [ MoveParty toward ] @ stay world there)
 
 /// The answer of a page on which `who` stops the party (#334): nobody goes anywhere, and when the answer took them to a known
-/// place, the page is told that they do not get there (#552: a repair told them away while the log kept them).
-let stoppedBy (who: string) (world: World) (answer: Resolution) : Resolution =
+/// place, the page is told that they do not get there (#552: a repair told them away while the log kept them). The place is
+/// named only when the players know it, or the answer itself tells of it: what a beat names, they know from then on.
+let stoppedBy (who: string) (pages: Page list) (world: World) (answer: Resolution) : Resolution =
     let shaped, _, _ = Mechanics.shapeMoves world answer.Ops
 
     let kept =
         shaped
         |> List.tryFindBack (fun op -> op.IsMoveParty || enters op)
         |> Option.bind (function
-            | MoveParty toward -> Some $" They do not get to {World.placeName world toward}: {who} stops them."
+            | MoveParty toward ->
+                let isKnown =
+                    world.Locations.ContainsKey toward
+                    && not ((PlayersView.seen pages answer.Beat world).Unknown.Contains toward)
+
+                let there = if isKnown then $"to {World.placeName world toward}" else "there"
+                Some $" They do not get {there}: {who} stops them."
             | _ -> None)
         |> Option.defaultValue ""
 

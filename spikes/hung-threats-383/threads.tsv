@@ -1,0 +1,14 @@
+# side	run	scenario	seed	from	to	name	its name in the log (regex, - for none)	words that name it (tight; the control in sort.fsx says how often they are on the story's other pages)
+new	20261228-050334-play-28b-bell-1	bell-curious	1	15	24	the thing in the chapel	-	thudding|scraping|dragged|disturbance|thud of
+new	20261228-050334-play-28b-bell-1	bell-curious	2	6	23	the Toll-Keepers and the Watch	Toll-Keeper	toll-keeper|enforcer|watchm|standoff
+new	20261228-052747-play-28b-greyhollow-1	greyhollow-long	1	5	24	the shape on the ceiling	Rune-Eater	ceiling|shadow above|shape above|shifting shadow|encroaching shadow|descending shadow|hulking
+new	20261228-053921-play-28b-compass-1	compass-long	1	4	24	the pale shape in the surf	Brine-Wight	bloated|brine-wight|pale shape|pale, s
+new	20261228-053921-play-28b-compass-1	compass-long	2	12	21	the dark shape under the jetty	-	dark shape|heavy shape|massive shape|massive shadow|rising shape|rising silhouette|rising mass|pale hand|massive, dark|shadow rising|the creature|monster
+new	20261228-052255-play-28b-event-bell-2	bell-36	2	23	36	the oily thing in the Silver Hook	Shadow Sludge	scraping|thudding|thumping|sliding sound|grinding|semi-translucent|shadow-like|shadow sludge
+new	20261228-055130-play-28b-event-bell-3	bell-36	3	5	9	the heavy thing in the Fish Market	Black Dog	dragg
+new	20261228-055130-play-28b-event-bell-3	bell-36	3	10	14	the black dog	Black Dog	\bdog\b|warping|distorted shape
+new	20261228-055130-play-28b-event-bell-3	bell-36	3	21	29	the pale creature in the alcove	-	pale limb|pale, bloated|pale shape|pale entity|the creature|massive, pale|bloated hand
+new	20261228-050344-play-28b-event-compass-1	compass-36	1	25	36	the Iron Hand's lanterns	Iron Hand	lantern|iron hand|sickly light|approaching lights|pale light
+new	20261228-053853-play-28b-event-compass-2	compass-36	2	1	36	the thumping in the cave	Tide-Wraith	thump|thud|drumming|heartbeat
+new	20261228-060113-play-28b-event-compass-3	compass-36	3	8	27	the Shadowy Figure	Shadowy Figure	shadowy figure|entity|the shadow|dark shape|void
+new	20261228-060113-play-28b-event-compass-3	compass-36	3	28	34	the pale shape in the cave	Weeping Man|Salt-Wife	thudding|pale shape|pale, massive|massive and pale|weeping man

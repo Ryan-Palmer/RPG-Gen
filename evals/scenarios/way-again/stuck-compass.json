@@ -1,0 +1,6 @@
+{
+  "from": { "Run": "20261228-034251-mend-compass-3", "Scenario": "compass-36", "Seed": 3, "Page": 10 },
+  "opening": "compass",
+  "persona": "follower",
+  "turns": 5
+}

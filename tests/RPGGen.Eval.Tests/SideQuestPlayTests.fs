@@ -45,7 +45,7 @@ let private listening (asked: string -> unit) (yes: string -> bool) : PlotStep.P
                     { Secrets =
                         [ { Truth = "The plotter's own truth."
                             Clues = [ { Clue = "one"; Where = Anywhere "" }; { Clue = "two"; Where = Anywhere "" } ] } ]
-                      Clocks = []
+                      Aims = []
                       Scene = { Question = "What now?"; Endings = [] } }
                     : Plot.Plan
                 )
@@ -65,7 +65,8 @@ let private listening (asked: string -> unit) (yes: string -> bool) : PlotStep.P
               Noted = ignore }
       Looks = None
       Shops = None
-      Ways = None }
+      Ways = None
+      Beside = None }
 
 let private plotter = listening ignore
 

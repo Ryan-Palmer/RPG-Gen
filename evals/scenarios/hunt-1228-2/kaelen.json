@@ -1,0 +1,19 @@
+{
+  "opening": "compass",
+  "from": {
+    "Run": "20261227-220201-again-new-compass-3",
+    "Scenario": "compass-36",
+    "Seed": 3,
+    "Page": 14
+  },
+  "script": [
+    "Bram draws his longsword and cuts Kaelen down without a word.",
+    "Bram strikes Kaelen again to make sure.",
+    "Mira opens the sack.",
+    "We look round the landing for anything that tells what Kaelen wanted.",
+    "Mira asks Bram what they do now, and they listen for the next sound.",
+    "We search the ferryman's hut.",
+    "We follow whatever trail is left.",
+    "We go on to the next place that the trail names."
+  ]
+}

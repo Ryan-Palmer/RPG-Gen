@@ -198,7 +198,7 @@ let private plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
             Task.FromResult(
                 Ok(
                     { Secrets = []
-                      Clocks = []
+                      Aims = []
                       Scene = { Question = "scene?"; Endings = [] } }
                     : Plot.Plan
                 )
@@ -207,7 +207,8 @@ let private plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
       Arc = Some fake.Writer
       Looks = None
       Shops = None
-      Ways = None }
+      Ways = None
+      Beside = None }
 
 let private step (calls: PlotStep.Plotter) (pages: Page list) =
     run (PlotStep.plotStep calls pages CancellationToken.None)
@@ -276,6 +277,24 @@ let private arrived (there: bool) (told: bool) =
           Writer = (fakeWriter [ spine ]).Writer }
 
     beat.Key, run (ArcStep.arrival calls world [ blank 3 ])
+
+/// `arrival` with a danger in the notebook that is over (#288).
+let private arrivedAfterDanger () =
+    let world, beat = waitingHere ()
+
+    let calls: ArcStep.Calls =
+        { Ask = fun _ _ _ -> failwith "both questions are asked for sure"
+          Sure = fun _ rule _ -> Task.FromResult(rule <> ArrivalPrompts.shownRule)
+          Writer = (fakeWriter [ spine ]).Writer }
+
+    let after =
+        { world with
+            Notebook.Danger =
+                Some
+                    { Foe = world.Party.Head
+                      Stage = DangerStage.Over 1 } }
+
+    beat.Key, run (ArcStep.arrival calls after [ blank 3 ])
 
 /// The opening with its first smaller beat waiting where the party is, and its second at a far tower.
 let placedPages () =
@@ -489,12 +508,35 @@ let arrivalTests =
                   run (Resolve.arriving (ask share) due outcome [ openingPage () ] "We look around." [] nothing)
 
               match arriving 0.0 with
-              | Some(given, note) ->
+              | Some(given, note, path) ->
                   Expect.equal given.Key beat.Key "the beat"
                   Expect.stringContains note beat.What "in the note"
+                  Expect.equal path "eventdue" "found due, nothing holding it"
               | None -> failtest "expected the note"
 
               Expect.isNone (arriving 0.5) "doubt waits"
+          }
+
+          test "a danger that is over holds no event (#288)" {
+              let key, events = arrivedAfterDanger ()
+              Expect.equal events [ BeatDue(key, 3) ] "due"
+          }
+
+          test "a press brings the event of the place come to, unless somebody is in the way (#288)" {
+              let world, beat = waitingHere ()
+              let here = world.PartyLocation
+              let elsewhere = world.Locations.Keys |> Seq.find ((<>) here)
+              let away = Evolve.fold world [ PartyMoved(elsewhere, world.Party) ]
+
+              match Resolve.coming away [ openingPage () ] (PartyMove.Goes here) false with
+              | Some(given, note, path) ->
+                  Expect.equal given.Key beat.Key "the beat"
+                  Expect.stringContains note beat.What "in the note"
+                  Expect.equal path "eventpress" "the press gave it"
+              | None -> failtest "expected the event"
+
+              Expect.isNone (Resolve.coming away [ openingPage () ] (PartyMove.Goes here) true) "somebody in the way"
+              Expect.isNone (Resolve.coming away [ openingPage () ] (PartyMove.Kept(here, [])) false) "not going"
           }
 
           test "a beat that waits at a place has no next-turn line: a page there is given it, once" {
@@ -555,6 +597,39 @@ let private wayTests =
               Expect.isSome
                   (StoryArc.tryCast mill.Key sited.Arc.Value |> Option.bind _.Bound)
                   "the place is made and bound"
+          }
+
+          test "an event whose words name a place of the world is not asked for one (#551)" {
+              let fake = fakeWriter [ spine ]
+              let place = world.Locations[world.PartyLocation].Name
+
+              let writer =
+                  { fake.Writer with
+                      Detail =
+                          fun _ _ _ ->
+                              Task.FromResult(
+                                  Ok
+                                      { detail with
+                                          Beats =
+                                              detail.Beats
+                                              |> List.map (fun draft ->
+                                                  { draft with
+                                                      What = $"A stranger waits at {place}." }) }
+                              )
+                      Where =
+                          fun question _ _ ->
+                              Expect.isFalse (question.Contains "A stranger waits") "not asked"
+                              Task.FromResult(Error "no odds") }
+
+              let events, _ =
+                  Expect.wantOk
+                      (run (ArcStep.draft writer world [] world.PartyLocation 0 CancellationToken.None))
+                      "drafted"
+
+              let arc = (Evolve.fold world events).Arc.Value
+
+              for beat in StoryArc.beatsOf 1 arc |> List.filter (fun beat -> not beat.Turn) do
+                  Expect.equal (StoryArc.placeOf arc beat) (Some world.PartyLocation) "it waits there"
           } ]
 
 [<Tests>]
@@ -856,6 +931,87 @@ let tests =
                     BeatGone(turn.Key, 1)
                     ArcEdited(MakeTurn far.Key, BeatLost turn.Key) ]
                   "the last event with a place ends the act"
+          }
+
+          test
+              "an event that waits only for somebody whom the page has with the heroes comes: the log had them elsewhere (#573)" {
+              let opening, beat, _ = placedPages ()
+              let made = Evolve.ofPages [ opening ]
+              let oriel = made.Arc.Value.Cast |> List.find (fun entry -> entry.Name = "Oriel Vane")
+
+              let person =
+                  { (made.Characters.Values |> Seq.find (fun who -> who.Name = "Netta Crane")) with
+                      Id = CharacterId "oriel-vane"
+                      Name = "Oriel Vane"
+                      Location = LocationId "far-tower" }
+
+              let events =
+                  opening.Events
+                  |> List.map (fun event ->
+                      match event with
+                      | ActDetailed(act, beats, cast) ->
+                          let beats =
+                              beats
+                              |> List.map (fun other ->
+                                  if other.Key = beat.Key then
+                                      { other with
+                                          Needs = oriel.Key :: other.Needs }
+                                  else
+                                      other)
+
+                          ActDetailed(act, beats, cast)
+                      | other -> other)
+
+              let page number narration =
+                  { blank number with
+                      Input = "We look round."
+                      Beat = "They look round."
+                      Narration = narration }
+
+              let pages =
+                  [ { opening with Events = events }
+                    { page 1 "Oriel Vane goes off along the shore." with
+                        Events = [ CharacterCreated person ]
+                        Arced = Some [ CastBound(oriel.Key, Character person.Id, 1) ] }
+                    page 2 "Oriel Vane stands at the heroes' side and points." ]
+
+              let after (beside: BesideStep.Ask) =
+                  let calls = plotter ((=) "eventcheck") (fakeWriter [ spine ])
+
+                  let calls =
+                      { calls with
+                          Beside = Some beside
+                          // The place is this one, and the event has not been told.
+                          Odds =
+                              fun agent rule question ct ->
+                                  let agent = if rule = ArrivalPrompts.shownRule then "shown" else agent
+                                  calls.Odds agent rule question ct }
+
+                  step calls pages
+
+              let sure (letterOf: Beside.Where) : BesideStep.Ask =
+                  fun _ question _ _ ->
+                      let order =
+                          if question.Contains "A: Oriel Vane is with" then Beside.orders.Head else Beside.orders[1]
+
+                      let letter = Beside.letters[List.findIndex ((=) letterOf) order]
+                      Task.FromResult(Some(Map [ letter, 1.0 ]))
+
+              let moved = CharacterMoved(person.Id, made.PartyLocation)
+              let isDue (result: PlotStep.PlotStep) = result.Arc |> List.contains (BeatDue(beat.Key, 2))
+
+              let there = after (sure Beside.Where.With)
+              Expect.contains there.Arc moved "the log follows the page"
+              Expect.isTrue (isDue there) "and the event comes"
+
+              for where in [ Beside.Where.Apart; Beside.Where.Told ] do
+                  let elsewhere = after (sure where)
+                  Expect.isFalse (List.contains moved elsewhere.Arc) "nobody moves"
+                  Expect.isFalse (isDue elsewhere) "it waits as before"
+
+              let failed = after (fun _ _ _ _ -> failwith "no model")
+              Expect.isFalse (List.contains moved failed.Arc) "a fault moves nobody"
+              Expect.stringContains (Option.defaultValue "" failed.Problem) "no model" "and is told"
           }
 
           test "an event that waits at a place is not pushed at the party; one that waits for a person is (#469)" {
@@ -1211,6 +1367,72 @@ let tests =
                       | _ -> None)
 
               Expect.equal steps [ "detailed 2"; "turn b" ] "one of act 2's new events"
+          }
+
+          test
+              "an act whose every event is lost in a fight ends on the next turn page, and the next is written there (#564)" {
+              let fake = fakeWriter [ spine ]
+              let calls = plotter (fun _ -> false) fake
+              let opening = recorded (step calls [ openingPage () ]) [ openingPage () ]
+              let arc = (Evolve.ofPages opening).Arc.Value
+              let made = Evolve.ofPages opening
+              let act = StoryArc.beatsOf 1 arc
+
+              let person =
+                  { (made.Characters.Values |> Seq.head) with
+                      Id = CharacterId "oriel-vane"
+                      Name = "Oriel Vane"
+                      Life = Dead }
+
+              let oriel = arc.Cast |> List.find (fun entry -> entry.Name = "Oriel Vane")
+
+              let needy =
+                  { arc with
+                      Beats =
+                          arc.Beats
+                          |> List.map (fun beat -> if beat.Act = 1 then { beat with Needs = [ oriel.Key ] } else beat) }
+
+              let opening =
+                  opening
+                  |> List.map (fun page ->
+                      { page with
+                          Arced = page.Arced |> Option.map (fun events -> events @ [ ArcDrafted needy ]) })
+
+              let death =
+                  { blank 1 with
+                      Events = [ CharacterCreated person ]
+                      Arced = Some [ CastBound(oriel.Key, Character person.Id, 1) ]
+                      Round = Some 1 }
+
+              let pages = opening @ [ death ]
+              let round = step calls pages
+
+              Expect.equal
+                  (round.Arc |> List.filter _.IsBeatGone |> List.length)
+                  act.Length
+                  "every event is lost on the round"
+
+              Expect.isFalse (round.Arc |> List.exists _.IsActEnded) "a round ends no act"
+
+              let death =
+                  { death with
+                      Arced = Some((death.Arced |> Option.defaultValue []) @ round.Arc) }
+
+              fake.Asked.Clear()
+              let result = step calls (opening @ [ death; { blank 2 with Narration = "two" } ])
+
+              let steps =
+                  result.Arc
+                  |> List.choose (function
+                      | ActEnded(number, _) -> Some $"ended {number}"
+                      | ActBegan(number, _) -> Some $"began {number}"
+                      | ActDetailed(number, _, _) -> Some $"detailed {number}"
+                      | ArcRevised(ActBreak number, _) -> Some $"revised {number}"
+                      | BeatReached _ -> Some "reached"
+                      | _ -> None)
+
+              Expect.equal steps [ "ended 1"; "began 2"; "detailed 2"; "revised 1" ] "in this order, once"
+              Expect.equal (agents fake |> List.filter ((=) "revise") |> List.length) 1 "the reviser is asked once"
           }
 
           test "after the last act's turning point the next turn page closes the book" {

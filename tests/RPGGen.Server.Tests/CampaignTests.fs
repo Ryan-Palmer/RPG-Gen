@@ -585,6 +585,24 @@ let tests =
               Expect.equal (StoryArc.atParty there |> List.map _.Key) [ big.Key ] "the heroes find it at its place"
           }
 
+          test "the rules that place an ordinary plan's events find nothing to do" {
+              Expect.isTrue (arc.Acts |> List.forall _.Detailed) "no act is written later (#551)"
+
+              for beat in arc.Beats do
+                  let placed = StoryArc.placedByWords world 1 arc.Cast beat
+                  Expect.equal placed (beat, []) "each event keeps the place that the file gives it"
+
+              for act in 1 .. arc.Acts.Length do
+                  let inAct =
+                      Evolve.fold
+                          world
+                          [ for number in 1 .. act - 1 do
+                                ActEnded(number, 1)
+                                ActBegan(number + 1, 1) ]
+
+                  Expect.isEmpty (StoryArc.unmadePlaces inAct) $"act {act}: its places are on the map from page 0"
+          }
+
           test "an act whose smaller events are lost goes on to its big one" {
               let smaller = StoryArc.beatsOf 1 arc |> List.filter (_.Turn >> not) |> List.map _.Key
               let without lost = Evolve.fold world (lost |> List.map (fun key -> BeatGone(key, 3)))
@@ -612,6 +630,28 @@ let tests =
               let big = StoryArc.turnOf 1 arc |> Option.map _.Key |> Option.toList
               Expect.isEmpty (NewTurn.after (without big)) "the reviser gives the file's own to somebody else"
               Expect.equal (NewTurn.after (lose big)).Length 1 "another story gets a new one"
+
+              // Every event lost: code ends the act (#564), but not the file's, whose reviser is asked for the big one.
+              let everything = big @ smaller
+              Expect.isEmpty (NewTurn.ended (without everything) 3) "the file's act goes on"
+              Expect.isNonEmpty (NewTurn.ended (lose everything) 3) "another story's ends"
+
+              let page =
+                  { opening with
+                      Number = 1
+                      Input = "We look round."
+                      Events = []
+                      Arced = Some(everything |> List.map (fun key -> BeatGone(key, 1))) }
+
+              let asked = StoryArc.trigger [ opening; page ]
+              Expect.equal asked (Some(BeatLost big.Head)) "the big one first"
+
+              let refused =
+                  { page with
+                      Number = 2
+                      Arced = Some [ ArcRevised(BeatLost big.Head, 2) ] }
+
+              Expect.equal (StoryArc.trigger [ opening; page; refused ]) asked "and again, until somebody has it"
               Expect.equal (PlayersView.arcAsMet [ opening ] world ordinary) ordinary "whose arc is read as it is"
           }
 
