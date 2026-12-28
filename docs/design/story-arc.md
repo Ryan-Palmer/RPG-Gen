@@ -328,8 +328,8 @@ If it is poor, a narrow question ("Is <new person> the story's <name>, <role>?")
 code match.
 
 **After the ending the book closes** (Ryan, 17 Dec). The page on which the last act's turning point is reached is
-the climax. The next turn page is the last: its Resolver note asks it to close the story by the ending question's
-answer. Then code records `BookClosed`, and the book takes no more turns. Starting a new book with the same world and
+the climax. The next turn page is the last: both writers are told so, and it says how the ending question stands
+(`last-page.md`, #569). Then code records `BookClosed`, and the book takes no more turns. Starting a new book with the same world and
 party, gear and powers carried over, is its own ticket (§13).
 
 ### 6.1 The quest builder (its own later ticket)

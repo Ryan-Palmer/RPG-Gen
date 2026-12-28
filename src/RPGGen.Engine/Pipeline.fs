@@ -1339,7 +1339,8 @@ let private writeTurn
                  + aftermathNote
                  + Prompts.lineNote line
                  + ArrivalPrompts.orderNote line allEvents
-                 + (if line.IsNone then AimPrompts.shownNote wanting else ""))
+                 + (if line.IsNone then AimPrompts.shownNote wanting else "")
+                 + (if play.IsNone && fallen.IsNone && StoryArc.mayClose before after then Prompts.lastPageNote else ""))
                 emit
                 ct
             |> TaskResult.map (fun (narration, call) -> above + narration, call)

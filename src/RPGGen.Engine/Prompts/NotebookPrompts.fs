@@ -360,8 +360,11 @@ let notebookNote (world: World) (pages: Page list) (strikes: bool) (foundNothing
     let notebook = world.Notebook
     let number = pages.Length
 
+    // On the book's last page (#569) only what the party has earned; `ArcPrompts.lastPageNote` says the rest.
+    let isLast = StoryArc.mayClose world world
+
     // The story arc's lines (#211 §6, §7): none without an arc, so the request is then as before.
-    let arcLines = ArcPrompts.noteLines world number
+    let arcLines = if isLast then [] else ArcPrompts.noteLines world number
 
     let jobLines = jobPlaceLines world
 
@@ -419,14 +422,17 @@ let notebookNote (world: World) (pages: Page list) (strikes: bool) (foundNothing
                 :: [ for character, wanted in agendas -> $"- {character.Name} [{Id.character character.Id}]: {wanted}" ]
 
         match
-            sceneLines
-            @ pending
-            @ dangerLines world pages strikes
-            @ clues
-            @ earned
-            @ wants
-            @ jobLines
-            @ arcLines
+            if isLast then
+                earned
+            else
+                sceneLines
+                @ pending
+                @ dangerLines world pages strikes
+                @ clues
+                @ earned
+                @ wants
+                @ jobLines
+                @ arcLines
         with
         | [] -> ""
         | lines ->
