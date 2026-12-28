@@ -20,6 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
+- **#551** (28 Dec, `claude/act-places-551`): an act's event with no place in the plan waits where its own words put it, in every act (30 of 30); else acts 2 and 3 ask a closed question from where the party stands. The gate passed at the bar (14 of 17, 8 of 10). **Left:** the push stays for events that keep no place; not seen in play. `docs/design/act-places.md`.
 - **#561** (28 Dec), not in v2: the plotter writes aims, not clocks that move, and reads about 145 tokens less a page. The story plan's half passed its marks and is parked. **Next:** gate and land `claude/plotter-aims-561`; no recording is needed. `docs/design/plan-steps.md`.
 - **#319** (25 Dec, live f6ef29d0): an animal can join the party with its own stat block; mark 6 failed, accepted by Ryan. `docs/design/animals.md`.
 - **#339** (25 Dec): the clocks are gone: no front moves by a count of pages, and no stall nudge comes. Nine stories an arm: pages that answer the player 85% against 79 to 80%, stuck pages 5% against 7%; the first run missed by one page and stands. **Left:** the pushes, until a turn can start at its place. `docs/design/clocks-339.md`.
