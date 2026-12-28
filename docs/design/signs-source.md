@@ -148,3 +148,20 @@ The same forecast on the 344 known pages is right on 60 of the 85 that it calls 
 - Scripts: `won.fsx` (the won looks), `clues.fsx`, `ways.fsx`, `frames.fsx` and `there.fsx` (section 2), `walks.fsx` (does the party go), `where.fsx` (where the named beings stand), `draw.fsx` (the unseen set).
 - The readers' briefs: `reader.md`, `who-reader.md`, `clue-reader.md`, `frame-reader.md`.
 - Labels, without text or names: `looks.tsv`, `whose.tsv`, `clues.tsv`, `frames.tsv`, `there.tsv`. `where.fsx` also needs the names that the readers gave; these are not committed, as they come from the stories' text. The threads of section 4 come from `spikes/hung-threats-383/sort.fsx`.
+
+## 8. The run (28 December): all marks hold
+
+48 of the 70 pages count; the first 40 were used. Runs `20261228-074550-signs-1-head`, `-080114-signs-1-new`, `-080220-signs-2-head`, `-081028-signs-2-new`; about 46 minutes of GPU (45 allowed after one asking; 30 had been reckoned with a pace twice too quick). The two sign readers agree on 76 of 80.
+
+| | Needed | v2 | New |
+|---|---|---|---|
+| S1: a new sign on the first page | at most 14, and 10 fewer | 29 | **8** |
+| S2: a new sign that hangs over the next three pages | 6 fewer | 15 | **5** |
+| S3: the players' choice, where both readers choose the same | new at least 45% | 12 | **25 of 37 (68%)** |
+| S4: the party reaches the place in three pages | at most 6 fewer | 29 | **28** |
+| S5: a won look with no answer | at most 2 more | 0 | **1** |
+| S6: the told way's place is on the page and the map; failed turns | every page; 0 | 40 of 40; 0 | **36 of 36**; 0 |
+
+- **On 4 pages the new build tells no way, and none was due:** the step that reads the player's line, before any changed code, asked for no look there (3 pages) or for another kind (1). S6 is read as "wherever a way is told". Without these four pages S1 is 26 against 7 and S3 is 23 against 11.
+- **S3 was only a guard, but it came out clearly for the new build:** a coin gives 25 or more of 37 about 2 times in 100. Forty pairs, and both readers are one model.
+- **Reported only:** new signs that are met or explained within three pages: 5 in v2, 2 in the new build. The loss foreseen in section 5 is real, and small beside the 10 fewer that hang.

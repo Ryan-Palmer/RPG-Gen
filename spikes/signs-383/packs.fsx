@@ -14,10 +14,11 @@ let read run = RPGGen.Eval.StoryJudge.readStories (Path.Combine(args[1], run)) |
 let first, more = Map [ "head", read args[4]; "new", read args[6] ], Map [ "head", read args[5]; "new", read args[7] ]
 
 /// The turns of an arm's story: up to three before the first page, the first page, and what came after it.
-let turnsOf arm id =
-    let number = (first[arm][id].Pages |> List.last).Number
+let turnsOf (arm: string) (id: string) =
+    let one = first[arm] |> Map.find id
+    let number = (one.Pages |> List.last).Number
     // An arm whose first page failed has no later pages.
-    let story = more[arm] |> Map.tryFind id |> Option.defaultValue first[arm][id]
+    let story = more[arm] |> Map.tryFind id |> Option.defaultValue one
     let turns = Saved.turns ("", story)
     turns |> List.filter (fun turn -> turn.Page.Number < number) |> List.rev |> List.truncate 3 |> List.rev,
     turns |> List.find (fun turn -> turn.Page.Number = number),
@@ -64,7 +65,7 @@ for index, part in order |> List.splitInto 2 |> List.indexed do
           "" ]
     |> fun lines -> File.WriteAllLines($"{out}/pairs-{index + 1}.md", lines)
 
-File.WriteAllLines($"{out}/key.tsv", [ for name, (id, arm) in named -> $"{name}\t{id}\t{arm}" ] @ [ for id, headFirst in order -> $"""{id}\tpair\t{(if headFirst then "A is head" else "B is head")}""" ])
+File.WriteAllLines($"{out}/key.tsv", [ for name, (id, arm) in named -> $"{name}\t{id}\t{arm}" ] @ [ for id, headFirst in order -> String.concat "\t" [ id; "pair"; (if headFirst then "A is head" else "B is head") ] ])
 
 for arm in [ "head"; "new" ] do
     let facts =
@@ -78,7 +79,8 @@ for arm in [ "head"; "new" ] do
               let hasWay = goal |> Option.exists (fun goal -> goal.Id = turn.After.PartyLocation || turn.After.Locations[turn.After.PartyLocation].Exits |> List.exists (fun way -> way.To = goal.Id) || RPGGen.Eval.Runner.mapPlaces (turn.Earlier @ [ turn.Page ]) |> List.exists (fun one -> one.Id = goal.Id))
               let went = goal |> Option.exists (fun goal -> after |> List.exists (fun one -> one.After.PartyLocation = goal.Id))
               id, words, isTold, hasWay, went, after.Length ]
+    let isSound (words: string option) = words |> Option.exists (fun words -> words.Contains "ounds of movement")
     let count pick = facts |> List.filter pick |> List.length
-    printfn $"{arm}: way told {count (fun (_, words, _, _, _, _) -> words.IsSome)}, a sound {count (fun (_, words, _, _, _, _) -> words |> Option.exists (fun words -> words.Contains "ounds of movement"))}, place on the page {count (fun (_, _, told, _, _, _) -> told)}, way on the map {count (fun (_, _, _, way, _, _) -> way)}, went there {count (fun (_, _, _, _, went, _) -> went)}, three later pages {count (fun (_, _, _, _, _, after) -> after = 3)}"
+    printfn $"{arm}: way told {count (fun (_, words, _, _, _, _) -> words.IsSome)}, a sound {count (fun (_, words, _, _, _, _) -> isSound words)}, place on the page {count (fun (_, _, told, _, _, _) -> told)}, way on the map {count (fun (_, _, _, way, _, _) -> way)}, went there {count (fun (_, _, _, _, went, _) -> went)}, three later pages {count (fun (_, _, _, _, _, after) -> after = 3)}"
     for id, words, told, way, _, after in facts do
         if words.IsNone || not told || not way || after < 3 then printfn $"  {id}: way %A{words} on page {told} map {way} later {after}"
