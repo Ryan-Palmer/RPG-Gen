@@ -137,7 +137,7 @@ let tests =
               Expect.equal (stageAfter givingWay) (Some(DangerStage.GivingWay 2)) "the next page tells that it ends"
               Expect.isNone (Dangers.question (givingWay @ [ page 3 [] ])) "nothing more is asked about it"
               Expect.isFalse (Dangers.strikes givingWay (Evolve.ofPages givingWay) [] []) "and it does not strike"
-              Expect.isTrue (Dangers.holds givingWay (Evolve.ofPages givingWay)) "no event lands on that page"
+              Expect.isTrue (Arrival.busy givingWay (Evolve.ofPages givingWay)) "no event lands on that page"
 
               let later = play [ hostile ] (turns @ [ for number in 3..6 -> page number [], true ])
 

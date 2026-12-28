@@ -19,11 +19,11 @@ type Moment =
     }
 
 /// A fight, a danger in play, or a hero down: no event is put on top of it. A danger is in play while it can still go on
-/// (`Dangers.live`, with the last of `pages` stored): the notebook keeps one that is over, and its stage does not move on
+/// (`Dangers.holds`, with the last of `pages` stored): the notebook keeps one that is over, and its stage does not move on
 /// round pages.
 let busy (pages: Page list) (world: World) : bool =
     world.Combat.IsSome
-    || (Dangers.live pages world).IsSome
+    || Dangers.holds pages world
     || world.Party
        |> List.choose world.Characters.TryFind
        |> List.exists (fun character -> character.Life <> Dead && not (Sheet.canAct character))
@@ -57,7 +57,7 @@ let waits
     || moment.Asked
     || moment.InTheWay
     || world.Combat.IsSome
-    || (Dangers.live pages world).IsSome
+    || Dangers.holds pages world
     || world.Notebook.Pending |> List.exists _.IsComplication
     || world.Notebook.Secrets |> List.exists (fun secret -> secret.EarnedOn = Some(number - 1))
     || events |> List.exists _.IsPartyMoved

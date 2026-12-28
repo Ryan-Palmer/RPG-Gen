@@ -134,4 +134,4 @@ Head `20261228-040957-570-gate-head` (v2 `b2d8309fd`), new `20261228-041007-570-
 
 **Left:** see that the page keeps code's sentence (1 of 5 lost it); a foe Restrained in the state only.
 
-**When it meets #288's mend:** the three uses of `Dangers.live` in `Arrival` and `ArcStep` become `Dangers.holds`. No cassette holds a danger, so none is recorded again.
+**With #288's mend** (merged after the gate's runs, so not played together): `Arrival` and `ArcStep` ask `Dangers.holds`. No cassette holds a danger, so none is recorded again.
