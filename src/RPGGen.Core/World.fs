@@ -322,8 +322,8 @@ type DmNotebook =
           Pending = []
           Danger = None }
 
-/// How fast a clock would move, in the drafts of the plotter's clocks and the arc's fronts (#211). Asked for still, since
-/// the prompts and schemas are as they were, and not kept: no clock moves (#339).
+/// How fast a front would move, in the draft of the story's plan (#211). Asked for still, as the plan's prompt and schema
+/// are as they were (#561, the half that is parked), and not kept: no clock moves (#339).
 [<RequireQualifiedAccess>]
 type ClockPace =
     | Fast

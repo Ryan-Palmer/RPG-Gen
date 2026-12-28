@@ -9,8 +9,8 @@ open RPGGen.Core
 // New prompts, unmeasured until the A/B in the design's eval plan. Their lines are joined with "\n" in code, so the
 // text does not depend on the source file's line endings. No example phrasings (docs/holly-lessons.md).
 
-/// The plotter: the DM planning between pages. It writes only words (secrets and their clues, clocks and their steps,
-/// the scene's question); code decides what is needed, checks the drafts (Notebook.merge) and moves everything after.
+/// The plotter: the DM planning between pages. It writes only words (secrets and their clues, who wants what, the
+/// scene's question); code decides what is needed, checks the drafts (Notebook.merge) and moves everything after.
 /// It reads the whole state and its own notebook: nothing it writes is shown to the players.
 let plotter =
     [ "You are the dungeon master of an illustrated D&D storybook, planning in secret between pages. The players never read what you write here. You are given the state of the world, the story so far and your notebook. Write what you are asked for under WRITE NOW."
@@ -18,7 +18,7 @@ let plotter =
       "A plan sets pressure and direction. It never decides what the party does or how things end."
       ""
       "- A secret is a truth about this world that the players do not know yet and that would change what they do. Truth: one plain sentence. Clues: two or three different ways to learn of it. A clue is one sentence saying what the party would see, hear, find or be told; it points toward the truth and never states it. Where: the place, person or thing in the state that holds the clue (AtPlace, WithPerson or OnThing, by id), or Anywhere with how it reaches the party. Put the clues of one secret in different spots, at least one of them where the party is now or will soon be. Never on a party member."
-      "- A clock is someone's plan, or a danger, that moves on by itself while the party does other things. Name: a few words. Owner: the id of the non-player whose plan it is, or nobody for a danger that is no one's plan. Wants: what the owner is after, in one sentence. Steps: three to five things that happen in order if nobody stops them, one sentence each, each leaving signs the party could later come upon; the last step is the outcome the party would want to prevent. Pace: Fast, Steady or Slow."
+      "- An aim is what someone in this world is after while the party does other things, or a danger that hangs over this place. Name: a few words. Owner: the id of the non-player whose aim it is, or nobody for a danger that is no one's plan. Wants: what the owner is after, in one sentence."
       "- The scene is what the party is in the middle of right now, in the place where they are: one question about the next few minutes of the story, ending in a question mark. It is not the quest and not the whole adventure: whatever the party does, it has its answer within three or four pages. Endings: two to four different ways it could be settled, a few words each, at least one of them bad for the party."
       ""
       "Use only people, places and things that are in the state, by the ids in [brackets]. Build on what has already happened and never contradict it. Keep to the world's tone and limits. Do not repeat anything already in your notebook." ]
@@ -38,7 +38,7 @@ let private siteWords (world: World) (site: ClueSite) =
     | Anywhere how -> if String.IsNullOrWhiteSpace how then "anywhere" else $"anywhere: {how}"
 
 /// The notebook for the plotter, the hidden parts included: what it must build on and not repeat. What is in play is
-/// whole (the secrets not yet earned with their clues, the running clocks with their steps); what is finished is one
+/// whole (the secrets not yet earned with their clues, the aims that still stand); what is finished is one
 /// line each, the newest `Notebook.pastShown` only (#164), so the text does not grow with the story.
 let notebookText (world: World) =
     let notebook = world.Notebook
@@ -66,11 +66,8 @@ let notebookText (world: World) =
         | false, Some outcome -> $"- {clock.Name}{owner clock} (done: {outcome})"
         | _ -> $"- {clock.Name}{owner clock} (stopped)"
 
-    let runningClock (clock: ProgressClock) =
-        $"- {clock.Name}{owner clock} ({clock.Filled} of {clock.Steps.Length} steps done)"
-        :: [ for index, step in List.indexed clock.Steps ->
-                 let mark = if index < clock.Filled then "done" else "to come"
-                 $"  {index + 1}. {step} ({mark})" ]
+    // The steps of an older story's clock are left out: they will not come (#339).
+    let runningClock (clock: ProgressClock) = $"- {clock.Name}{owner clock}"
 
     let section title (lines: string list) = if lines.IsEmpty then [] else title :: lines
 
@@ -82,9 +79,9 @@ let notebookText (world: World) =
                    @ (Notebook.openSecrets (World.parked world) notebook |> List.collect openSecret))
           yield!
               section
-                  "CLOCKS:"
+                  "AIMS AND DANGERS:"
                   ((Notebook.pastClocks notebook |> List.map pastClock)
-                   @ (Notebook.runningClocks notebook |> List.collect (snd >> runningClock)))
+                   @ (Notebook.runningClocks notebook |> List.map (snd >> runningClock)))
           yield!
               section
                   "WHAT PEOPLE WANT:"
@@ -145,7 +142,7 @@ let plotUser (world: World) (pages: Page list) (wanted: Notebook.Needs) (lastSce
               else
                   "- Secrets: none now (an empty list)."
 
-              if wanted.Clock then "- Clocks: one new clock." else "- Clocks: none now (an empty list)."
+              if wanted.Clock then "- Aims: one new aim." else "- Aims: none now (an empty list)."
           $"- Scene: the scene the party is in now.{over}" ]
 
     String.concat

@@ -325,7 +325,7 @@ let notebookMarks (pages: Page list) : NotebookMarks =
       MissingPlotSteps = if plotted.IsEmpty then 0 else turns |> List.filter _.Plotted.IsNone |> List.length
       ScenesAnswered = notes |> List.filter (List.exists _.IsSceneOver) |> List.length
       ClockSteps = final.Clocks |> List.sumBy _.Filled
-      ClocksFilled = final.Clocks |> List.filter (fun clock -> clock.Filled >= clock.Steps.Length) |> List.length
+      ClocksFilled = final.Clocks |> List.filter Notebook.isDone |> List.length
       ClocksStopped = final.Clocks |> List.filter _.Stopped |> List.length
       Complications = notes |> List.filter (List.exists _.IsComplication) |> List.length
       CluesFound =
@@ -350,7 +350,7 @@ let private threadPages (pages: Page list) =
         |> List.scan (fun notebook page -> page.Plotted |> Option.defaultValue notebook) DmNotebook.Empty
         |> List.tail
 
-    let clockDone (clock: ProgressClock) = clock.Stopped || clock.Filled >= clock.Steps.Length
+    let clockDone (clock: ProgressClock) = clock.Stopped || Notebook.isDone clock
 
     // Every thread seen in a notebook: its key, the index it first showed on, the first index it showed closed on.
     let track (keys: DmNotebook -> (string * bool) list) =

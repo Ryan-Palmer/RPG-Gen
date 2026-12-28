@@ -1,0 +1,92 @@
+diff --git a/src/RPGGen.Core/Recast.fs b/src/RPGGen.Core/Recast.fs
+index 3212a4f37..4b7136b1c 100644
+--- a/src/RPGGen.Core/Recast.fs
++++ b/src/RPGGen.Core/Recast.fs
+@@ -265,12 +265,21 @@ let private known (world: World) (pages: Page list) : string =
+ 
+ /// What the lines leave open for this person: nothing (they stay), a new name only, or pronouns too, also "they" when no
+ /// line says "he".
++/// For the count of a narrower form only (docs/design/plan-people.md section 8).
++/// `Built`: as it was tested. `Whole`: names and pronouns, and nobody where a word of sex may be theirs.
++/// `PronounsOnly`: the same, but the name stays, so only for a name that `suits` any sex.
++type Form =
++    | Built
++    | Whole
++    | PronounsOnly of suits: (string -> bool)
++
+ type private Freedom =
+     | Stays
+     | NameOnly
+     | AnyPronouns of mayBeThey: bool
+ 
+ let private freedom
++    (form: Form)
+     (heroes: string list)
+     (cast: CastEntry list)
+     (lines: Line list)
+@@ -333,6 +342,16 @@ let private freedom
+             |> List.exists (fun word -> not (anybody.Contains word || List.contains word ownWords))
+         )
+ 
++    /// A word of sex in what is theirs, or in a line that names nobody ("the sound of a man's voice").
++    let sexNearby =
++        not form.IsBuilt
++        && (mine |> List.exists (fun line -> sexed.IsMatch(withoutSites line.Text))
++            || lines
++               |> List.exists (fun line ->
++                   line.Of.IsNone
++                   && sexed.IsMatch(withoutSites line.Text)
++                   && not (others |> List.exists (fun other -> names other line.Text))))
++
+     if
+         person.Kind <> CastPerson
+         || person.Bound.IsSome
+@@ -353,6 +372,10 @@ let private freedom
+         sexed.IsMatch person.Name
+         || mine |> List.exists (fun line -> saysSex line || feminine.IsMatch line.Text || isOpen line)
+         || lines |> List.exists mayBeTheirs
++        || sexNearby
++        || (match form with
++            | PronounsOnly suits -> not (ownName person.Name |> Option.forall suits)
++            | _ -> false)
+     then
+         Stays
+     else
+@@ -421,7 +444,7 @@ let rec private dealt (cards: Pronouns list) (free: (CastKey * bool) list) =
+ 
+ /// The events of a plan just written (the arc, or a later act's detail), with the people whom nobody has met yet changed.
+ /// `world`: as it was before them.
+-let people (world: World) (pages: Page list) (events: Event list) : Event list =
++let peopleAs (form: Form) (world: World) (pages: Page list) (events: Event list) : Event list =
+     let cast = castOf events
+     let lines = linesOf events
+     let known = known world pages
+@@ -431,8 +454,8 @@ let people (world: World) (pages: Page list) (events: Event list) : Event list =
+ 
+     match
+         cast
+-        |> List.map (fun person -> person, freedom heroes (earlier @ cast) lines known person)
+-        |> List.filter (fun (_, freedom) -> freedom <> Stays)
++        |> List.map (fun person -> person, freedom form heroes (earlier @ cast) lines known person)
++        |> List.filter (fun (_, freedom) -> freedom <> Stays && not (form.IsPronounsOnly && freedom = NameOnly))
+     with
+     | [] -> events
+     | free ->
+@@ -458,7 +481,9 @@ let people (world: World) (pages: Page list) (events: Event list) : Event list =
+                 let theirs = pronouns.TryFind person.Key |> Option.orElse person.Pronouns
+ 
+                 person,
+-                {| Rename = own |> Option.map (fun own -> renamed own name) |> Option.defaultValue id
++                {| Rename =
++                    if form.IsPronounsOnly then id
++                    else own |> Option.map (fun own -> renamed own name) |> Option.defaultValue id
+                    Pronouns = theirs
+                    Speak =
+                     match theirs with
+@@ -493,3 +518,6 @@ let people (world: World) (pages: Page list) (events: Event list) : Event list =
+                         Cast = arc.Cast |> List.map entry }
+             | ActDetailed(number, beats, cast) -> ActDetailed(number, beats, cast |> List.map entry)
+             | other -> other)
++
++let people (world: World) (pages: Page list) (events: Event list) = peopleAs Built world pages events
++let own (name: string) = ownName name
