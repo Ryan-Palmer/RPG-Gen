@@ -2,13 +2,13 @@
 
 28 December. No GPU, nothing built. Asked for after #572 (`event-without.md`).
 
-**The fault is real, about 1 page in 23, but almost nobody follows the party. The person is simply at the new place, because the Resolver's own beat puts them there and it writes no order for it. The harm that code can see is small. No sign in code is good enough, so the proposal is one closed question, asked only when a page names somebody whom the log has elsewhere. It waits for a GPU slot and is not urgent.**
+**The fault is real, about 1 page in 23, but almost nobody follows the party. The person is simply at the new place, because the Resolver's own beat puts them there and it writes no order for it. The harm is an event of the plan that waits for somebody who is there already: 6 of the 41 stories with a wrong case, for up to 18 pages. No sign in code is good enough, so the proposal is one closed question, asked only when a page names somebody whom the log has elsewhere. It needs about 2 GPU minutes.**
 
 ## 1. What there is today
 
 - **There is no check for #391 in the code.** It was designed, tuned and parked (`who-moved.md` sections 7 and 8), and it asked about the heroes, never about other people.
 - **When the party moves, nobody else does.** `PartyMoved` takes the party only. Another person moves by the Resolver's `MoveCharacter`.
-- **The Resolver nearly never writes it.** On 333 cases where somebody stood beside the party as it moved, the log moved 3 of them along. In 2 the answer had an order for them, and both worked; the third was code's. So no order is lost on the way.
+- **The Resolver nearly never writes it.** On 333 cases where somebody stood beside the party as it moved, the log moved 3 of them along. In 2 the answer had an order for them, and both worked; the third was a known person made again, whom code brought (#356). So no order is lost on the way.
 - **It has been told where they are:** its request lists the people at each known place.
 
 ## 2. The count
@@ -22,7 +22,8 @@
 | Beside the party, and the page names them (the party stays) | 1,145 | 70 | 67 | **2** | 1 |
 | Sent away by the log | 4 | 4 | 0 | 4 | 0 |
 
-- **Left behind wrongly:** about 225 cases, on about 1 page in 23. It lasts: many are the same person on the pages that follow.
+- **Wrongly elsewhere:** about 225 cases, on about 1 page in 23. This is scaled up from the draw, and it holds every cause, also the party's own false moves (section 3).
+- 8 of the 61 wrong cases read did not begin with a move of the party: 6 people had never been with it by the log (an innkeeper talks with the heroes for 10 pages running), and 2 had been moved by the log.
 - **Kept wrongly after they went:** 2 of 70. `gone-people.md` (#527) counted this side with more care: 1 page in 50, leave it.
 
 ## 3. How it begins
@@ -42,6 +43,8 @@
 
 In two of the 23 the person was dying or unconscious and must have been carried, but no page says so. So **the first idea, that somebody whom a page takes along moves with the party, mends 2 to 4 of 41.**
 
+**"Left behind" is often the wrong word.** 16 of the 23 are people of the plan whom the opening made at the start place, and 10 of the 23 partings are on page 1 or 2. The pages may never have shown them at the old place. It is the cause that #572 found: the plan uses one person at the start and again elsewhere. #572's rule for them (nobody has named them, so they are at the event) failed, so this is no rule either.
+
 **Where the 23 come from.** In 17 the beat names them when they are first told of again (in 4 of those the page is given an event of the plan), in 3 the Narrator alone, in 1 the player's line; 2 could not be matched by name. So Kaelen is "already" at the wreck, and Elowen at the landing on page 1.
 
 ## 4. The harm
@@ -56,11 +59,24 @@ By code, within three pages:
 | The log is right or it is not told: elsewhere | 35 | 3 | 2 | 1 | 5 |
 | Beside the party, rightly | 67 | 1 | 2 | 0 | 3 |
 
-- **A wrong log does hardly more harm than a right one.** 12 of 61 against 17 of 109 for people left behind or elsewhere.
-- **The story heals itself:** the next page keeps the person with the heroes in 40 of the 61, as often as when the log is right (39 of 67).
+The control fixed beforehand is the last row: a wrong log has a harm in 12 of 61, people rightly beside the party in 3 of 67. The rows of people who are rightly elsewhere have as many (17 of 109), but there an event that waits is as designed.
+
+**The harm is the event that waits for somebody who is there.** The 8 cases are 6 people in 6 stories, and that person was all it waited for, on every one of these pages:
+
+| Person | The event stood still | Came |
+|---|---|---|
+| Elowen, `play-28-event-compass-3` | 18 pages (a second event 8 of them) | never |
+| Silas, `551-act2` | 17 pages, to the end | never |
+| Kaelen, `again-new-compass-3` | 7 pages, three events in turn | one of the three |
+| The Fishmonger, `mend-bell-3` | 5 pages | never |
+| Garrick, `570-tune-new` | 3 pages, to the end | never |
+| Mallow, `somewhere-lands` | 1 page, the last | never |
+
+- This is today's rule replayed over the saved stories. Some were played by builds in which no event waited. The readers judged one or two pages of each stretch, not all of it.
+- **The next page carries on** with the person beside the heroes in 40 of the 61 (39 of 67 when the log is right). The log stays wrong.
 - Not counted: what the picture, the DM screen or the options show, and whether a reader notices.
 
-**A ticket?** Both lines fixed below are crossed: came along or simply there is about 1.6 in 100 pages (needed 1), and 13 wrong cases have a harm (needed 10). The second line was a poor one, since it had no control in it. So the ticket is filed, in the Backlog.
+**A ticket?** Both lines fixed below are crossed: came along or simply there is about 1.4 in 100 pages (needed 1), and 13 wrong cases have a harm (needed 10).
 
 ## 5. No sign in code is good enough
 
@@ -78,23 +94,24 @@ To move somebody wrongly breaks a told page, which is worse than the fault. Nami
 **Code decides when to ask, one closed question, code makes the move.**
 
 - **When:** outside fights, after the page's text, and only when it names, outside speech, a living person whom the log has elsewhere. Not one whom an order has moved on this page (2 of 8 were there), and not a hostile one: a foe comes in through the fight budget. That is at most 1 page in 14.
-- **The question:** with the page before and this page, where is NAME as the page ends? With the heroes, somewhere else, or only spoken of. Both orders; only a sure "with the heroes" counts.
+- **The question:** with the page before and this page, where is NAME as the page ends? With the heroes, somewhere else, or only spoken of. Both orders; only a sure "with the heroes" counts. The rule about foes gives up 12 of the 56 right moves in the cases read.
 - **Then** code moves the person to the party's place in the log, with no news of an arrival. No prompt of the Resolver or the Narrator changes. Whether a cassette meets the question is not checked.
 
 **Why it could do better than #391's questions**, which found 0 or 1 of 9 lost moves: they asked where the heroes are, which a page seldom says. Here the page has the person act or speak beside the heroes. That is a hope, not a finding.
 
-**Marks**, on `reserve.tsv` (170 cases that nobody has read; 95 of them name the person outside speech, before the two exceptions above). Two blind readers label them first. Words are tuned on the 244 only.
+**Marks**, on `reserve.tsv` (170 cases that nobody has read; the question would be asked on 74 of them). Two blind readers label them first. Words are tuned on the 244 only. 57 of the 74 are in stories that also gave some of the 244, so it is not a wholly new set.
 
 | | Mark |
 |---|---|
-| 1. Moved, though the readers have them apart or only spoken of | at most 1 in 20 of those |
+| 1. Moved, though the readers have them apart or only spoken of | at most 1 (about 25 to 30 such cases are expected) |
 | 2. Moved, of those the readers have with the heroes | at least half |
 | 3. Replay of the saved stories: jobs, side stories and fights | none changes |
 | 4. Time | at most 1 s at p95 |
 
 If 1 or 2 fails: parked, no second round. The run is about 2 GPU minutes (an estimate from `page-place.md`: 437 pages in 207 s).
 
-**Is it worth it?** It is cheap to test, but the gain is a truer log more than a better page. I would put it after anything that a player sees.
+**Is it worth it?** Yes, for the test: it is cheap, and an event that never comes is what a player notices. The gain is bounded: these are 6 of the 121 stories read, and #572 found 19 such cases of 72 when it looked at events alone.
+**If mark 1 fails narrowly**, the question may still serve for the event alone (it waits no more, and nobody is moved). That would be a new design with its own marks.
 
 ## 7. Limits
 
@@ -115,4 +132,4 @@ What was known then: the totals that the readers reported over all 244 scenes to
 
 ## Files
 
-`spikes/log-behind/`: `collect.fsx` (the lists), `draw.cjs`, `reader.md`, `measure.fsx` (origin and harm), `join.cjs`, `signs.cjs`, `rule.cjs`, `kinds.md`, `kinds-draw.cjs`, `kinds.cjs`, and the readers' answers.
+`spikes/log-behind/`: `collect.fsx` (the lists), `draw.cjs`, `reader.md`, `measure.fsx` (origin and harm), `join.cjs`, `signs.cjs`, `rule.cjs`, `waits.fsx` (the events that wait), `kinds.md`, `kinds-draw.cjs`, `kinds.cjs`, and the readers' answers.
