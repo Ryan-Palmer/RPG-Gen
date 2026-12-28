@@ -78,7 +78,7 @@ rolls go on to the strike that was warned of, and 21 end as before: the party le
 ## 4. Marks, fixed before any run
 
 Played: `evals/scenarios/danger-ends`, 24 stand-offs cut by script from stories whose endings are not in the count. **Unseen:** each begins where a danger has just been warned of, 5 turns, and nobody opens them before the run.
-Tuning: `foe-NN` and `guard-NN`, which have been read. Head and new side by side, one seed.
+Tuning: `danger-ends-tune`, 12 of the `foe-NN` and `guard-NN`, which have been read. Head and new side by side, one seed.
 
 | | Mark | Needed |
 |---|---|---|
