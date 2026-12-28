@@ -135,18 +135,18 @@ In the log, points 2, 3 and 4 hold no move of the party. The old build had its o
 
 **Result (28 December, build `a90a31aad`; runs `play-28-bell-1`, `-greyhollow-1`, `-compass-1`, and `play-28-event-bell-1` to `-3`, `-event-compass-1` to `-3`; draw 7635; 27 readers, 2,275 quotes, all found).** Files: `spikes/rehearsal/readers/reading-3`.
 
-**Is it ready for a full playthrough? No.** It is sound to play, but a story does not get to an end, and it is no better than the build of 25 December on any of the three faults.
+**Is it ready for a full playthrough? No.** The program is sound, but no act of a story ended in 24 to 36 pages with a model as the player, and no fault of the three is shown to be better than on 25 December.
 
 - **Sound:** 12 stories, 360 pages, no failed turn, no broken state, no page told twice, no hero dead.
-- **Not ready:** 0 of 12 stories ended an act (0 of 6 short, 0 of 6 with 36 pages; on 27 December 2 of 15 of the long kind did). No reader of the six would play on gladly: 11 of 18 marks are 2 of 5, the rest 3.
+- **Not ready:** 0 of 12 stories ended an act (0 of 6 short, 0 of 6 with 36 pages; on 27 December 2 of 15 of the long kind did; 0 of 6 is no fall from that). No reader of the six would play on gladly: 11 of 18 marks are 2 of 5, the rest 3.
 
 What would annoy a player most (six stories of 24 pages, three readers each; a page counts when two readers name it, so the page counts are the least it can be: a reader names eight pages at most for a fault):
 
-1. **The story stands still before a danger that never comes.** All six stories. A threat hangs there on 11.6 of 24 pages (mean of the readers), and 16 of 18 readings say that this weakened the whole story. Greyhollow 1: one Sentinel looms on the same stair from page 10 to 24 and hurts nobody. Bell 1: three hooded figures stare and draw a blade, pages 14 to 24.
-2. **A lost roll gives nothing: no cost, no news, no other way.** All six stories, 27 of 144 pages. It is the lost roll that does it: 22 of the 38 turns where every check failed, 1 of the 40 where every check succeeded (here with the pages told against the dice). Rarer and worse: the page tells against the dice, 9 pages in five stories, most often a win told as nothing. Compass 2, page 18: a natural 20 to find a voice finds nobody. Bell 1, page 12: a natural 20 to search a gondola, and its inside is never told.
+1. **The story stands still before a danger that never comes.** All six stories. Two measures: a threat neither comes nor goes on 11.6 of 24 pages (`Standoffs`, mean of the readers), and 16 of 18 readings say that scenes where nothing changes (`goes-nowhere`) weakened the whole story. By the log, the party never left its first place in 3 of the 6. Greyhollow 1: one Sentinel looms on the same stair from page 10 to 24 and hurts nobody. Bell 1: three hooded figures stare and draw a blade, pages 14 to 24.
+2. **A lost roll gives nothing: no cost, no news, no other way.** All six stories, 27 of 144 pages. It is the lost roll that does it: 19 of the 27 are among the 38 turns where every check failed, 8 among the 51 with one won and one lost, none among the 40 where every check succeeded. Rarer and worse: a win told as nothing, 5 pages in three stories by two readers (Compass 2, page 18: a natural 20 to find a voice finds nobody). One reader adds Bell 1, page 12: a natural 20 to search a gondola, and its inside is never told.
 3. **The same prose.** All six stories, on 18.8 of 24 pages by the readers' own counts; 11 of 18 readings say that it weakened the whole story. "Rhythmic" is on 78 of 144 pages.
 
-Close behind: the opening's own thread is dropped (four of six stories; Bell 2's stolen bell lies in an open crate on page 3 and is never spoken of again), and the page contradicts an earlier one (27 pages, all six stories; mostly weight 2).
+Close behind: something that mattered is dropped (11 pages in four of six stories; in Bell 1 the crate with a bell ringing inside, which opens the story, is gone after page 2), and the page contradicts an earlier one (27 pages, all six stories; mostly weight 2).
 
 | Fault | New | Old | Fall | More than luck from | Verdict |
 |---|---|---|---|---|---|
@@ -154,8 +154,9 @@ Close behind: the opening's own thread is dropped (four of six stories; Bell 2's
 | 2. The story stops | 2.89 | 2.89 | 0.00 | 1.15 | not shown |
 | 3. A danger that never comes, pages of 24 | 11.6 | 13.1 | 1.5 | 8.1 | not shown |
 
+- **The means of faults 1 and 2 are equal by chance:** 46 of 18 readings and 92 of 36; 52 and 104. The two sides are different stories.
 - **The prediction holds:** no fault fell by enough to show, and no act ended in the six.
 - **Seen, not tested** (nobody named these before play): 8 of 18 readings call the story stuck, 21 of 36 of the old; nobody gave weight 4 to "goes nowhere", ten did in the old; would read on 2.39 against 2.03 (90%: -0.01 to 0.73). The worst stories may be rarer. Pages with a line of speech, by the quote marks: 19 of 144 against 75 of 288.
-- **The 36-page stories** (one reader each, so softer): the same three. Same prose 6 of 6, a try gives nothing 6 of 6, goes nowhere 5 of 6. In Compass 2 and 3 Elowen, the woman in distress of the opening, is simply gone.
+- **The 36-page stories** (one reader each, so softer): the same three. Same prose 6 of 6, a try gives nothing 6 of 6, goes nowhere 5 of 6. In Compass 2 and 3 Elowen, the woman in distress of the opening, is simply gone. One heavy fault of another kind, Bell 1: a hero who climbs out of a shallow canal rolls a natural 1 on page 34 and goes under, and the last two pages only search for them in vain; the log has them in the party, alive. (In `event/key.json` "New" is Bell and "Old" is Compass; both are this build.)
 
 **Limits:** the player is a model that follows leads and rarely forces a scene; a person who does so may get out sooner. No pictures, voice or music were on, and nobody pressed a button: this says nothing about the app around the story. The readers see the dice, so a lost roll may look emptier to them.
