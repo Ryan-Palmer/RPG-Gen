@@ -278,3 +278,14 @@ Ryan was told that C3 failed, that C4 passes and that ordinary stories stay as t
 | **Heroes** | The land's own two | the player's, from the character library: later |
 
 **Least sure of:** the ways between acts. #469's branch tells the way in act 1 only, so in acts 2 and 3 the party has the file's clues and the map, on either build. And few stories get that far, so this run will hardly show it.
+
+## The first story on the live build (28 December)
+
+A check that it works, not a mark: one story of our file on v2 `d95b8e5be`, seed 10, 36 pages, run `20261228-102343-campaign-live-10`. It was read by one reader, who knows the file. Nothing of the plot is told here.
+
+- **It runs.** No failed turn, no change refused, no repair, no broken invariant. 95% of the pages came within 12 seconds. The server, started with its real settings, offers the campaign on the library page. The only file left out in the log is the player's own, which is in an older format.
+- **Events.** Three of the four of act 1, with the big one, and three of the four of act 2. The big event of act 2 waits for a thing that the heroes did not find. One event (page 17) counts as told, but its page tells only its first half.
+- **Told too early:** nothing.
+- **Made twice:** no person. One place is there twice: page 27 made a hut into a place of its own, 3 miles off, that the file has as part of another place. One small thing was written down three times (pages 27 and 28).
+- **Pages against the file:** two. Page 7 gets one detail of its event the wrong way round. Page 34 is the journey that code tells: a night in the open, for a way that the file has as a flight of stairs, and that page 33 had already begun.
+- **The plan itself was changed (the worst finding).** When eight pages go by with no event, the reviser is asked to mend the plan. In act 2 it gave two events of act 3 new words (pages 26 and 34). The file's own events are gone from this story, and one of the new ones goes against the file. It is not new: the same happened on page 36 of seed 9 of the last try, and nobody wrote it down. **Next:** in a file's story, the reviser that is asked because of a stall may not reword an event of the file.
