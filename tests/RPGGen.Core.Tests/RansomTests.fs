@@ -381,7 +381,9 @@ let private resolverTests =
               let sword = demanded.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy miraId) |> _.Id
 
               let ops =
-                  [ TransferItem(sword, Destination "captain"); TransferItem(sword, Destination "bram"); AwardXp("a good deed", Low) ]
+                  [ TransferItem(sword, Destination "captain")
+                    TransferItem(sword, Destination "bram")
+                    AwardXp("a good deed", Low) ]
 
               Expect.equal (kept demanded demanded [] ops) ops.Tail "only the first"
           }
