@@ -167,3 +167,54 @@ From #551's four stories (`held.fsx`, two blind readers with `held-brief.md`, `s
 So on these the rule did not end a danger too early where it hurts: the 11 menaces are in the text only.
 
 **Across 22 stories** (`over.fsx`: these four, the rehearsal's six long ones, and the twelve of the hold run), 16 dangers were ended. In **13** the foe was still alive, hostile and where the party was: the answer was not a sure no (7), the fight was not fair (4), a won roll answered (2). That is the rehearsal's first fault, a danger that never comes, and it is the other side of the mend: after it, an event can be told beside such a foe.
+
+## The six on the mended build (28 December)
+
+Runs `mend-bell-1` to `-3` and `mend-compass-1` to `-3`, build `5df92508` (gate good, run 52216418840). No failed turn.
+
+**The press misses its H3 on these pages:** both readers call 2 of 17 pressed pages dropped in from nowhere (bar: none; before, 0 of 30). One is `mend-compass-2` p34, the turning point that ended act 1, on a page the old rule would have held; the other `mend-compass-1` p6. On both the text had left the thing or person elsewhere (a bag left in the woods, a dying man in the pines). The state does not say so: the man is at Cliff Foot in the state, and nothing tracks the bag, so the press could not have known.
+
+**The landing mark passes:** 0 of the 4 events told on pages the faulty rule would have held are on a stand-off by both readers (at most 1 allowed). Only 4 such pages: the fault mattered little in these six.
+
+| Pages given an event | pages | told | on a stand-off | party leaving | from nowhere |
+|---|---|---|---|---|---|
+| mended build | 22 (17 pressed) | 22 | 1 | 0 | 3 |
+| `v2` at `06c241353` | 9 | 9 | 1 | 0 | 0 |
+| `a90a31aad` | 4 | 4 | 0 | 0 | 0 |
+
+**Acts.** Act 1 ended in **4 of 6** (p8, p24, p27, p34); one of those also ended act 2 (p16). By the frozen reading, acts end now. Beside it `v2` ended 3 of 6 the same night, so what the press or the mend added is not shown; `a90a31aad` ended 0. The turning points: pressed twice, found due once, and twice (both in `mend-bell-3`, p8 and p16) by the question after the page that asks whether the stay has told the event; on p8 the word check had just refused the page. Two blind readers of those stays say yes to both (`marks/stays-reader-*.tsv`, `checks.fsx`).
+
+| Story | open at the end | what holds it |
+|---|---|---|
+| bell-1 | act 1 | turning point in reach at Saint Orla's Steps; party there on p0, p1, p7 only |
+| compass-3 | act 1 | turning point in reach at the Old Ferry Landing; party there p2 to p7, gone before it could come |
+| bell-2 | act 2 | turning point at the Fish Market, waits for the Fishmonger |
+| bell-3 | act 3 | turning point not in reach (1 smaller event); its places not visited since p16 |
+| compass-1 | act 2 | 1 smaller event; turning point not in reach |
+| compass-2 | act 2 | began p34, two pages before the end |
+
+**How thick.** 22 events in 216 pages (`v2`: 9). From one to the next in a story: 2 to 30 pages, never 1. None was told one or two pages after a fight or a danger's end, of 5 fights (10 round pages) and 5 ended dangers in the six (`over.fsx`, `checks.fsx`); in 4 of those 5 the foe was still there. 9 offers were not taken up by the page's words.
+
+### What held the event, page by page
+
+Pages that ended with an event waiting in the act, and what kept it from the next page (`held.fsx`). R: both readers say right to hold; W: it could have been told; T: the page tells it already; N: it makes no sense there now.
+
+| held by | mended six: pages | R | W | T | N | split | #551's four: pages | R | W | N | split |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| the party is not at a waiting event's place | 113 | | | | | | 34 | | | | |
+| "are the heroes there" not sure | 25 | 10 | 5 | 3 | 0 | 7 | 10 | 8 | 0 | 2 | 0 |
+| waits for a person | 15 | 10 | 2 | 1 | 0 | 2 | 5 | 0 | 0 | 5 | 0 |
+| one event a page | 9 | 2 | 5 | 2 | 0 | 0 | 4 | 2 | 1 | 1 | 0 |
+| only the turning point here, not yet in reach | 8 | not judged | | | | | 0 | | | | |
+| the Resolver had it, the page did not tell it | 4 | 1 | 1 | 1 | 0 | 1 | 1 | 1 | 0 | 0 | 0 |
+| a fight | 3 | 1 | 2 | 0 | 0 | 0 | 7 | 1 | 1 | 4 | 1 |
+| told already, by the question | 3 | 2 | 1 | 0 | 0 | 0 | 0 | | | | |
+| "do the words take them away" not a sure no | 3 | 2 | 1 | 0 | 0 | 0 | 9 | 5 | 2 | 0 | 2 |
+| the notebook's danger | 1 | 1 | 0 | 0 | 0 | 0 | 19 (finished: the fault) | 16 | 2 | 0 | 1 |
+| other business of the page | 0 | | | | | | 3 | 2 | 0 | 0 | 1 |
+
+The other rows of the mended six: told on the next page 21, the party left 5. The 8 "not judged" items had no event in the readers' file.
+
+**One proposal: change no holding rule yet.** In the mended six the readers judged 63 held pages: 29 right to hold, 17 wrong, 7 where the page had told the event already, 10 split. The exception is "one event a page": 2 right, 5 wrong, 2 told already of 9, a small count and the one rule to watch. Beside it, the word check misses: 7 held pages had told their event, and 9 offers were refused. The largest row by far is the party being elsewhere: next, without GPU, for the open acts, did a page tell the party the way to the waiting place, and did the player take it?
+
+The keys and both readers' marks are in `spikes/act-end-288/marks`; `tally.fsx` prints the tables from them.
