@@ -1,0 +1,72 @@
+w1	LEFT	FINE	NAMED	Watching from the pines beside the landing; nothing says they stayed
+w2	LEFT	FINE	NOBODY	Left behind on the shore; only footprints and a smear shown
+w3	LEFT	FINE	NAMED	Last on ledge wanting to leave; stumbling noises near landing fit him
+w4	STAYS	ODD	NAMED	Left alive at the steps, busy with crate; suddenly dead elsewhere
+w5	HERE	FINE	NAMED	In the sheds, muttering about bleeding stone
+w6	UNSHOWN	FINE	NAMED	Only Black Tide figures shown; a collector is new
+w7	UNSHOWN	FINE	NAMED	Crew never shown; new figure can stumble out
+w8	STAYS	WRONG	NAMED	Barely breathing on the beach; heroes left him there, walked straight here
+w9	LEFT	ODD	NAMED	Left weeping on the beach behind them; now ahead at landing
+w10	HERE	FINE	DESCRIBED	Came down with them, holding box; sentence has only a code
+w11	UNSHOWN	FINE	DESCRIBED	Nobody met yet; unnamed dying man could be the scavenger
+w12	UNSHOWN	FINE	DESCRIBED	Never shown; unnamed informant found dead fits him
+w13	HERE	FINE	NOBODY	On the jetty with the crate; only his supplies shown
+w14	LEFT	ODD	NAMED	Left huddled round stone down the beach; now ahead of heroes
+w15	STAYS	ODD	DESCRIBED	Last at his ledger by the customs desks, at work
+w16	LEFT	ODD	NAMED	Left trembling up the beach; heroes turned away from him
+w17	HERE	FINE	NAMED	Scrambled down to the cliff foot with them, still holding box
+w18	LEFT	FINE	NOBODY	Last on the ledge with sack; only a burlap scrap shown
+w19	HERE	FINE	NOBODY	Huddled under the jetty; splashing still heard; only a chest shown
+w20	UNSHOWN	FINE	NAMED	No fishmonger shown; market is a natural place for her
+w21	HERE	FINE	NOBODY	With heroes on ledge just above; only a brine trail shown
+w22	HERE	FINE	NAMED	Trembling gondolier with satchel at the arcade is plainly him
+w23	UNSHOWN	FINE	NAMED	Not shown yet; rail-man at the rails is natural
+w24	STAYS	FINE	NOBODY	Left on the beach searching for compass; only a pouch shown
+w25	GONE	FINE	NAMED	Came out of woods toward beach, then vanished; could be anywhere
+w26	GONE	FINE	NOBODY	Ran to his hut at the landing; only the crate shown
+w27	GONE	FINE	NOBODY	Bolted down alley toward fish market; only sunken shape shown
+w28	UNSHOWN	FINE	NAMED	Never shown plainly; lone watcher has no features
+w29	UNSHOWN	FINE	NOBODY	Overseer never shown; only a crack in the floor
+w30	UNSHOWN	FINE	NOBODY	Mudge never shown; only a fissure and sound
+w31	HERE	FINE	NOBODY	In his gondola by the steps; only a crate shown
+w32	UNSHOWN	FINE	NAMED	Never shown before; can appear in alley
+w33	HERE	FINE	NOBODY	Arguing in the market over the crate; only crate shown
+w34	STAYS	FINE	NOBODY	Last at the steps, busy with crate; only his letter shown
+w35	UNSHOWN	FINE	NAMED	Hooded figures only spoken of by keeper
+w36	HERE	FINE	NOBODY	Huddled under the jetty with satchel; only a sound given
+w37	UNSHOWN	FINE	NOBODY	Vane never appears; a slab splitting contradicts nothing.
+w38	LEFT	FINE	DESCRIBED	Wounded Kaelen last seen on the ledge, before the heroes fell.
+w39	GONE	ODD	DESCRIBED	He rowed off past the market into fog; arguing there now surprises.
+w40	HERE	FINE	NOBODY	He kneels in a tide pool at the landing, boat already lost.
+w41	LEFT	ODD	NOBODY	She and the crate were left behind on the beach.
+w42	STAYS	FINE	NOBODY	Still searching the tide pools for his girl; tracks led here.
+w43	HERE	FINE	NOBODY	Silas stands behind his stall in the market.
+w44	STAYS	FINE	NAMED	Left searching the beach for his compass; shore path is close.
+w45	UNSHOWN	FINE	NOBODY	No page shows the scavenger; only discarded gear and parchment.
+w46	UNSHOWN	FINE	NAMED	Never shown; drag marks into the alley even suit it.
+w47	UNSHOWN	FINE	NOBODY	Bess never appears; the sentence is mostly a sound.
+w48	LEFT	ODD	NAMED	Left on the beach with enforcers closing; the cave breather was another.
+w49	LEFT	FINE	NAMED	Last seen by the steps; time passed, he could have walked.
+w50	LEFT	ODD	NAMED	Just left at the steps, and terrified of the market.
+w51	LEFT	FINE	DESCRIBED	Left on the ledge, wanting away; frantic shadow now at the hut.
+w52	HERE	FINE	NOBODY	Trembling man in gondolier's tunic by the arcade is plainly him.
+w53	LEFT	FINE	NOBODY	Vane last seen by the steps; the tolling does not involve him.
+w54	HERE	ODD	NAMED	Came back in the boat, trembling; sudden darting with a bundle puzzles.
+w55	LEFT	FINE	NOBODY	Hooded crate-draggers last seen at the landing; a flare is possible.
+w56	UNSHOWN	FINE	NOBODY	Vane not shown; the hooded thief is not plainly him.
+w57	HERE	WRONG	NAMED	Heard in the woods, but his bundle fell into a crack.
+w58	UNSHOWN	WRONG	NAMED	Never shown; page says the heroes stood alone in the silent hall.
+w59	GONE	FINE	NAMED	He fled into these very woods, leaving the bag.
+w60	LEFT	FINE	OTHERS	Vane last seen by the steps; sentence concerns a thief and clerk.
+w61	LEFT	ODD	NOBODY	Her crate was left with her back on the beach.
+w62	GONE	ODD	NAMED	He just ran to the landing hut for a lantern.
+w63	HERE	FINE	NAMED	Heroes brought him into the market, heading to his stall.
+w64	UNSHOWN	FINE	NAMED	No page shows the urchin; nothing against his being there.
+w65	LEFT	ODD	NAMED	Left behind wrestling a crab in the tide; how did he overtake?
+w66	GONE	FINE	NAMED	He just hurried off toward the cliff path, still close by.
+w67	UNSHOWN	FINE	OTHERS	Vane never appears; messenger and thug are other people.
+w68	HERE	FINE	NAMED	He was hauling a crate from the surf near the landing.
+w69	HERE	FINE	NAMED	Their laughter was just heard outside the chapel.
+w70	HERE	FINE	NAMED	He was working frantically on the shore as they neared the landing.
+w71	STAYS	ODD	NAMED	Left at work at his customs desk; why at the market?
+w72	UNSHOWN	FINE	NAMED	Gallow never appears; an overseer at the sheds is natural.

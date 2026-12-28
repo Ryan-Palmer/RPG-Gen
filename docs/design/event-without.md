@@ -1,0 +1,65 @@
+# The event is here, but the person it needs is somewhere else (#572)
+
+28 December. No GPU. The rule and its marks (sections 3 and 4) were fixed before the older pairs were read and before anything was built.
+
+## 1. How often, and how it comes about
+
+Stories saved from 27 December to 05:15 on the 28th, with more than 10 pages: 173. A **pair** is an event of act 1 that has a place, and a person it needs.
+
+| | |
+|---|---|
+| Pairs | 227 |
+| The party stood at the place, the event open, the person alive elsewhere | **72, in 47 stories** |
+| Only the missing person kept the event back | 67 pages, 18 stories, 21 events (2 of them turning points) |
+| Smaller events that came: person elsewhere, person there | 17 of 42, 51 of 81 |
+| Turning points that came: person elsewhere, person there | 7 of 30, 14 of 36 |
+| Act 1 ended: stories with such a pair, the others | 12 of 47, 13 of 67 |
+
+**It is not a large part of why acts stay open.** The act ends about as often with such a pair as without one. The smaller events do come less often, which does not prove a cause. `act-holds.md` says the same from its own count: 12 of 135 held pages in 2 stories, and at most 1 more act end of 13 if nobody were waited for.
+
+**Mostly nobody went anywhere.** The plan puts one person into the opening, at the start, and into an event somewhere else as well.
+
+| How the person came to be elsewhere (first count, 71 pairs) | Pairs | Came |
+|---|---|---|
+| In the opening, so made at the start place | 47 | 13 |
+| Holder of a clue, made by code where the party was | 9 | 5 |
+| Moved by a page (fled and led away are in here) | 10 | 4 |
+| Made later, away from the event | 5 | 2 |
+| Travels with the party | 0 | |
+
+The place was asked after the plan for 7 of the 72. How many others got theirs from the event's own words (#551) is not known.
+
+## 2. What the pages say (two blind readers, all 72 pairs)
+
+They agree on where the pages leave the person for 70, on whether the event would fit for 68, and on whom its words show for 71.
+
+| Pair | Both: it fits | Odd or against a page |
+|---|---|---|
+| No page has named the person | 21 of 24 | 1 |
+| Seen, and the event's words do not name them (a shawl, a boat, a sound) | 17 of 20 | 3 odd |
+| Seen, and the words name them | 15 of 28 | 12, 2 of them against a page |
+
+The oddness of the last kind is nearly always the same: just left behind on the beach, and now ahead at the landing.
+
+## 3. The rule
+
+1. **An event waits only for a person whom its own words name.** Today it waits for anybody on its list.
+2. **A person whom the words name and no page has named is at the event's place.** When the event is given to a page, code moves them there first, so the log and the page agree. Today the event comes, and the log keeps them elsewhere.
+3. **A person whom a page has named and the words name is waited for, as today.** The event is not moved to them: its words and the ways told to it name its place. The person is not brought: 12 of 28 would read wrong.
+
+Code only. No question, no new words for the model.
+
+## 4. Marks
+
+Two blind readers, the same brief, on older pairs (stories before 27 December) that nobody has read. All pairs of rules 1 and 2, and 20 of rule 3 among them so that the kinds do not show.
+
+| | Mark | Bar |
+|---|---|---|
+| M1 | Rule 1's pairs: both say the event fits | at least 8 in 10 |
+| M2 | Rule 2's pairs: both say it fits | at least 8 in 10 |
+| M3 | Rules 1 and 2: both say it goes against a page | at most 1 in 20 |
+| M4 | Replay of the saved stories: an event is freed only by rule 1; no event that comes today is held | 0 exceptions |
+| M5 | After rule 2 the log has the person at the place, nothing else moved | 0 exceptions |
+| M6 | Both cassettes and all tests | as they are |
+
+Reported, no bar: pages freed, in how many stories, and turning points among them.

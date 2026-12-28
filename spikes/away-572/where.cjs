@@ -1,0 +1,4 @@
+// #572: did the event's place come from the question asked after the plan (#469 "wherecheck")? From the saved calls.
+//   node spikes/away-572/where.cjs <key.tsv> <scenes.txt>
+const fs=require("fs");const key=fs.readFileSync(process.argv[2],"utf8").trim().split("\n").map(l=>l.trim().split("\t")),sc=new Map(fs.readFileSync(process.argv[3],"utf8").split(/(?=######## )/).map(b=>[b.match(/^######## (\w+)/)?.[1],b.match(/SENTENCE: (.*)/)?.[1]]))
+const n={};for(const[id,run,story]of key){const[s,d]=story.split("/");const f=`I:/Repos/RPGGen/evals/runs/${run}/stories/${s}-s${d}/calls.jsonl`;let k="no calls saved";if(fs.existsSync(f)){const c=fs.readFileSync(f,"utf8").trim().split("\n").map(l=>JSON.parse(l)).filter(c=>c.Stage=="wherecheck");k=c.some(c=>(c.Question||"").includes(sc.get(id).slice(0,60)))?"place asked after the plan":"place from the plan, or by its own words"}n[k]=(n[k]||0)+1}console.log(n)
