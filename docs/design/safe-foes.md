@@ -24,13 +24,14 @@ the page itself must show them threatening, so an absent one is asked about and 
 
 ## 2. The set
 
-SETCOUNT
+Of the saved stories since 1 December this build may ask the question on 87 pages in a safe place, in 11 stories. 10 of the beginnings are unseen, each with its own foe (4 commoners, 3 bandits, 2 zombies, 1 guard): `evals/scenarios/safe-foes`.
+It is rare, and the set is small.
 
 `spikes/safe-foes-575/cut.fsx` cuts them without showing them; nobody has read them. The Toll-Keepers' 14 pages, every `bell-curious` story and the runs of #383 are out.
 
 ## 3. Marks, fixed before any run
 
-Head (v2 `d95b8e5be`) and new, side by side from their own build folders, two seeds, four turns: `run safe-foes --seeds 2`.
+Head (v2 `d95b8e5be`) and new, side by side from their own build folders, one seed, four turns: `run safe-foes --seeds 1`, 40 pages in each arm, for the 12 GPU minutes allowed.
 
 | | What | Mark |
 |---|---|---|
