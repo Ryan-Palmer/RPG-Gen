@@ -1,0 +1,75 @@
+id (looks.tsv)	named	fair A	fair B	answer A	answer B	where	kind	event	within four pages
+W0001	same	EARLY	EARLY	OTHER	OTHER	not in log	CastCreature	event waits elsewhere	not met in 4
+W0002	same	FAIR	FAIR	SHOW	SHOW	not in log	CastCreature	no event waits	not met in 4
+W0007	nobody	-	-	SHOW	SHOW	-	-	-	-
+W0008	same	FAIR	FAIR	SHOW	SHOW	next door	CastPerson	no event waits	not met in 4
+W0012	same	FAIR	FAIR	SHOW	SHOW	not in log	CastCreature	event waits elsewhere	not met in 4
+W0013	differ	EARLY	EARLY	SIGN	SIGN	-	-	-	-
+W0017	same	FAIR	FAIR	SHOW	SHOW	not in log	CastPerson	event waits HERE	not met in 4
+W0019	same	FAIR	FAIR	SHOW	SHOW	not in log	CastCreature	event waits elsewhere	not met in 4
+W0020	same	FAIR	FAIR	SHOW	POINT	not in log	CastPerson	event waits elsewhere	not met in 4
+W0023	differ	-	FAIR	SHOW	SHOW	-	-	-	-
+W0025	nobody	-	-	SHOW	SHOW	-	-	-	-
+W0026	nobody	-	-	SHOW	SHOW	-	-	-	-
+W0027	nobody	-	-	SHOW	SHOW	-	-	-	-
+W0028	same	FAIR	FAIR	SHOW	SHOW	not in log	not of the plan	no event waits	not met in 4
+W0029	same	FAIR	EARLY	SHOW	SIGN	not in log	CastCreature	event waits elsewhere	not met in 4
+W0037	same	FAIR	FAIR	NONE	OTHER	not in log	CastPerson	event waits HERE	met in 4
+W0041	differ	FAIR	-	POINT	POINT	-	-	-	-
+W0048	differ	-	FAIR	POINT	POINT	-	-	-	-
+W0050	same	FAIR	FAIR	SHOW	SHOW	next door	CastPerson	event waits HERE	not met in 4
+W0054	nobody	-	-	SHOW	SHOW	-	-	-	-
+W0056	same	FAIR	FAIR	SHOW	POINT	farther	not of the plan	no event waits	not met in 4
+W0061	same	FAIR	FAIR	POINT	POINT	farther	CastPerson	no event waits	not met in 4
+W0069	same	FAIR	FAIR	POINT	POINT	not in log	CastThing	event waits elsewhere	not met in 4
+W0070	same	FAIR	FAIR	OTHER	OTHER	next door	CastPerson	event waits elsewhere	not met in 4
+W0072	same	FAIR	FAIR	SHOW	SHOW	next door	CastPerson	event waits elsewhere	not met in 4
+W0074	same	FAIR	FAIR	SHOW	SHOW	here	CastPerson	no event waits	met in 4
+W0077	same	FAIR	FAIR	SHOW	SHOW	not in log	CastPerson	no event waits	not met in 4
+W0079	same	FAIR	FAIR	SHOW	SHOW	not in log	CastCreature	event waits elsewhere	not met in 4
+W0080	differ	-	FAIR	OTHER	OTHER	-	-	-	-
+W0082	same	FAIR	FAIR	SHOW	SHOW	not in log	CastPerson	event waits elsewhere	not met in 4
+W0085	same	FAIR	EARLY	SHOW	SIGN	not in log	CastCreature	event waits elsewhere	not met in 4
+W0088	same	FAIR	FAIR	SHOW	SHOW	not in log	not of the plan	no event waits	not met in 4
+W0093	nobody	-	-	SHOW	SHOW	-	-	-	-
+W0096	same	FAIR	FAIR	POINT	POINT	not in log	CastPerson	event waits elsewhere	not met in 4
+W0097	same	FAIR	FAIR	SHOW	POINT	next door	not of the plan	no event waits	last page
+W0099	same	FAIR	FAIR	SHOW	SHOW	not in log	CastPerson	no event waits	not met in 4
+W0100	differ	FAIR	FAIR	OTHER	OTHER	-	-	-	-
+W0101	same	FAIR	FAIR	SHOW	SHOW	next door	CastPerson	event waits HERE	not met in 4
+W0111	same	FAIR	FAIR	SHOW	SHOW	not in log	CastPerson	event waits elsewhere	not met in 4
+W0112	same	FAIR	FAIR	POINT	OTHER	next door	not of the plan	no event waits	not met in 4
+W0114	nobody	-	-	OTHER	OTHER	-	-	-	-
+W0119	same	FAIR	FAIR	SHOW	SHOW	farther	not of the plan	no event waits	not met in 4
+W0124	same	FAIR	FAIR	SHOW	SHOW	here	CastPerson	no event waits	met in 4
+W0126	same	FAIR	FAIR	POINT	POINT	here	not of the plan	no event waits	not met in 4
+W0127	nobody	-	-	SHOW	SHOW	-	-	-	-
+W0135	same	FAIR	FAIR	SHOW	SHOW	next door	CastPerson	event waits elsewhere	met in 4
+W0145	same	FAIR	FAIR	SHOW	SHOW	farther	CastPerson	event waits elsewhere	not met in 4
+W0146	same	FAIR	FAIR	SHOW	SHOW	not in log	CastPlace	event waits HERE	not met in 4
+W0159	differ	FAIR	EARLY	SHOW	OTHER	-	-	-	-
+W0160	nobody	-	-	POINT	POINT	-	-	-	-
+W0166	same	FAIR	FAIR	OTHER	OTHER	not in log	CastCreature	event waits elsewhere	not met in 4
+W0170	same	FAIR	FAIR	POINT	POINT	not in log	CastCreature	event waits elsewhere	not met in 4
+W0171	nobody	-	-	OTHER	OTHER	-	-	-	-
+W0176	same	FAIR	FAIR	OTHER	OTHER	next door	CastPerson	event waits elsewhere	met in 4
+W0178	same	FAIR	FAIR	POINT	POINT	not in log	CastCreature	no event waits	not met in 4
+W0179	same	FAIR	FAIR	SHOW	SHOW	farther	CastPerson	event waits elsewhere	not met in 4
+W0185	nobody	-	-	SHOW	SIGN	-	-	-	-
+W0192	differ	-	FAIR	SHOW	SHOW	-	-	-	-
+W0195	differ	-	FAIR	SHOW	SHOW	-	-	-	-
+W0197	differ	EARLY	FAIR	SIGN	OTHER	-	-	-	-
+W0228	same	FAIR	FAIR	SHOW	SHOW	not in log	CastCreature	event waits elsewhere	not met in 4
+W0242	same	EARLY	EARLY	SIGN	SIGN	not in log	CastCreature	event waits elsewhere	not met in 4
+W0243	same	FAIR	FAIR	POINT	POINT	not in log	CastPerson	event waits elsewhere	not met in 4
+W0264	nobody	-	-	OTHER	OTHER	-	-	-	-
+W0272	nobody	-	-	SHOW	SHOW	-	-	-	-
+W0275	differ	EARLY	EARLY	SIGN	OTHER	-	-	-	-
+W0289	nobody	-	-	SHOW	SHOW	-	-	-	-
+W0298	same	FAIR	FAIR	SHOW	SHOW	not in log	not of the plan	no event waits	not met in 4
+W0301	differ	-	FAIR	NONE	NONE	-	-	-	-
+W0304	nobody	-	-	SHOW	SHOW	-	-	-	-
+W0307	same	FAIR	FAIR	OTHER	OTHER	not in log	CastPerson	event waits elsewhere	not met in 4
+W0322	same	FAIR	FAIR	SHOW	POINT	farther	CastPerson	event waits elsewhere	not met in 4
+W0323	nobody	-	-	POINT	POINT	-	-	-	-
+W0336	same	FAIR	FAIR	SHOW	POINT	not in log	CastPerson	no event waits	not met in 4

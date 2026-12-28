@@ -4,9 +4,10 @@
 
 **In short.**
 
-- **One source is our own code.** When a won look tells the way to an event (#469), code picks one of four sentences. "Faint sounds of movement carried from the direction of X" puts an unseen presence on 73% of its pages; the other three do on 28%. It draws nobody to the place any better. But about as many of its new signs are met as hang on, so it is a trade.
-- **The proposal:** take the sounds out of code's sentences. It adds no call and no field.
-- **It is not a cure for the 187 hung pages.** It began none of their 13 threads for certain. It stops new ones.
+- **One source is our own code.** When a won look tells the way to an event (#469), code picks one of four sentences. "Faint sounds of movement carried from the direction of X" puts an unseen presence on 73% of its pages; the other three do on 28%.
+- **Where somebody is at that place, or its event brings somebody, the sound is worth having:** 19 new signs were met, 12 hung on. **Where nobody is, 3 were met and 12 hung on.**
+- **The proposal:** code tells of a sound only where there is somebody to hear. Else it picks one of its other sentences. It adds no call, no field and no prompt.
+- **It is small.** It touches about 1 in 6 of the stories in which code tells a way, and it began none of the 13 hung threads for certain. It stops new ones.
 - **The Resolver's own signs** mostly do have somebody in the world or the plan who fits. I have no design for them that I trust; section 3 says why.
 - **Clues:** nothing here for code to refuse or bind. Binding by the event's cast is wrong on 9 of 21.
 
@@ -58,9 +59,19 @@ Code picks the sentence by the page's number and the length of two names. That h
 
 - **The difference in new signs is 49 points** (95% interval 39 to 58, drawn again by story, 148 stories). In the two worst scenarios alone it is 72% against 13%.
 - **Why:** the Resolver is told to tell the sentence as it stands, and it makes more of it: "rhythmic thudding", "frantic splashing", from that place. Then the history carries it.
-- **Often nobody is there.** By code's count over all 411 pages with a way, 32 of the 107 sentences of sounds point at a place with nobody in it and an event that needs nobody.
-- **It does not pay for itself.** The party goes to the place within three pages on 51 of 83 (61%) after sounds, and on 120 of 185 (65%) after tracks, drag marks or cloth. The event is told within three pages on 34% and 39%.
-- **For it: a sound also gives the player something.** Of its 57 new signs 24 hang on, **22 are met or explained within three pages** and 6 are dropped. After the other three sentences, 26 new signs: 11 hang on, 5 are met, 7 dropped. So this is a trade, about one thing met lost for each thing that hangs. The players' choice (S3) is there for that.
+- **It draws nobody to the place any better.** The party goes there within three pages on 51 of 83 (61%) after sounds, and on 120 of 185 (65%) after tracks, drag marks or cloth. The event is told within three pages on 34% and 39%.
+- **Ways back and ways on are alike:** 27 of 42 and 30 of 52 new signs after sounds, 8 of 85 and 18 of 132 after the other three.
+
+**Is somebody there?** By code, from the state of that page (`there.fsx`). "Met" is met or explained within three pages.
+
+| At the place that the sentence names | Sounds: pages | New signs | - met | - hang on | The other three: pages | New signs | - met | - hang on |
+|---|---|---|---|---|---|---|---|---|
+| Somebody living is there | 37 | 20 | **11** | 6 | 78 | 6 | 1 | 3 |
+| Nobody yet, but its event needs a person or a creature | 31 | 18 | 8 | 6 | 77 | 8 | 2 | 2 |
+| **Nobody at all** | **26** | **19** | **3** | **12** | 62 | 12 | 2 | 6 |
+
+I saw this split after the count, and 26 pages are few. So it is a lead, and section 6 tests it on fresh pages.
+
 - **How much of the whole?** A rough sum: about 45 of some 145 new signs from won looks. The rest is the Resolver's own.
 
 ## 3. What code could hand over instead, and why I do not propose it
@@ -81,13 +92,14 @@ Code picks the sentence by the page's number and the length of two names. That h
 
 ## 4. The clues
 
-**The 67 pages are three clues,** and all three tell of a presence:
+**The 67 pages are four signs** (from the output of c4735c8b's `sort.fsx`), and all four tell of a presence:
 
-| Clue in | Pages | Whom the event needs | Is it theirs? |
+| Began in a clue | Pages with nobody in the log | Whom the clue's event needs | Is the sign theirs? |
 |---|---|---|---|
-| `compass-long/1`, the shape in the surf | 21 | the plan's creature | yes: c4735c8b's part 1 mends it |
-| `bell-curious/1`, the thud at the chapel | 10 | a person of the plan | it can be |
 | `compass-36/2`, the thumping in the cave | 36 | the ferryman, who stood there | **no:** nobody is behind it |
+| `compass-long/1`, the shape in the surf | 14 | the plan's creature | yes: c4735c8b's part 1 mends it |
+| `compass-36/1`, the lanterns | 12 | no event: a secret of the notebook's own | nobody to bind |
+| `bell-36/3`, the heavy thing in the market | 5 | the plan's dog | yes: part 1 again |
 
 **In general** (160 clues of saved stories that were on offer, two new blind readers, 145 the same): 36 tell of a presence near by. 13 are of somebody in the world, 18 of somebody in the plan only, 4 of nobody, 1 differs.
 
@@ -99,40 +111,40 @@ So I propose nothing for clues.
 
 ## 5. The proposal
 
-In `WayClue.fs`, two of our own rules are at odds. The sentence must be "true whatever the state is", and a sound says that somebody is there now.
+**Code tells of a sound only where there is somebody to hear.** In `WayClue.fs` a sentence must be "true whatever the state is", and a sound says that somebody is there now. So:
 
-| | Today | New |
-|---|---|---|
-| Seen (4, and 3 for a way back) | tracks; drag marks; **sounds**; torn cloth | the same without the sounds (3 and 2) |
-| A person says | "I heard a commotion over toward X" | "There are tracks going off toward X" |
-| | "There have been noises from over at X" | "The way to X is over there" |
-| | "I saw lights moving out toward X" | "Those drag marks go toward X" |
+- Somebody living, not of the party, is at the place that the way leads to, or the event waiting there needs a person or a creature: all the sentences, as today.
+- Nobody: the same list without the sounds (three sentences; two for a way back).
 
-- The ways back get the same with "back".
-- When a way is told, how often, to which place and the button stay as they are. No prompt, question or field changes.
-- **The cost:** fewer sentences, so one may come twice in a long story. A person's answer is plainer.
-- **The person's half rests on 33 pages only.** If you want the surest part alone, take the sounds and leave the people.
+That is one filter on a list, with facts the state already holds. When a way is told, how often, to which place and the button stay as they are.
+
+- **What a person says** ("there have been noises from X") stays. It was said of a place with nobody on only 5 pages.
+- **The cost:** on those pages the other sentences come a little oftener.
+- **The other choice** is no sounds at all. It would stop about as many more hanging signs, and lose the 19 that were met.
 
 ## 6. Marks, frozen before any run
 
-**The set:** `spikes/signs-383/unseen.tsv`, 50 pages, one from each of 50 stories of 23 to 25 December, from before code told ways. The build's own rule would tell a sound there. Drawn by id; nobody has read them for this. The first 40 on which the run really tells a way are used.
-**The run:** v2 beside new from the same saved page: the same line and dice, then three more pages by the player bot. 320 turns, **about 30 minutes of GPU**.
-It covers the sounds only: the draw finds no page where a person speaks. The person's sentences get a unit test and no proof.
+**The set:** `spikes/signs-383/unseen.tsv`, 70 pages, one from each of 70 stories of 23 to 25 December, from before code told ways. By this build's rule each would tell a sound where nobody is. Drawn by id out of 195 stories; nobody has read them for this.
+The same forecast on the 344 known pages is right on 60 of the 85 that it calls sounds. So **a page counts only if v2's own event is a sound and nobody is there;** the first 40 of those are used. Fewer than 30 is no result.
+**The run:** v2 beside new from the same saved page: the same line and dice, then three more pages by the player bot. The first page of v2 is cheap to stop at when it does not count. About 330 turns, **about 30 minutes of GPU**.
 
-| | Mark | I expect |
+| | Mark | I expect, new against v2 |
 |---|---|---|
-| S1 | A new sign on the first page, by both of two blind readers: at most 10 of 40, and at least 12 fewer than v2 | 5 against 24 |
-| S2 | A new sign that hangs on over the next three pages: at least 4 fewer than v2 | 2 against 10 |
-| S3 | **The players' choice.** Two blind readers get both stories of a pair, in random order, and say which they would rather play on with. Of the pairs where both choose the same, new wins at least 40% | about half |
+| S1 | A new sign on the first page, by both of two blind readers: at most 14 of 40, and at least 10 fewer than v2. Code's own sentence is cut from both, as in section 2 | 8 against 29 |
+| S2 | A new sign that hangs on over the next three pages, the same way: at least 6 fewer than v2 | 4 against 18 |
+| S3 | **The players' choice.** Two other blind readers get both stories of a pair whole, code's sentence too, in random order, and say which they would rather play on with. Of the pairs where both choose the same, new wins at least 45% | about half |
 | S4 | The party reaches the place within three pages: at most 6 fewer than v2 (code) | the same |
 | S5 | A won look that gives no answer, by both readers: at most 2 more than v2 | the same |
-| S6 | The way and its place are on the page and on the map on every page; failed turns: 0 | |
+| S6 | The way and its place are on the page and on the map on every page; failed turns: 0; no other page's request changes (a unit test) | |
 
-- **Reported, no mark:** somebody unseen is met or explained within the three pages. I expect about 8 fewer than v2; that is the price.
-- **S3 is a guard, not a proof of joy.** One sentence should not change much, and 40 pairs cannot show a small gain. If you want a gain there, this is the wrong change to ask for it.
-- If S1 passes and S3 or S4 fails, it does not land: then the sound was worth something to the player.
-- The bots read the story for its words. A real player may like a sound in the fog more than they do.
+- **S2 and S3 carry the weight.** S1 mostly shows that a sentence of sounds brings sounds.
+- **S3 is a guard, not a proof of joy.** One sentence should not change much, and 40 pairs cannot show a small gain. If S1 and S2 pass and S3 or S4 fails, it does not land: then the sound was worth something to the player.
+- **Reported, no mark:** somebody unseen is met or explained within three pages. I expect 3 against 5.
 
 ## 7. Files
 
-`spikes/signs-383/`, all without a model: `won.fsx` (the won looks), `clues.fsx`, `ways.fsx` (code's sentences and who is there), `frames.fsx` (section 2), `walks.fsx` (does the party go), `draw.fsx` (the unseen set); the readers' briefs `reader.md`, `who-reader.md`, `clue-reader.md`, `frame-reader.md`; labels without text in `looks.tsv` and `frames.tsv`.
+`spikes/signs-383/`, all without a model.
+
+- Scripts: `won.fsx` (the won looks), `clues.fsx`, `ways.fsx`, `frames.fsx` and `there.fsx` (section 2), `walks.fsx` (does the party go), `where.fsx` (where the named beings stand), `draw.fsx` (the unseen set).
+- The readers' briefs: `reader.md`, `who-reader.md`, `clue-reader.md`, `frame-reader.md`.
+- Labels, without text or names: `looks.tsv`, `whose.tsv`, `clues.tsv`, `frames.tsv`, `there.tsv`. `where.fsx` also needs the names that the readers gave; these are not committed, as they come from the stories' text. The threads of section 4 come from `spikes/hung-threats-383/sort.fsx`.

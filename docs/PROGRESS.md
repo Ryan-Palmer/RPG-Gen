@@ -23,6 +23,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - **#328** trade: live. **Next:** Ryan tries the screen. **Left:** the deal's line could say who paid (#471, parked).
 - **#362** smaller Core and Engine: groups 1 to 4 are live. **Left:** `Pipeline.fs` and `Resolve.fs`, after #515.
 - **#515** a story from a campaign file: waits for Ryan (pages still go against the file in 2 of 3 stories). **#569** the last page of a book: waits for Ryan (two marks missed, `last-page.md`). **#531** part B, a robber who takes a fallen hero's gold: after Ryan has played part A.
+- **#383** a sign with nothing behind it: `signs-source.md`, on paper, marks and an unseen set frozen. **Next:** the coordinator's yes or no; about 30 GPU minutes. The plan-side cure is `hung-threats.md`.
 - **#337** the goal the party believes: `claude/belief-337` cannot land as it is (`book-shape.md`).
 
 ## Counted or tried, then parked
