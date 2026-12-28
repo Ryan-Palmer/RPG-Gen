@@ -1,5 +1,5 @@
-// Could code tell? For each being without a name of their own that a page made: does a beat of the plan that is open now need a person whom the
-// players have not heard named, and is the party at that beat's place? Beside it the readers' answer. No model.
+// Could code tell? For each being that a page made: does a beat of the plan that is open now need a person, alive or not made yet, and is the party
+// at that beat's place? Beside it the readers' answer. No model.
 //   dotnet fsi spikes/second-self/due.fsx <cases-numbered.json>
 #load "../refs.fsx"
 open System.IO
@@ -27,7 +27,7 @@ for (run, story), some in cases |> List.groupBy (fun one -> text one "Run", text
             let after = Evolve.fold before (Evolve.pageEvents page)
             let told = pages |> List.filter (fun page -> page.Number < number) |> List.map _.Narration |> String.concat "\n"
             let made = text (case.GetProperty "Made") "Name"
-            if case.GetProperty("ByPage").GetBoolean() && not (Names.isNamedPerson made) then
+            if case.GetProperty("ByPage").GetBoolean() then
                 match before.Arc with
                 | None -> ()
                 | Some arc ->
@@ -38,7 +38,7 @@ for (run, story), some in cases |> List.groupBy (fun one -> text one "Run", text
                                   let place = StoryArc.placeNeed arc.Cast beat |> Option.bind StoryArc.entityOf
                                   let isHere world = place = Some(EntityRef.Location world.PartyLocation)
                                   for entry in arc.Cast do
-                                      if entry.Kind = CastPerson && List.contains entry.Key beat.Needs && not (PlayersView.named entry.Name told) then
+                                      if entry.Kind = CastPerson && List.contains entry.Key beat.Needs then
                                           let who =
                                               match StoryArc.entityOf entry with
                                               | Some(EntityRef.Character one) -> before.Characters.TryFind one
@@ -50,5 +50,6 @@ for (run, story), some in cases |> List.groupBy (fun one -> text one "Run", text
                     let mark = if fst a[id] = fst b[id] then fst a[id] else fst a[id] + "/" + fst b[id]
                     if hits.IsEmpty then printfn $"{mark}\t{id}\tNOHIT\t{made}\t(A: {snd a[id]})"
                     for entry, where, here, aim, noPlace in hits do
+                        let heard = if PlayersView.named entry.Name told then "named" else "unheard"
                         let spot, isAim = (if here then "AT-PLACE" elif noPlace then "no-place" else "away"), (if aim then "AIM" else "-")
-                        printfn $"{mark}\t{id}\t{spot}\t{isAim}\t{where}\t{made}\t? {entry.Name}: {entry.Role}\t(A: {snd a[id]})\t> {page.Input}"
+                        printfn $"{mark}\t{id}\t{spot}\t{isAim}\t{where}\t{heard}\t{made}\t? {entry.Name}: {entry.Role}\t(A: {snd a[id]})\t> {page.Input}"
