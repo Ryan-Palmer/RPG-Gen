@@ -336,6 +336,54 @@ let tests =
               Expect.equal (planned [] beach) (checks @ [ attack ]) "nowhere to go"
           }
 
+          test "words are asked about when a hero rolls and they name one place near by, with nothing against it (#574)" {
+              let act kind : PlannedAction =
+                  { Actor = mira
+                    Intent = "keeps watch"
+                    Kind = kind }
+
+              let look = act (Check("the light fails", SkillCheck Perception, Medium, Normal, None))
+
+              let more name =
+                  LocationCreated
+                      { world.Locations[cave] with
+                          Id = LocationId(Slug.ofName name)
+                          Name = name }
+
+              let asked events actions words =
+                  let pages =
+                      [ { NotebookTests.blank with
+                            Events = setupEvents @ events } ]
+
+                  let now = Evolve.ofPages pages
+
+                  NamedWalk.toward
+                      pages
+                      now
+                      { PlayersView.seen pages "" now with
+                          World = now }
+                      words
+                      actions
+
+              let line = "We creep back to the ledge cave and look about."
+              Expect.equal (asked [] [ look ] line) (Some cave) "with the look that took the walk's place"
+              Expect.isNone (asked [] [ act (NoRoll "a known way") ] line) "nobody rolls: the Resolver moves them"
+              Expect.isNone (asked [] [ look ] "We go back the way we came.") "no place is named"
+              Expect.isNone (asked [] [ look ] $"We look about {world.Locations[beach].Name}.") "the place they are at"
+              Expect.isNone (asked [ more "Ledge" ] [ look ] "We pass the ledges.") "whole words only"
+              Expect.equal (asked [ more "Ledge" ] [ look ] line) (Some cave) "the longer of two names is meant"
+
+              Expect.isNone
+                  (asked [ AttitudeChanged(CharacterId "wolf", Hostile) ] [ look ] line)
+                  "a foe here who can attack"
+          }
+
+          test "a look on a page that goes away is one from the place they come to (#574)" {
+              Expect.equal (PartyMove.lookedFrom world (Some(PartyMove.Goes cave))).PartyLocation cave "there"
+              Expect.equal (PartyMove.lookedFrom world (Some(PartyMove.Kept(cave, [])))) world "kept: from here"
+              Expect.equal (PartyMove.lookedFrom world None) world "and so with no going"
+          }
+
           test "a member down or held keeps them there, by name (#435)" {
               let kept events =
                   let pages =

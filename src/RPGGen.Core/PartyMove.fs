@@ -154,15 +154,16 @@ type Press =
     /// These members are down or held, and the others do not leave them: the Resolver is told so.
     | Kept of toward: LocationId * by: Character list
 
+/// Something stands against the going: a foe here who can attack, a danger in play, or captors.
+let isOpposed (pages: Page list) (world: World) =
+    not (Road.enemiesAt world world.PartyLocation).IsEmpty
+    || not (Road.captors pages).IsEmpty
+    || (Dangers.live pages world).IsSome
+
 /// The plan of a press for a place near by: the heroes roll for nothing, since its words say nothing but the going, and nobody
 /// rolls to walk a known way. Unless something stands against it: a foe here who can attack, a danger in play, or captors.
 let withoutRolls (pages: Page list) (world: World) (toward: LocationId) (actions: PlannedAction list) =
-    let isOpposed =
-        not (Road.enemiesAt world world.PartyLocation).IsEmpty
-        || not (Road.captors pages).IsEmpty
-        || (Dangers.live pages world).IsSome
-
-    if isOpposed || not (Road.isNear pages world toward) then
+    if isOpposed pages world || not (Road.isNear pages world toward) then
         actions
     else
         actions
@@ -199,6 +200,12 @@ let press (pages: Page list) (now: World) (actions: PlannedAction list) (rolls: 
         None
     else
         Some(Goes toward)
+
+/// The world as a look on that page has it (#574): from the place they come to, not the one they leave.
+let lookedFrom (world: World) (press: Press option) =
+    match press with
+    | Some(Goes toward) -> { world with PartyLocation = toward }
+    | _ -> world
 
 /// What keeps the party, in words.
 let why (stuck: Character list) =

@@ -127,7 +127,14 @@ let private played seed narration = playedOn (pagesWith [ road 8 ]) seed narrati
 
 /// The button for the cave above the beach (#435), with these answers of the Resolver: the page, where they are after it,
 /// and what the Resolver and the side questions were asked.
-let private pressedAfter (isArcs: bool) (events: Event list) toward (answers: Op list list) =
+let private playedAfter
+    (kind: ActionKind)
+    (sideAnswers: (string * string) list)
+    (isArcs: bool)
+    (events: Event list)
+    toward
+    (answers: Op list list)
+    =
     task {
         let cave = LocationId "ledge-cave"
 
@@ -160,7 +167,7 @@ let private pressedAfter (isArcs: bool) (events: Event list) toward (answers: Op
         let climb: PlannedAction =
             { Actor = world.Party.Head
               Intent = "climbs the rock"
-              Kind = Check("slick rock", SkillCheck Athletics, Hard, Normal, None) }
+              Kind = kind }
 
         let answer ops () =
             Json.serialize
@@ -172,7 +179,7 @@ let private pressedAfter (isArcs: bool) (events: Event list) toward (answers: Op
                   Summary = "They climbed." }
 
         let resolver = new AskPersonTests.Scripted(answers |> List.map answer)
-        let side = new JoinStepTests.Answers([])
+        let side = new JoinStepTests.Answers(sideAnswers)
         let agent name client = Llm.agent client name "" 0.0f
 
         let engine =
@@ -201,6 +208,9 @@ let private pressedAfter (isArcs: bool) (events: Event list) toward (answers: Op
         | other -> return failtest $"no page: {other}"
     }
 
+let private slickRock = Check("slick rock", SkillCheck Athletics, Hard, Normal, None)
+
+let private pressedAfter = playedAfter slickRock []
 let private pressed = pressedAfter false []
 
 [<Tests>]
@@ -655,6 +665,28 @@ let tests =
               let! _, isThere, (requests: string list), _ = pressed false [ [] ]
               Expect.isFalse isThere "not by the words alone"
               Expect.isFalse (requests.Head.Contains "WHERE THEY GO") "and nothing is told"
+          }
+
+          testTask "typed words that surely take them all to a place near by end there, with their look (#574)" {
+              let look = Check("the light fails", SkillCheck Perception, VeryHard, Normal, None)
+              let typed kind answer = playedAfter kind [ "take all the heroes", answer ] false [] false [ [] ]
+
+              let! (page: Page), isThere, (requests: string list), (asked: string list) = typed look "YES"
+              Expect.isTrue isThere "there, though the answer wrote no move"
+              Expect.isTrue (asked |> List.exists _.Contains("take all the heroes to Ledge Cave")) "it was asked"
+              Expect.stringContains requests.Head "goes to Ledge Cave" "the Resolver was told"
+              Expect.stringContains requests.Head "In plain sight here: Ledge Cave" "a lost look is one from there"
+              Expect.isTrue (page.Rolls |> List.exists _.IsChecked) "the look is still rolled for"
+              Expect.equal (page.Timings["walkasked"], page.Timings["walksent"]) (1.0, 1.0) "counted"
+
+              let! (page: Page), isThere, (requests: string list), _ = typed look "NO"
+              Expect.isFalse isThere "a look towards it is no walk"
+              Expect.isFalse (requests.Head.Contains "WHERE THEY GO") "and nothing is told"
+              Expect.equal (page.Timings["walkasked"], page.Timings["walksent"]) (1.0, 0.0) "counted"
+
+              let! (page: Page), isThere, _, _ = typed slickRock "YES"
+              Expect.isFalse isThere "a lost climb keeps them"
+              Expect.equal page.Timings["walkasked"] 0.0 "and nothing is asked"
           }
 
           testTask "a press for a place near by casts no die, and a foe here gives the roll back (#435)" {

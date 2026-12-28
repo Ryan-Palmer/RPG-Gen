@@ -89,6 +89,7 @@ let all: Net list =
       // An attack with no blow in the player's words (#317).
       acts "strike" (count "strikeasked") (seconds "strikecheck") (count "strikenone")
       // A blow at a foe that a page made next door, which comes in (#541, `Combat.drawnIn`).
+      acts "namedWalk" (count "walkasked") (seconds "walkcheck") (count "walksent")
       acts "nextDoor" None None (count "nextdoor")
       // A blow at a creature that only the encounter budget made Indifferent, which lands (#529, `Combat.atCalmed`).
       acts "calmed" None None (count "calmedstruck")

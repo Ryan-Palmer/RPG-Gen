@@ -314,6 +314,7 @@ let private requestFor
     (engine: Engine)
     (before: World)
     (mechanics: Mechanics.Outcome)
+    (press: PartyMove.Press option)
     (pages: Page list)
     (input: string)
     (actions: PlannedAction list)
@@ -339,7 +340,7 @@ let private requestFor
             Prompts.combatNote fight.Round isPartly (Prompts.downNote before mechanics.World fight))
         |> Option.defaultWith (fun () ->
             Prompts.unableNote before mechanics.World (actions |> List.map _.Actor)
-            + OutcomePrompts.note before mechanics.World mechanics pages)
+            + OutcomePrompts.note before (PartyMove.lookedFrom mechanics.World press) mechanics pages)
 
     let pacing =
         match fight with
@@ -1051,7 +1052,7 @@ let resolveWith
         let beforeGoing, afterGoing = if press.IsSome then "", eventNote else eventNote, ""
 
         let requestWith =
-            requestFor fight told engine asBefore mechanics pages said actions answer joining repliers
+            requestFor fight told engine asBefore mechanics press pages said actions answer joining repliers
 
         let request = requestWith won
 

@@ -476,6 +476,28 @@ let oneWord (order: string list) =
     let words = String.Join(", ", order)
     $"Answer with one word: {words}."
 
+/// Do the player's words take the whole party to a place that they name (#574, docs/design/swallowed-walk.md)?
+let namedWalkRule =
+    "You help run a D&D storybook game. You read where the heroes are and what their player writes, and say whether those words take the whole party to a place. You judge only what the player has them do now."
+
+let namedWalkQuestion (heroes: string) (here: string) (place: string) (input: string) (order: string list) =
+    let options =
+        Map
+            [ "YES",
+              $"they all set out for {place}, go back to it or follow something there, also when they go slowly or quietly, or go there to look for something"
+              "NO",
+              $"they stay at {here}: they only look or turn towards {place}, speak of it, ask about it or get ready to go; or one of them goes while another stays or does something else" ]
+
+    String.concat
+        "\n"
+        [ yield $"The heroes: {heroes}"
+          yield $"They are at: {here}"
+          yield $"The player writes: {input}"
+          yield ""
+          yield $"Do these words take all the heroes to {place}?"
+          yield! optionLines options order
+          yield oneWord order ]
+
 /// Is a new place a part of the place where the party is, a thing, or a place of its own (#560, docs/design/place-in-place.md)?
 let partRule =
     "You help keep the map of a D&D storybook. You say whether something new in the story is a place of its own."

@@ -1056,11 +1056,23 @@ let private writeTurn
 
         let aftermathNote = Prompts.aftermathNote mechanics.World fallen
 
+        // Typed words that take them all to a place near by end as the map's button does (#574): else a hero's roll stands
+        // for the whole act, and the walk is lost.
+        let! namedWalk, walkCalls =
+            if play.IsSome || fallen.IsSome || sent.Toward.IsSome || Commands.isCommand input then
+                Threading.Tasks.Task.FromResult(None, [])
+            else
+                WalkStep.toward engine pages mechanics.World actions mechanics.Rolls input ct
+
+        let extraCalls = extraCalls @ walkCalls
+
         let press =
             if play.IsSome then
                 None
             else
-                sent.Toward |> Option.bind (PartyMove.press pages mechanics.World played mechanics.Rolls)
+                sent.Toward
+                |> Option.orElse namedWalk
+                |> Option.bind (PartyMove.press pages mechanics.World played mechanics.Rolls)
 
         // 3. Resolve, with one repair pass
         let! resolverStep =
