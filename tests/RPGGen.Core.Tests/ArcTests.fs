@@ -1622,6 +1622,18 @@ let private wayTests =
                         { page with
                             Events = [ CharacterMoved(person.Id, LocationId "far-off") ] }) ] do
                   Expect.isEmpty (names person change) why
+
+              let another name (page: Page) =
+                  { page with
+                      Events =
+                          [ CharacterCreated
+                                { person with
+                                    Id = CharacterId "other"
+                                    Name = name } ] }
+
+              Expect.isEmpty (names person (another "Oriel")) "two of one name: which of them?"
+              Expect.isEmpty (names person (another "Oriel's Creditor")) "the page may name the other"
+              Expect.equal (names person (another "Netta")) [ "Oriel" ] "somebody else does not matter"
           }
 
           test "only a sure 'with the heroes' in both orders moves somebody (#573)" {

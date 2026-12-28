@@ -35,8 +35,9 @@ let isWith (answers: (Where list * Map<string, float> option) list) =
 let private mostAsked = 3
 
 /// The people to ask about after the last of `pages`: its words name them outside speech, and the log has them elsewhere.
-/// Not in a fight; not the dead or the held; not a foe, who comes only through the fight's budget; and not somebody
-/// whom this page itself moved or made.
+/// Not in a fight; not the dead or the held; not a foe, who comes only through the fight's budget; not somebody whom this
+/// page itself moved or made; and nobody whose name another living person has too, or has in theirs ("Silt-Eye" and
+/// "Silt-Eye's Creditor"): code cannot tell whom the page means, and would set a second Kaelen beside the first.
 let asked (pages: Page list) : Character list =
     match List.rev pages with
     | last :: earlier when last.Number > 0 && last.Round.IsNone ->
@@ -48,6 +49,13 @@ let asked (pages: Page list) : Character list =
         else
             let told = Cues.outsideQuotes last.Narration
 
+            let isInAnother (person: Character) =
+                after.Characters.Values
+                |> Seq.exists (fun other ->
+                    other.Id <> person.Id
+                    && other.Life <> Dead
+                    && other.Name.Contains(person.Name, StringComparison.OrdinalIgnoreCase))
+
             after.Characters.Values
             |> Seq.filter (fun person ->
                 person.Kind = NonPlayer
@@ -56,7 +64,8 @@ let asked (pages: Page list) : Character list =
                 && not (Sheet.held person)
                 && person.Location <> after.PartyLocation
                 && (before.Characters.TryFind person.Id |> Option.map _.Location) = Some person.Location
-                && told.Contains(person.Name, StringComparison.OrdinalIgnoreCase))
+                && told.Contains(person.Name, StringComparison.OrdinalIgnoreCase)
+                && not (isInAnother person))
             |> Seq.truncate mostAsked
             |> Seq.toList
     | _ -> []

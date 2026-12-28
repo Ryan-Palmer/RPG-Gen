@@ -151,29 +151,31 @@ Any of 1 to 4 failed: parked with the record, no second round.
 
 ## 9. The run, and what is built
 
-One run after one tuning run, 78 GPU seconds in all.
+One tuning run and the one run, 78 GPU seconds in all. **A guard was added after the run**, so the marks are given twice: as run, and for what the build asks (the same saved answers, fewer of them).
 
-| | Mark | Result |
-|---|---|---|
-| 1. Moved, of the unread that are not with the heroes | at most 1 of 30 | **1**: held, with nothing to spare |
-| 2. Moved, of the unread that are with the heroes | at least 22 of 43 | **30** |
-| 3. Of 20 moves nobody had read, wrong by both readers | at most 1 | **0**, all 20 right by both |
-| 4. Time for both orders, p95 | at most 1 s | **0.46 s** |
-| 5. Replay: what changes later in the saved stories | nothing | nothing but the person's place |
+| | Mark | As run | As built |
+|---|---|---|---|
+| 1. Moved, of the unread that are not with the heroes | at most 1 of 30 | 1 | **0** |
+| 2. Moved, of the unread that are with the heroes | at least 22 of 43 | 30 | **22**, just enough |
+| 3. Of 20 moves nobody had read, wrong by both readers | at most 1 | 0 | 0 |
+| 4. Time for both orders, p95 | at most 1 s | 0.46 s | the same |
+| 5. Replay of the saved stories | nothing changes | | nothing but the person's place |
 
-- **The one wrong move:** a man who is only named, as somebody owed money, while his creditor stands there. No least share takes it out: both orders are quite sure.
+**The guard: nobody whose name another living person has too, or has in theirs.** 16 of the 132 moves would have set a second Kaelen, Salt-Crab or Blackwood Crew beside a hostile one who was there already: doubles in five replays of three fights. The readers cannot see it, since on the page they are one person. The run's one wrong move is of the same kind: the page names "Silt-Eye's Creditor", and Silt-Eye is only owed for. The rule is a plain one and was not tuned, and it costs 8 right answers of the 30.
+
 - **Mark 3** was read among 16 cases that the question had left alone, so that the readers could not tell which were moves. Of those 16, 4 were with the heroes: missed, as today.
-- **How often:** it would have asked on 248 of the 4,508 pages (1 in 18) and moved somebody on 120 (1 in 38), in 42 stories. In play it will be less: once moved, a person is not asked about again until the party leaves them.
-- **Mark 5** (`replay.fsx`): 129 moves put into the saved stories, the pages after them folded again. Quests, side stories, fights, payments and captors are the same. 5 of the moved keep a shop. At the moment of the move, 6 events in 6 stories wait no more. Recorded pages cannot show what a story would have done next.
+- **Mark 4** was timed in eval mode with another run on the card. In play it is not measured.
+- **How often:** of 4,508 pages it would ask on 206 (1 in 22) and move somebody on 95 (1 in 47). In play it will be less: once moved, a person is not asked about again until the party leaves them.
+- **Mark 5** (`replay.fsx`): 98 moves put into the saved stories, the pages after them folded again. Quests, side stories, fights, payments and captors are the same. 4 of the moved keep a shop, and 1 was the foe of a danger that is over. At the moment of the move 6 events in 6 stories wait no more. Recorded pages cannot show what a story would have done next.
 
 **Built:**
 - Core `Beside`: who is asked about, and what is sure. Nobody dead, held (Grappled or Restrained), hostile, in a fight, or whom the same page moved or made. At most 3 people a page.
 - `BesidePrompts` and `BesideStep`: the question. Its words are those of the run, letter for letter (548 compared).
 - It is the first part of the plot step, before the arc asks whether an event is due, so an event that waits only for that person comes on the same page (test in `ArcStepTests`). A failed question moves nobody.
-- The move is recorded with the arc's events. No page is told of it, so nobody arrives a second time.
-- No other prompt changes, and both cassettes replay as they are.
+- The move is recorded with the arc's events. The next request lists the person among those here and does not tell of a move (test in `DangerStepTests`), so nobody arrives a second time.
+- No other prompt changes. Both cassettes replay, but they hold no plot step, so they say nothing of this question.
 
-**Not measured:** whole stories played with it. To watch: a person who stays with the party's old place in the plan's mind, and a shopkeeper who is away from the shop.
+**Not measured:** whole stories played with it. To watch: a shopkeeper who is away from the shop. The question has no command and no frozen set in `evals/`; its cases can be built again only while the runs of 27 and 28 December are kept.
 
 ## Files
 

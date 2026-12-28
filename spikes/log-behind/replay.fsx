@@ -20,48 +20,55 @@ let answered =
                   |> List.map (fun (letter, where) -> letter, Map.find (match where with Beside.Where.With -> "with" | Beside.Where.Apart -> "apart" | Beside.Where.Told -> "told") found)
                   |> Map.ofList
               let answers = List.zip Beside.orders odds[text "Id"] |> List.map (fun (order, found) -> order, found |> Option.map (toLetters order))
-              (text "Run", text "Story", item.GetProperty("Page").GetInt32(), text "Who"), (Beside.isWith answers, text "Heroes") ]
+              (text "Run", text "Story", item.GetProperty("Page").GetInt32(), text "Who"), (Beside.isWith answers, text "Heroes", $"{set}/" + text "Id") ]
     |> Map.ofList
-let mutable asked, moves, notInRun, otherHeroes = Set.empty, [], 0, 0
-for run in answered.Keys |> Seq.map (fun (run, _, _, _) -> run) |> Seq.distinct do
-    match StoryJudge.readStories $"I:/Repos/RPGGen/evals/runs/{run}" with
-    | Error _ -> ()
-    | Ok found ->
-        for one in found do
-            let story = $"{one.Scenario}/{one.Seed}"
-            let pages = Array.ofList one.Pages
-            for index in 1 .. pages.Length - 1 do
-                if answered.Keys |> Seq.exists (fun (r, s, page, _) -> r = run && s = story && page = pages[index].Number) then
-                    let read = one.Pages |> List.truncate (index + 1)
-                    let world = Evolve.ofPages read
-                    for person in Beside.asked read do
-                        let key = run, story, pages[index].Number, person.Name
-                        match answered.TryFind key with
-                        | None -> notInRun <- notInRun + 1
-                        | Some(isWith, heroes) ->
-                            asked <- asked.Add key
-                            if (world.Party |> List.map (fun id -> world.Characters[id].Name) |> Names.joinAnd) <> heroes then otherHeroes <- otherHeroes + 1
-                            if isWith then moves <- (key, person, read, List.skip (index + 1) one.Pages, world) :: moves
-printfn $"asked in the run {answered.Count}; by the app {asked.Count}, and {notInRun} more; the heroes' names differ on {otherHeroes}; moves {moves.Length} (in the run {answered.Values |> Seq.filter fst |> Seq.length})"
-let changed = ResizeArray()
-let mutable freed, freedStories, givers, traders, captors, paid = Set.empty, Set.empty, 0, 0, 0, 0
-for (run, story, page, name), person, read, later, world in moves do
-    let move = CharacterMoved(person.Id, world.PartyLocation)
-    let last = List.last read
-    let withMove = List.truncate (read.Length - 1) read @ [ { last with Arced = Some(move :: Option.defaultValue [] last.Arced) } ]
-    let after, before = Evolve.ofPages (withMove @ later), Evolve.ofPages (read @ later)
-    // All but where the person is.
-    let strip (world: World) = { world with Characters = world.Characters.Remove person.Id }
-    if strip after <> strip before then changed.Add $"{run} {story} p{page} {name}"
-    let gone (world: World) = world.Characters[person.Id] |> fun who -> { who with Location = LocationId "" }
-    if gone after <> gone before then changed.Add $"{run} {story} p{page} {name}: the person"
-    if JobPayment.after read <> JobPayment.after withMove then paid <- paid + 1
-    let here = Evolve.fold world [ move ]
-    for beat in StoryArc.atParty world do
-        if not (StoryArc.awaited world read beat).IsEmpty && (StoryArc.awaited here read beat).IsEmpty then
-            freed <- freed.Add(run, story, beat.Key)
-            freedStories <- freedStories.Add(run, story)
-    if world.Shops.ContainsKey person.Id then traders <- traders + 1
-    if (Road.captors read) <> (Road.captors withMove) then captors <- captors + 1
-printfn $"stories whose end differs in anything but the person's place: {changed.Count}; payments after the page that differ {paid}; captors {captors}; shopkeepers moved {traders}; events that wait no more {freed.Count} in {freedStories.Count} stories"
-changed |> Seq.truncate 10 |> Seq.iter (printfn "%s")
+type Found = { Key: string * string * int * string; IsWith: bool; SameHeroes: bool; Item: string; Person: Character; Read: Page list; Later: Page list; World: World }
+let asked =
+    [ for run in answered.Keys |> Seq.map (fun (run, _, _, _) -> run) |> Seq.distinct do
+          match StoryJudge.readStories $"I:/Repos/RPGGen/evals/runs/{run}" with
+          | Error _ -> ()
+          | Ok found ->
+              for one in found do
+                  let story = $"{one.Scenario}/{one.Seed}"
+                  let numbers = answered.Keys |> Seq.choose (fun (other, name, page, _) -> if other = run && name = story then Some page else None) |> Set.ofSeq
+                  for number in numbers do
+                      let read = List.truncate (number + 1) one.Pages
+                      let world = Evolve.ofPages read
+                      for person in Beside.asked read do
+                          match answered.TryFind(run, story, number, person.Name) with
+                          | None -> printfn $"not in the run: {run} {story} p{number} {person.Name}"
+                          | Some(isWith, heroes, item) ->
+                              { Key = (run, story, number, person.Name); IsWith = isWith; Item = item; Person = person; Read = read; Later = List.skip (number + 1) one.Pages; World = world
+                                SameHeroes = (world.Party |> List.map (fun id -> world.Characters[id].Name) |> Names.joinAnd) = heroes } ]
+let moves = asked |> List.filter _.IsWith
+printfn $"asked in the run {answered.Count}; by the app {asked.Length}; other heroes {asked |> List.filter (_.SameHeroes >> not) |> List.length}; moves {moves.Length} (in the run {answered.Values |> Seq.filter (fun (isWith, _, _) -> isWith) |> Seq.length})"
+// Marks 1 and 2 again, for what the app asks.
+let labels file = File.ReadAllLines $"spikes/log-behind/{file}.tsv" |> Array.map (fun line -> let parts = line.Split '\t' in parts[0], parts[1] = "WITH") |> Map.ofArray
+let first, second = labels "unread-a", labels "unread-b"
+let movedItems, askedItems = moves |> List.map _.Item |> Set.ofList, asked |> List.map _.Item |> Set.ofList
+for name, wanted in [ "with the heroes", true; "not with them", false ] do
+    let items = first |> Map.toList |> List.map fst |> List.filter (fun id -> first[id] = wanted && second[id] = wanted) |> List.map (fun id -> $"unread/{id}")
+    let count (set: Set<string>) = items |> List.filter set.Contains |> List.length
+    printfn $"unread, {name}: {items.Length}; asked {count askedItems}; moved {count movedItems}"
+let effects =
+    [ for found in moves do
+          let move = CharacterMoved(found.Person.Id, found.World.PartyLocation)
+          let last = List.last found.Read
+          let withMove = List.truncate (found.Read.Length - 1) found.Read @ [ { last with Arced = Some(move :: Option.defaultValue [] last.Arced) } ]
+          let after, before = Evolve.ofPages (withMove @ found.Later), Evolve.ofPages (found.Read @ found.Later)
+          // All but where the person is.
+          let bare (world: World) = { world with Characters = world.Characters |> Map.change found.Person.Id (Option.map (fun who -> { who with Location = LocationId "" })) }
+          let here = Evolve.fold found.World [ move ]
+          let run, story, _, _ = found.Key
+          {| Differs = bare after <> bare before
+             Pays = JobPayment.after found.Read <> JobPayment.after withMove
+             Captors = Road.captors found.Read <> Road.captors withMove
+             Keeper = found.World.Shops.ContainsKey found.Person.Id
+             Namesake = found.World.Characters.Values |> Seq.exists (fun other -> other.Id <> found.Person.Id && other.Life <> Dead && Names.nameKey other.Name = Names.nameKey found.Person.Name)
+             Danger = found.World.Notebook.Danger |> Option.exists (fun danger -> danger.Foe = found.Person.Id)
+             Freed = [ for beat in StoryArc.atParty found.World do if not (StoryArc.awaited found.World found.Read beat).IsEmpty && (StoryArc.awaited here found.Read beat).IsEmpty then run, story, beat.Key ] |} ]
+let count test = effects |> List.filter test |> List.length
+let freed = effects |> List.collect _.Freed |> List.distinct
+printfn $"anything but the person's place differs {count _.Differs}; payments {count _.Pays}; captors {count _.Captors}; a namesake lives {count _.Namesake}; the danger's foe {count _.Danger}; shopkeepers {count _.Keeper}; events that wait no more {freed.Length} in {freed |> List.distinctBy (fun (run, story, _) -> run, story) |> List.length} stories"
+let pagesOf (some: Found list) = some |> List.map (fun found -> let run, story, page, _ = found.Key in run, story, page) |> List.distinct |> List.length
+printfn $"pages asked {pagesOf asked}, pages that move somebody {pagesOf moves}"

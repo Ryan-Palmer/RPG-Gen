@@ -110,8 +110,8 @@ let private answering (asked: ConcurrentQueue<string>) (reply: string) =
         member _.GetService(_, _) = null
         member _.Dispose() = () }
 
-/// A turn under this notebook: the page, and all the Resolver was asked.
-let private turn (plotted: DmNotebook) ops =
+/// A turn after these pages: the page, and all the Resolver was asked.
+let private turnAfter (pages: Page list) ops =
     task {
         // Every side question fails (no server there), which keeps its default.
         use http = new HttpClient(new Cassette.Handler(Cassette.Replay "no-such-folder"))
@@ -142,23 +142,60 @@ let private turn (plotted: DmNotebook) ops =
                 Resolver = agent "resolver" (answering resolverAsked (Json.serialize resolution))
                 Narrator = agent "narrator" (new NarrationTests.StubChat([ "The rain falls." ])) }
 
-        let! page =
-            Pipeline.turn
-                engine
-                PipelineTests.header
-                (pagesWith setup plotted @ [ turnPage 1 ])
-                "Bram waits."
-                ignore
-                CancellationToken.None
+        let! page = Pipeline.turn engine PipelineTests.header pages "Bram waits." ignore CancellationToken.None
 
         return Expect.wantOk page "played", String.concat "\n" resolverAsked
     }
+
+/// A turn under this notebook.
+let private turn (plotted: DmNotebook) ops = turnAfter (pagesWith setup plotted @ [ turnPage 1 ]) ops
 
 [<Tests>]
 let tests =
     testList
         "dangers in play (#286)"
-        [ test "a foe already there: the page's own words are asked about, and an enemy that threatens is a warning" {
+        [ testTask
+              "somebody whom the plot step put beside the party is there for the next page, and no page tells it as news (#573)" {
+              let away = LocationId "far-off"
+              let person = (Evolve.fold Evolve.empty setup).Characters[foeId]
+
+              let friend =
+                  { person with
+                      Id = CharacterId "oriel"
+                      Name = "Oriel"
+                      Attitude = Indifferent
+                      Location = away }
+
+              let met =
+                  { turnPage 1 with
+                      Events = [ CharacterCreated friend ] }
+
+              let start = pagesWith opening full
+              let here = (Evolve.ofPages start).PartyLocation
+
+              let asked (pages: Page list) =
+                  task {
+                      let! page, words = turnAfter pages []
+                      return page, words
+                  }
+
+              let! _, before = asked (start @ [ met ])
+
+              let! page, after =
+                  asked (
+                      start
+                      @ [ { met with
+                              Arced = Some [ CharacterMoved(friend.Id, here) ] } ]
+                  )
+
+              let present (words: string) = words.Contains "Oriel [oriel]"
+              Expect.isFalse (present before) "the control: elsewhere, so not in the request"
+              Expect.isTrue (present after) "beside the party"
+              Expect.isFalse (after.Contains "Oriel goes to") "not as news"
+              Expect.isFalse (page.Events |> List.exists _.IsCharacterMoved) "nor in the page's own events"
+          }
+
+          test "a foe already there: the page's own words are asked about, and an enemy that threatens is a warning" {
               let model = fake (fun agent -> agent = "threatcheck" || agent = "enemycheck")
               let result = step model (pagesWith setup full @ [ turnPage 1 ])
               Expect.equal (agents model) [ "threatcheck"; "enemycheck" ] "both questions"
