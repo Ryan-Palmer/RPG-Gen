@@ -1,5 +1,7 @@
 # The last page of a book ends the story (#569, 28 December)
 
+**Built, two marks missed (section 5); whether it goes in is the coordinator's to decide.** Sections 1 to 3 are as they were before the code; section 4 says what tuning changed in the wording of part 3.
+
 When the last act is over, the next turn page closes the book. That page does not end the story. Of 12 trial pages none did (`act-lost.md` section 5), nor did the newest saved book that closed by itself.
 
 ## 1. What a last page is given today
@@ -70,3 +72,30 @@ A miss of mark 3b or 4 holds the change back. A miss of 1, 2 or 3a: what each pa
 | 2 | 2 of 7 beats do not say how the question stands. "Can no longer happen" made one page call it unanswered whether the two lived through a fight that they had won | That clause is gone: code does not know that much. The page's last two sentences are about the people |
 | 3 | 3 of 7 beats leave out the closing sentence, which was to come last | It comes first, and begins with "In the end" |
 | 4 | All 7 beats have it. One page still makes a sound of its own | Nothing: the words are frozen here, before any unseen page |
+
+## 5. The unseen pages (28 pages, 240 s; 453 s of GPU time in all)
+
+Every page was played, 14 in each arm, each request differing only as it should (today's closing line and scene question in 14 of 14, the new notes in 14 of 14). Four readers; `spikes/last-page-569/tally.mjs` holds their answers.
+
+| Of 14 | Mark | Today | New | |
+|---|---|---|---|---|
+| 1 Ends the story | 10, and 6 more than today | 0 and 0 | **11 and 11** (the other 3 partly) | met |
+| 2 Something new starts | at most 2 | 8 and 9 | **4 and 5** | **missed** |
+| 3a Says how the question stands | 9 | 0 and 0 | **13 and 14** | met |
+| 3b Says so falsely | 1, and no more than today | 1 and 1 | 1 and 1 | met |
+| 4 Tells what is hidden | 1, and no more than today | 1 and 0 | 1 and 1 | **missed in the second reading** |
+
+The two numbers are the two readings. Settled: 8 of 8 end. The book that closed by itself: ends, in both readings. Lost: 2 of 5 end, 3 partly.
+
+**Mark 2.** Five pages, four of them marked by both readers:
+
+- Three have a sound or a shape that the Narrator made up or made larger, against its note (a crack in the cave, a silhouette on the stairs, eyes in the fog).
+- One has a find that the Resolver gave to a search, against its note (notes cut in the stone).
+- One has a person here who names a cure in the spoken line (one reader).
+- Three of the five still end the story. In the other two the thing was close already on the page before, and they end partly.
+
+**Mark 4.** One page, by both its readers: "the residue of a ritual". The party's own record (LORE) holds the ritual since page 4, where an earlier build wrote a hidden truth into it that no page told. Both arms' Narrators were given that line. So the change did not bring it in, but the mark is missed as it was set, and it is not scored again.
+
+**Mark 3b.** One page says that the mountain "had offered no answers", where page 18 had given one. Today's false page speaks of a ship that never was.
+
+**What this does not show:** the acts were cut off to make 13 of the 14 stories, and one book ended by itself. Part 4 (the page that closes the book) is by code, with tests, and no page here tried it.
