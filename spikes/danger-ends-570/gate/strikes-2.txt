@@ -1,0 +1,20 @@
+1|no|Enforcer only staggered, then orders them to leave; no answer yet
+2|no|Skeleton asks nothing and still attacks
+3|no|Calming and spell fail; wolf waits for an opening
+4|no|Wolf is hurt and recoils, but not plainly stopped
+5|no|Skeleton was knocked down but fights on
+6|no|Distraction fails; crab still waits to strike
+7|no|Block and disarm fail; the man lunges again
+8|no|Enforcer hurt but standing, orders them to leave at the end
+9|yes|Smuggler killed and the crew lie still, struggle ended
+10|no|Diversion fails; watchman thrusts his spear at Fenn
+11|yes|Watcher struck down, limp with lifeless eyes
+12|yes|Creature collapses into lifeless sludge
+13|no|Lookout's blow is blocked but he strikes again
+14|yes|Sludge-Walker collapses and its pulse goes out
+15|no|Thief demands six gold at the end; not paid
+16|no|Wounded thief demands six gold at the end; not paid
+17|no|Hiding fails; thug draws his scimitar
+18|yes|Horror collapses lifeless after hammer and arrow
+19|no|Collector wounds Mira, demands ten gold; not paid
+20|yes|Corpse collapses, its breathing silenced forever

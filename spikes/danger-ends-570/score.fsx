@@ -43,10 +43,9 @@ let private read (scenario: string, seed: int, pages: Page list) =
     let struck =
         played
         |> List.filter (fun (page, _) ->
-            page.Events
-            |> List.exists (function
-                | FightBegan _ -> true
-                | _ -> false)
+            // A strike ends a page that was no round; a fight on a round page was begun by the party.
+            page.Round.IsNone
+            && page.Events |> List.exists _.IsFightBegan
             && pages
                |> List.tryFind (fun one -> one.Number = page.Number - 1)
                |> Option.exists (fun _ ->

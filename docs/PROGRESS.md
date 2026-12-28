@@ -17,7 +17,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 ## Open now
 
 - **#570** (28 Dec): a danger ends only with a cause that the page tells: by code the foe gives way on the page of a won act, or on the next page. A look answers no danger.
-  Built and tested on `claude/danger-ends-570`; `docs/design/danger-ends.md`. **Left:** its two runs (40 GPU minutes, asked for), then the marks.
+  Built and tested on `claude/danger-ends-570`; `docs/design/danger-ends.md`. Six of seven marks pass on 24 unseen stand-offs, one could not be judged. **Left:** the coordinator's yes; one page in five lost code's sentence.
 - **#288** an act's event waits at its place, in every act (#469, live). Act 1 ended in 8 of 21 long stories, 2 of 12 in generated worlds; the causes are spread, and no one change ends it (`act-unended.md`). **Waits for a yes:** a pressed way brings the event with it, a small gain.
 - **#551** every event gets a place, so that the old push can go: counted, and not shown yet that it can (`act-places.md`).
 - **#560** a place made inside a place: part 1 is live; part 2 is one closed question on paper and waits for a yes (`place-in-place.md`).

@@ -17,7 +17,8 @@ let private cases =
           let start = startOf scenario
 
           for page in pages do
-              if page.Number > start && page.Events |> List.exists _.IsFightBegan then
+              // A strike ends a page that was no round; a fight on a round page was begun by the party.
+              if page.Number > start && page.Round.IsNone && page.Events |> List.exists _.IsFightBegan then
                   let before = pages |> List.filter (fun one -> one.Number < page.Number)
                   let world = Evolve.ofPages before
 

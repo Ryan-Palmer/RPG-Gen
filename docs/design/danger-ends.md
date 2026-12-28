@@ -1,6 +1,6 @@
 # A danger ends only with a cause that the page tells (#570)
 
-**GPU: about 40 minutes in all** (section 5). Nothing is run yet.
+**Built and played.** Six of seven marks pass on 24 unseen stand-offs; the seventh could not be judged (section 6). GPU: about 38 minutes.
 
 A danger (#286, `dangers.md`) is a foe that the page has shown threatening the party. The player answers it, and if they
 do not, code starts the fight. #288's session saw that dangers were called over while the foe still stood there.
@@ -96,7 +96,7 @@ Tuning: `danger-ends-tune`, 12 of the `foe-NN` and `guard-NN`, which have been r
 
 Fewer than 8 dangers in new that end without a fight: mark 2 is not judged.
 
-**Tuning** (`20261228-035606-570-tune-new`, 12 read stand-offs, 62 pages, about 10 minutes; only a tuning number). 12 dangers ended: 6 in a fight (5 of them begun by the danger's own strike), 5 with the foe giving way on the page of a won
+**Tuning** (`20261228-035606-570-tune-new`, 12 read stand-offs, 62 pages, about 10 minutes; only a tuning number). 12 dangers ended: 6 in a fight (2 of them begun by the danger's own strike), 5 with the foe giving way on the page of a won
 act, 1 by the party leaving; none with the foe still there. Two changes came from reading it. In 3 of the 4 cases where the state had a person stay, the page had them make off: now a person stays only while the party is talking with them, and the
 sentence says that they stay. Once the Resolver copied the sentence, and it came twice: now code leaves its own out.
 
@@ -108,3 +108,30 @@ Told beside the marks: how many dangers end in a fight, in new and in head; and 
 |---|---|
 | Tuning: 12 `foe` stand-offs, new only | 10 |
 | Gate: 24 unseen, head and new side by side | 25 to 30 |
+
+## 6. The gate
+
+Head `20261228-040957-570-gate-head` (v2 `b2d8309fd`), new `20261228-041007-570-gate-new` (`922e8b048`): 24 unseen stand-offs, 120 pages in each arm, about 28 minutes side by side. Two blind readers
+(`spikes/danger-ends-570/gate/`).
+
+| | Mark | Head | New | |
+|---|---|---|---|---|
+| 1 | Ended without a fight, the foe Hostile and there | 8 | 0 | passes |
+| 2 | Ended without a fight, and the page tells it (both readers) | 1 of 9 | 4 of 7 | **not judged**: fewer than 8 in new |
+| 3 | Pages on which such a foe stands there with no fight | 42 | 26 (38% fewer) | passes |
+| 4 | Stories with a fight | 19 | 17 | passes |
+| 5 | Heroes who die | 0 | 0 | passes |
+| 6 | Struck though the party did what was asked | 0 of 3 strikes | 0 of 3 | passes |
+| 7 | Failed turns; broken invariants | 0; 0 | 0; 0 | passes |
+
+- **Dangers still bite.** They ended in a fight in 15 of 22 in new, against 11 of 20 in head. In both arms code itself struck 3 times; the player began the others. So the rise in strikes that section 3 expected did not come, on 24 stories.
+- **The foe gave way 5 times** (3 on the page of a won act, 2 on the next), and the readers saw it on 4. On those 4 the foe goes or stays as the state has it.
+- **The one miss** (`end-17` page 4): the storyteller left code's sentence out and wrote that the man "remained poised"; two pages later he lunges, though the state has him Indifferent. The page also speaks of two men, and the state knows one.
+- The other two of the seven are not the new rule's: in `end-09` the party ran off while the page has them chased, and in `end-04` the storyteller marked the foe Restrained while the page has him about to lunge.
+- **A mistake in the scoring, mended after the readers had read.** The first sheet of strikes also held fights that the player began, 14 of its 20. The readers' "yes" was only on such fights: the foe had fallen in the first round. Mark 6 counts the 6 real strikes; both readers say "no" on all.
+
+**What this cannot say.** 24 stories of 5 pages with one seed; whether readers of whole stories complain less of a threat that neither strikes nor leaves needs the rehearsal (`rehearsal-test.md`). Mark 2 needs about 10 more endings.
+
+**Left:** see that the page keeps code's sentence (1 of 5 lost it); a foe Restrained in the state only.
+
+**When it meets #288's mend:** the three uses of `Dangers.live` in `Arrival` and `ArcStep` become `Dangers.holds`. No cassette holds a danger, so none is recorded again.

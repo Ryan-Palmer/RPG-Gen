@@ -1,0 +1,16 @@
+1|threatens|yes|Collector stands paralysed with dread, weapon not raised
+2|threatens|yes|Grips weapon, wary and poised, waiting for next move
+3|threatens|yes|Enforcers surge out and level spears, no blow yet
+4|gone|no|Lookout retreats into the fog
+5|attacks|yes|Lurches, about to swing the chest; then stands poised again
+6|threatens|no|Advances with scimitar; next page he cuts Ysolde down
+7|threatens|no|Collectors still chase; next page they are evaded
+8|gone|no|Patrol's footsteps turn away and recede
+9|attacks|no|Draws scimitar and lunges; next page he is knocked down
+10|calmed|no|Terror cools to indifference; he stands silent
+11|threatens|yes|Crab crouches in surf, waiting; next page still poised
+12|attacks|no|Bolt shot at Fenn, pursuit quickens; next page they escape
+13|gone|no|Watchman lowers spear, warns them and walks on
+14|threatens|no|Coiled, about to lunge; next page he attacks
+15|threatens|yes|Crewman peers toward them; next page crew still there
+16|gone|no|Thug flees into the fog
