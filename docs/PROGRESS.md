@@ -18,7 +18,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 - **#288** an act's event waits at its place, in every act (#469, live). Act 1 ended in 8 of 21 long stories, 2 of 12 in generated worlds; the causes are spread, and no one change ends it (`act-unended.md`). **Waits for a yes:** a pressed way brings the event with it, a small gain.
 - **#551** every event gets a place, so that the old push can go: counted, and not shown yet that it can (`act-places.md`).
-- **#560** a place made inside a place: part 1 is live; part 2, a closed question about a new place that the party does not go into, passed its gate and four stories (`place-in-place.md` section 15). **Left:** copies that the party enters at once.
+- **#560** a place made inside a place: part 1 is live; part 2, a closed question about a new place that the party does not go into, passed its gate (2 of 134 real places stopped, 42 of 83 copies) and waits to land; four stories asked it only twice (`place-in-place.md` section 15). **Left:** copies that the party enters at once.
 - **#486** another event becomes the turning point when its person dies: live. **Left:** the dead one's part given to somebody else, by the reviser (`clue-moves.md`).
 - **#365** a map for each act: the sheet and the road are live. **Left:** a land for act 2 to stand on (`map-acts-build.md`).
 - **#328** trade: live. **Next:** Ryan tries the screen. **Left:** the deal's line could say who paid (#471, parked).

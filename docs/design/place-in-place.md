@@ -270,7 +270,7 @@ The coordinator chose section 14's advice: the word list is out (`Slug.isThing`)
 
 **In the code.** `PartOf.asked` (Core) says when: a new place joined to where the party is, on a page that moves nobody of the party, not in a fight, not told of in the known place's text, not already there, not planned. `Settle.partCheck` asks, last of the side questions, on the first answer and on a repair alike. SAME and THING together at 0.9 in both orders: the place is not made (`partdropped`). The words are section 13's: all 994 questions of the two sets, written by the spike and by the engine, are the same byte for byte. Both recordings replay unchanged.
 
-**What hangs on a dropped place: nothing.** The orders name existing places only (the schema lists them), so nothing in the same answer can be put in a place that it makes.
+**What hangs on a dropped place: nothing stands in it.** The orders name existing places only (the schema lists them), so nothing in the same answer can be put in a place that it makes. On about 2,390 saved places not gone into (`hangs.fsx`), no page that kept the party where it was put a person or a thing in the new place. Four facts and one tag name it in free words ("cargo-destination: the warehouse"); such words would stay, and point at a place that is not there.
 
 **Why a gate of its own.** I saw the split by entered or not after the answers. And stories cannot measure harm: the six stories to compare with make 8 such places in 216 pages, so four new ones will ask about five times.
 
@@ -295,9 +295,9 @@ If L1 or L2 fails, no stories are played and part 2 is closed.
 
 Told, not judged: pages repaired and pages with a refused order (5 and 3 of 216 in the other build), pages spent in copies, and what becomes of a dropped creature or thing. These stories can show harm in play. They cannot show that it is under 2 in 100; the gate does that.
 
-**The gate's result** (asked once, 218 of 240, 56 s): **passed.** L0: the readers agree on 237 of 240 (99%), 134 OTHER, 83 copies (61 SAME, 22 THING). L1: 2 of 134 stopped (1.5%): a hollow by the mouth of a cave, a shack a few paces from a pier. L2: 42 of 83 (50.6%; 42 needed): 27 SAME, 15 THING. The help mark is met with none to spare. The readers are two of one model, so their 99% is not two people's.
+**The gate's result** (asked once, 218 of 240, 56 s; the cards hold the text that play sends: a card made from a played page is the question of that page word for word): **passed.** L0: the readers agree on 237 of 240 (99%), 134 OTHER, 83 copies (61 SAME, 22 THING). L1: 2 of 134 stopped (1.5%): a hollow by the mouth of a cave, a shack a few paces from a pier. L2: 42 of 83 (50.6%; 42 needed): 27 SAME, 15 THING. The help mark is met with none to spare. The readers are two of one model, so their 99% is not two people's.
 
-**The stories' result** (28 December, code of `c7950f6c4`, runs `20261228-*-560-part-*`, 144 pages): **no mark is missed, and there is little to judge.** The question was put on 2 pages.
+**The stories' result** (28 December, code of `c7950f6c4`, runs `20261228-*-560-part-*`, 144 pages): **no harm on two askings, and no gain shown.** The question was put on 2 of 144 pages. The case for it rests on the gate, not on these stories.
 
 | | Mark | Result |
 |---|---|---|
@@ -312,6 +312,15 @@ The other place, a gondola, was made (both readers: OTHER). The two readers agre
 
 **Told:** 7 of 144 pages repaired and 4 with a refused order (5 and 3 of 216 in the other build). The causes are other things: people made twice, a tool, XP. The two builds also differ in the fight rules and in the words for the plan and the notebook, so this is no measure of the question.
 
-**What it does not cure.** A copy that the party goes into on the page that makes it is not asked about. It came in these stories too: two pages after the muck was dropped, the page made "a stretch of the marble steps" by another name, took the party there, and they stayed for 17 of the 36 pages. (My reading; no reader saw it.) On such places the first gate missed its harm mark, so they stay open.
+**What it does not cure.** A copy that the party goes into on the page that makes it is not asked about. It came in these stories too: two pages after the muck was dropped, the page made "a stretch of the marble steps" by another name, took the party there, and they stayed for 17 of the 36 pages. Both readers say SAME.
+
+| Pages spent in a copy (both readers) | Gone into on the page that made it | Later |
+|---|---|---|
+| New build, 144 pages | **17** (12%) | 0 |
+| Other build, 216 pages | 0 (and 9 in an alley that the readers split on) | 8 (4%) |
+
+So the share of pages in copies did not fall in these stories: what is left is the kind that is not asked about. On that kind the first gate missed its harm mark, so it stays open.
+
+**Not measured:** a dropped creature or thing in play. None came, so we do not know if the story then makes it as what it is.
 
 **GPU:** 37 minutes, of the 40 allowed.
