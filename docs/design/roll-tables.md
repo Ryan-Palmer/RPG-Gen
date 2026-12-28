@@ -48,6 +48,7 @@ In `src/RPGGen.Core/data/Tables/`, one file a table; the types are in `Rows.fs`.
 | Journeys | 11 lists | #461: the ways to tell a walk, its nights, a quiet stretch and foes ahead, picked in turn |
 | Camp | 79 | seeds for #338's writer, never whole events: 29 signs, 22 dreams, 17 visitors, 11 companions |
 | Rumours | 80 | true, half or false, and what is so. No reader yet |
+| Shut ways | 12 | #459 (`shut-ways.md`): a place off the road with something in the way, three honest ways past, and the place behind it. No reader yet |
 | Things | 89 | plain, treasure, or gear by its SRD key; no price |
 
 `Settings` says where a row fits (empty: anywhere); `Needs` marks the few rows that need magic, gods or a harsh tone in the world (`Harsh`: people in chains, poisoned or forced from their homes, or the dead laid in the street; on threats only). `PlaceKind` goes when `World.PlaceKind` is in v2.

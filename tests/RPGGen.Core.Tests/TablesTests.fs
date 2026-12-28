@@ -54,6 +54,15 @@ let private stems (text: string) =
 
 let private overlap one other = float (Set.intersect one other).Count / float (Set.union one other).Count
 
+/// The pairs of rows that share most of their telling words.
+let private alike (rows: string list) =
+    let stemmed = rows |> List.map (fun row -> row, stems row) |> List.indexed
+
+    [ for index, (row, one) in stemmed do
+          for _, (other, second) in List.skip (index + 1) stemmed do
+              if one.Count > 2 && overlap one second > 0.5 then
+                  row, other ]
+
 /// Stock words, clocks, and the marks our texts do without.
 let private unwanted =
     Regex(
@@ -84,15 +93,7 @@ let tests =
               for name, rows, _ in tables do
                   Expect.equal (List.distinct rows).Length rows.Length name
 
-                  let stemmed = rows |> List.map (fun row -> row, stems row) |> List.indexed
-
-                  let alike =
-                      [ for index, (row, one) in stemmed do
-                            for _, (other, second) in List.skip (index + 1) stemmed do
-                                if one.Count > 2 && overlap one second > 0.5 then
-                                    row, other ]
-
-                  none alike name
+                  none (alike rows) name
 
               let trades = Trades.trades |> List.map _.Trade
               Expect.equal (List.distinct trades).Length trades.Length "trades"
@@ -360,6 +361,81 @@ let tests =
               for setting in
                   [ Setting.City; Setting.Coast; Setting.Farm; Setting.Mountain; Setting.Water; Setting.Wild ] do
                   Expect.isGreaterThanOrEqual (anywhere setting).Length 5 $"enough openings for {setting}"
+          }
+
+          test "shut ways: a place, what is in the way and more than one honest way past, in plain words (#459)" {
+              let rows = ShutWays.shutWays
+              Expect.equal (rows |> List.distinctBy _.Id).Length rows.Length "ids"
+              none (rows |> List.filter (fun row -> not (Regex.IsMatch(row.Id, "^[a-z]+(-[a-z]+){1,2}$")))) "id's form"
+
+              // Both are made as places of a story, where nothing else may have the name.
+              let names = rows |> List.collect (fun row -> [ row.Place; row.Beyond ])
+
+              let others = (places |> List.map _.Name) @ (Regions.regions |> List.collect _.Places |> List.map _.Name)
+
+              Expect.equal (List.distinct names).Length names.Length "a place is in one row"
+
+              none
+                  (names |> List.filter (fun name -> others |> List.exists (Slug.samePlace name)))
+                  "nor in another table"
+
+              for row in rows do
+                  for name in [ row.Place; row.Beyond ] do
+                      Expect.equal name (name.ToLowerInvariant()) $"{row.Id}: a kind of place, not a name"
+                      Expect.isLessThanOrEqual (words name) 5 name
+
+                  let sentences = [ row.See; row.Note; row.BeyondSee; row.Past; yield! row.Clues ]
+                  let acts = (row.Ways |> List.map _.Text) @ row.Vain
+                  let texts = row.Effect :: row.Find :: sentences @ acts
+
+                  none (sentences |> List.filter (isSentence >> not)) $"{row.Id}: sentences"
+                  none (texts |> List.filter unwanted.IsMatch) $"{row.Id}: a word we do without"
+                  none (texts |> List.filter (slots >> List.isEmpty >> not)) $"{row.Id}: slots"
+                  Expect.isLessThanOrEqual (words row.See) 45 $"{row.Id}: see"
+                  Expect.isLessThanOrEqual (words row.Note) 120 $"{row.Id}: note"
+
+                  none
+                      (row.BeyondSee :: row.Past :: row.Clues @ acts |> List.filter (words >> (<) 30))
+                      $"{row.Id}: too long"
+
+                  Expect.isTrue (Regex.IsMatch(row.Find, "^an? ")) $"{row.Id}: a find that fills a slot"
+
+                  // A state that opens the way, whoever brings it about: no way past is named in it.
+                  Expect.stringStarts row.Effect "the party can " row.Id
+                  Expect.equal row.Clues.Length 2 $"{row.Id}: clues"
+                  Expect.isGreaterThanOrEqual row.Ways.Length 3 $"{row.Id}: ways"
+
+                  Expect.equal
+                      (row.Ways |> List.distinctBy _.Deed).Length
+                      row.Ways.Length
+                      $"{row.Id}: each another deed"
+
+                  Expect.exists row.Ways _.Gear.IsEmpty $"{row.Id}: a way with bare hands"
+                  Expect.equal row.Vain.Length 2 $"{row.Id}: tries in vain"
+
+                  for act in acts do
+                      Expect.isTrue
+                          (System.Char.IsLower act[0] && not (act.EndsWith '.'))
+                          $"{row.Id}: reads on from a name"
+
+                      Expect.isFalse (Regex.IsMatch(act, @"\b(she|he|her|his|him)\b")) $"{row.Id}: whoever does it"
+
+                  // What a clue shows is how the thing works: it never tells what to do.
+                  for clue in row.Clues do
+                      none
+                          (row.Ways |> List.filter (fun way -> overlap (stems clue) (stems way.Text) > 0.35))
+                          $"{row.Id}: a clue that gives a way"
+
+              none (rows |> List.map (fun row -> $"{row.See} {row.BeyondSee}") |> alike) "two alike"
+
+              for setting in settings do
+                  Expect.isGreaterThanOrEqual
+                      (rows |> List.filter (fun row -> suits row.Settings (set [ setting ]))).Length
+                      2
+                      $"{setting}"
+
+              for deed in rows |> List.collect _.Ways |> List.countBy _.Deed do
+                  Expect.isLessThanOrEqual (snd deed) (rows.Length * 2 / 3) $"{fst deed}: not the answer everywhere"
           }
 
           test "a region with too few places that are not safe is refused" {

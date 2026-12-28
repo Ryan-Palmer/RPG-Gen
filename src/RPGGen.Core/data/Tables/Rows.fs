@@ -293,6 +293,63 @@ type Trouble =
         Pay: JobPay
     }
 
+/// The kind of thing somebody does at a shut way (`ShutWay`).
+[<RequireQualifiedAccess>]
+type Deed =
+    | Move
+    | Break
+    | Climb
+    | Swim
+    | Cover
+    | Light
+    | Water
+    | Block
+    | Lure
+    | Sound
+    | Wait
+
+/// One honest way past. The author had it in mind; the player and the model never see it.
+type Approach =
+    {
+        Deed: Deed
+        /// Reads on from a hero's name: "lights damp grass under the gate".
+        Text: string
+        /// What it takes from a pack. Empty: the place, hands and clothes are enough.
+        Gear: string list
+    }
+
+/// A place off the road with something in the way, and the place behind it (#459, docs/design/shut-ways.md). One person wrote
+/// both, so they fit. It waits there: a party that walks on loses nothing.
+type ShutWay =
+    {
+        /// Saved stories may keep it: never renamed, never used again for another row.
+        Id: string
+        Place: string
+        Map: PlaceKind
+        Land: Terrain
+        Settings: Setting list
+        /// What the party sees: what is in the way, and what lies behind it.
+        See: string
+        /// The state of the world that opens it, never a method: "the party can ...".
+        Effect: string
+        /// For the judge of a try only: how the thing works, and what it does not react to.
+        Note: string
+        /// What one notices there, in this order, one a page. Neither says what to do.
+        Clues: string list
+        Ways: Approach list
+        /// Tries that sound well and do not work, by the note. They read on from a name, as the ways do.
+        Vain: string list
+        /// The place behind it, in sight from the start.
+        Beyond: string
+        BeyondMap: PlaceKind
+        BeyondSee: string
+        /// What there is to find there: fills a slot, as a thing does.
+        Find: string
+        /// Who had it, and why it matters to somebody still living.
+        Past: string
+        Needs: Need list
+    }
+
 /// Where a place of a region lies: under the open sky or in the streets, or in the part below.
 [<RequireQualifiedAccess>]
 type Part =
