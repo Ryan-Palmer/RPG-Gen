@@ -599,13 +599,7 @@ let noteLines (world: World) (page: int) =
 
               yield! jobLines world page ]
 
-let private pressureWords (pressure: StoryArc.Pressure) =
-    match pressure with
-    | StoryArc.Low -> "the front far from its end"
-    | StoryArc.Rising -> "the front rising"
-    | StoryArc.Close -> "the front close to its end"
-
-/// The arc's lines in the plotter's request (§7): the act's question with the tension level, the aim, the callback.
+/// The arc's lines in the plotter's request (§7): the act's question with the place's safety, the aim, the callback.
 let plotLines (world: World) (pages: Page list) =
     match world.Arc, StoryArc.tension world with
     | Some arc, Some tension ->
@@ -614,15 +608,10 @@ let plotLines (world: World) (pages: Page list) =
 
         let place = if tension.Safe then "a safe place" else "a place of danger"
 
-        let front =
-            tension.Front
-            |> Option.map (fun pressure -> ", " + pressureWords pressure)
-            |> Option.defaultValue ""
-
         [ yield ""
           yield "THE STORY'S DIRECTION (yours alone):"
           match act with
-          | Some act -> yield $"- Act {tension.Act} of {tension.Of}: {act.Question} The party is in {place}{front}."
+          | Some act -> yield $"- Act {tension.Act} of {tension.Of}: {act.Question} The party is in {place}."
           | None -> ()
           match StoryArc.aim world with
           | Some beat ->

@@ -114,12 +114,10 @@ let private plan: Plot.Plan =
                   Where = AtPlace cave }
                 { Clue = "the wolf whines at the sound of a bell"
                   Where = Anywhere "anyone who rings a bell near it sees this" } ] } ]
-      Clocks =
+      Aims =
         [ { Name = "The tide takes the wreck"
             Owner = OwnerId Notebook.nobody
-            Wants = ""
-            Steps = [ "the hull shifts"; "the mast goes under"; "the wreck is gone" ]
-            Pace = ClockPace.Steady } ]
+            Wants = "" } ]
       Scene =
         { Question = "  Can the party get up\nto the cave? "
           Endings = [ "they climb"; "they find another way"; "" ] } }
@@ -674,22 +672,18 @@ let tests =
                         { Clue = "a ring"
                           Where = Anywhere "a pedlar shows it" } ] }
 
-              let tooFewSteps: Plot.Clock =
-                  { Name = "A storm"
+              let nameless: Plot.Aim =
+                  { Name = " "
                     Owner = OwnerId "mira"
-                    Wants = "nothing"
-                    Steps = [ "it breaks" ]
-                    Pace = ClockPace.Fast }
+                    Wants = "nothing" }
 
-              let long: Plot.Clock =
+              let debt: Plot.Aim =
                   { Name = "Tam's debt"
                     Owner = OwnerId "old-tam"
-                    Wants = "to pay off the reeve"
-                    Steps = [ for step in 1..9 -> $"step {step}" ]
-                    Pace = ClockPace.Fast }
+                    Wants = "to pay off the reeve" }
 
               let byMira =
-                  { long with
+                  { debt with
                       Name = "Mira's plan"
                       Owner = OwnerId "mira" }
 
@@ -701,12 +695,12 @@ let tests =
                       []
                       { plan with
                           Secrets = [ onMira ]
-                          Clocks = [ tooFewSteps; long; byMira ] }
+                          Aims = [ nameless; debt; byMira ] }
                       DmNotebook.Empty
 
               Expect.isEmpty merged.Secrets "a clue on a party member is no clue, and one clue is too few"
-              Expect.equal (merged.Clocks |> List.map _.Name) [ "Tam's debt"; "Mira's plan" ] "one step is no clock"
-              Expect.equal merged.Clocks[0].Steps.Length Notebook.maxSteps "steps cut to the limit"
+              Expect.equal (merged.Clocks |> List.map _.Name) [ "Tam's debt"; "Mira's plan" ] "an aim needs a name"
+              Expect.isTrue (merged.Clocks |> List.forall Notebook.running) "with no steps they stand (#561)"
               Expect.isNone merged.Clocks[1].Owner "a party member owns no clock"
               Expect.equal merged.Agendas (Map [ tam, "to pay off the reeve" ]) "the owner's agenda"
 
@@ -717,7 +711,7 @@ let tests =
                       wantAll
                       []
                       { plan with
-                          Clocks = [ long; long; long ] }
+                          Aims = [ debt; debt; debt ] }
                       DmNotebook.Empty
 
               Expect.equal full.Clocks.Length Notebook.maxRunningClocks "no more than the cap"

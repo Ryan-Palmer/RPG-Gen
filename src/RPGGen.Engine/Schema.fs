@@ -481,11 +481,11 @@ let plotIds (world: World) =
         Characters = people
         Owners = people }
 
-/// The plotter's whole plan (#30): secrets, clocks, then the scene, with the lists capped at what the notebook holds.
+/// The plotter's whole plan (#30): secrets, aims, then the scene, with the lists capped at what the notebook holds.
 let plan (world: World) =
     forType<Plot.Plan>(plotIds world)
     |> capTopList "Secrets" Notebook.maxOpenSecrets
-    |> capTopList "Clocks" Notebook.maxRunningClocks
+    |> capTopList "Aims" Notebook.maxRunningClocks
 
 /// The plotter's next scene alone (#30): the usual refresh.
 let nextScene = forType<Plot.NextScene> Ids.Empty
