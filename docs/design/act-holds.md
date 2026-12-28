@@ -154,3 +154,16 @@ The three now ask `Dangers.live`: the danger can still go on. It is `live` and n
 The count "Do acts end now?" is kept as frozen, on the mended build. **Added before any story of it**, to see whether events now come too thick: the pages from one told event to the next in a story, and the events told one or two pages after a fight's last round or after a danger turns `Over` or stops being recorded.
 
 **Mark for landing the mend, frozen before any of its stories was read.** Of the events told in the six replays on pages that the faulty rule would have held (a danger recorded in the notebook before the page), count those on a stand-off or menace, both blind readers, the same FIGHT question. **Passes at 1 in 9 or fewer** (with fewer than 9 such pages, at most 1). Not zero, as for the hold limit: today's rule without the fault put 1 of its 9 pages on one (`v2`'s arm), so a bar of zero would turn down the mend for a rate the rule has anyway. The hold limit was a new path and had to add no harm; this one gives a rule back its own behaviour.
+
+### The 16 pages that a finished danger held and both readers called right to hold
+
+From #551's four stories (`held.fsx`, two blind readers with `held-brief.md`, `sixteen.fsx`). On none of the 16 did the state have a hostile creature where the party was.
+
+| Story | Pages | What ended the danger | Readers |
+|---|---|---|---|
+| compass-a | 11 (p22 to p32) | a fight that was played; the foe is gone | 9 threat, 2 fight: the pages go on with cultists and shadows that the state does not have |
+| bell-a | 5 (p28 to p33) | on p14, "warned: a won roll answered it" | 5 busy: the players' own act fills the page |
+
+So on these the rule did not end a danger too early where it hurts: the 11 menaces are in the text only.
+
+**Across 22 stories** (`over.fsx`: these four, the rehearsal's six long ones, and the twelve of the hold run), 16 dangers were ended. In **13** the foe was still alive, hostile and where the party was: the answer was not a sure no (7), the fight was not fair (4), a won roll answered (2). That is the rehearsal's first fault, a danger that never comes, and it is the other side of the mend: after it, an event can be told beside such a foe.
