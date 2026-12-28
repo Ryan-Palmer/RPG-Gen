@@ -279,6 +279,28 @@ let tests =
               Expect.equal (line (fst (begins old))).Name "Club" "and her blow is its"
           }
 
+          test "the thing they took up is not made again in their hands (#565)" {
+              let after, _ = met person |> begins
+              let own = held after |> List.exactlyOne
+
+              let made name target quantity =
+                  CreateItem
+                      { Name = name
+                        Description = "Heavy and worn."
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination target
+                        Quantity = quantity }
+
+              let again = made (own.ToUpperInvariant()) (Id.character who) 1
+
+              let others = [ made "Lantern" (Id.character who) 1; made own "here" 1; made own (Id.character who) 2 ]
+
+              Expect.equal (Arms.dropMade after (again :: others)) (others, [ again ]) "only that one"
+              Expect.equal (Arms.dropMade (met person) [ again ]) ([ again ], []) "nothing taken up yet"
+          }
+
           test "who joins the party fights with their class's kit, and still does after leaving" {
               for concept in [ "a baker"; "a stranger" ] do
                   let fought, _ = met { person with Concept = concept } |> begins

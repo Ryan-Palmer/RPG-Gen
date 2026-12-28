@@ -855,6 +855,8 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             let lost = StoryArc.lost world |> List.map (fun beat -> BeatGone(beat.Key, last.Number))
 
             let world = Evolve.fold world lost
+            let ended = if turnPage then NewTurn.ended world last.Number else []
+            let world = Evolve.fold world ended
 
             let! detailed, detailProblems =
                 match world.Arc |> Option.bind StoryArc.current with
@@ -898,6 +900,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 @ arrived
                 @ closed
                 @ lost
+                @ ended
                 @ detailed
                 @ turned
                 @ settled

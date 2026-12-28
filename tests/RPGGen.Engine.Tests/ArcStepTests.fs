@@ -1230,6 +1230,72 @@ let tests =
               Expect.equal steps [ "detailed 2"; "turn b" ] "one of act 2's new events"
           }
 
+          test
+              "an act whose every event is lost in a fight ends on the next turn page, and the next is written there (#564)" {
+              let fake = fakeWriter [ spine ]
+              let calls = plotter (fun _ -> false) fake
+              let opening = recorded (step calls [ openingPage () ]) [ openingPage () ]
+              let arc = (Evolve.ofPages opening).Arc.Value
+              let made = Evolve.ofPages opening
+              let act = StoryArc.beatsOf 1 arc
+
+              let person =
+                  { (made.Characters.Values |> Seq.head) with
+                      Id = CharacterId "oriel-vane"
+                      Name = "Oriel Vane"
+                      Life = Dead }
+
+              let oriel = arc.Cast |> List.find (fun entry -> entry.Name = "Oriel Vane")
+
+              let needy =
+                  { arc with
+                      Beats =
+                          arc.Beats
+                          |> List.map (fun beat -> if beat.Act = 1 then { beat with Needs = [ oriel.Key ] } else beat) }
+
+              let opening =
+                  opening
+                  |> List.map (fun page ->
+                      { page with
+                          Arced = page.Arced |> Option.map (fun events -> events @ [ ArcDrafted needy ]) })
+
+              let death =
+                  { blank 1 with
+                      Events = [ CharacterCreated person ]
+                      Arced = Some [ CastBound(oriel.Key, Character person.Id, 1) ]
+                      Round = Some 1 }
+
+              let pages = opening @ [ death ]
+              let round = step calls pages
+
+              Expect.equal
+                  (round.Arc |> List.filter _.IsBeatGone |> List.length)
+                  act.Length
+                  "every event is lost on the round"
+
+              Expect.isFalse (round.Arc |> List.exists _.IsActEnded) "a round ends no act"
+
+              let death =
+                  { death with
+                      Arced = Some((death.Arced |> Option.defaultValue []) @ round.Arc) }
+
+              fake.Asked.Clear()
+              let result = step calls (opening @ [ death; { blank 2 with Narration = "two" } ])
+
+              let steps =
+                  result.Arc
+                  |> List.choose (function
+                      | ActEnded(number, _) -> Some $"ended {number}"
+                      | ActBegan(number, _) -> Some $"began {number}"
+                      | ActDetailed(number, _, _) -> Some $"detailed {number}"
+                      | ArcRevised(ActBreak number, _) -> Some $"revised {number}"
+                      | BeatReached _ -> Some "reached"
+                      | _ -> None)
+
+              Expect.equal steps [ "ended 1"; "began 2"; "detailed 2"; "revised 1" ] "in this order, once"
+              Expect.equal (agents fake |> List.filter ((=) "revise") |> List.length) 1 "the reviser is asked once"
+          }
+
           test "after the last act's turning point the next turn page closes the book" {
               let fake = fakeWriter [ spine ]
               let calls = plotter (fun _ -> false) fake
