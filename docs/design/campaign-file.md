@@ -243,6 +243,28 @@ Reported: act 1 ended in 2 of 3 stories (pages 9 and 25). The third stayed at on
 
 **My advice, by the table set before the run:** land with the line, for 4 pages (or 5) are fewer than 6. **To decide (Ryan):** land with the line; land without it (a commit that takes `f810a6d18` and what follows it back out); or not land yet. This shape is not tried again. The gate has not run on this branch.
 
+## Going live (28 December): the rules that landed meanwhile
+
+Ryan was told that C3 failed, that C4 passes and that ordinary stories stay as they are, and said: "Yes, put it in". It goes live with the line. Before that, every rule that landed in v2 since `a90a31aad` was read (up to `45ecc6eeb`): does it move, replace, drop or invent an event, a person or a place of a file?
+
+| Rule | In a file's story | |
+|---|---|---|
+| #486 a smaller event becomes the big one | It would make a second big event beside the one that the reviser gives to somebody else | guarded before, still is |
+| #564 an act ends when none of its events can still happen | It would end the act, and the file's events with it, before the reviser is asked | **guarded** (`NewTurn.turnLost`) |
+| The reviser is asked about one lost event at a time, the first in the list | With the big one and a smaller one lost it could be asked about the smaller one again and again. That mattered little while code could end the act or make another big event | **mended**: a file's big event first (`StoryArc.trigger`). Ordinary stories ask as before |
+| #551 an event waits where its own words put it, and an act's places are made as it starts | Nothing to do: every act is written on page 0, each event has its place, and every place is on the map. A test says so | nothing needed |
+| #573 somebody whom the page has with the heroes is there in the log too | It can take a person of the file from their home, but only after the page has shown them elsewhere. Kept at home in the log, they would be in two places at once, which is what C3 counts. An event at their home then waits for them, and happens without them once the heroes come back there, as after any move | nothing needed; known |
+| #570 the foe of a danger gives way and goes off | The people of a plan are never a danger and stay where they are (`Dangers.isCast`) | nothing needed |
+| #531 robbers who are paid leave | A bandit of a file goes off like one who flees, because the player paid. Ours has no such person | nothing needed; known |
+| #560 a place that is only a part of another, or a thing, is not made | It drops only a place that the page makes, never one of the file | nothing needed; it helps |
+| #565 a thing that a person fights with is not made twice | Drops only the second one | nothing needed; it helps |
+| #288 a press brings the event that waits there; a told way is told again; a danger that is over holds nothing | They use the list of events that may come (`atParty`), which keeps what the heroes must bring | nothing needed |
+| #288, #383 code's own sentence for a way | It makes up a sign (tracks, a sound) that leads to the file's event, and a direct way there that the file does not have. So it was in all three runs | nothing new; the direct ways are the next step |
+| #561 the plotter's aims have no steps | It may give a person of the file an aim of its own, as it could a clock before. The file's dangers keep their steps | nothing new |
+| #323 people cast anew, #486 part 2 | Parked, no code | |
+
+**Left open:** if the reviser's answer is refused each time, the act of a file does not end. It is asked again after each turn page.
+
 ## To choose
 
 | | My pick | Else |
