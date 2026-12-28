@@ -210,3 +210,16 @@ If Q1 or Q2 fails there is no second gate, and part 2 is closed. Part 1 stands.
 **GPU:** wording 2 x 2 minutes and the gate 1.5, so about 6 minutes with loading (from #502's 437 pages with two questions in 207 s). If it lands, both recordings come on top. The played part is asked for separately.
 
 **My advice:** let the two readers read first. That costs no GPU, and it can end this. If they agree and find enough, ask the question, for the map and the people. If only events matter, close part 2 now.
+
+## 13. Readers, wording, and what is frozen (28 December)
+
+**The readers** (`reader.md`, `gate-labels.tsv`) agree on 231 of 240 (96%; 85 needed): 133 OTHER, 55 SAME, 9 THING, 32 STAGE, 2 UNSURE. So there are 64 copies (25 needed). Both are models of one kind.
+
+**Wording, on the 375 that I had read** (eval mode; "own" is my label from before the question had its meanings):
+
+| | Copies stopped, of 68 | Own places stopped, of 255 (entered: of 194) | GPU |
+|---|---|---|---|
+| Round 1, as in section 11 | 28 (41%) | 6 (3), four of them boats | 74 s |
+| **Round 2: a nook, a corner, a stall and a wall are SAME; a boat to go aboard is OTHER** | 41 (60%) | 5 (5): a hidden clearing, two hollows, a ledge, a rush of shadow | 77 s |
+
+**Frozen before the gate:** round 2's words (`ask.fsx`), 0.90 in both orders, and what is not asked (section 11). Asked once. A place that is not asked about counts as made. The marks in numbers: Q1, at most 2 of the 133, and at most 1 of the 97 entered; Q2, at least 32 of the 64.
