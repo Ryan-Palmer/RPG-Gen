@@ -113,8 +113,8 @@ The labels in `here.tsv` and `blind.tsv` were copied from the readers' replies.
 | Q2, `OPEN` given a place, of 16 | 15, here 6 | 16, here 10 |
 | Cards with odds below 0.4 | 15 | 1 |
 
-**Wording 2 goes to the gate**, chosen before the blind run: with wording 1 the model often begins with another word, so the
-odds are lost. On this set neither reaches 4 of 5 (14 of 17).
+**Wording 2 goes to the gate**, chosen before the blind run: with wording 1 many odds are low, most likely as the reply begins with another word, so the
+odds are lost (not looked at). On this set neither reaches 4 of 5 (14 of 17).
 
 ## The gate (28 December, one run, `run/blind-2.tsv`): both marks pass, exactly at the bar
 
