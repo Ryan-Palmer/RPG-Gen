@@ -880,3 +880,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - Rehearsal of 25 Dec (e137a9f7b beside 22 Dec): no crash; 3 of 6 stop in one scene, tries find nothing in all six (`rehearsal.md` section 5); read again beside the build of 28 Dec.
 - #531 part A: robbers ask for half the party's gold after round 1 and leave once it is paid (Ryan: "Half our gold", 28 Dec; `robbers.md`): all marks passed over 12 fights. Left: part B, and #566 (paying before a fight).
 - #480 the third walk as a new player: ten faults mended (28 Dec); camp, side jobs, voices and animals were not walked; three matters of taste wait for Ryan.
+- #288 the press: an event that waits where the map's button takes the party is told on the page that arrives (28 Dec; `act-holds.md`): 30 of 32 arrivals, 0 of 30 on a stand-off. The one-page hold limit failed (3 of 5 on a stand-off) and is out. Open: whether acts end more often with the press alone.
