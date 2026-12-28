@@ -1,12 +1,9 @@
 /// The player's words name a place near by where the party is not, and a hero rolled on the page (#574,
 /// docs/design/swallowed-walk.md). The roll then stands for the whole act, and the walk is lost: such lines move the party
-/// far less often than those on which nobody rolls. A closed question says whether the words take the whole party there.
+/// far less often than those on which nobody rolls. A closed question for each hero says whether the words take them there.
 module RPGGen.Core.NamedWalk
 
-let goes = "YES"
-let stays = "NO"
-
-/// The least share of YES in both orders. In doubt they stay.
+/// The least share of YES in both orders, for each hero. In doubt they stay.
 let private threshold = 0.8
 
 let private names (words: string) (place: Location) =
@@ -36,5 +33,5 @@ let toward (pages: Page list) (world: World) (seen: PlayersView.Seen) (input: st
         | [ place ] when Road.isNear pages world place.Id -> Some place.Id
         | _ -> None
 
-/// Do the words surely take the whole party there?
-let isSure (odds: Map<string, float> option list) = Odds.allAtLeast threshold [ goes; stays ] goes odds
+/// Do the words surely take this hero there?
+let isSure (odds: Map<string, float> option list) = Odds.allAtLeast threshold [ "YES"; "NO" ] "YES" odds

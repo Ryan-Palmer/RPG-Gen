@@ -669,22 +669,26 @@ let tests =
 
           testTask "typed words that surely take them all to a place near by end there, with their look (#574)" {
               let look = Check("the light fails", SkillCheck Perception, VeryHard, Normal, None)
-              let typed kind answer = playedAfter kind [ "take all the heroes", answer ] false [] false [ [] ]
+              let hero = world.Characters[world.Party.Head].Name
 
-              let! (page: Page), isThere, (requests: string list), (asked: string list) = typed look "YES"
+              let typed kind first others =
+                  playedAfter kind [ $"words take {hero} to", first; "words take", others ] false [] false [ [] ]
+
+              let! (page: Page), isThere, (requests: string list), (asked: string list) = typed look "YES" "YES"
               Expect.isTrue isThere "there, though the answer wrote no move"
-              Expect.isTrue (asked |> List.exists _.Contains("take all the heroes to Ledge Cave")) "it was asked"
+              Expect.isTrue (asked |> List.exists _.Contains($"words take {hero} to Ledge Cave?")) "it was asked"
               Expect.stringContains requests.Head "goes to Ledge Cave" "the Resolver was told"
               Expect.stringContains requests.Head "In plain sight here: Ledge Cave" "a lost look is one from there"
               Expect.isTrue (page.Rolls |> List.exists _.IsChecked) "the look is still rolled for"
               Expect.equal (page.Timings["walkasked"], page.Timings["walksent"]) (1.0, 1.0) "counted"
 
-              let! (page: Page), isThere, (requests: string list), _ = typed look "NO"
-              Expect.isFalse isThere "a look towards it is no walk"
-              Expect.isFalse (requests.Head.Contains "WHERE THEY GO") "and nothing is told"
-              Expect.equal (page.Timings["walkasked"], page.Timings["walksent"]) (1.0, 0.0) "counted"
+              for first, others in [ "YES", "NO"; "NO", "NO" ] do
+                  let! (page: Page), isThere, (requests: string list), _ = typed look first others
+                  Expect.isFalse isThere "one of them, or nobody, takes no party"
+                  Expect.isFalse (requests.Head.Contains "WHERE THEY GO") "and nothing is told"
+                  Expect.equal (page.Timings["walkasked"], page.Timings["walksent"]) (1.0, 0.0) "counted"
 
-              let! (page: Page), isThere, _, _ = typed slickRock "YES"
+              let! (page: Page), isThere, _, _ = typed slickRock "YES" "YES"
               Expect.isFalse isThere "a lost climb keeps them"
               Expect.equal page.Timings["walkasked"] 0.0 "and nothing is asked"
           }

@@ -45,5 +45,33 @@ let write half letter parts cases =
             String.concat "\t" [ id; turn.Run; turn.Story; string turn.Page.Number; Id.location turn.Before.PartyLocation; Id.location place; moved ]))
     printfn $"{half}: {named.Length} lines"
 
-casesOf isGate |> write "gate" "H" 2
-casesOf isTune |> write "tune" "U" 1
+/// The lines that the rule would ask about if a hero had rolled: where nobody did, or where the way was lost.
+let named (turn: Saved.Turn) =
+    let look: PlannedAction = { Actor = turn.Before.Party.Head; Intent = "looks"; Kind = Check("", SkillCheck Perception, Medium, Normal, None) }
+    WalkStep.candidate turn.Earlier turn.Before [ look ] [] turn.Page.Input |> Option.map (fun place -> turn, place)
+
+let isButton (turn: Saved.Turn) = [ "We go to "; "We go back to " ] |> List.exists turn.Page.Input.StartsWith
+
+let first = casesOf isGate
+let tune = casesOf isTune
+if fsi.CommandLineArgs.Length > 3 then
+    // The second gate (section 7): lines not asked before. First those the rule asks about, all from before 22 December;
+    // then, by chance, lines that name a place near by where it would not ask, for the question itself.
+    let asked = first @ tune |> List.map (fun (turn, _) -> turn.Page.Input) |> Set.ofList
+    let isNew (turn: Saved.Turn) = not (isTune turn.Run || asked.Contains turn.Page.Input || isButton turn)
+    let real = casesOf (isGate >> not) |> List.filter (fst >> isNew)
+    let realWords = real |> List.map (fun (turn, _) -> turn.Page.Input) |> Set.ofList
+    let more =
+        Saved.stories runs
+        |> Seq.collect Saved.turns
+        |> Seq.filter (fun turn -> turn.Page.Round.IsNone && turn.Before.Combat.IsNone && isNew turn && not (realWords.Contains turn.Page.Input) && not (String.IsNullOrWhiteSpace turn.Page.Input))
+        |> Seq.choose named
+        |> List.ofSeq
+        |> List.distinctBy (fun (turn, _) -> turn.Page.Input)
+        |> Array.ofList
+    Random(5742).Shuffle more
+    printfn $"{real.Length} that the rule asks about, {more.Length} others"
+    real @ (more |> List.ofArray |> List.truncate (max 0 (240 - real.Length))) |> write "gate-2" "K" 2
+else
+    first |> write "gate" "H" 2
+    tune |> write "tune" "U" 1

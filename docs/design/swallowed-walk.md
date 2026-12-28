@@ -105,14 +105,28 @@ The rehearsals' own lines needed no change: YES on 21 of 22 that go, 0 of 21 tha
 No page was played. Of the nine, 4 have one hero go while the other stays or acts elsewhere, 3 only look at a thing that the map has as a place (a crate, a fissure), 1
 goes a few steps nearer, 1 watches others arrive there. No limit mends it: at 0.95 six are left.
 
-## 6. A second question, and the last
+## 6. A second question, on the spent lines
 
-The two answers hide the two things that go wrong, so the answers now name them: ALL go, SOME go, NONE goes. The words may be tuned on
-the 255 lines above, which are spent. The gate is new: the rule's own lines in stories before 22 December, each once, unseen by anybody
-on this ticket (`gate-2.tsv`), at most 220 drawn by chance, labelled by two blind readers before the run. The marks are those of section 4, as shares:
+The 255 lines above are spent, so the words were changed on them (100 go, 148 do not, 7 where the labellers differ):
 
-1. **Harm.** ALL on at most 2.4% of the lines that do not go (3 of 127), rounded down.
-2. **Use.** ALL on at least 70% of the lines that go.
-3. **Pages.** As in section 4, on 20 lines of `gate-2.tsv`.
+| question | go, of 100 | wrong, of 148 |
+|---|---|---|
+| all of them, YES or NO (section 5) | 96 | 9 |
+| EVERY, ONE or NO | 99 | 14: one hero alone is now told apart, looks and "prepare to" are not |
+| each hero in turn, YES or NO, YES needed for all | 97 | 5, three of them "prepare to" |
+| the same, and NO says that preparing is not going | **96** | **2** |
 
-If one fails there is no third question on this ticket.
+The last is in the code, with the limit as it was (0.8). It is #435's question for each hero, asked in far fewer places.
+
+## 7. The second gate, and the last: its marks
+
+Too few of the rule's own lines are left unseen: 49, from before 22 December. With them go the 113 other unseen lines that name a
+place near by where the rule would not ask (nobody rolled, or the way was lost): a fair test of the question, which reads only the line.
+The button's own words are left out. `gate-2.tsv`, 162 lines, labelled by two blind readers before the run. The marks are those of
+section 4, as shares:
+
+1. **Harm.** A move on at most 2.4% of the lines that do not go (3 of 127), and at least one is allowed.
+2. **Use.** A move on at least 70% of the lines that go.
+3. **Pages.** As in section 4 (20 lines), drawn from the first gate's lines: the pages were never played, and the question is not judged by them.
+
+If one fails there is no third gate on this ticket.

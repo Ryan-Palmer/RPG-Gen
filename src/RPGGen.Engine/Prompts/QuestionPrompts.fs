@@ -476,17 +476,17 @@ let oneWord (order: string list) =
     let words = String.Join(", ", order)
     $"Answer with one word: {words}."
 
-/// Do the player's words take the whole party to a place that they name (#574, docs/design/swallowed-walk.md)?
+/// Do the player's words take this hero to a place that they name (#574, docs/design/swallowed-walk.md)?
 let namedWalkRule =
-    "You help run a D&D storybook game. You read where the heroes are and what their player writes, and say whether those words take the whole party to a place. You judge only what the player has them do now."
+    "You help run a D&D storybook game. You read where the heroes are and what their player writes, and say whether those words take one of them to a place. You judge only what the player has them do now."
 
-let namedWalkQuestion (heroes: string) (here: string) (place: string) (input: string) (order: string list) =
+let namedWalkQuestion (heroes: string) (here: string) (place: string) (input: string) (hero: string) order =
     let options =
         Map
             [ "YES",
-              $"they all set out for {place}, go back to it or follow something there, also when they go slowly or quietly, or go there to look for something"
+              $"{hero} sets out for {place}, goes back to it or follows something there, alone or with the others, also slowly or quietly, or to look for something there"
               "NO",
-              $"they stay at {here}: they only look or turn towards {place}, speak of it, ask about it or get ready to go; or one of them goes while another stays or does something else" ]
+              $"{hero} does something else, stays, only looks or turns towards {place}, speaks of it, asks about it, or only prepares to go there (preparing is not going); or {place} is a thing at {here} that they look at" ]
 
     String.concat
         "\n"
@@ -494,7 +494,7 @@ let namedWalkQuestion (heroes: string) (here: string) (place: string) (input: st
           yield $"They are at: {here}"
           yield $"The player writes: {input}"
           yield ""
-          yield $"Do these words take all the heroes to {place}?"
+          yield $"Do these words take {hero} to {place}?"
           yield! optionLines options order
           yield oneWord order ]
 

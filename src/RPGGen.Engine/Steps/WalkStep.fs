@@ -1,19 +1,18 @@
-/// Do the player's words take the whole party to the place near by that they name (#574, docs/design/swallowed-walk.md)?
+/// Do the player's words take every hero to the place near by that they name (#574, docs/design/swallowed-walk.md)?
 module RPGGen.Engine.WalkStep
 
 open System.Threading
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
-/// The question for a line, in a given order of the answers.
-let question (world: World) (toward: LocationId) (input: string) =
-    let heroes = World.heroes world |> List.map _.Name |> Names.joinAnd
-
+/// The question for a line about one hero, in a given order of the answers.
+let question (world: World) (toward: LocationId) (input: string) (hero: Character) =
     QuestionPrompts.namedWalkQuestion
-        heroes
+        (World.heroes world |> List.map _.Name |> Names.joinAnd)
         (World.placeName world world.PartyLocation)
         (World.placeName world toward)
         input
+        hero.Name
 
 /// The place to ask about: none where the map's button would not take them either. `world`: after the dice.
 let candidate (pages: Page list) (world: World) (actions: PlannedAction list) (rolls: RollResult list) (input: string) =
@@ -34,20 +33,28 @@ let toward
     | None -> System.Threading.Tasks.Task.FromResult(None, [])
     | Some place ->
         task {
+            // Hero by hero, until one does not go: the party moves together, so then nobody does.
             let! answers =
-                askClosed
-                    engine
-                    "walkcheck"
-                    QuestionPrompts.namedWalkRule
-                    [ NamedWalk.goes; NamedWalk.stays ]
-                    NamedWalk.isSure
-                    (question world place input)
-                    QuestionPrompts.yesNoOrders
-                    ct
+                World.heroes world
+                |> untilShort (List.forall NamedWalk.isSure) (fun hero ->
+                    task {
+                        let! orders =
+                            askClosed
+                                engine
+                                "walkcheck"
+                                QuestionPrompts.namedWalkRule
+                                [ "YES"; "NO" ]
+                                NamedWalk.isSure
+                                (question world place input hero)
+                                QuestionPrompts.yesNoOrders
+                                ct
 
-            let sent = NamedWalk.isSure (answers |> List.map fst)
+                        return List.unzip orders
+                    })
+
+            let sent = answers |> List.forall (fst >> NamedWalk.isSure)
 
             return
                 (if sent then Some place else None),
-                List.map snd answers @ [ marker "walkasked" ] @ markers "walksent" (if sent then 1 else 0)
+                List.collect snd answers @ [ marker "walkasked" ] @ markers "walksent" (if sent then 1 else 0)
         }
