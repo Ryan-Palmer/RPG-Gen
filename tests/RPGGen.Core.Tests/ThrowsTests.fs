@@ -487,6 +487,26 @@ let guard =
                   Expect.equal (judged afterThrow.Value (toward place)) "again" place
           }
 
+          test "to make it again on the ground is no fault, and there is one dagger" {
+              let made key destination =
+                  CreateItem
+                      { Name = "Dagger"
+                        Description = "A small blade in the mud."
+                        Category = ItemCategory.Weapon
+                        SrdKey = Some key
+                        Worth = None
+                        Destination = Destination destination
+                        Quantity = 1 }
+
+              for place in [ "here"; Id.location here ] do
+                  Expect.equal (judged afterThrow.Value (made "dagger" place)) "again" place
+
+              Expect.equal (judged afterThrow.Value (made "dagger" "bandit")) "kept" "a foe has a dagger too"
+              Expect.equal (judged afterThrow.Value (made "dagger" "new-robber")) "kept" "or one whom the answer makes"
+              Expect.equal (judged afterThrow.Value (made "longsword" "here")) "kept" "another weapon"
+              Expect.equal (judged world (made "dagger" "here")) "kept" "nothing was thrown"
+          }
+
           test "a hero may take it" {
               for hero in [ "mira"; "bram" ] do
                   Expect.equal (judged afterThrow.Value (toward hero)) "kept" hero
@@ -583,3 +603,23 @@ let calm =
               let after = page world throws []
               Expect.equal after world "nothing changed"
           } ]
+
+/// A throw that is refused beside another act of the same words (#517) is not made, so nothing leaves the hand (#535).
+[<Tests>]
+let refusedThrow =
+    let refused intent kind =
+        test $"the weapon stays in hand: {intent}" {
+            let outcome = play [ 15; 15; 1; 1 ] fight [ order miraId intent kind; blow (Some daggerId) intent ]
+
+            Expect.contains outcome.Rolls (Refused(miraId, "one action per round")) "the throw is refused"
+            Expect.equal (holder outcome.World) (HeldBy miraId) "so nothing left her hand"
+        }
+
+    testList
+        "a throw refused beside another act (#535, #517)"
+        [ refused
+              "Mira looks for an opening and hurls her dagger at the bandit."
+              (Check("an opening", SkillCheck Perception, Difficulty.Easy, Normal, None))
+          refused
+              "Mira slips into the shadows and hurls her dagger at the bandit."
+              (Check("the shadows", SkillCheck Stealth, Difficulty.Easy, Normal, None)) ]

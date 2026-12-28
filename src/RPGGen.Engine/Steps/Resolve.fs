@@ -743,7 +743,8 @@ let private repairStage
                         repair
 
                 let repair =
-                    stopper |> Option.fold (fun repair who -> PartyMove.stoppedBy who mechanics.World repair) repair
+                    stopper
+                    |> Option.fold (fun repair who -> PartyMove.stoppedBy who pages mechanics.World repair) repair
 
                 // Coin refused in the first answer does not come back with a minus.
                 let repair =
@@ -1092,7 +1093,8 @@ let resolveWith
             |> Option.map (Slice.name mechanics.World)
 
         let firstRaw =
-            stopper |> Option.fold (fun answer who -> PartyMove.stoppedBy who mechanics.World answer) firstRaw
+            stopper
+            |> Option.fold (fun answer who -> PartyMove.stoppedBy who pages mechanics.World answer) firstRaw
 
         let settleCalls = spokenCalls @ refusalCalls @ settleCalls @ judged.Calls
         let slipDropped = under "slipdropped" slipDropped
