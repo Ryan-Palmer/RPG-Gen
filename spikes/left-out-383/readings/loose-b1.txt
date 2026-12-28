@@ -1,0 +1,30 @@
+1|YES|HERE|-|YES|surely the man in grease-stained tunic, Fenn keeps pace
+2|YES|HERE|-|NO|silent hulking figure lingers at trees; heroes later leave
+3|YES|HERE|-|YES|creature heaves itself from the crate, then attacks
+4|YES|HERE|-|YES|cloaked lookout trembles nearby, later questioned
+5|YES|HERE|-|YES|three dockworkers close in with weapons
+6|YES|HERE|-|-|unseen shadow's heavy wet breathing looms closer
+7|YES|HERE|-|YES|enforcers, called Watchmen, advance with levelled spears
+8|YES|HERE|-|YES|three scavengers close in with weapons drawn
+9|YES|HERE|-|YES|stranger lunges for the relic
+10|YES|HERE|-|YES|the Collector's hooded shadow steps closer, weapon ready
+11|YES|HERE|-|YES|lookout knocked down, rises and slashes
+12|YES|HERE|-|YES|scavenger circles and lunges
+13|YES|HERE|-|YES|scavenger hauls itself out, falls prone on steps
+14|YES|HERE|-|YES|pale bloated mass rises from the sludge
+15|YES|HERE|-|NO|man heaving crate in alley; heroes then leave him
+16|YES|HERE|-|YES|drowned shape rises and moves toward them
+17|YES|HERE|-|YES|Enforcers close in on Ysolde with spears
+18|YES|HERE|-|YES|shoots at Bram, smugglers then stand frozen
+19|YES|HERE|-|YES|massive enforcer steps into light, spear raised
+20|YES|HERE|-|YES|hooded figures drift closer, leader draws scimitar
+21|YES|HERE|-|YES|mindless crewmen level tridents from boat alongside
+22|YES|GONE|-|-|heroes run to alcove; stranger does not follow
+23|YES|GONE|-|YES|heroes flee guard's stare; he later steps forward
+24|YES|HERE|-|YES|mountain of pale flesh revealed by torchlight
+25|YES|HERE|-|YES|dockworker emerges and speaks to them
+26|YES|HERE|-|YES|gaunt grey horror limps into the torchlight
+27|YES|HERE|-|YES|smuggler fires his crossbow at them
+28|YES|HERE|-|-|sludge and shadow creature crashes down, still twitching
+29|YES|GONE|-|NO|drags Oryn into dark; Bram pursues and kills it
+30|YES|HERE|-|YES|dockworker curled whimpering beside Ysolde

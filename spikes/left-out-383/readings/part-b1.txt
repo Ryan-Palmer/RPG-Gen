@@ -1,0 +1,29 @@
+29|YES|HERE|-|YES|Boots, lantern beam and clinking armour are the enforcers
+28|YES|HERE|-|YES|Both bandits lower crossbows; one of the pair
+27|YES|HERE|-|YES|Guard spins round, hand on halberd
+26|YES|HERE|-|YES|Guard steps from mist and blocks path
+25|YES|HERE|-|YES|Doge's Guard in chapel, spears clatter near
+24|YES|HERE|-|YES|Scarred man of the crew levels crossbow
+23|YES|HERE|-|YES|Ghost forms from mist and stares
+22|YES|HERE|-|-|Assassin aims crossbow at Fenn
+21|YES|HERE|-|YES|Guard refuses bribe and stares
+20|YES|HERE|-|YES|Lurker rises over the gondola
+19|YES|HERE|-|YES|Guards find them and shout halt
+18|NO|NEVER|-|YES|Syndicate only asked about; watcher appears next page unannounced
+17|YES|HERE|-|YES|Watchman recoils and demands permits
+16|YES|HERE|-|YES|Two guardsmen in Doge's livery emerge
+15|YES|HERE|-|YES|Bailiff speaks and closes the distance
+14|YES|HERE|-|YES|Killer in Syndicate colours stabs the messenger
+13|YES|HERE|-|YES|Shadows of the Sentinel's chains; it stands by
+12|YES|HERE|-|YES|Pair of watchmen stop and peer at doorway
+11|YES|HERE|-|YES|Gilded Rats thug steps onto the stairs
+10|YES|HERE|-|YES|Guild enforcer steps from fog with crossbow
+9|YES|HERE|-|YES|Official in Doge's livery emerges
+8|YES|GONE|-|NO|Robber told of as silent in abyss; fell earlier
+7|YES|HERE|-|YES|Wiry man laughs; both brigands thrown down
+6|YES|HERE|-|-|Ghost wails, looms closer and speaks
+5|YES|HERE|-|YES|Scavengers hit by scrap, stumble back
+4|YES|HERE|-|YES|Dock Watch marches past the crates
+3|YES|HERE|-|-|Enforcer steps forward and threatens
+2|YES|HERE|-|-|Watchman keeps crossbow on them
+1|NO|GONE|-|YES|Only said hand is not his; vanished into dark

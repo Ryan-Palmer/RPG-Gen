@@ -1,0 +1,30 @@
+1|YES|HERE|-|YES|nervous man in tunic, followed by Fenn in the alley
+2|YES|HERE|-|NO|silent hulking shape at trees; later pages never show it
+3|YES|HERE|-|YES|creature heaves itself from the crate
+4|YES|HERE|-|YES|cloaked lookout trembles nearby, hand to blade
+5|YES|HERE|-|YES|three dockworkers close in with tools
+6|YES|HERE|-|-|wet breathing of the shadow looms closer
+7|YES|HERE|-|YES|enforcers advance with spears leveled
+8|YES|HERE|-|YES|three scavengers close in, weapons drawn
+9|YES|HERE|-|YES|stranger lunges for the relic
+10|YES|HERE|-|YES|the Collector's hooded shadow steps closer, weapon ready
+11|YES|HERE|-|YES|lookout knocked down, rises and lunges
+12|YES|HERE|-|YES|scavenger circles and lunges again
+13|YES|HERE|-|YES|creature hauls itself up and collapses on steps
+14|YES|HERE|-|YES|pale bloated mass heaves onto the platform
+15|YES|HERE|-|NO|man heaving crate; heroes then walk away from him
+16|YES|HERE|-|YES|drowned shape rises and moves toward them
+17|YES|HERE|-|YES|Enforcers close in on Ysolde, spears leveled
+18|YES|HERE|-|YES|smugglers shoot, then stand frozen
+19|YES|HERE|-|YES|massive enforcer steps into light, raises spear
+20|YES|HERE|-|YES|lead hooded figure draws a scimitar
+21|YES|HERE|-|YES|mindless oarsmen rise and level tridents
+22|YES|GONE|-|-|heroes retreat from him; he does not follow
+23|YES|GONE|-|YES|heroes flee guard's stare; he confronts them again later
+24|YES|HERE|-|YES|mountain of pale flesh revealed by torchlight
+25|YES|HERE|-|YES|dockworker emerges from gloom and speaks
+26|YES|HERE|-|YES|grey-skinned horror with cleaver limps into torchlight
+27|YES|HERE|-|YES|panicked smuggler fires his crossbow
+28|YES|HERE|-|-|sludge and shadow creature crashes down, still moving
+29|YES|GONE|-|YES|grabs Oryn, drags him off into the dark
+30|YES|HERE|-|YES|dockworker curls whimpering beside Ysolde

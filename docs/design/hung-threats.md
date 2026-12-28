@@ -224,3 +224,5 @@ Where the rule did nothing, hanging fell more. So chance between two runs moves 
 **The saved stories' own next pages** (promised in section 11) tell little: many end soon, so there are 61 pages, with the foe standing there on 29.
 
 **Where the code is.** `claude/plan-foes-383` has part 2 with its tests, `claude/signs-383` has part 1 without tests. `k0.fsx` runs only on the second. `select.fsx` and `preflight.fsx` give these results only on the first. The 18 points and K0's list are spent. The readers' answers and the key are in `spikes/hung-threats-383/readings/`.
+
+**Later, 28 December:** "does not have the foe's name" on 23 pages was a test by name. Read one by one, 9 of the 23 simply leave the foe out (`left-out.md`).
