@@ -475,7 +475,15 @@ module StoryArc =
             if ready then Some beat else None
         | _ -> None
 
-    /// The last act's turning point was reached: the next turn page closes the book (§6).
+    /// The last act's turning point is lost: what would have answered the story's question cannot happen (#564).
+    let unanswered (arc: Arc) =
+        let turns =
+            arc.Acts |> List.tryLast |> Option.map (fun act -> beatsOf act.Number arc |> List.filter _.Turn)
+
+        turns |> Option.exists (fun turns -> not turns.IsEmpty && turns |> List.forall _.Lost.IsSome)
+
+    /// The last act has ended, by its turning point or because none of its events could still happen (#564): the next turn
+    /// page closes the book (§6).
     let closing (world: World) =
         match world.Arc with
         | Some arc when arc.Closed.IsNone -> arc.Acts |> List.tryLast |> Option.exists (fun act -> act.Ended.IsSome)

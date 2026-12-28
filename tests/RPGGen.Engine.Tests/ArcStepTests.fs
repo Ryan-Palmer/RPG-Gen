@@ -1298,6 +1298,19 @@ let tests =
 
               let result = step calls (opening @ [ ended; { blank 2 with Narration = "two" } ])
               Expect.contains result.Arc (BookClosed 2) "closed"
+
+              // The same end when its turning point was lost (#564): the page must not tell of a victory.
+              let question = before.Arc.Value.Ending
+
+              Expect.equal
+                  (ArcPrompts.noteLines before 2)
+                  [ $"THE STORY ENDS ON THIS PAGE: whatever the party does, let this page bring the story to its close, answering this question: {question}" ]
+                  "the turning point came"
+
+              let lost = Evolve.fold before [ BeatGone(BeatKey "c1", 1) ]
+              let line = ArcPrompts.noteLines lost 2 |> List.exactlyOne
+              Expect.stringContains line "do not say that the party won or lost" "nothing false"
+              Expect.stringContains line question "the question itself"
           }
 
           test "a revision that falls due on an aftermath (#389) is asked for there, not lost" {
