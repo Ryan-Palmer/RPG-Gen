@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 16,
+    "Run": "20261225-212847-pilot-bell",
+    "Scenario": "bell-36",
+    "Seed": 4
+  },
+  "opening": "compass",
+  "script": [
+    "Ysolde examines the bundle\u0027s stitching more closely for any hidden seams, and Fenn asks the empty chapel if anyone saw the thief\u0027s direction."
+  ]
+}

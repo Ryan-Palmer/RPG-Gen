@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261223-095107-286-c2-head",
+    "Scenario": "compass-trouble",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Mira tries to light a fire with soaked driftwood."
+  ]
+}

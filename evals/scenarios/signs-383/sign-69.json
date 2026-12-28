@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261225-060727-492-tune2-new",
+    "Scenario": "guard-06",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Hilde and Pip turn toward the sound of the metallic click to face the scavenger."
+  ]
+}

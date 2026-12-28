@@ -1,0 +1,41 @@
+page	kind	cause	fits A	fits B
+S02-p6	none	-	-	-
+S29-p8	none	-	-	-
+S07-p5	best	F10	YES	YES
+S15-p4	best	P3	YES	YES
+S11-p3	best	P1	YES	YES
+S15-p6	best	P3	YES	YES
+S11-p3	foil	F4	NO	YES
+S02-p4	best	one of the story	YES	YES
+S24-p3	foil	P2	YES	YES
+S02-p3	foil	F9	NO	NO
+S20-p2	foil	F1	NO	NO
+S04-p4	foil	P5	NO	NO
+S13-p8	foil	F14	NO	NO
+S01-p5	foil	F10	NO	NO
+S07-p7	best	F10	YES	YES
+S05-p7	foil	F16	YES	YES
+S15-p6	foil	P2	NO	NO
+S04-p5	foil	P6	NO	NO
+S24-p1	best	F10	YES	YES
+S19-p2	best	F10	YES	YES
+S04-p5	best	one of the story	YES	YES
+S13-p8	best	F10	YES	YES
+S04-p4	best	P1	YES	YES
+S02-p4	foil	F2	YES	YES
+S15-p8	foil	F15	NO	NO
+S29-p7	best	P1	YES	YES
+S24-p1	foil	F3	NO	NO
+S29-p7	foil	F14	NO	NO
+S02-p3	best	P1	NO	NO
+S07-p7	foil	F15	NO	NO
+S05-p7	best	P3	NO	NO
+S20-p2	best	one of the story	YES	YES
+S24-p3	best	F10	NO	NO
+S15-p8	best	one of the story	YES	YES
+S15-p4	foil	F1	NO	NO
+S19-p2	foil	P5	NO	YES
+S13-p3	best	P1	YES	YES
+S07-p5	foil	P5	NO	YES
+S13-p3	foil	F2	NO	NO
+S01-p5	best	P1	NO	NO

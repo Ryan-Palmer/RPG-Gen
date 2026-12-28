@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 1,
+    "Run": "20261224-112603-379-blind2-new",
+    "Scenario": "bell-answers2-c",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Fenn offers the young courier two silver for a look at that map"
+  ]
+}

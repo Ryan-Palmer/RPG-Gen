@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 1,
+    "Run": "20261223-095123-286-c2-new",
+    "Scenario": "bell-canals",
+    "Seed": 3
+  },
+  "opening": "compass",
+  "script": [
+    "We ask the keeper exactly when the bell went missing and who was near."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 7,
+    "Run": "20261225-075710-492-gate-head",
+    "Scenario": "guard-38",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Ysolde attempts to stabilize the messenger\u0027s wound while Fenn tries to signal the Watchman to hold his fire."
+  ]
+}

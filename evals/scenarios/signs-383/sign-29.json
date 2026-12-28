@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 5,
+    "Run": "20261225-051558-380-c-s1",
+    "Scenario": "greyhollow-descent",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "We follow the widest passage."
+  ]
+}

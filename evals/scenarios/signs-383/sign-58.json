@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 7,
+    "Run": "20261223-172227-325-dev-new",
+    "Scenario": "greyhollow-descent",
+    "Seed": 2
+  },
+  "opening": "compass",
+  "script": [
+    "If anything moves in the dark, Hilde calls on it to show itself."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261225-050106-380-head-s1",
+    "Scenario": "compass-woods",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Bram follows whatever trail we find."
+  ]
+}

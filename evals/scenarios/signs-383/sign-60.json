@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 16,
+    "Run": "20261225-000235-393-play-long-new",
+    "Scenario": "greyhollow-long",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Hilde tries to steady herself and find a safe footing, while Pip attempts to get a closer look at the massive, grinding gear."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261225-123110-509-play-new",
+    "Scenario": "foe-13",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Ysolde calls out to the gondolier to ask where he is heading, while Fenn moves toward the edge of the steps to get a better look at the crates."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 9,
+    "Run": "20261225-123110-509-play-new",
+    "Scenario": "foe-28",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Hilde checks on Pip\u0027s condition while Pip looks toward the continuing footprints in the dark."
+  ]
+}

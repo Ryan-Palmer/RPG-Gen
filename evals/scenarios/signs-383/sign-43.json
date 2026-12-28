@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 6,
+    "Run": "20261223-395-chronicle-head",
+    "Scenario": "R11",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Hilde rushes to help Pip up while Pip tries to steady himself and get a better look at the source of the noise."
+  ]
+}

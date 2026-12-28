@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 10,
+    "Run": "20261224-161704-433-new-s3",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 3
+  },
+  "opening": "compass",
+  "script": [
+    "We barricade ourselves in the nearest room."
+  ]
+}

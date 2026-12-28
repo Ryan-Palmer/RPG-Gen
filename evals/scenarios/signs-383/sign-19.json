@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 10,
+    "Run": "20261224-045449-406-dev-head-s2",
+    "Scenario": "compass-trouble",
+    "Seed": 2
+  },
+  "opening": "compass",
+  "script": [
+    "We argue loudly about which way to go."
+  ]
+}

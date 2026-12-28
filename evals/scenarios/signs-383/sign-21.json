@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261225-064534-426c-plain-new",
+    "Scenario": "plain-04",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Ysolde marches into the customs house and demands the bell back."
+  ]
+}

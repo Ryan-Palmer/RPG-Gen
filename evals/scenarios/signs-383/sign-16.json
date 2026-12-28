@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 21,
+    "Run": "20261225-194409-435-last-compass-1",
+    "Scenario": "compass-long",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Mira inspects the Coiled Sea Serpent Seal more closely to see if there is any writing on the scrap of parchment, while Bram cautiously approaches the treeline to search for the source of the watcher\u0027s gaze."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 21,
+    "Run": "20261224-030303-400-new",
+    "Scenario": "fight-17",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Bram tries to pin the boy\u0027s arms to keep him from hurting himself or them, while Mira searches for a way to distract the child or calm his panic."
+  ]
+}
