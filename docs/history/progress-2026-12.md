@@ -899,3 +899,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - #383 pages that leave a foe out (28 Dec; `left-out.md`): counted, no proposal. Of 149 foe pages without the whole name 128 tell of the foe all the same, 9 had gone, 3 are faults (0.3% of pages, mark 1%).
 - #383 a sound only where somebody may be heard (28 Dec; `signs-source.md` § 8): live; new false signs 29 to 8 of 40, hanging 15 to 5, chosen 25 of 37; the mark on the way and the map missed as written (Ryan: yes).
 - #571 a truth that no page has told in the party's record (28 Dec; `last-page.md` section 6): counted, mended by #507 already: 0 on 4,974 pages since, 1,446 on 45,173 before. No code.
+- #569 the last page ends the book (28 Dec; `last-page.md`): live; 11 of 14 unseen last pages end the story (before: 0). Missed: something new begins on 4 or 5 of 14 (at most 2), one hidden thing told (Ryan: yes).

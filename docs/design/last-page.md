@@ -1,6 +1,6 @@
 # The last page of a book ends the story (#569, 28 December)
 
-**Built and held back by its own rule: marks 2 and 4 are missed (section 5). The coordinator may overrule that, knowing the causes.** Sections 1 to 3 are as they were before the code; section 4 says what tuning changed in the wording of part 3.
+**Live since 28 December: marks 2 and 4 are missed (section 5), and Ryan said yes, told of them first.** Sections 1 to 3 are as they were before the code; section 4 says what tuning changed in the wording of part 3.
 
 When the last act is over, the next turn page closes the book. That page does not end the story. Of 12 trial pages none did (`act-lost.md` section 5), nor did the newest saved book that closed by itself.
 
