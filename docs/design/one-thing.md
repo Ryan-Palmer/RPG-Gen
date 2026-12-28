@@ -72,3 +72,6 @@ On 2 of the 7 different saved pages where code made such a thing it did, both ti
 repair is asked for. One "here", one for somebody else or one of another name is made as before: nothing says that it is the same.
 
 **Marks, set before the build:** 2 of 2 are left out; of all other things asked for on the saved rounds none is, or each one that is gets read; the recordings replay.
+
+**Built** (`Arms.dropMade`; `spikes/act-lost-564/own-thing.fsx`): of 131 things asked for on 4,175 different saved rounds it leaves out 3: the two, and a cosh that the answer made
+again on the round after the enforcer took one up. All three were read and are the same thing twice. Tests and recordings pass.

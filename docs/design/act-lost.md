@@ -38,3 +38,26 @@ From saved pages, no model.
 6. `compass` and `skirmish` replay as they are; all tests pass.
 
 **Not tested by this:** whether the last page reads honestly. That needs Gemma. The new closing line is a commit of its own, so it can be held back.
+
+## 3. Built, and the marks (28 December, no GPU)
+
+`NewTurn.ended`, called in `ArcStep.before` after the lost events are marked. `spikes/act-lost-564/marks.fsx 20261201`, over 2,804 saved stories with a plan (1,531 different):
+
+| Mark | Result | |
+|---|---|---|
+| 1. The stuck stories go on | **3 of 3**: act 2 is in play | passed |
+| 1. The others that lost a turning point | 0 of 12 ended (one more than the 14 counted before: older runs are read too) | passed |
+| 2. The rule acts on a page whose act can go on | 0 of 20,999 pages | passed |
+| 3. Planted losses | 0 failures of 35,942 | passed, but see below |
+| 4. Planted deaths | 0 failures of 678 | passed, but see below |
+| 5. Tests of the closing line and of a death on a round | pass | passed |
+| 6. The recordings and all tests | as they are | passed |
+
+- **The part of marks 3 and 4 about side jobs was not measured:** none of the saved pages they read has a side job in its story, and only 21 have a known job on offer. Tests alone show that the
+  act waits while a job is played, and that an act's end changes nothing for a job.
+- **The last act was made by hand:** half of the planted pages are the same stories with the acts to come cut off. No saved story lost its last act so.
+- All 3 stuck stories stop in act 1. That the next act then plays well is not shown.
+- **The closing line has no eval run.** It was written without a model, and no page has been written with it. It is used only for a last act whose turning
+  points are all lost; every other last page has today's line, letter for letter.
+- An act ended so has an `ActEnded` with no `BeatReached` of a turning point on its page. `ActsEnded` in the plot metrics counts both kinds.
+- The party gets no lead into the next act from this end. After a turning point it gets one, for having been there. The clues and the told ways of the new act work as always.
