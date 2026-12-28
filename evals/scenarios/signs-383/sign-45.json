@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261225-030100-426b-asks-new-1",
+    "Scenario": "ask-42",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Ysolde asks Sister Calla for the chapel key so we can look at the bell tower."
+  ]
+}

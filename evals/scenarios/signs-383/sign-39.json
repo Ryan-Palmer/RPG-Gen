@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 8,
+    "Run": "20261223-145024-281-dev-head",
+    "Scenario": "compass-woods",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "We ask about the silver compass and anyone who has been looking for it."
+  ]
+}

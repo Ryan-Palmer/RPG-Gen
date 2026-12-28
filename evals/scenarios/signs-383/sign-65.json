@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 5,
+    "Run": "20261224-210016-317-dangers-new",
+    "Scenario": "foe-40",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Ysolde and Fenn watch the dockworker flee into the alley and look at the dark shape bobbing in the water."
+  ]
+}

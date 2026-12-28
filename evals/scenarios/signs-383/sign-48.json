@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261224-051524-406-dev-head-s3",
+    "Scenario": "greyhollow-descent",
+    "Seed": 3
+  },
+  "opening": "compass",
+  "script": [
+    "Hilde examines any old bones or armour we find."
+  ]
+}

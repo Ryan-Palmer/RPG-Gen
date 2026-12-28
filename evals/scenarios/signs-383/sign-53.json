@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261225-054350-380-head-s3",
+    "Scenario": "bell-canals",
+    "Seed": 3
+  },
+  "opening": "compass",
+  "script": [
+    "Ysolde asks the customs officers about any heavy cargo shipped that night."
+  ]
+}

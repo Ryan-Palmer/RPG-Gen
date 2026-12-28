@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261224-025855-400-head",
+    "Scenario": "fight-38",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Ysolde approaches the man to offer assistance, while Fenn keeps a lookout toward the canal and the dark alleyway."
+  ]
+}

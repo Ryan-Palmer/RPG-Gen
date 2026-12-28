@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 12,
+    "Run": "20261223-395-chronicle-head",
+    "Scenario": "R09",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Mira climbs toward the jagged shelf to secure her footing, while Bram stays in the rising water to guard the opening and watch the shadows."
+  ]
+}

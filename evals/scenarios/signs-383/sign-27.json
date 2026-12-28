@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 7,
+    "Run": "20261225-175730-435-typed-bell",
+    "Scenario": "bell-curious",
+    "Seed": 2
+  },
+  "opening": "compass",
+  "script": [
+    "Ysolde shows the rusted key with the weeping eye symbol to Silas Vane to see if he recognizes the mark. Fenn picks up the scrap of blue silk to examine its texture and quality closely."
+  ]
+}

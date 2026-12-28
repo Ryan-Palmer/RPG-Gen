@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 9,
+    "Run": "20261223-135501-311d-talk",
+    "Scenario": "greyhollow-talk",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Hilde asks Captain Holt to come down the stair with us."
+  ]
+}

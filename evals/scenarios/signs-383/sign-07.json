@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 12,
+    "Run": "20261223-395-chronicle-head",
+    "Scenario": "R21",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Fenn grabs the edge of the gondola to steady the tilting deck while Ysolde attempts to follow the sound of the chanting through the fog."
+  ]
+}

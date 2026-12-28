@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 1,
+    "Run": "20261225-203352-435-last-greyhollow-3",
+    "Scenario": "greyhollow-long",
+    "Seed": 3
+  },
+  "opening": "compass",
+  "script": [
+    "Hilde and Pip begin their descent down the stairs toward the rusted helmet."
+  ]
+}
