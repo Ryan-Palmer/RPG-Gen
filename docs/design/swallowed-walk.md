@@ -123,7 +123,7 @@ The last is in the code, with the limit as it was (0.8). It is #435's question f
 
 ## 7. The second gate, and the last: its marks
 
-Too few of the rule's own lines are left unseen: 49, from before 22 December. With them go the 113 other unseen lines that name a
+Too few of the rule's own lines are left unseen: 49, from before 22 December and from the exploit hunts. With them go the 113 other unseen lines that name a
 place near by where the rule would not ask (nobody rolled, or the way was lost): a fair test of the question, which reads only the line.
 The button's own words are left out. `gate-2.tsv`, 162 lines, labelled by two blind readers before the run. The marks are those of
 section 4, as shares:
@@ -144,15 +144,13 @@ The labellers agree on 161 of 162 lines: 83 go, 78 do not. Asked once (1.0 minut
 | 2 use: a move on lines that go | 59 of 83 | 81 |
 | 3 pages | | not played |
 
-Of the 49 lines that the rule itself would ask about: 3 of 38 wrong, 23 of 24 right (the other 62 to 63 lines hold 2 of 40 and 58 of 59).
-
 Four of the five are the same case: one hero goes to the place, and the other stays or does something beside it. The fifth has them turn
 towards it. V2 moved nobody on any of the five, so each would be a new wrong move. On all 205 lines of both gates that do not go, v2 itself moved
 the party on 24 (12%): its own wrong moves are more common than the question's, and nothing here mends them.
 
 **For whoever takes it up:**
 
-- The use is not in doubt: 81 of 83 unseen lines, where the log moved 42 to 45. Only the harm is.
+- The use is not in doubt: 81 of 83 unseen lines; the log moved 42 of them. Only the harm is.
 - The words cost it, not the limit alone. Read after the run, a limit of 0.9 would have let 2 of 78 through (and 2 of the 148 tuned on), with 79 of 83 right. That
   is a hint and no result: it needs unseen lines, and those since 22 December are used up.
 - The case that is left is a party that splits. Play has no answer to it ("the party moves together"): v2 keeps them, or moves both. An answer
