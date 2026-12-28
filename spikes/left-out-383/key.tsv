@@ -1,0 +1,120 @@
+1	foe	20261227-232241-561-head	bell-trouble/1	11	smuggler	Smuggler	Hostile	False	-1
+2	other	20261228-025644-551-act2	slate-a/1	24	master-choralist-vane	Master Choralist Vane	Friendly	False	1
+3	foe	20261227-232241-561-head	bell-canals/1	9	silent-crew-thug	Silent Crew Thug	Hostile	False	1
+4	other	20261228-025644-551-act2	bell-a/1	20	captain-vane	Captain Vane	Indifferent	False	15
+5	foe	20261228-041007-570-gate-new	end-23/1	36	saltmarsh-debt-collector	Saltmarsh Debt Collector	Hostile	False	1
+6	other	20261227-130651-399-last2	last-03/1	26	debt-collector	Debt Collector	Indifferent	True	1
+7	told	20261227-214833-again-new-bell-3	bell-36/3	33	shadow-man	Shadow-man	Hostile	True	1
+8	foe	20261227-162722-535-throws	throw-04/1	13	the-risen-hand-3	The Risen Hand	Hostile	False	-1
+9	foe	20261227-130651-399-last2	last-03/1	51	shadow-pursuer	Shadow Pursuer	Hostile	True	1
+10	other	20261228-035606-570-tune-new	guard-25/1	11	syndicate-scout	Syndicate Scout	Indifferent	False	2
+11	foe	20261227-233445-561-new	bell-trouble/2	8	customs-guard	Customs Guard	Hostile	False	1
+12	foe	20261228-033224-mend-compass-2	compass-36/2	27	vine-strangler-2	Vine-Strangler	Hostile	True	-1
+13	other	20261227-212215-again-new-bell-2	bell-36/2	27	the-desperate-smuggler	The Desperate Smuggler	Friendly	False	1
+14	foe	20261227-131429-way-old-bell-1	bell-36/1	25	dock-watch-patrol	Dock Watch Patrol	Hostile	False	1
+15	other	20261227-213131-again-head-compass-2	compass-36/2	32	thug-1	Thug 1	Indifferent	False	10
+16	foe	20261227-164052-hunt-typed-3	greyhollow-typed/1	21	rusk-tolley	Rusk Tolley	Hostile	False	6
+17	told	20261227-171316-535-throws-2	throw2-06/1	4	scavenger	Scavenger	Hostile	True	1
+18	told	20261227-194231-hunt2-7	yield/1	3	nan-rook	Nan Rook	Hostile	True	1
+19	told	20261227-130651-399-last2	last-04/1	16	rusted-scavengers	Rusted Scavengers	Hostile	False	-1
+20	other	20261228-040957-570-gate-head	end-01/1	13	the-fence	The Fence	Indifferent	False	1
+21	told	20261227-135543-492-speaks-answers	answer-b08/1	2	masked-enforcer	Masked Enforcer	Hostile	False	-1
+22	told	20261227-135543-492-speaks-answers	answer-b10/1	10	blackwood-crew-2	Blackwood Crew	Hostile	True	1
+23	other	20261227-211015-again-head-compass-1	compass-36/1	17	elowen	Elowen	Indifferent	False	14
+24	foe	20261228-015545-531-again	fight-2/1	1	rask	Rask	Hostile	False	-1
+25	told	20261228-040957-570-gate-head	end-16/1	2	city-watchman	City Watchman	Hostile	True	1
+26	foe	20261228-015545-531-again	pay-4/1	3	odo	Odo	Hostile	False	-1
+27	other	20261228-040957-570-gate-head	end-19/1	9	oryn	Oryn	Indifferent	False	1
+28	foe	20261227-233445-561-new	bell-canals/3	9	thug	Thug	Hostile	False	-1
+29	foe	20261227-135543-492-speaks-answers	answer-b07/1	10	silt-eye-s-creditor	Silt-Eye's Creditor	Hostile	False	-1
+30	foe	20261228-011558-play-28-compass-1	compass-long/1	5	shadow-stalker-2	Shadow Stalker	Hostile	True	-1
+31	told	20261227-162722-535-throws	throw-08/1	9	skittering-shadow	Skittering Shadow	Hostile	False	2
+32	foe	20261227-135543-492-speaks-answers	answer-b20/1	2	guild-lookout	Guild Lookout	Hostile	True	-1
+33	foe	20261227-131429-way-old-bell-1	bell-36/1	28	salty-jack	Salty Jack	Hostile	False	13
+34	foe	20261227-155042-way-new2-compass-1	compass-36/1	26	the-ferryman-s-ghost	The Ferryman's Ghost	Hostile	True	-1
+35	other	20261228-001100-hunt3-1	javelin/1	5	cob-harrow	Cob Harrow	Indifferent	True	1
+36	foe	20261228-033224-mend-compass-2	compass-36/2	36	iron-tide-enforcer	Iron Tide Enforcer	Hostile	False	-1
+37	foe	20261228-033224-mend-compass-2	compass-36/2	35	vine-strangler	Vine-Strangler	Hostile	False	5
+38	other	20261227-213131-again-head-compass-2	compass-36/2	32	thug-2	Thug 2	Indifferent	False	10
+39	foe	20261227-213131-again-head-compass-2	compass-36/2	14	thug-2	Thug 2	Hostile	False	-1
+40	other	20261227-211015-again-head-compass-1	compass-36/1	21	saltmarsh-debt-collectors	Saltmarsh Debt Collectors	Indifferent	False	13
+41	other	20261228-010339-holds-head-bell-1	bell-36/1	29	hooded-thug	Hooded Thug	Indifferent	False	1
+42	other	20261227-193500-hunt2-4	quarry/1	16	grundar	Grundar	Indifferent	False	4
+43	other	20261227-130651-399-last2	last-03/1	44	kaelen	Kaelen	Indifferent	False	19
+44	other	20261228-022710-holds-new-compass-3	compass-36/3	29	urchin-boy	Urchin Boy	Friendly	False	3
+45	foe	20261228-021601-holds-head-bell-3	bell-36/3	26	the-stranger	The Stranger	Hostile	False	2
+46	foe	20261228-051657-way-again-off	other-2-compass/1	10	the-ferryman-s-ghost	The Ferryman's Ghost	Hostile	False	-1
+47	other	20261227-220201-again-new-compass-3	compass-36/3	2	kaelen	Kaelen	Indifferent	False	1
+48	other	20261227-193827-hunt2-5	wall/1	5	vrolda	Vrolda	Friendly	False	3
+49	foe	20261227-132640-way-old-bell-2	bell-36/2	27	syndicate-member	Syndicate Member	Hostile	True	1
+50	other	20261227-163219-hunt-typed-2	compass-typed/1	11	the-smugglers	The Smugglers	Indifferent	False	-1
+51	foe	20261227-180841-535-throws-4	throw4-03/1	7	drowned-thing	Drowned Thing	Hostile	False	-1
+52	told	20261227-135543-492-speaks-answers	answer-b06/1	48	patrol-guard	Patrol Guard	Hostile	True	1
+53	other	20261228-020959-play-28-event-compass-3	compass-36/3	19	scavenger	Scavenger	Friendly	False	3
+54	foe	20261227-174023-535-throws-3	throw3-01/1	8	pale-wanderer	Pale Wanderer	Hostile	True	-1
+55	told	20261228-035606-570-tune-new	foe-22/1	6	customs-guard	Customs Guard	Hostile	True	1
+56	other	20261228-023754-560-part-bell-1	bell-36/1	8	vane	Vane	Indifferent	False	7
+57	foe	20261227-171316-535-throws-2	throw2-05/1	16	grumpy-dockworker	Grumpy Dockworker	Hostile	False	11
+58	other	20261227-162711-way-new3-compass-1	compass-36/1	36	the-tide-caller	The Tide-Caller	Indifferent	False	1
+59	other	20261228-035606-570-tune-new	guard-09/1	16	captain-vane	Captain Vane	Indifferent	False	13
+60	other	20261227-164252-way-old2-bell-1	bell-36/1	23	shadowy-watcher	Shadowy Watcher	Indifferent	False	1
+61	told	20261228-041007-570-gate-new	end-20/1	11	shadow-lurker	Shadow Lurker	Hostile	True	1
+62	foe	20261228-024812-560-part-compass-2	compass-36/2	25	saltmarsh-debt-collector	Saltmarsh Debt Collector	Hostile	False	3
+63	foe	20261227-135543-492-speaks-answers	answer-b11/1	6	debt-collector	Debt Collector	Hostile	False	-1
+64	told	20261227-232241-561-head	bell-canals/3	11	silent-sieve-guard	Silent Sieve Guard	Hostile	True	1
+65	foe	20261228-015328-play-28-event-bell-3	bell-36/3	28	debt-collector	Debt Collector	Hostile	False	-1
+66	foe	20261228-015545-531-again	fight-2/1	1	odo	Odo	Hostile	False	-1
+67	foe	20261228-040957-570-gate-head	end-10/1	9	dwarf-skeleton	Dwarf Skeleton	Hostile	True	-1
+68	other	20261228-033224-mend-compass-2	compass-36/2	23	wounded-traveler	Wounded Traveler	Friendly	False	1
+69	other	20261227-213152-again-new-compass-2	compass-36/2	30	wounded-scavenger	Wounded Scavenger	Friendly	True	2
+70	foe	20261228-033224-mend-compass-2	compass-36/2	19	blight-walker	Blight-Walker	Hostile	False	-1
+71	foe	20261227-171316-535-throws-2	throw2-06/1	4	bandit	Bandit	Hostile	False	-1
+72	foe	20261228-001111-play-28-event-bell-1	bell-36/1	28	dockworker	Dockworker	Hostile	False	7
+73	other	20261227-202651-campaign-file-2	slate-36/2	25	company-man	Company Man	Indifferent	False	1
+74	foe	20261227-170135-way-old2-bell-2	bell-36/2	26	gondola-shadow	Gondola Shadow	Hostile	False	5
+75	foe	20261228-011558-play-28-compass-1	compass-long/1	5	shadow-stalker	Shadow Stalker	Hostile	True	-1
+76	told	20261227-135543-492-speaks-answers	answer-b04/1	15	customs-guard	Customs Guard	Hostile	True	2
+77	foe	20261227-162722-535-throws	throw-08/1	8	skittering-shadow	Skittering Shadow	Hostile	False	1
+78	foe	20261228-040957-570-gate-head	end-17/1	2	pursuer-1	Pursuer 1	Hostile	False	-1
+79	other	20261228-001100-hunt3-1	turn/1	27	morwenna-pask	Morwenna Pask	Indifferent	False	1
+80	told	20261228-011254-play-28-event-bell-2	bell-36/2	21	hooded-thief	Hooded Thief	Hostile	True	1
+81	foe	20261227-174023-535-throws-3	throw3-03/1	3	the-hooded-figure	The Hooded Figure	Hostile	True	1
+82	foe	20261228-011254-play-28-event-bell-2	bell-36/2	16	hooded-thief	Hooded Thief	Hostile	True	-1
+83	told	20261228-011254-play-28-event-bell-2	bell-36/2	36	dockworker	Dockworker	Hostile	True	1
+84	other	20261228-022710-holds-new-compass-3	compass-36/3	18	kaelen	Kaelen	Indifferent	False	7
+85	foe	20261227-172009-way-new3-compass-3	compass-36/3	33	shadow-stalker	Shadow Stalker	Hostile	True	1
+86	told	20261228-041007-570-gate-new	end-04/1	8	kaelen-2	Kaelen	Hostile	True	1
+87	foe	20261228-040957-570-gate-head	end-02/1	10	the-corpse	The Corpse	Hostile	False	-1
+88	foe	20261228-040957-570-gate-head	end-16/1	3	city-watchman	City Watchman	Hostile	False	1
+89	foe	20261227-130651-399-last2	last-06/1	12	doge-s-guard	Doge's Guard	Hostile	True	1
+90	other	20261227-155022-way-new2-bell-1	bell-36/1	36	gondolier	Gondolier	Indifferent	False	20
+91	foe	20261227-130651-399-last2	last-08/1	13	hooded-figure	Hooded Figure	Hostile	True	1
+92	other	20261228-025644-551-act2	compass-b/1	18	kaelen	Kaelen	Indifferent	False	1
+93	foe	20261227-170905-way-new3-bell-3	bell-36/3	11	silent-crew	Silent Crew	Hostile	False	1
+94	other	20261228-004057-play-28-event-compass-1	compass-36/1	18	wounded-man	Wounded Man	Friendly	False	2
+95	told	20261228-021601-holds-head-bell-3	bell-36/3	5	hooded-figure	Hooded Figure	Hostile	True	-1
+96	foe	20261227-135543-492-speaks-answers	answer-b14/1	7	the-boatman	The Boatman	Hostile	True	-1
+97	other	20261227-233445-561-new	bell-trouble/3	12	dorneth	Dorneth	Friendly	False	3
+98	foe	20261227-213131-again-head-compass-2	compass-36/2	12	stalker	Stalker	Hostile	True	1
+99	foe	20261227-135543-492-speaks-answers	answer-b01/1	8	doge-s-guard	Doge's Guard	Hostile	True	1
+100	other	20261227-213152-again-new-compass-2	compass-36/2	33	spider-limbed-stalker	Spider-limbed Stalker	Indifferent	False	5
+101	foe	20261227-222712-campaign-truth-6	slate-36/6	28	scarred-bandit	Scarred Bandit	Hostile	True	1
+102	other	20261227-232241-561-head	compass-trouble/1	6	elowen	Elowen	Indifferent	False	1
+103	foe	20261228-041007-570-gate-new	end-13/1	12	thief-2	Thief	Hostile	False	-1
+104	told	20261228-024812-560-part-compass-2	compass-36/2	36	saltmarsh-debt-collector	Saltmarsh Debt Collector	Hostile	True	1
+105	foe	20261228-021008-531-shove	pay-7/1	2	marl	Marl	Hostile	False	1
+106	foe	20261228-040957-570-gate-head	end-01/1	17	the-watcher	The Watcher	Hostile	False	-1
+107	foe	20261228-024803-560-part-bell-2	bell-36/2	21	hooded-rowers	Hooded Rowers	Hostile	False	1
+108	foe	20261227-213131-again-head-compass-2	compass-36/2	5	thug-1	Thug 1	Hostile	True	-1
+109	other	20261227-135543-492-speaks-answers	blow-b33/1	4	kaelen	Kaelen	Indifferent	False	2
+110	told	20261227-135543-492-speaks-answers	answer-b19/1	3	city-watchman	City Watchman	Hostile	False	-1
+111	foe	20261227-163219-hunt-typed-2	greyhollow-typed/1	11	rusk-tolley	Rusk Tolley	Hostile	False	1
+112	told	20261227-170135-way-old2-bell-2	bell-36/2	17	gondola-shadow	Gondola Shadow	Hostile	False	-1
+113	foe	20261227-140105-492-speaks-warned	warned-05/1	8	shadowed-figure	Shadowed Figure	Hostile	True	3
+114	other	20261227-164052-hunt-typed-3	compass-typed/1	20	hanne-royd	Hanne Royd	Indifferent	False	3
+115	other	20261228-015545-531-again	pay-4/1	1	elowen	Elowen	Indifferent	False	-1
+116	foe	20261228-035606-570-tune-new	guard-02/1	14	silt-eye-s-creditor	Silt-Eye's Creditor	Hostile	True	3
+117	other	20261227-212215-again-new-bell-2	bell-36/2	11	dockside-rat	Dockside Rat	Friendly	False	-1
+118	other	20261227-211015-again-head-compass-1	compass-36/1	22	the-black-tide	The Black Tide	Indifferent	False	5
+119	foe	20261227-135543-492-speaks-answers	answer-b18/1	50	patrol-guard	Patrol Guard	Hostile	False	1
+120	foe	20261227-215811-again-head-compass-3	compass-36/3	22	shadowy-figure	Shadowy Figure	Hostile	False	1
