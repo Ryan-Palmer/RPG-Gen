@@ -346,12 +346,18 @@ let private requestFor
         | Some _ -> ""
         | None ->
             if engine.Notebook then
+                // A danger that ends on this page has a note of its own (#570).
+                let givesWay = Dangers.givesWay pages mechanics.World actions mechanics.Rolls
+
+                let shown = if givesWay.IsSome then { before with Notebook.Danger = None } else before
+
                 NotebookPrompts.notebookNote
-                    before
+                    shown
                     pages
-                    (Dangers.strikes pages mechanics.World mechanics.Rolls)
+                    (Dangers.strikes pages mechanics.World actions mechanics.Rolls)
                     (Denials.foundNothing before mechanics.Rolls)
                     (WayClue.told mechanics.Events).IsSome
+                + (givesWay |> Option.map (DangerPrompts.note pages mechanics.World actions) |> Option.defaultValue "")
             else
                 ""
 

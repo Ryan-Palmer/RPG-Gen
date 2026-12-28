@@ -1,0 +1,40 @@
+1|threatens|yes|Grips crossbow, edges closer, growls; still doing so after
+2|calmed|none|Crossbow dips, he tells them to vanish
+3|stopped|none|Halberd falls and a body hits the cobbles
+4|threatens|no|Hand on scimitar, searching gloom; then wounds Fenn
+5|threatens|yes|Smugglers grip weapons, warn them off; still frozen armed after
+6|threatens|yes|Crossbow leveled with demand; still aiming after
+7|threatens|yes|Halberd leveled, accuses; still suspicious and armed after
+8|threatens|no|Spear braced, about to strike; then lunges at them
+9|attacks|no|Struggling with Bram, staggered; then driven to the ground
+10|threatens|yes|Spear leveled at pair; still leveled after
+11|attacks|yes|Lunges at priestess; then back to guarded crouch
+12|threatens|yes|Smugglers flank and close in; still advancing after
+13|calmed|none|Lets the debt wait, promises to return later
+14|threatens|no|Looms, prepares next strike; then hits Hilde
+15|threatens|no|Blade drawn, pleads to pass; then rows away
+16|attacks|no|Lunges with grasping claws; then fells Fenn
+17|threatens|yes|Halberd leveled, demands papers; still holding them after
+18|threatens|no|Recoils and hesitates; then stumbles back in terror
+19|threatens|yes|Guards block path, demand seals; still unyielding after
+20|threatens|none|Grips crossbow, screams, reaches toward his belt
+21|threatens|yes|Spear leveled, detains them; same standoff after
+22|threatens|yes|Bones rattle inches away in dark; still unseen after
+23|threatens|yes|Marches them off at spear point; still guarding after
+24|attacks|no|Swings club at Fenn, demands fragment; then hits Ysolde
+25|threatens|no|Crossbow aimed, finger tightening; then bolt wounds Ysolde
+26|threatens|yes|Guards advance, halberds leveled; still only advancing after
+27|threatens|yes|Struck, fell prone, still warns them; same after
+28|attacks|yes|Knees Fenn, reaches for blade; then looms upright
+29|threatens|no|Scimitar leveled, demands purses; then party rows away
+30|attacks|yes|Spear just misses Fenn; then leveled, closing in
+31|threatens|none|Halberds leveled, demand identification or custody
+32|threatens|no|Hand on hilt, prepares to strike; then courage leaves
+33|threatens|yes|Spear leveled, boots closing; still leveled after
+34|threatens|no|Panicked, scrambles up, not striking; then blows exchanged
+35|threatens|yes|Spear leveled, demands box; still looming after
+36|threatens|none|Spear leveled, promises blood
+37|threatens|yes|Patrol searches, spears leveled; still closing in after
+38|threatens|yes|Missed, fell, growls threat; rising after, nothing settled
+39|threatens|yes|Spear at her heart, demands business; still demanding after
+40|threatens|yes|Lethal readiness, warns them; warns them again after
