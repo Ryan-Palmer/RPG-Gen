@@ -1,6 +1,6 @@
 # A danger that hangs and never comes (#383)
 
-28 December. A count and one proposal. No model was called and nothing is built.
+28 December. A count and one proposal. **Both parts were built and tested the same morning, and neither lands** (sections 10 to 12). Sections 1 to 9 are as written before that.
 
 **The largest kind is a sign with nothing behind it, and I have no code-only proposal for it.** On 137 of the 187 hung pages nobody is in the log, and on 99 of those nothing in the plan can bring the thing now. Code cannot see a sign that lives only in words.
 
@@ -188,3 +188,32 @@ Readers: `reader.md`; two for each story, who do not know the arms. Counted by `
 **Time:** the clock runs while either build plays. If 40 minutes are not enough, both stop, and only the points that both builds have finished count.
 
 **No head against head:** the noise is not measured. As a free second reading, `score.fsx` also counts P2 on the next pages of the saved stories themselves.
+
+## 12. Part 2's run: four of seven marks fail, so it does not land
+
+28 December, 07:13 to 07:46, about 34 minutes of GPU. Runs `20261228-071258-383-foes-head` and `20261228-071307-383-foes-new`: 18 points, 144 pages each. The readers gave the same answer on 279 of 288 pages. Both are one model, so that says little about people.
+
+| | Head | New | Mark | |
+|---|---|---|---|---|
+| P1 hanging pages, by both readers | 46 | 33 | at most 23 | **fails** |
+| P2 pages with the foe there, an enemy, no fight | 54 | 39 | at most 36 | **fails** |
+| P3 "from nowhere", by both | 0 | 2 | at most 1 | **fails** |
+| P4 heroes dead; falls | 0; 8 | 0; 2 | 0; at most 11 | passes |
+| P5 events lost | 0 | 0 | at most 1 | passes |
+| P6 failed turns | 0 | 0 | 0 | passes |
+| P7 one being twice | 0 | 1 story | 0 | **fails** |
+
+**The fall in hanging pages is not shown to be the rule's work.** Split by whether the rule ever began a danger of the foe:
+
+| | Stories | Hanging, head | Hanging, new | P2, head | P2, new |
+|---|---|---|---|---|---|
+| A danger of the foe began | 12 | 26 | 22 | 27 | 19 |
+| None began | 6 | 20 | 11 | 27 | 20 |
+
+Where the rule did nothing, hanging fell more. So chance between two runs moves these numbers at least as much as the rule does, and this test had no head against head to measure it. The fewer falls may be chance too.
+
+**Why it does so little: the question does not say yes.** The rule asked "does this foe threaten the party?" about the foe on 46 pages and got a sure yes on 12. For the Customs Watchman (8 pages) and the Shadowy Figure (9 pages, the case this part was made for) it never did. **Opening the rule to the plan's foes is not enough. The next thing to look at is what those pages say when a foe stands there and the answer is not a sure yes.** No look at that has been made.
+
+**P3 and P7 do not look like the rule's work, but the marks were not moved.** The two "from nowhere" are other beings: a walking corpse and glass shapes from the canal. In the story with three Drowned Men no danger of theirs ever began; the Resolver made them.
+
+**Where the code is.** `claude/plan-foes-383` has part 2 with its tests, `claude/signs-383` has part 1 without tests. `k0.fsx` runs only on the second. `select.fsx` and `preflight.fsx` give these results only on the first. The 18 points and K0's list are spent.

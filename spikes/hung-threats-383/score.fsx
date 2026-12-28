@@ -84,7 +84,24 @@ let arm (run: string) =
     |> Result.defaultWith (failwithf "%s")
     |> List.map read
 
-let arms = [ "head", arm args[0]; "new", arm args[1] ]
+/// The saved stories' own next 8 pages, as they were played then (older builds, some with fewer pages).
+let saved =
+    [ for scenario in foes.Keys do
+          let file = Path.Combine("evals/scenarios/plan-foes", $"{scenario}.json")
+          let from = (Text.Json.JsonDocument.Parse(File.ReadAllText file)).RootElement.GetProperty "from"
+          let number = from.GetProperty("Page").GetInt32()
+
+          match StoryJudge.readStories (Path.Combine("I:/Repos/RPGGen/evals/runs", from.GetProperty("Run").GetString())) with
+          | Error error -> failwith $"{error}"
+          | Ok found ->
+              let story =
+                  found
+                  |> List.find (fun story ->
+                      story.Scenario = from.GetProperty("Scenario").GetString() && story.Seed = from.GetProperty("Seed").GetInt32())
+
+              read (scenario, 1, story.Pages |> List.filter (fun page -> page.Number <= number + 8)) ]
+
+let arms = if args[0] = "saved" then [ "saved", saved; "saved again", saved ] else [ "head", arm args[0]; "new", arm args[1] ]
 
 for name, stories in arms do
     let sum pick = stories |> List.sumBy pick
