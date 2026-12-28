@@ -8,7 +8,7 @@
 
 - **There is no check for #391 in the code.** It was designed, tuned and parked (`who-moved.md` sections 7 and 8), and it asked about the heroes, never about other people.
 - **When the party moves, nobody else does.** `PartyMoved` takes the party only. Another person moves by the Resolver's `MoveCharacter`.
-- **The Resolver nearly never writes it.** On 333 cases where somebody stood beside the party as it moved, the log moved 3 of them along. In 2 the answer had an order for them. No order was lost through its place in the answer.
+- **The Resolver nearly never writes it.** On 333 cases where somebody stood beside the party as it moved, the log moved 3 of them along. In 2 the answer had an order for them, and both worked; the third was code's. So no order is lost on the way.
 - **It has been told where they are:** its request lists the people at each known place.
 
 ## 2. The count
@@ -42,7 +42,7 @@
 
 In two of the 23 the person was dying or unconscious and must have been carried, but no page says so. So **the first idea, that somebody whom a page takes along moves with the party, mends 2 to 4 of 41.**
 
-**Where the 23 come from.** Mostly the beat names them at the new place before the Narrator does: Kaelen "already" at the wreck, Elowen at the landing on page 1. The storyteller needs them in the scene and puts them there.
+**Where the 23 come from.** In 17 the beat names them when they are first told of again (in 4 of those the page is given an event of the plan), in 3 the Narrator alone, in 1 the player's line; 2 could not be matched by name. So Kaelen is "already" at the wreck, and Elowen at the landing on page 1.
 
 ## 4. The harm
 
@@ -64,12 +64,12 @@ By code, within three pages:
 
 ## 5. No sign in code is good enough
 
-| Code's sign that they are with the heroes | Right | Wrong |
-|---|---|---|
-| Named by the page, outside speech, on the page of the move | 11 | 13 of 26 are apart |
-| Named by the page, outside speech, on a later page | 45 | 23 of 76 are apart |
-| Named on two pages running, after a move | 22 | 7 of 31 are apart |
-| Named on three | 9 | 2 of 11 are apart |
+| Code's sign that they are with the heroes | Read | With them | Apart |
+|---|---|---|---|
+| Named by the page, outside speech, on the page of the move | 26 | 11 | 13 |
+| Named by the page, outside speech, on a later page | 76 | 45 | 23 |
+| Named on two pages running, after a move | 31 | 22 | 7 |
+| Named on three | 11 | 9 | 2 |
 
 To move somebody wrongly breaks a told page, which is worse than the fault. Naming is a good time to ask, not an answer.
 
