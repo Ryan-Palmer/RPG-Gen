@@ -1220,7 +1220,7 @@ let private arrivalTests =
                     Offered = []
                     Asked = false }
 
-              let waits (world: World) events actions moment = Arrival.waits world events actions 4 moment
+              let waits (world: World) events actions moment = Arrival.waits [] world events actions 4 moment
               Expect.isFalse (waits world [] [ look ] nothing) "talk and looking"
 
               let rest = { look with Kind = TakeRest ShortRest }
