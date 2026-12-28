@@ -276,6 +276,24 @@ let private arrived (there: bool) (told: bool) =
 
     beat.Key, run (ArcStep.arrival calls world [ blank 3 ])
 
+/// `arrival` with a danger in the notebook that is over (#288).
+let private arrivedAfterDanger () =
+    let world, beat = waitingHere ()
+
+    let calls: ArcStep.Calls =
+        { Ask = fun _ _ _ -> failwith "both questions are asked for sure"
+          Sure = fun _ rule _ -> Task.FromResult(rule <> ArrivalPrompts.shownRule)
+          Writer = (fakeWriter [ spine ]).Writer }
+
+    let after =
+        { world with
+            Notebook.Danger =
+                Some
+                    { Foe = world.Party.Head
+                      Stage = DangerStage.Over 1 } }
+
+    beat.Key, run (ArcStep.arrival calls after [ blank 3 ])
+
 /// The opening with its first smaller beat waiting where the party is, and its second at a far tower.
 let placedPages () =
     let world, beat = waitingHere ()
@@ -495,6 +513,11 @@ let arrivalTests =
               | None -> failtest "expected the note"
 
               Expect.isNone (arriving 0.5) "doubt waits"
+          }
+
+          test "a danger that is over holds no event (#288)" {
+              let key, events = arrivedAfterDanger ()
+              Expect.equal events [ BeatDue(key, 3) ] "due"
           }
 
           test "a press brings the event of the place come to, unless somebody is in the way (#288)" {

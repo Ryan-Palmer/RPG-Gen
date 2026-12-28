@@ -144,3 +144,11 @@ Both in `holds-new-compass-2` (p5, p12), both the same event: a way up the rock 
 - **Events on a stand-off:** every page given an event, in these stories and in both sets beside them, read by two blind readers with `spikes/act-end-288/reader-brief.md`; FIGHT counts where both say it.
 - **Beside it, as they are:** `a90a31aad` ended an act in **0 of 6**. `v2` at `06c241353`, the same six played tonight as the head arm, ended act 1 in **3 of 6** (p8, p11, p34), without the press. So 0 of 6 is not what the press is to be judged against: much landed between the two, and the press build also has what landed after `06c241353`. Six stories cannot tell 3 from 4 or 5.
 - **Read as:** "acts end now" if 3 or more of 6 end an act (more than luck beside 0 of the 24 and 36 page stories of the rehearsal); it says nothing of which change did it. No bar.
+
+## A finished danger held every later event (28 December)
+
+The notebook keeps a danger whose stage is `Over`. `ArcStep.arrival`, `Arrival.waits` and `Arrival.busy` asked only whether one was recorded, so after a story's first danger no event was told again (since #469 put the three checks in). `Night.fs` and `Dangers.current` did ask for the stage. Found while counting what held events in #551's stories.
+
+The three now ask `Dangers.live`: the danger can still go on. It is `live` and not `current` because the notebook's stage does not move on round pages, so a danger that a fight ended still reads as warned until the next plot step. A side job that ends is cleared by `Evolve`, a scene's question is cleared when answered and the notebook's notes are replaced each plot step: no other finished thing was read this way.
+
+The count "Do acts end now?" is kept as frozen, on the mended build. **Added before any story of it**, to see whether events now come too thick: the pages from one told event to the next in a story, and the events told one or two pages after a fight's last round or after a danger turns `Over` or stops being recorded.

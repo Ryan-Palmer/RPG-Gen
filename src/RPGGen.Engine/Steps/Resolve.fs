@@ -808,7 +808,7 @@ let arriving
         let number = pages.Length
 
         match StoryArc.dueOn before (number - 1) with
-        | Some beat when not (Arrival.waits mechanics.World mechanics.Events actions number moment) ->
+        | Some beat when not (Arrival.waits pages mechanics.World mechanics.Events actions number moment) ->
             let place = before.Locations[before.PartyLocation].Name
             let! odds = ask (ArrivalPrompts.awayQuestion place said)
 
@@ -825,7 +825,7 @@ let arriving
 let coming (world: World) (pages: Page list) (press: PartyMove.Press) (inTheWay: bool) =
     match press with
     | PartyMove.Kept _ -> None
-    | PartyMove.Goes toward when inTheWay || Arrival.busy world -> None
+    | PartyMove.Goes toward when inTheWay || Arrival.busy pages world -> None
     | PartyMove.Goes toward ->
         let there = Evolve.fold world [ PartyMoved(toward, world.Party) ]
 
