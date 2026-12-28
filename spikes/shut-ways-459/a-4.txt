@@ -1,0 +1,7 @@
+P01 | NO | Crossing was fun, but my question only got back what I already knew.
+P06 | YES | Somebody lied to the laundress, and I can bring her the shoes.
+P13 | YES | The spyglass has a sad, human reason, and there is a mother to tell.
+P03 | YES | The painted sky and meadow for ponies are touching, even without a name.
+P09 | NO | A charming garden, but looking closer told me nothing new about the winds.
+P14 | YES | A real secret with names in it, and a brother who fears the answer.
+P12 | Garrow reads the log of signals to learn who wrote down ships that never sailed, and why. | Invented ships in a careful log must hide a reason.
