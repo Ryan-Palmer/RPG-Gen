@@ -1,5 +1,8 @@
 # The walk that a roll swallows (#574)
 
+**Counted and tried, not built (28 December).** The question failed its harm mark on both gates; sections 1 and 8 are what to keep. The rule code is on
+`claude/swallowed-walk`, not in v2; the scripts here that ask or replay need it.
+
 The second rehearsal (`rehearsal-test.md`, reading 4) says "not ready". On some of its pages the player walks and looks, the
 Interpreter returns only the look, and nobody goes anywhere. This page counts how often, and proposes one change.
 
@@ -130,3 +133,30 @@ section 4, as shares:
 3. **Pages.** As in section 4 (20 lines), drawn from the first gate's lines: the pages were never played, and the question is not judged by them.
 
 If one fails there is no third gate on this ticket.
+
+## 8. The second gate: failed on harm, so nothing lands
+
+The labellers agree on 161 of 162 lines: 83 go, 78 do not. Asked once (1.0 minutes, about 7 of the 20 in all):
+
+| mark | needed | got |
+|---|---|---|
+| 1 harm: a move on lines that do not go | at most 1 of 78 (2.4%) | **5 (6.4%): failed** |
+| 2 use: a move on lines that go | 59 of 83 | 81 |
+| 3 pages | | not played |
+
+Of the 49 lines that the rule itself would ask about: 3 of 38 wrong, 23 of 24 right (the other 62 to 63 lines hold 2 of 40 and 58 of 59).
+
+Four of the five are the same case: one hero goes to the place, and the other stays or does something beside it. The fifth has them turn
+towards it. V2 moved nobody on any of the five, so each would be a new wrong move. On all 205 lines of both gates that do not go, v2 itself moved
+the party on 24 (12%): its own wrong moves are more common than the question's, and nothing here mends them.
+
+**For whoever takes it up:**
+
+- The use is not in doubt: 81 of 83 unseen lines, where the log moved 42 to 45. Only the harm is.
+- The words cost it, not the limit alone. Read after the run, a limit of 0.9 would have let 2 of 78 through (and 2 of the 148 tuned on), with 79 of 83 right. That
+  is a hint and no result: it needs unseen lines, and those since 22 December are used up.
+- The case that is left is a party that splits. Play has no answer to it ("the party moves together"): v2 keeps them, or moves both. An answer
+  to that (`one-goes.md`) would take away most of this harm.
+- A line that names no place, and one that goes further in, is the larger part of what the rehearsal's readers met (pages 21 and 22), and no design here
+  touches it. #383's session found the same in its cave story: the inside of the cave has no place in the log.
+- A quarter of the lost walks (24 of 91) are told as arrivals, and the log stays behind (`log-behind.md`).
