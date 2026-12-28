@@ -72,7 +72,7 @@ printfn $"share a name word, recast: {repeats snd}"
 Directory.CreateDirectory sheets |> ignore
 let changed = results |> List.filter (fun (_, _, before, after) -> before <> after)
 
-let sheet (id: string) (number: int) (plan: Event list) =
+let sheet (id: string) (world: World) (number: int) (plan: Event list) =
     let arc = plan |> List.pick (function ArcDrafted arc -> Some arc | _ -> None)
     let spec = specs[id]
     let nameOf key = StoryArc.tryCast key arc |> Option.map _.Name |> Option.defaultValue "nobody"
@@ -81,22 +81,24 @@ let sheet (id: string) (number: int) (plan: Event list) =
         "\n"
         [ yield $"## Plan {number}"
           yield $"World: {spec.Bible.Genre}. {spec.Bible.Tone}. The story starts at {arc.Cast.Head.Name}."
+          let heroes = world.Party |> List.map (fun hero -> world.Characters[hero].Name) |> String.concat ", "
+          yield $"The heroes: {heroes}"
           yield $"- What it is about: {arc.Throughline}"
           yield $"- What it asks: {arc.Ending}"
           yield $"- As the book opens: {arc.Opening.Situation}"
           for act in arc.Acts do yield $"- Act {act.Number}: {act.Front.Name}. {nameOf (act.Front.Owner |> Option.defaultValue (CastKey String.Empty))} wants: {act.Front.Wants}"
-          for beat in arc.Beats do yield $"- It happens: {beat.What}"
+          for beat in arc.Beats do yield $"- It happens: {beat.What} | What points there: {beat.Lead}"
           yield "- People:"
           for entry in arc.Cast do
               if entry.Kind = CastPerson then
                   let known = entry.Pronouns |> Option.map Pronouns.written |> Option.defaultValue "-"
-                  yield $"  - {entry.Name} ({known}): {entry.Role}"
+                  yield $"  - {entry.Name} ({known}): {entry.Role} | Wants: {entry.Wants |> Option.defaultValue String.Empty}"
           yield "" ]
 
 let order = changed |> List.indexed |> List.sortBy (fun (index, _) -> (index * 37 + 11) % 101)
 
 for name, flip in [ "a", 0; "b", 1 ] do
-    let rows = order |> List.mapi (fun place (index, (id, _, before, after)) -> let isNew = (index + flip) % 2 = 0 in sheet id (place + 1) (if isNew then after else before), $"{place + 1}\t{index}\t{id}\t{isNew}")
+    let rows = order |> List.mapi (fun place (index, (id, world, before, after)) -> let isNew = (index + flip) % 2 = 0 in sheet id world (place + 1) (if isNew then after else before), $"{place + 1}\t{index}\t{id}\t{isNew}")
     File.WriteAllText(Path.Combine(sheets, $"sheet-{name}.md"), rows |> List.map fst |> String.concat "\n")
     File.WriteAllLines(Path.Combine(sheets, $"key-{name}.tsv"), rows |> List.map snd)
 
