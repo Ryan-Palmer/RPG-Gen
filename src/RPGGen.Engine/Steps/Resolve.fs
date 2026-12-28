@@ -143,10 +143,15 @@ let attempt
     let timed = Evolve.fold world time
     let judged = Rulings.applyPaying context before timed mechanics.Rolls ops
 
-    // A thing a new person carries that the answer also makes by itself is one thing (#545).
     let paid =
         let refused = (judged.Rejected @ List.map snd judged.Idle) |> List.map _.Op
-        let events = OneThing.settle timed raw.Beat ops refused judged.Events
+
+        let events =
+            judged.Events
+            // A thing a new person carries that the answer also makes by itself is one thing (#545).
+            |> OneThing.settle timed raw.Beat ops refused
+            // A weapon thrown with no fight on is in hand again as the next page begins (#554).
+            |> Throws.marked timed actions
 
         if events = judged.Events then
             judged
@@ -155,16 +160,10 @@ let attempt
                 Events = events
                 World = Evolve.fold timed (events @ judged.OvercomeXp) }
 
-    // A weapon thrown with no fight on is in hand again as the next page begins (#554).
-    let paid =
-        let events = Throws.marked timed actions paid.Events
-
-        if events = paid.Events then
-            paid
-        else
-            { paid with
-                Events = events
-                World = Evolve.fold timed (events @ paid.OvercomeXp) }
+    // The ops that were not idle, each with its place in the answer.
+    let tried =
+        let idle = paid.Idle |> List.map fst |> Set.ofList
+        ops |> List.indexed |> List.filter (fst >> idle.Contains >> not)
 
     let lateDropped = paid.XpDropped |> List.map _.Op
     let xpDropped = xpDropped @ paid.XpDropped
@@ -173,14 +172,9 @@ let attempt
         match paid.Lowered with
         | Some fair -> fair.Ops, $"{raw.Beat} {fair.Told}".Trim(), fair.Summary
         | None ->
-            let idle = paid.Idle |> List.map fst |> Set.ofList
             let taken = Map.ofList paid.Taken
 
-            let kept =
-                ops
-                |> List.indexed
-                |> List.filter (fst >> idle.Contains >> not)
-                |> List.map (fun (index, op) -> taken.TryFind index |> Option.defaultValue op)
+            let kept = tried |> List.map (fun (index, op) -> taken.TryFind index |> Option.defaultValue op)
 
             // The sum the Resolver told was brought down: the page and later ones read what was paid.
             let told text = sale |> Option.map (fun sale -> $"{text} {sale.Told}".Trim()) |> Option.defaultValue text
@@ -208,11 +202,8 @@ let attempt
 
     // A hero's potion that a `Heal` was poured from is used up (#530); the answer seldom says so itself.
     let poured =
-        let idle = paid.Idle |> List.map fst |> Set.ofList
-        let tried = ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
-
         // One for one: of a Heal written twice, one stood.
-        (tried, paid.Rejected)
+        (List.map snd tried, paid.Rejected)
         ||> List.fold (fun left refused ->
             match left |> List.tryFindIndex ((=) refused.Op) with
             | Some index -> List.removeAt index left
@@ -1052,6 +1043,13 @@ let resolveWith
         // A pressed page's note follows the one that says where they go; the others come first, as they always have.
         let beforeGoing, afterGoing = if press.IsSome then "", eventNote else eventNote, ""
 
+        let askedForNote (truth: Truths.Asked option) =
+            truth
+            |> Option.map (fun asked ->
+                { asked with
+                    Truth = StoryArc.withPlace before asked.Truth })
+            |> NotebookPrompts.askedForNote
+
         let requestWith =
             requestFor fight told engine asBefore mechanics pages said actions answer joining repliers
 
@@ -1061,12 +1059,7 @@ let resolveWith
             request
             + beforeGoing
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
-            + NotebookPrompts.askedForNote (
-                truth
-                |> Option.map (fun asked ->
-                    { asked with
-                        Truth = StoryArc.withPlace before asked.Truth })
-            )
+            + askedForNote truth
             + (round |> Option.map (speaksNote before mechanics) |> Option.defaultValue "")
             + closedNote repliers
             + Prompts.goingNote mechanics.World press
@@ -1189,13 +1182,7 @@ let resolveWith
             | Some person when not stoodAtFirst ->
                 requestWith (won |> List.filter (fun other -> other.Id = person.Id))
                 + eventNote
-                + NotebookPrompts.askedForNote (
-                    truth
-                    |> Option.bind (Truths.whoStillTells [ person ])
-                    |> Option.map (fun asked ->
-                        { asked with
-                            Truth = StoryArc.withPlace before asked.Truth })
-                )
+                + askedForNote (truth |> Option.bind (Truths.whoStillTells [ person ]))
                 + closedNote [ person ]
                 + standsNote person
             | _ -> prompt
