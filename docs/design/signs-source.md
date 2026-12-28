@@ -4,7 +4,7 @@
 
 **In short.**
 
-- **One source is our own code.** When a won look tells the way to an event (#469), code picks one of four sentences. "Faint sounds of movement carried from the direction of X" puts an unseen presence on 73% of its pages; the other three do on 28%. It draws nobody to the place any better.
+- **One source is our own code.** When a won look tells the way to an event (#469), code picks one of four sentences. "Faint sounds of movement carried from the direction of X" puts an unseen presence on 73% of its pages; the other three do on 28%. It draws nobody to the place any better. But about as many of its new signs are met as hang on, so it is a trade.
 - **The proposal:** take the sounds out of code's sentences. It adds no call and no field.
 - **It is not a cure for the 187 hung pages.** It began none of their 13 threads for certain. It stops new ones.
 - **The Resolver's own signs** mostly do have somebody in the world or the plan who fits. I have no design for them that I trust; section 3 says why.
@@ -60,7 +60,7 @@ Code picks the sentence by the page's number and the length of two names. That h
 - **Why:** the Resolver is told to tell the sentence as it stands, and it makes more of it: "rhythmic thudding", "frantic splashing", from that place. Then the history carries it.
 - **Often nobody is there.** By code's count over all 411 pages with a way, 32 of the 107 sentences of sounds point at a place with nobody in it and an event that needs nobody.
 - **It does not pay for itself.** The party goes to the place within three pages on 51 of 83 (61%) after sounds, and on 120 of 185 (65%) after tracks, drag marks or cloth. The event is told within three pages on 34% and 39%.
-- **For it:** the sound is met or explained within three pages more often too, 27% against 5% of pages. About one new sound in two is neither met nor hanging; it is dropped.
+- **For it: a sound also gives the player something.** Of its 57 new signs 24 hang on, **22 are met or explained within three pages** and 6 are dropped. After the other three sentences, 26 new signs: 11 hang on, 5 are met, 7 dropped. So this is a trade, about one thing met lost for each thing that hangs. The players' choice (S3) is there for that.
 - **How much of the whole?** A rough sum: about 45 of some 145 new signs from won looks. The rest is the Resolver's own.
 
 ## 3. What code could hand over instead, and why I do not propose it
@@ -74,10 +74,10 @@ Code picks the sentence by the page's number and the length of two names. That h
 | Not in the world; their event waits here: a won look does not bring it (`hung-threats.md`, section 5) | 3 |
 | Not in the world, no event waits: code could make them | 8 |
 
-- **The readers want more than that.** On 42 of the 46 both say that seeing the being plainly would be fair. But their sheet did not say that an event waits elsewhere for 21 of them.
+- **The readers want more than that.** On 42 of the 46 both say that seeing the being plainly would be fair. But their sheet did not say that an event waits for 25 of these 42, 20 of them elsewhere.
 - **"There is nobody here" is seldom the answer.** Readers chose it on 1 or 2 of 74. Of the 16 signs with nobody behind them they wanted 10 shown, and there is nobody to show.
 - **A closed field, "whom does this look show?", with only the world's people in it** is what I would try if this must be tried again. It has a warning on file: the nearest design (`waiting-dangers.md`, section 8) answered 16 of 22, but on quiet pages it brought a danger on 8 of 24, and in 5 of 48 cases the same creature stood in the story twice. It would reach at most about 26 of the 74, before misses.
-- c4735c8b's part 1 (the plan's creature is made where its event waits, when its sign is found) reaches 13 of the 28 who are not in the world yet, if their sign counts. **Play that first.**
+- c4735c8b's part 1 (the plan's creature is made where its event waits, when its sign is found) reaches 10 of the 28 who are not in the world yet, if their sign counts as a clue found. Eleven others are people, whom it does not make. **Play that first.**
 
 ## 4. The clues
 
@@ -125,9 +125,10 @@ It covers the sounds only: the draw finds no page where a person speaks. The per
 | S2 | A new sign that hangs on over the next three pages: at least 4 fewer than v2 | 2 against 10 |
 | S3 | **The players' choice.** Two blind readers get both stories of a pair, in random order, and say which they would rather play on with. Of the pairs where both choose the same, new wins at least 40% | about half |
 | S4 | The party reaches the place within three pages: at most 6 fewer than v2 (code) | the same |
-| S5 | A won look that gives no answer: at most 2 more than v2 | the same |
+| S5 | A won look that gives no answer, by both readers: at most 2 more than v2 | the same |
 | S6 | The way and its place are on the page and on the map on every page; failed turns: 0 | |
 
+- **Reported, no mark:** somebody unseen is met or explained within the three pages. I expect about 8 fewer than v2; that is the price.
 - **S3 is a guard, not a proof of joy.** One sentence should not change much, and 40 pairs cannot show a small gain. If you want a gain there, this is the wrong change to ask for it.
 - If S1 passes and S3 or S4 fails, it does not land: then the sound was worth something to the player.
 - The bots read the story for its words. A real player may like a sound in the fog more than they do.
