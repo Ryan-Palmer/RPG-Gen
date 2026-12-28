@@ -223,3 +223,43 @@ If Q1 or Q2 fails there is no second gate, and part 2 is closed. Part 1 stands.
 | **Round 2: a nook, a corner, a stall and a wall are SAME; a boat to go aboard is OTHER** | 41 (60%) | 5 (5): a hidden clearing, two hollows, a ledge, a rush of shadow | 77 s |
 
 **Frozen before the gate:** round 2's words (`ask.fsx`), 0.90 in both orders, and what is not asked (section 11). Asked once. A place that is not asked about counts as made. The marks in numbers: Q1, at most 2 of the 133, and at most 1 of the 97 entered; Q2, at least 32 of the 64.
+
+## 14. The gate (28 December): Q1 missed by one place
+
+Asked once, 217 of 240 places, 55 s.
+
+| | Needed | Came out | |
+|---|---|---|---|
+| Q1. Its own place, not made | at most 2 of 133 | 2 | met |
+| Q1. The same, entered on that page | at most 1 of 97 | **2** | **missed** |
+| Q2. Copies not made | at least 32 of 64 | 35 (27 of 55 SAME, 8 of 9 THING) | met |
+| Q3. Time at p95 | 0.4 s, in play mode | 0.35 s, in eval mode | not measured as written |
+
+The two are shelters: a nook under a bridge a walk away from the steps, and a hollow below the trees that the party had been up in. By section 12 the question as designed is closed, and I do not move the mark.
+
+**Where the harm is.** All of it is on places that the party enters on the page that makes them:
+
+| Own places not made, and copies not made | Entered at once | Not entered |
+|---|---|---|
+| The 375 I had read: own | 5 of 194 | **0 of 61** |
+| copies | 19 of 35 | 22 of 33 |
+| The gate: own | 2 of 97 | **0 of 36** |
+| copies | 21 of 37 | 14 of 27 |
+
+**A smaller use: ask only about a place that the party does not enter now.** That is the road by the map's button. I saw this split after the answers, so it is not a passed gate. For it speaks that the split was there in the first set too. Round 1's words did stop 3 boats there.
+
+**26 places from tonight's runs** (785 pages, 13 runs, `fresh.fsx`), labelled by me before any answer, 6 s:
+
+| | Stopped by the question | Stopped by the word list (`Slug.isThing`) |
+|---|---|---|
+| 11 of their own | 0 | 0 |
+| 6 spots | 4 | 0 |
+| 3 things or people: children, a drowned creature, footprints | 2 | **0** |
+
+**The word list does not carry over.** It found 42 on the places it was chosen from, and none of the three new ones.
+
+**What the smaller use would mend** in the 40 stories of 36 pages: 17 of the 34 copies, and 126 of the 192 pages in them. The question on all places would mend 20 and 136 pages. These are the places that the wording was made on.
+
+**GPU:** 212 s of questions in all (74, 77, 55, 6), of the 8 minutes allowed.
+
+**Advice:** build the smaller use, take the word list out, and play it before it lands: four long stories on each build, with section 12's marks. No code for the question is written.
