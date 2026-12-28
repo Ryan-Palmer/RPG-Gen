@@ -69,7 +69,7 @@ secrets, scenes and agendas are reported.
   what 29 plans can tell. The readers' reasons are the usual ones (an ending that settles nothing, a thread dropped).
 - **Seconds** of the first call: 9.9, 12.5 and 8.1, but the arms did not share the GPU alike. By the tokens it is about 2 s.
 - About half of all plans, in every arm, are refused by code once and written again. So the saving counts one and a half
-  times: about 300 tokens a start.
+  times: about 315 tokens a start.
 
 **The plotter's half, `run dev`** (`20261227-232241-561-head`, `20261227-233445-561-new`): both runs were stopped by hand at
 the hour that was allowed. Compared: the 12 stories that both had finished, not the 24 planned (`plays.fsx`).
