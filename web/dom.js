@@ -73,7 +73,8 @@ export const reducedMotion = () => document.documentElement.dataset.motion === "
  *  is not scrolled to it: on a phone the quill is below the page being read. */
 export function focusUnlessMoved(field) {
     const focused = document.activeElement;
-    if (!focused || focused === document.body || focused === field)
+    // On something that has just been put away: nowhere, though the browser does not say so yet.
+    if (!focused || focused === document.body || focused === field || !focused.checkVisibility())
         field.focus({ preventScroll: true });
 }
 /** Redraw `root`, and give the focus back to the control that had it, if it was drawn anew: the one of the same kind, name

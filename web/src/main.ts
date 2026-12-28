@@ -118,8 +118,8 @@ interface State {
   begun?: Wizard;
   /** The character library (#330), kept so that a form left open survives. */
   characters?: CharactersPage;
-  /** The form before a next book (#223), kept until its book has begun. */
-  nextBook?: HTMLElement;
+  /** The form before the book after `id` (#223), kept until its book has begun. */
+  nextBook?: { id: string; form: HTMLFormElement };
   /** The DM screen (#212) for the open story, read from the log when its ribbon opens. */
   screen?: ScreenState;
 }
@@ -264,6 +264,12 @@ function say(text: string, error = false): void {
   statusLine.textContent = text;
   statusLine.classList.toggle("error", error);
   panelNote.textContent = state.panel ? text : "";
+}
+
+/** Show what was just said at the quill: on a phone it lies under a page that may be shown from its top. */
+function showQuill(): void {
+  if (state.panel) return;
+  for (const part of [form, byId("table-talk")]) part.scrollIntoView({ block: "nearest" });
 }
 
 /** Say why something failed. */
@@ -414,12 +420,15 @@ async function forkHere(page: number): Promise<void> {
   // A turn in progress holds the story's pen: the server would refuse.
   if (state.writing) return say(wait, true);
   forking = true;
+  say("The other telling is being set down…"); // it waits for a picture that is still being drawn
   try {
     const fork = await api.forkStory(id, page);
     await loadLibrary();
     await openStory(fork.Id, page);
     writeHash();
-    closePanel();
+    say("");
+    leavePanel();
+    focusQuill();
   } catch (error) {
     sayError(error);
   } finally {
@@ -524,7 +533,7 @@ const refreshJournal = (storyId: string) => reread(storyId, ({ Journal, Party, P
 async function refreshAfter(storyId: string): Promise<void> {
   const view = await api.getStory(storyId).catch(() => undefined);
   if (!view || state.writing || state.view?.Header.Id !== storyId) return;
-  if (view.Ended && !state.view.Ended) return void (await refresh(storyId).catch(sayError));
+  if (view.Ended && !state.view.Ended) return void (await refresh(storyId).then(focusQuill, sayError)); // the quill has gone
   state.view = { ...state.view, People: view.People };
   const page = state.pages[latest()];
   if (page) redrawTraders(byId("book"), page, context(page));
@@ -635,6 +644,7 @@ function giveBackSent(): void {
   input.value = sent.typed;
   givenBack = sent;
   say("That page was not written. Your words are kept: send them again.");
+  showQuill();
 }
 
 /** Send words for a page past the quill, which may hold words not sent yet (#341). `toward`: the place they set out for. */
@@ -717,6 +727,7 @@ async function takeBack(before: StoryView, number: number, typed: string, failed
     updateControls();
   }
   focusQuill(); // after a failure too: the typed words are still there to mend
+  if (state.view?.Header.Id === storyId) showQuill();
 }
 
 /** Send the words for a page. `answer`: what the reader chose when the DM asked about them (#224). */
@@ -804,6 +815,13 @@ const beginStory = (beginning: api.Beginning): Promise<boolean> =>
 const beginSequel = (id: string, lines: api.HeroLine[]): Promise<boolean> =>
   begin("The Next Book", (onEvent, onOpen) => api.beginSequel(id, lines, onEvent, onOpen));
 
+interface NextBookWritten { id: string; fields: Record<string, string> }
+
+const nextBookWritten = ({ id, form }: { id: string; form: HTMLFormElement }): NextBookWritten => ({
+  id,
+  fields: Object.fromEntries([...new FormData(form)].map(([name, value]) => [name, String(value)])),
+});
+
 /** Ask who the heroes are now, then begin the next book. A failed opening gives the form back as it was filled in. */
 async function askNextBook(id: string): Promise<void> {
   if (state.writing) return say(wait, true);
@@ -818,11 +836,16 @@ async function askNextBook(id: string): Promise<void> {
     view.Party.filter((member) => member.Life !== "dead"),
     (lines) =>
       void beginSequel(id, lines).then((begun) => {
-        if (begun || state.nextBook !== form) return;
-        openPanel("next-book");
+        if (state.nextBook?.form !== form) return;
+        if (begun) state.nextBook = undefined;
+        else openPanel("next-book");
       }),
   );
-  state.nextBook = form;
+  // What was written before the form was put away, or before a reload.
+  const written = state.nextBook ? nextBookWritten(state.nextBook) : kept<NextBookWritten>(nextBookKey);
+  if (written?.id === id)
+    for (const field of form.querySelectorAll<HTMLTextAreaElement | HTMLSelectElement>("[name]")) field.value = written.fields[field.name] ?? field.value;
+  state.nextBook = { id, form };
   openPanel("next-book");
 }
 
@@ -1022,6 +1045,9 @@ const beginningKey = "rpggen.beginning";
 /** Whoever was being written in the character library, kept likewise. */
 const characterKey = "rpggen.character";
 
+/** The heroes' lines before a next book, kept likewise. */
+const nextBookKey = "rpggen.next-book";
+
 /** What was kept before the reload, taken once. */
 function kept<Kept>(key: string): Kept | undefined {
   const words = sessionStorage.getItem(key);
@@ -1038,6 +1064,8 @@ window.addEventListener("pagehide", () => {
   };
   keepForm(worldKey, state.wizard ?? state.begun);
   keepForm(characterKey, state.characters);
+  const { nextBook } = state;
+  keepForm(nextBookKey, nextBook && { written: () => nextBookWritten(nextBook) });
 });
 
 /** The tale whose opening is being written: its id, once the server has given it one, and whether its world is the
@@ -1068,6 +1096,7 @@ async function tellLeftOpening(): Promise<void> {
   }
   if (own) await writeOwn();
   say(own ? "That tale's opening was not written. Your world is kept: begin it again." : "That tale's opening was not written. Begin it again from the library.");
+  showQuill();
 }
 
 /** Open the character library (#330). */
@@ -1138,7 +1167,7 @@ function renderPanel(): void {
   };
   if (name === "characters") return showForm(state.characters?.root);
   if (name === "wizard") return showForm(state.wizard?.root);
-  if (name === "next-book") return showForm(state.nextBook);
+  if (name === "next-book") return showForm(state.nextBook?.form);
   const content = name === "screen" ? dmScreen() : storyPanel(name);
   const scroll = panelBody.scrollTop;
   // What the reader has chosen in a card's form stays through a redraw, and the focus with it (#341).
@@ -1157,7 +1186,7 @@ let beforePanel: HTMLElement | undefined;
 
 /** What an open panel lies over is out of the keyboard's reach: the pages, the quill under the map, and on a narrow
  *  screen all the rest. The status line stays, for it is still read aloud. */
-const narrow = window.matchMedia("(max-width: 800px), (max-aspect-ratio: 1/1)");
+const narrow = window.matchMedia("(max-width: 800px), (max-aspect-ratio: 1/1), (max-height: 500px)");
 function coverUnderPanel(): void {
   if (trade.visible) return; // the trade screen holds the whole page out of reach (`rest`), and no panel is open under it
   const open = state.panel !== undefined;

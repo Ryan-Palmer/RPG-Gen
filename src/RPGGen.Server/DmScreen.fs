@@ -215,6 +215,7 @@ let words (world: World) (event: Event) : string =
     | PromiseKept id -> $"promise {Id.promise id} is paid"
     | PromisePaid(id, gold) -> $"promise {Id.promise id} is paid {Gold.words gold} in part"
     | PromiseLapsed id -> $"promise {Id.promise id} lapses (its promiser is dead, or the promised item left them)"
+    | TimeAdvanced 1 -> "a minute passes"
     | TimeAdvanced minutes -> $"{minutes} minutes pass"
     | SecondsPassed seconds -> $"{seconds} seconds pass"
     | LongRestEnded at -> $"the long rest has its eight hours at {time at}"
