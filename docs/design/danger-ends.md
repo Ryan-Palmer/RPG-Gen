@@ -1,0 +1,97 @@
+# A danger ends only with a cause that the page tells (#570)
+
+**GPU: about 40 minutes in all** (section 5). Nothing is run yet.
+
+A danger (#286, `dangers.md`) is a foe that the page has shown threatening the party. The player answers it, and if they
+do not, code starts the fight. #288's session saw that dangers were called over while the foe still stood there.
+
+## 1. The count
+
+No model. `spikes/danger-ends-570/ends.fsx` reads every saved story since 23 December in which a danger ended: 344 different endings.
+140 of them ended with a fight, as they should. Of the other 204, **186 left the foe alive, Hostile and with the party.**
+
+| Why it ended | All | Foe still there | In saved stand-offs played on | In whole stories |
+|---|---|---|---|---|
+| a won roll | 54 | 54 | 36 | 18 |
+| the question: surely answered | 49 | 49 | 29 | 20 |
+| it waited to strike twice, then was let go | 33 | 33 | 26 | 7 |
+| the question: not sure | 20 | 20 | 16 | 4 |
+| the party left | 18 | 0 | 7 | 11 |
+| not fair: one of the story's own people was there | 12 | 12 | 10 | 2 |
+| no answer kept in the log | 10 | 10 | 10 | 0 |
+| the foe cannot attack (held, charmed) | 5 | 5 | 2 | 3 |
+| a long rest | 2 | 2 | 0 | 2 |
+| not fair: too strong | 1 | 1 | 1 | 0 |
+
+- **#288's shares do not hold on the larger count.** "Not sure" was 7 of its 16; here it is 20 of 204. The largest causes are a won roll and a sure answer.
+- The saved stand-offs were picked because a foe stood there, and many are the same case played again. The last column is the one that is like real play: 54 of 67 there.
+- "Not fair" is almost never strength: 12 of 13 are a person of the story's cast. In 7 the danger's own foe is (or became) one of them; in the others somebody of the cast stands by.
+
+**What the page tells.** Two blind readers read 40 of the 186 (`spikes/danger-ends-570/base/`; they agree on 38). At the end of the page that ended the danger both
+say the foe **threatens or attacks on 36 of 40**, is calmed on 2. Even where the question was sure that the party had answered, 8 of 10 still threaten. On all 22 cases with a
+"yes" the same threat still stands there undecided on the next page too; no case with a next page to judge by was clearly over for one reader only.
+
+**A fault in the code.** About half of the won rolls only looked at the foe (Perception, Insight, Investigation). The Interpreter sets such a check against the foe, and `Dangers.wonAnswer` takes any won check against it as an answer.
+
+## 2. What stands from before
+
+- #286 (sections 5 to 14): a foe strikes only after a warning and a page to answer; anything less sure than a clear no counts for the player. Both stay.
+- #286 tried other words for the question, and dropped them; the frozen question stays as it is.
+- #399 gives foes aims in a fight only. #443 has a dragon's breath told on the page before it comes: code tells what code decides. This design does the same.
+- Ryan: no forced clocks, never chase the player, real causes only, an honest player is not punished.
+
+## 3. The design
+
+**When a danger ends without a fight, the foe gives way, and the page tells it.** Code picks what the foe does, puts one plain sentence at the end of the beat, and
+changes the state as the page closes. No new question to the model.
+
+**When**
+
+1. **On the same page, when a roll answers the foe.** The dice are known before the page is written. An answer is a won act against the foe (talk, threat, force, a trick), a way out taken or barred, or hiding when every member who acts hides and wins.
+   A look is no answer, nor is a check of what a hero knows or bears. Talk is no answer to the mindless.
+2. **On the next page, for every other ending.** The plot step judges a page after it is written, so its verdict can only be told on the next: a new stage, `GivingWay`. It is reached by a sure answer, by one that is not sure, after two
+   strikes held back, after a long rest, and when the fight would not be fair.
+
+**What the foe does**
+
+| Who | What | State |
+|---|---|---|
+| a person | gives up the threat, and stays: the party can talk to them | Indifferent |
+| a beast or the mindless | goes away | in the next place, tag `fled`, so it is never a danger again |
+| the same, with no open way out | hangs back | Indifferent |
+| anybody the whole party has hidden from | loses sight of them, and goes away | as above |
+| one of the story's own people | holds back: they want something else than a fight here | not changed: their part is written |
+
+All the foes there who would have struck give way together. If the fight was not fair, only the danger's own foe does.
+
+**The player comes first.** The Resolver's note says that the party's act happens first, and that no blow lands. If the player starts a fight, or the answer moves, holds or wins the foe over, code adds nothing.
+
+**Strikes.** A look, or a check of what a hero knows or bears, no longer holds one back. Any other won roll still does, twice at most.
+
+**Why "not sure" does not stay in play.** The brief had this idea. One more warning page is one more page of the stand-off that the readers complain of, and a rule that repeats it is a clock. The doubt goes to the player, as #286 decided; what is new is that the foe acts on it.
+
+**A side effect that we want.** A Hostile foe bars the journeys and the map's button (#435, #348). After it gives way they are open again.
+
+## 4. Marks, fixed before any run
+
+Played: `evals/scenarios/danger-ends`, 24 stand-offs cut by script from stories whose endings are not in the count. **Unseen:** each begins where a danger has just been warned of, 5 turns, and nobody opens them before the run.
+Tuning: `foe-NN` and `guard-NN`, which have been read. Head and new side by side, one seed.
+
+| | Mark | Needed |
+|---|---|---|
+| 1 | Dangers that end without a fight and leave the foe Hostile, able and there (`ends.fsx`; the story's own people apart) | at most 1 in new |
+| 2 | Of the dangers in new that end without a fight: two blind readers say that the foe is gone, calmed or stopped, or the party away, at the end of the page that tells it | at least 80%, and above head |
+| 3 | Pages on which the foe stands there Hostile with no fight, in all 24 stories | at least 25% fewer than head |
+| 4 | Stories with a fight | at most 4 more than head |
+| 5 | Heroes who die | at most 1 more than head |
+| 6 | Pages on which the foe strikes though the party plainly did what it asked (the readers) | no more than head |
+| 7 | Failed turns; broken invariants | 0; 0 |
+
+Fewer than 8 dangers in new that end without a fight: mark 2 is not judged.
+
+## 5. GPU
+
+| Run | Minutes |
+|---|---|
+| Tuning: 12 `foe` stand-offs, new only | 10 |
+| Gate: 24 unseen, head and new side by side | 25 to 30 |

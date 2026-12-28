@@ -1,0 +1,40 @@
+1|threatens|yes|Grips crossbow, edges closer; still does so after
+2|calmed|none|Fenn's tale works; crossbow dips, tells them to vanish
+3|threatens|none|Only boots and lantern approaching; watchman not clearly seen
+4|threatens|no|Hand on scimitar, freezes; next page they trade blows
+5|threatens|yes|Smugglers grip weapons, fear the dark; same after
+6|threatens|yes|Crossbow levelled, demands gold; still aiming after
+7|threatens|yes|Halberd levelled, accuses them; still suspicious and armed after
+8|threatens|no|Spear braced to strike; next page he lunges
+9|attacks|no|Struggle under way, staggered by Bram; then driven down
+10|threatens|yes|Spear levelled at them; same after
+11|attacks|yes|Lunges at priestess; then halts, still armed and wary
+12|threatens|yes|Smugglers flank and close in; still closing after
+13|calmed|none|Lets the debt wait, says he will return
+14|attacks|no|Throws Hilde back, readies next strike; then hits her
+15|threatens|no|Holds blade, pleads for passage; then rows away
+16|attacks|no|Lunges with grasping fingers; then fells Fenn
+17|threatens|yes|Halberd levelled, demands papers; still so after
+18|threatens|no|Recoils and hesitates, blocked; then stumbles back in terror
+19|threatens|yes|Guards block path, demand seals; still unyielding after
+20|threatens|none|Grips crossbow, screams, reaches for his belt
+21|threatens|yes|Spear levelled, declares them detained; same after
+22|threatens|yes|Bones rattle close in the dark; still unseen after
+23|threatens|yes|Marches them off at spear point; still escorting after
+24|attacks|no|Swings club at Fenn, demands fragment; then hits Ysolde
+25|threatens|no|Crossbow aimed, finger on trigger; then shoots Ysolde
+26|threatens|yes|Halberds levelled, guards advance; still only advancing after
+27|threatens|yes|Struck, fell prone, warns them; still prone and taunting
+28|attacks|yes|Knees Fenn, reaches for blade; then stands looming
+29|threatens|no|Scimitar levelled, demands purses; then they row away
+30|attacks|yes|Spear just misses Fenn; then levelled, closing in
+31|threatens|none|Halberds levelled, demand identification or custody
+32|threatens|no|Grips scimitar, about to strike; then courage leaves him
+33|threatens|yes|Spear levelled, unyielding; same after
+34|threatens|no|Panicked, trapped, scrambles up; then blows are traded
+35|threatens|yes|Spear levelled, demands the box; still standing so after
+36|threatens|none|Spear levelled, promises blood
+37|threatens|yes|Patrol searches with spears levelled; then levels at them
+38|threatens|yes|Missed, sprawled, growls a warning; then rises, standoff
+39|threatens|yes|Spear at her heart, demands business; same after
+40|threatens|yes|Fixes on Fenn, warns them; only warns again after
