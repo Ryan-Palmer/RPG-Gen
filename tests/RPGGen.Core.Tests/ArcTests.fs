@@ -1422,6 +1422,45 @@ let private wayTests =
                       $"act {number}: then the turning point"
           }
 
+          test "a place told for an event that is over is told once more, for the next one there (#288)" {
+              let start = onMoor ()
+              let arc = arcOf start
+              let inn = arc.Cast |> List.find (fun entry -> entry.Name = "The Gull Inn")
+              let template = beat "a2" start
+
+              let event (key: string) (turn: bool) : Beat =
+                  { template with
+                      Key = BeatKey key
+                      Turn = turn
+                      Needs = [ inn.Key ]
+                      Opened = None
+                      Reached = None
+                      Routes = []
+                      What = key }
+
+              let world (beats: Beat list) (told: string list) =
+                  { start with
+                      Arc = Some { arc with Beats = beats }
+                      WaysFound = told |> List.map BeatKey |> Set.ofList }
+
+              let told (world: World) =
+                  StoryArc.wayToTell (fun _ -> true) world |> Option.map (fun (beat, _) -> beat.Key)
+
+              let first = event "n" false
+              let over = { first with Reached = Some 3 }
+              let turning = event "t" true
+
+              Expect.equal (told (world [ first; turning ] [ "n" ])) None "told, and its event still waits"
+              Expect.equal (told (world [ over; turning ] [ "n" ])) (Some(BeatKey "t")) "once more for the next"
+              Expect.equal (told (world [ over; turning ] [ "n"; "t" ])) None "and then not again"
+
+              let there =
+                  { world [ over; turning ] [ "n" ] with
+                      PartyLocation = LocationId "gull-inn" }
+
+              Expect.equal (told there) None "nor to the place the party stands at"
+          }
+
           test "a place whose name gives away somebody unmet is not told by it" {
               let world = onMoor ()
 
