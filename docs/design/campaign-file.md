@@ -209,6 +209,40 @@ If C1 or C6 fails, it stops too, whatever the others say. After a stop the branc
 
 **Known before it:** the build is not the one of the first two runs, for v2 is merged in, and with it #560, the inside of a known place. That fault had a part in C3 in both runs. So a better C3 cannot be laid to the line alone. With this v2 (`a90a31aad`) ordinary stories are again the same: of 40,646 saved pages only the 222 of our six campaign stories differ, and only the last three of those stories get the note. An act whose big event is lost gets a new one in v2 (#486); a campaign's does not, for there the reviser gives the file's own event to somebody else. The secret roles of people still hold the heart of the secret, and the Resolver reads the role of whoever is in the scene; in the first run one page came near it that way or by chance.
 
+### Result of the last try (28 December): C4 passes, C3 fails, so it stops here
+
+Three stories on `86df31891`, runs `20261228-*-campaign-cause-{7,8,9}`, 24 GPU minutes. Four fresh readers, two blind and two with the plan.
+
+| | Bar | Result | |
+|---|---|---|---|
+| C1 events of act 1 shown, of 12 | at least 6, no story without one | 10 (3, 4, 3), both readers | pass |
+| C3 stories that go against the file, or have a second copy | at most 1, each reader | 2 of 3, both readers | **fail** |
+| C4 pages that tell what is so too early, given by both | 0 | 0, and 1 that one reader gives | pass |
+| C6 failed turns, broken rules | 0 | 0 | pass |
+
+**The three runs, three stories each:**
+
+| | No line | With the heart of the secret | The cause alone |
+|---|---|---|---|
+| Pages against the file, both readers | 6 | 1 | 4 |
+| Stories against the file, or with a second copy, each reader | 3 and 3 | 3 and 1 | 2 and 2 |
+| Second copies, both readers | 1 | 0 | 0 |
+| Early pages: both readers, and one reader only | 1 and 3 | 1 and 1 | 0 and 1 |
+| The heart of the secret told outright | no | on 2 pages | no |
+
+**The pages against the file.** Four pages both readers give. Both also give a fifth slip, but each quotes another page for it (27 and 28), so it is not in the count; with it there are 5.
+
+- **Three are a failed try.** A hero looks into a sign, the roll fails, and the Resolver writes that the sign means nothing, or gives it a wrong maker. The storyteller tells it as so. For two of them the line says nothing of that sign. For the third it says who made it, and the Resolver wrote another. The rule that the page then tells only what they see and hear did not hold.
+- **The other, and the fifth slip, are the storyteller's:** one feature of one place, told at the wrong end of it, in two stories. The Resolver had not placed it there. Both readers call it small.
+
+**The one early page** is on the page where the file's own big event comes, and the event itself says what the reader missed a clue to.
+
+Reported: act 1 ended in 2 of 3 stories (pages 9 and 25). The third stayed at one place from page 13 to the last, and its big event waited at another. All 10 events came at the file's own place, and by the log 4 events of act 2 followed. `Together` is 3.7 and 3.3. Two pages are on the arc's own leak count, each the page of an event of the file; that is no part of C6. The readings are in the ignored `evals/runs/20261227-cause-read` of this session's worktree.
+
+**What it shows, on three stories:** without the heart of the secret in the line, no page told it. Stories still go against the file, a little less than without a line. That gain is not proved: the dice and readers are new, and #560 is mended in this build.
+
+**My advice, by the table set before the run:** land with the line, for 4 pages (or 5) are fewer than 6. **To decide (Ryan):** land with the line; land without it (a commit that takes `f810a6d18` and what follows it back out); or not land yet. This shape is not tried again. The gate has not run on this branch.
+
 ## To choose
 
 | | My pick | Else |
