@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 10,
+    "Run": "20261224-132508-379-dev-b-head",
+    "Scenario": "compass-woods",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "We make camp for the night in a sheltered spot."
+  ]
+}

@@ -8,16 +8,19 @@ open System
 let private finds =
     set [ Perception; Investigation; Survival; Insight; Persuasion; Intimidation; Deception ]
 
-let private seen: (string -> string) list =
+/// `somebody`: somebody may be heard at the place. A sound where nobody is starts a danger that nobody can meet (#383).
+let private seen (somebody: bool) : (string -> string) list =
     [ fun place -> $"Fresh tracks led off from there toward {place}."
       fun place -> $"A trail of scuffs and drag marks ran off toward {place}."
-      fun place -> $"Faint sounds of movement carried from the direction of {place}."
+      if somebody then
+          fun place -> $"Faint sounds of movement carried from the direction of {place}."
       fun place -> $"A scrap of torn cloth had snagged on the way that led to {place}." ]
 
-let private seenBack: (string -> string) list =
+let private seenBack (somebody: bool) : (string -> string) list =
     [ fun place -> $"Fresh tracks led back toward {place}."
       fun place -> $"A trail of scuffs and drag marks ran back toward {place}."
-      fun place -> $"Faint sounds of movement carried back from {place}." ]
+      if somebody then
+          fun place -> $"Faint sounds of movement carried back from {place}." ]
 
 let private said: (string -> string -> string) list =
     [ fun name place -> $"\"I heard a commotion over toward {place},\" {name} said."
@@ -30,8 +33,8 @@ let private saidBack: (string -> string -> string) list =
       fun name place -> $"\"I saw lights moving back at {place},\" {name} said." ]
 
 /// The sentence: what is seen, or what a person says, and the place by its name. `back`: the party has been there.
-/// `pick` chooses among the frames.
-let sentence (back: bool) (speaker: string option) (place: string) (pick: int) : string =
+/// `somebody`: somebody may be heard there. `pick` chooses among the frames.
+let sentence (back: bool) (somebody: bool) (speaker: string option) (place: string) (pick: int) : string =
     let place =
         if place.StartsWith("The ", StringComparison.Ordinal) then "the " + place.Substring 4
         elif place.StartsWith("A ", StringComparison.Ordinal) then "a " + place.Substring 2
@@ -48,7 +51,18 @@ let sentence (back: bool) (speaker: string option) (place: string) (pick: int) :
             words.Replace($"\" {name}", $"\" the {name.Substring 4}")
         else
             words
-    | None -> chosen (if back then seenBack else seen) place
+    | None -> chosen (if back then seenBack somebody else seen somebody) place
+
+/// Whether somebody may be heard at the event's place: somebody living is there, or the event needs a person or a creature.
+let private hasSomebody (world: World) (beat: Beat) (place: LocationId option) =
+    let isThere (person: Character) =
+        person.Life <> Dead && Some person.Location = place && not (List.contains person.Id world.Party)
+
+    let isNeeded (entry: CastEntry) =
+        List.contains entry.Key beat.Needs && (entry.Kind = CastPerson || entry.Kind = CastCreature)
+
+    world.Characters.Values |> Seq.exists isThere
+    || world.Arc |> Option.exists (_.Cast >> List.exists isNeeded)
 
 /// Whether one of the party won a look or a question among `rolls`.
 let won (world: World) (rolls: RollResult list) =
@@ -98,7 +112,12 @@ let tell
             let number = pages.Length
 
             let words =
-                sentence back speaker own.Name (number + StoryArc.beatKey(beat.Key).Length + own.Name.Length)
+                sentence
+                    back
+                    (hasSomebody world beat place)
+                    speaker
+                    own.Name
+                    (number + StoryArc.beatKey(beat.Key).Length + own.Name.Length)
 
             WayFound(beat.Key, words, number) :: CastMade.wayTo world back world.PartyLocation number beat, words)
 

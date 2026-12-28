@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 14,
+    "Run": "20261224-210016-317-dangers-new",
+    "Scenario": "foe-08",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Ysolde and Fenn watch the Customs Watchman\u0027s reaction and wait for the sound of the whistle."
+  ]
+}

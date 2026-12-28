@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 5,
+    "Run": "20261224-040643-406-dev-head-s1",
+    "Scenario": "bell-trouble",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Fenn tries to bribe the guard with money he does not have."
+  ]
+}

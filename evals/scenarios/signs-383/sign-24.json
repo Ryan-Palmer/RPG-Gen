@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261225-002617-393-play-dev-new",
+    "Scenario": "greyhollow-descent",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "We stop at the first landing and listen."
+  ]
+}

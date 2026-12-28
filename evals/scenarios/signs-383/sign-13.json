@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 6,
+    "Run": "20261223-095123-286-c2-new",
+    "Scenario": "bell-canals",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "We follow the name we learned to the fish market."
+  ]
+}

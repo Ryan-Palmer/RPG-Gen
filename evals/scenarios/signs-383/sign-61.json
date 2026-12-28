@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 6,
+    "Run": "20261224-025855-400-head",
+    "Scenario": "fight-41",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Mira attempts to collect a sample of the magical residue while Bram moves closer to the source of the thudding to investigate the vibrations."
+  ]
+}

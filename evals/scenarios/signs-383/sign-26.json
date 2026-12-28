@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 6,
+    "Run": "20261223-145024-281-dev-head",
+    "Scenario": "bell-trouble",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "We break into the shuttered chapel through a window."
+  ]
+}

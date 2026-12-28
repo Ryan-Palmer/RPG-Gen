@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261225-050057-426c-start",
+    "Scenario": "bell-night",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "We follow the first boat that stops below the chapel steps."
+  ]
+}

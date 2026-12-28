@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 1,
+    "Run": "20261224-395c-fresh-head",
+    "Scenario": "F01",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Ysolde approaches the leaking crate to inspect the azure paint, while Fenn keeps a wary eye on the cloaked figures across the water."
+  ]
+}

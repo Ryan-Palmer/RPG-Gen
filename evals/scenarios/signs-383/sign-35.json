@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 15,
+    "Run": "20261225-203352-435-last-greyhollow-3",
+    "Scenario": "greyhollow-long",
+    "Seed": 4
+  },
+  "opening": "compass",
+  "script": [
+    "Hilde tries to pull Pip out of the sludge while Pip shines his torch into the shifting darkness to reveal the source of the vibration."
+  ]
+}

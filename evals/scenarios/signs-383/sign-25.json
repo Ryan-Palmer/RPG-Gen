@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 41,
+    "Run": "20261223-395-chronicle-head",
+    "Scenario": "R18",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Hilde freezes mid-swing to listen for the source of the scraping, while Pip grips his shield tightly and tries to pull himself into a defensive position."
+  ]
+}

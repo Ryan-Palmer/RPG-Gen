@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261223-395-chronicle-head",
+    "Scenario": "R24",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Mira climbs back to her feet and asks Old Gurner if he can pry the crate open, while Bram moves to inspect the lid for any markings or seals."
+  ]
+}

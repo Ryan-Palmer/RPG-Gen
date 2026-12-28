@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 8,
+    "Run": "20261225-192857-383-a-head",
+    "Scenario": "a15",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "We take a moment and talk about what just happened."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 12,
+    "Run": "20261225-010643-339-clocks",
+    "Scenario": "greyhollow-long",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Hilde raises her hammer to defend Pip from the approaching shadows, while Pip searches for a way to steady the floor or quell the pulsing light."
+  ]
+}

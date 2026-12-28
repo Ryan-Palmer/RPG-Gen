@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 13,
+    "Run": "20261225-160514-rehearsal-compass",
+    "Scenario": "compass-long",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Mira searches the shoreline for any physical sign of the thing the man described, while Bram keeps a close watch on the darkening water."
+  ]
+}

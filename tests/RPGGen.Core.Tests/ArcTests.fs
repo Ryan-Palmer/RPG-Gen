@@ -1482,8 +1482,52 @@ let private wayTests =
               Expect.isTrue (PlayersView.mayName [] world None "Salt Cellar") "an ordinary name"
           }
 
+          test "a sound only where somebody is there or the event brings somebody (#383)" {
+              // Every sentence that code may tell at this place: the number of pages picks one.
+              let sentences (world: World) =
+                  [ for count in 1..12 ->
+                        WayClue.tell world (List.replicate count blank) (looked true) None
+                        |> Option.map snd
+                        |> Option.defaultValue "" ]
+
+              let isSound (words: string) = words.Contains "sounds"
+              let nobody = onMoor ()
+              Expect.isFalse (sentences nobody |> List.exists isSound) "nobody is at the inn"
+              Expect.hasLength (sentences nobody |> List.distinct) 3 "the other sentences stay"
+
+              let keeper life =
+                  { (arcWorld().Characters[tam]) with
+                      Id = CharacterId "keeper"
+                      Name = "Keeper"
+                      Kind = NonPlayer
+                      Life = life
+                      Location = LocationId "gull-inn" }
+
+              let withKeeper life = Evolve.fold nobody [ CharacterCreated(keeper life) ]
+              Expect.isTrue (sentences (withKeeper Alive) |> List.exists isSound) "somebody is there"
+              Expect.isFalse (sentences (withKeeper Dead) |> List.exists isSound) "the dead make no sound"
+
+              let needing =
+                  { nobody with
+                      Arc =
+                          Some
+                              { arcOf nobody with
+                                  Beats =
+                                      (arcOf nobody).Beats
+                                      |> List.map (fun beat ->
+                                          { beat with
+                                              Needs = beat.Needs @ [ keyOf "Oriel" nobody ] }) } }
+
+              Expect.isTrue (sentences needing |> List.exists isSound) "the event needs a person"
+
+              Expect.hasLength
+                  (List.distinct [ for pick in 0..5 -> WayClue.sentence true false None "Inn" pick ])
+                  2
+                  "back"
+          }
+
           test "a name with The takes a small letter after the quoted words" {
-              let words = WayClue.sentence false (Some "The Gutter-Rat") "Fish Market" 0
+              let words = WayClue.sentence false true (Some "The Gutter-Rat") "Fish Market" 0
               Expect.stringContains words "\" the Gutter-Rat said." "small"
           }
 

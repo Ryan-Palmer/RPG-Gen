@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 1,
+    "Run": "20261224-164000-433-open-s5",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 5
+  },
+  "opening": "compass",
+  "script": [
+    "Hilde shouts a dwarven battle cry into the dark."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 5,
+    "Run": "20261225-092909-511-stories-head",
+    "Scenario": "greyhollow-gate",
+    "Seed": 511
+  },
+  "opening": "compass",
+  "script": [
+    "We walk down slowly and look at the walls on both sides."
+  ]
+}

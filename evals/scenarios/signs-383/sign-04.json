@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 9,
+    "Run": "20261223-150441-281-dev-new",
+    "Scenario": "bell-night",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "We question anyone we caught."
+  ]
+}

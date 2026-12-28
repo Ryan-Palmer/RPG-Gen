@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 17,
+    "Run": "20261224-395c-fresh-head",
+    "Scenario": "F04",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Fenn follows the glowing, iridescent trail through the crowd while Ysolde keeps a watchful eye on the men in dark coats."
+  ]
+}
