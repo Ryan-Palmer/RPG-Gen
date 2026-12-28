@@ -1143,6 +1143,8 @@ let resolveWith
                 Events = written.Events @ (given |> Option.map fst |> Option.defaultValue [])
                 SettleCalls =
                     written.SettleCalls
+                    // "eventoffered": the Resolver had the note, whether or not its page took the event up.
+                    @ (if event.IsSome then markers "eventoffered" 1 else [])
                     @ (given |> Option.map (fun (_, path) -> markers path 1) |> Option.defaultValue [])
                 InTheWay = speaker |> Option.map _.Id |> Option.orElse (stopped |> List.tryHead |> Option.map _.By)
                 // Their first page is not the stop, and a repair that failed has told of none.
@@ -1321,7 +1323,7 @@ let pageTimings
           "retried", structured |> List.filter _.Retried.IsSome |> List.length |> float
           "total", totalSeconds
           // Which path gave this page its event (#288); only the one that did.
-          for path in [ "eventdue"; "eventlimit"; "eventpress" ] do
+          for path in [ "eventoffered"; "eventdue"; "eventlimit"; "eventpress" ] do
               if resolved.SettleCalls |> List.exists (fun call -> call.Agent = path) then
                   path, 1.0
           yield! Nets.read counted ]

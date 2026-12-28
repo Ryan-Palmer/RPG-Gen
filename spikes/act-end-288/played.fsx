@@ -162,19 +162,38 @@ for candidate in spread 12 presses @ spread 24 limits do
     | Some page ->
         let given = page.Events |> List.exists _.IsBeatGiven
 
+        let offered = page.Timings.TryFind "eventoffered" |> Option.exists (fun value -> value > 0.0)
+
         // A candidate that names a destination is a press; the others are held ones.
         let path = if candidate.Toward.IsSome then "eventpress" else "eventlimit"
-        let told = if given then path else "no event"
+
+        let told =
+            if given then path
+            elif offered then $"{path}, offered and not taken up"
+            else "no event"
+
         printfn $"{candidate.Story} p{page.Number}: {told}"
 
-        if given then
+        if offered then
+            let world = Evolve.ofPages candidate.Before
+
+            let beat =
+                match candidate.Toward with
+                | Some toward ->
+                    Resolve.coming world candidate.Before (PartyMove.Goes toward) false
+                    |> Option.map (fun (beat, _, _) -> beat)
+                | None ->
+                    StoryArc.atParty world
+                    |> List.filter (StoryArc.awaited world candidate.Before >> List.isEmpty)
+                    |> List.tryHead
+
             let line =
                 JsonSerializer.Serialize(
                     {| Story = candidate.Story
-                       Scenario = candidate.Scenario
-                       Seed = candidate.Seed
-                       Folder = candidate.Folder
                        Path = path
+                       Given = given
+                       Event = beat |> Option.map _.What |> Option.defaultValue ""
+                       Before = (List.last candidate.Before).Narration
                        Page = page |},
                     Json.options
                 )
