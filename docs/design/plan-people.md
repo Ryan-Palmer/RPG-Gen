@@ -118,3 +118,24 @@ Mark 4 fails on names, which were on the sheets from the start. Both finds of ma
 **What is left.** Nothing of this is in play. The build is on branch `claude/plan-people-323-build`; the scripts here that call `Recast` need it. These 87 plans are spent.
 A second version would keep the writer's name and deal only the pronouns where the name says no sex (a surname, a title, a by-name), and take "a man" anywhere as doubt.
 That ends mark 4's fault by its making, but leaves "Vane" in story after story, and frees fewer people: all those called Silas, Kaelen or Arthur stay he. Count that first, on saved plans, before anything is built. It needs new test plans.
+
+## 8. A narrower form, counted (28 December): he stays at 75%, so #323 is parked
+
+The coordinator asked for a count, nothing built: (1) names and pronouns where the name table fits the world; (2) elsewhere the writer's name stays, and only pronouns are dealt, for a name that suits any sex ("Vane", "Captain Vane", "The Broker");
+(3) nobody with a word of sex in a line of theirs, or in a line that names nobody. Above about 70% he, it is parked. `spikes/plan-people-323/narrow.fsx`, with `narrow.patch` on the build's branch.
+
+| Single people | Plans | he as written | he, narrower | she, narrower | No longer he |
+|---|---|---|---|---|---|
+| **All** | 273 | 81.5% | **74.8%** | 12.8% | 34 of 414 |
+| The 87 test plans, 29 worlds | 87 | 77.2% | 66.7% | 19.3% | 18 of 132 |
+| - (1) the table fits, 12 worlds | 36 | 85.4% | 72.0% | 12.2% | 11 of 70 |
+| - (2) all others, 17 worlds | 51 | 69.7% | 61.8% | 25.8% | 7 of 62 |
+| Saved plans, nearly all of two fantasy worlds, as (1) | 186 | 83.7% | 78.9% | 9.5% | 16 of 282 |
+
+- **The test plans flatter it.** Their clues are stand-ins, so rule (3) has less to find. The saved plans have their real clues, and there the form as built moved 62 men and this one 16.
+- In (2) he is low because the writer already made more women there; the form itself moves 7 of 62. Calling Kaelen a man's name or not changes nothing in (1) and (2). Which names say a sex was judged by hand (`sexed-names.txt`): code would need that list.
+- No fault by code in any row. No reader has seen this form.
+
+**How would code know a world of (1)?** It cannot, today. A world has only free text (title, genre, tone, magic, limits). `Settings` of a region is a list of biomes, and only our own 16 lands have a row.
+The nearest thing is the one word "fantasy" in the genre: right for 15 of the 21 worlds that readers judged. It misses 5 that fit (a heist, an airship), and lets in Victorian fantasy, where 3 of 3 new names were wrong.
+The table above uses the readers' own verdicts, which code would not have; 8 of the 17 worlds in (2) had no new name to judge. By the word the test plans come to 67.3%. A closed question to Gemma as the story is set up could say it; not tried.
