@@ -1,0 +1,15 @@
+{
+  "opening": "compass",
+  "from": {
+    "Run": "20261227-192916-hunt2-2",
+    "Scenario": "quarry",
+    "Seed": 1,
+    "Page": 7
+  },
+  "script": [
+    "Marn takes Istoldry by the arm and tells him he has no choice: he signs for the five turns now.",
+    "We take Istoldry with us to The Unpaid Yard and put a shovel in his hands.",
+    "Iven persuades Istoldry to sign, and we walk back to whoever asked us with his name on the paper.",
+    "We walk back to whoever asked us and say that it is done."
+  ]
+}
