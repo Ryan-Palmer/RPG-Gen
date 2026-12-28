@@ -1,6 +1,6 @@
 # Whoever follows a sign finds something (#383)
 
-28 December 2026. **A design on paper. Nothing is built and no GPU was used.** The marks and unseen sets were fixed before any run, and changed once, within the hour, before anybody had labelled or opened a set (the first set held a run of #383, and two marks could not both hold). It answers the coordinator's question after `signs-unmet.md`.
+28 December 2026. **A design on paper. Nothing is built and no GPU was used.** The marks and unseen sets were fixed before any run, and changed twice on the same morning, before anybody had labelled or opened a set: once because the first set held a run of #383 and two marks could not both hold, once after a critical read by c4735c8b (Q2b, F3, F8, F9, the list in question 2). It answers the coordinator's question after `signs-unmet.md`.
 
 **In short.** When the players follow a sign and win, somebody is there, chosen by code, on that page. I would build it without keeping "open signs": one question about the player's own act is enough, and it can afford to miss. **The question is the risk: it failed once.** So test the question alone first, about 5 GPU minutes.
 
@@ -28,6 +28,8 @@ The other 50 of the 187 pages have somebody in the log; this design leaves them 
 | 50% of them | 85% of signs | 56 (41%) |
 
 **Two pages of memory are enough.** The 83 lets a sign count however old it is. If it must stand on one of the two pages before, as the question in section 4 reads them, it is 38 of the 45 won follows and 81 pages (64 and 54 in the lower rows).
+
+**It leans on two threads.** The thumping gives 30 of the 81 pages and the ceiling 14. Without these two it is 37 of 81 (46%), in 6 of 9 threads.
 
 (A sum over the same threads. It takes each miss as chance; a real question may miss the same thread each time.)
 
@@ -76,27 +78,32 @@ Two blind readers chose from 42 plain causes in four groups; two others judged h
 - **"It was only a barrel" is a let-down** after a build-up. Leave animals and things out.
 - These are readers' guesses about players, from lists, not from pages.
 
-**What the ordered list would give** (74 signs, by `where.tsv`; at most, as some have already been met there):
+**What the ordered list would give.** Only the 46 signs that both readers gave the same being can be placed:
 
 | Step | Signs |
 |---|---|
-| 1. A being of the plan whose event waits here | 4 |
-| 2. Somebody of the log who is no part of the plan, or is here already | 7 |
-| 3. Somebody new | **63** |
+| 1. A being of the plan whose event waits here | 4 (a fifth, W0146, is a place and no being) |
+| 2. Here already, or somebody of the log who is no part of the plan | 7 |
+| 3. Somebody new: the named one waits elsewhere, belongs to a later act or has no event | 35 |
+| 3. Somebody new: both readers named nobody | 16 |
+| Not known: the readers differ | 12 |
 
-**So step 3 is the design.** The first two are worth keeping only as guards: they stop a second being where there is one. Ten more signs fit a creature of another event, mostly of a later act. It must not come early, and the new being must not take its name or its look.
+So at least 51 of 74 need somebody new, and at most 23 have one. (An event with no fixed place counts as "elsewhere", though the game may let it come here.) **Step 3 is the design.**
+
+**The hard case is 24 of the 46: the sign fits a being whose event waits elsewhere or later.** Bringing that being now would spoil its event; making a stranger explains the sign, and later the real one comes. I see no clean way out on paper, so F8 measures it.
 
 ## 4. The design
 
-**When.** A turn page, no fight. A hero's act was won or needed no roll. Nobody is in the state here whom the sign could mean: no unmet somebody, and no event of the plan that waits here (that event plays instead). On a lost roll nothing happens: no clue, and the sign stays.
+**When.** A turn page, no fight. A hero's act was won or needed no roll. Whose sign it is, code does not know, so it sets no guard by hand; question 2 answers that. On a lost roll nothing happens: no clue, and the sign stays.
 
 1. **Question 1**, the player's words, that act and the last two pages: `GO` or `OTHER`, as in `heard-threats.md`. On a sure GO, **question 1b**: now, or only getting ready? Each in two orders, sure at 0.8. The exact words are committed before readers see the set.
 2. **Question 2**, only then: *who fits what was heard or glimpsed?* A lettered list, as #406 asks, in two orders:
+   - first, those who might be meant already: everybody unmet here, and each being of the plan whose event may come here now;
    - people: somebody at work, somebody hiding, somebody hurt or stuck, somebody afraid of the heroes, a thief who makes off;
    - foes that code finds fair for this party (`Dangers.limit`, `Dangers.suits`): among them wolves, robbers, a giant rat, a skeleton, a zombie, goblins, kobolds;
    - none of these.
 
-   Everything with a fair share fits. **The dice choose among those.** "None of these" or nobody sure: the page plays as today.
+   If one of the first group leads, nobody is made: somebody here is named to the writers as the one they heard; a being whose event may come here is left to its event, and the page plays as today. (A guard "no event may come here" would stop all of the chapel and the jetty, whose events are about something else: c4735c8b ran it.) Otherwise everything with a fair share fits. **The dice choose among those.** "None of these" or nobody sure: the page plays as today.
 3. **Code makes them** at the party's place, awake and not hidden. A foe is Hostile only if the kind always is (the walking dead, wolves); the rest are Indifferent. A Hostile one warns first and never strikes before the players' turn (#286).
 4. **One line to both writers**, in code's words, "Tell it as it stands": *What they heard is a giant rat, here and in plain sight. This is all there is to it.*
 
@@ -114,7 +121,7 @@ Two blind readers chose from 42 plain causes in four groups; two others judged h
 | `heard-threats.md`: who looks, finds | **The follow question failed 2 of 5 marks**; the rest was never built | The same first question, with a second one behind it for getting ready. A miss is cheap, so a false yes gets the strict mark |
 | `waiting-dangers.md`: the page must answer | Answer on 16 of 22, but new dangers on 8 of 24 quiet pages against 2, and 5 of 48 beings stood twice | Code chooses and makes the being, not a free text; only after the player's own act |
 | `signs-source.md`: no sound without somebody | Its run waits | Fewer signs begin. This one mends those that still do |
-| `hung-threats.md`: the plan's creature is made at its event | Its run is on | It goes first: a being it made here ends this design's turn |
+| `hung-threats.md` part 1: the plan's creature is made at its event | Stopped on 28 December: the kind question called a statue alive (1 of 16, mark 0) | Nobody of the plan is made, and the list has only things that live or walk. Part 2, foes already in the log, is being played |
 
 **This is `heard-threats.md` with a cheaper second half, not a new idea.** If the question fails again, the idea is dead, not only its words.
 
@@ -125,31 +132,38 @@ Two blind readers chose from 42 plain causes in four groups; two others judged h
 | | Mark |
 |---|---|
 | Q1 | A sure GO, and now, on at least 65% of the follows |
-| Q2 | The same on at most 1% of all other pages, READY pages counted among them |
+| Q2 | The same on at most 1% of the pages that are neither a follow nor READY |
+| Q2b | The same on **no** READY page, in any repeat. The two errors of the last try were both of this kind. With fewer than 10 READY pages in the set, written ones by a third reader make up 10 |
 | Q3 | On the follows that Q1 found: a cause that both of two readers accept, at least 80%; one that both call wrong for the sign, at most 5% |
 
 All three hold, or nothing is built.
 
 **Step 2, played** (about 30 GPU minutes). From `follow-played.tsv` (32 other stretches): the first page of each where both readers say the players follow an unseen sign and win, and nobody unmet is there. That page is played again and four more, v2 and new. At least 24 such pages, 36 at most. **32 stretches will hardly give 24, so new stories must probably be played first:** GPU time that is not in the 30 minutes.
 
-F1 to F4 count the points where the new build **acted**; the design can act on about half of them (65% times 80%), so it must act on at least 12, or the run is no result.
+**Ten more pages** are played the same way where both readers say READY or OTHER with an unseen sign near: a being made on any of them is a fault (F9).
+
+F1 to F4 and F8 count the points where the new build **acted**; the design can act on about half of them (65% times 80%), so it must act on at least 12, or the run is no result.
 
 | | Mark |
 |---|---|
 | **F1** | **The players' choice.** Two blind readers, whole pages, random order, "which story would you rather go on with?" Of the pairs where both choose the same, new wins so many that a coin does it at most once in ten: 9 of 12, 11 of 15, 13 of 18, 14 of 21, 16 of 24. Fewer than 12 such pairs is no result |
 | F2 | The sign is settled or met on the first page, by both: at least 80% of the points, and at least 40% of them more than v2 |
-| F3 | The same sign hangs again within the four pages, by both: at most half of v2's |
+| F3 | Pages of the four after with **any** hanging sign or danger, old or new, by both: at most two thirds of v2's |
 | F4 | "From nowhere" or "it does not fit what was told", by both: at most 1 more than v2 |
 | F5 | One being twice in the log: 0. A being of a later act on a page: no more than v2 |
 | F6 | Heroes dead: no more than v2. Heroes down: at most 1 more |
+| F8 | "The same sign is explained twice, by two different beings", by both: 0. Four pages are short, so this can only catch it early |
+| F9 | A being made on one of the ten pages without a follow: 0 |
 | F7 | Failed turns 0. A page without a follow sends the same requests as v2 to the writers (unit test) |
+
+F2 is almost given by the line that the writers get. It shows that they obey, not that the page is better.
 
 **F1 comes first:** if the players do not want it, the rest does not matter.
 
 ## 7. Risks and weak points
 
 - **The rat comes to them.** Players who only call or listen from another place still get the being here, in plain sight. For a sound beyond a door the line must say that it steps out.
-- **A giant rat can cheapen a mystery.** 17 of the 74 signs fit a being of the plan whose event waits elsewhere or in a later act. The players then find a stranger, and the plan's own being still comes later. That is honest in the state, but it can feel like a trick. F1 and F4 watch it.
+- **A giant rat can cheapen a mystery**, most of all in the hard case of section 3. It is honest in the state, but it can feel like a trick. F1, F4 and F8 watch it.
 - **More beings.** In these 11 threads it is 8 in about 137 pages. How often it fires in ordinary play is not known; step 1 shows it.
 - **13 threads from one rehearsal.** They were picked because they hang, so 61% is not a rate for play.
 - **Every question is asked on most calm turns.** Two short calls, about 0.3 s, for the few pages where it acts.
@@ -157,7 +171,7 @@ F1 to F4 count the points where the new build **acted**; the design can act on a
 
 ## 8. Order of work
 
-1. The sound filter's run (`signs-source.md`) and `hung-threats.md`'s run end first: both may shrink what is left.
+1. The sound filter's run (`signs-source.md`) and part 2 of `hung-threats.md` end first: both may shrink what is left.
 2. Step 1, the questions alone. If a mark fails: record and park.
 3. Build, then step 2, against a v2 that holds what passed.
 
