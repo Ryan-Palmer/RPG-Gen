@@ -56,7 +56,8 @@ let rows =
         (fresh |> List.fold (fun seen page -> Set.add (hashOf page.Narration) seen) seen), rows @ mine)
     |> snd
 let fresh = stories |> List.collect (fun (_, one) -> one.Pages |> List.filter (fun page -> page.Number > 0) |> List.map (fun page -> hashOf page.Narration)) |> List.distinct |> List.length
-printfn $"stories {stories.Length}, different pages {fresh}"
+let calm = stories |> List.collect (fun (_, one) -> one.Pages |> List.filter (fun page -> page.Number > 0 && page.Round.IsNone) |> List.map (fun page -> hashOf page.Narration)) |> List.distinct |> List.length
+printfn $"stories {stories.Length}, different pages {fresh}, outside fights {calm}"
 for kind, some in rows |> List.groupBy _.Kind do
     let pages = some |> List.distinctBy (fun row -> row.Run, row.Story, row.Page) |> List.length
     printfn $"{kind}: {some.Length} (page, person), {pages} pages; the log moved the person {some |> List.filter _.Op |> List.length}; with the party after it {some |> List.filter _.Same |> List.length}; hostile {some |> List.filter _.Hostile |> List.length}"

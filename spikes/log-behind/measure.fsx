@@ -66,6 +66,9 @@ let lines =
                           let named = seq { number .. pages.Length - 1 } |> Seq.takeWhile (fun index -> apart index && says person.Name pages[index].Narration) |> Seq.length
                           let onPage = says person.Name pages[number].Narration
                           let near = [ number - 1 .. min (number + 1) (pages.Length - 1) ] |> List.exists (fun index -> says person.Name pages[index].Narration)
-                          String.concat "\t" [ hash; kind; run; $"{one.Scenario}/{one.Seed}"; string number; idText; origin; (if wrote = "" then "-" else wrote); string onPage; string near; string isRefused; string isBrought; string isDoubled; string waits; string named; string (pages[number].Round.IsSome) ] ]
+                          String.concat "\t" [ hash; kind; run; $"{one.Scenario}/{one.Seed}"; string number; idText; origin; (if wrote = "" then "-" else wrote); string onPage; string near; string isRefused; string isBrought; string isDoubled; string waits; string named; string (pages[number].Round.IsSome); string (defaultArg since number); string (let bare = Text.RegularExpressions.Regex.Replace(pages[number].Narration, "[\"\u201c][^\"\u201d]*[\"\u201d]", " ") in says person.Name bare); string (says person.Name (pages[number].Beat + " " + pages[number].Summary)) ] ]
 File.WriteAllLines(into, lines)
 printfn $"{lines.Length} rows"
+let outside =
+    wanted.Keys |> Seq.map fst |> Seq.distinct |> Seq.length
+printfn $"runs {outside}"
