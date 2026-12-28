@@ -44,3 +44,25 @@ Head (v2 `d95b8e5be`) and new, side by side from their own build folders, one se
 | S7 | Failed turns; broken invariants | 0; 0 |
 
 S1 and S3 fail or are not judged: it may still land if S2 and S4 to S7 pass, since Ryan asked for the rule; the page then says that its good is not shown. S2, S4, S5 or S7 fail: it does not land.
+
+## 4. The run
+
+28 December, 12 GPU minutes, head `20261228-103004-575-head`, new `20261228-102827-575-new`: 10 stories, 40 new pages in each arm.
+
+| | Mark | Result | |
+|---|---|---|---|
+| S1 | at least 4 dangers begin in a safe place | 5 (head 0) | passes |
+| S2 | 0 not there before the page | 0 | passes |
+| S3 | at least 25% fewer pages with a foe who only stands there | 35 to 24, 31% fewer | passes |
+| S4 | at least 3 in 4 shown threatening | READERS4 | |
+| S5 | 0 strikes though the party had answered | code struck 0 times | **not shown**: nothing to judge |
+| S6 | heroes who die, at most 1 more | 0 and 0 | passes |
+| S7 | failed turns; broken invariants | 0; 0 in both | passes |
+
+- **Two of the five were warned on the start page**, whose plot step is played again (`safe-04`, `safe-07`). `score.fsx` first counted new pages only (3); I mended it after I had seen that.
+- **Code struck in no story.** Two of the five became fights, both by the heroes' own attack; in head one of the same two stories has a fight too. The other three ended or were still open when the four turns were over.
+- One seed and ten stories: S3's 11 pages can partly be chance.
+
+## 5. The next step
+
+NEXTSTEP
