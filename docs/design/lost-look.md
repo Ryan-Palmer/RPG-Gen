@@ -159,7 +159,7 @@ If the idea stands, the question is designed again and shown to the coordinator 
 
 ## 12. Fewer dead ends, and pages that a player likes less (28 December, 3 GPU minutes)
 
-42 pages, the same dice in both arms on all 21. The line reached all 21 pages of the new arm. Kinds from the labeller: 12 CLOSER, 10 TIME, 2 ACT, 1 NONE on 25 looks. A page counts when two of three blind readers say so.
+42 pages, the same dice in both arms on all 21. The line was in the request of all 21 pages of the new arm; the Advantage was not in this build. Four pages never tell the line (P002, P004, P018, P039), and they are four of the five dead ends left. Kinds from the labeller: 12 CLOSER, 10 TIME, 2 ACT, 1 NONE on 25 looks. A page counts when two of three blind readers say so.
 
 | Of 21 | v2 | With the line | Mark |
 |---|---|---|---|
@@ -179,10 +179,18 @@ Two other blind readers chose between the two pages of each turn, as a player:
 
 (No mark was set for the pairs in this run. Mark 10 asks 60% for the new page in the gate; here it has 4 of 21, 19%.)
 
-**By the letter of section 11 the idea is not dropped. It does not help a page all the same.** The count of dead ends fell for a poor reason: the brief lets "a plain other way to go about it" count, and that is just what the line says. 13 pages stopped being dead ends, and 12 of those 13 read as advice. On the same 13 pages the players still chose v2's page 10 and 9 times. DEAD measured whether the line was there, not whether the page was better, so it must not stand alone as a mark again.
+**By the letter of section 11 the idea is not dropped. It does not help a page all the same.** The count of dead ends fell for a poor reason: the brief lets "a plain other way to go about it" count, and that is just what the line says. 13 pages stopped being dead ends, and 12 of those 13 read as advice. On the same 13 pages the players still chose v2's page 10 and 9 times. Two readings fit, and this run cannot tell them apart: DEAD counted whether the line was there; or a dead end is not what a player minds most. The rehearsal's own fault rests on this kind of count, so the second reading matters beyond this ticket. DEAD must not stand alone as a mark again.
 
 What the pair readers gave as reasons, read after the count: they turn down a page that "lectures" or "advises", and they pick, in either arm, the page where something happens (a stumble, a sound that answers, water that rises). That is a lead and not a finding: the reasons are short, and nothing was tested on it.
 
 The readers are one model, so their close agreement is not three opinions.
 
-**Proposal: park #568 with this record, and do not design the question again.** A better question would only pick more surely a line that makes the page worse. To reopen: a way to let something small and true happen after a lost look, which code can pick from what is there, with the players' choice between pages as the first mark.
+**This kind of answer is dropped: the narrator telling another way.** A second wording is not worth a run. With the obstacle alone the page is fog, and with the other way it is advice. A better question would only pick more surely a line that makes the page worse.
+
+## 13. What is left to try (no run, nothing agreed)
+
+The task named three kinds. Two were never tried: a small cost, and somebody who reacts. The pair readers' reasons point at them.
+
+Is there somebody to react? Counted from the saved worlds (`there.fsx`, no model): somebody outside the party, not at 0 HP, stands in the place on **109 of the 183 pages where a look was lost and nothing was won (60%)**, 12 of the rehearsal's 21. It does not say that they would have a reason to react. The other 40% would need the small cost, and fail forward (#30) fell on a cost that the model had to invent; here code would have to pick it.
+
+If it is taken up: the players' choice between pages against v2's is the first mark, set before the run, on unread pages, with v2 against v2 as the noise floor. DEAD is a guard only.
