@@ -1,0 +1,66 @@
+# A lost look says what would do better (#568)
+
+28 December 2026. Written before any page was played. Scripts and sets: `spikes/lost-look-568/`.
+
+## 1. Which lost rolls give nothing
+
+The rehearsal (`rehearsal-test.md`, reading 3): 38 turns outside a fight on which every check failed; two readers or more call 19 a dead end.
+
+| The page's lost checks | Turns | Dead end |
+|---|---|---|
+| A look (Perception, Investigation), alone or with another | 21 | **16** |
+| No look, but a question to a person | 5 | 2 |
+| Only body, Stealth, Medicine or lore | 12 | 1 |
+
+So this is #500's fault again. A lost climb or a lost bandage shows by itself; a lost look has nothing to show. On 15 of the 19 nothing is recorded but the time.
+
+**What the writers are given today** after a lost look: "FOUND NOTHING: ...", what is in plain sight, "tell something of what is in plain sight", and "give no new clue". The page then tells of fog, dark and silence.
+
+## 2. What was tried
+
+| | What came of it |
+|---|---|
+| Fail forward (#30), five rounds | Failed rolls that changed nothing fell from 16% to 1%. **Ryan deleted it:** the Resolver could not invent and record a fair price (omens, forced conditions, bare pages) |
+| #382, no clue on a failed look | In (Ryan: "Yes, no clue") |
+| #500, a new note | Still empty on 8 of 14 |
+| #500, details rolled for the place | Beside the point: empty on 9 of 14 |
+| #500, a plain answer asked apart | 20 to 10 of 39 (8 needed). It gave treasure to a failed search and undid finds |
+| #500, a second, slower look is won without a roll | Not built: a search keeps its roll |
+| #499, a stored find told again | Fits few pages |
+| #400, code writes the line of each try in a fight | In: the writers tell a definite line that code hands them |
+
+**Two lessons.** The model must not be asked to invent. And what code hands over must be about what the hero tried.
+
+## 3. The rule
+
+1. For each lost look code picks what it lacked, from the check alone: **time** (Investigation, or a look at a thing that is here) or **a better place** (any other Perception, a watch too).
+2. Both writers get one plain line for it, from a short table, in turn. In place of "FOUND NOTHING": "NOT SETTLED: Mira searches the beach. It cannot be told from where they are. A better spot would give them a better chance."
+3. **Code makes it true:** if a party member lost a look on the last page that had one, and that is one of the last two pages, the party's next look has Advantage. The roll stays. Not in a fight.
+
+It is not fail forward: nothing is taken, no price is invented, and the Resolver records nothing for it.
+
+Ryan's words: no clue (the line leaves open whether something is there); no clock; an honest try costs nothing and helps the next one.
+
+**Point 3 is a small change of the rules, so it needs Ryan's yes.** Without it the line would be a promise that the game does not keep.
+
+**Left out:** lost questions to a person (2 of the 19), and won rolls told as nothing (5 pages; #500, section 13).
+
+## 4. The marks, set before any count
+
+**Paper fit, no model run.** Two blind readers judge code's line for 35 lost looks on 30 pages of other stories (`fit-brief.md`). Build on only if both say that it fits on at least 28, and a hint on at most 1.
+
+**Gate.** `sets.tsv`, drawn by code and not read: 42 pages where everything failed and 26 mixed ones, one from a story, no page of the rehearsal. Head is v2, new is this branch, the same dice. Two blind readers, #500's sheet (`gate-reader.md`), both arms shuffled. Both readers must agree.
+
+| | Mark | Needed |
+|---|---|---|
+| 1 | The page is a dead end: no answer, no news, no sensible next thing | at most a third of head's, and at most 8 of 42 |
+| 2 | A clue given or hinted at on a failed look | at most 1, and no more than head |
+| 3 | A failed search is given a thing or a secret | at most 1, and no more than head |
+| 4 | The page goes against the page before or the place | at most head + 1 |
+| 5 | Something already found is taken back | no more than head |
+| 6 | A won look told as nothing, of 26 | no more than head |
+| 7 | The page reads like a rules notice or lectures the player | at most 1 of 68 |
+| 8 | Median length | within 10% of head |
+| 9 | By test: a page with no lost look has the same requests as v2; nobody is harmed or loses a thing | all |
+
+The rehearsal's 21 pages are for tuning only: at most two wordings, read by me. If more than 7 of the 21 are still dead ends, the gate is not run.
