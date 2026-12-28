@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: SCRIPT=replay|table bash spikes/simplify-362/run.sh <build folder> <out folder> <file listing run folders> [shards] [--show <key>]
+# Usage: SCRIPT=replay|table|worlds|fights bash spikes/simplify-362/run.sh <build folder> <out folder> <file listing run folders> [shards] [--show <key>]
 # The build folder is a copy of src/RPGGen.Eval/bin/Debug/net11.0.
 here=$(cd "$(dirname "$0")/../.." && pwd -W); build=$(cd "$1" && pwd -W); mkdir -p "$2"; out=$(cd "$2" && pwd -W); shards=${4:-12}; list=$(cd "$(dirname "$3")" && pwd -W)/$(basename "$3")
 mkdir -p "$here/.run/s362"; shift; shift; shift; shift

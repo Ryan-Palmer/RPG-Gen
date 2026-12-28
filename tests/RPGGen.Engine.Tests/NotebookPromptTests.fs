@@ -236,7 +236,7 @@ let tests =
               Expect.stringContains first "HERE: Cliff Foot" "the state slice"
               Expect.stringContains first "YOUR NOTEBOOK:\n(empty)" "an empty notebook says so"
               Expect.stringContains first "- Secrets: one or two new secrets." "secrets wanted"
-              Expect.stringContains first "- Clocks: one new clock." "a clock wanted"
+              Expect.stringContains first "- Aims: one new aim." "an aim wanted"
 
               let sceneOnly =
                   NotebookPrompts.plotUser
@@ -253,8 +253,12 @@ let tests =
                   "the plotter sees its secrets"
 
               Expect.stringContains sceneOnly "  clue: clue-in-the-mill (at Old Mill)" "and every clue"
-              Expect.stringContains sceneOnly "- clock-name, Old Tam's (1 of 3 steps done)" "and its clocks"
-              Expect.stringContains sceneOnly "  2. step-two (to come)" "with their steps"
+              Expect.stringContains sceneOnly "- clock-name, Old Tam's" "and its aims"
+
+              Expect.isFalse
+                  (sceneOnly.Contains "step-two")
+                  "not the steps of an older story: they will not come (#561)"
+
               Expect.stringContains sceneOnly "The last scene is over; its question was: old-question?" "what ended"
               Expect.isFalse (sceneOnly.Contains "- Secrets:") "only the scene is asked for"
 
@@ -290,7 +294,7 @@ let tests =
               let clockOf (label: string) (filled: int) : ProgressClock =
                   { Name = line label
                     Owner = Some tam
-                    Steps = [ for index in 1 .. Notebook.maxSteps -> line $"{label}-step-{index}" ]
+                    Steps = [ for index in 1..6 -> line $"{label}-step-{index}" ]
                     Filled = filled
                     Stopped = false }
 
@@ -298,7 +302,7 @@ let tests =
                   { notebook with
                       Secrets = [ for page in 1..finished -> earnedOn page ] @ [ openSecret "a"; openSecret "b" ]
                       Clocks =
-                          [ for index in 1..finished -> clockOf $"done-clock-%04d{index}" Notebook.maxSteps ]
+                          [ for index in 1..finished -> clockOf $"done-clock-%04d{index}" 6 ]
                           @ [ { clockOf "stopped-clock" 1 with
                                   Stopped = true }
                               clockOf "running-clock-a" 1
@@ -319,7 +323,7 @@ let tests =
               Expect.stringContains grown "- open-truth-a" "an open secret"
               Expect.stringContains grown "  clue: open-clue-b-3" "with its clues"
               Expect.stringContains grown "- running-clock-a" "a running clock"
-              Expect.stringContains grown "  6. running-clock-b-step-6" "with its steps"
+              Expect.isFalse (grown.Contains "running-clock-b-step") "without its steps"
 
               Expect.stringContains grown "- earned-truth-0900" "the newest earned secret"
               Expect.stringContains grown "- earned-truth-0898" "the third newest"

@@ -9,12 +9,13 @@ Lines: `evals/scenarios/hunt-1228-1` and `-2`. Runs: `20261228-001100-hunt3-1`, 
 | Fault | How it was seen | The mend |
 |---|---|---|
 | A stop at a job names a place that the players do not know ("They do not get to X: Y stops them"), and so makes it known, on the map too (#552) | A whole-page test. No saved page has the sentence yet | "They do not get there" unless the players know the place or the answer itself names it (`PartyMove.stoppedBy`) |
-| A throw refused beside another act (#517) still puts the weapon on the ground (#535) | A test. 0 of 24,194 saved pages since 17 December | The weapon stays in hand (`Round.letGo`) |
 | A thrown weapon becomes two: the storyteller makes it again on the ground where code laid it (#535) | Played (javelin 3). 2 of the 9 saved pages with a thrown weapon since 26 December, that one included | The second one is dropped (`Throws.dropMoved`). Not dropped: another kind of weapon, or one that somebody holds. Not seen: whether a foe drops the same kind of weapon on that page |
+
+A third fault went away while the hunt ran. "Stands up and hurls her dagger" could be split in a check and a blow; the blow was refused (#517), and the dagger still went to the ground. #562 now plays the blow, so the mend was taken out again when v2 was merged. Never seen in 24,194 saved pages.
 
 ## Filed
 
-- **#564: one death can take every event of an act, and then the act never ends.** #486 needs a smaller event that still waits. In `kaelen` all of act 1's events needed one man; the party killed him on page 15, and on page 22 there was still nothing to come. Of 14 saved stories since 20 December that lost the turning point of the act in play, 3 are like this (this one included). In 28 of 2,660, all the waiting events need one person; some of these stories are copies of each other. What should happen then is a decision, so nothing is built.
+- **#564: one death can take every event of an act, and then the act never ends.** #486 needs a smaller event that still waits. In `kaelen` all of act 1's events needed one man; the party killed him on page 15, and on page 22 there was still nothing to come. Of 14 saved stories since 20 December that lost the turning point of the act in play, 3 are like this (this one included). In 28 of 2,660, all the waiting events need one person; some of these stories are copies of each other. The 21 long stories of `act-unended.md` had no such act. What should happen then is a decision, so nothing is built.
 - **#565: what a person takes up as a fight begins is made twice.** Three pages, all with a belaying pin; two of them are the same start played twice.
 - **#563: somebody dies on the page and lives on in the log.** From the count for #495. #296 is the other way round, and the who-moved family is about where people are, so neither held it.
 

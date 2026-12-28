@@ -603,25 +603,3 @@ let calm =
               let after = page world throws []
               Expect.equal after world "nothing changed"
           } ]
-
-[<Tests>]
-let refusedThrow =
-    testList
-        "a throw refused beside another act (#535, #517)"
-        [ test "the weapon stays in hand when its throw was refused" {
-              let down = Evolve.fold fight [ ConditionAdded(miraId, Prone, None) ]
-              let intent = "Mira stands up and hurls her dagger at the bandit."
-
-              let outcome =
-                  play
-                      [ 15; 15 ]
-                      down
-                      [ order
-                            miraId
-                            intent
-                            (Check("slick stones", SkillCheck Acrobatics, Difficulty.Easy, Normal, None))
-                        blow (Some daggerId) intent ]
-
-              Expect.contains outcome.Rolls (Refused(miraId, "one action per round")) "the throw is refused"
-              Expect.equal (holder outcome.World) (HeldBy miraId) "so nothing left her hand"
-          } ]

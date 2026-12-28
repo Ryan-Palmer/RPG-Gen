@@ -1,0 +1,33 @@
+card	kind	reader A	reader B	place	event
+1	turn	OPEN	OPEN		Captain Vane's men are caught attempting to seize Fenn's satchel during a sudden, aggressive Academy raid.
+2	turn	NOT	NOT		Silas Vane is found in a back-alley tavern, attempting to bribe a Customs Watchman.
+3	turn	OPEN	HERE		The Gilded Crate is lowered into the Deep Sluice via a massive, rusted iron arm.
+4	turn	OPEN	NOT		The Silt-Reckoning erupts in a burst of holy light within the hold of a docked vessel, revealing the faces of all who conspired to steal it.
+5	turn	OPEN	NOT		The Bell of Saint Orla begins to glow with an ethereal light, attracting every smuggler and guard to the wharf.
+6	turn	OPEN	OPEN		The Bell of Orla is seen being hoisted onto a barge under the cover of thick fog.
+7	turn	HERE	HERE		The Tide-Witch erupts from the water as the bell rings, turning the canal into a swirling vortex of salt and spirit.
+8	turn	HERE	HERE		The Iron Gear jams as a heavy crate falls into its teeth, causing a massive, violent shudder through the entire cliff.
+9	turn	NOT	NOT		A frantic messenger is found dead near the fish market, clutching a piece of the chapel's broken window.
+10	turn	HERE	HERE		A massive, rhythmic thud shakes the cave as the Tide-Clock shifts its primary gear.
+11	turn	THERE	THERE	Cliff Ledge	A massive tentacle rises from the surf and drags a piece of the Cliff Ledge into the sea.
+12	turn	OPEN	OPEN		The Runes of Binding shatter entirely, releasing a wave of necrotic energy that transforms the shadows into solid forms.
+13	turn	HERE	HERE		The Bell of Saint Orla is struck by a stray bolt, ringing a deep, magical note that clears the fog.
+14	turn	OPEN	OPEN		The Bell of Orla begins to ring on its own, even though no one is pulling the rope.
+15	turn	OPEN	NOT		The Hearth-Stone shatters, releasing a wave of pure, ancient magic that either purges the darkness or shatters the hold forever.
+16	turn	NOT	NOT		The rhythmic thudding of the canal hum syncs with a massive, pulsing glow from the Black Market.
+17	turn	OPEN	OPEN		The Bell of Orla rings out a single, deafening note that shatters every window in the district.
+18	turn	HERE	HERE		The Drowned Saint's Bell emits a blinding, deafening light that freezes the canal water in place.
+19	turn	OPEN	OPEN		The Silver Compass vibrates violently, causing the Tide-Wretch to recoil in agony.
+20	turn	HERE	HERE		A massive sonic pulse from the canal causes a nearby warehouse to partially collapse.
+21	turn	NOT	NOT		Kaelen appears in the village, desperate for help and carrying news of a shipment intended for the Saltmarsh Guild.
+22	turn	NOT	NOT		Kragna the Unbroken manifests in a hallway, blocking the path to the deep halls.
+23	turn	OPEN	OPEN		The heavy iron gates of a hidden sea-cavern groan open.
+24	turn	OPEN	OPEN		The Silver Compass shatters, releasing a wave of ancient magic that summons the Deep Hunger into the bay.
+25	turn	HERE	HERE		The Bell of Orla rings out from the depths of the canal, summoning The Drowned Rat to the surface.
+26	turn	HERE	HERE		The Drowned Bell begins to ring on its own, causing the canal water to rise in a massive, unnatural wave.
+27	turn	OPEN	HERE		The Hum strikes a note so pure that the entire quarry begins to glow with a soft, grey light as the tension releases.
+28	turn	HERE	HERE		Kaelen's brother's personal ring is found washed up on the shore, lodged in the silt near the relic.
+29	turn	HERE	HERE		The ancient mechanism jams, causing a massive tremor in the cliff.
+30	turn	HERE	HERE		The Silent Bell rings with a deafening, holy resonance, exposing the smugglers in the middle of the canal.
+31	turn	OPEN	OPEN		The Silenced Bell is rung by a sudden, supernatural surge of power, its tolling disrupting the Syndicate's timing.
+32	turn	OPEN	OPEN		The Whispering Relic begins to emit a low, bone-deep hum that causes the sea to go unnaturally still.
