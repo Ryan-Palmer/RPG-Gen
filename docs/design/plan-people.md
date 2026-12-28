@@ -97,7 +97,8 @@ whether two more arms of today's plan are made on the same worlds (58 plans, abo
 ## 7. The test: marks 4 and 7 fail, so B stops (28 December)
 
 87 plans on 29 worlds: #561's T2 and two more arms of the same prompt (`run/`), with 171 single people. The code was frozen before any was opened (`Recast.fs` 3212a4f37). 62 people changed, in 43 plans.
-Before anyone read them, the readers' sheets got the cast's wants, the leads and the heroes' names, which held most of the changed words. Verdicts: `verdicts.tsv`.
+The code's marks had run, and the top of one sheet had been looked at, when the sheets got the cast's wants, the leads and the heroes' names (they held most of the changed words); no reader had begun.
+Mark 4 fails on names, which were on the sheets from the start. Both finds of mark 7 are in the added leads. Verdicts: `verdicts.tsv`.
 
 | # | Mark | Result | |
 |---|---|---|---|
@@ -109,7 +110,7 @@ Before anyone read them, the readers' sheets got the cast's wants, the leads and
 | 5 | A shared name word, at most 5% of pairs | 12.9% to 3.0% | passes |
 | 6 | In play | not run, as the rule says | - |
 
-**Why the names fail.** The table's sounds are those of fantasy. In 12 kinds of world none of 29 new names was wrong. In the other nine (Victorian, Gothic, jungle adventure, western, space, deep sea, after the fall, fairytale) 18 of 23 were:
+**Why the names fail.** The table's sounds are those of fantasy. In 12 kinds of world none of 28 new names was wrong. In the other nine (Victorian, Gothic, jungle adventure, western, space, deep sea, after the fall, fairytale) 18 of 24 were:
 "Jintix" for a Victorian, "Krondrel" for an aunt in the jungle. The 19th "no" is an old name of the writer's. The tuning plans were nearly all fantasy, so they could not show this; a tuning set must hold the worlds of the test.
 
 **Why pronouns mix.** A lead with no name and no "he": "The sound of a man's voice carries through the fog", and the shouting man is now a woman. The rules saw doubt in such a line only when it had a he, him or his.
