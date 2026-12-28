@@ -901,3 +901,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - #571 a truth that no page has told in the party's record (28 Dec; `last-page.md` section 6): counted, mended by #507 already: 0 on 4,974 pages since, 1,446 on 45,173 before. No code.
 - #569 the last page ends the book (28 Dec; `last-page.md`): live; 11 of 14 unseen last pages end the story (before: 0). Missed: something new begins on 4 or 5 of 14 (at most 2), one hidden thing told (Ryan: yes).
 - #515 a story from a campaign file (28 Dec; `campaign-file.md`): live, with one campaign of our own. Missed: 2 of 3 stories have a few pages against the file (Ryan: yes). Ordinary stories are the same.
+- #362 one step in `Resolve.fs` (28 Dec): 13 fewer lines, no change in behaviour.
