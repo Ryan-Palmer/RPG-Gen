@@ -92,3 +92,27 @@ first failure:
    d. at most 2 pages where a reader finds that the page says two different things of where they are.
 
 If any mark fails, the rule code does not land.
+
+## 5. The first gate: failed on harm (28 December)
+
+The rehearsals' own lines needed no change: YES on 21 of 22 that go, 0 of 21 that do not. The frozen lines, asked once (0.7 minutes):
+
+| mark | needed | got |
+|---|---|---|
+| 1 harm: YES on lines that do not go | at most 3 of 127 | **9: failed** |
+| 2 use: YES on lines that go | 55 of 78 | 75 |
+
+No page was played. Of the nine, 4 have one hero go while the other stays or acts elsewhere, 3 only look at a thing that the map has as a place (a crate, a fissure), 1
+goes a few steps nearer, 1 watches others arrive there. No limit mends it: at 0.95 six are left.
+
+## 6. A second question, and the last
+
+The two answers hide the two things that go wrong, so the answers now name them: ALL go, SOME go, NONE goes. The words may be tuned on
+the 255 lines above, which are spent. The gate is new: the rule's own lines in stories before 22 December, each once, unseen by anybody
+on this ticket (`gate-2.tsv`), at most 220 drawn by chance, labelled by two blind readers before the run. The marks are those of section 4, as shares:
+
+1. **Harm.** ALL on at most 2.4% of the lines that do not go (3 of 127), rounded down.
+2. **Use.** ALL on at least 70% of the lines that go.
+3. **Pages.** As in section 4, on 20 lines of `gate-2.tsv`.
+
+If one fails there is no third question on this ticket.
