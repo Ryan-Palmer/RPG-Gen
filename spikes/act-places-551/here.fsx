@@ -27,7 +27,10 @@ let forQuestion (world: World) (arc: Arc) (beat: Beat) =
           yield! world.Locations.Values |> Seq.map _.Name ]
         |> List.distinctBy (Words.bare >> _.ToLowerInvariant())
        What = beat.What |}
-    |> Text.Json.JsonSerializer.Serialize
+    |> fun row ->
+        // The app's own list must be the one that was asked over.
+        if StoryArc.placesFromHere world arc.Cast <> row.Places then printfn "OTHER LIST: %s" beat.What
+        Text.Json.JsonSerializer.Serialize row
 let left (world: World) (arc: Arc) (beat: Beat) = (StoryArc.placeNeed arc.Cast beat).IsNone && (Words.byWords (placesOf world arc) beat.What).IsNone
 let stories =
     [ for run in Directory.GetDirectories "I:/Repos/RPGGen/evals/runs" |> Array.sort do

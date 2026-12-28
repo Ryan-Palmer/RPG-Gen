@@ -1,20 +1,18 @@
 # Every event of an act gets a place (#551, 27 December)
 
-Scripts, labels and runs: `spikes/act-places-551/`. **Built 28 December:** an event without a place in the plan gets one by its own
-words, in every act; if they name none, act 1 asks its question as before, and acts 2 and 3 ask a new one, where NONE is taken.
-The gate passed with nothing to spare. The rest of this page is in the order it was written; "In short" is from before the question was run.
+Scripts, labels and runs: `spikes/act-places-551/`. The page is in the order it was written; this part is the end state.
 
 ## In short
 
-- **It is not shown that the push can go.** For 10 of 72 events that the rule in code leaves, two blind readers say that no
-  place we have fits. Those 72 are mostly turning points; of the 6 that play wrote, 1 is so. Side jobs' events can be pushed too.
-  The push is rare: 1 in 48 stories, for one of these events.
-- **A rule in code is right when it speaks (30 of 30), and it helps act 1 most.** Act 1's question lists only the start and the
-  plan's places. 5 of its 25 different events on 27 December are told at a place of the world that was not on the list
-  (the Fish Market, three times), and code put all 5 elsewhere, at the start.
-- **On acts 2 and 3 the rule says little:** 2 of the 8 placeless events, 37 of 565 placeless turning points. One of the 2 is the ticket's own
-  case: the Tide-Caller now waits on the Cliff Ledge.
-- **For the rest, "where the party stands" is not good enough:** 25 of 40, bar 36. A closed question is next, with marks set.
+- **Built, in every act:** an event with no place in the plan waits where its own words put it. Two readers agree on 30 of 30.
+- **It helps act 1 too.** Act 1's question lists only the start and the plan's places. 5 of its 25 different events on 27 December
+  name a place of the world that was not on the list (the Fish Market, three times), and all 5 were put at the start.
+- **Built, for acts 2 and 3:** if the words name no place, a closed question from where the party stands. It passed its gate exactly at
+  the bar: 14 of 17 (bar 14) and 8 of 10 (bar 8). "Always where the party stands" failed: 25 of 40, bar 36.
+- **The push stays.** Some events keep no place, side jobs use it, and an event that the plan's reviser adds later (`AddBeat`) gets
+  neither the rule nor the question. It is rare: 1 push in 48 stories.
+- **What changes in play:** a newly placed event is not pushed any more; it happens only where it waits. A wrong place, or a
+  "here" that the party has left, can hold an act up. Not seen in play yet: no story was run on this build.
 
 ## The count (stories since #469 landed, `count.fsx`)
 
@@ -32,7 +30,7 @@ The gate passed with nothing to spare. The rest of this page is in the order it 
 - **Two other rules are dropped.** Where a needed person or thing stands agrees with the plan in 191 of 342; the place of
   another event with the same need in 71 of 125.
 
-## What to build, and what to run
+## What to build, and what to run (as proposed on 27 December)
 
 1. **Code, no GPU:** the rule by words in every act, before the question, over the plan's and the world's places; a place of the
    world gets an entry in the cast. `unmadePlaces` for the act that is on. The two cassettes hold one asked event each, and
@@ -126,7 +124,10 @@ odds are lost (not looked at). On this set neither reaches 4 of 5 (14 of 17).
 
 - **Weak side:** an event whose place we do not have (a tavern, a hallway) is often put at a listed place: 3 of 5 here, 1 of 5 in
   the wording set. Both sets together: 27 of 34, just under 4 of 5.
-- **Built:** `ArcStep.placedNow` for acts 2 and 3. The app's question is the one that was run, on all 72 cards (`words-same.fsx`).
+- **How thin:** of the 6 cards where "always here" is wrong, the question gets 3. Wording 2 leans to "here", and it was written when
+  the counts of the blind labels were known (11 `HERE` of 17), though not the texts of the cards.
+- **Built:** `ArcStep.placedNow` for acts 2 and 3. The app's words and its list of places are those that were run, on all 72 cards
+  (`words-same.fsx`, `here.fsx`).
   An act has 4 events and few need it: about 0.4 s for each.
 - **The push stays** for the events that keep no place (NONE), and for side jobs.
 - **Not seen in play:** no story was run on this build. `count.fsx` on the next long runs shows how many events keep no place.
