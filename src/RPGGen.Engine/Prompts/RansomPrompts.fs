@@ -28,21 +28,46 @@ let question (world: World) (ransom: RansomDemand) (input: string) (order: strin
 
     $"{who} asks the heroes for {sum}, and will leave with it.\nThe player writes: {input}\nDo the heroes give the robbers the {sum} now?\n{lines}\nAnswer with one word: {words}."
 
+/// How it was paid. `Short`: the hero whom the player had pay, who has too little for it alone.
+type Payment =
+    { Robber: CharacterId
+      Gold: int
+      Gang: int
+      PartyLeft: bool
+      Payers: CharacterId list
+      Short: CharacterId option }
+
 /// What became of the demand on a page.
 type Course =
     /// Asked for on this page.
     | Asked of RansomDemand
     /// Nothing was paid. `struck`: the words pay, but a hero strikes as well.
     | Open of RansomDemand * struck: bool
-    | Paid of robber: CharacterId * gold: int * gang: int * partyLeft: bool
+    | Paid of Payment
 
 /// `struck`: as in `Open`. `after`: the world as the page ends.
 let course (before: World) (after: World) (struck: bool) (events: Event list) =
+    let named =
+        events
+        |> List.tryPick (function
+            | RansomMet named -> named
+            | _ -> None)
+
     let paid =
         events
         |> List.tryPick (function
             | RansomPaid(robber, gang, shares) ->
-                Some(Paid(robber, shares |> List.sumBy snd, gang.Length, before.PartyLocation <> after.PartyLocation))
+                let payers = shares |> List.map fst
+
+                Some(
+                    Paid
+                        { Robber = robber
+                          Gold = shares |> List.sumBy snd
+                          Gang = gang.Length
+                          PartyLeft = before.PartyLocation <> after.PartyLocation
+                          Payers = payers
+                          Short = named |> Option.filter (fun hero -> payers <> [ hero ]) }
+                )
             | _ -> None)
 
     match paid, Ransom.stands after with
@@ -62,24 +87,34 @@ let told (world: World) (course: Course) =
 
         (if struck then "No gold changes hands while a hero strikes. " else "")
         + $"Nothing has been paid: {who} still asks for {sum}, and will leave once it is paid."
-    | Paid(robber, gold, gang, partyLeft) ->
-        let who = Slice.name world robber
+    | Paid paid ->
+        let who = Slice.name world paid.Robber
 
         let went =
-            match partyLeft, gang with
+            match paid.PartyLeft, paid.Gang with
             // The way out was shut meanwhile.
-            | false, _ when world.Characters[robber].Location = world.PartyLocation -> "there are no more blows for it"
+            | false, _ when world.Characters[paid.Robber].Location = world.PartyLocation ->
+                "there are no more blows for it"
             | true, _ -> "the party is let go"
             | false, 1 -> $"{who} leaves with it"
             | false, _ -> "the robbers leave with it"
 
-        $"The party has paid {who} {Gold.words gold}, and {went}."
+        let payers = paid.Payers |> List.map (Slice.name world) |> String.concat " and "
+        let have = if paid.Payers.Length = 1 then "has" else "have"
 
-/// What code writes under the page: its sentence, unless the page itself names the sum. An open demand is always said.
+        let short =
+            match paid.Short with
+            | Some hero -> $"{Slice.name world hero} alone has too little, so "
+            | None -> ""
+
+        $"{short}{payers} {have} paid {who} {Gold.words paid.Gold}, and {went}."
+
+/// What code writes under the page: its sentence, unless the page itself names the sum, and who paid it. An open demand is
+/// always said, and so is that another pays than the player named.
 let below (world: World) (course: Course) (narration: string) =
     match course with
-    | Asked { Sum = gold }
-    | Paid(_, gold, _, _) when Ransom.isTold gold narration -> None
+    | Asked { Sum = gold } when Ransom.isTold gold narration -> None
+    | Paid paid when paid.Short.IsNone && Ransom.tellsPayers world paid.Payers paid.Gold narration -> None
     | course -> Some(told world course)
 
 /// At the end of the Resolver's request while a demand stands.

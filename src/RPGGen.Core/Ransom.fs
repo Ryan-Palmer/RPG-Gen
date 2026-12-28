@@ -105,48 +105,101 @@ let private goesOn (order: PlannedAction) =
     | Check(_, SkillCheck Medicine, _, _, _) -> true
     | _ -> false
 
+/// Who pays: the hero whom the player's words name, if any.
+type Payer = { Named: CharacterId option }
+
+/// The words name nobody, or it was `/pay`.
+let anybody = { Named = None }
+
+let private ofGiving =
+    Regex(@"\b(?:pay|give|hand|count|offer|surrender)(?:s|ing)?\b", RegexOptions.IgnoreCase)
+
+/// The hero who pays by the player's words: the one whom they name, and whose order gives the gold. Nobody when there are
+/// two, or when the words name nobody ("we pay them"): the order reader picks a hero then.
+let payer (world: World) (input: string) (orders: PlannedAction list) =
+    let gives (hero: Character) =
+        orders
+        |> List.exists (fun order ->
+            order.Actor = hero.Id
+            && (ofGold.IsMatch order.Intent || ofGiving.IsMatch order.Intent || ofThrowing.IsMatch order.Intent))
+
+    match
+        World.heroes world
+        |> List.filter (fun hero ->
+            standsHere world hero
+            && Sheet.canAct hero
+            && Cues.namesSomeone hero.Name (Id.character hero.Id) input
+            && gives hero)
+    with
+    | [ hero ] -> { Named = Some hero.Id }
+    | _ -> anybody
+
+/// Who gives how much: the named hero who has the sum, else the richest first.
+let private shares (named: CharacterId option) (gold: int) (world: World) =
+    let heroes = purses world
+
+    match heroes |> List.tryFind (fun hero -> Some hero.Id = named && hero.Purse >= gold) with
+    | Some hero -> [ hero.Id, gold ]
+    | None ->
+        heroes
+        |> List.mapFold
+            (fun left hero ->
+                let share = min left hero.Purse
+                (hero.Id, share), left - share)
+            gold
+        |> fst
+        |> List.filter (fun (_, share) -> share > 0)
+
 /// The heroes' orders in a round in which the words pay: one hands over the gold, and the others keep their peace or go on
 /// with an act that harms nobody. None when somebody strikes: then nothing is paid, and the orders are the player's own.
-let paying (world: World) (orders: PlannedAction list) : PlannedAction list option =
+let paying (world: World) ({ Named = named }: Payer) (orders: PlannedAction list) : PlannedAction list option =
     match stands world with
     | Some ransom when not (orders |> List.exists (isBlow world)) ->
         let able = World.heroes world |> List.filter (fun hero -> standsHere world hero && Sheet.canAct hero)
 
         let kept = orders |> List.filter goesOn
-
-        let busy id = kept |> List.exists (fun order -> order.Actor = id && not (isBonusFeature order.Kind))
-
-        let payer = able |> List.sortByDescending (fun hero -> not (busy hero.Id), hero.Purse) |> List.tryHead
+        let isBusy id = kept |> List.exists (fun order -> order.Actor = id && not (isBonusFeature order.Kind))
 
         let taker = speaker world ransom |> Option.map _.Name |> Option.defaultValue "the robbers"
+        let owner = shares named ransom.Sum world |> List.head |> fst
+
+        // The owner's own hand, or that of another for one who is down.
+        let hand =
+            able
+            |> List.sortByDescending (fun hero -> hero.Id = owner, not (isBusy hero.Id))
+            |> List.tryHead
+            |> Option.map _.Id
+
+        let handing = if hand = Some owner then "the gold" else $"{world.Characters[owner].Name}'s gold"
 
         let quiet: PlannedAction list =
             [ for hero in able do
-                  if not (busy hero.Id) then
+                  if not (isBusy hero.Id) then
                       { Actor = hero.Id
                         Intent =
-                          (if Some hero.Id = (payer |> Option.map _.Id) then
-                               $"{hero.Name} hands over the gold that {taker} asks for"
+                          (if Some hero.Id = hand then
+                               $"{hero.Name} hands over {handing} that {taker} asks for"
+                           elif Some hero.Id = named then
+                               $"{hero.Name} has too little gold for it, keeps still and strikes nobody"
                            else
                                $"{hero.Name} keeps still and strikes nobody")
                         Kind = NoRoll "no blow is struck" } ]
+
+        // A payer who does another thing too does both.
+        let kept =
+            kept
+            |> List.map (fun order ->
+                if Some order.Actor = hand && isBusy order.Actor then
+                    { order with
+                        Intent = $"{order.Intent}, and hands over {handing} that {taker} asks for" }
+                else
+                    order)
 
         Some(quiet @ kept)
     | _ -> None
 
 /// Whether the party pays in the round that runs.
 let isMet (world: World) = world.Ransom |> Option.exists _.IsMet
-
-/// Who gives how much: the richest first.
-let private shares (gold: int) (heroes: Character list) =
-    heroes
-    |> List.mapFold
-        (fun left hero ->
-            let share = min left hero.Purse
-            (hero.Id, share), left - share)
-        gold
-    |> fst
-    |> List.filter (fun (_, share) -> share > 0)
 
 /// The end of a round in which the party pays: the gold goes, once, and the robbers with it. `leaves`: the party goes
 /// itself, and the robbers stay behind. Nothing when no hero still stands, or no robber.
@@ -158,7 +211,7 @@ let paid (leaves: bool) (world: World) =
         ->
         let taker = speaker world ransom |> Option.map _.Id |> Option.defaultValue gang.Head.Id
 
-        [ RansomPaid(taker, gang |> List.map _.Id, shares ransom.Sum (purses world))
+        [ RansomPaid(taker, gang |> List.map _.Id, shares ransom.Named ransom.Sum world)
           for foe in gang do
               // Nobody holds on to somebody they have paid.
               for condition in [ Grappled; Restrained ] do
@@ -266,6 +319,26 @@ let asksOther (gold: int) (says: string) =
 
     let sums = if gold <= 100 then Text.sums says else Set.empty
     Set.union named sums |> Set.exists ((<>) gold)
+
+let private ofSentences = Regex(@"(?<=[.!?…][""”’]?)\s+")
+
+/// Whether a page tells that these heroes and no others gave the sum: they are the ones it names where it tells the sum,
+/// or in the nearest sentence before that names a hero.
+let tellsPayers (world: World) (payers: CharacterId list) (gold: int) (narration: string) =
+    let named (sentence: string) =
+        World.heroes world
+        |> List.filter (fun hero -> Cues.namesSomeone hero.Name (Id.character hero.Id) sentence)
+        |> List.map _.Id
+        |> Set.ofList
+
+    let sentences = ofSentences.Split narration |> List.ofArray
+
+    sentences
+    |> List.indexed
+    |> List.exists (fun (at, sentence) ->
+        (Text.sums sentence).Contains gold
+        && (sentences |> List.take (at + 1) |> List.map named |> List.tryFindBack (Set.isEmpty >> not)) =
+            Some(Set.ofList payers))
 
 /// Whether a page names the sum.
 let isTold (gold: int) (narration: string) = (Text.sums narration).Contains gold

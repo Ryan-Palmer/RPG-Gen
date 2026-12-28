@@ -578,7 +578,12 @@ let evolve (world: World) (event: Event) : World =
     | RoundBegan round ->
         // A payment that did not come about in its round is off (#531); the demand is not.
         { world with
-            Ransom = world.Ransom |> Option.map (fun ransom -> { ransom with IsMet = false }) }
+            Ransom =
+                world.Ransom
+                |> Option.map (fun ransom ->
+                    { ransom with
+                        IsMet = false
+                        Named = None }) }
         |> updateCombat (fun combat -> { combat with Round = round })
     | CombatantJoined joiner ->
         world
@@ -676,10 +681,20 @@ let evolve (world: World) (event: Event) : World =
             FoeAims = world.FoeAims.Add(who, aim) }
     | RansomAsked(by, gold) ->
         { world with
-            Ransom = Some { By = by; Sum = gold; IsMet = false } }
-    | RansomMet ->
+            Ransom =
+                Some
+                    { By = by
+                      Sum = gold
+                      IsMet = false
+                      Named = None } }
+    | RansomMet named ->
         { world with
-            Ransom = world.Ransom |> Option.map (fun ransom -> { ransom with IsMet = true }) }
+            Ransom =
+                world.Ransom
+                |> Option.map (fun ransom ->
+                    { ransom with
+                        IsMet = true
+                        Named = named }) }
     | RansomPaid(robber, gang, shares) ->
         { moveShares -1 robber shares world with
             Ransom = None

@@ -322,7 +322,7 @@ let words (world: World) (event: Event) : string =
 
         $"{character who} wants {wants}"
     | RansomAsked(by, gold) -> $"{character by} asks the party for {gold} gold, and will leave once it is paid"
-    | RansomMet -> "the party pays the robbers: neither side strikes at the other in this round"
+    | RansomMet _ -> "the party pays the robbers: neither side strikes at the other in this round"
     | RansomPaid(robber, gang, shares) ->
         let paid = shares |> List.map (fun (who, gold) -> $"{character who} {gold}")
         $"""{character robber} is paid: {String.Join(", ", paid)} gold; {gang.Length} of them leave, without XP"""

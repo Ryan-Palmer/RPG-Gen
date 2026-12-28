@@ -128,7 +128,7 @@ let substantive (event: Event) =
     | HeroSpared _
     | FoeAimed _
     | RansomAsked _
-    | RansomMet
+    | RansomMet _
     | RansomPaid _
     | RansomReturned _
     | ResourceGranted _

@@ -525,7 +525,7 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
         | "" -> Error $"type a command after the slash: {known}"
         | "pay" when (Ransom.stands world).IsNone -> Error "nobody asks the party for gold now, so /pay has no use"
         | "pay" when argument <> "" -> Error "/pay gives the robbers the whole sum they ask for; type it alone"
-        | "pay" -> Ransom.paying world [] |> Result.requireSome "nobody can pay now"
+        | "pay" -> Ransom.paying world Ransom.anybody [] |> Result.requireSome "nobody can pay now"
         | _ when fightVerbs |> List.exists (fun candidate -> candidate.Verb = verb) && world.Combat.IsNone ->
             Error $"there is no fight, so /{verb} has no use now"
         | _ when world.Combat.IsSome && List.contains verb notInFight ->

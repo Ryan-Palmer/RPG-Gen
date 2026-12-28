@@ -339,7 +339,7 @@ type private Unwritten =
 /// What the player's words come to about the gold that robbers ask for (#531).
 type private Payment =
     | NotPaid
-    | Pays
+    | Pays of Ransom.Payer
     /// The words pay, and a hero strikes in them too: nothing is paid.
     | Struck
 
@@ -404,8 +404,10 @@ let private interpretStage
                 |> Result.mapError Broke
                 |> Result.map (fun (orders, trace) ->
                     let actions, payment =
-                        match Ransom.paying before orders with
-                        | Some paying -> paying, Pays
+                        let payer = Ransom.payer before input orders
+
+                        match Ransom.paying before payer orders with
+                        | Some paying -> paying, Pays payer
                         | None -> orders, Struck
 
                     { Actions = biased actions
@@ -485,7 +487,7 @@ let private interpretStage
                       Extra = []
                       Said = Commands.said actions
                       Trace = None
-                      Payment = if Commands.pays input then Pays else NotPaid }
+                      Payment = if Commands.pays input then Pays Ransom.anybody else NotPaid }
             else
                 Error(Asks(CombatOrders.question before leftOut, None)))
         |> Threading.Tasks.Task.FromResult
@@ -575,7 +577,7 @@ let private withSpeaker (before: World) (pages: Page list) (mechanics: Mechanics
 
 /// A round page (#99): the fight runs, or a party attack that passes every guard starts one (round 1).
 let private playStage
-    (pays: bool)
+    (pays: Ransom.Payer option)
     (header: StoryHeader)
     (number: int)
     (before: World)
@@ -873,7 +875,14 @@ let private writeTurn
                 aimsStage engine arriving before pages ct
 
         let extraCalls = extraCalls @ aimCalls
-        let play = playStage heard.Payment.IsPays header number before pages answers wants arriving actions
+
+        let pays =
+            match heard.Payment with
+            | Pays payer -> Some payer
+            | NotPaid
+            | Struck -> None
+
+        let play = playStage pays header number before pages answers wants arriving actions
 
         // The person asked answers (#263), before the dice: on the model's reading of the player's words, never a
         // command's or a round's. Someone asked to join the party (#224) is asked by the words or by the command.
@@ -1161,7 +1170,7 @@ let private writeTurn
                     | _ when resolverStep.SumChanged || isTakenBack -> Error Replies.SumChanged
                     | Some(RansomPrompts.Asked { Sum = gold })
                     | Some(RansomPrompts.Open({ Sum = gold }, _))
-                    | Some(RansomPrompts.Paid(_, gold, _, _)) when Ransom.asksOther gold line.Says ->
+                    | Some(RansomPrompts.Paid { Gold = gold }) when Ransom.asksOther gold line.Says ->
                         Error Replies.SumChanged
                     | _ -> Ok line)
             )

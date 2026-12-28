@@ -64,10 +64,10 @@ let private round pays seed current orders =
     |> Option.defaultWith (fun () -> failtest "a round is played")
 
 let private payOrders current orders =
-    Ransom.paying current orders |> Option.defaultWith (fun () -> failtest "it is paid")
+    Ransom.paying current Ransom.anybody orders |> Option.defaultWith (fun () -> failtest "it is paid")
 
 /// The page in which the party pays, with these orders beside it.
-let private pay seed current orders = round true seed current (payOrders current orders)
+let private pay seed current orders = round (Some Ransom.anybody) seed current (payOrders current orders)
 
 let private purse (current: World) id = current.Characters[id].Purse
 let private events (play: RoundPlay) = play.Outcome.Events
@@ -97,14 +97,14 @@ let private demandTests =
               let still = [ order miraId "waits" (Dodge "waits"); order bramId "waits" (Dodge "waits") ]
 
               let first wants =
-                  Combat.playRoundAnswered false wants RulingAnswers.none None 5UL 4 current [] [] still |> Option.get
+                  Combat.playRoundAnswered None wants RulingAnswers.none None 5UL 4 current [] [] still |> Option.get
 
               let asked play = events play |> List.filter _.IsRansomAsked
               let played = first [ banditId, FoeAim.Rob; captainId, FoeAim.Rob ]
               Expect.equal (asked played) [ RansomAsked(captainId, 13) ] "asked"
               Expect.equal (List.last (events played)) (RansomAsked(captainId, 13)) "as the round ends"
               Expect.isEmpty (asked (first [ banditId, FoeAim.DriveOff; captainId, FoeAim.DriveOff ])) "no robbers"
-              Expect.isEmpty (asked (round false 6UL (after played) still)) "not again"
+              Expect.isEmpty (asked (round None 6UL (after played) still)) "not again"
           }
 
           test "nobody asks who cannot talk, with no way out in sight, or with nobody who could pay" {
@@ -140,7 +140,7 @@ let private demandTests =
 
               for round' in 1..10 do
                   let current = Evolve.fold demanded [ RoundBegan round' ]
-                  let played = after (round false (uint64 round') current still)
+                  let played = after (round None (uint64 round') current still)
                   Expect.equal played.Ransom demanded.Ransom "the same demand"
 
               Expect.equal (Ransom.stands (withGold 5 3 demanded)) None "it lapses with the gold"
@@ -168,7 +168,64 @@ let private paidTests =
                   Expect.isFalse (events played |> List.exists _.IsXpGained) "no XP"
                   Expect.isEmpty (Combat.close world') "nothing more to close"
                   Expect.isNone (Ransom.stands world') "a second payment has nothing to pay"
-                  Expect.isNone (Ransom.paying world' []) "nor orders"
+                  Expect.isNone (Ransom.paying world' Ransom.anybody []) "nor orders"
+          }
+
+          test "the hero whom the words name pays, if they have the sum; else the richest" {
+              let hands who words = order who words (NoRoll "a gift")
+
+              let named input orders = (Ransom.payer (withGold 13 14 demanded) input orders).Named
+
+              Expect.equal
+                  (named
+                      "Mira hands over the gold while Bram keeps his shield up."
+                      [ hands miraId "Mira hands over her gold"; order bramId "Bram raises his shield" (Dodge "wary") ])
+                  (Some miraId)
+                  "the one who gives"
+
+              Expect.equal (named "We pay them." [ hands miraId "Mira offers the gold" ]) None "nobody is named"
+
+              Expect.equal
+                  (named "Take it, says Mira." [ hands miraId "Mira gives it"; hands bramId "Bram hands over the gold" ])
+                  (Some miraId)
+                  "the reader's other hero is not in the words"
+
+              Expect.equal
+                  (named "Mira and Bram pay." [ hands miraId "Mira pays"; hands bramId "Bram pays" ])
+                  None
+                  "two"
+
+              let paidBy mira bram =
+                  let current = withGold mira bram demanded
+                  let payer: Ransom.Payer = { Named = Some miraId }
+                  let orders = Ransom.paying current payer [] |> Option.get
+                  let played = round (Some payer) 3UL current orders
+
+                  let intent = orders |> List.find (fun one -> one.Actor = miraId) |> _.Intent
+                  purse (after played) miraId, purse (after played) bramId, intent
+
+              Expect.equal (paidBy 13 14) (0, 14, "Mira hands over the gold that Captain asks for") "she has it"
+
+              Expect.equal
+                  (paidBy 12 14)
+                  (12, 1, "Mira has too little gold for it, keeps still and strikes nobody")
+                  "she has not"
+          }
+
+          test "where a page tells the sum, it must tell who gave it" {
+              let tells = Ransom.tellsPayers demanded [ bramId ] 13
+
+              for page in
+                  [ "Bram hands over 13 gold."
+                    "Mira waits. Bram steps forward. He counts out thirteen gold pieces. Mira sighs." ] do
+                  Expect.isTrue (tells page) page
+
+              for page in
+                  [ "Mira hands over 13 gold."
+                    "Bram waits. Mira counts out thirteen gold pieces."
+                    "The robber takes 13 gold."
+                    "Bram hands over the gold." ] do
+                  Expect.isFalse (tells page) page
           }
 
           test "C5: a foe beaten before is still paid for" {
@@ -235,7 +292,7 @@ let private paidTests =
           }
 
           test "a robber who could not act as the paid round began strikes nobody in it" {
-              let met = Evolve.fold demanded [ RansomMet ]
+              let met = Evolve.fold demanded [ RansomMet None ]
               let combat = met.Combat.Value
               let filled, _ = CombatOrders.withDefaults met combat [] []
 
@@ -262,7 +319,7 @@ let private paidTests =
           }
 
           test "a payment that did not come about is off in the next round" {
-              let met = Evolve.fold demanded [ RansomMet ]
+              let met = Evolve.fold demanded [ RansomMet None ]
               Expect.isTrue (Ransom.isMet met) "in this round"
               let next = Evolve.fold met [ RoundBegan 3 ]
               Expect.isFalse (Ransom.isMet next) "not in the next"
@@ -277,17 +334,19 @@ let private blowTests =
                   [ Attack(banditId, None)
                     Contest(SkillCheck Athletics, banditId, SkillCheck Athletics)
                     Cast(SpellId "sacred-flame", [ banditId ]) ] do
-                  Expect.isNone (Ransom.paying demanded [ order bramId "strikes the bandit" kind ]) $"{kind}"
+                  Expect.isNone
+                      (Ransom.paying demanded Ransom.anybody [ order bramId "strikes the bandit" kind ])
+                      $"{kind}"
           }
 
           test "throwing the purse is no blow; throwing it with a blow is" {
               let toss = order miraId "tosses her purse at the captain's feet" (Attack(captainId, None))
-              Expect.isSome (Ransom.paying demanded [ toss ]) "only the purse"
+              Expect.isSome (Ransom.paying demanded Ransom.anybody [ toss ]) "only the purse"
 
               let charge = order miraId "throws the purse to the cutthroat in charge" (Attack(captainId, None))
-              Expect.isSome (Ransom.paying demanded [ charge ]) "no blow in the words for him"
+              Expect.isSome (Ransom.paying demanded Ransom.anybody [ charge ]) "no blow in the words for him"
               let both = order miraId "tosses the purse and stabs the captain" (Attack(captainId, None))
-              Expect.isNone (Ransom.paying demanded [ both ]) "a trick"
+              Expect.isNone (Ransom.paying demanded Ransom.anybody [ both ]) "a trick"
           }
 
           test "without a payment no gold moves and the demand stands" {
@@ -295,7 +354,7 @@ let private blowTests =
                   let world' =
                       after (
                           round
-                              false
+                              None
                               seed
                               demanded
                               [ order miraId "waits" (Dodge "waits"); order bramId "waits" (Dodge "waits") ]
@@ -310,7 +369,7 @@ let private blowTests =
 
               let played =
                   Combat.playRoundAnswered
-                      true
+                      (Some Ransom.anybody)
                       []
                       RulingAnswers.none
                       None

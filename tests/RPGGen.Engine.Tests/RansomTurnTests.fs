@@ -181,7 +181,7 @@ let tests =
               Expect.equal (purses world) [ 2; 10; 15 ] "13 gold, once"
               Expect.isNone world.Combat "the fight is over"
               Expect.notEqual world.Characters[raskId].Location world.PartyLocation "Rask is gone"
-              Expect.stringEnds page.Narration "The party has paid Rask 13 gold, and Rask leaves with it." "said"
+              Expect.stringEnds page.Narration "Mira has paid Rask 13 gold, and Rask leaves with it." "said"
               Expect.stringContains page.Summary "has paid Rask 13 gold" "and kept for later pages"
               Expect.equal page.Timings["ransomdropped"] 2.0 "the Resolver's own orders are dropped"
               Expect.isFalse (page.Rolls |> List.exists _.IsAttacked) "no blow"
@@ -195,11 +195,42 @@ let tests =
                   Expect.equal (page.Narration.Contains says) isTold says
           }
 
+          testTask "the hero whom the player names pays; with too little, the page says who did" {
+              let rich =
+                  demanded
+                  |> List.map (fun page ->
+                      if page.Number = 1 then
+                          { page with
+                              Events = page.Events @ [ GoldChanged(bramId, 4) ] }
+                      else
+                          page)
+
+              let hands = act "bram" "Bram hands the gold to Rask" (Orders.OrderKind.Talk "he pays")
+
+              for pages, narration, purse, told in
+                  [ rich, "Bram hands over 13 gold.", 1, None
+                    rich, "The gold changes hands.", 1, Some "Bram has paid Rask 13 gold, and Rask leaves with it."
+                    demanded,
+                    "Mira hands over 13 gold.",
+                    10,
+                    Some "Bram alone has too little, so Mira has paid Rask 13 gold, and Rask leaves with it." ] do
+                  let! (page: Page), _ =
+                      turn pages "Bram hands the gold to Rask." [ "YES"; "YES" ] [ hands ] [] narration
+
+                  let world = Evolve.ofPages (pages @ [ page ])
+                  Expect.isTrue (isPaid page) "paid"
+                  Expect.equal world.Characters[bramId].Purse purse "Bram's purse"
+
+                  match told with
+                  | Some told -> Expect.stringEnds page.Narration told "said"
+                  | None -> Expect.stringEnds page.Narration narration "the page has it all"
+          }
+
           testTask "/pay does the same and asks nothing" {
-              let! (page: Page), (asked: int) = turn demanded "/pay" [] [] [] "The purse changes hands: 13 gold."
+              let! (page: Page), (asked: int) = turn demanded "/pay" [] [] [] "Mira hands over 13 gold."
               Expect.equal asked 0 "a command"
               Expect.equal (purses (after page)) [ 2; 10; 15 ] "13 gold"
-              Expect.isFalse (page.Narration.Contains "The party has paid") "the page has named the sum"
+              Expect.isFalse (page.Narration.Contains "has paid") "the page has the sum and who gave it"
               Expect.isTrue (List.forall Commands.pays [ "/pay"; "/PAY"; "/pay;"; " /pay ; " ]) "however it is typed"
           }
 

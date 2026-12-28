@@ -778,6 +778,8 @@ type RansomDemand =
         Sum: int
         /// The party pays it in the round that runs.
         IsMet: bool
+        /// The hero whom the player's words have pay it.
+        Named: CharacterId option
     }
 
 /// A hero's weapon that lies on the ground since they let go of it in this fight (#535).

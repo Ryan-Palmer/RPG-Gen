@@ -240,7 +240,7 @@ let choiceTests =
               let wants = [ banditId, FoeAim.Rob; thiefId, FoeAim.Rob ]
 
               let played =
-                  Combat.playRoundAnswered false wants RulingAnswers.none None 5UL 4 current [] [] [] |> Option.get
+                  Combat.playRoundAnswered None wants RulingAnswers.none None 5UL 4 current [] [] [] |> Option.get
 
               Expect.equal
                   (played.Outcome.Events |> List.truncate 2)

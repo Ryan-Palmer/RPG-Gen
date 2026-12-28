@@ -113,8 +113,9 @@ type Event =
     | FoeAimed of who: CharacterId * aim: FoeAim
     /// A robber asks for this sum, and the robbers go once it is paid (#531).
     | RansomAsked of by: CharacterId * gold: int
-    /// The party pays in the round that begins: nobody strikes at a robber, nor they at anybody.
-    | RansomMet
+    /// The party pays in the round that begins: nobody strikes at a robber, nor they at anybody. `named`: the hero whom
+    /// the player's words have pay.
+    | RansomMet of named: CharacterId option
     /// The gold went to the robber, from each who paid. `gang`: all who go for it.
     | RansomPaid of robber: CharacterId * gang: CharacterId list * shares: (CharacterId * int) list
     /// The robber was beaten later, and these heroes have the gold again.

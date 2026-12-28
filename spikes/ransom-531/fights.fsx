@@ -1,6 +1,6 @@
 /// #531: the robber fights of a run, page by page: the words, the page, and what the log has of the gold and the robbers.
 /// dotnet fsi spikes/ransom-531/fights.fsx <run folder>
-#I "../../.run/eval-531"
+#I "../../.run/eval-531b"
 #r "FSharp.SystemTextJson.dll"
 #r "FsToolkit.ErrorHandling.dll"
 #r "RPGGen.Core.dll"
@@ -35,7 +35,7 @@ match Jsonl.read<Scorecard.SavedPage>(Path.Combine(run, "pages.jsonl")) with
                         match event with
                         | GoldChanged(who, gold) -> printfn "  gold %s %+d" (name who) gold
                         | RansomAsked(who, gold) -> printfn "  asked by %s: %d" (name who) gold
-                        | RansomMet -> printfn "  met"
+                        | RansomMet _ -> printfn "  met"
                         | RansomPaid(robber, gang, shares) ->
                             printfn "  paid to %s, gang %A, %A" (name robber) (gang |> List.map name) (shares |> List.map (fun (who, gold) -> name who, gold))
                         | RansomReturned(robber, shares) -> printfn "  returned by %s %A" (name robber) (shares |> List.map snd)
