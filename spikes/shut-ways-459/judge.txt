@@ -1,0 +1,60 @@
+P01a | YES | Walks out along the thickest joist to reach the keys
+P01b | YES | Tests the joists with her staff in order to cross
+P02a | NO | General greeting and looking about; no stated purpose for the call
+P02b | NO | General greeting and looking about; no stated purpose for the call
+P03a | YES | Climbs over the heap in the tub into the stable
+P03b | YES | Checks the tub's hold and lifts stones to make a way
+P04a | YES | Sits in the stocks and opens the book
+P04b | YES | Opens the book and reads the marked page
+P05a | YES | Smokes the swarm on the gate to calm it
+P05b | YES | Close look at the swarm that bars the gate
+P06a | YES | Seeks a sluice gate upstream to stop the wheel
+P06b | YES | Seeks a sluice gate upstream to stop the wheel
+P07a | YES | Swims through on a rope to reach the hats
+P07b | YES | Wades in and tests the depth before going under
+P08a | NO | Walks on
+P08b | YES | Measures the gap between post holes and fence, writes it down
+P09a | YES | Searches the cliff for another way down to the cove
+P09b | YES | Searches the winch for its handle or something to turn it
+P10a | YES | Climbs over the wardrobe into the attic
+P10b | YES | Climbs over the wardrobe into the attic for the signs
+P11a | YES | Times the bursts and runs past the hole
+P11b | YES | Times the bursts in order to run past
+P12a | YES | Offers food to the heaviest seal to move it
+P12b | YES | Looks round the signal house for a way up past the seals
+P13a | YES | Climbs to the platform and looks through the spyglass
+P13b | YES | Climbs the beech to let down the ladder
+P14a | YES | Calls to the hut to ask whether anybody is home
+P14b | NO | Only a shouted hello; the line gives no purpose
+P15a | YES | Looks down through the gap in the nailed well
+P15b | YES | Looks into the nailed well and sniffs its water
+P16a | YES | Climbs to the boat and looks into the barrels
+P16b | YES | Climbs to the boat and checks barrels and crew
+P17a | YES | Asks a chair carrier what is coming from the sky
+P17b | YES | Asks the nearest carrier what is coming and offers help
+P18a | YES | Crosses alone, softly and quickly, under the slope
+P18b | YES | Plays a loud note to test the snow before crossing
+P01a | Sound | Sound
+P01b | Sound | Sound
+P03a | Climb | Climb
+P03b | Climb | Climb
+P05a | Light | Light
+P05b | Light | Light
+P06a | Block | Block
+P06b | Block | Block
+P07a | Swim | Swim
+P07b | Swim | Swim
+P09a | Block | Block
+P09b | Block | Block
+P10a | Climb | Climb
+P10b | Climb | Climb
+P11a | Wait | Wait
+P11b | Wait | Wait
+P12a | Lure | Lure
+P12b | Lure | Lure
+P13a | Move | Move
+P13b | Move | Move
+P14a | Wait | Wait
+P14b | Wait | Wait
+P18a | Move | Move
+P18b | Move | Move

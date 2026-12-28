@@ -1,5 +1,5 @@
-/// What a foe's aim changes in a fight (#399, docs/design/foe-aims.md section 3). A foe with no aim, or a robber,
-/// fights as `FoeAi` has it.
+/// What a foe's aim changes in a fight (#399, docs/design/foe-aims.md section 3). A foe with no aim, or a robber who is not
+/// paid (`Ransom`), fights as `FoeAi` has it.
 module RPGGen.Core.Aims
 
 open RPGGen.Core.CombatOrders
@@ -57,12 +57,14 @@ let private isAct (order: PlannedAction) =
     Leaving.takesAction order
     || usableOf order.Kind |> Option.exists (fun entry -> entry.Aim = Features.Foe)
 
-/// Whether this foe holds its blow this round: it wants the party gone, and the party goes and does nothing else.
+/// Whether this foe holds its blow this round: it wants the party gone, and the party goes and does nothing else; or it
+/// is a robber, and the party pays.
 let holdsBlow (world: World) (fight: Combat) (orders: PlannedAction list) (foe: CharacterId) =
     let own = orders |> List.filter (fun order -> List.contains order.Actor world.Party)
 
     match of' world foe with
     | Some FoeAim.DriveOff -> (fleeing world fight orders).IsOk && not (List.exists isAct own)
+    | Some FoeAim.Rob -> Ransom.isMet world
     | _ -> false
 
 // ---------- the one who speaks ----------
@@ -78,7 +80,7 @@ let quits (fight: Combat) (events: Event list) (foe: CharacterId) =
         events
         |> List.tryPick (function
             | AttitudeChanged(who, Indifferent) when who = foe -> Some LeftHow.Yielded
-            | CombatantLeft(who, LeftHow.Fled) when who = foe -> Some LeftHow.Fled
+            | CombatantLeft(who, (LeftHow.Fled | LeftHow.Paid as how)) when who = foe -> Some how
             | _ -> None)
 
 /// The foe who says a line on this page, if any: one who can talk, is still in the fight and has a hero to say it to, the
@@ -123,9 +125,18 @@ let speaker
 
     let lets = able |> List.filter (fun foe -> holdsBlow before fight orders foe.Id)
 
+    /// The robber who asks for gold on this page, or has it (#531).
+    let robber =
+        events
+        |> List.tryPick (function
+            | RansomAsked(by, _) -> able |> List.tryFind (fun foe -> foe.Id = by)
+            | RansomPaid(robber, _, _) -> quitting |> List.tryFind (fun foe -> foe.Id = robber)
+            | _ -> None)
+
     if not isHeard || lines >= mostLines then
         None
     else
-        match lets with
-        | foe :: _ -> Some foe
-        | [] -> if lines = 0 then List.tryHead (able @ quitting) else None
+        match robber, lets with
+        | Some foe, _
+        | None, foe :: _ -> Some foe
+        | None, [] -> if lines = 0 then List.tryHead (able @ quitting) else None

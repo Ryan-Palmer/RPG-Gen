@@ -248,6 +248,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             let label = text "--label" |> Option.defaultValue "sheets"
             Ok(fun () -> Context.wait (SheetsCommand.run set (has "--check") (count "--repeats" 3) label))
         | Some other -> Error $"unknown sheets set '{other}' (use blind, or no --set for the tuning set)"
+    | [ "ransom" ], [] ->
+        // Do the words pay the robbers (#531): `--check` the set and its counts (no model).
+        match text "--set" with
+        | None
+        | Some "blind" ->
+            let set = text "--set" |> Option.defaultValue "tune"
+            let label = text "--label" |> Option.defaultValue "ransom"
+            Ok(fun () -> Context.wait (RansomCommand.run set (has "--check") (count "--repeats" 3) label))
+        | Some other -> Error $"unknown ransom set '{other}' (use blind, or no --set for the tuning set)"
     | [ "won-tries" ], [] ->
         // What a hero has from a won act that did nothing to a foe (#400): `--check` the set's own checks (no model).
         match text "--set" with

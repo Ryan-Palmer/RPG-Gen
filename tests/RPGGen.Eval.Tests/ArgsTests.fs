@@ -133,6 +133,7 @@ let documented =
       "aims --set robbers --label aims-robbers"
       "won-tries --set blind --repeats 3 --label 400-blind"
       "sheets --set blind --repeats 3 --label 525-blind"
+      "ransom --set blind --repeats 3 --label 531-blind"
       "exploits --check"
       "exploits hunt --stories 3 --turns 12 --first 10 --label 228-hunt"
       "exploits hunt --stories 3 --turns 16 --first 4 --after 421-a,421-b --label 421-c"

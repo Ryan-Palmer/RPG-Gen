@@ -78,6 +78,9 @@ let private acts name asked seconds changed = net name asked seconds changed cha
 /// to combatants, its AwardXp, and its Prone on combatants who lost no contest. Only round pages carry these keys.
 let harmDropped, xpDropped, proneDropped = "harmdropped", "xpdropped", "pronedropped"
 
+/// Its orders for the gold that robbers ask for (#531). Only pages with such a demand carry the key.
+let ransomDropped = "ransomdropped"
+
 /// The nets: the Interpreter's side first, then the Resolver's, then a fight's.
 let all: Net list =
     [ acts "attack" (countOf "attackasked" "attacker") (seconds "attacker") (count "attackchanged")

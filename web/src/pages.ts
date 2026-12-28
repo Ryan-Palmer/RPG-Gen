@@ -28,6 +28,9 @@ export interface PageContext {
   /** Where the journey that stopped on this page was going (#348), on the latest page. */
   going?: { Id: string; Name: string };
   goOn?: () => void;
+  /** The gold that a robber asks for (#531), on the latest page. */
+  demand?: { By: string; Sum: string };
+  pay?: () => void;
 }
 
 const isOpening = (page: Page) => page.Number === 0;
@@ -311,6 +314,7 @@ export function rightPage(page: Page, context: PageContext): HTMLElement {
     // Under the text, not in it, so that it is in reach however long the page.
     ...traders(context),
     ...(context.going ? [goingOn(context.going.Name, () => context.goOn?.())] : []),
+    ...(context.demand ? [asksForGold(context.demand, () => context.pay?.())] : []),
     el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }),
   );
 }
@@ -318,6 +322,10 @@ export function rightPage(page: Page, context: PageContext): HTMLElement {
 /** The road stopped them on the way: the button goes on (#348). */
 const goingOn = (name: string, goOn: () => void) =>
   el("div", { class: "trader-here going-on" }, el("p", {}, "On the road to ", el("b", { text: name })), button({ class: "seal-button", text: "Go on" }, goOn));
+
+/** A robber waits for the party's gold: the button pays it (#531). */
+const asksForGold = (demand: { By: string; Sum: string }, pay: () => void) =>
+  el("div", { class: "trader-here ransom" }, el("p", {}, el("b", { text: demand.By }), ` asks for ${demand.Sum}, and will leave with it.`), button({ class: "seal-button", text: "Pay" }, pay));
 
 const stageWords: Record<string, string> = {
   interpreting: "The scribe reads your words…",
