@@ -28,8 +28,8 @@ No model. `spikes/danger-ends-570/ends.fsx` reads every saved story since 23 Dec
 - "Not fair" is almost never strength: 12 of 13 are a person of the story's cast. In 7 the danger's own foe is (or became) one of them; in the others somebody of the cast stands by.
 
 **What the page tells.** Two blind readers read 40 of the 186 (`spikes/danger-ends-570/base/`; they agree on 38). At the end of the page that ended the danger both
-say the foe **threatens or attacks on 36 of 40**, is calmed on 2. Even where the question was sure that the party had answered, 8 of 10 still threaten. On all 22 cases with a
-"yes" the same threat still stands there undecided on the next page too; no case with a next page to judge by was clearly over for one reader only.
+say the foe **threatens or attacks on 36 of 40**, is calmed on 2. Even where the question was sure that the party had answered, 8 of 10 still threaten. In 22 cases
+both say that the same threat still stands there undecided on the next page too.
 
 **A fault in the code.** About half of the won rolls only looked at the foe (Perception, Insight, Investigation). The Interpreter sets such a check against the foe, and `Dangers.wonAnswer` takes any won check against it as an answer.
 
@@ -71,6 +71,9 @@ All the foes there who would have struck give way together. If the fight was not
 **Why "not sure" does not stay in play.** The brief had this idea. One more warning page is one more page of the stand-off that the readers complain of, and a rule that repeats it is a clock. The doubt goes to the player, as #286 decided; what is new is that the foe acts on it.
 
 **A side effect that we want.** A Hostile foe bars the journeys and the map's button (#435, #348). After it gives way they are open again.
+
+**The rule on the saved endings** (`replay.fsx`, no model; dice, words and answers as saved). Of the 204 endings without a fight, 64 now give way on the page itself, 83 on the next page, 36 of the 54 won
+rolls go on to the strike that was warned of, and 21 end as before: the party left (18), or the foe is held (3). None ends without a cause. **So more fights are to be expected**, and mark 4 watches that.
 
 ## 4. Marks, fixed before any run
 

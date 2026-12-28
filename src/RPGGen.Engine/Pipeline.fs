@@ -670,7 +670,8 @@ let private triesStage
 
 /// The events that close the page, and the rolls they made. The round closes after the Resolver's ops: the fight's
 /// end (with code's fight XP) or the next round. Off a round page, an accepted StartFight begins a fight with
-/// initiative rolled now, and so does a danger that strikes; round 1 is the next page.
+/// initiative rolled now, and so does a danger that strikes; round 1 is the next page. The foes of a danger that ends
+/// here give way (#570): code's sentence for it comes last.
 let private closeStage
     (header: StoryHeader)
     (number: int)
@@ -679,6 +680,7 @@ let private closeStage
     (resolved: World)
     (resolverStep: Resolved)
     (mechanics: Mechanics.Outcome)
+    (played: PlannedAction list)
     (play: RoundPlay option)
     =
     let resolution, rejected = resolverStep.Resolution, resolverStep.Rejected
@@ -692,7 +694,7 @@ let private closeStage
 
             // A danger the party was warned of and did not answer attacks now (#286), as the Resolver was told.
             let struck =
-                if Dangers.strikes pages mechanics.World mechanics.Rolls then
+                if Dangers.strikes pages mechanics.World played mechanics.Rolls then
                     Dangers.attack resolved (mechanics.Events @ resolverStep.Events)
                 else
                     []
@@ -712,10 +714,23 @@ let private closeStage
 
             closing @ saves, ambushRolls @ saveRolls
 
+    let givesWay =
+        if play.IsSome then None else Dangers.givesWay pages mechanics.World played mechanics.Rolls
+
+    let yielding =
+        givesWay |> Option.map (Dangers.yielding (Evolve.fold resolved closing)) |> Option.defaultValue []
+
+    let gaveWay =
+        givesWay
+        |> Option.map (fun reason -> DangerPrompts.told resolved reason yielding)
+        |> Option.filter ((<>) "")
+
+    let closing = closing @ Dangers.yielded yielding
+
     // Sticky DCs (#135): whatever the page changed forgets the DCs set on it (the guard is alerted, the door is
     // barred). Nothing on a page that changes nothing with a DC.
     let events = mechanics.Events @ resolverStep.Events @ closing
-    closing @ Obstacles.forgotten (Evolve.fold resolved closing) events, ambushRolls
+    closing @ Obstacles.forgotten (Evolve.fold resolved closing) events, ambushRolls, gaveWay
 
 /// The Resolver's words that a page is told from: what they name, the players may know.
 let private writing (resolution: Resolution) =
@@ -1043,7 +1058,7 @@ let private writeTurn
             if play.IsSome then
                 None
             else
-                sent.Toward |> Option.bind (PartyMove.press pages mechanics.World mechanics.Rolls)
+                sent.Toward |> Option.bind (PartyMove.press pages mechanics.World played mechanics.Rolls)
 
         // 3. Resolve, with one repair pass
         let! resolverStep =
@@ -1089,11 +1104,11 @@ let private writeTurn
         let first, firstRejected = resolverStep.First.Resolution.Ops, resolverStep.First.Rejected
 
         // Nothing strikes and nobody rolls to live on an aftermath: it is all in its events.
-        let closing, ambushRolls =
+        let closing, ambushRolls, gaveWay =
             if fallen.IsSome then
-                [], []
+                [], [], None
             else
-                closeStage header number pages before resolved resolverStep mechanics play
+                closeStage header number pages before resolved resolverStep mechanics played play
 
         // The first page to walk a way as a journey gives it its length (#348).
         let closing =
@@ -1265,7 +1280,7 @@ let private writeTurn
                     (if wanting = "" then answered.Beat else $"{wanting} {answered.Beat}")
                     |> Replies.toldAfter line
                     |> withJob
-                    |> fun beat -> String.concat " " (beat :: lost @ Option.toList ransomNews)
+                    |> fun beat -> String.concat " " (beat :: lost @ Option.toList ransomNews @ Option.toList gaveWay)
                     |> Deaths.toldAfter died
                 Summary =
                     String.concat
@@ -1273,6 +1288,7 @@ let private writeTurn
                         [ yield answered.Summary
                           yield! atJob
                           yield! Option.toList ransomTold
+                          yield! Option.toList gaveWay
                           match offer with
                           | Some offer -> yield $"{offer.Asker.Name} told the party of a job: {offer.Goal}"
                           | None -> () ]

@@ -186,7 +186,7 @@ let tests =
               Expect.stringContains asked "We bar the door." "the player's words"
 
               let answered = fake (fun agent -> agent = "answercheck")
-              Expect.equal (stage (step answered pages)) (Some(DangerStage.Over 1)) "answered: let go"
+              Expect.equal (stage (step answered pages)) (Some(DangerStage.GivingWay 1)) "answered: it gives way"
 
               let broken =
                   { ignored.Calls with
@@ -194,8 +194,8 @@ let tests =
 
               Expect.equal
                   (stage (step { ignored with Calls = broken } pages))
-                  (Some(DangerStage.Over 1))
-                  "no odds: let go"
+                  (Some(DangerStage.GivingWay 1))
+                  "no odds: it gives way"
           }
 
           testTask "the strike page: the Resolver is told, and the fight begins as the page closes" {
@@ -213,6 +213,23 @@ let tests =
               Expect.isTrue (fight.Order |> List.exists (fun one -> one.Id = foeId)) "with the wolf"
               Expect.isNone page.Round "round 1 is the next page"
               Expect.isEmpty (page.Events |> List.filter _.IsDamaged) "no blow has landed"
+          }
+
+          testTask "a danger that ends: the page tells that the foe gives way, and it does (#570)" {
+              let! (page: Page), (asked: string) = turn (withDanger (DangerStage.GivingWay 1)) []
+              let told = "hangs back and will not attack the party."
+              Expect.stringContains asked told "the Resolver is told"
+              Expect.isFalse (asked.Contains "about to attack") "and not that it attacks"
+              Expect.stringContains page.Beat told "in the beat"
+              Expect.stringContains page.Summary told "and in the summary, for later pages"
+
+              // This place has no way out, so it cannot go.
+              Expect.contains page.Events (AttitudeChanged(foeId, Indifferent)) "the wolf is no enemy now"
+              Expect.isFalse (page.Events |> List.exists _.IsFightBegan) "no fight"
+
+              let! (calmed: Page), _ = turn (withDanger (DangerStage.GivingWay 1)) [ SetAttitude(foeId, Indifferent) ]
+
+              Expect.isFalse (calmed.Beat.Contains told) "nothing is added when the page won it over itself"
           }
 
           testTask "the answer page never ends in a fight, nor a strike page on which the foe is won over" {

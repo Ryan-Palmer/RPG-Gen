@@ -176,7 +176,7 @@ let withoutRolls (pages: Page list) (world: World) (toward: LocationId) (actions
 
 /// Where a press for a place near by leaves them. None: as any words would, when foes hold them prisoner, a danger strikes on
 /// this page, or a hero lost a roll of the body, which the way asked for (`isOnTheWay`). `now`: after the dice.
-let press (pages: Page list) (now: World) (rolls: RollResult list) (toward: LocationId) =
+let press (pages: Page list) (now: World) (actions: PlannedAction list) (rolls: RollResult list) (toward: LocationId) =
     let isStuck (member': Character) = member'.Life <> Dead && (not (Sheet.canAct member') || Sheet.held member')
 
     let isLost =
@@ -190,7 +190,7 @@ let press (pages: Page list) (now: World) (rolls: RollResult list) (toward: Loca
     if
         not (Road.isNear pages now toward)
         || not (Road.captors pages).IsEmpty
-        || Dangers.strikes pages now rolls
+        || Dangers.strikes pages now actions rolls
     then
         None
     elif not stuck.IsEmpty then
