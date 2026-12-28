@@ -16,7 +16,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Open now
 
-- **#568** a lost look gives nothing: one line on what would do better, on `claude/lost-look-568`, not to land. The question that picks the line was right on 39 of 66 (80% needed). **Waits for a yes:** 3 GPU minutes to see whether such a line helps at all (`lost-look.md` section 10).
+- **#568** a lost look gives nothing: a line on what would do better, on `claude/lost-look-568`, not to land. Dead ends fell from 17 to 5 of 21, but 16 pages read as advice and blind players chose the old page on 16 or 17 of 21. **Waits for a yes:** park it (`lost-look.md` section 12).
 - **#288** an act's event waits at its place, in every act (#469, live). Act 1 ended in 8 of 21 long stories, 2 of 12 in generated worlds; the causes are spread, and no one change ends it (`act-unended.md`). **Waits for a yes:** a pressed way brings the event with it, a small gain.
 - **#551** every event gets a place, so that the old push can go: counted, and not shown yet that it can (`act-places.md`).
 - **#560** a place made inside a place: part 1 is live; part 2 is one closed question on paper and waits for a yes (`place-in-place.md`).

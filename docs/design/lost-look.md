@@ -156,3 +156,33 @@ Three blind readers, both arms shuffled and unnamed, `gate-reader.md`. A page co
 
 If more than 2 of the 21 read as a rule, or more than 1 gives a clue away, that is a fault for the next design to mend, and it is reported as such.
 If the idea stands, the question is designed again and shown to the coordinator before any run.
+
+## 12. Fewer dead ends, and pages that a player likes less (28 December, 3 GPU minutes)
+
+42 pages, the same dice in both arms on all 21. The line reached all 21 pages of the new arm. Kinds from the labeller: 12 CLOSER, 10 TIME, 2 ACT, 1 NONE on 25 looks. A page counts when two of three blind readers say so.
+
+| Of 21 | v2 | With the line | Mark |
+|---|---|---|---|
+| Dead ends | 17 | **5** | at most 7, and at least 6 fewer: **met** |
+| Reads as a rule or as advice to the player | 0 | **16** | more than 2 is a fault: **fault** |
+| Gives a clue away | 1 | 0 | at most 1: met |
+| Hands over what a search should earn (MORE) | 0 | 0 | |
+| Wrong on a fact | 0 | 1 | |
+| Takes back a find | 2 | 1 | |
+
+Two other blind readers chose between the two pages of each turn, as a player:
+
+| | v2 | With the line | No difference |
+|---|---|---|---|
+| Reader one | **17** | 4 | 0 |
+| Reader two | **16** | 4 | 1 |
+
+(No mark was set for the pairs in this run. Mark 10 asks 60% for the new page in the gate; here it has 4 of 21, 19%.)
+
+**By the letter of section 11 the idea is not dropped. It does not help a page all the same.** The count of dead ends fell for a poor reason: the brief lets "a plain other way to go about it" count, and that is just what the line says. 13 pages stopped being dead ends, and 12 of those 13 read as advice. On the same 13 pages the players still chose v2's page 10 and 9 times. DEAD measured whether the line was there, not whether the page was better, so it must not stand alone as a mark again.
+
+What the pair readers gave as reasons, read after the count: they turn down a page that "lectures" or "advises", and they pick, in either arm, the page where something happens (a stumble, a sound that answers, water that rises). That is a lead and not a finding: the reasons are short, and nothing was tested on it.
+
+The readers are one model, so their close agreement is not three opinions.
+
+**Proposal: park #568 with this record, and do not design the question again.** A better question would only pick more surely a line that makes the page worse. To reopen: a way to let something small and true happen after a lost look, which code can pick from what is there, with the players' choice between pages as the first mark.
