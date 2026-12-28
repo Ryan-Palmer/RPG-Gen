@@ -20,7 +20,6 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
-- **#486, part 2** (27 Dec), built on `claude/lost-part-486`, not live: a dead one's part goes to somebody else, a thing or the place. By code 0 faults. **Next:** wording on 13 saved deaths, then 36 planted ones, 15 GPU minutes allowed. `docs/design/lost-part.md` sections 6 and 9.
 - **#561** (28 Dec), not in v2: the plotter writes aims, not clocks that move, and reads about 145 tokens less a page. The story plan's half passed its marks and is parked. **Next:** gate and land `claude/plotter-aims-561`; no recording is needed. `docs/design/plan-steps.md`.
 - **#319** (25 Dec, live f6ef29d0): an animal can join the party with its own stat block; mark 6 failed, accepted by Ryan. `docs/design/animals.md`.
 - **#339** (25 Dec): the clocks are gone: no front moves by a count of pages, and no stall nudge comes. Nine stories an arm: pages that answer the player 85% against 79 to 80%, stuck pages 5% against 7%; the first run missed by one page and stands. **Left:** the pushes, until a turn can start at its place. `docs/design/clocks-339.md`.
@@ -70,7 +69,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #383 a danger neither comes nor goes | `waiting-dangers.md`: the page answers on 16 of 22 (head 3, 80% needed), but quiet pages get an unasked danger on 8 of 24 | A new idea on paper; "it waits" was the answer that failed |
 | #436 small acts no page tells | `lost-acts.md` § 9: the note leaves 6 of 57 against 8 | A count that head loses enough of them now (4 of 47 pages); the unseen set is unread |
 | #426 people point to places that are nowhere | `local-names.md` § 10: 7 of 33 against 11 of 28, 4 secrets told; only the one rule for the same place landed | A design that chooses the place first, as a closed choice, by a writer who does not see what the DM hides |
-| #486 a clue whose holder is lost moves to a new one | `clue-healing.md`, `clue-facts.md` § 6 (code on `claude/heal-clues-486`) | #380's arm C lands: a beat then has a cause for a clue to tell |
+| #486 a clue or an event whose holder is lost moves to a new one | `clue-healing.md`, `clue-facts.md` § 6 (`claude/heal-clues-486`); `lost-part.md` § 11 (`claude/lost-part-486-code`): 3 of 11 new events good | A plan whose events say what the players learn, apart from who shows it |
 | #492 a foe who can speak says what they want | `dangers.md` § 15: 31 of 39 against 8 of 38, but 3 of 11 plain answers were struck | #509 is mended: an answer needs no roll |
 | #502 the page goes to another place than the one named | `swapped-place.md` § 7: a question on the move sends back 1 of 43 wrong ones | A design that knows how the ways run, or play shows it often (1 in 22 of the moves asked about in saved play) |
 | #472 beats that end on a noise | `docs/design/beat-noise.md` § 4: shorter beats end on a noise as often | A design that is not about length, with a mark on the page's own ending; 120 unread pages wait in `gate-pages.json` |

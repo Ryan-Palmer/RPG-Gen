@@ -601,7 +601,7 @@ module StoryArc =
         |> List.fold max 0
 
     /// The next free cast keys after `taken` ("k1", "k2", ...; `prefix` "s1k" for a side quest's), never reused.
-    let castKeys (prefix: string) (taken: CastEntry list) =
+    let private castKeys (prefix: string) (taken: CastEntry list) =
         let next = 1 + highest prefix (taken |> List.map (_.Key >> castKey))
         Seq.initInfinite (fun index -> CastKey $"{prefix}{next + index}")
 
@@ -910,7 +910,7 @@ module StoryArc =
         | _ -> Error problems
 
     /// The next free beat keys of an act ("a2", "a3", ...), never reused.
-    let beatKeys (number: int) (arc: Arc) =
+    let private beatKeys (number: int) (arc: Arc) =
         // Over every beat, a moved one too: it keeps its key in its new act.
         let next = 1 + highest (actLetter number) (arc.Beats |> List.map (_.Key >> beatKey))
         Seq.initInfinite (fun index -> BeatKey $"{actLetter number}{next + index}")
@@ -1029,8 +1029,6 @@ module StoryArc =
                       && openActs.Contains beat.Act
                       && detailed.Contains beat.Act
                       && beat.Routes.Length < routes
-                      // An event written anew for a dead one's (#486) has a place and no routes: code tells the way (#469).
-                      && not (beat.Routes.IsEmpty && (placeNeed arc.Cast beat).IsSome)
                   then
                       yield $"{name} has {beat.Routes.Length} routes"
                   for need in beat.Needs do
@@ -1434,7 +1432,6 @@ module StoryArc =
             | BeatPushed _
             | BeatReached _
             | BeatGone _
-            | PartMoved _
             | CastBound _
             | ArcEdited _
             | ArcRevised _ -> true

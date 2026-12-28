@@ -124,11 +124,6 @@ let writer (engine: Engine) : ArcWriter =
             use span = Telemetry.span "arccheck"
             span.Tag("rpggen.check", line) }
 
-/// What the second try is told after its request.
-let againWords (problems: string list) =
-    "\n\nYOUR LAST DRAFT HAD THESE PROBLEMS; WRITE IT AGAIN WITHOUT THEM:\n"
-    + String.concat "\n" (problems |> List.map (fun problem -> $"- {problem}"))
-
 /// A call checked by code, tried once more on a failure or a refusal (§6), the second time with code's problems.
 let twice
     (call: string -> CancellationToken -> Task<Result<'draft, string>>)
@@ -150,7 +145,12 @@ let twice
         match! once prompt with
         | Ok made -> return Ok made
         | Error problems ->
-            match! once (prompt + againWords problems) with
+            let again =
+                prompt
+                + "\n\nYOUR LAST DRAFT HAD THESE PROBLEMS; WRITE IT AGAIN WITHOUT THEM:\n"
+                + String.concat "\n" (problems |> List.map (fun problem -> $"- {problem}"))
+
+            match! once again with
             | Ok made -> return Ok made
             | Error problems -> return Error(String.concat "; " problems)
     }

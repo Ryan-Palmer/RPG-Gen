@@ -59,7 +59,6 @@ let private plotter: PlotStep.Plotter =
               Noted = ignore }
       Looks = None
       Shops = None
-      Parts = None
       Ways = None }
 
 let private plotted (pages: Page list) (next: Page) =

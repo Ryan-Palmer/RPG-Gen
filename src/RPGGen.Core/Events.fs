@@ -157,9 +157,6 @@ type Event =
     | BeatReached of beat: BeatKey * page: int
     /// A needed cast entry died or was destroyed: the beat stays as history.
     | BeatGone of beat: BeatKey * page: int
-    /// A lost beat's part was asked about, once for each one gone (#486, `LostPart`): the event written anew for somebody or
-    /// something else, with the cast entries it needs, or None when it stays lost.
-    | PartMoved of lost: BeatKey * gone: EntityRef * page: int * made: Beat option * cast: CastEntry list
     | CastBound of cast: CastKey * entity: EntityRef * page: int
     | ArcEdited of edit: ArcEdit * cause: Revision
     /// The reviser was asked for this cause after this page, whatever Core kept of its draft: the trigger counts as

@@ -89,7 +89,6 @@ let private askedAfter (input: string) (acts: PlannedAction list) =
           Arc = Some (ArcStepTests.fakeWriter [ ArcStepTests.spine ]).Writer
           Looks = None
           Shops = None
-          Parts = None
           Ways = None }
 
     (PlotStep.plotStep calls (before @ [ page ]) CancellationToken.None).GetAwaiter().GetResult()

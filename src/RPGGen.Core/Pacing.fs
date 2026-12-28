@@ -149,7 +149,6 @@ let substantive (event: Event) =
     | BeatPushed _
     | BeatReached _
     | BeatGone _
-    | PartMoved _
     | CastBound _
     | ArcEdited _
     | ArcRevised _

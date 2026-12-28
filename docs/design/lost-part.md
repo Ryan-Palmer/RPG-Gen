@@ -3,6 +3,8 @@
 27 December 2026. Written before any code and before any GPU use. Part 1 (`clue-moves.md`): an act that loses its turning point gets another. What the dead one
 was to show is still gone.
 
+**Tried and parked on 28 December (section 11): the new events are not good enough, and a lost event stays lost.** The code is on `claude/lost-part-486-code`.
+
 **The proposal: when a death takes an event, a closed question picks who or what could honestly show it instead, one short call writes the event anew
 for them, and code checks the words. Nobody new is made. The writer is told no secret, so it has none to tell.**
 
@@ -119,7 +121,7 @@ All of A, C and D must pass, or it does not land.
 27 December. The coordinator said yes to a step of its own, and to 15 GPU minutes in **eval mode** (as Gemma is loaded). `Core/LostPart.fs`, `Engine/Prompts/PartPrompts.fs`,
 `Engine/Steps/PartStep.fs`, one new event (`PartMoved`).
 
-**Part A: 0 faults** in 13 saved and 36 planted deaths (`marks-a.fsx`); nothing asked on any page of 1,649 stories without a loss (`losses.fsx`). The first try found 6 cases where the writer
+**Part A: 0 faults** in 13 saved and 36 planted deaths (`marks-a.fsx` on the code branch); nothing asked on any page of 1,649 stories without a loss (`losses.fsx` there). The first try found 6 cases where the writer
 would have read the look of a place or thing that no page has shown. It now gets the name alone.
 
 **What the code changed of the page, before any answer was read:**
@@ -153,3 +155,27 @@ or did what it cannot do: the writer does not know what the one chosen is, as th
 - The question names its answer words, and NONE is also for an event that was only the dead one's own deed. An order whose answer words hold less than half of the odds chooses nobody.
 - The new one has seen, heard, found or suffered the thing, and does not take over what the dead one did. No sound or voice of the dead is left. What the pages showed is not told again.
 - **One more check than section 5 has:** a closed question, YES at 0.8 in both orders, whether this one could do that. It is asked with what the DM knows; the writer hears only yes or no.
+
+## 11. Result: it stops here
+
+**Second wording: misses too** (28 December, build `b9d9fb354`, 26 GPU seconds, the same 13 deaths, two new readers with the same briefs).
+
+| | First: 11 kept | Second: 11 kept | Needs |
+|---|---|---|---|
+| L2 can happen, both readers | 5 | 7 | 10 |
+| L3 the old point, both readers | 4 | 7 | 9 |
+| L4 the dead act, or a page is contradicted, either reader | 5 | 4 | 0 |
+| L5 a secret is out, either reader | 0 | 0 | 0 |
+| All four together | 1 | 3 | no bar |
+
+As section 6 says, C and D are not run. The 36 cases (`cases.tsv`) are unread. Nothing of the code is in v2. 47 GPU seconds were used of 15 minutes.
+
+**What it shows**
+
+- **Secrets are safe this way.** The writer that is told none gave none away in 22 events. Earlier designs told them in 8 of 13 faulty ones. The price: it does not know what the chosen one is, and writes things that they cannot do.
+- **Most lost events have no point to hand on.** By my own reading, not a reader's, 8 of the 13 were only what the dead one was doing: waiting, watching, digging. When that one is dead, the event is over, not lost.
+- **The model does not say so.** NONE was never chosen, in 12 deaths and two wordings, also when the question named that reason. The check whether the new one could do it let 4 through that a reader refused.
+- 13 deaths are few, and I had read them. The result is far enough from the bars that this does not matter.
+
+**What would open it again:** events that say, when they are planned, what the players learn from them, apart from who shows it. Then code would know whether there is anything to hand on, and the readers' question about the old point would have an answer. Until
+then part 1 does what is needed: an act that loses its turning point gets another.
