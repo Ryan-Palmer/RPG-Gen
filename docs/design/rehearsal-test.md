@@ -172,6 +172,7 @@ Close behind: something that mattered is dropped (11 pages in four of six storie
 |---|---|
 | Six of 36 pages (`event-469-bell`, `-compass`, seeds 1 to 3) | **Yes, much.** #288, #551 and #560 counted, played and judged on just these sets and seeds, and #288 saw act 1 end in 4 of 6 on almost this build. An act that ends here is a repeat, no proof |
 | Six of 24 pages (`rehearsal-*`, seeds 1 and 2) | Lightly. #568 played their 21 lost-look pages and dropped its idea, so nothing of it is in the build. No change was tuned on them that I can find. But the night's work was aimed at the faults that reading 3 named |
+| All of `play-28b-*`, after reading 4 | **Yes.** #383 read and counted them for a design (`hung-threats.md`), and counted the long stories since 26 December by code. No proof for #383 |
 | #570's 24 stand-offs | Not of these sets; one page of `play-28-event-compass-1` is in its count of old endings |
 
 - **So six more, for the acts only: `play-28b-unseen-*`**, the same two worlds of 36 pages, seeds 5 to 7. No run has used these seeds (seed 4 was a pilot). The opening is the same, so they are unseen stories of a seen world. One reader each, no old side.
