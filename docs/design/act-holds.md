@@ -102,9 +102,9 @@ are reported with no bar: six stories cannot tell 1 from 3.
 
 12 stories (6 head, 6 new; no failed turns) and the saved pages: 60 pages with an event, read by two blind readers (`spikes/act-end-288/reader-brief.md`; marks count when both say it).
 
-The path of each run page is from that story's calls (`after-run.fsx`): the key's `eventlimit` was inferred and held pages that today's rule gives too. "Limit only" below is a page only the limit gave.
+The path of each run page is from that story's calls (`after-run.fsx`): the key's `eventlimit` was inferred and held pages that today's rule gives too. "Limit only" below is a page that today's two questions did not pass, so only the limit gave it. A page that passed both is not proof of today's rule: the calls do not show what else holds a page (`Arrival.waits`). Of those 5, the key shows 2 were not held, so today's rule gave them (the two act-1 turning points, `holds-new-compass-1` p10 and `holds-new-bell-2` p9); the other 3 were held and are unknown.
 
-| | press (run 18 + saved 12) | limit only, run (5) | limit, saved (11) | today's rule, new arm (5) | head (9) |
+| | press (run 18 + saved 12) | limit only, run (5) | limit, saved (11) | passed today's questions, new arm (5) | head (9) |
 |---|---|---|---|---|---|
 | H1 party walking away | 0 | 0 | 0 (1 by one reader) | 0 | 0 |
 | H2 on a stand-off or fight | **0** | **3** | 0 | 2 | 1 |
@@ -117,11 +117,13 @@ The path of each run page is from that story's calls (`after-run.fsx`): the key'
 - **P1 limit:** saved pages 10 of 11. In the run, one given page tells no event (both readers): that event is lost.
 - **P2:** no page was given two events. One new-arm story had events on two pages running by the limit (`holds-new-bell-2` p16, p17), and one more (`holds-new-bell-3` p10).
 - **H2 by code was wrong:** it counted 0, because it knows only the notebook's danger. The stand-offs are foes on the page that no record names a danger.
-- The five pages as first labelled (`eventlimit` 5 of 19) include two that today's rule gives (compass-1 p15, compass-2 p10).
+- So 3 to 5 of the 5 stand-off pages of the run are the limit's own (compass-1 p15 and compass-2 p10 were held and pass the questions).
+- **The press build does not make H2 zero everywhere:** today's rule has it too (head 1 of 9), since `busy` and today's rule see only a notebook danger. A follow-up, not mended here.
+- 2 of 20 pressed arrivals in the run got no event; that build recorded no offer, so the cause is unknown.
 
 ### Act ends (no bar)
 
-Act 1 ended in 3 of 6 head stories (p8, p11, p34) and 4 of 6 new (p4, p7, p9, p10). One new story ended all three acts and closed the book on p29. In the new arm, pressed events came before all four act-1 ends; the turning point itself was pressed once (p4), given by today's rule twice, and once not given by code at all. 4 against 3 is inside noise. Act 1 ending on p4 is very early: a pace question.
+Act 1 ended in 3 of 6 head stories (p8, p11, p34) and 4 of 6 new (p4, p7, p9, p10). One new story ended all three acts and closed the book on p29. In the new arm, pressed events came before all four act-1 ends; the turning point itself was pressed once (p4), given by today's rule twice (p9, p10), and once not given by code at all. No limit-only page came before an act-1 end in a story where act 1 ended; the act-2 end of `holds-new-bell-2` and the book that closed have such pages in them. 4 against 3 is inside noise. Act 1 ending on p4 is very early: a pace question.
 
 ### To know
 
