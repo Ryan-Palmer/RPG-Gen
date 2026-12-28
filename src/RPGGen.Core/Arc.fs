@@ -1203,21 +1203,104 @@ module StoryArc =
         @ (cast |> List.filter (fun entry -> entry.Kind = CastPlace && entry.Key <> start))
         |> List.truncate 6
 
+    /// A place's name without a leading "The".
+    let private bareName (name: string) =
+        if name.StartsWith("The ", StringComparison.OrdinalIgnoreCase) then name.Substring 4 else name
+
     /// Whether the words name the place (its name without a leading "The").
     let namesPlace (place: CastEntry) (text: string) =
-        let name =
-            if place.Name.StartsWith("The ", StringComparison.OrdinalIgnoreCase) then
-                place.Name.Substring 4
+        text.Contains(bareName place.Name, StringComparison.OrdinalIgnoreCase)
+
+    /// A clause after the first that tells what somebody does meanwhile, or what a thing holds: a place in it is not
+    /// where the event is.
+    let private asideClause =
+        Regex(@"^(\w+ing|its|their|his|her|which|who|whose|where|while|as|despite|even)\b", RegexOptions.IgnoreCase)
+
+    /// What puts an event at the place named next. "of" only after a part of a place ("the edge of"), and not where
+    /// something goes ("toward the edge of").
+    let private putsAt =
+        @"(\b(in|at|near|inside|within|on|upon|outside|beneath|below|under|above|behind|beside|by|around|along|across|through|throughout|before|against)\s+(the\s+)?"
+        + @"|(?<!\b(toward|towards|to|into)\s+(the\s+)?(\w+\s+)?)\b(edge|mouth|shadows?|steps|centre|center|middle|floor|walls?|depths|entrance|threshold|alley|corner|heart|base|foot|doors?|top|bottom|side|alcove|gloom|ruins)\s+of\s+(the\s+)?)"
+
+    /// The one of these places that an event's own words put it in, at or near (#551, docs/design/act-places.md): the first
+    /// such place of its first clause that has one, or the place a clause begins with.
+    let placeByWords (places: string list) (what: string) : string option =
+        let clauses =
+            match what.Split([| ", "; "; "; ". " |], StringSplitOptions.RemoveEmptyEntries) |> List.ofArray with
+            | [] -> []
+            | first :: rest -> first :: (rest |> List.filter (asideClause.IsMatch >> not))
+
+        let inClause (clause: string) =
+            places
+            |> List.choose (fun place ->
+                let name = Regex.Escape(bareName place) + @"\b(?!')"
+                let found = Regex.Match(clause, putsAt + name, RegexOptions.IgnoreCase)
+
+                if Regex.IsMatch(clause, @"^(the\s+)?" + name, RegexOptions.IgnoreCase) then
+                    Some(0, -(bareName place).Length, place)
+                elif found.Success then
+                    Some(found.Index + 1, -(bareName place).Length, place)
+                else
+                    None)
+            |> List.sort
+            |> List.tryHead
+
+        clauses |> List.tryPick inClause |> Option.map (fun (_, _, place) -> place)
+
+    /// The beat waiting at the place of the cast or of the world that its own words put it at (#551), when the plan gives
+    /// it none. A place that only the world has gets a cast entry, returned to be added.
+    let placedByWords (world: World) (page: int) (cast: CastEntry list) (beat: Beat) : Beat * CastEntry list =
+        let castPlaces = cast |> List.filter (fun entry -> entry.Kind = CastPlace)
+        let worldPlaces = world.Locations.Values |> Seq.toList
+
+        let named =
+            if (placeNeed cast beat).IsSome then
+                None
             else
-                place.Name
+                placeByWords
+                    ((worldPlaces |> List.map _.Name) @ (castPlaces |> List.map _.Name)
+                     |> List.distinctBy (bareName >> _.ToLowerInvariant()))
+                    beat.What
 
-        text.Contains(name, StringComparison.OrdinalIgnoreCase)
+        let withNeed (entry: CastEntry) =
+            { beat with
+                Needs = beat.Needs @ [ entry.Key ] }
 
-    /// The places of act 1's waiting events that are not made yet (#469): the map has them from the start.
+        match named with
+        | None -> beat, []
+        | Some name ->
+            let location = worldPlaces |> List.tryFind (fun place -> place.Name = name)
+
+            let held =
+                castPlaces
+                |> List.tryFind (fun entry ->
+                    sameName (bareName entry.Name) (bareName name)
+                    || (location.IsSome && entityOf entry = (location |> Option.map (_.Id >> Location))))
+
+            match held, location with
+            | Some entry, _ -> withNeed entry, []
+            | None, Some place ->
+                let entry =
+                    { Key = Seq.head (castKeys "k" cast)
+                      Kind = CastPlace
+                      Name = place.Name
+                      Role = tidy place.Description
+                      Wants = None
+                      Bound = Some(Location place.Id, page)
+                      Safe = false
+                      // Nobody was asked about these.
+                      Hub = None
+                      Pronouns = None }
+
+                withNeed entry, [ entry ]
+            | None, None -> beat, []
+
+    /// The places of the current act's waiting events that are not made yet (#469, every act #551): the map has them
+    /// from the act's start.
     let unmadePlaces (world: World) : CastEntry list =
-        match world.Arc with
-        | Some arc when arc.Closed.IsNone && (current arc |> Option.exists (fun act -> act.Number = 1)) ->
-            beatsOf 1 arc
+        match world.Arc |> Option.bind (fun arc -> current arc |> Option.map (fun act -> arc, act)) with
+        | Some(arc, act) when arc.Closed.IsNone ->
+            beatsOf act.Number arc
             |> List.filter waiting
             |> List.choose (placeNeed arc.Cast)
             |> List.distinctBy _.Key

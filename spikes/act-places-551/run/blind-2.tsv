@@ -1,0 +1,33 @@
+card	agreed	place	odds	right	event
+1	OPEN	Saint Orla's Steps	0.50	False	Captain Vane's men are caught attempting to seize Fenn's satchel during a sudden, aggressive Academy raid.
+2	NOT	The Fish Market Alley	0.50	False	Silas Vane is found in a back-alley tavern, attempting to bribe a Customs Watchman.
+3	split	Inner Chamber	0.99	False	The Gilded Crate is lowered into the Deep Sluice via a massive, rusted iron arm.
+4	split	NONE	0.89	False	The Silt-Reckoning erupts in a burst of holy light within the hold of a docked vessel, revealing the faces of all who conspired to steal it.
+5	split	Fish Market	0.99	False	The Bell of Saint Orla begins to glow with an ethereal light, attracting every smuggler and guard to the wharf.
+6	OPEN	Fishmonger Stalls	0.64	False	The Bell of Orla is seen being hoisted onto a barge under the cover of thick fog.
+7	HERE	Narrow Canal Alley	0.96	True	The Tide-Witch erupts from the water as the bell rings, turning the canal into a swirling vortex of salt and spirit.
+8	HERE	Inner Chamber	1.00	True	The Iron Gear jams as a heavy crate falls into its teeth, causing a massive, violent shudder through the entire cliff.
+9	NOT	Saint Orla's Steps	0.70	False	A frantic messenger is found dead near the fish market, clutching a piece of the chapel's broken window.
+10	HERE	Inner Chamber	1.00	True	A massive, rhythmic thud shakes the cave as the Tide-Clock shifts its primary gear.
+11	THERE	Cliff Ledge	0.70	True	A massive tentacle rises from the surf and drags a piece of the Cliff Ledge into the sea.
+12	OPEN	The Hall of Echoes	0.38	False	The Runes of Binding shatter entirely, releasing a wave of necrotic energy that transforms the shadows into solid forms.
+13	HERE	The Bell's Resting Place	1.00	True	The Bell of Saint Orla is struck by a stray bolt, ringing a deep, magical note that clears the fog.
+14	OPEN	The Fish Market Alley	0.74	False	The Bell of Orla begins to ring on its own, even though no one is pulling the rope.
+15	split	NONE	0.83	False	The Hearth-Stone shatters, releasing a wave of pure, ancient magic that either purges the darkness or shatters the hold forever.
+16	NOT	NONE	0.59	True	The rhythmic thudding of the canal hum syncs with a massive, pulsing glow from the Black Market.
+17	OPEN	NONE	0.53	False	The Bell of Orla rings out a single, deafening note that shatters every window in the district.
+18	HERE	Saint Orla's Steps	1.00	True	The Drowned Saint's Bell emits a blinding, deafening light that freezes the canal water in place.
+19	OPEN	Cliff Foot	0.99	False	The Silver Compass vibrates violently, causing the Tide-Wretch to recoil in agony.
+20	HERE	Saint Orla's Steps	1.00	True	A massive sonic pulse from the canal causes a nearby warehouse to partially collapse.
+21	NOT	NONE	0.67	True	Kaelen appears in the village, desperate for help and carrying news of a shipment intended for the Saltmarsh Guild.
+22	NOT	The Hollowed Halls	0.59	False	Kragna the Unbroken manifests in a hallway, blocking the path to the deep halls.
+23	OPEN	Smuggler's Den	0.91	False	The heavy iron gates of a hidden sea-cavern groan open.
+24	OPEN	NONE	0.69	False	The Silver Compass shatters, releasing a wave of ancient magic that summons the Deep Hunger into the bay.
+25	HERE	The Sunken Pier	1.00	True	The Bell of Orla rings out from the depths of the canal, summoning The Drowned Rat to the surface.
+26	HERE	Saint Orla's Steps	1.00	True	The Drowned Bell begins to ring on its own, causing the canal water to rise in a massive, unnatural wave.
+27	split	NONE	0.53	False	The Hum strikes a note so pure that the entire quarry begins to glow with a soft, grey light as the tension releases.
+28	HERE	Cliff Foot	0.97	True	Kaelen's brother's personal ring is found washed up on the shore, lodged in the silt near the relic.
+29	HERE	Inner Chamber	1.00	True	The ancient mechanism jams, causing a massive tremor in the cliff.
+30	HERE	Saint Orla's Steps	0.87	True	The Silent Bell rings with a deafening, holy resonance, exposing the smugglers in the middle of the canal.
+31	OPEN	Shuttered Chapel	0.49	False	The Silenced Bell is rung by a sudden, supernatural surge of power, its tolling disrupting the Syndicate's timing.
+32	OPEN	The Low Tide Cave	0.95	False	The Whispering Relic begins to emit a low, bone-deep hum that causes the sea to go unnaturally still.
