@@ -83,6 +83,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #513, #487 a hero spoken to acts; quiet words played as the deed | `talk-acts.md`: 17 of 11,291 pages, nearly all scripted lines | One question with fixed marks, not run |
 | #453 a journey by typed words | `typed-journeys.md`: an offer under the page would be useful on 1 page in 350 | Ryan types a journey and the page does not go |
 | #528 a bad wound never mentioned again | `bad-wounds.md`: told on 10 of 181 later pages; two tries failed | Ryan misses it in play |
+| #323 the plan makes mostly men | `plan-people.md`: a recast failed names and pronouns; a narrower one leaves 75% men | Code can tell what names suit a world |
 | #288 point to the event again; going-away words | `act-end.md`, `event-waits.md`: both failed | 80 blind lines are unread, for another design |
 
 ## Next step
