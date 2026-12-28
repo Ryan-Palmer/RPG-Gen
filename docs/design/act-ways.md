@@ -48,3 +48,25 @@ the 3 dropped in, and 4 that both readers took as fine. **Do not hold on it.**
 
 **Proposal:** no code rule. The fault behind the worst case is the second character for one man; count how often a
 story makes one before anything is built.
+
+## The build, and its marks (frozen on 28 December, before any count)
+
+The coordinator said yes to the first proposal. **The rule:** a telling counts against a place only while the event it
+was told for still waits (`toldOf` in `StoryArc.wayToTell`).
+
+**Over the saved stories** (`ways-count.fsx`: every won look or question of every saved story that has an arc, the
+ways told carried forward page by page, today's build beside the new one):
+
+- M1: no sentence names the place where the party stands: 0.
+- M2: no event's way is told twice: 0.
+- M3: no place is told more than twice in one act: 0. If it breaks, the rule gets a cap of two for each place and act,
+  and the count runs again.
+- Reported: how many pages tell that did not before, and in how many stories.
+
+**Play test** (Gemma, the follower bot, up to 15 GPU minutes), with the change and without it, the same dice:
+`mend-bell-1` from page 8 and `mend-compass-3` from page 10 (5 turns each), and four more (4 turns each): of the saved
+36-page `event-469` stories with an act open and a page that tells only with the change, the first four by run name,
+from the page before the first such page.
+
+- P1: with the change, the way is told again in both stuck stories.
+- Reported, too few for a mark: does the party go there within two pages; does the act end.
