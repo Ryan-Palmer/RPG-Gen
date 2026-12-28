@@ -172,6 +172,8 @@ So on these the rule did not end a danger too early where it hurts: the 11 menac
 
 Runs `mend-bell-1` to `-3` and `mend-compass-1` to `-3`, build `5df92508` (gate good, run 52216418840). No failed turn.
 
+**The press misses its H3 on these pages:** both readers call 2 of 17 pressed pages dropped in from nowhere (bar: none; before, 0 of 30). One is `mend-compass-2` p34, the turning point that ended act 1, on a page the old rule would have held; the other `mend-compass-1` p6. On both the text had left the thing or person elsewhere (a bag left in the woods, a dying man in the pines). The state does not say so: the man is at Cliff Foot in the state, and nothing tracks the bag, so the press could not have known.
+
 **The landing mark passes:** 0 of the 4 events told on pages the faulty rule would have held are on a stand-off by both readers (at most 1 allowed). Only 4 such pages: the fault mattered little in these six.
 
 | Pages given an event | pages | told | on a stand-off | party leaving | from nowhere |
@@ -180,7 +182,7 @@ Runs `mend-bell-1` to `-3` and `mend-compass-1` to `-3`, build `5df92508` (gate 
 | `v2` at `06c241353` | 9 | 9 | 1 | 0 | 0 |
 | `a90a31aad` | 4 | 4 | 0 | 0 | 0 |
 
-**Acts.** Act 1 ended in **4 of 6** (p8, p24, p27, p34); one of those also ended act 2 (p16). By the frozen reading, acts end now. Beside it `v2` ended 3 of 6 the same night, so what the press or the mend added is not shown; `a90a31aad` ended 0. The turning points: pressed twice, found due once, by the party's own act twice (both in one story).
+**Acts.** Act 1 ended in **4 of 6** (p8, p24, p27, p34); one of those also ended act 2 (p16). By the frozen reading, acts end now. Beside it `v2` ended 3 of 6 the same night, so what the press or the mend added is not shown; `a90a31aad` ended 0. The turning points: pressed twice, found due once, and twice (both in `mend-bell-3`, p8 and p16) by the question after the page that asks whether the stay has told the event; on p8 the word check had just refused the page. Two blind readers of those stays say yes to both (`marks/stays-reader-*.tsv`, `checks.fsx`).
 
 | Story | open at the end | what holds it |
 |---|---|---|
@@ -191,7 +193,7 @@ Runs `mend-bell-1` to `-3` and `mend-compass-1` to `-3`, build `5df92508` (gate 
 | compass-1 | act 2 | 1 smaller event; turning point not in reach |
 | compass-2 | act 2 | began p34, two pages before the end |
 
-**How thick.** 22 events in 216 pages (`v2`: 9). From one to the next in a story: 2 to 30 pages, never 1. None was told one or two pages after a fight or a danger's end. 9 offers were not taken up by the page's words.
+**How thick.** 22 events in 216 pages (`v2`: 9). From one to the next in a story: 2 to 30 pages, never 1. None was told one or two pages after a fight or a danger's end, of 5 fights (10 round pages) and 5 ended dangers in the six (`over.fsx`, `checks.fsx`); in 4 of those 5 the foe was still there. 9 offers were not taken up by the page's words.
 
 ### What held the event, page by page
 
@@ -213,4 +215,6 @@ Pages that ended with an event waiting in the act, and what kept it from the nex
 
 The other rows of the mended six: told on the next page 21, the party left 5. The 8 "not judged" items had no event in the readers' file.
 
-**One proposal: change no holding rule.** Where readers judged a hold, they mostly call it right (29 right, 17 wrong of 63 in the mended six), and no one rule is wrong on a clear majority of many pages. The largest row by far is the party being elsewhere. Next, without GPU: for the open acts, did a page tell the party the way to the waiting place, and did the player take it?
+**One proposal: change no holding rule yet.** In the mended six the readers judged 63 held pages: 29 right to hold, 17 wrong, 7 where the page had told the event already, 10 split. The exception is "one event a page": 2 right, 5 wrong, 2 told already of 9, a small count and the one rule to watch. Beside it, the word check misses: 7 held pages had told their event, and 9 offers were refused. The largest row by far is the party being elsewhere: next, without GPU, for the open acts, did a page tell the party the way to the waiting place, and did the player take it?
+
+The keys and both readers' marks are in `spikes/act-end-288/marks`; `tally.fsx` prints the tables from them.
