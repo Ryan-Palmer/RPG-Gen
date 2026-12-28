@@ -62,3 +62,13 @@ Four test projects pass (`OneThingTests`, `OneThingPageTests` are new). Both rec
 
 - A thing put into another plain thing that cannot hold it: about 45 papers and sacks "in" Fenn's spellbook.
 - One boat that two men "carry", with no `CreateItem`: two boats. Code cannot tell it from a crate each.
+
+## A thing that code gave somebody in a fight (#565, 28 December)
+
+A person with no weapon takes up a thing as a fight begins (#442). Code makes it before the answer is asked for, and the answer can make it once more.
+On 2 of the 7 different saved pages where code made such a thing it did, both times in the hands of the same person, on a round of the fight.
+
+**The rule:** on a round, a `CreateItem` that puts one thing into the hands of a person who already fights with a thing of that name is left out. Nothing is refused and no
+repair is asked for. One "here", one for somebody else or one of another name is made as before: nothing says that it is the same.
+
+**Marks, set before the build:** 2 of 2 are left out; of all other things asked for on the saved rounds none is, or each one that is gets read; the recordings replay.
