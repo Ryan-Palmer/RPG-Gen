@@ -18,6 +18,14 @@ type Moment =
         Asked: bool
     }
 
+/// A fight, a danger in play, or a hero down: no event is put on top of it.
+let busy (world: World) : bool =
+    world.Combat.IsSome
+    || world.Notebook.Danger.IsSome
+    || world.Party
+       |> List.choose world.Characters.TryFind
+       |> List.exists (fun character -> character.Life <> Dead && not (Sheet.canAct character))
+
 /// Leaving, fighting, fleeing, danger and rest make it wait, and so does anything that needs a page of its own: an answer
 /// to what was asked, an ask to join, somebody in the way, a job's holder spoken to, a truth just earned, a complication
 /// due. Talk and the party's own acts do not: they are answered first. `world`: after the page's dice; `number`: the

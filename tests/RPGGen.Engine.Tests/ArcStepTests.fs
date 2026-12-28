@@ -488,12 +488,30 @@ let arrivalTests =
                   run (Resolve.arriving (ask share) due outcome [ openingPage () ] "We look around." [] nothing)
 
               match arriving 0.0 with
-              | Some(given, note) ->
+              | Some(given, note, path) ->
                   Expect.equal given.Key beat.Key "the beat"
                   Expect.stringContains note beat.What "in the note"
+                  Expect.equal path "eventdue" "found due, nothing holding it"
               | None -> failtest "expected the note"
 
               Expect.isNone (arriving 0.5) "doubt waits"
+          }
+
+          test "a press brings the event of the place come to, unless somebody is in the way (#288)" {
+              let world, beat = waitingHere ()
+              let here = world.PartyLocation
+              let elsewhere = world.Locations.Keys |> Seq.find ((<>) here)
+              let away = Evolve.fold world [ PartyMoved(elsewhere, world.Party) ]
+
+              match Resolve.coming away [ openingPage () ] (PartyMove.Goes here) false with
+              | Some(given, note, path) ->
+                  Expect.equal given.Key beat.Key "the beat"
+                  Expect.stringContains note beat.What "in the note"
+                  Expect.equal path "eventpress" "the press gave it"
+              | None -> failtest "expected the event"
+
+              Expect.isNone (Resolve.coming away [ openingPage () ] (PartyMove.Goes here) true) "somebody in the way"
+              Expect.isNone (Resolve.coming away [ openingPage () ] (PartyMove.Kept(here, [])) false) "not going"
           }
 
           test "a beat that waits at a place has no next-turn line: a page there is given it, once" {

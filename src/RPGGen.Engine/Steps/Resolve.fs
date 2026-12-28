@@ -792,8 +792,8 @@ let private repairStage
     }
 
 /// The event that waits here (#469), when this page may tell it: found due after the last page, nothing bigger going on
-/// (`Arrival.waits`), and the players' words leave it room. With the note for the Resolver. `ask`: the odds of one
-/// closed question, in each order.
+/// (`Arrival.waits`), and the players' words leave it room. With the note for the Resolver and the path's name. `ask`:
+/// the odds of one closed question, in each order.
 let arriving
     (ask: (string list -> string) -> Threading.Tasks.Task<Map<string, float> option list>)
     (before: World)
@@ -813,11 +813,36 @@ let arriving
 
             // Doubt waits.
             if Odds.allAtLeast 0.8 [ "YES"; "NO" ] "NO" odds then
-                return Some(beat, ArrivalPrompts.resolverNote place beat.What)
+                return Some(beat, ArrivalPrompts.resolverNote place beat.What, "eventdue")
             else
                 return None
         | _ -> return None
     }
+
+/// The event that waits where a press takes the party (#288, docs/design/act-holds.md), told on the page that arrives.
+/// A fight, a danger, a hero down, somebody in the way or a person the event needs elsewhere holds it.
+let coming (world: World) (pages: Page list) (press: PartyMove.Press) (inTheWay: bool) =
+    match press with
+    | PartyMove.Kept _ -> None
+    | PartyMove.Goes toward when inTheWay || Arrival.busy world -> None
+    | PartyMove.Goes toward ->
+        let there = Evolve.fold world [ PartyMoved(toward, world.Party) ]
+
+        StoryArc.atParty there
+        |> List.filter (StoryArc.awaited there pages >> List.isEmpty)
+        |> List.sortBy _.Turn
+        |> List.tryHead
+        |> Option.map (fun beat ->
+            let others =
+                there.Characters.Values
+                |> Seq.filter (fun character ->
+                    character.Location = toward
+                    && character.Life <> Dead
+                    && not (List.contains character.Id there.Party))
+                |> Seq.map _.Name
+                |> List.ofSeq
+
+            beat, ArrivalPrompts.comingNote (World.placeName there toward) beat.What others, "eventpress")
 
 /// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops. `round`: the
 /// round a round page plays (#99), which tells the turns (#210: one line each, joined into the beat), adds the combat
@@ -984,10 +1009,11 @@ let resolveWith
             |> NotebookPrompts.closedNote
 
         let! event =
-            // A pressed button (#435) takes the party away: nothing is told at the place left.
-            if round.IsSome || press.IsSome then
-                Threading.Tasks.Task.FromResult None
-            else
+            // A pressed button (#435) takes the party away: nothing is told at the place left, only at the one come to.
+            match press with
+            | _ when round.IsSome -> Threading.Tasks.Task.FromResult None
+            | Some press -> Threading.Tasks.Task.FromResult(coming mechanics.World pages press standing.IsSome)
+            | None ->
                 let moment: Arrival.Moment =
                     { Answered = answer.IsSome || telling.IsSome || not handing.IsEmpty || not refusing.IsEmpty
                       Joining = joining.IsSome
@@ -1002,7 +1028,7 @@ let resolveWith
 
         let asBefore =
             match event with
-            | Some(beat, _) ->
+            | Some(beat, _, _) ->
                 // One thing for this page: what the party has earned waits for another.
                 let given = Evolve.fold before [ BeatGiven(beat.Key, pages.Length) ]
 
@@ -1012,7 +1038,10 @@ let resolveWith
                         |> List.filter (fun secret -> not (Notebook.earned secret) || secret.ToldOn.IsSome) }
             | None -> before
 
-        let eventNote = event |> Option.map snd |> Option.defaultValue ""
+        let eventNote = event |> Option.map (fun (_, note, _) -> note) |> Option.defaultValue ""
+
+        // A pressed page's note follows the one that says where they go; the others come first, as they always have.
+        let beforeGoing, afterGoing = if press.IsSome then "", eventNote else eventNote, ""
 
         let requestWith =
             requestFor fight told engine asBefore mechanics pages said actions answer joining repliers
@@ -1021,7 +1050,7 @@ let resolveWith
 
         let prompt =
             request
-            + eventNote
+            + beforeGoing
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
             + NotebookPrompts.askedForNote (
                 truth
@@ -1032,6 +1061,7 @@ let resolveWith
             + (round |> Option.map (speaksNote before mechanics) |> Option.defaultValue "")
             + closedNote repliers
             + Prompts.goingNote mechanics.World press
+            + afterGoing
             + (telling |> Option.map WorkPrompts.tellingNote |> Option.defaultValue "")
             + (handing |> List.map WorkPrompts.handingNote |> String.concat "")
             + (refusing |> List.map (fun job -> WorkPrompts.refusingNote job.Asker job.Goal) |> String.concat "")
@@ -1116,16 +1146,25 @@ let resolveWith
                 { resolvedFrom firstRaw first resolveCall kept repairCall slips calls checks drops gaps keptCalls with
                     Doubts = judged.Doubts }
 
+            // Given once: it has happened (#469), unless the page's beat left it out, or a press did not bring the party
+            // there after all, or brought them into a fight. With which path gave it (#288).
+            let given =
+                match event, before.Arc with
+                | Some(beat, _, path), Some arc when
+                    StoryArc.takenUp arc beat (List.last pages).Narration written.Resolution.Beat
+                    && (path <> "eventpress"
+                        || (StoryArc.placeOf arc beat = Some written.World.PartyLocation && written.World.Combat.IsNone))
+                    ->
+                    Some(StoryArc.givenTo arc pages.Length beat, path)
+                | _ -> None
+
             { written with
-                Events =
-                    written.Events
-                    // Given once: it has happened (#469), unless the page's beat left it out.
-                    @ (match event, before.Arc with
-                       | Some(beat, _), Some arc when
-                           StoryArc.takenUp arc beat (List.last pages).Narration written.Resolution.Beat
-                           ->
-                           StoryArc.givenTo arc pages.Length beat
-                       | _ -> [])
+                Events = written.Events @ (given |> Option.map fst |> Option.defaultValue [])
+                SettleCalls =
+                    written.SettleCalls
+                    // "eventoffered": the Resolver had the note, whether or not its page took the event up.
+                    @ (if event.IsSome then markers "eventoffered" 1 else [])
+                    @ (given |> Option.map (fun (_, path) -> markers path 1) |> Option.defaultValue [])
                 InTheWay = speaker |> Option.map _.Id |> Option.orElse (stopped |> List.tryHead |> Option.map _.By)
                 // Their first page is not the stop, and a repair that failed has told of none.
                 Stopped =
@@ -1302,4 +1341,8 @@ let pageTimings
           "salvaged", structured |> List.filter _.Salvaged |> List.length |> float
           "retried", structured |> List.filter _.Retried.IsSome |> List.length |> float
           "total", totalSeconds
+          // Which path gave this page its event (#288); only the one that did.
+          for path in [ "eventoffered"; "eventdue"; "eventpress" ] do
+              if resolved.SettleCalls |> List.exists (fun call -> call.Agent = path) then
+                  path, 1.0
           yield! Nets.read counted ]
