@@ -75,8 +75,9 @@ way is what an event that waits there should do; nothing chases the party.
 
 **It is not the cure for act 1: at most 2 of the 13 would end.** That is this change alone, on top of what each story
 told, with fights, dangers and awaited people still holding the event. The 11 in the table above needs every other hold
-and doubt gone as well. What it would do is let the party meet more: at most 31 events in the 13 stories, where 27
-happened. (127 of the 163 arriving pages in the 21 stories are presses for a near place.)
+and doubt gone as well. In the 13 it would tell at most 30 events: 9 that the story never told, 21 sooner
+(`act-holds.md`, which also tries it with a limit on holds). (127 of the 163 arriving pages in the 21 stories are presses
+for a near place.)
 
 - **Also against it:** a person may type the move, which gains nothing. The arriving page carries more. An event counts
   once given, so a page that drops it loses it.
