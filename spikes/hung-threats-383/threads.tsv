@@ -1,28 +1,14 @@
-# side	run	scenario	seed	from	to	name	pattern (what names it)
-new	20261228-050334-play-28b-bell-1	bell-curious	1	15	24	the thing in the chapel	thud|scrap|dragg|something heavy|disturbance
-new	20261228-050334-play-28b-bell-1	bell-curious	2	6	23	the Toll-Keepers and the Watch	toll-keeper|enforcer|watchm|standoff
-new	20261228-052747-play-28b-greyhollow-1	greyhollow-long	1	5	24	the shape on the ceiling	shadow|ceiling|shape|thud|scrap|dragging|creature
-new	20261228-053921-play-28b-compass-1	compass-long	1	4	24	the pale shape in the surf	bloated|pale shape|shape|brine-wight|pale
-new	20261228-053921-play-28b-compass-1	compass-long	2	12	21	the dark shape under the jetty	shape|shadow|pale hand|silhouette|mass|creature|monster
-new	20261228-052255-play-28b-event-bell-2	bell-36	2	23	36	the oily thing in the Silver Hook	scrap|thud|thump|sludge|dragg|grinding|shape|shadow|entity
-new	20261228-055130-play-28b-event-bell-3	bell-36	3	5	9	the heavy thing in the Fish Market	dragg
-new	20261228-055130-play-28b-event-bell-3	bell-36	3	10	14	the black dog	dog|warping shadow|shifting shadow
-new	20261228-055130-play-28b-event-bell-3	bell-36	3	21	29	the pale creature in the alcove	pale|creature|limb|entity|tapping|dragged
-new	20261228-050344-play-28b-event-compass-1	compass-36	1	25	36	the Iron Hand's lanterns	lantern|iron hand|lights|mist
-new	20261228-053853-play-28b-event-compass-2	compass-36	2	1	36	the thumping in the cave	thump|thud|drumming|heartbeat|pulse|vibration
-new	20261228-060113-play-28b-event-compass-3	compass-36	3	8	27	the Shadowy Figure	shadow|entity|creature|slithering
-new	20261228-060113-play-28b-event-compass-3	compass-36	3	28	34	the pale shape in the cave	thud|pale|dragging|eyeless
-old	20261228-001550-play-28-bell-1	bell-curious	1	14	24	old: the three hooded figures	hooded|figure|silent tide|scimitar
-old	20261228-001550-play-28-bell-1	bell-curious	2	10	20	old: the thief in the fog	thief|crossbow|hidden|breath|silhouette
-old	20261228-004957-play-28-greyhollow-1	greyhollow-long	1	10	24	old: the Iron-Clad Sentinel	sentinel
-old	20261228-004957-play-28-greyhollow-1	greyhollow-long	2	10	23	old: the thing below the stairs	scrap|thud|dragg|heavy thing
-old	20261228-011558-play-28-compass-1	compass-long	1	2	5	old: the shadows at the treeline	shadow|treeline|shape|figure
-old	20261228-011558-play-28-compass-1	compass-long	1	12	24	old: the shapes at the landing, then the thing in the cave mouth	shape|wheez|breath|lurking
-old	20261228-011558-play-28-compass-1	compass-long	2	15	24	old: the violet light and the tide	violet|tide|light
-old	20261228-001111-play-28-event-bell-1	bell-36	1	15	26	old: the smugglers in the chapel	smuggler
-old	20261228-011254-play-28-event-bell-2	bell-36	2	4	29	old: the heavy thing in the canal	dragg|thud|something heavy|heavy thing
-old	20261228-015328-play-28-event-bell-3	bell-36	3	8	15	old: the pale figure in the Silt Chamber	pale|figure
-old	20261228-004057-play-28-event-compass-1	compass-36	1	2	18	old: the two smugglers on the jetty	smuggler
-old	20261228-004057-play-28-event-compass-1	compass-36	1	20	29	old: the Drowned One	drowned|thud|slid|shape
-old	20261228-013531-play-28-event-compass-2	compass-36	2	2	23	old: the rising tide	tide
-old	20261228-020959-play-28-event-compass-3	compass-36	3	1	36	old: the tide, then the things at the hut	tide|wheez|sludge|gurgl|gasp
+# side	run	scenario	seed	from	to	name	its name in the log (regex, - for none)	words that name it (tight; the control in sort.fsx says how often they are on the story's other pages)
+new	20261228-050334-play-28b-bell-1	bell-curious	1	15	24	the thing in the chapel	-	thudding|scraping|dragged|disturbance|thud of
+new	20261228-050334-play-28b-bell-1	bell-curious	2	6	23	the Toll-Keepers and the Watch	Toll-Keeper	toll-keeper|enforcer|watchm|standoff
+new	20261228-052747-play-28b-greyhollow-1	greyhollow-long	1	5	24	the shape on the ceiling	Rune-Eater	ceiling|shadow above|shape above|shifting shadow|encroaching shadow|descending shadow|hulking
+new	20261228-053921-play-28b-compass-1	compass-long	1	4	24	the pale shape in the surf	Brine-Wight	bloated|brine-wight|pale shape|pale, s
+new	20261228-053921-play-28b-compass-1	compass-long	2	12	21	the dark shape under the jetty	-	dark shape|heavy shape|massive shape|massive shadow|rising shape|rising silhouette|rising mass|pale hand|massive, dark|shadow rising|the creature|monster
+new	20261228-052255-play-28b-event-bell-2	bell-36	2	23	36	the oily thing in the Silver Hook	Shadow Sludge	scraping|thudding|thumping|sliding sound|grinding|semi-translucent|shadow-like|shadow sludge
+new	20261228-055130-play-28b-event-bell-3	bell-36	3	5	9	the heavy thing in the Fish Market	Black Dog	dragg
+new	20261228-055130-play-28b-event-bell-3	bell-36	3	10	14	the black dog	Black Dog	\bdog\b|warping|distorted shape
+new	20261228-055130-play-28b-event-bell-3	bell-36	3	21	29	the pale creature in the alcove	-	pale limb|pale, bloated|pale shape|pale entity|the creature|massive, pale|bloated hand
+new	20261228-050344-play-28b-event-compass-1	compass-36	1	25	36	the Iron Hand's lanterns	Iron Hand	lantern|iron hand|sickly light|approaching lights|pale light
+new	20261228-053853-play-28b-event-compass-2	compass-36	2	1	36	the thumping in the cave	Tide-Wraith	thump|thud|drumming|heartbeat
+new	20261228-060113-play-28b-event-compass-3	compass-36	3	8	27	the Shadowy Figure	Shadowy Figure	shadowy figure|entity|the shadow|dark shape|void
+new	20261228-060113-play-28b-event-compass-3	compass-36	3	28	34	the pale shape in the cave	Weeping Man|Salt-Wife	thudding|pale shape|pale, massive|massive and pale|weeping man
