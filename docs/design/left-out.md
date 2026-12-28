@@ -103,6 +103,6 @@ the log about who is there, as part 2 of #383 did, asks about foes who are gone.
 
 - The players are mostly bots, and many stories share a beginning. 4 of the first 120 cases share their page with another case. The draws left out the stories of #383's own design and test; the totals of section 2 do not.
 - The 23 pages were read by me alone, knowing what I looked for.
-- 3 faults are few. Three times as many would reach the mark.
+- 3 faults are few. Three times as many would come close to the mark.
 - Foes found by the name test (236) were taken as told. A page can name a foe and still not say what they do; that was not counted.
 - Whether a reader is pulled out of the story by it was asked of models, not of a person.
