@@ -294,3 +294,5 @@ If L1 or L2 fails, no stories are played and part 2 is closed.
 | S4. Repairs | none for an order that names a dropped place |
 
 Told, not judged: pages repaired and pages with a refused order (5 and 3 of 216 in the other build), pages spent in copies, and what becomes of a dropped creature or thing. These stories can show harm in play. They cannot show that it is under 2 in 100; the gate does that.
+
+**The gate's result** (asked once, 218 of 240, 56 s): **passed.** L0: the readers agree on 237 of 240 (99%), 134 OTHER, 83 copies (61 SAME, 22 THING). L1: 2 of 134 stopped (1.5%): a hollow by the mouth of a cave, a shack a few paces from a pier. L2: 42 of 83 (50.6%; 42 needed): 27 SAME, 15 THING. The help mark is met with none to spare. The readers are two of one model, so their 99% is not two people's.
