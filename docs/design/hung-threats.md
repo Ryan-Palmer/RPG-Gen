@@ -148,3 +148,12 @@ The coordinator said yes to both parts, as commits that can land apart, with thr
 - **Part 2:** `Dangers.isAwaited`. A side quest's people stay as they were.
 
 **K0, wider than section 7:** all 62 creatures of the plans in the stories since 20 December that had a sign found, not only my 22 (`creatures.tsv`). Two blind readers agree on 59: 43 are beings, 16 are not. **The mark: none of the 16 is made, and at least 37 of the 43 are.** The other 3 do not count.
+
+**K0, run once (28 December, 07:01, `k0.tsv`): missed by one, so part 1 stops.**
+
+| | Needed | Got |
+|---|---|---|
+| beings made | 37 of 43 | **40** (missed: Dredge-Rat, Drowned Rat, The Mud-Lurker, each "a scavenger" and no more) |
+| others made | 0 of 16 | **1**: The Silent Sentinel, "a cracked, unmoving stone statue" |
+
+The sounds, lights and tides all stayed out. The one wrong answer is a thing in the shape of a being. The question asks what something is, not whether it moves. A new wording needs a new list: this one is spent. Part 1 waits on `claude/signs-383`, built and not gated; it has no tests of its own yet.
