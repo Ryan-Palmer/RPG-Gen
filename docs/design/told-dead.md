@@ -5,14 +5,15 @@ help, and a mend that writes the death down would have been wrong in at least 3 
 
 ## 1. The count
 
-Off fights, the Resolver has no order for the death of somebody who is not a hero, so a death that only the beat or the Narrator tells never reaches the log.
+Off fights, somebody who is not a hero dies in the log only through harm that code works out (a fall, a hazard). The Resolver has no order that says "this person dies", so a death that
+only the beat or the Narrator tells never reaches the log.
 
 `spikes/told-dead-563/count.fsx` puts a net of words over all saved pages: 53,180 different ones, 48,678 of them off a fight, from the eval runs and 38 of Ryan's saved stories. It keeps
 a page where the words stand near the name of somebody whom the log has alive. 1,293 pages were caught, 1,214 with that person beside the party. After names such as "Drowned Man" and
 spoken words were taken out, I read the caught sentences of 918 pages, and `follow.fsx` gave me the whole page and the next ones for about 80 of them.
 
 Nearly all are no death: sounds and lights that die, the undead, threats, fallen heroes, a body whom the log never knew, a foe killed in a fight, somebody "dying" who
-still breathes. **18 are the death of somebody whom the log keeps alive.** None is in Ryan's stories.
+still breathes. **18 are the death of somebody whom the log keeps alive.** None is in Ryan's stories, but those have only 238 pages here.
 
 | | Deaths | Different stories looked at |
 |---|---|---|
