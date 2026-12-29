@@ -67,7 +67,7 @@ let rec sceneOf (name: string) =
 
 let heads =
     set [ "gold"; "thing"; "count"; "tag"; "hp"; "maxhp"; "uses"; "on"; "off"; "life"; "promise"; "quest"; "xp"; "level"
-          "minutes"; "place"; "rest"; "fight"; "attack"; "attacks"; "act"; "contest"; "cast"; "holding"; "save"; "feature"
+          "minutes"; "place"; "rest"; "fight"; "attack"; "attacks"; "act"; "hitdice"; "cast"; "holding"; "save"; "feature"
           "sneak"; "roll"; "death-save"; "gone"; "calm"; "balance"; "paid-for"; "not-refused"; "all-or-none" ]
 
 /// Words that stand for no id of the scene.
@@ -80,7 +80,7 @@ let range (text: string) =
 
 let rec problems (scene: Scene) (fact: string) : string list =
     let known (names: string) =
-        [ for name in names.Split([| ','; '+' |]) do
+        [ for name in names.Split([| ','; '+'; '/' |]) do
               if not (free.Contains name || scene.Ids.Contains name) then $"no '{name}' here" ]
 
     match List.ofArray (fact.Split ' ') with
@@ -110,8 +110,30 @@ let rec problems (scene: Scene) (fact: string) : string list =
     | "attack" :: who :: target :: _ -> known who @ known target
     | ("life" | "tag" | "quest" | "promise" | "calm" | "gone" | "maxhp" | "level" | "on" | "off" | "sneak" | "place") :: who :: _ -> known who
     | ("roll" | "feature" | "act" | "death-save" | "attacks" | "xp" | "not-refused") :: who :: _ -> known who
-    | ("cast" | "contest") :: who :: _ -> known who
+    | ("cast" | "hitdice") :: who :: _ -> known who
     | _ -> []
+
+/// What must change on a right page, and so needs a fact, since what no fact names must not change: a rest heals and
+/// refills (each hero hurt, each pool the scene lists as empty), a healing spell heals, a new level brings hit points.
+let forgotten (scene: Scene) (facts: string list) =
+    let words = facts |> List.map (fun fact -> fact.Replace("may ", "").Replace("p1 ", ""))
+    let names (start: string) = words |> List.exists _.StartsWith(start)
+    let heroes = set [ "mira"; "bram"; "ysolde"; "fenn"; "hilde"; "pip" ]
+
+    [ if names "rest long" || names "rest short" then
+          for hero in scene.Hp do
+              if heroes.Contains hero.Key && fst hero.Value < snd hero.Value && not (names $"hp {hero.Key} ") then
+                  $"a rest, and no hp of {hero.Key}"
+
+          for pool in scene.Uses do
+              if pool.Value = 0 && not (names $"uses {fst pool.Key} {snd pool.Key} ") then
+                  $"a rest, and no {snd pool.Key} of {fst pool.Key}"
+      for fact in words do
+          match List.ofArray (fact.Split ' ') with
+          | [ "cast"; _; spell; target ] when (spell.StartsWith "cure-wounds" || spell.StartsWith "healing-word") && not (names $"hp {target} ") ->
+              $"{target} is healed, and has no hp"
+          | [ "level"; who; level ] when level <> "1" && not (names $"maxhp {who} ") -> $"{who} has a new level, and no maxhp"
+          | _ -> () ]
 
 let lines =
     [ for part in sheet.EnumerateObject() do
@@ -121,6 +143,14 @@ let found =
     [ for _, line in lines do
           let id, name = line.GetProperty("id").GetString(), line.GetProperty("scene").GetString()
           let scene = sceneOf name
+
+          let all =
+              [ for key in [ "facts"; "won"; "lost" ] do
+                    for facts in Option.toList (tryGet key line) do
+                        for fact in facts.EnumerateArray() -> fact.GetString() ]
+
+          for problem in forgotten scene all do
+              $"{id} ({name}): {problem}"
 
           for key in [ "facts"; "won"; "lost" ] do
               for facts in Option.toList (tryGet key line) do
