@@ -242,7 +242,7 @@ P1 and P2 are counted by code and then read; P3 to P5 are read against the log. 
 
 | | Result | What was seen |
 |---|---|---|
-| P1 | **fails** | the page that ends act 1 names the next land in 0 of 2 (in the caves only its summary does). The way was told 3 and 5 pages later |
+| P1 | **fails** | the page that ends act 1 names the next land in 0 of 2 (in the caves the beat and the summary do, and the Narrator dropped the name). The way was told 3 and 5 pages later |
 | P2 | holds | 0 names of the new land in a page's text, summary or choices before act 1 ended, in 3 stories |
 | P3 | **fails** | 0 of 2 first crossings tell the march. Four days took 40 minutes, three days took 60. The painted streets' later journeys on the same road (pages 30 and 33) are told and logged rightly |
 | P4 | **fails** | 1 of the 2 that crossed: three events at their own places in the painted streets, none in the caves in 40 pages |
@@ -253,9 +253,9 @@ P1 and P2 are counted by code and then read; P3 to P5 are read against the log. 
 - *Painted streets, page 29:* the button was pressed, but the opening's thief was still in the inn and hostile, so `Road.alone` refused, and the words were played as an ordinary page.
 - *Cheese caves, page 70:* typed words ("head toward Bess's Incline"). `Road.alone` would have allowed the journey, by the Liftyard and Railfoot. The party came out beyond Railfoot without having been there, so the map refused every place of the old land (`NoWayBack`) until they walk through Railfoot. They never did: 25 of the last 39 pages only go to and fro between three places.
 
-**Act 2 shows up in the old land,** in both stories. A way to an event is told as a thing seen or heard, wherever the party is. The clapping at Left Gate is heard in Ticket Square, 96 miles off. Fog lies over the caves' old land from page 46 to the crossing; it is the event of Bess's Incline, whose first clue was only due on page 69 (how it came in is not traced). A girl there points to the rails as if they were up the street.
+**Act 2 shows up in the old land,** in both stories. A way to an event is told as a thing seen or heard, wherever the party is. The clapping at Left Gate is heard in Ticket Square, 96 miles off. Fog lies over the caves' old land from page 46 to the crossing; it is the event of Bess's Incline, whose first clue was only due on page 69. **Traced:** the fog was a clue of that event's secret with no place of its own ("anywhere"), so it was on offer in the old land and was found on page 46; by page 54 all its clues had drifted to "anywhere". A girl there points to the rails as if they were up the street.
 
-**The page after the crossing** does not look back at act 1 in either story.
+**The page after the crossing** does not look back at act 1 in either story. Its request held the whole of act 1 (the chronicle and a line for each page), but nothing asked the page to use it.
 
 **Going back:** once, by the button (page 30), and the road was told; they met a coffin cart and turned round.
 
@@ -295,3 +295,10 @@ The leaf is deleted: code, styles and tests. The slip of any place a journey awa
 
 - More than four places for a land. The rows hold 8 to 14, but only four have names and looks.
 - A first map laid out whole at the start (`map-acts.md`, section 2). It needs the same names and looks.
+
+### 3d. The four mends, 29 December (the coordinator's order; the marks of 3c stay)
+
+1. **The road.** After the Resolver's answer, `PartyMove.overRoad` looks where the page leaves the party. More than a day's march away: the journey's own page is written in its place, whoever or whatever brought it about. If the page also did something else (coin, a wound, a thing given), it stands, and says that they have not set out yet and how far it is. Somebody dying, captors or a danger they must answer bar the road, and the page says so; the button is told the same. A hostile person who only stands about no longer bars a road of days. The Resolver's list of places says which land a far place is in, and which place whoever goes to that land comes to first.
+2. **The way on.** It was lost at another step in each story: the Resolver's beat dropped the name in the painted streets (page 8), the Narrator in the caves (page 25), and the count of one word in five passed both pages. Both are now asked for the name on that page. If the road is still not laid, the next calm turn tells of it without a won roll, by somebody there, with the land's name and the reason from act 1's last event.
+3. **Clues.** While the act on is in another land than the party (`World.isAbroad`), its secrets are parked: no clue of it is offered, no secret is added for its next event, no clue drifts, and its events are in no note. Only news of the road is left.
+4. **The first page in the new land** has one line in the Resolver's request: what ended act 1, to come back in one sentence. No recap.
