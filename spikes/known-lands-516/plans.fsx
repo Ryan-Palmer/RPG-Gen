@@ -45,15 +45,15 @@ let private pairs id =
 let private swap (from: 'pair -> string) (into: 'pair -> string) (pairs: 'pair list) (text: string) =
     pairs |> List.fold (fun (text: string) pair -> text.Replace(from pair, into pair)) text
 
-/// The opening as the arm sends it. The land's own entry is not sent to the planner in any arm.
+/// The opening as the arm sends it.
 let private asSent (arm: string) (land: RegionStore.KnownOpening) : Setup.OpeningSpec =
     let nameless =
         { land.Spec with
-            Land = None
+            Land = land.Spec.Land |> Option.map (fun entry -> { entry with Name = "an old land" })
             Bible.Title = "an old land" }
 
     match arm with
-    | "known" -> { land.Spec with Land = None }
+    | "known" -> land.Spec
     | "noland" -> nameless
     | "plain" ->
         Json.serialize nameless
