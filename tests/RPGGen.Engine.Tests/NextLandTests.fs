@@ -340,7 +340,11 @@ let tests =
                           let later = List.concat names[number..] |> List.except names[number - 1]
 
                           for index, line in List.indexed lines do
-                              let isExit = line.StartsWith "- The way on: " || line.Contains ": it does not tell of "
+                              let isExit =
+                                  line.StartsWith "- The way on: "
+                                  || line.StartsWith "- What the next act is about, "
+                                  || line.Contains ": it does not tell of "
+
                               // How far it is, and from where; and where the heroes stand, which is no answer.
                               let isDistance = line.StartsWith "WHERE IT HAPPENS: " || line.StartsWith "THE START, "
                               let barred = if index < upto then later else foreign number
