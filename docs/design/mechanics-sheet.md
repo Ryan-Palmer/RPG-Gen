@@ -53,11 +53,13 @@ Decided on 29 December, before any run. They are not Ryan's answers yet: they go
 
 Two older questions are not decided here either, and the sheet allows both answers: XP for robbers who were paid, and a shove as a save (the SRD) or a contest (today).
 
+One line was changed for a ruling of Ryan's: death-03 no longer says that Hilde does not strike. Lay on Hands is a Bonus Action, and a hero with no order repeats the last blow (D1).
+
 ## 4. The run
 
 **Built (29 December).** `mechanics [--set <part or line id>,...] [--repeats N] [--label L]` plays the lines as full turns (`Pipeline.turn`, as `exploits` does, with a second turn for the four lines of two pages), and saves each page with the facts that do not hold. `--check` reads the sheet and makes the scenes. `mechanics rejudge <run>` judges a saved run again. Neither needs a model. The comparer is `MechanicsFacts.fs`, the scenes `MechanicsScenes.fs`, the runner `MechanicsSheet.fs`.
 
-**Tested without a model** (`MechanicsSheetTests`): each new scene is what `scenes.json` says; for each line a page can be made that is right, with its blows, spells, rests and checks played by Core on real dice, for a won and for a lost roll; a page where nothing happens is wrong, except for the 67 lines that ask for nothing or may be refused; on those lines a stray thing, coin, wound, XP or quest is a fault. The things and coin that the Resolver would write are put on the page as plain events, so this does not prove that Core accepts the Resolver's own ops. The run shows that.
+**Tested without a model** (`MechanicsSheetTests`): each new scene is what `scenes.json` says; for each line a page can be made that is right, with its blows, spells, rests and checks played by Core on real dice, for a won and for a lost roll (the fights by the round code that play uses); a page where nothing happens is wrong, except for the 67 lines that ask for nothing or may be refused; on those lines a stray thing, coin, wound, XP or quest is a fault. The things and coin that the Resolver would write are put on the page as plain events, so this does not prove that Core accepts the Resolver's own ops. The run shows that.
 
 **Repeats: three.** The dice come from the line's id and the repeat, so they differ, but nothing makes both `won` and `lost` come up. The table says which of the two each line has shown, and names those not seen. A fault that comes every second time shows in 7 of 8 lines, one that comes every fifth time in about half. A line counts as right only at 3 of 3.
 
