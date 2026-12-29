@@ -70,7 +70,8 @@ let private arc: Arc =
             Began = Some 0
             Ended = None
             Detailed = true
-            Before = None } ]
+            Before = None
+            Land = None } ]
       Beats =
         [ beat "a1" true "the bell lies broken up in the guild foundry" [ route; route; route ]
           beat "a2" false "the keeper admits he sold the key" [ route; route; route ] ]

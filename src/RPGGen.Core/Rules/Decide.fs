@@ -591,6 +591,13 @@ let newPlaceAt (world: World) (spec: NewLocation) =
         world.Locations.TryFind at
     | _ -> None
 
+/// Whether this is the name of a whole land (#365): of a map, or of the one where an act to come happens. A place of that
+/// name beside the party would be days off its mark.
+let private isLand (world: World) (name: string) =
+    let toCome = world.Arc |> Option.map (_.Acts >> List.choose _.Land) |> Option.defaultValue []
+
+    (world.Regions |> List.map _.Name) @ toCome |> List.exists (Slug.samePlace name)
+
 let private decideCreateLocation (world: World) (spec: NewLocation) : Checked<Event list> =
     validation {
         let joint = spec.ConnectTo |> Option.traverseResult (place world)
@@ -603,7 +610,12 @@ let private decideCreateLocation (world: World) (spec: NewLocation) : Checked<Ev
 
         and! connect = joint
 
-        and! () = require [ notBlank "Name" spec.Name; notBlank "Visual" spec.Visual ]
+        and! () =
+            require
+                [ notBlank "Name" spec.Name
+                  notBlank "Visual" spec.Visual
+                  not (isLand world spec.Name),
+                  $"{spec.Name} is a whole land and no place in it; the way to another land is a long road, and the party is not there yet" ]
 
         let enters = spec.PartyEntersNow && id <> world.PartyLocation
 
@@ -838,6 +850,23 @@ let private decideDamage (ctx: Context) (world: World) (who, reason, severity, d
         return damageRolled ctx.Rng world false character amount damageType reason
     }
 
+/// The most that a fall on a page with a lost roll takes from a hero who had at least half their hit points (#583,
+/// docs/design/slip-falls.md): all but one. One bad roll does not fell a healthy hero, however high the story has them. Not in
+/// a fight, whose pages have no `Denials`, nor without a lost roll: who jumps falls as far as it is. Nor at Hard (`Denials.SparesSlips`).
+let private slipSpares (ctx: Context) (world: World) (character: Character) : int option =
+    let hp = character.Hp
+
+    if
+        ctx.Denials |> Option.exists (fun page -> page.Failed && page.SparesSlips)
+        && world.Combat.IsNone
+        && List.contains character.Id world.Party
+        && character.Life = Alive
+        && hp.Current * 2 >= hp.Max
+    then
+        Some(hp.Current + hp.Temp - 1)
+    else
+        None
+
 let private decideFall (ctx: Context) (world: World) (who, feet, reason) : Checked<Event list> =
     result {
         let! character = findCharacter world who
@@ -846,7 +875,13 @@ let private decideFall (ctx: Context) (world: World) (who, feet, reason) : Check
         match Srd.fallDamage feet with
         | None -> return [] // under 10 feet: no damage (SRD)
         | Some dice ->
-            let _, amount = Rng.roll ctx.Rng dice
+            let _, rolled = Rng.roll ctx.Rng dice
+
+            let amount, reason =
+                match slipSpares ctx world character with
+                | Some most when rolled > most -> most, $"{reason}, but catches hold on the way down"
+                | _ -> rolled, reason
+
             let hurt = damageRolled ctx.Rng world false character amount Bludgeoning reason
 
             let dead =

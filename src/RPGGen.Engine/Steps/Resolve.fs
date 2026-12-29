@@ -360,6 +360,7 @@ let private requestFor
                     (Denials.foundNothing before mechanics.Rolls)
                     (WayClue.told mechanics.Events).IsSome
                 + (givesWay |> Option.map (DangerPrompts.note pages mechanics.World actions) |> Option.defaultValue "")
+                + ArrivalPrompts.newLandNote before pages
             else
                 ""
 
@@ -407,7 +408,7 @@ let private speaksNote (before: World) (mechanics: Mechanics.Outcome) (play: Rou
 
 /// What the rules need to judge an answer.
 let private contextFor
-    (tier: XpAward)
+    (difficulty: StoryDifficulty option)
     (rng: Rng)
     (before: World)
     (mechanics: Mechanics.Outcome)
@@ -430,6 +431,7 @@ let private contextFor
             Some
                 { Denials.ofPage before mechanics.Played with
                     Said = input
+                    SparesSlips = StoryDifficulty.sparesSlips difficulty
                     Answer = answer
                     Told = gift
                     Held = JobVisit.held before pages
@@ -444,7 +446,7 @@ let private contextFor
       RoundPage = round.IsSome
       // One Hostile foe over the encounter budget a chapter (#134), for the chapter this page is in (#171).
       // The tier is the story's difficulty's (#154).
-      Budget = Decide.budgetFor tier pages }
+      Budget = Decide.budgetFor (Encounter.tierFor difficulty) pages }
 
 /// On a round page, drop the answer's harm, XP and Prone (the dice and code own them), and its orders for the gold that
 /// robbers ask for (#531): the answer and the dropped ops.
@@ -599,6 +601,15 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         // After the move question, which would ask about a place the party is kept out of (#334).
         let ops, stayed = JobVisit.stay world turn.Pages input settled.Ops
         let settled = { settled with Ops = ops }
+
+        // No page but a journey's own takes the party over a road of days (#365); `Pipeline` writes that one.
+        let settled =
+            match PartyMove.overRoad turn.Pages world turn.Mechanics.Events ops with
+            | Some(PartyMove.Stays told) ->
+                { telling told settled with
+                    Ops = PartyMove.stay world ops }
+            | _ -> settled
+
         let! settled, creatures, creatureCalls = CreatureStep.settle engine turn.Tier world known settled ct
 
         let! settled, handed, handedCalls =
@@ -888,7 +899,7 @@ let resolveWith
     (dealing: bool)
     (telling: JobOffer.Offer option)
     (press: PartyMove.Press option)
-    (tier: XpAward)
+    (difficulty: StoryDifficulty option)
     (engine: Engine)
     (before: World)
     (mechanics: Mechanics.Outcome)
@@ -1063,7 +1074,10 @@ let resolveWith
                         |> List.filter (fun secret -> not (Notebook.earned secret) || secret.ToldOn.IsSome) }
             | None -> before
 
-        let eventNote = event |> Option.map (fun (_, note, _) -> note) |> Option.defaultValue ""
+        let eventNote =
+            event
+            |> Option.map (fun (beat, note, _) -> note + ArrivalPrompts.landNote before beat)
+            |> Option.defaultValue ""
 
         // A pressed page's note follows the one that says where they go; the others come first, as they always have.
         let beforeGoing, afterGoing = if press.IsSome then "", eventNote else eventNote, ""
@@ -1101,7 +1115,7 @@ let resolveWith
 
         let turn =
             { Engine = engine
-              Tier = tier
+              Tier = Encounter.tierFor difficulty
               Before = before
               Mechanics = mechanics
               Pages = pages
@@ -1111,7 +1125,7 @@ let resolveWith
               Told = told
               Dealing = dealing && round.IsNone
               Refusing = refusing
-              Context = contextFor tier rng before mechanics pages input actions round answer gift joining }
+              Context = contextFor difficulty rng before mechanics pages input actions round answer gift joining }
 
         let! (raw, turnGaps), _, resolveCall =
             resolve engine mechanics.World repliers mustReply told prompt ct |> Task.map withExtras
@@ -1282,7 +1296,7 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
         false
         None
         None
-        Encounter.defaultTier
+        None
         engine
         before
         mechanics

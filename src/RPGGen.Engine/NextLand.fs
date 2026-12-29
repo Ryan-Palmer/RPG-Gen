@@ -1,0 +1,387 @@
+/// A map for each act (#365, docs/design/map-acts-build.md section 3): a story that begins in one of our lands gets the land
+/// beside it when its next act begins. Code picks and makes it; the players learn of it when somebody or something tells
+/// the way (WayClue).
+module RPGGen.Engine.NextLand
+
+open RPGGen.Core
+open RPGGen.Core.Tables.Neighbours
+
+let private idOf (region: Region) =
+    maps |> List.tryPick (fun (id, name) -> if name = region.Name then Some id else None)
+
+let private nameOf (id: string) = maps |> List.find (fst >> (=) id) |> snd
+
+/// The lands beside this one, each with the days on foot.
+let private beside (id: string) =
+    neighbours
+    |> List.choose (fun row ->
+        if row.One = id then Some(row.Other, row.Days)
+        elif row.Other = id then Some(row.One, row.Days)
+        else None)
+
+/// Where the land's road comes in, and where the road out of it begins: its first place.
+let private gateOf (world: World) (id: string) (region: Region) =
+    region.Places
+    |> Seq.tryFind (fun place ->
+        World.tryLocation place world
+        |> Option.exists (fun location -> location.Name = Lands.openings[id].StartName))
+
+/// The first map of a new story (`setup`: page 0's own events), if it begins in one of our lands.
+let first (spec: Setup.OpeningSpec) (setup: Event list) : Event list =
+    Lands.openings
+    |> Map.tryPick (fun id land ->
+        if land.Bible.Title = spec.Bible.Title && land.StartName = spec.StartName then Some id else None)
+    |> Option.map (fun id ->
+        RegionOpened
+            { Name = nameOf id
+              Places = (Evolve.fold Evolve.empty setup).Locations |> Map.keys |> Set.ofSeq
+              World = None })
+    |> Option.toList
+
+/// The maps of the acts, first to last: the one that the story began on, then those drawn for its later acts.
+let private chain (world: World) (arc: Arc) : string list =
+    (world.Regions |> List.truncate 1 |> List.map _.Name) @ (arc.Acts |> List.choose _.Land)
+
+/// How long the march is over these maps, each beside the one before it.
+let private daysOver (names: string list) =
+    names
+    |> List.map (fun name -> maps |> List.find (snd >> (=) name) |> fst)
+    |> List.pairwise
+    |> List.sumBy (fun (one, other) -> beside one |> List.find (fst >> (=) other) |> snd)
+
+let private milesOf (days: int) = days * 24
+
+/// The lands of acts 2 and 3 of a story that starts at `start`, drawn before its plan is written: each beside the one
+/// before it, and none twice. None for a story that does not start in one of our lands. The same story draws the same:
+/// what differs between two in one land is the trouble that code picked and the heroes.
+let drawn (world: World) (start: LocationId) : string list =
+    match World.regionOf start world |> Option.bind idOf with
+    | None -> []
+    | Some home ->
+        let told =
+            (world.Trouble |> Option.defaultValue "")
+            + String.concat "" (world.Party |> List.map (fun id -> world.Characters[id].Name))
+
+        let rng = Rng.seeded (uint64 (told |> Seq.sumBy int))
+        let onward taken from = beside from |> List.map fst |> List.except taken
+
+        let pick (lands: string list) = lands[rng.Next lands.Length - 1]
+        let second = onward [ home ] home |> List.filter (onward [ home ] >> List.isEmpty >> not) |> pick
+        let third = onward [ home ] second |> pick
+        [ nameOf second; nameOf third ]
+
+let private placesOf (name: string) =
+    let spec = Lands.openings[maps |> List.find (snd >> (=) name) |> fst]
+
+    (spec.StartName, spec.StartDescription)
+    :: (spec.Nearby |> List.map (fun place -> place.Name, place.Description))
+
+let private regionOf (world: World) (act: Act) =
+    act.Land
+    |> Option.bind (fun name -> world.Regions |> List.tryFind (fun region -> region.Name = name))
+
+let private gate (world: World) (region: Region) = idOf region |> Option.bind (fun id -> gateOf world id region)
+
+/// The land of an act, made as the act begins: its first place, those beside it, and the length of the road there from
+/// the last of the story's lands that the party has been to. The road itself is laid when it is told of
+/// (`CastMade.wayTo`). Nothing for an act with no land, or with one that is made already.
+let opened (pages: Page list) (world: World) (act: Act) : Event list =
+    match world.Arc, act.Land with
+    | Some arc, Some name when (regionOf world act).IsNone ->
+        let visited = pages |> Seq.collect _.Events |> Evolve.visited
+        let before = chain world arc |> List.takeWhile ((<>) name)
+
+        let isKnown name =
+            world.Regions
+            |> List.exists (fun region -> region.Name = name && not (Set.intersect region.Places visited).IsEmpty)
+
+        let from = before |> List.tryFindIndexBack isKnown |> Option.defaultValue 0
+
+        let home =
+            world.Regions |> List.tryFind (fun region -> region.Name = before[from]) |> Option.bind (gate world)
+
+        let toward, made =
+            Setup.places (World.idTaken world) Lands.openings[maps |> List.find (snd >> (=) name) |> fst]
+
+        let placesOf (world: World) = world.Locations |> Map.keys |> Set.ofSeq
+
+        [ yield! made
+          RegionOpened
+              { Name = name
+                Places = placesOf (Evolve.fold world made) - placesOf world
+                World = None }
+          for home in Option.toList home do
+              WayMeasured
+                  { One = home
+                    Other = toward
+                    Miles = milesOf (daysOver (List.skip from before @ [ name ]))
+                    Terrain = Terrain.Open } ]
+    | _ -> []
+
+/// The names of the places in the land of each act: those the world has there, else those it will be made with.
+let private lands (world: World) (arc: Arc) : (int * string list) list =
+    let namesIn (region: Region) =
+        region.Places
+        |> Seq.choose (fun place -> World.tryLocation place world)
+        |> Seq.map _.Name
+        |> Seq.toList
+
+    [ for act in arc.Acts do
+          match regionOf world act, act.Land, world.Regions with
+          | Some region, _, _ -> act.Number, namesIn region
+          | None, Some name, _ -> act.Number, placesOf name |> List.map fst
+          | None, None, home :: _ when act.Number = 1 -> act.Number, namesIn home
+          | _ -> () ]
+
+/// The same with the name of each land before its places: an event "in Redwater" is there too.
+let private landsAndNames (world: World) (arc: Arc) =
+    lands world arc
+    |> List.map (fun (number, places) ->
+        let ofAct = arc.Acts |> List.tryFind (fun act -> act.Number = number) |> Option.bind _.Land
+
+        let home = world.Regions |> List.tryHead |> Option.map _.Name
+        number, Option.toList (ofAct |> Option.orElse home) @ places)
+
+/// Whether a place, by its name, lies in the land of another act and not in this one's.
+let private isElsewhere (lands: (int * string list) list) (number: int) (name: string) =
+    let holds (_, places) = places |> List.exists (Slug.samePlace name)
+    let own, others = lands |> List.partition (fst >> (=) number)
+    List.exists holds others && not (List.exists holds own)
+
+/// Words without the name of the land where the act after this one happens.
+let withoutOnward (arc: Arc) (number: int) (words: string) =
+    arc.Acts
+    |> List.tryFind (fun act -> act.Number = number + 1)
+    |> Option.bind _.Land
+    |> Option.map (fun land ->
+        words.Replace(StoryArc.bareName land, "another land", System.StringComparison.OrdinalIgnoreCase))
+    |> Option.defaultValue words
+
+/// The place in another act's land where this event happens, by its needs or by its words (#365: an act happens in its
+/// own land). Words that only mention a place there ("the man from the bridge") put nothing there.
+let strayPlace (world: World) (arc: Arc) (cast: CastEntry list) (beat: Beat) : string option =
+    if arc.Acts |> List.forall _.Land.IsNone then
+        None
+    else
+        let lands = landsAndNames world arc
+
+        let needed =
+            StoryArc.placeNeed cast beat
+            |> Option.map (fun entry ->
+                match StoryArc.entityOf entry with
+                | Some(Location place) when world.Locations.ContainsKey place -> world.Locations[place].Name
+                | _ -> entry.Name)
+
+        // The turning point tells of the next land: no sign that it happens there.
+        let what = if beat.Turn then withoutOnward arc beat.Act beat.What else beat.What
+
+        let isNamed name = StoryArc.repeats (StoryArc.bareName name) what
+
+        // Its words name a place of its own land as well: the other one is a mention ("who drowned at the Jam Sheds").
+        let byWords =
+            if lands |> List.filter (fst >> (=) beat.Act) |> List.collect snd |> List.exists isNamed then
+                None
+            else
+                StoryArc.placeByWords (List.collect snd lands) what
+
+        Option.toList needed @ Option.toList byWords |> List.tryFind (isElsewhere lands beat.Act)
+
+/// The events of acts 2 and 3 that wait in another act's land. None does in an act that is written, and none waits
+/// anywhere before that (`StoryArc.unmadePlaces` and the rest read the act in play).
+let strays (world: World) (arc: Arc) : BeatKey list =
+    arc.Beats
+    |> List.filter (fun beat -> beat.Act > 1 && StoryArc.waiting beat && (strayPlace world arc arc.Cast beat).IsSome)
+    |> List.map _.Key
+
+/// The events of an act whose land is made that have no place there: they could happen wherever the party is.
+let private adrift (world: World) (arc: Arc) : BeatKey list =
+    arc.Acts
+    |> List.filter (fun act -> act.Detailed && (regionOf world act).IsSome)
+    |> List.collect (fun act -> StoryArc.beatsOf act.Number arc)
+    |> List.filter (fun beat -> StoryArc.waiting beat && (StoryArc.placeNeed arc.Cast beat).IsNone)
+    |> List.map _.Key
+
+/// The reviser's edits without any that puts an event of act 2 or 3 in another act's land, or nowhere once its land is made.
+let withoutStrays (world: World) (edits: ArcEdit list) : ArcEdit list =
+    match world.Arc with
+    | None -> edits
+    | Some arc ->
+        edits
+        |> List.fold
+            (fun (arc, kept) edit ->
+                let after = Evolve.applyEdit edit arc
+                let wrong arc = strays world arc @ adrift world arc
+
+                if List.except (wrong arc) (wrong after) |> List.isEmpty then after, kept @ [ edit ] else arc, kept)
+            (arc, [])
+        |> snd
+
+/// The map that an act happens on, once it is made: act 1's is the one that the story began on. None in a story whose acts
+/// have no lands of their own.
+let private mapOf (world: World) (arc: Arc) (act: Act) : Region option =
+    if arc.Acts |> List.forall _.Land.IsNone then None
+    elif act.Number = 1 then List.tryHead world.Regions
+    else regionOf world act
+
+/// What the writer of an act is told of where it happens (#365): its own land, and the way on. None in a story whose acts
+/// have no lands.
+let whereabouts (world: World) (arc: Arc) (act: Act) : ArcPrompts.Where option =
+    mapOf world arc act
+    |> Option.map (fun region ->
+        let road = gate world region |> Option.bind (CastMade.longRoad world)
+
+        let placesIn (region: Region) =
+            region.Places
+            |> Seq.map (fun place -> world.Locations[place])
+            |> Seq.map (fun place -> place.Name, place.Description)
+            |> Seq.toList
+
+        let next = arc.Acts |> List.tryFind (fun other -> other.Number = act.Number + 1)
+
+        { Behind =
+            arc.Acts
+            |> List.filter (fun other -> other.Number < act.Number)
+            |> List.choose (mapOf world arc)
+            |> List.map (fun land -> land.Name, placesIn land)
+          Name = region.Name
+          Away =
+            road
+            |> Option.map (fun road ->
+                $"{Road.onFoot (Road.lengthOf road.Way)} from {world.Locations[road.Near].Name}")
+          Places = placesIn region
+          Onward =
+            next
+            |> Option.bind _.Land
+            |> Option.map (fun name ->
+                { Land = name
+                  Away =
+                    Road.onFoot (
+                        milesOf (daysOver [ region.Name; name ]) * Srd.minutesPerMile Pace.Normal Terrain.Open
+                    ) }) })
+
+/// Who and what the events of an act may need: of the plan's cast, whoever is not met yet, is with the party or is in the
+/// act's land; then the land's own places. Nobody who stayed in another land, so that no event waits for them.
+let available (world: World) (arc: Arc) (act: Act) (page: int) : CastEntry list =
+    match mapOf world arc act with
+    | None -> arc.Cast
+    | Some region ->
+        let lands = landsAndNames world arc
+
+        let rec isHere holder =
+            match holder with
+            | InLocation place -> region.Places.Contains place
+            | HeldBy who -> isWith who
+            | InContainer box -> World.tryItem box world |> Option.exists (_.Holder >> isHere)
+
+        and isWith who =
+            List.contains who world.Party
+            || World.tryCharacter who world
+               |> Option.exists (fun person -> person.Life <> Dead && region.Places.Contains person.Location)
+
+        let isFree (entry: CastEntry) =
+            match StoryArc.entityOf entry |> Option.orElseWith (fun () -> StoryArc.namesake world entry) with
+            | Some(Location place) -> region.Places.Contains place
+            | Some(Character who) -> isWith who
+            | Some(Item item) -> World.tryItem item world |> Option.exists (_.Holder >> isHere)
+            | _ -> entry.Kind <> CastPlace || not (isElsewhere lands act.Number entry.Name)
+
+        let free = arc.Cast |> List.filter isFree
+
+        let own =
+            region.Places
+            |> Seq.map (fun place -> world.Locations[place])
+            |> Seq.filter (fun place ->
+                free
+                |> List.forall (fun entry -> entry.Kind <> CastPlace || not (Slug.samePlace entry.Name place.Name)))
+            |> Seq.toList
+
+        free
+        @ (List.zip (StoryArc.castKeys "k" arc.Cast |> Seq.take own.Length |> Seq.toList) own
+           |> List.map (fun (key, place) ->
+               { Key = key
+                 Kind = CastPlace
+                 Name = place.Name
+                 Role = place.Description
+                 Wants = None
+                 Bound = Some(Location place.Id, page)
+                 Safe = false
+                 Hub = None
+                 Pronouns = None }))
+
+/// Whether words name another act's land or a place there.
+let namesElsewhere (world: World) (arc: Arc) (act: Act) (words: string) =
+    let own, others = landsAndNames world arc |> List.partition (fst >> (=) act.Number)
+    let own = List.collect snd own
+
+    others
+    |> List.collect snd
+    |> List.exists (fun name ->
+        StoryArc.repeats (StoryArc.bareName name) words && not (own |> List.exists (Slug.samePlace name)))
+
+/// The world with the places of the act's own map only.
+let onItsMap (world: World) (arc: Arc) (act: Act) : World =
+    mapOf world arc act
+    |> Option.map (fun region ->
+        { world with
+            Locations = world.Locations |> Map.filter (fun place _ -> region.Places.Contains place) })
+    |> Option.defaultValue world
+
+/// The road to the act that has just begun, laid when the page that ended the act before names where it goes (#365).
+let wayTold (world: World) (act: Act) (narration: string) : Event list =
+    match regionOf world act |> Option.bind (gate world) |> Option.bind (CastMade.longRoad world) with
+    | Some road when
+        [ act.Land.Value; world.Locations[road.Gate].Name ]
+        |> List.exists (fun name -> StoryArc.repeats (StoryArc.bareName name) narration)
+        ->
+        CastMade.laid world road
+    | _ -> []
+
+/// What an act's events need in its land and the world does not hold yet, made there: a new place by the land's first
+/// one, then whoever and whatever an event there needs, at that event's place. Made where the party stands, they would be a
+/// march of days off.
+let peopled (world: World) (page: int) (act: Act) : Event list =
+    let needed (world: World) (beat: Beat) =
+        world.Arc.Value.Cast
+        |> List.filter (fun entry -> entry.Bound.IsNone && List.contains entry.Key beat.Needs)
+
+    let made (place: LocationId) (world: World) (entries: CastEntry list) =
+        let events =
+            CastMade.made
+                (uint64 (17 + page))
+                { world with PartyLocation = place }
+                (entries |> List.filter (StoryArc.namesake world >> Option.isNone))
+
+        events @ StoryArc.bind (Evolve.fold world events) page events
+
+    let step (toward: LocationId) (region: string) (events: Event list) (beat: Beat) =
+        let world = Evolve.fold world events
+        let places = needed world beat |> List.filter (fun entry -> entry.Kind = CastPlace)
+
+        // The land has it under this name.
+        let held =
+            places
+            |> List.collect (fun entry ->
+                match StoryArc.namesake world entry with
+                | Some(Location place) ->
+                    CastBound(entry.Key, Location place, page) :: StoryArc.choices world entry place
+                | _ -> [])
+
+        let placed = held @ made toward world places
+        let world = Evolve.fold world placed
+
+        let people =
+            match StoryArc.placeOf world.Arc.Value beat with
+            | Some place when World.regionOf place world |> Option.exists (fun there -> there.Name = region) ->
+                needed world beat |> List.filter (fun entry -> entry.Kind <> CastPlace) |> made place world
+            | _ -> []
+
+        events @ placed @ people
+
+    match
+        world.Arc,
+        regionOf world act
+        |> Option.bind (fun region -> gate world region |> Option.map (fun gate -> gate, region.Name))
+    with
+    | Some arc, Some(toward, region) ->
+        StoryArc.beatsOf act.Number arc |> List.filter StoryArc.waiting |> List.fold (step toward region) []
+    | _ -> []

@@ -11,7 +11,7 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Engine.Tests.NotebookPromptTests
 
-let private castDraft name kind role : ArcDraft.Cast =
+let castDraft name kind role : ArcDraft.Cast =
     { Name = name
       Pronouns = None
       Kind = kind
@@ -111,10 +111,45 @@ let fakeWriter (spines: ArcDraft.Spine list) =
             fun _ prompt _ ->
                 asked.Enqueue("detail", prompt)
                 Task.FromResult(Ok detail)
+          Act =
+            fun count places prompt _ ->
+                asked.Enqueue("detail", prompt)
+
+                // One more than the detail has: the turning point.
+                let beats = detail.Beats @ detail.Beats |> List.truncate count
+
+                Task.FromResult(
+                    Ok(
+                        { Cast = detail.Cast
+                          Beats =
+                            beats
+                            |> List.mapi (fun index beat ->
+                                { Place = places[index % places.Length]
+                                  What = beat.What
+                                  Lead = beat.Lead
+                                  Needs = beat.Needs }) }
+                        : ArcDraft.PlacedDetail
+                    )
+                )
           Routes =
-            fun beats _ prompt _ ->
+            fun beats sites prompt _ ->
                 asked.Enqueue("routes", prompt)
-                Task.FromResult(Ok(routes beats))
+                let drafted = routes beats
+
+                // A site that is not offered cannot be answered.
+                let via (route: ArcDraft.Route) =
+                    if List.contains route.Via sites then route else { route with Via = "anywhere" }
+
+                Task.FromResult(
+                    Ok(
+                        { Beats =
+                            drafted.Beats
+                            |> List.map (fun beat ->
+                                { beat with
+                                    Routes = beat.Routes |> List.map via }) }
+                        : ArcDraft.Routes
+                    )
+                )
           Revise =
             fun _ prompt _ ->
                 asked.Enqueue("revise", prompt)
@@ -188,7 +223,7 @@ let openingPage () =
     { blank 0 with
         Events = setupEvents @ drafted () }
 
-let private plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
+let plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
     { Odds =
         fun agent _ question _ ->
             fake.Asked.Enqueue(agent, question [ "YES"; "NO" ])
@@ -537,7 +572,10 @@ let arrivalTests =
               | None -> failtest "expected the event"
 
               Expect.isNone (Resolve.coming away [ openingPage () ] (PartyMove.Goes here) true) "somebody in the way"
-              Expect.isNone (Resolve.coming away [ openingPage () ] (PartyMove.Kept(here, [])) false) "not going"
+
+              Expect.isNone
+                  (Resolve.coming away [ openingPage () ] (PartyMove.Kept(here, "Mira cannot walk")) false)
+                  "not going"
           }
 
           test "a beat that waits at a place has no next-turn line: a page there is given it, once" {

@@ -179,6 +179,8 @@ module Notebook =
             earned secret
             && secret.ToldOn.IsNone
             && not (spent.Contains secret.Truth)
+            // Learned over there, not days off (#365).
+            && not (World.isAbroad world && World.storyOf world secret.Truth = Some None)
             && (world.Sides.IsEmpty || World.storyOf world secret.Truth |> Option.forall ((=) world.Serving))
             && not (isInLore secret.Truth))
         |> List.sortBy _.EarnedOn
@@ -400,13 +402,13 @@ module Notebook =
           Secret = (openSecrets parked notebook).IsEmpty
           Clock = notebook.Clocks |> List.forall (running >> not) }
 
+    /// One line, trimmed, however long.
+    let oneLine (text: string) =
+        System.String.Join(" ", text.Split([| ' '; '\t'; '\r'; '\n' |], System.StringSplitOptions.RemoveEmptyEntries))
+
     /// One line, trimmed, at most `maxLine` characters.
     let tidy (text: string) =
-        let line =
-            System.String.Join(
-                " ",
-                text.Split([| ' '; '\t'; '\r'; '\n' |], System.StringSplitOptions.RemoveEmptyEntries)
-            )
+        let line = oneLine text
 
         if line.Length <= maxLine then line else line.Substring(0, maxLine).TrimEnd()
 

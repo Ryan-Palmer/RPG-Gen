@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Run": "20261229-175824-365-act-lands",
+    "Scenario": "city-of-painted-streets",
+    "Seed": 1,
+    "Page": 7
+  },
+  "opening": "city-of-painted-streets",
+  "script": [
+    "We go to Ticket Square.",
+    "Perpetua approaches the discarded archway to inspect the dark liquid and the figure, while Ambry keeps a close watch on the surrounding crowd.",
+    "Perpetua and Ambry head toward the Left Gate to investigate the source of the disembodied clapping.",
+    "Perpetua asks the tattered actor for more details about this planned tragedy and Ambry looks for the source of the clapping.",
+    "We rest a while and talk about what to do next."
+  ]
+}

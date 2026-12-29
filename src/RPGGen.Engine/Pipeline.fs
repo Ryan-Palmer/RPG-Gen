@@ -248,7 +248,7 @@ let openingWith
     =
     taskResult {
         let! setup = Setup.opening spec |> Result.mapError (fun errs -> String.Join("; ", errs))
-        return! openingFrom writer engine setup None emit ct
+        return! openingFrom writer engine (setup @ NextLand.first spec setup) None emit ct
     }
 
 /// The opening page of a new story in a world where the stories `told` were (#482): one of another kind of trouble, picked
@@ -275,7 +275,7 @@ let openingAfterWith
                     return Ok picked
             }
 
-        return! openingFrom (Some writer) engine (setup @ Option.toList picked) None emit ct
+        return! openingFrom (Some writer) engine (setup @ NextLand.first spec setup @ Option.toList picked) None emit ct
     }
 
 /// The opening page of a closed book's sequel (#223): the carried world, the party at a new place in it, and a new arc
@@ -340,6 +340,8 @@ let private commandCall = marker "command"
 type private Unwritten =
     | Asks of question: string * invites: CharacterId option
     | Broke of error: string
+    /// They take the party over a road of days (#365), and that is a page of its own.
+    | SetsOut of Road.Journey
 
 /// What the player's words come to about the gold that robbers ask for (#531).
 type private Payment =
@@ -1082,7 +1084,7 @@ let private writeTurn
                     (AskPerson.dealing before asked)
                     telling.Offer
                     press
-                    (Encounter.tierFor header.Difficulty)
+                    header.Difficulty
                     engine
                     before
                     mechanics
@@ -1093,6 +1095,11 @@ let private writeTurn
                     emit
                     ct
             |> TaskResult.mapError Broke
+
+        do!
+            match PartyMove.overRoad pages mechanics.World mechanics.Events resolverStep.Resolution.Ops with
+            | Some(PartyMove.SetsOut journey) when fallen.IsNone && play.IsNone -> Error(SetsOut journey)
+            | _ -> Ok()
 
         // Who joins the party or leaves it on this page (#224); never during a fight.
         let! resolverStep =
@@ -1318,7 +1325,11 @@ let private writeTurn
 
         // A look that found nothing (#382), in the same words as the Resolver read. An aftermath has its own note.
         let outcomeNote =
-            if play.IsSome || fallen.IsSome then "" else OutcomePrompts.note before after mechanics pages
+            if play.IsSome || fallen.IsSome then
+                ""
+            else
+                OutcomePrompts.note before after mechanics pages
+                + ArrivalPrompts.landTold before answered.Beat resolverStep.Events
 
         // Code's own words on what the player wrote (#389), above the storyteller's.
         let above = if fallen.IsSome then Prompts.undone + "\n\n" else ""
@@ -1596,7 +1607,27 @@ let turnOrAsk
     ct
     =
     task {
-        match journeyOf pages sent with
+        // Words that plainly set out on the long road, or on from a stop there, are the map's button (#365).
+        let world = Evolve.ofPages pages
+
+        let named =
+            match sent.Toward with
+            | Some _ -> None
+            | None ->
+                PartyMove.setOutFor world sent.Input
+                |> Option.filter ((Road.known pages world).Unknown.Contains >> not)
+
+        let sent =
+            { sent with
+                Toward = sent.Toward |> Option.orElse named }
+
+        // The map offers only the next places; a land's name may be further off.
+        let journey =
+            match named with
+            | Some toward -> Ok(Road.alone pages world toward)
+            | None -> journeyOf pages sent
+
+        match journey with
         | Error reason -> return Error reason
         | Ok(Some journey) ->
             return! journeyPage engine header pages sent.Input journey emit ct |> TaskResult.map Written
@@ -1605,6 +1636,8 @@ let turnOrAsk
             | Ok page -> return Ok(Written page)
             | Error(Asks(question, invites)) -> return Ok(DmAsks(question, invites))
             | Error(Broke error) -> return Error error
+            | Error(SetsOut journey) ->
+                return! journeyPage engine header pages sent.Input journey emit ct |> TaskResult.map Written
     }
 
 /// A turn by a player who means what they type (the evals and tests): always a page, or an error.

@@ -32,13 +32,33 @@ let private saidBack: (string -> string -> string) list =
       fun name place -> $"{name} jerked a thumb back toward {place}. \"There have been noises from back there.\""
       fun name place -> $"\"I saw lights moving back at {place},\" {name} said." ]
 
+/// A name inside a sentence: "the Gutter-Rat".
+let private inSentence (name: string) =
+    if name.StartsWith("The ", StringComparison.Ordinal) then "the " + name.Substring 4
+    elif name.StartsWith("A ", StringComparison.Ordinal) then "a " + name.Substring 2
+    else name
+
+/// What tells of a place on another map (#365): the road there, by where it begins and where it comes in.
+let private seenFar: (string -> string -> string) list =
+    [ fun road days -> $"A scrap of a road map had been left there. It showed {road}, {days}."
+      fun road days -> $"Somebody had scratched directions there: {road}, {days}." ]
+
+let private saidFar: (string -> string -> string -> string) list =
+    [ fun name road days -> $"\"There was talk here of {road},\" {inSentence name} said. \"It is {days}.\""
+      fun name road days -> $"{name} pointed the way. \"That would be {road}. It is {days}.\"" ]
+
+/// `road`: "the long road from Pressing Yard to Dry Field"; `days`: "three days on foot".
+let farSentence (speaker: string option) (road: string) (days: string) (pick: int) : string =
+    let chosen (frames: 'frame list) = frames[abs pick % frames.Length]
+
+    match speaker with
+    | Some name -> chosen saidFar name road days
+    | None -> chosen seenFar road days
+
 /// The sentence: what is seen, or what a person says, and the place by its name. `back`: the party has been there.
 /// `somebody`: somebody may be heard there. `pick` chooses among the frames.
 let sentence (back: bool) (somebody: bool) (speaker: string option) (place: string) (pick: int) : string =
-    let place =
-        if place.StartsWith("The ", StringComparison.Ordinal) then "the " + place.Substring 4
-        elif place.StartsWith("A ", StringComparison.Ordinal) then "a " + place.Substring 2
-        else place
+    let place = inSentence place
 
     let chosen (frames: 'frame list) = frames[abs pick % frames.Length]
 
@@ -73,14 +93,21 @@ let won (world: World) (rolls: RollResult list) =
 
 /// What a won look or question tells on this page: the events that record it and its sentence. `world`: as the page's
 /// dice leave it. `pages`: before this page. `asked`: the person a question was put to, who says it if they can. None
-/// without a win, in a fight, on the road, or with no event left to tell of.
+/// without a win, in a fight, on the road, or with no event left to tell of. The road to the land where the act now happens needs
+/// no win (#365): nothing else there can lead the party on.
 let tell
     (world: World)
     (pages: Page list)
     (rolls: RollResult list)
     (asked: Character option)
     : (Event list * string) option =
-    if world.Combat.IsSome || World.isRoadside world world.PartyLocation || not (won world rolls) then
+    let isWon = won world rolls
+
+    if
+        world.Combat.IsSome
+        || World.isRoadside world world.PartyLocation
+        || not (isWon || (World.isAbroad world && not (Dangers.holds pages world)))
+    then
         None
     else
         let placeFor (own: CastEntry) =
@@ -90,10 +117,29 @@ let tell
                 | Location place -> Some place
                 | _ -> None)
 
+        let visited = pages |> Seq.collect _.Events |> Evolve.visited
+
+        let farRoad (own: CastEntry) = placeFor own |> Option.bind (CastMade.roadBetween world world.PartyLocation)
+
+        // The road to another map is told of once, though somebody's words may have laid it before (#365): the map has it from then on.
+        let isTold (road: CastMade.LongRoad) =
+            let gate = World.placeName world road.Gate
+
+            pages
+            |> Seq.collect _.Events
+            |> Seq.exists (function
+                | WayFound(_, words, _) -> words.Contains "the long road" && words.Contains(inSentence gate)
+                | _ -> false)
+
+        let mayTell own =
+            match farRoad own with
+            // Told by the names of the land, not by the place's own.
+            | Some road -> not (isTold road)
+            | None -> isWon && PlayersView.mayName pages world (placeFor own) own.Name
+
         world
-        |> StoryArc.wayToTell (fun own -> PlayersView.mayName pages world (placeFor own) own.Name)
+        |> StoryArc.wayToTell mayTell
         |> Option.map (fun (beat, own) ->
-            let visited = pages |> Seq.collect _.Events |> Evolve.visited
             let place = placeFor own
 
             let back = place |> Option.exists visited.Contains
@@ -111,13 +157,24 @@ let tell
 
             let number = pages.Length
 
+            let pick = number + StoryArc.beatKey(beat.Key).Length + own.Name.Length
+
             let words =
-                sentence
-                    back
-                    (hasSomebody world beat place)
-                    speaker
-                    own.Name
-                    (number + StoryArc.beatKey(beat.Key).Length + own.Name.Length)
+                match farRoad own with
+                | Some road ->
+                    let nameOf place = inSentence world.Locations[place].Name
+
+                    let land =
+                        World.regionOf road.Gate world
+                        |> Option.map (fun region -> $", in {region.Name}")
+                        |> Option.defaultValue ""
+
+                    farSentence
+                        speaker
+                        $"the long road from {nameOf road.Near} to {nameOf road.Gate}{land}"
+                        (Road.onFoot (Road.lengthOf road.Way))
+                        pick
+                | None -> sentence back (hasSomebody world beat place) speaker own.Name pick
 
             WayFound(beat.Key, words, number) :: CastMade.wayTo world back world.PartyLocation number beat, words)
 
