@@ -180,13 +180,13 @@ The rule to test is `noland` for every known land. Of the two lands with the sam
 
 ### What the second run showed (33 plans, private)
 
-- **R2 fails for the land with the new opening.** 1 plan of 3 came back to the published trouble in its last act. It was written again once, so it gets no opening.
-- **Per land, S6 fails in one land:** 1 plan of 3 holds, where section 10 asks for 2. The two others have a last part with no "wants". It was 3 of 3 in the first run. So its opening is out until the coordinator decides. For that: 34 of 173 saved plans of our own eval stories have such a part (20%), against 5 of 33 here (15%).
+- **R2 fails for the land with the new opening.** 1 plan of 3 came back to the published trouble in its last act. It was written again once, so by the mark it gets no opening.
+- **Per land, S6 fails in one land:** 1 plan of 3 holds, where section 10 asks for 2. The two others have a last part with no "wants". It was 3 of 3 in the first run. For comparison: 34 of 173 saved plans of our own eval stories have such a part (20%), against 5 of 33 here (15%).
 - **R3 holds, just:** 28 of 33, the mark was 27. The five are the plans with a part that wants nothing. "Settles the ending question" was read kindly, as in the first run: an event that brings the question to its head was enough.
 - **R1 holds:** no published person, group, creature or thing by name in 33 plans, and 0 of 6 in the land that copied (2 of 3 before).
 - One reader, who wrote the openings and knew which run it was.
 
-**So eight lands have an opening, one waits for a decision, and two have none.** The request that play sends now was compared with the one of this run, in all ten lands: the same text.
+By these marks eight lands could have an opening. **Then the coordinator ruled, after the figures (29 December): a familiar kind of trouble is no fault, only copied people are, and there is no further round.** So all eleven have one. The marks above stay failed as written. The request that play sends now was compared with the one of this run, in all ten lands: the same text.
 
 ### What is built
 
