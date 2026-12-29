@@ -914,3 +914,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - **#583 (29 Dec)**: after a lost roll outside a fight a fall leaves a healthy hero at 1 hit point; a rule in Core, counted on 570 saved falls, not played live (`docs/design/slip-falls.md`).
 - #365 each act has a land of its own, and the party marches there and back (29 Dec): live. The unseen six lands: 0 of 92 events surely in another act's land. Replayed crossings typed as a person would: 6 of 6, and 6 of 6 back. The first played stories had failed four of six marks; the mends are in.
 - #583 a fall after a lost roll leaves a healthy hero at 1 hit point, outside a fight and not on Hard (29 Dec; `slip-falls.md`): live. A house rule by the coordinator, for Ryan to judge in play.
+- #582 the mechanics sheet (165 typed lines, each judged by code against the log) was played once (29 Dec): 108 right after corrections, 32 faults. `RPGGen.Eval mechanics`.
