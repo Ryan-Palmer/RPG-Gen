@@ -332,6 +332,19 @@ module StoryArc =
         beat.Needs
         |> List.tryPick (fun key -> cast |> List.tryFind (fun entry -> entry.Key = key && entry.Kind = CastPlace))
 
+    /// The place of the world that a beat waits at: the first cast place among its needs that is bound.
+    let placeOf (arc: Arc) (beat: Beat) : LocationId option =
+        beat.Needs
+        |> List.tryPick (fun key ->
+            match tryCast key arc |> Option.bind _.Bound with
+            | Some(EntityRef.Location place, _) -> Some place
+            | _ -> None)
+
+    /// Whether a beat waits behind a way that is still shut (#567).
+    let private isCutOff (world: World) (arc: Arc) (beat: Beat) =
+        not world.Shut.IsEmpty
+        && placeOf arc beat |> Option.exists (World.shutBetween world world.PartyLocation >> Option.isSome)
+
     /// The main arc's beat that the story leans toward (§7): the turning point when it is in reach, else the waiting
     /// node beat with the most found routes (the first of equals). One beat at a time. None outside an act, or with no
     /// arc.
@@ -340,16 +353,29 @@ module StoryArc =
         |> Option.bind (fun arc ->
             current arc
             |> Option.bind (fun act ->
-                if turnInReach world act.Number arc then
-                    turnOf act.Number arc |> Option.filter waiting
+                let smaller = beatsOf act.Number arc |> List.filter (fun beat -> not beat.Turn && waiting beat)
+                let turn = turnOf act.Number arc |> Option.filter waiting
+
+                // Not toward what lies behind a shut way (#567), while something waits on this side of it.
+                let isTurn =
+                    turnInReach world act.Number arc
+                    && not (
+                        turn |> Option.exists (isCutOff world arc)
+                        && smaller |> List.exists (isCutOff world arc >> not)
+                    )
+
+                if isTurn then
+                    turn
                 else
-                    beatsOf act.Number arc
-                    |> List.filter (fun beat -> not beat.Turn && waiting beat)
+                    smaller
                     |> List.indexed
                     // One whose lead the party has and that waits at a place (#469) asks nothing more of the story,
                     // so the story leans on another meanwhile.
                     |> List.sortBy (fun (index, beat) ->
-                        (beat.Opened.IsSome && (placeNeed arc.Cast beat).IsSome), -(foundRoutes world beat), index)
+                        isCutOff world arc beat,
+                        (beat.Opened.IsSome && (placeNeed arc.Cast beat).IsSome),
+                        -(foundRoutes world beat),
+                        index)
                     |> List.tryHead
                     |> Option.map snd))
 
@@ -1215,16 +1241,6 @@ module StoryArc =
     let reached (arc: Arc) (page: int) (beat: Beat) : Event list =
         BeatReached(beat.Key, page) :: (if beat.Turn then ended arc page beat.Act else [])
 
-    // ---------- An event told at its place (#469) ----------
-
-    /// The place of the world that a beat waits at: the first cast place among its needs that is bound.
-    let placeOf (arc: Arc) (beat: Beat) : LocationId option =
-        beat.Needs
-        |> List.tryPick (fun key ->
-            match tryCast key arc |> Option.bind _.Bound with
-            | Some(EntityRef.Location place, _) -> Some place
-            | _ -> None)
-
     // ---------- The way to an event (#469, docs/design/way-to-event.md) ----------
 
     /// The places an event may be given: where the story starts, then the cast's places, as many as have answer words.
@@ -1394,7 +1410,10 @@ module StoryArc =
             |> List.tryPick (fun beat ->
                 match placeNeed arc.Cast beat with
                 | Some own when
-                    not (List.contains own.Key toldOf) && placeOf arc beat <> Some world.PartyLocation && mayName own
+                    not (List.contains own.Key toldOf)
+                    && placeOf arc beat <> Some world.PartyLocation
+                    && not (isCutOff world arc beat)
+                    && mayName own
                     ->
                     Some(beat, own)
                 | _ -> None)
@@ -1420,7 +1439,7 @@ module StoryArc =
 
             beatsOf number arc
             |> List.sortBy _.Turn
-            |> List.filter (fun other -> other.Key <> beat.Key && waiting other)
+            |> List.filter (fun other -> other.Key <> beat.Key && waiting other && not (isCutOff world arc other))
             |> List.tryFind (fun other -> placeName arc other |> Option.exists (fun name -> Some name <> here))
 
     /// What a page that is given an event records (#469): it has happened.

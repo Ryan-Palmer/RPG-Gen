@@ -58,6 +58,10 @@ let private itemLine (shows: ItemId -> bool) (world: World) (owner: Character op
     let tags = if item.Tags.IsEmpty then "" else $""" <{String.Join(", ", item.Tags)}>"""
     $"""{item.Name} [{Id.item item.Id}]{quantity}{kind}{(if equipped then " equipped" else "")}{tags}{contents}"""
 
+/// What a shut way's line says after what is seen there (#567).
+let private noWayThrough =
+    "Nobody gets through it on this page, whatever they try, and nothing here tells what would open it."
+
 let private tags (tagSet: Set<string>) = if tagSet.IsEmpty then "" else $""" <{String.Join(", ", tagSet)}>"""
 
 /// How someone given to the arc talks (#331): their own way, whatever a page has made of them since. Nothing for the dead.
@@ -217,6 +221,8 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
         |> List.map (fun (label, value) -> $" {label}: {value}.")
         |> String.concat ""
 
+    let shutHere = world.Shut |> List.filter _.Has(here.Id)
+
     [ yield $"WORLD: {bible.Title}. Genre: {bible.Genre}.{worldLine}"
       yield $"TIME: {clock world.Clock}. WEATHER: {world.Weather}."
       yield ""
@@ -226,7 +232,18 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
       yield $"HERE: {here.Name} [{Id.location here.Id}]{tags here.Tags}. {here.Description}"
       for way in here.Exits |> List.filter showsExit ->
           let destination = world.Locations.TryFind way.To |> Option.map _.Name |> Option.defaultValue "?"
-          $"  Exit: {way.Label} -> {destination} [{Id.location way.To}]{tags way.Tags}"
+
+          let shut =
+              shutHere
+              |> List.tryFind (fun shut -> shut.Has way.To)
+              |> Option.map (fun shut -> $". It is shut: {shut.Seen} {noWayThrough}")
+              |> Option.defaultValue ""
+
+          $"  Exit: {way.Label} -> {destination} [{Id.location way.To}]{tags way.Tags}{shut}"
+      // One to a place that no page has named (#567): what is seen there, and no name.
+      for shut in shutHere do
+          if here.Exits |> List.exists (fun way -> shut.Has way.To && not (showsExit way)) then
+              yield $"  A way out of here is shut: {shut.Seen} {noWayThrough}"
       if not others.IsEmpty then
           yield "  People and creatures here:"
           for character in others -> "  " + npcLine showsItem (concept character) world character

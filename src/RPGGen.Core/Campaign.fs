@@ -56,6 +56,26 @@ type Place =
         Hub: bool
     }
 
+/// What opens a shut way (#567): a fact that code reads from the log.
+[<RequireQualifiedAccess>]
+type Until =
+    /// This smaller event of this act has happened, both counted from 1.
+    | Event of act: int * number: int
+    /// This act's big event has happened.
+    | Big of act: int
+    /// A member of the party has this thing of the file.
+    | Held of thing: string
+
+/// Nobody gets through a way until the heroes stand at one end of it and `Until` is so (docs/design/shut-until.md).
+type Shut =
+    {
+        /// What anybody sees there while it is shut.
+        Seen: string
+        /// What they see once it is open: what is so, and not why.
+        Open: string
+        Until: Until
+    }
+
 /// A way that goes in both directions.
 type Way =
     {
@@ -64,6 +84,8 @@ type Way =
         /// What the way is called when one goes, and when one comes back.
         There: string
         Back: string
+        /// None: open from the start.
+        Shut: Shut option
     }
 
 type Person =
@@ -165,6 +187,86 @@ let private siteOf (campaign: Campaign) (name: string) : string =
     |> List.tryFind (fun thing -> thing.Name = name)
     |> Option.map (_.At >> home)
     |> Option.defaultValue (home name)
+
+/// What the shut ways of the file (#567) would never let happen. It is played act by act from the start: each event that can
+/// happen by then (its place, what it waits for and clues at two other places are in reach) and each thing that can be had
+/// opens its ways, until nothing more does.
+let private keptShut (spec: Setup.OpeningSpec) (campaign: Campaign) : string list =
+    let site = siteOf campaign
+
+    let rec reach (ways: Way list) (found: Set<string>) =
+        let next =
+            ways
+            |> List.filter (fun way -> found.Contains way.From || found.Contains way.To)
+            |> List.collect (fun way -> [ way.From; way.To ])
+            |> Set.ofList
+            |> Set.union found
+
+        if next = found then found else reach ways next
+
+    let start = Set.ofList (spec.StartName :: (spec.Nearby |> List.map _.Name))
+
+    let isOpen (happened: Set<Until>) (way: Way) = way.Shut |> Option.forall (fun shut -> happened.Contains shut.Until)
+
+    let inReach happened = reach (campaign.Ways |> List.filter (isOpen happened)) start
+
+    let canHappen (places: Set<string>) (event: Moment) =
+        let clues =
+            event.Clues
+            |> List.map (fun clue -> site clue.At)
+            |> List.distinct
+            |> List.filter (fun place -> place <> event.Place && places.Contains place)
+
+        places.Contains event.Place
+        && event.Waits |> List.forall (site >> places.Contains)
+        && clues.Length >= 2
+
+    /// All that has happened once nothing more can, before the act's big event.
+    let rec settled (number: int) (act: Act) (happened: Set<Until>) =
+        let places = inReach happened
+
+        let next =
+            [ for thing in campaign.Things do
+                  if places.Contains(site thing.Name) then
+                      Until.Held thing.Name
+              for index, event in List.indexed act.Events do
+                  if canHappen places event then
+                      Until.Event(number, index + 1) ]
+            |> Set.ofList
+            |> Set.union happened
+
+        if next = happened then happened else settled number act next
+
+    if campaign.Ways |> List.forall _.Shut.IsNone then
+        []
+    else
+        let problems, atEnd =
+            campaign.Acts
+            |> List.indexed
+            |> List.mapFold
+                (fun (happened, _) (index, act) ->
+                    let number = index + 1
+                    let happened = settled number act happened
+                    let places = inReach happened
+
+                    let problems =
+                        [ for event, _ in List.indexed act.Events do
+                              if not (happened.Contains(Until.Event(number, event + 1))) then
+                                  $"act {number}, event {event + 1} cannot happen in its act: what it needs lies behind a way that is still shut"
+                          if not (canHappen places act.Big) then
+                              $"act {number}, the big event cannot happen: what it needs lies behind a way that is still shut" ]
+
+                    // The act is over: every event of it opens what waits for it, happened or not.
+                    let over =
+                        Until.Big number :: (act.Events |> List.mapi (fun index _ -> Until.Event(number, index + 1)))
+
+                    problems, (Set.union happened (Set.ofList over), happened))
+                (Set.empty, Set.empty)
+
+        [ yield! List.concat problems
+          for way in campaign.Ways do
+              if not (isOpen (snd atEnd) way) then
+                  $"the way from {way.From} to {way.To} opens too late: only the story's last event is left by then" ]
 
 /// What is wrong with the file as it stands, before a plan is made of it.
 let private faults (spec: Setup.OpeningSpec) (campaign: Campaign) : string list =
@@ -320,6 +422,35 @@ let private faults (spec: Setup.OpeningSpec) (campaign: Campaign) : string list 
 
           yield! line $"the way from {way.From} to {way.To}" longestWay way.There
           yield! line $"the way back from {way.To} to {way.From}" longestWay way.Back
+
+          match way.Shut with
+          | None -> ()
+          | Some shut ->
+              let what = $"the shut way from {way.From} to {way.To}"
+
+              if way.From = start || way.To = start then
+                  $"{what} is at the start: what is seen there is told as the heroes come to it, and the story begins there"
+
+              for said, text in [ "Seen", shut.Seen; "Open", shut.Open ] do
+                  yield! line $"{what}: its {said}" longestLook text
+
+                  for name in people @ things do
+                      if PlayersView.mayTell (EntityRef.Character(CharacterId ""), name) text then
+                          $"{what}: its {said} tells of {name}"
+
+              match shut.Until with
+              | Until.Held thing -> yield! known what things "thing" thing
+              | Until.Big number ->
+                  if number < 1 || number > campaign.Acts.Length then
+                      $"{what} waits for act {number}, and there is none"
+              | Until.Event(number, event) ->
+                  if
+                      number < 1
+                      || number > campaign.Acts.Length
+                      || event < 1
+                      || event > campaign.Acts[number - 1].Events.Length
+                  then
+                      $"{what} waits for act {number}, event {event}, and there is none"
 
       for person in campaign.People do
           yield! known $"{person.Name}'s Home" places "place" person.Home
@@ -644,9 +775,34 @@ let private made (planned: World) (campaign: Campaign) : Event list =
                           Tags = Set.empty } ] ]
         |> List.fold add (peopled, [])
 
+    // Last, so that what opens each is made already.
+    let shut =
+        let happened (number: int) (isIt: int -> Beat -> bool) =
+            StoryArc.beatsOf number planned.Arc.Value
+            |> List.sortBy _.Turn
+            |> List.indexed
+            |> List.find (fun (index, beat) -> isIt index beat)
+            |> fun (_, beat) -> Opener.Happened beat.Key
+
+        campaign.Ways
+        |> List.choose (fun way ->
+            way.Shut
+            |> Option.map (fun shut ->
+                WayShut
+                    { One = placeNamed world way.From
+                      Other = placeNamed world way.To
+                      Seen = shut.Seen
+                      Open = shut.Open
+                      Until =
+                        match shut.Until with
+                        | Until.Event(act, number) -> happened act (fun index _ -> index = number - 1)
+                        | Until.Big act -> happened act (fun _ beat -> beat.Turn)
+                        | Until.Held thing ->
+                            Opener.Held((world.Items.Values |> Seq.find (fun item -> item.Name = thing)).Id) }))
+
     // Not what people carry by their stat block: a guard's Mace is not the file's.
     let named = people |> List.filter (fun event -> not event.IsItemCreated)
-    people @ things @ StoryArc.bind world 0 (named @ things)
+    people @ things @ StoryArc.bind world 0 (named @ things) @ shut
 
 /// The names of the plan that are tied to nothing the file made: a second person would be made for each in play.
 let private loose (before: World) (after: World) : string list =
@@ -687,7 +843,10 @@ let private begun (spec: Setup.OpeningSpec) (campaign: Campaign) : Result<Event 
 /// Page 0's events before a word is written, or every reason why the file is refused. `spec`: the start that the file names.
 let opening (spec: Setup.OpeningSpec) (campaign: Campaign) : Result<Event list, string list> =
     match faults spec campaign with
-    | [] -> begun spec campaign
+    | [] ->
+        match keptShut spec campaign with
+        | [] -> begun spec campaign
+        | problems -> Error problems
     | problems -> Error problems
 
 /// Page 0's events with these heroes in place of the file's own (#577). A name too like one of the file's is refused, for a

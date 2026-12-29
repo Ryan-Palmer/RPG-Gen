@@ -1148,6 +1148,11 @@ let private writeTurn
 
         let after = Evolve.fold resolved closing
 
+        // What the heroes find open where the page ends (#567).
+        let opened = ShutWays.opened after
+        let closing = closing @ opened
+        let after = Evolve.fold after opened
+
         // Robbers who gave up or fell to the Resolver's own words on the page where they asked: they ask for nothing (#531).
         let isTakenBack = mechanics.Events |> List.exists _.IsRansomAsked && (Ransom.stands after).IsNone
 
@@ -1239,8 +1244,16 @@ let private writeTurn
                     not (StoryArc.namesPlace place line.Says)
                 | _ -> true)
 
+        // What is seen at a shut way (#567), and that nobody got through it if the answer still has them go.
+        let shutWays =
+            if play.IsSome || fallen.IsSome then
+                []
+            else
+                ShutWays.told pages allEvents after @ ShutWays.notThrough after rejected
+
         let atJob =
             [ yield! Option.toList wayWords
+              yield! shutWays
 
               match resolverStep.InTheWay |> Option.bind (fun who -> World.tryCharacter who after) with
               | Some person when line |> Option.forall (fun line -> line.Speaker.Id <> person.Id) ->
@@ -1363,6 +1376,7 @@ let private writeTurn
         let unseen =
             met narration
             @ JobVisit.leftOut narration sights
+            @ ShutWays.leftOut narration shutWays
             @ (undone |> List.filter (narration.Contains >> not))
             @ Option.toList (untold narration)
             |> List.map ((+) "\n\n")
@@ -1504,7 +1518,19 @@ let private journeyPage
         emit (Stage "rolling")
         let page, note = JourneyStep.draft header pages input journey
         let before = Evolve.ofPages pages
+        let arrived = Evolve.fold before page.Events
+        // A shut way where the journey ends (#567): what is seen there closes the page.
+        let page =
+            { page with
+                Events = page.Events @ ShutWays.opened arrived }
+
         let after = Evolve.fold before page.Events
+        let shutWays = ShutWays.told pages page.Events after
+
+        let page =
+            { page with
+                Summary = String.concat " " (page.Summary :: shutWays) }
+
         emit (Resolved(page.Beat, page.Summary, 0, page.Shot))
         emit (Stage "narrating")
 
@@ -1546,6 +1572,12 @@ let private journeyPage
                 narrate engine (request + note) emit ct
                 |> TaskResult.map (fun (narration, call) -> above + narration, call)
 
+        let below = ShutWays.leftOut narration shutWays |> List.map ((+) "\n\n") |> String.concat ""
+
+        if below <> "" then
+            emit (NarrationDelta below)
+
+        let narration = narration + below
         let shot = page.Shot |> Option.map _.Shot |> Option.defaultValue ""
         let settingClock = Stopwatch.StartNew()
 

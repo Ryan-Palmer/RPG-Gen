@@ -114,6 +114,8 @@ export interface ExitView {
   Label: string;
   To: string;
   ToName: string;
+  /** What is seen there while nobody gets through (#567). */
+  Shut?: string;
 }
 
 export interface MapSpot {
@@ -148,7 +150,7 @@ export interface MapPlace {
 
 export interface MapView {
   Places: MapPlace[];
-  Roads: { From: string; To: string; Bend: number }[];
+  Roads: { From: string; To: string; Bend: number; /** Nobody gets through it now (#567). */ Shut: boolean }[];
   /** Where the party's figures stand. */
   Party?: MapSpot;
   /** The region each sheet belongs to (#365); none in a book with one map. */

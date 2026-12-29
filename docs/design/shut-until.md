@@ -31,7 +31,7 @@ A way may have `Shut`:
 2. **It opens when the heroes are at one end of it and the fact is so.** Far off, nothing changes, and the map keeps what they last saw. So the map never tells that something has happened elsewhere.
 3. **It never stays shut for good.** It opens too when its event can no longer happen (lost, or its act is over) or its thing is destroyed. So `Open` must say what is seen, and not why.
 4. **What is seen is told by code,** when they come to either end: `Seen` or `Open`, in the beat, and under the page if the storyteller leaves it out. So a way at the start itself is refused: nobody comes to the start.
-5. **What opens it goes to no model and not to the browser.** The Resolver reads that the way is shut and `Seen`, no more. The DM Screen has it behind its spoiler switch.
+5. **What opens it goes to no model and not to the browser.** The Resolver and the storyteller read that the way is shut and `Seen`, no more. The DM Screen says only that the DM's plans change.
 
 ## Every way through
 
