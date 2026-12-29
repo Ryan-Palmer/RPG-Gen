@@ -40,6 +40,7 @@
     <Compile Include="Pitch.fs" />
     <Compile Include="Store.fs" />
     <Compile Include="CharacterStore.fs" />
+    <Compile Include="StoryLand.fs" />
     <Compile Include="RegionStore.fs" />
     <Compile Include="Gpu.fs" />
     <Compile Include="Comfy.fs" />

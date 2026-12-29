@@ -66,6 +66,9 @@ type private PeopledPlace =
       Hub: bool
       People: PersonRow list option }
 
+/// A way out of the region. `To`: the region file that it leads to, and how many days off that land is on foot.
+type private RoadRow = { To: string option; Days: int option }
+
 type private PeopledRegion =
     {
         Name: string
@@ -74,6 +77,7 @@ type private PeopledRegion =
         Year: int option
         Places: PeopledPlace list
         People: PersonRow list option
+        Ways: RoadRow list option
         /// How a story of the game's own begins there.
         Opening: Setup.OpeningSpec option
     }
@@ -143,9 +147,13 @@ let foes (folder: string) : string list =
 
 /// A known land that a story of the game's own can begin in (#516, docs/design/known-lands.md).
 type KnownOpening =
-    { Id: string
-      World: string
-      Spec: Setup.OpeningSpec }
+    {
+        Id: string
+        World: string
+        Spec: Setup.OpeningSpec
+        /// The same as a land for the acts of a story, with the lands beside it.
+        Land: StoryLand
+    }
 
 /// The opening of a region file, with what the file says of its places and people; None if it has none.
 let private openingOf (id: string) (region: PeopledRegion) : Result<KnownOpening option, string> =
@@ -182,7 +190,18 @@ let private openingOf (id: string) (region: PeopledRegion) : Result<KnownOpening
             Error "a hero of its Opening has the name of somebody who lives there"
         else
             Setup.opening spec
-            |> Result.map (fun _ -> Some { Id = id; World = world; Spec = spec })
+            |> Result.map (fun _ ->
+                Some
+                    { Id = id
+                      World = world
+                      Spec = spec
+                      Land =
+                        { Name = region.Name
+                          World = Some world
+                          Year = region.Year
+                          Spec = spec
+                          Beside = []
+                          PeopleIn = fun year -> peopleIn year region } })
             |> Result.mapError (String.concat "; ")
 
 /// The known lands that a story can begin in, by their files' names, and the files whose opening is refused. Without the folder,
@@ -198,9 +217,37 @@ let openings (folder: string) : KnownOpening list * Unread list =
         files
         |> List.map (fun path ->
             let id = Path.GetFileNameWithoutExtension path |> string
-            Path.GetFileName path |> string, readPeopled path |> Result.bind (openingOf id))
+            let region = readPeopled path
 
-    read |> List.choose (snd >> Result.toOption >> Option.flatten),
+            let roads =
+                [ for region in Result.toOption region |> Option.toList do
+                      for way in Option.defaultValue [] region.Ways do
+                          match way.To, way.Days with
+                          | Some other, Some days when days > 0 -> id, other, days
+                          | _ -> () ]
+
+            (Path.GetFileName path |> string, region |> Result.bind (openingOf id)), roads)
+
+    let read, roads = List.unzip read
+    let ready = read |> List.choose (snd >> Result.toOption >> Option.flatten)
+
+    // A road goes both ways, whichever file tells of it.
+    let beside (id: string) =
+        List.concat roads
+        |> List.choose (fun (one, other, days) ->
+            if one = id then Some(other, days)
+            elif other = id then Some(one, days)
+            else None)
+        |> List.distinctBy fst
+        |> List.choose (fun (other, days) ->
+            ready
+            |> List.tryFind (fun land -> land.Id = other)
+            |> Option.map (fun land -> land.Spec.Bible.Title, days))
+
+    ready
+    |> List.map (fun land ->
+        { land with
+            Land.Beside = beside land.Id }),
     read
     |> List.choose (function
         | file, Error reason -> Some { File = file; Reason = reason }

@@ -89,7 +89,35 @@ let private inLight (light: string) (way: Journeys.ByLight) = if light = "in day
 
 /// The day after `nights` nights on the road: "second".
 let private dayAfter (nights: int) =
-    [ "second"; "third"; "fourth"; "fifth"; "sixth"; "seventh"; "eighth"; "ninth"; "tenth" ]
+    [ "second"
+      "third"
+      "fourth"
+      "fifth"
+      "sixth"
+      "seventh"
+      "eighth"
+      "ninth"
+      "tenth"
+      "eleventh"
+      "twelfth"
+      "thirteenth"
+      "fourteenth"
+      "fifteenth"
+      "sixteenth"
+      "seventeenth"
+      "eighteenth"
+      "nineteenth"
+      "twentieth"
+      "twenty-first"
+      "twenty-second"
+      "twenty-third"
+      "twenty-fourth"
+      "twenty-fifth"
+      "twenty-sixth"
+      "twenty-seventh"
+      "twenty-eighth"
+      "twenty-ninth"
+      "thirtieth" ]
     |> List.tryItem (nights - 1)
     |> Option.defaultValue "latest"
 

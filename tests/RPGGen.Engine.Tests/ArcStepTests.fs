@@ -180,7 +180,8 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                 Task.FromResult(Ok Map.empty)
           Which = fun _ _ _ -> Task.FromResult []
           Noted = ignore
-          Published = [] } }
+          Published = []
+          KnownLands = [] } }
 
 let private run (work: Task<'result>) = work.GetAwaiter().GetResult()
 

@@ -123,6 +123,8 @@ type Engine =
         /// The people of published stories, from the player's own files (#516): a plan for a known land that has one of them
         /// is drawn again.
         Published: string list
+        /// The lands of the player's own files, where an act of a story that began in one of them can happen (#516).
+        KnownLands: StoryLand list
     }
 
 let create (http: HttpClient) (settings: Llm.Settings) =
@@ -155,7 +157,8 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Http = http
       Settings = settings
       Notebook = true
-      Published = [] }
+      Published = []
+      KnownLands = [] }
 
 /// A step's result with its extra values carried inside the Ok, for `let!` in taskResult.
 let withExtras (result, firstExtra, secondExtra) = result |> Result.map (fun value -> value, firstExtra, secondExtra)

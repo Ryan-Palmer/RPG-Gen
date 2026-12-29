@@ -146,7 +146,8 @@ let live (campaigns: CampaignStore.Ready list) (known: RegionStore.KnownOpening 
 
     let engine =
         { Shared.create http Llm.defaults with
-            Published = published }
+            Published = published
+            KnownLands = known |> List.map _.Land }
 
     // Each page that begins a chapter is titled by the model (#113); any failure leaves the code-made name.
     let titler = TableCalls.titleChapter engine

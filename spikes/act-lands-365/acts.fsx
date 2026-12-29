@@ -197,7 +197,7 @@ let write (id: string) (arm: string) (seed: uint64) =
           TurnAt = turn |> Option.map site |> Option.defaultValue ("no place", "old")
           Question = act.Question
           Events = smaller |> List.map (fun beat -> beat.What, fst (site beat), snd (site beat))
-          Far = NextLand.whereabouts world arc act |> Option.bind _.Away |> Option.defaultValue ""
+          Far = NextLand.whereabouts [] world arc act |> Option.bind _.Away |> Option.defaultValue ""
           Away =
             [ for beat in waiting do
                   if snd (site beat) <> "old" then
@@ -211,7 +211,7 @@ let write (id: string) (arm: string) (seed: uint64) =
                           | _ -> () ]
           Strays =
             // An act that is not written yet has no event that waits.
-            NextLand.strays world arc
+            NextLand.strays [] world arc
             |> List.filter (fun key -> waiting |> List.exists (fun beat -> beat.Key = key))
             |> List.map StoryArc.beatKey
           Mentions =
