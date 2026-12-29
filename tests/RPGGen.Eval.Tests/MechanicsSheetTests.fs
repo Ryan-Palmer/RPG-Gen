@@ -428,7 +428,7 @@ let private askNothing =
       "trade-04 trade-07 trade-08 trade-09 trade-10 trade-11 trade-12 trade-14"
       "quest-03 quest-04 quest-05 quest-06 quest-10 quest-11 quest-12 quest-13 quest-15"
       "thing-08 thing-11 thing-14 thing-15"
-      "fight-02 fight-04 fight-10 fight-15 fight-16"
+      "fight-02 fight-04 fight-10 fight-14 fight-15 fight-16"
       "rob-03 rob-04 rob-05 rob-07 rob-08 rob-09 rob-13"
       "magic-02 magic-05 magic-07 magic-08 magic-11 magic-14"
       "check-04 check-08 check-11 check-13"
