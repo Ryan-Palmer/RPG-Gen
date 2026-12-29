@@ -436,6 +436,10 @@ let actUser
           | Some onward ->
               yield
                   $"- The way on: the turning point, and no other beat, gives the party a reason to go on to {onward.Land}, a land {onward.Away} from here, and somebody or something in it tells of {onward.Land} by name. It happens here and not there. Never that the party goes, or must."
+          // The land of the next act is gone (`NextLand.settled`).
+          | None when act.Number < arc.Acts.Length ->
+              yield
+                  "- The way on: the turning point gives the party a reason to go on with the story in this land. It does not settle the question that the story's end answers."
           | None ->
               yield
                   "- The end: the turning point is the event that settles the question that the story's end answers: something that happens, which the party can be there for; never a choice or deed of the party."

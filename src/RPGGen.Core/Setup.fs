@@ -230,7 +230,7 @@ let places (taken: string -> bool) (spec: OpeningSpec) : LocationId * Event list
           way id start near.WayBack ]
 
 /// What the region file says of the places made, so that the model is not asked; its map; and who lives there.
-let private ofLand (places: (LocationId * string) list) (land: KnownLand) : Event list =
+let ofLand (places: (LocationId * string) list) (land: KnownLand) : Event list =
     let known =
         places
         |> List.choose (fun (id, name) ->

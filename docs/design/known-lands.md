@@ -30,13 +30,25 @@ So the land brings its places and its people, as our 16 do, and the trouble is t
 
 ## 3. Acts 2 and 3
 
-This waits for #365 and is a change to its files, so it is agreed with that session first.
+Designed on 29 December against #365's branch. Built the same day, after #365 was in v2: section 11 says what differs.
 
-- `NextLand` looks up three things in fixed lists: a land's map name, its opening and its neighbours. It would get them as values, from our lists or from the files. The rest of it stays.
-- **#365 takes `To` out of the shared region type,** as ours never used it. The files keep it, and the private reader reads it from there. A way counts in both directions.
-- **The length of the road** is a sentence today. 40 ways name another file; 15 of them give a length or a time, and 11 say that it is a guess. Each pair needs a number of days, by hand.
-- **The year.** Neighbours can be decades apart in their files' years. The story's now is the first land's year. A second land is drawn only if its year is within 5 years of that and it is of the same world, and its people are chosen by the story's now. `RegionStore.residents` uses the file's own year today, so it gets one more argument.
-- The next land is saved with the story when its act begins. If its file is gone by then, the act stays where the story is.
+**The days are written,** in the private files, on the ways that they have (`Days`, and `DaysFrom`: where the number is from).
+
+- 16 pairs are of one world and at most 5 years apart. **14 have days: 7 from the lore store, 7 are guesses and say so.** One is left out because its road runs through another land that can be drawn, and one because it is a sea voyage: a journey's pages tell of a march.
+- They are true lengths by the game's 24 miles a day: 3 to 25 days, where ours are 2 to 5. A journey can be that long in the code; whether 25 days read well was not tried.
+- Each of the eleven lands has at least one road over two others, and most have two to five. Two of the 14 pairs lead to a land with no `Opening`. It cannot be drawn until it has one.
+
+**The change:**
+
+1. **Lands as values.** `NextLand` has its lands from fixed lists. It gets one list of `{ Name; Opening; Beside: (name, days) list }` in their place: ours from the tables, the known ones from `RegionStore`. A name on the map is in the list once. `Engine` holds it, as it holds `Published`.
+2. **Never mixed.** Ours lead to ours. A known land leads to one of the same world, at most 5 years from the *first* land's year, for both later acts.
+3. **The people** are chosen by the first land's year: `peopleIn` has the year already, so `RegionStore` only passes another. They are saved when the act's land is made, after those who are there (`ResidentsKnown` adds). `Setup.ofLand` gives the rest: safe, hub, kind of place, the world's name. The heroes of the land's `Opening` are not used.
+4. **A land that is gone.** #365 saves the names of both lands with the plan, and looks them up when an act begins with `List.find`, which throws. With files that can be moved it must be an option: the act then stays on the map where the story is.
+5. **The name again.** #365 gives an act's writer the land's name, and asks that the last event tell of the next land by name. For a known land that is what called up the published story (section 10). So the request says "this land" and "the next land", and code puts the names into the reply. The one place for both is around the calls of `ArcWriter`. The check for published people then also reads what an act's writer adds to the cast.
+
+**Tests with the made-up region** and a second one beside it: the draw keeps to the world and the years; a road counts in both directions; the people are of the first land's year; a file taken away leaves the act where it is; no request of the writer has a known land's name. **Requests for our own lands stay byte for byte the same.**
+
+**Then, with the coordinator's word for the GPU:** plans of acts 2 and 3 only, marks before the run.
 
 ## 4. Which files are complete enough
 
@@ -193,3 +205,60 @@ By these marks eight lands could have an opening. **Then the coordinator ruled, 
 - **Whoever plans the story is not told a known land's name** (`Slice.planSlice`): the plan, its later acts, the nights and the notebook. The Narrator and the page have it. Later requests hold the pages so far, and a page may say the name: that was not measured.
 - **A plan with a published person is drawn again, once** (`ArcStep.copies`), and the writer is not told why. The list is the people of places that are not safe in the player's region files, and everybody in the player's own campaign files (`CampaignStore.published`). Our own campaigns are not in it: with them it drew 4 good plans of 84 again, for a first name. It is read at start-up and is in no story. A resident of the land is no fault. On the 84 saved plans it finds the 2 that copied and no other. It cannot know a name that is in no file. If the second plan has one too, it is kept.
 - Both are for known lands only. Requests for our own lands are as before.
+
+## 11. Acts 2 and 3: what is built (29 December)
+
+As section 3 has it. `StoryLand` is a land as a value, `NextLand.ours` has our sixteen, and `RegionStore.openings` gives each known land the lands beside it from both files' `Ways`. `Engine.KnownLands` holds them; every function of `NextLand` that needs them is given them. What section 3 left open:
+
+- **A land that is gone** (`NextLand.settled`): the saved plan is not changed. As an act is written, a land counts only if it is made, or its file is there and has the road from the act before. Else the act stays on the map of the act before. The writer is then asked for a turning point that leads on in the same land. Put the file back before the act begins, and its land counts again.
+- **The names** (`ArcStep.unnamed`): around the calls for the plan, an act, its routes, the reviser and the nights. A land that the party has left is "a land behind them". The closed questions keep the names: their answer is one word. The notebook's request has only the story's title hidden, as before: it has the names inside the pages, and from act 2 the other land's name beside each place there. Not measured.
+- **Published people in a later act:** the act is written again, once, as the plan is.
+- **Long roads.** A journey does not tell each day: its nights are one line, however many ("slept 24 nights on the way"), with one thing seen. Two things were wrong for long ones. After the tenth day it said "the latest day", so the days now have their words up to the thirtieth. And something stops a march about every four days, on a page of its own: 25 days is about six such pages. So the draw takes a road over 16 days only where there is no other. At 10 days most lands had one chain only, the same in each story.
+- **What the draw gives:** marches of 3 to 16 days, and one land whose only way on is 25 days.
+
+Our own lands draw the same and send the same requests: the frozen tests and both cassettes pass unchanged.
+
+### Marks, before the run
+
+Twelve stories, no pages: three in each of four lands (the one with the longest road, two with long ones, one in the middle of the map). `spikes/known-lands-516/acts.fsx write`: the plan, then acts 2 and 3 by the step that play takes, with the act before taken as happened as planned.
+
+- **A1, by code.** No request for the plan, an act or its routes has a known land's name: 0 of 12.
+- **A2.** Copied people, groups, creatures or things of a published story, by name: at most 1 story of 12. Code lists the names in the files; I read the rest. A familiar kind of trouble is no fault (section 10).
+- **A3.** Acts 2 and 3 are written, in their own land: at least 22 of 24.
+- **A4, by code.** The turning points of acts 1 and 2 tell of the next land by name: at least 22 of 24.
+- **A5, read.** The story hangs together: acts 2 and 3 follow from the story's aim, and the last event brings its question to a head: at least 9 of 12.
+- **A6, read.** The stand-in words left in an event, or a name put where it makes no sense: at most 2 stories of 12.
+
+One reader, who built it. No blind readers before 30 December.
+
+### What the first run showed (12 stories, private): A6 fails
+
+- **A6 fails, 12 of 12.** Asked to tell of "the next land" by name, the writer made up a name in every way on, 24 of 24. Code found no real name in it and added its own line. So the event sends the party to a land that does not exist, and then to the real one.
+- A4 holds by its words, 24 of 24, and shows nothing: code wrote all 24.
+- A1 holds (0 of 12), A2 holds (0 of 12), A3 holds (24 of 24; one smaller event was left out).
+
+**One change:** the stand-in for the next land is a word that reads as a name, "Farland". The rest stays.
+
+**The same twelve again. Marks, before the run:** A1 to A5 as above, and two in place of A6:
+
+- **A6.** The stand-in is left in a text, or the way on sends the party to a made-up land as well as the real one: at most 2 stories of 12.
+- **A7, by code.** The writer tells of the next land itself, without code's line: at least 16 of 24.
+
+### What the second run showed (12 stories, private): every mark holds
+
+| | Mark | First run | Second run |
+|---|---|---|---|
+| A1 a known land's name in a request | 0 of 12 | 0 | **0** |
+| A2 copied from a published story | at most 1 of 12 | 0 | **0** |
+| A3 acts 2 and 3 written in their own land | 22 of 24 | 24 | **24** |
+| A4 the way on names the next land | 22 of 24 | 24, all by code | **23** |
+| A5 hangs together | 9 of 12 | not judged | **11** |
+| A6 a stand-in left, or a made-up land as well | at most 2 of 12 | 12, failed | **0** |
+| A7 the writer tells of the next land itself | 16 of 24 | 0 | **22** |
+
+- One story got no act 1: its events had 2 clues where 3 are asked. Play asks for such an act again after the next page; this script does not. It is the miss in A4 and the one in A5.
+- A5 was read kindly, as in section 10: an event that brings the question to a head was enough. One reader, who built it and knew the run.
+- **The same twelve stories**, after a change made from reading them: it shows that the fix works, not that other lands do as well. Seven lands have not been a start here.
+- A1 is about the plan, the acts and their routes. The reviser's and the nights' requests go the same way and have a unit test only.
+- The commit with the change also has the marks A6 and A7, which breaks our rule that the two are apart. Both were written before the run.
+- **Not tried:** a whole story played in known lands, the pages of a road of 16 or 25 days, and a blind reader.

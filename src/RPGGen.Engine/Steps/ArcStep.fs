@@ -4,6 +4,7 @@
 module RPGGen.Engine.ArcStep
 
 open System
+open System.Text.RegularExpressions
 open System.Threading
 open System.Threading.Tasks
 open FSharp.Control
@@ -40,6 +41,8 @@ type ArcWriter =
         Noted: string -> unit
         /// `Engine.Published`.
         Published: string list
+        /// `Engine.KnownLands`.
+        KnownLands: StoryLand list
     }
 
 let private run<'T> (engine: Engine) (name: string) (schema: string) (prompt: string) (ct: CancellationToken) =
@@ -128,7 +131,63 @@ let writer (engine: Engine) : ArcWriter =
             // A point span: ended at once, so later spans do not nest under it.
             use span = Telemetry.span "arccheck"
             span.Tag("rpggen.check", line)
-      Published = engine.Published }
+      Published = engine.Published
+      KnownLands = engine.KnownLands }
+
+/// What the writer is told in place of the next land's name. It reads as a name, for the writer has to tell of that land by
+/// name: told of "the next land", it made up a name of its own in 24 acts of 24 (docs/design/known-lands.md section 11).
+let private nextLand = "Farland"
+
+/// The writer's calls for an act of a story in a known land (#516): told such a land's name, it writes the published story of
+/// that land. So its request says "this land" and `nextLand`, and code puts the next one's name into the answer. The questions keep the names: their answers are one word. `calls` itself for every other story.
+let unnamed (calls: ArcWriter) (world: World) (number: int) : ArcWriter =
+    if not (World.isKnownLand world) then
+        calls
+    else
+        let landOf number =
+            if number = 1 then
+                world.Regions |> List.tryHead |> Option.map _.Name
+            else
+                world.Arc |> Option.bind (StoryArc.tryAct number) |> Option.bind _.Land
+
+        let here = landOf number
+        let next = landOf (number + 1) |> Option.filter (fun land -> Some land <> here)
+
+        let hidden =
+            [ for name in Option.toList here -> name, "this land"
+              for name in Option.toList next -> name, nextLand
+              for region in world.Regions -> region.Name, "a land behind them" ]
+            |> List.distinctBy fst
+
+        // Each with its "The" or without. Ids, in small letters, stay.
+        let withoutNames (prompt: string) =
+            hidden
+            |> List.collect (fun (name, other) -> [ name, other; StoryArc.bareName name, other ])
+            |> List.fold (fun (words: string) (name, other) -> words.Replace(name, other)) prompt
+
+        let named (made: Result<'made, string>) : Result<'made, string> =
+            match made, next with
+            | Ok made, Some name ->
+                // The name as it stands inside a JSON string.
+                let written = (Json.serialize name).Trim '"'
+
+                Regex.Replace(Json.serialize made, $@"\b([Tt]he )?{nextLand}\b", (fun (_: Match) -> written))
+                |> Json.deserialize<'made>
+            | _ -> made
+
+        let asked (call: string -> CancellationToken -> Task<Result<'made, string>>) prompt ct =
+            task {
+                let! made = call (withoutNames prompt) ct
+                return named made
+            }
+
+        { calls with
+            Spine = asked calls.Spine
+            Detail = fun nodes -> asked (calls.Detail nodes)
+            Act = fun nodes places -> asked (calls.Act nodes places)
+            Routes = fun beats sites -> asked (calls.Routes beats sites)
+            Revise = fun ids -> asked (calls.Revise ids)
+            Nights = fun afters people -> asked (calls.Nights afters people) }
 
 /// A call checked by code, tried once more on a failure or a refusal (§6), the second time with code's problems.
 let twiceThen
@@ -398,6 +457,15 @@ let private placed
                 problems
     }
 
+/// Does the plan of a story in a known land have somebody of a published story (#516)? Whoever lives there is no fault.
+let private copies (published: string list) (world: World) (cast: CastEntry list) =
+    World.isKnownLand world
+    && cast
+       |> List.exists (fun entry ->
+           (entry.Kind.IsCastPerson || entry.Kind.IsCastCreature)
+           && not (world.Residents |> List.exists (fun resident -> Residents.isSame entry.Name resident.Name))
+           && published |> List.exists (Residents.isSame entry.Name))
+
 /// The events and routes of an act with a land of its own (#365), its turning point too, as one `ActDetailed`. Its writer has
 /// the places of that land only, and a need of anything else is dropped. An event whose words put it in another act's land is a
 /// fault of the draft; there after the redraft too, it is left out.
@@ -412,10 +480,13 @@ let private writeAct
     (ct: CancellationToken)
     =
     task {
-        let cast = NextLand.available world arc act page
+        let cast = NextLand.available calls.KnownLands world arc act page
         let planned = StoryArc.turnOf act.Number arc
 
-        let idea = planned |> Option.map _.What |> Option.filter (NextLand.namesElsewhere world arc act >> not)
+        let idea =
+            planned
+            |> Option.map _.What
+            |> Option.filter (NextLand.namesElsewhere calls.KnownLands world arc act >> not)
 
         let prompt = ArcPrompts.actUser world pages arc act where cast idea
         let count = StoryArc.nodesOf world + 1
@@ -436,7 +507,7 @@ let private writeAct
 
             StoryArc.ofDetailOf longest count world page act.Number whole detail
             |> Result.map (fun (beats, added) ->
-                let cast = NextLand.available world { whole with Cast = whole.Cast @ added } act page
+                let cast = NextLand.available calls.KnownLands world { whole with Cast = whole.Cast @ added } act page
                 // A place is not needed but given.
                 let keys = cast |> List.filter (_.Kind >> (<>) CastPlace) |> List.map _.Key |> Set.ofList
 
@@ -459,7 +530,8 @@ let private writeAct
             |> Option.map _.Name
             |> Option.filter (fun name -> not (StoryArc.repeats (StoryArc.bareName name) beat.What))
 
-        let isStray (cast: CastEntry list) (beat: Beat) = (NextLand.strayPlace world arc cast beat).IsSome
+        let isStray (cast: CastEntry list) (beat: Beat) =
+            (NextLand.strayPlace calls.KnownLands world arc cast beat).IsSome
 
         let tellsOf (words: string) = NextLand.withoutOnward arc act.Number words <> words
 
@@ -517,7 +589,20 @@ let private writeAct
                             return Ok mended
             }
 
-        match! drafted "" with
+        let! first = drafted ""
+
+        let! made =
+            match first with
+            // Once, as for the plan.
+            | Ok(_, cast) when copies calls.Published world (List.except whole.Cast cast) ->
+                task {
+                    calls.Noted "published fired"
+                    let! again = drafted ""
+                    return if again.IsOk then again else first
+                }
+            | _ -> Task.FromResult first
+
+        match made with
         | Error error -> return Error $"act {act.Number}'s beats: {error}"
         | Ok made ->
             let! beats, cast = checkedDraft calls parts drafted made ct
@@ -566,7 +651,9 @@ let private writeAct
                 let moved =
                     StoryArc.beatsOf act.Number arc
                     |> List.filter (fun beat ->
-                        StoryArc.waiting beat && not beat.Turn && (NextLand.strayPlace world arc cast beat).IsNone)
+                        StoryArc.waiting beat
+                        && not beat.Turn
+                        && (NextLand.strayPlace calls.KnownLands world arc cast beat).IsNone)
 
                 let there = NextLand.onItsMap world arc act
 
@@ -643,10 +730,17 @@ let private detailWith
     (ct: CancellationToken)
     =
     task {
+        let world =
+            { world with
+                Arc = world.Arc |> Option.map (NextLand.settled calls.KnownLands world) }
+
+        let calls = unnamed calls world number
+        let whereabouts = NextLand.whereabouts calls.KnownLands world
+
         match world.Arc |> Option.bind (fun arc -> StoryArc.tryAct number arc |> Option.map (fun act -> arc, act)) with
         | None -> return Error $"there is no act {number}"
-        | Some(arc, act) when (NextLand.whereabouts world arc act).IsSome ->
-            return! writeAct calls world pages arc act (NextLand.whereabouts world arc act).Value page ct
+        | Some(arc, act) when (whereabouts arc act).IsSome ->
+            return! writeAct calls world pages arc act (whereabouts arc act).Value page ct
         | Some(_, act) when act.Land.IsSome -> return Error $"act {number}'s land is not made"
         | Some(arc, act) ->
             let detailPrompt = ArcPrompts.detailUser about world pages arc act
@@ -725,15 +819,6 @@ let private detailWith
 
 let detailAct (calls: ArcWriter) = detailWith None calls
 
-/// Does the plan of a story in a known land have somebody of a published story (#516)? Whoever lives there is no fault.
-let private copies (published: string list) (world: World) (arc: Arc) =
-    World.isKnownLand world
-    && arc.Cast
-       |> List.exists (fun entry ->
-           (entry.Kind.IsCastPerson || entry.Kind.IsCastCreature)
-           && not (world.Residents |> List.exists (fun resident -> Residents.isSame entry.Name resident.Name))
-           && published |> List.exists (Residents.isSame entry.Name))
-
 /// The arc's events for a story that starts (or, with no arc yet, stands) at `start` (§6): the spine as
 /// `ArcDrafted`, then act 1 in detail, then the writer's hub answers for places already here (#508). A failed spine is
 /// an error (the story goes on without an arc, and it is asked for after the next turn page); a failed detail keeps the
@@ -756,7 +841,7 @@ let draftWith
         | None -> return Error "the start place is not in the world"
         | Some place ->
             // The lands of the later acts (#365). The planner is told that there are some, and no more.
-            let lands = if about.IsNone then NextLand.drawn world start else []
+            let lands = if about.IsNone then NextLand.drawn calls.KnownLands world start else []
 
             let spinePrompt =
                 ArcPrompts.spineUser about world pages place
@@ -767,17 +852,18 @@ let draftWith
             // The turning points are written again by the writer of each act: only the opening is checked.
             let parts = if lands.IsEmpty then spineParts else spineParts >> List.truncate 1
             let spineCheck = StoryArc.ofSpine world start page
+            let planner = unnamed calls world 1
 
             let drawn () =
                 task {
-                    match! twice calls.Spine spineCheck spinePrompt ct with
+                    match! twice planner.Spine spineCheck spinePrompt ct with
                     | Error error -> return Error error
                     | Ok made ->
                         let! kept =
                             checkedDraft
                                 calls
                                 parts
-                                (fun note -> twice calls.Spine spineCheck (spinePrompt + note) ct)
+                                (fun note -> twice planner.Spine spineCheck (spinePrompt + note) ct)
                                 made
                                 ct
 
@@ -788,7 +874,7 @@ let draftWith
 
             let! spine =
                 match first with
-                | Ok arc when copies calls.Published world arc ->
+                | Ok arc when copies calls.Published world arc.Cast ->
                     task {
                         // Once, and the writer is not told why: the name would call the published story up again.
                         calls.Noted "published fired"
@@ -1226,7 +1312,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 | Some act when not act.Detailed && drafted.IsEmpty ->
                     task {
                         // The act's own land (#365), made before its events are written, and the road there if this page told of it.
-                        let opened = NextLand.opened pages world act
+                        let opened = NextLand.opened calls.Writer.KnownLands pages world act
                         let world = Evolve.fold world opened
                         let told = NextLand.wayTold world act last.Narration
                         let world = Evolve.fold world told
@@ -1438,6 +1524,11 @@ let revise (calls: ArcWriter) (pages: Page list) (actEnded: int option) (ct: Can
         | Some last, Some cause ->
             match world.Arc, reviseIds world cause with
             | Some arc, Some ids ->
+                let calls =
+                    StoryArc.current arc
+                    |> Option.map (fun act -> unnamed calls world act.Number)
+                    |> Option.defaultValue calls
+
                 let! drafted = calls.Revise ids (ArcPrompts.reviseUser world pages arc cause) ct
 
                 // Asked is answered (`StoryArc.answered`), whatever is kept: a draft Core refuses is not asked for again
@@ -1447,7 +1538,9 @@ let revise (calls: ArcWriter) (pages: Page list) (actEnded: int option) (ct: Can
                 match drafted with
                 | Error error -> return [ asked ], Some $"the reviser ({error})"
                 | Ok revision ->
-                    let edits = StoryArc.editsOf world last.Number revision |> NextLand.withoutStrays world
+                    let edits =
+                        StoryArc.editsOf world last.Number revision |> NextLand.withoutStrays calls.KnownLands world
+
                     let kept, _ = StoryArc.kept world cause edits
                     return asked :: (kept |> List.map (fun edit -> ArcEdited(edit, cause))), None
             | _ -> return [], None

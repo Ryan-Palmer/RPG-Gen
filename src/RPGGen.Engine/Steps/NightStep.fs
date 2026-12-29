@@ -18,6 +18,7 @@ let step (writer: ArcStep.ArcWriter) (pages: Page list) (ct: CancellationToken) 
             | Some(arc, act) ->
                 task {
                     let arc = PlayersView.arcAsMet pages world arc
+                    let writer = ArcStep.unnamed writer world act.Number
                     let afters = Night.afters pages world arc act
                     let people = Night.people world arc act
 

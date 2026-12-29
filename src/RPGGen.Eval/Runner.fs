@@ -777,7 +777,8 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
             { Shared.create http Llm.defaults with
                 Notebook = arm.Notebook
                 // As the server does (#516).
-                Published = CampaignStore.published (worlds ()) }
+                Published = CampaignStore.published (worlds ())
+                KnownLands = RegionStore.openings (worlds ()) |> fst |> List.map _.Land }
 
         let stamp = RunsRoot.stamp ()
         let runId = $"{stamp}-{label}"

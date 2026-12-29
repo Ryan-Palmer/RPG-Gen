@@ -55,8 +55,7 @@ let private campaignIn (folder: string) (region: string option) =
     ready, CampaignStore.readFile (Path.Combine(campaigns, "tale.json"))
 
 /// The one made-up known land, which the fake engine has too.
-let private fixtures =
-    Path.Combine(RepoRoot.find (DirectoryInfo __SOURCE_DIRECTORY__), "tests", "worlds")
+let fixtures = Path.Combine(RepoRoot.find (DirectoryInfo __SOURCE_DIRECTORY__), "tests", "worlds")
 
 [<Tests>]
 let tests =
@@ -182,7 +181,9 @@ let tests =
 
           test "without files there is no known land, and an opening that breaks a rule is left out (#516)" {
               within (fun folder ->
-                  Expect.equal (RegionStore.openings folder) ([], []) "no folder"
+                  let none, unread = RegionStore.openings folder
+                  Expect.isEmpty none "no folder"
+                  Expect.isEmpty unread "and no fault"
                   put folder "plain.json" peopled
                   put folder "broken.json" "{ not json"
                   let lands, unread = RegionStore.openings folder
