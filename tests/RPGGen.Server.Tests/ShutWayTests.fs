@@ -191,6 +191,50 @@ let tests =
               | other -> failtest $"%A{other}"
           }
 
+          test "W1: nobody flees a fight by it" {
+              let there = at gate world
+              let wenna = there.Characters.Values |> Seq.find (fun person -> person.Name = "Wenna Pike")
+
+              let there =
+                  Evolve.fold
+                      there
+                      [ CharacterMoved(wenna.Id, there.PartyLocation); AttitudeChanged(wenna.Id, Hostile) ]
+
+              let events, _ = Combat.ambush 7UL 3 there [ StartFight([ wenna.Id ], false, "she sets on them") ]
+
+              let fighting = Evolve.fold there events
+              let fight = Expect.wantSome fighting.Combat "a fight"
+
+              let flee toward =
+                  CombatOrders.fleeing
+                      fighting
+                      fight
+                      [ for hero in fighting.Party do
+                            { Actor = hero
+                              Intent = "runs"
+                              Kind = Flee(idOf world toward) } ]
+
+              Expect.equal (flee cellar) (Error "that way is shut") "the shut way"
+              Expect.equal (flee start) (Ok(idOf world start)) "the other"
+          }
+
+          test "W1: the next book finds every way open" {
+              let pages =
+                  pagesTo [ gate ]
+                  |> List.map (fun page ->
+                      if page.Number = 1 then
+                          { page with
+                              Events = page.Events @ [ BookClosed 1 ] }
+                      else
+                          page)
+
+              let sequel = Expect.wantOk (Sequel.ofBook "Made Up" pages) "a sequel"
+              Expect.isEmpty sequel.World.Shut "nothing is shut"
+
+              for place in sequel.World.Locations.Values do
+                  Expect.isFalse (place.Exits |> List.exists _.Tags.Contains("locked")) place.Name
+          }
+
           test "it opens when the event has happened and the heroes stand at an end, and not from afar" {
               Expect.isEmpty (ShutWays.opened (at gate world)) "nothing has happened"
               let done' = happened "alpha" world
