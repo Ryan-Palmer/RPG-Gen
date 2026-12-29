@@ -2,20 +2,27 @@
 /// and what is told where they are. `World.shutBetween` says whom they keep apart.
 module RPGGen.Core.ShutWays
 
-/// Whether what opens this way is so. Never shut for good: a thing destroyed or an event that can happen no more opens it too.
-let private isMet (world: World) (way: ShutWay) =
+/// What is seen when a way opens because what it waited for can never be: nothing that says it happened.
+let openAnyway = "The way is open now."
+
+/// What is seen at this way once it is open, if it opens. Never shut for good: a thing destroyed or an event that can happen no
+/// more opens it too, and then the file's own words, written for the other case, are not told.
+let private openAs (world: World) (way: ShutWay) : string option =
     match way.Until with
     | Opener.Held id ->
-        world.Items.TryFind id |> Option.forall _.Tags.Contains("destroyed")
-        || Denials.holderOf world Set.empty (Id.item id)
-           |> Option.exists (fun who -> List.contains who world.Party)
+        if world.Items.TryFind id |> Option.forall _.Tags.Contains("destroyed") then
+            Some openAnyway
+        else
+            Denials.holderOf world Set.empty (Id.item id)
+            |> Option.filter (fun who -> List.contains who world.Party)
+            |> Option.map (fun _ -> way.Open)
     | Opener.Happened key ->
-        match world.Arc with
-        | None -> true
-        | Some arc ->
-            match StoryArc.tryBeat key arc with
-            | None -> true
-            | Some beat -> not (StoryArc.waiting beat) || StoryArc.tryAct beat.Act arc |> Option.exists _.Ended.IsSome
+        match world.Arc |> Option.bind (fun arc -> StoryArc.tryBeat key arc |> Option.map (fun beat -> arc, beat)) with
+        | None -> Some openAnyway
+        | Some(_, beat) when beat.Reached.IsSome -> Some way.Open
+        | Some(arc, beat) when beat.Lost.IsSome || StoryArc.tryAct beat.Act arc |> Option.exists _.Ended.IsSome ->
+            Some openAnyway
+        | Some _ -> None
 
 /// The ways that open now: the heroes stand at one end, and what opens them is so. Not in a fight. Far off nothing changes,
 /// so that the map never tells of something that happened elsewhere.
@@ -24,8 +31,8 @@ let opened (world: World) : Event list =
         []
     else
         world.Shut
-        |> List.filter (fun way -> way.Has world.PartyLocation && isMet world way)
-        |> List.map (fun way -> WayOpened(way.One, way.Other, way.Open))
+        |> List.filter _.Has(world.PartyLocation)
+        |> List.choose (fun way -> openAs world way |> Option.map (fun seen -> WayOpened(way.One, way.Other, seen)))
 
 /// What is to be told on this page of the shut ways where it ends: what is seen as the party comes there, and what is seen
 /// once one opens. Also what the page before left out: a round or a ride tells nothing of it, and a way may open behind a

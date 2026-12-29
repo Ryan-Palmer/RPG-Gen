@@ -71,7 +71,7 @@ type Shut =
     {
         /// What anybody sees there while it is shut.
         Seen: string
-        /// What they see once it is open: what is so, and not why.
+        /// What they see once `Until` is so and it is open.
         Open: string
         Until: Until
     }

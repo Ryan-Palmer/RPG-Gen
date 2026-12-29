@@ -205,4 +205,40 @@ let shutWayTests =
 
               let! through, _ = turnWith [ MoveParty way.Other ] [ opening; came; happened; opened ]
               Expect.equal (Evolve.fold after through.Events).PartyLocation way.Other "they go through"
+          }
+
+          testTask "a file without a shut way plays on as before: every way is open, and code adds no word" {
+              let root = RepoRoot.find (IO.DirectoryInfo __SOURCE_DIRECTORY__)
+              let text = IO.File.ReadAllText(IO.Path.Combine(root, "campaigns", "the-quiet-part.json"))
+              let ready = Expect.wantOk (CampaignStore.read text) "reads"
+
+              let opening: Page =
+                  { NotebookPromptTests.blank 0 with
+                      Events = ready.Events }
+
+              let world = Evolve.ofPages [ opening ]
+              let toward = world.Locations.Keys |> Seq.filter ((<>) world.PartyLocation) |> Seq.toList
+
+              let! pages =
+                  toward
+                  |> List.fold
+                      (fun (played: Task<Page list>) place ->
+                          task {
+                              let! pages = played
+                              let! page, asked = turnWith [ MoveParty place ] pages
+
+                              Expect.equal
+                                  (Evolve.fold (Evolve.ofPages pages) page.Events).PartyLocation
+                                  place
+                                  "they get there"
+
+                              Expect.equal page.Narration "The rain falls." "the storyteller's words alone"
+                              Expect.isFalse (asked.Contains "is shut:") "and is told of no shut way"
+                              return pages @ [ page ]
+                          })
+                      (Task.FromResult [ opening ])
+
+              let events = pages |> List.collect Evolve.pageEvents
+              Expect.isFalse (events |> List.exists (fun event -> event.IsWayShut || event.IsWayOpened)) "no such event"
+              Expect.isFalse ((Json.serialize events).Contains "locked") "and no such tag"
           } ]

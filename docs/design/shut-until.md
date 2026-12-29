@@ -29,7 +29,7 @@ A way may have `Shut`:
 
 1. **It opens once, and never shuts.** The heroes never stand behind a shut way, so nobody can be trapped.
 2. **It opens when the heroes are at one end of it and the fact is so.** Far off, nothing changes, and the map keeps what they last saw. So the map never tells that something has happened elsewhere.
-3. **It never stays shut for good.** It opens too when its event can no longer happen (lost, or its act is over) or its thing is destroyed. So `Open` must say what is seen, and not why.
+3. **It never stays shut for good.** It opens too when its event can no longer happen (lost, or its act is over) or its thing is destroyed. Then code tells "The way is open now." and not `Open`, which is written for the case where it did happen.
 4. **What is seen is told by code,** when they come to either end: `Seen` or `Open`, in the beat, and under the page if the storyteller leaves it out. So a way at the start itself is refused: nobody comes to the start.
 5. **What opens it goes to no model and not to the browser.** The Resolver and the storyteller read that the way is shut and `Seen`, no more. The DM Screen says only that the DM's plans change.
 
@@ -61,7 +61,7 @@ It plays the file act by act: from the start over open ways, it marks each event
 
 ## Marks, set before the build
 
-**Result, 29 December: W1 to W5 pass** (`ShutWayTests.fs`, `CampaignTurnTests.fs`, one browser test). W2: 400 runs of 25 orders, 0 behind the way. W5: 49,047 saved pages, the same on both builds, and both cassettes replay. **W6 to W8 are not run.**
+**Result, 29 December: W1 to W5 pass** (`ShutWayTests.fs`, `CampaignTurnTests.fs`, one browser test). W2: 400 runs of 25 orders, 0 behind the way. W5: 49,047 saved pages, 370 of them of ten stories from a campaign file, the same on both builds, and both cassettes replay. **W6 to W8 are not run.**
 
 | | No model | Bar |
 |---|---|---|

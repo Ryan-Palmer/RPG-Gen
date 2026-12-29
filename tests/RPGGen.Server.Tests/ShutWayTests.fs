@@ -262,17 +262,18 @@ let tests =
           test "it opens too when its event can happen no more, or its thing is held or destroyed" {
               let there = at gate world
               let gone = Evolve.fold there [ BeatGone((beatNamed "alpha" world).Key, 1) ]
-              Expect.isNonEmpty (ShutWays.opened gone) "lost"
+              let anyway = [ WayOpened(idOf world gate, idOf world cellar, ShutWays.openAnyway) ]
+              Expect.equal (ShutWays.opened gone) anyway "lost: nothing says that it happened"
               let over = Evolve.fold there [ ActEnded(1, 1) ]
-              Expect.isNonEmpty (ShutWays.opened over) "its act is over"
+              Expect.equal (ShutWays.opened over) anyway "its act is over"
               let keyed, _ = worldOf (until (Campaign.Until.Held "Tin Key"))
               let there = at gate keyed
               let key = (keyed.Items.Values |> Seq.find (fun item -> item.Name = "Tin Key")).Id
               Expect.isEmpty (ShutWays.opened there) "it lies in the loft"
               let held = Evolve.fold there [ ItemTransferred(key, HeldBy there.Party.Head) ]
-              Expect.isNonEmpty (ShutWays.opened held) "held"
+              Expect.equal (ShutWays.opened held) [ WayOpened(idOf keyed gate, idOf keyed cellar, opened) ] "held"
               let broken = Evolve.fold there [ ItemDestroyed(key, "burnt") ]
-              Expect.isNonEmpty (ShutWays.opened broken) "destroyed"
+              Expect.equal (ShutWays.opened broken) anyway "destroyed"
               let big, _ = worldOf (until (Campaign.Until.Event(1, 2)))
               Expect.isNonEmpty (ShutWays.opened (at gate (happened "beta" big))) "another event"
           }
