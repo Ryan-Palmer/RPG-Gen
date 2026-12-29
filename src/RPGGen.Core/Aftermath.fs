@@ -128,8 +128,14 @@ let after (shows: Exit -> bool) (storySeed: uint64) (page: int) (before: World) 
         let foeOf tempers = foes |> List.tryFind (temper tempers)
 
         let way = wayOut shows settled
-        let captor = foeOf [ Disciplined; Cruel ]
-        let robber = foeOf [ Cowardly ]
+        // A cruel foe robs and goes: one who stayed went on threatening, where no danger or fight rule sees them (#578). One of
+        // the story's own people stays, since the plan still needs them (as `Dangers.Yields.HoldsBack`).
+        let captor =
+            foes
+            |> List.tryFind (fun foe ->
+                temper [ Disciplined ] foe || (temper [ Cruel ] foe && Dangers.isCast settled foe.Id))
+
+        let robber = foeOf [ Cruel; Cowardly ]
 
         let kind, taker =
             match captor, robber, way with

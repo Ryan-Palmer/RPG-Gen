@@ -77,6 +77,7 @@
     <Compile Include="TradeTests.fs" />
     <Compile Include="DangersTests.fs" />
     <Compile Include="NextDoorTests.fs" />
+    <Compile Include="BlowTests.fs" />
     <Compile Include="CalmedTests.fs" />
     <Compile Include="CompanionTests.fs" />
     <Compile Include="AnimalTests.fs" />

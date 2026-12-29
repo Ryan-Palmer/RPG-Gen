@@ -67,6 +67,7 @@ type Attempt =
         World: World
         Events: Event list
         Rejected: Rejection list // by the rules (Decide)
+        BlowRefused: bool // one of them is a blow outside a fight (`Decide.isBlowOutsideFight`, #578)
         /// Ops code dropped or changed itself, each under its counter's name (`Nets`): "falldropped", "shapedropped",
         /// "companionheld" (for the companion question, #224), "ruledropped", "pricefixed" and
         /// "idledropped" and "moneydropped" (refused, and the answer is right without them: `Decide.Applied.Idle`, #325;
@@ -226,6 +227,14 @@ let attempt
       World = Evolve.fold paid.World (poured @ shop)
       Events = time @ paid.Events @ poured @ paid.OvercomeXp @ shop
       Rejected = paid.Rejected
+      BlowRefused =
+        paid.Rejected
+        |> List.exists (function
+            // Whoever struck may have come or left in this same answer.
+            | { Op = Damage(who, reason, _, _) } ->
+                [ world; paid.World ]
+                |> List.exists (fun world -> Decide.isBlowOutsideFight context world who reason)
+            | _ -> false)
       Dropped =
         under "falldropped" (fallDropped |> List.map _.Op)
         @ under "shapedropped" (shapeDropped |> List.map _.Op)
@@ -247,12 +256,14 @@ let attempt
             && raw.Reply |> Option.exists (_.Says >> Replies.namesSum)) }
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
-/// valid answer); on a tie in accepted ops, fewer rejections wins.
+/// valid answer); on a tie in accepted ops, fewer rejections wins. A repair that no longer has a refused blow is
+/// kept whatever its length: it is asked to drop the ops that tell of the wound too, and the first answer's beat tells it (#578).
 let better (first: Attempt) (repair: Attempt) =
     let accepted (attempt: Attempt) = attempt.Resolution.Ops.Length - attempt.Rejected.Length
 
     if
-        accepted repair > accepted first
+        (first.BlowRefused && not repair.BlowRefused)
+        || accepted repair > accepted first
         || (accepted repair = accepted first && repair.Rejected.Length <= first.Rejected.Length)
     then
         repair
@@ -1276,6 +1287,7 @@ let aftermath
               World = mechanics.World
               Events = []
               Rejected = []
+              BlowRefused = false
               Dropped = under "ruledropped" raw.Ops
               SumChanged = false
               Untold = [] }
