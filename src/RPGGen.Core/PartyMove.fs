@@ -250,7 +250,9 @@ let setOutFor (world: World) (input: string) : LocationId option =
         |> Option.orElseWith (fun () ->
             CastMade.roadBetween world world.PartyLocation region.Places.MinimumElement |> Option.map _.Gate)
 
-    if
+    if world.Combat.IsSome then
+        None
+    elif
         atRoadside
         && Regex.IsMatch(input, @"^\W*[^.!?""]*\b(?:go|walk|travel|march|ride|press) on(?: our way)?\W*$")
     then
