@@ -731,6 +731,7 @@ let tests =
           test "the reviser's schema keeps every field outside an act break, so a reply to it reads (smoke run fault)" {
               let ids: Schema.ReviseIds =
                   { Beats = [ "a2" ]
+                    Open = [ "a2" ]
                     Nodes = [ "a2" ]
                     Cast = [ "k1" ]
                     Unbound = []

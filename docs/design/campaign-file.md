@@ -29,7 +29,7 @@ People and places that code makes on page 0, after the plan, stay off every page
 4. **A card in the library** with the campaign's name, one line about the land, and "Begin this tale". Nothing about the plot.
 5. **One campaign of our own**, public: 8 to 10 places, 6 to 8 people (ours has 9 and 11: the wider cast is for lives beside the story), 3 acts of 3 events and a big one. Private files are read from `worlds/campaigns/`, which git ignores.
 
-After page 0 it is an ordinary story. When an act ends, the reviser may reword or move what has not happened, as in every story; it cannot swap a person of the file for another, since all of them are in the world already.
+After page 0 it is an ordinary story, but the reviser may only add clues, and give what is lost to somebody else (#576, last section).
 
 **Left out:** shut ways, wrong beliefs, more than one region, an editor. **The private file of 25 December will not load as it is:** it has the older shape, with no ways, homes or looks. That is a change to the file, and a later choice.
 
@@ -288,4 +288,27 @@ A check that it works, not a mark: one story of our file on v2 `d95b8e5be`, seed
 - **Told too early:** nothing.
 - **Made twice:** no person. One place is there twice: page 27 made a hut into a place of its own, 3 miles off, that the file has as part of another place. One small thing was written down three times (pages 27 and 28).
 - **Pages against the file:** two. Page 7 gets one detail of its event the wrong way round. Page 34 is the journey that code tells: a night in the open, for a way that the file has as a flight of stairs, and that page 33 had already begun.
-- **The plan itself was changed (the worst finding).** When eight pages go by with no event, the reviser is asked to mend the plan. In act 2 it gave two events of act 3 new words (pages 26 and 34). The file's own events are gone from this story, and one of the new ones goes against the file. It is not new: the same happened on page 36 of seed 9 of the last try, and nobody wrote it down. **Next:** in a file's story, the reviser that is asked because of a stall may not reword an event of the file.
+- **The plan itself was changed (the worst finding).** When eight pages go by with no event, the reviser is asked to mend the plan. In act 2 it gave two events of act 3 new words (pages 26 and 34). The file's own events are gone from this story, and one of the new ones goes against the file. It is not new, and nobody wrote it down: see the next section.
+
+## What the reviser may change in a file's story (#576, 29 December)
+
+**How often it happened.** In five of the ten stories played from our file, a stall gave events of the file new words: eight events, once the big one of act 1. At the end of an act the reviser was asked eight times. It wrote the file's words again, sometimes changed (the story's line twice, one event once), and never added a clue.
+
+The rule is code (`StoryArc.refusal`), for every reason that the reviser is asked. Ordinary stories are as before.
+
+| The reviser's change | In a file's story | Why |
+|---|---|---|
+| Add a clue, also one at somebody or something new | **may** | It helps a slow explorer, and changes nothing that the file says |
+| New words for an event | **may not**, unless the event is lost | The file's words are the story |
+| Give an event to somebody else | **may not**, unless it is lost, and then only in place of who or what is gone | The act cannot end without its big event (#515) |
+| Make a smaller event the big one | only when the big one is lost, as before | It is still the file's event, and the act can end |
+| Move an event to another act | **may not** | The file's order |
+| Add an event | **may not** | It would not be the file's |
+| The story's line and its last question | **may not** | The last page answers that question |
+| Somebody else owns a danger | **may not**, unless the owner is dead | A danger without its owner stops |
+| Another person in place of one of the file | **may not** | It was so before: all of them are in the world from page 0 |
+| An act's question; a danger's name, wish and steps | **may not** | No change of this kind exists, in any story |
+
+**What is asked, too.** For a stall the reviser is offered no event to reword, to give away or to move, so that its answer is a clue. When an act ends it is not asked at all: nothing would be left for it but clues, and it never gave one there. That saves a call.
+
+**Not known:** no story has been played with it. A clue's words are still the model's own, and can go against the file. Three of the seven clues that stalls added were for an event of the next act, which does not help the act that stalls.

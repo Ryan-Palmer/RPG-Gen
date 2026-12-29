@@ -1056,6 +1056,7 @@ let reviseIds (world: World) (cause: Revision) : Schema.ReviseIds option =
                   |> Seq.map (fun item -> Id.item item.Id) ]
 
         { Beats = future @ regained |> List.map (_.Key >> StoryArc.beatKey)
+          Open = (if StoryArc.fromFile arc then regained else future) |> List.map (_.Key >> StoryArc.beatKey)
           Nodes = future |> List.filter (fun beat -> not beat.Turn) |> List.map (_.Key >> StoryArc.beatKey)
           Cast = cast |> List.map StoryArc.castKey
           Unbound = arc.Cast |> List.filter _.Bound.IsNone |> List.map (_.Key >> StoryArc.castKey)
@@ -1067,15 +1068,16 @@ let reviseIds (world: World) (cause: Revision) : Schema.ReviseIds option =
 /// reviser and kept by Core. Returns the kept edits as events, and a problem for the log when the call failed.
 let revise (calls: ArcWriter) (pages: Page list) (actEnded: int option) (ct: CancellationToken) =
     task {
+        let world = Evolve.ofPages pages
+
         let cause =
             match actEnded with
-            | Some number -> Some(ActBreak number)
-            | None -> StoryArc.trigger pages
+            // Never for a campaign file: its acts to come stand as they are written (#576).
+            | Some number when not (world.Arc |> Option.exists StoryArc.fromFile) -> Some(ActBreak number)
+            | _ -> StoryArc.trigger pages
 
         match List.tryLast pages, cause with
         | Some last, Some cause ->
-            let world = Evolve.ofPages pages
-
             match world.Arc, reviseIds world cause with
             | Some arc, Some ids ->
                 let! drafted = calls.Revise ids (ArcPrompts.reviseUser world pages arc cause) ct
