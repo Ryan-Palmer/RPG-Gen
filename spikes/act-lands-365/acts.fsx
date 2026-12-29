@@ -195,7 +195,9 @@ match args[1] with
                         StoryArc.placeNeed (arc.Cast |> List.filter (NextLand.isNoPlace world arc number >> not)) beat
                         |> Option.map _.Name
                     let all = lands |> List.collect snd
-                    let place = needed |> Option.orElse (StoryArc.placeByWords all beat.What)
+                    let place =
+                        needed
+                        |> Option.orElse (StoryArc.placeByWords all beat.What)
                         |> Option.orElse (all |> List.tryFind (fun name -> StoryArc.repeats (StoryArc.bareName name) beat.What))
 
                     let land =
