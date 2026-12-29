@@ -49,6 +49,8 @@ A file is an ordinary JSON file: copy ours to begin one. Its start is a land of 
 - **Waits**: people and things from elsewhere. The event does not happen until the heroes have brought them to its place, however long that takes, and coming back without them changes nothing. Nothing pushes it. At least two of its clues, at two different places, must name each of them, and so must its Lead, or the file is refused: the Lead may be all that the heroes hear. Two of our three big events wait for a thing. When one is dead or destroyed, the reviser gives the event to somebody or something else; it then waits at its place for the heroes alone, and no longer for a thing to be brought, since nothing would tell them to bring another. An act whose smaller events are lost goes on to its big one.
 - **Clues**: three, each with the place, person or thing that has it. At least two places other than the event's own must have one, so each event has a second way to be found. As in every story, only the clues of the one event that the story leans toward can be found at a time: heroes who go far off first meet whoever lives there, and find no clue.
 
+**A known world:** `Region` may name a region file of the player's own by its Id. It is read from the folder above the campaign's, and the DM's side may then bring in the people who live there (#516, `lore-in-play.md`). A file without it is as before.
+
 The server reads the files when it starts, and logs why one is left out. The fake engine reads only ours.
 
 **People at home** need no event to meet the heroes. When the party comes to a place, the DM's side has whoever lives there, with their secret. The storyteller sees their look once the page is to name them, and never the secret (tested).

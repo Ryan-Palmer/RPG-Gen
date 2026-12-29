@@ -95,6 +95,7 @@
     <Compile Include="SecretNamesTests.fs" />
     <Compile Include="PersonLookTests.fs" />
     <Compile Include="SpeakersTests.fs" />
+    <Compile Include="ResidentsTests.fs" />
     <Compile Include="SequelTests.fs" />
     <Compile Include="SetPieceTests.fs" />
     <Compile Include="MusicMoodsTests.fs" />

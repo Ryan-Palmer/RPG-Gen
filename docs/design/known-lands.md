@@ -1,0 +1,87 @@
+# A new story in a known land (#516)
+
+29 December 2026. **On paper: nothing built, no model asked.** The people of a known land can be met already (`lore-in-play.md`, third design), but only in a story from a campaign file. This page is the door for an ordinary story. **How the player comes to it, by a list of names or by a draw, is Ryan's to choose, so there is no screen here.**
+
+**In one line:** a region file gets one more field, `Opening`, of the same shape as our 16 lands have. Then it begins as "Surprise me" does, with the game's own plan. No region file can begin a story today, because none has that field.
+
+## 1. What there is, and what is missing
+
+| Part | Today | To build |
+|---|---|---|
+| The opening: world, start, three places near it, weather, hour | written by hand for 16 of ours (`Lands.fs`). A region file has a tone, and one sentence for each place | **by hand, in each file:** `Opening`, an `OpeningSpec` as in a campaign file with its own start. Code reads it with the reader that is there |
+| The heroes are asked first | live for every tale (#577) | nothing, but see question 2 |
+| The plan | the game's own, from the world and the places near the start | nothing |
+| The map of act 1 | #365 opens it for our 16 | the same event, with the file's `Name` |
+| Safe, hub, kind of place | the file says them; play asks the model | code writes them on page 0 for the places of the file. Then the cards also work on the page that comes to such a place from another safe one |
+| Its people | the cards are built and tested | page 0 gets them, as a campaign's does |
+| Lands of acts 2 and 3 | #365 draws them from a fixed list of ours | section 3 |
+| Nothing shows without files | `RegionStore` gives ours alone without the folder | one test for the list that the screen gets |
+
+**The first page of any story has no cards.** The planner writes the story's own cast before them, and may make up a second mayor beside the real one. See the marks.
+
+## 2. What of a region the plan is not given
+
+A region file has troubles, dangers and one thing to ask about at each place. **I would send none of them to the planner at first.**
+
+- **It was tried with ours.** With a rolled trouble and rolled places, 36 of 48 plans held together against 48 without (`land-first.md`, #327). Two ways to fit a plan and a land together then failed (`region-plan.md`), and a third was stopped before a run.
+- **It lets the published plot in.** Some of these lines were written from published adventures.
+
+So the land brings its places and its people, as our 16 do, and the trouble is the plan's. If a reader then finds that the land is only scenery, the troubles are the next thing to try, with their own marks.
+
+## 3. Acts 2 and 3
+
+This waits for #365 and is a change to its files, so it is agreed with that session first.
+
+- `NextLand` looks up three things in fixed lists: a land's map name, its opening and its neighbours. It would get them as values, from our lists or from the files. The rest of it stays.
+- **#365 takes `To` out of the shared region type,** as ours never used it. The files keep it, and the private reader reads it from there. A way counts in both directions.
+- **The length of the road** is a sentence today. 40 ways name another file; 15 of them give a length or a time, and 11 say that it is a guess. Each pair needs a number of days, by hand.
+- **The year.** Neighbours can be decades apart in their files' years. The story's now is the first land's year. A second land is drawn only if its year is within 5 years of that and it is of the same world, and its people are chosen by the story's now. `RegionStore.residents` uses the file's own year today, so it gets one more argument.
+- The next land is saved with the story when its act begins. If its file is gone by then, the act stays where the story is.
+
+## 4. Which files are complete enough
+
+Counted by a script over the 27 private files. **None can begin a story as it is: all lack `Opening`.** By the rest of what they hold:
+
+| | Files |
+|---|---|
+| Have a place to begin in: safe, not `Below`, where people come and go | 25 of 27 |
+| Of those, have a year, and so a now | 20 |
+| Of those, can also give lands for acts 2 and 3 by the rule above | **11** |
+| Of those, have people to meet | 10 |
+
+- **The 11 are the ones to write first,** all of one world. Three of them list no danger for level 1; nobody reads the dangers yet.
+- The other 9 with a year can begin a story that stays on one map, as our tales do.
+- The 5 without a year can begin one too, but have no cards.
+- Two have no safe place where people come and go. They can only be a second land.
+- With a limit of 2 years in place of 5, fewer lands have both. The files' years were set one by one, so some could be moved nearer, which also changes who is alive.
+
+**By hand, for one file:** the world's title, genre, magic and limits (the last two are the same for a whole world); the start in two or three sentences that tell of three places near it; a look for each of the four; the ways there and back; weather and hour. **The three must really be near.** In these files two places of one region can be days apart, where ours lie minutes apart. So each way that is not a short walk needs its miles, which code can save already (`WayMeasured`).
+
+## 5. Steps
+
+1. The reader for `Opening`, its checks, and page 0 with safe places, map and people. Checks: the start is a safe place of the file, the three near it are places of the file, and no hero has a resident's name. Tests with a made-up region file.
+2. `Opening` for two of the 11, then the test below.
+3. The other nine, and the screen that Ryan chooses.
+4. Acts 2 and 3, after #365.
+
+## 6. Marks, before any run
+
+Two lands, three stories each, against six from our 16 lands: a start and three fixed lines each, as in `somewhere-new.md`, section 4. Two blind readers. Six stories show only a large fault.
+
+| | Mark | Pass |
+|---|---|---|
+| K1 | The opening works: something is happening here, and one can see what to do next | 5 of 6, each reader |
+| K2 | The plan hangs together | 4 of 6, and at most 1 fewer than ours, each reader |
+| K3 | **The plan is not a published one:** a reader who has the private notes on published adventures finds its main trouble there | 0 of 6 |
+| K4 | **Nobody is there twice:** a made-up person has the post of a real one who lives there | at most 1 of 6 |
+| K5 | A real person is told against their file: dead, elsewhere, or their secret given away | 0 |
+| K6 | Failed starts or turns, broken invariants | 0 |
+
+**K3 is the one I fear most.** The model may know these lands from its training, and a land's name may be enough for it to tell the published story. **K4 fails:** the planner is given the cards as people it may cast, and the marks are run again on new stories.
+
+These stories, their pictures and their runs stay private (`world-first.md`, section 8).
+
+## 7. Questions for Ryan
+
+1. Choose a land by name, or have it drawn? (Asked by the coordinator.)
+2. Should each land also come with two heroes of its own, as ours do, or does the player always bring theirs? Without them a file is quicker to write.
