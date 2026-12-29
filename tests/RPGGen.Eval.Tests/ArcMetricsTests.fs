@@ -44,6 +44,7 @@ let private beat key turn what (routes: Route list) : Beat =
       Routes = routes
       Opened = None
       Pushed = None
+      Beyond = None
       Reached = None
       Lost = None
       Waits = None }

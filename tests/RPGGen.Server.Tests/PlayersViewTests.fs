@@ -74,6 +74,7 @@ let private arc: Arc =
                   Via = None } ]
             Opened = None
             Pushed = None
+            Beyond = None
             Reached = None
             Lost = None
             Waits = None } ]

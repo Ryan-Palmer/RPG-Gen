@@ -451,6 +451,9 @@ type Beat =
         /// The page on which the push brought it to the party (§7: drift of twice `driftAfter`): from then on its line
         /// no longer waits for its cast to be present. Not in the design's sketch.
         Pushed: int option
+        /// Of a turning point whose act is followed by one in another land (#365): what somebody here can say of that land that
+        /// has to do with the trouble here. The road's clue says it (`WayClue`).
+        Beyond: string option
         /// The page on which it happened.
         Reached: int option
         /// The page on which it became unreachable (it is replaced, never deleted).

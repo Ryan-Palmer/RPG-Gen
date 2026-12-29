@@ -127,7 +127,8 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                                 { Place = places[index % places.Length]
                                   What = beat.What
                                   Lead = beat.Lead
-                                  Needs = beat.Needs }) }
+                                  Needs = beat.Needs })
+                          Beyond = "" }
                         : ArcDraft.PlacedDetail
                     )
                 )
@@ -274,6 +275,7 @@ let private sideBeat key reached : Beat =
           { Text = "u"; Via = None } ]
       Opened = None
       Pushed = None
+      Beyond = None
       Reached = reached
       Lost = None
       Waits = None }

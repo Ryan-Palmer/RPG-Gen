@@ -47,13 +47,17 @@ let private saidFar: (string -> string -> string -> string) list =
     [ fun name road days -> $"\"There was talk here of {road},\" {inSentence name} said. \"It is {days}.\""
       fun name road days -> $"{name} pointed the way. \"That would be {road}. It is {days}.\"" ]
 
-/// `road`: "the long road from Pressing Yard to Dry Field"; `days`: "three days on foot".
-let farSentence (speaker: string option) (road: string) (days: string) (pick: int) : string =
+/// `road`: "the long road from Pressing Yard to Dry Field"; `days`: "three days on foot". `beyond`: what is said of the land
+/// it leads to (`Beat.Beyond`).
+let farSentence (speaker: string option) (beyond: string option) (road: string) (days: string) (pick: int) : string =
     let chosen (frames: 'frame list) = frames[abs pick % frames.Length]
 
-    match speaker with
-    | Some name -> chosen saidFar name road days
-    | None -> chosen seenFar road days
+    match speaker, beyond with
+    | Some name, Some beyond ->
+        $"\"{beyond}\" {inSentence name} said. \"{road.Substring(0, 1).ToUpper()}{road.Substring 1} goes there. It is {days}.\""
+    | None, Some beyond -> $"A note had been left there. It said: \"{beyond}\" Under that was {road}, {days}."
+    | Some name, None -> chosen saidFar name road days
+    | None, None -> chosen seenFar road days
 
 /// The sentence: what is seen, or what a person says, and the place by its name. `back`: the party has been there.
 /// `somebody`: somebody may be heard there. `pick` chooses among the frames.
@@ -128,7 +132,9 @@ let tell
             pages
             |> Seq.collect _.Events
             |> Seq.exists (function
-                | WayFound(_, words, _) -> words.Contains "the long road" && words.Contains(inSentence gate)
+                | WayFound(_, words, _) ->
+                    words.Contains("the long road", StringComparison.OrdinalIgnoreCase)
+                    && words.Contains(inSentence gate)
                 | _ -> false)
 
         let mayTell own =
@@ -169,8 +175,16 @@ let tell
                         |> Option.map (fun region -> $", in {region.Name}")
                         |> Option.defaultValue ""
 
+                    let beyond =
+                        world.Arc
+                        |> Option.filter (fun _ -> World.isAbroad world)
+                        |> Option.bind (fun arc ->
+                            StoryArc.current arc |> Option.bind (fun act -> StoryArc.turnOf (act.Number - 1) arc))
+                        |> Option.bind _.Beyond
+
                     farSentence
                         speaker
+                        beyond
                         $"the long road from {nameOf road.Near} to {nameOf road.Gate}{land}"
                         (Road.onFoot (Road.lengthOf road.Way))
                         pick

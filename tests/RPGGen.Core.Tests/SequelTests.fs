@@ -701,6 +701,7 @@ let tests =
                     Routes = []
                     Opened = None
                     Pushed = None
+                    Beyond = None
                     Reached = reached
                     Lost = None
                     Waits = None }
