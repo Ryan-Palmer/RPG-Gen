@@ -12,11 +12,13 @@ let private tales: Tale list =
     [ { Key = "compass"
         Title = "The Silver Compass"
         Genre = "coast"
-        Party = [ "Mira"; "Bram" ] }
+        Party = [ "Mira"; "Bram" ]
+        World = None }
       { Key = "bell"
         Title = "The Drowned Bell"
         Genre = "canals"
-        Party = [ "Ysolde"; "Fenn" ] } ]
+        Party = [ "Ysolde"; "Fenn" ]
+        World = None } ]
 
 let private rogue: Creation.PcChoice =
     { Name = "Wren"
@@ -45,7 +47,7 @@ let private world: Creation.WorldChoice =
       Party = [ rogue ] }
 
 let private newStoryOf =
-    Program.newStoryOf (fun _ -> Error "nobody") (fun () -> None) (Backend.withHeroes [])
+    Program.newStoryOf (fun _ -> Error "nobody") (fun () -> None) (Backend.withHeroes [] [])
 
 let private body (request: Program.NewStoryRequest) = Json.serialize request
 
@@ -97,7 +99,7 @@ let tests =
                       Program.newStoryOf
                           library
                           (fun () -> None)
-                          (Backend.withHeroes [])
+                          (Backend.withHeroes [] [])
                           tales
                           (body
                               { Tale = None
@@ -130,7 +132,7 @@ let tests =
                       .Replace("[\"odo\"]", "[null]")
 
               Expect.isError
-                  (Program.newStoryOf library (fun () -> None) (Backend.withHeroes []) tales nulled)
+                  (Program.newStoryOf library (fun () -> None) (Backend.withHeroes [] []) tales nulled)
                   "a null is nobody"
 
               Expect.equal

@@ -12,7 +12,7 @@ let tests =
     testList
         "backend"
         [ test "the library lists the three sample tales, each with its title, genre and party" {
-              let backend, _, _ = Backend.live []
+              let backend, _, _ = Backend.live [] []
               Expect.equal (backend.Tales |> List.map _.Key) [ "compass"; "bell"; "greyhollow" ] "in library order"
 
               let compass = backend.Tales.Head
@@ -22,7 +22,7 @@ let tests =
           }
 
           test "a surprise begins in the land that is drawn, and no list of the page's names a land" {
-              let backend, _, _ = Backend.live []
+              let backend, _, _ = Backend.live [] []
               let land = backend.Lands.Head
               Expect.equal backend.Lands.Length Lands.openings.Count "every land"
 
@@ -41,11 +41,11 @@ let tests =
           }
 
           test "every tale and every land has its opening, by the key it is begun with" {
-              let backend, _, _ = Backend.live []
+              let backend, _, _ = Backend.live [] []
 
               for tale in backend.Tales @ backend.Lands do
                   Expect.equal
-                      (Backend.openingOf tale.Key |> Result.map (fun spec -> spec.Bible.Title, spec.Nearby.IsEmpty))
+                      (Backend.openingOf [] tale.Key |> Result.map (fun spec -> spec.Bible.Title, spec.Nearby.IsEmpty))
                       (Ok(tale.Title, false))
                       tale.Key
           }
@@ -72,8 +72,34 @@ let tests =
                       "the one left"
           }
 
+          test
+              "a known land is listed by name, begins with its own heroes or the player's, and is drawn like any other (#516)" {
+              use stories = new Fixture.Stories()
+
+              let known = RegionStore.openings (System.IO.Path.Combine(Program.repoRoot, "tests", "worlds")) |> fst
+
+              let backend, _, _ = Backend.live [] known
+              let land = List.last backend.Tales
+              Expect.equal (land.Title, land.World) ("The Vale of Tamsin", Some "Tamsin's world") "in the list"
+              Expect.equal (backend.Tales |> List.filter _.World.IsSome) [ land ] "and it alone is a known one"
+              Expect.equal (Backend.openingOf known land.Key) (Ok known.Head.Spec) "its opening"
+
+              match backend.WithHeroes land.Key [ known.Head.Spec.Party.Head ] with
+              | Ok(Backend.Written(spec, None)) ->
+                  Expect.equal (spec.Party.Length, spec.Land) (1, known.Head.Spec.Land) "other heroes, the same land"
+              | other -> failtestf "%A" other
+
+              let drawn =
+                  [ for seed in 1UL .. 500UL ->
+                        (Backend.surprise (Rng.seeded seed) stories.Root backend.Lands).Value.Key ]
+
+              Expect.equal (drawn |> List.distinct |> List.length) 17 "our sixteen and this one"
+              let share = drawn |> List.filter ((=) land.Key) |> List.length
+              Expect.isTrue (share > 10 && share < 60) $"about one in 17: {share} of 500"
+          }
+
           testTask "a tale the library does not have is refused before any call" {
-              let backend, _, _ = Backend.live []
+              let backend, _, _ = Backend.live [] []
 
               let! opened =
                   backend.Opening

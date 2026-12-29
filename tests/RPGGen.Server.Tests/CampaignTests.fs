@@ -967,7 +967,7 @@ let tests =
           }
 
           testTask "a story is begun from its card: the campaign's name, and its own page 0" {
-              let backend = FakeEngine.createWith [ ready ] "canned" Fixture.story.Pages 0.0
+              let backend = FakeEngine.createWith [ ready ] [] "canned" Fixture.story.Pages 0.0
               let card = List.last backend.Tales
               Expect.equal (card.Title, card.Genre) (campaign.Name, campaign.Line) "name and line"
 
@@ -988,7 +988,7 @@ let tests =
           }
 
           testTask "the player's own heroes take the place of the file's, and nothing else of page 0 changes (#577)" {
-              let backend = FakeEngine.createWith [ ready ] "canned" Fixture.story.Pages 0.0
+              let backend = FakeEngine.createWith [ ready ] [] "canned" Fixture.story.Pages 0.0
               let title, beginning = Expect.wantOk (begunWith backend [ wren; hero "Tobiah" ]) "it begins"
               Expect.equal title campaign.Name "the story's name"
 
@@ -1029,7 +1029,7 @@ let tests =
 
           test
               "heroes are refused by the rules of every party, and a name too like one of the file's tells no more (#577)" {
-              let backend = FakeEngine.createWith [ ready ] "canned" Fixture.story.Pages 0.0
+              let backend = FakeEngine.createWith [ ready ] [] "canned" Fixture.story.Pages 0.0
 
               let refused heroes = Expect.wantError (begunWith backend heroes) "refused"
 
@@ -1079,7 +1079,7 @@ let tests =
                     "Harbour Watchman", [ "harbour" ] ] do
                   Expect.equal (own name) words name
 
-              let backend = FakeEngine.createWith [ ready ] "canned" Fixture.story.Pages 0.0
+              let backend = FakeEngine.createWith [ ready ] [] "canned" Fixture.story.Pages 0.0
 
               for word in [ "Sir"; "Lady"; "Old"; "Young"; "Captain"; "Mother"; "Red"; "Little"; "Two" ] do
                   Expect.isOk (begunWith backend [ hero $"{word} Quillfeather of the Vale" ]) word
@@ -1101,13 +1101,13 @@ let tests =
           }
 
           test "every tale and land takes the player's own heroes, and none names its own outside its party (#577)" {
-              let backend, _, _ = Backend.live [ ready ]
+              let backend, _, _ = Backend.live [ ready ] []
 
               for tale in backend.Tales @ backend.Lands do
                   Expect.isOk (backend.WithHeroes tale.Key [ Expect.wantOk (Creation.pc wren) "sound" ]) tale.Title
 
               for tale in backend.Tales @ backend.Lands do
-                  match Backend.openingOf tale.Key with
+                  match Backend.openingOf [] tale.Key with
                   | Error _ -> () // the campaign: its reader looks
                   | Ok spec ->
                       let words = Json.serialize { spec with Party = [] }

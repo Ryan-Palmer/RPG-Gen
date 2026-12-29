@@ -25,7 +25,7 @@ let private reply<'T> (text: string) =
     | Error error -> failtest error
 
 let private newStoryOf =
-    Program.newStoryOf (fun _ -> Error "nobody") (fun () -> None) (Backend.withHeroes [])
+    Program.newStoryOf (fun _ -> Error "nobody") (fun () -> None) (Backend.withHeroes [] [])
 
 let private canned: QuestBrief =
     Expect.wantOk (Brief.ofDraft StoryScale.Short FakeEngine.brief) "the canned brief is sound"

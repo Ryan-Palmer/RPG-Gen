@@ -21,7 +21,7 @@ test("the book picks a land that no saved story has, and the card names neither 
   await settledOn(page, 0);
   const [title] = (await titles()).filter((title) => !before.includes(title));
   expect(title).toBeTruthy();
-  const tales = ((await (await request.get("/api/tales")).json()) as { Title: string }[]).map((tale) => tale.Title);
+  const tales = ((await (await request.get("/api/tales")).json()) as { Title: string; World?: string }[]).filter((tale) => !tale.World).map((tale) => tale.Title);
   expect(tales).not.toContain(title);
   await shot(page, "surprise-opened", 600);
 

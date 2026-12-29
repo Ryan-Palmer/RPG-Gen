@@ -382,13 +382,25 @@ let chronicleStep
 
 /// A run's story header for one scenario and seed. `difficulty` (#154, `run --difficulty`): None unless asked for,
 /// so a plain run plays as before (the budget's High tier, death saves, morale at half HP, DCs as picked).
+/// The opening that a scenario names: one of ours, or a known land's by its file's name in `worlds` (#516). Such a scenario
+/// and its runs are private: they stay in ignored folders.
+let private openingOf (scenario: Scenario) : Setup.OpeningSpec =
+    let known () =
+        RegionStore.openings (
+            Path.Combine(RepoRoot.checkout (RepoRoot.find (DirectoryInfo(Directory.GetCurrentDirectory()))), "worlds")
+        )
+        |> fst
+        |> List.find (fun land -> land.Id = scenario.Opening)
+
+    Samples.scenarioOpenings.TryFind scenario.Opening |> Option.defaultWith (fun () -> (known ()).Spec)
+
 let header (difficulty: StoryDifficulty option) (scenario: Scenario) (seed: int) =
     { LogVersion = Store.currentLogVersion
       Id = $"{scenario.Name}-s{seed}"
       Title =
         match scenario.Campaign with
         | Some ready -> ready.Campaign.Name
-        | None -> Samples.scenarioOpenings[scenario.Opening].Bible.Title
+        | None -> (openingOf scenario).Bible.Title
       // The dice seed mixes the scenario's name with the seed number (#7), so two scenarios with the same number do
       // not share dice; scorecards and story ids keep the number.
       // Seed 1 of a story played on from a saved page keeps that story's dice, so the same plan rolls the same again;
@@ -548,12 +560,7 @@ let playOneFrom
                     underPage telling 0 (fun () ->
                         match scenario.Campaign with
                         | Some ready -> Pipeline.campaign engine ready.Events ignoreEvent CancellationToken.None
-                        | None ->
-                            Pipeline.opening
-                                engine
-                                Samples.scenarioOpenings[scenario.Opening]
-                                ignoreEvent
-                                CancellationToken.None)
+                        | None -> Pipeline.opening engine (openingOf scenario) ignoreEvent CancellationToken.None)
 
                 return page |> Result.bind (withSetup scenario.Setup)
             }

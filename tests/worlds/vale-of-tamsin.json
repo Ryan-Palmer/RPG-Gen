@@ -1,0 +1,258 @@
+{
+ "Id": "vale-of-tamsin",
+ "Name": "The Vale of Tamsin",
+ "World": "Tamsin's world",
+ "Year": 100,
+ "Land": "A green valley with one slow river and nine mills, not one of which agrees with the next about the time.",
+ "Tone": "Mild, floury and a little cross.",
+ "Places": [
+  {
+   "Name": "The Mill Green",
+   "Map": "Town",
+   "Safe": true,
+   "Hub": true,
+   "People": [
+    {
+     "Name": "Rowan Pell (miller)",
+     "Role": "miller",
+     "Race": "human",
+     "Sex": "female",
+     "Known": [
+      90,
+      110
+     ],
+     "Wants": "a new wheel",
+     "Secret": "she sells short weight"
+    }
+   ]
+  },
+  {
+   "Name": "The Weigh House",
+   "Map": "Building",
+   "Safe": true,
+   "Hub": false
+  },
+  {
+   "Name": "The Drowned Wheel",
+   "Map": "Water",
+   "Safe": false,
+   "Hub": false,
+   "People": [
+    {
+     "Name": "Grith",
+     "Role": "robber",
+     "Known": [
+      90,
+      110
+     ]
+    }
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Name": "Mabry",
+   "Role": "tinker, always on the road",
+   "Known": [
+    100,
+    100
+   ]
+  }
+ ],
+ "Opening": {
+  "Bible": {
+   "Title": "The Vale of Tamsin",
+   "Genre": "valley mystery of flour, clocks and water",
+   "Tone": "Mild, floury and a little cross.",
+   "Magic": "small and useful, and mostly found in things that turn",
+   "Limits": "nobody can turn back an hour; no wheel turns without water",
+   "ArtStyle": "hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate"
+  },
+  "StartName": "The Mill Green",
+  "StartDescription": "A round green between three mills, where each clock strikes in its own time. The Weigh House stands on the east side. A path goes down to the Drowned Wheel, and steps go up to the Flour Loft.",
+  "StartVisual": "round village green between three stone mills, each with a clock",
+  "Nearby": [
+   {
+    "Name": "The Weigh House",
+    "Description": "A square stone house with one great pair of scales and a queue that has been there since dawn.",
+    "Visual": "stone room with a huge pair of brass scales",
+    "WayThere": "across the grass to the east side",
+    "WayBack": "back across the grass"
+   },
+   {
+    "Name": "The Drowned Wheel",
+    "Description": "A mill wheel lies on its side in deep green water, and still turns now and then.",
+    "Visual": "old mill wheel lying in deep green water",
+    "WayThere": "the path down to the water",
+    "WayBack": "the path up to the green"
+   },
+   {
+    "Name": "The Flour Loft",
+    "Description": "A long white loft where every footstep shows, and today there is one line of them.",
+    "Visual": "long loft white with flour, one line of footprints",
+    "WayThere": "the steps up beside the first mill",
+    "WayBack": "the steps down to the green"
+   }
+  ],
+  "Party": [
+   {
+    "Name": "Juniper Vane",
+    "Pronouns": "She",
+    "Concept": "a human ranger who walks the river from mill to mill, and is paid in loaves",
+    "Visual": "tall woman with a grey plait, brown face and patched green cloak",
+    "Description": "eating a loaf that was meant as a gift",
+    "Class": "ranger",
+    "Abilities": {
+     "Str": 12,
+     "Dex": 17,
+     "Con": 13,
+     "Int": 8,
+     "Wis": 15,
+     "Cha": 10
+    },
+    "Skills": [
+     "Perception",
+     "Stealth",
+     "Survival"
+    ],
+    "Expertise": [],
+    "Gear": [
+     {
+      "Name": "Studded Leather Armor",
+      "Kind": {
+       "Armor": {
+        "key": "studded-leather-armor"
+       }
+      },
+      "Count": 1,
+      "Equip": true
+     },
+     {
+      "Name": "Scimitar",
+      "Kind": {
+       "Weapon": {
+        "key": "scimitar"
+       }
+      },
+      "Count": 1,
+      "Equip": true
+     },
+     {
+      "Name": "Shortsword",
+      "Kind": {
+       "Weapon": {
+        "key": "shortsword"
+       }
+      },
+      "Count": 1,
+      "Equip": false
+     },
+     {
+      "Name": "Longbow",
+      "Kind": {
+       "Weapon": {
+        "key": "longbow"
+       }
+      },
+      "Count": 1,
+      "Equip": false
+     },
+     {
+      "Name": "Arrows",
+      "Kind": "Gear",
+      "Count": 20,
+      "Equip": false
+     },
+     {
+      "Name": "Quiver",
+      "Kind": "Gear",
+      "Count": 1,
+      "Equip": false
+     },
+     {
+      "Name": "Sprig of Mistletoe",
+      "Kind": "Gear",
+      "Count": 1,
+      "Equip": false
+     },
+     {
+      "Name": "Explorer's Pack",
+      "Kind": "Gear",
+      "Count": 1,
+      "Equip": false
+     }
+    ],
+    "GoldGp": 7
+   },
+   {
+    "Name": "Osk Tarrow",
+    "Pronouns": "He",
+    "Concept": "a dwarf cleric who mends clocks as a kind of prayer",
+    "Visual": "short broad man with a red beard, ink on his cuffs",
+    "Description": "listening to three clocks strike",
+    "Class": "cleric",
+    "Abilities": {
+     "Str": 15,
+     "Dex": 8,
+     "Con": 13,
+     "Int": 10,
+     "Wis": 17,
+     "Cha": 12
+    },
+    "Skills": [
+     "Insight",
+     "Medicine"
+    ],
+    "Expertise": [],
+    "Gear": [
+     {
+      "Name": "Chain Shirt",
+      "Kind": {
+       "Armor": {
+        "key": "chain-shirt"
+       }
+      },
+      "Count": 1,
+      "Equip": true
+     },
+     {
+      "Name": "Shield",
+      "Kind": {
+       "Armor": {
+        "key": "shield"
+       }
+      },
+      "Count": 1,
+      "Equip": true
+     },
+     {
+      "Name": "Mace",
+      "Kind": {
+       "Weapon": {
+        "key": "mace"
+       }
+      },
+      "Count": 1,
+      "Equip": true
+     },
+     {
+      "Name": "Holy Symbol",
+      "Kind": "Gear",
+      "Count": 1,
+      "Equip": false
+     },
+     {
+      "Name": "Priest's Pack",
+      "Kind": "Gear",
+      "Count": 1,
+      "Equip": false
+     }
+    ],
+    "GoldGp": 7
+   }
+  ],
+  "Weather": "a warm wind that smells of bread",
+  "StartMinutes": 540,
+  "Given": []
+ }
+}
