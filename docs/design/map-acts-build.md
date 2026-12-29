@@ -126,6 +126,17 @@ Ryan: "Why does the story writer even know of the existence of the other maps / 
 
 The run before it (`acts-3`, 8 stories) had the same fault twice, both in act 3 of the same city. The planner writes an aim and act questions that only the bridge can settle ("Can the bridge be anchored against the tide of the dead?"), and the act's writer answers them where the bridge is. M2 and M3 wait for readers.
 
+**The place comes first, 29 December.** A turning point's place was found from its words after they were written, so words with no known place in them ("the center of the bridge") got a place of the act's land that they did not happen at. Now the writer of an act gives each event's place first, a closed answer over the places of the act's own land, and then the words. The words name that place; if not, that is a fault of the draft, asked for again once, and then code puts the place in front of them. The plan's idea for a turning point is handed on as what it is about and what it decides, with no place. The other choice, to ask again when code finds a foreign place in the words, would not have seen either of the two faults.
+
+Nothing reads such a place before its act is written: the clues, the map, the road and the nights look at the act in play. No saved story has a land for each act.
+
+**Marks for it, fixed before the run** (the four tuning lands with 2 stories each, and 4 more in the city on the bridge: 12 stories, 24 acts):
+
+- **H, the hard mark:** 0 of the events of acts 2 and 3, turning points and smaller ones, stand in another act's land, read by me event by event. An event at a place of its own land whose words have it happen at the old bridge counts as a fault.
+- **B:** all 24 acts are written, each with four events.
+- **The plan hangs together no worse than before:** every turning point still answers or turns its act's question. By me, this and the run before it side by side; the readers' marks M2 and M3 stay as they are.
+- **Reported:** how often code had to put the place in front, or the way on at the end.
+
 **Played first acts.** Act 1 "as happened as planned" cannot show what a played act leaves behind. Saved stories with an act 1 that ended in play are many, but only one is in a land of ours with a plan of its own (Harrowslate, page 20); the rest are other worlds, campaign files or the rehearsal's, which stay out. One is read as an example and no mark is put on it; the played stories of 3c have to show it.
 
 ### 3c. What the played stories must show, written on 29 December before any is played
