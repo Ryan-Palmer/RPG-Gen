@@ -8,7 +8,7 @@ open RPGGen.Core
 let nightsUser (world: World) (pages: Page list) (arc: Arc) (act: Act) (afters: string list) (people: CastEntry list) =
     String.concat
         "\n"
-        [ yield (Slice.stateSlice world pages).TrimEnd()
+        [ yield (Slice.planSlice world pages).TrimEnd()
           yield ""
           yield "THE STORY'S SHAPE:"
           yield ArcPrompts.arcText arc

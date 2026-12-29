@@ -130,6 +130,17 @@ let residents (folder: string) (id: string) : Result<Resident list, string> =
             | _, None -> Error "it has no Year"
             | Some _, Some year -> Ok(peopleIn year region))
 
+/// The people of the places that are not safe, in every region file: mostly the foes of published stories. A plan with one of
+/// them is drawn again (#516); no story holds the list.
+let foes (folder: string) : string list =
+    if Directory.Exists folder then
+        [ for path in Directory.GetFiles(folder, "*.json") |> Array.sort do
+              for region in readPeopled path |> Result.toOption |> Option.toList do
+                  for place in region.Places |> List.filter (_.Safe >> not) do
+                      for person in Option.defaultValue [] place.People -> person.Name.Split('(').[0].Trim() ]
+    else
+        []
+
 /// A known land that a story of the game's own can begin in (#516, docs/design/known-lands.md).
 type KnownOpening =
     { Id: string
@@ -147,6 +158,7 @@ let private openingOf (id: string) (region: PeopledRegion) : Result<KnownOpening
                 Land =
                     Some
                         { Name = region.Name
+                          World = world
                           Places =
                             region.Places
                             |> List.map (fun place ->

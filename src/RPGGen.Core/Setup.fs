@@ -43,6 +43,7 @@ type KnownPlace =
 /// The land of a known world that a story begins in, from the player's own region file (#516, docs/design/known-lands.md).
 type KnownLand =
     { Name: string
+      World: string
       Places: KnownPlace list
       Residents: Resident list }
 
@@ -199,7 +200,8 @@ let private ofLand (places: (LocationId * string) list) (land: KnownLand) : Even
           KindJudged(id, place.Kind)
       RegionOpened
           { Name = land.Name
-            Places = places |> List.map fst |> Set.ofList }
+            Places = places |> List.map fst |> Set.ofList
+            World = Some land.World }
       if not land.Residents.IsEmpty then
           ResidentsKnown land.Residents ]
 

@@ -159,7 +159,7 @@ I read them alone and know which way each was asked: no blind reader before 30 D
 | Asked | Plans | Fail S3 | Of those, copied people or groups by name | Hang together (S6) |
 |---|---|---|---|---|
 | `known`, 11 lands | 33 | **7** | 2 | 29 of 33, held |
-| the 3 lands that failed, `known` | 9 | 7 | 2 | 6 |
+| the 3 lands that failed, `known` | 9 | 7 | 2 | 7 |
 | the same, `noland` | 9 | **6** | **0** | 8 |
 | the same, `plain` | 9 | **6** | **0** | 9 |
 

@@ -382,15 +382,14 @@ let chronicleStep
 
 /// A run's story header for one scenario and seed. `difficulty` (#154, `run --difficulty`): None unless asked for,
 /// so a plain run plays as before (the budget's High tier, death saves, morale at half HP, DCs as picked).
+/// The player's own region files, in the main checkout.
+let private worlds () =
+    Path.Combine(RepoRoot.checkout (RepoRoot.find (DirectoryInfo(Directory.GetCurrentDirectory()))), "worlds")
+
 /// The opening that a scenario names: one of ours, or a known land's by its file's name in `worlds` (#516). Such a scenario
 /// and its runs are private: they stay in `worlds/scenarios` and `evals/runs`, which git ignores.
 let private openingOf (scenario: Scenario) : Setup.OpeningSpec =
-    let known () =
-        RegionStore.openings (
-            Path.Combine(RepoRoot.checkout (RepoRoot.find (DirectoryInfo(Directory.GetCurrentDirectory()))), "worlds")
-        )
-        |> fst
-        |> List.find (fun land -> land.Id = scenario.Opening)
+    let known () = RegionStore.openings (worlds ()) |> fst |> List.find (fun land -> land.Id = scenario.Opening)
 
     Samples.scenarioOpenings.TryFind scenario.Opening |> Option.defaultWith (fun () -> (known ()).Spec)
 
@@ -776,7 +775,12 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
 
         let engine =
             { Shared.create http Llm.defaults with
-                Notebook = arm.Notebook }
+                Notebook = arm.Notebook
+                // As the server does (#516).
+                Published =
+                    CampaignStore.published
+                        (worlds ())
+                        (CampaignStore.all [ Path.Combine(worlds (), "campaigns") ] |> fst) }
 
         let stamp = RunsRoot.stamp ()
         let runId = $"{stamp}-{label}"

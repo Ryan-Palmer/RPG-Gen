@@ -175,6 +175,9 @@ let tests =
               Expect.equal world.Regions.Head.Places.Count 4 "with all four"
               Expect.equal (Residents.near world |> List.map _.Name) [ "Rowan Pell"; "Mabry" ] "who may be met at once"
               Expect.isFalse ((Json.serialize world.Residents).Contains "short weight") "and no secret"
+              Expect.isTrue (World.isKnownLand world) "of a known world"
+              Expect.equal (RegionStore.foes fixtures) [ "Grith" ] "the people of a place that is not safe"
+              Expect.isFalse ((Json.serialize world).Contains "Grith") "who are not in the story"
           }
 
           test "without files there is no known land, and an opening that breaks a rule is left out (#516)" {

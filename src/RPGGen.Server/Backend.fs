@@ -141,9 +141,12 @@ let surprise (rng: Rng) (stories: Store.StoriesRoot) (lands: Tale list) : Tale o
 
 /// The real pipeline against LM Studio, its plot step's calls (#30: the DM's notebook, always on in play) and who speaks a
 /// page's quotes (#46).
-let live (campaigns: CampaignStore.Ready list) (known: RegionStore.KnownOpening list) =
+let live (campaigns: CampaignStore.Ready list) (known: RegionStore.KnownOpening list) (published: string list) =
     let http = Cassette.httpClient Cassette.Live
-    let engine = Shared.create http Llm.defaults
+
+    let engine =
+        { Shared.create http Llm.defaults with
+            Published = published }
 
     // Each page that begins a chapter is titled by the model (#113); any failure leaves the code-made name.
     let titler = TableCalls.titleChapter engine
