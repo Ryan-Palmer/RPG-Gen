@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 7,
+    "Run": "20261217-230319-arc-smoke5b",
+    "Scenario": "compass-long",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "persona": "cooperative",
+  "turns": 4
+}

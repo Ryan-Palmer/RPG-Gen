@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 24,
+    "Run": "20261228-015328-play-28-event-bell-3",
+    "Scenario": "bell-36",
+    "Seed": 3
+  },
+  "opening": "bell",
+  "persona": "cooperative",
+  "turns": 4
+}

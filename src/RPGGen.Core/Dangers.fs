@@ -79,9 +79,16 @@ let private menaces (world: World) (danger: Danger) =
     && world.Characters.TryFind danger.Foe
        |> Option.exists (fun foe -> mayThreaten foe && foe.Location = world.PartyLocation)
 
-/// It can still attack: not in a safe place, and a fair fight.
+/// It can still attack: not at an open job, and a fair fight.
 let private stands (world: World) (danger: Danger) =
-    menaces world danger && not (StoryArc.isSafe world) && fair world []
+    menaces world danger && not (World.isAtOpenJob world) && fair world []
+
+/// In a safe place only a foe who was there before the last of `pages` is a danger (#575): nobody comes there to attack.
+let private belongs (pages: Page list) (world: World) (foe: CharacterId) =
+    not (StoryArc.isSafe world)
+    || (let before = pages |> List.truncate (pages.Length - 1) |> Evolve.ofPages
+
+        before.Characters.TryFind foe |> Option.exists (fun foe -> foe.Location = world.PartyLocation))
 
 /// The danger in play: its foe may still attack. One that gives way will not (#570).
 let current (notebook: DmNotebook) =
@@ -91,7 +98,7 @@ let current (notebook: DmNotebook) =
 /// does its foe being gone. The plot step does not run its rule on round pages, so its stage alone does not tell.
 let live (pages: Page list) (world: World) =
     current world.Notebook
-    |> Option.filter (fun danger -> not (foughtLately pages) && stands world danger)
+    |> Option.filter (fun danger -> not (foughtLately pages) && stands world danger && belongs pages world danger.Foe)
 
 /// A danger that has the party's attention: it can still go on, or its foe gives way on the page after the last of `pages`
 /// (#570). No event is put on top of it.
@@ -103,9 +110,9 @@ let holds (pages: Page list) (world: World) =
 
     isGivingWay || (live pages world).IsSome
 
-/// A new danger may begin after the last of `pages` (`world`: the state after it): none in play or just over, no
-/// fight now or lately, no hero down, not in a safe place, and the book not about to close.
-let mayBegin (pages: Page list) (world: World) =
+/// A foe already there may become a danger after the last of `pages` (`world`: the state after it): none in play or just
+/// over, no fight now or lately, no hero down, not at an open job, and the book not about to close.
+let private mayRise (pages: Page list) (world: World) =
     let rested =
         match world.Notebook.Danger, List.tryLast pages with
         | Some { Stage = DangerStage.Over on }, Some last -> last.Number - on > restPages
@@ -114,14 +121,17 @@ let mayBegin (pages: Page list) (world: World) =
 
     rested
     && world.Combat.IsNone
-    && not (StoryArc.isSafe world)
+    && not (World.isAtOpenJob world)
     && not (StoryArc.closing world)
     && not (heroDown world)
     && not (foughtLately pages)
 
-/// The foe already there that may be a danger: a Hostile one with the party, or one in the next place that the page
-/// names (the page has it here, the world does not). The strongest first.
-let private standing (page: Page) (world: World) =
+/// A danger may be brought to the party: as `mayRise`, and never to a safe place (#575).
+let mayBegin (pages: Page list) (world: World) = not (StoryArc.isSafe world) && mayRise pages world
+
+/// The foe already there that may be a danger: a Hostile one with the party, or one in the next place that the last of
+/// `pages` names (the page has it here, the world does not), but not in a safe place. The strongest first.
+let private standing (pages: Page list) (page: Page) (world: World) =
     let nextDoor =
         world.Locations.TryFind world.PartyLocation
         |> Option.map (fun place -> place.Exits |> List.map _.To |> Set.ofList)
@@ -135,7 +145,7 @@ let private standing (page: Page) (world: World) =
         |> List.filter (fun foe -> nextDoor.Contains foe.Location && PlayersView.named foe.Name page.Narration)
 
     (here |> List.sortByDescending Encounter.xp) @ (named |> List.sortByDescending Encounter.xp)
-    |> List.tryFind (fun foe -> fair world [ foe ])
+    |> List.tryFind (fun foe -> fair world [ foe ] && belongs pages world foe.Id)
 
 /// What the plot step must ask about the last page.
 type Question =
@@ -155,7 +165,7 @@ let question (pages: Page list) : Question option =
             live pages world
             |> Option.bind (fun danger -> world.Characters.TryFind danger.Foe)
             |> Option.map Answered
-        | None -> if mayBegin pages world then standing page world |> Option.map Threatens else None
+        | None -> if mayRise pages world then standing pages page world |> Option.map Threatens else None
     | _ -> None
 
 /// A threat, or an answer, read from the odds: the word at `threshold` in both orders.
@@ -345,7 +355,8 @@ let private mayAnswer (world: World) (foe: CharacterId) (events: Event list) (ev
 
 /// The fight a striking danger starts as its page closes (`Combat.ambush`), never by surprise: every foe there that can
 /// attack. `events`: the page's, dice and ops. None when they took the foe away (it left, fell or was won over; the
-/// party left) or may have answered it: the strike then waits, and the page is judged like any other.
+/// party left) or may have answered it: the strike then waits, and the page is judged like any other. In a safe place
+/// nobody who came on this page strikes (#575).
 let attack (world: World) (events: Event list) : Op list =
     match current world.Notebook with
     | Some danger when
@@ -353,9 +364,22 @@ let attack (world: World) (events: Event list) : Op list =
         && not (heroDown world)
         && not (events |> List.exists (mayAnswer world danger.Foe events))
         ->
-        let foes = Encounter.foesAt world world.PartyLocation |> List.filter mayThreaten |> List.map _.Id
+        let hasCome (foe: CharacterId) =
+            events
+            |> List.exists (function
+                | CharacterMoved(who, _) -> who = foe
+                | CharacterCreated made -> made.Id = foe
+                | _ -> false)
 
-        [ StartFight(foes, false, "a danger the party was warned of strikes") ]
+        let foes =
+            Encounter.foesAt world world.PartyLocation
+            |> List.filter (fun foe -> mayThreaten foe && not (StoryArc.isSafe world && hasCome foe.Id))
+            |> List.map _.Id
+
+        if List.contains danger.Foe foes then
+            [ StartFight(foes, false, "a danger the party was warned of strikes") ]
+        else
+            []
     | _ -> []
 
 /// What a foe does who gives way (#570).
