@@ -4,6 +4,7 @@
 module RPGGen.Engine.ArcStep
 
 open System
+open System.Text.RegularExpressions
 open System.Threading
 open System.Threading.Tasks
 open FSharp.Control
@@ -133,12 +134,12 @@ let writer (engine: Engine) : ArcWriter =
       Published = engine.Published
       KnownLands = engine.KnownLands }
 
-/// What the writer is told in place of the next land's name.
-let private nextLand = "the next land"
+/// What the writer is told in place of the next land's name. It reads as a name, for the writer has to tell of that land by
+/// name: told of "the next land", it made up a name of its own in 24 acts of 24 (docs/design/known-lands.md section 11).
+let private nextLand = "Farland"
 
 /// The writer's calls for an act of a story in a known land (#516): told such a land's name, it writes the published story of
-/// that land. So its request says "this land" and "the next land", and code puts the next one's name into the answer, which has
-/// to tell of it by name. The questions keep the names: their answers are one word. `calls` itself for every other story.
+/// that land. So its request says "this land" and `nextLand`, and code puts the next one's name into the answer. The questions keep the names: their answers are one word. `calls` itself for every other story.
 let unnamed (calls: ArcWriter) (world: World) (number: int) : ArcWriter =
     if not (World.isKnownLand world) then
         calls
@@ -170,7 +171,7 @@ let unnamed (calls: ArcWriter) (world: World) (number: int) : ArcWriter =
                 // The name as it stands inside a JSON string.
                 let written = (Json.serialize name).Trim '"'
 
-                (Json.serialize made).Replace(nextLand, written, StringComparison.OrdinalIgnoreCase)
+                Regex.Replace(Json.serialize made, $@"\b([Tt]he )?{nextLand}\b", (fun (_: Match) -> written))
                 |> Json.deserialize<'made>
             | _ -> made
 

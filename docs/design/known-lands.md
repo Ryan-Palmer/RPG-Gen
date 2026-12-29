@@ -230,3 +230,16 @@ Twelve stories, no pages: three in each of four lands (the one with the longest 
 - **A6, read.** The stand-in words left in an event, or a name put where it makes no sense: at most 2 stories of 12.
 
 One reader, who built it. No blind readers before 30 December.
+
+### What the first run showed (12 stories, private): A6 fails
+
+- **A6 fails, 12 of 12.** Asked to tell of "the next land" by name, the writer made up a name in every way on, 24 of 24. Code found no real name in it and added its own line. So the event sends the party to a land that does not exist, and then to the real one.
+- A4 holds by its words, 24 of 24, and shows nothing: code wrote all 24.
+- A1 holds (0 of 12), A2 holds (0 of 12), A3 holds (24 of 24; one smaller event was left out).
+
+**One change:** the stand-in for the next land is a word that reads as a name, "Farland". The rest stays.
+
+**The same twelve again. Marks, before the run:** A1 to A5 as above, and two in place of A6:
+
+- **A6.** The stand-in is left in a text, or the way on sends the party to a made-up land as well as the real one: at most 2 stories of 12.
+- **A7, by code.** The writer tells of the next land itself, without code's line: at least 16 of 24.

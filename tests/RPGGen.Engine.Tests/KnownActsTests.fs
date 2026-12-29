@@ -89,7 +89,7 @@ let private writerWith (lands: StoryLand list) =
                                     |> List.mapi (fun index beat ->
                                         if index = act.Beats.Length - 1 then
                                             { beat with
-                                                What = $"A rider at {beat.Place} cries that the next land burns." }
+                                                What = $"A rider at {beat.Place} cries that the Farland burns." }
                                         else
                                             beat) })
                 } }
@@ -231,7 +231,7 @@ let tests =
               for name in [ first; second; third ] |> List.map StoryArc.bareName do
                   Expect.isFalse (asked |> List.exists _.Contains(name)) name
 
-              Expect.isTrue (asked |> List.exists _.Contains("go on to the next land, a land 6 days on foot")) "how far"
+              Expect.isTrue (asked |> List.exists _.Contains("go on to Farland, a land 6 days on foot")) "how far"
           }
 
           test "a land whose file is gone leaves its act on the map of the act before" {
