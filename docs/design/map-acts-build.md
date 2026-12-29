@@ -327,3 +327,5 @@ The leaf is deleted: code, styles and tests. The slip of any place a journey awa
 **Weak still:** the reason to go is thin. The page tells where the road leads and how long it is; only the Bailiff in the new story also said why it matters.
 
 **Act 3:** its land was made on page 44 and its road told on page 45; the party had not set out by page 60.
+
+**As a person would type it, 29 December** (`act-lands-person`, run `365-person`, two crossings and the way back, three times each). A far town's own name now sets out too, in any case ("we go to railfoot"). Every crossing (6 of 6) and every way back (6 of 6) is a journey's page and ends at the right town. One later line did not set out, because a thief had attacked on the page before; the Resolver's account says so, and the page shows the thief leave.
