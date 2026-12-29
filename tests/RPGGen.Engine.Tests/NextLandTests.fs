@@ -461,12 +461,12 @@ let tests =
 
               Expect.equal (StoryArc.problems world.Arc.Value) (StoryArc.problems before.Arc.Value) "the arc is whole"
 
-              // Words that name no place (the old bridge, twice in 16): asked again, and then code names its place.
+              // Words that name no place : code names it.
               let _, beats, problems, drafts =
                   play (good @ [ $"The bridge groans, and a rider begs for help for {last}." ])
 
               Expect.isEmpty problems "kept"
-              Expect.equal drafts 2 "asked once more"
+              Expect.equal drafts 1 "asked once"
               Expect.stringStarts (beats |> List.find _.Turn).What $"At {far[3]}: The bridge" "at its place"
 
               // One in the first land, in the redraft too: left out. Told of the next land by another than the last: the same.

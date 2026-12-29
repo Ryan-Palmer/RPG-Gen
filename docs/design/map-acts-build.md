@@ -126,7 +126,7 @@ Ryan: "Why does the story writer even know of the existence of the other maps / 
 
 The run before it (`acts-3`, 8 stories) had the same fault twice, both in act 3 of the same city. The planner writes an aim and act questions that only the bridge can settle ("Can the bridge be anchored against the tide of the dead?"), and the act's writer answers them where the bridge is. M2 and M3 wait for readers.
 
-**The place comes first, 29 December.** A turning point's place was found from its words after they were written, so words with no known place in them ("the center of the bridge") got a place of the act's land that they did not happen at. Now the writer of an act gives each event's place first, a closed answer over the places of the act's own land, and then the words. The words name that place; if not, that is a fault of the draft, asked for again once, and then code puts the place in front of them. The plan's idea for a turning point is handed on as what it is about and what it decides, with no place. The other choice, to ask again when code finds a foreign place in the words, would not have seen either of the two faults.
+**The place comes first, 29 December.** A turning point's place was found from its words after they were written, so words with no known place in them ("the center of the bridge") got a place of the act's land that they did not happen at. Now the writer of an act gives each event's place first, a closed answer over the places of the act's own land, and then the words. Where the words do not name that place, code puts it in front of them. (In the run below that was a fault of the draft first, asked for again: it nearly always happened and asking mended it once, so it is gone.) The plan's idea for a turning point is handed on as what it is about and what it decides, with no place. The other choice, to ask again when code finds a foreign place in the words, would not have seen either of the two faults.
 
 Nothing reads such a place before its act is written: the clues, the map, the road and the nights look at the act in play. No saved story has a land for each act.
 
@@ -136,6 +136,17 @@ Nothing reads such a place before its act is written: the clues, the map, the ro
 - **B:** all 24 acts are written, each with four events.
 - **The plan hangs together no worse than before:** every turning point still answers or turns its act's question. By me, this and the run before it side by side; the readers' marks M2 and M3 stay as they are.
 - **Reported:** how often code had to put the place in front, or the way on at the end.
+
+**The run, 29 December** (12 stories, 24 acts, 96 events; `acts-5`). Read by me, event by event.
+
+| Mark | Result |
+|---|---|
+| **H, the hard mark** | **not met: 2 of 96 surely, 3 with one in doubt.** Act 3 of two stories in the city on the bridge: a turning point at Rib Road where "the central arch of the bridge" buckles, and a smaller event at The Left Eye that shatters "the foundations of the bridge". In doubt: a ship lost "just off the edge of the Black Mire", told at The Bee Wall |
+| B | 24 of 24 acts written, each with four events. One act 1 of the 12 was not: its turning point was longer than 200 characters twice |
+| The plan hangs together no worse | not shown: by my reading the turning point of act 3 answers its question in about 7 of 12, against 6 of 8 before. Too few to tell, and one reader |
+| The way on | 12 of 12 turning points of act 2; one smaller event tells it too |
+
+By field, every event has a place of its own land: that part is a rule now. What is left is in the words, and comes from the plan: the last question of those stories is about the bridge itself ("Can the bridge be saved from its own weight?").
 
 **Played first acts.** Act 1 "as happened as planned" cannot show what a played act leaves behind. Saved stories with an act 1 that ended in play are many, but only one is in a land of ours with a plan of its own (Harrowslate, page 20); the rest are other worlds, campaign files or the rehearsal's, which stay out. One is read as an example and no mark is put on it; the played stories of 3c have to show it.
 

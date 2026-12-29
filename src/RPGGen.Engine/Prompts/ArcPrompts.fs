@@ -598,9 +598,7 @@ let elsewhereFailed =
 let wayOnFailed (land: string) =
     $"it does not tell of {land}: let somebody or something in it tell of {land} by name, and why what is wrong here leads there"
 
-let unplacedFailed (place: string) = $"What does not name its place: say what happens at {place}, all of it there"
-
-/// An event whose words do not name its place.
+/// An event whose words do not name its place: most, as the place is given beside them.
 let withPlace (place: string) (what: string) = $"At {place}: {what}"
 
 /// A turning point whose writer left the way on out.

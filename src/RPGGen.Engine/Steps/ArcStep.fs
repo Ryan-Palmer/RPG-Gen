@@ -169,8 +169,6 @@ type Check =
     | Elsewhere
     /// The turning point does not tell of the next land, this one (#365). Code's own finding too.
     | WayOn of string
-    /// The words do not name the place that the draft gave (#365). Code's own finding too.
-    | Unplaced of string
 
 let checkName (check: Check) =
     match check with
@@ -179,7 +177,6 @@ let checkName (check: Check) =
     | UnderWay -> "underWay"
     | Elsewhere -> "elsewhere"
     | WayOn _ -> "wayOn"
-    | Unplaced _ -> "unplaced"
 
 /// Each check's YES threshold (both orders), from the tune set of step 1's reads (docs/design/story-arc-step1.md,
 /// spikes/phase7/beat_checks_20261217.txt), by the notebook's rule: 0.8 unless a NO is accepted there. One place:
@@ -191,8 +188,7 @@ let threshold (check: Check) =
     | Situation -> 0.8
     | UnderWay -> 0.8
     | Elsewhere
-    | WayOn _
-    | Unplaced _ -> 1.0
+    | WayOn _ -> 1.0
 
 let private question (check: Check) (text: string) =
     match check with
@@ -200,8 +196,7 @@ let private question (check: Check) (text: string) =
     | Situation -> ArcPrompts.situationQuestion text
     | UnderWay -> ArcPrompts.underWayQuestion text
     | Elsewhere
-    | WayOn _
-    | Unplaced _ -> fun _ -> ""
+    | WayOn _ -> fun _ -> ""
 
 let private failedWords (check: Check) =
     match check with
@@ -210,7 +205,6 @@ let private failedWords (check: Check) =
     | UnderWay -> ArcPrompts.underWayFailed
     | Elsewhere -> ArcPrompts.elsewhereFailed
     | WayOn land -> ArcPrompts.wayOnFailed land
-    | Unplaced place -> ArcPrompts.unplacedFailed place
 
 /// Whether a part passes a check: YES in both orders at the check's threshold. A failed call passes it (the draft is
 /// never held back by a check that could not be asked).
@@ -233,8 +227,7 @@ let private failures (calls: ArcWriter) (parts: (string * Check * string) list) 
                     let! ok =
                         match check with
                         | Elsewhere
-                        | WayOn _
-                        | Unplaced _ -> Task.FromResult false
+                        | WayOn _ -> Task.FromResult false
                         | _ -> passes calls check text ct
 
                     return if ok then None else Some(name, check)
@@ -437,10 +430,6 @@ let private writeAct
             nodeParts beats
             @ [ for beat in beats |> List.filter (isStray (snd made)) do
                     yield $"the beat at another place ({beat.What})", Elsewhere, beat.What
-                for beat in beats do
-                    match unnamedPlace (snd made) beat with
-                    | Some name -> yield $"the beat at {name} ({beat.What})", Unplaced name, beat.What
-                    | None -> ()
                 match where.Onward, List.tryLast beats with
                 | Some onward, Some turn when not (tellsOf turn.What) ->
                     yield $"the turning point ({turn.What})", WayOn onward.Land, turn.What
