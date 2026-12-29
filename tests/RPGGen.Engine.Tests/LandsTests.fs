@@ -94,7 +94,10 @@ let tests =
 
           test "a surprise is a land not told yet, and when all are told, the one told longest ago" {
               let title key = Lands.openings[key].Bible.Title
-              let draw seed told = Lands.draw (Rng.seeded seed) told
+
+              let draw seed told =
+                  Lands.draw (Rng.seeded seed) told (lands |> List.map (fun (key, spec) -> key, spec.Bible.Title))
+
               let first = [ for seed in 1UL .. 200UL -> draw seed [] ]
               Expect.equal (first |> List.distinct |> List.length) 16 "any of them"
 

@@ -292,7 +292,12 @@ let newStoryOf
 
 /// What a new-story request body asks to begin from, and its title (`newStoryOf` without the difficulty).
 let beginningOf (tales: Tale list) (body: string) =
-    newStoryOf (fun _ -> Error "no such character in the library") (fun () -> None) (Backend.withHeroes []) tales body
+    newStoryOf
+        (fun _ -> Error "no such character in the library")
+        (fun () -> None)
+        (Backend.withHeroes [] [])
+        tales
+        body
     |> Result.map (fun (title, beginning, _) -> title, beginning)
 
 let private requestedBeginning (services: Services) (ctx: HttpContext) =
@@ -797,6 +802,8 @@ type Settings =
         CharactersFolder: string
         /// The folders of the campaign files (#515): ours, and the player's own, which the fake engine never reads.
         CampaignFolders: string list
+        /// The folder of the region files (#516), the player's own; the fake engine has a made-up one.
+        RegionsFolder: string
         /// The canned story folder, when the fake engine writes the pages.
         Fake: string option
         FakePace: float
@@ -843,6 +850,7 @@ let settings (args: string array) (configuration: IConfiguration) =
         [ Path.Combine(repoRoot, "campaigns")
           if not fake then
               Path.Combine(repoRoot, "worlds", "campaigns") ]
+      RegionsFolder = if fake then Path.Combine(repoRoot, "tests", "worlds") else Path.Combine(repoRoot, "worlds")
       Fake =
         if fake then
             Some(
@@ -912,17 +920,23 @@ let main args =
         let reasons = String.concat "; " file.Reasons
         Log.started $"Campaigns: {file.File} is left out: {reasons}"
 
+    let known, unread = RegionStore.openings settings.RegionsFolder
+
+    for file in unread do
+        Log.started $"Known lands: {file.File} is left out: {file.Reason}"
+
     let written, plotter, who =
         match settings.Fake with
         | None ->
-            let backend, calls, who = Backend.live campaigns
+            let backend, calls, who = Backend.live campaigns known (CampaignStore.published settings.RegionsFolder)
+
             backend, plots calls, who
         | Some folder ->
             match FakeEngine.load folder with
             | Ok canned ->
                 Log.started $"Fake engine: canned pages from {folder} (pace {settings.FakePace}); no model calls."
 
-                FakeEngine.createWith campaigns canned.Header.Title canned.Pages settings.FakePace,
+                FakeEngine.createWith campaigns known canned.Header.Title canned.Pages settings.FakePace,
                 FakeEngine.closing stories (plots FakeEngine.plotter),
                 Voice.fakeWho
             | Error error -> failwith $"fake engine: {error}"

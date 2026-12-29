@@ -597,6 +597,16 @@ function library(stories: StoryHeader[], tales: Tale[], currentId: string | unde
     }),
     "The shelves are bare.",
   );
+  const readyMade = (tale: Tale) =>
+    taleCard(
+      false,
+      tale.Title,
+      tale.Genre,
+      tale.Party,
+      button({ class: "begin", "data-tale": tale.Key, "aria-label": `Begin this tale: ${tale.Title}` }, () => actions.newStory({ Tale: tale.Key, Title: tale.Title, Party: names(tale.Party) }), quill(), "Begin this tale"),
+    );
+  // The lands of the player's own files (#516), picked by name; without files there is no such list.
+  const famous = tales.filter((tale) => tale.World);
   return [
     title("The Library", icons.book),
     el("h3", { class: "library-heading", text: "Begin a new tale" }),
@@ -611,15 +621,7 @@ function library(stories: StoryHeader[], tales: Tale[], currentId: string | unde
         [],
         button({ class: "begin", "data-surprise": "" }, () => actions.newStory(aSurprise), quill(), "Surprise me"),
       ),
-      ...tales.map((tale) =>
-        taleCard(
-          false,
-          tale.Title,
-          tale.Genre,
-          tale.Party,
-          button({ class: "begin", "data-tale": tale.Key, "aria-label": `Begin this tale: ${tale.Title}` }, () => actions.newStory({ Tale: tale.Key, Title: tale.Title, Party: names(tale.Party) }), quill(), "Begin this tale"),
-        ),
-      ),
+      ...tales.filter((tale) => !tale.World).map(readyMade),
       // The last card: a world and party of the reader's own (the wizard).
       taleCard(
         true,
@@ -629,6 +631,9 @@ function library(stories: StoryHeader[], tales: Tale[], currentId: string | unde
         button({ class: "begin", "data-own": "" }, () => actions.writeOwn(), quill(), "Write your own"),
       ),
     ),
+    ...(famous.length
+      ? [el("h3", { class: "library-heading", text: "Famous lands" }), el("ul", { class: "tales famous-lands" }, ...famous.map(readyMade))]
+      : []),
     el("h3", { class: "library-heading", text: "Your characters" }),
     el("p", { class: "library-characters" }, button({ class: "plain-button", "data-characters": "", text: "Open the character library" }, () => actions.characters())),
     el("h3", { class: "library-heading", text: "On the shelves" }),

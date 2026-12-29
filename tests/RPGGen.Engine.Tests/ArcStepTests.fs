@@ -179,7 +179,8 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                 asked.Enqueue("wherecheck", question)
                 Task.FromResult(Ok Map.empty)
           Which = fun _ _ _ -> Task.FromResult []
-          Noted = ignore } }
+          Noted = ignore
+          Published = [] } }
 
 let private run (work: Task<'result>) = work.GetAwaiter().GetResult()
 
@@ -764,6 +765,55 @@ let tests =
               Expect.stringContains again "FAILED A CHECK" "told"
               Expect.stringContains again ArcPrompts.underWayFailed "the question named"
               Expect.equal (List.ofSeq noted) [ "underWay fired"; "underWay kept" ] "noted"
+          }
+
+          test
+              "a plan for a known land is written without its name, and drawn again once when it has a published person (#516)" {
+              let known residents =
+                  Evolve.fold
+                      world
+                      [ RegionOpened
+                            { Name = world.Bible.Title
+                              Places = Set.singleton world.PartyLocation
+                              World = Some "Tamsin's world" }
+                        ResidentsKnown residents ]
+
+              let draws published world =
+                  let fake = fakeWriter [ spine ]
+
+                  let writer =
+                      { fake.Writer with
+                          Published = published }
+
+                  let drafted = run (ArcStep.draft writer world [] world.PartyLocation 0 CancellationToken.None)
+                  Expect.isOk drafted "kept, though the second has the name too"
+                  fake.Asked |> Seq.filter (fst >> (=) "spine") |> Seq.map snd |> Seq.toList
+
+              let title = $"WORLD: {world.Bible.Title}."
+
+              match draws [ "Oriel Vane" ] (known []) with
+              | [ first; second ] ->
+                  Expect.isFalse (first.Contains world.Bible.Title) "not the land's name"
+                  Expect.stringContains first "WORLD: an old land." "but that it is one"
+                  Expect.equal second first "and not told why it is asked again"
+              | other -> failtestf "%d draws" other.Length
+
+              Expect.equal (draws [ "Oriel" ] (known [])).Length 2 "by a first name too"
+              Expect.equal (draws [ "Rowan Pell" ] (known [])).Length 1 "nobody of the list"
+
+              let resident: Resident =
+                  { Name = "Oriel Vane"
+                    People = None
+                    Pronouns = None
+                    Trade = "miller"
+                    At = None
+                    Land = world.Bible.Title }
+
+              Expect.equal (draws [ "Oriel Vane" ] (known [ resident ])).Length 1 "somebody who lives there"
+
+              match draws [ "Oriel Vane" ] world with
+              | [ only ] -> Expect.stringContains only title "a land of ours as before"
+              | other -> failtestf "%d draws" other.Length
           }
 
           test "the reviser's schema keeps every field outside an act break, so a reply to it reads (smoke run fault)" {

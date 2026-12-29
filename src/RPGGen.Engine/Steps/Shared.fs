@@ -120,6 +120,9 @@ type Engine =
         /// On in play and by default; `RPGGen.Eval run --no-notebook` is the head arm. With it off, or with an empty
         /// notebook, every request is as before.
         Notebook: bool
+        /// The people of published stories, from the player's own files (#516): a plan for a known land that has one of them
+        /// is drawn again.
+        Published: string list
     }
 
 let create (http: HttpClient) (settings: Llm.Settings) =
@@ -151,7 +154,8 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       PersonDescriber = Llm.agent client "persondescriber" LookPrompts.personDescriber 0.7f
       Http = http
       Settings = settings
-      Notebook = true }
+      Notebook = true
+      Published = [] }
 
 /// A step's result with its extra values carried inside the Ok, for `let!` in taskResult.
 let withExtras (result, firstExtra, secondExtra) = result |> Result.map (fun value -> value, firstExtra, secondExtra)

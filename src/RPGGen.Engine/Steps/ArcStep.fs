@@ -38,6 +38,8 @@ type ArcWriter =
         /// What the draft's checks did, one word line each ("onePlace fired", "onePlace fixed", "onePlace kept"), for
         /// the spike and the trace.
         Noted: string -> unit
+        /// `Engine.Published`.
+        Published: string list
     }
 
 let private run<'T> (engine: Engine) (name: string) (schema: string) (prompt: string) (ct: CancellationToken) =
@@ -125,7 +127,8 @@ let writer (engine: Engine) : ArcWriter =
         fun line ->
             // A point span: ended at once, so later spans do not nest under it.
             use span = Telemetry.span "arccheck"
-            span.Tag("rpggen.check", line) }
+            span.Tag("rpggen.check", line)
+      Published = engine.Published }
 
 /// A call checked by code, tried once more on a failure or a refusal (§6), the second time with code's problems.
 let twiceThen
@@ -722,6 +725,15 @@ let private detailWith
 
 let detailAct (calls: ArcWriter) = detailWith None calls
 
+/// Does the plan of a story in a known land have somebody of a published story (#516)? Whoever lives there is no fault.
+let private copies (published: string list) (world: World) (arc: Arc) =
+    World.isKnownLand world
+    && arc.Cast
+       |> List.exists (fun entry ->
+           (entry.Kind.IsCastPerson || entry.Kind.IsCastCreature)
+           && not (world.Residents |> List.exists (fun resident -> Residents.isSame entry.Name resident.Name))
+           && published |> List.exists (Residents.isSame entry.Name))
+
 /// The arc's events for a story that starts (or, with no arc yet, stands) at `start` (§6): the spine as
 /// `ArcDrafted`, then act 1 in detail, then the writer's hub answers for places already here (#508). A failed spine is
 /// an error (the story goes on without an arc, and it is asked for after the next turn page); a failed detail keeps the
@@ -755,13 +767,12 @@ let draftWith
             // The turning points are written again by the writer of each act: only the opening is checked.
             let parts = if lands.IsEmpty then spineParts else spineParts >> List.truncate 1
             let spineCheck = StoryArc.ofSpine world start page
-            let! first = twice calls.Spine spineCheck spinePrompt ct
 
-            let! spine =
-                match first with
-                | Error error -> Task.FromResult(Error error)
-                | Ok made ->
-                    task {
+            let drawn () =
+                task {
+                    match! twice calls.Spine spineCheck spinePrompt ct with
+                    | Error error -> return Error error
+                    | Ok made ->
                         let! kept =
                             checkedDraft
                                 calls
@@ -771,7 +782,20 @@ let draftWith
                                 ct
 
                         return Ok kept
+                }
+
+            let! first = drawn ()
+
+            let! spine =
+                match first with
+                | Ok arc when copies calls.Published world arc ->
+                    task {
+                        // Once, and the writer is not told why: the name would call the published story up again.
+                        calls.Noted "published fired"
+                        let! again = drawn ()
+                        return if again.IsOk then again else first
                     }
+                | _ -> Task.FromResult first
 
             match spine with
             | Error error -> return Error $"the spine: {error}"

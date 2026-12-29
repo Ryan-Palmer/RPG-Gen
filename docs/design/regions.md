@@ -107,6 +107,7 @@ Ryan, 25 December: "trying to get an ice sword from the fires of [a known land o
 | `Page` of a place | the exact title of its own entry |
 | `Near` of a place | the closest entry, when it has none of its own |
 | `People` of a place or region | real people, by exact title, with a role in our words; nobody who has a file in the character library |
+| `Opening` (#516) | how a story of the game begins there: world, start, three places near it, weather, hour, two heroes. Its title is the land's `Name` (`known-lands.md`, section 7) |
 | `Wants` of a person | what they want now. `WantsIsOurs` where the store does not say. For the DM only: a want often gives a secret away |
 | `Secret` of a person | what the heroes cannot know. For the DM only. `Role` and `Name` are what anybody can see or hear |
 | `Sex`, `Race`, `Known` of a person | from the store. `Race` is what anybody sees: for a person in disguise the true one stands only in `Secret`, and it is left out where the store does not tell what the disguise is. `Known` is the first and last year it tells of them |

@@ -189,6 +189,7 @@ let opening (situation: Situation) : Event list =
               StartMinutes = 10 * 60
               Brief = None
               Given = []
+              Land = None
               Nearby = [] }
         |> Result.defaultWith (fun errors -> failwithf "%s: %A" situation.Key errors)
 

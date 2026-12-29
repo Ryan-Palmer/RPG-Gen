@@ -262,14 +262,20 @@ function library(stories, tales, currentId, actions) {
             : null, el("span", { class: "volume-date", text: new Date(story.Created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }));
         return el("li", {}, volume, story.MayFollow ? button({ class: "plain-button volume-next", "data-next": story.Id, text: "Begin the next book" }, () => actions.sequel(story.Id)) : null);
     }), "The shelves are bare.");
+    const readyMade = (tale) => taleCard(false, tale.Title, tale.Genre, tale.Party, button({ class: "begin", "data-tale": tale.Key, "aria-label": `Begin this tale: ${tale.Title}` }, () => actions.newStory({ Tale: tale.Key, Title: tale.Title, Party: names(tale.Party) }), quill(), "Begin this tale"));
+    // The lands of the player's own files (#516), picked by name; without files there is no such list.
+    const famous = tales.filter((tale) => tale.World);
     return [
         title("The Library", icons.book),
         el("h3", { class: "library-heading", text: "Begin a new tale" }),
         el("ul", { class: "tales" }, 
         // A land of ours that code draws: the card names neither it nor its heroes.
-        taleCard(false, aSurprise.Title, "The book picks the land and the two heroes.", [], button({ class: "begin", "data-surprise": "" }, () => actions.newStory(aSurprise), quill(), "Surprise me")), ...tales.map((tale) => taleCard(false, tale.Title, tale.Genre, tale.Party, button({ class: "begin", "data-tale": tale.Key, "aria-label": `Begin this tale: ${tale.Title}` }, () => actions.newStory({ Tale: tale.Key, Title: tale.Title, Party: names(tale.Party) }), quill(), "Begin this tale"))), 
+        taleCard(false, aSurprise.Title, "The book picks the land and the two heroes.", [], button({ class: "begin", "data-surprise": "" }, () => actions.newStory(aSurprise), quill(), "Surprise me")), ...tales.filter((tale) => !tale.World).map(readyMade), 
         // The last card: a world and party of the reader's own (the wizard).
         taleCard(true, "A tale of your own", "Your world, your place, your party of one to four.", [], button({ class: "begin", "data-own": "" }, () => actions.writeOwn(), quill(), "Write your own"))),
+        ...(famous.length
+            ? [el("h3", { class: "library-heading", text: "Famous lands" }), el("ul", { class: "tales famous-lands" }, ...famous.map(readyMade))]
+            : []),
         el("h3", { class: "library-heading", text: "Your characters" }),
         el("p", { class: "library-characters" }, button({ class: "plain-button", "data-characters": "", text: "Open the character library" }, () => actions.characters())),
         el("h3", { class: "library-heading", text: "On the shelves" }),

@@ -85,6 +85,7 @@ let opening: Setup.OpeningSpec =
       StartMinutes = 17 * 60 + 40
       Brief = None
       Given = []
+      Land = None
       Nearby = [] }
 
 let openingEvents = Expect.wantOk (Setup.opening opening) "the fixture opening is valid"

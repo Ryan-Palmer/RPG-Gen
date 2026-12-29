@@ -34,7 +34,8 @@ let first (spec: Setup.OpeningSpec) (setup: Event list) : Event list =
     |> Option.map (fun id ->
         RegionOpened
             { Name = nameOf id
-              Places = (Evolve.fold Evolve.empty setup).Locations |> Map.keys |> Set.ofSeq })
+              Places = (Evolve.fold Evolve.empty setup).Locations |> Map.keys |> Set.ofSeq
+              World = None })
     |> Option.toList
 
 /// The maps of the acts, first to last: the one that the story began on, then those drawn for its later acts.
@@ -107,7 +108,8 @@ let opened (pages: Page list) (world: World) (act: Act) : Event list =
         [ yield! made
           RegionOpened
               { Name = name
-                Places = placesOf (Evolve.fold world made) - placesOf world }
+                Places = placesOf (Evolve.fold world made) - placesOf world
+                World = None }
           for home in Option.toList home do
               WayMeasured
                   { One = home

@@ -33,6 +33,20 @@ type NearbyPlace =
       WayThere: string // from the start
       WayBack: string }
 
+/// A place of a known land, as the player's region file has it.
+type KnownPlace =
+    { Name: string
+      Safe: bool
+      Hub: bool
+      Kind: PlaceKind }
+
+/// The land of a known world that a story begins in, from the player's own region file (#516, docs/design/known-lands.md).
+type KnownLand =
+    { Name: string
+      World: string
+      Places: KnownPlace list
+      Residents: Resident list }
+
 type OpeningSpec =
     { Bible: WorldBible
       StartName: string
@@ -43,7 +57,8 @@ type OpeningSpec =
       Weather: string
       StartMinutes: int // time of day on day 1, e.g. 17 * 60 + 40
       Brief: QuestBrief option // from the quest builder (#222); None: no event for it
-      Given: GivenPerson list } // from the character library (#331); none: no event for it
+      Given: GivenPerson list // from the character library (#331); none: no event for it
+      Land: KnownLand option } // from a region file (#516); None: no event for it
 
 /// A level-1 PC with the id `id`: HP = hit die maximum + Con modifier (SRD), saves and skills from the class.
 let pcAs (id: CharacterId) (world: World) (spec: PcSpec) (location: LocationId) : Validation<Event list, string> =
@@ -214,6 +229,26 @@ let places (taken: string -> bool) (spec: OpeningSpec) : LocationId * Event list
           way start id near.WayThere
           way id start near.WayBack ]
 
+/// What the region file says of the places made, so that the model is not asked; its map; and who lives there.
+let private ofLand (places: (LocationId * string) list) (land: KnownLand) : Event list =
+    let known =
+        places
+        |> List.choose (fun (id, name) ->
+            land.Places
+            |> List.tryFind (fun place -> Slug.samePlace place.Name name)
+            |> Option.map (fun place -> id, place))
+
+    [ for id, place in known do
+          PlaceJudged(id, place.Safe)
+          HubJudged(id, place.Hub)
+          KindJudged(id, place.Kind)
+      RegionOpened
+          { Name = land.Name
+            Places = places |> List.map fst |> Set.ofList
+            World = Some land.World }
+      if not land.Residents.IsEmpty then
+          ResidentsKnown land.Residents ]
+
 /// Page 0: the world bible, the first place, the party, the clock and the weather.
 let opening (spec: OpeningSpec) : Validation<Event list, string> =
     validation {
@@ -226,7 +261,18 @@ let opening (spec: OpeningSpec) : Validation<Event list, string> =
               WeatherSet spec.Weather
               yield! spec.Brief |> Option.map BriefGiven |> Option.toList
               if not spec.Given.IsEmpty then
-                  PeopleGiven spec.Given ]
+                  PeopleGiven spec.Given
+              yield!
+                  spec.Land
+                  |> Option.map (
+                      ofLand (
+                          places
+                          |> List.choose (function
+                              | LocationCreated place -> Some(place.Id, place.Name)
+                              | _ -> None)
+                      )
+                  )
+                  |> Option.defaultValue [] ]
 
         let startWorld = Evolve.fold Evolve.empty first
 

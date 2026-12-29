@@ -992,8 +992,12 @@ type Resident =
 
 /// A part of the world with a map of its own. A place made later belongs to the region of the place it is joined to.
 type Region =
-    { Name: string
-      Places: Set<LocationId> }
+    {
+        Name: string
+        Places: Set<LocationId>
+        /// The known world that it is a land of (#516), from the player's own region file. None: a land of ours.
+        World: string option
+    }
 
 /// What stops a journey.
 [<RequireQualifiedAccess>]
@@ -1188,6 +1192,9 @@ module World =
     let tryLocation id (world: World) = world.Locations |> Map.tryFind id
     /// The region a place is in.
     let regionOf (place: LocationId) (world: World) = world.Regions |> List.tryFind _.Places.Contains(place)
+
+    /// Is the story told in a land of a known world (#516)?
+    let isKnownLand (world: World) = world.Regions |> List.exists _.World.IsSome
 
     let tryQuest id (world: World) = world.Quests |> Map.tryFind id
 

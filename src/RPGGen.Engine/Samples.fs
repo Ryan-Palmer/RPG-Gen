@@ -57,6 +57,7 @@ let compass: Setup.OpeningSpec =
       StartMinutes = 17 * 60 + 40
       Brief = None
       Given = []
+      Land = None
       Nearby = [] }
 
 let drownedBell: Setup.OpeningSpec =
@@ -104,6 +105,7 @@ let drownedBell: Setup.OpeningSpec =
       StartMinutes = 6 * 60 + 15
       Brief = None
       Given = []
+      Land = None
       Nearby = [] }
 
 let greyhollow: Setup.OpeningSpec =
@@ -156,6 +158,7 @@ let greyhollow: Setup.OpeningSpec =
       StartMinutes = 15 * 60
       Brief = None
       Given = []
+      Land = None
       Nearby = [] }
 
 let openings = Map [ "compass", compass; "bell", drownedBell; "greyhollow", greyhollow ]

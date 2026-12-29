@@ -34,7 +34,8 @@ let private writer (answers: Result<NightDraft.Nights, string> list) =
                 Task.FromResult answers[asked.Count - 1]
           Which = fun _ _ _ -> Task.FromResult []
           Odds = fun _ _ _ _ -> none ()
-          Noted = ignore }
+          Noted = ignore
+          Published = [] }
 
     calls, asked
 
