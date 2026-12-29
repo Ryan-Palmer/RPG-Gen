@@ -44,10 +44,14 @@ Not asked on page 13. The player wrote that a hero strikes him, the plan had it 
 B gives the storyteller a way to begin a fight without a warning page. It is held to foes that a danger could be about.
 **Neither makes page 29 a fight:** the captain is Indifferent, and far too strong. He takes no hit points, and the threat stays in the air.
 
-## 5. Marks for the build
+## 5. The build: way A (coordinator, 29 December)
 
-1. The rule, replayed on all saved pages: at least 70 of the 105 blows, 0 of the 568 hazards.
-2. Page 29 replayed: Bram loses no hit points.
-3. Tests: a fall, fire, a dart trap with a bandit near, and "the bandit's trap" all still hurt.
-4. B only: no fight with a foe who is not Hostile, is too strong, or while a hero is down.
-5. Live, when the GPU is free: the repaired page does not tell a wound that the log does not have.
+A blow is refused and nothing else happens: a foe threatens before it strikes (`dangers.md`), so the danger question after the page may lead to a real fight. Not refused: a trap, or another thing that hurts by itself.
+
+**Marks, set before the rule is written and before the unseen set is read.** The unseen set: the reasons of every `Damage` to a hero that the count above did not read (fight rounds, first answers that were repaired). I label them from the reason and the damage type alone, commit the labels, and then run the rule once.
+
+1. Unseen set: no hazard refused. How many blows are found is reported, with no mark: a miss is today's game.
+2. The 673 of the count: no hazard refused, at least 60 of the 105 blows found.
+3. Tests, each with a bandit on the spot: a fall, a fire, a dart trap, "the bandit's crossbow trap" and a fall caused by the bandit all hurt.
+4. Page 29 replayed: Bram loses no hit points.
+5. Live, when the GPU is free: the repaired page tells no wound that the log does not have.
