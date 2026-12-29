@@ -148,6 +148,12 @@ Nothing reads such a place before its act is written: the clues, the map, the ro
 
 By field, every event has a place of its own land: that part is a rule now. What is left is in the words, and comes from the plan: the last question of those stories is about the bridge itself ("Can the bridge be saved from its own weight?").
 
+**A check on the words, 29 December: does any of an event happen in a land left behind?** Gemma's closed answer, as the other checks of a draft. Labelled by hand before the question was written, in `evals/lands/`: `tune.json` for its wording, `gate.json` asked once when the wording is done. Each has faults from the runs, events of plans from before the lands (put at a place of a new land, as code does), and lines written by hand. Good events that name a land left behind, as past, as a reason, as somebody's home or as what is at stake, are there on purpose: act 2 follows from act 1.
+
+- **Marks on the gate set:** at least 9 of 10 faults found (18 of 20), and at most 1 in 20 good events refused (2 of 40).
+- **In play:** a yes asks for that one event again, once, with the words that stand in the old land. A second yes leaves a smaller event out. A turning point cannot be left out: its words are replaced (below), and how often is counted.
+- **Then** the four tuning lands once more, with everything in: the hard mark 0, read event by event.
+
 **Played first acts.** Act 1 "as happened as planned" cannot show what a played act leaves behind. Saved stories with an act 1 that ended in play are many, but only one is in a land of ours with a plan of its own (Harrowslate, page 20); the rest are other worlds, campaign files or the rehearsal's, which stay out. One is read as an example and no mark is put on it; the played stories of 3c have to show it.
 
 ### 3c. What the played stories must show, written on 29 December before any is played
