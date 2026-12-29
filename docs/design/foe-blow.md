@@ -1,6 +1,6 @@
 # A foe's blow outside a fight (#578)
 
-**29 December. Counted, nothing built, no model run.** Script: `spikes/foe-blow-578/count.fsx`.
+**29 December. Way A is built, and a cruel foe leaves after the party falls (section 6). The live check is open.** Scripts: `spikes/foe-blow-578/count.fsx`, `check.fsx`.
 
 ## 1. How often
 
@@ -57,3 +57,35 @@ A blow is refused and nothing else happens: a foe threatens before it strikes (`
 5. Live, when the GPU is free: the repaired page tells no wound that the log does not have.
 
 **The sets, labelled before the rule:** `spikes/foe-blow-578/unseen.tsv` is 55 reasons, 5 of them blows. That is all the unseen `Damage` there is, and most are plain slips, so it is a weak test. So I wrote `hard.tsv` too: 16 hazards and 5 blows for a place with a bandit (scimitar, light crossbow) in it. Mark 1 holds for its hazards as well.
+
+## 6. Built (29 December)
+
+**The refusal** (`Rules/Blow.fs`, asked by `decideDamage`). With no fight on, a `Damage` to a hero that is Bludgeoning, Piercing or Slashing is refused when somebody there who can act is told as the striker: by their weapon ("scimitar", "crossbow bolt"), or by their name with a word for a blow ("Leader's strike"). A trap, a snare, a mechanism, or any fall, slip or tumble is never refused. The Resolver is told to leave the harm out, keep the rest of the page, and tell no wound.
+
+| Mark | Needed | Found | |
+|---|---|---|---|
+| 1. Unseen set and hard set: hazards refused | 0 | 0 of 52 (50 different reasons) and 0 of 16 | met |
+| 2. The count: hazards refused; blows found | 0; 60 of 105 | 0 of 568; 70 | met |
+| 3. Falls, fire and traps beside a bandit still hurt | all | all (`BlowTests`) | met |
+| 4. Page 29 takes no hit points | refused | refused | met |
+| 5. Live: the repaired page tells no wound | | **not run**: the GPU is in use | open |
+
+Of the unseen blows it finds 3 of 5, and all 5 of the hard set. The hard set is my own, and I wrote it with the rule already in mind.
+
+**Does the danger question then come?** (`check.fsx`: the 70 refused hurts, each page replayed without the blow.)
+
+| After the page | All 70 | Since 24 December (25) | Since #570 (4) |
+|---|---|---|---|
+| Asked whether a foe there threatens | 34 | 3 | 1 |
+| A danger is on already: asked whether it was answered | 4 | 3 | 1 |
+| Not asked: a danger ended here within three pages | 12 | 12 | 0 |
+| Not asked: a hero is down | 7 | 3 | 1 |
+| Not asked: nobody there is Hostile and able | 6 | 4 | 1 |
+| Not asked: too strong, of the cast, or a safe place | 6 | 0 | 0 |
+| Not asked: a fight was on lately | 1 | 0 | 0 |
+
+**So 38 of 70 get it, and only 6 of the 25 newer ones.** Half of the newer ones are in the three pages of rest after a danger. All 12 are from before #570, when a danger ended without a word and the foe stood there still; now the foe gives way. Four pages since #570 are too few to say that this is mended. Where no question comes, the foe's blow does nothing until the rest is over.
+
+**The aftermath.** A cruel foe (a bandit captain, a cultist, an ogre) no longer takes prisoners. It robs the party and leaves, as goblins and bandits do; the page's words for that are #389's. A guard still takes prisoners: that made a good story in `bell-36/3`. Of the 6 saved aftermaths where a foe stayed, 2 with a bandit captain now end with him gone, this story's among them. The other 4 still stay: a guard, and three foes with no way out that the players knew of (bandits, a ghoul, a cruel leader). So a cruel foe with no way out can still stand there and threaten.
+
+**Page 13.** No page warned that the captain was too strong. Pages 2 to 12 call him scarred, sneering and murderous, and never say that he is more than the two can fight. Left as it is: the blow was the player's choice.

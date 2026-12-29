@@ -109,6 +109,16 @@ let tests =
               Expect.equal (holders after).["Longsword"] (HeldBy(CharacterId "goblin")) "it can be won back"
           }
 
+          test "a cruel foe takes no prisoners: a bandit captain robs and goes, so no threat is left standing (#578)" {
+              let aftermath, after = settled (with' [ "Captain", "bandit-captain" ] stable)
+              Expect.isTrue aftermath.Kind.IsRobbed "robbed"
+              Expect.notEqual (place after "captain") after.PartyLocation "gone"
+              Expect.equal (holders after).["Longsword"] (HeldBy(CharacterId "captain")) "with what was taken"
+
+              let guarded, _ = settled (with' [ "Captain", "bandit-captain"; "Guard", "guard" ] stable)
+              Expect.isTrue guarded.Kind.IsCaptured "a guard still takes prisoners"
+          }
+
           test "robbers with no way out the party could follow are captors" {
               let before = with' [ "Goblin", "goblin-warrior" ] stable
               let here = before.Locations[before.PartyLocation]

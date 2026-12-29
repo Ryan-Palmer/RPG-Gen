@@ -128,8 +128,9 @@ let after (shows: Exit -> bool) (storySeed: uint64) (page: int) (before: World) 
         let foeOf tempers = foes |> List.tryFind (temper tempers)
 
         let way = wayOut shows settled
-        let captor = foeOf [ Disciplined; Cruel ]
-        let robber = foeOf [ Cowardly ]
+        // A cruel foe who stayed went on threatening, where no danger or fight rule sees them (#578).
+        let captor = foeOf [ Disciplined ]
+        let robber = foeOf [ Cruel; Cowardly ]
 
         let kind, taker =
             match captor, robber, way with
