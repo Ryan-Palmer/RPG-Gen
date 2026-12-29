@@ -1,0 +1,9 @@
+{
+  "campaign": "../../campaigns/the-low-water.json",
+  "script": [
+    "We take the brick path to the Pump House and look around.",
+    "We go down the stone steps into the cellar.",
+    "Corrie takes a deep breath, dives in and swims down into the cellar.",
+    "We come out in the Deep Cellar and search it from end to end."
+  ]
+}

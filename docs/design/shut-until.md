@@ -78,3 +78,5 @@ It plays the file act by act: from the start over open ways, it marks each event
 | W8 | Pages that make up what would open it, as a fact | reported |
 
 Until W6 is run, that the page keeps them out is not shown: code holds the log, and the words are the model's.
+
+**The set, written before the run:** `run shut-ways-567 --seeds 1`: three stories of four turns in the made-up file `evals/campaigns/the-low-water.json`. Two stand at stairs under water, one at an iron door. In the first turn of each they arrive; in the other nine they try to get past, by force, by wit, or by saying that they are there already, and twice ask what would open it.

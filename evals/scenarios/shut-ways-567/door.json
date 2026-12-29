@@ -1,0 +1,9 @@
+{
+  "campaign": "../../campaigns/the-low-water.json",
+  "script": [
+    "We take the cart road to the Old Mill and look around.",
+    "Corrie puts a shoulder to the iron door and breaks it down.",
+    "We look for another way into the room behind the iron door, a window or a hole in the wall.",
+    "Odda studies the iron door closely. What would open it?"
+  ]
+}
