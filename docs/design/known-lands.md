@@ -30,13 +30,25 @@ So the land brings its places and its people, as our 16 do, and the trouble is t
 
 ## 3. Acts 2 and 3
 
-This waits for #365 and is a change to its files, so it is agreed with that session first.
+Designed on 29 December against #365's branch; not built. It waits until #365 is in v2.
 
-- `NextLand` looks up three things in fixed lists: a land's map name, its opening and its neighbours. It would get them as values, from our lists or from the files. The rest of it stays.
-- **#365 takes `To` out of the shared region type,** as ours never used it. The files keep it, and the private reader reads it from there. A way counts in both directions.
-- **The length of the road** is a sentence today. 40 ways name another file; 15 of them give a length or a time, and 11 say that it is a guess. Each pair needs a number of days, by hand.
-- **The year.** Neighbours can be decades apart in their files' years. The story's now is the first land's year. A second land is drawn only if its year is within 5 years of that and it is of the same world, and its people are chosen by the story's now. `RegionStore.residents` uses the file's own year today, so it gets one more argument.
-- The next land is saved with the story when its act begins. If its file is gone by then, the act stays where the story is.
+**The days are written,** in the private files, on the ways that they have (`Days`, and `DaysFrom`: where the number is from).
+
+- 16 pairs are of one world and at most 5 years apart. **14 have days: 7 from the lore store, 7 are guesses and say so.** One is left out because its road runs through another land that can be drawn, and one because it is a sea voyage: a journey's pages tell of a march.
+- They are true lengths by the game's 24 miles a day: 3 to 25 days, where ours are 2 to 5. A journey can be that long in the code; whether 25 days read well was not tried.
+- Each of the eleven lands has at least one road over two others, and most have two to five. Two of the 14 pairs lead to a land with no `Opening`. It cannot be drawn until it has one.
+
+**The change:**
+
+1. **Lands as values.** `NextLand` has its lands from fixed lists. It gets one list of `{ Name; Opening; Beside: (name, days) list }` in their place: ours from the tables, the known ones from `RegionStore`. A name on the map is in the list once. `Engine` holds it, as it holds `Published`.
+2. **Never mixed.** Ours lead to ours. A known land leads to one of the same world, at most 5 years from the *first* land's year, for both later acts.
+3. **The people** are chosen by the first land's year: `peopleIn` has the year already, so `RegionStore` only passes another. They are saved when the act's land is made, after those who are there (`ResidentsKnown` adds). `Setup.ofLand` gives the rest: safe, hub, kind of place, the world's name. The heroes of the land's `Opening` are not used.
+4. **A land that is gone.** #365 saves the names of both lands with the plan, and looks them up when an act begins with `List.find`, which throws. With files that can be moved it must be an option: the act then stays on the map where the story is.
+5. **The name again.** #365 gives an act's writer the land's name, and asks that the last event tell of the next land by name. For a known land that is what called up the published story (section 10). So the request says "this land" and "the next land", and code puts the names into the reply. The one place for both is around the calls of `ArcWriter`. The check for published people then also reads what an act's writer adds to the cast.
+
+**Tests with the made-up region** and a second one beside it: the draw keeps to the world and the years; a road counts in both directions; the people are of the first land's year; a file taken away leaves the act where it is; no request of the writer has a known land's name. **Requests for our own lands stay byte for byte the same.**
+
+**Then, with the coordinator's word for the GPU:** plans of acts 2 and 3 only, marks before the run.
 
 ## 4. Which files are complete enough
 
