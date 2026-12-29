@@ -243,3 +243,19 @@ One reader, who built it. No blind readers before 30 December.
 
 - **A6.** The stand-in is left in a text, or the way on sends the party to a made-up land as well as the real one: at most 2 stories of 12.
 - **A7, by code.** The writer tells of the next land itself, without code's line: at least 16 of 24.
+
+### What the second run showed (12 stories, private): every mark holds
+
+| | Mark | First run | Second run |
+|---|---|---|---|
+| A1 a known land's name in a request | 0 of 12 | 0 | **0** |
+| A2 copied from a published story | at most 1 of 12 | 0 | **0** |
+| A3 acts 2 and 3 written in their own land | 22 of 24 | 24 | **24** |
+| A4 the way on names the next land | 22 of 24 | 24, all by code | **23** |
+| A5 hangs together | 9 of 12 | not judged | **11** |
+| A6 a stand-in left, or a made-up land as well | at most 2 of 12 | 12, failed | **0** |
+| A7 the writer tells of the next land itself | 16 of 24 | 0 | **22** |
+
+- One story got no act 1: its events had 2 clues where 3 are asked. Play asks for such an act again after the next page; this script does not. It is the miss in A4 and the one in A5.
+- A5 was read kindly, as in section 10: an event that brings the question to a head was enough. One reader, who built it and knew the run.
+- **Not tried:** a whole story played in known lands, the pages of a road of 16 or 25 days, and a blind reader.
