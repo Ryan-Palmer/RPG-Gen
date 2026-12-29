@@ -205,11 +205,19 @@ By field, every event has a place of its own land: that part is a rule now. What
 
 **A line about far things, the mark before the run.** `evals/lands/tell.json`: 8 mixed sentences and 2 good ones that only tell of the next land, each told 3 times by the Resolver with and without the line (`acts.fsx tell`), read by me. Counted: beats in which something days away is told as seen or heard here. The line goes in if it at least halves that count and the good ones are told as well as without it.
 
+**The tuning lands with the longer turning point, 29 December** (`acts-7`, 12 stories). The mark is met: 24 of 24 acts 2 and 3 and 12 of 12 acts 1 written. But three turning points were cut in the middle of a word at 240 characters, and lost the way on with it: `Notebook.tidy` cuts every line of the plan there. An act's event is now never cut. By my reading of its 95 events: U1 0, U2 1 (a shockwave "through the bridge", from Aldermoot), 1 in doubt; one turning point left out by the check.
+
+**The line about far things: out.** 8 mixed sentences and 2 good ones, each told 3 times with and without it. With it or without it, all 18 tellings of the six sentences about the bridge have it, or its river, move in front of the party; the other two sentences (the Sky-Anchors, the Gilded Keel) were simply made part of the place, in all 12. The good ones were told as well with it. So a mixed sentence is told as seen, and one more line does not change that: what the Resolver is told happens, happens here.
+
+**An event is counted as told when one in five of its own words is on the page** (`StoryArc.takenUp`). A longer sentence asks for more words: with the line behind it, 3 of 30 told events were not counted. The played stories must show whether that happens with a long turning point.
+
 **Played first acts.** Act 1 "as happened as planned" cannot show what a played act leaves behind. Saved stories with an act 1 that ended in play are many, but only one is in a land of ours with a plan of its own (Harrowslate, page 20); the rest are other worlds, campaign files or the rehearsal's, which stay out. One is read as an example and no mark is put on it; the played stories of 3c have to show it.
 
 ### 3c. What the played stories must show, written on 29 December before any is played
 
-After the marks of 3b, and before anything is called live. Three stories, each in another of the unseen lands, played by the bot that follows the story (24 turns), from the page on which act 2 begins. Act 1 is taken as happened as planned, since playing it out would mostly measure act 1.
+After the marks of 3b, and before anything is called live. Three stories, each in another of the unseen lands, played by the bot that follows the story.
+
+**Changed on 29 December, before any was played** (the coordinator: begun before act 1 ends): from page 0, 60 turns, so that act 1 is played too (`evals/scenarios/act-lands`: the cheese caves, the valley of the long bones, the painted streets). Act 1 ended in about half of such stories of 36 turns; one in which it has not ended is played on from its last page. P6 and the way back are played with typed lines from a saved page. Read besides: whether the first page after the crossing knows what happened in act 1, and whether anything of act 2 shows up in the old land.
 
 | | Must show | Pass |
 |---|---|---|

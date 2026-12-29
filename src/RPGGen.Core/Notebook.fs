@@ -400,13 +400,13 @@ module Notebook =
           Secret = (openSecrets parked notebook).IsEmpty
           Clock = notebook.Clocks |> List.forall (running >> not) }
 
+    /// One line, trimmed, however long.
+    let oneLine (text: string) =
+        System.String.Join(" ", text.Split([| ' '; '\t'; '\r'; '\n' |], System.StringSplitOptions.RemoveEmptyEntries))
+
     /// One line, trimmed, at most `maxLine` characters.
     let tidy (text: string) =
-        let line =
-            System.String.Join(
-                " ",
-                text.Split([| ' '; '\t'; '\r'; '\n' |], System.StringSplitOptions.RemoveEmptyEntries)
-            )
+        let line = oneLine text
 
         if line.Length <= maxLine then line else line.Substring(0, maxLine).TrimEnd()
 

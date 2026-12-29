@@ -296,21 +296,27 @@ match args[1] with
             File.ReadAllText "evals/lands/tell.json", Json.options)
 
     for item in items do
+     if args.Length < 6 || args[5].Split(',') |> Array.contains item.Id then
         let pages = File.ReadAllText $"{args[2]}.pages/{item.Story}.json" |> Json.deserialize<Page list> |> orFail
         let world = Evolve.ofPages pages
         let place = world.Locations.Values |> Seq.find (fun place -> place.Name = item.Place)
         let arc = world.Arc.Value
-        let key = arc.Cast |> List.pick (fun entry -> if entry.Bound |> Option.exists (fst >> (=) (Location place.Id)) then Some entry.Key else None)
+        // The place as an entry of the plan, whether or not this story's act used it.
+        let entry =
+            { (arc.Cast |> List.find (fun entry -> entry.Kind = CastPlace)) with
+                Key = CastKey "tell"
+                Name = place.Name
+                Bound = Some(Location place.Id, 0) }
         let number = pages.Length
-        let act = arc.Acts |> List.findBack (fun act -> StoryArc.beatsOf act.Number arc |> List.exists StoryArc.waiting && act.Detailed)
+        let act = arc.Acts |> List.findBack _.Detailed
         let turn = StoryArc.beatsOf act.Number arc |> List.find _.Turn
 
         for arm, line in [ "without", ""; "with", "\n" + farLine ] do
             for time in 1 .. int args[4] do
-                let beat = { turn with What = item.What + line; Needs = [ key ]; Waits = None }
+                let beat = { turn with What = item.What + line; Needs = [ entry.Key ]; Turn = false; Waits = None }
                 let before =
                     { Evolve.fold world [ PartyMoved(place.Id, world.Party) ] with
-                        Arc = Some { arc with Beats = beat :: (arc.Beats |> List.filter (fun other -> other.Key <> beat.Key)) }
+                        Arc = Some { arc with Cast = entry :: arc.Cast; Beats = beat :: (arc.Beats |> List.filter (fun other -> other.Act <> beat.Act)) }
                         Due = Some(beat.Key, number - 1) }
 
                 let mechanics: Mechanics.Outcome =

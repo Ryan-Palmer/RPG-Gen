@@ -987,7 +987,8 @@ module StoryArc =
 
                 { Key = key
                   Act = number
-                  What = words world cast draft.What
+                  // Never cut: `longest` says when it is too long.
+                  What = unkey world cast (Notebook.oneLine draft.What)
                   Lead = words world cast draft.Lead
                   Turn = false
                   Needs = needs

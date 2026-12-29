@@ -561,11 +561,9 @@ let tests =
               // Length: a turning point may be longer than the others, and no act is lost for one long sentence.
               let ofLength length = "The court rises" + String.replicate (length - 16) "e" + "."
 
-              let drafts () =
-                  let beats, problems, _ = play (good @ [ ofLength 290 ]) ""
-                  beats.Length, problems
-
-              Expect.equal (drafts ()) (4, []) "a long turning point"
+              let beats, problems, _ = play (good @ [ ofLength 290 ]) ""
+              Expect.isEmpty problems "a long turning point"
+              Expect.stringContains (beats |> List.find _.Turn).What (ofLength 290) "and none of it is cut off"
               let beats, problems, _ = play (ofLength 290 :: good) ""
               Expect.hasLength beats 4 "a smaller event as long is asked for shorter, then kept"
               Expect.isEmpty problems "the act is written"
