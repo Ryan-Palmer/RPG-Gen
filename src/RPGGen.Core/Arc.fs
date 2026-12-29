@@ -625,7 +625,7 @@ module StoryArc =
         |> List.fold max 0
 
     /// The next free cast keys after `taken` ("k1", "k2", ...; `prefix` "s1k" for a side quest's), never reused.
-    let private castKeys (prefix: string) (taken: CastEntry list) =
+    let castKeys (prefix: string) (taken: CastEntry list) =
         let next = 1 + highest prefix (taken |> List.map (_.Key >> castKey))
         Seq.initInfinite (fun index -> CastKey $"{prefix}{next + index}")
 

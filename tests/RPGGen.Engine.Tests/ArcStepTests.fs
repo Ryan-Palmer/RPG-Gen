@@ -108,13 +108,35 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                 count.Value <- count.Value + 1
                 Task.FromResult(Ok spines[index])
           Detail =
-            fun _ prompt _ ->
+            fun count prompt _ ->
                 asked.Enqueue("detail", prompt)
-                Task.FromResult(Ok detail)
+                // One more for an act that writes its own turning point (#365).
+                let more = max 0 (count - detail.Beats.Length)
+
+                Task.FromResult(
+                    Ok
+                        { detail with
+                            Beats = detail.Beats @ List.truncate more detail.Beats }
+                )
           Routes =
-            fun beats _ prompt _ ->
+            fun beats sites prompt _ ->
                 asked.Enqueue("routes", prompt)
-                Task.FromResult(Ok(routes beats))
+                let drafted = routes beats
+
+                // A site that is not offered cannot be answered.
+                let via (route: ArcDraft.Route) =
+                    if List.contains route.Via sites then route else { route with Via = "anywhere" }
+
+                Task.FromResult(
+                    Ok(
+                        { Beats =
+                            drafted.Beats
+                            |> List.map (fun beat ->
+                                { beat with
+                                    Routes = beat.Routes |> List.map via }) }
+                        : ArcDraft.Routes
+                    )
+                )
           Revise =
             fun _ prompt _ ->
                 asked.Enqueue("revise", prompt)

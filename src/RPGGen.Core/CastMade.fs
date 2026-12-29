@@ -98,6 +98,21 @@ let private leadsTo (world: World) (one: LocationId) (other: LocationId) =
 /// Whether the long road is laid.
 let isLaid (world: World) (road: LongRoad) = leadsTo world road.Near road.Gate
 
+let private way (world: World) label (one: LocationId) (other: LocationId) =
+    if leadsTo world one other then
+        []
+    else
+        [ ExitAdded(
+              one,
+              { To = other
+                Label = $"{label} to {world.Locations[other].Name}"
+                Tags = Set.empty }
+          ) ]
+
+/// The long road, laid there and back.
+let laid (world: World) (road: LongRoad) : Event list =
+    way world "the long road" road.Near road.Gate @ way world "the long road back" road.Gate road.Near
+
 /// The way to a beat's place from where a clue to it was found (#469), so that the map has a button: the place made with
 /// an exit from there if it is not made yet, else a way there and back if there is none. A place the party has been to needs
 /// no new way: the map already offers it. To a place on another map (#365) the long road is laid, and no other way: what a cave
@@ -105,22 +120,11 @@ let isLaid (world: World) (road: LongRoad) = leadsTo world road.Near road.Gate
 let wayTo (world: World) (visited: bool) (from: LocationId) (page: int) (beat: Beat) : Event list =
     let own = world.Arc |> Option.bind (fun arc -> StoryArc.placeNeed arc.Cast beat)
 
-    let way label (one: LocationId) (other: LocationId) =
-        if leadsTo world one other then
-            []
-        else
-            [ ExitAdded(
-                  one,
-                  { To = other
-                    Label = $"{label} to {world.Locations[other].Name}"
-                    Tags = Set.empty }
-              ) ]
-
     let ways place =
         match roadBetween world from place with
-        | Some road -> way "the long road" road.Near road.Gate @ way "the long road back" road.Gate road.Near
+        | Some road -> laid world road
         | None when visited || place = from -> []
-        | None -> way "the way" from place @ way "the way" place from
+        | None -> way world "the way" from place @ way world "the way" place from
 
     match own with
     | None -> []
