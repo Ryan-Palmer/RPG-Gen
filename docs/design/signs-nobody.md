@@ -1,12 +1,13 @@
 # "Nobody is there": let a look end the sign (#383, #568)
 
-29 December 2026. **The paper count says no, so the work stopped here.** No GPU, no build, no reader agents. The coordinator's question: when heroes look into something or follow it and the state has nobody there, could code tell the writers so, as a fact for this page, so that the sign is over?
+29 December 2026. On paper: no GPU, no build, no reader agents. The coordinator's question: when heroes look into something or follow it and the state has nobody there, could code tell the writers so, as a fact for this page, so that the sign is over? **The count does not say no by itself. My advice is still not to build it now** (section 5).
 
 **In short.**
 
-- **Code seldom knows it.** By a careful reading of the state it knows it on 6% of won looks, and on 8 of the 65 that gave a sign.
-- **And it would be wrong too often.** On 19 of 102 such pages the look itself brought somebody: the wolf behind the rustling, the drowning man behind the splash. Nobody was in the state before the page, and somebody was after it. The fact would forbid the good answer that we want more of.
-- **It is not what the look should give, either.** On 74 sign pages two blind readers could choose "it proves to be nothing alive" or "nobody is there". They chose them on 2 and on 1.
+- **Code has the fact on 1 won look in 3,** by the coordinator's list of who may be meant (an event that waits here, a foe next door, a danger). It has it on 23 of 65 signs, on 33 of 45 follows in the hung threads, but on only 5 of 35 won follows in ordinary older stories.
+- **What it would end is seldom nobody's.** On 16 of the 23 signs both readers name the same being of the world or the plan. On none of the 23 did either reader choose "nobody is there" or "it proves to be nothing alive".
+- **It would also stop good answers:** on 47 of the 537 pages (9%) the page brings somebody by itself.
+- **It has not been tried as a rule by code.** For a lost look it cannot be used at all.
 
 ## 1. The count, fixed before it was made
 
@@ -30,58 +31,86 @@
 
 The bare form is counted beside it, to show what the care costs. All saved stories since 26 December, one page for each player's line, as in `signs-source.md`.
 
-## 2. The result: all four lines fail
+**These lines were mine, and two of them ask the wrong thing.** I took more cares than the coordinator named (any clue, anybody next door, a way told), and I called a page "false" when today's writer made somebody on it. That is not a wrong fact: it is a good answer that the fact would stop. By these lines all four fail (reach 8 of 65 and 11 of 45; false 19 of 102, or soon 40 of 102). I count again below by the coordinator's own list. That list was applied after the first result was known.
 
-2,788 pages with a rolled look, from 26 to 29 December (`nobody.fsx`): 1,636 won, 1,152 with every look lost. 238 of the 240 pages that were read by readers are among them.
+## 2. How often code has the fact, and how often somebody is meant
 
-| | Needed | Careful | Bare |
+2,788 pages with a rolled look, 26 to 29 December (`nobody.fsx`): 1,636 won, 1,152 with every look lost.
+
+| | Nobody at the place | and nobody meant, by the coordinator's list | and no clue on offer |
 |---|---|---|---|
-| The fact holds, all won looks | - | 102 of 1,636 (6%) | 865 (53%) |
-| Reach: won looks that gave a sign | 1 in 3 | **8 of 65 (12%)** | 36 (55%) |
-| Reach: hung threads | 1 in 3 | **at most 11 of 66 (17%)** | - |
-| False on the page | 1 in 20 | **19 of 102 (19%)** | 93 of 865 (11%) |
-| False on the page or soon | 1 in 10 | **40 of 102 (39%)** | 197 of 865 (23%) |
+| Won looks | 865 (53%) | **537 (33%)** | 236 (14%) |
+| Lost looks | 576 (50%) | 356 (31%) | 143 (12%) |
+| Won looks that gave a sign (65 read) | 36 | **23 (35%)** | 18 |
+| Follows in the hung threads (45 with nobody at the place, both readers) | 45 | **33 (73%)**, 23 with a rolled look | 12 |
+| Won follows in ordinary stories of 20 to 27 December (35, `follow-labels.tsv`) | - | **5 (14%)** | - |
 
-- **Why the careful form reaches so little:** of the 865 won looks with nobody at the place, 513 have a clue on offer, 492 somebody one way off, 257 an event that waits here, and on 196 code tells a way.
-- **No looser form saves it** (looked up after the result). I dropped the five cares in all 32 combinations: false on the page is never under 9%, false soon never under 21%.
-- **The 66** counts follows of a thing that is not in the log. Somebody else may stand at the place, so my line asked for slightly the wrong number. It changes nothing: over all 97 follows on which both readers agree the careful form holds on 11.
+- **An empty place alone is wrong 4 times in 10:** on 328 of the 865 an event waits here (257) or a foe is next door (94).
+- **The clue of a campaign file** is not counted apart. The last column leaves out every clue, so it is the safe end.
+- **The gain is in few stories:** 297 of the 537 pages come from two scenarios, and 30 of the 33 follows from four threads.
 
-**Who are the 19?** By my own reading, not blind: on 14 the one who came is what the look was about. "Peer into the darkness to identify the source of the rustling": a starved wolf comes out. "Investigate the source of the heavy thudding": a smuggler. On 5 it is somebody else, who only came by.
+**After the list, is somebody still meant?** The 23 signs, by the readers of `signs-source.md`:
 
-**So the state is empty before the page because the page is what fills it.** #500 found the same for things: on 17 of 31 lines that gave something, the state had no answer before (`exploring.md`, sections 1 and 9). "Nobody in the state" does not mean "nobody is meant".
+| | Signs |
+|---|---|
+| Both name the same being of the world or the plan | **16** |
+| - its event waits at another place | 13 |
+| Nobody fits, by both | 3 |
+| The readers differ | 4 |
 
-## 3. The coordinator's questions
+"Nobody is here now" is true on all 23 by the state. But on 16 the sign was somebody's, as a reader sees it, and the page would say that it is over.
 
-**1. Has it been tried? In parts, never as this rule.**
+## 3. Has it been tried? In parts, never as a rule by code
 
 | Earlier | What it had of this | What came of it |
 |---|---|---|
 | `heard-threats.md` | `Nothing`: the page says what made the sound, and that it is settled | Never built; the question before it failed |
-| `waiting-dangers.md` | `Gone`: "it left, or was nothing that could harm them" | **Built and played.** `Gone` gave an answer on 5 of 5 pages. The whole failed: on quiet pages it brought a danger on 8 of 24 |
-| `won-look.md` section 4 | "There is nothing here, you are sure" | Not proposed: 26 vague pages of 186 |
-| `exploring.md` sections 7 to 11 (#500) | A plain true thing in place of "found nothing", in three ways | Failed: the model invents, gives treasure to a lost search, and undoes finds |
+| `waiting-dangers.md` | `Gone`: "it left, or was nothing that could harm them" | **Built and played; this part worked.** An answer on 5 of 5 pages; where any answer came, the sign began again on 1 of 16. The whole failed: on quiet pages it brought a danger on 8 of 24 |
+| `won-look.md` 4 | "There is nothing here, you are sure" | Not proposed: 26 vague pages of 186 |
+| `exploring.md` 7 to 13 (#500) | A plain true thing after a lost look, three ways | Failed: beside the point, treasure for a lost search, finds undone |
 | `lost-look.md` (#568) | A plain line after a lost look | Players chose the old page 17 to 4 and 16 to 4 |
+| `lost-look-reacts.md` | Somebody who is there reacts | Parked: 1 page in 9 |
+| `second-look.md` (#500) | A second look needs no roll | Parked: Ryan keeps the roll until play-testing |
+| `hidden-things.md` (#501) | Code would know what a place hides, and so that nothing is there | Step 1 failed |
+| `nobody-made.md` (#415) | The writer says by itself that nobody is there (12 of 43) | About talk, not looks |
 
-New here is that code would decide from the state alone, with no question to the model. That is the part that this count tests, and it fails.
+## 4. The harm
 
-**2. How often does code have the fact, and how often is it wrong?** Section 2.
+- **Good answers that it stops.** On 47 of the 537 pages somebody is made or comes. Of 25 read looks that ask who is there, 11 gave a sign, 3 showed somebody plainly, 7 a thing, 2 nothing, on 2 the readers differ. So on "who is there?" it would end about four signs for each meeting it risks. I read 19 such pages (my own reading, those of the narrowest form): on 14 the one who came is just what the look was for, as a starved wolf behind a rustling.
+- **A dull world.** On the 23 signs the readers' best answer is "show them" on 14 and 7, "something else" on 6 and 8, "where they went" on 1 and 4, one more sign on 2 and 4. "Nobody" and "nothing alive" are on 0. On all 74 signs they are on 2 and 1. (They saw the plan's list, which a player does not.)
+- **A true clue explained away.** On 5 of the 23 a clue is on offer. With those left out, reach falls to 18 of 65.
+- **A lost look must not get it.** If the page says "nobody is there" whenever that is so, a page that does not say it tells that somebody is. That is a clue for a lost roll, which Ryan ruled out (#382). So this does nothing for #568's 40 of 92.
 
-**3. Who should be told?** Nobody, as it stands. "A thing, or a trace with a plain cause" would also be the model's own invention, and that has failed three times.
+## 5. My advice: do not build it now
 
-**4. The harm.**
-- *A dull world:* on the same 74 signs readers would rather have a foe on 38, the harmless answer on 18, one more sign on 6 (`signs-followed.md`, section 3). They saw lists and no pages, and the harmless answer there was mostly a person. With an animal or a thing, a glad or fair end is 5 of 15.
-- *A true clue explained away:* on 28 of the 40 read signs with nobody at the place, both readers name the same being of the world or the plan. The careful form lets 3 of these through.
+1. In ordinary stories it reaches 1 won follow in 7. Where it reaches more, two scenarios carry it.
+2. What readers want on those pages is to see somebody, and this gives the opposite.
+3. The sound filter works on the same fault earlier and is live since 28 December: new signs 29 to 8. No rehearsal has been read with it. If pages with a hung danger fall there, this has little left to do.
 
-**A lost look is worse still.** The careful form holds on 86 of 1,152 (7%). And if the page says "nobody is there" when that is so, a page that does not say it tells the player that somebody is. That is a clue for a lost roll, which Ryan ruled out (#382).
+**What would change my mind:** the next rehearsal still has as many hung pages as the last (187), and they stand where code has the fact. Then the test below is ready.
 
-**5. Marks and an unseen set:** not drawn, since the paper stops here. No unread page was spent. `follow-played.tsv` and the 40 pages of `spikes/won-looks-500/set.tsv` are still unread.
+## 6. If it is tried: the design and the marks
 
-## 4. What this leaves
+**When:** a won look (Perception, Investigation, Survival) off a fight. Nobody alive outside the party at the place, no foe next door, no event waiting here, no danger in play, no clue on offer, no way told. No question to the model.
 
-- **Of the two choices in `signs-unmet.md`, both are now closed on what we have:** to give the sign somebody (three tries), and to let the look end it (this page).
-- **The rule that did work acts earlier:** the sound filter keeps the sign from being made, 29 to 8 (`signs-source.md`, section 8). It is live since 28 December and no rehearsal has been read with it.
-- **My advice: no further design for #383 or #568 now.** Count hanging pages again when a rehearsal is next read, and hear what Ryan minds in play. All our players are bots.
+**Who is told:** both writers, one line, in code's words: *"TRUE ON THIS PAGE: apart from the party, nobody is at {place}, and nobody comes. If this look is for somebody, say plainly that nobody is there now."* It names no cause, so the model is not asked to invent one.
 
-**Weak points.** The hung pages come mostly from two scenarios. "False soon" also counts people who came for another reason, so it is a ceiling. The 102 pages are from 56 stories.
+**What goes out in exchange:** on that page the MEANWHILE line, which asks the party to "meet only its signs".
 
-Files, in `spikes/signs-383/`: `nobody.fsx`.
+**The set, not read:** `nobody-set.tsv`, 57 pages from 29 stories. Drawn by code by the coordinator's list; pages with a clue or a way told go out before the run, which leaves 34 of them in 19 stories. Other work may have read some of these stories. Two blind readers mark those where an unmet being stands on the last two pages; at least 20 are needed, or new stories must be played first. Each page is played again with its own dice, and three more, v2 and new. 30 pages are 240 turns, about 35 GPU minutes at the pace of the sound filter's run.
+
+| | Mark, two blind readers, both |
+|---|---|
+| N1 | **The players' choice** of the two stories: new wins at least 60% of the pairs where both choose the same |
+| N2 | An unmet being still hangs on the page or the three after: at most half of v2's |
+| N3 | The look gives nothing: no more than v2 |
+| N4 | Somebody plainly met within the four pages: at most 2 fewer than v2 |
+| N5 | A clue found within the four pages: at most 2 fewer than v2 |
+| N6 | The page says that nobody is there, and somebody is made there on that page or the next: 0 |
+| N7 | Something found before is undone: no more than v2. Failed turns 0. Pages without the fact send the same requests (unit test) |
+
+N1 and N4 decide: less hanging is worth nothing if the world is emptier.
+
+**Weak points.** The 65 signs and the threads come mostly from two scenarios. All readers are one model and all players are bots.
+
+Files, in `spikes/signs-383/`: `nobody.fsx`, `nobody-set.tsv`.

@@ -20,6 +20,10 @@ let strangersAt (world: World) place =
     world.Characters.Values
     |> Seq.exists (fun person -> person.Location = place && person.Life <> Dead && not (List.contains person.Id world.Party))
 
+let foesAt (world: World) place =
+    world.Characters.Values
+    |> Seq.exists (fun person -> person.Location = place && person.Life <> Dead && person.Attitude = Hostile && not (List.contains person.Id world.Party))
+
 let nobodyHere (turn: Saved.Turn) = not (strangersAt turn.Before turn.Before.PartyLocation)
 
 // What takes the bare fact away in the careful form.
@@ -27,6 +31,7 @@ let doubts (turn: Saved.Turn) =
     let world = turn.Before
     let place = world.PartyLocation
     [ if world.Locations[place].Exits |> List.exists (fun exit -> strangersAt world exit.To) then "next door"
+      if world.Locations[place].Exits |> List.exists (fun exit -> foesAt world exit.To) then "foe next door"
       if (Dangers.live turn.Earlier world).IsSome then "danger"
       if not (StoryArc.atParty world).IsEmpty then "event here"
       if not (Notebook.cluesOnOffer world turn.Page.Number).IsEmpty then "clue"

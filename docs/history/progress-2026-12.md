@@ -904,4 +904,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - #362 one step in `Resolve.fs` (28 Dec): 13 fewer lines, no change in behaviour.
 - #575 a foe already in a safe place can threaten the party (29 Dec; `safe-foes.md`): live. Six of seven marks; that no foe strikes after an answer is not settled, as code struck in no story (Ryan: yes).
 - #576 the words of a campaign file stand (29 Dec; `campaign-file.md`): live; a stall only adds clues. Not yet played.
-- #383, #568 "nobody is there" told as a fact, so that a look ends the sign (29 Dec; `signs-nobody.md`): counted on 2,788 pages, not built. Code knows it on 8 of 65 signs, and on 19 of 102 won looks the page itself brought somebody.
+- #383, #568 "nobody is there" told as a fact, so that a look ends the sign (29 Dec; `signs-nobody.md`): counted on 2,788 pages. Code has it on 537 of 1,636 won looks; on 16 of the 23 signs it would end, readers name a being of the plan. Advice: not now; marks and an unread set are ready.
