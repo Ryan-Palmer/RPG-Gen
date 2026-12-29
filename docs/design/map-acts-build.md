@@ -232,6 +232,35 @@ After the marks of 3b, and before anything is called live. Three stories, each i
 
 P1 and P2 are counted by code and then read; P3 to P5 are read against the log. A bot that never looks or asks cannot fail P1: such a story is played again once, and that is said. A failed mark is recorded and not moved.
 
+**What they showed, 29 December. Four of the six marks fail.** Runs `20261229-175824-365-act-lands`, `-183330-365-act-lands-on-1` (the caves and the long bones, on from page 60), `-184909-365-act-lands-on-2` (the long bones, on from 110) and `-185049-365-typed-act-lands` (typed lines). One seed each, read by me alone. No failed turn.
+
+| Story | Pages | Act 1 ended | Road known | In the new land |
+|---|---|---|---|---|
+| the painted streets | 60 | 8 | 11 | 29, by the map's button |
+| the cheese caves | 110 | 25 | 30 | 70, by typed words |
+| the valley of the long bones | 118 | never | never | never: one hero died on page 70, the other on 118 |
+
+| | Result | What was seen |
+|---|---|---|
+| P1 | **fails** | the page that ends act 1 names the next land in 0 of 2 (in the caves only its summary does). The way was told 3 and 5 pages later |
+| P2 | holds | 0 names of the new land in a page's text, summary or choices before act 1 ended, in 3 stories |
+| P3 | **fails** | 0 of 2 first crossings tell the march. Four days took 40 minutes, three days took 60. The painted streets' later journeys on the same road (pages 30 and 33) are told and logged rightly |
+| P4 | **fails** | 1 of the 2 that crossed: three events at their own places in the painted streets, none in the caves in 40 pages |
+| P5 | holds | no broken rule, no place made twice |
+| P6 | **fails** | "We go to <land>" was typed four times in 2 stories, and nobody set out on the road. No second place of the name was made. The typed way back is not tested, since nobody had crossed |
+
+**Why the march is skipped.** Only the map's button makes a journey page, and only when `Road.alone` allows one. Any other page may move the party to any place it knows of, however far, in the time that the Resolver gives.
+- *Painted streets, page 29:* the button was pressed, but the opening's thief was still in the inn and hostile, so `Road.alone` refused, and the words were played as an ordinary page.
+- *Cheese caves, page 70:* typed words ("head toward Bess's Incline"). `Road.alone` would have allowed the journey, by the Liftyard and Railfoot. The party came out beyond Railfoot without having been there, so the map refused every place of the old land (`NoWayBack`) until they walk through Railfoot. They never did: 25 of the last 39 pages only go to and fro between three places.
+
+**Act 2 shows up in the old land,** in both stories. A way to an event is told as a thing seen or heard, wherever the party is. The clapping at Left Gate is heard in Ticket Square, 96 miles off. Fog lies over the caves' old land from page 46 to the crossing; it is the event of Bess's Incline, whose first clue was only due on page 69 (how it came in is not traced). A girl there points to the rails as if they were up the street.
+
+**The page after the crossing** does not look back at act 1 in either story.
+
+**Going back:** once, by the button (page 30), and the road was told; they met a coffin cart and turned round.
+
+**Not from the land:** the long bones' act 1 waited for two events that were never told, and the party went down under the inn on page 31 and never came up (#288).
+
 **What was not known on 25 December** (3a and 3b replace this and the test below). Act 2's turning point is written before page 0, so it knows only the first land. The detail may stay with it at home, and then the new land is scenery. Ryan, 25 December: the land should "support the story, not sit alongside it."
 
 **The test before any build,** about 3 GPU minutes (a guess): six lands, act 1 taken as ended, act 2's detail written twice, with the next land in view and without. To be frozen first:
