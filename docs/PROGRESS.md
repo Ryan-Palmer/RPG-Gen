@@ -20,6 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - **#486** another event becomes the turning point when its person dies: live. The dead one's part given to somebody else failed both wordings and is parked (`lost-part.md`).
 - **#365** a map for each act: the sheet and the road are live. **Left:** a land for act 2 to stand on (`map-acts-build.md`).
 - **#328** trade: live. **Next:** Ryan tries the screen. **Left:** the deal's line could say who paid (#471, parked).
+- **#516** people of a known world in play: live for a campaign file that names its `Region`. **Building:** a new story in a known land, by name or by "Surprise me" (Ryan: "Both ways"; `known-lands.md`). **Left:** a played pair and a blind reader (`lore-in-play.md`).
 - **#362** smaller Core and Engine: groups 1 to 4 are live. **Left:** `Pipeline.fs` and `Resolve.fs` (#515 is in, so it can go on).
 - **#515** a story from a campaign file: live. **Left:** pages go against the file in 2 of 3 stories, mostly after a failed look; the direct ways to an event that the file does not have; a page that wrongly shows a person with the heroes counts as having brought them (`campaign-file.md`). **#531** part B, a robber who takes a fallen hero's gold: after Ryan has played part A.
 - **#516** people of a known world in play: built, on `claude/lore-516`. **Left:** a played pair with and without the region, and a blind reader (`lore-in-play.md`, third design). A new story in a known land: built, on `claude/known-lands-516` (`known-lands.md`). **Left:** its smoke run, then acts 2 and 3 after #365.
@@ -29,7 +30,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 Read the page before you take one up. The figures are there, or in the history file under "Parked, the figures".
 
-Folded on 29 December (closed; the kept ticket has their counts and next steps): #317, #322 into #520; #440, #476, #487, #513 into #232; #552 into #435; #372, #378 into #371; #527 into #563.
+Folded on 29 December (closed; the kept ticket has their counts and next steps): #317, #322 into #520; #440, #476, #487, #513 into #232; #552 into #435; #372, #378 into #371.
 
 | Ticket | Record | What would reopen it |
 |---|---|---|
