@@ -233,7 +233,6 @@ let whereabouts (world: World) (arc: Arc) (act: Act) : ArcPrompts.Where option =
             |> Option.bind _.Land
             |> Option.map (fun name ->
                 { Land = name
-                  Gate = placesOf name |> List.head |> fst
                   Away =
                     Road.onFoot (
                         milesOf (daysOver [ region.Name; name ]) * Srd.minutesPerMile Pace.Normal Terrain.Open
@@ -310,11 +309,7 @@ let onItsMap (world: World) (arc: Arc) (act: Act) : World =
 let withoutOnward (onward: ArcPrompts.Onward option) (words: string) =
     onward
     |> Option.map (fun way ->
-        [ way.Gate; way.Land ]
-        |> List.fold
-            (fun (words: string) name ->
-                words.Replace(StoryArc.bareName name, "another land", System.StringComparison.OrdinalIgnoreCase))
-            words)
+        words.Replace(StoryArc.bareName way.Land, "another land", System.StringComparison.OrdinalIgnoreCase))
     |> Option.defaultValue words
 
 /// The road to the act that has just begun, laid when the page that ended the act before names where it goes (#365).

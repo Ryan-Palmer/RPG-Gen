@@ -270,11 +270,8 @@ let private routesAsked (beats: Beat list) =
 // Its writer is told what has happened, what this act is about, and the places and people it has, and nothing of the rest of
 // the plan. Every other story's acts are asked for with `detailUser` and `routesUser`.
 
-/// Where the story goes after an act: the next land, its first place, and how far.
-type Onward =
-    { Land: string
-      Gate: string
-      Away: string }
+/// Where the story goes after an act: the next land by its name on the map, and how far.
+type Onward = { Land: string; Away: string }
 
 /// Where an act happens: the land's name on the map, how far it is and from where (None: the story began there), and its
 /// places, each with what is there.
@@ -432,7 +429,7 @@ let actUser
           match where.Onward with
           | Some onward ->
               yield
-                  $"- The way on: the turning point, and no other beat, gives the party a reason to go on to {onward.Gate} in {onward.Land}, {onward.Away} from here, and somebody or something in it tells of {onward.Gate} by name. It happens here and not there. Never that the party goes, or must."
+                  $"- The way on: the turning point, and no other beat, gives the party a reason to go on to {onward.Land}, a land {onward.Away} from here, and somebody or something in it tells of {onward.Land} by name. It happens here and not there. Never that the party goes, or must."
           | None ->
               yield
                   "- The end: the turning point is the event that settles the question that the story's end answers: something that happens, which the party can be there for; never a choice or deed of the party."

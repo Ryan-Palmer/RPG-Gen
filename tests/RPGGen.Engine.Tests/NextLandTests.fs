@@ -369,7 +369,7 @@ let tests =
                       Events = [ ActEnded(1, 1); ActBegan(2, 1) ] }
 
               let far = (actOf before 2).Land.Value |> placesIn
-              let last = (actOf before 3).Land.Value |> placesIn |> List.head
+              let last = (actOf before 3).Land.Value
 
               // Every draft of the act has these events.
               let play (whats: string list) =
@@ -439,6 +439,29 @@ let tests =
               // Three of four: too few, so the act is written after the next page.
               let _, beats, _, _ = play (good[..0] @ List.replicate 3 "The Jam Sheds burn.")
               Expect.isTrue (beats |> List.forall _.Turn) "only the planner's idea is there"
+          }
+
+          test "no page makes a place with the name of a land, before that land is made or after" {
+              let pages, _ = opened bog
+
+              for world in [ Evolve.ofPages [ opening bog ]; Evolve.ofPages pages ] do
+                  let make name =
+                      Decide.decide
+                          (Decide.unchecked (Rng.seeded 1UL))
+                          world
+                          (CreateLocation
+                              { Name = name
+                                Description = "Orchards and mist."
+                                Visual = "orchards"
+                                ConnectTo = Some(Place "here")
+                                WayThere = "a path"
+                                WayBack = "back"
+                                PartyEntersNow = true })
+
+                  for land in "Redwater" :: (world.Arc.Value.Acts |> List.choose _.Land) do
+                      Expect.isError (make land) land
+
+                  Expect.isOk (make "The Old Kiln") "any other"
           }
 
           test "the road is laid when the page that ends the act names the land or its first place" {

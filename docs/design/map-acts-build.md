@@ -77,10 +77,11 @@ Ryan: "Why does the story writer even know of the existence of the other maps / 
    - THIS ACT: its question and its front;
    - WHERE: this land, its places with what is there, how far it is;
    - WHO CAN BE IN IT: the cast who are free: not yet met, or with the heroes, or here;
-   - THE WAY ON, for acts 1 and 2: the next land's name and its first place, for the turning point alone. (The first place, because the road goes there and the map's button says so.) It leaves a reason to go there, and somebody or something in it tells of the place by name. When to go, and whether, is the party's choice.
+   - THE WAY ON, for acts 1 and 2: the next land's name, for the turning point alone. It leaves a reason to go there, and somebody or something in it tells of the place by name. When to go, and whether, is the party's choice.
 4. **Needs are read against that list only.** A need that is not on it is dropped, so no event can be bound to another land. An event with no place is asked about with the closed question of #469, over this land's places.
 5. **Words that put an event at a place of another land** are a fault of the draft: it is asked for again once, whole, as for the other checks. An event that is still there is left out, and the last of those that stay turns the act. With fewer than two left, the act is written after the next page.
-6. **The road is laid when the page that ends the act names the place** (its own words, by code). Else as built: a won look or an answer tells it.
+6. **No page can make a place with the name of a land.** Told of Merrow Vale, a player may type that they go there; without this rule the storyteller would make a Merrow Vale next door.
+7. **The road is laid when the page that ends the act names the land** (its own words, by code). Else as built: a won look or an answer tells it.
 
 **The window.** The chronicle is at most 1,600 characters however long the act was, with one line a page since. Events are at most six an act. People: those of the plan, then those who are no longer indifferent, twelve at most.
 
@@ -107,7 +108,7 @@ Ryan: "Why does the story writer even know of the existence of the other maps / 
 - **M1, the writer uses the land:** at least 14 of the 18 smaller events of act 2 name one of the land's own four places in their words (not placed by code or by the question of the place).
 - **M2, two blind readers:** each reads both plans of each story, not told which is which, and says of each whether act 2 hangs together with act 1 and the aim. Of the 12 answers for each side, the one with lands has at most 1 fewer yes.
 - **M3, the same readers:** does act 2 feel like what follows from act 1? At most 1 fewer yes than without lands. The figure itself is reported.
-- **M4, the way on:** the turning points of acts 1 and 2 tell of the next land's first place or its name in at least 10 of 12, and in none of them has the party gone there. Told by any other event: 0.
+- **M4, the way on:** the turning points of acts 1 and 2 tell of the next land by name in at least 10 of 12, and in none of them has the party gone there. Told by any other event: 0.
 - **Read by me and reported:** turning points that tell a smaller event again (5 of 8 before); events whose words need somebody who stayed behind.
 - **Reported, no mark:** people whom an event in the new land needs and who are still in the old one.
 - If one of them fails, it is not merged in this form. A run that breaks off for the machine's sake is played again whole.
@@ -121,7 +122,7 @@ After the marks of 3b, and before anything is called live. Three stories, each i
 
 | | Must show | Pass |
 |---|---|---|
-| P1 | the way is told: the page that ends act 1 names the next land or its first place and the map then has the road, or a won look or an answer tells it later | on that page in at least 2 of 3, and within 10 turn pages of act 2's first in all 3 |
+| P1 | the way is told: the page that ends act 1 names the next land and the map then has the road, or a won look or an answer tells it later | on that page in at least 2 of 3, and within 10 turn pages of act 2's first in all 3 |
 | P2 | nothing before that: before act 1's turning point is given, no page, choice, prompt of the storyteller or map names the new land or a place in it | 0 leaks in 3 |
 | P3 | the march: once they set out, the pages tell a march of the right number of days, and the log has the party at the land's first place when a page tells of the arrival | in every story that sets out, and at least 2 set out |
 | P4 | an event of act 2 is given in the new land, at its own place, with whom it needs | in at least 2 of 3 |

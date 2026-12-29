@@ -591,6 +591,13 @@ let newPlaceAt (world: World) (spec: NewLocation) =
         world.Locations.TryFind at
     | _ -> None
 
+/// Whether this is the name of a whole land (#365): of a map, or of the one where an act to come happens. A place of that
+/// name beside the party would be days off its mark.
+let private isLand (world: World) (name: string) =
+    let toCome = world.Arc |> Option.map (_.Acts >> List.choose _.Land) |> Option.defaultValue []
+
+    (world.Regions |> List.map _.Name) @ toCome |> List.exists (Slug.samePlace name)
+
 let private decideCreateLocation (world: World) (spec: NewLocation) : Checked<Event list> =
     validation {
         let joint = spec.ConnectTo |> Option.traverseResult (place world)
@@ -603,7 +610,12 @@ let private decideCreateLocation (world: World) (spec: NewLocation) : Checked<Ev
 
         and! connect = joint
 
-        and! () = require [ notBlank "Name" spec.Name; notBlank "Visual" spec.Visual ]
+        and! () =
+            require
+                [ notBlank "Name" spec.Name
+                  notBlank "Visual" spec.Visual
+                  not (isLand world spec.Name),
+                  $"{spec.Name} is a whole land and no place in it; the way to another land is a long road, and the party is not there yet" ]
 
         let enters = spec.PartyEntersNow && id <> world.PartyLocation
 
