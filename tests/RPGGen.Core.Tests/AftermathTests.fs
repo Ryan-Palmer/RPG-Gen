@@ -109,6 +109,36 @@ let tests =
               Expect.equal (holders after).["Longsword"] (HeldBy(CharacterId "goblin")) "it can be won back"
           }
 
+          test "a cruel foe takes no prisoners: a bandit captain robs and goes, so no threat is left standing (#578)" {
+              let aftermath, after = settled (with' [ "Captain", "bandit-captain" ] stable)
+              Expect.isTrue aftermath.Kind.IsRobbed "robbed"
+              Expect.notEqual (place after "captain") after.PartyLocation "gone"
+              Expect.equal (holders after).["Longsword"] (HeldBy(CharacterId "captain")) "with what was taken"
+
+              let guarded, _ = settled (with' [ "Captain", "bandit-captain"; "Guard", "guard" ] stable)
+              Expect.isTrue guarded.Kind.IsCaptured "a guard still takes prisoners"
+          }
+
+          test "a cruel foe of the story's own people stays, since the plan needs them (#578)" {
+              let before = with' [ "Captain", "bandit-captain" ] stable
+              let arc = Expect.wantOk (StoryArc.ofSpine before before.PartyLocation 0 ArcTests.spine) "an arc"
+
+              let entry =
+                  { arc.Cast.Head with
+                      Key = CastKey "captain"
+                      Name = "Captain"
+                      Bound = Some(EntityRef.Character(CharacterId "captain"), 0) }
+
+              let planned =
+                  { before with
+                      Arc = Some { arc with Cast = entry :: arc.Cast } }
+
+              Expect.isTrue (Dangers.isCast planned (CharacterId "captain")) "one of the cast"
+              let aftermath, after = settled planned
+              Expect.isTrue aftermath.Kind.IsCaptured "as before #578"
+              Expect.equal (place after "captain") after.PartyLocation "still there"
+          }
+
           test "robbers with no way out the party could follow are captors" {
               let before = with' [ "Goblin", "goblin-warrior" ] stable
               let here = before.Locations[before.PartyLocation]
