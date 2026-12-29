@@ -60,10 +60,15 @@ let private storiesOf (folder: string) =
     if File.Exists(Path.Combine(folder, "story.json")) then
         match Jsonl.read<Page>(Path.Combine(folder, "pages.jsonl")) with
         | Ok pages ->
-            [ { StoryJudge.Story.Scenario = "play"
-                Seed = 0
-                Pages = pages } ]
-        | Error _ -> []
+            let story: StoryJudge.Story =
+                { Scenario = "play"
+                  Seed = 0
+                  Pages = pages }
+
+            [ story ]
+        | Error error ->
+            printfn $"not read {Path.GetFileName folder}: {error}"
+            []
     else
         StoryJudge.readStories folder |> Result.defaultValue []
 
