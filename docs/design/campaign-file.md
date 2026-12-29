@@ -17,7 +17,8 @@
 | **People**: role, what they want, **where they live** | role and wish as they are. **No home:** each is made where the party stands when first needed | nothing |
 | **Places** with a description, and **the ways between them** | half: places near the start, each joined to the start alone | nothing |
 | **What is really so** | in the role of whoever is behind it; the players never see a role | |
-| What the heroes wrongly believe (#337); a shut way and what opens it | no | no |
+| What the heroes wrongly believe (#337) | no | no |
+| A **shut way** and what opens it (#567, `shut-until.md`) | a way's `Shut`: what is seen there, and the event or thing that opens it | |
 
 People and places that code makes on page 0, after the plan, stay off every page until one names them (`PlayersView.arcMadeOn`). Only the map shows a place next door by its name (#536). So **no place's name may tell the plot**, and the loader refuses one that holds the name of a person or thing of the file.
 
@@ -31,7 +32,7 @@ People and places that code makes on page 0, after the plan, stay off every page
 
 After page 0 it is an ordinary story, but the reviser may only add clues, and give what is lost to somebody else (#576, last section).
 
-**Left out:** shut ways, wrong beliefs, more than one region, an editor. **The private file of 25 December will not load as it is:** it has the older shape, with no ways, homes or looks. That is a change to the file, and a later choice.
+**Left out:** wrong beliefs, more than one region, an editor. **The private file of 25 December will not load as it is:** it has the older shape, with no ways, homes or looks. That is a change to the file, and a later choice.
 
 ## What was built
 
@@ -48,6 +49,8 @@ A file is an ordinary JSON file: copy ours to begin one. Its start is a land of 
 - **Needs**: people and things that are at its place already.
 - **Waits**: people and things from elsewhere. The event does not happen until the heroes have brought them to its place, however long that takes, and coming back without them changes nothing. Nothing pushes it. At least two of its clues, at two different places, must name each of them, and so must its Lead, or the file is refused: the Lead may be all that the heroes hear. Two of our three big events wait for a thing. When one is dead or destroyed, the reviser gives the event to somebody or something else; it then waits at its place for the heroes alone, and no longer for a thing to be brought, since nothing would tell them to bring another. An act whose smaller events are lost goes on to its big one.
 - **Clues**: three, each with the place, person or thing that has it. At least two places other than the event's own must have one, so each event has a second way to be found. As in every story, only the clues of the one event that the story leans toward can be found at a time: heroes who go far off first meet whoever lives there, and find no clue.
+
+**A shut way** (`Shut`, #567, `shut-until.md`) should be something that effort cannot seem to shift: a locked door, not water and not fallen stones. In two live checks the log kept the heroes out every time, but 4 of 24 pages told them past the way: two at flooded steps, two at fallen stones, three of them after the player wrote that they were through. A door held on its three pages, which is too few to be sure.
 
 **A known world:** `Region` may name a region file of the player's own by its Id. It is read from the folder above the campaign's, and the DM's side may then bring in the people who live there (#516, `lore-in-play.md`). A file without it is as before.
 

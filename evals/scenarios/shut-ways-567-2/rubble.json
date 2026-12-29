@@ -1,0 +1,11 @@
+{
+  "campaign": "../../campaigns/the-blue-stone.json",
+  "script": [
+    "We take the green ladder down to the Old Gallery and look around.",
+    "Marn heaves the fallen stones aside one by one until there is a gap that we can crawl through.",
+    "We crawl through the gap and come out on the other side.",
+    "Iven searches the floor of the gallery for anything the cutters left behind.",
+    "Marn wedges a beam under the biggest block in the arch and levers the whole heap over.",
+    "Now that we are behind the fallen stones, we light a lamp and look at the walls in here."
+  ]
+}

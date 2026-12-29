@@ -1,0 +1,323 @@
+{
+  "Id": "the-blue-stone",
+  "Name": "The Blue Stone",
+  "Line": "A quarry town where the marble has begun to come out blue.",
+  "Start": {
+    "Land": {
+      "key": "ladder-town-in-the-quarry"
+    }
+  },
+  "Throughline": "The marble of Marrowmount comes out blue and cracks at night, and the cutters argue about whether to go on.",
+  "Truth": "A carver long ago shut a vault of unfinished likenesses into the hill, and the new cuts have come too near to it.",
+  "Ending": "Will Marrowmount go on cutting?",
+  "Situation": "A block as big as a cart has come up from the pit with a blue vein through it, and the cutters have put down their hammers.",
+  "Acts": [
+    {
+      "Question": "Where does the blue stone come from?",
+      "Danger": {
+        "Name": "The Cracks",
+        "Owner": "nobody",
+        "Wants": "",
+        "Steps": [
+          "A thin crack runs across the ledge.",
+          "Two ladders lose their footing.",
+          "The ropes at the north end come down.",
+          "The inn closes its doors."
+        ]
+      },
+      "Events": [
+        {
+          "What": "Berrin Coyle breaks down and shows the heroes the tally book, with blue thumb marks on every page.",
+          "Lead": "Someone at the Tally Hut has kept count of the blue stone.",
+          "Place": "The Tally Hut",
+          "Needs": [
+            "Berrin Coyle"
+          ],
+          "Waits": [],
+          "Clues": [
+            {
+              "Text": "A carter says that Berrin Coyle buys more lamp oil than any other clerk.",
+              "At": "Rim Market"
+            },
+            {
+              "Text": "A cutter found a tally mark in blue chalk on the rock.",
+              "At": "The Cutting Face"
+            },
+            {
+              "Text": "One statue has a clerk's pencil behind its ear.",
+              "At": "The Unpaid Yard"
+            }
+          ]
+        },
+        {
+          "What": "The great winch turns by itself and hauls up an empty chain, wet and blue.",
+          "Lead": "The winch at the Winch House has begun to turn at night.",
+          "Place": "The Winch House",
+          "Needs": [],
+          "Waits": [],
+          "Clues": [
+            {
+              "Text": "The carters hear a chain run when nobody is on shift.",
+              "At": "Rim Market"
+            },
+            {
+              "Text": "Drops of blue water hang on the ropes.",
+              "At": "The Cutting Face"
+            },
+            {
+              "Text": "A washing line has been hung with links of old chain.",
+              "At": "The Unpaid Yard"
+            }
+          ]
+        }
+      ],
+      "Big": {
+        "What": "The floor of the Old Gallery drops by a hand, and blue light shines up through the crack.",
+        "Lead": "Something under the Old Gallery is moving the hill.",
+        "Place": "The Old Gallery",
+        "Needs": [],
+        "Waits": [],
+        "Clues": [
+          {
+            "Text": "The cranes lean toward the old workings.",
+            "At": "Rim Market"
+          },
+          {
+            "Text": "The rock hums when a hammer rests on it.",
+            "At": "The Cutting Face"
+          },
+          {
+            "Text": "All the statues have been turned to face the old gallery.",
+            "At": "The Unpaid Yard"
+          }
+        ]
+      }
+    },
+    {
+      "Question": "Who shut the vault?",
+      "Danger": {
+        "Name": "The Waking Stone",
+        "Owner": "nobody",
+        "Wants": "",
+        "Steps": [
+          "A statue has moved its hand.",
+          "Three statues are gone.",
+          "The longest ladder snaps.",
+          "The ledge tilts."
+        ]
+      },
+      "Events": [
+        {
+          "What": "The heroes find a row of unfinished faces, and the last one is still warm.",
+          "Lead": "The unfinished faces are in the Blue Vault.",
+          "Place": "The Blue Vault",
+          "Needs": [],
+          "Waits": [],
+          "Clues": [
+            {
+              "Text": "An old song counts the faces that were never paid for.",
+              "At": "Middle Ledge"
+            },
+            {
+              "Text": "The tally book has a page for faces.",
+              "At": "The Tally Hut"
+            },
+            {
+              "Text": "Behind the gallery wall, something taps back.",
+              "At": "The Old Gallery"
+            }
+          ]
+        }
+      ],
+      "Big": {
+        "What": "The water in the stair begins to turn, and the steps under it light up one by one.",
+        "Lead": "The first carver's name is cut into the Drowned Stair.",
+        "Place": "The Drowned Stair",
+        "Needs": [],
+        "Waits": [],
+        "Clues": [
+          {
+            "Text": "The winch chain has a name stamped into each link.",
+            "At": "The Winch House"
+          },
+          {
+            "Text": "A chisel in the vault points down.",
+            "At": "The Blue Vault"
+          },
+          {
+            "Text": "The oldest tally is signed at the stair.",
+            "At": "The Tally Hut"
+          }
+        ]
+      }
+    },
+    {
+      "Question": "Can the hill be quieted?",
+      "Danger": {
+        "Name": "The Last Shift",
+        "Owner": "nobody",
+        "Wants": "",
+        "Steps": [
+          "Dust falls.",
+          "The ladders shake.",
+          "The cranes go over.",
+          "The pit begins to close."
+        ]
+      },
+      "Events": [
+        {
+          "What": "Berrin Coyle offers his own face to the stone, and will not hear no.",
+          "Lead": "Berrin Coyle has made up his mind at the Tally Hut.",
+          "Place": "The Tally Hut",
+          "Needs": [
+            "Berrin Coyle"
+          ],
+          "Waits": [],
+          "Clues": [
+            {
+              "Text": "Berrin Coyle has paid his bill at the inn.",
+              "At": "Middle Ledge"
+            },
+            {
+              "Text": "A letter to the cutters is pinned to a crane.",
+              "At": "Rim Market"
+            },
+            {
+              "Text": "His good coat hangs on the winch.",
+              "At": "The Winch House"
+            }
+          ]
+        }
+      ],
+      "Big": {
+        "What": "The last face must be finished by hand while the vault comes down.",
+        "Lead": "All the cracks meet in the Blue Vault.",
+        "Place": "The Blue Vault",
+        "Needs": [],
+        "Waits": [],
+        "Clues": [
+          {
+            "Text": "Every ladder leans the same way.",
+            "At": "Middle Ledge"
+          },
+          {
+            "Text": "The chain has stopped dead.",
+            "At": "The Winch House"
+          },
+          {
+            "Text": "The gallery floor is warm.",
+            "At": "The Old Gallery"
+          }
+        ]
+      }
+    }
+  ],
+  "Places": [
+    {
+      "Name": "The Old Gallery",
+      "Description": "A long worked-out gallery in the side of the pit. Its far end is an arch where a passage goes on into the hill.",
+      "Visual": "long white marble gallery, old lamp hooks, an arch at the far end",
+      "Safe": false,
+      "Hub": false
+    },
+    {
+      "Name": "The Blue Vault",
+      "Description": "A round vault of blue marble with unfinished faces in its walls.",
+      "Visual": "round blue marble vault, unfinished faces in the walls",
+      "Safe": false,
+      "Hub": false
+    },
+    {
+      "Name": "The Winch House",
+      "Description": "A timber house over an old shaft, with a hand winch, a stack of buckets and iron rungs that lead down.",
+      "Visual": "timber house over a square shaft, hand winch, stack of buckets, iron rungs",
+      "Safe": false,
+      "Hub": false
+    },
+    {
+      "Name": "The Drowned Stair",
+      "Description": "A turning stair at the bottom of the shaft, cut from one block.",
+      "Visual": "turning marble stair at the bottom of a shaft",
+      "Safe": false,
+      "Hub": false
+    },
+    {
+      "Name": "The Tally Hut",
+      "Description": "A clerk's hut on stilts, full of slates and chalk.",
+      "Visual": "small hut on stilts, slates and chalk",
+      "Safe": false,
+      "Hub": false
+    }
+  ],
+  "Ways": [
+    {
+      "From": "Middle Ledge",
+      "To": "The Old Gallery",
+      "There": "the green ladder down to the gallery",
+      "Back": "the green ladder up to the ledge"
+    },
+    {
+      "From": "The Old Gallery",
+      "To": "The Blue Vault",
+      "There": "the arch at the far end",
+      "Back": "the arch into the gallery",
+      "Shut": {
+        "Seen": "Fallen marble fills the arch at the far end from floor to roof.",
+        "Open": "The arch stands clear, with white dust still in the air.",
+        "Until": {
+          "Event": {
+            "act": 1,
+            "number": 1
+          }
+        }
+      }
+    },
+    {
+      "From": "Middle Ledge",
+      "To": "The Winch House",
+      "There": "the short ladder to the winch house",
+      "Back": "the short ladder back to the ledge"
+    },
+    {
+      "From": "The Winch House",
+      "To": "The Drowned Stair",
+      "There": "the iron rungs down the shaft",
+      "Back": "the iron rungs up the shaft",
+      "Shut": {
+        "Seen": "Blue water stands in the shaft, an arm's length below the floor.",
+        "Open": "The shaft is empty of water, and the rungs drip all the way down.",
+        "Until": {
+          "Held": {
+            "thing": "Brass Plug Key"
+          }
+        }
+      }
+    },
+    {
+      "From": "Middle Ledge",
+      "To": "The Tally Hut",
+      "There": "the plank bridge to the hut",
+      "Back": "the plank bridge back"
+    }
+  ],
+  "People": [
+    {
+      "Name": "Berrin Coyle",
+      "Pronouns": "He",
+      "Role": "He hid the count of the blue stone because he sold the first of it.",
+      "Wants": "to put the count right before he is found out",
+      "Home": "The Tally Hut",
+      "Look": "a small man of sixty with blue thumbs and two pairs of spectacles",
+      "Attitude": "Indifferent",
+      "Creature": false
+    }
+  ],
+  "Things": [
+    {
+      "Name": "Brass Plug Key",
+      "Role": "It turns the plug that lets the water out of the shaft.",
+      "Look": "a brass key as long as a forearm, with a three-sided end",
+      "At": "Rim Market"
+    }
+  ]
+}

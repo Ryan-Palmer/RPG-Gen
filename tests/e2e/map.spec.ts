@@ -288,3 +288,23 @@ test("a place is drawn by its kind, two under the ground are joined by a passage
   await expect(panel(page).locator(".map-passage")).toHaveCount(0);
   await expect(panel(page).locator(".map-mark")).toHaveCount(4);
 });
+
+test("a way that is shut has a bar on the map, and its place says what is seen there and has no button (#567)", async ({ page }) => {
+  const seen = "Black water stands on the steps.";
+  await changeStory(page, (view) => {
+    const here = view.Map.Places.find((place) => place.Here)!;
+    const other = view.Map.Places.find((place) => !place.Here && place.At)!;
+    for (const way of here.Ways) if (way.To === other.Id) way.Shut = seen;
+    for (const road of view.Map.Roads) road.Shut = true;
+    Object.assign(other, { State: "sight", SetOut: false, Description: "", Ways: [], Pages: [] });
+  });
+  await openMap(page, story);
+  await expect(panel(page).locator(".map-bar")).toHaveCount(1);
+  await panel(page).locator(".map-spot.here").click();
+  await expect(panel(page).locator(".map-ways")).toContainText("(shut)");
+  await panel(page).locator(".map-spot:not(.here)").click();
+  await expect(panel(page).locator(".map-barred")).toContainText(`is shut. ${seen}`);
+  await expect(panel(page).locator(".map-go")).toHaveCount(0);
+  await clear(page);
+  await shot(page, "map-shut-way");
+});

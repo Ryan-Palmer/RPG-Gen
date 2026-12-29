@@ -277,6 +277,8 @@ let words (world: World) (event: Event) : string =
     | NightTold _ -> "an event in the night is told"
     // Which event, and where, is the story's secret until a page tells it (#469).
     | WayFound _
+    // Nor that a way is shut, and until when (#567).
+    | WayShut _
     | BeatDue _
     | BeatGiven _ -> "the DM's plans for the story change"
     // It may hold the spots of places that no page has shown yet (#327).
@@ -343,6 +345,7 @@ let words (world: World) (event: Event) : string =
     | QuantitySet(what, count) -> $"there are now {count} of {item what}"
     | ShopSet(trader, shop) -> $"{character trader}'s shop: {shop.Till} gold in the till, {plain shop.Mood}"
     | SellsNothing who -> $"{character who} keeps no shop"
+    | WayOpened(one, other, _) -> $"the way between {place one} and {place other} is open now"
     | WayMeasured way ->
         $"the way between {place way.One} and {place way.Other} is {way.Miles} miles, {plain way.Terrain}"
     | RoadTaken([], marched) -> $"the party has marched {marched} minutes today"
