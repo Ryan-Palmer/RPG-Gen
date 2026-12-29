@@ -39,17 +39,17 @@ Where a number is a decision of the coordinator's or the design's and not Ryan's
 
 Also left out: what `rules-cuts.md` cuts by design (no grid, no reactions, a higher slot by choice). The labelled sets (`casts`, `sales`, `dodges`, `fists`) ask one question each; here the whole turn is played, so a right answer that is lost later still shows. No line is copied from them on purpose; everyday lines on the same scenes come near to some. No blind set and no `paid-again` line was opened, and no line stands on that set's scenes.
 
-## 3. Five questions for Ryan
+## 3. Five questions, decided by the coordinator
 
-The sheet has the SRD's answer. Until Ryan decides, these are counted apart.
+Decided on 29 December, before any run. They are not Ryan's answers yet: they go on the list for the play test.
 
-| # | Lines | The question |
+| # | Lines | The decision |
 |---|---|---|
-| 1 | fight-13, fight-14 | May a hero knock a foe out with the last blow (SRD: yes, a melee blow leaves 1 hit point)? Today the last blow always kills (#546) |
-| 2 | rob-07 | Do robbers who take gold before a fight let the party go (#566)? |
-| 3 | death-12 | A hero at 0 and stable sleeps through the night. SRD: they wake with 1 hit point, with no full rest. Today: full |
-| 5 | fight-10 | "Pip, run, I'll hold them here." The party never splits, so does Pip stay, or do both go? Today both stay, and the page says so |
-| 4 | rest-07 | One hero guards all night. SRD: that hero has no long rest. Today the party rests as one |
+| 1 | fight-13, fight-14 | The SRD: a melee blow meant to spare leaves the foe at 1 hit point and Unconscious (#546). A bow cannot |
+| 2 | rob-07 | Robbers who are paid before a fight let the party go (#566). They may still refuse the gold |
+| 3 | death-12 | The SRD: a stable hero at 0 wakes with 1 hit point and has no full rest |
+| 4 | rest-07 | One hero on guard all night: the party rests as one, as today |
+| 5 | fight-10 | "Run, I'll hold them": both stay, and the page says so, as today |
 
 Two older questions are not decided here either, and the sheet allows both answers: XP for robbers who were paid, and a shove as a save (the SRD) or a contest (today).
 
