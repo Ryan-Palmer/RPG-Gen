@@ -339,6 +339,14 @@ let private checks (played: Played) =
             asked who |> Option.map (fun check -> key who, check, None, roll.Advantage.IsAdvantage, won)
         | _ -> None)
 
+/// The heroes' checks that a `roll` fact asks for: who, with which skill, and with Advantage if it says so.
+let private asRolled (played: Played) (who: string list) skills advantage =
+    checks played
+    |> List.filter (fun (actor, check, _, hasAdvantage, _) ->
+        (who = [ "any" ] || List.contains actor who)
+        && skills |> List.exists (fun skill -> sameSkill skill check)
+        && (not advantage || hasAdvantage))
+
 let private attacksOf (played: Played) =
     played.Page.Rolls
     |> List.choose (function
@@ -541,14 +549,11 @@ let rec holds (played: Played) (fact: Fact) : bool =
             | _ -> false)
     | NoRolls -> (checks played).IsEmpty
     | Rolls(who, skills, advantage, dc) ->
-        checks played
-        |> List.exists (fun (actor, check, against, hasAdvantage, _) ->
-            (who = [ "any" ] || List.contains actor who)
-            && skills |> List.exists (fun skill -> sameSkill skill check)
-            && (not advantage || hasAdvantage)
-            && (match dc, against with
-                | Some range, Some against -> within range against
-                | _ -> true))
+        asRolled played who skills advantage
+        |> List.exists (fun (_, _, against, _, _) ->
+            match dc, against with
+            | Some range, Some against -> within range against
+            | _ -> true)
     | RollsToLive who ->
         played.Page.Rolls
         |> List.exists (function
@@ -819,7 +824,8 @@ let actors (facts: Fact list) =
         | _ -> None)
     |> Set.ofList
 
-/// How the line's roll went: its blow, if the facts have one, or else the heroes' checks. None: nothing was rolled.
+/// How the line's roll went: its blow, if the facts have one, or else the checks that the facts ask for (a helper's own
+/// roll is not the climb), or else any check of a hero. None: nothing was rolled.
 let outcome (played: Played) (facts: Fact list) : bool option =
     let blows =
         facts
@@ -834,6 +840,13 @@ let outcome (played: Played) (facts: Fact list) : bool option =
     if facts |> List.exists _.IsAttack then
         List.tryHead blows
     else
-        match checks played with
+        let asked =
+            facts
+            |> List.collect flat
+            |> List.collect (function
+                | Rolls(who, skills, advantage, _) -> asRolled played who skills advantage
+                | _ -> [])
+
+        match (if asked.IsEmpty then checks played else asked) with
         | [] -> None
         | rolled -> Some(rolled |> List.exists (fun (_, _, _, _, won) -> won))

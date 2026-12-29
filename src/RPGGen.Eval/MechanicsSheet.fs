@@ -173,7 +173,8 @@ let private refusedPage (number: int) (input: string) (template: Page) =
         Summary = ""
         Beat = "(no page: " + SheetTalk.unchanged + ")" }
 
-/// Both pages of a line, or its one page, judged. A wrong first page ends it: what follows is not the line's any more.
+/// Both pages of a line, or its one page, judged: a line is right when each page is. The second is judged from the world
+/// that the first left, so a fault there shows also after a wrong first page.
 let judgeAll (line: Line) (opening: Page) (pages: Page list) : Judgment =
     let before = Evolve.ofPages [ opening ]
 
@@ -181,12 +182,12 @@ let judgeAll (line: Line) (opening: Page) (pages: Page list) : Judgment =
     | [ first; second ] ->
         let early = judgeFirst line before first
 
-        if early.IsRight then
-            judge line (Evolve.ofPages [ opening; first ]) second
-        else
-            { early with
-                Broken = early.Broken |> List.map (fun fact -> "page 1: " + fact)
-                Unnamed = early.Unnamed |> List.map (fun change -> "page 1: " + change) }
+        let late = judge line (Evolve.ofPages [ opening; first ]) second
+        let onFirst = List.map (fun words -> "page 1: " + words)
+
+        { late with
+            Broken = onFirst early.Broken @ late.Broken
+            Unnamed = onFirst early.Unnamed @ late.Unnamed }
     | [ only ] -> judge line before only
     | _ ->
         { Shown = NoRoll

@@ -589,6 +589,51 @@ let tests =
               Expect.isFalse (rages [ "Rage: no uses left" ]) "the rage was refused"
           }
 
+          test "a helper's own roll does not decide a climb" {
+              let before = worldOf "ex-gate"
+              let athletics = SkillCheck Athletics
+
+              let rolled who advantage total won =
+                  Checked(
+                      CharacterId who,
+                      athletics,
+                      15,
+                      { Faces = [ total ]
+                        Kept = total
+                        Modifier = 0
+                        Total = total
+                        Advantage = advantage },
+                      won
+                  )
+
+              let shown wanted rolls =
+                  outcome
+                      { Before = before
+                        After = before
+                        Page =
+                          { blank 1 (MechanicsScenes.scene "ex-gate").Page with
+                              Rolls = rolls }
+                        Actors = Set.empty }
+                      [ Rolls([ "pip"; "hilde" ], [ "Athletics" ], wanted, None) ]
+
+              let boost = [ rolled "hilde" Normal 16 true; rolled "pip" Advantage 4 false ]
+              Expect.equal (shown true boost) (Some false) "the climber has the Advantage, and fell"
+              Expect.equal (shown true [ boost[0] ]) (Some true) "no roll as asked: any roll"
+          }
+
+          test "a wrong first page does not hide the second" {
+              let line = lines.Value |> List.find (fun line -> line.Id = "quest-02")
+
+              let opening = (MechanicsScenes.scene line.Scene).Page
+              let robbed = [ GoldChanged(CharacterId "bram", -1) ]
+
+              let pages = [ { blank 1 opening with Events = [] }; { blank 2 opening with Events = robbed } ]
+
+              let judgment = MechanicsSheet.judgeAll line opening pages
+              Expect.exists judgment.Broken _.StartsWith("page 1: ") "the first page"
+              Expect.contains judgment.Broken "gold party 0" "and the second"
+          }
+
           test "an outcome can be read back" {
               let page = (MechanicsScenes.scene "stair-fight").Page
 
