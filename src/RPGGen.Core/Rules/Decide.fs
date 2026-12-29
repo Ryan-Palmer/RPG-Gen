@@ -838,6 +838,23 @@ let private decideDamage (ctx: Context) (world: World) (who, reason, severity, d
         return damageRolled ctx.Rng world false character amount damageType reason
     }
 
+/// The most that a fall on a page with a lost roll takes from a hero who had at least half their hit points (#583,
+/// docs/design/slip-falls.md): all but one. One bad roll does not fell a healthy hero, however high the story has them. Not in
+/// a fight, whose pages have no `Denials`, nor without a lost roll: who jumps falls as far as it is.
+let private slipSpares (ctx: Context) (world: World) (character: Character) : int option =
+    let hp = character.Hp
+
+    if
+        ctx.Denials |> Option.exists _.Failed
+        && world.Combat.IsNone
+        && List.contains character.Id world.Party
+        && character.Life = Alive
+        && hp.Current * 2 >= hp.Max
+    then
+        Some(hp.Current + hp.Temp - 1)
+    else
+        None
+
 let private decideFall (ctx: Context) (world: World) (who, feet, reason) : Checked<Event list> =
     result {
         let! character = findCharacter world who
@@ -846,7 +863,13 @@ let private decideFall (ctx: Context) (world: World) (who, feet, reason) : Check
         match Srd.fallDamage feet with
         | None -> return [] // under 10 feet: no damage (SRD)
         | Some dice ->
-            let _, amount = Rng.roll ctx.Rng dice
+            let _, rolled = Rng.roll ctx.Rng dice
+
+            let amount, reason =
+                match slipSpares ctx world character with
+                | Some most when rolled > most -> most, $"{reason}, but something breaks the fall"
+                | _ -> rolled, reason
+
             let hurt = damageRolled ctx.Rng world false character amount Bludgeoning reason
 
             let dead =
