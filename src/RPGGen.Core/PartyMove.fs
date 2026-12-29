@@ -229,7 +229,8 @@ let stay (world: World) (ops: Op list) =
         | op -> Some op)
 
 /// Where the player's own words say that the party goes, as the map's button would (#365): on, from a stop by the road ("We walk
-/// on."), or to another land by its name, which means its first place ("We go back to Harrowslate."). Only words that are the
+/// on."), or to another land by its name, which means its first place ("We go back to Harrowslate."), or to a place there by the
+/// place's own. Only words that are the
 /// going and nothing else: a plan, a "not", a question or a second act is the page's to tell, and `overRoad` holds there.
 let setOutFor (world: World) (input: string) : LocationId option =
     let who =
@@ -242,15 +243,16 @@ let setOutFor (world: World) (input: string) : LocationId option =
     let says (going: string) =
         Regex.IsMatch(
             input,
-            $@"^\W*(?:(?:We|I|Let us|Let's|The party|(?:{who})(?:(?:,| and|, and) (?:{who}))*) )?(?i:{going})(?i: again| now| at once| together)?[\s.!]*$",
-            RegexOptions.CultureInvariant
+            $@"^\W*(?:(?:We|I|Let us|Let's|The party|(?:{who})(?:(?:,| and|, and) (?:{who}))*) )?(?:{going})(?: again| now| at once| together)?[\s.!]*$",
+            RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
         )
 
     let verbs =
         "(?:go|goes|head|heads|walk|walks|travel|travels|return|returns|set off|sets off|set out|sets out|journey|journeys|ride|rides|march|marches|press|presses)"
 
     let isGoing (name: string) =
-        says $"{verbs}(?: back| on| off| out| straight)? (?:to|toward|towards|for) {Regex.Escape name}"
+        says
+            $"{verbs}(?: back| on| off| out| straight)? (?:to|toward|towards|for) (?:the )?{Regex.Escape(StoryArc.bareName name)}"
 
     let atRoadside = World.isRoadside world world.PartyLocation
 
@@ -272,6 +274,13 @@ let setOutFor (world: World) (input: string) : LocationId option =
         world.Regions
         |> List.filter (fun region -> isGoing region.Name && not region.Places.IsEmpty)
         |> List.tryPick first
+        |> Option.orElseWith (fun () ->
+            let land place = World.regionOf place world |> Option.map _.Name
+            let here = land world.PartyLocation
+
+            world.Locations.Values
+            |> Seq.tryFind (fun place -> land place.Id <> here && (land place.Id).IsSome && isGoing place.Name)
+            |> Option.map _.Id)
 
 /// An answer that takes the party over a road of days (#365).
 type Far =

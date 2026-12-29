@@ -807,6 +807,9 @@ let tests =
                     $"We don't go to {region.Name}.", false
                     $"Before we go to {region.Name}, we buy rope.", false
                     $"We promise that we will go to {region.Name} after the storm.", false
+                    $"We go to {world.Locations[road.Gate].Name}.", true
+                    $"we go to {region.Name.ToLowerInvariant()}", true
+                    $"We go to {world.Locations[road.Near].Name}.", false
                     $"We go to the {region.Name} messenger.", false
                     $"We go to {region.Name} Hall.", false
                     $"We ask how to go to {region.Name}.", false
