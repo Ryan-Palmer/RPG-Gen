@@ -33,7 +33,6 @@ let private beat: Beat =
       Routes = []
       Opened = None
       Pushed = None
-      Beyond = None
       Reached = None
       Lost = None
       Waits = None }

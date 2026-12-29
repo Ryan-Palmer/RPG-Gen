@@ -251,11 +251,9 @@ let whereabouts (world: World) (arc: Arc) (act: Act) : ArcPrompts.Where option =
           Places = placesIn region
           Onward =
             next
-            |> Option.bind (fun next -> next.Land |> Option.map (fun name -> next, name))
-            |> Option.map (fun (next, name) ->
+            |> Option.bind _.Land
+            |> Option.map (fun name ->
                 { Land = name
-                  Question = next.Question
-                  Wants = next.Front.Wants
                   Away =
                     Road.onFoot (
                         milesOf (daysOver [ region.Name; name ]) * Srd.minutesPerMile Pace.Normal Terrain.Open

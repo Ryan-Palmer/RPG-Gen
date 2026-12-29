@@ -449,14 +449,6 @@ let private writeAct
 
                     { beat with
                         Turn = index = beats.Length - 1
-                        Beyond =
-                            Some(drafted.Beyond.Replace("\"", "").Trim())
-                            |> Option.filter (fun words ->
-                                where.Onward.IsSome
-                                && index = beats.Length - 1
-                                && words <> ""
-                                && words.Length <= StoryArc.maxTurn)
-                            |> Option.map (fun words -> words.TrimEnd('.') + ".")
                         Needs =
                             (place |> Option.map _.Key |> Option.toList) @ (beat.Needs |> List.filter keys.Contains) }),
                 cast)

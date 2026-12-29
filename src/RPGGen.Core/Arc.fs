@@ -109,12 +109,8 @@ module ArcDraft =
 
     /// Call 2 for such an act.
     type PlacedDetail =
-        {
-            Cast: Cast list
-            Beats: PlacedBeat list
-            /// What somebody here can say of the land of the act after it; empty when there is none.
-            Beyond: string
-        }
+        { Cast: Cast list
+          Beats: PlacedBeat list }
 
     type Route =
         {
@@ -886,7 +882,6 @@ module StoryArc =
                       Routes = []
                       Opened = None
                       Pushed = None
-                      Beyond = None
                       Reached = None
                       Lost = None
                       Waits = None }
@@ -1000,7 +995,6 @@ module StoryArc =
                   Routes = []
                   Opened = None
                   Pushed = None
-                  Beyond = None
                   Reached = None
                   Lost = None
                   Waits = None },
@@ -2251,7 +2245,6 @@ module StoryArc =
                                 Routes = []
                                 Opened = None
                                 Pushed = None
-                                Beyond = None
                                 Reached = None
                                 Lost = None
                                 Waits = None }

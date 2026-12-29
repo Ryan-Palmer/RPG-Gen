@@ -85,7 +85,6 @@ let arc (page: int) (here: LocationId) : Arc =
           Routes = []
           Opened = opened
           Pushed = None
-          Beyond = None
           Reached = reached
           Lost = None
           Waits = None }

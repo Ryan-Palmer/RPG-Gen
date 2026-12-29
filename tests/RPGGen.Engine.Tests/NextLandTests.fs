@@ -340,12 +340,7 @@ let tests =
                           let later = List.concat names[number..] |> List.except names[number - 1]
 
                           for index, line in List.indexed lines do
-                              let isExit =
-                                  line.StartsWith "- The way on: "
-                                  || line.StartsWith "- What the next act is about, "
-                                  || line.StartsWith "- Beyond: "
-                                  || line.Contains ": it does not tell of "
-
+                              let isExit = line.StartsWith "- The way on: " || line.Contains ": it does not tell of "
                               // How far it is, and from where; and where the heroes stand, which is no answer.
                               let isDistance = line.StartsWith "WHERE IT HAPPENS: " || line.StartsWith "THE START, "
                               let barred = if index < upto then later else foreign number
@@ -438,8 +433,7 @@ let tests =
                                   Task.FromResult(
                                       Ok(
                                           { Cast = []
-                                            Beats = whats |> List.mapi beat
-                                            Beyond = "The jam there has turned." }
+                                            Beats = whats |> List.mapi beat }
                                           : ArcDraft.PlacedDetail
                                       )
                                   ) }
@@ -461,10 +455,6 @@ let tests =
               Expect.equal drafts 1 "asked once: the last may tell of the next land"
               Expect.hasLength beats 4 "all of them"
               let turn = beats |> List.filter _.Turn
-
-              // What is said of the next land is the turning point's, and the road's clue has it.
-              for beat in beats do
-                  Expect.equal beat.Beyond (if beat.Turn then Some "The jam there has turned." else None) beat.What
 
               Expect.equal
                   (turn |> List.map (fun beat -> beat.Key, beat.What))
@@ -528,14 +518,7 @@ let tests =
                                             Lead = "a lead"
                                             Needs = [] })
 
-                                  Task.FromResult(
-                                      Ok(
-                                          { Cast = []
-                                            Beats = beats
-                                            Beyond = "" }
-                                          : ArcDraft.PlacedDetail
-                                      )
-                                  )
+                                  Task.FromResult(Ok({ Cast = []; Beats = beats }: ArcDraft.PlacedDetail))
                           // The answer is the first act's land for the old wheel, else this one.
                           Where =
                               fun prompt words _ ->
@@ -880,19 +863,10 @@ let tests =
               let road = "the long road from the Pressing Yard to Dry Field"
 
               for pick in 0..5 do
-                  let words = WayClue.farSentence (Some "The Gutter-Rat") None road "three days on foot" pick
+                  let words = WayClue.farSentence (Some "The Gutter-Rat") road "three days on foot" pick
                   Expect.stringContains words road "the road"
                   Expect.isFalse (words.Contains "said the" || words.Contains ". the") words
                   Expect.isTrue (Char.IsUpper words[0] || words[0] = '"') words
-
-              for speaker in [ Some "The Gutter-Rat"; None ] do
-                  let words = WayClue.farSentence speaker (Some "The jam there has turned.") road "three days on foot" 0
-
-                  for part in
-                      [ "The jam there has turned."
-                        "he long road from the Pressing Yard to Dry Field"
-                        "three days on foot" ] do
-                      Expect.stringContains words part "the reason, the road and its length"
           }
 
           test "whoever the act adds for an event there is made there, and its new places by the road's end" {
