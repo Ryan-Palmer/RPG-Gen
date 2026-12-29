@@ -242,6 +242,36 @@ let tests =
                       Expect.isFalse (StoryArc.repeats name prompt) name
           }
 
+          test
+              "a turning point that does not tell of the next land is asked for again, then code adds it; no route's writer is told" {
+              let fake = ArcStepTests.fakeWriter [ ArcStepTests.spine ]
+              let page = opening bog
+              let land = (actOf (Evolve.ofPages [ page ]) 3).Land.Value
+
+              let ended =
+                  { NotebookPromptTests.blank 1 with
+                      Events = [ ActEnded(1, 1); ActBegan(2, 1) ] }
+
+              let calls: ArcStep.Calls =
+                  { Ask = fun _ _ _ -> Task.FromResult false
+                    Sure = fun _ _ _ -> Task.FromResult false
+                    Writer = fake.Writer }
+
+              let events, _ = (ArcStep.before calls [ page; ended ] CancellationToken.None).Result
+              let world = Evolve.fold (Evolve.ofPages [ page; ended ]) events
+              let drafts = fake.Asked |> Seq.filter (fst >> (=) "detail") |> Seq.map snd |> Seq.toList
+              Expect.hasLength drafts 2 "asked once more"
+              Expect.stringContains drafts[1] $"it does not tell of {land}" "and told why"
+              let turn = (StoryArc.turnOf 2 world.Arc.Value).Value
+              Expect.stringContains turn.What $"leads on to {land}, " "code's line"
+
+              for beat in StoryArc.beatsOf 2 world.Arc.Value |> List.filter (_.Turn >> not) do
+                  Expect.isFalse (beat.What.Contains land) "in no other event"
+
+              for _, prompt in fake.Asked |> Seq.filter (fst >> (=) "routes") do
+                  Expect.isFalse (prompt.Contains land) "not named to the routes' writer"
+          }
+
           // The guarantee, with no model: the writer of an act has no place of another act's land to give (Ryan, 29 Dec).
           test
               "no request of an act names another act's land or a place there, but as what came before and as the way on" {
@@ -307,7 +337,7 @@ let tests =
                           let later = List.concat names[number..] |> List.except names[number - 1]
 
                           for index, line in List.indexed lines do
-                              let isExit = line.StartsWith "- The way on: "
+                              let isExit = line.StartsWith "- The way on: " || line.Contains ": it does not tell of "
                               // How far it is, and from where; and where the heroes stand, which is no answer.
                               let isDistance = line.StartsWith "WHERE IT HAPPENS: " || line.StartsWith "THE START, "
                               let barred = if index < upto then later else foreign number
@@ -434,7 +464,7 @@ let tests =
 
               // The last one: the one before it turns the act.
               let _, beats, _, _ = play (good @ [ "The Jam Sheds burn." ])
-              Expect.equal (beats |> List.filter _.Turn |> List.map _.What) [ good[2] ] "the act can end"
+              Expect.stringStarts (beats |> List.find _.Turn).What (good[2].TrimEnd '.') "the act can end"
 
               // Three of four: too few, so the act is written after the next page.
               let _, beats, _, _ = play (good[..0] @ List.replicate 3 "The Jam Sheds burn.")

@@ -593,6 +593,13 @@ let underWayFailed =
 let elsewhereFailed =
     "it happens at a place that is not one of this act's: put it at one of the places under WHERE IT HAPPENS"
 
+let wayOnFailed (land: string) =
+    $"it does not tell of {land}: let somebody or something in it tell of {land} by name, and why what is wrong here leads there"
+
+/// A turning point whose writer left the way on out.
+let withWayOn (onward: Onward) (what: string) =
+    $"{what.TrimEnd().TrimEnd('.')}. Somebody there says that the trouble leads on to {onward.Land}, {onward.Away}."
+
 // ---------- Side questions ----------
 
 /// The beat question (§7): did the page show the beat happening? Asked only about the beat whose "next turn" line

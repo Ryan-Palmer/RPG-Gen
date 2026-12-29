@@ -164,6 +164,8 @@ type Check =
     | UnderWay
     /// It happens in another act's land (#365). Code's own finding, with no question: a part that has it has failed.
     | Elsewhere
+    /// The turning point does not tell of the next land, this one (#365). Code's own finding too.
+    | WayOn of string
 
 let checkName (check: Check) =
     match check with
@@ -171,6 +173,7 @@ let checkName (check: Check) =
     | Situation -> "situation"
     | UnderWay -> "underWay"
     | Elsewhere -> "elsewhere"
+    | WayOn _ -> "wayOn"
 
 /// Each check's YES threshold (both orders), from the tune set of step 1's reads (docs/design/story-arc-step1.md,
 /// spikes/phase7/beat_checks_20261217.txt), by the notebook's rule: 0.8 unless a NO is accepted there. One place:
@@ -181,14 +184,16 @@ let threshold (check: Check) =
     | OnePlace -> 0.9
     | Situation -> 0.8
     | UnderWay -> 0.8
-    | Elsewhere -> 1.0
+    | Elsewhere
+    | WayOn _ -> 1.0
 
 let private question (check: Check) (text: string) =
     match check with
     | OnePlace -> ArcPrompts.onePlaceQuestion text
     | Situation -> ArcPrompts.situationQuestion text
     | UnderWay -> ArcPrompts.underWayQuestion text
-    | Elsewhere -> fun _ -> ""
+    | Elsewhere
+    | WayOn _ -> fun _ -> ""
 
 let private failedWords (check: Check) =
     match check with
@@ -196,6 +201,7 @@ let private failedWords (check: Check) =
     | Situation -> ArcPrompts.situationFailed
     | UnderWay -> ArcPrompts.underWayFailed
     | Elsewhere -> ArcPrompts.elsewhereFailed
+    | WayOn land -> ArcPrompts.wayOnFailed land
 
 /// Whether a part passes a check: YES in both orders at the check's threshold. A failed call passes it (the draft is
 /// never held back by a check that could not be asked).
@@ -215,7 +221,12 @@ let private failures (calls: ArcWriter) (parts: (string * Check * string) list) 
             parts
             |> inOrder (fun (name, check, text) ->
                 task {
-                    let! ok = if check = Elsewhere then Task.FromResult false else passes calls check text ct
+                    let! ok =
+                        match check with
+                        | Elsewhere
+                        | WayOn _ -> Task.FromResult false
+                        | _ -> passes calls check text ct
+
                     return if ok then None else Some(name, check)
                 })
 
@@ -387,12 +398,18 @@ let private writeAct
 
         let isStray (cast: CastEntry list) (beat: Beat) = (NextLand.strayPlace world arc cast beat).IsSome
 
+        let tellsOf (words: string) = NextLand.withoutOnward arc act.Number words <> words
+
         let parts (made: Beat list * CastEntry list) =
             let beats = fst made
 
             nodeParts beats
-            @ [ for beat in beats |> List.filter (isStray (snd made)) ->
-                    $"the beat at another place ({beat.What})", Elsewhere, beat.What ]
+            @ [ for beat in beats |> List.filter (isStray (snd made)) do
+                    yield $"the beat at another place ({beat.What})", Elsewhere, beat.What
+                match where.Onward, List.tryLast beats with
+                | Some onward, Some turn when not (tellsOf turn.What) ->
+                    yield $"the turning point ({turn.What})", WayOn onward.Land, turn.What
+                | _ -> () ]
 
         let write = calls.Detail count
 
@@ -406,6 +423,14 @@ let private writeAct
 
             match List.rev kept with
             | last :: (_ :: _ as smaller) ->
+                // Its writer may have left the way on out twice.
+                let last =
+                    match where.Onward with
+                    | Some onward when not (tellsOf last.What) ->
+                        { last with
+                            What = ArcPrompts.withWayOn onward last.What }
+                    | _ -> last
+
                 // In the place of the planner's, with what it has been through.
                 let turn =
                     match planned with
@@ -432,7 +457,20 @@ let private writeAct
                         // By the event's own words (#551), else by the question of #469: over this land's places.
                         match StoryArc.placedByWords there page cast beat |> fst with
                         | beat when (StoryArc.placeNeed cast beat).IsSome -> Task.FromResult(beat, [])
-                        | beat -> placed calls world arc cast ct beat)
+                        | beat ->
+                            task {
+                                let! asked, problems =
+                                    placed
+                                        calls
+                                        world
+                                        arc
+                                        cast
+                                        ct
+                                        { beat with
+                                            What = NextLand.withoutOnward arc act.Number beat.What }
+
+                                return { asked with What = beat.What }, problems
+                            })
                     |> TaskSeq.toListAsync
 
                 let beats = List.map fst placed
@@ -441,17 +479,25 @@ let private writeAct
 
                 // Only the turning point tells of the next land.
                 let routesCheck (drafted: ArcDraft.Routes) =
-                    let tells (route: ArcDraft.Route) = NextLand.withoutOnward arc act.Number route.Text <> route.Text
-
                     { drafted with
                         Beats =
                             drafted.Beats
                             |> List.map (fun beat ->
                                 { beat with
-                                    Routes = beat.Routes |> List.filter (tells >> not) }) }
+                                    Routes = beat.Routes |> List.filter (fun route -> not (tellsOf route.Text)) }) }
                     |> StoryArc.withRoutes cast beats
 
-                let routesPrompt = ArcPrompts.actRoutesUser world pages arc act where cast beats
+                // So their writer is not told its name.
+                let routesPrompt =
+                    let unnamed = NextLand.withoutOnward arc act.Number
+
+                    beats
+                    |> List.map (fun beat ->
+                        { beat with
+                            What = unnamed beat.What
+                            Lead = unnamed beat.Lead })
+                    |> ArcPrompts.actRoutesUser world pages arc act where cast
+
 
                 match! twice (calls.Routes keys sites) routesCheck routesPrompt ct with
                 | Error error -> return Error $"act {act.Number}'s routes: {error}"

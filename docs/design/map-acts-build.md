@@ -77,7 +77,7 @@ Ryan: "Why does the story writer even know of the existence of the other maps / 
    - THIS ACT: its question and its front;
    - WHERE: this land, its places with what is there, how far it is;
    - WHO CAN BE IN IT: the cast who are free: not yet met, or with the heroes, or here;
-   - THE WAY ON, for acts 1 and 2: the next land's name, for the turning point alone. It leaves a reason to go there, and somebody or something in it tells of the place by name. When to go, and whether, is the party's choice.
+   - THE WAY ON, for acts 1 and 2: the next land's name, for the turning point alone. A turning point that leaves it out is a fault of the draft too; left out twice, code adds one sentence that says it. The writer of the routes is not told the name. It leaves a reason to go there, and somebody or something in it tells of the place by name. When to go, and whether, is the party's choice.
 4. **Needs are read against that list only.** A need that is not on it is dropped, so no event can be bound to another land. An event with no place is asked about with the closed question of #469, over this land's places.
 5. **Words that put an event at a place of another land** are a fault of the draft: it is asked for again once, whole, as for the other checks. An event that is still there is left out, and the last of those that stay turns the act. With fewer than two left, the act is written after the next page.
 6. **No page can make a place with the name of a land.** Told of Merrow Vale, a player may type that they go there; without this rule the storyteller would make a Merrow Vale next door.
