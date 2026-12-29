@@ -35,6 +35,8 @@ let private making (secrets: Set<EntityRef>) (world: World) : Event list =
       yield! world.Hubs |> Map.toList |> List.map HubJudged
       yield! world.Kinds |> Map.toList |> List.map KindJudged
       yield! world.Regions |> List.map RegionOpened
+      if not world.Residents.IsEmpty then
+          yield ResidentsKnown world.Residents
       yield! world.Factions.Values |> Seq.map FactionFounded
       yield! world.Links |> List.map (fun record -> LinkChanged(record, LinkCause.Made))
       yield TimeAdvanced(World.minutes world.Clock)
@@ -307,6 +309,8 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                     { region with
                         Places = region.Places |> Set.filter (fun id -> kept.Contains(Location id)) })
                 |> List.filter (_.Places.IsEmpty >> not)
+            // Not those of the first book, for the dead of it are not carried over.
+            Residents = Residents.unmet world
             Promises =
                 Promises.opened world
                 |> List.filter (fun promise ->

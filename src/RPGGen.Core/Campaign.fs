@@ -106,6 +106,8 @@ type Campaign =
         Name: string
         /// What the library says of it: the land, and nothing of the plot.
         Line: string
+        /// A region file of the player's own, by its Id (#516): whoever lives there may be met. None: a world of our own.
+        Region: string option
         Start: Start
         Throughline: string
         /// Secret: the real cause of what the heroes meet, in one to three sentences. Only the Resolver reads it, so that it

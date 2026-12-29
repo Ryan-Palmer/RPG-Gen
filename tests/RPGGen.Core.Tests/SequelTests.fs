@@ -757,7 +757,15 @@ let tests =
                     SideQuestReturning(side.Key, 1)
                     RegionOpened
                         { Name = "The Low Country"
-                          Places = Set.ofList [ world.PartyLocation; LocationId "nowhere" ] } ]
+                          Places = Set.ofList [ world.PartyLocation; LocationId "nowhere" ] }
+                    ResidentsKnown
+                        [ for name in [ world.Characters[tam].Name; "Rowan Pell" ] ->
+                              { Name = name
+                                People = None
+                                Pronouns = None
+                                Trade = "baker"
+                                At = None
+                                Land = "The Low Country" } ] ]
 
               // The way back is all that is left: the side quest waits when the book closes.
               let finished = Evolve.ofPages (closedBook taken "" plot)
@@ -772,6 +780,7 @@ let tests =
                       Places = Set.singleton world.PartyLocation } ]
                   "the map is, without a place that is not (#365)"
 
+              Expect.equal (next.Residents |> List.map _.Name) [ "Rowan Pell" ] "and who was not met there (#516)"
               Expect.equal (next.Hubs.TryFind world.PartyLocation) (Some true) "a hub stays one"
               Expect.isNone next.Serving "the new book starts with its own story"
               Expect.equal next.Quests[job].Status Active "the quest itself goes on"

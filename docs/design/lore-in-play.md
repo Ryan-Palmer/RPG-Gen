@@ -275,3 +275,30 @@ Arm A failed one mark: 7 of 40 cards misled (bar 2), most because a place that i
 | L4 | people of a safe or hub place who are plainly foes, read by hand | 0 |
 | P5, later | a blind reader marks a region's cards as a DM | at least half "would use", at most 1 in 10 "mislead" |
 
+
+### What the printed cards showed, and what was built (29 December)
+
+The cards of all 27 region files were printed and read by me; no blind reader has seen them. Five files have no `Year`, so they give no cards: a campaign that names one is refused with that reason.
+
+| | Safe or hub places, as designed | Safe places only, as built |
+|---|---|---|
+| Cards | 111 | 78, in 17 files |
+| L1 a secret or a want told | not counted | **failed: 1** (a hunter's trade is also what he wants). One more card told a hidden trade that the file did not list as a secret |
+| L2 years | 0 | 0 |
+| L3 size | not counted | held: 6 at most by code, none over 40 words. The one real campaign gets 5, and its whole note has about 940 letters |
+| L4 plain foes | **failed: at least 4** | **failed: 1** |
+| P5 a blind reader | not run | not run |
+
+**After the marks:** the hidden trade is now a secret in its private file, and the foe stands under `Foes`, a field that no code reads. The hunter's card is as it was. The misses stay misses.
+
+**Changed from the design above:**
+- **Safe places only.** A hub that is not safe is where the crime lords and the enemy's captains live.
+- **No lines about the past.** In several files they tell how a story's trouble began, and code cannot tell which.
+- **At most 6 people,** as no line of the past takes a place.
+- The file is read when the server starts, with the campaign that names it, and the cards are saved as the story begins (`ResidentsKnown`).
+- The party's place must be **judged safe** by the plot step, so there are no cards on the first page, nor in a fight.
+- A sequel keeps the cards of those whom the first book did not have.
+
+**Where:** `RegionStore.residents`, `CampaignStore.readFile`, `Core/Residents.fs`, `Prompts.residentsNote`.
+
+**Not known:** whether the Resolver uses the names, whether it brings people in only because they are listed, and whether pages get better. No model has read the note yet. That needs a played pair, with and without the region.

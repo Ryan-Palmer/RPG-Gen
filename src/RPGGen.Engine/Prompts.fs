@@ -792,6 +792,22 @@ let questNote (world: World) =
 
         $"\n\nACTIVE QUESTS:\n{lines}\nIf this page meets a quest's goal, end the quest with CompleteQuest, not UpdateQuest. UpdateQuest is only for progress that falls short of the goal."
 
+/// Who of a known world may be met here (#516), for the Resolver, so that it makes up nobody in their place. "" in every
+/// other story, and wherever the party is not somewhere safe.
+let residentsNote (world: World) =
+    match Residents.near world with
+    | [] -> ""
+    | residents ->
+        let lines =
+            residents
+            |> List.map (fun resident ->
+                let people = resident.People |> Option.map (fun people -> $", {people}") |> Option.defaultValue ""
+                let place = resident.At |> Option.defaultValue "no fixed place"
+                $"- {resident.Name}{Slice.bracket resident.Pronouns}{people}: {resident.Trade}. Found at: {place}.")
+            |> String.concat "\n"
+
+        $"\n\nPEOPLE OF THIS LAND WHO ARE NOT IN THE STORY YET:\n{lines}\n- If this page needs somebody new and one of these fits, use that one with CreateCharacter, by the exact name, and make up nobody in their place. Bring in none of them only because they are listed, and somebody found at another place only where it is plain why they are here.\n- The party has not met them: the page gives a name only where somebody would say it. Where the state says otherwise of one of them, the state holds."
+
 /// The care note (#250, docs/design/paid-care.md), appended after the Resolver's request only when someone here could tend
 /// a hurt member (`Care.healers`), the pages whose schema has `TendWound`. The prompt's own "Heal only for healing magic
 /// or potions" stands.
