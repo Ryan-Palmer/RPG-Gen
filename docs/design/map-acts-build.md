@@ -180,6 +180,22 @@ By field, every event has a place of its own land: that part is a rule now. What
 - Every event with its label is in `spikes/act-lands-365/unseen-labels.jsonl`, so that somebody else can label the same events blind.
 - If U1 fails outside stories whose question is about the starting land itself, stop.
 
+**The six unseen lands, 29 December** (12 stories, run once; `unseen-1`). 23 of 24 acts written, 92 events, read by me; the blind readers have not read them yet.
+
+| Mark | Result |
+|---|---|
+| **U1**, its own action in another act's land: 0 | **0 sure, 1 in doubt**: at Railfoot, a town in the hills, a ship's keel is dragged into "the Salt-Choked Grave" by a phantom tide (ship-breakers' port, story 2, act 2's turning point). The mark stands or falls with it |
+| **U2**, mixed: at most 1 in 20 | met: 1 of 92. The port 0 of 16, the cider valley 0 of 12, the cheese caves 0 of 16, the hanging houses 1 of 16, the valley of the long bones 0 of 16, the painted streets 0 of 16 |
+| **B**, nothing breaks | **not met**: one act 3 of 12 was not written (cider valley, story 1), and one act 1 of 12 (the port, story 2). Both for the same cause: the turning point was longer than 200 characters, twice |
+| M1, the writer uses the land | 36 of 36 of act 2's smaller events, but it cannot fail any more: the place is a closed answer and code writes its name |
+| M2, M3, blind readers | not read yet |
+| M4, the way on | met: 11 of 12 turning points of act 1 (the twelfth is the act not written) and 12 of 12 of act 2; no other event tells it, and in none has the party gone. In 2 of the 24 code added the sentence |
+| The check | fired 3 times, mended all 3 |
+
+**Seen besides, no mark:** act 3's turning point settles the act's question in about 4 of 11; in the others the trouble rises once more. For #579.
+
+**What a page makes of a mixed event** (read from the code, not played): the event's whole sentence goes to the Resolver, which is to tell it "plainly, in front of them" at the event's place (`ArrivalPrompts.resolverNote`). Nothing says that a part of it is days away, so it would most likely be told as seen. The Narrator has the Resolver's account and not the sentence.
+
 **Played first acts.** Act 1 "as happened as planned" cannot show what a played act leaves behind. Saved stories with an act 1 that ended in play are many, but only one is in a land of ours with a plan of its own (Harrowslate, page 20); the rest are other worlds, campaign files or the rehearsal's, which stay out. One is read as an example and no mark is put on it; the played stories of 3c have to show it.
 
 ### 3c. What the played stories must show, written on 29 December before any is played
