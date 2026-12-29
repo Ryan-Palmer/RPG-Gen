@@ -251,6 +251,8 @@ Code picks the kind from the foes still standing there, by the temperament each 
 | Cowardly (goblins, bandits), and since #578 cruel (a bandit captain, cultists, an ogre) | **Robbed.** They leave for a neighbouring place with the party's weapons. No way out: captured. | 73 |
 | Pack or mindless (wolves, rats, skeletons) | **Left for dead.** They wander off to a neighbouring place. Nothing is taken. The same when no foe is left there. | 42 |
 
+(The counts are those of the first rule, with cruel foes in the first row.)
+
 If somebody friendly is there, alive and awake, they are the one who tends the party; the kind stays the same.
 
 **Waking.** The short rest we have: every stable hero wakes with 1 HP and may spend Hit Dice, and an hour passes. So at least

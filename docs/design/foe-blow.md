@@ -76,8 +76,8 @@ Of the unseen blows it finds 3 of 5, and all 5 of the hard set. The hard set is 
 
 | After the page | All 70 | Since 24 December (25) | Since #570 (4) |
 |---|---|---|---|
-| Asked whether a foe there threatens | 34 | 3 | 1 |
-| A danger is on already: asked whether it was answered | 4 | 3 | 1 |
+| Asked whether a foe there threatens | 36 | 5 | 2 |
+| A danger is on already: asked whether it was answered | 2 | 1 | 0 |
 | Not asked: a danger ended here within three pages | 12 | 12 | 0 |
 | Not asked: a hero is down | 7 | 3 | 1 |
 | Not asked: nobody there is Hostile and able | 6 | 4 | 1 |
@@ -86,6 +86,14 @@ Of the unseen blows it finds 3 of 5, and all 5 of the hard set. The hard set is 
 
 **So 38 of 70 get it, and only 6 of the 25 newer ones.** Half of the newer ones are in the three pages of rest after a danger. All 12 are from before #570, when a danger ended without a word and the foe stood there still; now the foe gives way. Four pages since #570 are too few to say that this is mended. Where no question comes, the foe's blow does nothing until the rest is over.
 
-**The aftermath.** A cruel foe (a bandit captain, a cultist, an ogre) no longer takes prisoners. It robs the party and leaves, as goblins and bandits do; the page's words for that are #389's. A guard still takes prisoners: that made a good story in `bell-36/3`. Of the 6 saved aftermaths where a foe stayed, 2 with a bandit captain now end with him gone, this story's among them. The other 4 still stay: a guard, and three foes with no way out that the players knew of (bandits, a ghoul, a cruel leader). So a cruel foe with no way out can still stand there and threaten.
+**The aftermath.** A cruel foe (a bandit captain, a cultist, an ogre) no longer takes prisoners. It robs the party and leaves, as goblins and bandits do; the page's words for that are #389's. A guard still takes prisoners: that made a good story in `bell-36/3`. Of the 6 saved aftermaths where a foe stayed, 2 with a bandit captain now end with him gone, this story's among them. The other 4 still stay: a guard, and three foes with no way out that the players knew of (bandits, a ghoul, a cruel leader). Replayed with the ways the players knew. So a cruel foe with no way out can still stand there and threaten.
 
 **Page 13.** No page warned that the captain was too strong. Pages 2 to 12 call him scarred, sneering and murderous, and never say that he is more than the two can fight. Left as it is: the blow was the player's choice.
+
+**Known gaps**
+- 35 of the 105 blows still hurt with no roll: "ambush", "cudgel", a creature told by another name, and blows typed as Necrotic, Psychic or Fire. The rule was not tuned again, since the unseen set is spent.
+- After the refusal the Resolver may write the same hurt as a `Fall`, or with a reason that names nobody. The live check must look for both.
+- A friendly person with the weapon that the reason names may be told as the striker. No saved case shows it.
+- A cruel foe who is one of the story's own people now leaves too, as a cowardly one always did, and the page is told that they are not coming back. A danger keeps such a person in place (`HoldsBack`, #570). Open question; in the 6 saved cases it changes nobody.
+- The aftermath page of a cruel foe has not been played live.
+- The rule and `check.fsx` came in one commit; the labels came before both.

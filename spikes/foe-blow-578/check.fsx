@@ -47,14 +47,14 @@ let asked =
     [ for set, label, turn, who, reason, striker in rows do
           match striker with
           | Some foe when set = "counted" && label = "BLOW" ->
-              // Without the blow: neither its hurt nor what followed from it.
+              // The question is asked with the notebook as it was before this page's plot step. Without the blow: neither its hurt nor what followed from it.
               let events =
                   turn.Page.Events
                   |> List.filter (function
                       | Damaged(hurt, _, _, why, _) -> not (hurt = who && why = reason)
                       | LifeChanged(hurt, (Down | Dead)) | ConditionAdded(hurt, (Unconscious | Prone), _) | DeathSaveRolled(hurt, _) -> hurt <> who
                       | _ -> true)
-              let pages = turn.Earlier @ [ { turn.Page with Events = events } ]
+              let pages = turn.Earlier @ [ { turn.Page with Events = events; Plotted = None } ]
               let world = Evolve.ofPages pages
               let there = Encounter.foesAt world world.PartyLocation
               let answer =
