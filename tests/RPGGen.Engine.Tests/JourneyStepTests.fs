@@ -684,6 +684,8 @@ let tests =
 
               let world = Evolve.ofPages pages
               Expect.isEmpty (Road.gotAway world ford) "days of road are not run in a round"
+              let back = Evolve.fold world (Road.gotAway world here)
+              Expect.equal (back.PartyLocation, back.Going) (world.PartyLocation, Some here) "back is the way on now"
               Expect.isNonEmpty (Road.enemiesAt world world.PartyLocation) "the foe is still by the road"
               Expect.isSome (Road.alone pages world ford) "the journey goes on"
 

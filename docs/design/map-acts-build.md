@@ -318,7 +318,7 @@ The leaf is deleted: code, styles and tests. The slip of any place a journey awa
 
 **Two faults of my own, found and mended the same evening.** For a few hours a road of days lifted the bar of a hostile foe also at a stop by the road: on page 33 of the new story the party marched past two hostile robbers. And the first rule for typed words also took "We won't go to X yet" for going; it now takes only words that are the going and nothing else, and leaves the rest to the page.
 
-**Not mended: a flight.** Whoever flees a fight at a stop by the road is at the next place at once (painted streets, page 17: from the roadside to the Seven Doors in 12 seconds). That is the fight's own rule for getting away.
+**A flight, mended later the same evening.** Whoever fled a fight at a stop by a long road was at the next town at once (painted streets, page 17: 12 seconds for two days of road). Now they are still on the road, the foes there no longer hold them, and "We walk on" plays the journey the way they ran (`Road.gotAway`).
 
 **The old land** offered none of act 2's events after act 1 ended. The plotter still makes local troubles of its own from the turning point (the messenger's cold breath, the bull that feels a landslide).
 

@@ -649,10 +649,13 @@ let barred (pages: Page list) (world: World) : string option =
     | _ -> None
 
 /// A party that gets away from a fight goes there at once; from a stop on a long road it is still on the road, out of the
-/// foes' reach (#365): the journey's own page takes it on.
+/// foes' reach (#365): the journey's own page takes it on, the way they ran.
 let gotAway (world: World) (toward: LocationId) : Event list =
     if World.isRoadside world world.PartyLocation && isJourney world [ toward ] then
-        []
+        world.Stops
+        |> List.tryFindBack (fun stop -> stop.Place = world.PartyLocation && world.Going <> Some toward)
+        |> Option.map (fun stop -> RoadStopped { stop with Goal = toward })
+        |> Option.toList
     else
         [ PartyMoved(toward, world.Party) ]
 
