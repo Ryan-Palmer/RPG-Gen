@@ -153,3 +153,27 @@ Three stories, three turns each, eval mode, beside another run. I read them alon
 **A way mends it** if at most 1 plan in 6 fails S3, and S6 holds in at most 1 plan in 6 fewer than `known` had on the same lands. If both mend it, `noland` wins, as the simpler one. The winner would become the rule for every known land, so it is then run on the lands that passed too, with the same marks, before anything goes live. If neither mends it, a land that fails gets no opening.
 
 I read them alone and know which way each was asked: no blind reader before 30 December.
+
+### What the plans showed (51 plans, private)
+
+| Asked | Plans | Fail S3 | Of those, copied people or groups by name | Hang together (S6) |
+|---|---|---|---|---|
+| `known`, 11 lands | 33 | **7** | 2 | 29 of 33, held |
+| the 3 lands that failed, `known` | 9 | 7 | 2 | 6 |
+| the same, `noland` | 9 | **6** | **0** | 8 |
+| the same, `plain` | 9 | **6** | **0** | 9 |
+
+- **8 of 11 lands pass, 3 fail. By the rule above neither way mends it** (at most 1 in 6 was asked, 6 of 9 failed).
+- **But there are two faults, not one.** (The split was made after reading, so it needs the run below.)
+  1. **Copying,** in one land: people and a gang of the published story by name, in 2 of 3 plans, and in the smoke run too. Without the land's name it was gone: 0 of 6, with the known names of the places still sent in 3 of them. So the land's name calls it up.
+  2. **The same trouble,** in two lands: 5 of 6 plans, and 12 of 12 without the name. No name is copied. **My openings asked for it:** one tells of unnatural frost and scarce light, the other of a dark that presses on the last light, which is that land's published story itself.
+- **The code list alone is not sure.** It found the names in 1 of the 2 plans that copied. The other used a first name alone, and a gang that is in the private notes but in no file.
+- In `noland` the planner made an orchard keeper from the name of the orchard, 3 times of 3. The file has a real one, with another first name.
+
+### The second run: marks, before it
+
+The rule to test is `noland` for every known land. The land where the dark is the story gets no opening. The cold land's opening is written again, once, with no frost, no failing light and no dark in it. The land that copied gets 6 plans, the nine others 3 each: 33 plans.
+
+- **R1.** Copied people, groups, creatures or things: at most 1 of 33, and 0 of 6 in the land that copied. More than that, and no known land goes live.
+- **R2.** A land passes S3 with 0 of its plans failing, else it gets no opening.
+- **R3.** S6 in at least 27 of 33.

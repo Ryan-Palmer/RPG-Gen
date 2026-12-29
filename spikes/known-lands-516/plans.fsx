@@ -56,7 +56,9 @@ let private asSent (arm: string) (land: RegionStore.KnownOpening) : Setup.Openin
     | "known" -> land.Spec
     | "noland" -> nameless
     | "plain" ->
+        // JSON writes an apostrophe as \u0027.
         Json.serialize nameless
+        |> _.Replace("\\u0027", "'")
         |> swap fst snd (pairs land.Id)
         |> Json.deserialize<Setup.OpeningSpec>
         |> Result.defaultWith failwith
