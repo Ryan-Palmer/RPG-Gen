@@ -60,14 +60,16 @@ let private arc: Arc =
             Began = Some 0
             Ended = None
             Detailed = true
-            Before = None }
+            Before = None
+            Land = None }
           { Number = 2
             Question = "Who buys it?"
             Front = front "The sale"
             Began = None
             Ended = None
             Detailed = true
-            Before = None } ]
+            Before = None
+            Land = None } ]
       Beats =
         [ mainBeat "a1" true [ CastKey "k2" ]
           { mainBeat "a2" false [ CastKey "k1" ] with

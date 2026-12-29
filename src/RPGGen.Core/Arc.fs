@@ -877,7 +877,8 @@ module StoryArc =
                       Began = if number = 1 then Some page else None
                       Ended = None
                       Detailed = false
-                      Before = None }
+                      Before = None
+                      Land = None }
 
                 let problems =
                     lineProblems $"act {number}'s question" maxLine draft.Question

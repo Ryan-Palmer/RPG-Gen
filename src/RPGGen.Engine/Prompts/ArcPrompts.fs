@@ -199,7 +199,8 @@ let private actLine (arc: Arc) (act: Act) =
         | None, None -> " (to come)"
 
     let wanting = if act.Front.Wants = "" then "" else $", wanting {act.Front.Wants}"
-    $"- Act {act.Number}{state}: {act.Question} Front: {act.Front.Name}{wanting}.{turn}"
+    let land = act.Land |> Option.map (fun land -> $" In {land}.") |> Option.defaultValue ""
+    $"- Act {act.Number}{state}:{land} {act.Question} Front: {act.Front.Name}{wanting}.{turn}"
 
 let private beatLine (beat: Beat) =
     let state =
@@ -231,15 +232,41 @@ let private countWord (count: int) =
     | 5 -> "five"
     | other -> string other
 
-/// The land that waits for an act (#365): the name of its map, how far it is and from where, and its places by name.
+/// The land an act happens in (#365): its name on the map, how far it is and from where, and its places, each with what
+/// is there.
 type Land =
     { Name: string
       Away: string
       Home: string
-      Places: string list }
+      Places: (string * string) list }
 
-/// Call 2, one act's node beats, with the story so far and the arc's fixed parts in view. `land`: where they happen.
-let detailUser (about: string option) (land: Land option) (world: World) (pages: Page list) (arc: Arc) (act: Act) =
+/// The end of the spine's request in a story whose acts have lands of their own; "" for any other.
+let landsNote (home: string) (lands: Land list) =
+    if lands.IsEmpty then
+        ""
+    else
+        String.concat
+            "\n"
+            [ yield "\n\nWHERE EACH ACT HAPPENS, already settled:"
+              yield
+                  $"- Act 1 in {home}, where the story starts: its turning point happens there, at one of the places known above or a new one there."
+              for number, land in List.indexed lands do
+                  yield
+                      $"- Act {number + 2} in {land.Name}, {land.Away} from {land.Home}, where the party has never been: its turning point happens there, at one of these places or a new one there."
+
+                  for name, description in land.Places do
+                      yield $"  - {name}: {description}"
+              yield
+                  "Each turning point's What names its place. Someone's aim or something's trouble in one act is what leads the party on to the next land." ]
+
+/// The end of the request for an act's node beats, when the act has a land of its own.
+let landNote (number: int) (land: Land) =
+    let places = land.Places |> List.map fst |> String.concat ", "
+
+    $"\n- Where: act {number} happens in {land.Name}, {land.Away} from {land.Home}, where the party has never been. Every node beat happens there: at {places}, or at a new place there. Its What names that place, and its Needs hold it. Each comes from someone's aim or something's trouble that is in the story already."
+
+/// Call 2, one act's node beats, with the story so far and the arc's fixed parts in view.
+let detailUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (act: Act) =
     let turn = StoryArc.turnOf act.Number arc |> Option.map _.What |> Option.defaultValue "(none yet)"
 
     String.concat
@@ -252,14 +279,6 @@ let detailUser (about: string option) (land: Land option) (world: World) (pages:
           yield $"WRITE NOW: act {act.Number} in detail. Its question: {act.Question} Its turning point: {turn}"
           yield
               $"- Beats: {countWord (StoryArc.nodesOf world)} node beats, different from each other, each a way toward the turning point that does not need the others. What: one page-sized sentence saying what happens or what is there, in one place; never what the party does, finds, discovers or decides. Lead: what points the party there. Needs: the cast names it needs (a person, a creature, a place, a thing)."
-          for land in Option.toList land do
-              let places = String.concat ", " land.Places
-
-              yield
-                  $"- Where: the story now goes on in {land.Name}, {land.Away} from {land.Home}, where the party has never been. Every node beat happens there: at {places}, or at a new place there. Its What names that place, and its Needs hold it. The turning point stays as it is written."
-
-              yield
-                  $"- What the party knows of act {act.Number - 1} is what brings the story to {land.Name}: each node beat there comes from someone's aim or something's trouble that is in the story already."
           yield
               "- Cast: only new people, creatures, places and things the beats need that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub, Pronouns as before); an empty list if none." ]
 

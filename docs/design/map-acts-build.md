@@ -47,29 +47,32 @@ Act 3 goes the same way.
 The shape stands. These points change:
 
 - **When to build.** An act has no target of pages (Ryan, 29 December), so the build no longer waits for more first acts to end.
-- **The way is not laid at all until it is told,** in place of "laid hidden". Only its length is kept. Then no prompt and no map can show it. The first land's name stands on the map from page 0: a name that came as act 1 ended would tell that something had begun. So only a story that begins on this build gets a second land.
-- **The mark M1 is counted by code.** Since #551 an event waits where its own words put it, so nobody has to read where it happens.
-- **The request says where the act goes on.** The land among the known places is one arm; the other adds two lines that name the land and ask for the act's smaller events there. The better one is kept. New places of the act are made in the new land, and so is whoever or whatever the act adds for an event there.
+- **The lands of acts 2 and 3 are drawn at page 0, before the plan is written, and the planner is told of them.** An act happens in its own land, its turning point too (the coordinator, from Ryan's "we should go to the place where the act happens" and "one map per act"). The plan writes all three turning points at page 0, words and all. In 21 saved plans of our lands, act 2's turning point was in the first land in 17, at a place the plan added there in 2, and at no place in 2 (`spikes/act-lands-365/turns.fsx`). A place given later would come too late: the words name the wrong one.
+- **Only the names of the lands are kept, in the plan** (`Act.Land`). Their places are made when the act begins. Until then the world does not hold them, so no page, prompt or map can show them.
+- **The way is not laid at all until it is told,** in place of "laid hidden". Only its length is kept. The first land's name stands on the map from page 0: a name that came as act 1 ended would tell that something had begun. So only a story that begins on this build gets a second land.
+- **Which lands:** act 2's lies beside the first and has another beyond it; act 3's lies beside act 2's; no land twice. The trouble that code picked for the story chooses among them, so a second story in the same land mostly goes elsewhere.
+- **The request for an act's smaller events says where the act happens** and names the land's places. What those events need is made there: a new place by the land's first one, a person or a thing at the event's place. No event of an act is put in the land of a later act.
 - **An event does not wait for somebody who lives on another map.** Today it waits until the party has gone away and come back, which would be a march of days.
-- **The turning point stays where the plan put it,** often in the first land. The road back is open.
-- **Which land:** beside the one where the party stands, and not opened yet. For act 2, one that has another beyond it. If a land was opened and nobody has gone there, the next act uses that one.
-- **No second land:** a campaign file (#576: its own places and words stand, and its acts are written already), the three tales, typed worlds, a sequel's new place. Other heroes (#577) change nothing: the land goes by the world and not by the party.
-- **Where the road comes in** is the land's own first place, for all 16.
+- **Where the road comes in** is the land's own first place, for all 16. If the party never went to act 2's land, act 3's road leaves from the first one and is as long as both marches.
+- **No second land:** a campaign file (#576: its own places and words stand, and its acts are written already), the three tales, a sequel's new place, and typed worlds. Other heroes (#577) change nothing: the land goes by the world and not by the party.
+
+**A typed world gets no second land in this build.** Ryan may well play one, so this is what it would need: two more lands in that world, each with a name, a first place, three places beside it and a distance, written by the model before the plan. The sequel has a call of that kind already (`ArcStep.beginSequel`: six places a week's travel off, one of them picked by code). To do: ask it for lands with their near places, check their names against the world's, keep them in the log (ours are in our tables, a typed world's are not), and give the first map a name. The rest (`Act.Land`, the road, the clue, the requests) is the same. It needs marks of its own, since a model's lands may be thin or too like the first.
 
 ### 3b. The marks, fixed on 29 December before any run
 
-`spikes/act-lands-365/acts.fsx` writes act 1 of a story in a land, takes it as happened as it was planned, and writes act 2 three times from the same page: without a land, with the land among the known places (`named`), and with the two lines too (`told`).
+`spikes/act-lands-365/acts.fsx` writes plans, takes act 1 as happened as it was planned, and writes act 2: `with` the lands, and `without` them, as today.
 
-**Changed the same day, still before any run:** code puts every place that the act adds into the new land, so the first form of M1 would have passed even if the writer had ignored the land. An event now counts by itself only at one of the land's own four places.
+**Changed twice the same day, before any run.** Code puts every place that an act adds into the act's land, so the first form of M1 would have passed even if the writer had ignored the land. And the lands are now drawn before the plan, so there is one wording and not two, and M0 is new.
 
 - **Tuning lands** (may be run again, wording may change): the bogs, the bridge, the charcoal forest, the tide farms.
 - **Unseen lands** (run once, after the wording is fixed): the ship-breakers' port, the cider valley, the cheese caves, the hanging houses, the valley of the long bones, the painted streets.
-- **Which wording:** on the tuning lands, `named` if 8 of 12 events are at the land's own four places; else `told`. In `named`, nothing is moved into the new land for the writer.
-- **M1, unseen lands:** at least 9 of the 18 smaller events are in the new land, and at least 5 of the 6 stories have one there. An event at one of the land's own four places counts by code. One at a place that the act added counts only if both readers of M2 say that, by its words, it belongs in the new land.
-- **M2, two blind readers, unseen lands:** each reads both versions of each act 2, not told which is which, and says of each whether it hangs together with act 1 and the aim. The sheet says of each place which land it is in, and how far off. Of the 12 answers for each side, the version with the land has at most 1 fewer yes than the one without.
-- **Reported, no mark:** people whom an event in the new land needs and who are still in the old one; places not made.
-- If M1 fails, the act is not worth a land in this form, and it is not merged. If M2 fails, nor. A run that breaks off for the machine's sake is played again whole.
-- **Not tested by these marks:** the play itself: the way told, the march, the arrival, the event given there, and how many pages pass before the way is told. Two or three played stories come after M1 and M2 and before anything is called live.
+- **What counts as in a land:** a place of the land's own four, by code. A place that the plan or the act added counts only if both readers say that, by its words, it belongs there; on the tuning lands I read it myself.
+- **M0, plans:** act 2's turning point lies in act 2's land in at least 16 of 18 plans of the unseen lands (three for each). The others are read: each lies elsewhere because of somebody or something of act 1. Act 1's turning point stays in the first land in at least 16 of 18. Act 3's is reported.
+- **M1, smaller events of act 2, unseen lands:** at least 9 of the 18 are in act 2's land, and at least 5 of the 6 stories have one there.
+- **M2, two blind readers, unseen lands:** each reads both plans of each story, not told which is which, and says of each whether act 2 hangs together with act 1 and the aim. The sheet says of each place which land it is in, and how far off. Of the 12 answers for each side, the one with lands has at most 1 fewer yes.
+- **Reported, no mark:** people whom an event in the new land needs and who are still in the old one.
+- If M0, M1 or M2 fails, it is not merged in this form. A run that breaks off for the machine's sake is played again whole.
+- **Not tested by these marks:** the play itself: the way told, the march, the arrival, the event given there, and how many pages pass before the way is told. Two or three played stories come after the marks and before anything is called live.
 
 **What is not known.** Act 2's turning point is written before page 0, so it knows only the first land. The detail may stay with it at home, and then the new land is scenery. Ryan, 25 December: the land should "support the story, not sit alongside it."
 

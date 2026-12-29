@@ -29,11 +29,13 @@ let private opening (id: string) =
 
 let private bog = "berry-bogs-of-the-one-sluice"
 
-/// The story with the next act's land made on its last page.
-let private opened (id: string) (seed: int) (act: int) =
+let private actOf (world: World) number = world.Arc.Value.Acts |> List.find (fun act -> act.Number = number)
+
+/// The story with the second act's land made on its last page.
+let private opened (id: string) =
     let page = opening id
     let world = Evolve.ofPages [ page ]
-    let events = NextLand.opened [ page ] world seed act
+    let events = NextLand.opened [ page ] world (actOf world 2)
 
     [ { page with
           Arced = Some((page.Arced |> Option.defaultValue []) @ events) } ],
@@ -86,7 +88,7 @@ let private looked (world: World) =
 
 /// The pages with one event that waits in the new land and none anywhere else.
 let private waitingThere () =
-    let pages, events = opened bog 3 2
+    let pages, events = opened bog
     let world = Evolve.ofPages pages
     let place, entry = actThere world (regionOf events)
     let arc = world.Arc.Value
@@ -125,61 +127,187 @@ let tests =
                   Expect.isEmpty (NextLand.first spec []) key
           }
 
-          test "the next land is beside this one, and for act 2 one that leads on to a third" {
-              for id, _ in maps do
-                  for seed in 1..12 do
-                      let pages, events = opened id seed 2
-                      let region = regionOf events
-                      let next = idOf region
-                      Expect.contains (beside id) next id
-                      Expect.isNonEmpty (beside next |> List.except [ id ]) $"{next} ends there"
+          test "the lands of acts 2 and 3 are drawn with the plan, each beside the one before, and no land twice" {
+              for id, name in maps do
+                  let world = Evolve.fold Evolve.empty (setup id)
 
-                      let world = Evolve.ofPages pages
-                      Expect.hasLength region.Places 4 "its first place and three more"
+                  for trouble in [ "a theft"; "a feud"; "a lost heir"; "a plague" ] do
+                      let world = { world with Trouble = Some trouble }
+                      let lands = NextLand.drawn world world.PartyLocation
+                      Expect.equal (NextLand.drawn world world.PartyLocation) lands "the same again"
+                      Expect.equal (List.distinct (name :: lands)).Length 3 "three lands"
 
-                      let road = Expect.wantSome (CastMade.longRoad world (Seq.head region.Places)) "its road"
-                      Expect.equal road.Near world.PartyLocation "from the first place here"
-                      Expect.equal world.Locations[road.Gate].Name Lands.openings[next].StartName "to the first there"
-                      Expect.isFalse (CastMade.isLaid world road) "not laid"
-                      Expect.equal (snd (opened id seed 2)) events "the same again"
+                      for one, other in List.pairwise (name :: lands) do
+                          let idOf name = maps |> List.find (snd >> (=) name) |> fst
+                          Expect.contains (beside (idOf one)) (idOf other) "beside"
 
-                      let before = Evolve.ofPages [ opening id ]
-                      Expect.equal (Invariants.check before world) (Invariants.check before before) "nothing is broken"
+                  let acts = (Evolve.ofPages [ opening id ]).Arc.Value.Acts |> List.map _.Land
+                  Expect.equal acts (None :: (NextLand.drawn world world.PartyLocation |> List.map Some)) "in the plan"
+
+              let draws =
+                  let world = Evolve.fold Evolve.empty (setup bog)
+
+                  [ for trouble in "abcdefgh" ->
+                        NextLand.drawn
+                            { world with
+                                Trouble = Some(string trouble) }
+                            world.PartyLocation ]
+
+              Expect.isGreaterThan (List.distinct draws).Length 1 "another trouble may lead elsewhere"
           }
 
-          test "none beside a land that waits, in a world of its own, or in a sequel" {
-              let pages, _ = opened bog 3 2
-              Expect.isEmpty (NextLand.opened pages (Evolve.ofPages pages) 4 3) "one waits"
-
-              let page = opening bog
-              let world = Evolve.ofPages [ page ]
-              Expect.isEmpty (NextLand.opened [ page ] { world with Regions = [] } 3 2) "no land of ours"
-
-              let sequel =
-                  { page with
-                      Events = page.Events @ [ SecretsCarried [] ] }
-
-              Expect.isEmpty (NextLand.opened [ sequel ] world 3 2) "a sequel"
-          }
-
-          test "act 3 goes on from the second land, and never back to the first" {
+          test "act 2's land is made as the act begins, with its road's length and no road" {
               for id, _ in maps do
-                  let pages, events = opened id 5 2
+                  let pages, events = opened id
                   let region = regionOf events
                   let world = Evolve.ofPages pages
-                  let road = (CastMade.longRoad world (Seq.head region.Places)).Value
+                  Expect.equal (Some region.Name) (actOf world 2).Land "the one in the plan"
+                  Expect.hasLength region.Places 4 "its first place and three more"
+
+                  let road = Expect.wantSome (CastMade.longRoad world (Seq.head region.Places)) "its road"
+                  Expect.equal road.Near world.PartyLocation "from the first place here"
+
+                  Expect.equal
+                      world.Locations[road.Gate].Name
+                      Lands.openings[idOf region].StartName
+                      "to the first there"
+
+                  Expect.isFalse (CastMade.isLaid world road) "not laid"
+                  Expect.isEmpty (NextLand.opened pages world (actOf world 2)) "made once"
+
+                  let before = Evolve.ofPages [ opening id ]
+                  Expect.equal (Invariants.check before world) (Invariants.check before before) "nothing is broken"
+          }
+
+          test "no land for a story of another world, nor for a sequel or a campaign file, whose plans hold none" {
+              let page = opening bog
+              let world = Evolve.ofPages [ page ]
+              Expect.isEmpty (NextLand.drawn { world with Regions = [] } world.PartyLocation) "no land of ours"
+              Expect.isEmpty (NextLand.opened [ page ] world { actOf world 2 with Land = None }) "none in the plan"
+
+              let writer = (ArcStepTests.fakeWriter [ ArcStepTests.spine ]).Writer
+
+              let sequel, _ =
+                  (ArcStep.draftWith (Some "about") writer world [] world.PartyLocation 0 CancellationToken.None).Result
+                  |> Result.defaultWith failwith
+
+              let arc = (Evolve.fold world sequel).Arc.Value
+              Expect.isTrue (arc.Acts |> List.forall _.Land.IsNone) "a sequel"
+          }
+
+          test "act 3's road leaves from act 2's land, or from the first one, both marches long, if they never went" {
+              for id, _ in maps do
+                  let pages, events = opened id
+                  let world = Evolve.ofPages pages
+                  let road = (CastMade.longRoad world (Seq.head (regionOf events).Places)).Value
+
+                  let third pages =
+                      let world = Evolve.ofPages pages
+                      let made = NextLand.opened pages world (actOf world 3)
+                      Expect.equal (Some (regionOf made).Name) (actOf world 3).Land "the third"
+
+                      made
+                      |> List.pick (function
+                          | WayMeasured way -> Some way
+                          | _ -> None)
 
                   let there =
                       { NotebookPromptTests.blank 1 with
                           Events = [ PartyMoved(road.Gate, world.Party) ] }
 
-                  let pages = pages @ [ there ]
-                  let third = regionOf (NextLand.opened pages (Evolve.ofPages pages) 6 3)
-                  Expect.contains (beside (idOf region) |> List.except [ id ]) (idOf third) id
+                  let fromThere = third (pages @ [ there ])
+                  Expect.equal fromThere.One road.Gate "from the second"
+                  let fromHome = third pages
+                  Expect.equal fromHome.One road.Near "from the first"
+                  Expect.equal fromHome.Miles (road.Way.Miles + fromThere.Miles) "both marches"
+          }
+
+          test "the plan's request says where each act happens, and only in a story with lands" {
+              let world = Evolve.fold Evolve.empty (setup bog)
+              let lands = NextLand.drawn world world.PartyLocation
+              let fake = ArcStepTests.fakeWriter [ ArcStepTests.spine ]
+              (ArcStep.draft fake.Writer world [] world.PartyLocation 0 CancellationToken.None).Wait()
+              let _, prompt = fake.Asked |> Seq.find (fst >> (=) "spine")
+
+              for land in lands do
+                  Expect.stringContains prompt $"in {land}, " "by name"
+
+                  for place in (Lands.openings[maps |> List.find (snd >> (=) land) |> fst]).Nearby do
+                      Expect.stringContains prompt $"- {place.Name}: {place.Description}" "its places"
+
+              Expect.equal (ArcPrompts.landsNote "" []) "" "nothing without lands"
+          }
+
+          test "act 1's events are never put in a later act's land" {
+              let world = Evolve.fold Evolve.empty (setup bog)
+              let land = NextLand.drawn world world.PartyLocation |> List.head
+              let far = (Lands.openings[maps |> List.find (snd >> (=) land) |> fst]).Nearby.Head.Name
+              let turn = ArcStepTests.spine.Acts[1]
+
+              let place: ArcDraft.Cast =
+                  { Name = far
+                    Pronouns = None
+                    Kind = ArcDraft.Place
+                    Role = "where act two turns"
+                    Wants = ""
+                    Safety = ArcDraft.Dangerous
+                    Hub = ArcDraft.NotHub }
+
+              let spine =
+                  { ArcStepTests.spine with
+                      Cast = ArcStepTests.spine.Cast @ [ place ]
+                      Acts =
+                          [ ArcStepTests.spine.Acts[0]
+                            { turn with
+                                TurningPoint =
+                                    { turn.TurningPoint with
+                                        Needs = [ far; "Salt Ledger" ] } }
+                            ArcStepTests.spine.Acts[2] ] }
+
+              let fake = ArcStepTests.fakeWriter [ spine ]
+
+              let writer =
+                  { fake.Writer with
+                      Detail =
+                          fun nodes prompt ct ->
+                              task {
+                                  let! drafted = fake.Writer.Detail nodes prompt ct
+
+                                  return
+                                      drafted
+                                      |> Result.map (fun (act: ArcDraft.Detail) ->
+                                          { act with
+                                              Beats = act.Beats |> List.map (fun beat -> { beat with Needs = [ far ] }) })
+                              } }
+
+              let drafted, _ =
+                  (ArcStep.draft writer world [] world.PartyLocation 0 CancellationToken.None).Result
+                  |> Result.defaultWith failwith
+
+              let page =
+                  { NotebookPromptTests.blank 0 with
+                      Events = setup bog @ drafted }
+
+              let before = Evolve.ofPages [ page ]
+              let arc = before.Arc.Value
+              let key = (arc.Cast |> List.find (fun entry -> entry.Name = far)).Key
+
+              for beat in StoryArc.beatsOf 1 arc do
+                  Expect.isFalse (List.contains key beat.Needs) $"{beat.Key}"
+
+              // Act 2's turning point is there: bound to the land's own place, and the thing it needs lies there.
+              let after = Evolve.fold before (NextLand.opened [ page ] before (actOf before 2))
+              let after = Evolve.fold after (NextLand.peopled after 1 (actOf after 2))
+              let turn = (StoryArc.turnOf 2 after.Arc.Value).Value
+              let place = Expect.wantSome (StoryArc.placeOf after.Arc.Value turn) "it has a place"
+              Expect.equal after.Locations[place].Name far "that one"
+              Expect.equal (World.regionOf place after |> Option.map _.Name) (Some land) "in act 2's land"
+              let ledger = after.Items.Values |> Seq.find (fun item -> item.Name = "Salt Ledger")
+              Expect.equal ledger.Holder (InLocation place) "with what it needs"
           }
 
           test "nobody sees the land before it is told of: not the map, nor the storyteller" {
-              let pages, events = opened bog 3 2
+              let pages, events = opened bog
               let world = Evolve.ofPages pages
               let region = regionOf events
               let chart = Chart.ofPages pages world
@@ -241,7 +369,7 @@ let tests =
           }
 
           test "whoever the act adds for an event there is made there, and its new places by the road's end" {
-              let pages, world, place, region = waitingThere ()
+              let _, world, place, region = waitingThere ()
               let gate = (CastMade.longRoad world place.Id).Value.Gate
 
               let entry key kind name =
@@ -260,7 +388,7 @@ let tests =
               let hall = entry "far-hall" CastPlace "Tallow Hall"
               let added = [ person; extra; hall ]
               let arc = world.Arc.Value
-              let beat = arc.Beats.Head
+              let beat = { arc.Beats.Head with Act = 2 }
 
               let world =
                   { world with
@@ -270,9 +398,12 @@ let tests =
                                   Cast = arc.Cast @ added
                                   Beats =
                                       [ { beat with
-                                            Needs = beat.Needs @ [ person.Key ] } ] } }
+                                            Needs = beat.Needs @ [ person.Key ] }
+                                        { beat with
+                                            Key = BeatKey "b9"
+                                            Needs = [ hall.Key ] } ] } }
 
-              let after = Evolve.fold world (NextLand.peopled pages world 3 beat.Act added)
+              let after = Evolve.fold world (NextLand.peopled world 3 (actOf world 2))
               let named name = after.Characters.Values |> Seq.tryFind (fun who -> who.Name = name)
               Expect.equal ((named "Wenna Tallow") |> Option.map _.Location) (Some place.Id) "at the event's place"
               Expect.isNone (named "Idle Tom") "no event needs them"
@@ -332,23 +463,6 @@ let tests =
               Expect.hasLength (StoryArc.awaited here named beat) 1 "next door"
           }
 
-          test "the act's request names the land and its places, and is as it was without one" {
-              let pages, events = opened bog 3 2
-              let world = Evolve.ofPages pages
-              let arc = world.Arc.Value
-              let act = arc.Acts[1]
-              let land = Expect.wantSome (NextLand.shown pages world) "it waits"
-              let asked land = ArcPrompts.detailUser None land world pages arc act
-              Expect.stringContains (asked (Some land)) $"goes on in {land.Name}" "where"
-
-              for place in (regionOf events).Places do
-                  Expect.stringContains (asked (Some land)) world.Locations[place].Name "its places"
-
-              let without = (asked None).Split '\n' |> Set.ofArray
-              let extra = (asked (Some land)).Split '\n' |> Array.filter (without.Contains >> not)
-              Expect.hasLength extra 2 "two more lines and nothing else"
-          }
-
           test "act 2's step makes the land, then writes the act" {
               let page = opening bog
 
@@ -368,7 +482,7 @@ let tests =
               Expect.isLessThan (index _.IsRegionOpened) (index _.IsActDetailed) "the land first"
 
               let _, prompt = fake.Asked |> Seq.find (fst >> (=) "detail")
-              Expect.stringContains prompt $"goes on in {(regionOf events).Name}" "the writer is told"
+              Expect.stringContains prompt $"act 2 happens in {(regionOf events).Name}" "the writer is told"
           }
 
           test

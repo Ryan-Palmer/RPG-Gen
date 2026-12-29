@@ -340,10 +340,9 @@ let private placed
     }
 
 /// An act's node beats and routes (calls 2 and 3), as one `ActDetailed`. `about`: what a sequel's opening tells the
-/// writer in place of the world's state (ArcPrompts.sequelAbout). `land`: where the act goes on (#365).
+/// writer in place of the world's state (ArcPrompts.sequelAbout).
 let private detailWith
     (about: string option)
-    (land: ArcPrompts.Land option)
     (calls: ArcWriter)
     (world: World)
     (pages: Page list)
@@ -355,7 +354,10 @@ let private detailWith
         match world.Arc |> Option.bind (fun arc -> StoryArc.tryAct number arc |> Option.map (fun act -> arc, act)) with
         | None -> return Error $"there is no act {number}"
         | Some(arc, act) ->
-            let detailPrompt = ArcPrompts.detailUser about land world pages arc act
+            let detailPrompt =
+                ArcPrompts.detailUser about world pages arc act
+                + (NextLand.shown world act |> Option.map (ArcPrompts.landNote number) |> Option.defaultValue "")
+
             let detailCheck = StoryArc.ofDetail world page number arc
             let write = calls.Detail(StoryArc.nodesOf world)
             let! first = twice write detailCheck detailPrompt ct
@@ -391,7 +393,16 @@ let private detailWith
                         []
 
                 let added = added @ told
-                let cast = planned @ told
+
+                // A place in the land of a later act (#365) is no place for this one's events.
+                let later, cast = planned @ told |> List.partition (NextLand.isLater arc number)
+                let laterKeys = later |> List.map _.Key
+
+                let drafted =
+                    drafted
+                    |> List.map (fun beat ->
+                        { beat with
+                            Needs = beat.Needs |> List.except laterKeys })
 
                 // Act 1 only: the question speaks of where the party starts.
                 let! withPlaces =
@@ -399,7 +410,7 @@ let private detailWith
                     |> TaskSeq.ofList
                     |> TaskSeq.mapAsync (fun beat ->
                         if number = 1 && (StoryArc.placeNeed cast beat).IsNone then
-                            placed calls world arc planned ct beat
+                            placed calls world arc (planned |> List.except later) ct beat
                         else
                             Task.FromResult(beat, []))
                     |> TaskSeq.toListAsync
@@ -425,7 +436,7 @@ let private detailWith
                 | Ok beats -> return Ok(ActDetailed(number, beats, added), placeProblems)
     }
 
-let detailAct (land: ArcPrompts.Land option) (calls: ArcWriter) = detailWith None land calls
+let detailAct (calls: ArcWriter) = detailWith None calls
 
 /// The arc's events for a story that starts (or, with no arc yet, stands) at `start` (§6): the spine as
 /// `ArcDrafted`, then act 1 in detail, then the writer's hub answers for places already here (#508). A failed spine is
@@ -448,7 +459,15 @@ let draftWith
         match World.tryLocation start world with
         | None -> return Error "the start place is not in the world"
         | Some place ->
-            let spinePrompt = ArcPrompts.spineUser about world pages place
+            // The lands of the later acts (#365), before the plan: it says what happens there.
+            let lands = if about.IsNone then NextLand.drawn world start else []
+
+            let spinePrompt =
+                ArcPrompts.spineUser about world pages place
+                + (match World.regionOf start world with
+                   | Some home -> ArcPrompts.landsNote home.Name (NextLand.planned world start lands)
+                   | None -> "")
+
             let spineCheck = StoryArc.ofSpine world start page
             let! first = twice calls.Spine spineCheck spinePrompt ct
 
@@ -471,8 +490,16 @@ let draftWith
             match spine with
             | Error error -> return Error $"the spine: {error}"
             | Ok arc ->
+                let arc =
+                    { arc with
+                        Acts =
+                            arc.Acts
+                            |> List.map (fun act ->
+                                { act with
+                                    Land = lands |> List.tryItem (act.Number - 2) }) }
+
                 let drafted = Evolve.fold world [ ArcDrafted arc ]
-                let! detail = detailWith about None calls drafted pages 1 page ct
+                let! detail = detailWith about calls drafted pages 1 page ct
 
                 match detail with
                 | Ok(ActDetailed(number, beats, added), problems) ->
@@ -881,19 +908,15 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 | Some act when not act.Detailed && drafted.IsEmpty ->
                     task {
                         // The act's own land (#365), made before its events are written.
-                        let opened = if act.Number > 1 then NextLand.opened pages world last.Number act.Number else []
-
+                        let opened = NextLand.opened pages world act
                         let world = Evolve.fold world opened
-                        let land = NextLand.shown pages world
-                        let! result = detailAct land calls.Writer world pages act.Number last.Number ct
+                        let! result = detailAct calls.Writer world pages act.Number last.Number ct
 
                         return
                             match result with
-                            | Ok(ActDetailed(_, _, added) as event, problems) ->
-                                let world = Evolve.fold world [ event ]
-                                let peopled = NextLand.peopled pages world last.Number act.Number added
+                            | Ok(event, problems) ->
+                                let peopled = NextLand.peopled (Evolve.fold world [ event ]) last.Number act
                                 opened @ [ event ] @ peopled, problems
-                            | Ok(event, problems) -> opened @ [ event ], problems
                             | Error error -> opened, [ error ]
                     }
                 | _ -> Task.FromResult([], [])

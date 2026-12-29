@@ -103,7 +103,7 @@ let tests =
               let world = worldOf Samples.compass
               let arc = arcOf world
               snapshot "arc-spine-compass.txt" (ArcPrompts.spineUser None world [] (place world))
-              snapshot "arc-detail-compass.txt" (ArcPrompts.detailUser None None world [] arc arc.Acts.Head)
+              snapshot "arc-detail-compass.txt" (ArcPrompts.detailUser None world [] arc arc.Acts.Head)
               snapshot "arc-spine.schema.json" Schema.arcSpine
               snapshot "arc-detail.schema.json" (Schema.arcDetail 3)
           }
@@ -126,10 +126,7 @@ let tests =
 
               let arc = arcOf world
 
-              Expect.stringContains
-                  (ArcPrompts.detailUser None None world [] arc arc.Acts.Head)
-                  "five node beats"
-                  "campaign"
+              Expect.stringContains (ArcPrompts.detailUser None world [] arc arc.Acts.Head) "five node beats" "campaign"
           }
 
           test

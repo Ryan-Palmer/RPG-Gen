@@ -429,7 +429,8 @@ let tests =
                           Began = Some 0
                           Ended = ended
                           Detailed = true
-                          Before = None }
+                          Before = None
+                          Land = None }
 
                     let withAct ended = world |> arcOf (fun arc -> { arc with Acts = [ act ended ] })
                     refusal (withAct None) (JoinParty(tam, "fighter")) |> ignore

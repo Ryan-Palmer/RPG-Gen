@@ -490,6 +490,8 @@ type Act =
         /// How many of its smaller events come before its turning point is in reach, in a campaign file's act (#515), which
         /// has as many as the file says. None in every other story: `StoryArc.nodesForTurn`.
         Before: int option
+        /// The map it happens on (#365, `Engine/NextLand.fs`), for an act after the first of a story that began in one of our lands.
+        Land: string option
     }
 
 type Arc =
