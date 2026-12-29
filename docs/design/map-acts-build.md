@@ -114,6 +114,18 @@ Ryan: "Why does the story writer even know of the existence of the other maps / 
 - If one of them fails, it is not merged in this form. A run that breaks off for the machine's sake is played again whole.
 - **Not tested by these marks:** the play itself: the way told, the march, the arrival, the event given there, and how many pages pass before the way is told. Two or three played stories come after the marks and before anything is called live.
 
+**The four tuning lands with the final wording, 29 December (8 stories, 16 acts; `acts-4`).** Read by me, event by event.
+
+| Mark | Result |
+|---|---|
+| B, nothing breaks | 16 of 16 acts written, each with all four events |
+| **H, the hard mark** | **not met: 2 of 16 turning points are back at the bridge of act 1**, both in the city on the bridge (act 2 of one story, act 3 of the other). Smaller events: 0 of 48. Code found neither, since their words name no place |
+| M1, names one of the land's own places | 24 of 24 of act 2's smaller events, by code |
+| M4, the way on | 16 of 16 name the next land, and no other event does; in 2 of the 16 code added the sentence |
+| Turning points that tell a smaller event again | 0 of 16 (5 of 8 before) |
+
+The run before it (`acts-3`, 8 stories) had the same fault twice, both in act 3 of the same city. The planner writes an aim and act questions that only the bridge can settle ("Can the bridge be anchored against the tide of the dead?"), and the act's writer answers them where the bridge is. M2 and M3 wait for readers.
+
 **Played first acts.** Act 1 "as happened as planned" cannot show what a played act leaves behind. Saved stories with an act 1 that ended in play are many, but only one is in a land of ours with a plan of its own (Harrowslate, page 20); the rest are other worlds, campaign files or the rehearsal's, which stay out. One is read as an example and no mark is put on it; the played stories of 3c have to show it.
 
 ### 3c. What the played stories must show, written on 29 December before any is played
