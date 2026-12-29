@@ -346,10 +346,12 @@ let whereabouts (known: StoryLand list) (world: World) (arc: Arc) (act: Act) : A
           Places = placesIn region
           Onward =
             next
-            |> Option.bind _.Land
-            |> Option.filter ((<>) region.Name)
-            |> Option.map (fun name ->
+            |> Option.bind (fun next -> next.Land |> Option.map (fun name -> next, name))
+            |> Option.filter (fun (_, name) -> name <> region.Name)
+            |> Option.map (fun (next, name) ->
                 { Land = name
+                  Question = next.Question
+                  Wants = next.Front.Wants
                   Away =
                     Road.onFoot (
                         milesOf (daysOver known [ region.Name; name ]) * Srd.minutesPerMile Pace.Normal Terrain.Open

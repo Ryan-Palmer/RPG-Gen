@@ -270,8 +270,13 @@ let private routesAsked (beats: Beat list) =
 // Its writer is told what has happened, what this act is about, and the places and people it has, and nothing of the rest of
 // the plan. Every other story's acts are asked for with `detailUser` and `routesUser`.
 
-/// Where the story goes after an act: the next land by its name on the map, and how far.
-type Onward = { Land: string; Away: string }
+/// Where the story goes after an act: the next land by its name on the map, how far, and what the plan has the act there be
+/// about: its question, and what its front wants (not whose it is).
+type Onward =
+    { Land: string
+      Away: string
+      Question: string
+      Wants: string }
 
 /// Where an act happens: the land's name on the map, how far it is and from where (None: the story began there), and its
 /// places, each with what is there.
@@ -436,6 +441,11 @@ let actUser
           | Some onward ->
               yield
                   $"- The way on: the turning point, and no other beat, gives the party a reason to go on to {onward.Land}, a land {onward.Away} from here, and somebody or something in it tells of {onward.Land} by name. It happens here and not there. Never that the party goes, or must."
+
+              let wants = if onward.Wants = "" then "" else $" What somebody there wants: {onward.Wants}"
+
+              yield
+                  $"- What the next act is about, in {onward.Land}: {onward.Question}{wants} That belongs to {onward.Land} and to later: it does not happen here, and nobody here explains it."
           // The land of the next act is gone (`NextLand.settled`).
           | None when act.Number < arc.Acts.Length ->
               yield
