@@ -6,6 +6,27 @@
 build of `claude/act-land-365`, whose rule for telling a way differs from `v2`'s only for roads to another land. The six:
 `20261229-*-play-29-*` (`v2` `14f4940e5`).
 
+## Bot or game (first, after Ryan's "I don't trust the AI players")
+
+One judge (me), by the pages. **Game:** where the path was lost, the bot did what was offered and the game gave
+nothing, or lost the move. **Bot:** a page gave a reason to go back, the button was there, and the bot did not go.
+**Can't tell:** a button only. The map had a button to a waiting place on nearly every turn (`offered.fsx`, run logs),
+but it lists every known place, so a button alone is no reason.
+
+| Stuck stretch | How they got off the path | Then | Verdict |
+|---|---|---|---|
+| unseen-compass-7 | 17 pages held at the turning point's place | told back on page 29, with a beast below: not taken (can't tell) | game |
+| event-compass-1 | page 9 followed the told way by words: the pages put them there, **the log did not move them** (no move asked for) | button only | game |
+| unseen-bell-6 | page 12 followed the told way: the event was offered, the page left it out and pointed elsewhere | a fight | game |
+| event-bell-3 | followed the way; held for a person; the pages led to where that person was | button only | game |
+| event-bell-1 | page 5 reached the told place and got nothing; the page pulled them into the chapel | page 19 pointed back, the bot waited | game, then bot |
+| valley, turning point | the told way's own page made a second "Finger Farms" button, and the bot took it | | game |
+| valley, under the inn | words to climb out failed while the map offered the inn on every turn, though the page said trapped | | **bot** |
+| unseen-compass-6 | fought, both died | | neither |
+
+**Game 6, bot 1, fight 1,** by where the path was lost. So the fault is not mostly the test player's. Why they then
+stayed away is mostly "can't tell": a person tires of a place with nothing in it, and a bot does not.
+
 ## Order of causes
 
 One primary cause for each story: what kept its turning point untold at the end.
@@ -47,7 +68,7 @@ none of the new words on a page up to 60.
 | Story | Still to come | What happened |
 |---|---|---|
 | event-bell-1 | turning point and 2 smaller, all at Saint Orla's Steps | back there on page 5 with the way just told, left on page 6, never back |
-| event-compass-1 | turning point and 2 smaller, all at Old Ferry Landing | pages 1 and 2 there (one event a page), left, never back |
+| event-compass-1 | turning point and 2 smaller, all at Old Ferry Landing | pages 1 and 2 there (one event a page), left; page 9 went back by the told way and the log did not move them (below) |
 | unseen-bell-6 | turning point at Saint Orla's Steps | pages 8 and 9 held ("are the heroes there" not sure), left; back on page 12 and left at once |
 | event-bell-3 | turning point at the Fish Market, 1 smaller at the Customs House | page 9 waited for the person it needs, then they left; the smaller one was offered on page 3 and the page did not tell it |
 | unseen-compass-7 | turning point at Cliff Foot | **18 pages there with it in reach, 17 held:** not sure they are there 11, not sure they stay 4, a danger 1, one event a page 1 |
