@@ -1063,6 +1063,28 @@ let tests =
                   Expect.isNonEmpty (refused [ hero name ]) name
           }
 
+          test
+              "a plain word refuses no hero's name: a title, a nickname, a number, a trade or where somebody is from (#577)" {
+              let own (name: string) = PlayersView.ownNames name |> Set.toList
+
+              for name, words in
+                  [ "Harl Dunnock", [ "dunnock"; "harl" ]
+                    "Captain Mirelle Voss", [ "mirelle"; "voss" ]
+                    "Young Tam the Red", [ "tam" ]
+                    "Osk the Miller", [ "osk" ]
+                    "Brother Oswin of the Vale", [ "oswin" ]
+                    "Two Coats Meg", [ "coats"; "meg" ]
+                    "Old Red Peg", [ "peg" ]
+                    "The Red Widow", []
+                    "Harbour Watchman", [ "harbour" ] ] do
+                  Expect.equal (own name) words name
+
+              let backend = FakeEngine.createWith [ ready ] "canned" Fixture.story.Pages 0.0
+
+              for word in [ "Sir"; "Lady"; "Old"; "Young"; "Captain"; "Mother"; "Red"; "Little"; "Two" ] do
+                  Expect.isOk (begunWith backend [ hero $"{word} Quillfeather of the Vale" ]) word
+          }
+
           test "a file whose words name one of its heroes is refused: the player may bring others (#577)" {
               let named = ready.Spec.Party.Head.Name
 
