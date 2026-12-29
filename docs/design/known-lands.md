@@ -92,13 +92,13 @@ These stories, their pictures and their runs stay private (`world-first.md`, sec
 - **Different from the plan above:** the places near the start need not be places of the file. All near places are a few minutes' walk, as with ours, so no miles are saved. A small place made up for the opening gets no mark from the file, and play asks the model as before.
 - **Limit:** the other places of the file are not on the map, and nothing tells the player of them.
 
-All 11 files of section 4 have an opening now.
+All 11 files of section 4 got an opening; one has lost it again (section 9).
 
-**Acts 2 and 3 are not built.** A story in a known land stays on its first map, as one in a typed world does. After #365: `NextLand` takes lands as values, each pair of neighbours gets a number of days by hand (about 16 pairs), and the year rule of section 3.
+**Acts 2 and 3 are not built.** A story in a known land stays on its first map. Read in #365's branch today: it draws the next lands only for a story that began in one of ours, so nothing breaks and nothing is added when both are in. After #365: `NextLand` takes lands as values, each pair of neighbours gets a number of days by hand (about 16 pairs), and the year rule of section 3.
 
 ## 8. The smoke run: marks, before it
 
-Three known lands, one story each: the start and three fixed lines (go to a place near, ask who is in charge there, go on to another). Two of the three have a well-known published story, which is the hard case. I read them myself, and I wrote the openings, so this finds large faults only. It does not replace section 6.
+Three known lands, one story each: the start and three fixed lines (go to a place near, ask who is in charge there, go on to another). Two of the three have a well-known published story, which is the hard case. (Wrong, found after the run: all three have one.) I read them myself, and I wrote the openings, so this finds large faults only. It does not replace section 6.
 
 | | Mark | Pass |
 |---|---|---|
@@ -113,21 +113,25 @@ The scenarios are in `worlds/scenarios/` (ignored by git), and `run` takes that 
 
 ## 9. The smoke run: what it showed (run `20261229-185253-known-516`, private)
 
-Three stories, three turns each, eval mode, beside another run. I read them alone. **S2, S3 and S6 failed.**
+Three stories, three turns each, eval mode, beside another run. I read them alone, S3 against the private notes on published adventures. **S2, S3 and S6 failed.**
 
 | | Pass | Found |
 |---|---|---|
-| **S3** | 0 of 3 | **1 of 3, failed.** In a land with a well-known published story, the plan is that story, with its groups and people by name. The model was sent none of them: it knows them from its training, and the names of the places were enough. The other land with a published story got a plan of its own |
-| **S2** | 3 of 3 | **1 of 3, failed as written.** All three pages begin at the start and give something to do. Only one names all three places near it; the other two name none. This is not special to known lands: in the latest runs from ours, 7 of 30 near places are named on the first page, here 3 of 9 |
-| S6 | 3 of 3 | 2 of 3, failed. The plan that failed S3 is also the loose one: an act's force wants nothing, and one want is cut in the middle of a sentence |
+| **S3** | 0 of 3 | **2 of 3, failed.** One plan is the published story, with its groups and people by name. A second has the same main trouble as the published one, with another cause and other names. The third has a trouble of its own |
+| **S2** | 3 of 3 | **1 of 3, failed as written.** All three pages begin at the start and give something to do, but only one names all three places near it. Not special to known lands: in the 10 latest stories from ours, 7 of 30 near places are named on the first page, here 3 of 9 |
+| **S6** | 3 of 3 | **2 of 3, failed.** The plan that copied is also the loose one: an act's force wants nothing, and one want is cut in the middle of a sentence |
 | S1 | 0 | 0, held |
-| S4 | 0 of 3 | 0, held. In the same plan two real people are cast under half of their names, with the right posts |
-| S5 | 0 | 0 on the pages, held. The same plan calls one real person another kind of creature than the file does |
+| S4 | 0 of 3 | 0, held. The planner cast two real people under half of their names, with the right posts. Code took the one who is in the story for the same person: his card was not offered again |
+| S5 | 0 | 0 on the pages, held. The plan that copied calls one real person another kind of creature than the file does |
 
-**Cards at work:** in one story a resident stood in the log by the right full name, trade and place on the page where he was asked for. The page itself said that nobody answered.
+**Where the copied plan comes from.** The planner was sent no trouble and no person of the file, so the names are from its training. The second is less clear: my own opening has hard cold in its heroes and its lines, and may have led there.
 
-**Also seen, in ours as well:** play measured 2 near ways as 1 and 3 miles. Section 7 says that they are a few minutes' walk. The same happens in every one of the 10 stories in the latest runs from our lands, so it is a matter of its own.
+**The cards showed nothing yet.** All three stories asked "who is in charge" on page 2, and by the log the cards were offered each time. In two, nobody of the file came, and in one of those the head of the town was among the cards. In the third the right person came, but in the land that the model knows by heart, and the page then said that nobody answered.
 
-**What S3 means.** A story in such a land can give away a published campaign that the player may still want to play, and code cannot see it by the file alone: half of it is new words round a known plot. One story for each land does not tell how often it happens.
+**Also seen, in ours as well:** play measured 2 near ways as 1 and 3 miles, where section 7 says a few minutes' walk. All 10 stories from ours have such a way, so it is a matter of its own.
 
-**Proposed:** the land that failed loses its opening until this is settled, which is one field in a private file. The two others may go live. Then three plans for each of the 11 lands, plans only and no pages, read for S3 with a mark of its own; a land that fails gets no opening. A line to the planner that forbids published stories is not proposed: it would name the thing to avoid.
+**What S3 means.** A story in such a land can give away a published campaign that the player may still want to play. One story for each land does not tell how often.
+
+**Done:** the land that got the published story whole has lost its opening, which is one field in a private file. Ten are left, and eight of them were never played.
+
+**Proposed:** three plans for each land, plans only and no pages, read for S3 with a mark of its own. A land that fails gets no opening. A line to the planner that forbids published stories is not proposed: it would name the thing to avoid.
