@@ -59,13 +59,30 @@ let private read (story: StoryJudge.Story) =
                 elif worlds[later].PartyLocation <> worlds[later - 1].PartyLocation then "moved elsewhere"
                 else "did not move"
 
-            by, fate))
+            by, fate, $"{story.Scenario}-s{story.Seed}", later))
 
 let private found =
     [ for folder in Array.skip 2 fsi.CommandLineArgs do
           for story in StoryJudge.readStories folder |> Result.defaultValue [] do
               if story.Pages.Length >= minPages then
-                  yield! read story ]
+                  for by, fate, name, page in read story do
+                      yield (by, fate), $"{(System.IO.Path.GetFileName folder).Substring 16}/{name}\t{page}" ]
 
-for (by, fate), group in found |> List.countBy id |> List.map (fun (kind, count) -> kind, count) |> List.sort do
-    printfn $"{by}, {fate}: {group}"
+// The labels of goes-labels.tsv for the typed turns that did not move there.
+let private labels =
+    System.IO.File.ReadAllLines(System.IO.Path.Combine(__SOURCE_DIRECTORY__, "goes-labels.tsv"))
+    |> Array.map (fun line ->
+        let cells = line.Split '\t'
+        $"{cells[0]}\t{cells[1]}", cells[2])
+    |> Map.ofArray
+
+for (by, fate), group in found |> List.groupBy fst |> List.sortBy fst do
+    let labelled =
+        if by = "typed words" && fate <> "moved there" then
+            group
+            |> List.countBy (fun (_, key) -> labels.TryFind key |> Option.defaultValue "not labelled")
+            |> sprintf "  %A"
+        else
+            ""
+
+    printfn $"{by}, {fate}: {group.Length}{labelled}"
