@@ -29,6 +29,8 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 Read the page before you take one up. The figures are there, or in the history file under "Parked, the figures".
 
+Folded on 29 December (closed; the kept ticket has their counts and next steps): #317, #322 into #520; #440, #476, #487, #513 into #232; #552 into #435; #372, #378 into #371; #527 into #563.
+
 | Ticket | Record | What would reopen it |
 |---|---|---|
 | #273 chained checks | `chained-checks.md` § 10 | #428 mended, then new marks and a new blind set |
