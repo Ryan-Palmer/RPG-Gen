@@ -121,8 +121,7 @@ let tell
 
         let farRoad (own: CastEntry) = placeFor own |> Option.bind (CastMade.roadBetween world world.PartyLocation)
 
-        // The road to another map is told of once, though somebody's words may have laid it before (#365); to a party that has been
-        // there, only for a win.
+        // The road to another map is told of once, though somebody's words may have laid it before (#365): the map has it from then on.
         let isTold (road: CastMade.LongRoad) =
             let gate = World.placeName world road.Gate
 
@@ -135,7 +134,7 @@ let tell
         let mayTell own =
             match farRoad own with
             // Told by the names of the land, not by the place's own.
-            | Some road -> if visited.Contains road.Gate then isWon else not (isTold road)
+            | Some road -> not (isTold road)
             | None -> isWon && PlayersView.mayName pages world (placeFor own) own.Name
 
         world

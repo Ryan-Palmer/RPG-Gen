@@ -302,3 +302,24 @@ The leaf is deleted: code, styles and tests. The slip of any place a journey awa
 2. **The way on.** It was lost at another step in each story: the Resolver's beat dropped the name in the painted streets (page 8), the Narrator in the caves (page 25), and the count of one word in five passed both pages. Both are now asked for the name on that page. If the road is still not laid, the next calm turn tells of it without a won roll, by somebody there, with the land's name and the reason from act 1's last event.
 3. **Clues.** While the act on is in another land than the party (`World.isAbroad`), its secrets are parked: no clue of it is offered, no secret is added for its next event, no clue drifts, and its events are in no note. Only news of the road is left.
 4. **The first page in the new land** has one line in the Resolver's request: what ended act 1, to come back in one sentence. No recap.
+
+**Added while the replays were read.** Plain words that set out for another land by its name ("We go back to Highmilk."), or that walk on from a stop by the road, are now taken as the map's button (`PartyMove.setOutFor`, by code: not a question, not a quote, not "the Harrowslate messenger"). The Resolver had left the name unread, or told a return that the log did not have. The button goes on to where they were going after a stop, though another place lies between. A road that a page only named is still told of once, with its length.
+
+**The replays, 29 December.** The same saved pages, three times each, on successive builds of the day; read by me alone. Runs: `365-mend-3` (act endings and crossings), `365-mend-typed-4` (typed lines, the last build but one small change), `365-new-story` (the cider valley, from page 0, 60 pages, one seed).
+
+| | Replays | The new story |
+|---|---|---|
+| P1 | act 1 ended in 4 of 6 replays (in two painted streets it had not by page 12). Its last page names the land in 3 of 4; the road and its length are told on the next page in 4 of 4 | the last page (10) names Redwater; the Bailiff tells the road on page 11 |
+| P2 | not tested by replays | 0 names of act 2's land or places before page 10, and 0 of act 3's before page 44 |
+| P3 | painted streets 3 of 3 march, with the right days. Caves 2 of 3; in the third the replay's own button turned back after a stop, which is mended | marched, two days, arrived on page 14 |
+| P4 | an event at its own place in the new land in 5 of 6 typed replays; in the sixth the Resolver took them on to Bess's Incline, whose event was due and not told | four events, at Sluice Green twice, the Jam Sheds and the East Fields; act 2 ended on page 44 |
+| P5 | not counted | no broken rule |
+| P6 | 26 of 26: every "We go to <land>", "We go back to <land>" and "We walk on" by the road is a journey's page. On the build before, one of them failed | not typed |
+
+**The old land** offered nothing of act 2's events after act 1 ended. The plotter still makes local troubles of its own from the turning point (the messenger's cold breath, the bull that feels a landslide).
+
+**The first page in the new land** looks back in a sentence in 5 of 10 (the painted streets 2 of 3 by the button and 0 of 2 by words, the caves 3 of 3 by words and 0 of 2 after the crossing). Where it did not, the Resolver's beat had left it out, all 5 times.
+
+**Weak still:** the reason to go is thin. The page tells where the road leads and how long it is, but only the Bailiff in the new story also said why it matters.
+
+**The last change of all is not replayed:** back in the old land, the same road was told of on two pages in a row (20 and 21 of the new story). It is now told once in the act.
