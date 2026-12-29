@@ -74,7 +74,7 @@ The shape stands. These points change:
 - If M0, M1 or M2 fails, it is not merged in this form. A run that breaks off for the machine's sake is played again whole.
 - **Not tested by these marks:** the play itself: the way told, the march, the arrival, the event given there, and how many pages pass before the way is told. Two or three played stories come after the marks and before anything is called live.
 
-**What is not known.** Act 2's turning point is written before page 0, so it knows only the first land. The detail may stay with it at home, and then the new land is scenery. Ryan, 25 December: the land should "support the story, not sit alongside it."
+**What was not known on 25 December** (3a and 3b replace this and the test below). Act 2's turning point is written before page 0, so it knows only the first land. The detail may stay with it at home, and then the new land is scenery. Ryan, 25 December: the land should "support the story, not sit alongside it."
 
 **The test before any build,** about 3 GPU minutes (a guess): six lands, act 1 taken as ended, act 2's detail written twice, with the next land in view and without. To be frozen first:
 
