@@ -134,11 +134,23 @@ The 36 cases that the mend was not made on, less those that repeat a tuning page
 | L4. After a fall the captain is told as gone | 2 of 2 | 2 of 2 | 2 of 2, on the final build | met |
 
 - **The new wording is not shown to be better:** 6 of 18 against 4 of 19 is within the noise.
-- **There is one cause:** the Resolver writes the same op again, with the same beat. All 4 wounds are on such pages. It never wrote the hurt as a `Fall`, or with a reason that names nobody.
+- **The cause (corrected after review):** this section first said that the Resolver writes the same op again. That was not shown, and is wrong. Over both runs, the page kept the **first** answer on all 14 pages with the harm in it, and the repair on all 34 without. Code chose so: `Resolve.better` keeps the answer with more accepted ops. A repair that leaves out the blow and the wound's description has fewer, so it lost.
 - On 2 of the 4 the hero's description now also holds the wound. The hit points stay right on all 19.
 - The danger question comes on 17 of the 19 pages of the new wording.
 - 19 refusals come from 7 different saved pages, so they are fewer than 19 separate tests.
 
 **The changed rule on the count:** 75 of 105 blows, 0 of 568 hazards; on the spent unseen set 3 of 5, and 0 of 52. The danger question then comes on 40 of 75 pages, and on 6 of the 26 since 24 December.
 
-**Not tried again:** two wordings gave the same fault. If it matters in play, the next step is code, not words: when the repair asks for the same blow again, code knows it, and could say so to the storyteller.
+### The mend, and marks for the third run (written before the code)
+
+A repair that no longer has the refused harm is kept, however many ops it has. Only a refused `Damage` changes the choice.
+
+Also: a weapon word alone refuses harm of any type since the second run, and "flame" is the last word of the acolyte's Radiant Flame. So "the brazier's flame" beside an acolyte was refused. Words that are also said of a hazard must need a name beside them.
+
+All 76 cases are read, so **no unseen page is left**: this run shows that the mend works, not how often a new page would fail. The 7 cases that fired and page 29, three times each. Marks:
+
+1. L1 and L2 as before: at most 1 in 10 of the refusals.
+2. L3 as before.
+3. L5, new: an op that the first answer had, that is no part of the wound, and that the page still needs is lost on at most 1 in 10.
+4. Page 29 hurts nobody by a blow.
+5. Offline: 0 of 568 and 0 of 52 hazards; at least 60 of 105 blows.
