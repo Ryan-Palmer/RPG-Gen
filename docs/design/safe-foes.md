@@ -1,6 +1,6 @@
 # A foe in a safe place can threaten the party (#575)
 
-28 December. Ryan: "Yes, enemies can". Only a foe who is already there; nobody new comes to a safe place to attack. Part of #383.
+28 December. **Live since 29 December (Ryan: yes, told that S5 is not settled).** Ryan: "Yes, enemies can". Only a foe who is already there; nobody new comes to a safe place to attack. Part of #383.
 
 ## 1. Where "safe" keeps a danger still
 
@@ -68,7 +68,7 @@ S1 and S3 fail or are not judged: it may still land if S2 and S4 to S7 pass, sin
 
 ## 5. The next step
 
-1. **The coordinator decides S5:** land with it not settled (the strike is the same code as in any other place, and a test covers it here), or play first for real strikes.
+1. Decided: it landed with S5 not settled (Ryan, 28 December).
 2. If to be played: `run safe-foes --seeds 1 --from-seed 2` on the new build alone, about 10 GPU minutes side by side with another run, and read only fights for which `Dangers.strikes` holds. Reword S5 so before the run. The ten beginnings are then
    seen; their pages are new.
 3. Not decided: a foe at the place of a job that the party took still cannot threaten (section 1).
