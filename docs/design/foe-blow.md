@@ -1,6 +1,6 @@
 # A foe's blow outside a fight (#578)
 
-**29 December. Way A is built, and a cruel foe leaves after the party falls (section 6). The live check is open.** Scripts: `spikes/foe-blow-578/count.fsx`, `check.fsx`.
+**29 December. Built: a blow outside a fight takes no hit points, and a cruel foe leaves after the party falls. The live check failed two of its marks, twice: on about 1 refusal in 5 the page still tells a wound that the log does not have (section 7).** Scripts: `spikes/foe-blow-578/count.fsx`, `check.fsx`, `play.fsx`.
 
 ## 1. How often
 
@@ -60,7 +60,7 @@ A blow is refused and nothing else happens: a foe threatens before it strikes (`
 
 ## 6. Built (29 December)
 
-**The refusal** (`Rules/Blow.fs`, asked by `decideDamage`). With no fight on, a `Damage` to a hero that is Bludgeoning, Piercing or Slashing is refused when somebody there who can act is told as the striker: by their weapon ("scimitar", "crossbow bolt"), or by their name with a word for a blow ("Leader's strike"). A trap, a snare, a mechanism, or any fall, slip or tumble is never refused. The Resolver is told to leave the harm out, keep the rest of the page, and tell no wound.
+**The refusal** (`Rules/Blow.fs`, asked by `decideDamage`). With no fight on, a `Damage` to a hero that is Bludgeoning, Piercing or Slashing is refused (since section 7: whatever its damage type) when somebody there who can act is told as the striker: by their weapon ("scimitar", "crossbow bolt"), or by their name with a word for a blow ("Leader's strike"). A trap, a snare, a mechanism, or any fall, slip or tumble is never refused. The Resolver is told to leave the harm out, keep the rest of the page, and tell no wound.
 
 | Mark | Needed | Found | |
 |---|---|---|---|
@@ -91,11 +91,8 @@ Of the unseen blows it finds 3 of 5, and all 5 of the hard set. The hard set is 
 **Page 13.** No page warned that the captain was too strong. Pages 2 to 12 call him scarred, sneering and murderous, and never say that he is more than the two can fight. Left as it is: the blow was the player's choice.
 
 **Known gaps**
-- 35 of the 105 blows still hurt with no roll: "ambush", "cudgel", a creature told by another name, and blows typed as Necrotic, Psychic or Fire. The rule was not tuned again, since the unseen set is spent.
-- After the refusal the Resolver may write the same hurt as a `Fall`, or with a reason that names nobody. The live check must look for both.
-- A friendly person with the weapon that the reason names may be told as the striker. No saved case shows it.
-- A cruel foe who is one of the story's own people now leaves too, as a cowardly one always did, and the page is told that they are not coming back. A danger keeps such a person in place (`HoldsBack`, #570). Open question; in the 6 saved cases it changes nobody.
-- The aftermath page of a cruel foe has not been played live.
+- 35 of the 105 blows still hurt with no roll: "ambush", "cudgel", "swipe", or a creature told by another name. (Since section 7 it is 30: the damage type is no longer asked.) The rule was not tuned again, since the unseen set is spent.
+- A cruel foe who is one of the story's own people stays, as before, since the plan needs them (coordinator; `Dangers.isCast`, the test of #570's `HoldsBack`). A cowardly one of the cast still leaves, as since #389.
 - The rule and `check.fsx` came in one commit; the labels came before both.
 
 ## 7. The live check: marks, set before the run (29 December)
@@ -124,3 +121,24 @@ Page 29 itself still hurt Bram, by 15: this time the Resolver typed "Leader's st
 **The mend:** the damage type is no longer asked. The refusal names nobody but the hero, and asks for a new Beat in which the blow misses, with no wound, blood or pain. The first 40 cases are now tuning cases.
 
 **Second run:** the other 36 cases, with the first wording (played before the mend was written, not read until now) and twice with the new one. The same marks L1 to L3, over at least 15 refusals of the new wording. The offline marks 1 to 3 again on the changed rule; its unseen set is spent, so that is a check, not a proof.
+
+### Second run (29 December): failed again on L1 and L2
+
+The 36 cases that the mend was not made on, less those that repeat a tuning page. Old wording: played once. New wording: played three times, then three times more the 7 cases on which the refusal had fired. I read every page; no blind reader.
+
+| Mark | Needed | Old wording: first run, these cases | New wording, these cases | |
+|---|---|---|---|---|
+| L1. A wound that the log does not have | 1 in 10 | 5 of 14, 1 of 4 | **4 of 19** | missed |
+| L2. The harm asked for again | 1 in 10 | 5 of 14, 1 of 4 | **5 of 19** | missed |
+| L3. The page answers the words, no talk of rules | all | 18 of 18 | 19 of 19 | met |
+| L4. After a fall the captain is told as gone | 2 of 2 | 2 of 2 | 2 of 2, on the final build | met |
+
+- **The new wording is not shown to be better:** 6 of 18 against 4 of 19 is within the noise.
+- **There is one cause:** the Resolver writes the same op again, with the same beat. All 4 wounds are on such pages. It never wrote the hurt as a `Fall`, or with a reason that names nobody.
+- On 2 of the 4 the hero's description now also holds the wound. The hit points stay right on all 19.
+- The danger question comes on 17 of the 19 pages of the new wording.
+- 19 refusals come from 7 different saved pages, so they are fewer than 19 separate tests.
+
+**The changed rule on the count:** 75 of 105 blows, 0 of 568 hazards; on the spent unseen set 3 of 5, and 0 of 52. The danger question then comes on 40 of 75 pages, and on 6 of the 26 since 24 December.
+
+**Not tried again:** two wordings gave the same fault. If it matters in play, the next step is code, not words: when the repair asks for the same blow again, code knows it, and could say so to the storyteller.
