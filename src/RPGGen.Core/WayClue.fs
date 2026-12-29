@@ -93,14 +93,21 @@ let won (world: World) (rolls: RollResult list) =
 
 /// What a won look or question tells on this page: the events that record it and its sentence. `world`: as the page's
 /// dice leave it. `pages`: before this page. `asked`: the person a question was put to, who says it if they can. None
-/// without a win, in a fight, on the road, or with no event left to tell of.
+/// without a win, in a fight, on the road, or with no event left to tell of. The road to the land where the act now happens needs
+/// no win (#365): nothing else there can lead the party on.
 let tell
     (world: World)
     (pages: Page list)
     (rolls: RollResult list)
     (asked: Character option)
     : (Event list * string) option =
-    if world.Combat.IsSome || World.isRoadside world world.PartyLocation || not (won world rolls) then
+    let isWon = won world rolls
+
+    if
+        world.Combat.IsSome
+        || World.isRoadside world world.PartyLocation
+        || not (isWon || World.isAbroad world)
+    then
         None
     else
         let placeFor (own: CastEntry) =
@@ -123,7 +130,7 @@ let tell
             match farRoad own with
             // Told by the names of the land, not by the place's own.
             | Some _ -> not (isTold own)
-            | None -> PlayersView.mayName pages world (placeFor own) own.Name
+            | None -> isWon && PlayersView.mayName pages world (placeFor own) own.Name
 
         world
         |> StoryArc.wayToTell mayTell
@@ -152,9 +159,14 @@ let tell
                 | Some road ->
                     let nameOf place = inSentence world.Locations[place].Name
 
+                    let land =
+                        World.regionOf road.Gate world
+                        |> Option.map (fun region -> $", in {region.Name}")
+                        |> Option.defaultValue ""
+
                     farSentence
                         speaker
-                        $"the long road from {nameOf road.Near} to {nameOf road.Gate}"
+                        $"the long road from {nameOf road.Near} to {nameOf road.Gate}{land}"
                         (Road.onFoot (Road.lengthOf road.Way))
                         pick
                 | None -> sentence back (hasSomebody world beat place) speaker own.Name pick

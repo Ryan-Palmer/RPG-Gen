@@ -747,6 +747,89 @@ let tests =
                   Expect.equal journey.Path [ road.Gate ] "along the road"
           }
 
+          test "no page but a journey's own takes them over the road of days, whatever would bring them there" {
+              let pages, world, place, region = waitingThere ()
+              let road = (CastMade.longRoad world place.Id).Value
+              let laid, words = Expect.wantSome (WayClue.tell world pages (looked world) None) "told"
+
+              let pages =
+                  pages
+                  @ [ { NotebookPromptTests.blank 1 with
+                          Narration = words
+                          Events = laid @ [ PartyMoved(road.Near, world.Party) ] } ]
+
+              let world = Evolve.ofPages pages
+              let hero = world.Party.Head
+              let over events ops = PartyMove.overRoad pages world events ops
+
+              match over [] [ MoveParty road.Gate ] with
+              | Some(PartyMove.SetsOut journey) -> Expect.equal journey.Path [ road.Gate ] "the journey"
+              | other -> failtest $"{other}"
+
+              match over [] [ MoveParty road.Gate; ChangeGold(hero, -5) ] with
+              | Some(PartyMove.Stays told) ->
+                  Expect.stringContains told "have not set out" "the page keeps what it did"
+                  Expect.stringContains told "on foot" "and how far"
+              | other -> failtest $"{other}"
+
+              let fallen =
+                  pages
+                  @ [ { NotebookPromptTests.blank 2 with
+                          Events = [ LifeChanged(hero, Down) ] } ]
+
+              let down = Evolve.ofPages fallen
+
+              match PartyMove.overRoad fallen down [] [ MoveParty road.Gate ] with
+              | Some(PartyMove.Stays told) ->
+                  Expect.stringContains told $"do not get to {world.Locations[road.Gate].Name}" "barred"
+                  Expect.stringContains told down.Characters[hero].Name "and why"
+              | other -> failtest $"{other}"
+
+              Expect.isTrue
+                  (PartyMove.press fallen down [] [] road.Gate |> Option.exists _.IsKept)
+                  "the button is told so too"
+
+              for next in world.Locations[road.Near].Exits |> List.filter (fun exit -> exit.To <> road.Gate) do
+                  Expect.isNone (over [] [ MoveParty next.To ]) "a place near by is as before"
+
+              Expect.stringContains
+                  (Slice.stateSlice world pages)
+                  $"in {region.Name}"
+                  "the land's name leads to its first place"
+          }
+
+          test "while the act is in another land, nothing of it is here but the road" {
+              let pages, events = opened bog
+              let made = Evolve.ofPages pages
+              let arc = made.Arc.Value
+
+              let acts =
+                  arc.Acts
+                  |> List.map (fun act ->
+                      match act.Number with
+                      | 1 -> { act with Ended = Some 0 }
+                      | 2 -> { act with Began = Some 0 }
+                      | _ -> act)
+
+              let away =
+                  { made with
+                      Arc = Some { arc with Acts = acts } }
+
+              let there =
+                  { away with
+                      PartyLocation = Seq.head (regionOf events).Places }
+
+              Expect.isFalse (World.isAbroad made) "act 1 is at home"
+              Expect.isTrue (World.isAbroad away) "act 2 is not"
+              Expect.isFalse (World.isAbroad there) "until they are there"
+
+              let leads = arc.Beats |> List.map _.Lead |> Set.ofList
+              Expect.equal (World.parked away) leads "its secrets wait"
+              Expect.isEmpty (World.parked there) "and no longer"
+              Expect.equal (StoryArc.feed away false away.Notebook) away.Notebook "no sign of it begins"
+              Expect.isEmpty (ArcPrompts.noteLines away 1) "nor is any in the note"
+          }
+
           test "a person says it, by the names of the road's two ends" {
               let road = "the long road from the Pressing Yard to Dry Field"
 

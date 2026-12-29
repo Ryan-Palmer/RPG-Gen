@@ -1312,28 +1312,34 @@ module World =
         | None when world.Arc |> Option.exists (fun arc -> leads arc.Beats) -> Some None
         | None -> None
 
-    /// The truths of notebook secrets that wait (#272 §3): those of every story the last page did not serve. A parked
-    /// secret keeps its found clues, but offers none and takes none of the notebook's places. With no side quest there
-    /// is none.
+    /// The act that is on happens in another land than the party is in (#365): nothing of it is seen or heard here, days
+    /// off, but news of the road.
+    let isAbroad (world: World) =
+        world.Arc
+        |> Option.bind (_.Acts >> List.tryFind (fun act -> act.Began.IsSome && act.Ended.IsNone))
+        |> Option.bind _.Land
+        |> Option.bind (fun land -> world.Regions |> List.tryFind (fun region -> region.Name = land))
+        |> Option.exists (fun region -> not (region.Places.Contains world.PartyLocation))
+
+    /// The truths of notebook secrets that wait (#272 §3): those of every story the last page did not serve, and the main
+    /// one's while its act is in another land (#365). A parked secret keeps its found clues, but offers none and takes none
+    /// of the notebook's places.
     let parked (world: World) : Set<string> =
-        if world.Sides.IsEmpty then
-            Set.empty
-        else
-            let served = servedSide world
-            let aim = served |> Option.bind sideAim |> Option.map _.Key
+        let served = servedSide world
+        let aim = served |> Option.bind sideAim |> Option.map _.Key
 
-            let ofMain =
-                match served, world.Arc with
-                | Some _, Some arc -> arc.Beats |> List.map _.Lead
-                | _ -> []
+        let ofMain =
+            match world.Arc with
+            | Some arc when served.IsSome || isAbroad world -> arc.Beats |> List.map _.Lead
+            | _ -> []
 
-            let ofSides =
-                world.Sides
-                |> List.collect _.Beats
-                |> List.filter (fun beat -> Some beat.Key <> aim)
-                |> List.map _.Lead
+        let ofSides =
+            world.Sides
+            |> List.collect _.Beats
+            |> List.filter (fun beat -> Some beat.Key <> aim)
+            |> List.map _.Lead
 
-            Set.ofList (ofMain @ ofSides)
+        Set.ofList (ofMain @ ofSides)
 
     /// The tag of a place made by a stop (#348): a spot beside a road, not a place on the map.
     let roadside = "roadside"

@@ -622,6 +622,22 @@ let tests =
                       Expect.equal (Pipeline.journeyOf pages sent).IsOk place.MaySetOut $"{place.Name}"
           }
 
+          testTask "typed words that lead over a road of days are told by the journey's own page (#365)" {
+              let! (page: Page), _, (requests: string list), _ =
+                  pressedAfter false [ road 40 ] false [ [ MoveParty ford ] ]
+
+              Expect.isTrue (page.Events |> List.exists _.IsRoadTaken) "a journey"
+              Expect.isFalse (page.Beat.Contains "They climb") "the other page is gone"
+              Expect.equal requests.Length 1 "asked once"
+
+              let! (stays: Page), _, _, _ =
+                  pressedAfter false [ road 40 ] false [ [ MoveParty ford; ChangeGold(world.Party.Head, -1) ] ]
+
+              Expect.isFalse (stays.Events |> List.exists (fun event -> event.IsPartyMoved || event.IsRoadTaken)) "here"
+              Expect.stringContains stays.Beat "They climb." "the page stands"
+              Expect.stringContains stays.Beat "have not set out for Far Ford" "and says so"
+          }
+
           testTask "the button for a place near by: the party is there, though the answer wrote no move (#435)" {
               for ops in [ []; [ MoveParty here ] ] do
                   let! (page: Page), isThere, (requests: string list), (asked: string list) = pressed true [ ops ]

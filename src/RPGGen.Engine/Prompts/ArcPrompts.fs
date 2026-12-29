@@ -822,6 +822,8 @@ let noteLines (world: World) (page: int) =
     match world.Arc with
     | None -> []
     | Some arc when arc.Closed.IsSome -> []
+    // Nothing of an act in another land comes here (#365).
+    | Some _ when World.isAbroad world && world.Serving.IsNone -> jobLines world page
     | Some _ ->
         [ yield!
               StoryArc.due world
@@ -883,6 +885,7 @@ let plotLines (world: World) (pages: Page list) =
           | Some act -> yield $"- Act {tension.Act} of {tension.Of}: {act.Question} The party is in {place}."
           | None -> ()
           match StoryArc.aim world with
+          | Some _ when World.isAbroad world && world.Serving.IsNone -> ()
           | Some beat ->
               yield $"- The story leans toward: {beat.What}"
 

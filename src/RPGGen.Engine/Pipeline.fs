@@ -340,6 +340,8 @@ let private commandCall = marker "command"
 type private Unwritten =
     | Asks of question: string * invites: CharacterId option
     | Broke of error: string
+    /// They take the party over a road of days (#365), and that is a page of its own.
+    | SetsOut of Road.Journey
 
 /// What the player's words come to about the gold that robbers ask for (#531).
 type private Payment =
@@ -1094,6 +1096,11 @@ let private writeTurn
                     ct
             |> TaskResult.mapError Broke
 
+        do!
+            match PartyMove.overRoad pages mechanics.World mechanics.Events resolverStep.Resolution.Ops with
+            | Some(PartyMove.SetsOut journey) when fallen.IsNone && play.IsNone -> Error(SetsOut journey)
+            | _ -> Ok()
+
         // Who joins the party or leaves it on this page (#224); never during a fight.
         let! resolverStep =
             match play with
@@ -1318,7 +1325,11 @@ let private writeTurn
 
         // A look that found nothing (#382), in the same words as the Resolver read. An aftermath has its own note.
         let outcomeNote =
-            if play.IsSome || fallen.IsSome then "" else OutcomePrompts.note before after mechanics pages
+            if play.IsSome || fallen.IsSome then
+                ""
+            else
+                OutcomePrompts.note before after mechanics pages
+                + ArrivalPrompts.landTold before answered.Beat resolverStep.Events
 
         // Code's own words on what the player wrote (#389), above the storyteller's.
         let above = if fallen.IsSome then Prompts.undone + "\n\n" else ""
@@ -1605,6 +1616,8 @@ let turnOrAsk
             | Ok page -> return Ok(Written page)
             | Error(Asks(question, invites)) -> return Ok(DmAsks(question, invites))
             | Error(Broke error) -> return Error error
+            | Error(SetsOut journey) ->
+                return! journeyPage engine header pages sent.Input journey emit ct |> TaskResult.map Written
     }
 
 /// A turn by a player who means what they type (the evals and tests): always a page, or an error.

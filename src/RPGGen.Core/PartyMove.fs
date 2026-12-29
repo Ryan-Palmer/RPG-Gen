@@ -151,8 +151,8 @@ let private isOnTheWay (check: CheckKind) =
 type Press =
     /// They go: the Resolver is told so, and code makes the move if the answer does not.
     | Goes of toward: LocationId
-    /// These members are down or held, and the others do not leave them: the Resolver is told so.
-    | Kept of toward: LocationId * by: Character list
+    /// They stay here, for this reason: the Resolver is told so.
+    | Kept of toward: LocationId * why: string
 
 /// The plan of a press for a place near by: the heroes roll for nothing, since its words say nothing but the going, and nobody
 /// rolls to walk a known way. Unless something stands against it: a foe here who can attack, a danger in play, or captors.
@@ -174,7 +174,17 @@ let withoutRolls (pages: Page list) (world: World) (toward: LocationId) (actions
                     Kind = NoRoll "on the way to a place near by" }
             | _ -> action)
 
-/// Where a press for a place near by leaves them. None: as any words would, when foes hold them prisoner, a danger strikes on
+/// What keeps the party, in words.
+let private why (stuck: Character list) =
+    let each =
+        stuck
+        |> List.map (fun member' ->
+            if Sheet.canAct member' then $"{member'.Name} is held fast" else $"{member'.Name} cannot walk")
+        |> String.concat " and "
+
+    $"{each} and nobody leaves without them"
+
+/// Where a press leaves them: at a place near by, or here, when something bars a road of days (#365). None: as any words would, when foes hold them prisoner, a danger strikes on
 /// this page, or a hero lost a roll of the body, which the way asked for (`isOnTheWay`). `now`: after the dice.
 let press (pages: Page list) (now: World) (actions: PlannedAction list) (rolls: RollResult list) (toward: LocationId) =
     let isStuck (member': Character) = member'.Life <> Dead && (not (Sheet.canAct member') || Sheet.held member')
@@ -186,26 +196,22 @@ let press (pages: Page list) (now: World) (actions: PlannedAction list) (rolls: 
         | _ -> false
 
     let stuck = now.Party |> List.choose now.Characters.TryFind |> List.filter isStuck
+    let bar = Road.barred pages now
 
-    if
+    if bar.IsSome && (Road.longMarch pages now toward).IsSome then
+        bar |> Option.map (fun why -> Kept(toward, why))
+    elif
         not (Road.isNear pages now toward)
         || not (Road.captors pages).IsEmpty
         || Dangers.strikes pages now actions rolls
     then
         None
     elif not stuck.IsEmpty then
-        Some(Kept(toward, stuck))
+        Some(Kept(toward, why stuck))
     elif List.exists isLost rolls then
         None
     else
         Some(Goes toward)
-
-/// What keeps the party, in words.
-let why (stuck: Character list) =
-    stuck
-    |> List.map (fun member' ->
-        if Sheet.canAct member' then $"{member'.Name} is held fast" else $"{member'.Name} cannot walk")
-    |> String.concat " and "
 
 let private enters (op: Op) =
     match op with
@@ -219,6 +225,63 @@ let stay (world: World) (ops: Op list) =
         | CreateLocation place -> Some(CreateLocation { place with PartyEntersNow = false })
         | op when op.IsMoveParty || isMemberMove world op -> None
         | op -> Some op)
+
+/// An answer that takes the party over a road of days (#365).
+type Far =
+    /// A journey's own page tells it, in place of this one.
+    | SetsOut of Road.Journey
+    /// They are still here when the page ends: these words say why.
+    | Stays of told: string
+
+/// Whether the answer takes the party more than a day's march, whatever brings it about: the player's words, somebody who
+/// leads them, or a new place made at the other end. They set out when nothing bars it and the page holds nothing else that the
+/// journey's page would lose. `events`: the page's dice.
+let overRoad (pages: Page list) (world: World) (events: Event list) (ops: Op list) : Far option =
+    let shaped, _, _ = Mechanics.shapeMoves world ops
+
+    let toward =
+        shaped
+        |> List.tryFindBack (fun op -> op.IsMoveParty || enters op)
+        |> Option.bind (function
+            | MoveParty toward -> Some toward
+            | CreateLocation { ConnectTo = Some(Place beside) } -> Some(LocationId(beside.Trim().ToLowerInvariant()))
+            | _ -> None)
+        |> Option.filter world.Locations.ContainsKey
+
+    let isLight (op: Op) =
+        match op with
+        | MoveParty _
+        | MoveCharacter _
+        | CreateLocation _
+        | SetTag _
+        | RemoveTag _
+        | SetFact _
+        | AddLore _
+        | SetWeather _
+        | UpdateQuest _
+        | UpdateDescription _ -> true
+        | _ -> false
+
+    let isQuiet =
+        ops |> List.forall isLight
+        && events
+           |> List.forall (fun event ->
+               // What a roll alone leaves: the road asks for none.
+               event.IsTimeAdvanced || event.IsSecondsPassed || event.IsDcSet)
+
+    match
+        toward
+        |> Option.bind (fun goal -> Road.longMarch pages world goal |> Option.map (fun far -> goal, far))
+    with
+    | _ when world.Combat.IsSome || ops |> List.exists _.IsStartFight -> None
+    | None -> None
+    | Some(goal, minutes) ->
+        let name = World.placeName world goal
+
+        match Road.barred pages world, Road.alone pages world goal with
+        | Some why, _ -> Some(Stays $"They do not get to {name}: {why}.")
+        | None, Some journey when isQuiet -> Some(SetsOut journey)
+        | None, _ -> Some(Stays $"They have not set out for {name} yet: it is {Road.onFoot minutes}.")
 
 /// The answer's ops with that move made; None when they end there already, or a fight begins. The answer's other moves go,
 /// so that the way there is the one that leads from here and the rules never refuse it.

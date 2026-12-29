@@ -1803,8 +1803,12 @@ module StoryArc =
         match world.Arc with
         | None -> notebook
         | Some arc ->
+            // An act in another land begins with its signs only once the party is there (#365).
+            let isAbroad = World.isAbroad world
+
             let withSecret =
                 match serving world with
+                | Some thread when isAbroad && thread.Side.IsNone -> notebook
                 | Some({ Aim = Some beat } as thread) when beat.Opened.IsNone ->
                     let clues = beat.Routes |> List.choose (clueOf world thread.Cast)
 
@@ -1856,6 +1860,7 @@ module StoryArc =
 
             match current arc with
             | None -> withSecret
+            | Some _ when isAbroad -> withSecret
             | Some act ->
                 let owner =
                     act.Front.Owner

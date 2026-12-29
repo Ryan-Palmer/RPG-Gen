@@ -571,7 +571,10 @@ let arrivalTests =
               | None -> failtest "expected the event"
 
               Expect.isNone (Resolve.coming away [ openingPage () ] (PartyMove.Goes here) true) "somebody in the way"
-              Expect.isNone (Resolve.coming away [ openingPage () ] (PartyMove.Kept(here, [])) false) "not going"
+
+              Expect.isNone
+                  (Resolve.coming away [ openingPage () ] (PartyMove.Kept(here, "Mira cannot walk")) false)
+                  "not going"
           }
 
           test "a beat that waits at a place has no next-turn line: a page there is given it, once" {

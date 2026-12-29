@@ -615,19 +615,44 @@ let captors (pages: Page list) =
         after, List.filter (stays after) held)
     |> snd
 
-/// The journey to `goal` when it makes a page of its own: a march over a road (`isJourney`), with nobody dying, somebody
-/// on their feet, no foe here who could attack, nobody who holds them prisoner, and no danger that the party was warned of
-/// and must answer. Else the player's words are played like any others.
-let alone (pages: Page list) (world: World) (goal: LocationId) : Journey option =
-    let party = world.Party |> List.choose world.Characters.TryFind
-    let dying = party |> List.exists DeathSaves.rolling
+/// More than a day's march to `goal`, however far of it the party would get at once: no page but a journey's own takes them
+/// there (#365). Its length in minutes.
+let longMarch (pages: Page list) (world: World) (goal: LocationId) : int option =
+    let known = knownTo goal pages world
 
+    journey
+        { known with
+            Been = known.Been.Add goal
+            Unknown = Set.empty }
+        world
+        goal
+    |> Option.map (marching world)
+    |> Option.filter (fun minutes -> minutes > day)
+
+/// What keeps the party from setting out on a journey, in words: somebody dying, nobody on their feet, whoever holds them
+/// prisoner, or a danger that they were warned of and must answer.
+let barred (pages: Page list) (world: World) : string option =
+    let names (people: Character list) = people |> List.map _.Name |> String.concat " and "
+
+    let dying = world.Party |> List.choose world.Characters.TryFind |> List.filter DeathSaves.rolling
+
+    let foe = Dangers.live pages world |> Option.bind (fun danger -> world.Characters.TryFind danger.Foe)
+
+    match dying, captors pages, foe with
+    | _ :: _, _, _ -> Some $"{names dying} cannot be moved, near death"
+    | _ when not (World.heroes world |> List.exists Sheet.canAct) -> Some "nobody can walk"
+    | _, (_ :: _ as holders), _ ->
+        Some $"{holders |> List.choose world.Characters.TryFind |> names} will not let them go"
+    | _, _, Some foe -> Some $"{foe.Name} stands before them and must be answered first"
+    | _ -> None
+
+/// The journey to `goal` when it makes a page of its own: a march over a road (`isJourney`), with nothing that bars it, and
+/// no foe here who could attack; else the player's words are played like any others. A foe who only stands about does
+/// not bar a road of days (#365), which has no other page.
+let alone (pages: Page list) (world: World) (goal: LocationId) : Journey option =
     if
-        dying
-        || not (World.heroes world |> List.exists Sheet.canAct)
-        || not (enemiesAt world world.PartyLocation).IsEmpty
-        || not (captors pages).IsEmpty
-        || (Dangers.live pages world).IsSome
+        (barred pages world).IsSome
+        || (not (enemiesAt world world.PartyLocation).IsEmpty && (longMarch pages world goal).IsNone)
     then
         None
     else
