@@ -261,7 +261,7 @@ One missed mark makes the answer "no", and the answer names it. If only mark 2 m
 |---|---|---|
 | Hung pages by `hung.fsx`, the 12 stories that readers get | **121 of 360** | 176 of 360 |
 | - of these, nobody but the party at the place | 54 | 104 |
-| - of these, no living enemy anywhere in the log | 93 | 126 |
+| - of these, no living enemy anywhere in the log | 93 | 121 |
 | Hung pages, all 18 stories | 182 of 570 | 254 of 576 |
 | New signs a story | 5.4 | 5.3 |
 | - of these, sounds | 1.7 | 1.7 |
@@ -277,7 +277,7 @@ One missed mark makes the answer "no", and the answer names it. If only mark 2 m
 - **Marks 3 and 4 so far:** both heroes die in compass-36 6, the only story of 18 where a hero dies; mark 4 allows one. Both deaths are warned of on the page, so mark 3 stands. The readers may still find more.
 
 **The two deaths, opened** (compass-36 6, played to page 30 of 36, as nobody was left):
-1. **Mira, page 20:** a fair death by the rules. She falls to the bandit captain in a fight that lasts from page 13 to 22, and is struck while she lies there.
+1. **Mira, page 20:** by the rules, but against a foe far too strong: a captain of 52 hit points against heroes of 9 and 12. She falls to the bandit captain in a fight that lasts from page 13 to 22, and is struck while she lies there.
 2. **Bram, pages 29 and 30: struck down by an enemy with no fight and no attack roll.** The fight ended when both were down, and he woke at 6 hit points beside the same captain. From page 23 the log has no fight. On page 29 he loses a check to reach a weapon, and the Resolver takes 10 hit points for "Leader's scimitar strike". On page 30 five death saves are rolled at once and he dies.
 
 **A hero down with no fight:** greyhollow-long 1, page 20. Hilde loses a check of Strength against the falling stone, it takes her last 3 hit points, and the log has her down to the end; on page 24 the text has her eyes open.
