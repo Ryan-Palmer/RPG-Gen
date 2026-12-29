@@ -819,6 +819,14 @@ let private decideDamage (ctx: Context) (world: World) (who, reason, severity, d
                   not (ctx.AttackedThisPage.Contains who),
                   $"{character.Name} was attacked this page and that damage is already applied; Damage is for hazards" ]
 
+        // A round page plays its blows itself, and the page that ends a fight has no fight left in the world.
+        do!
+            match (if ctx.RoundPage then None else Blow.striker world who reason damageType) with
+            | None -> Ok()
+            | Some striker ->
+                Error
+                    [ $"{striker.Name}'s blow takes no hit points: no fight is on, so nobody rolled an attack, and Damage is for hazards. Leave this Damage out and keep the rest of the page. The beat then tells no wound from it: the blow misses, or is held back" ]
+
         let level = if character.Kind = PlayerCharacter then character.Level else partyLevel world
         let _, amount = Rng.roll ctx.Rng (Srd.hazardDamage severity level)
         return damageRolled ctx.Rng world false character amount damageType reason
