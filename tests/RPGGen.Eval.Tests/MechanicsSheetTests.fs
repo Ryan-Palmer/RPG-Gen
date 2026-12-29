@@ -73,6 +73,24 @@ let private differences (name: string) (scene: JsonElement) =
                       let left = person.Resources.TryFind pool.Name |> Option.map _.Current |> Option.defaultValue 0
 
                       yield! differs $"{id} {pool.Name}" (pool.Value.ToString()) (string left)
+              | None -> ()
+              match field "things" told with
+              | Some things ->
+                  for thing in things.EnumerateArray() do
+                      let word = (text thing).Replace("torches", "torch").TrimEnd 's'
+
+                      let isHeld =
+                          World.itemsHeldBy person.Id world
+                          |> List.exists (fun item ->
+                              (Id.item item.Id).Contains word || (Slug.ofName item.Name).Contains word)
+
+                      let isStock =
+                          world.Shops.TryFind person.Id
+                          |> Option.exists (fun shop ->
+                              shop.Stock.Keys |> Seq.exists (fun name -> (Slug.ofName name).Contains word))
+
+                      if not (isHeld || isStock) then
+                          $"{name}: {id} has no {text thing}"
               | None -> () ]
 
     [ for told in (scene.GetProperty "people").EnumerateObject() do
@@ -133,6 +151,14 @@ let private actsOf (world: World) (facts: Fact list) : PlannedAction list =
 
     facts
     |> List.collect (function
+        // A smite carries its blow: one act (`CastChoice.smites`).
+        | Attack(who, _, _) when
+            facts
+            |> List.exists (function
+                | Casts(caster, spells, _) -> caster = who && spells = [ "divine-smite" ]
+                | _ -> false)
+            ->
+            []
         | Attack(who, targets, word) ->
             // Somebody who is not hostile is struck only when the words name them.
             let foe = target targets.Head
@@ -178,17 +204,24 @@ let private mend (before: World) (now: World) (fact: Fact) : Event list =
         |> Seq.filter (fun item -> Id.item item.Id = thing || (Slug.ofName item.Name).Contains thing)
         |> List.ofSeq
 
+    /// Only what the scene has as stock, or as words alone.
     let another (thing: string) (holder: Holder) =
         let model = now.Items.Values |> Seq.head
 
-        [ ItemCreated
-              { model with
-                  Id = ItemId $"{thing}-new-{now.Items.Count}"
-                  Name = thing
-                  Kind = Gear
-                  Quantity = 1
-                  Tags = Set.empty
-                  Holder = holder } ]
+        let isToBeMade =
+            thing = "honey"
+            || now.Shops.Values
+               |> Seq.exists (fun shop -> shop.Stock.Keys |> Seq.exists (fun name -> Slug.ofName name = thing))
+
+        [ if isToBeMade then
+              ItemCreated
+                  { model with
+                      Id = ItemId $"{thing}-new-{now.Items.Count}"
+                      Name = thing
+                      Kind = Gear
+                      Quantity = 1
+                      Tags = Set.empty
+                      Holder = holder } ]
 
     let hpAfter (who: CharacterId) change =
         let was = before.Characters[who].Hp
@@ -242,11 +275,62 @@ let private mend (before: World) (now: World) (fact: Fact) : Event list =
     | Calm who -> [ AttitudeChanged(CharacterId who, Indifferent); CombatantLeft(CharacterId who, LeftHow.Yielded) ]
     | _ -> []
 
+/// The orders of a fight's round for the facts: the way out or the surrender for everybody, with the acts named.
+let private ordersOf (world: World) (facts: Fact list) =
+    let ends = facts |> List.contains (Fighting false)
+
+    let all intent kind =
+        world.Party
+        |> List.map (fun who ->
+            { Actor = who
+              Intent = intent
+              Kind = kind })
+
+    let way =
+        facts
+        |> List.tryPick (function
+            | At place when place <> "same" -> Some(LocationId place)
+            | _ -> None)
+
+    let isPaid =
+        facts
+        |> List.exists (function
+            | Gone _ -> true
+            | _ -> false)
+
+    actsOf world facts
+    @ (match way with
+       | Some place when ends -> all "runs" (ActionKind.Flee place)
+       | None when ends && List.contains (NoAttack None) facts && not isPaid ->
+           all "gives up" (ActionKind.Yield "we surrender")
+       | _ -> [])
+
+/// What Core makes of the facts' acts: in a fight by the round that play uses.
+let private playedBy (seed: uint64) (template: Page) (before: World) (facts: Fact list) =
+    if before.Combat.IsSome then
+        let play =
+            Combat.playRoundAnswered
+                None
+                []
+                RulingAnswers.none
+                None
+                seed
+                1
+                before
+                []
+                template.Actions
+                (ordersOf before facts)
+            |> Option.defaultWith (fun () -> failwith "no round")
+
+        play.Orders, play.Outcome.Rolls, play.Outcome.Events
+    else
+        let actions = actsOf before facts
+        let outcome = Mechanics.run (Rng.seeded seed) before actions
+        actions, outcome.Rolls, outcome.Events
+
 /// A page made to hold the facts, on the dice of `seed`: its acts by Core, the rest by `mend`.
 let private pageFor (seed: uint64) (template: Page) (before: World) (facts: Fact list) : Page =
-    let actions = actsOf before facts
-    // A Dodge is played by a fight's round alone.
-    let played = actions |> List.filter (_.Kind.IsDodge >> not) |> Mechanics.run (Rng.seeded seed) before
+    let actions, rolls, events = playedBy seed template before facts
 
     let saves =
         facts
@@ -266,8 +350,8 @@ let private pageFor (seed: uint64) (template: Page) (before: World) (facts: Fact
     let page =
         { blank 1 template with
             Actions = actions
-            Rolls = played.Rolls @ saves
-            Events = played.Events }
+            Rolls = rolls @ (if before.Combat.IsSome then [] else saves)
+            Events = events }
 
     let single =
         facts
@@ -453,4 +537,79 @@ let tests =
                   (String.Join("; ", missed))
                   "quest-10 a quest; quest-11 a quest; quest-15 gold"
                   "each is caught"
+          }
+
+          test "what others did to somebody is not the line's, by what it took and not by what was rolled" {
+              let before = worldOf "stair-fight"
+              let hilde, cob = CharacterId "hilde", CharacterId "cob"
+
+              let hp current =
+                  { before.Characters[cob].Hp with
+                      Current = current }
+
+              let events =
+                  [ Damaged(cob, 4, Bludgeoning, "Hilde's Unarmed Strike", hp 7)
+                    Damaged(cob, 12, Piercing, "Pip's Longbow", hp 0)
+                    LifeChanged(cob, Dead) ]
+
+              let played =
+                  { Before = before
+                    After = Evolve.fold before events
+                    Page =
+                      { blank 1 (MechanicsScenes.scene "stair-fight").Page with
+                          Events = events }
+                    Actors = Set.singleton hilde }
+
+              Expect.isTrue (holds played (HitPoints([ "cob" ], { Least = -4; Most = -4 }))) "Hilde's four"
+          }
+
+          test "one refused act of two leaves the other" {
+              let before = worldOf "yard-fight"
+              let torva, dirk = CharacterId "torva", CharacterId "dirk"
+
+              let act kind =
+                  { Actor = torva
+                    Intent = "acts"
+                    Kind = kind }
+
+              let judged reasons =
+                  { Before = before
+                    After = before
+                    Page =
+                      { blank 1 (MechanicsScenes.scene "yard-fight").Page with
+                          Actions =
+                              [ act (ActionKind.UseFeature(FeatureId "rage", None))
+                                act (ActionKind.Attack(dirk, None)) ]
+                          Rolls = reasons |> List.map (fun reason -> Refused(torva, reason)) }
+                    Actors = Set.empty }
+
+              let rages reasons = holds (judged reasons) (UsesFeature("torva", "rage", "any"))
+              Expect.isTrue (rages []) "nothing refused"
+              Expect.isTrue (rages [ "one action per round" ]) "the blow was refused"
+              Expect.isFalse (rages [ "Rage: no uses left" ]) "the rage was refused"
+          }
+
+          test "an outcome can be read back" {
+              let page = (MechanicsScenes.scene "stair-fight").Page
+
+              let outcome right shown : MechanicsSheet.Outcome =
+                  { Part = "fights"
+                    Id = "fight-05"
+                    Scene = "stair-fight"
+                    Repeat = 1
+                    Inputs = [ "Hilde punches Cob." ]
+                    Right = right
+                    Shown = shown
+                    Broken = [ "hp cob -4..-4" ]
+                    Unnamed = []
+                    Pages = [ page ]
+                    Seconds = 1.5
+                    Error = None }
+
+              let saved = [ outcome (Some false) MechanicsSheet.WonRoll; outcome None MechanicsSheet.NoRoll ]
+              let file = Path.Combine(Path.GetTempPath(), $"mechanics-{Guid.NewGuid()}.jsonl")
+              saved |> List.iter (Jsonl.append file)
+              let read = Jsonl.read<MechanicsSheet.Outcome> file
+              File.Delete file
+              Expect.equal read (Ok saved) "the same"
           } ]

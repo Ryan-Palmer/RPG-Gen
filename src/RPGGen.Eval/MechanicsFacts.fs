@@ -207,38 +207,70 @@ let private goldChange (played: Played) (who: CharacterId) = wealth played.After
 
 let private character (world: World) (who: CharacterId) = world.Characters.TryFind who
 
-let private refused (played: Played) (who: CharacterId) =
+/// Why code refused somebody, each time it did.
+let private refusals (played: Played) (who: CharacterId) =
+    played.Page.Rolls
+    |> List.choose (function
+        | Refused(actor, reason) when actor = who -> Some reason
+        | _ -> None)
+
+let private isSkipped (played: Played) (who: CharacterId) =
     played.Page.Rolls
     |> List.exists (function
-        | Refused(actor, _) -> actor = who
+        | Skipped(actor, _) -> actor = who
         | _ -> false)
 
-/// The heroes' acts that code did not refuse. A fight's list holds the foes' too.
+/// The heroes' acts that code let happen. A fight's list holds the foes' too. A refusal names its spell or feature; one
+/// that names neither ("one action per round") is of the last act.
 let private acts (played: Played) =
-    played.Page.Actions
-    |> List.filter (fun action -> isHero played action.Actor && not (refused played action.Actor))
+    let isNamed (reason: string) (action: PlannedAction) =
+        let reason = Slug.ofName reason
 
-/// The change of somebody's hit points without what others did to them.
+        match action.Kind with
+        | Cast(spell, _) -> reason.Contains(Id.spell spell)
+        | UseFeature(feature, _) -> reason.Contains(Id.feature feature)
+        | _ -> false
+
+    played.Page.Actions
+    |> List.filter (fun action -> isHero played action.Actor)
+    |> List.groupBy _.Actor
+    |> List.collect (fun (who, own) ->
+        let reasons = refusals played who
+
+        let named, others = reasons |> List.partition (fun reason -> own |> List.exists (isNamed reason))
+
+        let left =
+            own |> List.filter (fun action -> not (named |> List.exists (fun reason -> isNamed reason action)))
+
+        left
+        |> List.truncate (max 0 (left.Length - others.Length))
+        |> List.filter (fun action -> action.Kind.IsUseFeature || not (isSkipped played who)))
+
+/// The change of somebody's hit points without what others did to them: each wound is what it took off them, not what
+/// was rolled.
 let private ownChange (played: Played) (who: CharacterId) =
     match character played.Before who, character played.After who with
     | Some was, Some now ->
-        let byOthers =
-            played.Page.Rolls
-            |> List.sumBy (function
-                | Attacked(attacker, target, _, _, _, true, _, _) when
-                    target = who && not (played.Actors.Contains attacker)
-                    ->
-                    let name = character played.Before attacker |> Option.map _.Name |> Option.defaultValue ""
+        let others =
+            played.Before.Characters.Values
+            |> Seq.filter (fun person -> not (played.Actors.Contains person.Id))
+            |> Seq.map (fun person -> person.Name + "'s ")
+            |> List.ofSeq
 
-                    played.Page.Events
-                    |> List.sumBy (function
-                        | Damaged(hurt, amount, _, reason, _) when hurt = who && reason.StartsWith(name + "'s ") ->
-                            amount
-                        | _ -> 0)
-                | _ -> 0)
+        let _, byOthers =
+            played.Page.Events
+            |> List.fold
+                (fun (hp: int, taken: int) event ->
+                    match event with
+                    | Damaged(hurt, _, _, reason, left) when hurt = who ->
+                        let isTheirs = others |> List.exists (fun name -> reason.StartsWith name)
+                        left.Current, (if isTheirs then taken + hp - left.Current else taken)
+                    | Healed(healed, _, left) when healed = who -> left.Current, taken
+                    | LevelGained(grown, _, left) when grown = who -> left.Current, taken
+                    | _ -> hp, taken)
+                (was.Hp.Current, 0)
 
-        // More damage than there were hit points takes only those.
-        min (now.Hp.Current - was.Hp.Current + byOthers) (max 0 (now.Hp.Max - was.Hp.Current))
+        now.Hp.Current - was.Hp.Current + byOthers
     | _ -> 0
 
 let private words (text: string) = Slug.ofName text
@@ -343,17 +375,13 @@ let private newPromises (played: Played) =
 let private minutes (played: Played) = World.minutes played.After.Clock - World.minutes played.Before.Clock
 
 let private restOf (played: Played) =
-    let taken =
-        played.Page.Actions
-        |> List.tryPick (fun action ->
-            match action.Kind with
-            | TakeRest kind when not (refused played action.Actor) -> Some kind
-            | _ -> None)
-
-    match taken with
-    | Some LongRest -> "long"
-    | Some ShortRest -> "short"
-    | None -> "none"
+    acts played
+    |> List.tryPick (fun action ->
+        match action.Kind with
+        | TakeRest LongRest -> Some "long"
+        | TakeRest ShortRest -> Some "short"
+        | _ -> None)
+    |> Option.defaultValue "none"
 
 let private xpOf (played: Played) (hero: Character) =
     (character played.After hero.Id |> Option.map _.Xp |> Option.defaultValue 0) - hero.Xp

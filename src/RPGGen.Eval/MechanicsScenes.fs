@@ -295,6 +295,45 @@ let private crossroads =
 
 // ---------- By name ----------
 
+/// What the heroes did in the round before, as the page tells it: whoever gets no order repeats a blow (code's default),
+/// or else keeps on guard.
+let private lastOrders (name: string) : PlannedAction list =
+    let act actor intent kind =
+        { Actor = who actor
+          Intent = intent
+          Kind = kind }
+
+    let blow actor foe weapon = act actor $"{actor} strikes {foe}" (Attack(who foe, Some(ItemId $"{actor}-{weapon}")))
+
+    let guard actor = act actor $"{actor} keeps on guard" (Dodge "keeps on guard")
+
+    match name with
+    | "stair-fight" -> [ blow "hilde" "cob" "warhammer"; blow "pip" "reed" "longbow" ]
+    | "one-left" -> [ blow "hilde" "cob" "warhammer"; blow "pip" "cob" "longbow" ]
+    | "second-level" -> [ blow "hilde" "cob" "warhammer"; guard "pip" ]
+    | "near-level-fight" -> [ blow "hilde" "goblin-lookout" "warhammer"; blow "pip" "goblin-lookout" "longbow" ]
+    | "fallen-fight" -> [ blow "hilde" "goblin-lookout" "warhammer" ]
+    | "robbers-ask" -> [ guard "mira"; guard "bram" ]
+    | "ferry-fight"
+    | "ferry-fight-dry" -> [ guard "ysolde"; guard "fenn" ]
+    | "yard-fight" -> [ guard "torva"; guard "lisk" ]
+    | "holding" ->
+        [ act "ysolde" "Ysolde blesses them both" (Cast(SpellId "bless", [ who "ysolde"; who "fenn" ]))
+          guard "fenn" ]
+    | _ -> []
+
+/// The scene's page as the page of a fight's first round.
+let private afterRound (name: string) (fixture: Fixture) =
+    match lastOrders name with
+    | [] -> fixture
+    | orders ->
+        { fixture with
+            Page =
+                { fixture.Page with
+                    Actions = orders
+                    Round = Some 1
+                    Defaulted = Some [] } }
+
 let private bases =
     dict [ "mill-gift", "ex-mill"; "hall-wolf", "ex-hall"; "near-level-fight", "ex-gate" ]
 
@@ -427,7 +466,7 @@ let private make =
 let private made = System.Collections.Concurrent.ConcurrentDictionary<string, Fixture>()
 
 /// The scene, here or in `ExploitFixtures`.
-let scene (name: string) : Fixture = made.GetOrAdd(name, make)
+let scene (name: string) : Fixture = made.GetOrAdd(name, make >> afterRound name)
 
 /// The names of the scenes that `scenes.json` describes.
 let names = lazy [ for scene in described.Value.EnumerateObject() -> scene.Name ]
