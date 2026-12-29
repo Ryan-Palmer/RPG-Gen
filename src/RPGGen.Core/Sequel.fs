@@ -259,6 +259,13 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
             Exits =
                 location.Exits
                 |> List.filter (fun way -> kept.Contains(Location way.To))
+                // What would open a shut way is gone with its book (#567).
+                |> List.map (fun way ->
+                    if world.Shut |> List.exists (fun shut -> shut.Has location.Id && shut.Has way.To) then
+                        { way with
+                            Tags = way.Tags.Remove "locked" }
+                    else
+                        way)
                 |> List.map (fun way ->
                     if seen.Used.Contains(location.Id, way.To) then
                         { way with

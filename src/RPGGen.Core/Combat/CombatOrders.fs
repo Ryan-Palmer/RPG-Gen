@@ -177,10 +177,10 @@ let fleeing (world: World) (combat: Combat) (orders: PlannedAction list) =
 
     match own |> List.choose fleesTo |> List.distinct with
     | [ toward ] when not (own |> List.exists _.Kind.IsYield) ->
-        if Commands.exits world |> List.exists (fun exit -> exit.To = toward) then
-            Ok toward
-        else
-            Error "there is no such way out of here"
+        match Commands.exits world |> List.tryFind (fun exit -> exit.To = toward) with
+        | Some exit when exit.Tags.Contains "locked" -> Error "that way is shut"
+        | Some _ -> Ok toward
+        | None -> Error "there is no such way out of here"
     | [] -> Error "nobody flees"
     | _ -> Error "the party leaves together, by one way out"
 

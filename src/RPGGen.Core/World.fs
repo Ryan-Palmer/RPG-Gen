@@ -972,6 +972,29 @@ type Way =
     member way.Joins (first: LocationId) (second: LocationId) =
         (way.One = first && way.Other = second) || (way.One = second && way.Other = first)
 
+/// What opens a shut way: a fact of the log.
+[<RequireQualifiedAccess>]
+type Opener =
+    | Happened of BeatKey
+    /// A member of the party has it.
+    | Held of ItemId
+
+/// A way of a campaign file that nobody gets through yet (#567, docs/design/shut-until.md). Its exits have the tag "locked"
+/// while it is in `World.Shut`.
+type ShutWay =
+    {
+        One: LocationId
+        Other: LocationId
+        /// What anybody sees who stands at either end.
+        Seen: string
+        /// What they see once it is open.
+        Open: string
+        /// Secret: no model and no player is told.
+        Until: Opener
+    }
+
+    member way.Has(place: LocationId) = way.One = place || way.Other = place
+
 // ---------- A map for each act (#365, docs/design/map-acts.md) ----------
 
 /// Somebody of a known world whom the party may meet (#516, docs/design/lore-in-play.md), from the player's own region file.
@@ -1129,6 +1152,8 @@ type World =
         Shopless: Set<CharacterId>
         /// The ways whose length is known (#348). Any other is a short walk.
         Ways: Way list
+        /// The ways that are shut now (#567). They open, and never shut again.
+        Shut: ShutWay list
         /// Every journey that was stopped, oldest first (#348).
         Stops: RoadStop list
         /// The ride on offer (#348), until the party moves.
@@ -1192,6 +1217,49 @@ module World =
     let tryLocation id (world: World) = world.Locations |> Map.tryFind id
     /// The region a place is in.
     let regionOf (place: LocationId) (world: World) = world.Regions |> List.tryFind _.Places.Contains(place)
+
+    /// Every place joined to this one, whichever way the ways lead: over all of them, or only over those that are not shut.
+    let private joined (openOnly: bool) (world: World) (place: LocationId) : Set<LocationId> =
+        let pairs =
+            [ for location in world.Locations.Values do
+                  for exit in location.Exits do
+                      if not (openOnly && exit.Tags.Contains "locked") then
+                          location.Id, exit.To
+                          exit.To, location.Id ]
+            |> List.groupBy fst
+            |> List.map (fun (from, ways) -> from, List.map snd ways)
+            |> Map.ofList
+
+        let rec reach (found: Set<LocationId>) (edge: LocationId list) =
+            match
+                edge
+                |> List.collect (fun from -> pairs.TryFind from |> Option.defaultValue [])
+                |> List.distinct
+                |> List.filter (found.Contains >> not)
+            with
+            | [] -> found
+            | next -> reach (Set.union found (Set.ofList next)) next
+
+        reach (Set.singleton place) [ place ]
+
+    /// The shut way that keeps these two places apart (#567): some way joins them, and every one leads through a shut one.
+    /// The one with `toward` right behind it before any other.
+    let shutBetween (world: World) (from: LocationId) (toward: LocationId) : ShutWay option =
+        if world.Shut.IsEmpty then
+            None
+        else
+            let near = joined true world from
+
+            if near.Contains toward || not ((joined false world from).Contains toward) then
+                None
+            else
+                let beyond = joined true world toward
+
+                world.Shut
+                |> List.filter (fun way -> near.Contains way.One <> near.Contains way.Other)
+                |> List.sortBy (fun way ->
+                    not (beyond.Contains way.One || beyond.Contains way.Other), not (way.Has from))
+                |> List.tryHead
 
     /// Is the story told in a land of a known world (#516)?
     let isKnownLand (world: World) = world.Regions |> List.exists _.World.IsSome

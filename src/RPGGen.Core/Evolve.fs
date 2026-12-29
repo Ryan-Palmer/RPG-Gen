@@ -60,6 +60,7 @@ let empty: World =
       Shops = Map.empty
       Shopless = Set.empty
       Ways = []
+      Shut = []
       Stops = []
       Ride = None
       Going = None
@@ -101,6 +102,24 @@ let private updateNight key update (world: World) =
             world.Nights
             |> Map.map (fun _ nights ->
                 nights |> List.map (fun night -> if night.Key = key then update night else night)) }
+
+/// The tags of a way's exits, from both its ends.
+let private updateWay (one: LocationId) (other: LocationId) (change: Set<string> -> Set<string>) (world: World) =
+    { world with
+        Locations =
+            world.Locations
+            |> Map.map (fun from location ->
+                if from <> one && from <> other then
+                    location
+                else
+                    { location with
+                        Exits =
+                            location.Exits
+                            |> List.map (fun exit ->
+                                if (from = one && exit.To = other) || (from = other && exit.To = one) then
+                                    { exit with Tags = change exit.Tags }
+                                else
+                                    exit) }) }
 
 let private updateItem id update (world: World) =
     match world.Items.TryFind id with
@@ -852,6 +871,14 @@ let evolve (world: World) (event: Event) : World =
     | WayMeasured way ->
         { world with
             Ways = world.Ways @ [ way ] }
+    | WayShut way ->
+        { world with
+            Shut = world.Shut @ [ way ] }
+        |> updateWay way.One way.Other (Set.add "locked")
+    | WayOpened(one, other, _) ->
+        { world with
+            Shut = world.Shut |> List.filter (fun way -> not (way.Has one && way.Has other)) }
+        |> updateWay one other (Set.remove "locked")
     | RoadStopped stop ->
         { world with
             Stops = world.Stops @ [ stop ]

@@ -860,7 +860,8 @@ let tests =
                                 { From = one
                                   To = other
                                   There = words (9300 + index) 80
-                                  Back = words (9400 + index) 80 } ]
+                                  Back = words (9400 + index) 80
+                                  Shut = None } ]
                       People =
                           people
                           |> List.mapi (fun index name ->
