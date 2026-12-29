@@ -71,7 +71,8 @@ type Story =
       Tries: int
       Moved: int
       WonButStill: int
-      Visits: Visit list }
+      Visits: Visit list
+      Unended: bool }
 
 let private read (folder: string) (story: StoryJudge.Story) =
     let name = $"{Path.GetFileName folder}/{story.Scenario}-s{story.Seed}"
@@ -280,7 +281,8 @@ let private read (folder: string) (story: StoryJudge.Story) =
         tries
         |> Seq.filter (fun page -> not (moved page) && WayClue.won worlds[page - 1] pages[page].Rolls)
         |> Seq.length
-      Visits = visits }
+      Visits = visits
+      Unended = worlds[last].Arc.Value.Acts |> List.exists (fun act -> act.Number = 1 && act.Ended.IsNone) }
 
 let private stories =
     [ for folder in Array.skip 3 fsi.CommandLineArgs do
@@ -327,6 +329,17 @@ for gave, group in visits |> List.groupBy _.Gave do
 
     printfn
         $"  the visit gave {gave}: {group.Length}; later pointed back {pointed}; came back {came} (of them pointed {both})"
+
+// A report line added after the first count; it changes no figure above.
+let private open' = stories |> List.filter _.Unended
+let private openVisits = open' |> List.collect _.Visits
+let private openVisited = open' |> List.filter (fun story -> not story.Visits.IsEmpty) |> List.length
+printfn $"stories with act 1 open {open'.Length}: visited early {openVisited}, visits {openVisits.Length}"
+
+for gave, group in openVisits |> List.groupBy _.Gave do
+    let pointed = group |> List.filter _.PointedBack |> List.length
+    let came = group |> List.filter _.CameBack |> List.length
+    printfn $"  the visit gave {gave}: {group.Length}; later pointed back {pointed}; came back {came}"
 
 File.WriteAllLines(
     casesFile,

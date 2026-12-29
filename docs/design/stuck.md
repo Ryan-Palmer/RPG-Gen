@@ -43,3 +43,58 @@ back: a way told to it, a found clue that names it, or a page that names it afte
 The players are models that read the pages (follower, curious, cooperative). The follower is told to go where what it
 learned points, and every bot reads every line. So their tries say what a careful reader could try. They do not say how
 often a person would try, give up, or think of something no bot writes. A count of stuck stories is of these bots.
+
+## Result: the measure is not good enough to use
+
+**By my own reading of 20 of the three-try cases, it is wrong on 9 and unclear on 3.** Do not score a change with it.
+The figures below are what it counts, not how often a player is stuck.
+
+### The count (90 long stories of 27 and 28 December; `play-28b`, 12, apart)
+
+| Tries without a page that moved | stuck stories | cases | nothing moved again | `play-28b`: stories, cases |
+|---|---|---|---|---|
+| 2 | 72 of 90 | 157 | 33 | 12 of 12, 20 |
+| 3 | 42 of 90 | 64 | 16 | 10 of 12, 12 |
+| 4 | 30 of 90 | 38 | 10 | 8 of 12, 8 |
+
+In the 90 there are 1,095 tries and 881 pages that moved; 200 tries moved nothing but won a look or question.
+
+| Way of being stuck (three tries) | cases | stories | never moved again | right by hand |
+|---|---|---|---|---|
+| At the place where an event waits, and it is held | 28 | 22 | 4 | 3 of 7 |
+| Told the way, not there | 27 | 21 | 11 | 5 of 9 |
+| No word of where any waiting event is | 8 | 7 | 1 | 0 of 4 |
+| Too early at the turning point's place | 1 | 1 | 0 | none sampled |
+
+`play-28b` (12 cases): told the way 9, held 2, no word 1.
+
+### Why the hand check fails it
+
+The sample: `stuck-cases-wide.tsv`, 20 rows by `random.seed(2880)`; rows read as their try pages (the words typed and
+the end of each page). Right 8, wrong 9, unclear 3.
+
+- **Something is happening, and the log does not say so** (4): a collapsing shed, a man to pull out of the surf, a
+  shelter from a rising tide, smugglers closing in. These are the story moving.
+- **The page gave an answer or a find that the log does not hold** (3): what a fishmonger knows, what a woman says of a
+  stone, a scrap of cloth on a rock. This is the "clear answer" of the definition, and code cannot see it.
+- **The players were after something else** (2): a creature or a walk home that is no part of the main story.
+
+Where it is right, it is plain: the same question put to a person who will not answer, or a glow, a shadow or a scraping
+followed for pages with nothing at the end.
+
+**What would be needed** is a reading of the page (did it give something new about what the player was after?), which is
+a model question or a person, not the log.
+
+## The visits before any event (the turning point's place)
+
+This part does not rest on "try". Of the 65 stories with act 1 open, **48** came to the turning point's place before any
+smaller event was told (69 visits).
+
+| What the visit gave | visits | later something pointed back | came back |
+|---|---|---|---|
+| Something moved (an event, way, clue or truth) | 41 | 24 | 23 |
+| A won look only | 8 | 4 | 4 |
+| Nothing | 20 | 18 | 18 |
+
+"Pointed back" is wide: a way told, a found clue that names the place, or any later page that names it. So most parties
+were reminded of the place, and nearly all who were came back. Across all 90: 82 visits in 60 stories.
