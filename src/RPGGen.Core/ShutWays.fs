@@ -34,6 +34,20 @@ let opened (world: World) : Event list =
         |> List.filter _.Has(world.PartyLocation)
         |> List.choose (fun way -> openAs world way |> Option.map (fun seen -> WayOpened(way.One, way.Other, seen)))
 
+/// The shut ways where the party stands, but for one that opens on this page.
+let keepingOut (world: World) : ShutWay list =
+    let opening = opened world
+
+    world.Shut
+    |> List.filter (fun way ->
+        way.Has world.PartyLocation
+        && not (
+            opening
+            |> List.exists (function
+                | WayOpened(one, other, _) -> one = way.One && other = way.Other
+                | _ -> false)
+        ))
+
 /// What is to be told on this page of the shut ways where it ends: what is seen as the party comes there, and what is seen
 /// once one opens. Also what the page before left out: a round or a ride tells nothing of it, and a way may open behind a
 /// page. `events`: the page's own; `after`: the world at its end.

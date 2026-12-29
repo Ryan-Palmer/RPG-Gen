@@ -585,8 +585,57 @@ type private Settled =
         Creatures: Map<CreatureStep.Alike, Creatures.Creature option>
     }
 
+/// Where the beat takes a hero past a way that is still shut, or opens it (#567), the answer gets the move that it tells and
+/// does not order: the rules refuse that as any other, so there is a repair, and if that is no better the page says that they
+/// do not get through. A wrong yes costs a repair and at most that sentence, which is true.
+let private toldPast (turn: Turn) (answer: Resolution) ct =
+    task {
+        let world = turn.Mechanics.World
+        let here = world.PartyLocation
+
+        let isGoing =
+            answer.Ops
+            |> List.exists (function
+                | MoveParty _ -> true
+                | CreateLocation place -> place.PartyEntersNow
+                | _ -> false)
+
+        let ways = if turn.Fight.IsSome || isGoing then [] else ShutWays.keepingOut world
+
+        let isPast = Odds.allAtLeast 0.7 [ "YES"; "NO" ] "NO"
+
+        let! answers =
+            TaskSeq.ofList ways
+            |> TaskSeq.mapAsync (fun way ->
+                task {
+                    let! answers =
+                        askClosed
+                            turn.Engine
+                            "shutcheck"
+                            ShutPrompts.rule
+                            [ "YES"; "NO" ]
+                            isPast
+                            (ShutPrompts.keptQuestion (World.placeName world here) way answer.Beat)
+                            QuestionPrompts.yesNoOrders
+                            ct
+
+                    return way, answers
+                })
+            |> TaskSeq.toListAsync
+
+        let past =
+            answers
+            |> List.tryFind (fun (_, answers) -> answers |> List.map fst |> isPast)
+            |> Option.map (fun (way, _) -> MoveParty(if way.One = here then way.Other else way.One))
+
+        return
+            { answer with
+                Ops = answer.Ops @ Option.toList past },
+            answers |> List.collect (snd >> List.map snd)
+    }
+
 /// What code decides goes from the answer (`dropOwn`). Then whether each promise of coin is a price (#287), `Settle.settle`,
-/// the stat block of each new creature by its look (#406) and who was handed each new thing (#449).
+/// the stat block of each new creature by its look (#406), who was handed each new thing (#449) and whether it goes past a shut way (#567).
 /// `known`: the creatures already asked about on this page.
 let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: Resolution) ct =
     task {
@@ -604,13 +653,15 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let! settled, handed, handedCalls =
             HandedStep.settle engine world turn.Dealing turn.Actions input settled ct
 
+        let! settled, shutCalls = toldPast turn settled ct
+
         return
             { Answer = settled
               Handed = handed
               SlipDropped = under "slipdropped" slipDropped
               OwnDropped = ownDropped
               MoveCheck = moveCheck
-              Calls = whoCalls @ calls @ markers "jobstayed" stayed @ creatureCalls @ handedCalls
+              Calls = whoCalls @ calls @ markers "jobstayed" stayed @ creatureCalls @ handedCalls @ shutCalls
               Creatures = creatures }
     }
 
@@ -1080,6 +1131,9 @@ let resolveWith
 
         let request = requestWith won
 
+        // Last of all (#567): the player's words and the dice stand before it.
+        let shutNote = if fight.IsSome then "" else ShutPrompts.resolverNote mechanics.World
+
         let prompt =
             request
             + beforeGoing
@@ -1096,6 +1150,7 @@ let resolveWith
                |> List.choose (fun job ->
                    person job.Asker |> Option.map (fun asker -> WorkPrompts.closedNote asker job))
                |> String.concat "")
+            + shutNote
 
         let mustReply = speaker.IsSome || telling.IsSome
 
@@ -1198,6 +1253,7 @@ let resolveWith
                 + askedForNote (truth |> Option.bind (Truths.whoStillTells [ person ]))
                 + closedNote [ person ]
                 + standsNote person
+                + shutNote
             | _ -> prompt
 
         if rejected.IsEmpty then
