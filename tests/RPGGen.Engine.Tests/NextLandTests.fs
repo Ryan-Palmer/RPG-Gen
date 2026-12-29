@@ -731,13 +731,23 @@ let tests =
                           | _ -> None)
 
                   Expect.equal added [ road.Near, road.Gate; road.Gate, road.Near ] "and back, and nothing else"
-                  Expect.isNone (WayClue.tell after pages (looked world) asked) "told once"
+
 
                   let told =
                       pages
                       @ [ { NotebookPromptTests.blank 1 with
                               Narration = words
                               Events = events } ]
+
+                  Expect.isNone (WayClue.tell after told (looked world) asked) "told once"
+
+                  Expect.isSome
+                      (WayClue.tell
+                          (Evolve.fold world (events |> List.filter (_.IsWayFound >> not)))
+                          pages
+                          (looked world)
+                          asked)
+                      "a road that a page only named is still to be told of"
 
                   let chart = Chart.ofPages told after
                   Expect.equal (chart.Leaving |> List.map snd) [ region.Name ] "the map has the road out"

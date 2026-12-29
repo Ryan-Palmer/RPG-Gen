@@ -280,7 +280,13 @@ let overRoad (pages: Page list) (world: World) (events: Event list) (ops: Op lis
 
         match Road.barred pages world, Road.alone pages world goal with
         | Some why, _ -> Some(Stays $"They do not get to {name}: {why}.")
-        | None, Some journey when isQuiet -> Some(SetsOut journey)
+        // They set out for the place where this march ends: the map can take them on to that one after a stop.
+        | None, Some journey when isQuiet ->
+            Some(
+                SetsOut
+                    { journey with
+                        Goal = List.last journey.Path }
+            )
         | None, _ -> Some(Stays $"They have not set out for {name} yet: it is {Road.onFoot minutes}.")
 
 /// The answer's ops with that move made; None when they end there already, or a fight begins. The answer's other moves go,

@@ -106,7 +106,7 @@ let tell
     if
         world.Combat.IsSome
         || World.isRoadside world world.PartyLocation
-        || not (isWon || World.isAbroad world)
+        || not (isWon || (World.isAbroad world && not (Dangers.holds pages world)))
     then
         None
     else
@@ -121,15 +121,21 @@ let tell
 
         let farRoad (own: CastEntry) = placeFor own |> Option.bind (CastMade.roadBetween world world.PartyLocation)
 
-        // The road to another map is told of once, until they have gone there (#365).
-        let isTold own =
-            farRoad own
-            |> Option.exists (fun road -> CastMade.isLaid world road && not (visited.Contains road.Gate))
+        // The road to another map is told of once, though somebody's words may have laid it before (#365); to a party that has been
+        // there, only for a win.
+        let isTold (road: CastMade.LongRoad) =
+            let gate = World.placeName world road.Gate
+
+            pages
+            |> Seq.collect _.Events
+            |> Seq.exists (function
+                | WayFound(_, words, _) -> words.Contains "the long road" && words.Contains(inSentence gate)
+                | _ -> false)
 
         let mayTell own =
             match farRoad own with
             // Told by the names of the land, not by the place's own.
-            | Some _ -> not (isTold own)
+            | Some road -> if visited.Contains road.Gate then isWon else not (isTold road)
             | None -> isWon && PlayersView.mayName pages world (placeFor own) own.Name
 
         world
