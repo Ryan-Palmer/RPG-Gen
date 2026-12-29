@@ -163,7 +163,7 @@ let tests =
               Expect.exists
                   events
                   (function
-                  | Damaged(_, 8, _, why, _) -> why.Contains "something breaks the fall"
+                  | Damaged(_, 8, _, why, _) -> why.Contains "catches hold on the way down"
                   | _ -> false)
                   "the page can tell why"
 
@@ -172,6 +172,16 @@ let tests =
               Expect.equal (after lost (hp 4 world) |> fst |> _.Life) Dead "not who was badly hurt already"
               Expect.equal (after (on [ check miraId true ]) world |> fst |> _.Life) Dead "not without a lost roll"
               Expect.equal (after None world |> fst |> _.Life) Dead "nor in a fight"
+
+              let atHard = lost |> Option.map (fun page -> { page with SparesSlips = false })
+              Expect.equal (after atHard world |> fst |> _.Life) Dead "nor at Hard"
+
+              for difficulty, spares in
+                  [ Some StoryDifficulty.Gentle, true
+                    Some StoryDifficulty.Normal, true
+                    None, true
+                    Some StoryDifficulty.Hard, false ] do
+                  Expect.equal (StoryDifficulty.sparesSlips difficulty) spares $"{difficulty}"
 
               let short, told, _ =
                   Decide.applyOps { ctx [ 3 ] with Denials = lost } world [ Fall(miraId, 10, "slipped") ]

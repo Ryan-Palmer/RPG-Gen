@@ -407,7 +407,7 @@ let private speaksNote (before: World) (mechanics: Mechanics.Outcome) (play: Rou
 
 /// What the rules need to judge an answer.
 let private contextFor
-    (tier: XpAward)
+    (difficulty: StoryDifficulty option)
     (rng: Rng)
     (before: World)
     (mechanics: Mechanics.Outcome)
@@ -430,6 +430,7 @@ let private contextFor
             Some
                 { Denials.ofPage before mechanics.Played with
                     Said = input
+                    SparesSlips = StoryDifficulty.sparesSlips difficulty
                     Answer = answer
                     Told = gift
                     Held = JobVisit.held before pages
@@ -444,7 +445,7 @@ let private contextFor
       RoundPage = round.IsSome
       // One Hostile foe over the encounter budget a chapter (#134), for the chapter this page is in (#171).
       // The tier is the story's difficulty's (#154).
-      Budget = Decide.budgetFor tier pages }
+      Budget = Decide.budgetFor (Encounter.tierFor difficulty) pages }
 
 /// On a round page, drop the answer's harm, XP and Prone (the dice and code own them), and its orders for the gold that
 /// robbers ask for (#531): the answer and the dropped ops.
@@ -888,7 +889,7 @@ let resolveWith
     (dealing: bool)
     (telling: JobOffer.Offer option)
     (press: PartyMove.Press option)
-    (tier: XpAward)
+    (difficulty: StoryDifficulty option)
     (engine: Engine)
     (before: World)
     (mechanics: Mechanics.Outcome)
@@ -1101,7 +1102,7 @@ let resolveWith
 
         let turn =
             { Engine = engine
-              Tier = tier
+              Tier = Encounter.tierFor difficulty
               Before = before
               Mechanics = mechanics
               Pages = pages
@@ -1111,7 +1112,7 @@ let resolveWith
               Told = told
               Dealing = dealing && round.IsNone
               Refusing = refusing
-              Context = contextFor tier rng before mechanics pages input actions round answer gift joining }
+              Context = contextFor difficulty rng before mechanics pages input actions round answer gift joining }
 
         let! (raw, turnGaps), _, resolveCall =
             resolve engine mechanics.World repliers mustReply told prompt ct |> Task.map withExtras
@@ -1282,7 +1283,7 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
         false
         None
         None
-        Encounter.defaultTier
+        None
         engine
         before
         mechanics

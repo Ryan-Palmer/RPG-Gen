@@ -39,6 +39,8 @@ type Denials =
         FailedAgainst: Set<CharacterId>
         /// Some party member's roll failed (a failed check, a lost contest, a miss).
         Failed: bool
+        /// Whether the story's difficulty lets a healthy hero live through a slip (#583, `StoryDifficulty.sparesSlips`).
+        SparesSlips: bool
         /// The items that existed before the page: anything else was made on it.
         Known: Set<ItemId>
         /// The quests open before the page: completing one pays its reward.
@@ -198,6 +200,7 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
             | Contested(actor, _, _, _, false)
             | Attacked(actor, _, _, _, _, false, _, _) -> before.Party |> List.contains actor
             | _ -> false)
+      SparesSlips = true
       Known = before.Items.Keys |> Set.ofSeq
       Open = before.Quests |> Map.filter (fun _ quest -> quest.Status = Active) |> Map.keys |> Set.ofSeq
       Ops = []

@@ -23,12 +23,14 @@ Every fall that the Resolver ordered for a hero in the saved runs, a page that s
 
 ## The rule
 
-In `Decide.decideFall`, with no model and no prompt. When a party member lost a roll on this page, no fight is on, and the one who falls has at least half their hit points, the fall takes at most all but 1. They lie Prone, and the reason of the wound says "but something breaks the fall", so that the storyteller can tell why they live.
+In `Decide.decideFall`, with no model and no prompt. When a party member lost a roll on this page, no fight is on, and the one who falls has at least half their hit points, the fall takes at most all but 1. They lie Prone, and the reason of the wound says "but catches hold on the way down", so that the storyteller can tell why they live.
+
+**At Hard the SRD's fall stands**; the rule holds at Gentle, at Normal and in a story without a difficulty. It is a house rule and not the SRD's, decided by the coordinator, for Ryan to judge in the play test.
 
 The height stays as the story has it, so a cliff still costs nearly everything, and the next slip can kill.
 
 **As before:** a hero below half; a jump, or any fall on a page with no lost roll; a fight; other hazards.
 
-**Not covered:** two healthy heroes in one story fell 40 feet, to 0, when stairs gave way with no roll at all. Code cannot tell that from a jump.
+**Not covered:** two healthy heroes in one story fell 40 feet, to 0, when stairs gave way with no roll at all. Code cannot tell that from a jump. Open on the ticket; nothing is built.
 
 **Not known:** the beat is written before the dice. It may tell of a fall that nobody could live through. The rule is not played live.
