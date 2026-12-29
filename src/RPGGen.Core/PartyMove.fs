@@ -6,6 +6,8 @@
 /// or NEW. Code then makes the move. Moves that land are the Resolver's own and are never asked about.
 module RPGGen.Core.PartyMove
 
+open System.Text.RegularExpressions
+
 /// The answer words. No two in one question share a two-letter prefix (Llm.parseOdds counts a token of two letters or
 /// more for every answer it starts).
 let yes = "YES"
@@ -226,6 +228,40 @@ let stay (world: World) (ops: Op list) =
         | op when op.IsMoveParty || isMemberMove world op -> None
         | op -> Some op)
 
+/// Where the player's own words say that the party goes, as the map's button would (#365): on, from a stop by the road ("We walk
+/// on."), or to another land by its name, which means its first place ("We go back to Harrowslate."). Only plain words of going: not a question, nor somebody's name ("the Harrowslate messenger").
+let setOutFor (world: World) (input: string) : LocationId option =
+    let isGoing (name: string) =
+        Regex.IsMatch(
+            input,
+            @"^(?:(?!\b(?i:ask|asks|if|whether|how|could|should|would|when|not|never)\b)[^.!?""“])*\b(?i:go|goes|head|heads|walk|walks|travel|travels|return|returns|set off|sets off|set out|sets out|journey|journeys|ride|rides|march|marches)(?: back| on| off| out| straight)?,? (?:to|toward|towards|for) "
+            + Regex.Escape name
+            + @"(?![\w'’-]| [A-Z])[^?]*$",
+            RegexOptions.CultureInvariant
+        )
+
+    let atRoadside = World.isRoadside world world.PartyLocation
+
+    let first (region: Region) =
+        // By the road, one of the two lands may be the one that the stop belongs to.
+        world.Locations[world.PartyLocation].Exits
+        |> List.map _.To
+        |> List.tryFind (fun place -> atRoadside && region.Places.Contains place)
+        |> Option.orElseWith (fun () ->
+            CastMade.roadBetween world world.PartyLocation region.Places.MinimumElement |> Option.map _.Gate)
+
+    if
+        atRoadside
+        && Regex.IsMatch(input, @"^\W*[^.!?""]*\b(?:go|walk|travel|march|ride|press) on(?: our way)?\W*$")
+    then
+        world.Going
+    elif world.Regions.Length < 2 then
+        None
+    else
+        world.Regions
+        |> List.filter (fun region -> isGoing region.Name && not region.Places.IsEmpty)
+        |> List.tryPick first
+
 /// An answer that takes the party over a road of days (#365).
 type Far =
     /// A journey's own page tells it, in place of this one.
@@ -253,6 +289,8 @@ let overRoad (pages: Page list) (world: World) (events: Event list) (ops: Op lis
         | MoveParty _
         | MoveCharacter _
         | CreateLocation _
+        | CreateCharacter _
+        | CreateItem _
         | SetTag _
         | RemoveTag _
         | SetFact _
@@ -267,7 +305,12 @@ let overRoad (pages: Page list) (world: World) (events: Event list) (ops: Op lis
         && events
            |> List.forall (fun event ->
                // What a roll alone leaves: the road asks for none.
-               event.IsTimeAdvanced || event.IsSecondsPassed || event.IsDcSet)
+               // The road itself, told of on this page, is behind them when they go.
+               event.IsTimeAdvanced
+               || event.IsSecondsPassed
+               || event.IsDcSet
+               || event.IsWayFound
+               || event.IsExitAdded)
 
     match
         toward
@@ -278,7 +321,8 @@ let overRoad (pages: Page list) (world: World) (events: Event list) (ops: Op lis
     | Some(goal, minutes) ->
         let name = World.placeName world goal
 
-        match Road.barred pages world, Road.alone pages world goal with
+        // The road has to be there before this page: the journey's page is written on the pages before it.
+        match Road.barred pages world, Road.alone pages (Evolve.ofPages pages) goal with
         | Some why, _ -> Some(Stays $"They do not get to {name}: {why}.")
         // They set out for the place where this march ends: the map can take them on to that one after a stop.
         | None, Some journey when isQuiet ->

@@ -799,6 +799,18 @@ let tests =
                   (PartyMove.press fallen down [] [] road.Gate |> Option.exists _.IsKept)
                   "the button is told so too"
 
+              for words, isThere in
+                  [ $"We go to {region.Name}.", true
+                    $"Mira and Bram head back to {region.Name} at once.", true
+                    $"We walk to {region.Name} and look for the owner.", true
+                    $"We go to the {region.Name} messenger.", false
+                    $"We go to {region.Name} Hall.", false
+                    $"We ask how to go to {region.Name}.", false
+                    $"Should we go to {region.Name}?", false
+                    $"\"Go to {region.Name},\" Mira tells the boy.", false
+                    $"We talk of {region.Name}.", false ] do
+                  Expect.equal (PartyMove.setOutFor world words) (if isThere then Some road.Gate else None) words
+
               for next in world.Locations[road.Near].Exits |> List.filter (fun exit -> exit.To <> road.Gate) do
                   Expect.isNone (over [] [ MoveParty next.To ]) "a place near by is as before"
 

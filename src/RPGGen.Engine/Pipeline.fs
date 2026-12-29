@@ -1607,6 +1607,14 @@ let turnOrAsk
     ct
     =
     task {
+        // Words that plainly set out on the long road, or on from a stop there, are the map's button (#365).
+        let sent =
+            sent.Toward
+            |> Option.orElseWith (fun () -> PartyMove.setOutFor (Evolve.ofPages pages) sent.Input)
+            |> Option.map (fun toward -> { sent with Toward = Some toward })
+            |> Option.filter (fun named -> sent.Toward.IsSome || (journeyOf pages named).IsOk)
+            |> Option.defaultValue sent
+
         match journeyOf pages sent with
         | Error reason -> return Error reason
         | Ok(Some journey) ->

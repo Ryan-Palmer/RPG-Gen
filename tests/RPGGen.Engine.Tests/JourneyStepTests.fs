@@ -622,6 +622,15 @@ let tests =
                       Expect.equal (Pipeline.journeyOf pages sent).IsOk place.MaySetOut $"{place.Name}"
           }
 
+          test "from a stop by the road, \"We walk on\" goes on to where they were going" {
+              let stopped = fst drafts.Value |> List.map fst |> List.find (stopIn >> Option.isSome)
+
+              let world = Evolve.ofPages (pagesWith [ road 8 ] @ [ stopped ])
+              Expect.equal (PartyMove.setOutFor world "We walk on.") (Some ford) "on"
+              Expect.isNone (PartyMove.setOutFor world "We walk on the grass and look around.") "not that"
+              Expect.isNone (PartyMove.setOutFor (Evolve.ofPages (pagesWith [ road 8 ])) "We walk on.") "nor at a place"
+          }
+
           testTask "typed words that lead over a road of days are told by the journey's own page (#365)" {
               let! (page: Page), _, (requests: string list), _ =
                   pressedAfter false [ road 40 ] false [ [ MoveParty ford ] ]

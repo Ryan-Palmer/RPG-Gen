@@ -615,8 +615,8 @@ let captors (pages: Page list) =
         after, List.filter (stays after) held)
     |> snd
 
-/// More than a day's march to `goal`, however far of it the party would get at once: no page but a journey's own takes them
-/// there (#365). Its length in minutes.
+/// More than a day's march to `goal`, or what is left of one from a stop by the road, however far of it the party would get at
+/// once: no page but a journey's own takes them there (#365). Its length in minutes.
 let longMarch (pages: Page list) (world: World) (goal: LocationId) : int option =
     let known = knownTo goal pages world
 
@@ -626,8 +626,10 @@ let longMarch (pages: Page list) (world: World) (goal: LocationId) : int option 
             Unknown = Set.empty }
         world
         goal
+    |> Option.filter (fun journey ->
+        marching world journey > day
+        || (World.isRoadside world world.PartyLocation && isJourney world journey.Path))
     |> Option.map (marching world)
-    |> Option.filter (fun minutes -> minutes > day)
 
 /// What keeps the party from setting out on a journey, in words: somebody dying, nobody on their feet, whoever holds them
 /// prisoner, or a danger that they were warned of and must answer.
