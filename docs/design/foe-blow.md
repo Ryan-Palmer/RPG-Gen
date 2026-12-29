@@ -1,6 +1,6 @@
 # A foe's blow outside a fight (#578)
 
-**29 December. Built: a blow outside a fight takes no hit points, and a cruel foe leaves after the party falls. The live check failed two of its marks, twice: on about 1 refusal in 5 the page still tells a wound that the log does not have (section 7).** Scripts: `spikes/foe-blow-578/count.fsx`, `check.fsx`, `play.fsx`.
+**29 December. Built: a blow outside a fight takes no hit points, and a cruel foe leaves after the party falls. Two live runs failed: about 1 refusal in 4 still told the wound, because code kept the wounded first answer. After that mend 0 of 22 do; no unseen page was left to prove it on (section 7).** Scripts: `spikes/foe-blow-578/count.fsx`, `check.fsx`, `play.fsx`.
 
 ## 1. How often
 
@@ -65,22 +65,22 @@ A blow is refused and nothing else happens: a foe threatens before it strikes (`
 | Mark | Needed | Found | |
 |---|---|---|---|
 | 1. Unseen set and hard set: hazards refused | 0 | 0 of 52 (50 different reasons) and 0 of 16 | met |
-| 2. The count: hazards refused; blows found | 0; 60 of 105 | 0 of 568; 70 | met |
+| 2. The count: hazards refused; blows found | 0; 60 of 105 | 0 of 568; 75 | met |
 | 3. Falls, fire and traps beside a bandit still hurt | all | all (`BlowTests`) | met |
 | 4. Page 29 takes no hit points | refused | refused | met |
-| 5. Live: the repaired page tells no wound | | **not run**: the GPU is in use | open |
+| 5. Live: the repaired page tells no wound | | section 7 | |
 
 Of the unseen blows it finds 3 of 5, and all 5 of the hard set. The hard set is my own, and I wrote it with the rule already in mind.
 
 **Does the danger question then come?** (`check.fsx`: the 70 refused hurts, each page replayed without the blow.)
 
-| After the page | All 70 | Since 24 December (25) | Since #570 (4) |
+| After the page | All 75 | Since 24 December (26) | Since #570 (4) |
 |---|---|---|---|
-| Asked whether a foe there threatens | 36 | 5 | 2 |
+| Asked whether a foe there threatens | 38 | 5 | 2 |
 | A danger is on already: asked whether it was answered | 2 | 1 | 0 |
 | Not asked: a danger ended here within three pages | 12 | 12 | 0 |
-| Not asked: a hero is down | 7 | 3 | 1 |
-| Not asked: nobody there is Hostile and able | 6 | 4 | 1 |
+| Not asked: a hero is down | 9 | 3 | 1 |
+| Not asked: nobody there is Hostile and able | 7 | 5 | 1 |
 | Not asked: too strong, of the cast, or a safe place | 6 | 0 | 0 |
 | Not asked: a fight was on lately | 1 | 0 | 0 |
 
@@ -154,3 +154,22 @@ All 76 cases are read, so **no unseen page is left**: this run shows that the me
 3. L5, new: an op that the first answer had, that is no part of the wound, and that the page still needs is lost on at most 1 in 10.
 4. Page 29 hurts nobody by a blow.
 5. Offline: 0 of 568 and 0 of 52 hazards; at least 60 of 105 blows.
+
+### Third run (29 December): the wound is gone; one mark missed
+
+57 pages: the 7 cases that fired, three times each; then page 29 and every case that had failed in either run, 12 cases, three times each. 22 refusals on 12 different pages. I read every one.
+
+| Mark | Needed | Result | |
+|---|---|---|---|
+| L5. An op lost that is no part of the wound | 1 in 10 | **4 of 22** | missed |
+| L1. A wound that the log does not have | 1 in 10 | 0 of 22 | met |
+| L2. The harm asked for again | 1 in 10 | 0 of 22 | met |
+| L3. The page answers the words, no talk of rules | all | 22 of 22 | met |
+| Page 29 hurts nobody by a blow | 3 of 3 | 3 of 3: the Resolver wrote no blow, so the refusal itself was not used | met |
+| Offline | 0 hazards, 60 blows | 0 of 568, 0 of 52; 75 of 105 | met |
+
+- The 4 lost ops: a line of lore, a fact about the scout, and a "slippery" tag on a place, twice (once with another tag in its place). No person, thing, promise or quest was lost. A fifth lost op was a second copy of a man already there.
+- **These are the cases that the mend was made on.** How often a new page fails is not known.
+- The danger question comes on 19 of the 22 pages.
+- Known gap: "the club strikes Fenn as he falls" still takes hit points, since "falls" is a word of harm by itself. Seen once in the 57.
+- A cruel foe of the cast who stays was not played live; a test covers it.
