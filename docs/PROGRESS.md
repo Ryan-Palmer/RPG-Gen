@@ -17,7 +17,6 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 ## Open now
 
 - **#288** a book can end: events are told on arrival, and a finished danger holds none back (live, 28 Dec, `act-holds.md`). Act 1 ended in 4 of 6 long stories. A told way may be told once more (`act-ways.md`). The second rehearsal says not ready (`rehearsal-test.md`, reading 4): a danger that hangs, lost looks, act 1 left in 6 of 12. Why act 1 stays open: no one cause (`act-unended-28b.md`); all six had been at the place of the turning point, some before it was in reach. Letting one smaller event be enough there gains little (`turn-stay.md`). **Next:** how long an act should be is asked of Ryan.
-- **#576** a stall may reword the later events of a campaign file. **Next:** in a file's story it may only add clues; code and a test, no GPU.
 - **#560** a place made inside a place: live for places not entered at once. **Left:** copies that the party enters on the page that makes them (`place-in-place.md`).
 - **#486** another event becomes the turning point when its person dies: live. The dead one's part given to somebody else failed both wordings and is parked (`lost-part.md`).
 - **#365** a map for each act: the sheet and the road are live. **Left:** a land for act 2 to stand on (`map-acts-build.md`).

@@ -903,3 +903,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - #515 a story from a campaign file (28 Dec; `campaign-file.md`): live, with one campaign of our own. Missed: 2 of 3 stories have a few pages against the file (Ryan: yes). Ordinary stories are the same.
 - #362 one step in `Resolve.fs` (28 Dec): 13 fewer lines, no change in behaviour.
 - #575 a foe already in a safe place can threaten the party (29 Dec; `safe-foes.md`): live. Six of seven marks; that no foe strikes after an answer is not settled, as code struck in no story (Ryan: yes).
+- #576 the words of a campaign file stand (29 Dec; `campaign-file.md`): live; a stall only adds clues. Not yet played.
