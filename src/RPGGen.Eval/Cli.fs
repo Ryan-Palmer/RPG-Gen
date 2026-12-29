@@ -428,6 +428,16 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         | other, _ ->
             Error
                 $"unknown road set '{other}' (tune, blind, pages, pages-3, pages-4, pages-tune, pages-tune-2 or pages-tune-3)"
+    | [ "mechanics" ], [] ->
+        // The mechanics sheet (#582): typed lines as full turns against what the log must hold.
+        let label = text "--label" |> Option.defaultValue "mechanics"
+        let parts = text "--set" |> Option.map (fun parts -> parts.Split ',' |> List.ofArray)
+
+        if has "--check" then
+            Ok(fun () -> MechanicsCommand.check ())
+        else
+            Ok(fun () -> Context.wait (MechanicsCommand.run parts (count "--repeats" 1) label))
+    | [ "mechanics"; "rejudge" ], [ run ] -> Ok(fun () -> MechanicsCommand.rejudge run)
     | [ "exploits" ], [] ->
         // The exploit set (#228): `--check` the set's checks and the Core backstop sweep (no model).
         let check = has "--check"
