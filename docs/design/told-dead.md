@@ -1,7 +1,7 @@
 # Somebody dies on the page and stays alive in the log (#563)
 
 29 December. A count, no model asked, nothing built. **Advice: close it, together with #527 (`gone-people.md`).** It is rare, the later pages mostly keep the person dead without
-help, and a mend that writes the death down would have been wrong in at least 3 of the 18 cases.
+help, and a mend that writes the death down would itself have done harm in 2 or 3 of the 18 cases.
 
 ## 1. The count
 
@@ -9,11 +9,11 @@ Off fights, somebody who is not a hero dies in the log only through harm that co
 only the beat or the Narrator tells never reaches the log.
 
 `spikes/told-dead-563/count.fsx` puts a net of words over all saved pages: 53,180 different ones, 48,678 of them off a fight, from the eval runs and 38 of Ryan's saved stories. It keeps
-a page where the words stand near the name of somebody whom the log has alive. 1,293 pages were caught, 1,214 with that person beside the party. After names such as "Drowned Man" and
-spoken words were taken out, I read the caught sentences of 918 pages, and `follow.fsx` gave me the whole page and the next ones for about 80 of them.
+a page where the words stand near the name of somebody whom the log has alive. 1,293 pages were caught, 1,214 with that person beside the party. I read the
+caught sentences of all of them, without names such as "Drowned Man" and spoken words, and `follow.fsx` gave me the whole page and the next ones for about 80 of them.
 
 Nearly all are no death: sounds and lights that die, the undead, threats, fallen heroes, a body whom the log never knew, a foe killed in a fight, somebody "dying" who
-still breathes. **18 are the death of somebody whom the log keeps alive.** None is in Ryan's stories, but those have only 238 pages here.
+still breathes. **18 are the death of a person whom the log keeps alive** (`spikes/told-dead-563/cases.tsv`). None is in Ryan's stories, but those have only 238 pages here.
 
 | | Deaths | Different stories looked at |
 |---|---|---|
@@ -21,7 +21,8 @@ still breathes. **18 are the death of somebody whom the log keeps alive.** None 
 | Stories of 20 pages or more | 8 | 531 (they share beginnings, so fewer are truly apart) |
 | The same, since 24 December | 5 | 368 |
 
-Seven more, on 7 to 9 December, are foes struck down before fights had rules. I left them out.
+Left out: undead and beasts that a beat fells without a fight. I saw seven on 7 to 9 December, before fights had rules, and one since (a walking corpse, `435-typed-greyhollow`, p13:
+the log has it alive from p18, and the pages go on calling it a corpse).
 
 ## 2. Would a player notice?
 
@@ -32,18 +33,21 @@ Seven more, on 7 to 9 December, are foes struck down before fights had rules. I 
 | Stays dead, or is not told of again | 8 | the ticket's own case among them (`again-new-compass-2`, p32: four more pages, the body is searched and hidden) |
 | Died on the last saved page | 4 | cannot be said |
 
-None of the 18 speaks, trades or is met on his feet afterwards, but for the scout. The pages were not drawn, so I cannot say what a picture would show.
+None of the 18 speaks, trades or is met on his feet afterwards, but for the scout. These runs hold no line for the
+picture, so I cannot say who would be drawn.
+
+By date: 12 of the 18 are since 24 December. Of the four who live again only Kaelen is.
 
 ## 3. Why not write the death down
 
-What a rule "the beat tells a death, so the log has it" would have done, even with a perfect reader of the words:
+What a rule "a death is told, so the log has it" would have done, even with a perfect reader of the words:
 
-- **The wrong person dies, twice.** On p32 of `holds-new-compass-2` the beat gives the Dying Man's death to Kaelen, who sits at a fire in another place. In `228-short2` (hunt-ex-market 10,
-  p7) a stranger dies in the beat, and the page calls him Brother Anselm.
+- **The wrong person dies.** On p32 of `holds-new-compass-2` the beat gives the Dying Man's death to Kaelen, who is beside the party; the Dying Man lies in another place. If the rule
+  reads the page too, it happens twice: in `228-short2` (hunt-ex-market 10, p7) a stranger dies in the beat, and the page calls him Brother Anselm.
 - **It ends a rescue, once.** Kaelen's chest is still on p7 of `play-29-compass-1`. The player's next words are to bring him back, and the story lets them try for the rest of the book.
-- The courier dies in the Narrator's text alone. A rule that reads the beat would miss him, and he is one of the four that a reader sees.
+- The courier, one of the four that a reader sees, dies in the Narrator's text alone. A rule that reads only the beat misses him.
 
-So of the four that a player can notice, it helps with two (Old Griz and the scout), and the scout's is an old build. A wrong death is far worse than a missed one.
+So of the four that a player can notice, a rule on the beat helps with two (Old Griz and the scout), both from builds before 24 December. A wrong death is far worse than a missed one.
 
 If play shows it often after all, the smallest try is one closed question after a beat that the net catches: is NAME dead now, or still alive? Only a sure "dead" would count.
 

@@ -40,10 +40,8 @@ let runs =
 
 let scan (run: string, file: string) =
     [ for story, pages in read file do
-          let mutable world = Evolve.empty
-          for page in pages do
-              let before = world
-              world <- (try Evolve.fold world (Evolve.pageEvents page) with _ -> world)
+          let worlds = pages |> List.scan (fun world page -> try Evolve.fold world (Evolve.pageEvents page) with _ -> world) Evolve.empty
+          for page, (before, world) in List.zip pages (List.pairwise worlds) do
               if page.Number > 0 then
                   let key = page.Input + "\n" + page.Narration
                   let isOff = page.Round.IsNone
