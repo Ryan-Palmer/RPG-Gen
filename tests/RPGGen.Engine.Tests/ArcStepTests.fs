@@ -187,7 +187,7 @@ let openingPage () =
     { blank 0 with
         Events = setupEvents @ drafted () }
 
-let private plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
+let plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
     { Odds =
         fun agent _ question _ ->
             fake.Asked.Enqueue(agent, question [ "YES"; "NO" ])

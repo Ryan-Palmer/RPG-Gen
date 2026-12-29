@@ -60,13 +60,16 @@ The shape stands. These points change:
 
 `spikes/act-lands-365/acts.fsx` writes act 1 of a story in a land, takes it as happened as it was planned, and writes act 2 three times from the same page: without a land, with the land among the known places (`named`), and with the two lines too (`told`).
 
+**Changed the same day, still before any run:** code puts every place that the act adds into the new land, so the first form of M1 would have passed even if the writer had ignored the land. An event now counts by itself only at one of the land's own four places.
+
 - **Tuning lands** (may be run again, wording may change): the bogs, the bridge, the charcoal forest, the tide farms.
 - **Unseen lands** (run once, after the wording is fixed): the ship-breakers' port, the cider valley, the cheese caves, the hanging houses, the valley of the long bones, the painted streets.
-- **Which wording:** on the tuning lands, `named` if it reaches 8 of 12 events in the new land; else `told`.
-- **M1, by code, unseen lands:** at least 9 of the 18 smaller events have their place in the new land, and at least 5 of the 6 stories have one there.
-- **M2, two blind readers, unseen lands:** each reads both versions of each act 2, not told which is which, and says of each whether it hangs together with act 1 and the aim. Of the 12 answers for each side, the version with the land has at most 1 fewer yes than the one without.
+- **Which wording:** on the tuning lands, `named` if 8 of 12 events are at the land's own four places; else `told`. In `named`, nothing is moved into the new land for the writer.
+- **M1, unseen lands:** at least 9 of the 18 smaller events are in the new land, and at least 5 of the 6 stories have one there. An event at one of the land's own four places counts by code. One at a place that the act added counts only if both readers of M2 say that, by its words, it belongs in the new land.
+- **M2, two blind readers, unseen lands:** each reads both versions of each act 2, not told which is which, and says of each whether it hangs together with act 1 and the aim. The sheet says of each place which land it is in, and how far off. Of the 12 answers for each side, the version with the land has at most 1 fewer yes than the one without.
 - **Reported, no mark:** people whom an event in the new land needs and who are still in the old one; places not made.
 - If M1 fails, the act is not worth a land in this form, and it is not merged. If M2 fails, nor. A run that breaks off for the machine's sake is played again whole.
+- **Not tested by these marks:** the play itself: the way told, the march, the arrival, the event given there, and how many pages pass before the way is told. Two or three played stories come after M1 and M2 and before anything is called live.
 
 **What is not known.** Act 2's turning point is written before page 0, so it knows only the first land. The detail may stay with it at home, and then the new land is scenery. Ryan, 25 December: the land should "support the story, not sit alongside it."
 

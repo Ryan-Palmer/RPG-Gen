@@ -1,7 +1,7 @@
 // Act 2 written with and without the land made for it (#365). Marks: docs/design/map-acts-build.md section 3b.
-//   dotnet fsi spikes/act-lands-365/acts.fsx check                   no model: the sets, and where each land's act 2 goes
+//   dotnet fsi spikes/act-lands-365/acts.fsx check                   no model: the sets, by the name each land has on the map
 //   dotnet fsi spikes/act-lands-365/acts.fsx write tune|blind <out>  Gemma, through gpu.sh; blind is run once
-//   dotnet fsi spikes/act-lands-365/acts.fsx count <out>             no model: M1
+//   dotnet fsi spikes/act-lands-365/acts.fsx count <out>             no model: M1's count by code
 //   dotnet fsi spikes/act-lands-365/acts.fsx sheet <out> <arm>       no model: M2's page for the readers, and its key
 #load "../refs.fsx"
 
@@ -38,8 +38,11 @@ type Written =
       Act1: string list
       Turn: string
       Question: string
-      /// Each smaller event, its place, and whether that is in the new land.
-      Events: (string * string * bool) list
+      /// Each smaller event, its place, and where that is: `own` (one of the new land's four), `new` (a place the act
+      /// added, which code puts there) or `old`.
+      Events: (string * string * string) list
+      /// How far the new land is.
+      Far: string
       /// Whom or what the events in the new land need that is somewhere else.
       Away: string list
       Problems: string list }
@@ -112,20 +115,32 @@ let write (id: string) =
                   | ActDetailed(_, _, added) -> added
                   | _ -> []
 
-              let world = Evolve.fold world (NextLand.peopled pages world page 2 added)
-              let arc = world.Arc.Value
               let next = NextLand.waiting pages world
-              let isThere place = next |> Option.exists _.Places.Contains(place)
+              let four = next |> Option.map _.Places |> Option.defaultValue Set.empty
+
+              // A writer who was not told that the act goes on there meant no new place to be there.
+              let world =
+                  if arm = "told" then Evolve.fold world (NextLand.peopled pages world page 2 added) else world
+
+              let arc = world.Arc.Value
+
+              let isThere place =
+                  NextLand.waiting pages world |> Option.exists _.Places.Contains(place)
+
+              let kind place =
+                  if four.Contains place then "own"
+                  elif isThere place then "new"
+                  else "old"
               let smaller = StoryArc.beatsOf 2 arc |> List.filter (_.Turn >> not)
 
               let placed =
                   smaller
                   |> List.map (fun beat ->
                       match StoryArc.placeOf arc beat with
-                      | Some place -> beat, world.Locations[place].Name, isThere place
+                      | Some place -> beat, world.Locations[place].Name, kind place
                       | None ->
                           let own = StoryArc.placeNeed arc.Cast beat |> Option.map _.Name |> Option.defaultValue "nowhere"
-                          beat, $"{own} (not made)", false)
+                          beat, own, "old")
 
               { Land = id
                 Next = next |> Option.map _.Name |> Option.defaultValue ""
@@ -134,10 +149,11 @@ let write (id: string) =
                 Act1 = told |> List.map _.What
                 Turn = StoryArc.turnOf 2 arc |> Option.map _.What |> Option.defaultValue ""
                 Question = (StoryArc.tryAct 2 arc).Value.Question
-                Events = placed |> List.map (fun (beat, place, isThere) -> beat.What, place, isThere)
+                Events = placed |> List.map (fun (beat, place, kind) -> beat.What, place, kind)
+                Far = NextLand.shown pages world |> Option.map _.Away |> Option.defaultValue ""
                 Away =
-                  [ for beat, _, there in placed do
-                        if there then
+                  [ for beat, _, kind in placed do
+                        if kind <> "old" then
                             for key in beat.Needs do
                                 match StoryArc.tryCast key arc with
                                 | Some { Kind = CastPlace } -> ()
@@ -155,21 +171,19 @@ match args[1] with
 | "check" ->
     for KeyValue(set, lands) in sets do
         for id in lands do
-            let page = { blank 0 with Events = setup id }
-            let world = Evolve.ofPages [ page ]
-
-            for number in 3..5 do
-                let next = NextLand.opened [ page ] world number 3 |> List.tryPick (function RegionOpened region -> Some region.Name | _ -> None)
-                printfn $"{set} {id}, page {number}: {next}"
+            let world = Evolve.fold Evolve.empty (setup id)
+            printfn $"{set} {id}: {world.Regions.Head.Name}"
 | "write" ->
     for id in sets[args[2]] do
         for written in write id do
             File.AppendAllText(args[3], Json.serialize written + "\n")
-            printfn $"{written.Land} {written.Arm}: {written.Events |> List.filter (fun (_, _, there) -> there) |> List.length} of {written.Events.Length} in {written.Next}"
+            printfn $"""{written.Land} {written.Arm}, {written.Next}: {written.Events |> List.map (fun (_, _, kind) -> kind) |> String.concat " "}"""
 | "count" ->
     for arm, all in read args[2] |> List.groupBy _.Arm do
-        let there = all |> List.map (fun written -> written.Events |> List.filter (fun (_, _, there) -> there) |> List.length)
-        printfn $"{arm}: {List.sum there} of {all |> List.sumBy _.Events.Length} events in the new land, in {there |> List.filter ((<) 0) |> List.length} of {all.Length} stories; people left behind: {all |> List.sumBy _.Away.Length}"
+        let kinds = all |> List.map (fun written -> written.Events |> List.map (fun (_, _, kind) -> kind))
+        let count kind = kinds |> List.concat |> List.filter ((=) kind) |> List.length
+        let stories = kinds |> List.filter (List.contains "own") |> List.length
+        printfn $"""{arm}: at the land's own places {count "own"}, in {stories} of {all.Length} stories; at new places {count "new"}; in the old land {count "old"}; people left behind {all |> List.sumBy _.Away.Length}"""
 | "sheet" ->
     // Both arms of a story on one sheet, in an order by chance that the key keeps.
     let rng = Random 365
@@ -185,6 +199,10 @@ match args[1] with
 
         for name, written in List.zip [ "A"; "B" ] pair do
             printfn $"Act 2, version {name}:"
-            written.Events |> List.iter (fun (what, place, _) -> printfn $"- At {place}: {what}")
+
+            for what, place, kind in written.Events do
+                let where = if kind = "old" then "in the land of act 1" else $"in {written.Next}, {written.Far} away"
+                printfn $"- At {place}, {where}: {what}"
+
             printfn ""
 | other -> failwith $"no '{other}'"

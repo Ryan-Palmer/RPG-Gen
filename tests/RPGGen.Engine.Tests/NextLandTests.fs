@@ -142,6 +142,9 @@ let tests =
                       Expect.equal world.Locations[road.Gate].Name Lands.openings[next].StartName "to the first there"
                       Expect.isFalse (CastMade.isLaid world road) "not laid"
                       Expect.equal (snd (opened id seed 2)) events "the same again"
+
+                      let before = Evolve.ofPages [ opening id ]
+                      Expect.equal (Invariants.check before world) (Invariants.check before before) "nothing is broken"
           }
 
           test "none beside a land that waits, in a world of its own, or in a sequel" {
@@ -366,4 +369,75 @@ let tests =
 
               let _, prompt = fake.Asked |> Seq.find (fst >> (=) "detail")
               Expect.stringContains prompt $"goes on in {(regionOf events).Name}" "the writer is told"
+          }
+
+          test
+              "the whole step with a land: the reviser is asked, nothing is made twice, and a failed act is tried again" {
+              let page = opening bog
+
+              let ended =
+                  { NotebookPromptTests.blank 1 with
+                      Events = [ ActEnded(1, 1); ActBegan(2, 1) ] }
+
+              let fake = ArcStepTests.fakeWriter [ ArcStepTests.spine ]
+
+              let hall: ArcDraft.Cast =
+                  { Name = "Tallow Hall"
+                    Pronouns = None
+                    Kind = ArcDraft.Place
+                    Role = "where it happens"
+                    Wants = ""
+                    Safety = ArcDraft.Dangerous
+                    Hub = ArcDraft.NotHub }
+
+              let there =
+                  { fake.Writer with
+                      Detail =
+                          fun nodes prompt ct ->
+                              task {
+                                  let! drafted = fake.Writer.Detail nodes prompt ct
+
+                                  return
+                                      drafted
+                                      |> Result.map (fun (act: ArcDraft.Detail) ->
+                                          { act with
+                                              Cast = [ hall ]
+                                              Beats =
+                                                  act.Beats
+                                                  |> List.map (fun beat -> { beat with Needs = [ hall.Name ] }) })
+                              } }
+
+              let step writer pages =
+                  (PlotStep.plotStep
+                      (ArcStepTests.plotter (fun _ -> false) { fake with Writer = writer })
+                      pages
+                      CancellationToken.None)
+                      .Result
+
+              let pages = [ page; ended ]
+              let events = (step there pages).Arc
+              let after = Evolve.fold (Evolve.ofPages pages) events
+              let halls = after.Locations.Values |> Seq.filter (fun place -> place.Name = hall.Name) |> Seq.toList
+              Expect.hasLength halls 1 "made once"
+
+              Expect.equal
+                  (World.regionOf halls.Head.Id after |> Option.map _.Name)
+                  (Some (regionOf events).Name)
+                  "there"
+
+              Expect.isTrue (fake.Asked |> Seq.exists (fst >> (=) "revise")) "the reviser is asked"
+
+              let failing =
+                  { fake.Writer with
+                      Detail = fun _ _ _ -> Task.FromResult(Error "no answer") }
+
+              let failed = (step failing pages).Arc
+              Expect.equal (failed |> List.filter _.IsRegionOpened |> List.length) 1 "the land is made"
+              Expect.isFalse (failed |> List.exists _.IsActDetailed) "the act is not"
+
+              let later = [ page; { ended with Arced = Some failed }; NotebookPromptTests.blank 2 ]
+
+              let events = (step there later).Arc
+              Expect.isFalse (events |> List.exists _.IsRegionOpened) "the same land"
+              Expect.isTrue (events |> List.exists _.IsActDetailed) "and now the act"
           } ]
