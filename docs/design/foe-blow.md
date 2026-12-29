@@ -72,7 +72,7 @@ A blow is refused and nothing else happens: a foe threatens before it strikes (`
 
 Of the unseen blows it finds 3 of 5, and all 5 of the hard set. The hard set is my own, and I wrote it with the rule already in mind.
 
-**Does the danger question then come?** (`check.fsx`: the 70 refused hurts, each page replayed without the blow.)
+**Does the danger question then come?** (`check.fsx`: the 75 refused hurts, each page replayed without the blow.)
 
 | After the page | All 75 | Since 24 December (26) | Since #570 (4) |
 |---|---|---|---|
@@ -84,7 +84,7 @@ Of the unseen blows it finds 3 of 5, and all 5 of the hard set. The hard set is 
 | Not asked: too strong, of the cast, or a safe place | 6 | 0 | 0 |
 | Not asked: a fight was on lately | 1 | 0 | 0 |
 
-**So 38 of 70 get it, and only 6 of the 25 newer ones.** Half of the newer ones are in the three pages of rest after a danger. All 12 are from before #570, when a danger ended without a word and the foe stood there still; now the foe gives way. Four pages since #570 are too few to say that this is mended. Where no question comes, the foe's blow does nothing until the rest is over.
+**So 40 of 75 get it, and only 6 of the 26 newer ones.** Half of the newer ones are in the three pages of rest after a danger. All 12 are from before #570, when a danger ended without a word and the foe stood there still; now the foe gives way. Four pages since #570 are too few to say that this is mended. Where no question comes, the foe's blow does nothing until the rest is over.
 
 **The aftermath.** A cruel foe (a bandit captain, a cultist, an ogre) no longer takes prisoners. It robs the party and leaves, as goblins and bandits do; the page's words for that are #389's. A guard still takes prisoners: that made a good story in `bell-36/3`. Of the 6 saved aftermaths where a foe stayed, 2 with a bandit captain now end with him gone, this story's among them. The other 4 still stay: a guard, and three foes with no way out that the players knew of (bandits, a ghoul, a cruel leader). Replayed with the ways the players knew. So a cruel foe with no way out can still stand there and threaten.
 
