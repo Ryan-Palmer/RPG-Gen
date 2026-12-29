@@ -654,6 +654,14 @@ let arcDetail (nodes: int) =
     |> sizeAt [ "Cast" ] 0 (nodes + 1)
     |> sizeAt [ "Beats"; "Needs" ] 0 3
 
+/// Call 2 for an act with a land of its own (#365): each beat's place is one of these.
+let arcAct (nodes: int) (places: string list) =
+    forType<ArcDraft.PlacedDetail> Ids.Empty
+    |> sizeAt [ "Beats" ] nodes nodes
+    |> sizeAt [ "Cast" ] 0 (nodes + 1)
+    |> enumAt [ "Beats"; "Place" ] places
+    |> sizeAt [ "Beats"; "Needs" ] 0 3
+
 /// Call 3, routes: each of these beats (by key) once, three routes each, every site a cast name or anywhere.
 let arcRoutes (beats: string list) (sites: string list) =
     forType<ArcDraft.Routes> Ids.Empty

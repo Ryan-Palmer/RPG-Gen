@@ -65,6 +65,8 @@
     <Compile Include="Steps\JoinStep.fs" />
     <Compile Include="Steps\TruthStep.fs" />
     <Compile Include="Steps\TableCalls.fs" />
+    <Compile Include="Lands.fs" />
+    <Compile Include="NextLand.fs" />
     <Compile Include="Steps\ArcStep.fs" />
     <Compile Include="Steps\BriefStep.fs" />
     <Compile Include="Steps\LookStep.fs" />
@@ -74,7 +76,6 @@
     <Compile Include="Steps\NightStep.fs" />
     <Compile Include="Steps\PlotStep.fs" />
     <Compile Include="Pipeline.fs" />
-    <Compile Include="Lands.fs" />
     <Compile Include="CampaignStore.fs" />
     <Compile Include="Samples.fs" />
   </ItemGroup>

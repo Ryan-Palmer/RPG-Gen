@@ -68,10 +68,13 @@ let private knownTo (goal: LocationId) (pages: Page list) (world: World) =
 let private measure (world: World) (one: LocationId) (other: LocationId) =
     world.Ways |> List.tryFind (fun way -> way.Joins one other)
 
+/// The march over a measured way, without the nights.
+let lengthOf (way: Way) = way.Miles * Srd.minutesPerMile Pace.Normal way.Terrain
+
 /// The march over one way at the SRD's normal pace. One nobody has measured is a short walk.
 let private minutesOf (world: World) (one: LocationId, other: LocationId) =
     match measure world one other with
-    | Some way -> way.Miles * Srd.minutesPerMile Pace.Normal way.Terrain
+    | Some way -> lengthOf way
     | None -> 10
 
 /// Every place that short walks alone lead to from here, and here itself: a town with its inns and yards.
@@ -612,19 +615,73 @@ let captors (pages: Page list) =
         after, List.filter (stays after) held)
     |> snd
 
-/// The journey to `goal` when it makes a page of its own: a march over a road (`isJourney`), with nobody dying, somebody
-/// on their feet, no foe here who could attack, nobody who holds them prisoner, and no danger that the party was warned of
-/// and must answer. Else the player's words are played like any others.
-let alone (pages: Page list) (world: World) (goal: LocationId) : Journey option =
-    let party = world.Party |> List.choose world.Characters.TryFind
-    let dying = party |> List.exists DeathSaves.rolling
+/// More than a day's march to `goal`, or what is left of one from a stop by the road, however far of it the party would get at
+/// once: no page but a journey's own takes them there (#365). Its length in minutes.
+let longMarch (pages: Page list) (world: World) (goal: LocationId) : int option =
+    let known = knownTo goal pages world
 
+    journey
+        { known with
+            Been = known.Been.Add goal
+            Unknown = Set.empty }
+        world
+        goal
+    |> Option.filter (fun journey ->
+        marching world journey > day
+        || (World.isRoadside world world.PartyLocation && isJourney world journey.Path))
+    |> Option.map (marching world)
+
+/// What keeps the party from setting out on a journey, in words: somebody dying, nobody on their feet, whoever holds them
+/// prisoner, or a danger that they were warned of and must answer.
+let barred (pages: Page list) (world: World) : string option =
+    let names (people: Character list) = people |> List.map _.Name |> String.concat " and "
+
+    let dying = world.Party |> List.choose world.Characters.TryFind |> List.filter DeathSaves.rolling
+
+    let foe = Dangers.live pages world |> Option.bind (fun danger -> world.Characters.TryFind danger.Foe)
+
+    match dying, captors pages, foe with
+    | _ :: _, _, _ -> Some $"{names dying} cannot be moved, near death"
+    | _ when not (World.heroes world |> List.exists Sheet.canAct) -> Some "nobody can walk"
+    | _, (_ :: _ as holders), _ ->
+        Some $"{holders |> List.choose world.Characters.TryFind |> names} will not let them go"
+    | _, _, Some foe -> Some $"{foe.Name} stands before them and must be answered first"
+    | _ -> None
+
+/// A party that gets away from a fight goes there at once; from a stop on a long road it is still on the road, out of the
+/// foes' reach (#365): the journey's own page takes it on, the way they ran.
+let gotAway (world: World) (toward: LocationId) : Event list =
+    if World.isRoadside world world.PartyLocation && isJourney world [ toward ] then
+        world.Stops
+        |> List.tryFindBack (fun stop -> stop.Place = world.PartyLocation && world.Going <> Some toward)
+        |> Option.map (fun stop -> RoadStopped { stop with Goal = toward })
+        |> Option.toList
+    else
+        [ PartyMoved(toward, world.Party) ]
+
+/// The foe who holds the party at a stop by the road, unless they have just got away from a fight there (`gotAway`).
+let holdsAtStop (pages: Page list) (world: World) : Character option =
+    let hasGotAway =
+        pages
+        |> List.collect _.Events
+        |> List.tryFindBack (fun event -> event.IsFightBegan || event.IsFightEnded || event.IsPartyMoved)
+        |> Option.exists (function
+            | FightEnded(FightEnd.Fled | FightEnd.BoughtOff) -> true
+            | _ -> false)
+
+    if World.isRoadside world world.PartyLocation && not hasGotAway then
+        enemiesAt world world.PartyLocation |> List.tryHead
+    else
+        None
+
+/// The journey to `goal` when it makes a page of its own: a march over a road (`isJourney`), with nothing that bars it, and
+/// no foe here who could attack; else the player's words are played like any others. A foe who only stands about in a
+/// place does not bar a road of days (#365), which has no other page; one who stopped them by the road does.
+let alone (pages: Page list) (world: World) (goal: LocationId) : Journey option =
     if
-        dying
-        || not (World.heroes world |> List.exists Sheet.canAct)
-        || not (enemiesAt world world.PartyLocation).IsEmpty
-        || not (captors pages).IsEmpty
-        || (Dangers.live pages world).IsSome
+        (barred pages world).IsSome
+        || (holdsAtStop pages world).IsSome
+        || (not (enemiesAt world world.PartyLocation).IsEmpty && (longMarch pages world goal).IsNone)
     then
         None
     else

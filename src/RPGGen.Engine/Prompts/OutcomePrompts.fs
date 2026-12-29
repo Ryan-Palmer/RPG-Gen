@@ -59,7 +59,7 @@ let private lookNote (before: World) (now: World) (mechanics: Mechanics.Outcome)
 
         // With something won on the page, a clue may still come of that.
         let noClue =
-            if Denials.foundNothing before mechanics.Rolls then
+            if Denials.foundNothing before mechanics.Rolls && (WayClue.told mechanics.Events).IsNone then
                 "Give no new clue, and no hint that there is something to find."
             else
                 "This look itself gives no clue, and no hint that there is something to find."
@@ -81,4 +81,14 @@ let note (before: World) (now: World) (mechanics: Mechanics.Outcome) (pages: Pag
             $"\n\nTHE PARTY FINDS THIS ON THIS PAGE. Tell it as it stands, with the place's name. If it is what a person says, that is their answer: Says holds it, and the Beat does not quote it: {words}"
         | None -> ""
 
-    lookNote before now mechanics pages + found
+    // The road to the next act's land (#365): the event that ended the last act gives the reason.
+    let reason =
+        before.Arc
+        |> Option.filter (fun _ -> found <> "" && World.isAbroad before)
+        |> Option.bind (fun arc ->
+            StoryArc.current arc |> Option.bind (fun act -> StoryArc.turnOf (act.Number - 1) arc))
+        |> Option.map (fun turn ->
+            $"\nWhy it matters to them, which the page says beside it in a few words, with the name of the land: {turn.What}")
+        |> Option.defaultValue ""
+
+    lookNote before now mechanics pages + found + reason

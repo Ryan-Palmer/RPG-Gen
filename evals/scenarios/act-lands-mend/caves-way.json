@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Run": "20261229-175824-365-act-lands",
+    "Scenario": "cheese-caves-and-herd-lift",
+    "Seed": 1,
+    "Page": 24
+  },
+  "opening": "cheese-caves-and-herd-lift",
+  "script": [
+    "Pell tries to use the dampening wax on the bull's sensitive ears or horns, while Dorrin attempts to use the sweet clover to lure it toward the gates.",
+    "Pell and Dorrin approach the Harrowslate Messenger and ask him what he knows about the changing wind.",
+    "Pell and Dorrin look toward the valley to see where the splintering wood originated, and they ask the messenger if he knows where the storm is heading.",
+    "Pell asks the Messenger if he knows exactly how much time is left before the storm hits Railfoot. Dorrin asks Guildmaster Hallow if there is any shelter or reinforced building in the Liftyard they can use to wait out the wind.",
+    "We rest a while and talk about what to do next."
+  ]
+}

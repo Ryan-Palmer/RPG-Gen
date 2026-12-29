@@ -319,8 +319,6 @@ type RegionPlace =
 type RegionWay =
     {
         Text: string
-        /// The `Id` of the region it leads to, if there is a row for it.
-        To: string option
         /// What the player sees when it cannot be used yet: "The pass lies under snow." What opens it is code's. None: open.
         Shut: string option
     }

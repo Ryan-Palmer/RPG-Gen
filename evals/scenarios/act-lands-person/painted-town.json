@@ -1,0 +1,17 @@
+{
+  "from": {
+    "Run": "20261229-175824-365-act-lands",
+    "Scenario": "city-of-painted-streets",
+    "Seed": 1,
+    "Page": 28
+  },
+  "opening": "city-of-painted-streets",
+  "script": [
+    "Go to Left Gate",
+    "We go on",
+    "We look for somebody to talk to.",
+    "Go back to The Seven Doors",
+    "We walk on.",
+    "Let's go to Bothbanks"
+  ]
+}

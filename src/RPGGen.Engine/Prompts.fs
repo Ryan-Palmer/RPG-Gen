@@ -317,8 +317,8 @@ let undone = "Whatever they had meant to do, nobody was left standing to do it."
 let goingNote (world: World) (press: PartyMove.Press option) =
     match press with
     | None -> ""
-    | Some(PartyMove.Kept(toward, stuck)) ->
-        $"\n\nWHERE THEY GO (settled): the party wants to go to {World.placeName world toward} and stays here on this page, because {PartyMove.why stuck} and nobody leaves without them. Tell in the beat that this is what keeps them. No MoveParty."
+    | Some(PartyMove.Kept(toward, why)) ->
+        $"\n\nWHERE THEY GO (settled): the party wants to go to {World.placeName world toward} and stays here on this page, because {why}. Tell in the beat that this is what keeps them. No MoveParty."
     | Some(PartyMove.Goes toward) ->
         let name = World.placeName world toward
 

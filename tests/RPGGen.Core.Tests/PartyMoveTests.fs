@@ -343,12 +343,20 @@ let tests =
                             Events = setupEvents @ events } ]
 
                   match PartyMove.press pages (Evolve.ofPages pages) [] [] cave with
-                  | Some(PartyMove.Kept(_, stuck)) -> stuck |> List.map _.Id
-                  | _ -> []
+                  | Some(PartyMove.Kept(_, why)) -> why
+                  | _ -> ""
 
-              Expect.equal (kept [ LifeChanged(mira, Down) ]) [ mira ] "down"
-              Expect.equal (kept [ ConditionAdded(mira, Restrained, None) ]) [ mira ] "held"
-              Expect.isEmpty (kept []) "nobody"
+              Expect.equal
+                  (kept [ LifeChanged(mira, Down) ])
+                  $"{(Evolve.fold Evolve.empty setupEvents).Characters[mira].Name} cannot walk and nobody leaves without them"
+                  "down"
+
+              Expect.equal
+                  (kept [ ConditionAdded(mira, Restrained, None) ])
+                  $"{(Evolve.fold Evolve.empty setupEvents).Characters[mira].Name} is held fast and nobody leaves without them"
+                  "held"
+
+              Expect.equal (kept []) "" "nobody"
           }
 
           test "code makes the button's move where the answer left it out, and the rules never refuse it (#435)" {

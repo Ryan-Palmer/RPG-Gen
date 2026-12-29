@@ -37,6 +37,8 @@ let maySetOut (seen: Seen) (visited: Set<LocationId>) (toward: LocationId) : Res
         if mayGoBack toward then Ok() else Error NoWayBack
     elif
         isNext here
+        // Stopped by the road on the way there (#365), though another place lies between.
+        || (World.isRoadside seen.World here && seen.World.Going = Some toward)
         || visited
            |> Set.exists (fun place ->
                World.isRoadside seen.World place

@@ -35,7 +35,8 @@ let private withAct (ended: int option) (current: World) =
           Began = Some 0
           Ended = ended
           Detailed = true
-          Before = None }
+          Before = None
+          Land = None }
 
     { current with
         Arc = current.Arc |> Option.map (fun arc -> { arc with Acts = [ act ] }) }
