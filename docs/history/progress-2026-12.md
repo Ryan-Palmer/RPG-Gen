@@ -904,3 +904,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - #362 one step in `Resolve.fs` (28 Dec): 13 fewer lines, no change in behaviour.
 - #575 a foe already in a safe place can threaten the party (29 Dec; `safe-foes.md`): live. Six of seven marks; that no foe strikes after an answer is not settled, as code struck in no story (Ryan: yes).
 - #576 the words of a campaign file stand (29 Dec; `campaign-file.md`): live; a stall only adds clues. Not yet played.
+- #577 who the heroes are is asked when a campaign, a tale or "Surprise me" begins (29 Dec; `campaign-file.md`): live. Twelve pages by the model with other heroes read well.
