@@ -15,14 +15,14 @@ let private hurt (world: World) reason damageType =
 
 let private refused world reason damageType =
     match hurt world reason damageType with
-    | Error [ told: string ] -> Expect.stringContains told "Leave this Damage out and keep the rest" reason
+    | Error [ told: string ] -> Expect.stringContains told "Leave this Damage out and write the Beat again" reason
     | other -> failtestf "%s: %A" reason other
 
 [<Tests>]
 let tests =
     testList
         "a blow is no hazard (#578)"
-        [ test "a blow by somebody there is refused, and the refusal names them" {
+        [ test "a blow by somebody there is refused, and the refusal says who is not hurt" {
               for reason, damageType in
                   [ "the bandit's scimitar strike", Slashing
                     "crossbow bolt", Piercing
@@ -32,13 +32,15 @@ let tests =
                   refused beside reason damageType
 
               match hurt beside "scimitar slash" Slashing with
-              | Error [ told ] -> Expect.stringStarts told "Bandit's blow" "who struck"
+              | Error [ told ] -> Expect.stringContains told "misses Mira" "who is not hurt"
               | other -> failtestf "%A" other
           }
 
           test "part of a longer name owns the blow" {
               let beside, _ = apply world [ npc "Leader of The Black Sledge" (Some "bandit-captain") ]
               refused beside "Leader's strike" Slashing
+              // As the Resolver has typed it.
+              refused beside "Leader's strike" Necrotic
           }
 
           test "what hurts by itself still hurts, whoever set it or caused it" {

@@ -59,23 +59,12 @@ let private isBy (reason: string) (person: Character) =
     (not weapons.IsEmpty && (Cues.wholeWords weapons).IsMatch reason)
     || (strikes.IsMatch reason && (Cues.wholeWords (Regex.Escape person.Name :: owners)).IsMatch reason)
 
-/// Who struck, if this `Damage` to a hero with no fight on is a blow by somebody there who can act.
-let striker (world: World) (who: CharacterId) (reason: string) (damageType: DamageType) : Character option =
-    let isPhysical =
-        match damageType with
-        | Bludgeoning
-        | Piercing
-        | Slashing -> true
-        | _ -> false
-
-    if
-        world.Combat.IsSome
-        || not (List.contains who world.Party)
-        || not isPhysical
-        || byItself.IsMatch reason
-    then
-        None
-    else
-        World.present world
-        |> List.tryFind (fun person ->
-            not (List.contains person.Id world.Party) && Sheet.canAct person && isBy reason person)
+/// Whether this `Damage` to a hero with no fight on is a blow by somebody there who can act. Its damage type says nothing:
+/// the Resolver has called a scimitar's harm Necrotic.
+let isBlow (world: World) (who: CharacterId) (reason: string) : bool =
+    world.Combat.IsNone
+    && List.contains who world.Party
+    && not (byItself.IsMatch reason)
+    && World.present world
+       |> List.exists (fun person ->
+           not (List.contains person.Id world.Party) && Sheet.canAct person && isBy reason person)

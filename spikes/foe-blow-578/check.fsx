@@ -1,4 +1,4 @@
-// #578, no model: the built rule (`Blow.striker`) on the labelled sets and on every saved page. Usage, after a build: dotnet fsi check.fsx
+// #578, no model: the built rule (`Blow.isBlow`) on the labelled sets and on every saved page. Usage, after a build: dotnet fsi check.fsx
 // 1. unseen.tsv and the counted reasons, each on its own page (hard.tsv is in BlowTests). 2. Refused pages: would the plot
 // step ask about that foe after the page without the blow (`Dangers.question`)?
 #load "../story-bugs/saved.fsx"
@@ -28,7 +28,7 @@ let rows =
                           let isFirst = index >= turn.Page.Requested.Length
                           // The rule on its own: a fight's page as if there were none.
                           let world = { turn.After with Combat = None }
-                          let striker = Blow.striker world who reason kind
+                          let striker = if Blow.isBlow world who reason then Some() else None
                           match unseen.TryFind(string kind, clean) with
                           | Some label -> "unseen", label, turn, who, reason, striker
                           | None when stood && quiet && not isFirst -> "counted", counted reason, turn, who, reason, striker
@@ -46,7 +46,7 @@ printfn "-- the question after the page without the blow"
 let asked =
     [ for set, label, turn, who, reason, striker in rows do
           match striker with
-          | Some foe when set = "counted" && label = "BLOW" ->
+          | Some() when set = "counted" && label = "BLOW" ->
               // The question is asked with the notebook as it was before this page's plot step. Without the blow: neither its hurt nor what followed from it.
               let events =
                   turn.Page.Events
@@ -59,8 +59,7 @@ let asked =
               let there = Encounter.foesAt world world.PartyLocation
               let answer =
                   match Dangers.question pages with
-                  | Some(Dangers.Threatens other) when other.Id = foe.Id -> "asked: does this foe threaten"
-                  | Some(Dangers.Threatens _) -> "asked: does another foe there threaten"
+                  | Some(Dangers.Threatens _) -> "asked: does a foe there threaten"
                   | Some(Dangers.Answered _) -> "a danger is on already: was it answered"
                   | None ->
                       if not (there |> List.exists Dangers.mayThreaten) then "none: nobody there is Hostile and able"

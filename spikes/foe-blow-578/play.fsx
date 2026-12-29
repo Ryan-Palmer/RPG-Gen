@@ -20,12 +20,12 @@ let blows (turn: Saved.Turn) =
 
     turn.Page.Requested
     |> List.choose (function
-        | Damage(who, reason, _, kind) when
+        | Damage(who, reason, _, _) when
             turn.Page.Round.IsNone
             && turn.Before.Combat.IsNone
             && List.contains who turn.Before.Party
             && turn.Page.Events |> List.exists (function Damaged(hurt, _, _, why, _) -> hurt = who && why = reason | _ -> false)
-            && (Blow.striker world who reason kind).IsSome
+            && Blow.isBlow world who reason
             ->
             Some reason
         | _ -> None)
@@ -66,7 +66,7 @@ let play (lines: (string * string * int) list) (out: string) =
                 | None -> "none"
 
             File.AppendAllText(out, Json.serialize {| Run = run; Story = story; Asked = question; Page = page |} + "\n")
-            let isRefused = page.FirstRejected |> Option.defaultValue [] |> List.exists (fun no -> no.Errors |> List.exists _.Contains("blow takes no hit points"))
+            let isRefused = page.FirstRejected |> Option.defaultValue [] |> List.exists (fun no -> no.Errors |> List.exists _.Contains("this blow lands on nobody"))
             printfn $"{run} {story} p{number}: refused {isRefused}"
         | Error why -> printfn $"{run} {story} p{number}: ERROR {why}"
 

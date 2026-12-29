@@ -107,3 +107,20 @@ Of the unseen blows it finds 3 of 5, and all 5 of the hard set. The hard set is 
 - **L3.** The page still answers the player's words, and does not speak of rules: all.
 - **L4.** The two saved falls that a bandit captain now leaves: the page tells that he went, and does not have him there.
 - Reported, with no mark: pages on which the Resolver asks for no such blow this time, and pages that get the danger question.
+
+### First run: failed. The mend, and marks for the second run (set before it is built)
+
+First 40 cases, first wording: the refusal fires on 14. I read all 14.
+
+| Mark | Needed | Found | |
+|---|---|---|---|
+| L1. A wound that the log does not have | 1 in 10 | **5 of 14** | missed |
+| L2. The harm asked for again after the refusal | 1 in 10 | **5 of 14**, the same op each time | missed |
+| L3. The page answers the words, no talk of rules | all | 14 of 14 | met |
+| L4. After a fall the captain is told as gone, and is not there | 2 of 2 | 2 of 2 | met |
+
+Page 29 itself still hurt Bram, by 15: this time the Resolver typed "Leader's strike" as Necrotic, and the rule looked only at Bludgeoning, Piercing and Slashing. And one refusal named a friendly bystander as the striker.
+
+**The mend:** the damage type is no longer asked. The refusal names nobody but the hero, and asks for a new Beat in which the blow misses, with no wound, blood or pain. The first 40 cases are now tuning cases.
+
+**Second run:** the other 36 cases, with the first wording (played before the mend was written, not read until now) and twice with the new one. The same marks L1 to L3, over at least 15 refusals of the new wording. The offline marks 1 to 3 again on the changed rule; its unseen set is spent, so that is a check, not a proof.
