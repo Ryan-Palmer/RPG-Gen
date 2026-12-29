@@ -56,6 +56,28 @@ let private tooLong (events: Event list) =
             [ $"the plan is too long: its reviser would read {request.Length} letters, more than {longestRequest}; it needs shorter lines, or fewer events, places, people or things" ]
     | _ -> Ok events
 
+/// Every line of the file with its path, but for the heroes' own.
+let rec private linesOf (path: string) (node: JsonNode | null) : (string * string) list =
+    match node with
+    | :? JsonObject as fields ->
+        [ for field in fields do
+              if not (path = "Start.Own" && field.Key = "Party") then
+                  yield! linesOf (if path = "" then field.Key else $"{path}.{field.Key}") field.Value ]
+    | :? JsonArray as items ->
+        [ for index in 0 .. items.Count - 1 do
+              yield! linesOf $"{path}[{index + 1}]" items[index] ]
+    | :? JsonValue as value when value.GetValueKind() = JsonValueKind.String -> [ path, value.GetValue<string>() ]
+    | _ -> []
+
+/// The lines that name one of the file's heroes: the player may bring others in their place (#577).
+let private namesHeroes (tree: JsonNode | null) (spec: Setup.OpeningSpec) =
+    let lines = linesOf "" tree
+
+    [ for hero in spec.Party do
+          for path, line in lines do
+              if PlayersView.mayTell (EntityRef.Character(CharacterId ""), hero.Name) line then
+                  $"{path} names {hero.Name}, and the player may bring other heroes" ]
+
 /// The campaign that these words are, ready to begin, or every reason why they are none.
 let read (text: string) : Result<Ready, string list> =
     match
@@ -78,12 +100,20 @@ let read (text: string) : Result<Ready, string list> =
             start
             |> Result.bind (fun spec ->
                 Campaign.opening spec campaign
+                |> Result.bind (fun events ->
+                    match namesHeroes tree spec with
+                    | [] -> Ok events
+                    | reasons -> Error reasons)
                 |> Result.bind tooLong
                 |> Result.map (fun events ->
                     { Campaign = campaign
                       Spec = spec
                       Events = events }))
         | reasons -> Error reasons
+
+/// Page 0's events with these heroes in place of the file's own (#577), or why they cannot be.
+let withHeroes (heroes: Setup.PcSpec list) (ready: Ready) : Result<Event list, string list> =
+    Campaign.openingWith heroes ready.Spec ready.Campaign
 
 let private readFile (path: string) =
     try

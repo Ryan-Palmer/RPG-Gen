@@ -5,7 +5,7 @@ import type { APIRequestContext, Page as BrowserPage, Route } from "@playwright/
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { book, fork, open, pageCount, settledOn, still, story, write } from "./helpers.js";
+import { asTheyAre, book, fork, open, pageCount, settledOn, still, story, write } from "./helpers.js";
 
 const other = "cliff-climb"; // the other canned story; both are titled "The Silver Compass", so tests rename this one
 const stories = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", ".run", `e2e-stories-${process.env.RPGGEN_E2E_PORT ?? "5081"}`);
@@ -305,8 +305,8 @@ test.describe("streams that end early (#65)", () => {
     });
     await open(page);
     await page.getByRole("button", { name: "New story" }).click();
-    page.once("dialog", (dialog) => void dialog.accept());
     await page.locator('[data-tale="canned"]').click();
+    await asTheyAre(page);
     await expect(page.locator("#status")).toContainText("could not begin");
     await expect(page.locator("#status")).toHaveClass(/error/);
   });

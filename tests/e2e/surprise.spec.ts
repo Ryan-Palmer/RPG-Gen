@@ -1,8 +1,8 @@
-// "Surprise me" (docs/design/somewhere-new.md): one press begins a story in a land that the server draws; no name before it opens.
+// "Surprise me" (docs/design/somewhere-new.md): the book begins a story in a land that the server draws; no name before it opens.
 import { expect, test } from "@playwright/test";
-import { open, settledOn, shot, viewOf } from "./helpers.js";
+import { asTheyAre, open, settledOn, shot, viewOf } from "./helpers.js";
 
-test("one press begins in a land that no saved story has, and the card names neither it nor its heroes", async ({ page, request }) => {
+test("the book picks a land that no saved story has, and the card names neither it nor its heroes", async ({ page, request }) => {
   const titles = async () => ((await (await request.get("/api/stories")).json()) as { Title: string }[]).map((story) => story.Title);
   const before = await titles();
   await open(page);
@@ -13,8 +13,9 @@ test("one press begins in a land that no saved story has, and the card names nei
   await expect(card.locator(".tale-party")).toHaveCount(0);
   await shot(page, "surprise-card", 600);
 
-  page.once("dialog", (dialog) => void dialog.accept());
   await page.getByRole("button", { name: "Surprise me" }).click();
+  await expect(page.locator("form.tale-heroes")).toContainText("The two who come with the land");
+  await asTheyAre(page);
   await expect(page.locator("#right-page .live")).toBeVisible();
   await expect(page.locator("#right-page .live")).toHaveCount(0);
   await settledOn(page, 0);

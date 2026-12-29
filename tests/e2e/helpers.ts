@@ -87,6 +87,9 @@ export async function hold(page: Page, url: string) {
   return held;
 }
 
+/** A ready-made tale is chosen: begin it with the heroes who come with it (#577). */
+export const asTheyAre = (page: Page) => page.locator("form.tale-heroes button[type=submit]").click();
+
 /** Open the form for a world of the reader's own. */
 export async function writeOwn(page: Page) {
   await page.click("#new-story");

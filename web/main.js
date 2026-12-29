@@ -8,6 +8,7 @@ import { Previously } from "./previously.js";
 import { bookAddress } from "./bind.js";
 import { Quill } from "./quill.js";
 import { nextBookForm } from "./nextbook.js";
+import { createHeroes } from "./heroes.js";
 import { createWizard } from "./wizard.js";
 import { createCharacters } from "./characters.js";
 import { Voice } from "./voice.js";
@@ -822,7 +823,7 @@ async function askNextBook(id) {
 /** Open a story whose opening is stored: it has begun, even if showing it fails now (a reload will find it). */
 const showBegun = (id) => {
     state.writing = false;
-    state.begun = undefined;
+    state.begun = state.begunHeroes = undefined;
     sessionStorage.removeItem(beginningKey);
     return loadLibrary()
         .then(() => openStory(id, 0))
@@ -1008,12 +1009,48 @@ async function writeOwn() {
     }
     openPanel("wizard");
 }
+/** Ask who the heroes of a ready-made tale are, then begin it (#577). Heroes written for it before are put back. */
+async function askHeroes(card) {
+    if (state.writing)
+        return say(wait, true);
+    const offer = await api.getCreation().catch(sayError);
+    if (!offer)
+        return;
+    const written = state.heroes ? state.heroes.written() : kept(heroesKey);
+    const form = createHeroes(card, offer, {
+        back: () => openPanel("library"),
+        library: () => api.getCharacters().then((library) => library.Characters),
+        begin: async (party) => {
+            const beginning = { ...(card.Tale === undefined ? { Surprise: true } : { Tale: card.Tale }), Party: party };
+            if (state.writing)
+                return [wait];
+            const reasons = party ? await api.checkBeginning(beginning).catch((error) => [error.message]) : [];
+            if (reasons.length)
+                return reasons;
+            if (state.writing)
+                return [wait];
+            state.begunHeroes = form;
+            state.heroes = undefined;
+            void beginStory(beginning).then((begun) => {
+                if (!begun && !state.heroes)
+                    state.heroes = form;
+                state.begunHeroes = undefined;
+            });
+            return [];
+        },
+    }, written?.Tale === card.Tale ? written : undefined);
+    state.heroes = form;
+    openPanel("heroes");
+    form.focus();
+}
 // A world being written is a long form: it is kept over a reload, and so is the word that a tale's opening was being
 // written, for the page leaves with the reader (#480).
 const worldKey = "rpggen.world";
 const beginningKey = "rpggen.beginning";
 /** Whoever was being written in the character library, kept likewise. */
 const characterKey = "rpggen.character";
+/** The player's own heroes for a ready-made tale, kept likewise. */
+const heroesKey = "rpggen.heroes";
 /** The heroes' lines before a next book, kept likewise. */
 const nextBookKey = "rpggen.next-book";
 /** What was kept before the reload, taken once. */
@@ -1034,6 +1071,7 @@ window.addEventListener("pagehide", () => {
     };
     keepForm(worldKey, state.wizard ?? state.begun);
     keepForm(characterKey, state.characters);
+    keepForm(heroesKey, state.heroes ?? state.begunHeroes);
     const { nextBook } = state;
     keepForm(nextBookKey, nextBook && { written: () => nextBookWritten(nextBook) });
 });
@@ -1108,8 +1146,7 @@ const storyPanel = (name) => panelContent(name, state.view, state.stories, state
             return say(wait, true);
         void openStory(id, undefined, true).catch(sayError);
     },
-    newStory: (tale) => void beginStory({ Tale: tale }),
-    surprise: () => void beginStory({ Surprise: true }),
+    newStory: (card) => void askHeroes(card),
     sequel: (id) => void askNextBook(id),
     writeOwn: () => void writeOwn(),
     characters: () => void openCharacters(),
@@ -1137,6 +1174,8 @@ function renderPanel() {
     };
     if (name === "characters")
         return showForm(state.characters?.root);
+    if (name === "heroes")
+        return showForm(state.heroes?.root);
     if (name === "wizard")
         return showForm(state.wizard?.root);
     if (name === "next-book")

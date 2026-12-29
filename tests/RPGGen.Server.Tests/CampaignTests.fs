@@ -40,6 +40,31 @@ let private opening: Page =
     { page with
         Summary = ArcPrompts.openingRecord world page }
 
+/// Somebody of the player's own.
+let private hero name : Creation.PcChoice =
+    { Name = name
+      Pronouns = Some Pronouns.They
+      Concept = "a quiet thief who owes the wrong people"
+      Looks = "a thin person with cropped black hair and a grey hooded cloak"
+      Class = "rogue"
+      Array = (Creation.suggested "rogue").Value
+      Plus2 = Dexterity
+      Plus1 = Intelligence
+      Skills = [ Stealth; Perception; Acrobatics; Insight ]
+      Expertise = [ Stealth; Perception ] }
+
+let private wren = hero "Wren"
+
+/// Our campaign, asked for with these heroes as the page asks.
+let private begunWith (backend: Backend.Backend) (heroes: Creation.PcChoice list) =
+    let request =
+        Json.serialize
+            {| Tale = (Backend.campaignTale ready).Key
+               Party = heroes |}
+
+    Program.newStoryOf (fun _ -> Error "nobody") (fun () -> None) backend.WithHeroes backend.Tales request
+    |> Result.map (fun (title, beginning, _) -> title, beginning)
+
 let private placeOf name = world.Locations.Values |> Seq.find (fun place -> place.Name = name)
 
 let private personOf name = world.Characters.Values |> Seq.find (fun person -> person.Name = name)
@@ -960,4 +985,135 @@ let tests =
 
                   Expect.equal (page |> Result.map _.Events) (Ok ready.Events) "its page 0"
               | Error reasons -> failtestf "%A" reasons
+          }
+
+          testTask "the player's own heroes take the place of the file's, and nothing else of page 0 changes (#577)" {
+              let backend = FakeEngine.createWith [ ready ] "canned" Fixture.story.Pages 0.0
+              let title, beginning = Expect.wantOk (begunWith backend [ wren; hero "Tobiah" ]) "it begins"
+              Expect.equal title campaign.Name "the story's name"
+
+              let! page =
+                  backend.Opening
+                      beginning
+                      Sequel.noneTold
+                      Fixture.story.Header
+                      ignore
+                      System.Threading.CancellationToken.None
+
+              let events = (Expect.wantOk page "page 0").Events
+              let begun = Evolve.fold Evolve.empty events
+
+              Expect.equal
+                  (begun.Party |> List.map (fun id -> begun.Characters[id].Name))
+                  [ "Wren"; "Tobiah" ]
+                  "the player's own"
+
+              /// Page 0 without its heroes and what they carry.
+              let others (world: World) (events: Event list) =
+                  let ofParty holder =
+                      match holder with
+                      | HeldBy id -> List.contains id world.Party
+                      | _ -> false
+
+                  events
+                  |> List.filter (fun event ->
+                      match event with
+                      | CharacterCreated character -> not (List.contains character.Id world.Party)
+                      | ItemCreated item -> not (ofParty item.Holder)
+                      | Equipped(id, _)
+                      | ArmorClassSet(id, _) -> not (List.contains id world.Party)
+                      | _ -> true)
+
+              Expect.equal (others begun events) (others world ready.Events) "the rest of the file, as it was"
+          }
+
+          test
+              "heroes are refused by the rules of every party, and a name too like one of the file's tells no more (#577)" {
+              let backend = FakeEngine.createWith [ ready ] "canned" Fixture.story.Pages 0.0
+
+              let refused heroes = Expect.wantError (begunWith backend heroes) "refused"
+
+              Expect.equal (refused []) [ "the party is 1 to 4 characters" ] "nobody"
+
+              Expect.equal
+                  (refused [ for number in 1..5 -> hero $"Hero{number}" ])
+                  [ "the party is 1 to 4 characters" ]
+                  "five"
+
+              Expect.equal (refused [ wren; wren ]) [ "two characters share a name" ] "twice"
+
+              for name in
+                  [ yield! campaign.People |> List.map _.Name
+                    yield! campaign.Places |> List.map _.Name
+                    yield! campaign.Things |> List.map _.Name
+                    ready.Spec.StartName ] do
+                  if name.Length <= Creation.maxName then
+                      Expect.equal
+                          (refused [ hero name ])
+                          [ $"another name for {name}: this tale has one too like it already" ]
+                          name
+
+              // A page that says only the first or the last name could mean either.
+              let person =
+                  campaign.People
+                  |> List.map _.Name
+                  |> List.find (fun name -> name.Split(' ').Length = 2 && not (name.StartsWith "Old"))
+
+              for name in [ $"{person.Split(' ')[0]} Quillfeather"; $"Zebedee {person.Split(' ')[1]}" ] do
+                  Expect.isNonEmpty (refused [ hero name ]) name
+          }
+
+          test
+              "a plain word refuses no hero's name: a title, a nickname, a number, a trade or where somebody is from (#577)" {
+              let own (name: string) = PlayersView.ownNames name |> Set.toList
+
+              for name, words in
+                  [ "Harl Dunnock", [ "dunnock"; "harl" ]
+                    "Captain Mirelle Voss", [ "mirelle"; "voss" ]
+                    "Young Tam the Red", [ "tam" ]
+                    "Osk the Miller", [ "osk" ]
+                    "Brother Oswin of the Vale", [ "oswin" ]
+                    "Two Coats Meg", [ "coats"; "meg" ]
+                    "Old Red Peg", [ "peg" ]
+                    "The Red Widow", []
+                    "Harbour Watchman", [ "harbour" ] ] do
+                  Expect.equal (own name) words name
+
+              let backend = FakeEngine.createWith [ ready ] "canned" Fixture.story.Pages 0.0
+
+              for word in [ "Sir"; "Lady"; "Old"; "Young"; "Captain"; "Mother"; "Red"; "Little"; "Two" ] do
+                  Expect.isOk (begunWith backend [ hero $"{word} Quillfeather of the Vale" ]) word
+          }
+
+          test "a file whose words name one of its heroes is refused: the player may bring others (#577)" {
+              let named = ready.Spec.Party.Head.Name
+
+              let spoiled =
+                  { campaign with
+                      Start = Campaign.Own ready.Spec
+                      Situation = $"{named} waits in the rain." }
+
+              Expect.equal
+                  (CampaignStore.read (Json.serialize spoiled)
+                   |> Result.mapError (List.filter (fun reason -> reason.StartsWith "Situation")))
+                  (Error [ $"Situation names {named}, and the player may bring other heroes" ])
+                  "refused"
+          }
+
+          test "every tale and land takes the player's own heroes, and none names its own outside its party (#577)" {
+              let backend, _, _ = Backend.live [ ready ]
+
+              for tale in backend.Tales @ backend.Lands do
+                  Expect.isOk (backend.WithHeroes tale.Key [ Expect.wantOk (Creation.pc wren) "sound" ]) tale.Title
+
+              for tale in backend.Tales @ backend.Lands do
+                  match Backend.openingOf tale.Key with
+                  | Error _ -> () // the campaign: its reader looks
+                  | Ok spec ->
+                      let words = Json.serialize { spec with Party = [] }
+
+                      for one in spec.Party do
+                          Expect.isFalse
+                              (PlayersView.mayTell (EntityRef.Character(CharacterId ""), one.Name) words)
+                              $"{tale.Title}: {one.Name}"
           } ]

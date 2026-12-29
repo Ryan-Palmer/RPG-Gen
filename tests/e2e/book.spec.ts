@@ -3,7 +3,7 @@
 // run leaves them alone).
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
-import { book, changeStory, fillWorld, newStory, open, settledOn, shot, story, takeScreens, viewOf, write, writeOwn } from "./helpers.js";
+import { asTheyAre, book, changeStory, fillWorld, newStory, open, settledOn, shot, story, takeScreens, viewOf, write, writeOwn } from "./helpers.js";
 
 interface StoryPage {
   Number: number;
@@ -345,8 +345,8 @@ test.describe("the book", () => {
     await expect(page.locator(".volume")).toHaveCount(2);
     await snap(page, "library");
 
-    page.once("dialog", (dialog) => void dialog.accept());
     await page.locator('[data-tale="canned"]').click();
+    await asTheyAre(page);
     await expect(page.locator("#right-page .live")).toBeVisible();
     await expect(page.locator("#right-page .live")).toHaveCount(0);
     await settledOn(page, 0);
@@ -412,7 +412,8 @@ test.describe("the book", () => {
     await snap(page, "first-run");
 
     empty = false;
-    await page.locator('[data-tale="canned"]').click(); // no story open, so no confirmation
+    await page.locator('[data-tale="canned"]').click();
+    await asTheyAre(page);
     await expect(book(page)).not.toHaveClass(/closed/);
     await expect(page.locator("#right-page .live")).toBeVisible();
     await expect(page.locator("#right-page .live")).toHaveCount(0);

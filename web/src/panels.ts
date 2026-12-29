@@ -2,17 +2,18 @@
 import type { ChapterView, ItemView, MemberView, Page, PersonView, QuestView, StoryHeader, StoryView, Tale } from "./api.js";
 import { storyFile } from "./api.js";
 import { button, coin, el, roman, signed, svg } from "./dom.js";
+import type { Card } from "./heroes.js";
 import { bust, icons, itemIcon } from "./icons.js";
 import { bindLink } from "./bind.js";
 import { mapPanel } from "./map.js";
 
-export type PanelName = "party" | "quests" | "places" | "journal" | "bestiary" | "gallery" | "library" | "characters" | "wizard" | "next-book" | "screen";
+export type PanelName = "heroes" | "party" | "quests" | "places" | "journal" | "bestiary" | "gallery" | "library" | "characters" | "wizard" | "next-book" | "screen";
 
 export interface PanelActions {
   goToPage: (number: number) => void;
   openStory: (id: string) => void;
-  newStory: (tale: string) => void;
-  surprise: () => void;
+  /** Ask who the heroes of this tale are, then begin it (#577). */
+  newStory: (card: Card) => void;
   /** Begin the book after a closed one (#223). */
   sequel: (id: string) => void;
   writeOwn: () => void;
@@ -525,6 +526,9 @@ const taleCard = (own: boolean, name: string, genre: string, party: string[], be
     begin,
   );
 
+/** The land that the server draws: nobody of it is named before the book opens. */
+const aSurprise: Card = { Title: "A tale you do not know yet", Party: "The two who come with the land" };
+
 /** The story a volume stands beside: the one it was forked from, or the book it goes on from (#223). */
 const besideOf = (story: StoryHeader) => story.Parent?.Story ?? story.Follows?.Story;
 
@@ -602,10 +606,10 @@ function library(stories: StoryHeader[], tales: Tale[], currentId: string | unde
       // A land of ours that code draws: the card names neither it nor its heroes.
       taleCard(
         false,
-        "A tale you do not know yet",
+        aSurprise.Title,
         "The book picks the land and the two heroes.",
         [],
-        button({ class: "begin", "data-surprise": "" }, () => actions.surprise(), quill(), "Surprise me"),
+        button({ class: "begin", "data-surprise": "" }, () => actions.newStory(aSurprise), quill(), "Surprise me"),
       ),
       ...tales.map((tale) =>
         taleCard(
@@ -613,7 +617,7 @@ function library(stories: StoryHeader[], tales: Tale[], currentId: string | unde
           tale.Title,
           tale.Genre,
           tale.Party,
-          button({ class: "begin", "data-tale": tale.Key, "aria-label": `Begin this tale: ${tale.Title}` }, () => actions.newStory(tale.Key), quill(), "Begin this tale"),
+          button({ class: "begin", "data-tale": tale.Key, "aria-label": `Begin this tale: ${tale.Title}` }, () => actions.newStory({ Tale: tale.Key, Title: tale.Title, Party: names(tale.Party) }), quill(), "Begin this tale"),
         ),
       ),
       // The last card: a world and party of the reader's own (the wizard).
@@ -634,7 +638,7 @@ function library(stories: StoryHeader[], tales: Tale[], currentId: string | unde
 
 /** The contents of a panel (not the wizard's: main keeps its one form). */
 export function panelContent(
-  name: Exclude<PanelName, "characters" | "wizard" | "next-book" | "screen">,
+  name: Exclude<PanelName, "heroes" | "characters" | "wizard" | "next-book" | "screen">,
   view: StoryView | undefined,
   stories: StoryHeader[],
   tales: Tale[],

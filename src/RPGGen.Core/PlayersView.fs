@@ -338,6 +338,27 @@ let private shortNames (name: string) =
           Last = only }
     | [] -> { Before = []; First = []; Last = "" }
 
+/// The words of this name that are somebody's own, in small letters: the first and last names, and no title, no word that
+/// describes, no number, no trade, and nothing after a small word ("Osk the Miller", "Oswin of the Vale").
+let ownNames (name: string) : Set<string> =
+    let words, hasArticle = nameWords name
+
+    let isPlain (word: string) =
+        Cues.describes word
+        || address.Contains(word.ToLowerInvariant())
+        || isRole word
+        || isOwner word
+        || (Text.numberOf word).IsSome
+
+    if hasArticle then
+        Set.empty
+    else
+        words
+        |> List.takeWhile startsUpper
+        |> List.filter (isPlain >> not)
+        |> List.map _.ToLowerInvariant()
+        |> Set.ofList
+
 /// How sure the words must be. To open a name to the players they must mean this one; to keep a line from a prompt it is
 /// enough that they may.
 type private Reading =

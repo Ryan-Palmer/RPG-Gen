@@ -12,6 +12,8 @@ import type { PanelName } from "./panels.js";
 import { bookAddress } from "./bind.js";
 import { Quill } from "./quill.js";
 import { nextBookForm } from "./nextbook.js";
+import { createHeroes } from "./heroes.js";
+import type { Card, HeroesForm, OwnHeroes } from "./heroes.js";
 import { createWizard } from "./wizard.js";
 import type { Wizard } from "./wizard.js";
 import { createCharacters } from "./characters.js";
@@ -116,6 +118,10 @@ interface State {
   wizard?: Wizard;
   /** The form whose tale's opening is being written: it comes back if that fails. */
   begun?: Wizard;
+  /** Who the heroes of a ready-made tale are (#577), kept until it has begun. */
+  heroes?: HeroesForm;
+  /** Those of the tale whose opening is being written: they come back if that fails. */
+  begunHeroes?: HeroesForm;
   /** The character library (#330), kept so that a form left open survives. */
   characters?: CharactersPage;
   /** The form before the book after `id` (#223), kept until its book has begun. */
@@ -854,7 +860,7 @@ async function askNextBook(id: string): Promise<void> {
 /** Open a story whose opening is stored: it has begun, even if showing it fails now (a reload will find it). */
 const showBegun = (id: string): Promise<void> => {
   state.writing = false;
-  state.begun = undefined;
+  state.begun = state.begunHeroes = undefined;
   sessionStorage.removeItem(beginningKey);
   return loadLibrary()
     .then(() => openStory(id, 0))
@@ -1039,6 +1045,35 @@ async function writeOwn(): Promise<void> {
   openPanel("wizard");
 }
 
+/** Ask who the heroes of a ready-made tale are, then begin it (#577). Heroes written for it before are put back. */
+async function askHeroes(card: Card): Promise<void> {
+  if (state.writing) return say(wait, true);
+  const offer = await api.getCreation().catch(sayError);
+  if (!offer) return;
+  const written = state.heroes ? state.heroes.written() : kept<OwnHeroes>(heroesKey);
+  const form = createHeroes(card, offer, {
+    back: () => openPanel("library"),
+    library: () => api.getCharacters().then((library) => library.Characters),
+    begin: async (party) => {
+      const beginning: api.Beginning = { ...(card.Tale === undefined ? { Surprise: true } : { Tale: card.Tale }), Party: party };
+      if (state.writing) return [wait];
+      const reasons = party ? await api.checkBeginning(beginning).catch((error: Error) => [error.message]) : [];
+      if (reasons.length) return reasons;
+      if (state.writing) return [wait];
+      state.begunHeroes = form;
+      state.heroes = undefined;
+      void beginStory(beginning).then((begun) => {
+        if (!begun && !state.heroes) state.heroes = form;
+        state.begunHeroes = undefined;
+      });
+      return [];
+    },
+  }, written?.Tale === card.Tale ? written : undefined);
+  state.heroes = form;
+  openPanel("heroes");
+  form.focus();
+}
+
 // A world being written is a long form: it is kept over a reload, and so is the word that a tale's opening was being
 // written, for the page leaves with the reader (#480).
 const worldKey = "rpggen.world";
@@ -1046,6 +1081,9 @@ const beginningKey = "rpggen.beginning";
 
 /** Whoever was being written in the character library, kept likewise. */
 const characterKey = "rpggen.character";
+
+/** The player's own heroes for a ready-made tale, kept likewise. */
+const heroesKey = "rpggen.heroes";
 
 /** The heroes' lines before a next book, kept likewise. */
 const nextBookKey = "rpggen.next-book";
@@ -1066,6 +1104,7 @@ window.addEventListener("pagehide", () => {
   };
   keepForm(worldKey, state.wizard ?? state.begun);
   keepForm(characterKey, state.characters);
+  keepForm(heroesKey, state.heroes ?? state.begunHeroes);
   const { nextBook } = state;
   keepForm(nextBookKey, nextBook && { written: () => nextBookWritten(nextBook) });
 });
@@ -1142,8 +1181,7 @@ const storyPanel = (name: Parameters<typeof panelContent>[0]) =>
       if (state.writing) return say(wait, true);
       void openStory(id, undefined, true).catch(sayError);
     },
-    newStory: (tale) => void beginStory({ Tale: tale }),
-    surprise: () => void beginStory({ Surprise: true }),
+    newStory: (card) => void askHeroes(card),
     sequel: (id) => void askNextBook(id),
     writeOwn: () => void writeOwn(),
     characters: () => void openCharacters(),
@@ -1168,6 +1206,7 @@ function renderPanel(): void {
     if (form && panelBody.firstChild !== form) panelBody.replaceChildren(form);
   };
   if (name === "characters") return showForm(state.characters?.root);
+  if (name === "heroes") return showForm(state.heroes?.root);
   if (name === "wizard") return showForm(state.wizard?.root);
   if (name === "next-book") return showForm(state.nextBook?.form);
   const content = name === "screen" ? dmScreen() : storyPanel(name);

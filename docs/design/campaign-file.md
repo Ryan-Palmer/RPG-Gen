@@ -275,7 +275,7 @@ Ryan was told that C3 failed, that C4 passes and that ordinary stories stay as t
 |---|---|---|
 | **When** | Build the reader and write the campaign on v2 now, for they are the same either way. Play after #469 is decided, on what lands: C2 leans on it most | wait with all of it |
 | **Where our campaign is set** | In one of the 16 lands. Its start, three places and two heroes are read and tested, and "Surprise me" then counts that land as told | a new land |
-| **Heroes** | The land's own two | the player's, from the character library: later |
+| **Heroes** | The land's own two | the player's own: since #577, last section |
 
 **Least sure of:** the ways between acts. #469's branch tells the way in act 1 only, so in acts 2 and 3 the party has the file's clues and the map, on either build. And few stories get that far, so this run will hardly show it.
 
@@ -312,3 +312,17 @@ The rule is code (`StoryArc.refusal`), for every reason that the reviser is aske
 **What is asked, too.** For a stall the reviser is offered no event to reword, to give away or to move, so that its answer is a clue. When an act ends it is not asked at all: nothing would be left for it but clues, and it never gave one there. That saves a call.
 
 **Not known:** no story has been played with it. A clue's words are still the model's own, and can go against the file. Three of the seven clues that stalls added were for an event of the next act, which does not help the act that stalls.
+
+## Who the heroes are (#577, 29 December)
+
+Ryan: "Don't you create / choose characters in the game when you start an adventure?" So a card on the library page now asks before it begins: **the heroes who come with it, or heroes of my own**. The first is chosen already, and the keyboard is on the button, so a quick start is one press more than before.
+
+- **One form, one path.** The party's part of the new-story form is used as it is: one to four heroes at level 1, made there or brought from the character library. The server checks them as it does for a world of the player's own.
+- **Every card asks:** the campaigns, the three tales and "Surprise me", for it is the same code. "Surprise me" still names neither the land nor its heroes.
+- **The file's own heroes:** page 0 is the same as before, event for event. With others, only the heroes and what they carry differ.
+- **A file may not name its heroes** outside its list of them. The reader refuses it and says where. Write "the heroes", and do not count them: there may be one or four. Both files we have were also searched for lines that lean on their heroes' class, people, looks or errand: none does.
+- **A hero may not have a name too like one of the file's** (the same name, or a first or last name shared with a person), for a page could mean either. A title, a nickname, a number, a trade, or where somebody is from refuses nobody: "Tam the Miller" may come where "Osk the Miller" is. The reason beside the form says only that the tale has one like it.
+- **What is written is kept** over a reload and after an opening that fails, for that tale only.
+- **Size.** The reader's limit of 20,000 letters for the reviser's request is counted with the file's own heroes. Ours has 19,138 with its two. A usual party of four makes it about 21,900, and the longest that the form takes about 23,400. After the longest story played (12,000 letters more) that is about 34,000. **Tried once at each size:** 34,000 letters are 8,532 tokens, and leave 3,756 of the window for the reviser's rules and its answer. With 46,000 the answer was cut off where the window ended, with no error. An answer cut off cannot be read, and that counts as asked: that stall gets no new clues and the story goes on (`ArcStep.revise`). Nobody is refused for it: the same number of heroes as in a story of one's own was asked for.
+
+**Played by the model (29 December, through the server):** our campaign with one hero and with four, the player's own file with two and a land with two, each page 0 and two turns: 12 pages, read by the one who built it. Every chosen hero is on the first page (9 of 9). None of the old heroes is named or meant, and no number of heroes, look, pronoun or class is wrong. No page failed.

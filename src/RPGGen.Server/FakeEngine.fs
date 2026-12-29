@@ -432,6 +432,8 @@ let private plain (campaigns: CampaignStore.Ready list) (title: string) (canned:
             Party = party } ]
         @ List.map campaignTale campaigns
       Lands = Backend.lands
+      // The canned story is the compass's.
+      WithHeroes = fun key -> Backend.withHeroes campaigns (if key = "canned" then "compass" else key)
       Opening =
         fun beginning _ _ emit cancel ->
             task {
@@ -443,14 +445,15 @@ let private plain (campaigns: CampaignStore.Ready list) (title: string) (canned:
                     { canned.Head with
                         Events = Setup.opening spec |> Result.defaultValue canned.Head.Events }
 
+                let planned events = { canned.Head with Events = events }
+
                 let page =
                     match beginning with
                     | NextBook(sequel, _) -> sequelOpening canned sequel
+                    | Planned events -> planned events
                     | FromTale key ->
                         match campaignOf campaigns key with
-                        | Some ready ->
-                            { canned.Head with
-                                Events = ready.Events }
+                        | Some ready -> planned ready.Events
                         | None -> Lands.openings.TryFind key |> Option.map over |> Option.defaultValue canned.Head
                     | Written(spec, _) -> over spec
 

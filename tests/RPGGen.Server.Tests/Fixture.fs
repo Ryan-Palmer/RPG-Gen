@@ -54,6 +54,7 @@ let storeCanned (stories: Store.StoriesRoot) =
 let unused: Backend.Backend =
     { Tales = []
       Lands = []
+      WithHeroes = fun _ _ -> Error [ "no tales" ]
       Opening = fun _ _ _ _ _ -> Task.FromResult(Error "not used")
       Turn = fun _ _ _ _ _ -> Task.FromResult(Error "not used")
       Suggest = fun _ _ -> Task.FromResult(Error "not used")
