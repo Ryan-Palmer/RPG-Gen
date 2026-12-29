@@ -240,9 +240,7 @@ let openings (folder: string) : KnownOpening list * Unread list =
             else None)
         |> List.distinctBy fst
         |> List.choose (fun (other, days) ->
-            ready
-            |> List.tryFind (fun land -> land.Id = other)
-            |> Option.map (fun land -> land.Spec.Bible.Title, days))
+            ready |> List.tryFind (fun land -> land.Id = other) |> Option.map (fun land -> land.Land.Name, days))
 
     ready
     |> List.map (fun land ->

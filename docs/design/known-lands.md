@@ -211,7 +211,7 @@ By these marks eight lands could have an opening. **Then the coordinator ruled, 
 As section 3 has it. `StoryLand` is a land as a value, `NextLand.ours` has our sixteen, and `RegionStore.openings` gives each known land the lands beside it from both files' `Ways`. `Engine.KnownLands` holds them; every function of `NextLand` that needs them is given them. What section 3 left open:
 
 - **A land that is gone** (`NextLand.settled`): the saved plan is not changed. As an act is written, a land counts only if it is made, or its file is there and has the road from the act before. Else the act stays on the map of the act before. The writer is then asked for a turning point that leads on in the same land. Put the file back before the act begins, and its land counts again.
-- **The names** (`ArcStep.unnamed`): around the calls for the plan, an act, its routes, the reviser and the nights. A land that the party has left is "a land behind them". The closed questions keep the names: their answer is one word. The notebook's request has the title hidden, as before, but not the names inside the pages.
+- **The names** (`ArcStep.unnamed`): around the calls for the plan, an act, its routes, the reviser and the nights. A land that the party has left is "a land behind them". The closed questions keep the names: their answer is one word. The notebook's request has only the story's title hidden, as before: it has the names inside the pages, and from act 2 the other land's name beside each place there. Not measured.
 - **Published people in a later act:** the act is written again, once, as the plan is.
 - **Long roads.** A journey does not tell each day: its nights are one line, however many ("slept 24 nights on the way"), with one thing seen. Two things were wrong for long ones. After the tenth day it said "the latest day", so the days now have their words up to the thirtieth. And something stops a march about every four days, on a page of its own: 25 days is about six such pages. So the draw takes a road over 16 days only where there is no other. At 10 days most lands had one chain only, the same in each story.
 - **What the draw gives:** marches of 3 to 16 days, and one land whose only way on is 25 days.
@@ -258,4 +258,7 @@ One reader, who built it. No blind readers before 30 December.
 
 - One story got no act 1: its events had 2 clues where 3 are asked. Play asks for such an act again after the next page; this script does not. It is the miss in A4 and the one in A5.
 - A5 was read kindly, as in section 10: an event that brings the question to a head was enough. One reader, who built it and knew the run.
+- **The same twelve stories**, after a change made from reading them: it shows that the fix works, not that other lands do as well. Seven lands have not been a start here.
+- A1 is about the plan, the acts and their routes. The reviser's and the nights' requests go the same way and have a unit test only.
+- The commit with the change also has the marks A6 and A7, which breaks our rule that the two are apart. Both were written before the run.
 - **Not tried:** a whole story played in known lands, the pages of a road of 16 or 25 days, and a blind reader.

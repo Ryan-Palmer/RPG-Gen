@@ -2,6 +2,7 @@
 module RPGGen.Engine.Tests.KnownActsTests
 
 open System
+open System.Collections.Concurrent
 open System.IO
 open System.Threading
 open System.Threading.Tasks
@@ -270,4 +271,86 @@ let tests =
               Expect.isEmpty (into (without third) 3 there |> snd) "nothing is made for act 3"
               Expect.isOk (written (without third) there 3) "and the act is written"
               Expect.isOk (written [] there 2) "a land that is made needs no file"
+          }
+
+          test "an act with a person of a published story is written again, once; a resident is no fault" {
+              let lands = read three
+              let fake, writer = writerWith lands
+              let story, _ = into lands 2 (opening writer lands)
+              let world = Evolve.ofPages [ story ]
+              Expect.isTrue (world.Residents |> List.exists (fun who -> who.Name = "Rowan Pell")) "who lives there"
+
+              // How often the act is asked for, with this person in the answers.
+              let asked (name: string) =
+                  let acts () = fake.Asked |> Seq.filter (fst >> (=) "detail") |> Seq.length
+                  let before = acts ()
+
+                  let writer =
+                      { writer with
+                          Published = [ "Grith"; "Rowan Pell" ]
+                          Act =
+                              fun nodes places prompt ct ->
+                                  task {
+                                      let! drafted = writer.Act nodes places prompt ct
+
+                                      return
+                                          drafted
+                                          |> Result.map (fun act ->
+                                              { act with
+                                                  Cast =
+                                                      [ { ArcStepTests.spine.Cast.Head with
+                                                            Name = name
+                                                            Kind = ArcDraft.Kind.Person } ]
+                                                  Beats =
+                                                      act.Beats
+                                                      |> List.map (fun beat -> { beat with Needs = [ name ] }) })
+                                  } }
+
+                  Expect.isOk (wait (ArcStep.detailAct writer world [ story ] 2 1 CancellationToken.None)) name
+                  acts () - before
+
+              let usual = asked "Tobin"
+              Expect.isGreaterThan usual 0 "asked for"
+              Expect.equal (asked "Grith") (usual + 1) "of a published story"
+              Expect.equal (asked "Rowan Pell") usual "a resident"
+          }
+
+          test "the reviser and the nights are told no known land's name either" {
+              let lands = read three
+              let _, writer = writerWith lands
+              let story, _ = into lands 2 (opening writer lands)
+              let world = Evolve.ofPages [ story ]
+              let prompts = ConcurrentQueue<string>()
+
+              let writer =
+                  { writer with
+                      Revise =
+                          fun _ prompt _ ->
+                              prompts.Enqueue prompt
+                              Task.FromResult(Error "no answer")
+                      Nights =
+                          fun _ _ prompt _ ->
+                              prompts.Enqueue prompt
+                              Task.FromResult(Error "no answer") }
+
+              let hidden = ArcStep.unnamed writer world 2
+
+              let reviseIds: Schema.ReviseIds =
+                  { Beats = []
+                    Open = []
+                    Nodes = []
+                    Cast = []
+                    Unbound = []
+                    World = []
+                    Acts = []
+                    ActBreak = false }
+
+              let words = $"From {first} by {second} to {third}."
+              wait (hidden.Revise reviseIds words CancellationToken.None) |> ignore
+              wait (hidden.Nights [] [] words CancellationToken.None) |> ignore
+
+              Expect.equal
+                  (List.ofSeq prompts)
+                  (List.replicate 2 "From a land behind them by this land to Farland.")
+                  "each by where it is"
           } ]
