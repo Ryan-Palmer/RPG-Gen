@@ -181,7 +181,11 @@ let write (id: string) (arm: string) =
                               ->
                               name
                           | _ -> () ]
-          Strays = NextLand.strays world arc |> List.map StoryArc.beatKey
+          Strays =
+            // An act that is not written yet has no event that waits.
+            NextLand.strays world arc
+            |> List.filter (fun key -> waiting |> List.exists (fun beat -> beat.Key = key))
+            |> List.map StoryArc.beatKey
           Mentions =
             [ for beat in waiting do
                   for place in world.Locations.Values do

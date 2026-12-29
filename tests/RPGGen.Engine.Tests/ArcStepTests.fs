@@ -11,7 +11,7 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Engine.Tests.NotebookPromptTests
 
-let private castDraft name kind role : ArcDraft.Cast =
+let castDraft name kind role : ArcDraft.Cast =
     { Name = name
       Pronouns = None
       Kind = kind

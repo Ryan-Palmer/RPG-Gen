@@ -356,7 +356,12 @@ let private inItsLand
     =
     let settle (cast: CastEntry list) (beat: Beat) =
         let act = arc.Acts |> List.find (fun act -> act.Number = beat.Act)
-        let beat, more = put cast beat
+        // Not at a place of another land that its words only mention.
+        let beat, more =
+            match put cast beat with
+            | put, added when (NextLand.strayPlace world arc (cast @ added) put).IsNone -> put, added
+            | _ -> beat, []
+
         let beat, late = NextLand.placed world page act (cast @ more) beat
         let cast = cast @ more @ late
 
@@ -385,22 +390,21 @@ let private inItsLand
         task {
             let cast = planned @ told
 
-            match NextLand.amiss world arc cast beat with
-            | None ->
-                match settle cast beat with
-                | Some(beat, more) -> return drafted @ [ beat ], told @ more, problems
-                | None -> return drafted, told, problems @ [ $"{StoryArc.beatKey beat.Key} has no place in its land" ]
-            | Some reason ->
+            match NextLand.amiss world arc cast beat, settle cast beat with
+            | None, Some(beat, more) -> return drafted @ [ beat ], told @ more, problems
+            | amiss, _ ->
+                let reason = amiss |> Option.defaultValue "That has no place in the act's land."
                 let key = StoryArc.beatKey beat.Key
+                let was = beat.What
 
                 match! again cast beat reason with
                 | Some(beat, more) ->
-                    return drafted @ [ beat ], told @ more, problems @ [ $"{key} asked again: {reason}" ]
+                    return drafted @ [ beat ], told @ more, problems @ [ $"{key} asked again: {reason} ({was})" ]
                 | None ->
                     match settle cast beat with
                     | Some(beat, more) ->
-                        return drafted @ [ beat ], told @ more, problems @ [ $"{key} placed by code: {reason}" ]
-                    | None -> return drafted, told, problems @ [ $"{key} left out: {reason}" ]
+                        return drafted @ [ beat ], told @ more, problems @ [ $"{key} placed by code: {reason} ({was})" ]
+                    | None -> return drafted, told, problems @ [ $"{key} left out: {reason} ({was})" ]
         }
 
     beats |> TaskSeq.ofList |> TaskSeq.foldAsync step ([], [], [])
@@ -465,6 +469,7 @@ let private detailWith
 
                 let! drafted, told, problems =
                     match NextLand.shown world act with
+                    | None when act.Land.IsSome -> Task.FromResult([], [], [ "its land is not made" ])
                     | None ->
                         nodes @ turn
                         |> List.mapFold
@@ -486,8 +491,15 @@ let private detailWith
                             (nodes @ turn)
                             ct
 
-                let added = added @ told
-                let cast = planned @ told |> List.filter (NextLand.isNoPlace world arc number >> not)
+                // With whom only an event that was left out or written again needed.
+                let unused =
+                    let needs = List.collect (fun (beat: Beat) -> beat.Needs)
+                    needs nodes |> List.except (needs drafted)
+
+                let added =
+                    added |> List.filter (fun entry -> not (List.contains entry.Key unused)) |> fun kept -> kept @ told
+
+                let cast = arc.Cast @ added |> List.filter (NextLand.isNoPlace world arc number >> not)
 
                 // Act 1 only: the question speaks of where the party starts.
                 let! withPlaces =
@@ -521,9 +533,9 @@ let private detailWith
                 let prompt = ArcPrompts.routesUser about world pages shown beats
 
                 let! routed =
-                    // Not one of its events would stay in its land: the act is written again after the next page.
-                    if beats.IsEmpty then
-                        Task.FromResult(Error "none of its events is in its land")
+                    // Too few to turn the act on: it is written again after the next page.
+                    if act.Land.IsSome && beats.Length < 2 then
+                        Task.FromResult(Error "too few of its events are in its land")
                     else
                         twice (calls.Routes keys sites) (StoryArc.withRoutes cast beats) prompt ct
 

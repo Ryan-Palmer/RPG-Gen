@@ -184,16 +184,33 @@ let strayPlace (world: World) (arc: Arc) (cast: CastEntry list) (beat: Beat) : s
                 | Some(Location place) when world.Locations.ContainsKey place -> world.Locations[place].Name
                 | _ -> entry.Name)
 
-        Option.toList needed @ Option.toList (StoryArc.placeByWords (List.collect snd lands) beat.What)
-        |> List.tryFind (isElsewhere lands beat.Act)
+        let isNamed name = StoryArc.repeats (StoryArc.bareName name) beat.What
 
-/// The events of acts 2 and 3 that wait in another act's land. There should be none once their act has begun.
+        // Its words name a place of its own land as well: the other one is a mention ("who drowned at the Jam Sheds").
+        let byWords =
+            if lands |> List.filter (fst >> (=) beat.Act) |> List.collect snd |> List.exists isNamed then
+                None
+            else
+                StoryArc.placeByWords (List.collect snd lands) beat.What
+
+        Option.toList needed @ Option.toList byWords |> List.tryFind (isElsewhere lands beat.Act)
+
+/// The events of acts 2 and 3 that wait in another act's land. None does in an act that is written, and none waits
+/// anywhere before that (`StoryArc.unmadePlaces` and the rest read the act in play).
 let strays (world: World) (arc: Arc) : BeatKey list =
     arc.Beats
     |> List.filter (fun beat -> beat.Act > 1 && StoryArc.waiting beat && (strayPlace world arc arc.Cast beat).IsSome)
     |> List.map _.Key
 
-/// The reviser's edits without any that puts an event of act 2 or 3 in another act's land.
+/// The events of an act whose land is made that have no place there: they could happen wherever the party is.
+let private adrift (world: World) (arc: Arc) : BeatKey list =
+    arc.Acts
+    |> List.filter (fun act -> act.Detailed && (regionOf world act).IsSome)
+    |> List.collect (fun act -> StoryArc.beatsOf act.Number arc)
+    |> List.filter (fun beat -> StoryArc.waiting beat && (StoryArc.placeNeed arc.Cast beat).IsNone)
+    |> List.map _.Key
+
+/// The reviser's edits without any that puts an event of act 2 or 3 in another act's land, or nowhere once its land is made.
 let withoutStrays (world: World) (edits: ArcEdit list) : ArcEdit list =
     match world.Arc with
     | None -> edits
@@ -202,11 +219,9 @@ let withoutStrays (world: World) (edits: ArcEdit list) : ArcEdit list =
         |> List.fold
             (fun (arc, kept) edit ->
                 let after = Evolve.applyEdit edit arc
+                let wrong arc = strays world arc @ adrift world arc
 
-                if List.except (strays world arc) (strays world after) |> List.isEmpty then
-                    after, kept @ [ edit ]
-                else
-                    arc, kept)
+                if List.except (wrong arc) (wrong after) |> List.isEmpty then after, kept @ [ edit ] else arc, kept)
             (arc, [])
         |> snd
 
