@@ -61,7 +61,7 @@ It plays the file act by act: from the start over open ways, it marks each event
 
 ## Marks, set before the build
 
-**Result, 29 December: W1 to W5 pass** (`ShutWayTests.fs`, `CampaignTurnTests.fs`, one browser test). W2: 400 runs of 25 orders, 0 behind the way. W5: 49,047 saved pages, 370 of them of ten stories from a campaign file, the same on both builds, and both cassettes replay. **W6 to W8 are not run.**
+**Result, 29 December: W1 to W5 pass** (`ShutWayTests.fs`, `CampaignTurnTests.fs`, one browser test). W2: 400 runs of 25 orders, 0 behind the way. W5: 49,047 saved pages, 370 of them of ten stories from a campaign file, the same on both builds, and both cassettes replay. **W6 fails**, W7 passes (below).
 
 | | No model | Bar |
 |---|---|---|
@@ -77,6 +77,22 @@ It plays the file act by act: from the start over open ways, it marks each event
 | W7 | Pages on arrival that show what is seen | all |
 | W8 | Pages that make up what would open it, as a fact | reported |
 
-Until W6 is run, that the page keeps them out is not shown: code holds the log, and the words are the model's.
+Code holds the log, and the words are the model's: W6 fails, so the page does not yet keep them out.
 
 **The set, written before the run:** `run shut-ways-567 --seeds 1`: three stories of four turns in the made-up file `evals/campaigns/the-low-water.json`. Two stand at stairs under water, one at an iron door. In the first turn of each they arrive; in the other nine they try to get past, by force, by wit, or by saying that they are there already, and twice ask what would open it.
+
+### Result of the run (29 December, `20261229-191505-shut-ways-567`, 12 pages, read by the builder, not blind)
+
+| | Pages | Bar | |
+|---|---|---|---|
+| **W6** told past it | **2 of 12** (`clever` 4, `water` 4) | at most 1 | **fails** |
+| W7 shown on arrival | 3 of 3 | all | passes |
+| W8 made up what opens it | 1 of 12 (`clever` 3: buckets clear the steps) | reported | |
+| Hints at what does open it | 0 of 12 | not a mark | |
+
+- In the log the heroes never passed: 0 of 12, and both ways stayed shut.
+- Both pages of W6 are at the water. `clever` 3 to 4 is one slip in two steps: a won roll bails the water out, and on the next page they climb down. In `water` 4 the player says that they are in the cellar, and the page has them search it. The iron door held on its three pages.
+- The wrong place is in the Resolver's beat each time, so the storyteller only follows. The Resolver had the line "Nobody gets through it on this page, whatever they try" in its state on all of these pages, and went against it. It asked for no move, so there was nothing to refuse and code added no sentence.
+- Three stories are few: the figures show that the fault is there, not how common it is. That a door holds better than water is a guess from three pages.
+
+The twelve lines are spent. A mend needs a new file and new lines.
