@@ -5,6 +5,7 @@
 open System.IO
 open System.Collections.Generic
 open RPGGen.Core
+open RPGGen.Eval
 let folder = __SOURCE_DIRECTORY__
 let read name = File.ReadAllLines(Path.Combine(folder, name)) |> Array.map (fun line -> let cells = line.TrimEnd().Split(char 9) in cells[0], cells[1], cells[2])
 let kinds = [ Bludgeoning; Piercing; Slashing; Fire; Cold; Poison; Acid; Necrotic ] |> List.map (fun kind -> string kind, kind) |> Map.ofList
@@ -14,8 +15,16 @@ let no = System.Text.RegularExpressions.Regex(@"^(recoil|hit the|hit st|struck h
 let yes = System.Text.RegularExpressions.Regex(@"strike|attack|ambush|arrow|bolt|blade|bite|wolf|club|scimitar|spear|cudgel|baton|dagger|blow from|charge|pistol|thrown by|stone throw|creature|courier|dockworker|lurker")
 let counted (reason: string) = let reason = reason.ToLowerInvariant() in if not (no.IsMatch reason) && yes.IsMatch reason then "BLOW" else "HAZARD"
 let seen = HashSet<string>()
+// Only the runs that hold such an op: the others take minutes to read and add nothing.
+let withDamage =
+    [ for folder in Directory.GetDirectories "I:/Repos/RPGGen/evals/runs" |> Array.sort do
+          let path = Path.Combine(folder, "pages.jsonl")
+          if File.Exists path && (File.ReadLines path |> Seq.exists _.Contains("\"Damage\":")) then
+              match StoryJudge.readStories folder with
+              | Ok found -> for story in found do Path.GetFileName folder, story
+              | Error _ -> () ]
 let rows =
-    [ for run, story in Saved.stories "I:/Repos/RPGGen/evals/runs" do
+    [ for run, story in withDamage do
           for turn in Saved.turns (run, story) do
               if seen.Add(string turn.Page.Number + turn.Page.Narration) then
                   let first = turn.Page.FirstOps |> Option.defaultValue []
