@@ -275,7 +275,7 @@ Ryan was told that C3 failed, that C4 passes and that ordinary stories stay as t
 |---|---|---|
 | **When** | Build the reader and write the campaign on v2 now, for they are the same either way. Play after #469 is decided, on what lands: C2 leans on it most | wait with all of it |
 | **Where our campaign is set** | In one of the 16 lands. Its start, three places and two heroes are read and tested, and "Surprise me" then counts that land as told | a new land |
-| **Heroes** | The land's own two | the player's, from the character library: later |
+| **Heroes** | The land's own two | the player's own: since #577, last section |
 
 **Least sure of:** the ways between acts. #469's branch tells the way in act 1 only, so in acts 2 and 3 the party has the file's clues and the map, on either build. And few stories get that far, so this run will hardly show it.
 
@@ -312,3 +312,17 @@ The rule is code (`StoryArc.refusal`), for every reason that the reviser is aske
 **What is asked, too.** For a stall the reviser is offered no event to reword, to give away or to move, so that its answer is a clue. When an act ends it is not asked at all: nothing would be left for it but clues, and it never gave one there. That saves a call.
 
 **Not known:** no story has been played with it. A clue's words are still the model's own, and can go against the file. Three of the seven clues that stalls added were for an event of the next act, which does not help the act that stalls.
+
+## Who the heroes are (#577, 29 December)
+
+Ryan: "Don't you create / choose characters in the game when you start an adventure?" So a card on the library page now asks before it begins: **the heroes who come with it, or heroes of my own**. The first is chosen already, and the keyboard is on the button, so a quick start is one press more than before.
+
+- **One form, one path.** The party's part of the new-story form is used as it is: one to four heroes at level 1, made there or brought from the character library. The server checks them as it does for a world of the player's own.
+- **Every card asks:** the campaigns, the three tales and "Surprise me", for it is the same code. "Surprise me" still names neither the land nor its heroes.
+- **The file's own heroes:** page 0 is the same as before, event for event. With others, only the heroes and what they carry differ.
+- **A file may not name its heroes** outside its list of them. The reader refuses it and says where. Write "the heroes", and do not count them: there may be one or four.
+- **A hero may not have a name too like one of the file's** (the same name, or a first or last name shared with a person), for a page could mean either. The reason beside the form says only that the tale has one like it.
+- **What is written is kept** over a reload and after an opening that fails, for that tale only.
+- **Size.** Four heroes with the longest lines that the form takes add about 4,200 letters to the reviser's request, and usual ones about 2,800. The reader's limit of 20,000 letters is counted with the file's own heroes, so the longest party in the longest story may be too long for the reviser. That costs one stall its new clues, and no page. Nobody is refused for it.
+
+**Not yet seen:** a first page that the model writes for other heroes.

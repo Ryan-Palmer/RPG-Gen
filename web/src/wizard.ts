@@ -83,6 +83,8 @@ export function enterMovesOn(form: HTMLFormElement, apart?: HTMLInputElement): v
   });
 }
 
+const quill = () => svg(icons.quill, "begin-icon");
+
 let cards = 0; // radio groups need names unique on the page
 
 /** One character: name, looks, class; the array placed on the abilities; the +2 and +1; skills; expertise. */
@@ -319,6 +321,93 @@ export class CharacterCard {
   }
 }
 
+type Library = () => Promise<LibraryCharacter[]>;
+
+/** A button that shows the character library (#330), read each time it is pressed: heroes to bring, or people who may turn up (#331). */
+function fromLibrary(library: Library, label: string, pick: (one: LibraryCharacter) => HTMLElement) {
+  const status = el("p", { class: "wizard-hint", role: "status" });
+  const picks = el("ul", { class: "library-picks" });
+  const open = button({ class: "add-character", text: label }, () => {
+    status.textContent = "";
+    void library().then(
+      (people) => {
+        picks.replaceChildren(...people.map(pick));
+        if (!people.length) status.textContent = "The character library is empty. Make someone there, or keep a hero from a story.";
+      },
+      (error: Error) => (status.textContent = error.message),
+    );
+  });
+  return { picks, parts: [open, status, picks] };
+}
+
+/** A party of the player's own: one to four cards, each made here or brought from the library. */
+export interface PartyForm {
+  root: HTMLElement;
+  choices: () => PcChoice[];
+  /** Put these characters in place of the ones there. */
+  fill: (choices: PcChoice[]) => void;
+}
+
+/** `showReasons`: tells why somebody of the library cannot come. */
+export function createParty(offer: CreationView, library: Library, showReasons: (reasons: string[]) => void): PartyForm {
+  const party = el("ol", { class: "party-cards" });
+  const characters: CharacterCard[] = [];
+  const add = button(
+    { class: "add-character" },
+    () => {
+      if (characters.length >= offer.MaxParty) return;
+      const card = new CharacterCard(offer, remove);
+      characters.push(card);
+      refresh();
+      card.focus();
+    },
+    quill(),
+    "Add a character",
+  );
+  const refresh = () => {
+    party.replaceChildren(...characters.map((card) => card.root));
+    add.disabled = characters.length >= offer.MaxParty;
+    party.classList.toggle("alone", characters.length === 1);
+  };
+  const remove = (card: CharacterCard) => {
+    if (characters.length === 1) return;
+    const place = characters.indexOf(card);
+    characters.splice(place, 1);
+    refresh();
+    characters[Math.min(place, characters.length - 1)].focus(); // the button pressed went with its card
+  };
+  characters.push(new CharacterCard(offer, remove));
+  refresh();
+
+  const bring = fromLibrary(library, "Bring one from the library", (one) => {
+    const pick = button({ class: "plain-button", text: `${one.Hero.Name}, ${one.ClassName}` }, () => {
+      if (one.Problems.length) return showReasons([`${one.Hero.Name || one.Id} mended in the character library first: ${one.Problems.join("; ")}`]);
+      const empty = characters.find((card) => card.blank());
+      if (!empty && characters.length >= offer.MaxParty) return showReasons([`room for them: the party is at most ${offer.MaxParty}`]);
+      const card = empty ?? new CharacterCard(offer, remove);
+      if (!empty) characters.push(card);
+      card.fill(one.Hero);
+      bring.picks.replaceChildren();
+      refresh();
+      card.focus();
+    });
+    return el("li", {}, pick);
+  });
+  return {
+    root: el("fieldset", { class: "wizard-section" }, el("legend", { text: "The party" }), party, el("div", { class: "party-more" }, add, ...bring.parts)),
+    choices: () => characters.map((card) => card.choice()),
+    fill: (choices) => {
+      const cast = choices.slice(0, offer.MaxParty).map((choice) => {
+        const card = new CharacterCard(offer, remove);
+        card.fill(choice);
+        return card;
+      });
+      if (cast.length) characters.splice(0, characters.length, ...cast);
+      refresh();
+    },
+  };
+}
+
 /** The wizard's form. Built once and kept by the caller, so what is typed survives the panel's re-renders. */
 export interface Wizard {
   root: HTMLElement;
@@ -347,75 +436,16 @@ export function createWizard(offer: CreationView, actions: WizardActions, kept?:
   const hour = select({ name: "start-hour" }, Array.from({ length: 24 }, (_, value) => [String(value), hourName(value)]));
   hour.value = "9";
 
-  const party = el("ol", { class: "party-cards" });
-  const characters: CharacterCard[] = [];
-  const quill = () => svg(icons.quill, "begin-icon");
-  const add = button(
-    { class: "add-character" },
-    () => {
-      if (characters.length >= offer.MaxParty) return;
-      const card = new CharacterCard(offer, remove);
-      characters.push(card);
-      refresh();
-      card.focus();
-    },
-    quill(),
-    "Add a character",
-  );
-  const refresh = () => {
-    party.replaceChildren(...characters.map((card) => card.root));
-    add.disabled = characters.length >= offer.MaxParty;
-    party.classList.toggle("alone", characters.length === 1);
-  };
-  const remove = (card: CharacterCard) => {
-    if (characters.length === 1) return;
-    const place = characters.indexOf(card);
-    characters.splice(place, 1);
-    refresh();
-    characters[Math.min(place, characters.length - 1)].focus(); // the button pressed went with its card
-  };
-  characters.push(new CharacterCard(offer, remove));
-  refresh();
-
-  // The character library (#330): heroes to bring, and people who may turn up (#331). Read each time a button is pressed.
-  const fromLibrary = (label: string, pick: (one: LibraryCharacter) => HTMLElement) => {
-    const status = el("p", { class: "wizard-hint", role: "status" });
-    const picks = el("ul", { class: "library-picks" });
-    const open = button({ class: "add-character", text: label }, () => {
-      status.textContent = "";
-      void actions.library().then(
-        (people) => {
-          picks.replaceChildren(...people.map(pick));
-          if (!people.length) status.textContent = "The character library is empty. Make someone there, or keep a hero from a story.";
-        },
-        (error: Error) => (status.textContent = error.message),
-      );
-    });
-    return { picks, parts: [open, status, picks] };
-  };
-  const bring = fromLibrary("Bring one from the library", (one) => {
-    const pick = button({ class: "plain-button", text: `${one.Hero.Name}, ${one.ClassName}` }, () => {
-      if (one.Problems.length) return showReasons([`${one.Hero.Name || one.Id} mended in the character library first: ${one.Problems.join("; ")}`]);
-      const empty = characters.find((card) => card.blank());
-      if (!empty && characters.length >= offer.MaxParty) return showReasons([`room for them: the party is at most ${offer.MaxParty}`]);
-      const card = empty ?? new CharacterCard(offer, remove);
-      if (!empty) characters.push(card);
-      card.fill(one.Hero);
-      bring.picks.replaceChildren();
-      refresh();
-      card.focus();
-    });
-    return el("li", {}, pick);
-  });
   // Who is ticked is read from the list itself; the server says who cannot come, and why.
   const ticked = (): string[] => [...meet.picks.querySelectorAll<HTMLInputElement>("input:checked")].map((box) => box.value);
-  const meet = fromLibrary("Choose from the library", (one) => {
+  const meet = fromLibrary(actions.library, "Choose from the library", (one) => {
     const box = el("input", { type: "checkbox", name: "may-turn-up", value: one.Id });
     box.checked = ticked().includes(one.Id);
     return el("li", {}, el("label", { class: "choice" }, box, `${one.Hero.Name}, ${one.ClassName}`));
   });
 
   const { root: errors, show: showReasons } = reasonsBox("Not yet: the tale needs");
+  const party = createParty(offer, actions.library, showReasons);
   const currentWorld = (): WorldChoice => ({
     Title: world.Title.value,
     Genre: world.Genre.value,
@@ -428,7 +458,7 @@ export function createWizard(offer: CreationView, actions: WizardActions, kept?:
     PlaceLooks: world.PlaceLooks.value,
     Weather: world.Weather.value,
     StartHour: Number(hour.value),
-    Party: characters.map((card) => card.choice()),
+    Party: party.choices(),
   });
   const current = (): Written => ({
     World: currentWorld(),
@@ -445,13 +475,7 @@ export function createWizard(offer: CreationView, actions: WizardActions, kept?:
   const fill = (rolled: WorldChoice) => {
     for (const key of Object.keys(world) as (keyof typeof world)[]) world[key].value = String(rolled[key] ?? "");
     if (Number.isInteger(rolled.StartHour) && rolled.StartHour >= 0 && rolled.StartHour <= 23) hour.value = String(rolled.StartHour);
-    const cast = rolled.Party.slice(0, offer.MaxParty).map((pc) => {
-      const card = new CharacterCard(offer, remove);
-      card.fill(pc);
-      return card;
-    });
-    if (cast.length) characters.splice(0, characters.length, ...cast);
-    refresh();
+    party.fill(rolled.Party);
   };
   const roll = async (from: string) => {
     if (surpriseButton.disabled) return void (surpriseStatus.textContent = "Still rolling the last world: ask again when it is here.");
@@ -521,7 +545,7 @@ export function createWizard(offer: CreationView, actions: WizardActions, kept?:
       field("Weather", world.Weather),
       field("Hour", hour),
     ),
-    el("fieldset", { class: "wizard-section" }, el("legend", { text: "The party" }), party, el("div", { class: "party-more" }, add, ...bring.parts)),
+    party.root,
     el(
       "fieldset",
       { class: "wizard-section" },

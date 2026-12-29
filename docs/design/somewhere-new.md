@@ -29,7 +29,7 @@ A tale is a `Setup.OpeningSpec`, and the server's list of tales is a key and one
 - **The draw is code's:** a land whose title is in no saved story. The stories folder is the player's memory; the server reads titles from it already (#482). A deleted story is forgotten, and its land may come again.
 - **When all 16 are told,** the one told longest ago comes back, and #482 picks another kind of trouble for it.
 - **The three tales and "Write your own" stay.**
-- **Not in the first version:** the player's own characters in a land. The heroes come with it, as in the tales. It would be the first thing to ask for next.
+- **Not in the first version:** the player's own characters in a land. The heroes come with it, as in the tales. It would be the first thing to ask for next. *(Since 29 December, #577: every card asks who the heroes are, with those of the land chosen already.)*
 
 ## 3. What it costs
 

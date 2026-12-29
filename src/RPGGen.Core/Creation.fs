@@ -285,6 +285,20 @@ let pc (choice: PcChoice) : Validation<Setup.PcSpec, string> =
               GoldGp = classKit.GoldGp }
     }
 
+/// A party of the player's own: how many, no name twice, and every character's sheet; every reason together.
+let party (choices: PcChoice list) : Validation<Setup.PcSpec list, string> =
+    validation {
+        let! () =
+            Lookup.require
+                [ not choices.IsEmpty && choices.Length <= maxParty, $"the party is 1 to {maxParty} characters"
+                  // Distinct as ids: "Wren" and "Wren." would both answer to "Wren" in the text.
+                  (choices |> List.map (fun pc -> Slug.ofName pc.Name) |> List.distinct |> List.length) = choices.Length,
+                  "two characters share a name" ]
+
+        and! party = choices |> List.traverseValidationA pc
+        return party
+    }
+
 /// The opening spec from the wizard's choices, checked as far as the opening page itself (Setup.opening).
 let opening (choice: WorldChoice) : Validation<Setup.OpeningSpec, string> =
     validation {
@@ -302,16 +316,10 @@ let opening (choice: WorldChoice) : Validation<Setup.OpeningSpec, string> =
                 @ text "the starting place's description" maxLine choice.PlaceDescription
                 @ text "the starting place's looks" maxLine choice.PlaceLooks
                 @ optionalText "the weather" maxLine choice.Weather
-                @ [ choice.StartHour >= 0 && choice.StartHour <= 23, "the starting hour is 0 to 23"
-                    not choice.Party.IsEmpty && choice.Party.Length <= maxParty,
-                    $"the party is 1 to {maxParty} characters"
-                    // Distinct as ids: "Wren" and "Wren." would both answer to "Wren" in the text.
-                    (choice.Party |> List.map (fun pc -> Slug.ofName pc.Name) |> List.distinct |> List.length) =
-                        choice.Party.Length,
-                    "two characters share a name" ]
+                @ [ choice.StartHour >= 0 && choice.StartHour <= 23, "the starting hour is 0 to 23" ]
             )
 
-        and! party = choice.Party |> List.traverseValidationA pc
+        and! party = party choice.Party
 
         let spec: Setup.OpeningSpec =
             { Bible =

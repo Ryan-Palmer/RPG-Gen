@@ -24,7 +24,8 @@ let private reply<'T> (text: string) =
     | Ok value -> value
     | Error error -> failtest error
 
-let private newStoryOf = Program.newStoryOf (fun _ -> Error "nobody") (fun () -> None)
+let private newStoryOf =
+    Program.newStoryOf (fun _ -> Error "nobody") (fun () -> None) (Backend.withHeroes [])
 
 let private canned: QuestBrief =
     Expect.wantOk (Brief.ofDraft StoryScale.Short FakeEngine.brief) "the canned brief is sound"
@@ -110,6 +111,7 @@ let tests =
                   Json.serialize (
                       { Tale = None
                         Surprise = None
+                        Party = None
                         World = Some world
                         Style = None
                         Difficulty = None

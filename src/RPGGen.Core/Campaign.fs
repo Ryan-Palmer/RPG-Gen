@@ -148,6 +148,9 @@ let private eventsOf (campaign: Campaign) =
               $"act {index + 1}, event {number + 1}", event
           $"act {index + 1}, the big event", act.Big ])
 
+/// A name as an id has it, without its "the".
+let private bareName (name: string) = (Slug.ofName name).Split '-' |> Array.except [ "the" ] |> String.concat "-"
+
 /// The place where somebody or something of the file is found first.
 let private siteOf (campaign: Campaign) (name: string) : string =
     let home (name: string) =
@@ -270,11 +273,7 @@ let private faults (spec: Setup.OpeningSpec) (campaign: Campaign) : string list 
               yield! short $"the name '{item.Name}'" longestName item.Name
 
       // One name, one thing, a hero's too: the ids are made of them.
-      yield!
-          twice
-              "names more than one thing"
-              (fun name -> (Slug.ofName name: string).Split '-' |> Array.except [ "the" ] |> String.concat "-")
-              ((spec.Party |> List.map _.Name) @ everything)
+      yield! twice "names more than one thing" bareName ((spec.Party |> List.map _.Name) @ everything)
 
       // The notebook knows an event by its Lead and a danger by its Name.
       yield! twice "is the Lead of more than one event" Slug.ofName (events |> List.map (fun (_, event) -> event.Lead))
@@ -662,27 +661,57 @@ let private loose (before: World) (after: World) : string list =
           | Some(entity, _) when start.Contains entry.Name || not (there entity) -> ()
           | _ -> $"{entry.Name} is not tied to anybody or anything of the file" ]
 
-/// Page 0's events before a word is written: the start and its heroes, then the whole plan, then its places and people.
-/// Or every reason why the file is refused. `spec`: the start that the file names.
+/// The start and its heroes, then the whole plan, then its places and people.
+let private begun (spec: Setup.OpeningSpec) (campaign: Campaign) : Result<Event list, string list> =
+    Setup.opening spec
+    |> Result.bind (fun setup ->
+        let world = Evolve.fold Evolve.empty setup
+
+        planned world campaign
+        |> Result.bind (fun plan ->
+            let world = Evolve.fold world plan
+
+            match missing campaign world.Arc.Value with
+            | [] ->
+                let made = made world campaign
+
+                let whole = Evolve.fold world made
+
+                match loose world whole @ Invariants.check Evolve.empty whole with
+                | [] -> Ok(setup @ plan @ made)
+                | problems -> Error problems
+            | problems -> Error problems))
+
+/// Page 0's events before a word is written, or every reason why the file is refused. `spec`: the start that the file names.
 let opening (spec: Setup.OpeningSpec) (campaign: Campaign) : Result<Event list, string list> =
     match faults spec campaign with
-    | [] ->
-        Setup.opening spec
-        |> Result.bind (fun setup ->
-            let world = Evolve.fold Evolve.empty setup
-
-            planned world campaign
-            |> Result.bind (fun plan ->
-                let world = Evolve.fold world plan
-
-                match missing campaign world.Arc.Value with
-                | [] ->
-                    let made = made world campaign
-
-                    let whole = Evolve.fold world made
-
-                    match loose world whole @ Invariants.check Evolve.empty whole with
-                    | [] -> Ok(setup @ plan @ made)
-                    | problems -> Error problems
-                | problems -> Error problems))
+    | [] -> begun spec campaign
     | problems -> Error problems
+
+/// Page 0's events with these heroes in place of the file's own (#577). A name too like one of the file's is refused, for a
+/// page could mean either; the player reads why, so the reason does not say who or what has it.
+let openingWith
+    (heroes: Setup.PcSpec list)
+    (spec: Setup.OpeningSpec)
+    (campaign: Campaign)
+    : Result<Event list, string list> =
+    let people = campaign.People |> List.map _.Name
+
+    let everything =
+        spec.StartName :: (spec.Nearby |> List.map _.Name)
+        @ (campaign.Places |> List.map _.Name)
+        @ people
+        @ (campaign.Things |> List.map _.Name)
+
+    let tells (name: string) (text: string) = PlayersView.mayTell (EntityRef.Character(CharacterId ""), name) text
+
+    let taken (hero: string) =
+        everything |> List.exists (fun name -> bareName name = bareName hero)
+        || people |> List.exists (fun person -> tells person hero || tells hero person)
+
+    match heroes |> List.map _.Name |> List.filter taken with
+    | [] -> begun { spec with Party = heroes } campaign
+    | names ->
+        names
+        |> List.map (fun name -> $"another name for {name}: this tale has one too like it already")
+        |> Error

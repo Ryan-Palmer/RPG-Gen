@@ -4,6 +4,7 @@ module RPGGen.Server.Backend
 
 open System.Threading
 open System.Threading.Tasks
+open FsToolkit.ErrorHandling
 open RPGGen.Core
 open RPGGen.Engine
 
@@ -18,11 +19,13 @@ type Tale =
 
 /// What a new story begins from: one of the backend's tales, or a world written in the new-story wizard, with the art
 /// style preset chosen there (#10; an `Illustrate.styles` key, already checked; None: the bible's own ArtStyle), or a
-/// closed book's world and party (#223), drawn in that book's style.
+/// closed book's world and party (#223), drawn in that book's style; or a campaign's page 0 with heroes of the player's own
+/// (#577).
 type Beginning =
     | FromTale of key: string
     | Written of Setup.OpeningSpec * style: string option
     | NextBook of Sequel.Sequel * style: string option
+    | Planned of Event list
 
 /// The art style preset a new story's header keeps (#10): the wizard's pick, or the earlier book's; a tale draws in its
 /// bible's style.
@@ -30,7 +33,8 @@ let styleOf (beginning: Beginning) =
     match beginning with
     | Written(_, style)
     | NextBook(_, style) -> style
-    | FromTale _ -> None
+    | FromTale _
+    | Planned _ -> None
 
 type Backend =
     {
@@ -39,6 +43,8 @@ type Backend =
         /// Our lands (docs/design/somewhere-new.md), one of which a surprise begins in. Never sent to the page: their names
         /// are first read as the book opens.
         Lands: Tale list
+        /// The tale or land with this key, with these heroes in place of its own (#577); or every reason why not.
+        WithHeroes: string -> Setup.PcSpec list -> Result<Beginning, string list>
         /// Write the opening page (page 0) of a new story, given the stories already told in its world (#482; a next book
         /// has its own way) and the story's header.
         Opening: Beginning -> Sequel.Told -> StoryHeader -> Emit -> CancellationToken -> Task<Result<Page, string>>
@@ -97,6 +103,18 @@ let openingOf (key: string) : Result<Setup.OpeningSpec, string> =
     |> Option.map (fun (_, spec) -> Ok spec)
     |> Option.defaultValue (Error $"no tale '{key}'")
 
+/// See Backend.WithHeroes. A tale or a land then begins as a world of the player's own does.
+let withHeroes (campaigns: CampaignStore.Ready list) (key: string) (heroes: Setup.PcSpec list) =
+    match campaignOf campaigns key with
+    | Some ready -> CampaignStore.withHeroes heroes ready |> Result.map Planned
+    | None ->
+        result {
+            let! spec = openingOf key |> Result.mapError List.singleton
+            let spec = { spec with Party = heroes }
+            let! _ = Setup.opening spec
+            return Written(spec, None)
+        }
+
 /// The land that a surprise begins in: one that no saved story is told in, else the one told longest ago.
 let surprise (rng: Rng) (stories: Store.StoriesRoot) (lands: Tale list) : Tale option =
     let key = Lands.draw rng (Store.worldTitles stories)
@@ -113,11 +131,13 @@ let live (campaigns: CampaignStore.Ready list) =
 
     { Tales = (samples |> List.map (fun (key, spec) -> tale key spec)) @ List.map campaignTale campaigns
       Lands = lands
+      WithHeroes = withHeroes campaigns
       Opening =
         ChapterTitles.opening titler (fun beginning told header emit ct ->
             match beginning with
             | Written(spec, _) -> Pipeline.openingAfter engine header.Seed told spec emit ct
             | NextBook(sequel, _) -> Pipeline.sequel engine header.Seed sequel emit ct
+            | Planned events -> Pipeline.campaign engine events emit ct
             | FromTale key ->
                 match campaignOf campaigns key, openingOf key with
                 | Some ready, _ -> Pipeline.campaign engine ready.Events emit ct

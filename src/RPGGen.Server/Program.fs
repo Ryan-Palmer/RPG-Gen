@@ -47,6 +47,8 @@ type NewStoryRequest =
         Tale: string option
         /// Begin in one of our lands, which code draws (docs/design/somewhere-new.md). Missing: not.
         Surprise: bool option
+        /// With a tale or a surprise: heroes of the player's own in place of the tale's (#577). Missing: the tale's.
+        Party: Creation.PcChoice list option
         World: Creation.WorldChoice option
         /// With a written world: the art style preset (#10, an `Illustrate.styles` key). Its prompt replaces the world's
         /// ArtStyle text. Missing: the world's ArtStyle text as written.
@@ -172,9 +174,11 @@ let creation: HttpHandler = fun next ctx -> json StoryView.creation next ctx
 /// built and checked by Creation.opening here, before any story folder exists; unreadable JSON is an error, never
 /// quietly the first tale. Every reason it is refused, one per line. With it, the difficulty asked for (#154).
 /// `fromLibrary`: the character of the library with this id. `draw`: the land that a surprise begins in.
+/// `withHeroes`: a tale with the player's own heroes (Backend.WithHeroes).
 let newStoryOf
     (fromLibrary: string -> Result<CharacterLibrary.LibraryCharacter, string>)
     (draw: unit -> Tale option)
+    (withHeroes: string -> Setup.PcSpec list -> Result<Beginning, string list>)
     (tales: Tale list)
     (body: string)
     : Result<string * Beginning * StoryDifficulty option, string list> =
@@ -183,6 +187,7 @@ let newStoryOf
             Ok
                 { Tale = None
                   Surprise = None
+                  Party = None
                   World = None
                   Style = None
                   Difficulty = None
@@ -197,7 +202,13 @@ let newStoryOf
                       $"the request could not be read (unreadable JSON)
 {error}" ]  )
 
-    let fromTale (tale: Tale) = tale.Title, FromTale tale.Key
+    let fromTale (heroes: Creation.PcChoice list option) (tale: Tale) =
+        match heroes with
+        | None -> Ok(tale.Title, FromTale tale.Key)
+        | Some heroes ->
+            Creation.party heroes
+            |> Result.bind (withHeroes tale.Key)
+            |> Result.map (fun beginning -> tale.Title, beginning)
 
     request
     |> Result.bind (fun request ->
@@ -265,18 +276,23 @@ let newStoryOf
             | None, Some key ->
                 tales
                 |> List.tryFind (fun tale -> tale.Key = key)
-                |> Option.map fromTale
                 |> Result.requireSome [ $"no tale '{key}'" ]
+                |> Result.bind (fromTale request.Party)
             | None, None when request.Surprise = Some true ->
-                draw () |> Option.map fromTale |> Result.requireSome [ "there is no land to begin in" ]
+                draw ()
+                |> Result.requireSome [ "there is no land to begin in" ]
+                |> Result.bind (fromTale request.Party)
             | None, None ->
-                tales |> List.tryHead |> Option.map fromTale |> Result.requireSome [ "there are no tales to begin" ]
+                tales
+                |> List.tryHead
+                |> Result.requireSome [ "there are no tales to begin" ]
+                |> Result.bind (fromTale request.Party)
 
         begun |> Result.map (fun (title, beginning) -> title, beginning, request.Difficulty))
 
 /// What a new-story request body asks to begin from, and its title (`newStoryOf` without the difficulty).
 let beginningOf (tales: Tale list) (body: string) =
-    newStoryOf (fun _ -> Error "no such character in the library") (fun () -> None) tales body
+    newStoryOf (fun _ -> Error "no such character in the library") (fun () -> None) (Backend.withHeroes []) tales body
     |> Result.map (fun (title, beginning, _) -> title, beginning)
 
 let private requestedBeginning (services: Services) (ctx: HttpContext) =
@@ -290,7 +306,7 @@ let private requestedBeginning (services: Services) (ctx: HttpContext) =
             let rng = Rng.seeded (uint64 (Random.Shared.NextInt64()))
             Backend.surprise rng services.Stories services.Backend.Lands
 
-        return newStoryOf fromLibrary draw services.Backend.Tales body
+        return newStoryOf fromLibrary draw services.Backend.WithHeroes services.Backend.Tales body
     }
 
 /// Check a new-story request without beginning it: the wizard shows the reasons beside its form, and only a request
@@ -405,16 +421,19 @@ let createStory (services: Services) : HttpHandler =
                           Difficulty = difficulty
                           Follows = None }
                         (fun header ->
-                            match beginning with
-                            | Written(spec, _) ->
-                                Setup.opening spec
-                                |> Result.defaultValue []
-                                |> CharacterStore.carryPortraits
-                                    (Log.write "Characters")
-                                    services.Characters
-                                    services.Stories
-                                    header.Id
-                            | _ -> ())
+                            let setup =
+                                match beginning with
+                                | Written(spec, _) -> Setup.opening spec |> Result.defaultValue []
+                                | Planned events -> events
+                                | FromTale _
+                                | NextBook _ -> []
+
+                            setup
+                            |> CharacterStore.carryPortraits
+                                (Log.write "Characters")
+                                services.Characters
+                                services.Stories
+                                header.Id)
                         next
                         ctx
         }

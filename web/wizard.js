@@ -43,6 +43,7 @@ export function enterMovesOn(form, apart) {
         texts[index + 1].focus();
     });
 }
+const quill = () => svg(icons.quill, "begin-icon");
 let cards = 0; // radio groups need names unique on the page
 /** One character: name, looks, class; the array placed on the abilities; the +2 and +1; skills; expertise. */
 export class CharacterCard {
@@ -236,29 +237,24 @@ export class CharacterCard {
         };
     }
 }
-/** `kept`: a world written before a reload, put back in the form. */
-export function createWizard(offer, actions, kept) {
-    const world = {
-        Title: line("title", offer.MaxTitle, "The Lantern Road"),
-        Genre: lines("genre", offer.MaxLine, "low fantasy on a cold, foggy coast"),
-        Tone: lines("tone", offer.MaxLine, "wry and warm, with real danger"),
-        Magic: lines("magic", offer.MaxLine, "rare and feared; hedge-witches and old relics"),
-        Limits: lines("limits", offer.MaxLine, "no gods walk the world; the dead stay dead"),
-        Place: line("place", offer.MaxName, "Mill Ford"),
-        PlaceDescription: lines("place-description", offer.MaxLine, "A ford by a ruined mill, where the old road crosses the river."),
-        PlaceLooks: lines("place-looks", offer.MaxLine, "a shallow river crossing beside a ruined stone watermill, willows, a muddy road"),
-        Weather: line("weather", offer.MaxLine, "a thin cold rain"),
-    };
-    // The art style (#10): a preset, never free text; the server holds each one's prompt. Kept when a world is rolled.
-    const style = select({ name: "art-style" }, offer.Styles.map((preset) => [preset.Key, preset.Name]));
-    // The difficulty (#154): it picks the encounter budget. Normal to begin with; kept when a world is rolled.
-    const difficulty = select({ name: "difficulty" }, offer.Difficulties.map((choice) => [choice.Key, `${choice.Name}: ${choice.About}`]));
-    difficulty.value = offer.Difficulty;
-    const hour = select({ name: "start-hour" }, Array.from({ length: 24 }, (_, value) => [String(value), hourName(value)]));
-    hour.value = "9";
+/** A button that shows the character library (#330), read each time it is pressed: heroes to bring, or people who may turn up (#331). */
+function fromLibrary(library, label, pick) {
+    const status = el("p", { class: "wizard-hint", role: "status" });
+    const picks = el("ul", { class: "library-picks" });
+    const open = button({ class: "add-character", text: label }, () => {
+        status.textContent = "";
+        void library().then((people) => {
+            picks.replaceChildren(...people.map(pick));
+            if (!people.length)
+                status.textContent = "The character library is empty. Make someone there, or keep a hero from a story.";
+        }, (error) => (status.textContent = error.message));
+    });
+    return { picks, parts: [open, status, picks] };
+}
+/** `showReasons`: tells why somebody of the library cannot come. */
+export function createParty(offer, library, showReasons) {
     const party = el("ol", { class: "party-cards" });
     const characters = [];
-    const quill = () => svg(icons.quill, "begin-icon");
     const add = button({ class: "add-character" }, () => {
         if (characters.length >= offer.MaxParty)
             return;
@@ -282,21 +278,7 @@ export function createWizard(offer, actions, kept) {
     };
     characters.push(new CharacterCard(offer, remove));
     refresh();
-    // The character library (#330): heroes to bring, and people who may turn up (#331). Read each time a button is pressed.
-    const fromLibrary = (label, pick) => {
-        const status = el("p", { class: "wizard-hint", role: "status" });
-        const picks = el("ul", { class: "library-picks" });
-        const open = button({ class: "add-character", text: label }, () => {
-            status.textContent = "";
-            void actions.library().then((people) => {
-                picks.replaceChildren(...people.map(pick));
-                if (!people.length)
-                    status.textContent = "The character library is empty. Make someone there, or keep a hero from a story.";
-            }, (error) => (status.textContent = error.message));
-        });
-        return { picks, parts: [open, status, picks] };
-    };
-    const bring = fromLibrary("Bring one from the library", (one) => {
+    const bring = fromLibrary(library, "Bring one from the library", (one) => {
         const pick = button({ class: "plain-button", text: `${one.Hero.Name}, ${one.ClassName}` }, () => {
             if (one.Problems.length)
                 return showReasons([`${one.Hero.Name || one.Id} mended in the character library first: ${one.Problems.join("; ")}`]);
@@ -313,14 +295,50 @@ export function createWizard(offer, actions, kept) {
         });
         return el("li", {}, pick);
     });
+    return {
+        root: el("fieldset", { class: "wizard-section" }, el("legend", { text: "The party" }), party, el("div", { class: "party-more" }, add, ...bring.parts)),
+        choices: () => characters.map((card) => card.choice()),
+        fill: (choices) => {
+            const cast = choices.slice(0, offer.MaxParty).map((choice) => {
+                const card = new CharacterCard(offer, remove);
+                card.fill(choice);
+                return card;
+            });
+            if (cast.length)
+                characters.splice(0, characters.length, ...cast);
+            refresh();
+        },
+    };
+}
+/** `kept`: a world written before a reload, put back in the form. */
+export function createWizard(offer, actions, kept) {
+    const world = {
+        Title: line("title", offer.MaxTitle, "The Lantern Road"),
+        Genre: lines("genre", offer.MaxLine, "low fantasy on a cold, foggy coast"),
+        Tone: lines("tone", offer.MaxLine, "wry and warm, with real danger"),
+        Magic: lines("magic", offer.MaxLine, "rare and feared; hedge-witches and old relics"),
+        Limits: lines("limits", offer.MaxLine, "no gods walk the world; the dead stay dead"),
+        Place: line("place", offer.MaxName, "Mill Ford"),
+        PlaceDescription: lines("place-description", offer.MaxLine, "A ford by a ruined mill, where the old road crosses the river."),
+        PlaceLooks: lines("place-looks", offer.MaxLine, "a shallow river crossing beside a ruined stone watermill, willows, a muddy road"),
+        Weather: line("weather", offer.MaxLine, "a thin cold rain"),
+    };
+    // The art style (#10): a preset, never free text; the server holds each one's prompt. Kept when a world is rolled.
+    const style = select({ name: "art-style" }, offer.Styles.map((preset) => [preset.Key, preset.Name]));
+    // The difficulty (#154): it picks the encounter budget. Normal to begin with; kept when a world is rolled.
+    const difficulty = select({ name: "difficulty" }, offer.Difficulties.map((choice) => [choice.Key, `${choice.Name}: ${choice.About}`]));
+    difficulty.value = offer.Difficulty;
+    const hour = select({ name: "start-hour" }, Array.from({ length: 24 }, (_, value) => [String(value), hourName(value)]));
+    hour.value = "9";
     // Who is ticked is read from the list itself; the server says who cannot come, and why.
     const ticked = () => [...meet.picks.querySelectorAll("input:checked")].map((box) => box.value);
-    const meet = fromLibrary("Choose from the library", (one) => {
+    const meet = fromLibrary(actions.library, "Choose from the library", (one) => {
         const box = el("input", { type: "checkbox", name: "may-turn-up", value: one.Id });
         box.checked = ticked().includes(one.Id);
         return el("li", {}, el("label", { class: "choice" }, box, `${one.Hero.Name}, ${one.ClassName}`));
     });
     const { root: errors, show: showReasons } = reasonsBox("Not yet: the tale needs");
+    const party = createParty(offer, actions.library, showReasons);
     const currentWorld = () => ({
         Title: world.Title.value,
         Genre: world.Genre.value,
@@ -333,7 +351,7 @@ export function createWizard(offer, actions, kept) {
         PlaceLooks: world.PlaceLooks.value,
         Weather: world.Weather.value,
         StartHour: Number(hour.value),
-        Party: characters.map((card) => card.choice()),
+        Party: party.choices(),
     });
     const current = () => ({
         World: currentWorld(),
@@ -351,14 +369,7 @@ export function createWizard(offer, actions, kept) {
             world[key].value = String(rolled[key] ?? "");
         if (Number.isInteger(rolled.StartHour) && rolled.StartHour >= 0 && rolled.StartHour <= 23)
             hour.value = String(rolled.StartHour);
-        const cast = rolled.Party.slice(0, offer.MaxParty).map((pc) => {
-            const card = new CharacterCard(offer, remove);
-            card.fill(pc);
-            return card;
-        });
-        if (cast.length)
-            characters.splice(0, characters.length, ...cast);
-        refresh();
+        party.fill(rolled.Party);
     };
     const roll = async (from) => {
         if (surpriseButton.disabled)
@@ -395,7 +406,7 @@ export function createWizard(offer, actions, kept) {
     const form = el("form", { class: "wizard", novalidate: true }, el("h2", { class: "panel-title" }, svg(icons.quill, "panel-icon"), el("span", { text: "A Tale of Your Own" })), el("p", {
         class: "wizard-intro",
         text: "Choose a world and who travels in it. The words in italics are only examples: write your own, or let “Surprise me” fill everything in.",
-    }), talk.root, el("fieldset", { class: "wizard-section surprise-section" }, el("legend", { text: "Surprise me" }), field("One line", surpriseLine, "A world and party from a line; leave it empty for anything. You can change it all after."), surpriseButton, surpriseStatus), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The world" }), field("Title", world.Title), field("Genre", world.Genre), field("Tone", world.Tone), field("Magic", world.Magic, "How it works and what it costs."), field("Limits", world.Limits, "What never happens in this world."), field("Art style", style, "Every picture of the tale is drawn in this style: portraits, pages and cover."), field("Difficulty", difficulty, "How strong the foes the tale brings on may be.")), el("fieldset", { class: "wizard-section" }, el("legend", { text: "Where it begins" }), field("Place", world.Place), field("Description", world.PlaceDescription, "What the party finds there."), field("Looks", world.PlaceLooks, "For the pictures."), field("Weather", world.Weather), field("Hour", hour)), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The party" }), party, el("div", { class: "party-more" }, add, ...bring.parts)), el("fieldset", { class: "wizard-section" }, el("legend", { text: "Who may turn up" }), el("p", { class: "wizard-hint", text: "Up to three people from your library get a part in the tale, as their page there describes them." }), ...meet.parts), errors, el("div", { class: "wizard-actions" }, button({ class: "wizard-back", text: "Back to the library" }, actions.back), submit));
+    }), talk.root, el("fieldset", { class: "wizard-section surprise-section" }, el("legend", { text: "Surprise me" }), field("One line", surpriseLine, "A world and party from a line; leave it empty for anything. You can change it all after."), surpriseButton, surpriseStatus), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The world" }), field("Title", world.Title), field("Genre", world.Genre), field("Tone", world.Tone), field("Magic", world.Magic, "How it works and what it costs."), field("Limits", world.Limits, "What never happens in this world."), field("Art style", style, "Every picture of the tale is drawn in this style: portraits, pages and cover."), field("Difficulty", difficulty, "How strong the foes the tale brings on may be.")), el("fieldset", { class: "wizard-section" }, el("legend", { text: "Where it begins" }), field("Place", world.Place), field("Description", world.PlaceDescription, "What the party finds there."), field("Looks", world.PlaceLooks, "For the pictures."), field("Weather", world.Weather), field("Hour", hour)), party.root, el("fieldset", { class: "wizard-section" }, el("legend", { text: "Who may turn up" }), el("p", { class: "wizard-hint", text: "Up to three people from your library get a part in the tale, as their page there describes them." }), ...meet.parts), errors, el("div", { class: "wizard-actions" }, button({ class: "wizard-back", text: "Back to the library" }, actions.back), submit));
     enterMovesOn(form, surpriseLine);
     form.addEventListener("submit", (event) => {
         event.preventDefault();

@@ -30,6 +30,7 @@ let tests =
                   (Program.newStoryOf
                       (fun _ -> Error "nobody")
                       (fun () -> Some land)
+                      backend.WithHeroes
                       backend.Tales
                       "{\"Surprise\":true}")
                   (Ok(land.Title, Backend.FromTale land.Key, None))

@@ -221,6 +221,8 @@ function bestiary(view, actions) {
 const names = (list) => (list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`);
 /** A card among the tales: what it is, and the button that begins it. */
 const taleCard = (own, name, genre, party, begin) => el("li", { class: own ? "tale own-tale" : "tale" }, el("h4", { class: "tale-title", text: name }), el("p", { class: "tale-genre", text: genre }), party.length ? el("p", { class: "tale-party", text: `with ${names(party)}` }) : null, begin);
+/** The land that the server draws: nobody of it is named before the book opens. */
+const aSurprise = { Title: "A tale you do not know yet", Party: "The two who come with the land" };
 /** The story a volume stands beside: the one it was forked from, or the book it goes on from (#223). */
 const besideOf = (story) => story.Parent?.Story ?? story.Follows?.Story;
 /** The shelf's order: each fork and next book right after its parent (and that one's own), the rest as given. One whose
@@ -265,7 +267,7 @@ function library(stories, tales, currentId, actions) {
         el("h3", { class: "library-heading", text: "Begin a new tale" }),
         el("ul", { class: "tales" }, 
         // A land of ours that code draws: the card names neither it nor its heroes.
-        taleCard(false, "A tale you do not know yet", "The book picks the land and the two heroes.", [], button({ class: "begin", "data-surprise": "" }, () => actions.surprise(), quill(), "Surprise me")), ...tales.map((tale) => taleCard(false, tale.Title, tale.Genre, tale.Party, button({ class: "begin", "data-tale": tale.Key, "aria-label": `Begin this tale: ${tale.Title}` }, () => actions.newStory(tale.Key), quill(), "Begin this tale"))), 
+        taleCard(false, aSurprise.Title, "The book picks the land and the two heroes.", [], button({ class: "begin", "data-surprise": "" }, () => actions.newStory(aSurprise), quill(), "Surprise me")), ...tales.map((tale) => taleCard(false, tale.Title, tale.Genre, tale.Party, button({ class: "begin", "data-tale": tale.Key, "aria-label": `Begin this tale: ${tale.Title}` }, () => actions.newStory({ Tale: tale.Key, Title: tale.Title, Party: names(tale.Party) }), quill(), "Begin this tale"))), 
         // The last card: a world and party of the reader's own (the wizard).
         taleCard(true, "A tale of your own", "Your world, your place, your party of one to four.", [], button({ class: "begin", "data-own": "" }, () => actions.writeOwn(), quill(), "Write your own"))),
         el("h3", { class: "library-heading", text: "Your characters" }),
