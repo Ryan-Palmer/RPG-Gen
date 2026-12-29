@@ -245,3 +245,12 @@ Counted on pages (two of three readers; 360 turn pages a side):
 | 5 | Two of three readers give "would read on" 3 or more in at least 8 of the 12 stories |
 
 One missed mark makes the answer "no", and the answer names it. If only mark 2 misses, by a fall too small for this test, the answer is "not shown".
+
+**The count by code (`spikes/rehearsal/hung.fsx`), frozen before any new story was opened.** The 187 hung pages of reading 4 are the readers' own judgement, and no script can count that again. The script counts pages whose words hold a sign (a sound, a shape, armed people) that at least 4 of the 6 pages round them hold too, outside fights. Its setting comes from the 24 stories of reading 2.
+
+| Against the readers of reading 4 (360 pages a side) | Code | Readers | Both | Agreement beyond chance (kappa) |
+|---|---|---|---|---|
+| `play-28b` | 176 | 187 | 133 | 0.46 |
+| `play-28` | 106 | 209 | 72 | 0.11 |
+
+**It cannot decide mark 2.** Between those two builds it rose by 70 pages where the readers' count fell by 22. It is told as a first look only.
