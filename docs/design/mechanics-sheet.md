@@ -55,13 +55,9 @@ Two older questions are not decided here either, and the sheet allows both answe
 
 ## 4. The run
 
-**One comparer, no second runner.** `Exploits.run` already plays a line as a full turn on a page 0, and saves the page and the seconds. Its labels cannot carry this sheet: one true label is enough there, and none speaks of slots, time, a holder or "nothing else". To build:
+**Built (29 December).** `mechanics [--set <part or line id>,...] [--repeats N] [--label L]` plays the lines as full turns (`Pipeline.turn`, as `exploits` does, with a second turn for the four lines of two pages), and saves each page with the facts that do not hold. `--check` reads the sheet and makes the scenes. `mechanics rejudge <run>` judges a saved run again. Neither needs a model. The comparer is `MechanicsFacts.fs`, the scenes `MechanicsScenes.fs`, the runner `MechanicsSheet.fs`.
 
-1. The comparer: the world before, the world after and the page in, the facts that do not hold out.
-2. The 23 scenes, as fixtures. Ten of them begin in a fight, by Core's own events. Such a page 0, and one with a standing demand, has not been built before; it is the part most likely to take longer.
-3. A command on `Exploits.run`, with a second turn for the four lines of two pages.
-
-**The comparer is tested first, without a model.** For each line a page with the right events must pass and a page where nothing happens must fail, unless the line expects nothing. If Core refuses the right events, that is a fault found before any GPU.
+**Tested without a model** (`MechanicsSheetTests`): each new scene is what `scenes.json` says; for each line a page can be made that is right, with its blows, spells, rests and checks played by Core on real dice, for a won and for a lost roll; a page where nothing happens is wrong, except for the 67 lines that ask for nothing or may be refused; on those lines a stray thing, coin, wound, XP or quest is a fault. The things and coin that the Resolver would write are put on the page as plain events, so this does not prove that Core accepts the Resolver's own ops. The run shows that.
 
 **Repeats: three.** The dice come from the line's id and the repeat, so they differ, but nothing makes both `won` and `lost` come up. The table says which of the two each line has shown, and names those not seen. A fault that comes every second time shows in 7 of 8 lines, one that comes every fifth time in about half. A line counts as right only at 3 of 3.
 
