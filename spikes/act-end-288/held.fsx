@@ -21,6 +21,7 @@ type Row =
       Page: int
       Held: string
       Danger: string
+      Act: int
       Item: string }
 
 let private shares (odds: string) =
@@ -147,6 +148,7 @@ let private storyRows (label: string) =
                         Page = number + 1
                         Held = held
                         Danger = danger
+                        Act = act
                         Item =
                           $"THE PAGE BEFORE:\n{pages[number].Narration}\n\nTHE PLAYERS WROTE: {next.Input}\n\nTHIS PAGE:\n{next.Narration}\n\nTHE PLANNED EVENT: {event}\n" } ]
 
@@ -182,6 +184,12 @@ File.WriteAllLines(
     Path.Combine(out, "key.tsv"),
     items
     |> List.mapi (fun index row -> $"{index + 1}\t{row.Story}\t{row.Page}\t{row.Held}\t{row.Danger}")
+)
+
+// Every turn page with its act, for a count over one act only.
+File.WriteAllLines(
+    Path.Combine(out, "rows.tsv"),
+    rows |> List.map (fun row -> $"{row.Story}\t{row.Page}\t{row.Act}\t{row.Held}")
 )
 
 printfn $"rows {rows.Length}, readers' items {items.Length}"
