@@ -216,6 +216,12 @@ let commands =
           [ set; "--check", Switch; repeats; label ]
           "[--set tune|blind|pages-4|pages-tune-3] [--check | [--repeats N] [--label L]]"
       spec
+          [ "mechanics" ]
+          []
+          [ "--check", Switch; set; repeats; label ]
+          "[--set <part or line id>,...] [--check | [--repeats N] [--label L]]"
+      spec [ "mechanics"; "rejudge" ] [ "<run>" ] [] "   (a saved mechanics run judged by this build, no model)"
+      spec
           [ "exploits" ]
           []
           [ "--check", Switch; set; repeats; label ]
