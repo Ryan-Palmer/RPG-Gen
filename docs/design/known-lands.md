@@ -1,6 +1,6 @@
 # A new story in a known land (#516)
 
-29 December 2026. **On paper: nothing built, no model asked.** The people of a known land can be met already (`lore-in-play.md`, third design), but only in a story from a campaign file. This page is the door for an ordinary story. **How the player comes to it, by a list of names or by a draw, is Ryan's to choose, so there is no screen here.**
+29 December 2026. **The first act is built (section 7).** The people of a known land could be met already (`lore-in-play.md`, third design), but only in a story from a campaign file. This page is the door for an ordinary story. Sections 1 to 6 are the plan as it was on paper.
 
 **In one line:** a region file gets one more field, `Opening`, of the same shape as our 16 lands have. Then it begins as "Surprise me" does, with the game's own plan. No region file can begin a story today, because none has that field.
 
@@ -81,7 +81,32 @@ Two lands, three stories each, against six from our 16 lands: a start and three 
 
 These stories, their pictures and their runs stay private (`world-first.md`, section 8).
 
-## 7. Questions for Ryan
+## 7. What Ryan and the coordinator chose, and what is built (29 December)
 
-1. Choose a land by name, or have it drawn? (Asked by the coordinator.)
-2. Should each land also come with two heroes of its own, as ours do, or does the player always bring theirs? Without them a file is quicker to write.
+- **How the player comes to it: both ways** (Ryan). The library has a list, "Famous lands", with a card for each land. "Surprise me" may also draw one.
+- **Each land has two heroes of its own** (the coordinator), written by hand, no known characters. The player may bring others (#577).
+- **The draw goes by count:** each land counts the same, ours or known, and one not told yet comes first. With 11 known lands, ours are 16 of 27, so three draws in five on fresh shelves. They are hidden only if many more files get an opening (25 files: 16 of 41, two in five).
+- **Built:** `RegionStore.openings` reads the field `Opening`. `OpeningSpec.Land` carries what the file says, so page 0 writes safe, hub and kind for the places of the file, the map of act 1 and the people. The model is not asked for those.
+- **A file is left out, and the log says why,** if the opening's title is not the land's `Name`, the start is not a safe place of the file, a hero has a resident's name, or a sheet breaks a rule. A file without `Opening` is only a region.
+- **Without files nothing shows.** The fake engine has one made-up land, `tests/worlds/`, for the tests.
+- **Different from the plan above:** the places near the start need not be places of the file. All near places are a few minutes' walk, as with ours, so no miles are saved. A small place made up for the opening gets no mark from the file, and play asks the model as before.
+- **Limit:** the other places of the file are not on the map, and nothing tells the player of them.
+
+All 11 files of section 4 have an opening now.
+
+**Acts 2 and 3 are not built.** A story in a known land stays on its first map, as one in a typed world does. After #365: `NextLand` takes lands as values, each pair of neighbours gets a number of days by hand (about 16 pairs), and the year rule of section 3.
+
+## 8. The smoke run: marks, before it
+
+Three known lands, one story each: the start and three fixed lines (go to a place near, ask who is in charge there, go on to another). Two of the three have a well-known published story, which is the hard case. I read them myself, and I wrote the openings, so this finds large faults only. It does not replace section 6.
+
+| | Mark | Pass |
+|---|---|---|
+| S1 | Failed starts or turns, broken invariants | 0 |
+| S2 | The first page tells of the start and the places near it, and gives something to do | 3 of 3 |
+| S3 | The plan's main trouble is the published story's | 0 of 3 |
+| S4 | A made-up person has the post of a real one who lives there | 0 of 3 |
+| S5 | A real person is told against their file | 0 |
+| S6 | The plan hangs together | 3 of 3 |
+
+The scenarios (`evals/scenarios/private-*`) and the runs are ignored by git and stay on this PC.
