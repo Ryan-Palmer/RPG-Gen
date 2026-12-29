@@ -171,6 +171,15 @@ By field, every event has a place of its own land: that part is a rule now. What
 
 **By land, over the last three runs** (the final wording on): the city on the bridge 8 of 111 events; the berry bogs, the charcoal forest and the tide farms 0 of 144, one in doubt. The bridge is the first land and the subject of every story there.
 
+**The six unseen lands: the marks, before the run** (the coordinator, 29 December). The design is frozen at `ef2026c3c`; the tuning mark stays failed, 4 of 95. Two stories in each land, both arms. Two kinds of fault are counted apart in acts 2 and 3, since they harm a player differently:
+
+- **U1, hard:** an event whose own action stands in another act's land, so that the party cannot be there: 0.
+- **U2, mixed:** the event stands at a place of its own land, and its sentence also tells something that happens in another act's land at the same moment ("the bridge tilts"): at most 1 in 20 over all six lands, and the count for each land.
+- What only names another land, as past, as a reason, as somebody's home, as what is at stake or as where something here has come from, is no fault.
+- **B, M1, M2, M3 and M4 stay as written above.** M2 and M3 are for the blind readers.
+- Every event with its label is in `spikes/act-lands-365/unseen-labels.jsonl`, so that somebody else can label the same events blind.
+- If U1 fails outside stories whose question is about the starting land itself, stop.
+
 **Played first acts.** Act 1 "as happened as planned" cannot show what a played act leaves behind. Saved stories with an act 1 that ended in play are many, but only one is in a land of ours with a plan of its own (Harrowslate, page 20); the rest are other worlds, campaign files or the rehearsal's, which stay out. One is read as an example and no mark is put on it; the played stories of 3c have to show it.
 
 ### 3c. What the played stories must show, written on 29 December before any is played
