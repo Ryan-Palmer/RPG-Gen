@@ -265,7 +265,7 @@ Arm A failed one mark: 7 of 40 cards misled (bar 2), most because a place that i
 | When it is sent | to the Resolver alone, on a page where the party stands in a safe or hub place. People of that place first, then the rest; at most 4 people and 2 lines of the past |
 | When it stops | the person is in the story: anybody there, alive or dead, whose own names hold the card's or are held by them. The story wins |
 
-**A second land (#365):** a card knows the region it is of, by the same name as an act's `Land`. It is sent only while the party is in that region. #365 draws only our own lands today, so nothing calls it yet.
+**A second land (#365):** a card knows the region it is of, by the same name as an act's `Land`. It is sent only while the party is in that region. #365 draws only our own lands today, so nothing calls it yet. Whoever opens a known land later must name it by the region file's `Name`: #365 names ours by the title of the map. Only a test with a made-up region has tried this.
 
 | | Mark, over **every** region file | Bar |
 |---|---|---|
@@ -296,7 +296,8 @@ The cards of all 27 region files were printed and read by me; no blind reader ha
 - **No lines about the past.** In several files they tell how a story's trouble began, and code cannot tell which.
 - **At most 6 people,** as no line of the past takes a place.
 - The file is read when the server starts, with the campaign that names it, and the cards are saved as the story begins (`ResidentsKnown`).
-- The party's place must be **judged safe** by the plot step, so there are no cards on the first page, nor in a fight.
+- The place must be **judged safe** by the plot step, which judges a place after the page that comes to it. Not judged yet, it counts as safe if the region file has people there. In a fight there are no cards.
+- **A limit:** the page is asked for while the party still stands at the place that it leaves. So a page that comes to a town from the wild has no cards; the next one has.
 - A sequel keeps the cards of those whom the first book did not have.
 
 **Where:** `RegionStore.residents`, `CampaignStore.readFile`, `Core/Residents.fs`, `Prompts.residentsNote`.

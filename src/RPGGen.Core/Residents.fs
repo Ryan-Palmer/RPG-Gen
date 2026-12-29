@@ -17,17 +17,22 @@ let unmet (world: World) : Resident list =
 
     world.Residents |> List.filter (fun resident -> not (names |> List.exists (isSame resident.Name)))
 
-/// The unmet of the land where the party is, while it is somewhere safe: first those of this very place.
+/// The unmet of the land where the party is, while it is somewhere safe: first those of this very place. A place not judged
+/// yet is safe if somebody of the region file is found there, for only its safe places give people.
 let near (world: World) : Resident list =
-    if world.Judged.TryFind world.PartyLocation <> Some true then
+    let isHere (resident: Resident) =
+        match resident.At, World.tryLocation world.PartyLocation world with
+        | Some place, Some here -> Slug.samePlace place here.Name
+        | _ -> false
+
+    let isSafe =
+        world.Judged.TryFind world.PartyLocation
+        |> Option.defaultWith (fun () -> world.Residents |> List.exists isHere)
+
+    if not isSafe then
         []
     else
         let land = World.regionOf world.PartyLocation world |> Option.map _.Name
-
-        let isHere (resident: Resident) =
-            match resident.At, World.tryLocation world.PartyLocation world with
-            | Some place, Some here -> Slug.samePlace place here.Name
-            | _ -> false
 
         unmet world
         |> List.filter (fun resident -> land.IsNone || land = Some resident.Land)

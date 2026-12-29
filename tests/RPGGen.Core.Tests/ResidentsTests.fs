@@ -34,7 +34,11 @@ let tests =
               Expect.equal near.Length 6 "six"
               Expect.equal near.Head "Rowan Pell" "this place's"
               let unjudged = Evolve.fold world [ ResidentsKnown all ]
-              Expect.isEmpty (Residents.near unjudged) "nobody knows that it is safe"
+              Expect.equal (Residents.near unjudged |> names) near "one of them lives here, so it is safe"
+
+              Expect.isEmpty
+                  (Residents.near (Evolve.fold world [ ResidentsKnown others ]))
+                  "nobody knows that it is safe"
 
               Expect.isEmpty
                   (Residents.near (Evolve.fold unjudged [ PlaceJudged(world.PartyLocation, false) ]))
