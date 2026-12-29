@@ -38,7 +38,8 @@ A way may have `Shut`:
 | | Now | Then |
 |---|---|---|
 | The map's button | goes through | no button: the slip says it is shut, with `Seen` |
-| `MoveParty` | goes through | refused with `Seen` |
+| `MoveParty` | goes through | refused with `Seen`; from afar, with how far they get |
+| Other people, by `MoveCharacter` or on the page | go through | refused |
 | `CreateLocation` that enters the place behind, or a new place joined to it | goes through | refused |
 | `AddExit` or `CreateLocation` that joins the two sides | makes a way round | refused |
 | The party flees a fight | goes through | "that way is shut" |
@@ -46,7 +47,7 @@ A way may have `Shut`:
 | The story leans toward an event behind it | yes | toward one on this side, while there is one |
 | A journey, a ride, foes that flee, captors | obey already | |
 
-When the Resolver's last answer still takes them through, the page says that they do not get there, as #552 does.
+When the Resolver's last answer still takes them through, the page says "They do not get through: the way is shut." It has no name, for the players may not know the place. From afar it says only that they do not get there on this page.
 
 A sequel opens every way that its book left shut, for what would open it is gone.
 
@@ -59,6 +60,8 @@ It plays the file act by act: from the start over open ways, it marks each event
 - A fact that names no event or thing of the file; `Seen` or `Open` empty, longer than 160 letters, or with the name of a person or thing of the file; a shut way at the start.
 
 ## Marks, set before the build
+
+**Result, 29 December: W1 to W5 pass** (`ShutWayTests.fs`, `CampaignTurnTests.fs`, one browser test). W2: 400 runs of 25 orders, 0 behind the way. W5: 49,047 saved pages, the same on both builds, and both cassettes replay. **W6 to W8 are not run.**
 
 | | No model | Bar |
 |---|---|---|

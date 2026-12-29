@@ -545,16 +545,23 @@ let private decideCreateItem (world: World) (spec: NewItem) : Checked<Event list
                     Tags = Set.empty } ]
     }
 
-/// Why nobody gets from one place to the other while a way between them is shut (#567), with what is seen there only when the
-/// party is there to see it.
+/// Why nobody gets from one place to the other while a way between them is shut (#567): with what is seen there when the
+/// party is there to see it, and else how far they get.
 let private shutOff (world: World) (from: LocationId) (toward: LocationId) : string option =
     World.shutBetween world from toward
     |> Option.map (fun way ->
         let name = World.placeName world
 
-        let seen = if way.Has world.PartyLocation then $" {way.Seen}" else ""
+        let there =
+            if way.Has world.PartyLocation then
+                way.Seen
+            else
+                let nearEnd =
+                    if (World.shutBetween world world.PartyLocation way.One).IsNone then way.One else way.Other
 
-        $"the way between {name way.One} and {name way.Other} is shut, so nobody gets to {name toward} on this page.{seen} Tell that they do not get through; make no other way there, and do not say what would open it")
+                $"If the party goes that way they get as far as {name nearEnd} [{Id.location nearEnd}] and no further."
+
+        $"the way between {name way.One} and {name way.Other} is shut, so nobody gets to {name toward} on this page. {there} Make no other way there, and do not say what would open it")
 
 /// Does the arc or a side story have a place of this name that no page has made yet?
 let private isPlannedPlace (world: World) (name: string) =
@@ -713,7 +720,9 @@ let private decideMoveCharacter (ctx: Context) (world: World) (who, toward) : Ch
             require
                 [ character.Kind = NonPlayer, $"{character.Name} is in the party; the party moves together (MoveParty)"
                   alive character
-                  not (inFight world character.Id), $"{character.Name} is in the fight; code moves combatants (#99)" ]
+                  not (inFight world character.Id), $"{character.Name} is in the fight; code moves combatants (#99)"
+                  (shutOff world character.Location destination).IsNone,
+                  shutOff world character.Location destination |> Option.defaultValue "" ]
 
         // A Hostile foe moved in is an arrival at its new place (#171).
         do!

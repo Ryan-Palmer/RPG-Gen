@@ -17,7 +17,8 @@
 | **People**: role, what they want, **where they live** | role and wish as they are. **No home:** each is made where the party stands when first needed | nothing |
 | **Places** with a description, and **the ways between them** | half: places near the start, each joined to the start alone | nothing |
 | **What is really so** | in the role of whoever is behind it; the players never see a role | |
-| What the heroes wrongly believe (#337); a shut way and what opens it | no | no |
+| What the heroes wrongly believe (#337) | no | no |
+| A **shut way** and what opens it (#567, `shut-until.md`) | a way's `Shut`: what is seen there, and the event or thing that opens it | |
 
 People and places that code makes on page 0, after the plan, stay off every page until one names them (`PlayersView.arcMadeOn`). Only the map shows a place next door by its name (#536). So **no place's name may tell the plot**, and the loader refuses one that holds the name of a person or thing of the file.
 
@@ -31,7 +32,7 @@ People and places that code makes on page 0, after the plan, stay off every page
 
 After page 0 it is an ordinary story, but the reviser may only add clues, and give what is lost to somebody else (#576, last section).
 
-**Left out:** shut ways, wrong beliefs, more than one region, an editor. **The private file of 25 December will not load as it is:** it has the older shape, with no ways, homes or looks. That is a change to the file, and a later choice.
+**Left out:** wrong beliefs, more than one region, an editor. **The private file of 25 December will not load as it is:** it has the older shape, with no ways, homes or looks. That is a change to the file, and a later choice.
 
 ## What was built
 

@@ -15,6 +15,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Open now
 
+- **#567** a way of a campaign file that is shut until something has happened: built, no file uses it yet (`shut-until.md`). **Left:** W6 to W8, a live check that the page keeps the heroes out.
 - **#288** a book can end: events are told on arrival, and a finished danger holds none back (live, 28 Dec, `act-holds.md`). Act 1 ended in 4 of 6 long stories. A told way may be told once more (`act-ways.md`). The second rehearsal says not ready (`rehearsal-test.md`, reading 4): a danger that hangs, lost looks, act 1 left in 6 of 12. Why act 1 stays open: no one cause (`act-unended-28b.md`); all six had been at the place of the turning point, some before it was in reach. Letting one smaller event be enough there gains little (`turn-stay.md`). No page target for an act (Ryan, 29 Dec). A measure of being stuck from the log is wrong too often to use (`stuck.md`: 9 of 20 by hand); of 20 empty early visits, 18 were pointed back and all 18 came back. **Next:** the hanging dangers and lost looks; Ryan's own play for the rest.
 - **#560** a place made inside a place: live for places not entered at once. **Left:** copies that the party enters on the page that makes them (`place-in-place.md`).
 - **#486** another event becomes the turning point when its person dies: live. The dead one's part given to somebody else failed both wordings and is parked (`lost-part.md`).

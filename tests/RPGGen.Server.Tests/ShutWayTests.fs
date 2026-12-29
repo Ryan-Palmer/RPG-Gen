@@ -170,7 +170,14 @@ let tests =
               refused there (AddExit(id cellar, id start, "a shaft")) "is shut"
               // From elsewhere the refusal does not tell what they cannot see.
               let _, _, rejected = apply world [ MoveParty(id cellar) ]
-              Expect.isFalse ((List.exactlyOne rejected).Errors |> List.exists _.Contains(seen)) "not from afar"
+              let errors = (List.exactlyOne rejected).Errors |> String.concat " "
+              Expect.isFalse (errors.Contains seen) "not from afar"
+              Expect.stringContains errors $"as far as {gate} [the-brine-gate]" "but how far they get"
+
+              // Nor does anybody else come or go by it.
+              let wenna = world.Characters.Values |> Seq.find (fun person -> person.Name = "Wenna Pike")
+              let _, _, rejected = apply world [ MoveCharacter(wenna.Id, Place(Id.location (id cellar))) ]
+              Expect.isNonEmpty rejected "Wenna"
           }
 
           test "a side room and every open way are as they were" {
@@ -285,7 +292,16 @@ let tests =
               Expect.isEmpty (ShutWays.leftOut $"They look. {seen}" [ seen ]) "but not twice"
 
               let _, _, rejected = apply there [ MoveParty(idOf world cellar) ]
-              Expect.equal (ShutWays.notThrough there rejected).Length 1 "they do not get there"
+
+              Expect.equal
+                  (ShutWays.notThrough there rejected)
+                  [ "They do not get through: the way is shut." ]
+                  "with no name"
+
+              Expect.equal
+                  (ShutWays.notThrough world rejected)
+                  [ "They do not get there on this page." ]
+                  "and from afar not that it is shut"
           }
 
           test "W2: random orders never bring the heroes behind it" {
@@ -298,7 +314,9 @@ let tests =
                       let names = [| gate; cellar; loft; start; "Drain"; "Shaft"; "Pit" |]
 
                       let op =
-                          match random.Next 4 with
+                          match random.Next 6 with
+                          | 4 -> RemoveTag(EntityRef.Location(any ()), "locked")
+                          | 5 -> SetTag(EntityRef.Location(any ()), "locked")
                           | 0 -> MoveParty(any ())
                           | 1 -> AddExit(any (), any (), "a path")
                           | _ ->
@@ -315,6 +333,61 @@ let tests =
                       after
 
                   [ 1..25 ] |> List.fold step world |> ignore
+          }
+
+          test "a log with a shut way reads back" {
+              let events =
+                  [ yield! opening
+                    yield! (fst (worldOf (until (Campaign.Until.Held "Tin Key")))).Shut |> List.map WayShut
+                    WayOpened(idOf world gate, idOf world cellar, opened) ]
+
+              let read = Expect.wantOk (Json.deserialize<Event list>(Json.serialize events)) "reads"
+              Expect.equal read events "the same"
+          }
+
+          test "the big event of act 1 opens the ground of act 2" {
+              let cellarOnlyLater =
+                  { until (Campaign.Until.Big 1) with
+                      Acts =
+                          { campaign.Acts.Head with
+                              Big = moment "gamma" loft [ start; gate; nextDoor ] }
+                          :: campaign.Acts.Tail }
+
+              let later, _ = worldOf cellarOnlyLater
+
+              Expect.equal
+                  (List.exactlyOne later.Shut).Until
+                  (Opener.Happened (beatNamed "gamma" later).Key)
+                  "the big one"
+
+              Expect.isEmpty (ShutWays.opened (at gate (happened "alpha" later))) "not a smaller one"
+              Expect.isNonEmpty (ShutWays.opened (at gate (happened "gamma" later))) "but the big one"
+          }
+
+          testTask "the plot step opens it after the event, where the heroes are" {
+              let engine = Shared.create (new Net.Http.HttpClient()) Llm.defaults
+
+              let calls: ArcStep.Calls =
+                  { Ask = fun _ _ _ -> System.Threading.Tasks.Task.FromResult false
+                    Sure = fun _ _ _ -> System.Threading.Tasks.Task.FromResult false
+                    Writer = ArcStep.writer engine }
+
+              let pages name =
+                  pagesTo [ gate ]
+                  |> List.map (fun page ->
+                      if page.Number = 1 then
+                          { page with
+                              Events = page.Events @ [ BeatReached((beatNamed name world).Key, 1) ] }
+                      else
+                          page)
+
+              let! events, _ = ArcStep.before calls (pages "alpha") System.Threading.CancellationToken.None
+              Expect.contains events (WayOpened(idOf world gate, idOf world cellar, opened)) "opened"
+              let! events, _ = ArcStep.before calls (pages "beta") System.Threading.CancellationToken.None
+
+              Expect.isFalse
+                  ((events: Event list) |> List.exists (fun (event: Event) -> event.IsWayOpened))
+                  "another event opens nothing"
           }
 
           test "W3: a file whose way cannot do its work is refused, and says why" {
@@ -410,6 +483,15 @@ let tests =
                   StoryArc.wayToTell (fun _ -> true) world |> Option.map (fun (beat, _) -> beat.Key)
 
               let alpha = (beatNamed "alpha" deep).Key
+              let aim (world: World) = StoryArc.aim world |> Option.map (fun (beat: Beat) -> beat.Key)
+              Expect.equal (aim deep) (Some alpha) "it leans to the one on this side"
+
+              // The one behind it has a lead already, and is still not the aim; nor is it what an event points on to.
+              let known = Evolve.fold deep [ BeatOpened((beatNamed "beta" deep).Key, 1) ]
+              Expect.equal (aim known) (Some alpha) "even with the lead of the other"
+              Expect.isNone (StoryArc.nextFrom deep (beatNamed "alpha" deep)) "nothing to point on to"
+              let clear = Evolve.fold deep [ WayOpened(idOf deep gate, idOf deep cellar, opened) ]
+              Expect.isSome (StoryArc.nextFrom clear (beatNamed "alpha" deep)) "open: there is"
               Expect.equal (told deep) (Some alpha) "the one on this side"
               let knows = Evolve.fold deep [ WayFound(alpha, "a clue", 1) ]
               Expect.isNone (told knows) "and then none"
@@ -418,7 +500,7 @@ let tests =
 
               Expect.equal
                   (beyond
-                   |> Option.bind (fun key -> StoryArc.tryBeat key deep.Arc.Value)
+                   |> Option.bind (fun (key: BeatKey) -> StoryArc.tryBeat key deep.Arc.Value)
                    |> Option.bind (StoryArc.placeOf deep.Arc.Value))
                   (Some(idOf deep cellar))
                   "open: one behind it"

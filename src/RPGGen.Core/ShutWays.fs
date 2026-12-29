@@ -56,10 +56,9 @@ let told (pages: Page list) (events: Event list) (after: World) : string list =
 
     (if came events then shut else []) @ opened events @ before |> List.distinct
 
-/// A sentence for each place that a refused op was to take the party to, behind a way that is still shut.
+/// What the page says when a refused op was to take the party past a way that is still shut. No name of a place: the players
+/// may not know it. From afar, not that it is shut either: they have not seen it.
 let notThrough (after: World) (rejected: Rejection list) : string list =
-    let isBehind place = (World.shutBetween after after.PartyLocation place).IsSome
-
     rejected
     |> List.choose (fun rejection ->
         match rejection.Op with
@@ -69,9 +68,13 @@ let notThrough (after: World) (rejected: Rejection list) : string list =
             |> Seq.tryFind (fun known -> Slug.samePlace place.Name known.Name)
             |> Option.map _.Id
         | _ -> None)
-    |> List.filter isBehind
+    |> List.choose (World.shutBetween after after.PartyLocation)
+    |> List.map (fun way ->
+        if way.Has after.PartyLocation then
+            "They do not get through: the way is shut."
+        else
+            "They do not get there on this page.")
     |> List.distinct
-    |> List.map (fun place -> $"They do not get to {World.placeName after place}: the way is shut.")
 
 /// Those of these sentences that the storyteller left out.
 let leftOut (narration: string) (sentences: string list) : string list =

@@ -191,7 +191,7 @@ let shutWayTests =
 
               let! kept, _ = turnWith [ MoveParty way.Other ] [ opening; came ]
               Expect.equal (Evolve.ofPages [ opening; came; kept ]).PartyLocation way.One "they stay"
-              Expect.stringContains kept.Narration "They do not get to" "and the page says so"
+              Expect.stringContains kept.Narration "They do not get through" "and the page says so"
               Expect.isFalse (kept.Narration.Contains way.Seen) "what is seen is not told twice"
 
               let happened =
