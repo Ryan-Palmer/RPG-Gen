@@ -141,31 +141,12 @@ let private withShutWay () =
 
     way, beat.Key, ready.Events @ made @ [ WayShut way ]
 
-/// Answers the question of the shut way with this word, and fails every other call.
-type private Judge(word: string) =
-    inherit HttpMessageHandler()
-
-    override _.SendAsync(request, ct) =
-        task {
-            let! body = Option.ofObj request.Content |> Option.get |> _.ReadAsStringAsync(ct)
-
-            if not (body.Contains "is that way still shut") then
-                raise (HttpRequestException "no live calls in tests")
-
-            let odds =
-                """{"choices":[{"logprobs":{"content":[{"token":"WORD","top_logprobs":[{"token":"WORD","logprob":0.0}]}]}}]}"""
-
-            return new HttpResponseMessage(Content = new StringContent(odds.Replace("WORD", word)))
-        }
-
 /// One turn after `pages`, with these ops asked for each time the Resolver is asked, and a storyteller who tells nothing.
-/// `kept`: is the shut way told as still shut? With what the Resolver was asked.
-let private turnJudged (kept: string) (ops: Op list) (pages: Page list) =
+let private turnWith (ops: Op list) (pages: Page list) =
     task {
         let world = Evolve.ofPages pages
         let agent name client = Llm.agent client name "" 0.0f
         let narrator = new NarrationTests.StubChat([ "The rain falls." ])
-        let resolver = ConcurrentQueue()
 
         let resolution: Resolution =
             { Beat = "They go on."
@@ -182,19 +163,13 @@ let private turnJudged (kept: string) (ops: Op list) (pages: Page list) =
                     Kind = NoRoll "walking" } ] }
 
         let engine =
-            { Shared.create (new HttpClient(new Judge(kept))) Llm.defaults with
+            { Shared.create (new HttpClient(new Overheard(ConcurrentQueue()))) Llm.defaults with
                 Interpreter = agent "interpreter" (answering (ConcurrentQueue()) (Json.serialize planned))
-                Resolver = agent "resolver" (answering resolver (Json.serialize resolution))
+                Resolver = agent "resolver" (answering (ConcurrentQueue()) (Json.serialize resolution))
                 Narrator = agent "narrator" narrator }
 
         let! outcome = Pipeline.turn engine PipelineTests.header pages "We go on." ignore CancellationToken.None
-        return Expect.wantOk outcome "played", narrator.Asked, Seq.toList resolver
-    }
-
-let private turnWith ops pages =
-    task {
-        let! page, asked, _ = turnJudged "YES" ops pages
-        return page, asked
+        return Expect.wantOk outcome "played", narrator.Asked
     }
 
 [<Tests>]
@@ -217,6 +192,11 @@ let shutWayTests =
               let! kept, _ = turnWith [ MoveParty way.Other ] [ opening; came ]
               Expect.equal (Evolve.ofPages [ opening; came; kept ]).PartyLocation way.One "they stay"
               Expect.stringContains kept.Narration "They do not get through" "and the page says so"
+              Expect.isFalse (kept.Beat.Contains "They go on.") "what the answer told of the other side is gone"
+              Expect.isFalse (kept.Summary.Contains "They go on.") "from what later pages read, too"
+              Expect.stringContains kept.Beat way.Seen "code tells the page"
+              Expect.stringContains (string kept.Shot) way.Seen "and gives the picture"
+              Expect.stringContains came.Beat "They go on." "a page that goes right keeps its own words"
               Expect.isFalse (kept.Narration.Contains way.Seen) "what is seen is not told twice"
 
               let happened =
@@ -230,52 +210,6 @@ let shutWayTests =
 
               let! through, _ = turnWith [ MoveParty way.Other ] [ opening; came; happened; opened ]
               Expect.equal (Evolve.fold after through.Events).PartyLocation way.Other "they go through"
-          }
-
-          testTask
-              "a beat that tells them past it is written again, and else the page says that they do not get through" {
-              let way, _, events = withShutWay ()
-
-              let opening: Page =
-                  { NotebookPromptTests.blank 0 with
-                      Events = events }
-
-              let! came, _, onTheWay = turnJudged "NO" [ MoveParty way.One ] [ opening ]
-
-              Expect.isFalse
-                  (onTheWay |> List.exists (fun (text: string) -> text.Contains "STILL SHUT"))
-                  "no note before they are there"
-
-              Expect.isFalse came.Repaired "and no question"
-              let pages = [ opening; came ]
-
-              let! held, _, asked = turnJudged "YES" [] pages
-              Expect.isFalse held.Repaired "told right: once"
-              Expect.isFalse (held.Narration.Contains "They do not get through") "and nothing is added"
-
-              let requests = asked |> List.filter (fun (text: string) -> text.Contains "THE PLAYER WROTE")
-              Expect.equal requests.Length 1 "one request"
-
-              Expect.isGreaterThan
-                  (requests.Head.IndexOf "STILL SHUT")
-                  (requests.Head.IndexOf "DICE:")
-                  "the note stands after the words and the dice"
-
-              let! past, _, asked = turnJudged "NO" [] pages
-              Expect.isTrue past.Repaired "told wrong: written again"
-
-              Expect.equal
-                  (asked |> List.filter (fun (text: string) -> text.Contains "STILL SHUT") |> List.length)
-                  2
-                  "with the note in both requests"
-
-              Expect.equal (Evolve.ofPages (pages @ [ past ])).PartyLocation way.One "they stay"
-              Expect.stringContains past.Narration "They do not get through" "the second is no better: the page says so"
-              Expect.isFalse (past.Beat.Contains "They go on.") "and what it told of the other side is gone"
-              Expect.isFalse (past.Summary.Contains "They go on.") "from what later pages read, too"
-              Expect.stringContains past.Beat way.Seen "code tells the page"
-              Expect.stringContains (string past.Shot) way.Seen "and gives the picture"
-              Expect.stringContains held.Beat "They go on." "a page told right keeps its own words"
           }
 
           testTask "a file without a shut way plays on as before: every way is open, and code adds no word" {

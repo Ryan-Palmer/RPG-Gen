@@ -97,7 +97,7 @@ Code holds the log, and the words are the model's: W6 fails, so the page does no
 
 The twelve lines are spent. A mend needs a new file and new lines.
 
-## The mend (29 December, written before its run)
+## The mend (29 December, written before its run; both parts since deleted)
 
 Ryan wants faults that break the game worked on. So two things, both only where the heroes stand at a way that is still shut. Every other request stays as it was.
 
@@ -143,4 +143,4 @@ Reported: M1 and M2 on pages with a won roll at the way (fewer than three such p
 
 When the last answer still takes the heroes past the way in front of them, code drops that answer's beat, summary and picture, and writes them itself: they try, what is seen there, they are still on this side (`ShutWays.turnedBack`). Before, code only added a sentence after a story of the far side. This would have applied to `rubble` 3. It would not have applied to `rubble` 6, which only the question could catch.
 
-**Left:** play it on new lines, with the heroes truly at the way (check the log after the first turn, or start them there); and ask the question of saved beats that are labelled, to see whether it is worth its place. If it finds nothing, delete it.
+**Closed, 29 December.** The question caught nothing and missed one page, and the note failed its mark, so both are deleted. What stays is what code does for sure: nobody gets through in the log; what is seen is told on arrival; and when the last answer still goes through, code writes the page. A page that only talks as if the heroes were through, and orders no move, is not caught. That can wait for the first campaign file with a shut way.

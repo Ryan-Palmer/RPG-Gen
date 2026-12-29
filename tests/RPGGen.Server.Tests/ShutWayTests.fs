@@ -450,19 +450,6 @@ let tests =
               Expect.isFalse (narrator.Contains "Tin Key") "not the key"
               Expect.isFalse (narrator.Contains cellar) "nor the name of a place that no page has told"
 
-              let note = ShutPrompts.resolverNote there
-              Expect.stringContains note seen "the Resolver's note says that it is still shut"
-              Expect.isFalse (note.Contains "Tin Key" || note.Contains opened) "and not what opens it"
-
-              Expect.equal (ShutPrompts.resolverNote (Evolve.ofPages [ pages.Head ])) "" "no note anywhere else"
-
-              let holding =
-                  there.Items.Values
-                  |> Seq.find (fun item -> item.Name = "Tin Key")
-                  |> fun key -> Evolve.fold there [ ItemTransferred(key.Id, HeldBy there.Party.Head) ]
-
-              Expect.equal (ShutPrompts.resolverNote holding) "" "nor on the page that opens it"
-
               let exit = resolver.Split '\n' |> Array.find _.Contains(seen)
               Expect.isFalse (exit.Contains "Tin Key") "nor on the Resolver's line"
 
