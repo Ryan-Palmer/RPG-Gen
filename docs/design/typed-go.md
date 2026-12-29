@@ -1,6 +1,7 @@
 # A way was told, the player types that they go, and the party stays (#288)
 
-29 December. No model. Base `f20a89a905` (#365 in). Nothing is built.
+29 December. No model. Base `f20a89a905` (#365 in). The rule is built on `claude/typed-go-288`, not
+gated and not merged: see "Built".
 
 ## Today's code
 
@@ -68,3 +69,29 @@ The players in all these runs are bots, who echo the clue's words.
   not goings. Not in the 55, and not counted as goings.
 - Lines that follow the clue's thing and name no place ("we follow the tracks"): on the page after a
   told way, 5 of 121 such pages, 4 of them without a move.
+
+## Built (`PartyMove.saysGoingTo`, `goingFor`)
+
+The coordinator chose the stricter rule and added guards. No press for: a fight, a question, a manner
+that calls for a roll (creep, sneak, quietly, cautious, low, climb, swim and such), a word that holds
+back (but, first, if, not, stays and such), or the name of a foe there. A far place takes only words
+that end at its name. The press hands all the words to the page, so a second act is still told; for a
+near place it rolls nothing for that act either.
+
+On the 57 labelled lines it moves **29** (38 before the guards), and 0 of the other 124.
+
+**On unseen lines it misses the bar** (at least 7 of 10 whole-party goings). `unseen.fsx`: 78 typed
+lines from older runs; marks in `unseen-marks.tsv`, committed before the one reading.
+
+- 12 lines moved, in 9 wordings. All 9 are goings. One is arguable: one hero goes to see what "has
+  been watching us", and both move.
+- 13 more whole-party goings did not move: **9 of 22 wordings (41%)**, or 12 of 25 lines.
+- Why: a verb the rule lacks (8: fall back, race, sprint, chase, step, break into a run), a word
+  before the name ("the old ferry landing", 2), another act first (2), one not explained.
+- The 38 played stories on this PC gave no line.
+
+The first run of these marks used a build that had lost the guards. They were put back as first
+written, and the marks came out the same.
+
+To add the missing verbs now would tune the rule on the lines that test it, and no unseen lines are
+left to score it again.

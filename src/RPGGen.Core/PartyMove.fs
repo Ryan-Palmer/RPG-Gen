@@ -356,7 +356,11 @@ let saysGoingTo (pages: Page list) (world: World) (input: string) (place: Locati
 
     let isToTheEnd = Road.isNear pages world place || has $@"\b{Regex.Escape name}[\s.!]*$" input
 
-    subject |> Option.exists (fun subject -> has $@"^\W*(?:{subject} )?{going}" words)
+    world.Combat.IsNone
+    && not (input.Contains '?')
+    && not (manner.IsMatch input)
+    && not (holding.IsMatch input)
+    && subject |> Option.exists (fun subject -> has $@"^\W*(?:{subject} )?{going}" words)
     && not isFoeNamed
     && isToTheEnd
 
