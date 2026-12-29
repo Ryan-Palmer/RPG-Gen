@@ -290,8 +290,8 @@ let private checkedDraft
     }
 
 /// How much of the answer, over both orders of the lands, puts an event's words in a land left behind before they count as
-/// happening there (#365; tuned on evals/lands/tune.json: faults 0.46 and more, good events 0.14 and less but for two).
-let behindFrom = 0.35
+/// happening there (#365; evals/lands).
+let behindFrom = 0.5
 
 /// The share of the answer that puts these words in a land left behind, over both orders of the lands. None: it could not be
 /// asked.
