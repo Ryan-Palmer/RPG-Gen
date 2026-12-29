@@ -42,6 +42,20 @@ Act 3 goes the same way.
 
 **The limit, seen by running it.** A clue in a cave of the first map tells of a tor on the second. `CastMade.wayTo` lays a way from the cave straight to the tor, and it takes ten minutes, where the long road takes three days. **The mend:** between two regions no new way is laid. The clue tells of the long road, and the way to the tor starts where that road comes in. Today it can harm nothing, as no story has two regions, so it lands with this build and not before.
 
+### 3a. Checked again on 29 December, before the build
+
+The shape stands. These points change:
+
+- **When to build.** An act has no target of pages (Ryan, 29 December), so the build no longer waits for more first acts to end.
+- **The way is not laid at all until it is told,** in place of "laid hidden". Only its length is kept. Then no prompt and no map can show it. The first land's name stands on the map from page 0: a name that came as act 1 ended would tell that something had begun. So only a story that begins on this build gets a second land.
+- **The mark M1 is counted by code.** Since #551 an event waits where its own words put it, so nobody has to read where it happens.
+- **The request says where the act goes on.** The land among the known places is one arm; the other adds two lines that name the land and ask for the act's smaller events there. The better one is kept. New places of the act are made in the new land, and so is whoever or whatever the act adds for an event there.
+- **An event does not wait for somebody who lives on another map.** Today it waits until the party has gone away and come back, which would be a march of days.
+- **The turning point stays where the plan put it,** often in the first land. The road back is open.
+- **Which land:** beside the one where the party stands, and not opened yet. For act 2, one that has another beyond it. If a land was opened and nobody has gone there, the next act uses that one.
+- **No second land:** a campaign file (#576: its own places and words stand, and its acts are written already), the three tales, typed worlds, a sequel's new place. Other heroes (#577) change nothing: the land goes by the world and not by the party.
+- **Where the road comes in** is the land's own first place, for all 16.
+
 **What is not known.** Act 2's turning point is written before page 0, so it knows only the first land. The detail may stay with it at home, and then the new land is scenery. Ryan, 25 December: the land should "support the story, not sit alongside it."
 
 **The test before any build,** about 3 GPU minutes (a guess): six lands, act 1 taken as ended, act 2's detail written twice, with the next land in view and without. To be frozen first:

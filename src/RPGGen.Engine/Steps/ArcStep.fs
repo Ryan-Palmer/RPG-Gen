@@ -340,9 +340,10 @@ let private placed
     }
 
 /// An act's node beats and routes (calls 2 and 3), as one `ActDetailed`. `about`: what a sequel's opening tells the
-/// writer in place of the world's state (ArcPrompts.sequelAbout).
+/// writer in place of the world's state (ArcPrompts.sequelAbout). `land`: where the act goes on (#365).
 let private detailWith
     (about: string option)
+    (land: ArcPrompts.Land option)
     (calls: ArcWriter)
     (world: World)
     (pages: Page list)
@@ -354,7 +355,7 @@ let private detailWith
         match world.Arc |> Option.bind (fun arc -> StoryArc.tryAct number arc |> Option.map (fun act -> arc, act)) with
         | None -> return Error $"there is no act {number}"
         | Some(arc, act) ->
-            let detailPrompt = ArcPrompts.detailUser about world pages arc act
+            let detailPrompt = ArcPrompts.detailUser about land world pages arc act
             let detailCheck = StoryArc.ofDetail world page number arc
             let write = calls.Detail(StoryArc.nodesOf world)
             let! first = twice write detailCheck detailPrompt ct
@@ -424,7 +425,7 @@ let private detailWith
                 | Ok beats -> return Ok(ActDetailed(number, beats, added), placeProblems)
     }
 
-let detailAct (calls: ArcWriter) = detailWith None calls
+let detailAct (land: ArcPrompts.Land option) (calls: ArcWriter) = detailWith None land calls
 
 /// The arc's events for a story that starts (or, with no arc yet, stands) at `start` (§6): the spine as
 /// `ArcDrafted`, then act 1 in detail, then the writer's hub answers for places already here (#508). A failed spine is
@@ -471,7 +472,7 @@ let draftWith
             | Error error -> return Error $"the spine: {error}"
             | Ok arc ->
                 let drafted = Evolve.fold world [ ArcDrafted arc ]
-                let! detail = detailWith about calls drafted pages 1 page ct
+                let! detail = detailWith about None calls drafted pages 1 page ct
 
                 match detail with
                 | Ok(ActDetailed(number, beats, added), problems) ->
@@ -879,12 +880,21 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 match world.Arc |> Option.bind StoryArc.current with
                 | Some act when not act.Detailed && drafted.IsEmpty ->
                     task {
-                        let! result = detailAct calls.Writer world pages act.Number last.Number ct
+                        // The act's own land (#365), made before its events are written.
+                        let opened = if act.Number > 1 then NextLand.opened pages world last.Number act.Number else []
+
+                        let world = Evolve.fold world opened
+                        let land = NextLand.shown pages world
+                        let! result = detailAct land calls.Writer world pages act.Number last.Number ct
 
                         return
                             match result with
-                            | Ok(event, problems) -> [ event ], problems
-                            | Error error -> [], [ error ]
+                            | Ok(ActDetailed(_, _, added) as event, problems) ->
+                                let world = Evolve.fold world [ event ]
+                                let peopled = NextLand.peopled pages world last.Number act.Number added
+                                opened @ [ event ] @ peopled, problems
+                            | Ok(event, problems) -> opened @ [ event ], problems
+                            | Error error -> opened, [ error ]
                     }
                 | _ -> Task.FromResult([], [])
 

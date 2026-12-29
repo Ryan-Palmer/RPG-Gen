@@ -231,8 +231,15 @@ let private countWord (count: int) =
     | 5 -> "five"
     | other -> string other
 
-/// Call 2, one act's node beats, with the story so far and the arc's fixed parts in view.
-let detailUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (act: Act) =
+/// The land that waits for an act (#365): the name of its map, how far it is and from where, and its places by name.
+type Land =
+    { Name: string
+      Away: string
+      Home: string
+      Places: string list }
+
+/// Call 2, one act's node beats, with the story so far and the arc's fixed parts in view. `land`: where they happen.
+let detailUser (about: string option) (land: Land option) (world: World) (pages: Page list) (arc: Arc) (act: Act) =
     let turn = StoryArc.turnOf act.Number arc |> Option.map _.What |> Option.defaultValue "(none yet)"
 
     String.concat
@@ -245,6 +252,14 @@ let detailUser (about: string option) (world: World) (pages: Page list) (arc: Ar
           yield $"WRITE NOW: act {act.Number} in detail. Its question: {act.Question} Its turning point: {turn}"
           yield
               $"- Beats: {countWord (StoryArc.nodesOf world)} node beats, different from each other, each a way toward the turning point that does not need the others. What: one page-sized sentence saying what happens or what is there, in one place; never what the party does, finds, discovers or decides. Lead: what points the party there. Needs: the cast names it needs (a person, a creature, a place, a thing)."
+          for land in Option.toList land do
+              let places = String.concat ", " land.Places
+
+              yield
+                  $"- Where: the story now goes on in {land.Name}, {land.Away} from {land.Home}, where the party has never been. Every node beat happens there: at {places}, or at a new place there. Its What names that place, and its Needs hold it. The turning point stays as it is written."
+
+              yield
+                  $"- What the party knows of act {act.Number - 1} is what brings the story to {land.Name}: each node beat there comes from someone's aim or something's trouble that is in the story already."
           yield
               "- Cast: only new people, creatures, places and things the beats need that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub, Pronouns as before); an empty list if none." ]
 

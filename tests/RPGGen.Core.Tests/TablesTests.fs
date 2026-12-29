@@ -329,7 +329,6 @@ let tests =
                   none (sentences |> List.filter (isSentence >> not)) $"{region.Id}: sentences"
                   none (region.Tone :: sentences |> List.filter unwanted.IsMatch) $"{region.Id}: a word we do without"
                   none (region.Tone :: sentences |> List.filter (slots >> List.isEmpty >> not)) $"{region.Id}: slots"
-                  none (region.Ways |> List.filter _.To.IsSome) $"{region.Id}: leads to a row"
 
               let places = regions |> List.collect _.Places |> List.map _.Name
               Expect.equal (List.distinct places).Length places.Length "a place is in one region"

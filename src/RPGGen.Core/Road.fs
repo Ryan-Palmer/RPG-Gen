@@ -68,10 +68,13 @@ let private knownTo (goal: LocationId) (pages: Page list) (world: World) =
 let private measure (world: World) (one: LocationId) (other: LocationId) =
     world.Ways |> List.tryFind (fun way -> way.Joins one other)
 
+/// The march over a measured way, without the nights.
+let lengthOf (way: Way) = way.Miles * Srd.minutesPerMile Pace.Normal way.Terrain
+
 /// The march over one way at the SRD's normal pace. One nobody has measured is a short walk.
 let private minutesOf (world: World) (one: LocationId, other: LocationId) =
     match measure world one other with
-    | Some way -> way.Miles * Srd.minutesPerMile Pace.Normal way.Terrain
+    | Some way -> lengthOf way
     | None -> 10
 
 /// Every place that short walks alone lead to from here, and here itself: a town with its inns and yards.

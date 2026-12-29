@@ -170,56 +170,58 @@ let pcAs (id: CharacterId) (world: World) (spec: PcSpec) (location: LocationId) 
 let newPc (world: World) (spec: PcSpec) (location: LocationId) : Validation<Event list, string> =
     pcAs (CharacterId(Slug.unique (World.idTaken world) (Slug.ofName spec.Name))) world spec location
 
+/// The places of an opening, the first and those near by, each with an id that is not `taken`; the first one's id too.
+let places (taken: string -> bool) (spec: OpeningSpec) : LocationId * Event list =
+    // Through the same cut as every other id (#86): a long name is cut to the id limit, and a name with no
+    // ASCII letters or digits ("北の森") gives no slug, so the place is "start". Ids valid before are unchanged.
+    let start =
+        match Slug.ofName spec.StartName with
+        | "" -> LocationId "start"
+        | slug -> LocationId(Slug.unique taken slug)
+
+    let nearby =
+        spec.Nearby
+        |> List.mapFold
+            (fun held place ->
+                let id =
+                    LocationId(Slug.unique (fun slug -> taken slug || Set.contains slug held) (Slug.ofName place.Name))
+
+                (id, place), held.Add(Id.location id))
+            (Set.singleton (Id.location start))
+        |> fst
+
+    let place id name description visual =
+        LocationCreated
+            { Id = id
+              Name = name
+              Description = description
+              Visual = visual
+              Exits = []
+              Tags = Set.empty }
+
+    let way from toward label =
+        ExitAdded(
+            from,
+            { To = toward
+              Label = label
+              Tags = Set.empty }
+        )
+
+    start,
+    [ place start spec.StartName spec.StartDescription spec.StartVisual
+      for id, near in nearby do
+          place id near.Name near.Description near.Visual
+          way start id near.WayThere
+          way id start near.WayBack ]
+
 /// Page 0: the world bible, the first place, the party, the clock and the weather.
 let opening (spec: OpeningSpec) : Validation<Event list, string> =
     validation {
-        // Through the same cut as every other id (#86): a long name is cut to the id limit, and a name with no
-        // ASCII letters or digits ("北の森") gives no slug, so the place is "start". Ids valid before are unchanged.
-        let start =
-            match Slug.ofName spec.StartName with
-            | "" -> LocationId "start"
-            | slug -> LocationId(Slug.unique (fun _ -> false) slug)
-
-        let nearby =
-            spec.Nearby
-            |> List.mapFold
-                (fun taken place ->
-                    let id = LocationId(Slug.unique (fun slug -> Set.contains slug taken) (Slug.ofName place.Name))
-                    (id, place), taken.Add(Id.location id))
-                (Set.singleton (Id.location start))
-            |> fst
+        let start, places = places (fun _ -> false) spec
 
         let first =
             [ StoryBegan(spec.Bible, start)
-              LocationCreated
-                  { Id = start
-                    Name = spec.StartName
-                    Description = spec.StartDescription
-                    Visual = spec.StartVisual
-                    Exits = []
-                    Tags = Set.empty }
-              for id, place in nearby do
-                  LocationCreated
-                      { Id = id
-                        Name = place.Name
-                        Description = place.Description
-                        Visual = place.Visual
-                        Exits = []
-                        Tags = Set.empty }
-
-                  ExitAdded(
-                      start,
-                      { To = id
-                        Label = place.WayThere
-                        Tags = Set.empty }
-                  )
-
-                  ExitAdded(
-                      id,
-                      { To = start
-                        Label = place.WayBack
-                        Tags = Set.empty }
-                  )
+              yield! places
               TimeAdvanced spec.StartMinutes
               WeatherSet spec.Weather
               yield! spec.Brief |> Option.map BriefGiven |> Option.toList

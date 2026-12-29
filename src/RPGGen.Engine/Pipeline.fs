@@ -248,7 +248,7 @@ let openingWith
     =
     taskResult {
         let! setup = Setup.opening spec |> Result.mapError (fun errs -> String.Join("; ", errs))
-        return! openingFrom writer engine setup None emit ct
+        return! openingFrom writer engine (setup @ NextLand.first spec setup) None emit ct
     }
 
 /// The opening page of a new story in a world where the stories `told` were (#482): one of another kind of trouble, picked
@@ -275,7 +275,7 @@ let openingAfterWith
                     return Ok picked
             }
 
-        return! openingFrom (Some writer) engine (setup @ Option.toList picked) None emit ct
+        return! openingFrom (Some writer) engine (setup @ NextLand.first spec setup @ Option.toList picked) None emit ct
     }
 
 /// The opening page of a closed book's sequel (#223): the carried world, the party at a new place in it, and a new arc

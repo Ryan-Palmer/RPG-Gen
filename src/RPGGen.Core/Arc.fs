@@ -1431,7 +1431,8 @@ module StoryArc =
         world.Serving.IsNone && world.Arc |> Option.exists (fun arc -> (placeOf arc beat).IsSome)
 
     /// The people a beat needs whom a page has named and who live elsewhere: the event waits for them. The dead are not
-    /// waited for (their beat is lost and revised), and nor is one whom no page has named: nobody knows where they are.
+    /// waited for (their beat is lost and revised), and nor is one whom no page has named: nobody knows where they are, nor one on
+    /// another map.
     let awaited (world: World) (pages: Page list) (beat: Beat) : CastEntry list =
         match world.Arc with
         | None -> []
@@ -1445,6 +1446,8 @@ module StoryArc =
                     |> Option.exists (fun character ->
                         character.Life <> Dead
                         && character.Location <> world.PartyLocation
+                        // On another map (#365) they would be a march of days away.
+                        && World.regionOf character.Location world = World.regionOf world.PartyLocation world
                         && pages
                            |> List.exists (fun page ->
                                page.Narration.Contains(character.Name, StringComparison.OrdinalIgnoreCase)))

@@ -1,7 +1,6 @@
 /// Which of our lands lie beside each other, for a map in each act (#365, docs/design/map-acts-build.md): the 16 that have an
 /// opening. The road between two is on foot, since a journey's pages tell of a march. The reason names the
 /// ways of the two rows that it follows; where those stop short of each other, the piece between is ours.
-/// Nothing in play reads it yet.
 module RPGGen.Core.Tables.Neighbours
 
 open RPGGen.Core.Tables.Rows
@@ -11,6 +10,25 @@ let private pair one other days why : NeighbourRow =
       Other = other
       Days = days
       Why = why }
+
+/// What the map calls each land, by its row's Id. Saved stories hold these names: never change one.
+let maps: (string * string) list =
+    [ "berry-bogs-of-the-one-sluice", "Redwater"
+      "ladder-town-in-the-quarry", "Marrowmount"
+      "ship-breakers-port", "Keelmarket"
+      "raft-town-on-the-kelp", "The Eight Streets"
+      "tide-farms-and-drowned-lane", "The Isles of Halfday"
+      "cider-valley-cellars", "Merrow Vale"
+      "city-on-the-bridge", "Bothbanks"
+      "cheese-caves-and-herd-lift", "Highmilk"
+      "college-warm-tunnels", "Aldermoot"
+      "slate-mountain-cartway", "Harrowslate"
+      "hanging-houses-cave", "Chandelier"
+      "charcoal-forest", "Oldcoppice"
+      "valley-of-the-long-bones", "Ribbonvale"
+      "caravan-that-never-left", "Tomorrow Morning"
+      "mushroom-terraces-rented-light", "Dimmerhold"
+      "city-of-painted-streets", "Vellamy" ]
 
 let neighbours: NeighbourRow list =
     [ pair

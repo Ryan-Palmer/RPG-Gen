@@ -1,0 +1,369 @@
+/// A land for the next act (#365, NextLand): which one, what is made of it, who may see it, and how it is told of.
+module RPGGen.Engine.Tests.NextLandTests
+
+open System
+open System.Threading
+open System.Threading.Tasks
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+
+let private maps = Tables.Neighbours.maps
+
+let private setup (id: string) =
+    let spec = Lands.openings[id]
+    let events = Setup.opening spec |> Result.defaultWith (fun errors -> failwith $"{errors}")
+    events @ NextLand.first spec events
+
+/// Page 0 of a story in this land, with the arc of the fake writer: three acts, the first one detailed.
+let private opening (id: string) =
+    let world = Evolve.fold Evolve.empty (setup id)
+    let writer = (ArcStepTests.fakeWriter [ ArcStepTests.spine ]).Writer
+
+    let arc, _ =
+        (ArcStep.draft writer world [] world.PartyLocation 0 CancellationToken.None).Result
+        |> Result.defaultWith failwith
+
+    { NotebookPromptTests.blank 0 with
+        Events = setup id @ arc }
+
+let private bog = "berry-bogs-of-the-one-sluice"
+
+/// The story with the next act's land made on its last page.
+let private opened (id: string) (seed: int) (act: int) =
+    let page = opening id
+    let world = Evolve.ofPages [ page ]
+    let events = NextLand.opened [ page ] world seed act
+
+    [ { page with
+          Arced = Some((page.Arced |> Option.defaultValue []) @ events) } ],
+    events
+
+let private regionOf (events: Event list) =
+    events
+    |> List.pick (function
+        | RegionOpened region -> Some region
+        | _ -> None)
+
+let private idOf (region: Region) = maps |> List.find (snd >> (=) region.Name) |> fst
+
+let private beside (id: string) =
+    Tables.Neighbours.neighbours
+    |> List.choose (fun row ->
+        if row.One = id then Some row.Other
+        elif row.Other = id then Some row.One
+        else None)
+
+/// The act's events, all of them at the land's second place.
+let private actThere (world: World) (region: Region) =
+    let place =
+        region.Places
+        |> Seq.map (fun id -> world.Locations[id])
+        |> Seq.find (fun place -> place.Exits.Length = 1)
+
+    let entry =
+        { Key = CastKey "far-place"
+          Kind = CastPlace
+          Name = place.Name
+          Pronouns = None
+          Role = "where it happens"
+          Wants = None
+          Safe = true
+          Hub = None
+          Bound = Some(Location place.Id, 0) }
+
+    place, entry
+
+let private looked (world: World) =
+    let roll =
+        { Faces = [ 12 ]
+          Kept = 12
+          Modifier = 0
+          Total = 12
+          Advantage = Normal }
+
+    [ Checked(world.Party.Head, SkillCheck Perception, 10, roll, true) ]
+
+/// The pages with one event that waits in the new land and none anywhere else.
+let private waitingThere () =
+    let pages, events = opened bog 3 2
+    let world = Evolve.ofPages pages
+    let place, entry = actThere world (regionOf events)
+    let arc = world.Arc.Value
+    let beat = arc.Beats |> List.find (fun beat -> not beat.Turn)
+
+    let arc =
+        { arc with
+            Cast = arc.Cast @ [ entry ]
+            Beats = [ { beat with Needs = [ entry.Key ] } ] }
+
+    pages, { world with Arc = Some arc }, place, regionOf events
+
+[<Tests>]
+let tests =
+    testList
+        "a land for the next act"
+        [ test "each of our lands has a name of its own on the map" {
+              Expect.equal (maps |> List.map fst |> Set.ofList) (Lands.openings |> Map.keys |> Set.ofSeq) "all of them"
+              Expect.equal (maps |> List.distinctBy snd |> List.length) 16 "no name twice"
+          }
+
+          test "a story in one of our lands has its map's name from page 0, whoever the heroes are; no other story has" {
+              for id, name in maps do
+                  let region = regionOf (setup id)
+                  let world = Evolve.fold Evolve.empty (setup id)
+                  Expect.equal region.Name name id
+                  Expect.equal region.Places (world.Locations |> Map.keys |> Set.ofSeq) "all its places"
+
+              let spec =
+                  { Lands.openings[bog] with
+                      Party = Samples.compass.Party }
+
+              Expect.hasLength (NextLand.first spec (setup bog)) 1 "other heroes"
+
+              for KeyValue(key, spec) in Samples.ready do
+                  Expect.isEmpty (NextLand.first spec []) key
+          }
+
+          test "the next land is beside this one, and for act 2 one that leads on to a third" {
+              for id, _ in maps do
+                  for seed in 1..12 do
+                      let pages, events = opened id seed 2
+                      let region = regionOf events
+                      let next = idOf region
+                      Expect.contains (beside id) next id
+                      Expect.isNonEmpty (beside next |> List.except [ id ]) $"{next} ends there"
+
+                      let world = Evolve.ofPages pages
+                      Expect.hasLength region.Places 4 "its first place and three more"
+
+                      let road = Expect.wantSome (CastMade.longRoad world (Seq.head region.Places)) "its road"
+                      Expect.equal road.Near world.PartyLocation "from the first place here"
+                      Expect.equal world.Locations[road.Gate].Name Lands.openings[next].StartName "to the first there"
+                      Expect.isFalse (CastMade.isLaid world road) "not laid"
+                      Expect.equal (snd (opened id seed 2)) events "the same again"
+          }
+
+          test "none beside a land that waits, in a world of its own, or in a sequel" {
+              let pages, _ = opened bog 3 2
+              Expect.isEmpty (NextLand.opened pages (Evolve.ofPages pages) 4 3) "one waits"
+
+              let page = opening bog
+              let world = Evolve.ofPages [ page ]
+              Expect.isEmpty (NextLand.opened [ page ] { world with Regions = [] } 3 2) "no land of ours"
+
+              let sequel =
+                  { page with
+                      Events = page.Events @ [ SecretsCarried [] ] }
+
+              Expect.isEmpty (NextLand.opened [ sequel ] world 3 2) "a sequel"
+          }
+
+          test "act 3 goes on from the second land, and never back to the first" {
+              for id, _ in maps do
+                  let pages, events = opened id 5 2
+                  let region = regionOf events
+                  let world = Evolve.ofPages pages
+                  let road = (CastMade.longRoad world (Seq.head region.Places)).Value
+
+                  let there =
+                      { NotebookPromptTests.blank 1 with
+                          Events = [ PartyMoved(road.Gate, world.Party) ] }
+
+                  let pages = pages @ [ there ]
+                  let third = regionOf (NextLand.opened pages (Evolve.ofPages pages) 6 3)
+                  Expect.contains (beside (idOf region) |> List.except [ id ]) (idOf third) id
+          }
+
+          test "nobody sees the land before it is told of: not the map, nor the storyteller" {
+              let pages, events = opened bog 3 2
+              let world = Evolve.ofPages pages
+              let region = regionOf events
+              let chart = Chart.ofPages pages world
+              Expect.equal (chart.Regions |> Map.values |> List.ofSeq) [ "Redwater" ] "one map"
+              Expect.isEmpty chart.Leaving "no road out"
+
+              let seen = PlayersView.seen pages "" world
+              let slice = Slice.playersSlice seen pages
+
+              for place in region.Places do
+                  Expect.isFalse (chart.Places |> List.exists (fun shown -> shown.Id = place)) $"{place}"
+                  Expect.isTrue (seen.Unknown.Contains place) $"{place}"
+                  Expect.isFalse (slice.Contains world.Locations[place].Name) $"{place}"
+          }
+
+          test "a won look tells of the long road, once, and lays it both ways and no other way" {
+              let pages, world, place, region = waitingThere ()
+              let road = (CastMade.longRoad world place.Id).Value
+
+              for asked in [ None; Some world.Characters[world.Party.Head] ] do
+                  let events, words = Expect.wantSome (WayClue.tell world pages (looked world) asked) "told"
+                  Expect.stringContains words "on foot" "how far"
+                  Expect.isFalse (words.Contains place.Name) "not the event's own place"
+
+                  let after = Evolve.fold world events
+                  Expect.isTrue (CastMade.isLaid after road) "there"
+
+                  let added =
+                      events
+                      |> List.choose (function
+                          | ExitAdded(from, exit) -> Some(from, exit.To)
+                          | _ -> None)
+
+                  Expect.equal added [ road.Near, road.Gate; road.Gate, road.Near ] "and back, and nothing else"
+                  Expect.isNone (WayClue.tell after pages (looked world) asked) "told once"
+
+                  let told =
+                      pages
+                      @ [ { NotebookPromptTests.blank 1 with
+                              Narration = words
+                              Events = events } ]
+
+                  let chart = Chart.ofPages told after
+                  Expect.equal (chart.Leaving |> List.map snd) [ region.Name ] "the map has the road out"
+
+                  let known = Road.known told after
+                  let journey = Expect.wantSome (Road.journey known after road.Gate) "they may set out"
+                  Expect.equal journey.Path [ road.Gate ] "along the road"
+          }
+
+          test "a person says it, by the names of the road's two ends" {
+              let road = "the long road from the Pressing Yard to Dry Field"
+
+              for pick in 0..5 do
+                  let words = WayClue.farSentence (Some "The Gutter-Rat") road "three days on foot" pick
+                  Expect.stringContains words road "the road"
+                  Expect.isFalse (words.Contains "said the" || words.Contains ". the") words
+                  Expect.isTrue (Char.IsUpper words[0] || words[0] = '"') words
+          }
+
+          test "whoever the act adds for an event there is made there, and its new places by the road's end" {
+              let pages, world, place, region = waitingThere ()
+              let gate = (CastMade.longRoad world place.Id).Value.Gate
+
+              let entry key kind name =
+                  { Key = CastKey key
+                    Kind = kind
+                    Name = name
+                    Pronouns = None
+                    Role = "somebody"
+                    Wants = None
+                    Safe = true
+                    Hub = None
+                    Bound = None }
+
+              let person = entry "far-one" CastPerson "Wenna Tallow"
+              let extra = entry "far-two" CastPerson "Idle Tom"
+              let hall = entry "far-hall" CastPlace "Tallow Hall"
+              let added = [ person; extra; hall ]
+              let arc = world.Arc.Value
+              let beat = arc.Beats.Head
+
+              let world =
+                  { world with
+                      Arc =
+                          Some
+                              { arc with
+                                  Cast = arc.Cast @ added
+                                  Beats =
+                                      [ { beat with
+                                            Needs = beat.Needs @ [ person.Key ] } ] } }
+
+              let after = Evolve.fold world (NextLand.peopled pages world 3 beat.Act added)
+              let named name = after.Characters.Values |> Seq.tryFind (fun who -> who.Name = name)
+              Expect.equal ((named "Wenna Tallow") |> Option.map _.Location) (Some place.Id) "at the event's place"
+              Expect.isNone (named "Idle Tom") "no event needs them"
+
+              let hall = after.Locations.Values |> Seq.find (fun place -> place.Name = "Tallow Hall")
+              Expect.isTrue (after.Locations[gate].Exits |> List.exists (fun exit -> exit.To = hall.Id)) "by the gate"
+              Expect.equal (World.regionOf hall.Id after |> Option.map _.Name) (Some region.Name) "on that map"
+              Expect.equal after.PartyLocation world.PartyLocation "nobody is moved"
+          }
+
+          test "an event does not wait for somebody on another map" {
+              let pages, world, place, _ = waitingThere ()
+              let who = world.Characters.Values |> Seq.find (fun one -> one.Kind = PlayerCharacter)
+
+              let friend =
+                  { who with
+                      Id = CharacterId "friend"
+                      Name = "Wenna Tallow"
+                      Kind = NonPlayer
+                      Location = place.Id }
+
+              let arc = world.Arc.Value
+
+              let entry =
+                  { arc.Cast.Head with
+                      Key = CastKey "friend"
+                      Kind = CastPerson
+                      Name = friend.Name
+                      Bound = Some(Character friend.Id, 0) }
+
+              let beat =
+                  { arc.Beats.Head with
+                      Needs = [ entry.Key ] }
+
+              let world =
+                  { world with
+                      Characters = world.Characters.Add(friend.Id, friend)
+                      Arc =
+                          Some
+                              { arc with
+                                  Cast = arc.Cast @ [ entry ]
+                                  Beats = [ beat ] } }
+
+              let named =
+                  pages
+                  @ [ { NotebookPromptTests.blank 1 with
+                          Narration = "Wenna Tallow waves." } ]
+
+              Expect.isEmpty (StoryArc.awaited world named beat) "days away"
+
+              let near = world.Locations[world.PartyLocation].Exits |> List.head
+
+              let here =
+                  { world with
+                      Characters = world.Characters.Add(friend.Id, { friend with Location = near.To }) }
+
+              Expect.hasLength (StoryArc.awaited here named beat) 1 "next door"
+          }
+
+          test "the act's request names the land and its places, and is as it was without one" {
+              let pages, events = opened bog 3 2
+              let world = Evolve.ofPages pages
+              let arc = world.Arc.Value
+              let act = arc.Acts[1]
+              let land = Expect.wantSome (NextLand.shown pages world) "it waits"
+              let asked land = ArcPrompts.detailUser None land world pages arc act
+              Expect.stringContains (asked (Some land)) $"goes on in {land.Name}" "where"
+
+              for place in (regionOf events).Places do
+                  Expect.stringContains (asked (Some land)) world.Locations[place].Name "its places"
+
+              let without = (asked None).Split '\n' |> Set.ofArray
+              let extra = (asked (Some land)).Split '\n' |> Array.filter (without.Contains >> not)
+              Expect.hasLength extra 2 "two more lines and nothing else"
+          }
+
+          test "act 2's step makes the land, then writes the act" {
+              let page = opening bog
+
+              let ended =
+                  { NotebookPromptTests.blank 1 with
+                      Events = [ ActEnded(1, 1); ActBegan(2, 1) ] }
+
+              let fake = ArcStepTests.fakeWriter [ ArcStepTests.spine ]
+
+              let calls: ArcStep.Calls =
+                  { Ask = fun _ _ _ -> Task.FromResult false
+                    Sure = fun _ _ _ -> Task.FromResult false
+                    Writer = fake.Writer }
+
+              let events, _ = (ArcStep.before calls [ page; ended ] CancellationToken.None).Result
+              let index is = events |> List.findIndex is
+              Expect.isLessThan (index _.IsRegionOpened) (index _.IsActDetailed) "the land first"
+
+              let _, prompt = fake.Asked |> Seq.find (fst >> (=) "detail")
+              Expect.stringContains prompt $"goes on in {(regionOf events).Name}" "the writer is told"
+          } ]

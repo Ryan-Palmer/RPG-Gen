@@ -51,25 +51,76 @@ let made (seed: uint64) (world: World) (entries: CastEntry list) : Event list =
 
         events
 
+/// The long road into a region (#365): `Way` joins `Near`, on another map, to `Gate`, where it comes in.
+type LongRoad =
+    { Way: Way
+      Near: LocationId
+      Gate: LocationId }
+
+/// The long road to the region of `place`, laid or not yet. None where there are no regions, or none is measured.
+let longRoad (world: World) (place: LocationId) : LongRoad option =
+    World.regionOf place world
+    |> Option.bind (fun region ->
+        world.Ways
+        |> List.tryPick (fun way ->
+            match region.Places.Contains way.One, region.Places.Contains way.Other with
+            | true, false when (World.regionOf way.Other world).IsSome ->
+                Some
+                    { Way = way
+                      Near = way.Other
+                      Gate = way.One }
+            | false, true when (World.regionOf way.One world).IsSome ->
+                Some
+                    { Way = way
+                      Near = way.One
+                      Gate = way.Other }
+            | _ -> None))
+
+/// The same, when `place` lies on another map than `from`: the road that joins the two, if there is one.
+let roadBetween (world: World) (from: LocationId) (place: LocationId) : LongRoad option =
+    let region place = World.regionOf place world |> Option.map _.Name
+
+    if region from = region place then
+        None
+    else
+        let joins (way: Way) =
+            Set.ofList [ region way.One; region way.Other ] = Set.ofList [ region from; region place ]
+
+        longRoad
+            { world with
+                Ways = List.sortBy (joins >> not) world.Ways }
+            place
+
+let private leadsTo (world: World) (one: LocationId) (other: LocationId) =
+    world.Locations.TryFind one
+    |> Option.exists (fun place -> place.Exits |> List.exists (fun exit -> exit.To = other))
+
+/// Whether the long road is laid.
+let isLaid (world: World) (road: LongRoad) = leadsTo world road.Near road.Gate
+
 /// The way to a beat's place from where a clue to it was found (#469), so that the map has a button: the place made with
 /// an exit from there if it is not made yet, else a way there and back if there is none. A place the party has been to needs
-/// no new way: the map already offers it.
+/// no new way: the map already offers it. To a place on another map (#365) the long road is laid, and no other way: what a cave
+/// tells of a tor three days off is no path from the cave.
 let wayTo (world: World) (visited: bool) (from: LocationId) (page: int) (beat: Beat) : Event list =
     let own = world.Arc |> Option.bind (fun arc -> StoryArc.placeNeed arc.Cast beat)
 
-    let way (one: LocationId) (other: LocationId) =
-        if
-            world.Locations.TryFind one
-            |> Option.exists (fun place -> place.Exits |> List.exists (fun exit -> exit.To = other))
-        then
+    let way label (one: LocationId) (other: LocationId) =
+        if leadsTo world one other then
             []
         else
             [ ExitAdded(
                   one,
                   { To = other
-                    Label = $"the way to {world.Locations[other].Name}"
+                    Label = $"{label} to {world.Locations[other].Name}"
                     Tags = Set.empty }
               ) ]
+
+    let ways place =
+        match roadBetween world from place with
+        | Some road -> way "the long road" road.Near road.Gate @ way "the long road back" road.Gate road.Near
+        | None when visited || place = from -> []
+        | None -> way "the way" from place @ way "the way" place from
 
     match own with
     | None -> []
@@ -83,7 +134,7 @@ let wayTo (world: World) (visited: bool) (from: LocationId) (page: int) (beat: B
                 else
                     CastBound(entry.Key, Location place, page) :: StoryArc.choices world entry place
 
-            bound @ (if visited || place = from then [] else way from place @ way place from)
+            bound @ ways place
         | Some _ -> []
         | None ->
             let events = made (uint64 (13 + page)) { world with PartyLocation = from } [ entry ]
