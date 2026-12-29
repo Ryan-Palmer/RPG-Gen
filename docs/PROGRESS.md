@@ -12,7 +12,6 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 - [ ] Play checkpoint: Ryan plays the full storybook (#155).
 - [ ] A book can end: act 1 is seldom left (#288).
-- [ ] Long-story soak of 50 pages or more (#32), and the story judge calibrated on Ryan's scores (#33).
 
 ## Open now
 
