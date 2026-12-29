@@ -674,6 +674,8 @@ type ReviseIds =
     {
         /// Waiting beats of the current and later acts.
         Beats: string list
+        /// Of them, those that may be reworded, recast or moved: all, but in a campaign file's story only a lost one (#576).
+        Open: string list
         /// Waiting node beats of the current act and later ones (a lost turning point's replacement).
         Nodes: string list
         /// Every cast key.
@@ -699,15 +701,15 @@ let arcRevision (ids: ReviseIds) =
         if values.IsEmpty then sizeAt [ field ] 0 0 schema else schema
 
     forType<ArcDraft.Revision> Ids.Empty
-    |> enumAt [ "Rewords"; "Beat" ] (ids.Beats @ [ "none" ])
+    |> enumAt [ "Rewords"; "Beat" ] (ids.Open @ [ "none" ])
     |> enumAt [ "Routes"; "Beat" ] (ids.Beats @ [ "none" ])
     |> enumAt [ "Routes"; "Via" ] (refer @ [ StoryArc.anywhere ])
-    |> enumAt [ "Recasts"; "Beat" ] (ids.Beats @ [ "none" ])
+    |> enumAt [ "Recasts"; "Beat" ] (ids.Open @ [ "none" ])
     |> enumAt [ "Recasts"; "From" ] (ids.Cast @ [ "none" ])
     |> enumAt [ "Recasts"; "Toward" ] (refer @ [ "none" ])
     |> enumAt [ "Replacements"; "Cast" ] (ids.Unbound @ [ "none" ])
     |> enumAt [ "Owners"; "Owner" ] (refer @ [ StoryArc.nobody ])
-    |> enumAt [ "Moves"; "Beat" ] (ids.Beats @ [ "none" ])
+    |> enumAt [ "Moves"; "Beat" ] (ids.Open @ [ "none" ])
     |> atPath [ "Turns" ] (fun node ->
         match node["items"] with
         | null -> ()
@@ -722,11 +724,11 @@ let arcRevision (ids: ReviseIds) =
     |> capped "Turns"
     |> sizeAt [ "Beats" ] 0 3
     |> sizeAt [ "Throughline" ] 0 1
-    |> keep "Rewords" ids.Beats
+    |> keep "Rewords" ids.Open
     |> keep "Routes" ids.Beats
-    |> keep "Recasts" ids.Beats
+    |> keep "Recasts" ids.Open
     |> keep "Replacements" ids.Unbound
-    |> keep "Moves" ids.Beats
+    |> keep "Moves" ids.Open
     |> keep "Turns" ids.Nodes
     |> (if ids.ActBreak then id else sizeAt [ "Beats" ] 0 0 >> sizeAt [ "Throughline" ] 0 0)
 

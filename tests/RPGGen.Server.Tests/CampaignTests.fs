@@ -568,7 +568,11 @@ let tests =
                   { ArcStep.writer (Shared.create (new System.Net.Http.HttpClient()) Llm.defaults) with
                       Revise =
                           fun ids _ _ ->
-                              Expect.contains ids.Beats (StoryArc.beatKey big.Key) "the reviser may name the lost event"
+                              Expect.equal
+                                  ids.Open
+                                  [ StoryArc.beatKey big.Key ]
+                                  "the reviser may change the lost event alone"
+
                               Threading.Tasks.Task.FromResult(Ok revision) }
 
               let! (events: Event list, problem: string option) =
@@ -583,6 +587,71 @@ let tests =
               Expect.isEmpty (StoryArc.lost after) "it is not lost again"
               let there = Evolve.fold after [ PartyMoved((placeOf act.Big.Place).Id, after.Party) ]
               Expect.equal (StoryArc.atParty there |> List.map _.Key) [ big.Key ] "the heroes find it at its place"
+          }
+
+          testTask "a stall adds clues and changes no word of the file; an act that ends asks nothing (#576)" {
+              let beat = StoryArc.beatsOf 2 arc |> List.find (_.Turn >> not)
+              let key name = (StoryArc.keyOfName arc.Cast name).Value
+              let other = key (List.last campaign.People).Name
+              let clue = { Text = "A bell rings."; Via = None }
+
+              let changes =
+                  [ RewordBeat(beat.Key, "The rain stops.")
+                    RecastBeat(beat.Key, beat.Needs.Head, other)
+                    MoveBeat(beat.Key, 3)
+                    AddBeat { beat with Key = BeatKey "b9" }
+                    RewordThroughline("Rain.", "Will it stop?")
+                    NewFrontOwner(2, Some other)
+                    MakeTurn beat.Key ]
+
+              for cause in [ Drift 8; ActBreak 1; FrontStopped 1; BeatLost beat.Key ] do
+                  for change in changes do
+                      Expect.isSome (StoryArc.refusal world cause change) $"{cause}: {change}"
+
+                  Expect.isNone (StoryArc.refusal world cause (AddRoute(beat.Key, clue))) $"{cause}: a clue"
+
+              // A plan of the game's own is changed as before.
+              let ordinary =
+                  { world with
+                      Arc =
+                          Some
+                              { arc with
+                                  Acts = arc.Acts |> List.map (fun act -> { act with Before = None }) } }
+
+              Expect.isNone (StoryArc.refusal ordinary (Drift 8) changes.Head) "an ordinary story's event is reworded"
+
+              // Its danger goes to somebody else only when its owner is dead.
+              let owner = arc.Acts[1].Front.Owner |> Option.bind (fun key -> StoryArc.tryCast key arc)
+
+              let dead =
+                  match owner |> Option.bind StoryArc.entityOf with
+                  | Some(Character id) ->
+                      { world with
+                          Characters =
+                              world.Characters |> Map.change id (Option.map (fun person -> { person with Life = Dead })) }
+                  | _ -> failtest "act 2's danger has an owner"
+
+              Expect.isNone (StoryArc.refusal dead (FrontStopped 2) (NewFrontOwner(2, Some other))) "the owner is dead"
+
+              let ids = (ArcStep.reviseIds world (Drift 8)).Value
+              Expect.isEmpty (ids.Open @ ids.Unbound) "a stall is offered nothing to change"
+              Expect.equal ids.Beats.Length arc.Beats.Length "and every event for a clue"
+
+              // Act 1 ends: the writer is not asked.
+              let writer =
+                  { ArcStep.writer (Shared.create (new System.Net.Http.HttpClient()) Llm.defaults) with
+                      Revise = fun _ _ _ -> failtest "asked" }
+
+              let ended =
+                  { opening with
+                      Number = 1
+                      Input = "We wait."
+                      Events = [ ActEnded(1, 1); ActBegan(2, 1) ] }
+
+              let! (events: Event list, problem: string option) =
+                  ArcStep.revise writer [ opening; ended ] (Some 1) Threading.CancellationToken.None
+
+              Expect.equal (events, problem) ([], None) "nothing is asked"
           }
 
           test "the rules that place an ordinary plan's events find nothing to do" {

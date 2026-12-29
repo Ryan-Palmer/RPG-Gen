@@ -1874,20 +1874,38 @@ module StoryArc =
 
     // ---------- Revisions (§8) ----------
 
+    /// An edit that would change what a campaign file has written (#576, docs/design/campaign-file.md): its events, their acts,
+    /// its line and question, and who owns a danger stand as they are. Clues may be added, and only what is lost for good
+    /// goes to somebody else: an event with what it needs dead or destroyed, a danger with its owner dead.
+    let private againstFile (world: World) (arc: Arc) (edit: ArcEdit) =
+        let isGone key = tryCast key arc |> Option.exists (gone world)
+
+        let isLost (key: BeatKey) = tryBeat key arc |> Option.exists _.Lost.IsSome
+
+        fromFile arc
+        && (match edit with
+            | AddRoute _
+            | AddCast _
+            // Only ever in place of a lost big event (`refusal`).
+            | MakeTurn _ -> false
+            | RewordBeat(key, _) -> not (isLost key)
+            | RecastBeat(key, from, _) ->
+                not (isLost key && isGone from && tryBeat key arc |> Option.exists (_.Needs >> List.contains from))
+            | NewFrontOwner(number, _) -> not (tryAct number arc |> Option.bind _.Front.Owner |> Option.exists isGone)
+            | ReplaceCast _
+            | MoveBeat _
+            | AddBeat _
+            | RewordThroughline _ -> true)
+
     /// Why Core refuses an edit, or None when it is allowed. `world` holds the arc before the edit; `cause` decides
     /// which edits are allowed at all.
     let refusal (world: World) (cause: Revision) (edit: ArcEdit) : string option =
         match world.Arc with
         | None -> Some "there is no arc"
+        | Some arc when againstFile world arc edit -> Some "the campaign file's own words stand"
         | Some arc ->
             let currentNumber = current arc |> Option.map _.Number |> Option.defaultValue arc.Acts.Length
             let actBreak = cause.IsActBreak
-
-            // A campaign file's lost beat may be given to somebody else (#515): the file's acts may have no other to go on with.
-            let regained (key: BeatKey) (from: CastKey) =
-                fromFile arc
-                && tryBeat key arc |> Option.exists (_.Needs >> List.contains from)
-                && tryCast from arc |> Option.exists (gone world)
 
             let editableIf (mayBeLost: bool) (key: BeatKey) =
                 match tryBeat key arc with
@@ -1907,15 +1925,9 @@ module StoryArc =
 
             match edit with
             | RecastBeat(beat, from, toward) ->
-                editableIf (regained beat from) beat
+                // A campaign file's lost beat may be given to somebody else (#515): the file's acts may have no other to go on with.
+                editableIf (fromFile arc) beat
                 |> Option.orElse (usable toward)
-                |> Option.orElse (
-                    // What a campaign file's event waits for is the file's word, unless it is lost for good (#515).
-                    match tryBeat beat arc |> Option.bind _.Waits, tryCast from arc with
-                    | Some waits, Some entry when List.contains from waits && not (gone world entry) ->
-                        Some $"{beatKey beat} waits for {castKey from}"
-                    | _ -> None
-                )
                 |> Option.orElse (
                     if
                         tryBeat beat arc
