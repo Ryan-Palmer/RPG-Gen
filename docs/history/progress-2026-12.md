@@ -906,3 +906,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - #576 the words of a campaign file stand (29 Dec; `campaign-file.md`): live; a stall only adds clues. Not yet played.
 - #577 who the heroes are is asked when a campaign, a tale or "Surprise me" begins (29 Dec; `campaign-file.md`): live. Twelve pages by the model with other heroes read well.
 - #383, #568 "nobody is there" told as a fact, so that a look ends the sign (29 Dec; `signs-nobody.md`): counted on 2,788 pages. Code has it on 537 of 1,636 won looks; on 16 of the 23 signs it would end, readers name a being of the plan. Advice: not now; marks and an unread set are ready.
+- #32 (soak of 50 pages or more) and #33 (story judge calibrated) closed without being finished (29 Dec, backlog audit, Ryan): the rehearsal and its blind readers do this work.
