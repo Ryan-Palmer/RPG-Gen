@@ -628,7 +628,47 @@ let tests =
               let world = Evolve.ofPages (pagesWith [ road 8 ] @ [ stopped ])
               Expect.equal (PartyMove.setOutFor world "We walk on.") (Some ford) "on"
               Expect.isNone (PartyMove.setOutFor world "We walk on the grass and look around.") "not that"
+              Expect.isNone (PartyMove.setOutFor world "Should we go on?") "nor a question"
+              Expect.isNone (PartyMove.setOutFor world "We do not walk on.") "nor a no"
               Expect.isNone (PartyMove.setOutFor (Evolve.ofPages (pagesWith [ road 8 ])) "We walk on.") "nor at a place"
+          }
+
+          test "a foe who stopped them by a road of days holds them there; one in a place they leave does not (#365)" {
+              let robber =
+                  { world.Characters[tam] with
+                      Id = CharacterId "robber"
+                      Name = "Robber"
+                      Attitude = Hostile }
+
+              let far = pagesWith [ road 40 ]
+
+              let at place pages =
+                  let pages =
+                      pages
+                      @ [ { blank (List.length pages) with
+                              Events = [ CharacterCreated { robber with Location = place } ] } ]
+
+                  let world = Evolve.ofPages pages
+                  Expect.isNonEmpty (Road.enemiesAt world place) "a foe who could attack"
+                  Road.alone pages world ford, PartyMove.overRoad pages world [] [ MoveParty ford ]
+
+              Expect.isSome (fst (at here far)) "from a place"
+
+              let stopped =
+                  [ 1..40 ]
+                  |> List.map (fun seed -> fst (draftWith (uint64 seed) far))
+                  |> List.find (fun page ->
+                      let world = Evolve.ofPages (far @ [ page ])
+
+                      World.isRoadside world world.PartyLocation && (Road.enemiesAt world world.PartyLocation).IsEmpty)
+
+              let pages = far @ [ stopped ]
+              let journey, over = at (Evolve.ofPages pages).PartyLocation pages
+              Expect.isNone journey "by the road"
+
+              match over with
+              | Some(PartyMove.Stays told) -> Expect.stringContains told "Robber is in the way" "and the page says why"
+              | other -> failtest $"{other}"
           }
 
           testTask "typed words that lead over a road of days are told by the journey's own page (#365)" {

@@ -801,8 +801,12 @@ let tests =
 
               for words, isThere in
                   [ $"We go to {region.Name}.", true
-                    $"Mira and Bram head back to {region.Name} at once.", true
-                    $"We walk to {region.Name} and look for the owner.", true
+                    $"{world.Characters[hero].Name} heads back to {region.Name} at once.", true
+                    $"We walk to {region.Name} and look for the owner.", false
+                    $"We won't go to {region.Name} yet.", false
+                    $"We don't go to {region.Name}.", false
+                    $"Before we go to {region.Name}, we buy rope.", false
+                    $"We promise that we will go to {region.Name} after the storm.", false
                     $"We go to the {region.Name} messenger.", false
                     $"We go to {region.Name} Hall.", false
                     $"We ask how to go to {region.Name}.", false

@@ -229,16 +229,28 @@ let stay (world: World) (ops: Op list) =
         | op -> Some op)
 
 /// Where the player's own words say that the party goes, as the map's button would (#365): on, from a stop by the road ("We walk
-/// on."), or to another land by its name, which means its first place ("We go back to Harrowslate."). Only plain words of going: not a question, nor somebody's name ("the Harrowslate messenger").
+/// on."), or to another land by its name, which means its first place ("We go back to Harrowslate."). Only words that are the
+/// going and nothing else: a plan, a "not", a question or a second act is the page's to tell, and `overRoad` holds there.
 let setOutFor (world: World) (input: string) : LocationId option =
-    let isGoing (name: string) =
+    let who =
+        world.Party
+        |> List.choose world.Characters.TryFind
+        |> List.collect (fun hero -> [ hero.Name; hero.Name.Split(' ')[0] ])
+        |> List.map Regex.Escape
+        |> String.concat "|"
+
+    let says (going: string) =
         Regex.IsMatch(
             input,
-            @"^(?:(?!\b(?i:ask|asks|if|whether|how|could|should|would|when|not|never)\b)[^.!?""“])*\b(?i:go|goes|head|heads|walk|walks|travel|travels|return|returns|set off|sets off|set out|sets out|journey|journeys|ride|rides|march|marches)(?: back| on| off| out| straight)?,? (?:to|toward|towards|for) "
-            + Regex.Escape name
-            + @"(?![\w'’-]| [A-Z])[^?]*$",
+            $@"^\W*(?:(?:We|I|Let us|Let's|The party|(?:{who})(?:(?:,| and|, and) (?:{who}))*) )?(?i:{going})(?i: again| now| at once| together)?[\s.!]*$",
             RegexOptions.CultureInvariant
         )
+
+    let verbs =
+        "(?:go|goes|head|heads|walk|walks|travel|travels|return|returns|set off|sets off|set out|sets out|journey|journeys|ride|rides|march|marches|press|presses)"
+
+    let isGoing (name: string) =
+        says $"{verbs}(?: back| on| off| out| straight)? (?:to|toward|towards|for) {Regex.Escape name}"
 
     let atRoadside = World.isRoadside world world.PartyLocation
 
@@ -252,10 +264,7 @@ let setOutFor (world: World) (input: string) : LocationId option =
 
     if world.Combat.IsSome then
         None
-    elif
-        atRoadside
-        && Regex.IsMatch(input, @"^\W*[^.!?""]*\b(?:go|walk|travel|march|ride|press) on(?: our way)?\W*$")
-    then
+    elif atRoadside && says $"{verbs} on(?: our way| their way)?" then
         world.Going
     elif world.Regions.Length < 2 then
         None
@@ -324,8 +333,15 @@ let overRoad (pages: Page list) (world: World) (events: Event list) (ops: Op lis
         let name = World.placeName world goal
 
         // The road has to be there before this page: the journey's page is written on the pages before it.
+        let inTheWay =
+            if World.isRoadside world world.PartyLocation then
+                Road.enemiesAt world world.PartyLocation |> List.tryHead
+            else
+                None
+
         match Road.barred pages world, Road.alone pages (Evolve.ofPages pages) goal with
         | Some why, _ -> Some(Stays $"They do not get to {name}: {why}.")
+        | None, _ when inTheWay.IsSome -> Some(Stays $"They do not get to {name}: {inTheWay.Value.Name} is in the way.")
         // They set out for the place where this march ends: the map can take them on to that one after a stop.
         | None, Some journey when isQuiet ->
             Some(

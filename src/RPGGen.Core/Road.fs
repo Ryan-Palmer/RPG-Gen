@@ -649,12 +649,13 @@ let barred (pages: Page list) (world: World) : string option =
     | _ -> None
 
 /// The journey to `goal` when it makes a page of its own: a march over a road (`isJourney`), with nothing that bars it, and
-/// no foe here who could attack; else the player's words are played like any others. A foe who only stands about does
-/// not bar a road of days (#365), which has no other page.
+/// no foe here who could attack; else the player's words are played like any others. A foe who only stands about in a
+/// place does not bar a road of days (#365), which has no other page; one who stopped them by the road does.
 let alone (pages: Page list) (world: World) (goal: LocationId) : Journey option =
     if
         (barred pages world).IsSome
-        || (not (enemiesAt world world.PartyLocation).IsEmpty && (longMarch pages world goal).IsNone)
+        || (not (enemiesAt world world.PartyLocation).IsEmpty
+            && (World.isRoadside world world.PartyLocation || (longMarch pages world goal).IsNone))
     then
         None
     else
