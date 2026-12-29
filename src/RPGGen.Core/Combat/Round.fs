@@ -624,7 +624,8 @@ let private leave (streamOf: CharacterId -> Rng) (start: Combat) orders (state: 
         // The fight's rounds reach the clock and its timers go with the party (#142).
         attacked
         |> happen (
-            PartyMoved(toward, world.Party) :: Clock.endFight world FightEnd.Fled
+            Road.gotAway world toward
+            @ Clock.endFight world FightEnd.Fled
             @ Xp.endOfFight world (currentCombat attacked start)
         )
 
@@ -868,7 +869,7 @@ let private payRobbers (plan: Plan) (played: State) =
     else
         let moved =
             match plan.Leaving with
-            | Ok toward -> [ PartyMoved(toward, world.Party) ]
+            | Ok toward -> Road.gotAway world toward
             | Error _ -> []
 
         after |> happen (moved @ Clock.endFight world FightEnd.BoughtOff @ Xp.endOfFight world fight)

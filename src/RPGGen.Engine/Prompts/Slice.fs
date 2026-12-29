@@ -223,6 +223,16 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
 
     let shutHere = world.Shut |> List.filter _.Has(here.Id)
 
+    // A place on another map (#365) has its land's name, which the players know with it, and where the road there ends.
+    let land (location: Location) =
+        match World.regionOf location.Id world with
+        | Some region when not (region.Places.Contains here.Id) ->
+            match CastMade.roadBetween world here.Id location.Id with
+            | Some road when road.Gate = location.Id ->
+                $", in {region.Name}, {Road.onFoot (Road.lengthOf road.Way)}: whoever goes to {region.Name} comes here first"
+            | _ -> $", in {region.Name}"
+        | _ -> ""
+
     [ yield $"WORLD: {bible.Title}. Genre: {bible.Genre}.{worldLine}"
       yield $"TIME: {clock world.Clock}. WEATHER: {world.Weather}."
       yield ""
@@ -256,7 +266,7 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
               [ for location in elsewhere ->
                     let people = peopleAt location
                     let who = if people.IsEmpty then "" else $"""; people: {String.Join(", ", people)}"""
-                    $"- {location.Name} [{Id.location location.Id}]{tags location.Tags}: {location.Description}{who}" ]
+                    $"- {location.Name} [{Id.location location.Id}]{tags location.Tags}{land location}: {location.Description}{who}" ]
       yield!
           section
               "QUESTS:"
@@ -302,6 +312,17 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
 /// The state slice: everything the models may rely on, with ids in [brackets], ending with the story so far
 /// (storySoFar) over `pages`, the pages before the one being written.
 let stateSlice (world: World) (pages: Page list) = slice None world pages
+
+/// The slice for whoever plans the story: the state slice, without the name of a known land (#516). Told the name, the
+/// planner wrote the land's published story, its people by name (docs/design/known-lands.md, section 10).
+let planSlice (world: World) (pages: Page list) =
+    if World.isKnownLand world then
+        stateSlice
+            { world with
+                Bible.Title = "an old land" }
+            pages
+    else
+        stateSlice world pages
 
 /// The Narrator's slice (#239): the state slice as the players may see it (`PlayersView.seen`, over the world the page is
 /// told in): no one and nothing hidden, no way that is hidden, no place they do not know (nor who is there), and no

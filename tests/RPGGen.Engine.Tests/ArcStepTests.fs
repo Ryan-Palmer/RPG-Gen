@@ -11,7 +11,7 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Engine.Tests.NotebookPromptTests
 
-let private castDraft name kind role : ArcDraft.Cast =
+let castDraft name kind role : ArcDraft.Cast =
     { Name = name
       Pronouns = None
       Kind = kind
@@ -111,10 +111,45 @@ let fakeWriter (spines: ArcDraft.Spine list) =
             fun _ prompt _ ->
                 asked.Enqueue("detail", prompt)
                 Task.FromResult(Ok detail)
+          Act =
+            fun count places prompt _ ->
+                asked.Enqueue("detail", prompt)
+
+                // One more than the detail has: the turning point.
+                let beats = detail.Beats @ detail.Beats |> List.truncate count
+
+                Task.FromResult(
+                    Ok(
+                        { Cast = detail.Cast
+                          Beats =
+                            beats
+                            |> List.mapi (fun index beat ->
+                                { Place = places[index % places.Length]
+                                  What = beat.What
+                                  Lead = beat.Lead
+                                  Needs = beat.Needs }) }
+                        : ArcDraft.PlacedDetail
+                    )
+                )
           Routes =
-            fun beats _ prompt _ ->
+            fun beats sites prompt _ ->
                 asked.Enqueue("routes", prompt)
-                Task.FromResult(Ok(routes beats))
+                let drafted = routes beats
+
+                // A site that is not offered cannot be answered.
+                let via (route: ArcDraft.Route) =
+                    if List.contains route.Via sites then route else { route with Via = "anywhere" }
+
+                Task.FromResult(
+                    Ok(
+                        { Beats =
+                            drafted.Beats
+                            |> List.map (fun beat ->
+                                { beat with
+                                    Routes = beat.Routes |> List.map via }) }
+                        : ArcDraft.Routes
+                    )
+                )
           Revise =
             fun _ prompt _ ->
                 asked.Enqueue("revise", prompt)
@@ -144,7 +179,8 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                 asked.Enqueue("wherecheck", question)
                 Task.FromResult(Ok Map.empty)
           Which = fun _ _ _ -> Task.FromResult []
-          Noted = ignore } }
+          Noted = ignore
+          Published = [] } }
 
 let private run (work: Task<'result>) = work.GetAwaiter().GetResult()
 
@@ -187,7 +223,7 @@ let openingPage () =
     { blank 0 with
         Events = setupEvents @ drafted () }
 
-let private plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
+let plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
     { Odds =
         fun agent _ question _ ->
             fake.Asked.Enqueue(agent, question [ "YES"; "NO" ])
@@ -536,7 +572,10 @@ let arrivalTests =
               | None -> failtest "expected the event"
 
               Expect.isNone (Resolve.coming away [ openingPage () ] (PartyMove.Goes here) true) "somebody in the way"
-              Expect.isNone (Resolve.coming away [ openingPage () ] (PartyMove.Kept(here, [])) false) "not going"
+
+              Expect.isNone
+                  (Resolve.coming away [ openingPage () ] (PartyMove.Kept(here, "Mira cannot walk")) false)
+                  "not going"
           }
 
           test "a beat that waits at a place has no next-turn line: a page there is given it, once" {
@@ -726,6 +765,55 @@ let tests =
               Expect.stringContains again "FAILED A CHECK" "told"
               Expect.stringContains again ArcPrompts.underWayFailed "the question named"
               Expect.equal (List.ofSeq noted) [ "underWay fired"; "underWay kept" ] "noted"
+          }
+
+          test
+              "a plan for a known land is written without its name, and drawn again once when it has a published person (#516)" {
+              let known residents =
+                  Evolve.fold
+                      world
+                      [ RegionOpened
+                            { Name = world.Bible.Title
+                              Places = Set.singleton world.PartyLocation
+                              World = Some "Tamsin's world" }
+                        ResidentsKnown residents ]
+
+              let draws published world =
+                  let fake = fakeWriter [ spine ]
+
+                  let writer =
+                      { fake.Writer with
+                          Published = published }
+
+                  let drafted = run (ArcStep.draft writer world [] world.PartyLocation 0 CancellationToken.None)
+                  Expect.isOk drafted "kept, though the second has the name too"
+                  fake.Asked |> Seq.filter (fst >> (=) "spine") |> Seq.map snd |> Seq.toList
+
+              let title = $"WORLD: {world.Bible.Title}."
+
+              match draws [ "Oriel Vane" ] (known []) with
+              | [ first; second ] ->
+                  Expect.isFalse (first.Contains world.Bible.Title) "not the land's name"
+                  Expect.stringContains first "WORLD: an old land." "but that it is one"
+                  Expect.equal second first "and not told why it is asked again"
+              | other -> failtestf "%d draws" other.Length
+
+              Expect.equal (draws [ "Oriel" ] (known [])).Length 2 "by a first name too"
+              Expect.equal (draws [ "Rowan Pell" ] (known [])).Length 1 "nobody of the list"
+
+              let resident: Resident =
+                  { Name = "Oriel Vane"
+                    People = None
+                    Pronouns = None
+                    Trade = "miller"
+                    At = None
+                    Land = world.Bible.Title }
+
+              Expect.equal (draws [ "Oriel Vane" ] (known [ resident ])).Length 1 "somebody who lives there"
+
+              match draws [ "Oriel Vane" ] world with
+              | [ only ] -> Expect.stringContains only title "a land of ours as before"
+              | other -> failtestf "%d draws" other.Length
           }
 
           test "the reviser's schema keeps every field outside an act break, so a reply to it reads (smoke run fault)" {

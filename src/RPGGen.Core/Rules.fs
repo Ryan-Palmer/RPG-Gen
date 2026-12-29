@@ -151,6 +151,10 @@ module StoryDifficulty =
     /// Gentle only.
     let sparesOnce (difficulty: StoryDifficulty option) = difficulty = Some StoryDifficulty.Gentle
 
+    /// Whether a fall after a lost roll outside a fight leaves a healthy hero at 1 hit point (#583): a house rule. At Hard the
+    /// SRD's fall stands.
+    let sparesSlips (difficulty: StoryDifficulty option) = difficulty <> Some StoryDifficulty.Hard
+
     /// The DC bias (#154): the rung code rolls against for a DC the Interpreter picked. Gentle is one rung easier,
     /// never below Very easy (DC 5); Normal, Hard and a story without a difficulty keep the pick (the SRD gives only
     /// the ladder: "the GM ultimately sets them").

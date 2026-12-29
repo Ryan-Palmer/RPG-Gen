@@ -584,6 +584,7 @@ let private planned (world: World) (campaign: Campaign) : Result<Event list, str
 
     let detailed (arc: Arc) (number: int, act: Act) =
         StoryArc.ofDetailOf
+            (fun _ -> StoryArc.maxWhat)
             act.Events.Length
             world
             0

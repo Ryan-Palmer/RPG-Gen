@@ -22,7 +22,7 @@
 | `Settings`, `Needs` | as in the other tables | at least one setting |
 | `Places` | name, map kind, open or rough, safe, hub, `Here` or `Below`, who is there, one thing to see, one to ask about | 8 to 14, at least 1 hub, at least 2 `Below` in our own rows (a file needs none), at least 3 not safe (code puts the big event at one of them) |
 | `BelowShut` | what the player sees when the way down is shut, or left out | code decides whether it is shut, and what opens it |
-| `Ways` | how one comes in and goes out, the Id of the region there if there is one (`To`), and what the player sees when it is shut (`Shut`) | 2 to 4 |
+| `Ways` | how one comes in and goes out, and what the player sees when it is shut (`Shut`) | 2 to 4 |
 | `Dangers` | what, a stat block if one fits, and from which party level | 3 or 4 |
 
 What lies **below** is a part of the region. What lies **beside** it is another region, reached by a way. `Atlas.faults` checks a file and our rows by the same rules.
@@ -107,6 +107,7 @@ Ryan, 25 December: "trying to get an ice sword from the fires of [a known land o
 | `Page` of a place | the exact title of its own entry |
 | `Near` of a place | the closest entry, when it has none of its own |
 | `People` of a place or region | real people, by exact title, with a role in our words; nobody who has a file in the character library |
+| `Opening` (#516) | how a story of the game begins there: world, start, three places near it, weather, hour, two heroes. Its title is the land's `Name` (`known-lands.md`, section 7) |
 | `Wants` of a person | what they want now. `WantsIsOurs` where the store does not say. For the DM only: a want often gives a secret away |
 | `Secret` of a person | what the heroes cannot know. For the DM only. `Role` and `Name` are what anybody can see or hear |
 | `Sex`, `Race`, `Known` of a person | from the store. `Race` is what anybody sees: for a person in disguise the true one stands only in `Secret`, and it is left out where the store does not tell what the disguise is. `Known` is the first and last year it tells of them |

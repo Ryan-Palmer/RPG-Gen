@@ -50,13 +50,15 @@ let private plotter: PlotStep.Plotter =
             { Places = fun _ _ -> refused ()
               Spine = fun _ _ -> refused ()
               Detail = fun _ _ _ -> refused ()
+              Act = fun _ _ _ _ -> refused ()
               Routes = fun _ _ _ _ -> refused ()
               Where = fun _ _ _ -> Task.FromResult(Error "no odds")
               Revise = fun _ _ _ -> refused ()
               Odds = fun _ _ _ _ -> Task.FromResult []
               Nights = fun _ _ _ _ -> Task.FromResult(Ok { Nights = [] })
               Which = fun _ _ _ -> Task.FromResult []
-              Noted = ignore }
+              Noted = ignore
+              Published = [] }
       Looks = None
       Shops = None
       Ways = None

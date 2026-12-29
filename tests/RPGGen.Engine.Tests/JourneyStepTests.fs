@@ -622,6 +622,178 @@ let tests =
                       Expect.equal (Pipeline.journeyOf pages sent).IsOk place.MaySetOut $"{place.Name}"
           }
 
+          test "from a stop by the road, \"We walk on\" goes on to where they were going" {
+              let stopped = fst drafts.Value |> List.map fst |> List.find (stopIn >> Option.isSome)
+
+              let world = Evolve.ofPages (pagesWith [ road 8 ] @ [ stopped ])
+              Expect.equal (PartyMove.setOutFor world "We walk on.") (Some ford) "on"
+              Expect.isNone (PartyMove.setOutFor world "We walk on the grass and look around.") "not that"
+              Expect.isNone (PartyMove.setOutFor world "Should we go on?") "nor a question"
+              Expect.isNone (PartyMove.setOutFor world "We do not walk on.") "nor a no"
+              Expect.isNone (PartyMove.setOutFor (Evolve.ofPages (pagesWith [ road 8 ])) "We walk on.") "nor at a place"
+          }
+
+          test "a foe who stopped them by a road of days holds them there; one in a place they leave does not (#365)" {
+              let robber =
+                  { world.Characters[tam] with
+                      Id = CharacterId "robber"
+                      Name = "Robber"
+                      Attitude = Hostile }
+
+              let far = pagesWith [ road 40 ]
+
+              let at place pages =
+                  let pages =
+                      pages
+                      @ [ { blank (List.length pages) with
+                              Events = [ CharacterCreated { robber with Location = place } ] } ]
+
+                  let world = Evolve.ofPages pages
+                  Expect.isNonEmpty (Road.enemiesAt world place) "a foe who could attack"
+                  Road.alone pages world ford, PartyMove.overRoad pages world [] [ MoveParty ford ]
+
+              Expect.isSome (fst (at here far)) "from a place"
+
+              let stopped =
+                  [ 1..40 ]
+                  |> List.map (fun seed -> fst (draftWith (uint64 seed) far))
+                  |> List.find (fun page ->
+                      let world = Evolve.ofPages (far @ [ page ])
+
+                      World.isRoadside world world.PartyLocation && (Road.enemiesAt world world.PartyLocation).IsEmpty)
+
+              let pages = far @ [ stopped ]
+              let journey, over = at (Evolve.ofPages pages).PartyLocation pages
+              Expect.isNone journey "by the road"
+
+              match over with
+              | Some(PartyMove.Stays told) -> Expect.stringContains told "Robber is in the way" "and the page says why"
+              | other -> failtest $"{other}"
+
+              // Whoever gets away from the fight is still on the road, and nothing there holds them any more.
+              let fled =
+                  [ CharacterCreated
+                        { robber with
+                            Location = (Evolve.ofPages pages).PartyLocation }
+                    FightEnded FightEnd.Fled ]
+
+              let pages =
+                  pages
+                  @ [ { blank pages.Length with
+                          Events = fled } ]
+
+              let world = Evolve.ofPages pages
+              Expect.isEmpty (Road.gotAway world ford) "days of road are not run in a round"
+              let back = Evolve.fold world (Road.gotAway world here)
+              Expect.equal (back.PartyLocation, back.Going) (world.PartyLocation, Some here) "back is the way on now"
+              Expect.isNonEmpty (Road.enemiesAt world world.PartyLocation) "the foe is still by the road"
+              Expect.isSome (Road.alone pages world ford) "the journey goes on"
+
+              Expect.isNonEmpty
+                  (Road.gotAway (Evolve.ofPages (pagesWith [ road 8 ])) ford)
+                  "from a place they go at once"
+          }
+
+          testTask "typed words that lead over a road of days are told by the journey's own page (#365)" {
+              let! (page: Page), _, (requests: string list), _ =
+                  pressedAfter false [ road 40 ] false [ [ MoveParty ford ] ]
+
+              Expect.isTrue (page.Events |> List.exists _.IsRoadTaken) "a journey"
+              Expect.isFalse (page.Beat.Contains "They climb") "the other page is gone"
+              Expect.equal requests.Length 1 "asked once"
+
+              let! (stays: Page), _, _, _ =
+                  pressedAfter false [ road 40 ] false [ [ MoveParty ford; ChangeGold(world.Party.Head, -1) ] ]
+
+              Expect.isFalse (stays.Events |> List.exists (fun event -> event.IsPartyMoved || event.IsRoadTaken)) "here"
+              Expect.stringContains stays.Beat "They climb." "the page stands"
+              Expect.stringContains stays.Beat "have not set out for Far Ford" "and says so"
+          }
+
+          testTask
+              "a road of days that is shut is no journey until it opens, and a shut way behind one ends it there (#567)" {
+              let shut one other =
+                  WayShut
+                      { One = one
+                        Other = other
+                        Seen = "A rockfall fills the road from wall to wall."
+                        Open = "The road is clear."
+                        Until = Opener.Happened(BeatKey "b1") }
+
+              let days = [ road 40; shut here ford ]
+              let pages = pagesWith days
+              let world = Evolve.ofPages pages
+              Expect.isNone (Road.longMarch pages world ford) "no march"
+              Expect.isNone (Road.alone pages world ford) "no journey"
+
+              Expect.isError
+                  (Pipeline.journeyOf
+                      pages
+                      { Shared.PlayerTurn.first "" with
+                          Toward = Some ford })
+                  "no button"
+
+              let! (page: Page), _, _, _ = pressedAfter false days false [ [ MoveParty ford ]; [ MoveParty ford ] ]
+              Expect.isFalse (page.Events |> List.exists (fun event -> event.IsPartyMoved || event.IsRoadTaken)) "here"
+              Expect.stringContains page.Beat "A rockfall fills the road" "and the page says what is seen"
+              Expect.isFalse (page.Beat.Contains "have not set out") "not that they only have not left yet"
+
+              let clear = days @ [ WayOpened(here, ford, "The road is clear.") ]
+              let! (page: Page), _, _, _ = pressedAfter false clear false [ [ MoveParty ford ] ]
+              Expect.isTrue (page.Events |> List.exists _.IsRoadTaken) "open, it is a journey"
+
+              // The refusal says how far they get, and the answer that takes them there is the journey's page.
+              let beyond = LocationId "beyond"
+
+              let behind =
+                  [ LocationCreated
+                        { world.Locations[here] with
+                            Id = beyond
+                            Name = "Beyond"
+                            Exits = [] }
+                    ExitAdded(
+                        ford,
+                        { To = beyond
+                          Label = "on"
+                          Tags = Set.empty }
+                    )
+                    ExitAdded(
+                        beyond,
+                        { To = ford
+                          Label = "back"
+                          Tags = Set.empty }
+                    )
+                    road 40
+                    shut ford beyond ]
+
+              let! (page: Page), _, (requests: string list), _ =
+                  pressedAfter false behind false [ [ MoveParty beyond ]; [ MoveParty ford ] ]
+
+              Expect.equal requests.Length 2 "refused once"
+              Expect.stringContains (List.last requests) "as far as Far Ford" "with how far they get"
+              Expect.isTrue (page.Events |> List.exists _.IsRoadTaken) "and they set out for there"
+
+              // A long road round the shut way: they get there by it, and it takes its days.
+              let round =
+                  [ WayMeasured
+                        { One = here
+                          Other = beyond
+                          Miles = 2
+                          Terrain = Terrain.Open }
+                    ExitAdded(
+                        here,
+                        { To = beyond
+                          Label = "the short road"
+                          Tags = Set.empty }
+                    ) ]
+
+              let pages = pagesWith ((behind |> List.filter (_.IsWayShut >> not)) @ round @ [ shut here beyond ])
+
+              let journey = Expect.wantSome (Road.alone pages (Evolve.ofPages pages) beyond) "the way round"
+
+              Expect.equal journey.Path.Head ford "by the ford"
+          }
+
           testTask "the button for a place near by: the party is there, though the answer wrote no move (#435)" {
               for ops in [ []; [ MoveParty here ] ] do
                   let! (page: Page), isThere, (requests: string list), (asked: string list) = pressed true [ ops ]

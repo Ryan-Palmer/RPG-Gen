@@ -100,6 +100,18 @@ module ArcDraft =
         { Cast: Cast list
           Beats: NodeBeat list }
 
+    /// An event of an act with a land of its own (#365): its place first, one of that land's, then what happens there.
+    type PlacedBeat =
+        { Place: string
+          What: string
+          Lead: string
+          Needs: string list }
+
+    /// Call 2 for such an act.
+    type PlacedDetail =
+        { Cast: Cast list
+          Beats: PlacedBeat list }
+
     type Route =
         {
             Text: string
@@ -215,6 +227,12 @@ module StoryArc =
 
     /// The longest beat (`What`): page-sized (§10).
     let maxWhat = 200
+
+    /// The longest turning point of an act with a land of its own (#365): it names its place and tells the way on as well.
+    let maxTurn = 300
+
+    /// For a second draft: an act is never lost for one long sentence.
+    let anyLength = System.Int32.MaxValue
 
     /// The longest line the arc keeps (as the notebook's).
     let maxLine = Notebook.maxLine
@@ -651,7 +669,7 @@ module StoryArc =
         |> List.fold max 0
 
     /// The next free cast keys after `taken` ("k1", "k2", ...; `prefix` "s1k" for a side quest's), never reused.
-    let private castKeys (prefix: string) (taken: CastEntry list) =
+    let castKeys (prefix: string) (taken: CastEntry list) =
         let next = 1 + highest prefix (taken |> List.map (_.Key >> castKey))
         Seq.initInfinite (fun index -> CastKey $"{prefix}{next + index}")
 
@@ -823,11 +841,13 @@ module StoryArc =
         | line when line.Length > limit -> [ $"{what} is longer than {limit} characters" ]
         | _ -> []
 
-    let beatLength (what: string) (text: string) =
-        if text.Trim().Length > maxWhat then
-            [ $"{what} is longer than {maxWhat} characters: write one page-sized event" ]
+    let beatLengthOf (longest: int) (what: string) (text: string) =
+        if text.Trim().Length > longest then
+            [ $"{what} is longer than {longest} characters: write one page-sized event" ]
         else
             []
+
+    let beatLength = beatLengthOf maxWhat
 
     /// The arc from the spine (call 1), before the opening page (`page` 0). The story starts at `start` (in the world
     /// already): it is the first cast entry, bound at once. Act 1 begins; its node beats come from call 2. Every
@@ -903,7 +923,8 @@ module StoryArc =
                       Began = if number = 1 then Some page else None
                       Ended = None
                       Detailed = false
-                      Before = None }
+                      Before = None
+                      Land = None }
 
                 let problems =
                     lineProblems $"act {number}'s question" maxLine draft.Question
@@ -968,8 +989,10 @@ module StoryArc =
         let next = 1 + highest (actLetter number) (arc.Beats |> List.map (_.Key >> beatKey))
         Seq.initInfinite (fun index -> BeatKey $"{actLetter number}{next + index}")
 
-    /// An act's `nodes` node beats and their new cast (no routes yet: call 3). Each problem is a line.
+    /// An act's `nodes` node beats and their new cast (no routes yet: call 3). Each problem is a line. `longest`: how long
+    /// each beat may be, by its number from 0.
     let ofDetailOf
+        (longest: int -> int)
         (nodes: int)
         (world: World)
         (page: int)
@@ -990,7 +1013,8 @@ module StoryArc =
 
                 { Key = key
                   Act = number
-                  What = words world cast draft.What
+                  // Never cut: `longest` says when it is too long.
+                  What = unkey world cast (Notebook.oneLine draft.What)
                   Lead = words world cast draft.Lead
                   Turn = false
                   Needs = needs
@@ -1000,9 +1024,9 @@ module StoryArc =
                   Reached = None
                   Lost = None
                   Waits = None },
-                lineProblems what maxLine draft.What
-                @ beatLength what draft.What
-                @ lineProblems $"{what}'s lead" maxLine draft.Lead
+                lineProblems what (max maxLine (longest index)) draft.What
+                @ beatLengthOf (longest index) what draft.What
+                @ lineProblems $"{what}'s lead" (max maxLine (longest index)) draft.Lead
                 @ needProblems)
             |> List.unzip
 
@@ -1019,7 +1043,7 @@ module StoryArc =
         | _ -> Error problems
 
     /// `ofDetailOf` with as many node beats as the story's length asks for (`nodesOf`).
-    let ofDetail (world: World) = ofDetailOf (nodesOf world) world
+    let ofDetail (world: World) = ofDetailOf (fun _ -> maxWhat) (nodesOf world) world
 
     /// The beats of an act with their routes from call 3: each beat keeps its first `routes` usable routes, and every
     /// beat must have that many. A route's site is a cast name or anywhere.
@@ -1250,7 +1274,7 @@ module StoryArc =
         |> List.truncate 6
 
     /// A place's name without a leading "The".
-    let private bareName (name: string) =
+    let bareName (name: string) =
         if name.StartsWith("The ", StringComparison.OrdinalIgnoreCase) then name.Substring 4 else name
 
     /// Whether the words name the place (its name without a leading "The").
@@ -1450,7 +1474,8 @@ module StoryArc =
         world.Serving.IsNone && world.Arc |> Option.exists (fun arc -> (placeOf arc beat).IsSome)
 
     /// The people a beat needs whom a page has named and who live elsewhere: the event waits for them. The dead are not
-    /// waited for (their beat is lost and revised), and nor is one whom no page has named: nobody knows where they are.
+    /// waited for (their beat is lost and revised), and nor is one whom no page has named: nobody knows where they are, nor one on
+    /// another map.
     let awaited (world: World) (pages: Page list) (beat: Beat) : CastEntry list =
         match world.Arc with
         | None -> []
@@ -1464,6 +1489,8 @@ module StoryArc =
                     |> Option.exists (fun character ->
                         character.Life <> Dead
                         && character.Location <> world.PartyLocation
+                        // On another map (#365) they would be a march of days away.
+                        && World.regionOf character.Location world = World.regionOf world.PartyLocation world
                         && pages
                            |> List.exists (fun page ->
                                page.Narration.Contains(character.Name, StringComparison.OrdinalIgnoreCase)))
@@ -1795,8 +1822,12 @@ module StoryArc =
         match world.Arc with
         | None -> notebook
         | Some arc ->
+            // An act in another land begins with its signs only once the party is there (#365).
+            let isAbroad = World.isAbroad world
+
             let withSecret =
                 match serving world with
+                | Some thread when isAbroad && thread.Side.IsNone -> notebook
                 | Some({ Aim = Some beat } as thread) when beat.Opened.IsNone ->
                     let clues = beat.Routes |> List.choose (clueOf world thread.Cast)
 
@@ -1848,6 +1879,7 @@ module StoryArc =
 
             match current arc with
             | None -> withSecret
+            | Some _ when isAbroad -> withSecret
             | Some act ->
                 let owner =
                     act.Front.Owner

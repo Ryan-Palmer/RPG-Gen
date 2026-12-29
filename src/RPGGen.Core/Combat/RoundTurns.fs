@@ -86,7 +86,7 @@ let ofRound (before: World) (after: World) (orders: PlannedAction list) (outcome
     let rest = outcome.Rolls |> List.skip (initiative.Length + inTurns) |> shown
 
     let leaving =
-        if outcome.Events |> List.exists _.IsPartyMoved then
+        if outcome.Events |> List.exists (fun event -> event.IsPartyMoved || event = FightEnded FightEnd.Fled) then
             let away, carried =
                 after.Party |> List.partition (fun id -> after.Characters.TryFind id |> Option.exists Sheet.canAct)
 

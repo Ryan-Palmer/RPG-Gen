@@ -46,6 +46,7 @@
     <Compile Include="ArcStepTests.fs" />
     <Compile Include="ToldPlacesTests.fs" />
     <Compile Include="LandsTests.fs" />
+    <Compile Include="NextLandTests.fs" />
     <Compile Include="NightStepTests.fs" />
     <Compile Include="BriefTests.fs" />
     <Compile Include="NarratorViewTests.fs" />

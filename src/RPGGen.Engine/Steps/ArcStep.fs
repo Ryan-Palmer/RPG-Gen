@@ -19,6 +19,8 @@ type ArcWriter =
         Spine: string -> CancellationToken -> Task<Result<ArcDraft.Spine, string>>
         /// The act's node beats (StoryArc.nodesOf).
         Detail: int -> string -> CancellationToken -> Task<Result<ArcDraft.Detail, string>>
+        /// An act with a land of its own (#365): how many events, and the places they may be at.
+        Act: int -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.PlacedDetail, string>>
         /// The beat keys and the sites (cast names) the routes may use.
         Routes: string list -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.Routes, string>>
         Revise: Schema.ReviseIds -> string -> CancellationToken -> Task<Result<ArcDraft.Revision, string>>
@@ -36,6 +38,8 @@ type ArcWriter =
         /// What the draft's checks did, one word line each ("onePlace fired", "onePlace fixed", "onePlace kept"), for
         /// the spike and the trace.
         Noted: string -> unit
+        /// `Engine.Published`.
+        Published: string list
     }
 
 let private run<'T> (engine: Engine) (name: string) (schema: string) (prompt: string) (ct: CancellationToken) =
@@ -87,6 +91,7 @@ let writer (engine: Engine) : ArcWriter =
     { Places = fun prompt ct -> run<ArcDraft.NewPlaces> engine "places" Schema.newPlaces prompt ct
       Spine = fun prompt ct -> run<ArcDraft.Spine> engine "spine" Schema.arcSpine prompt ct
       Detail = fun nodes prompt ct -> run<ArcDraft.Detail> engine "detail" (Schema.arcDetail nodes) prompt ct
+      Act = fun nodes places prompt ct -> run<ArcDraft.PlacedDetail> engine "act" (Schema.arcAct nodes places) prompt ct
       Routes =
         fun beats sites prompt ct -> run<ArcDraft.Routes> engine "routes" (Schema.arcRoutes beats sites) prompt ct
       Revise = fun ids prompt ct -> run<ArcDraft.Revision> engine "revise" (Schema.arcRevision ids) prompt ct
@@ -122,16 +127,18 @@ let writer (engine: Engine) : ArcWriter =
         fun line ->
             // A point span: ended at once, so later spans do not nest under it.
             use span = Telemetry.span "arccheck"
-            span.Tag("rpggen.check", line) }
+            span.Tag("rpggen.check", line)
+      Published = engine.Published }
 
 /// A call checked by code, tried once more on a failure or a refusal (§6), the second time with code's problems.
-let twice
+let twiceThen
     (call: string -> CancellationToken -> Task<Result<'draft, string>>)
     (check: 'draft -> Result<'made, string list>)
+    (last: 'draft -> Result<'made, string list>)
     (prompt: string)
     (ct: CancellationToken)
     : Task<Result<'made, string>> =
-    let once (prompt: string) =
+    let once (check: 'draft -> Result<'made, string list>) (prompt: string) =
         task {
             let! drafted = call prompt ct
 
@@ -142,7 +149,7 @@ let twice
         }
 
     task {
-        match! once prompt with
+        match! once check prompt with
         | Ok made -> return Ok made
         | Error problems ->
             let again =
@@ -150,10 +157,13 @@ let twice
                 + "\n\nYOUR LAST DRAFT HAD THESE PROBLEMS; WRITE IT AGAIN WITHOUT THEM:\n"
                 + String.concat "\n" (problems |> List.map (fun problem -> $"- {problem}"))
 
-            match! once again with
+            match! once last again with
             | Ok made -> return Ok made
             | Error problems -> return Error(String.concat "; " problems)
     }
+
+/// `twiceThen` with the same check for both.
+let twice call check = twiceThen call check check
 
 // ---------- The draft's checks (Ryan, 17 Dec: "Add beat checks") ----------
 
@@ -162,12 +172,15 @@ type Check =
     | OnePlace
     | Situation
     | UnderWay
+    /// The turning point does not tell of the next land, this one (#365). Code's own finding, with no question.
+    | WayOn of string
 
 let checkName (check: Check) =
     match check with
     | OnePlace -> "onePlace"
     | Situation -> "situation"
     | UnderWay -> "underWay"
+    | WayOn _ -> "wayOn"
 
 /// Each check's YES threshold (both orders), from the tune set of step 1's reads (docs/design/story-arc-step1.md,
 /// spikes/phase7/beat_checks_20261217.txt), by the notebook's rule: 0.8 unless a NO is accepted there. One place:
@@ -178,18 +191,21 @@ let threshold (check: Check) =
     | OnePlace -> 0.9
     | Situation -> 0.8
     | UnderWay -> 0.8
+    | WayOn _ -> 1.0
 
 let private question (check: Check) (text: string) =
     match check with
     | OnePlace -> ArcPrompts.onePlaceQuestion text
     | Situation -> ArcPrompts.situationQuestion text
     | UnderWay -> ArcPrompts.underWayQuestion text
+    | WayOn _ -> fun _ -> ""
 
 let private failedWords (check: Check) =
     match check with
     | OnePlace -> ArcPrompts.onePlaceFailed
     | Situation -> ArcPrompts.situationFailed
     | UnderWay -> ArcPrompts.underWayFailed
+    | WayOn land -> ArcPrompts.wayOnFailed land
 
 /// Whether a part passes a check: YES in both orders at the check's threshold. A failed call passes it (the draft is
 /// never held back by a check that could not be asked).
@@ -209,7 +225,11 @@ let private failures (calls: ArcWriter) (parts: (string * Check * string) list) 
             parts
             |> inOrder (fun (name, check, text) ->
                 task {
-                    let! ok = passes calls check text ct
+                    let! ok =
+                        match check with
+                        | WayOn _ -> Task.FromResult false
+                        | _ -> passes calls check text ct
+
                     return if ok then None else Some(name, check)
                 })
 
@@ -276,6 +296,45 @@ let private checkedDraft
                 return remade
     }
 
+/// How much of the answer, over both orders of the lands, puts an event's words in a land left behind before they count as
+/// happening there (#365; evals/lands).
+let behindFrom = 0.5
+
+/// The share of the answer that puts these words in a land left behind, over both orders of the lands. None: it could not be
+/// asked.
+let behindShare (calls: ArcWriter) (where: ArcPrompts.Where) (place: string) (what: string) (ct: CancellationToken) =
+    task {
+        let here = where.Name, where.Places
+
+        let! shares =
+            [ where.Behind @ [ here ]; here :: List.rev where.Behind ]
+            |> inOrder (fun lands ->
+                task {
+                    let words = List.truncate lands.Length [ "ONE"; "TWO"; "THREE" ]
+                    let! odds = calls.Where (ArcPrompts.landQuestion lands words place what) words ct
+
+                    return
+                        odds
+                        |> Result.toOption
+                        |> Option.map (fun odds ->
+                            List.zip words lands
+                            |> List.filter (snd >> (<>) here)
+                            |> List.sumBy (fun (word, _) -> odds.TryFind word |> Option.defaultValue 0.0))
+                })
+
+        return if List.forall Option.isSome shares then Some(shares |> List.choose id |> List.average) else None
+    }
+
+/// Whether an event's words happen in a land left behind. An event is never held back by a question that could not be asked.
+let private happensBehind (calls: ArcWriter) (where: ArcPrompts.Where) (place: string) (what: string) ct =
+    task {
+        if where.Behind.IsEmpty then
+            return false
+        else
+            let! share = behindShare calls where place what ct
+            return share |> Option.exists (fun share -> share >= behindFrom)
+    }
+
 let private placeWords = [ "ONE"; "TWO"; "THREE"; "FOUR"; "FIVE"; "SIX" ]
 
 /// The beat with a place among its needs (#469, docs/design/way-to-event.md): one that has none is asked about, over
@@ -339,6 +398,239 @@ let private placed
                 problems
     }
 
+/// The events and routes of an act with a land of its own (#365), its turning point too, as one `ActDetailed`. Its writer has
+/// the places of that land only, and a need of anything else is dropped. An event whose words put it in another act's land is a
+/// fault of the draft; there after the redraft too, it is left out.
+let private writeAct
+    (calls: ArcWriter)
+    (world: World)
+    (pages: Page list)
+    (arc: Arc)
+    (act: Act)
+    (where: ArcPrompts.Where)
+    (page: int)
+    (ct: CancellationToken)
+    =
+    task {
+        let cast = NextLand.available world arc act page
+        let planned = StoryArc.turnOf act.Number arc
+
+        let idea = planned |> Option.map _.What |> Option.filter (NextLand.namesElsewhere world arc act >> not)
+
+        let prompt = ArcPrompts.actUser world pages arc act where cast idea
+        let count = StoryArc.nodesOf world + 1
+
+        let whole =
+            { arc with
+                Cast = arc.Cast @ List.except arc.Cast cast }
+
+        let checkOf longest count (drafted: ArcDraft.PlacedDetail) =
+            let detail: ArcDraft.Detail =
+                { Cast = drafted.Cast
+                  Beats =
+                    drafted.Beats
+                    |> List.map (fun beat ->
+                        { What = beat.What
+                          Lead = beat.Lead
+                          Needs = beat.Needs }) }
+
+            StoryArc.ofDetailOf longest count world page act.Number whole detail
+            |> Result.map (fun (beats, added) ->
+                let cast = NextLand.available world { whole with Cast = whole.Cast @ added } act page
+                // A place is not needed but given.
+                let keys = cast |> List.filter (_.Kind >> (<>) CastPlace) |> List.map _.Key |> Set.ofList
+
+                List.zip beats (List.truncate beats.Length drafted.Beats)
+                |> List.mapi (fun index (beat, draft) ->
+                    let place =
+                        cast
+                        |> List.tryFind (fun entry ->
+                            entry.Kind = CastPlace && StoryArc.sameName entry.Name draft.Place)
+
+                    { beat with
+                        Turn = index = beats.Length - 1
+                        Needs =
+                            (place |> Option.map _.Key |> Option.toList) @ (beat.Needs |> List.filter keys.Contains) }),
+                cast)
+
+        // Its place, when its words do not name it.
+        let unnamedPlace (cast: CastEntry list) (beat: Beat) =
+            StoryArc.placeNeed cast beat
+            |> Option.map _.Name
+            |> Option.filter (fun name -> not (StoryArc.repeats (StoryArc.bareName name) beat.What))
+
+        let isStray (cast: CastEntry list) (beat: Beat) = (NextLand.strayPlace world arc cast beat).IsSome
+
+        let tellsOf (words: string) = NextLand.withoutOnward arc act.Number words <> words
+
+        let parts (made: Beat list * CastEntry list) =
+            let beats = fst made
+
+            nodeParts beats
+            @ [ match where.Onward, List.tryLast beats with
+                | Some onward, Some turn when not (tellsOf turn.What) ->
+                    yield $"the turning point ({turn.What})", WayOn onward.Land, turn.What
+                | _ -> () ]
+
+        let write = calls.Act count (where.Places |> List.map fst)
+        // The turning point is the last.
+        let longest index = if index = count - 1 then StoryArc.maxTurn else StoryArc.maxWhat
+
+        let any _ = StoryArc.anyLength
+        let drafted note = twiceThen write (checkOf longest count) (checkOf any count) (prompt + note) ct
+
+        // An event whose words happen in another land is asked for again, alone and once; then it is left out.
+        let inItsLand (cast: CastEntry list) (beat: Beat) =
+            task {
+                let place = StoryArc.placeNeed cast beat |> Option.map _.Name |> Option.defaultValue where.Name
+
+                let isAway (beat: Beat) =
+                    task {
+                        if isStray cast beat then return true else return! happensBehind calls where place beat.What ct
+                    }
+
+                match! isAway beat with
+                | false -> return Ok beat
+                | true ->
+                    calls.Noted "elsewhere fired"
+                    let again = prompt + ArcPrompts.oneAgain where place beat.What
+
+                    let most = if beat.Turn then StoryArc.maxTurn else StoryArc.maxWhat
+
+                    match! twiceThen (calls.Act 1 [ place ]) (checkOf (fun _ -> most) 1) (checkOf any 1) again ct with
+                    | Error _ -> return Error beat
+                    | Ok(remade, _) ->
+                        let known = cast |> List.map _.Key |> Set.ofList
+
+                        let mended =
+                            { beat with
+                                What = remade.Head.What
+                                Lead = remade.Head.Lead
+                                Needs = remade.Head.Needs |> List.filter known.Contains }
+
+                        match! isAway mended with
+                        | true ->
+                            calls.Noted(if beat.Turn then "elsewhere kept (turning point)" else "elsewhere kept")
+                            return Error mended
+                        | false ->
+                            calls.Noted "elsewhere fixed"
+                            return Ok mended
+            }
+
+        match! drafted "" with
+        | Error error -> return Error $"act {act.Number}'s beats: {error}"
+        | Ok made ->
+            let! beats, cast = checkedDraft calls parts drafted made ct
+
+            let! judged = beats |> inOrder (inItsLand cast)
+
+            let kept = judged |> List.choose Result.toOption
+
+            let left =
+                judged
+                |> List.choose (function
+                    | Error beat -> Some $"left out, in another act's land: {beat.What}"
+                    | Ok _ -> None)
+
+            let kept =
+                kept
+                |> List.map (fun beat ->
+                    match unnamedPlace cast beat with
+                    | Some name ->
+                        { beat with
+                            What = ArcPrompts.withPlace name beat.What }
+                    | None -> beat)
+
+            match List.rev kept with
+            | last :: (_ :: _ as smaller) ->
+                // Its writer may have left the way on out twice.
+                let last =
+                    match where.Onward with
+                    | Some onward when not (tellsOf last.What) ->
+                        { last with
+                            What = ArcPrompts.withWayOn onward last.What }
+                    | _ -> last
+
+                // In the place of the planner's, with what it has been through.
+                let turn =
+                    match planned with
+                    | Some held ->
+                        { last with
+                            Key = held.Key
+                            Turn = true
+                            Opened = held.Opened
+                            Pushed = held.Pushed }
+                    | None -> { last with Turn = true }
+
+                // The reviser may have moved one here before the act began.
+                let moved =
+                    StoryArc.beatsOf act.Number arc
+                    |> List.filter (fun beat ->
+                        StoryArc.waiting beat && not beat.Turn && (NextLand.strayPlace world arc cast beat).IsNone)
+
+                let there = NextLand.onItsMap world arc act
+
+                let! placed =
+                    moved @ List.rev smaller @ [ turn ]
+                    |> TaskSeq.ofList
+                    |> TaskSeq.mapAsync (fun beat ->
+                        // By the event's own words (#551), else by the question of #469: over this land's places.
+                        match StoryArc.placedByWords there page cast beat |> fst with
+                        | beat when (StoryArc.placeNeed cast beat).IsSome -> Task.FromResult(beat, [])
+                        | beat ->
+                            task {
+                                let! asked, problems =
+                                    placed
+                                        calls
+                                        world
+                                        arc
+                                        cast
+                                        ct
+                                        { beat with
+                                            What = NextLand.withoutOnward arc act.Number beat.What }
+
+                                return { asked with What = beat.What }, problems
+                            })
+                    |> TaskSeq.toListAsync
+
+                let beats = List.map fst placed
+                let sites = cast |> List.map _.Name |> List.distinct
+                let keys = beats |> List.map (_.Key >> StoryArc.beatKey)
+
+                // Only the turning point tells of the next land.
+                let routesCheck (drafted: ArcDraft.Routes) =
+                    { drafted with
+                        Beats =
+                            drafted.Beats
+                            |> List.map (fun beat ->
+                                { beat with
+                                    Routes = beat.Routes |> List.filter (fun route -> not (tellsOf route.Text)) }) }
+                    |> StoryArc.withRoutes cast beats
+
+                // So their writer is not told its name.
+                let routesPrompt =
+                    let unnamed = NextLand.withoutOnward arc act.Number
+
+                    beats
+                    |> List.map (fun beat ->
+                        { beat with
+                            What = unnamed beat.What
+                            Lead = unnamed beat.Lead })
+                    |> ArcPrompts.actRoutesUser world pages arc act where cast
+
+
+                match! twice (calls.Routes keys sites) routesCheck routesPrompt ct with
+                | Error error -> return Error $"act {act.Number}'s routes: {error}"
+                | Ok beats ->
+                    let used =
+                        beats |> List.collect (fun beat -> beat.Needs @ List.choose _.Via beat.Routes) |> Set.ofList
+
+                    let added = cast |> List.except arc.Cast |> List.filter (fun entry -> used.Contains entry.Key)
+
+                    return Ok(ActDetailed(act.Number, beats, added), left @ List.collect snd placed)
+            | _ -> return Error $"act {act.Number}'s beats: too few of them are in its land"
+    }
+
 /// An act's node beats and routes (calls 2 and 3), as one `ActDetailed`. `about`: what a sequel's opening tells the
 /// writer in place of the world's state (ArcPrompts.sequelAbout).
 let private detailWith
@@ -353,11 +645,18 @@ let private detailWith
     task {
         match world.Arc |> Option.bind (fun arc -> StoryArc.tryAct number arc |> Option.map (fun act -> arc, act)) with
         | None -> return Error $"there is no act {number}"
+        | Some(arc, act) when (NextLand.whereabouts world arc act).IsSome ->
+            return! writeAct calls world pages arc act (NextLand.whereabouts world arc act).Value page ct
+        | Some(_, act) when act.Land.IsSome -> return Error $"act {number}'s land is not made"
         | Some(arc, act) ->
             let detailPrompt = ArcPrompts.detailUser about world pages arc act
             let detailCheck = StoryArc.ofDetail world page number arc
+
+            let lastCheck =
+                StoryArc.ofDetailOf (fun _ -> StoryArc.anyLength) (StoryArc.nodesOf world) world page number arc
+
             let write = calls.Detail(StoryArc.nodesOf world)
-            let! first = twice write detailCheck detailPrompt ct
+            let! first = twiceThen write detailCheck lastCheck detailPrompt ct
 
             let! detailed =
                 match first with
@@ -368,7 +667,7 @@ let private detailWith
                             checkedDraft
                                 calls
                                 (fst >> nodeParts)
-                                (fun note -> twice write detailCheck (detailPrompt + note) ct)
+                                (fun note -> twiceThen write detailCheck lastCheck (detailPrompt + note) ct)
                                 made
                                 ct
 
@@ -426,6 +725,15 @@ let private detailWith
 
 let detailAct (calls: ArcWriter) = detailWith None calls
 
+/// Does the plan of a story in a known land have somebody of a published story (#516)? Whoever lives there is no fault.
+let private copies (published: string list) (world: World) (arc: Arc) =
+    World.isKnownLand world
+    && arc.Cast
+       |> List.exists (fun entry ->
+           (entry.Kind.IsCastPerson || entry.Kind.IsCastCreature)
+           && not (world.Residents |> List.exists (fun resident -> Residents.isSame entry.Name resident.Name))
+           && published |> List.exists (Residents.isSame entry.Name))
+
 /// The arc's events for a story that starts (or, with no arc yet, stands) at `start` (§6): the spine as
 /// `ArcDrafted`, then act 1 in detail, then the writer's hub answers for places already here (#508). A failed spine is
 /// an error (the story goes on without an arc, and it is asked for after the next turn page); a failed detail keeps the
@@ -447,29 +755,59 @@ let draftWith
         match World.tryLocation start world with
         | None -> return Error "the start place is not in the world"
         | Some place ->
-            let spinePrompt = ArcPrompts.spineUser about world pages place
-            let spineCheck = StoryArc.ofSpine world start page
-            let! first = twice calls.Spine spineCheck spinePrompt ct
+            // The lands of the later acts (#365). The planner is told that there are some, and no more.
+            let lands = if about.IsNone then NextLand.drawn world start else []
 
-            let! spine =
-                match first with
-                | Error error -> Task.FromResult(Error error)
-                | Ok made ->
-                    task {
+            let spinePrompt =
+                ArcPrompts.spineUser about world pages place
+                + (match World.regionOf start world with
+                   | Some home when not lands.IsEmpty -> ArcPrompts.landsNote home.Name
+                   | _ -> "")
+
+            // The turning points are written again by the writer of each act: only the opening is checked.
+            let parts = if lands.IsEmpty then spineParts else spineParts >> List.truncate 1
+            let spineCheck = StoryArc.ofSpine world start page
+
+            let drawn () =
+                task {
+                    match! twice calls.Spine spineCheck spinePrompt ct with
+                    | Error error -> return Error error
+                    | Ok made ->
                         let! kept =
                             checkedDraft
                                 calls
-                                spineParts
+                                parts
                                 (fun note -> twice calls.Spine spineCheck (spinePrompt + note) ct)
                                 made
                                 ct
 
                         return Ok kept
+                }
+
+            let! first = drawn ()
+
+            let! spine =
+                match first with
+                | Ok arc when copies calls.Published world arc ->
+                    task {
+                        // Once, and the writer is not told why: the name would call the published story up again.
+                        calls.Noted "published fired"
+                        let! again = drawn ()
+                        return if again.IsOk then again else first
                     }
+                | _ -> Task.FromResult first
 
             match spine with
             | Error error -> return Error $"the spine: {error}"
             | Ok arc ->
+                let arc =
+                    { arc with
+                        Acts =
+                            arc.Acts
+                            |> List.map (fun act ->
+                                { act with
+                                    Land = lands |> List.tryItem (act.Number - 2) }) }
+
                 let drafted = Evolve.fold world [ ArcDrafted arc ]
                 let! detail = detailWith about calls drafted pages 1 page ct
 
@@ -612,6 +950,14 @@ let openingPeople (world: World) : Event list =
 /// entry whose namesake is in the world is bound to it; a person or thing is made where the party is, a place with an
 /// exit from it. Decided like the setup's ops. Page `page`.
 let siteRoutes (world: World) (page: int) : Event list =
+    // What the events of an act with a land of its own need is made there (#365).
+    let there =
+        world.Arc
+        |> Option.bind StoryArc.current
+        |> Option.map (NextLand.peopled world page)
+        |> Option.defaultValue []
+
+    let world = Evolve.fold world there
     let entries = StoryArc.unsited world @ StoryArc.unmadePlaces world |> List.distinctBy _.Key
 
     let picked =
@@ -633,7 +979,7 @@ let siteRoutes (world: World) (page: int) : Event list =
                 | _ -> []))
 
     let afterMade = Evolve.fold world created
-    pickedBinds @ created @ StoryArc.bind afterMade page created
+    there @ pickedBinds @ created @ StoryArc.bind afterMade page created
 
 /// What the arc's part of the plot step asks the model: the side questions (an agent name, a rule and the question
 /// for an option order, answered YES or not by the notebook's rule) and the arc writer.
@@ -879,12 +1225,19 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 match world.Arc |> Option.bind StoryArc.current with
                 | Some act when not act.Detailed && drafted.IsEmpty ->
                     task {
+                        // The act's own land (#365), made before its events are written, and the road there if this page told of it.
+                        let opened = NextLand.opened pages world act
+                        let world = Evolve.fold world opened
+                        let told = NextLand.wayTold world act last.Narration
+                        let world = Evolve.fold world told
                         let! result = detailAct calls.Writer world pages act.Number last.Number ct
 
                         return
                             match result with
-                            | Ok(event, problems) -> [ event ], problems
-                            | Error error -> [], [ error ]
+                            | Ok(event, problems) ->
+                                let peopled = NextLand.peopled (Evolve.fold world [ event ]) last.Number act
+                                opened @ told @ [ event ] @ peopled, problems
+                            | Error error -> opened @ told, [ error ]
                     }
                 | _ -> Task.FromResult([], [])
 
@@ -1094,7 +1447,7 @@ let revise (calls: ArcWriter) (pages: Page list) (actEnded: int option) (ct: Can
                 match drafted with
                 | Error error -> return [ asked ], Some $"the reviser ({error})"
                 | Ok revision ->
-                    let edits = StoryArc.editsOf world last.Number revision
+                    let edits = StoryArc.editsOf world last.Number revision |> NextLand.withoutStrays world
                     let kept, _ = StoryArc.kept world cause edits
                     return asked :: (kept |> List.map (fun edit -> ArcEdited(edit, cause))), None
             | _ -> return [], None

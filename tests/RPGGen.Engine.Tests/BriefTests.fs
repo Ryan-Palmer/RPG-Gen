@@ -125,6 +125,7 @@ let tests =
                   Expect.stringContains (after.Substring before.Length) words "asked for"
 
               let arc = arcOf world
+
               Expect.stringContains (ArcPrompts.detailUser None world [] arc arc.Acts.Head) "five node beats" "campaign"
           }
 

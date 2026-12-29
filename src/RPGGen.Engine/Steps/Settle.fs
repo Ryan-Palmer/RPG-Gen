@@ -303,7 +303,7 @@ let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (
     }
 
 /// The answer with these words after its beat and its summary, for this page and the later ones.
-let private telling (words: string) (resolution: Resolution) =
+let telling (words: string) (resolution: Resolution) =
     { resolution with
         Beat = $"{resolution.Beat} {words}"
         Summary = $"{resolution.Summary} {words}" }
@@ -316,9 +316,8 @@ let private telling (words: string) (resolution: Resolution) =
 let private settleMove (engine: Engine) (world: World) press (input: string) (resolution: Resolution) ct =
     task {
         match press, PartyMove.question world resolution.Ops with
-        | Some(PartyMove.Kept(toward, stuck)), _ ->
-            let kept =
-                $"They do not get to {World.placeName world toward}: {PartyMove.why stuck}, and nobody leaves without them."
+        | Some(PartyMove.Kept(toward, why)), _ ->
+            let kept = $"They do not get to {World.placeName world toward}: {why}."
 
             return
                 { telling kept resolution with

@@ -24,6 +24,7 @@ let private writer (answers: Result<NightDraft.Nights, string> list) =
         { Places = fun _ _ -> none ()
           Spine = fun _ _ -> none ()
           Detail = fun _ _ _ -> none ()
+          Act = fun _ _ _ _ -> none ()
           Routes = fun _ _ _ _ -> none ()
           Where = fun _ _ _ -> Task.FromResult(Error "no odds")
           Revise = fun _ _ _ -> none ()
@@ -33,7 +34,8 @@ let private writer (answers: Result<NightDraft.Nights, string> list) =
                 Task.FromResult answers[asked.Count - 1]
           Which = fun _ _ _ -> Task.FromResult []
           Odds = fun _ _ _ _ -> none ()
-          Noted = ignore }
+          Noted = ignore
+          Published = [] }
 
     calls, asked
 
@@ -68,6 +70,7 @@ let private pages =
                     Steps = [ "one"; "two"; "three" ] }
                 Detailed = true
                 Before = None
+                Land = None
                 Began = Some 0
                 Ended = None } ]
           Beats =

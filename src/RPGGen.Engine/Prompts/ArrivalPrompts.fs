@@ -3,6 +3,7 @@
 module RPGGen.Engine.ArrivalPrompts
 
 open System
+open FsToolkit.ErrorHandling
 open RPGGen.Core
 
 let rule =
@@ -73,6 +74,58 @@ let comingNote (place: string) (what: string) (others: string list) =
         [ "\n\nWHAT HAPPENS THERE AS THEY COME (your own plan, hidden from the players until this page tells it):"
           what
           $"In the beat, first their way to {place}; then this, plainly, in front of them as they come to it.{present} Do not bring in anew a person or thing that is there already, and move nobody who is held or elsewhere. Stop there. The party answers on the next page: do not say what they think, say, do or decide about it." ]
+
+/// The land where the next act happens (#365), when this event ends the act and its words name it.
+let private onward (world: World) (beat: Beat) =
+    world.Arc
+    |> Option.filter (fun _ -> beat.Turn)
+    |> Option.bind (StoryArc.tryAct (beat.Act + 1))
+    |> Option.bind _.Land
+    |> Option.filter (fun land -> StoryArc.repeats (StoryArc.bareName land) beat.What)
+
+/// After the Resolver's note of an event that ends an act: its name for the next land was the first thing that a beat left out.
+let landNote (world: World) (beat: Beat) =
+    onward world beat
+    |> Option.map (fun land -> $"\nThe Beat has the name {land}, with what the event says of it.")
+    |> Option.defaultValue ""
+
+/// The same for the Narrator, who left it out of a beat that had it.
+let landTold (before: World) (told: string) (events: Event list) =
+    events
+    |> List.tryPick (function
+        | BeatGiven(key, _) -> before.Arc |> Option.bind (StoryArc.tryBeat key) |> Option.bind (onward before)
+        | _ -> None)
+    |> Option.filter (fun land -> StoryArc.repeats (StoryArc.bareName land) told)
+    |> Option.map (fun land -> $"\n\nThe page has the name {land}, with what the beat says of it.")
+    |> Option.defaultValue ""
+
+/// The Resolver's note on the first page played in another act's land (#365): what brought the party here. No recap: Ryan, 27
+/// December, "No summary".
+let newLandNote (before: World) (pages: Page list) =
+    let isOrdinary (page: Page) = page.Number > 0 && page.Round.IsNone && not (page.Events |> List.exists _.IsRoadTaken)
+
+    option {
+        let! arc = before.Arc
+        let! act = StoryArc.current arc |> Option.filter (fun act -> act.Number > 1)
+        let! land = act.Land
+
+        let! region =
+            World.regionOf before.PartyLocation before |> Option.filter (fun region -> region.Name = land)
+
+        let! turn = StoryArc.turnOf (act.Number - 1) arc |> Option.filter _.Reached.IsSome
+        // Where the party stood as each page before began.
+        let stood = List.zip (Evolve.empty :: Pacing.worldsOf pages |> List.truncate pages.Length) pages
+
+        let isFirst =
+            stood
+            |> List.forall (fun (world, page) -> not (isOrdinary page && region.Places.Contains world.PartyLocation))
+
+        do! if isFirst then Some() else None
+
+        return
+            $"\n\nTHE PARTY'S FIRST PAGE IN {land}. This is what brought them here, and it is behind them: {turn.What}\nBeside what the party does, one sentence of the Beat has it come back: somebody here has heard of it, or something here puts one of them in mind of it. One sentence, and no summary of what went before."
+    }
+    |> Option.defaultValue ""
 
 /// The Narrator's note when a person's words and an event share a page: the words come first, then the event.
 let orderNote (line: Replies.Line option) (events: Event list) =

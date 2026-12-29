@@ -15,13 +15,12 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Open now
 
-- **#567** a way of a campaign file that is shut until something has happened: built, no file uses it yet (`shut-until.md`). The log holds; 2 of 12 pages told the heroes past it, twice (bar 1), and the prompt mend is out again. When an answer still goes through, code writes the page. **Left:** merge after #365.
 - **#288** a book can end: events are told on arrival, and a finished danger holds none back (live, 28 Dec, `act-holds.md`). Act 1 ended in 4 of 6 long stories. A told way may be told once more (`act-ways.md`). The second rehearsal says not ready (`rehearsal-test.md`, reading 4): a danger that hangs, lost looks, act 1 left in 6 of 12. Why act 1 stays open: no one cause (`act-unended-28b.md`); all six had been at the place of the turning point, some before it was in reach. Letting one smaller event be enough there gains little (`turn-stay.md`). No page target for an act (Ryan, 29 Dec). A measure of being stuck from the log is wrong too often to use (`stuck.md`: 9 of 20 by hand); of 20 empty early visits, 18 were pointed back and all 18 came back. **Next:** the hanging dangers and lost looks; Ryan's own play for the rest.
 - **#560** a place made inside a place: live for places not entered at once. **Left:** copies that the party enters on the page that makes them (`place-in-place.md`).
 - **#486** another event becomes the turning point when its person dies: live. The dead one's part given to somebody else failed both wordings and is parked (`lost-part.md`).
-- **#365** a map for each act: the sheet and the road are live. **Left:** a land for act 2 to stand on (`map-acts-build.md`).
+- **#365** a land for each act, with the journey between them: live (`map-acts-build.md`). **Left:** the page that ends an act seldom says why to go on; the first page in a new land looks back at act 1 on 5 of 11.
 - **#328** trade: live. **Next:** Ryan tries the screen. **Left:** the deal's line could say who paid (#471, parked).
-- **#516** people of a known world in play: live for a campaign file that names its `Region`. **Building:** a new story in a known land, by name or by "Surprise me" (Ryan: "Both ways"; `known-lands.md`). **Left:** a played pair and a blind reader (`lore-in-play.md`).
+- **#516** a new story in a known land, by name or by "Surprise me": live, eleven lands (`known-lands.md`). **Left:** lands for acts 2 and 3 there, after #365; no whole story has been played in one.
 - **#362** smaller Core and Engine: groups 1 to 5 are live (5: `Resolve.fs`). **Left:** `Pipeline.fs` (`writeTurn`, about 700 lines), after #365.
 - **#515** a story from a campaign file: live. **Left:** pages go against the file in 2 of 3 stories, mostly after a failed look; the direct ways to an event that the file does not have; a page that wrongly shows a person with the heroes counts as having brought them (`campaign-file.md`). **#531** part B, a robber who takes a fallen hero's gold: after Ryan has played part A.
 - **#337** the goal the party believes: `claude/belief-337` cannot land as it is (`book-shape.md`).

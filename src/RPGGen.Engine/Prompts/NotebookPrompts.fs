@@ -147,7 +147,7 @@ let plotUser (world: World) (pages: Page list) (wanted: Notebook.Needs) (lastSce
 
     String.concat
         "\n"
-        [ yield (Slice.stateSlice world pages).TrimEnd()
+        [ yield (Slice.planSlice world pages).TrimEnd()
           yield ""
           yield "YOUR NOTEBOOK:"
           yield notebookText world

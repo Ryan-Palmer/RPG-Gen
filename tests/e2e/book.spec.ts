@@ -339,7 +339,7 @@ test.describe("the book", () => {
   test("the library lists stories and New story writes an opening", async ({ page }) => {
     await open(page);
     await page.getByRole("button", { name: "New story" }).click(); // opens the library at its tales
-    await expect(page.locator(".tale:has([data-tale])")).toHaveCount(2); // the fake engine has one tale, and there is our campaign (#515)
+    await expect(page.locator(".tale:has([data-tale])")).toHaveCount(3); // the fake engine has one tale, our campaign (#515) and a made-up famous land (#516)
     await expect(page.locator(".own-tale")).toHaveCount(1); // and the wizard's card
     await expect(page.locator(".tale-party").first()).toHaveText("with Mira and Bram");
     await expect(page.locator(".volume")).toHaveCount(2);

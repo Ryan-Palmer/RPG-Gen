@@ -1,0 +1,22 @@
+{
+  "from": {
+    "Run": "20261229-183330-365-act-lands-on-1",
+    "Scenario": "cheese-caves-and-herd-lift",
+    "Seed": 1,
+    "Page": 69
+  },
+  "opening": "cheese-caves-and-herd-lift",
+  "script": [
+    "Pell and Dorrin decide to leave the alcove and head toward Bess's Incline following the directions Miri provided.",
+    {
+      "Press": "We walk on."
+    },
+    {
+      "Press": "We walk on."
+    },
+    "We look around, and ask somebody here what is going on.",
+    "We follow what they tell us.",
+    "We go on with it.",
+    "We go on with it."
+  ]
+}

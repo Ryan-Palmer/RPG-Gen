@@ -248,7 +248,7 @@ let run
                                 false
                                 None
                                 None
-                                Encounter.defaultTier
+                                None
                                 engine
                                 world
                                 mechanics

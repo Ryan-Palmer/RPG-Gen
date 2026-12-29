@@ -144,3 +144,12 @@ Reported: M1 and M2 on pages with a won roll at the way (fewer than three such p
 When the last answer still takes the heroes past the way in front of them, code drops that answer's beat, summary and picture, and writes them itself: they try, what is seen there, they are still on this side (`ShutWays.turnedBack`). Before, code only added a sentence after a story of the far side. This would have applied to `rubble` 3. It would not have applied to `rubble` 6, which only the question could catch.
 
 **Closed, 29 December.** The question caught nothing and missed one page, and the note failed its mark, so both are deleted. What stays is what code does for sure: nobody gets through in the log; what is seen is told on arrival; and when the last answer still goes through, code writes the page. A page that only talks as if the heroes were through, and orders no move, is not caught. That can wait for the first campaign file with a shut way.
+
+## With the roads of days (#365, 29 December)
+
+A journey looks for its way over open ways only, so the two agree without a rule of their own. Checked by a test with a road of two days:
+
+- The road itself is shut: it is no journey, the map has no button for it, and the page tells what is seen there. Once it opens it is a journey like any other.
+- The shut way is behind such a road: an order to go past it is refused with how far they get, and an answer that takes them that far is told by the journey's own page.
+- There is a long way round: the journey takes it, with its days.
+- A flight from a fight is checked for a shut way before the road is asked (`CombatOrders.fleeing`, then `Road.gotAway`).

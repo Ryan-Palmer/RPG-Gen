@@ -61,7 +61,7 @@ let private askedFor (world: World) =
 /// What the arc writer knows before it writes: the world as it is, with the story so far. `about` stands in its place in
 /// the calls before a sequel's opening page (`sequelAbout`).
 let private known (about: string option) (world: World) (pages: Page list) =
-    about |> Option.defaultWith (fun () -> (Slice.stateSlice world pages).TrimEnd())
+    about |> Option.defaultWith (fun () -> (Slice.planSlice world pages).TrimEnd())
 
 /// `known`, then the party's lines, which `about` holds already.
 let private knownWithParty (about: string option) (world: World) (pages: Page list) =
@@ -228,8 +228,21 @@ let private countWord (count: int) =
     match count with
     | 2 -> "two"
     | 3 -> "three"
+    | 4 -> "four"
     | 5 -> "five"
+    | 6 -> "six"
     | other -> string other
+
+/// The end of the spine's request in a story whose acts have lands of their own (#365). The lands are not named: the writer of
+/// each act is told of its own (`actBrief`).
+let landsNote (home: string) =
+    $"\n\nWHERE: act 1 happens in {home}. Acts 2 and 3 each happen in another land, days away, that is settled later. So their turning points say what happens and to whom, and name no place, and the Cast holds no place for them."
+
+let private newCastLine =
+    "- Cast: only new people, creatures, places and things the beats need that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub, Pronouns as before); an empty list if none."
+
+let private beatWords =
+    "What: one page-sized sentence saying what happens or what is there, in one place; never what the party does, finds, discovers or decides. Lead: what points the party there. Needs: the cast names it needs (a person, a creature, a place, a thing)."
 
 /// Call 2, one act's node beats, with the story so far and the arc's fixed parts in view.
 let detailUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (act: Act) =
@@ -244,15 +257,236 @@ let detailUser (about: string option) (world: World) (pages: Page list) (arc: Ar
           yield ""
           yield $"WRITE NOW: act {act.Number} in detail. Its question: {act.Question} Its turning point: {turn}"
           yield
-              $"- Beats: {countWord (StoryArc.nodesOf world)} node beats, different from each other, each a way toward the turning point that does not need the others. What: one page-sized sentence saying what happens or what is there, in one place; never what the party does, finds, discovers or decides. Lead: what points the party there. Needs: the cast names it needs (a person, a creature, a place, a thing)."
+              $"- Beats: {countWord (StoryArc.nodesOf world)} node beats, different from each other, each a way toward the turning point that does not need the others. {beatWords}"
+          yield newCastLine ]
+
+let private routesAsked (beats: Beat list) =
+    [ yield "WRITE NOW: three routes for each of these beats:"
+      yield! beats |> List.map (fun beat -> $"- [{StoryArc.beatKey beat.Key}] {beat.What} (lead: {beat.Lead})")
+      yield
+          "Each route: Text, one sentence saying what the party could see, hear, find or be told that points toward the beat without stating it; Via, the cast name where the clue is, or anywhere for a rumour, a letter or a sign that can reach the party wherever they are. Put the three routes of a beat in different places, at least one of them anywhere or where the party already is." ]
+
+// ---------- An act with a land of its own (#365, docs/design/map-acts-build.md section 3a-2) ----------
+// Its writer is told what has happened, what this act is about, and the places and people it has, and nothing of the rest of
+// the plan. Every other story's acts are asked for with `detailUser` and `routesUser`.
+
+/// Where the story goes after an act: the next land by its name on the map, and how far.
+type Onward = { Land: string; Away: string }
+
+/// Where an act happens: the land's name on the map, how far it is and from where (None: the story began there), and its
+/// places, each with what is there.
+type Where =
+    {
+        /// The lands of the acts before it, each with its places.
+        Behind: (string * (string * string) list) list
+        Name: string
+        Away: string option
+        Places: (string * string) list
+        Onward: Onward option
+    }
+
+let private peopleShown = 12
+let private truthsShown = 8
+
+/// What has happened before an act, as it was played: for the writer of the acts after the first.
+let private before (world: World) (pages: Page list) (arc: Arc) (act: Act) (cast: CastEntry list) =
+    let placeName id = World.tryLocation id world |> Option.map _.Name |> Option.defaultValue "somewhere"
+
+    let told =
+        arc.Beats
+        |> List.choose (fun beat -> beat.Reached |> Option.map (fun page -> page, beat))
+        |> List.sortBy fst
+        |> List.map (fun (page, beat) ->
+            let at = (Evolve.ofPages (List.truncate (page + 1) pages)).PartyLocation
+
+            let line =
+                pages
+                |> List.tryItem page
+                |> Option.map (fun page -> $" On that page: {page.Summary}")
+                |> Option.defaultValue ""
+
+            $"- At {placeName at}: {beat.What}{line}")
+
+    let found, hidden =
+        world.Notebook.Secrets
+        |> List.map (fun secret -> secret, $"- {secret.Truth}")
+        |> List.partition (fst >> Notebook.earned)
+
+    let newest (lines: (Secret * string) list) = lines |> List.map snd |> List.skip (max 0 (lines.Length - truthsShown))
+
+    // The plan's people first, then whoever is no longer indifferent.
+    let people =
+        let ofPlan =
+            arc.Cast
+            |> List.choose (fun entry ->
+                match StoryArc.entityOf entry with
+                | Some(Character id) -> World.tryCharacter id world |> Option.map (fun person -> person, entry.Role)
+                | _ -> None)
+
+        let others =
+            world.Characters.Values
+            |> Seq.filter (fun person ->
+                person.Kind = NonPlayer
+                && (person.Life = Dead || person.Attitude <> Indifferent)
+                && ofPlan |> List.forall (fun (other, _) -> other.Id <> person.Id))
+            |> Seq.map (fun person -> person, person.Concept)
+            |> Seq.toList
+
+        ofPlan @ others
+        |> List.filter (fun (person, _) -> not (List.contains person.Id world.Party))
+        |> List.truncate peopleShown
+        |> List.map (fun (person, role) ->
+            let now =
+                if person.Life = Dead then
+                    "dead"
+                else
+                    $"{person.Attitude} to the party; stayed at {placeName person.Location}"
+
+            $"- {person.Name}{Slice.bracket person.Pronouns}: {role.TrimEnd('.')}. Now: {now}.")
+
+    let owed =
+        [ for quest in world.Quests.Values do
+              match quest.Status with
+              | Active -> $"- Still open: {quest.Title}. {quest.Goal}"
+              | Completed outcome -> $"- Done: {quest.Title} ({outcome})"
+              | Failed outcome -> $"- Failed: {quest.Title} ({outcome})"
+          for promise in Promises.opened world do
+              let what =
+                  promise.Item
+                  |> Option.bind world.Items.TryFind
+                  |> Option.map _.Name
+                  |> Option.defaultValue (Gold.words promise.Amount)
+
+              let from = World.tryCharacter promise.From world |> Option.map _.Name |> Option.defaultValue "somebody"
+              $"- {from} owes the party {what}, for {promise.For}" ]
+
+    let section (title: string) (lines: string list) = if lines.IsEmpty then [] else "" :: title :: lines
+
+    [ yield $"WHAT CAME BEFORE. All of it is past, and its places lie behind the party:"
+      yield! Slice.storySoFar pages |> List.filter ((<>) "")
+      yield! section "THE STORY'S EVENTS SO FAR, and where each happened:" told
+      yield! section "WHAT THE PARTY HAS FOUND OUT:" (newest found)
+      yield! section "WHAT THEY HAVE NOT FOUND OUT:" (newest hidden)
+      yield! section "WHOM THEY MET:" people
+      yield! section "WHAT IS OPEN AND WHAT IS DONE:" owed
+      match List.tryLast pages |> Option.map PlayersView.ownWords with
+      | Some words when not (String.IsNullOrWhiteSpace words) ->
+          yield! section $"THE PAGE THAT ENDED ACT {act.Number - 1}:" [ words.Trim() ]
+      | _ -> () ]
+
+/// Everything the writer of this act is told but what to write. `cast`: who and what it may use (`NextLand.available`).
+let private actBrief (world: World) (pages: Page list) (arc: Arc) (act: Act) (where: Where) (cast: CastEntry list) =
+    let wanting = if act.Front.Wants = "" then "" else $", wanting {act.Front.Wants.TrimEnd('.')}"
+
+    let away =
+        where.Away
+        |> Option.map (fun away -> $", {away}, where the party has never been")
+        |> Option.defaultValue ""
+
+    [ yield worldLine world.Bible
+      yield ""
+      yield "THE PARTY (never in the cast):"
+      yield! partyLines world
+      yield ""
+      yield $"WHAT THE STORY IS ABOUT: {arc.Throughline}"
+      yield $"THE QUESTION THAT ITS END ANSWERS: {arc.Ending}"
+      yield ""
+      if act.Number = 1 then
+          yield $"AS THE BOOK OPENS: {arc.Opening.Situation}"
+      else
+          yield! before world pages arc act cast
+      yield ""
+      yield $"THIS ACT, act {act.Number} of {arc.Acts.Length}: {act.Question} Its front: {act.Front.Name}{wanting}."
+      yield ""
+      yield $"WHERE IT HAPPENS: {where.Name}{away}. Its places:"
+      yield! where.Places |> List.map (fun (name, description) -> $"- {name}: {description}")
+      let others = cast |> List.filter (fun entry -> where.Places |> List.forall (fst >> (<>) entry.Name))
+
+      if not others.IsEmpty then
+          yield ""
+          yield "WHO AND WHAT ELSE CAN BE IN IT:"
+          yield! castLines { arc with Cast = others } ]
+
+/// Call 2 for an act with a land of its own: its node beats and, last, its turning point. `idea`: what the plan had in mind
+/// for that.
+let actUser
+    (world: World)
+    (pages: Page list)
+    (arc: Arc)
+    (act: Act)
+    (where: Where)
+    (cast: CastEntry list)
+    (idea: string option)
+    =
+    let nodes = StoryArc.nodesOf world
+
+    String.concat
+        "\n"
+        [ yield! actBrief world pages arc act where cast
+          yield ""
+          yield $"WRITE NOW: the events of act {act.Number}."
           yield
-              "- Cast: only new people, creatures, places and things the beats need that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub, Pronouns as before); an empty list if none." ]
+              $"- Beats: {countWord (nodes + 1)}, different from each other. The first {countWord nodes} are node beats, each a way toward the last that does not need the others. The last is the act's turning point, its key event. {beatWords} Place: where it happens, one of the places above in {where.Name}. What names that place, and all of it happens there: of the lands left behind it shows what has reached this place, never what happens back there. Needs holds no place. Each comes from someone's aim or something's trouble that is in the story already."
+          match idea with
+          | Some idea ->
+              yield
+                  $"- What the plan had in mind for the turning point, before its place was known: {idea} Keep what it is about and what it decides, and have it happen at its Place."
+          | None -> ()
+          match where.Onward with
+          | Some onward ->
+              yield
+                  $"- The way on: the turning point, and no other beat, gives the party a reason to go on to {onward.Land}, a land {onward.Away} from here, and somebody or something in it tells of {onward.Land} by name. It happens here and not there. Never that the party goes, or must."
+          | None ->
+              yield
+                  "- The end: the turning point is the event that settles the question that the story's end answers: something that happens, which the party can be there for; never a choice or deed of the party."
+          yield newCastLine ]
+
+/// Call 3 for an act with a land of its own.
+let actRoutesUser
+    (world: World)
+    (pages: Page list)
+    (arc: Arc)
+    (act: Act)
+    (where: Where)
+    (cast: CastEntry list)
+    (beats: Beat list)
+    =
+    String.concat "\n" [ yield! actBrief world pages arc act where cast; yield ""; yield! routesAsked beats ]
 
 /// Where an event with no place happens (#469, docs/design/event-place.md, arm Q): a closed question.
 let whereRule =
     "You read the plan of a story and say where one of its events happens. You answer with one word."
 
 let whereNone = "NONE"
+
+/// In which of these lands do an event's words happen (#365)? `place`: where code has it. The answer words are in the order of
+/// the lands. A plan's words may name a land left behind; what counts is what they show.
+let landQuestion (lands: (string * (string * string) list) list) (words: string list) (place: string) (event: string) =
+    String.concat
+        "\n"
+        [ yield "These lands lie days apart from each other."
+          for name, places in lands do
+              yield ""
+              yield name.ToUpperInvariant()
+              yield! places |> List.map (fun (place, description) -> $"- {place}: {description}")
+          yield ""
+          yield $"What happens, planned for {place}: {event}"
+          yield ""
+          yield
+              "In which land must somebody stand to see all of this with their own eyes? A land that is only spoken of, or that a person or a thing has come from, does not count."
+          for word, (name, _) in List.zip words lands do
+              yield $"{word}: {name}"
+          yield $"""Answer with one word: {String.concat ", " words}.""" ]
+
+/// After an act's own request: this one event again, since something in it happens in another land.
+let oneAgain (where: Where) (place: string) (what: string) =
+    let onward =
+        match where.Onward with
+        | Some onward when what.Contains(onward.Land, StringComparison.OrdinalIgnoreCase) ->
+            $" It is the turning point, and still tells of {onward.Land} by name."
+        | _ -> ""
+
+    $"\n\nWRITE ONLY ONE BEAT NOW: the one at {place}. Its last draft was: {what}\nSomething in it happens in another land, days away. Write it again so that everything it shows is at {place} in {where.Name}. A land left behind may be spoken of, feared for, or have sent somebody or something here.{onward}"
 
 /// `places`: in the order asked, one answer word each. `start`: the start's name and what is there.
 let whereQuestion
@@ -290,10 +524,7 @@ let routesUser (about: string option) (world: World) (pages: Page list) (arc: Ar
           yield "THE STORY'S SHAPE:"
           yield arcText arc
           yield ""
-          yield "WRITE NOW: three routes for each of these beats:"
-          yield! beats |> List.map (fun beat -> $"- [{StoryArc.beatKey beat.Key}] {beat.What} (lead: {beat.Lead})")
-          yield
-              "Each route: Text, one sentence saying what the party could see, hear, find or be told that points toward the beat without stating it; Via, the cast name where the clue is, or anywhere for a rumour, a letter or a sign that can reach the party wherever they are. Put the three routes of a beat in different places, at least one of them anywhere or where the party already is." ]
+          yield! routesAsked beats ]
 
 let private causeText (cause: Revision) (arc: Arc) =
     match cause with
@@ -329,7 +560,7 @@ let reviseUser (world: World) (pages: Page list) (arc: Arc) (cause: Revision) =
 
     String.concat
         "\n"
-        [ yield (Slice.stateSlice world pages).TrimEnd()
+        [ yield (Slice.planSlice world pages).TrimEnd()
           yield ""
           yield "THE STORY'S SHAPE:"
           yield arcText arc
@@ -393,6 +624,16 @@ let situationFailed =
 
 let underWayFailed =
     "nothing is already under way: write something happening in front of the party (someone in trouble, a threat arriving, a quarrel, a theft)"
+
+let wayOnFailed (land: string) =
+    $"it does not tell of {land}: let somebody or something in it tell of {land} by name, and why what is wrong here leads there"
+
+/// An event whose words do not name its place: most, as the place is given beside them.
+let withPlace (place: string) (what: string) = $"At {place}: {what}"
+
+/// A turning point whose writer left the way on out.
+let withWayOn (onward: Onward) (what: string) =
+    $"{what.TrimEnd().TrimEnd('.')}. Somebody there says that the trouble leads on to {onward.Land}, {onward.Away}."
 
 // ---------- Side questions ----------
 
@@ -581,6 +822,8 @@ let noteLines (world: World) (page: int) =
     match world.Arc with
     | None -> []
     | Some arc when arc.Closed.IsSome -> []
+    // Nothing of an act in another land comes here (#365).
+    | Some _ when World.isAbroad world && world.Serving.IsNone -> jobLines world page
     | Some _ ->
         [ yield!
               StoryArc.due world
@@ -642,6 +885,7 @@ let plotLines (world: World) (pages: Page list) =
           | Some act -> yield $"- Act {tension.Act} of {tension.Of}: {act.Question} The party is in {place}."
           | None -> ()
           match StoryArc.aim world with
+          | Some _ when World.isAbroad world && world.Serving.IsNone -> ()
           | Some beat ->
               yield $"- The story leans toward: {beat.What}"
 
