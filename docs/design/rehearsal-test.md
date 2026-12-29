@@ -280,4 +280,4 @@ One missed mark makes the answer "no", and the answer names it. If only mark 2 m
 1. **Mira, page 20:** a fair death by the rules. She falls to the bandit captain in a fight that lasts from page 13 to 22, and is struck while she lies there.
 2. **Bram, pages 29 and 30: struck down by an enemy with no fight and no attack roll.** The fight ended when both were down, and he woke at 6 hit points beside the same captain. From page 23 the log has no fight. On page 29 he loses a check to reach a weapon, and the Resolver takes 10 hit points for "Leader's scimitar strike". On page 30 five death saves are rolled at once and he dies.
 
-**A hero down with no fight:** greyhollow-long 1, page 20. Hilde stands with her shield up; no check of hers is rolled, falling stone takes her last 3 hit points, and she lies there to the end.
+**A hero down with no fight:** greyhollow-long 1, page 20. Hilde loses a check of Strength against the falling stone, it takes her last 3 hit points, and the log has her down to the end; on page 24 the text has her eyes open.
