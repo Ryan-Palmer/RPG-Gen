@@ -115,14 +115,13 @@ type Spoken(word: string, question: string) =
         }
 
 /// A turn that the player sends, on `pages`: the page, the text as it streamed, and what the Resolver and the Narrator were asked. `odds`
-/// answers the closed questions; `action` is what Mira does, `resolution` what the Resolver writes.
-let playSent
+/// answers the closed questions; `action` is what Mira does, `writes` what the Resolver sends back to its first call, its second, and so on.
+let playWritten
     (sent: Shared.PlayerTurn)
     (odds: HttpMessageHandler)
     (pages: Page list)
     (action: PlannedAction)
-    (resolution: Resolution)
-    (repair: Resolution)
+    (writes: int -> string)
     (narration: string)
     =
     task {
@@ -139,10 +138,7 @@ let playSent
             { engine with
                 Notebook = false
                 Interpreter = agent "interpreter" (recording (ResizeArray()) (Json.serialize actions))
-                Resolver =
-                    agent
-                        "resolver"
-                        (recordingEach resolving (fun call -> Json.serialize (if call = 1 then resolution else repair)))
+                Resolver = agent "resolver" (recordingEach resolving writes)
                 Narrator = agent "narrator" (recording narrating narration) }
 
         let! turned = Pipeline.turnOrAsk engine PipelineTests.header pages sent events.Add CancellationToken.None
@@ -161,6 +157,10 @@ let playSent
 
         return page, streamed, List.ofSeq resolving, List.ofSeq narrating
     }
+
+/// The same, where the Resolver writes `resolution`, and `repair` to every later call.
+let playSent sent odds pages action (resolution: Resolution) (repair: Resolution) narration =
+    playWritten sent odds pages action (fun call -> Json.serialize (if call = 1 then resolution else repair)) narration
 
 /// The same for the words `input`.
 let playOn input = playSent (Shared.PlayerTurn.first input)

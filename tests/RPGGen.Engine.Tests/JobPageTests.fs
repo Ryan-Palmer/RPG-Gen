@@ -1188,6 +1188,8 @@ let tests =
               let! (turned: Page), _, _, _ = playSaying "Mira asks Wend for their pay." later (given 2 1) (given -2 -1)
 
               Expect.equal (coin turned) 0 "a refused coin is not taken instead"
+              Expect.isTrue turned.Repaired "after a repair"
+              Expect.isEmpty turned.Rejected "which holds no coin that the rules must refuse once more"
 
               // What is not the job's goes as before.
               let bread: NewItem =
@@ -1614,4 +1616,118 @@ let tests =
               Expect.isTrue won "won, with the story's own dice"
               Expect.stringContains resolving.Head "a part of what is so" "in the first request"
               Expect.contains played.Events (GoalRefused(HookKey "h1")) "and that was the last"
+          } ]
+
+/// The first answer has something that the rules refuse, so a repair follows (#362).
+[<Tests>]
+let repairTests =
+    let stub = ReplyTests.resolutionWith None
+    let nothing = TransferItem(ItemId "no-such-thing", Destination "wend")
+    let atKiln = [ taken true; walkIn 1; page 2 [] ]
+
+    let atHome =
+        [ taken true
+          walkIn 1
+          page 2 [ GoalRefused(HookKey "h1") ]
+          page 3 [ PartyMoved(town, opened.Party) ] ]
+
+    testList
+        "a first answer and its repair at a job (#362)"
+        [ testTask "a stopped page's repair is the page, though the first answer had more that the rules allow" {
+              let first =
+                  { stub with
+                      Ops = [ CompleteQuest(quest, "done"); SetFact("kiln", "cold"); SetFact("shelf", "dusty") ] }
+
+              let repair =
+                  { stub with
+                      Beat = "Orra shuts the cupboard." }
+
+              let! (played: Page), _, _, _ = playJudged "YES" atKiln first repair
+              Expect.stringContains played.Beat "Orra shuts the cupboard." "the repair"
+              Expect.isFalse (played.Events |> List.exists _.IsFactSet) "and nothing of the first"
+              Expect.contains played.Events (GoalRefused(HookKey "h1")) "Orra has stopped them"
+          }
+
+          testTask "Orra has not stopped the party on a page whose repair failed" {
+              let first =
+                  { stub with
+                      Ops = [ CompleteQuest(quest, "done") ] }
+
+              let! (played: Page), _, _, _ =
+                  ReplyTests.playWritten
+                      (Shared.PlayerTurn.first "Mira asks Pell for the stamp.")
+                      (new JobJudge("YES"))
+                      atKiln
+                      talk
+                      (fun call -> if call = 1 then Json.serialize first else "no answer")
+                      "Mira looks round the kiln."
+
+              Expect.isTrue played.Repaired "a repair was asked for"
+              Expect.stringContains played.Beat stub.Beat "the first answer stands"
+              Expect.isFalse (played.Events |> List.exists _.IsQuestEnded) "without its ending"
+
+              Expect.isFalse
+                  (played.Events |> List.contains (GoalRefused(HookKey "h1")))
+                  "no page has told of the stop, so it is still to come"
+          }
+
+          testTask "an ending that only the repair tells is doubted too" {
+              let! (played: Page), _, _, _ =
+                  playJudged
+                      "NO"
+                      atHome
+                      { stub with Ops = [ nothing ] }
+                      { stub with
+                          Ops = [ CompleteQuest(quest, "done") ] }
+
+              Expect.isFalse (played.Events |> List.exists _.IsQuestEnded) "open"
+              Expect.contains played.Events (JobDoubted(HookKey "h1")) "and doubted"
+          }
+
+          testTask "words that name a sum go when code has put the pay right" {
+              let before = Evolve.ofPages atHome
+              let sum = SideQuests.gold before Small
+
+              let saying words =
+                  { ReplyTests.resolutionWith (Some { Who = ReplierId "wend"; Says = words }) with
+                      Beat = "Wend takes the stamp."
+                      Ops = CompleteQuest(quest, "done") :: (before.Party |> List.map (fun who -> ChangeGold(who, sum))) }
+
+              let play words =
+                  let answer = saying words
+                  playJudged "YES" atHome answer answer
+
+              let! (thanked: Page), _, _, _ = play "I shall sleep better for this."
+              Expect.stringContains thanked.Narration "I shall sleep better for this." "words without a sum are told"
+              let! (named: Page), _, _, _ = play $"Take {sum} gold each."
+              Expect.isTrue (named.Events |> List.exists _.IsGoldChanged) "paid"
+              Expect.isFalse (named.Narration.Contains "gold each") "the sum that Wend names is not the one paid"
+          }
+
+          testTask "what the side questions changed is counted from the answer that the page keeps" {
+              let slip =
+                  { stub with
+                      Ops = [ Damage(miraId, "a slip", Severity.Nuisance, Bludgeoning); nothing ] }
+
+              let play first repair =
+                  ReplyTests.playRepaired
+                      (new Judge([ "bumped into something", "SLIP" ]))
+                      atKiln
+                      talk
+                      first
+                      repair
+                      "Mira looks round the kiln."
+
+              let counted (page: Page) = page.Timings |> Map.tryFind "slipchanged" |> Option.defaultValue 0.0
+
+              let! (inFirst: Page), _, _, _ = play slip stub
+
+              Expect.equal
+                  (inFirst.Timings |> Map.tryFind "slipdropped")
+                  (Some 1.0)
+                  "the first answer's slip did no harm"
+
+              Expect.equal (counted inFirst) 0.0 "but that answer is not the page"
+              let! (inRepair: Page), _, _, _ = play { stub with Ops = [ nothing ] } slip
+              Expect.equal (counted inRepair) 1.0 "the repair is"
           } ]
