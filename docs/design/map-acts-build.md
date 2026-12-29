@@ -74,6 +74,20 @@ The shape stands. These points change:
 - If M0, M1 or M2 fails, it is not merged in this form. A run that breaks off for the machine's sake is played again whole.
 - **Not tested by these marks:** the play itself: the way told, the march, the arrival, the event given there, and how many pages pass before the way is told. Two or three played stories come after the marks and before anything is called live.
 
+### 3c. What the played stories must show, written on 29 December before any is played
+
+After M0, M1 and M2, and before anything is called live. Three stories, each in another of the unseen lands, played by the bot that follows the story (24 turns), from the page on which act 2 begins. Act 1 is taken as happened as planned, since playing it out would mostly measure act 1.
+
+| | Must show | Pass |
+|---|---|---|
+| P1 | the way is told: a won look or an answer names the long road and its length, and the map then has the road | within 10 turn pages of act 2's first, in all 3 |
+| P2 | nothing before that: no page, choice, prompt of the storyteller or map names the new land or a place in it | 0 leaks in 3 |
+| P3 | the march: once they set out, the pages tell a march of the right number of days, and the log has the party at the land's first place when a page tells of the arrival | in every story that sets out, and at least 2 set out |
+| P4 | an event of act 2 is given in the new land, at its own place, with whom it needs | in at least 2 of 3 |
+| P5 | nobody is in two places, no place is made twice, no broken rule of the log (`Invariants`) | 0 |
+
+P1 and P2 are counted by code and then read; P3 to P5 are read against the log. A bot that never looks or asks cannot fail P1: such a story is played again once, and that is said. A failed mark is recorded and not moved.
+
 **What was not known on 25 December** (3a and 3b replace this and the test below). Act 2's turning point is written before page 0, so it knows only the first land. The detail may stay with it at home, and then the new land is scenery. Ryan, 25 December: the land should "support the story, not sit alongside it."
 
 **The test before any build,** about 3 GPU minutes (a guess): six lands, act 1 taken as ended, act 2's detail written twice, with the next land in view and without. To be frozen first:
