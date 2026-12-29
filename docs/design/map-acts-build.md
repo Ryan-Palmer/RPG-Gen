@@ -74,6 +74,14 @@ The shape stands. These points change:
 - If M0, M1 or M2 fails, it is not merged in this form. A run that breaks off for the machine's sake is played again whole.
 - **Not tested by these marks:** the play itself: the way told, the march, the arrival, the event given there, and how many pages pass before the way is told. Two or three played stories come after the marks and before anything is called live.
 
+**Added the same day, after two runs on the tuning lands and before the unseen ones.** Ryan: "Don't we have an arc, divided into three acts, each assigned a map? In that case, how can act 2 things happen in the act 1 area?" So it is a rule in code, and no longer only a wording:
+
+- **The rule.** As act 2 or 3 is written, each of its events, turning point and smaller ones, is checked. One whose place or words lie in another act's land, or that has no place, is asked for once more by itself, with the reason. If that fails too, code gives it a place in its own land, but only when its words name no place elsewhere. Else it is left out, and another event turns the act. The reviser's edits are held to the same.
+- **Why not a closed choice of places in the planner's answer.** An event's only field for its place is `Needs`, a list of cast names that the same answer makes up, so no closed list can be given for it. A field for the place would be a new one, and new fields broke the planner twice.
+- **What stays possible.** Words that only mention another land ("the man from the bridge"), people and things of act 1 in an event of act 2, the road back, and side jobs.
+- **H, a hard mark:** 0 events of acts 2 and 3 wait in another act's land once their act is written, unseen lands, by code. The code that counts is the code that enforces, so I also read every event whose words name a place of another land.
+- **What code cannot see:** an event that is elsewhere by words with no name in them ("the bridge lurches"). It is asked for again as one with no place; if it stays so, code puts it at the land's first place. Reported: how many were asked for again, placed by code, or left out.
+
 ### 3c. What the played stories must show, written on 29 December before any is played
 
 After M0, M1 and M2, and before anything is called live. Three stories, each in another of the unseen lands, played by the bot that follows the story (24 turns), from the page on which act 2 begins. Act 1 is taken as happened as planned, since playing it out would mostly measure act 1.

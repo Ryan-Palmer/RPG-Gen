@@ -265,6 +265,9 @@ let landNote (number: int) (land: Land) =
 
     $"\n- Where: act {number} happens in {land.Name}, {land.Away} from {land.Home}, where the party has never been. Every node beat happens there: at {places}, or at a new place there. Its What names that place, and its Needs hold it. Each comes from someone's aim or something's trouble that is in the story already."
 
+let private newCastLine =
+    "- Cast: only new people, creatures, places and things the beats need that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub, Pronouns as before); an empty list if none."
+
 /// Call 2, one act's node beats, with the story so far and the arc's fixed parts in view.
 let detailUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (act: Act) =
     let turn = StoryArc.turnOf act.Number arc |> Option.map _.What |> Option.defaultValue "(none yet)"
@@ -279,8 +282,24 @@ let detailUser (about: string option) (world: World) (pages: Page list) (arc: Ar
           yield $"WRITE NOW: act {act.Number} in detail. Its question: {act.Question} Its turning point: {turn}"
           yield
               $"- Beats: {countWord (StoryArc.nodesOf world)} node beats, different from each other, each a way toward the turning point that does not need the others. What: one page-sized sentence saying what happens or what is there, in one place; never what the party does, finds, discovers or decides. Lead: what points the party there. Needs: the cast names it needs (a person, a creature, a place, a thing)."
+          yield newCastLine ]
+
+/// One event of an act once more, alone, as its first draft was not in the act's land (#365). `reason`: NextLand.amiss.
+let eventAgain (land: Land) (world: World) (pages: Page list) (arc: Arc) (beat: Beat) (reason: string) =
+    let what = if beat.Turn then $"act {beat.Act}'s turning point" else $"one event of act {beat.Act}"
+
+    String.concat
+        "\n"
+        [ yield! knownWithParty None world pages
+          yield ""
+          yield "THE STORY'S SHAPE:"
+          yield arcText arc
+          yield ""
+          yield $"WRITE NOW: {what} again. The draft was: {beat.What} {reason}"
           yield
-              "- Cast: only new people, creatures, places and things the beats need that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub, Pronouns as before); an empty list if none." ]
+              "- Beats: one. Keep what the draft means for the story, and who is in it. What: one page-sized sentence saying what happens or what is there, in one place; never what the party does, finds, discovers or decides. Lead: what points the party there. Needs: the cast names it needs (a person, a creature, a place, a thing)."
+          yield newCastLine ]
+    + landNote beat.Act land
 
 /// Where an event with no place happens (#469, docs/design/event-place.md, arm Q): a closed question.
 let whereRule =

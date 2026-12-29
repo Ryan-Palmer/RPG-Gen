@@ -1,7 +1,7 @@
 // Plans and act 2s written with and without a land for each act (#365). Marks: docs/design/map-acts-build.md section 3b.
 //   dotnet fsi spikes/act-lands-365/acts.fsx check                   no model: the sets, by the name each land has on the map
 //   dotnet fsi spikes/act-lands-365/acts.fsx plans tune|blind <out>  Gemma, through gpu.sh: three plans for each land (M0)
-//   dotnet fsi spikes/act-lands-365/acts.fsx write tune|blind <out>  Gemma, through gpu.sh: act 2 in both arms; blind is run once
+//   dotnet fsi spikes/act-lands-365/acts.fsx write tune|blind <out>  Gemma, through gpu.sh: act 2 in both arms, act 3 with the lands; blind is run once
 //   dotnet fsi spikes/act-lands-365/acts.fsx count <out>             no model: M1's count by code, and each turning point's land
 //   dotnet fsi spikes/act-lands-365/acts.fsx sheet <out>             no model: M2's page for the readers, and its key
 #load "../refs.fsx"
@@ -10,6 +10,7 @@ open System
 open System.IO
 open System.Net.Http
 open System.Threading
+open System.Threading.Tasks
 open RPGGen.Core
 open RPGGen.Engine
 
@@ -35,6 +36,8 @@ type Written =
     { Land: string
       Next: string
       Arm: string
+      /// The act that is written: 2, and 3 in the arm with lands.
+      Act: int
       Aim: string
       Act1: string list
       Turn: string
@@ -48,6 +51,10 @@ type Written =
       Far: string
       /// Whom or what the events in the new land need that is somewhere else.
       Away: string list
+      /// Events of acts 2 and 3 that wait in another act's land, by code (H). The rule's own function: read the words too.
+      Strays: string list
+      /// Places of the story's other lands that an event's words name, for reading.
+      Mentions: string list
       Problems: string list }
 
 let none = CancellationToken.None
@@ -85,83 +92,105 @@ let write (id: string) (arm: string) =
             Arced = Some sites
             Summary = there.Arc.Value.Opening.Situation }
 
-    let told = StoryArc.beatsOf 1 (Evolve.ofPages [ opening ]).Arc.Value |> List.sortBy _.Turn
+    let calls: ArcStep.Calls =
+        { Ask = fun _ _ _ -> Task.FromResult false
+          Sure = fun _ _ _ -> Task.FromResult false
+          Writer = writer }
 
-    // Act 1 as it was planned: a page for each event, the turning point last.
-    let pages =
-        opening
-        :: (told
-            |> List.mapi (fun index beat ->
-                let number = index + 1
+    // The act before is taken as happened as it was planned: a page for each event, the turning point last. Then the act is
+    // written by the step that play takes.
+    let writeAct (pages: Page list) (number: int) =
+        let told =
+            StoryArc.beatsOf (number - 1) (Evolve.ofPages pages).Arc.Value
+            |> List.filter StoryArc.waiting
+            |> List.sortBy _.Turn
 
-                { blank number with
-                    Summary = beat.What
-                    Arced =
-                        Some
-                            [ BeatReached(beat.Key, number)
-                              if beat.Turn then
-                                  ActEnded(1, number)
-                                  ActBegan(2, number) ] }))
+        let first = (List.last pages).Number + 1
 
-    let world = Evolve.ofPages pages
-    let page = (List.last pages).Number
+        let pages =
+            pages
+            @ (told
+               |> List.mapi (fun index beat ->
+                   { blank (first + index) with
+                       Summary = beat.What
+                       Events =
+                           [ BeatReached(beat.Key, first + index)
+                             if index = told.Length - 1 then
+                                 ActEnded(number - 1, first + index)
+                                 ActBegan(number, first + index) ] }))
 
-    let act = (StoryArc.tryAct 2 world.Arc.Value).Value
-    let opened = NextLand.opened pages world act
-    let world = Evolve.fold world opened
+        let events, problems = (ArcStep.before calls pages none).Result
+        let last = List.last pages
+        let pages = (List.take (pages.Length - 1) pages) @ [ { last with Arced = Some events } ]
+        let world = Evolve.ofPages pages
+        let arc = world.Arc.Value
+        let act = (StoryArc.tryAct number arc).Value
 
-    [ match (ArcStep.detailAct writer world pages 2 page none).Result with
-      | Error error -> printfn $"{id} {arm}: {error}"
-      | Ok(event, problems) ->
-              let world = Evolve.fold world [ event ]
+        let region = world.Regions |> List.tryFind (fun region -> Some region.Name = act.Land)
 
-              let isRegion name = fun (region: Region) -> Some region.Name = name
-              let four = world.Regions |> List.tryFind (isRegion act.Land) |> Option.map _.Places |> Option.defaultValue Set.empty
-              let world = Evolve.fold world (NextLand.peopled world page act)
-              let arc = world.Arc.Value
+        let four =
+            region
+            |> Option.map (fun region ->
+                region.Places
+                |> Set.filter (fun place ->
+                    NextLand.shown world act
+                    |> Option.exists (fun land -> land.Places |> List.exists (fst >> Slug.samePlace world.Locations[place].Name))))
+            |> Option.defaultValue Set.empty
 
-              let isThere place = act.Land.IsSome && (World.regionOf place world |> Option.map _.Name) = act.Land
+        let isThere place = region |> Option.exists _.Places.Contains(place)
 
-              let kind place =
-                  if four.Contains place then "own"
-                  elif isThere place then "new"
-                  else "old"
-              let smaller = StoryArc.beatsOf 2 arc |> List.filter (_.Turn >> not)
+        let site (beat: Beat) =
+            match StoryArc.placeOf arc beat with
+            | Some place ->
+                let name = world.Locations[place].Name
 
-              let site (beat: Beat) =
-                  match StoryArc.placeOf arc beat with
-                  | Some place ->
-                      let name = world.Locations[place].Name
-                      // `given`: the event's words do not name the place, so code may have put it there. Counts for nothing.
-                      let isNamed = StoryArc.repeats (StoryArc.bareName name) beat.What
-                      name, (if kind place = "own" && not isNamed then "given" else kind place)
-                  | None -> StoryArc.placeNeed arc.Cast beat |> Option.map _.Name |> Option.defaultValue "no place", "old"
+                let kind =
+                    if four.Contains place then
+                        // `given`: the event's words do not name the place, so code may have put it there. Counts for nothing.
+                        if StoryArc.repeats (StoryArc.bareName name) beat.What then "own" else "given"
+                    elif isThere place then "new"
+                    else "old"
 
-              let placed = smaller |> List.map (fun beat -> beat, fst (site beat), snd (site beat))
-              let turn = StoryArc.turnOf 2 arc
+                name, kind
+            | None -> StoryArc.placeNeed arc.Cast beat |> Option.map _.Name |> Option.defaultValue "no place", "old"
 
-              { Land = id
-                Next = act.Land |> Option.defaultValue ""
-                Arm = arm
-                Aim = arc.Throughline
-                Act1 = told |> List.map _.What
-                Turn = turn |> Option.map _.What |> Option.defaultValue ""
-                TurnAt = turn |> Option.map site |> Option.defaultValue ("no place", "old")
-                Question = (StoryArc.tryAct 2 arc).Value.Question
-                Events = placed |> List.map (fun (beat, place, kind) -> beat.What, place, kind)
-                Far = NextLand.shown world act |> Option.map _.Away |> Option.defaultValue ""
-                Away =
-                  [ for beat, _, kind in placed do
-                        if kind <> "old" then
-                            for key in beat.Needs do
-                                match StoryArc.tryCast key arc with
-                                | Some { Kind = CastPlace } -> ()
-                                | Some { Bound = Some(Character who, _); Name = name } when
-                                    not (isThere world.Characters[who].Location)
-                                    ->
-                                    name
-                                | _ -> () ]
-                Problems = problems } ]
+        let waiting = StoryArc.beatsOf number arc |> List.filter StoryArc.waiting
+        let smaller = waiting |> List.filter (_.Turn >> not)
+        let turn = waiting |> List.tryFind _.Turn
+
+        pages,
+        { Land = id
+          Next = act.Land |> Option.defaultValue ""
+          Arm = arm
+          Act = number
+          Aim = arc.Throughline
+          Act1 = told |> List.map _.What
+          Turn = turn |> Option.map _.What |> Option.defaultValue ""
+          TurnAt = turn |> Option.map site |> Option.defaultValue ("no place", "old")
+          Question = act.Question
+          Events = smaller |> List.map (fun beat -> beat.What, fst (site beat), snd (site beat))
+          Far = NextLand.shown world act |> Option.map _.Away |> Option.defaultValue ""
+          Away =
+            [ for beat in waiting do
+                  if snd (site beat) <> "old" then
+                      for key in beat.Needs do
+                          match StoryArc.tryCast key arc with
+                          | Some { Kind = CastPlace } -> ()
+                          | Some { Bound = Some(Character who, _); Name = name } when
+                              not (isThere world.Characters[who].Location)
+                              ->
+                              name
+                          | _ -> () ]
+          Strays = NextLand.strays world arc |> List.map StoryArc.beatKey
+          Mentions =
+            [ for beat in waiting do
+                  for place in world.Locations.Values do
+                      if not (isThere place.Id) && StoryArc.repeats (StoryArc.bareName place.Name) beat.What then
+                          $"{place.Name}: {beat.What}" ]
+          Problems = problems }
+
+    let pages, second = writeAct [ opening ] 2
+    if arm = "with" then [ second; snd (writeAct pages 3) ] else [ second ]
 
 let read path =
     File.ReadAllLines path |> Array.filter ((<>) "") |> Array.map (Json.deserialize<Written> >> orFail) |> List.ofArray
@@ -221,18 +250,18 @@ match args[1] with
         for arm in arms do
             for written in write id arm do
                 File.AppendAllText(args[3], Json.serialize written + "\n")
-                printfn $"""{written.Land} {written.Arm}, {written.Next}: {written.Events |> List.map (fun (_, _, kind) -> kind) |> String.concat " "}; turning point {snd written.TurnAt}"""
+                printfn $"""{written.Land} {written.Arm}, act {written.Act}, {written.Next}: {written.Events |> List.map (fun (_, _, kind) -> kind) |> String.concat " "}; turning point {snd written.TurnAt}; in another act's land {written.Strays.Length}; {written.Problems}"""
 | "count" ->
-    for arm, all in read args[2] |> List.groupBy _.Arm do
+    for (arm, act), all in read args[2] |> List.groupBy (fun written -> written.Arm, written.Act) do
         let kinds = all |> List.map (fun written -> written.Events |> List.map (fun (_, _, kind) -> kind))
         let count kind = kinds |> List.concat |> List.filter ((=) kind) |> List.length
         let stories = kinds |> List.filter (List.contains "own") |> List.length
-        printfn $"""{arm}: at the land's own places {count "own"}, in {stories} of {all.Length} stories; at new places {count "new"}; placed by code {count "given"}; in the old land {count "old"}; people left behind {all |> List.sumBy _.Away.Length}; turning points {all |> List.countBy (_.TurnAt >> snd)}"""
+        printfn $"""{arm}, act {act}: at the land's own places {count "own"}, in {stories} of {all.Length} stories; at new places {count "new"}; placed by code {count "given"}; in the old land {count "old"}; people left behind {all |> List.sumBy _.Away.Length}; turning points {all |> List.countBy (_.TurnAt >> snd)}; waiting in another act's land {all |> List.sumBy _.Strays.Length}; asked again or placed by code {all |> List.sumBy _.Problems.Length}"""
 | "sheet" ->
     // Both arms of a story on one sheet, in an order by chance that the key keeps.
     let rng = Random 365
 
-    for land, all in read args[2] |> List.groupBy _.Land do
+    for land, all in read args[2] |> List.filter (fun written -> written.Act = 2) |> List.groupBy _.Land do
         let pair = all
         let pair = if rng.Next 2 = 0 then pair else List.rev pair
         File.AppendAllText(args[2] + ".key", $"""{land}: {pair |> List.map _.Arm |> String.concat ", "}""" + "\n")

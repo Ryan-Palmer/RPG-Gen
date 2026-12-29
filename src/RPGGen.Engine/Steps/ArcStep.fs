@@ -339,6 +339,72 @@ let private placed
                 problems
     }
 
+/// The events of an act with a land of its own (#365), each at a place there, with the cast entries that this adds. One that
+/// is in another act's land, or nowhere, is asked for once more, by itself. After that code gives it a place, unless its
+/// words are of another land: then the act goes without it. `put`: the event at the place that its words name.
+let private inItsLand
+    (calls: ArcWriter)
+    (world: World)
+    (pages: Page list)
+    (arc: Arc)
+    (page: int)
+    (land: ArcPrompts.Land)
+    (put: CastEntry list -> Beat -> Beat * CastEntry list)
+    (planned: CastEntry list)
+    (beats: Beat list)
+    (ct: CancellationToken)
+    =
+    let settle (cast: CastEntry list) (beat: Beat) =
+        let act = arc.Acts |> List.find (fun act -> act.Number = beat.Act)
+        let beat, more = put cast beat
+        let beat, late = NextLand.placed world page act (cast @ more) beat
+        let cast = cast @ more @ late
+
+        match NextLand.strayPlace world arc cast beat, StoryArc.placeNeed cast beat with
+        | None, Some _ -> Some(beat, more @ late)
+        | _ -> None
+
+    let again (cast: CastEntry list) (beat: Beat) (reason: string) =
+        task {
+            let arc = { arc with Cast = cast }
+            let check = StoryArc.ofDetailOf 1 world page beat.Act arc
+
+            match! twice (calls.Detail 1) check (ArcPrompts.eventAgain land world pages arc beat reason) ct with
+            | Ok([ made ], added) ->
+                let remade =
+                    { beat with
+                        What = made.What
+                        Lead = made.Lead
+                        Needs = made.Needs }
+
+                return settle (cast @ added) remade |> Option.map (fun (beat, more) -> beat, added @ more)
+            | _ -> return None
+        }
+
+    let step (drafted: Beat list, told: CastEntry list, problems: string list) (beat: Beat) =
+        task {
+            let cast = planned @ told
+
+            match NextLand.amiss world arc cast beat with
+            | None ->
+                match settle cast beat with
+                | Some(beat, more) -> return drafted @ [ beat ], told @ more, problems
+                | None -> return drafted, told, problems @ [ $"{StoryArc.beatKey beat.Key} has no place in its land" ]
+            | Some reason ->
+                let key = StoryArc.beatKey beat.Key
+
+                match! again cast beat reason with
+                | Some(beat, more) ->
+                    return drafted @ [ beat ], told @ more, problems @ [ $"{key} asked again: {reason}" ]
+                | None ->
+                    match settle cast beat with
+                    | Some(beat, more) ->
+                        return drafted @ [ beat ], told @ more, problems @ [ $"{key} placed by code: {reason}" ]
+                    | None -> return drafted, told, problems @ [ $"{key} left out: {reason}" ]
+        }
+
+    beats |> TaskSeq.ofList |> TaskSeq.foldAsync step ([], [], [])
+
 /// An act's node beats and routes (calls 2 and 3), as one `ActDetailed`. `about`: what a sequel's opening tells the
 /// writer in place of the world's state (ArcPrompts.sequelAbout).
 let private detailWith
@@ -385,24 +451,43 @@ let private detailWith
 
                 // First by the event's own words (#551), over the plan's places and the world's. Two events may share a new entry.
                 // Nor at a place that is none for this act (#365).
-                let noPlace = planned |> List.filter (NextLand.isNoPlace world arc number)
-                let noKeys = noPlace |> List.map _.Key
+                let put (cast: CastEntry list) (beat: Beat) =
+                    let noKeys = cast |> List.filter (NextLand.isNoPlace world arc number) |> List.map _.Key
 
-                let without (beat: Beat) =
-                    { beat with
-                        Needs = beat.Needs |> List.except noKeys }
+                    let without (beat: Beat) =
+                        { beat with
+                            Needs = beat.Needs |> List.except noKeys }
 
-                let drafted, told =
-                    nodes @ (StoryArc.turnOf number arc |> Option.filter StoryArc.waiting |> Option.toList)
-                    |> List.mapFold
-                        (fun told beat ->
-                            let beat, more = StoryArc.placedByWords world page (planned @ told) (without beat)
-                            let beat, late = NextLand.placed world page act (planned @ told @ more) (without beat)
-                            beat, told @ more @ late)
-                        []
+                    let beat, more = StoryArc.placedByWords world page cast (without beat)
+                    without beat, more
+
+                let turn = StoryArc.turnOf number arc |> Option.filter StoryArc.waiting |> Option.toList
+
+                let! drafted, told, problems =
+                    match NextLand.shown world act with
+                    | None ->
+                        nodes @ turn
+                        |> List.mapFold
+                            (fun told beat ->
+                                let beat, more = put (planned @ told) beat
+                                beat, told @ more)
+                            []
+                        |> fun (drafted, told) -> Task.FromResult(drafted, told, [])
+                    | Some land ->
+                        inItsLand
+                            calls
+                            world
+                            pages
+                            { arc with Beats = arc.Beats @ nodes }
+                            page
+                            land
+                            put
+                            planned
+                            (nodes @ turn)
+                            ct
 
                 let added = added @ told
-                let cast = planned @ told |> List.except noPlace
+                let cast = planned @ told |> List.filter (NextLand.isNoPlace world arc number >> not)
 
                 // Act 1 only: the question speaks of where the party starts.
                 let! withPlaces =
@@ -410,13 +495,19 @@ let private detailWith
                     |> TaskSeq.ofList
                     |> TaskSeq.mapAsync (fun beat ->
                         if number = 1 && (StoryArc.placeNeed cast beat).IsNone then
-                            placed calls world arc (planned |> List.except noPlace) ct beat
+                            placed
+                                calls
+                                world
+                                arc
+                                (planned |> List.filter (NextLand.isNoPlace world arc number >> not))
+                                ct
+                                beat
                         else
                             Task.FromResult(beat, []))
                     |> TaskSeq.toListAsync
 
                 let beats = List.map fst withPlaces
-                let placeProblems = List.collect snd withPlaces
+                let placeProblems = problems @ List.collect snd withPlaces
 
                 let keys = beats |> List.map (_.Key >> StoryArc.beatKey)
                 // A place and a thing may share a name.
@@ -429,7 +520,12 @@ let private detailWith
 
                 let prompt = ArcPrompts.routesUser about world pages shown beats
 
-                let! routed = twice (calls.Routes keys sites) (StoryArc.withRoutes cast beats) prompt ct
+                let! routed =
+                    // Not one of its events would stay in its land: the act is written again after the next page.
+                    if beats.IsEmpty then
+                        Task.FromResult(Error "none of its events is in its land")
+                    else
+                        twice (calls.Routes keys sites) (StoryArc.withRoutes cast beats) prompt ct
 
                 match routed with
                 | Error error -> return Error $"act {number}'s routes: {error}"
@@ -640,6 +736,14 @@ let openingPeople (world: World) : Event list =
 /// entry whose namesake is in the world is bound to it; a person or thing is made where the party is, a place with an
 /// exit from it. Decided like the setup's ops. Page `page`.
 let siteRoutes (world: World) (page: int) : Event list =
+    // What the events of an act with a land of its own need is made there (#365).
+    let there =
+        world.Arc
+        |> Option.bind StoryArc.current
+        |> Option.map (NextLand.peopled world page)
+        |> Option.defaultValue []
+
+    let world = Evolve.fold world there
     let entries = StoryArc.unsited world @ StoryArc.unmadePlaces world |> List.distinctBy _.Key
 
     let picked =
@@ -661,7 +765,7 @@ let siteRoutes (world: World) (page: int) : Event list =
                 | _ -> []))
 
     let afterMade = Evolve.fold world created
-    pickedBinds @ created @ StoryArc.bind afterMade page created
+    there @ pickedBinds @ created @ StoryArc.bind afterMade page created
 
 /// What the arc's part of the plot step asks the model: the side questions (an agent name, a rule and the question
 /// for an option order, answered YES or not by the notebook's rule) and the arc writer.
@@ -915,8 +1019,21 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                         return
                             match result with
                             | Ok(event, problems) ->
-                                let peopled = NextLand.peopled (Evolve.fold world [ event ]) last.Number act
-                                opened @ [ event ] @ peopled, problems
+                                let after = Evolve.fold world [ event ]
+
+                                // A turning point that would not come to its act's land: another event turns the act (`NewTurn`).
+                                let gone =
+                                    match event, after.Arc |> Option.bind (StoryArc.turnOf act.Number) with
+                                    | ActDetailed(_, beats, _), Some turn when
+                                        act.Land.IsSome
+                                        && StoryArc.waiting turn
+                                        && beats |> List.forall (fun beat -> beat.Key <> turn.Key)
+                                        ->
+                                        [ BeatGone(turn.Key, last.Number) ]
+                                    | _ -> []
+
+                                let peopled = NextLand.peopled (Evolve.fold after gone) last.Number act
+                                opened @ [ event ] @ gone @ peopled, problems
                             | Error error -> opened, [ error ]
                     }
                 | _ -> Task.FromResult([], [])
@@ -1122,7 +1239,7 @@ let revise (calls: ArcWriter) (pages: Page list) (actEnded: int option) (ct: Can
                 match drafted with
                 | Error error -> return [ asked ], Some $"the reviser ({error})"
                 | Ok revision ->
-                    let edits = StoryArc.editsOf world last.Number revision
+                    let edits = StoryArc.editsOf world last.Number revision |> NextLand.withoutStrays world
                     let kept, _ = StoryArc.kept world cause edits
                     return asked :: (kept |> List.map (fun edit -> ArcEdited(edit, cause))), None
             | _ -> return [], None

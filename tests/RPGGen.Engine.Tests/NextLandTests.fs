@@ -338,6 +338,136 @@ let tests =
               Expect.isTrue (NextLand.isNoPlace world arc 1 (entry near)) "but not for act 1"
           }
 
+          test
+              "an event that a draft puts in another act's land is asked for once more, then left out; the act turns all the same" {
+              let page = opening bog
+              let before = Evolve.ofPages [ page ]
+
+              let far =
+                  NextLand.planned before before.PartyLocation (before.Arc.Value.Acts |> List.choose _.Land)
+                  |> List.head
+
+              let near = far.Places |> List.map fst |> List.last
+
+              let ended =
+                  { NotebookPromptTests.blank 1 with
+                      Events = [ ActEnded(1, 1); ActBegan(2, 1) ] }
+
+              // The first draft of the act has three events at the Jam Sheds; asked again, each is `second`.
+              let play (second: string) =
+                  let fake = ArcStepTests.fakeWriter [ ArcStepTests.spine ]
+                  let asked = ref 0
+
+                  let writer =
+                      { fake.Writer with
+                          Detail =
+                              fun nodes _ _ ->
+                                  let beat what : ArcDraft.NodeBeat =
+                                      { What = what
+                                        Lead = "a lead"
+                                        Needs = [] }
+
+                                  if nodes = 1 then
+                                      asked.Value <- asked.Value + 1
+                                      Task.FromResult(Ok({ Cast = []; Beats = [ beat second ] }: ArcDraft.Detail))
+                                  else
+                                      Task.FromResult(
+                                          Ok(
+                                              { Cast = []
+                                                Beats =
+                                                  [ beat "A fire starts in the Jam Sheds."
+                                                    beat $"The man from the Jam Sheds waits at {near}."
+                                                    beat $"A bell falls at {near}." ] }
+                                              : ArcDraft.Detail
+                                          )
+                                      ) }
+
+                  let calls: ArcStep.Calls =
+                      { Ask = fun _ _ _ -> Task.FromResult false
+                        Sure = fun _ _ _ -> Task.FromResult false
+                        Writer = writer }
+
+                  let events, problems = (ArcStep.before calls [ page; ended ] CancellationToken.None).Result
+                  let world = Evolve.fold (Evolve.ofPages [ page; ended ]) events
+                  let arc = world.Arc.Value
+                  Expect.isEmpty (NextLand.strays world arc) "nothing waits in another act's land"
+
+                  let waiting = StoryArc.beatsOf 2 arc |> List.filter StoryArc.waiting
+
+                  for beat in waiting do
+                      let place = Expect.wantSome (StoryArc.placeOf arc beat) $"{beat.What} has a place"
+                      Expect.equal (World.regionOf place world |> Option.map _.Name) (Some far.Name) beat.What
+
+                  Expect.isTrue (waiting |> List.exists _.Turn) "the act can end"
+                  asked.Value, waiting, problems
+
+              // The turning point of the fake plan names no place, so it is asked for too.
+              let asked, waiting, _ = play $"A fire starts at {near}."
+              Expect.equal asked 2 "two were amiss: one that only mentions the Jam Sheds is not"
+              Expect.hasLength waiting 4 "all of them are there"
+
+              // Out of its land again: `twice` is about the shape of an answer and not its place, so it is asked once.
+              let asked, waiting, problems = play "The Jam Sheds burn again."
+              Expect.equal asked 2 "once each"
+              Expect.isFalse (waiting |> List.exists _.What.Contains("fire starts")) "left out"
+              Expect.isTrue (problems |> List.exists _.Contains("left out")) "and said"
+          }
+
+          test "an event is in another act's land by a place there or by the land's name, not by a mention" {
+              let pages, _ = opened bog
+              let world = Evolve.ofPages pages
+              let arc = world.Arc.Value
+
+              let turn =
+                  { (StoryArc.turnOf 2 arc).Value with
+                      Needs = [] }
+
+              let stray what = NextLand.strayPlace world arc arc.Cast { turn with What = what }
+              Expect.isSome (stray "The mud rises in Redwater.") "the land"
+              Expect.isSome (stray "The mud rises in the Jam Sheds.") "a place of it"
+              Expect.isNone (stray $"The mud rises in {(regionOf pages.Head.Arced.Value).Name}.") "its own land"
+              Expect.isNone (stray "The woman from Redwater asks for her jam.") "somebody from there"
+          }
+
+          test "the reviser puts no event of act 2 or 3 in another act's land" {
+              let pages, _ = opened bog
+              let world = Evolve.ofPages pages
+              let arc = world.Arc.Value
+              let turn = (StoryArc.turnOf 2 arc).Value
+              let first = (StoryArc.beatsOf 1 arc |> List.find (_.Turn >> not)).Key
+              let reword what = RewordBeat(turn.Key, what)
+              let near = world.Locations[Seq.head (regionOf (pages.Head.Arced.Value)).Places].Name
+              let good = reword $"A bell falls at {near}. The man from the Jam Sheds is there."
+
+              Expect.equal
+                  (NextLand.withoutStrays world [ reword "The Jam Sheds burn."; good ])
+                  [ good ]
+                  "one of the two"
+
+              // Act 1's own events have a place in the first land.
+              let sheds, more =
+                  StoryArc.placedByWords
+                      world
+                      1
+                      arc.Cast
+                      { turn with
+                          What = "At the Jam Sheds."
+                          Needs = [] }
+
+              let world =
+                  { world with
+                      Arc =
+                          Some
+                              { arc with
+                                  Cast = arc.Cast @ more
+                                  Beats =
+                                      arc.Beats
+                                      |> List.map (fun beat ->
+                                          if beat.Key = first then { beat with Needs = sheds.Needs } else beat) } }
+
+              Expect.isEmpty (NextLand.withoutStrays world [ MoveBeat(first, 2) ]) "nor by a move to act 2"
+          }
+
           test "nobody sees the land before it is told of: not the map, nor the storyteller" {
               let pages, events = opened bog
               let world = Evolve.ofPages pages
