@@ -251,6 +251,7 @@ let words (world: World) (event: Event) : string =
     | HubJudged _
     | KindJudged _
     | RegionOpened _
+    | ResidentsKnown _
     | BookClosed _
     | BeatOpened _
     | BeatPushed _

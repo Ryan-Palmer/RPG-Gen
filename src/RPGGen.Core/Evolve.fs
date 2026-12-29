@@ -37,6 +37,7 @@ let empty: World =
       Hubs = Map.empty
       Kinds = Map.empty
       Regions = []
+      Residents = []
       Promises = []
       PaidHere = Map.empty
       PaidFoes = Set.empty
@@ -773,6 +774,9 @@ let evolve (world: World) (event: Event) : World =
 
         { world with
             Regions = others @ [ region ] }
+    | ResidentsKnown residents ->
+        { world with
+            Residents = world.Residents @ residents }
     | BookClosed page -> world |> updateArc (fun arc -> { arc with Closed = Some page })
     | BeatOpened(key, page) -> world |> moveBeat key (fun beat -> { beat with Opened = Some page })
     | BeatPushed(key, page) -> world |> moveBeat key (fun beat -> { beat with Pushed = Some page })

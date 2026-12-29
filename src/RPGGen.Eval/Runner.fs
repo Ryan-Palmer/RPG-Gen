@@ -102,7 +102,7 @@ let loadScenarios (folder: string) =
         let campaign =
             match root with
             | Prop "campaign" path ->
-                match CampaignStore.read (File.ReadAllText(Path.Combine(folder, path.GetString() |> string))) with
+                match CampaignStore.readFile (Path.Combine(folder, path.GetString() |> string)) with
                 | Ok ready -> Some ready
                 | Error reasons ->
                     let why = String.concat "; " reasons

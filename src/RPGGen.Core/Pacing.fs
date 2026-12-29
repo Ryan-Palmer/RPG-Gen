@@ -147,6 +147,7 @@ let substantive (event: Event) =
     | HubJudged _
     | KindJudged _
     | RegionOpened _
+    | ResidentsKnown _
     | MapDrawn _
     | BookClosed _
     | BeatOpened _

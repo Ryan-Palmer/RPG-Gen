@@ -250,3 +250,56 @@ Arm A failed one mark: 7 of 40 cards misled (bar 2), most because a place that i
 - **Why code cannot mend it.** The entry says such a thing in its running text and in no field. To find it there takes a reader, and that is the question which was just dropped.
 - One name of 15 found nothing: a kingdom whose name another entry shares.
 - **What holds:** for 55 fresh names, over both draws, no reader found a secret in a card of the open fields, and 43 cards were useful to both. The harm is old news told as today's. If #516 is ever opened again, that is the thing to solve. The 30 questions were not asked.
+
+## The third design: the region file's people, where they may be met (29 December, marks before any card is printed)
+
+**What changed since the parking:** a story in a known world can now be played, by a private campaign file (#515), with the player's own heroes (#577). It has its own places and people, and the model makes up the rest: ask who runs the town and it invents somebody.
+**What stands from 25 December:** play reads the region files (`worlds/<name>.json`, our own words) and never the lore store. So the store's three faults (dead halls told as standing, plain facts that are secrets, the licence) do not arise.
+
+| Step | What code does |
+|---|---|
+| A campaign file names its region (`Region`, a new field, may be left out) | the file is read once, as the campaign is begun. Its cards go into the story's log. After that no file is read |
+| Whose card is made | people of the region's **safe or hub** places, and those of the whole region. **Nobody of any other place:** they are the foes, and even a name and a trade gives the plot away |
+| What a card holds | name, what anybody sees of their people, sex, trade, and the place where they are. **Never `Wants` or `Secret`: these are not even saved with the story** |
+| Time | the region's `Year` is the story's now. Somebody whose `Known` years do not hold it, or who has none, gets no card. The past is told as "about 40 years ago" |
+| When it is sent | to the Resolver alone, on a page where the party stands in a safe or hub place. People of that place first, then the rest; at most 4 people and 2 lines of the past |
+| When it stops | the person is in the story: anybody there, alive or dead, whose own names hold the card's or are held by them. The story wins |
+
+**A second land (#365):** a card knows the region it is of, by the same name as an act's `Land`. It is sent only while the party is in that region. #365 draws only our own lands today, so nothing calls it yet. Whoever opens a known land later must name it by the region file's `Name`: #365 names ours by the title of the map. Only a test with a made-up region has tried this.
+
+| | Mark, over **every** region file | Bar |
+|---|---|---|
+| L1 | cards that tell what the same person's `Secret` or `Wants` says, read by hand | 0 |
+| L2 | cards with a year, or of somebody whose years do not hold the now, by code | 0 |
+| L3 | the most cards in one request, and the longest card, by code | 6 cards, 40 words |
+| L4 | people of a safe or hub place who are plainly foes, read by hand | 0 |
+| P5, later | a blind reader marks a region's cards as a DM | at least half "would use", at most 1 in 10 "mislead" |
+
+
+### What the printed cards showed, and what was built (29 December)
+
+The cards of all 27 region files were printed and read by me; no blind reader has seen them. Five files have no `Year`, so they give no cards: a campaign that names one is refused with that reason.
+
+| | Safe or hub places, as designed | Safe places only, as built |
+|---|---|---|
+| Cards | 111 | 78, in 17 files |
+| L1 a secret or a want told | not counted | **failed: 1** (a hunter's trade is also what he wants). One more card told a hidden trade that the file did not list as a secret |
+| L2 years | 0 | 0 |
+| L3 size | not counted | held: 6 at most by code, none over 40 words. The one real campaign gets 5, and its whole note has about 940 letters |
+| L4 plain foes | **failed: at least 4** | **failed: 1** |
+| P5 a blind reader | not run | not run |
+
+**After the marks:** the hidden trade is now a secret in its private file, and the foe stands under `Foes`, a field that no code reads. The hunter's card is as it was. The misses stay misses.
+
+**Changed from the design above:**
+- **Safe places only.** A hub that is not safe is where the crime lords and the enemy's captains live.
+- **No lines about the past.** In several files they tell how a story's trouble began, and code cannot tell which.
+- **At most 6 people,** as no line of the past takes a place.
+- The file is read when the server starts, with the campaign that names it, and the cards are saved as the story begins (`ResidentsKnown`).
+- The place must be **judged safe** by the plot step, which judges a place after the page that comes to it. Not judged yet, it counts as safe if the region file has people there. In a fight there are no cards.
+- **A limit:** the page is asked for while the party still stands at the place that it leaves. So a page that comes to a town from the wild has no cards; the next one has.
+- A sequel keeps the cards of those whom the first book did not have.
+
+**Where:** `RegionStore.residents`, `CampaignStore.readFile`, `Core/Residents.fs`, `Prompts.residentsNote`.
+
+**Not known:** whether the Resolver uses the names, whether it brings people in only because they are listed, and whether pages get better. No model has read the note yet. That needs a played pair, with and without the region.

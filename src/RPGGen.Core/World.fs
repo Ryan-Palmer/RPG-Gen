@@ -972,6 +972,22 @@ type Way =
 
 // ---------- A map for each act (#365, docs/design/map-acts.md) ----------
 
+/// Somebody of a known world whom the party may meet (#516, docs/design/lore-in-play.md), from the player's own region file.
+/// Only what anybody there sees or hears of them: what they want and hide stays in the file.
+type Resident =
+    {
+        Name: string
+        /// What anybody sees of their people: "half-elf".
+        People: string option
+        Pronouns: Pronouns option
+        /// Their trade, and what they are like: "innkeeper".
+        Trade: string
+        /// Where they are found. None: anywhere in the region.
+        At: string option
+        /// The region's name, as a `Region` has it.
+        Land: string
+    }
+
 /// A part of the world with a map of its own. A place made later belongs to the region of the place it is joined to.
 type Region =
     { Name: string
@@ -1059,6 +1075,8 @@ type World =
         Kinds: Map<LocationId, PlaceKind>
         /// The regions opened so far, in order (#365). None: the whole world is on one map.
         Regions: Region list
+        /// Who lives in the known world that the story is set in (#516). Empty in every other story.
+        Residents: Resident list
         /// Rewards promised to the party (#245), oldest first, open or kept.
         Promises: Promise list
         /// Coin paid on each promise (0 for an item) since the party last moved, or on one still open (#332): the same
