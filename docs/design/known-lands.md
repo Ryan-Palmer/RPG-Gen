@@ -135,3 +135,21 @@ Three stories, three turns each, eval mode, beside another run. I read them alon
 **Done:** the land that got the published story whole has lost its opening, which is one field in a private file. Ten are left, and eight of them were never played.
 
 **Proposed:** three plans for each land, plans only and no pages, read for S3 with a mark of its own. A land that fails gets no opening. A line to the planner that forbids published stories is not proposed: it would name the thing to avoid.
+
+## 10. Plans only: how often, and is it the name? (marks, before the run)
+
+**What is sent today:** the land's name (`WORLD: ...`), and the known names of the start and the three places near it. The name of the wider world is not sent, and nor are the file's troubles or people.
+
+**First, the 11 lands as play asks (arm `known`):** three plans each, no pages (`spikes/known-lands-516/plans.fsx`). The land that lost its opening is in it, from the backup.
+
+- **S3, for each plan.** It fails if it names somebody, some group, creature or thing of a published story that was not in the request, or if its main trouble is that of a published adventure set in that land. A resident of a safe place with the right post does not fail it. Code lists the names that are in the private files; I read the rest. **A land passes with 0 of 3.**
+- **S6, for each plan.** It hangs together: the acts follow from one trouble, the last event settles the ending question, and no part is empty or cut. **A land passes with 2 of 3; all lands together with 27 of 33.**
+
+**Then, for the lands that fail S3, three new plans in each of two ways:**
+
+- `noland`: without the land's name (the coordinator's idea).
+- `plain`: also with a plain name for each of the four places. Code puts the known names back.
+
+**A way mends it** if at most 1 plan in 6 fails S3, and S6 holds in at most 1 plan in 6 fewer than `known` had on the same lands. If both mend it, `noland` wins, as the simpler one. The winner would become the rule for every known land, so it is then run on the lands that passed too, with the same marks, before anything goes live. If neither mends it, a land that fails gets no opening.
+
+I read them alone and know which way each was asked: no blind reader before 30 December.
