@@ -379,22 +379,19 @@ let private writeAct
                 let keys = cast |> List.map _.Key |> Set.ofList
 
                 beats
-                |> List.map (fun beat ->
+                |> List.mapi (fun index beat ->
                     { beat with
+                        Turn = index = beats.Length - 1
                         Needs = beat.Needs |> List.filter keys.Contains }),
                 cast)
 
-        let isStray (beats: Beat list, cast: CastEntry list) (beat: Beat) =
-            // The last tells of the next land.
-            let words = if beat = List.last beats then NextLand.withoutOnward where.Onward beat.What else beat.What
-
-            (NextLand.strayPlace world arc cast { beat with What = words }).IsSome
+        let isStray (cast: CastEntry list) (beat: Beat) = (NextLand.strayPlace world arc cast beat).IsSome
 
         let parts (made: Beat list * CastEntry list) =
             let beats = fst made
 
             nodeParts beats
-            @ [ for beat in beats |> List.filter (isStray made) ->
+            @ [ for beat in beats |> List.filter (isStray (snd made)) ->
                     $"the beat at another place ({beat.What})", Elsewhere, beat.What ]
 
         let write = calls.Detail count
@@ -404,7 +401,7 @@ let private writeAct
         | Ok made ->
             let! beats, cast = checkedDraft calls parts (fun note -> twice write check (prompt + note) ct) made ct
 
-            let strays, kept = beats |> List.partition (isStray (beats, cast))
+            let strays, kept = beats |> List.partition (isStray cast)
             let left = strays |> List.map (fun beat -> $"left out, in another act's land: {beat.What}")
 
             match List.rev kept with
@@ -444,7 +441,7 @@ let private writeAct
 
                 // Only the turning point tells of the next land.
                 let routesCheck (drafted: ArcDraft.Routes) =
-                    let tells (route: ArcDraft.Route) = NextLand.withoutOnward where.Onward route.Text <> route.Text
+                    let tells (route: ArcDraft.Route) = NextLand.withoutOnward arc act.Number route.Text <> route.Text
 
                     { drafted with
                         Beats =

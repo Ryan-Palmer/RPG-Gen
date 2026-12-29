@@ -92,8 +92,9 @@ let write (id: string) (arm: string) (seed: uint64) =
 
     let events = setup arm seed id
     let world = Evolve.fold Evolve.empty events
-    let drafted, _ = (ArcStep.draft writer world [] world.PartyLocation 0 none).Result |> orFail
+    let drafted, problem = (ArcStep.draft writer world [] world.PartyLocation 0 none).Result |> orFail
     let there = Evolve.fold world drafted
+    problem |> Option.iter (fun problem -> notes.Enqueue $"problem: {problem}")
     let firstNotes = notes.ToArray() |> List.ofArray
 
     let tells (arc: Arc) number (words: string) =

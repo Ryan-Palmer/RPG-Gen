@@ -146,6 +146,15 @@ let private isElsewhere (lands: (int * string list) list) (number: int) (name: s
     let own, others = lands |> List.partition (fst >> (=) number)
     List.exists holds others && not (List.exists holds own)
 
+/// Words without the name of the land where the act after this one happens.
+let withoutOnward (arc: Arc) (number: int) (words: string) =
+    arc.Acts
+    |> List.tryFind (fun act -> act.Number = number + 1)
+    |> Option.bind _.Land
+    |> Option.map (fun land ->
+        words.Replace(StoryArc.bareName land, "another land", System.StringComparison.OrdinalIgnoreCase))
+    |> Option.defaultValue words
+
 /// The place in another act's land where this event happens, by its needs or by its words (#365: an act happens in its
 /// own land). Words that only mention a place there ("the man from the bridge") put nothing there.
 let strayPlace (world: World) (arc: Arc) (cast: CastEntry list) (beat: Beat) : string option =
@@ -161,14 +170,17 @@ let strayPlace (world: World) (arc: Arc) (cast: CastEntry list) (beat: Beat) : s
                 | Some(Location place) when world.Locations.ContainsKey place -> world.Locations[place].Name
                 | _ -> entry.Name)
 
-        let isNamed name = StoryArc.repeats (StoryArc.bareName name) beat.What
+        // The turning point tells of the next land: no sign that it happens there.
+        let what = if beat.Turn then withoutOnward arc beat.Act beat.What else beat.What
+
+        let isNamed name = StoryArc.repeats (StoryArc.bareName name) what
 
         // Its words name a place of its own land as well: the other one is a mention ("who drowned at the Jam Sheds").
         let byWords =
             if lands |> List.filter (fst >> (=) beat.Act) |> List.collect snd |> List.exists isNamed then
                 None
             else
-                StoryArc.placeByWords (List.collect snd lands) beat.What
+                StoryArc.placeByWords (List.collect snd lands) what
 
         Option.toList needed @ Option.toList byWords |> List.tryFind (isElsewhere lands beat.Act)
 
@@ -304,13 +316,6 @@ let onItsMap (world: World) (arc: Arc) (act: Act) : World =
         { world with
             Locations = world.Locations |> Map.filter (fun place _ -> region.Places.Contains place) })
     |> Option.defaultValue world
-
-/// The words of the event that ends an act tell of the next land, so they are no sign that it happens there.
-let withoutOnward (onward: ArcPrompts.Onward option) (words: string) =
-    onward
-    |> Option.map (fun way ->
-        words.Replace(StoryArc.bareName way.Land, "another land", System.StringComparison.OrdinalIgnoreCase))
-    |> Option.defaultValue words
 
 /// The road to the act that has just begun, laid when the page that ended the act before names where it goes (#365).
 let wayTold (world: World) (act: Act) (narration: string) : Event list =
