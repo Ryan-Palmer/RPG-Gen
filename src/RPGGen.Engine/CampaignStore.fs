@@ -8,10 +8,11 @@ open System.Text.Json
 open System.Text.Json.Nodes
 open RPGGen.Core
 
-/// A campaign that can be begun: the file, the start it names and the events of page 0.
+/// A campaign that can be begun: the file, the start it names, who lives in its region and the events of page 0.
 type Ready =
     { Campaign: Campaign.Campaign
       Spec: Setup.OpeningSpec
+      Residents: Resident list
       Events: Event list }
 
 /// A file that is no campaign, and why.
@@ -108,16 +109,34 @@ let read (text: string) : Result<Ready, string list> =
                 |> Result.map (fun events ->
                     { Campaign = campaign
                       Spec = spec
+                      Residents = []
                       Events = events }))
         | reasons -> Error reasons
 
+/// Page 0's events with who lives there. None: nothing is added.
+let private settled (residents: Resident list) (events: Event list) =
+    if residents.IsEmpty then events else events @ [ ResidentsKnown residents ]
+
 /// Page 0's events with these heroes in place of the file's own (#577), or why they cannot be.
 let withHeroes (heroes: Setup.PcSpec list) (ready: Ready) : Result<Event list, string list> =
-    Campaign.openingWith heroes ready.Spec ready.Campaign
+    Campaign.openingWith heroes ready.Spec ready.Campaign |> Result.map (settled ready.Residents)
 
-let private readFile (path: string) =
+/// The campaign of this file. Its region's file, if it names one, lies in the folder above.
+let readFile (path: string) : Result<Ready, string list> =
     try
         read (File.ReadAllText path)
+        |> Result.bind (fun ready ->
+            match ready.Campaign.Region with
+            | None -> Ok ready
+            | Some id ->
+                let above = Path.Combine(Path.GetDirectoryName(Path.GetFullPath path) |> string, "..")
+
+                RegionStore.residents above id
+                |> Result.map (fun residents ->
+                    { ready with
+                        Residents = residents
+                        Events = settled residents ready.Events })
+                |> Result.mapError (fun reason -> [ $"its Region '{id}': {reason}" ]))
     with error ->
         Error [ $"it cannot be read: {error.Message}" ]
 

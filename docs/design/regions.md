@@ -99,7 +99,7 @@ Ryan, 25 December: "trying to get an ice sword from the fires of [a known land o
 
 `spikes/lore-514/lore.fsx` turns a wiki's own backup into files of entries, one file for each kind (people, places, creatures, gods, items, magic, organizations, history, adventures and more), and searches them: `build`, `find` with kinds and a word that the facts must hold, `show`. The backup and the files stay in the ignored `worlds/lore/`; a note there gives the credit that its licence asks for. The first one holds 61,713 entries. 98.8% of the words of the pages came through. Nothing in play reads it, and the text is not ours: a row or a file made from it is written in our own words.
 
-**The private region files were checked against it** (16 of the 20; the other four are other worlds, which it does not hold). They gained fields that the loader does not read yet and that #516 will need:
+**The private region files were checked against it** (16 of the 20; the other four are other worlds, which it does not hold). They gained fields that `RegionStore.all` does not read. For a story from a campaign file, `RegionStore.residents` reads `Year` and the people, but never `Wants` or `Secret` (#516, `lore-in-play.md`):
 
 | Field | What |
 |---|---|
@@ -110,6 +110,7 @@ Ryan, 25 December: "trying to get an ice sword from the fires of [a known land o
 | `Wants` of a person | what they want now. `WantsIsOurs` where the store does not say. For the DM only: a want often gives a secret away |
 | `Secret` of a person | what the heroes cannot know. For the DM only. `Role` and `Name` are what anybody can see or hear |
 | `Sex`, `Race`, `Known` of a person | from the store. `Race` is what anybody sees: for a person in disguise the true one stands only in `Secret`, and it is left out where the store does not tell what the disguise is. `Known` is the first and last year it tells of them |
+| `Foes` of a place | people as above who are plainly foes at a safe place; no code reads them |
 | `Past` | a few dated facts, in our words |
 
 A second batch of seven lands (25 December) makes 27 files. 24 of them, 243 places: 180 have an entry of their own, 56 a near one and 7 neither. 218 people are named, each with a want (62 of them ours) and 56 with a secret; 205 have years, most of them a decade and not a year. The other three files are of worlds that the store hardly knows. A script refuses a title that the store lacks, an entry about our own world's books, a person who died by the file's year, and six words in a row that stand in an entry the file points to.
