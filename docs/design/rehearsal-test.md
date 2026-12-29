@@ -225,3 +225,23 @@ Counted on pages (two of three readers; 360 turn pages a side):
 - **A slip of the machine:** a creature with no voice says aloud "It says nothing, for it has no voice to speak." (compass-36 3, pages 10 and 12).
 - **Limits:** the three readers are one model and often give the same page numbers, so three readings are less than three opinions. The unseen six had one reader each. The known six were tuned on and still missed their mark; the unseen six did better, so 2 against 4 is within luck.
 - **My guess before play** was wrong on mark 1 and right on marks 2 and 3.
+
+### 5. The same rehearsal on v2 of 29 December (`14f4940e5`; written 29 December, before any story)
+
+**An act that ends is no longer a mark.** Ryan decided on 29 December that no act has a target of pages, so an open act is no fault by itself. Mark 1 of reading 4 goes, and nothing takes its place. The acts that end are told as a plain figure. Reading 4 stands as it was judged; without mark 1 it would still be "no", by marks 2 and 5.
+
+- **New:** `14f4940e5` (the game of `e9072ad3f`), label `play-29`. **Old:** `play-28b` (`e2a874ad1`). The same 18 stories: six short ones, the event stories of seeds 1 to 3, and those of seeds 5 to 7. Event seeds 8 to 10 are left alone, for #288.
+- **New since then in the game:** a told way once more (#288), #573, the sound filter (#383), #569, #575, #576, #577.
+- **No story here is unseen any more.** #383 was designed from the hung pages of `play-28b`, and #288's records count its long stories. So a fall in hung danger on these seeds proves less than one on new seeds.
+- **The readers wait** until the coordinator says so. Script figures come first, and no script figure decides a mark below that asks for readers.
+
+**"Ready for a full playthrough" needs all four.** The numbers of the marks are those of reading 4, and their words have not changed:
+
+| | Mark |
+|---|---|
+| 2 | "A danger that never comes" **FELL** on the sheet, and neither of the other two faults ROSE |
+| 3 | No failed turn, no broken state, no page told twice, in all 18 stories; no hero dies without a fight or a warning on the page |
+| 4 | No other code higher by 0.75 or more with its 90% interval clear of 0; no hero dead or out of the story in more than 1 of 18 |
+| 5 | Two of three readers give "would read on" 3 or more in at least 8 of the 12 stories |
+
+One missed mark makes the answer "no", and the answer names it. If only mark 2 misses, by a fall too small for this test, the answer is "not shown".
