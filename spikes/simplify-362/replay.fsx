@@ -3,6 +3,7 @@
 // with an AwardXp added to an answer that has none: saved pages leave out the awards code dropped (dropXp, applyPaying).
 // `--calm` plays only the pages that begin with a Hostile person here and no fight, with an answer that calms them all and
 // awards XP: no saved story answer holds a SetAttitude, so nothing else plays that rule.
+// `--jobs` plays 8,000 made-up pages round a job through `Resolve.resolveWith`; it reads no run.
 //   `run.sh <build folder> <out folder>` writes refs.fsx for the build and starts
 //   one process a shard; `diff -r` of two out folders is the answer.
 //
@@ -41,6 +42,7 @@ let show = argument "--show"
 let awards = fsi.CommandLineArgs |> Array.contains "--awards"
 let settles = fsi.CommandLineArgs |> Array.contains "--settle"
 let calm = fsi.CommandLineArgs |> Array.contains "--calm"
+let jobs = fsi.CommandLineArgs |> Array.contains "--jobs"
 let runs = File.ReadAllLines((argument "--runs").Value)
 
 let hash (text: string) = SHA256.HashData(Encoding.UTF8.GetBytes text)
@@ -65,6 +67,8 @@ type Script =
 let mutable script = Unchecked.defaultof<Script>
 let requests = List<string>()
 let mutable resolutions = 0
+/// `--jobs`: the Resolver's next answers, first and repair. None: one that does not parse.
+let mutable forced: Resolution option list = []
 let tags = List<string>()
 /// What the page timings counted, over every page played: `said-<shard>.txt` says which side questions came up.
 let nets = Dictionary<string, float>()
@@ -147,6 +151,14 @@ let structured (name: string) (schema: JsonElement) (prompt: string) =
     let page = script.Page
 
     match name with
+    | "Resolution" when jobs ->
+        // A reply that does not parse is asked for once more, so it stays the next one.
+        match forced with
+        | Some next :: rest ->
+            forced <- rest
+            Json.serialize next
+        | None :: _ -> "{"
+        | [] -> "{"
     | "Interpretation" when script.Mode <> Wild ->
         let actions = page.Interpreted |> Option.map _.Answer |> Option.defaultValue page.Actions
         Json.serialize { Actions = actions }
@@ -364,6 +376,140 @@ let settled (key: string) (before: Page list) (page: Page) =
             let isRaised = result.StartsWith "RAISED"
             writer.WriteLine $"{key}/settle-{turn}\t{short result}\t{short called}\t{requests.Count} {short asked}\t{isRaised}"
 
+/// `--jobs`: `Resolve.resolveWith` alone round a job (tests/JobPageTests has the same one), which the replayed stories seldom
+/// reach: somebody in the way, endings that are not true, coin turned back, the map's button, and a repair that fails.
+let aroundJob (number: int) =
+    let key = $"job-{number}"
+    let random = streamOf key
+    let chance times = random.Next 10 < times
+    let setup = Setup.opening Samples.compass |> Result.defaultWith (failwithf "opening: %A")
+    let opened = Evolve.fold Evolve.empty setup
+    let town, kiln, quest = opened.PartyLocation, LocationId "the-kiln", QuestId "the-stamp"
+    let heroes = opened.Party |> Array.ofList
+    let mira = opened.Characters[heroes[0]]
+    let wend, orra, pell = CharacterId "wend", CharacterId "orra", CharacterId "pell"
+    let someone id name place =
+        CharacterCreated { mira with Id = id; Name = name; Kind = NonPlayer; Concept = "a potter"; Visual = "a potter"; Description = "A potter."; Attitude = Indifferent; Location = place }
+    let anything = opened.Items.Values |> Seq.head
+    let stamp = { anything with Id = ItemId "stamp"; Name = "a wooden owl stamp with a crack"; Holder = HeldBy orra }
+    let job =
+        { At = kiln; Why = "Wend needs it."; Done = "the party has brought Wend the owl stamp"
+          Wants = [ orra, "To keep the stamp on her own shelf."; pell, "To see it gone." ]
+          Really = "The owls are a map."; Against = orra; Stood = false; Doubted = false; Told = true; Carried = None
+          Fetch = (if chance 7 then Some JustBring else None); Thing = (if chance 8 then Some stamp.Id else None)
+          Shown = "On the shelf stand nine clay owls, and each has one eye."; InView = chance 5 }
+    let hook: Hook =
+        { Key = HookKey "h1"; Title = "The Stamp"; Goal = "Go to the kiln and bring back the owl stamp."
+          Holder = ContactPerson wend; Pay = Small; Taken = None; Place = Some job }
+    let way from toward label = ExitAdded(from, { To = toward; Label = label; Tags = Set.empty })
+    let taken =
+        setup
+        @ [ LocationCreated { opened.Locations[town] with Id = kiln; Name = "The Kiln"; Exits = [] }
+            way town kiln "the way to the kiln"
+            way kiln town "the way back"
+            someone wend "Wend" town
+            someone orra "Orra" kiln
+            someone pell "Pell" kiln
+            ItemCreated stamp
+            HooksSeeded(town, 0, [ hook ])
+            QuestStarted { Id = quest; Title = "The Stamp"; Goal = "Bring back the owl stamp."; Notes = []; Status = Active }
+            HookTaken(HookKey "h1", quest, 0) ]
+    let events =
+        [ taken
+          if chance 8 then
+              [ PartyMoved(kiln, opened.Party) ]
+              if chance 7 then []
+              if chance 3 then [ GoalRefused(HookKey "h1") ]
+              if chance 4 then [ ItemTransferred(stamp.Id, HeldBy mira.Id) ]
+              if chance 4 then [ PartyMoved(town, opened.Party) ] ]
+    let page index events: Page =
+        { Number = index; Input = "They go on."; Actions = []; Rolls = []; Round = None; Defaulted = None; Requested = []; Rejected = []; Repaired = false
+          Asides = None; Counter = None; ChapterTitle = None; Chronicle = None; Plotted = None; Arced = None; Interpreted = None; Cast = None; Setting = None
+          FirstOps = None; FirstRejected = None; Events = events; Beat = "They go on."; Summary = "They went on."
+          Narration = "They went on. Orra and Pell are at the kiln."; Shot = None; ImagePrompt = None; Image = None; Audio = None; Timings = Map.empty }
+    let pages = events |> List.mapi page
+    let world = Evolve.ofPages pages
+    script <- { Mode = Mixed; Page = List.last pages; Foes = []; Words = words pages (List.last pages) }
+
+    let someOp () =
+        let gold = 1 + random.Next 12
+        let hero, other = pick random heroes, pick random [| wend; orra; pell |]
+        match random.Next 14 with
+        | 0 | 1 | 2 -> [ CompleteQuest(quest, "Wend has the stamp.") ]
+        | 3 -> [ TransferItem(stamp.Id, Destination(Id.character hero)) ]
+        | 4 -> [ TransferItem(stamp.Id, Destination "wend") ]
+        | 5 -> [ ChangeGold(hero, gold) ]
+        | 6 -> [ ChangeGold(hero, -gold); ChangeGold(other, gold) ]
+        | 7 -> [ ChangeGold(other, -gold); ChangeGold(hero, gold) ]
+        | 8 -> [ MoveParty(pick random [| town; kiln |]) ]
+        | 9 -> [ Damage(hero, "a slip", Severity.Nuisance, Bludgeoning) ]
+        | 10 -> [ TransferItem(ItemId "no-such-thing", Destination "wend") ]
+        | 11 -> [ AddLore "The owls are a map." ]
+        | 12 -> [ CreateItem { Name = "Clay Owl"; Description = "A small owl."; Category = ItemCategory.Gear; SrdKey = None; Worth = None; Destination = Destination(Id.character hero); Quantity = 1 } ]
+        | _ -> [ SetFact("kiln", "cold") ]
+
+    let answer (extra: Op list) : Resolution =
+        { Beat = pick random [| "Wend takes the stamp and nods."; "They walk back to town."; "Orra shakes her head."; "Mira slips on the wet step." |]
+          Reply = (if chance 5 then Some { Who = ReplierId(Id.character (pick random [| wend; orra; pell |])); Says = pick random [| "Here are 5 gold, as I said."; "No. It stays."; "Thank you." |] } else None)
+          Time = Minutes 5
+          Ops = List.concat [ for _ in 0 .. random.Next 4 -> someOp () ] @ extra
+          Illustration = { Shot = "The kiln."; Mood = "quiet" }
+          Summary = "The party is at it still." }
+
+    let first = answer []
+    let back =
+        first.Ops |> List.choose (function ChangeGold(who, gold) when gold > 0 && chance 6 -> Some(ChangeGold(who, -gold)) | _ -> None)
+    let repair = if chance 1 then None else Some(answer back)
+    let input = pick random [| "We give Wend the stamp."; "Mira asks Pell for the stamp."; "We go back to town."; "We tell Wend that it is done."; "Mira takes the stamp off the shelf." |]
+    let action: PlannedAction =
+        { Actor = heroes[0]
+          Intent = pick random [| "Mira pleads with Pell for the stamp"; "Mira takes the stamp"; "Mira studies the shelf" |]
+          Kind = (if chance 6 then Check("it is hers", SkillCheck(pick random [| Persuasion; Investigation |]), Hard, Normal, None) else NoRoll "talking") }
+    let mechanics = Mechanics.run (Rng.fixedRolls [ pick random [| 1; 20 |] ]) world [ action ]
+    let press = if chance 3 then PartyMove.press pages mechanics.World [ action ] mechanics.Rolls (if world.PartyLocation = town then kiln else town) else None
+
+    let play () =
+        requests.Clear()
+        tags.Clear()
+        forced <- [ Some first; repair ]
+        let events = List<Shared.TurnEvent>()
+
+        let result, note =
+            try
+                match (Resolve.resolveWith None None None None None None (chance 3) None press Encounter.defaultTier engine world mechanics pages input [ action ] (Rng.seeded 7UL) events.Add CancellationToken.None).Result with
+                | Error error -> "ERROR " + error, "error"
+                | Ok made ->
+                    let count (name: string) isSo = if isSo then nets[name] <- (match nets.TryGetValue name with | true, times -> times + 1.0 | _ -> 1.0)
+                    let isKept = made.Repaired && not (obj.ReferenceEquals(made.First.World, made.World))
+                    count "page: repaired" made.Repaired
+                    count "page: repair failed" (made.Repaired && repair.IsNone)
+                    count "page: repair kept" isKept
+                    count "page: repair lost" (made.Repaired && not isKept)
+                    count "page: doubts" (not made.Doubts.IsEmpty)
+                    count "page: stopped" (not made.Stopped.IsEmpty)
+                    count "page: in the way" made.InTheWay.IsSome
+                    count "page: sum changed" made.SumChanged
+                    count "page: pressed" press.IsSome
+                    count "page: coin turned back" (made.Repaired && not back.IsEmpty)
+                    let agents (calls: Llm.CallRecord list) = calls |> List.map _.Agent
+                    let attempt (attempt: Resolve.Attempt) = Json.serialize (attempt.Resolution, attempt.Events, attempt.Rejected, attempt.Dropped, attempt.SumChanged, attempt.Untold)
+                    [ Json.serialize (made.Resolution, made.Events, made.Rejected, made.Dropped)
+                      Json.serialize (made.SumChanged, made.Repaired, made.FirstOps, made.RepairCall.IsSome, made.RepairSeconds > 0.0)
+                      Json.serialize (made.MoveChecks, made.MoveMade, made.TurnGaps, made.InTheWay, made.Stopped, made.Doubts)
+                      attempt made.First
+                      Json.serialize (agents made.SettleCalls, agents made.KeptSettleCalls)
+                      Json.serialize (made.World.Items.Values |> List.ofSeq, made.World.PartyLocation, made.World.Quests.Values |> List.ofSeq, made.World.Hooks) ]
+                    |> String.concat "\n", "ok"
+            with error ->
+                "RAISED " + error.GetBaseException().Message, "raised"
+
+        let told = events |> Seq.map (sprintf "%A") |> String.concat "\n"
+        if show = Some key then File.WriteAllText(Path.Combine(out, "show.txt"), String.concat "\n----\n" [ yield! requests; result; told; String.concat "\n" tags ])
+        let traced, asked = short (String.concat "\n" tags), short (String.concat "----" requests)
+        writer.WriteLine $"{key}\t{note}\tpage {short result}\tevents {short told}\ttags {traced}\tasked {requests.Count} {asked}"
+
+    if show.IsNone || show = Some key then play ()
+
 /// A page `--awards` plays.
 let mayPay (page: Page) =
     page.Requested @ Option.defaultValue [] page.FirstOps |> List.exists (fun op -> op.IsAwardXp || op.IsSetAttitude)
@@ -372,7 +518,11 @@ let mayPay (page: Page) =
 
 let mutable at = 0
 
-for run in runs do
+if jobs then
+    for number in 0 .. 7999 do
+        if number % shards = shard then aroundJob number
+
+for run in (if jobs then [||] else runs) do
     let linesOf (file: string) =
         let path = Path.Combine(run, file)
         if File.Exists path then File.ReadAllLines path |> Array.filter (fun line -> line <> "") else [||]
