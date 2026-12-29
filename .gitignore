@@ -11,9 +11,6 @@
 *.sln.docstates
 *.env
 
-# Scenarios in the player's own known lands (#516)
-/evals/scenarios/private-*/
-
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 

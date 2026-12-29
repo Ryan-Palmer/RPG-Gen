@@ -383,7 +383,7 @@ let chronicleStep
 /// A run's story header for one scenario and seed. `difficulty` (#154, `run --difficulty`): None unless asked for,
 /// so a plain run plays as before (the budget's High tier, death saves, morale at half HP, DCs as picked).
 /// The opening that a scenario names: one of ours, or a known land's by its file's name in `worlds` (#516). Such a scenario
-/// and its runs are private: they stay in ignored folders.
+/// and its runs are private: they stay in `worlds/scenarios` and `evals/runs`, which git ignores.
 let private openingOf (scenario: Scenario) : Setup.OpeningSpec =
     let known () =
         RegionStore.openings (

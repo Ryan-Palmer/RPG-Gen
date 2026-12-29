@@ -109,4 +109,4 @@ Three known lands, one story each: the start and three fixed lines (go to a plac
 | S5 | A real person is told against their file | 0 |
 | S6 | The plan hangs together | 3 of 3 |
 
-The scenarios (`evals/scenarios/private-*`) and the runs are ignored by git and stay on this PC.
+The scenarios are in `worlds/scenarios/` (ignored by git), and `run` takes that folder by its whole path. They and the runs stay on this PC: a public scenario may not name a private land.
