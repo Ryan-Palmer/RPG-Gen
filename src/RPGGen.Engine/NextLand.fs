@@ -228,18 +228,25 @@ let whereabouts (world: World) (arc: Arc) (act: Act) : ArcPrompts.Where option =
     |> Option.map (fun region ->
         let road = gate world region |> Option.bind (CastMade.longRoad world)
 
-        let next = arc.Acts |> List.tryFind (fun other -> other.Number = act.Number + 1)
-
-        { Name = region.Name
-          Away =
-            road
-            |> Option.map (fun road ->
-                $"{Road.onFoot (Road.lengthOf road.Way)} from {world.Locations[road.Near].Name}")
-          Places =
+        let placesIn (region: Region) =
             region.Places
             |> Seq.map (fun place -> world.Locations[place])
             |> Seq.map (fun place -> place.Name, place.Description)
             |> Seq.toList
+
+        let next = arc.Acts |> List.tryFind (fun other -> other.Number = act.Number + 1)
+
+        { Behind =
+            arc.Acts
+            |> List.filter (fun other -> other.Number < act.Number)
+            |> List.choose (mapOf world arc)
+            |> List.map (fun land -> land.Name, placesIn land)
+          Name = region.Name
+          Away =
+            road
+            |> Option.map (fun road ->
+                $"{Road.onFoot (Road.lengthOf road.Way)} from {world.Locations[road.Near].Name}")
+          Places = placesIn region
           Onward =
             next
             |> Option.bind _.Land

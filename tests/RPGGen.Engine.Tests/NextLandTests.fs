@@ -291,7 +291,10 @@ let tests =
                                   fake.Writer.Routes beats sites prompt ct
                           Where =
                               fun prompt words ct ->
-                                  asked.Enqueue("where", [], prompt)
+                                  // The question about an event's words weighs the lands; it writes nothing.
+                                  if not (prompt.StartsWith "These lands lie days apart") then
+                                      asked.Enqueue("where", [], prompt)
+
                                   fake.Writer.Where prompt words ct
                           // Every part fails its checks once, so that each draft is asked for again.
                           Odds = fun _ _ _ _ -> Task.FromResult [ Some(Map [ "YES", 0.0; "NO", 1.0 ]) ] }
@@ -411,15 +414,18 @@ let tests =
                               fun count places prompt _ ->
                                   fake.Asked.Enqueue("detail", prompt)
 
-                                  Expect.equal
-                                      (List.sort places)
-                                      (List.sort far)
-                                      "the places of its own land, and no other"
+                                  // One alone is an event asked for again: the same words come back.
+                                  let whats =
+                                      if count = 1 then
+                                          [ whats[far |> List.findIndex ((=) places.Head)] ]
+                                      else
+                                          Expect.equal (List.sort places) (List.sort far) "the places of its own land"
+                                          Expect.equal count 4 "three and the turning point"
+                                          whats
 
-                                  Expect.equal count 4 "three and the turning point"
 
                                   let beat index what : ArcDraft.PlacedBeat =
-                                      { Place = far[index % far.Length]
+                                      { Place = (if count = 1 then places.Head else far[index % far.Length])
                                         What = what
                                         Lead = "a lead"
                                         Needs = [ "Jam Sheds"; "Sluice Green"; "Oriel Vane" ] }
@@ -483,6 +489,74 @@ let tests =
               // Three of four: too few, so the act is written after the next page.
               let _, beats, _, _ = play (good[..0] @ List.replicate 3 "The Jam Sheds burn.")
               Expect.isTrue (beats |> List.forall _.Turn) "only the planner's idea is there"
+          }
+
+          test "an event whose words happen in a land left behind is asked for again, alone and once, then left out" {
+              let page = opening bog
+
+              let ended =
+                  { NotebookPromptTests.blank 1 with
+                      Events = [ ActEnded(1, 1); ActBegan(2, 1) ] }
+
+              let bad = "The old wheel cracks."
+
+              // The act's four events, and what comes when one is asked for again.
+              let play (whats: string list) (again: string) =
+                  let fake = ArcStepTests.fakeWriter [ ArcStepTests.spine ]
+
+                  let writer =
+                      { fake.Writer with
+                          Act =
+                              fun count places prompt _ ->
+                                  fake.Asked.Enqueue((if count = 1 then "again" else "detail"), prompt)
+
+                                  let beats: ArcDraft.PlacedBeat list =
+                                      (if count = 1 then [ again ] else whats)
+                                      |> List.mapi (fun index what ->
+                                          { Place = places[index]
+                                            What = what
+                                            Lead = "a lead"
+                                            Needs = [] })
+
+                                  Task.FromResult(Ok({ Cast = []; Beats = beats }: ArcDraft.PlacedDetail))
+                          // The answer is the first act's land for the old wheel, else this one.
+                          Where =
+                              fun prompt words _ ->
+                                  let first = prompt.IndexOf "ONE: Redwater" >= 0
+                                  let isBack = prompt.Contains bad
+                                  Task.FromResult(Ok(Map [ (if first = isBack then words[0] else words[1]), 1.0 ])) }
+
+                  let calls: ArcStep.Calls =
+                      { Ask = fun _ _ _ -> Task.FromResult false
+                        Sure = fun _ _ _ -> Task.FromResult false
+                        Writer = writer }
+
+                  let events, problems = (ArcStep.before calls [ page; ended ] CancellationToken.None).Result
+                  let world = Evolve.fold (Evolve.ofPages [ page; ended ]) events
+                  let again = fake.Asked |> Seq.filter (fst >> (=) "again") |> Seq.map snd |> Seq.toList
+                  StoryArc.beatsOf 2 world.Arc.Value, problems, again
+
+              let good = [ "A bell falls."; "A hive sings."; "A cart rolls back." ]
+              let beats, problems, again = play (good @ [ "The court rises." ]) "A new bell falls."
+              Expect.hasLength beats 4 "all stay"
+              Expect.isEmpty problems "nothing is wrong"
+              Expect.isEmpty again "and nothing is asked for again"
+
+              let beats, problems, again = play (bad :: good) "A new bell falls."
+              Expect.hasLength beats 4 "mended"
+              Expect.isEmpty problems "nothing is left out"
+              Expect.hasLength again 1 "that one event, once"
+              Expect.stringContains again[0] $"Its last draft was: {bad}" "by its words"
+              Expect.exists beats _.What.Contains("A new bell falls") "the new words"
+
+              let beats, problems, again = play (bad :: good) bad
+              Expect.hasLength again 1 "once"
+              Expect.hasLength beats 3 "left out"
+              Expect.exists problems _.Contains("left out") "and said"
+
+              // The turning point: the event before it turns the act.
+              let beats, _, _ = play (good @ [ bad ]) bad
+              Expect.stringContains (beats |> List.find _.Turn).What "A cart rolls back" "the act can end"
           }
 
           test "no page makes a place with the name of a land, before that land is made or after" {

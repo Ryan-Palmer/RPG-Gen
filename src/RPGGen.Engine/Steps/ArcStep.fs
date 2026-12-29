@@ -165,9 +165,7 @@ type Check =
     | OnePlace
     | Situation
     | UnderWay
-    /// It happens in another act's land (#365). Code's own finding, with no question: a part that has it has failed.
-    | Elsewhere
-    /// The turning point does not tell of the next land, this one (#365). Code's own finding too.
+    /// The turning point does not tell of the next land, this one (#365). Code's own finding, with no question.
     | WayOn of string
 
 let checkName (check: Check) =
@@ -175,7 +173,6 @@ let checkName (check: Check) =
     | OnePlace -> "onePlace"
     | Situation -> "situation"
     | UnderWay -> "underWay"
-    | Elsewhere -> "elsewhere"
     | WayOn _ -> "wayOn"
 
 /// Each check's YES threshold (both orders), from the tune set of step 1's reads (docs/design/story-arc-step1.md,
@@ -187,7 +184,6 @@ let threshold (check: Check) =
     | OnePlace -> 0.9
     | Situation -> 0.8
     | UnderWay -> 0.8
-    | Elsewhere
     | WayOn _ -> 1.0
 
 let private question (check: Check) (text: string) =
@@ -195,7 +191,6 @@ let private question (check: Check) (text: string) =
     | OnePlace -> ArcPrompts.onePlaceQuestion text
     | Situation -> ArcPrompts.situationQuestion text
     | UnderWay -> ArcPrompts.underWayQuestion text
-    | Elsewhere
     | WayOn _ -> fun _ -> ""
 
 let private failedWords (check: Check) =
@@ -203,7 +198,6 @@ let private failedWords (check: Check) =
     | OnePlace -> ArcPrompts.onePlaceFailed
     | Situation -> ArcPrompts.situationFailed
     | UnderWay -> ArcPrompts.underWayFailed
-    | Elsewhere -> ArcPrompts.elsewhereFailed
     | WayOn land -> ArcPrompts.wayOnFailed land
 
 /// Whether a part passes a check: YES in both orders at the check's threshold. A failed call passes it (the draft is
@@ -226,7 +220,6 @@ let private failures (calls: ArcWriter) (parts: (string * Check * string) list) 
                 task {
                     let! ok =
                         match check with
-                        | Elsewhere
                         | WayOn _ -> Task.FromResult false
                         | _ -> passes calls check text ct
 
@@ -294,6 +287,45 @@ let private checkedDraft
                         calls.Noted $"{checkName check} kept"
 
                 return remade
+    }
+
+/// How much of the answer, over both orders of the lands, puts an event's words in a land left behind before they count as
+/// happening there (#365; tuned on evals/lands/tune.json: faults 0.46 and more, good events 0.14 and less but for two).
+let behindFrom = 0.35
+
+/// The share of the answer that puts these words in a land left behind, over both orders of the lands. None: it could not be
+/// asked.
+let behindShare (calls: ArcWriter) (where: ArcPrompts.Where) (place: string) (what: string) (ct: CancellationToken) =
+    task {
+        let here = where.Name, where.Places
+
+        let! shares =
+            [ where.Behind @ [ here ]; here :: List.rev where.Behind ]
+            |> inOrder (fun lands ->
+                task {
+                    let words = List.truncate lands.Length [ "ONE"; "TWO"; "THREE" ]
+                    let! odds = calls.Where (ArcPrompts.landQuestion lands words place what) words ct
+
+                    return
+                        odds
+                        |> Result.toOption
+                        |> Option.map (fun odds ->
+                            List.zip words lands
+                            |> List.filter (snd >> (<>) here)
+                            |> List.sumBy (fun (word, _) -> odds.TryFind word |> Option.defaultValue 0.0))
+                })
+
+        return if List.forall Option.isSome shares then Some(shares |> List.choose id |> List.average) else None
+    }
+
+/// Whether an event's words happen in a land left behind. An event is never held back by a question that could not be asked.
+let private happensBehind (calls: ArcWriter) (where: ArcPrompts.Where) (place: string) (what: string) ct =
+    task {
+        if where.Behind.IsEmpty then
+            return false
+        else
+            let! share = behindShare calls where place what ct
+            return share |> Option.exists (fun share -> share >= behindFrom)
     }
 
 let private placeWords = [ "ONE"; "TWO"; "THREE"; "FOUR"; "FIVE"; "SIX" ]
@@ -385,7 +417,7 @@ let private writeAct
             { arc with
                 Cast = arc.Cast @ List.except arc.Cast cast }
 
-        let check (drafted: ArcDraft.PlacedDetail) =
+        let checkOf count (drafted: ArcDraft.PlacedDetail) =
             let detail: ArcDraft.Detail =
                 { Cast = drafted.Cast
                   Beats =
@@ -428,22 +460,64 @@ let private writeAct
             let beats = fst made
 
             nodeParts beats
-            @ [ for beat in beats |> List.filter (isStray (snd made)) do
-                    yield $"the beat at another place ({beat.What})", Elsewhere, beat.What
-                match where.Onward, List.tryLast beats with
+            @ [ match where.Onward, List.tryLast beats with
                 | Some onward, Some turn when not (tellsOf turn.What) ->
                     yield $"the turning point ({turn.What})", WayOn onward.Land, turn.What
                 | _ -> () ]
 
         let write = calls.Act count (where.Places |> List.map fst)
+        let check = checkOf count
+
+        // An event whose words happen in another land is asked for again, alone and once; then it is left out.
+        let inItsLand (cast: CastEntry list) (beat: Beat) =
+            task {
+                let place = StoryArc.placeNeed cast beat |> Option.map _.Name |> Option.defaultValue where.Name
+
+                let isAway (beat: Beat) =
+                    task {
+                        if isStray cast beat then return true else return! happensBehind calls where place beat.What ct
+                    }
+
+                match! isAway beat with
+                | false -> return Ok beat
+                | true ->
+                    calls.Noted "elsewhere fired"
+                    let again = prompt + ArcPrompts.oneAgain where place beat.What
+
+                    match! twice (calls.Act 1 [ place ]) (checkOf 1) again ct with
+                    | Error _ -> return Error beat
+                    | Ok(remade, _) ->
+                        let known = cast |> List.map _.Key |> Set.ofList
+
+                        let mended =
+                            { beat with
+                                What = remade.Head.What
+                                Lead = remade.Head.Lead
+                                Needs = remade.Head.Needs |> List.filter known.Contains }
+
+                        match! isAway mended with
+                        | true ->
+                            calls.Noted(if beat.Turn then "elsewhere kept (turning point)" else "elsewhere kept")
+                            return Error mended
+                        | false ->
+                            calls.Noted "elsewhere fixed"
+                            return Ok mended
+            }
 
         match! twice write check prompt ct with
         | Error error -> return Error $"act {act.Number}'s beats: {error}"
         | Ok made ->
             let! beats, cast = checkedDraft calls parts (fun note -> twice write check (prompt + note) ct) made ct
 
-            let strays, kept = beats |> List.partition (isStray cast)
-            let left = strays |> List.map (fun beat -> $"left out, in another act's land: {beat.What}")
+            let! judged = beats |> inOrder (inItsLand cast)
+
+            let kept = judged |> List.choose Result.toOption
+
+            let left =
+                judged
+                |> List.choose (function
+                    | Error beat -> Some $"left out, in another act's land: {beat.What}"
+                    | Ok _ -> None)
 
             let kept =
                 kept

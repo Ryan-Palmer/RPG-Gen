@@ -276,10 +276,14 @@ type Onward = { Land: string; Away: string }
 /// Where an act happens: the land's name on the map, how far it is and from where (None: the story began there), and its
 /// places, each with what is there.
 type Where =
-    { Name: string
-      Away: string option
-      Places: (string * string) list
-      Onward: Onward option }
+    {
+        /// The lands of the acts before it, each with its places.
+        Behind: (string * (string * string) list) list
+        Name: string
+        Away: string option
+        Places: (string * string) list
+        Onward: Onward option
+    }
 
 let private peopleShown = 12
 let private truthsShown = 8
@@ -455,6 +459,35 @@ let whereRule =
 
 let whereNone = "NONE"
 
+/// In which of these lands do an event's words happen (#365)? `place`: where code has it. The answer words are in the order of
+/// the lands. A plan's words may name a land left behind; what counts is what they show.
+let landQuestion (lands: (string * (string * string) list) list) (words: string list) (place: string) (event: string) =
+    String.concat
+        "\n"
+        [ yield "These lands lie days apart from each other."
+          for name, places in lands do
+              yield ""
+              yield name.ToUpperInvariant()
+              yield! places |> List.map (fun (place, description) -> $"- {place}: {description}")
+          yield ""
+          yield $"What happens, planned for {place}: {event}"
+          yield ""
+          yield
+              "In which land must somebody stand to see all of this with their own eyes? A land that is only spoken of, or that a person or a thing has come from, does not count."
+          for word, (name, _) in List.zip words lands do
+              yield $"{word}: {name}"
+          yield $"""Answer with one word: {String.concat ", " words}.""" ]
+
+/// After an act's own request: this one event again, since something in it happens in another land.
+let oneAgain (where: Where) (place: string) (what: string) =
+    let onward =
+        match where.Onward with
+        | Some onward when what.Contains(onward.Land, StringComparison.OrdinalIgnoreCase) ->
+            $" It is the turning point, and still tells of {onward.Land} by name."
+        | _ -> ""
+
+    $"\n\nWRITE ONLY ONE BEAT NOW: the one at {place}. Its last draft was: {what}\nSomething in it happens in another land, days away. Write it again so that everything it shows is at {place} in {where.Name}. A land left behind may be spoken of, feared for, or have sent somebody or something here.{onward}"
+
 /// `places`: in the order asked, one answer word each. `start`: the start's name and what is there.
 let whereQuestion
     (arc: Arc)
@@ -591,9 +624,6 @@ let situationFailed =
 
 let underWayFailed =
     "nothing is already under way: write something happening in front of the party (someone in trouble, a threat arriving, a quarrel, a theft)"
-
-let elsewhereFailed =
-    "it happens at a place that is not one of this act's: put it at one of the places under WHERE IT HAPPENS"
 
 let wayOnFailed (land: string) =
     $"it does not tell of {land}: let somebody or something in it tell of {land} by name, and why what is wrong here leads there"

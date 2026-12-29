@@ -1,6 +1,7 @@
 // Plans and act 2s written with and without a land for each act (#365). Marks: docs/design/map-acts-build.md section 3b.
 //   dotnet fsi spikes/act-lands-365/acts.fsx check                   no model: the sets, by the name each land has on the map
 //   dotnet fsi spikes/act-lands-365/acts.fsx write tune|blind <out> [seeds]  Gemma, through gpu.sh: act 2 in both arms, act 3 with the lands; blind is run once
+//   dotnet fsi spikes/act-lands-365/acts.fsx judge tune|gate       Gemma, through gpu.sh: the question about an event's words, over evals/lands; gate is asked once
 //   dotnet fsi spikes/act-lands-365/acts.fsx count <out>             no model: the marks' counts by code
 //   dotnet fsi spikes/act-lands-365/acts.fsx sheet <out>             no model: M2's page for the readers, and its key
 #load "../refs.fsx"
@@ -9,6 +10,7 @@ open System
 open System.IO
 open System.Net.Http
 open System.Threading
+open System.Text.Json
 open System.Threading.Tasks
 open RPGGen.Core
 open RPGGen.Engine
@@ -235,6 +237,29 @@ match args[1] with
         for id in lands do
             let world = Evolve.fold Evolve.empty (setup "with" 1UL id)
             printfn $"{set} {id}: {world.Regions.Head.Name}"
+| "judge" ->
+    // The question about the words, over a labelled set (evals/lands/<set>.json): ids and odds.
+    let items =
+        JsonSerializer.Deserialize<{| Id: string; Label: string; Family: string; Behind: string list; Land: string; Place: string; What: string |} list>(
+            File.ReadAllText $"evals/lands/{args[2]}.json", Json.options)
+
+    let land (id: string) =
+        let spec = Lands.openings[id]
+        Map.ofList Tables.Neighbours.maps |> Map.find id, (spec.StartName, spec.StartDescription) :: (spec.Nearby |> List.map (fun place -> place.Name, place.Description))
+
+    let writer = ArcStep.writer engine.Value
+
+    let judged =
+        [ for item in items do
+              let name, places = land item.Land
+              let where: ArcPrompts.Where = { Behind = List.map land item.Behind; Name = name; Away = None; Places = places; Onward = None }
+              let share = (ArcStep.behindShare writer where item.Place item.What CancellationToken.None).Result |> Option.get
+              printfn $"{item.Id} {item.Label} {item.Family}: {share:F3}"
+              item.Label, share >= ArcStep.behindFrom ]
+
+    let caught label = judged |> List.filter ((=) (label, true)) |> List.length
+    let all label = judged |> List.filter (fst >> (=) label) |> List.length
+    printfn $"""faults found {caught "BACK"} of {all "BACK"}, good ones refused {caught "HERE"} of {all "HERE"}"""
 | "write" ->
     let seeds = if args.Length > 4 then uint64 args[4] else 1UL
     // More stories in one land: its id, and how many.
