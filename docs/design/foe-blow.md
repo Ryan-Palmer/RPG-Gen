@@ -55,3 +55,5 @@ A blow is refused and nothing else happens: a foe threatens before it strikes (`
 3. Tests, each with a bandit on the spot: a fall, a fire, a dart trap, "the bandit's crossbow trap" and a fall caused by the bandit all hurt.
 4. Page 29 replayed: Bram loses no hit points.
 5. Live, when the GPU is free: the repaired page tells no wound that the log does not have.
+
+**The sets, labelled before the rule:** `spikes/foe-blow-578/unseen.tsv` is 55 reasons, 5 of them blows. That is all the unseen `Damage` there is, and most are plain slips, so it is a weak test. So I wrote `hard.tsv` too: 16 hazards and 5 blows for a place with a bandit (scimitar, light crossbow) in it. Mark 1 holds for its hazards as well.
