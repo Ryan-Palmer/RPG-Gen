@@ -181,15 +181,15 @@ The rule to test is `noland` for every known land. Of the two lands with the sam
 ### What the second run showed (33 plans, private)
 
 - **R2 fails for the land with the new opening.** 1 plan of 3 came back to the published trouble in its last act. It was written again once, so it gets no opening.
-- **Per land, S6 fails in one land:** 1 plan of 3 holds, where section 10 asks for 2. The two others have a last part with no "wants". It was 3 of 3 in the first run. The land stays in, because this fault is not one of known lands: 34 of 173 saved plans of our own eval stories have such a part (20%), against 5 of 33 here (15%).
+- **Per land, S6 fails in one land:** 1 plan of 3 holds, where section 10 asks for 2. The two others have a last part with no "wants". It was 3 of 3 in the first run. So its opening is out until the coordinator decides. For that: 34 of 173 saved plans of our own eval stories have such a part (20%), against 5 of 33 here (15%).
 - **R3 holds, just:** 28 of 33, the mark was 27. The five are the plans with a part that wants nothing. "Settles the ending question" was read kindly, as in the first run: an event that brings the question to its head was enough.
 - **R1 holds:** no published person, group, creature or thing by name in 33 plans, and 0 of 6 in the land that copied (2 of 3 before).
 - One reader, who wrote the openings and knew which run it was.
 
-**So nine lands have an opening, and two have none.**
+**So eight lands have an opening, one waits for a decision, and two have none.** The request that play sends now was compared with the one of this run, in all ten lands: the same text.
 
 ### What is built
 
 - **Whoever plans the story is not told a known land's name** (`Slice.planSlice`): the plan, its later acts, the nights and the notebook. The Narrator and the page have it. Later requests hold the pages so far, and a page may say the name: that was not measured.
-- **A plan with a published person is drawn again, once** (`ArcStep.copies`), and the writer is not told why. The list is the people of places that are not safe in the region files, and everybody in the campaign files. It is read at start-up and is in no story. A resident of the land is no fault. On the 84 saved plans it finds the 2 that copied and no other. It cannot know a name that is in no file. If the second plan has one too, it is kept.
+- **A plan with a published person is drawn again, once** (`ArcStep.copies`), and the writer is not told why. The list is the people of places that are not safe in the player's region files, and everybody in the player's own campaign files (`CampaignStore.published`). Our own campaigns are not in it: with them it drew 4 good plans of 84 again, for a first name. It is read at start-up and is in no story. A resident of the land is no fault. On the 84 saved plans it finds the 2 that copied and no other. It cannot know a name that is in no file. If the second plan has one too, it is kept.
 - Both are for known lands only. Requests for our own lands are as before.

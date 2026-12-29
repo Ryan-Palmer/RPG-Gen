@@ -777,10 +777,7 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
             { Shared.create http Llm.defaults with
                 Notebook = arm.Notebook
                 // As the server does (#516).
-                Published =
-                    CampaignStore.published
-                        (worlds ())
-                        (CampaignStore.all [ Path.Combine(worlds (), "campaigns") ] |> fst) }
+                Published = CampaignStore.published (worlds ()) }
 
         let stamp = RunsRoot.stamp ()
         let runId = $"{stamp}-{label}"

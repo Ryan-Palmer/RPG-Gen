@@ -928,8 +928,7 @@ let main args =
     let written, plotter, who =
         match settings.Fake with
         | None ->
-            let backend, calls, who =
-                Backend.live campaigns known (CampaignStore.published settings.RegionsFolder campaigns)
+            let backend, calls, who = Backend.live campaigns known (CampaignStore.published settings.RegionsFolder)
 
             backend, plots calls, who
         | Some folder ->
