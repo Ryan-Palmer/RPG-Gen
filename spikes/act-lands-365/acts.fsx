@@ -22,6 +22,8 @@ let sets =
             "city-on-the-bridge"
             "charcoal-forest"
             "tide-farms-and-drowned-lane" ]
+          // Two of the unseen, for the worlds that `tell` needs (they are spent).
+          "worlds", [ "hanging-houses-cave"; "ship-breakers-port" ]
           "blind",
           [ "ship-breakers-port"
             "cider-valley-cellars"
@@ -225,8 +227,23 @@ let write (id: string) (arm: string) (seed: uint64) =
           Seed = seed
           Problems = problems }
 
-    let pages, second = writeAct [ opening ] 2
-    if arm = "with" then [ second; snd (writeAct pages 3) ] else [ second ]
+    let second, act2 = writeAct [ opening ] 2
+
+    if arm = "with" then
+        let third, act3 = writeAct second 3
+        // For `tell`: the story as each act begins.
+        if args[1] = "write" then
+            Directory.CreateDirectory(args[3] + ".pages") |> ignore
+            for act, pages in [ 2, second; 3, third ] do
+                File.WriteAllText(args[3] + $".pages/{id}-{seed}-{act}.json", Json.serialize pages)
+
+        [ act2; act3 ]
+    else
+        [ act2 ]
+
+/// The line that `tell` tries, after the event's own words.
+let farLine =
+    "Another land that this speaks of is days of walking away, and nobody here can see or hear what happens there. What it says of that land reaches this page only as news that somebody here tells, or as a sign that has come all the way here."
 
 let read path =
     File.ReadAllLines path |> Array.filter ((<>) "") |> Array.map (Json.deserialize<Written> >> orFail) |> List.ofArray
@@ -271,6 +288,43 @@ match args[1] with
             for written in (try write id arm seed with error -> printfn $"{id} {seed} {arm} BROKE: {error.Message}"; []) do
                 File.AppendAllText(args[3], Json.serialize written + "\n")
                 printfn $"""{written.Land} {written.Arm}, act {written.Act}, {written.Next}: {written.Events |> List.map (fun (_, _, kind) -> kind) |> String.concat " "}; turning point {snd written.TurnAt}; in another act's land {written.Strays.Length}; {written.Problems}"""
+| "tell" ->
+    // What the Resolver makes of a mixed event, with and without a line about far things: evals/lands/tell.json, over the stories
+    // that a `write` saved. Each item is told args[4] times in each arm; read the beats.
+    let items =
+        JsonSerializer.Deserialize<{| Id: string; Story: string; Place: string; What: string |} list>(
+            File.ReadAllText "evals/lands/tell.json", Json.options)
+
+    for item in items do
+        let pages = File.ReadAllText $"{args[2]}.pages/{item.Story}.json" |> Json.deserialize<Page list> |> orFail
+        let world = Evolve.ofPages pages
+        let place = world.Locations.Values |> Seq.find (fun place -> place.Name = item.Place)
+        let arc = world.Arc.Value
+        let key = arc.Cast |> List.pick (fun entry -> if entry.Bound |> Option.exists (fst >> (=) (Location place.Id)) then Some entry.Key else None)
+        let number = pages.Length
+        let act = arc.Acts |> List.findBack (fun act -> StoryArc.beatsOf act.Number arc |> List.exists StoryArc.waiting && act.Detailed)
+        let turn = StoryArc.beatsOf act.Number arc |> List.find _.Turn
+
+        for arm, line in [ "without", ""; "with", "\n" + farLine ] do
+            for time in 1 .. int args[4] do
+                let beat = { turn with What = item.What + line; Needs = [ key ]; Waits = None }
+                let before =
+                    { Evolve.fold world [ PartyMoved(place.Id, world.Party) ] with
+                        Arc = Some { arc with Beats = beat :: (arc.Beats |> List.filter (fun other -> other.Key <> beat.Key)) }
+                        Due = Some(beat.Key, number - 1) }
+
+                let mechanics: Mechanics.Outcome =
+                    { World = before; Events = []; Rolls = []; Attacked = Set.empty; Rested = false; Played = [] }
+
+                let result =
+                    (Resolve.resolveStep engine.Value before mechanics pages "We look around and take in the place." [] (Rng.seeded (uint64 time)) ignore none).Result
+
+                let told, offered =
+                    match result with
+                    | Ok resolved -> resolved.Resolution.Beat, resolved.SettleCalls |> List.exists (fun call -> call.Agent = "eventdue")
+                    | Error error -> $"FAILED {error}", false
+
+                printfn $"{item.Id} {arm} {time} given={offered}\n    {told}"
 | "count" ->
     for (arm, act), all in read args[2] |> List.groupBy (fun written -> written.Arm, written.Act) do
         let kinds = all |> List.map (fun written -> written.Events |> List.map (fun (_, _, kind) -> kind))

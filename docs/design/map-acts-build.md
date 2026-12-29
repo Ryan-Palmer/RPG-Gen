@@ -196,6 +196,15 @@ By field, every event has a place of its own land: that part is a rule now. What
 
 **What a page makes of a mixed event** (read from the code, not played): the event's whole sentence goes to the Resolver, which is to tell it "plainly, in front of them" at the event's place (`ArrivalPrompts.resolverNote`). Nothing says that a part of it is days away, so it would most likely be told as seen. The Narrator has the Resolver's account and not the sentence.
 
+**Why acts failed for length, 29 December.** Turning points of the saved runs before the lands: 3,951, median 97 characters, the longest 187, none over the limit of 200. Turning points of act 2 with a land: median about 194 (the sentence that code adds counted in). The request had grown (a place named, a land named, a reason to go on) and the limit had not. No code between the event and the page needs 200.
+
+- The turning point of an act with a land of its own may have 300 characters (`StoryArc.maxTurn`); every other event keeps 200.
+- **The last net:** a sentence too long is asked for again once, with the whole draft, as before; the second draft is taken however long it is (`StoryArc.anyLength`). This holds for acts without lands too.
+- An act that is not written for another reason is tried again after the next page, as before: it was late, not lost.
+- **Mark:** the tuning lands again, 12 stories: 24 of 24 acts 2 and 3 written, and 12 of 12 acts 1.
+
+**A line about far things, the mark before the run.** `evals/lands/tell.json`: 8 mixed sentences and 2 good ones that only tell of the next land, each told 3 times by the Resolver with and without the line (`acts.fsx tell`), read by me. Counted: beats in which something days away is told as seen or heard here. The line goes in if it at least halves that count and the good ones are told as well as without it.
+
 **Played first acts.** Act 1 "as happened as planned" cannot show what a played act leaves behind. Saved stories with an act 1 that ended in play are many, but only one is in a land of ours with a plan of its own (Harrowslate, page 20); the rest are other worlds, campaign files or the rehearsal's, which stay out. One is read as an example and no mark is put on it; the played stories of 3c have to show it.
 
 ### 3c. What the played stories must show, written on 29 December before any is played

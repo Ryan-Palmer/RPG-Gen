@@ -557,6 +557,20 @@ let tests =
               // The turning point: the event before it turns the act.
               let beats, _, _ = play (good @ [ bad ]) bad
               Expect.stringContains (beats |> List.find _.Turn).What "A cart rolls back" "the act can end"
+
+              // Length: a turning point may be longer than the others, and no act is lost for one long sentence.
+              let ofLength length = "The court rises" + String.replicate (length - 16) "e" + "."
+
+              let drafts () =
+                  let beats, problems, _ = play (good @ [ ofLength 290 ]) ""
+                  beats.Length, problems
+
+              Expect.equal (drafts ()) (4, []) "a long turning point"
+              let beats, problems, _ = play (ofLength 290 :: good) ""
+              Expect.hasLength beats 4 "a smaller event as long is asked for shorter, then kept"
+              Expect.isEmpty problems "the act is written"
+              let beats, _, _ = play (good @ [ ofLength 900 ]) ""
+              Expect.hasLength beats 4 "however long it stays"
           }
 
           test "no page makes a place with the name of a land, before that land is made or after" {

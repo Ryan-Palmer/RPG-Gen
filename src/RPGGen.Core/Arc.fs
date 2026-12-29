@@ -228,6 +228,12 @@ module StoryArc =
     /// The longest beat (`What`): page-sized (§10).
     let maxWhat = 200
 
+    /// The longest turning point of an act with a land of its own (#365): it names its place and tells the way on as well.
+    let maxTurn = 300
+
+    /// For a second draft: an act is never lost for one long sentence.
+    let anyLength = System.Int32.MaxValue
+
     /// The longest line the arc keeps (as the notebook's).
     let maxLine = Notebook.maxLine
 
@@ -809,11 +815,13 @@ module StoryArc =
         | line when line.Length > limit -> [ $"{what} is longer than {limit} characters" ]
         | _ -> []
 
-    let beatLength (what: string) (text: string) =
-        if text.Trim().Length > maxWhat then
-            [ $"{what} is longer than {maxWhat} characters: write one page-sized event" ]
+    let beatLengthOf (longest: int) (what: string) (text: string) =
+        if text.Trim().Length > longest then
+            [ $"{what} is longer than {longest} characters: write one page-sized event" ]
         else
             []
+
+    let beatLength = beatLengthOf maxWhat
 
     /// The arc from the spine (call 1), before the opening page (`page` 0). The story starts at `start` (in the world
     /// already): it is the first cast entry, bound at once. Act 1 begins; its node beats come from call 2. Every
@@ -955,8 +963,10 @@ module StoryArc =
         let next = 1 + highest (actLetter number) (arc.Beats |> List.map (_.Key >> beatKey))
         Seq.initInfinite (fun index -> BeatKey $"{actLetter number}{next + index}")
 
-    /// An act's `nodes` node beats and their new cast (no routes yet: call 3). Each problem is a line.
+    /// An act's `nodes` node beats and their new cast (no routes yet: call 3). Each problem is a line. `longest`: how long
+    /// each beat may be, by its number from 0.
     let ofDetailOf
+        (longest: int -> int)
         (nodes: int)
         (world: World)
         (page: int)
@@ -987,9 +997,9 @@ module StoryArc =
                   Reached = None
                   Lost = None
                   Waits = None },
-                lineProblems what maxLine draft.What
-                @ beatLength what draft.What
-                @ lineProblems $"{what}'s lead" maxLine draft.Lead
+                lineProblems what (max maxLine (longest index)) draft.What
+                @ beatLengthOf (longest index) what draft.What
+                @ lineProblems $"{what}'s lead" (max maxLine (longest index)) draft.Lead
                 @ needProblems)
             |> List.unzip
 
@@ -1006,7 +1016,7 @@ module StoryArc =
         | _ -> Error problems
 
     /// `ofDetailOf` with as many node beats as the story's length asks for (`nodesOf`).
-    let ofDetail (world: World) = ofDetailOf (nodesOf world) world
+    let ofDetail (world: World) = ofDetailOf (fun _ -> maxWhat) (nodesOf world) world
 
     /// The beats of an act with their routes from call 3: each beat keeps its first `routes` usable routes, and every
     /// beat must have that many. A route's site is a cast name or anywhere.

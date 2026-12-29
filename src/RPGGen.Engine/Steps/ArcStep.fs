@@ -128,13 +128,14 @@ let writer (engine: Engine) : ArcWriter =
             span.Tag("rpggen.check", line) }
 
 /// A call checked by code, tried once more on a failure or a refusal (§6), the second time with code's problems.
-let twice
+let twiceThen
     (call: string -> CancellationToken -> Task<Result<'draft, string>>)
     (check: 'draft -> Result<'made, string list>)
+    (last: 'draft -> Result<'made, string list>)
     (prompt: string)
     (ct: CancellationToken)
     : Task<Result<'made, string>> =
-    let once (prompt: string) =
+    let once (check: 'draft -> Result<'made, string list>) (prompt: string) =
         task {
             let! drafted = call prompt ct
 
@@ -145,7 +146,7 @@ let twice
         }
 
     task {
-        match! once prompt with
+        match! once check prompt with
         | Ok made -> return Ok made
         | Error problems ->
             let again =
@@ -153,10 +154,13 @@ let twice
                 + "\n\nYOUR LAST DRAFT HAD THESE PROBLEMS; WRITE IT AGAIN WITHOUT THEM:\n"
                 + String.concat "\n" (problems |> List.map (fun problem -> $"- {problem}"))
 
-            match! once again with
+            match! once last again with
             | Ok made -> return Ok made
             | Error problems -> return Error(String.concat "; " problems)
     }
+
+/// `twiceThen` with the same check for both.
+let twice call check = twiceThen call check check
 
 // ---------- The draft's checks (Ryan, 17 Dec: "Add beat checks") ----------
 
@@ -417,7 +421,7 @@ let private writeAct
             { arc with
                 Cast = arc.Cast @ List.except arc.Cast cast }
 
-        let checkOf count (drafted: ArcDraft.PlacedDetail) =
+        let checkOf longest count (drafted: ArcDraft.PlacedDetail) =
             let detail: ArcDraft.Detail =
                 { Cast = drafted.Cast
                   Beats =
@@ -427,7 +431,7 @@ let private writeAct
                           Lead = beat.Lead
                           Needs = beat.Needs }) }
 
-            StoryArc.ofDetailOf count world page act.Number whole detail
+            StoryArc.ofDetailOf longest count world page act.Number whole detail
             |> Result.map (fun (beats, added) ->
                 let cast = NextLand.available world { whole with Cast = whole.Cast @ added } act page
                 // A place is not needed but given.
@@ -466,7 +470,11 @@ let private writeAct
                 | _ -> () ]
 
         let write = calls.Act count (where.Places |> List.map fst)
-        let check = checkOf count
+        // The turning point is the last.
+        let longest index = if index = count - 1 then StoryArc.maxTurn else StoryArc.maxWhat
+
+        let any _ = StoryArc.anyLength
+        let drafted note = twiceThen write (checkOf longest count) (checkOf any count) (prompt + note) ct
 
         // An event whose words happen in another land is asked for again, alone and once; then it is left out.
         let inItsLand (cast: CastEntry list) (beat: Beat) =
@@ -484,7 +492,9 @@ let private writeAct
                     calls.Noted "elsewhere fired"
                     let again = prompt + ArcPrompts.oneAgain where place beat.What
 
-                    match! twice (calls.Act 1 [ place ]) (checkOf 1) again ct with
+                    let most = if beat.Turn then StoryArc.maxTurn else StoryArc.maxWhat
+
+                    match! twiceThen (calls.Act 1 [ place ]) (checkOf (fun _ -> most) 1) (checkOf any 1) again ct with
                     | Error _ -> return Error beat
                     | Ok(remade, _) ->
                         let known = cast |> List.map _.Key |> Set.ofList
@@ -504,10 +514,10 @@ let private writeAct
                             return Ok mended
             }
 
-        match! twice write check prompt ct with
+        match! drafted "" with
         | Error error -> return Error $"act {act.Number}'s beats: {error}"
         | Ok made ->
-            let! beats, cast = checkedDraft calls parts (fun note -> twice write check (prompt + note) ct) made ct
+            let! beats, cast = checkedDraft calls parts drafted made ct
 
             let! judged = beats |> inOrder (inItsLand cast)
 
@@ -638,8 +648,12 @@ let private detailWith
         | Some(arc, act) ->
             let detailPrompt = ArcPrompts.detailUser about world pages arc act
             let detailCheck = StoryArc.ofDetail world page number arc
+
+            let lastCheck =
+                StoryArc.ofDetailOf (fun _ -> StoryArc.anyLength) (StoryArc.nodesOf world) world page number arc
+
             let write = calls.Detail(StoryArc.nodesOf world)
-            let! first = twice write detailCheck detailPrompt ct
+            let! first = twiceThen write detailCheck lastCheck detailPrompt ct
 
             let! detailed =
                 match first with
@@ -650,7 +664,7 @@ let private detailWith
                             checkedDraft
                                 calls
                                 (fst >> nodeParts)
-                                (fun note -> twice write detailCheck (detailPrompt + note) ct)
+                                (fun note -> twiceThen write detailCheck lastCheck (detailPrompt + note) ct)
                                 made
                                 ct
 
