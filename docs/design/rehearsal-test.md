@@ -254,3 +254,30 @@ One missed mark makes the answer "no", and the answer names it. If only mark 2 m
 | `play-28` | 106 | 209 | 72 | 0.11 |
 
 **It cannot decide mark 2.** Between those two builds it rose by 70 pages where the readers' count fell by 22. It is told as a first look only.
+
+**First look by code (29 December; no reader yet, so no verdict).** Played 11:09 to 12:32; the readers' files are drawn (`spikes/rehearsal/readers/reading-5/`) and wait.
+
+| | `play-29` | `play-28b` |
+|---|---|---|
+| Hung pages by `hung.fsx`, the 12 stories that readers get | **121 of 360** | 176 of 360 |
+| - of these, nobody but the party at the place | 54 | 104 |
+| - of these, no living enemy anywhere in the log | 93 | 126 |
+| Hung pages, all 18 stories | 182 of 570 | 254 of 576 |
+| New signs a story | 5.4 | 5.3 |
+| - of these, sounds | 1.7 | 1.7 |
+| Pages with a look lost and none won; the log gains nothing | 86 of 123 | 70 of 109 |
+| Pages with a look won; the log gains nothing | 34 of 190 | 49 of 205 |
+| Pages with a fight | 48 | 14 |
+| Failed turns, broken states, pages told twice | 0 | 0 |
+| Heroes dead | 2, in one story | 0 |
+| Acts ended, a plain figure | 9, in 6 of 12 long stories | 7, in 6 of 12 |
+
+- **The fall in hung pages may be real and is not shown.** The script failed as a judge between the last two builds. Some of the fall is fights: a fight page is never counted as hung, and there are 34 more. Off fights it is 182 of 522 pages (35%) against 254 of 562 (45%).
+- **The sound filter does not show in the number of new signs.** The script counts words, not what they stand for.
+- **Marks 3 and 4 so far:** both heroes die in compass-36 6, the only story of 18 where a hero dies; mark 4 allows one. Both deaths are warned of on the page, so mark 3 stands. The readers may still find more.
+
+**The two deaths, opened** (compass-36 6, played to page 30 of 36, as nobody was left):
+1. **Mira, page 20:** a fair death by the rules. She falls to the bandit captain in a fight that lasts from page 13 to 22, and is struck while she lies there.
+2. **Bram, pages 29 and 30: struck down by an enemy with no fight and no attack roll.** The fight ended when both were down, and he woke at 6 hit points beside the same captain. From page 23 the log has no fight. On page 29 he loses a check to reach a weapon, and the Resolver takes 10 hit points for "Leader's scimitar strike". On page 30 five death saves are rolled at once and he dies.
+
+**A hero down with no fight:** greyhollow-long 1, page 20. Hilde stands with her shield up; no check of hers is rolled, falling stone takes her last 3 hit points, and she lies there to the end.
