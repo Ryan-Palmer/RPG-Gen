@@ -29,7 +29,7 @@ and learns **why** the trouble goes on and **where**. Nothing is built or run fo
 
 ## 2. What a part is for
 
-- **The first** gives them a trouble and somewhere to begin. It is smaller than what follows in 10 of 16.
+- **The first** gives them a trouble and somewhere to begin.
 - **The middle** is where they choose, and it is where the adventures differ most. In 16 adventures it asks for ten different things: to search, gather, cross, choose, break a hold, steal, find out, go down, escape, or help a host.
 - **The last** is one place where the trouble is settled.
 
@@ -81,10 +81,10 @@ So a rule about the ending of a part is the safest kind for us, and a rule about
 |---|---|
 | Always three acts | 5 clearly have three |
 | Every act the same size: 2, 3 or 5 smaller events by the story's length | The middle is the bulk in 9 of 16 |
-| One ending question, fixed at page 0 | The question changes in 9 of 19 |
-| All three turning points written at page 0 | Books, so all written beforehand: they say nothing about this |
-| A turning point is an event; nothing asks that it says why and where next | A reason and a place in 13 of 16 |
-| Nothing asks for anything of act 1 in act 3 | Something particular comes back in 13 of 20 |
+| One ending question from page 0. The reviser **may** reword it when an act ends | The question changes in 9 of 19 |
+| All three turning points written at page 0, and the later ones may be reworded when an act ends | Books, so all written beforehand: they say nothing about this |
+| Clues tell **where** an event's place is (#469). Nothing asks that the end of an act says **why** the trouble leads to the next land | A reason and a place in 13 of 16 |
+| Every 8 pages code brings back somebody or somewhere met before, in any act, for a page. Nothing asks act 3's **plan** for anything of act 1 | Something particular comes back in the last part in 13 of 20 |
 | An act's smaller events in any order | Free order in some, and usually in the middle |
 | Soon, a land for each act | 9 of 20: common, so no fault, and it needs no way back |
 
@@ -103,10 +103,10 @@ So a rule about the ending of a part is the safest kind for us, and a rule about
 
 | | Change | Worth | Cost | The test |
 |---|---|---|---|---|
-| 1 | **The next act is written from one line that says what the party learned and why the trouble leads to this land.** Whoever tells them says both | High: the most regular thing found, and a new land needs it | Low: one line in the request of #365's act writer | 12 second acts, with and without. Two blind readers: "would the party know why to go there?" and "does it hang together?" |
-| 2 | **Code picks one person, place or thing of act 1 that the party really met,** and act 3's writer is given it | Medium: 13 of 20 | Low: a pick from the log and one line | 12 third acts, with and without. Readers: is it used, and does it matter or is it only mentioned? |
-| 3 | **Act 1 smaller, act 2 larger,** by code: 2, 4 and 3 smaller events in place of 3, 3 and 3 | Medium, and a shorter act 1 may help #288 | Low in code. Plans and cassettes change | Long stories, head and new: how many acts end, and on what page. Measure the noise first |
-| 4 | **The ending question may grow once,** as act 1 ends, if what they learned makes it larger | Medium: 9 of 19 | Medium: the plan and the final page read it | Written on paper for 10 saved stories first; readers say whether the end still answers the story |
+| 1 | **The next act is written from one line that says what the party learned and why the trouble leads to this land.** Whoever tells them says both. Today's request lists what happened and the act's question, but not this reason | High: the most regular thing found, and a new land needs it | Low: one line in the request of #365's act writer | 12 second acts, with and without. Two blind readers: "would the party know why to go there?" and "does it hang together?" |
+| 2 | **Code picks one person, place or thing of act 1 that the party really met,** and act 3's writer is given it, to build on. Today's callback is for one page and picks whoever was met longest ago | Medium: 13 of 20 | Low: the pick is there (`StoryArc.callback`); one line more | 12 third acts, with and without. Readers: is it used, and does it matter or is it only mentioned? |
+| 3 | **Act 1 smaller, act 2 larger,** by code: 2, 4 and 3 smaller events in place of 3, 3 and 3. This goes against `story-arc.md`, where act 1 is the widest | Medium. It belongs with #288: act 1 opens its turn after all but one of its events, so fewer may end it sooner | Low in code. Plans and cassettes change | Long stories, head and new: how many acts end, and on what page. Measure the noise first |
+| 4 | **See whether the ending question ever grows.** The reviser may do it now; nobody has counted | Medium: 9 of 19 | None to count, and no model | Count it in the saved stories where an act ended (few). Build nothing before that |
 | 5 | **Code rolls the shape:** two, three or four parts | Unknown. It is the only one that works against sameness by itself | High: three acts are assumed in many places | Before any code: 10 plans of each shape, and readers say how alike they are |
 
 **Ryan's fear is that instructions make stories alike.** Changes 1 and 2 give the writer facts from this story, which differ each time, and no device to copy. Changes 3 and 5 are numbers in code. None names a kind of
