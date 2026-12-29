@@ -96,3 +96,5 @@ Code holds the log, and the words are the model's: W6 fails, so the page does no
 - Three stories are few: the figures show that the fault is there, not how common it is. That a door holds better than water is a guess from three pages.
 
 The twelve lines are spent. A mend needs a new file and new lines.
+
+**Not built:** the rule once more at the end of the Resolver's request, beside the player's words and the dice. The Resolver went against the same rule in its state, so whether the place helps is a guess, and there is no run for it. Instead `campaign-file.md` tells writers to choose a barrier that effort cannot shift.
