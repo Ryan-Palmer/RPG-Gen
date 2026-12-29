@@ -703,11 +703,13 @@ let openingWith
         @ people
         @ (campaign.Things |> List.map _.Name)
 
-    let tells (name: string) (text: string) = PlayersView.mayTell (EntityRef.Character(CharacterId ""), name) text
-
+    /// The same name, or a first or last name shared with a person.
     let taken (hero: string) =
         everything |> List.exists (fun name -> bareName name = bareName hero)
-        || people |> List.exists (fun person -> tells person hero || tells hero person)
+        || hero.Split ' '
+           |> Array.exists (fun word ->
+               people
+               |> List.exists (fun person -> PlayersView.mayTell (EntityRef.Character(CharacterId ""), person) word))
 
     match heroes |> List.map _.Name |> List.filter taken with
     | [] -> begun { spec with Party = heroes } campaign

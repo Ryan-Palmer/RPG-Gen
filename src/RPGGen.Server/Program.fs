@@ -424,7 +424,16 @@ let createStory (services: Services) : HttpHandler =
                             let setup =
                                 match beginning with
                                 | Written(spec, _) -> Setup.opening spec |> Result.defaultValue []
-                                | Planned events -> events
+                                // The heroes: nobody of the file is from the library.
+                                | Planned events ->
+                                    let party = (Evolve.fold Evolve.empty events).Party
+
+                                    events
+                                    |> List.filter (fun event ->
+                                        match event with
+                                        | StoryBegan _ -> true
+                                        | CharacterCreated character -> List.contains character.Id party
+                                        | _ -> false)
                                 | FromTale _
                                 | NextBook _ -> []
 

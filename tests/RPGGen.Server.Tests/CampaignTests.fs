@@ -1052,6 +1052,15 @@ let tests =
                           (refused [ hero name ])
                           [ $"another name for {name}: this tale has one too like it already" ]
                           name
+
+              // A page that says only the first or the last name could mean either.
+              let person =
+                  campaign.People
+                  |> List.map _.Name
+                  |> List.find (fun name -> name.Split(' ').Length = 2 && not (name.StartsWith "Old"))
+
+              for name in [ $"{person.Split(' ')[0]} Quillfeather"; $"Zebedee {person.Split(' ')[1]}" ] do
+                  Expect.isNonEmpty (refused [ hero name ]) name
           }
 
           test "a file whose words name one of its heroes is refused: the player may bring others (#577)" {
