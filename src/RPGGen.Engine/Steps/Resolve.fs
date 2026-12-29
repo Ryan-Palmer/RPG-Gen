@@ -247,12 +247,15 @@ let attempt
             && raw.Reply |> Option.exists (_.Says >> Replies.namesSum)) }
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
-/// valid answer); on a tie in accepted ops, fewer rejections wins.
+/// valid answer); on a tie in accepted ops, fewer rejections wins. A repair that no longer has a refused `Damage` is
+/// kept whatever its length: it is asked to drop the ops that tell of the wound too, and the first answer's beat tells it (#578).
 let better (first: Attempt) (repair: Attempt) =
     let accepted (attempt: Attempt) = attempt.Resolution.Ops.Length - attempt.Rejected.Length
+    let refusedHarm (attempt: Attempt) = attempt.Rejected |> List.exists _.Op.IsDamage
 
     if
-        accepted repair > accepted first
+        (refusedHarm first && not (refusedHarm repair))
+        || accepted repair > accepted first
         || (accepted repair = accepted first && repair.Rejected.Length <= first.Rejected.Length)
     then
         repair

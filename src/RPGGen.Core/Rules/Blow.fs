@@ -34,8 +34,9 @@ let private strikes =
           "shot"
           "bite" ]
 
-/// Words that are also said of the cold, or of a wall that somebody meets: these tell a blow only beside a name.
-let private bodily = set [ "bite"; "claw"; "slam"; "hands"; "strike" ]
+/// Words that are also said of the cold, a fire or a wall that somebody meets: these tell a blow only beside a name.
+let private bodily =
+    set [ "bite"; "claw"; "slam"; "hands"; "strike"; "flame"; "burst"; "touch"; "drain"; "lash"; "ram" ]
 
 /// What a reason calls this weapon: a Light Crossbow is "crossbow", a Shortbow may be its arrow.
 let private called (attack: AttackProfile) =

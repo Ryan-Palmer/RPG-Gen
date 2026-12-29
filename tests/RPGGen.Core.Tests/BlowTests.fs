@@ -65,6 +65,18 @@ let tests =
                   Expect.isOk (hurt beside reason damageType) reason
           }
 
+          test "a weapon's word that is also a hazard's is a blow only beside a name" {
+              for block, reason, damageType in
+                  [ "priest-acolyte", "the brazier's flame", Fire
+                    "priest-acolyte", "a burst of flame from the oven", Fire ] do
+                  let beside, _ = apply world [ npc "Oren" (Some block) ]
+                  Expect.isOk (hurt beside reason damageType) reason
+
+              let beside, _ = apply world [ npc "Oren" (Some "priest-acolyte") ]
+              refused beside "Oren's attack with radiant flame" Radiant
+              refused beside "mace" Bludgeoning
+          }
+
           test "nobody there, or nobody who can act: nothing is refused" {
               Expect.isOk (hurt world "scimitar strike" Slashing) "no bandit"
 

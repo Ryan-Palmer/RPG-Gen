@@ -878,6 +878,27 @@ let tests =
                   "and the first is not better than it"
           }
 
+          test "a repair without the refused blow is kept, though it has fewer ops (#578)" {
+              let mira = CharacterId "mira"
+
+              let scene = withTam false
+
+              let blow = Damage(mira, "Old Tam's strike", Nuisance, Bludgeoning)
+              let wound = UpdateDescription(EntityRef.Character mira, "a bruise on her arm")
+              let first = attempt (context ()) scene false (answer [ blow; wound ])
+              Expect.equal (first.Rejected |> List.map _.Op) [ blow ] "the blow is refused"
+
+              let obeyed = attempt (context ()) scene false (answer [])
+              Expect.isTrue (obj.ReferenceEquals(Resolve.better first obeyed, obeyed)) "the repair, with no wound"
+
+              let same = attempt (context ()) scene false (answer [ blow ])
+              Expect.isTrue (obj.ReferenceEquals(Resolve.better first same, first)) "the same blow again wins nothing"
+
+              // Any other refusal: an empty repair still replaces nothing.
+              let badFact = attempt (context ()) scene false (answer [ SetFact("!!!", "x"); wound ])
+              Expect.isTrue (obj.ReferenceEquals(Resolve.better badFact obeyed, badFact)) "a bad fact key"
+          }
+
           test "net counters: markers and settle markers are counted by name in the page timings (#259)" {
               let marked =
                   [ call "attacker" false
