@@ -35,14 +35,14 @@ let private put (folder: string) (file: string) (text: string) =
 let private peopled =
     """{ "Id": "vale-of-tamsin", "Name": "The Vale of Tamsin", "World": "Tamsin's world", "Year": 100,
   "Places": [
-    { "Name": "The Mill", "Safe": true, "Hub": true, "People": [
+    { "Name": "The Mill", "Map": "Building", "Safe": true, "Hub": true, "People": [
       { "Name": "Rowan Pell (miller)", "Role": "miller", "Race": "human", "Sex": "female", "Known": [90, 110],
         "Wants": "hush, a new wheel", "Secret": "hush, a smuggler" },
       { "Name": "Ansel Pell", "Role": "old miller", "Known": [40, 60] },
       { "Name": "Unsure Osk", "Role": "carter" } ] },
-    { "Name": "The Den", "Safe": false, "Hub": true, "People": [
+    { "Name": "The Den", "Map": "Under", "Safe": false, "Hub": true, "People": [
       { "Name": "Grith", "Role": "robber", "Known": [90, 110] } ] },
-    { "Name": "The Ford", "Safe": true } ],
+    { "Name": "The Ford", "Map": "Water", "Safe": true, "Hub": false } ],
   "People": [ { "Name": "Mabry", "Role": "tinker, always on the road", "Known": [100, 100] } ] }"""
 
 /// The campaign of ours, as a file that names this region, in its folder below the regions'.
@@ -53,6 +53,10 @@ let private campaignIn (folder: string) (region: string option) =
     let campaigns = Path.Combine(folder, "campaigns")
     put campaigns "tale.json" (Json.serialize { ready.Campaign with Region = region })
     ready, CampaignStore.readFile (Path.Combine(campaigns, "tale.json"))
+
+/// The one made-up known land, which the fake engine has too.
+let private fixtures =
+    Path.Combine(RepoRoot.find (DirectoryInfo __SOURCE_DIRECTORY__), "tests", "worlds")
 
 [<Tests>]
 let tests =
@@ -142,4 +146,62 @@ let tests =
 
                   let above = campaignIn folder (Some "../vale-of-tamsin") |> snd
                   Expect.isError above "a file elsewhere is not read")
+          }
+
+          test "a story begins in a known land: what the file says of its places is not asked of the model (#516)" {
+              let lands, unread = RegionStore.openings fixtures
+              Expect.isEmpty unread "ours reads"
+              let land = List.exactlyOne lands
+              Expect.equal (land.Id, land.World) ("vale-of-tamsin", "Tamsin's world") "the file"
+
+              let world = Evolve.fold Evolve.empty (Expect.wantOk (Setup.opening land.Spec) "it opens")
+
+              let named (places: Map<LocationId, 'value>) =
+                  places |> Map.toList |> List.map (fun (id, value) -> world.Locations[id].Name, value) |> List.sort
+
+              Expect.equal
+                  (named world.Judged)
+                  [ "The Drowned Wheel", false; "The Mill Green", true; "The Weigh House", true ]
+                  "safe or not; the loft is no place of the file"
+
+              Expect.equal (named world.Hubs |> List.filter snd) [ "The Mill Green", true ] "the hub"
+
+              Expect.equal
+                  (named world.Kinds |> List.head)
+                  ("The Drowned Wheel", RPGGen.Core.PlaceKind.Water)
+                  "its kind"
+
+              Expect.equal (world.Regions |> List.map _.Name) [ "The Vale of Tamsin" ] "one map"
+              Expect.equal world.Regions.Head.Places.Count 4 "with all four"
+              Expect.equal (Residents.near world |> List.map _.Name) [ "Rowan Pell"; "Mabry" ] "who may be met at once"
+              Expect.isFalse ((Json.serialize world.Residents).Contains "short weight") "and no secret"
+              Expect.isTrue (World.isKnownLand world) "of a known world"
+              Expect.equal (CampaignStore.published fixtures) [ "Grith" ] "the people of a place that is not safe"
+              Expect.isFalse ((Json.serialize world).Contains "Grith") "who are not in the story"
+          }
+
+          test "without files there is no known land, and an opening that breaks a rule is left out (#516)" {
+              within (fun folder ->
+                  Expect.equal (RegionStore.openings folder) ([], []) "no folder"
+                  put folder "plain.json" peopled
+                  put folder "broken.json" "{ not json"
+                  let lands, unread = RegionStore.openings folder
+                  Expect.isEmpty lands "a region without an opening is only a region"
+                  Expect.equal (unread |> List.map _.File) [ "broken.json" ] "and no fault")
+
+              let text = File.ReadAllText(Path.Combine(fixtures, "vale-of-tamsin.json"))
+
+              let refused (from: string) (into: string) (reason: string) =
+                  within (fun folder ->
+                      Expect.stringContains text from "the words are there"
+                      put folder "vale.json" (text.Replace(from, into))
+                      let lands, unread = RegionStore.openings folder
+                      Expect.isEmpty lands reason
+                      Expect.stringContains (List.exactlyOne unread).Reason reason "why")
+
+              refused "\"Title\": \"The Vale of Tamsin\"" "\"Title\": \"The Vale\"" "is not the land's Name"
+              refused "\"StartName\": \"The Mill Green\"" "\"StartName\": \"The Drowned Wheel\"" "no safe place"
+              refused "\"Name\": \"Osk Tarrow\"" "\"Name\": \"Rowan\"" "somebody who lives there"
+              refused "\"Class\": \"ranger\"" "\"Class\": \"miller\"" "unknown class"
+              refused "\"World\": \"Tamsin's world\"," "" "no known world"
           } ]

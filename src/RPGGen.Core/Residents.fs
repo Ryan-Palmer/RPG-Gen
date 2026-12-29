@@ -5,7 +5,7 @@ module RPGGen.Core.Residents
 let private most = 6
 
 /// Two names of one person: the same words, or one has all the names of the other ("Rowan" is Rowan Pell).
-let private isSame (one: string) (other: string) =
+let isSame (one: string) (other: string) =
     let ones, others = PlayersView.ownNames one, PlayersView.ownNames other
 
     Names.nameKey one = Names.nameKey other

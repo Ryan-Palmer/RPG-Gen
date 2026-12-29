@@ -61,7 +61,9 @@ type private PersonRow =
 
 type private PeopledPlace =
     { Name: string
+      Map: RPGGen.Core.PlaceKind
       Safe: bool
+      Hub: bool
       People: PersonRow list option }
 
 type private PeopledRegion =
@@ -72,49 +74,134 @@ type private PeopledRegion =
         Year: int option
         Places: PeopledPlace list
         People: PersonRow list option
+        /// How a story of the game's own begins there.
+        Opening: Setup.OpeningSpec option
     }
 
-/// Who can be met in this region of a known world: the people of its safe places, and those of the whole region. Nobody of any
-/// other place: they are mostly foes, and a name and a trade would give the story away. Nobody whose years are not known
-/// to hold the file's.
+let private readPeopled (path: string) : Result<PeopledRegion, string> =
+    try
+        File.ReadAllText path
+        |> Json.deserialize<PeopledRegion>
+        |> Result.mapError (fun error -> $"it is not a region: {error}")
+    with error ->
+        Error $"it cannot be read: {error.Message}"
+
+/// Who can be met in this region in the year of its file: the people of its safe places, and those of the whole region. Nobody
+/// of any other place: they are mostly foes, and a name and a trade would give the story away. Nobody whose years are not
+/// known to hold that year.
+let private peopleIn (year: int) (region: PeopledRegion) : Resident list =
+    let isThen (person: PersonRow) =
+        match person.Known with
+        | Some [ first; last ] -> first <= year && year <= last
+        | _ -> false
+
+    let resident (place: string option) (person: PersonRow) : Resident =
+        { // "Rowan (miller)": an encyclopedia's title.
+          Name = person.Name.Split('(').[0].Trim()
+          People = person.Race
+          Pronouns =
+            match person.Sex with
+            | Some "female" -> Some Pronouns.She
+            | Some "male" -> Some Pronouns.He
+            | _ -> None
+          Trade = person.Role
+          At = place
+          Land = region.Name }
+
+    let peopleOf (place: string option) (people: PersonRow list option) =
+        people |> Option.defaultValue [] |> List.filter isThen |> List.map (resident place)
+
+    (region.Places
+     |> List.filter _.Safe
+     |> List.collect (fun place -> peopleOf (Some place.Name) place.People))
+    @ peopleOf None region.People
+
+/// Who can be met in the region with this Id, for a campaign that names it.
 let residents (folder: string) (id: string) : Result<Resident list, string> =
     let path = Path.Combine(folder, $"{id}.json")
 
     if Slug.ofName id <> id || not (File.Exists path) then
         Error "there is no such file"
     else
-        File.ReadAllText path
-        |> Json.deserialize<PeopledRegion>
-        |> Result.mapError (fun error -> $"it is not a region: {error}")
+        readPeopled path
         |> Result.bind (fun region ->
             match region.World, region.Year with
             | None, _ -> Error "it is of no known world"
             | _, None -> Error "it has no Year"
-            | Some _, Some year ->
-                let isThen (person: PersonRow) =
-                    match person.Known with
-                    | Some [ first; last ] -> first <= year && year <= last
-                    | _ -> false
+            | Some _, Some year -> Ok(peopleIn year region))
 
-                let resident (place: string option) (person: PersonRow) : Resident =
-                    { // "Rowan (miller)": an encyclopedia's title.
-                      Name = person.Name.Split('(').[0].Trim()
-                      People = person.Race
-                      Pronouns =
-                        match person.Sex with
-                        | Some "female" -> Some Pronouns.She
-                        | Some "male" -> Some Pronouns.He
-                        | _ -> None
-                      Trade = person.Role
-                      At = place
-                      Land = region.Name }
+/// The people of the places that are not safe, in every region file: mostly the foes of published stories. A plan with one of
+/// them is drawn again (#516); no story holds the list.
+let foes (folder: string) : string list =
+    if Directory.Exists folder then
+        [ for path in Directory.GetFiles(folder, "*.json") |> Array.sort do
+              for region in readPeopled path |> Result.toOption |> Option.toList do
+                  for place in region.Places |> List.filter (_.Safe >> not) do
+                      for person in Option.defaultValue [] place.People -> person.Name.Split('(').[0].Trim() ]
+    else
+        []
 
-                let peopleOf (place: string option) (people: PersonRow list option) =
-                    people |> Option.defaultValue [] |> List.filter isThen |> List.map (resident place)
+/// A known land that a story of the game's own can begin in (#516, docs/design/known-lands.md).
+type KnownOpening =
+    { Id: string
+      World: string
+      Spec: Setup.OpeningSpec }
 
-                Ok(
-                    (region.Places
-                     |> List.filter _.Safe
-                     |> List.collect (fun place -> peopleOf (Some place.Name) place.People))
-                    @ peopleOf None region.People
-                ))
+/// The opening of a region file, with what the file says of its places and people; None if it has none.
+let private openingOf (id: string) (region: PeopledRegion) : Result<KnownOpening option, string> =
+    match region.Opening, region.World with
+    | None, _ -> Ok None
+    | Some _, None -> Error "it has an Opening and is of no known world"
+    | Some opening, Some world ->
+        let spec =
+            { opening with
+                Land =
+                    Some
+                        { Name = region.Name
+                          World = world
+                          Places =
+                            region.Places
+                            |> List.map (fun place ->
+                                { Name = place.Name
+                                  Safe = place.Safe
+                                  Hub = place.Hub
+                                  Kind = place.Map })
+                          Residents =
+                            region.Year |> Option.map (fun year -> peopleIn year region) |> Option.defaultValue [] } }
+
+        let isStart (place: PeopledPlace) = place.Safe && Slug.samePlace place.Name spec.StartName
+
+        let isTold (hero: Setup.PcSpec) =
+            spec.Land.Value.Residents |> List.exists (fun resident -> Residents.isSame hero.Name resident.Name)
+
+        if spec.Bible.Title <> region.Name then
+            Error "its Opening's Title is not the land's Name"
+        elif not (region.Places |> List.exists isStart) then
+            Error $"its Opening starts at {spec.StartName}, which is no safe place of the land"
+        elif spec.Party |> List.exists isTold then
+            Error "a hero of its Opening has the name of somebody who lives there"
+        else
+            Setup.opening spec
+            |> Result.map (fun _ -> Some { Id = id; World = world; Spec = spec })
+            |> Result.mapError (String.concat "; ")
+
+/// The known lands that a story can begin in, by their files' names, and the files whose opening is refused. Without the folder,
+/// none.
+let openings (folder: string) : KnownOpening list * Unread list =
+    let files =
+        if Directory.Exists folder then
+            Directory.GetFiles(folder, "*.json") |> Array.sort |> Array.toList
+        else
+            []
+
+    let read =
+        files
+        |> List.map (fun path ->
+            let id = Path.GetFileNameWithoutExtension path |> string
+            Path.GetFileName path |> string, readPeopled path |> Result.bind (openingOf id))
+
+    read |> List.choose (snd >> Result.toOption >> Option.flatten),
+    read
+    |> List.choose (function
+        | file, Error reason -> Some { File = file; Reason = reason }
+        | _ -> None)

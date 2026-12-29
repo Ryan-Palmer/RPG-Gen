@@ -166,3 +166,9 @@ let all (folders: string list) : Ready list * Unread list =
             ([], [])
 
     List.rev ready, List.rev unread
+
+/// The people of published stories, for `Engine.Published` (#516), from the player's own folder: the foes of its region
+/// files, and everybody of its campaigns. Our own campaigns are no published stories.
+let published (worlds: string) : string list =
+    let campaigns, _ = all [ Path.Combine(worlds, "campaigns") ]
+    RegionStore.foes worlds @ (campaigns |> List.collect _.Campaign.People |> List.map _.Name)

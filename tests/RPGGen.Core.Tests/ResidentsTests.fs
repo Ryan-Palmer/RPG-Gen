@@ -63,7 +63,8 @@ let tests =
                       living
                       [ RegionOpened
                             { Name = name
-                              Places = Set.singleton world.PartyLocation } ]
+                              Places = Set.singleton world.PartyLocation
+                              World = None } ]
 
               Expect.isNonEmpty (Residents.near (inLand "The Vale")) "their own"
               Expect.isEmpty (Residents.near (inLand "The Coast")) "another"

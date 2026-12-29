@@ -106,6 +106,7 @@ let frozen =
                Input = input
                Casts = []
                Given = []
+               Land = None
                Refuse = []
                Labels = labels }))
 

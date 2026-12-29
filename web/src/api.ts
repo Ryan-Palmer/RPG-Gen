@@ -507,6 +507,8 @@ export interface Tale {
   Title: string;
   Genre: string;
   Party: string[];
+  /** The known world that it is a land of, from the player's own files (#516). None: a tale of ours. */
+  World?: string;
 }
 
 export const listTales = () => getJson<Tale[]>("/api/tales");

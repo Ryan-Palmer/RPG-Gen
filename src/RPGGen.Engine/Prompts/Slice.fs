@@ -286,6 +286,17 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
 /// (storySoFar) over `pages`, the pages before the one being written.
 let stateSlice (world: World) (pages: Page list) = slice None world pages
 
+/// The slice for whoever plans the story: the state slice, without the name of a known land (#516). Told the name, the
+/// planner wrote the land's published story, its people by name (docs/design/known-lands.md, section 10).
+let planSlice (world: World) (pages: Page list) =
+    if World.isKnownLand world then
+        stateSlice
+            { world with
+                Bible.Title = "an old land" }
+            pages
+    else
+        stateSlice world pages
+
 /// The Narrator's slice (#239): the state slice as the players may see it (`PlayersView.seen`, over the world the page is
 /// told in): no one and nothing hidden, no way that is hidden, no place they do not know (nor who is there), and no
 /// arc-made person's Concept, which is the arc's secret role (but for those given to the arc, #331).
