@@ -1655,9 +1655,17 @@ let turnOrAsk
                 PartyMove.setOutFor world sent.Input
                 |> Option.filter ((Road.known pages world).Unknown.Contains >> not)
 
+        // A typed going to a place a way was told to is the button too, where the button would take them (#288).
+        let going =
+            match sent.Toward, named with
+            | None, None ->
+                PartyMove.goingFor pages world sent.Input
+                |> Option.filter (fun toward -> journeyOf pages { sent with Toward = Some toward } |> Result.isOk)
+            | _ -> None
+
         let sent =
             { sent with
-                Toward = sent.Toward |> Option.orElse named }
+                Toward = sent.Toward |> Option.orElse named |> Option.orElse going }
 
         // The map offers only the next places; a land's name may be further off.
         let journey =

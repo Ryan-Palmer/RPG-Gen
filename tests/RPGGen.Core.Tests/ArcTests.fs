@@ -1792,3 +1792,64 @@ let private wayTests =
 [<Tests>]
 let tests =
     testList "story arc" [ spineTests; playTests; safeTests; editTests; keyTests; arrivalTests; wayTests ]
+
+[<Tests>]
+let typedGoingTests =
+    testList
+        "a typed going to a place a way was told to (#288)"
+        [ test "the going comes first, and what may lose a roll or go wrong stays a normal turn" {
+              let before = arcWorld ()
+              let arc = arcOf before
+              let beat = arc.Beats.Head
+              let millKey = beat.Needs.Head
+
+              let made, _ =
+                  apply
+                      before
+                      [ CreateLocation
+                            { Name = "Old Mill"
+                              Description = "a mill"
+                              Visual = "a mill"
+                              ConnectTo = Some(Place "here")
+                              WayThere = "down the lane"
+                              WayBack = "back up the lane"
+                              PartyEntersNow = false } ]
+
+              let cast =
+                  arc.Cast
+                  |> List.map (fun entry ->
+                      if entry.Key = millKey then
+                          { entry with
+                              Bound = Some(EntityRef.Location(LocationId "old-mill"), 0) }
+                      else
+                          entry)
+
+              let world =
+                  { made with
+                      Arc = Some { arc with Cast = cast } }
+
+              let pages =
+                  [ { blank with
+                        Events = [ WayFound(beat.Key, "a clue", 1) ] } ]
+
+              let going words = PartyMove.goingFor pages world words
+
+              for words in
+                  [ "We go to the Old Mill."
+                    "We head back to the Old Mill to ask about the bell."
+                    "We decide to walk toward the old mill. Once there we search it." ] do
+                  Expect.equal (going words) (Some(LocationId "old-mill")) words
+
+              for words in
+                  [ "We creep toward the Old Mill."
+                    "We climb to the Old Mill."
+                    "Should we go to the Old Mill?"
+                    "We go to the Old Mill tomorrow."
+                    "We ask the way to the Old Mill."
+                    "We follow the man who ran to the Old Mill."
+                    "We go to the stall and ask after the Old Mill."
+                    "We search the stall and go to the Old Mill." ] do
+                  Expect.isNone (going words) words
+
+              Expect.isNone (PartyMove.goingFor [] world "We go to the Old Mill.") "no way was told"
+          } ]
