@@ -1,6 +1,6 @@
 # A new story in a known land (#516)
 
-29 December 2026. **The first act is built (section 7).** The people of a known land could be met already (`lore-in-play.md`, third design), but only in a story from a campaign file. This page is the door for an ordinary story. Sections 1 to 6 are the plan as it was on paper.
+29 December 2026. **The first act is built (section 7); its smoke run failed three marks of six (section 9).** The people of a known land could be met already (`lore-in-play.md`, third design), but only in a story from a campaign file. This page is the door for an ordinary story. Sections 1 to 6 are the plan as it was on paper.
 
 **In one line:** a region file gets one more field, `Opening`, of the same shape as our 16 lands have. Then it begins as "Surprise me" does, with the game's own plan. No region file can begin a story today, because none has that field.
 
@@ -118,7 +118,7 @@ Three stories, three turns each, eval mode, beside another run. I read them alon
 | | Pass | Found |
 |---|---|---|
 | **S3** | 0 of 3 | **1 of 3, failed.** In a land with a well-known published story, the plan is that story, with its groups and people by name. The model was sent none of them: it knows them from its training, and the names of the places were enough. The other land with a published story got a plan of its own |
-| **S2** | 3 of 3 | **1 of 3, failed as written.** All three pages begin at the start and give something to do. Only one names all three places near it; the other two name none. This is not special to known lands: in the latest runs from ours, 6 of 24 near places are named on the first page, here 3 of 9 |
+| **S2** | 3 of 3 | **1 of 3, failed as written.** All three pages begin at the start and give something to do. Only one names all three places near it; the other two name none. This is not special to known lands: in the latest runs from ours, 7 of 30 near places are named on the first page, here 3 of 9 |
 | S6 | 3 of 3 | 2 of 3, failed. The plan that failed S3 is also the loose one: an act's force wants nothing, and one want is cut in the middle of a sentence |
 | S1 | 0 | 0, held |
 | S4 | 0 of 3 | 0, held. In the same plan two real people are cast under half of their names, with the right posts |
