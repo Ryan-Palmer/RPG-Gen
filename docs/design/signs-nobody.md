@@ -97,7 +97,7 @@ The bare form is counted beside it, to show what the care costs. All saved stori
 
 **What goes out in exchange:** on that page the MEANWHILE line, which asks the party to "meet only its signs".
 
-**The set, not read:** `nobody-set.tsv`, 57 pages from 29 stories. Drawn by code by the coordinator's list; pages with a clue or a way told go out before the run, which leaves 34 of them in 19 stories. Other work may have read some of these stories. Two blind readers mark those where an unmet being stands on the last two pages; at least 20 are needed, or new stories must be played first. Each page is played again with its own dice, and three more, v2 and new. 30 pages are 240 turns, about 35 GPU minutes at the pace of the sound filter's run.
+**The set, not read:** `nobody-set.tsv`, 57 pages from 29 stories. Drawn by code by the coordinator's list; pages with a clue or a way told go out before the run, which leaves 34 of them in 19 stories. Other work may have read some of these stories. Two blind readers mark those where an unmet being stands on the last two pages; at least 20 are needed. In the ordinary stories about half of such pages had one (6 of 11), so 34 will probably give fewer, and new stories must be played first: GPU time on top. Each page is played again with its own dice, and three more, v2 and new. 30 pages are 240 turns, about 35 GPU minutes at the pace of the sound filter's run.
 
 | | Mark, two blind readers, both |
 |---|---|
