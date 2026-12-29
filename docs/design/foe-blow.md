@@ -169,6 +169,7 @@ All 76 cases are read, so **no unseen page is left**: this run shows that the me
 | Offline | 0 hazards, 60 blows | 0 of 568, 0 of 52; 75 of 105 | met |
 
 - The 4 lost ops: a line of lore, a fact about the scout, and a "slippery" tag on a place, twice (once with another tag in its place). No person, thing, promise or quest was lost. A fifth lost op was a second copy of a man already there.
+- **Ryan accepted the missed mark** (29 December, through the coordinator). Told that 4 of 22 rewrites lose a small detail, and asked whether to put the fix in despite it: "Yes, put it in".
 - **These are the cases that the mend was made on.** How often a new page fails is not known.
 - The danger question comes on 19 of the 22 pages.
 - Known gap: "the club strikes Fenn as he falls" still takes hit points, since "falls" is a word of harm by itself. Seen once in the 57.
