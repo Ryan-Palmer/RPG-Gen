@@ -6,6 +6,7 @@
 /// or NEW. Code then makes the move. Moves that land are the Resolver's own and are never asked about.
 module RPGGen.Core.PartyMove
 
+open System
 open System.Text.RegularExpressions
 
 /// The answer words. No two in one question share a two-letter prefix (Llm.parseOdds counts a token of two letters or
@@ -281,6 +282,97 @@ let setOutFor (world: World) (input: string) : LocationId option =
             world.Locations.Values
             |> Seq.tryFind (fun place -> land place.Id <> here && (land place.Id).IsSome && isGoing place.Name)
             |> Option.map _.Id)
+
+/// Words that ask for a roll on the way, so that the turn stays a normal one and the roll is made.
+let private manner =
+    Regex(
+        @"\b(creep\w*|sneak\w*|steal(s|ing)?|stealth\w*|unseen|unnoticed|hid(e|es|den|ing)|quiet(ly)?|silent(ly)?|careful(ly)?|cautious(ly)?|low|avoid\w*|climb\w*|swim\w*|wad(e|es|ing)|crawl\w*|scrambl\w*|jump\w*|leap\w*|descend\w*)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// Words that hold the going back, put it off, or leave somebody behind.
+let private holding =
+    Regex(
+        @"\b(but|first|before|after|if|whether|not|never|later|tomorrow|soon|stays?|staying|waits?|waiting|remains?|behind)\b|n['’]t\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// Do the player's words say first that the whole party goes to this place (#288)? The going comes first: the party, or one
+/// hero when no other is named, and a verb of going that leads to the place. More may follow (what they do there) for a place
+/// near by; a journey of its own would lose it, so a far place takes only words that end at its name. A fight, a question, a
+/// manner that asks for a roll, a foe's name or a word that holds back says no: a miss costs little, a wrong move much.
+let saysGoingTo (pages: Page list) (world: World) (input: string) (place: LocationId) : bool =
+    let has (pattern: string) (text: string) =
+        Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
+    let first = (input.Split([| '.'; '!' |], 2)[0]).Trim()
+
+    let heroes =
+        world.Party
+        |> List.choose world.Characters.TryFind
+        |> List.map (fun hero -> Regex.Escape(hero.Name.Split(' ')[0]))
+
+    let named = heroes |> List.filter (fun hero -> has $@"\b{hero}\b" input)
+    let any = String.concat "|" heroes
+
+    let subject =
+        let party = "we|they|the party|let us|let's"
+
+        if named.Length <= 1 then
+            Some $"(?:{party}|{any})"
+        elif named.Length = heroes.Length then
+            Some $"(?:{party}|(?:{any})(?:(?:,| and|, and) (?:{any})){{{heroes.Length - 1}}})"
+        else
+            None
+
+    let name = StoryArc.bareName (World.placeName world place)
+
+    // A longer place name that holds this one ("... Quay") is another place: the longest name wins.
+    let words =
+        world.Locations.Values
+        |> Seq.map (fun other -> StoryArc.bareName other.Name)
+        |> Seq.filter (fun other ->
+            other.Length > name.Length && other.Contains(name, StringComparison.OrdinalIgnoreCase))
+        |> Seq.fold
+            (fun (text: string) other -> Regex.Replace(text, Regex.Escape other, "elsewhere", RegexOptions.IgnoreCase))
+            first
+
+    let verb =
+        @"(?:go|head|walk|return|follow|travel|set out|set off|run|rush|move|continue|make|leave)(?:s|es)?"
+
+    let lead = @"(?:(?:decide|decides|begin|begins) to )?(?:\w+ly )?(?:(?:turn|turns) back and )?"
+
+    // The first place that the words lead to: no other "to" comes before it, and nobody else whom they follow.
+    let way =
+        @"(?:(?!\b(?:to|toward|towards|into|for|look|looks|see|ask|asks|who|which|that)\b)[^;?]){0,60}?\b(?:to|toward|towards|into)"
+
+    let going = $@"{lead}{verb}(?: for|{way}) (?:the )?{Regex.Escape name}\b(?!['’])"
+
+    let isFoeNamed =
+        Road.enemiesAt world place @ Road.enemiesAt world world.PartyLocation
+        |> List.collect (fun foe -> foe.Name.Split(' ') |> List.ofArray)
+        |> List.filter (fun part -> part.Length > 3 && not (has $@"\b{Regex.Escape part}\b" name))
+        |> List.exists (fun part -> has $@"\b{Regex.Escape part}s?\b" input)
+
+    let isToTheEnd = Road.isNear pages world place || has $@"\b{Regex.Escape name}[\s.!]*$" input
+
+    subject |> Option.exists (fun subject -> has $@"^\W*(?:{subject} )?{going}" words)
+    && not isFoeNamed
+    && isToTheEnd
+
+/// The place that a way was told to and that the player's words set out for (#288): the press of the map's button.
+let goingFor (pages: Page list) (world: World) (input: string) : LocationId option =
+    match world.Arc with
+    | Some arc ->
+        pages
+        |> List.collect _.Events
+        |> List.choose (function
+            | WayFound(key, _, _) -> StoryArc.tryBeat key arc |> Option.bind (StoryArc.placeOf arc)
+            | _ -> None)
+        |> List.distinct
+        |> List.filter (fun place -> place <> world.PartyLocation && world.Locations.ContainsKey place)
+        |> List.tryFind (saysGoingTo pages world input)
+    | None -> None
 
 /// An answer that takes the party over a road of days (#365).
 type Far =
