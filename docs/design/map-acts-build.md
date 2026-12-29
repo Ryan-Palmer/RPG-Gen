@@ -155,6 +155,22 @@ By field, every event has a place of its own land: that part is a rule now. What
 - **The question:** in which of the lands must somebody stand to see all of this; both orders of the lands, and the share for the lands left behind is averaged. From 0.35 it counts as back there. On the tuning set: 12 of 12 faults, 2 of 20 good ones refused. **On the gate set: 20 of 20 faults, but 4 of 40 good ones refused: that mark is not met.** So the line is now 0.5, more likely than not, chosen from both sets, and `gate-2.json` (20 faults, 40 good ones, all new, labelled and committed first) is asked once, with the same marks. A yes/no question ("does something happen in a land left behind?") found 6 of 12 and refused 13 of 20: it said yes to every land that was named.
 - **Then** the four tuning lands once more, with everything in: the hard mark 0, read event by event.
 
+**The second gate set** (`gate-2.json`, asked once): 20 of 20 faults, 0 of 40 good ones refused. Both marks met.
+
+**The tuning lands with the check in, 29 December** (12 stories, 24 acts, 95 events; `acts-6`). Read by me, event by event.
+
+| Mark | Result |
+|---|---|
+| **H, the hard mark** | **not met: 4 of 95**, all turning points, all in the city on the bridge: the bridge heaves, tilts or loses its cables in the same sentence as something that does happen here |
+| B | 24 of 24 acts written; one of act 2 has three events, since its turning point was left out |
+| The plan hangs together no worse | not shown: act 3's turning point answers its question in about 7 of 12, as in the run before |
+| The way on | 12 of 12 turning points of act 2, no other event; asked for again twice, added by code once |
+| The check | fired 4 times in 24 acts, all in the bridge city: 3 events mended, 1 turning point left out |
+
+**Why the check let them through:** asked about those four (`evals/lands/mixed.json`), it gives 0.10 to 0.47. It asks for one land, and part of each event is here. The gate sets had almost no event of this mixed kind, so their figures say nothing about it.
+
+**By land, over the last three runs** (the final wording on): the city on the bridge 8 of 111 events; the berry bogs, the charcoal forest and the tide farms 0 of 144, one in doubt. The bridge is the first land and the subject of every story there.
+
 **Played first acts.** Act 1 "as happened as planned" cannot show what a played act leaves behind. Saved stories with an act 1 that ended in play are many, but only one is in a land of ours with a plan of its own (Harrowslate, page 20); the rest are other worlds, campaign files or the rehearsal's, which stay out. One is read as an example and no mark is put on it; the played stories of 3c have to show it.
 
 ### 3c. What the played stories must show, written on 29 December before any is played
