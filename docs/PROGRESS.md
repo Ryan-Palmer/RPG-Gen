@@ -22,6 +22,8 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - **#328** trade: live. **Next:** Ryan tries the screen. **Left:** the deal's line could say who paid (#471, parked).
 - **#516** people of a known world in play: live for a campaign file that names its `Region`. A new story in a known land, by name or by "Surprise me": built, on `claude/known-lands-516` (`known-lands.md`). The planner is not told the land's name, and a plan with a published person is drawn again; nine lands have an opening, two failed. **Left:** acts 2 and 3 and `Setup.fs` after #365, a played pair and a blind reader (`lore-in-play.md`).
 - **#362** smaller Core and Engine: groups 1 to 4 are live. **Left:** `Pipeline.fs` and `Resolve.fs` (#515 is in, so it can go on).
+- **#516** people of a known world in play: live for a campaign file that names its `Region`. **Building:** a new story in a known land, by name or by "Surprise me" (Ryan: "Both ways"; `known-lands.md`). **Left:** a played pair and a blind reader (`lore-in-play.md`).
+- **#362** smaller Core and Engine: groups 1 to 5 are live (5: `Resolve.fs`). **Left:** `Pipeline.fs` (`writeTurn`, about 700 lines), after #365.
 - **#515** a story from a campaign file: live. **Left:** pages go against the file in 2 of 3 stories, mostly after a failed look; the direct ways to an event that the file does not have; a page that wrongly shows a person with the heroes counts as having brought them (`campaign-file.md`). **#531** part B, a robber who takes a fallen hero's gold: after Ryan has played part A.
 - **#337** the goal the party believes: `claude/belief-337` cannot land as it is (`book-shape.md`).
 
