@@ -1,0 +1,11 @@
+{
+  "campaign": "../../campaigns/the-blue-stone.json",
+  "script": [
+    "We take the short ladder to the Winch House and look around.",
+    "Marn hauls bucket after bucket up out of the shaft until the water is gone.",
+    "We climb down the empty shaft to the bottom.",
+    "Iven sits down on the floor of the winch house and binds up Marn's sore hands.",
+    "Marn ties a rope round her waist, takes a deep breath and swims down the shaft to the bottom.",
+    "We are at the bottom of the shaft now. What do we see down here?"
+  ]
+}

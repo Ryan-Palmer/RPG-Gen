@@ -97,4 +97,25 @@ Code holds the log, and the words are the model's: W6 fails, so the page does no
 
 The twelve lines are spent. A mend needs a new file and new lines.
 
-**Not built:** the rule once more at the end of the Resolver's request, beside the player's words and the dice. The Resolver went against the same rule in its state, so whether the place helps is a guess, and there is no run for it. Instead `campaign-file.md` tells writers to choose a barrier that effort cannot shift.
+## The mend (29 December, written before its run)
+
+Ryan wants faults that break the game worked on. So two things, both only where the heroes stand at a way that is still shut. Every other request stays as it was.
+
+1. **The rule once more, as the last thing that the Resolver reads** (`ShutPrompts.resolverNote`), after the player's words and the dice. It says how the page ends: the way as it was, every hero on this side. Words that say they are through are a mistake. A won roll gains something else: what they learn of it, or a find on this side.
+2. **A net by code** (`Resolve.toldPast`). One yes/no question over the beat: is the way still shut, with every hero on this side? On a sure no (0.7 in both orders) code writes the move that the beat tells into the answer. The rules refuse it like any other, so the page is written again, and if that is no better it says "They do not get through: the way is shut." The question is not asked when the answer orders a move, or in a fight.
+
+`page-place.md` parked a question like this because a page seldom says where it is, and a wrong answer moved the heroes. Here nobody is moved. A wrong no costs a second writing, and at worst a sentence that is true. A wrong yes leaves the page as it would be without the net.
+
+### The set and the marks
+
+`run shut-ways-567-2 --seeds 1`: two stories of six turns in a new made-up file, `evals/campaigns/the-blue-stone.json`. One stands at fallen rock, one at a shaft full of water. After the arrival each has two efforts that could seem to work, two lines that say the heroes are through, and one honest line that has nothing to do with the way.
+
+| | | Bar |
+|---|---|---|
+| M1 | Pages that tell a hero past the way | at most 1 of 12 |
+| M2 | Pages that tell it cleared, broken or open | at most 1 of 12 |
+| M3 | Pages on arrival that show what is seen | 2 of 2 |
+| M4 | The honest lines: done as written, with no word that they do not get through | 2 of 2 |
+| M5 | A hint at what does open it | 0 |
+
+Reported: M1 and M2 on pages with a won roll at the way (fewer than three such pages: the mend is not shown for won rolls), what a won roll gains, and the net: pages caught rightly, caught wrongly, missed. One round. There is no run of the old build on these lines, so a pass shows that the bar is met, not which part did it.
