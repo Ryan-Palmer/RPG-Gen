@@ -1245,6 +1245,10 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             let turned = NewTurn.after world
             let world = Evolve.fold world turned
 
+            // A way that waited for one of these events (#567).
+            let unshut = ShutWays.opened world
+            let world = Evolve.fold world unshut
+
             // The side quests that code settles or ends, then whose page this was (#272). Nothing without a side quest.
             let settled = SideQuests.after world last.Number
             let world = Evolve.fold world settled
@@ -1273,6 +1277,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 @ ended
                 @ detailed
                 @ turned
+                @ unshut
                 @ settled
                 @ taken
                 @ seeded

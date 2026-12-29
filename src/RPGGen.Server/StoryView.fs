@@ -84,9 +84,13 @@ type QuestView =
     }
 
 type ExitView =
-    { Label: string
-      To: string
-      ToName: string }
+    {
+        Label: string
+        To: string
+        ToName: string
+        /// What is seen there while nobody gets through (#567). None: open.
+        Shut: string option
+    }
 
 /// A place as the sheets below tell it; the page has the map (`MapView`) instead.
 type PlaceView =
@@ -121,9 +125,13 @@ type MapPlace =
     }
 
 type RoadView =
-    { From: string
-      To: string
-      Bend: float }
+    {
+        From: string
+        To: string
+        Bend: float
+        /// Nobody gets through it now (#567).
+        Shut: bool
+    }
 
 /// A region's name on one of its sheets (#365).
 type RegionView = { Sheet: int; Name: string }
@@ -421,6 +429,10 @@ let questView (quest: Quest) : QuestView =
       Outcome = outcome
       Notes = quest.Notes }
 
+/// What is seen at the shut way between two places (#567).
+let private shutAs (world: World) (one: LocationId) (other: LocationId) =
+    world.Shut |> List.tryFind (fun way -> way.Has one && way.Has other) |> Option.map _.Seen
+
 /// A place as the players see it; `visited` is every place the party has stood (Evolve.visited).
 let placeView (world: World) (visited: Set<LocationId>) (location: Location) : PlaceView =
     let nameOf id = world.Locations.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.location id)
@@ -436,7 +448,8 @@ let placeView (world: World) (visited: Set<LocationId>) (location: Location) : P
         |> List.map (fun exit ->
             { Label = exit.Label
               To = Id.location exit.To
-              ToName = nameOf exit.To }) }
+              ToName = nameOf exit.To
+              Shut = shutAs world location.Id exit.To }) }
 
 let private mapView (pages: Page list) (world: World) : MapView =
     let chart = Chart.ofPages pages world
@@ -463,7 +476,8 @@ let private mapView (pages: Page list) (world: World) : MapView =
                   [ for way in place.Ways do
                         { Label = way.Label
                           To = Id.location way.To
-                          ToName = world.Locations[way.To].Name } ]
+                          ToName = world.Locations[way.To].Name
+                          Shut = shutAs world place.Id way.To } ]
                 Pages = place.Pages
                 SetOut = place.MaySetOut
                 FarOff = place.FarOff
@@ -472,7 +486,12 @@ let private mapView (pages: Page list) (world: World) : MapView =
         [ for (one, other), bend in chart.Roads do
               { From = Id.location one
                 To = Id.location other
-                Bend = bend } ]
+                Bend = bend
+                Shut =
+                  (shutAs world one other).IsSome
+                  // Only once they have stood at one end and seen it.
+                  && chart.Places
+                     |> List.exists (fun place -> place.State.IsVisited && (place.Id = one || place.Id = other)) } ]
       Party = chart.Party |> Option.map spotView
       Regions =
         [ for KeyValue(sheet, name) in chart.Regions do

@@ -13,6 +13,8 @@ type Bar =
     | NobodyStands
     /// Never visited, and no way there leaves from where the party is.
     | NotNextToHere
+    /// The way there leaves from here, and it is shut (#567).
+    | Shut of ShutWay
     /// Visited once, but the ways the party knows do not lead back.
     | NoWayBack
 
@@ -21,7 +23,7 @@ type Bar =
 /// nobody could go there first (#479).
 let maySetOut (seen: Seen) (visited: Set<LocationId>) (toward: LocationId) : Result<unit, Bar> =
     let here = seen.World.PartyLocation
-    let ways = waysFrom seen visited
+    let ways = waysFrom seen visited >> List.filter (fun way -> not (way.Tags.Contains "locked"))
     let isNext place = ways place |> List.exists (fun way -> way.To = toward)
     let mayGoBack place = leads ways place (Set.singleton here) [ here ]
 
@@ -48,4 +50,6 @@ let maySetOut (seen: Seen) (visited: Set<LocationId>) (toward: LocationId) : Res
     then
         Ok()
     else
-        Error NotNextToHere
+        match seen.World.Shut |> List.tryFind (fun way -> way.Has here && way.Has toward) with
+        | Some way -> Error(Shut way)
+        | None -> Error NotNextToHere

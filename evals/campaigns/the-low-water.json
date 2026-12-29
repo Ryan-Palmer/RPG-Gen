@@ -1,0 +1,323 @@
+{
+  "Id": "the-low-water",
+  "Name": "The Low Water",
+  "Line": "A bog village where the ditches have begun to run backwards.",
+  "Start": {
+    "Land": {
+      "key": "berry-bogs-of-the-one-sluice"
+    }
+  },
+  "Throughline": "The ditches of Redwater run backwards, and somebody wants the village to believe the bog is taking its land back.",
+  "Truth": "A second, forgotten sluice under the pump house has been opened by hand.",
+  "Ending": "Will Redwater keep its fields?",
+  "Situation": "The water in the ditch beside the green has begun to run the wrong way, and the pickers have stopped work to look at it.",
+  "Acts": [
+    {
+      "Question": "Why do the ditches run backwards?",
+      "Danger": {
+        "Name": "The Backward Water",
+        "Owner": "nobody",
+        "Wants": "",
+        "Steps": [
+          "The ditch at the green runs backwards.",
+          "The lower fields stand under a foot of water.",
+          "The jam sheds have to put out their fires.",
+          "The first families load their carts."
+        ]
+      },
+      "Events": [
+        {
+          "What": "Hesk Tarrow breaks down and shows the heroes the stolen tide book, with a page torn out.",
+          "Lead": "Someone at the Heron Loft has the tide book that went missing.",
+          "Place": "The Heron Loft",
+          "Needs": [
+            "Hesk Tarrow"
+          ],
+          "Waits": [],
+          "Clues": [
+            {
+              "Text": "A boiler says that Hesk Tarrow has carried food up to the Heron Loft at night.",
+              "At": "The Jam Sheds"
+            },
+            {
+              "Text": "On the wall map, someone has drawn a small heron in fresh ink.",
+              "At": "The House of Turns"
+            },
+            {
+              "Text": "A picker saw a lamp burn in the Heron Loft until dawn.",
+              "At": "The East Fields"
+            }
+          ]
+        },
+        {
+          "What": "The great wheel of the mill turns by itself, against the stream, and a plank bursts from the wall.",
+          "Lead": "The wheel of the Old Mill has begun to turn against its stream.",
+          "Place": "The Old Mill",
+          "Needs": [],
+          "Waits": [],
+          "Clues": [
+            {
+              "Text": "The boilers hear the mill grind when nobody has corn.",
+              "At": "The Jam Sheds"
+            },
+            {
+              "Text": "Splinters of a mill paddle float in from the west.",
+              "At": "The East Fields"
+            },
+            {
+              "Text": "The turn-keeper has written: mill, twice, by night.",
+              "At": "The House of Turns"
+            }
+          ]
+        }
+      ],
+      "Big": {
+        "What": "Water bursts up through the pump house floor, and an old iron wheel is seen turning far below.",
+        "Lead": "Something under the floor of the Pump House is moving the water.",
+        "Place": "The Pump House",
+        "Needs": [],
+        "Waits": [],
+        "Clues": [
+          {
+            "Text": "The jam pans shake whenever the pump house pump stands still.",
+            "At": "The Jam Sheds"
+          },
+          {
+            "Text": "The oldest cork boat on the wall is marked: pump house, lower gate.",
+            "At": "The House of Turns"
+          },
+          {
+            "Text": "The dead fish in the fields smell of cellar and iron.",
+            "At": "The East Fields"
+          }
+        ]
+      }
+    },
+    {
+      "Question": "Who opened the lower gate?",
+      "Danger": {
+        "Name": "The Rising Cellar",
+        "Owner": "nobody",
+        "Wants": "",
+        "Steps": [
+          "The wells taste of iron.",
+          "Two houses lean.",
+          "The sluice wheel jams.",
+          "The green is under water."
+        ]
+      },
+      "Events": [
+        {
+          "What": "The heroes find the lower gate, and a warm lamp that somebody has just put down beside it.",
+          "Lead": "The lower gate is in the Deep Cellar, and somebody tends it.",
+          "Place": "The Deep Cellar",
+          "Needs": [],
+          "Waits": [],
+          "Clues": [
+            {
+              "Text": "A lamp seller has sold oil for a cellar lamp to a stranger.",
+              "At": "Sluice Green"
+            },
+            {
+              "Text": "A wet trail of boots leads from the loft to the pump house.",
+              "At": "The Heron Loft"
+            },
+            {
+              "Text": "Below the pump, a voice hums a counting song.",
+              "At": "The Pump House"
+            }
+          ]
+        }
+      ],
+      "Big": {
+        "What": "The chain of the mill snaps and the whole Wheel Room starts to come down.",
+        "Lead": "The chain that holds the lower gate runs to the Wheel Room.",
+        "Place": "The Wheel Room",
+        "Needs": [],
+        "Waits": [],
+        "Clues": [
+          {
+            "Text": "A chain as thick as an arm goes into the wall of the mill.",
+            "At": "The Old Mill"
+          },
+          {
+            "Text": "The cellar ceiling has a slot with fresh grease in it.",
+            "At": "The Deep Cellar"
+          },
+          {
+            "Text": "The torn page shows a chain between two houses.",
+            "At": "The Heron Loft"
+          }
+        ]
+      }
+    },
+    {
+      "Question": "Can the water be turned again?",
+      "Danger": {
+        "Name": "The Last Night of Water",
+        "Owner": "nobody",
+        "Wants": "",
+        "Steps": [
+          "The rain starts.",
+          "The ditches meet.",
+          "The bridge goes.",
+          "The sluice breaks."
+        ]
+      },
+      "Events": [
+        {
+          "What": "Hesk Tarrow offers to go down in the place of the heroes, and will not hear no.",
+          "Lead": "Hesk Tarrow has made up his mind at the Heron Loft.",
+          "Place": "The Heron Loft",
+          "Needs": [
+            "Hesk Tarrow"
+          ],
+          "Waits": [],
+          "Clues": [
+            {
+              "Text": "Two of the family benches stand empty.",
+              "At": "Sluice Green"
+            },
+            {
+              "Text": "Someone has packed a small bag and left it by the pans.",
+              "At": "The Jam Sheds"
+            },
+            {
+              "Text": "A letter to the village lies under the pump handle.",
+              "At": "The Pump House"
+            }
+          ]
+        }
+      ],
+      "Big": {
+        "What": "The lower gate must be shut by hand while the cellar fills.",
+        "Lead": "All the water comes together in the Deep Cellar.",
+        "Place": "The Deep Cellar",
+        "Needs": [],
+        "Waits": [],
+        "Clues": [
+          {
+            "Text": "The great sluice groans on its hinges.",
+            "At": "Sluice Green"
+          },
+          {
+            "Text": "The mill stream has stopped dead.",
+            "At": "The Old Mill"
+          },
+          {
+            "Text": "Every ditch in the fields points one way.",
+            "At": "The East Fields"
+          }
+        ]
+      }
+    }
+  ],
+  "Places": [
+    {
+      "Name": "The Pump House",
+      "Description": "A round brick house with an iron pump as tall as two people. A flight of stone steps leads down through the floor.",
+      "Visual": "round brick house, tall iron pump, stone steps going down through the floor",
+      "Safe": false,
+      "Hub": false
+    },
+    {
+      "Name": "The Deep Cellar",
+      "Description": "A vaulted cellar under the pump house, with a brick channel along one wall.",
+      "Visual": "vaulted brick cellar, dark channel along the wall",
+      "Safe": false,
+      "Hub": false
+    },
+    {
+      "Name": "The Old Mill",
+      "Description": "A mill of black boards on the west stream, with flour dust on every beam and an iron door in the back wall.",
+      "Visual": "black board mill, flour dust, iron door in the back wall",
+      "Safe": false,
+      "Hub": false
+    },
+    {
+      "Name": "The Wheel Room",
+      "Description": "A narrow room behind the mill, filled by one great toothed wheel.",
+      "Visual": "narrow room filled by one great toothed wheel",
+      "Safe": false,
+      "Hub": false
+    },
+    {
+      "Name": "The Heron Loft",
+      "Description": "A loft on tall posts where herons nest under the roof.",
+      "Visual": "loft on tall posts, herons under the roof",
+      "Safe": false,
+      "Hub": false
+    }
+  ],
+  "Ways": [
+    {
+      "From": "Sluice Green",
+      "To": "The Pump House",
+      "There": "the brick path along the west ditch",
+      "Back": "the brick path back to the green"
+    },
+    {
+      "From": "The Pump House",
+      "To": "The Deep Cellar",
+      "There": "the stone steps down",
+      "Back": "the stone steps up",
+      "Shut": {
+        "Seen": "Black water stands in the stairwell, up to the third step from the top.",
+        "Open": "The stairwell is drained, and the stone steps shine wet all the way down.",
+        "Until": {
+          "Event": {
+            "act": 1,
+            "number": 1
+          }
+        }
+      }
+    },
+    {
+      "From": "Sluice Green",
+      "To": "The Old Mill",
+      "There": "the cart road west to the mill",
+      "Back": "the cart road east to the green"
+    },
+    {
+      "From": "The Old Mill",
+      "To": "The Wheel Room",
+      "There": "the iron door in the back wall",
+      "Back": "the iron door back into the mill",
+      "Shut": {
+        "Seen": "The iron door is shut fast, with no handle and only a square hole where one should be.",
+        "Open": "The iron door stands ajar.",
+        "Until": {
+          "Held": {
+            "thing": "Tin Crank"
+          }
+        }
+      }
+    },
+    {
+      "From": "Sluice Green",
+      "To": "The Heron Loft",
+      "There": "the plank walk to the tall posts",
+      "Back": "the plank walk back"
+    }
+  ],
+  "People": [
+    {
+      "Name": "Hesk Tarrow",
+      "Pronouns": "He",
+      "Role": "He took the tide book to hide that he once lost the key of the lower gate.",
+      "Wants": "to be forgiven before he is found out",
+      "Home": "The Heron Loft",
+      "Look": "a stooped man of fifty with heron feathers in his cuffs",
+      "Attitude": "Indifferent",
+      "Creature": false
+    }
+  ],
+  "Things": [
+    {
+      "Name": "Tin Crank",
+      "Role": "It turns the bolt of the iron door in the mill.",
+      "Look": "a bent tin crank as long as a hand, with a square end",
+      "At": "The Jam Sheds"
+    }
+  ]
+}
