@@ -1241,11 +1241,12 @@ module World =
             not (isHere asker) && (leadsOff || place.Wants |> List.exists (fst >> isHere))
         | _ -> false
 
+    /// The party is at an open job (#334).
+    let isAtOpenJob (world: World) = world.Hooks |> List.exists (fun hook -> isOpenJob world hook && isAtJob world hook)
+
     /// Nothing presses the party here (#211 §7, #334): the place is judged safe, or an open job is about it. The
     /// main story does not push.
-    let isCalm (world: World) =
-        world.Judged.TryFind world.PartyLocation = Some true
-        || world.Hooks |> List.exists (fun hook -> isOpenJob world hook && isAtJob world hook)
+    let isCalm (world: World) = world.Judged.TryFind world.PartyLocation = Some true || isAtOpenJob world
 
     /// The job places that the next page may be about: the party is there, or has one of its people with them; or the job
     /// is open and its place is one way from here, for the page on which they walk in.
