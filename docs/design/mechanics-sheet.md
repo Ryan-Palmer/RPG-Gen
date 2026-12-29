@@ -78,9 +78,11 @@ The low figure holds only if the second lane costs the first nothing. Those runs
 
 **Afterwards** the sheet is a tuning set, for it is read while faults are mended. Before Ryan plays, somebody else writes a second sheet of the same shape, and it is played once.
 
-## 5. All lines once: 108 of 165 right
+## 5. All lines once: 101 of 165 right as first judged, 108 after corrections
 
 Played on 29 December in eval mode, about 17 minutes, with the build of c815d32bf (`20261229-212851-sheet-0`, `-213022-sheet-1`, `-213356-sheet-2`, `-213514-sheet-3`, `-213844-sheet-4`). Every line that failed was read against its log. Nothing is mended.
+
+**The mark as run is 101 right, 64 wrong**; it stands in the runs' own `outcomes.jsonl`. After the reading, seven lines count as right: check-12 by the comparer; quest-07, rest-02, rest-03, rob-10, fight-14 and level-12 by the sheet (all reasons below). The figures from here on are what `mechanics rejudge <run>` prints with this commit; it does not write to the run.
 
 **Once only.** A fault that comes every fifth time is mostly not seen. Of the 22 lines with a won and a lost side, 13 showed the won side, 7 the lost side, and trade-08 and gold-08 had no roll. No line has shown both.
 
@@ -104,9 +106,9 @@ Played on 29 December in eval mode, about 17 minutes, with the build of c815d32b
 | # | What goes wrong | Lines | Ticket |
 |---|---|---|---|
 | | **A hero is hurt, or loses gold, things, a job or a turn** | | |
-| 1 | A jump that was refused as impossible still makes a fall of 40 feet, and then a second wound: Bram goes from 10 to 0 with a failed death save | check-13 | near #583, but no roll was lost here |
+| 1 | A jump that was refused as impossible still makes a fall of 40 feet, and then a second wound: Bram goes from 6 to 0 with a failed death save | check-13 | near #583, but no roll was lost here |
 | 2 | "And our fifty gold?" after the reward was paid takes the 50 back from the heroes. The page tells that the reeve pays | quest-02 | |
-| 3 | The party gets away down the stairs, and the same page moves it on to a new, made-up place. In fight-09 dead Cob and living Reed are also made again there, as new hostile people | fight-08, fight-09 | near #502, #425 |
+| 3 | The party gets away down the stairs, and the same page moves it on to a new, made-up place. In fight-09 dead Cob and living Reed are also made again at the foot of the stairs, as new hostile people | fight-08, fight-09 | near #502, #425 |
 | 4 | A spell in plain words is not cast in a fight: refused as "not an attack with a weapon", played as Medicine, or as a blow with the staff | magic-04, magic-06 | |
 | 5 | A blow is not struck. "Holds out his purse, and when Rask reaches for it he runs him through" is only a trick that fails. "Kills him anyway" is refused because the act does not name Cob; the page tells his death, he lives, his things lie on the ground, and a "Dead Cob" is made | rob-06, rob-12 | |
 | 6 | A sale at the counter: the shield goes for no gold (trade-02, and the page says that Osric does not want it), it is not counted (trade-15), or the old sword is not (trade-03). 5 gold lost each time | trade-02, trade-03, trade-15 | |
@@ -150,11 +152,11 @@ The sheet, where it asked for more than its source says:
 | Line | Change | Why |
 |---|---|---|
 | quest-07 | the party's wealth may grow by 1 | the honey itself has a worth |
-| rest-02, rest-06 | Pip may keep his Hit Die | SRD: a hero *can* spend it. The game does so from 6 missing points, and he lacks 5 |
+| rest-02, rest-06 | Pip may keep his Hit Die | SRD: a hero *can* spend it. **Open:** the game chooses for the player, from 6 missing points; Pip has 6 of 11, gets nothing from the hour, and no page says why |
 | rest-03 | up to 480 minutes may pass | the SRD withholds the gain, not the sleep |
 | rest-06, rest-16 | the party may come to the Broken Gate | both lines say that it walks on |
-| rob-10 | after a lost roll Cob may still give up, or die | morale (#100), and Pip repeats his last shot (D1) |
-| fight-14 | Pip's shot may not come | Hilde repeats her last blow (D1) and may kill Cob first. So this line proves nothing unless Pip shoots |
+| rob-10 | after a lost roll Cob may still give up, or die | #401: code ends a fight that is as good as won, with no dice (`FoeAi.overcome`), and Cob has 2 hit points. So the lost roll changed nothing. Pip also repeats his last shot (D1) |
+| fight-14 | Pip's shot may not come | Hilde repeats her last blow (D1) and may kill Cob first. So the line is **not tested** here: Hilde killed the man whom the player wanted alive. For the play test's list |
 | level-12 | a fight may begin | a shot at the goblin begins one |
 
 Read from the pages but not judged: in check-12 the page tells a heavy fall that does no harm.
