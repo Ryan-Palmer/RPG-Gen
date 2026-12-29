@@ -306,6 +306,38 @@ let tests =
               Expect.equal ledger.Holder (InLocation place) "with what it needs"
           }
 
+          test
+              "an event with no place is put where its words name one of the land's, else at its first; a land is no place" {
+              let pages, events = opened bog
+              let world = Evolve.ofPages pages
+              let region = regionOf events
+              let act = actOf world 2
+              let arc = world.Arc.Value
+              let names = region.Places |> Seq.map (fun id -> world.Locations[id].Name) |> List.ofSeq
+              let first = Lands.openings[idOf region].StartName
+              let near = names |> List.find ((<>) first)
+              let beat = arc.Beats.Head
+
+              let put what =
+                  let beat, added = NextLand.placed world 3 act arc.Cast { beat with What = what; Needs = [] }
+                  Expect.equal beat.What what "its words stay"
+                  StoryArc.placeNeed (arc.Cast @ added) beat |> Option.map _.Name
+
+              Expect.equal (put $"A bell rings from the direction of {near}.") (Some near) "named in passing"
+              Expect.equal (put "The light goes out.") (Some first) "named nowhere"
+              Expect.isNone (put "A flood runs toward the Jam Sheds.") "a place of the first land"
+
+              let entry name =
+                  { arc.Cast.Head with
+                      Kind = CastPlace
+                      Name = name }
+
+              Expect.isTrue (NextLand.isNoPlace world arc 2 (entry region.Name)) "the land by its name"
+              Expect.isTrue (NextLand.isNoPlace world arc 1 (entry "Redwater")) "the first one too"
+              Expect.isFalse (NextLand.isNoPlace world arc 2 (entry near)) "a place of it"
+              Expect.isTrue (NextLand.isNoPlace world arc 1 (entry near)) "but not for act 1"
+          }
+
           test "nobody sees the land before it is told of: not the map, nor the storyteller" {
               let pages, events = opened bog
               let world = Evolve.ofPages pages

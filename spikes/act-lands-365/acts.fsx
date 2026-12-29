@@ -42,7 +42,7 @@ type Written =
       TurnAt: string * string
       Question: string
       /// Each smaller event, its place, and where that is: `own` (one of the new land's four), `new` (a place the act
-      /// added, which code puts there) or `old`.
+      /// added, which code puts there), `given` (one of the four, which the event's words do not name) or `old`.
       Events: (string * string * string) list
       /// How far the new land is.
       Far: string
@@ -130,7 +130,11 @@ let write (id: string) (arm: string) =
 
               let site (beat: Beat) =
                   match StoryArc.placeOf arc beat with
-                  | Some place -> world.Locations[place].Name, kind place
+                  | Some place ->
+                      let name = world.Locations[place].Name
+                      // `given`: the event's words do not name the place, so code may have put it there. Counts for nothing.
+                      let isNamed = StoryArc.repeats (StoryArc.bareName name) beat.What
+                      name, (if kind place = "own" && not isNamed then "given" else kind place)
                   | None -> StoryArc.placeNeed arc.Cast beat |> Option.map _.Name |> Option.defaultValue "no place", "old"
 
               let placed = smaller |> List.map (fun beat -> beat, fst (site beat), snd (site beat))
@@ -187,14 +191,17 @@ match args[1] with
 
                 for number in 1..3 do
                     let beat = (StoryArc.turnOf number arc).Value
-                    let needed = StoryArc.placeNeed arc.Cast beat |> Option.map _.Name
+                    let needed =
+                        StoryArc.placeNeed (arc.Cast |> List.filter (NextLand.isNoPlace world arc number >> not)) beat
+                        |> Option.map _.Name
                     let all = lands |> List.collect snd
                     let place = needed |> Option.orElse (StoryArc.placeByWords all beat.What)
+                        |> Option.orElse (all |> List.tryFind (fun name -> StoryArc.repeats (StoryArc.bareName name) beat.What))
 
                     let land =
                         lands
                         |> List.tryFind (fun (_, places) ->
-                            place |> Option.exists (fun place -> places |> List.exists (StoryArc.sameName place)))
+                            place |> Option.exists (fun place -> places |> List.exists (Slug.samePlace place)))
                         |> Option.map fst
 
                     let verdict =
@@ -218,7 +225,7 @@ match args[1] with
         let kinds = all |> List.map (fun written -> written.Events |> List.map (fun (_, _, kind) -> kind))
         let count kind = kinds |> List.concat |> List.filter ((=) kind) |> List.length
         let stories = kinds |> List.filter (List.contains "own") |> List.length
-        printfn $"""{arm}: at the land's own places {count "own"}, in {stories} of {all.Length} stories; at new places {count "new"}; in the old land {count "old"}; people left behind {all |> List.sumBy _.Away.Length}; turning points {all |> List.countBy (_.TurnAt >> snd)}"""
+        printfn $"""{arm}: at the land's own places {count "own"}, in {stories} of {all.Length} stories; at new places {count "new"}; placed by code {count "given"}; in the old land {count "old"}; people left behind {all |> List.sumBy _.Away.Length}; turning points {all |> List.countBy (_.TurnAt >> snd)}"""
 | "sheet" ->
     // Both arms of a story on one sheet, in an order by chance that the key keeps.
     let rng = Random 365

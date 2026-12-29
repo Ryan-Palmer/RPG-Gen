@@ -1235,7 +1235,7 @@ module StoryArc =
         |> List.truncate 6
 
     /// A place's name without a leading "The".
-    let private bareName (name: string) =
+    let bareName (name: string) =
         if name.StartsWith("The ", StringComparison.OrdinalIgnoreCase) then name.Substring 4 else name
 
     /// Whether the words name the place (its name without a leading "The").

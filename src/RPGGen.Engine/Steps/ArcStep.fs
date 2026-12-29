@@ -384,25 +384,25 @@ let private detailWith
                 let planned = arc.Cast @ added
 
                 // First by the event's own words (#551), over the plan's places and the world's. Two events may share a new entry.
+                // Nor at a place that is none for this act (#365).
+                let noPlace = planned |> List.filter (NextLand.isNoPlace world arc number)
+                let noKeys = noPlace |> List.map _.Key
+
+                let without (beat: Beat) =
+                    { beat with
+                        Needs = beat.Needs |> List.except noKeys }
+
                 let drafted, told =
                     nodes @ (StoryArc.turnOf number arc |> Option.filter StoryArc.waiting |> Option.toList)
                     |> List.mapFold
                         (fun told beat ->
-                            let beat, more = StoryArc.placedByWords world page (planned @ told) beat
-                            beat, told @ more)
+                            let beat, more = StoryArc.placedByWords world page (planned @ told) (without beat)
+                            let beat, late = NextLand.placed world page act (planned @ told @ more) (without beat)
+                            beat, told @ more @ late)
                         []
 
                 let added = added @ told
-
-                // A place in the land of a later act (#365) is no place for this one's events.
-                let later, cast = planned @ told |> List.partition (NextLand.isLater arc number)
-                let laterKeys = later |> List.map _.Key
-
-                let drafted =
-                    drafted
-                    |> List.map (fun beat ->
-                        { beat with
-                            Needs = beat.Needs |> List.except laterKeys })
+                let cast = planned @ told |> List.except noPlace
 
                 // Act 1 only: the question speaks of where the party starts.
                 let! withPlaces =
@@ -410,7 +410,7 @@ let private detailWith
                     |> TaskSeq.ofList
                     |> TaskSeq.mapAsync (fun beat ->
                         if number = 1 && (StoryArc.placeNeed cast beat).IsNone then
-                            placed calls world arc (planned |> List.except later) ct beat
+                            placed calls world arc (planned |> List.except noPlace) ct beat
                         else
                             Task.FromResult(beat, []))
                     |> TaskSeq.toListAsync

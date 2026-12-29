@@ -88,14 +88,16 @@ let planned (world: World) (start: LocationId) (names: string list) : ArcPrompts
               Home = before
               Places = placesOf name })
 
-/// Whether a place of the plan lies in the land of an act after `number`: nothing of this act happens there.
-let isLater (arc: Arc) (number: int) (entry: CastEntry) =
+/// Whether nothing of act `number` can happen at a place of the plan: it lies in the land of a later act, or it is a whole
+/// land by its name ("Bothbanks"), which would be made as one more place there.
+let isNoPlace (world: World) (arc: Arc) (number: int) (entry: CastEntry) =
     entry.Kind = CastPlace
-    && arc.Acts
-       |> List.exists (fun act ->
-           act.Number > number
-           && act.Land
-              |> Option.exists (placesOf >> List.exists (fun (name, _) -> StoryArc.sameName name entry.Name)))
+    && (chain world arc |> List.exists (StoryArc.sameName entry.Name)
+        || arc.Acts
+           |> List.exists (fun act ->
+               act.Number > number
+               && act.Land
+                  |> Option.exists (placesOf >> List.exists (fun (name, _) -> Slug.samePlace name entry.Name))))
 
 let private regionOf (world: World) (act: Act) =
     act.Land
@@ -137,6 +139,39 @@ let opened (pages: Page list) (world: World) (act: Act) : Event list =
                     Miles = milesOf (daysOver (List.skip from before @ [ name ]))
                     Terrain = Terrain.Open } ]
     | _ -> []
+
+/// An event with no place, in an act with a land of its own: at the first place of the land that its words name anywhere,
+/// else at the land's first one. One whose words name a place of another land stays as it is.
+let placed (world: World) (page: int) (act: Act) (cast: CastEntry list) (beat: Beat) : Beat * CastEntry list =
+    match
+        regionOf world act
+        |> Option.bind (fun region -> gate world region |> Option.map (fun gate -> region, gate))
+    with
+    | Some(region, gate) when (StoryArc.placeNeed cast beat).IsNone ->
+        let named =
+            world.Locations.Values
+            |> Seq.filter (fun place -> StoryArc.repeats (StoryArc.bareName place.Name) beat.What)
+            |> Seq.sortBy (fun place ->
+                beat.What.IndexOf(StoryArc.bareName place.Name, System.StringComparison.OrdinalIgnoreCase))
+            |> Seq.toList
+
+        let there = named |> List.tryFind (fun place -> region.Places.Contains place.Id)
+
+        match there, named with
+        | None, _ :: _ -> beat, []
+        | _ ->
+            let name = there |> Option.map _.Name |> Option.defaultValue world.Locations[gate].Name
+
+            let put, added =
+                StoryArc.placedByWords
+                    world
+                    page
+                    cast
+                    { beat with
+                        What = $"At the {StoryArc.bareName name}." }
+
+            { put with What = beat.What }, added
+    | _ -> beat, []
 
 /// What the writer of an act is told of its land.
 let shown (world: World) (act: Act) : ArcPrompts.Land option =
