@@ -1084,7 +1084,7 @@ let private writeTurn
                     (AskPerson.dealing before asked)
                     telling.Offer
                     press
-                    (Encounter.tierFor header.Difficulty)
+                    header.Difficulty
                     engine
                     before
                     mechanics

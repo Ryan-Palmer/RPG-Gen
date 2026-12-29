@@ -84,6 +84,7 @@ The first three matter most. Choice 1 is decided and built (Ryan, 23 Dec: "Yes, 
 23. Action Surge, Wild Shape, Innate Sorcery and Magical Cunning are written but not offered. No class feature above level 3 exists, and there are no spells above level 3.
 24. A bargain at the trader's counter does not use a Bardic die or Tactical Mind.
 25. Some gear has no copper price (ammunition, foci, instruments).
+26. **A fall after a lost roll (#583, 29 Dec): a house rule, not the SRD's.** Outside a fight it leaves a hero who had at least half their hit points with 1. At Hard the SRD's fall stands. Decided by the coordinator, for Ryan to judge in the play test (`slip-falls.md`).
 
 ## Fixed later, because it changes what the model is told
 

@@ -134,6 +134,68 @@ let tests =
               accepted hurtBram played [ Heal(bramId, "Second Wind", Light) ]
           }
 
+          test "a fall after a lost roll leaves a healthy hero at 1 hit point (#583)" {
+              // Mira has 9 hit points: 60 feet of sixes is 36, which kills outright.
+              let fall = Fall(miraId, 60, "slipped on wet rungs")
+
+              let hp current (world: World) =
+                  let mira = world.Characters[miraId]
+
+                  { world with
+                      Characters =
+                          world.Characters.Add(
+                              miraId,
+                              { mira with
+                                  Hp = { mira.Hp with Current = current } }
+                          ) }
+
+              let after denials before =
+                  let fallen, events, _ = Decide.applyOps { ctx [ 6 ] with Denials = denials } before [ fall ]
+
+                  fallen.Characters[miraId], events
+
+              let on played = Some(Denials.ofPage world played)
+              let lost = on [ check miraId false ]
+              let spared, events = after lost world
+              Expect.equal (spared.Life, spared.Hp.Current) (Alive, 1) "alive, just"
+              Expect.isTrue (spared.Conditions.ContainsKey Prone) "and on the ground"
+
+              Expect.exists
+                  events
+                  (function
+                  | Damaged(_, 8, _, why, _) -> why.Contains "catches hold on the way down"
+                  | _ -> false)
+                  "the page can tell why"
+
+              Expect.equal (after (on [ check bramId false ]) world |> fst |> _.Hp.Current) 1 "whoever lost it"
+              Expect.equal (after lost (hp 5 world) |> fst |> _.Hp.Current) 1 "at half or more"
+              Expect.equal (after lost (hp 4 world) |> fst |> _.Life) Dead "not who was badly hurt already"
+              Expect.equal (after (on [ check miraId true ]) world |> fst |> _.Life) Dead "not without a lost roll"
+              Expect.equal (after None world |> fst |> _.Life) Dead "nor in a fight"
+
+              let atHard = lost |> Option.map (fun page -> { page with SparesSlips = false })
+              Expect.equal (after atHard world |> fst |> _.Life) Dead "nor at Hard"
+
+              for difficulty, spares in
+                  [ Some StoryDifficulty.Gentle, true
+                    Some StoryDifficulty.Normal, true
+                    None, true
+                    Some StoryDifficulty.Hard, false ] do
+                  Expect.equal (StoryDifficulty.sparesSlips difficulty) spares $"{difficulty}"
+
+              let short, told, _ =
+                  Decide.applyOps { ctx [ 3 ] with Denials = lost } world [ Fall(miraId, 10, "slipped") ]
+
+              Expect.equal short.Characters[miraId].Hp.Current 6 "a short fall hurts as ever"
+
+              Expect.isTrue
+                  (told
+                   |> List.exists (function
+                       | Damaged(_, 3, _, "slipped", _) -> true
+                       | _ -> false))
+                  "in its own words"
+          }
+
           test "Mechanics pairs each action with its own rolls" {
               let actions =
                   [ act bramId (Impossible "Bram has no rope")
