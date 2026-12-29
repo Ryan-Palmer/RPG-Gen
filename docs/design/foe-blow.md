@@ -97,3 +97,13 @@ Of the unseen blows it finds 3 of 5, and all 5 of the hard set. The hard set is 
 - A cruel foe who is one of the story's own people now leaves too, as a cowardly one always did, and the page is told that they are not coming back. A danger keeps such a person in place (`HoldsBack`, #570). Open question; in the 6 saved cases it changes nobody.
 - The aftermath page of a cruel foe has not been played live.
 - The rule and `check.fsx` came in one commit; the labels came before both.
+
+## 7. The live check: marks, set before the run (29 December)
+
+`play.fsx`: the newest 40 of the saved pages whose blow the rule refuses (`cases.tsv`), each written again by this build from the same words. Only pages on which the refusal fires count; under 15 of them, the other cases are played too. I read each one: no blind reader.
+
+- **L1.** The page tells a wound to the hero that the log does not have: at most 1 in 10.
+- **L2.** The harm comes back another way (a `Fall`, a reason that names nobody, the same op again): at most 1 in 10.
+- **L3.** The page still answers the player's words, and does not speak of rules: all.
+- **L4.** The two saved falls that a bandit captain now leaves: the page tells that he went, and does not have him there.
+- Reported, with no mark: pages on which the Resolver asks for no such blow this time, and pages that get the danger question.
