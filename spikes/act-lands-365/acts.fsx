@@ -88,7 +88,7 @@ let write (id: string) (arm: string) (seed: uint64) =
     let writer =
         { real with
             Noted = fun note -> notes.Enqueue note; real.Noted note
-            Detail = fun count prompt ct -> notes.Enqueue "draft"; real.Detail count prompt ct }
+            Act = fun count places prompt ct -> notes.Enqueue "draft"; real.Act count places prompt ct }
 
     let events = setup arm seed id
     let world = Evolve.fold Evolve.empty events
@@ -237,9 +237,11 @@ match args[1] with
             printfn $"{set} {id}: {world.Regions.Head.Name}"
 | "write" ->
     let seeds = if args.Length > 4 then uint64 args[4] else 1UL
+    // More stories in one land: its id, and how many.
+    let more = if args.Length > 6 then Some(args[5], uint64 args[6]) else None
 
     for id in sets[args[2]] do
-      for seed in 1UL .. seeds do
+      for seed in 1UL .. seeds + (more |> Option.filter (fst >> (=) id) |> Option.map snd |> Option.defaultValue 0UL) do
         for arm in arms do
             for written in (try write id arm seed with error -> printfn $"{id} {seed} {arm} BROKE: {error.Message}"; []) do
                 File.AppendAllText(args[3], Json.serialize written + "\n")

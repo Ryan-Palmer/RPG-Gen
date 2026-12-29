@@ -281,10 +281,10 @@ let tests =
 
                   let writer =
                       { fake.Writer with
-                          Detail =
-                              fun count prompt ct ->
-                                  asked.Enqueue("detail", [], prompt)
-                                  fake.Writer.Detail count prompt ct
+                          Act =
+                              fun count places prompt ct ->
+                                  asked.Enqueue("detail", places, prompt)
+                                  fake.Writer.Act count places prompt ct
                           Routes =
                               fun beats sites prompt ct ->
                                   asked.Enqueue("routes", sites, prompt)
@@ -407,22 +407,28 @@ let tests =
 
                   let writer =
                       { fake.Writer with
-                          Detail =
-                              fun count prompt _ ->
+                          Act =
+                              fun count places prompt _ ->
                                   fake.Asked.Enqueue("detail", prompt)
 
-                                  let beat what : ArcDraft.NodeBeat =
-                                      { What = what
-                                        Lead = "a lead"
-                                        Needs = [ "Jam Sheds"; "Sluice Green"; "Oriel Vane" ] }
+                                  Expect.equal
+                                      (List.sort places)
+                                      (List.sort far)
+                                      "the places of its own land, and no other"
 
                                   Expect.equal count 4 "three and the turning point"
+
+                                  let beat index what : ArcDraft.PlacedBeat =
+                                      { Place = far[index % far.Length]
+                                        What = what
+                                        Lead = "a lead"
+                                        Needs = [ "Jam Sheds"; "Sluice Green"; "Oriel Vane" ] }
 
                                   Task.FromResult(
                                       Ok(
                                           { Cast = []
-                                            Beats = whats |> List.map beat }
-                                          : ArcDraft.Detail
+                                            Beats = whats |> List.mapi beat }
+                                          : ArcDraft.PlacedDetail
                                       )
                                   ) }
 
@@ -451,9 +457,17 @@ let tests =
 
               for beat, name in List.zip (beats |> List.sortBy _.Turn) far do
                   let place = Expect.wantSome (StoryArc.placeOf world.Arc.Value beat) beat.What
-                  Expect.equal world.Locations[place].Name name "where its words put it"
+                  Expect.equal world.Locations[place].Name name "where its writer put it"
 
               Expect.equal (StoryArc.problems world.Arc.Value) (StoryArc.problems before.Arc.Value) "the arc is whole"
+
+              // Words that name no place (the old bridge, twice in 16): asked again, and then code names its place.
+              let _, beats, problems, drafts =
+                  play (good @ [ $"The bridge groans, and a rider begs for help for {last}." ])
+
+              Expect.isEmpty problems "kept"
+              Expect.equal drafts 2 "asked once more"
+              Expect.stringStarts (beats |> List.find _.Turn).What $"At {far[3]}: The bridge" "at its place"
 
               // One in the first land, in the redraft too: left out. Told of the next land by another than the last: the same.
               for stray in [ "A fire starts in the Jam Sheds."; $"A fire starts at {last}." ] do
@@ -784,10 +798,10 @@ let tests =
 
               let fake = ArcStepTests.fakeWriter [ ArcStepTests.spine ]
 
-              let hall: ArcDraft.Cast =
-                  { Name = "Tallow Hall"
+              let teller: ArcDraft.Cast =
+                  { Name = "Wenna Tallow"
                     Pronouns = None
-                    Kind = ArcDraft.Place
+                    Kind = ArcDraft.Person
                     Role = "where it happens"
                     Wants = ""
                     Safety = ArcDraft.Dangerous
@@ -795,19 +809,19 @@ let tests =
 
               let there =
                   { fake.Writer with
-                      Detail =
-                          fun nodes prompt ct ->
+                      Act =
+                          fun nodes places prompt ct ->
                               task {
-                                  let! drafted = fake.Writer.Detail nodes prompt ct
+                                  let! drafted = fake.Writer.Act nodes places prompt ct
 
                                   return
                                       drafted
-                                      |> Result.map (fun (act: ArcDraft.Detail) ->
+                                      |> Result.map (fun (act: ArcDraft.PlacedDetail) ->
                                           { act with
-                                              Cast = [ hall ]
+                                              Cast = [ teller ]
                                               Beats =
                                                   act.Beats
-                                                  |> List.map (fun beat -> { beat with Needs = [ hall.Name ] }) })
+                                                  |> List.map (fun beat -> { beat with Needs = [ teller.Name ] }) })
                               } }
 
               let step writer pages =
@@ -820,11 +834,11 @@ let tests =
               let pages = [ page; ended ]
               let events = (step there pages).Arc
               let after = Evolve.fold (Evolve.ofPages pages) events
-              let halls = after.Locations.Values |> Seq.filter (fun place -> place.Name = hall.Name) |> Seq.toList
-              Expect.hasLength halls 1 "made once"
+              let tellers = after.Characters.Values |> Seq.filter (fun who -> who.Name = teller.Name) |> Seq.toList
+              Expect.hasLength tellers 1 "made once"
 
               Expect.equal
-                  (World.regionOf halls.Head.Id after |> Option.map _.Name)
+                  (World.regionOf tellers.Head.Location after |> Option.map _.Name)
                   (Some (regionOf events).Name)
                   "there"
 
@@ -832,7 +846,7 @@ let tests =
 
               let failing =
                   { fake.Writer with
-                      Detail = fun _ _ _ -> Task.FromResult(Error "no answer") }
+                      Act = fun _ _ _ _ -> Task.FromResult(Error "no answer") }
 
               let failed = (step failing pages).Arc
               Expect.equal (failed |> List.filter _.IsRegionOpened |> List.length) 1 "the land is made"

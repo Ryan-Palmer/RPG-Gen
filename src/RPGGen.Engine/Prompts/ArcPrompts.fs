@@ -422,9 +422,11 @@ let actUser
           yield ""
           yield $"WRITE NOW: the events of act {act.Number}."
           yield
-              $"- Beats: {countWord (nodes + 1)}, different from each other. The first {countWord nodes} are node beats, each a way toward the last that does not need the others. The last is the act's turning point, its key event. {beatWords} Each happens in {where.Name}, at one of its places above or a new one there: What names that place, and Needs holds it. Each comes from someone's aim or something's trouble that is in the story already."
+              $"- Beats: {countWord (nodes + 1)}, different from each other. The first {countWord nodes} are node beats, each a way toward the last that does not need the others. The last is the act's turning point, its key event. {beatWords} Place: where it happens, one of the places above in {where.Name}. What names that place, and all of it happens there: of the lands left behind it shows what has reached this place, never what happens back there. Needs holds no place. Each comes from someone's aim or something's trouble that is in the story already."
           match idea with
-          | Some idea -> yield $"- What the plan had in mind for the turning point: {idea}"
+          | Some idea ->
+              yield
+                  $"- What the plan had in mind for the turning point, before its place was known: {idea} Keep what it is about and what it decides, and have it happen at its Place."
           | None -> ()
           match where.Onward with
           | Some onward ->
@@ -595,6 +597,11 @@ let elsewhereFailed =
 
 let wayOnFailed (land: string) =
     $"it does not tell of {land}: let somebody or something in it tell of {land} by name, and why what is wrong here leads there"
+
+let unplacedFailed (place: string) = $"What does not name its place: say what happens at {place}, all of it there"
+
+/// An event whose words do not name its place.
+let withPlace (place: string) (what: string) = $"At {place}: {what}"
 
 /// A turning point whose writer left the way on out.
 let withWayOn (onward: Onward) (what: string) =

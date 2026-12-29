@@ -19,6 +19,8 @@ type ArcWriter =
         Spine: string -> CancellationToken -> Task<Result<ArcDraft.Spine, string>>
         /// The act's node beats (StoryArc.nodesOf).
         Detail: int -> string -> CancellationToken -> Task<Result<ArcDraft.Detail, string>>
+        /// An act with a land of its own (#365): how many events, and the places they may be at.
+        Act: int -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.PlacedDetail, string>>
         /// The beat keys and the sites (cast names) the routes may use.
         Routes: string list -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.Routes, string>>
         Revise: Schema.ReviseIds -> string -> CancellationToken -> Task<Result<ArcDraft.Revision, string>>
@@ -87,6 +89,7 @@ let writer (engine: Engine) : ArcWriter =
     { Places = fun prompt ct -> run<ArcDraft.NewPlaces> engine "places" Schema.newPlaces prompt ct
       Spine = fun prompt ct -> run<ArcDraft.Spine> engine "spine" Schema.arcSpine prompt ct
       Detail = fun nodes prompt ct -> run<ArcDraft.Detail> engine "detail" (Schema.arcDetail nodes) prompt ct
+      Act = fun nodes places prompt ct -> run<ArcDraft.PlacedDetail> engine "act" (Schema.arcAct nodes places) prompt ct
       Routes =
         fun beats sites prompt ct -> run<ArcDraft.Routes> engine "routes" (Schema.arcRoutes beats sites) prompt ct
       Revise = fun ids prompt ct -> run<ArcDraft.Revision> engine "revise" (Schema.arcRevision ids) prompt ct
@@ -166,6 +169,8 @@ type Check =
     | Elsewhere
     /// The turning point does not tell of the next land, this one (#365). Code's own finding too.
     | WayOn of string
+    /// The words do not name the place that the draft gave (#365). Code's own finding too.
+    | Unplaced of string
 
 let checkName (check: Check) =
     match check with
@@ -174,6 +179,7 @@ let checkName (check: Check) =
     | UnderWay -> "underWay"
     | Elsewhere -> "elsewhere"
     | WayOn _ -> "wayOn"
+    | Unplaced _ -> "unplaced"
 
 /// Each check's YES threshold (both orders), from the tune set of step 1's reads (docs/design/story-arc-step1.md,
 /// spikes/phase7/beat_checks_20261217.txt), by the notebook's rule: 0.8 unless a NO is accepted there. One place:
@@ -185,7 +191,8 @@ let threshold (check: Check) =
     | Situation -> 0.8
     | UnderWay -> 0.8
     | Elsewhere
-    | WayOn _ -> 1.0
+    | WayOn _
+    | Unplaced _ -> 1.0
 
 let private question (check: Check) (text: string) =
     match check with
@@ -193,7 +200,8 @@ let private question (check: Check) (text: string) =
     | Situation -> ArcPrompts.situationQuestion text
     | UnderWay -> ArcPrompts.underWayQuestion text
     | Elsewhere
-    | WayOn _ -> fun _ -> ""
+    | WayOn _
+    | Unplaced _ -> fun _ -> ""
 
 let private failedWords (check: Check) =
     match check with
@@ -202,6 +210,7 @@ let private failedWords (check: Check) =
     | UnderWay -> ArcPrompts.underWayFailed
     | Elsewhere -> ArcPrompts.elsewhereFailed
     | WayOn land -> ArcPrompts.wayOnFailed land
+    | Unplaced place -> ArcPrompts.unplacedFailed place
 
 /// Whether a part passes a check: YES in both orders at the check's threshold. A failed call passes it (the draft is
 /// never held back by a check that could not be asked).
@@ -224,7 +233,8 @@ let private failures (calls: ArcWriter) (parts: (string * Check * string) list) 
                     let! ok =
                         match check with
                         | Elsewhere
-                        | WayOn _ -> Task.FromResult false
+                        | WayOn _
+                        | Unplaced _ -> Task.FromResult false
                         | _ -> passes calls check text ct
 
                     return if ok then None else Some(name, check)
@@ -382,19 +392,40 @@ let private writeAct
             { arc with
                 Cast = arc.Cast @ List.except arc.Cast cast }
 
-        let check (detail: ArcDraft.Detail) =
+        let check (drafted: ArcDraft.PlacedDetail) =
+            let detail: ArcDraft.Detail =
+                { Cast = drafted.Cast
+                  Beats =
+                    drafted.Beats
+                    |> List.map (fun beat ->
+                        { What = beat.What
+                          Lead = beat.Lead
+                          Needs = beat.Needs }) }
+
             StoryArc.ofDetailOf count world page act.Number whole detail
             |> Result.map (fun (beats, added) ->
                 let cast = NextLand.available world { whole with Cast = whole.Cast @ added } act page
+                // A place is not needed but given.
+                let keys = cast |> List.filter (_.Kind >> (<>) CastPlace) |> List.map _.Key |> Set.ofList
 
-                let keys = cast |> List.map _.Key |> Set.ofList
+                List.zip beats (List.truncate beats.Length drafted.Beats)
+                |> List.mapi (fun index (beat, draft) ->
+                    let place =
+                        cast
+                        |> List.tryFind (fun entry ->
+                            entry.Kind = CastPlace && StoryArc.sameName entry.Name draft.Place)
 
-                beats
-                |> List.mapi (fun index beat ->
                     { beat with
                         Turn = index = beats.Length - 1
-                        Needs = beat.Needs |> List.filter keys.Contains }),
+                        Needs =
+                            (place |> Option.map _.Key |> Option.toList) @ (beat.Needs |> List.filter keys.Contains) }),
                 cast)
+
+        // Its place, when its words do not name it.
+        let unnamedPlace (cast: CastEntry list) (beat: Beat) =
+            StoryArc.placeNeed cast beat
+            |> Option.map _.Name
+            |> Option.filter (fun name -> not (StoryArc.repeats (StoryArc.bareName name) beat.What))
 
         let isStray (cast: CastEntry list) (beat: Beat) = (NextLand.strayPlace world arc cast beat).IsSome
 
@@ -406,12 +437,16 @@ let private writeAct
             nodeParts beats
             @ [ for beat in beats |> List.filter (isStray (snd made)) do
                     yield $"the beat at another place ({beat.What})", Elsewhere, beat.What
+                for beat in beats do
+                    match unnamedPlace (snd made) beat with
+                    | Some name -> yield $"the beat at {name} ({beat.What})", Unplaced name, beat.What
+                    | None -> ()
                 match where.Onward, List.tryLast beats with
                 | Some onward, Some turn when not (tellsOf turn.What) ->
                     yield $"the turning point ({turn.What})", WayOn onward.Land, turn.What
                 | _ -> () ]
 
-        let write = calls.Detail count
+        let write = calls.Act count (where.Places |> List.map fst)
 
         match! twice write check prompt ct with
         | Error error -> return Error $"act {act.Number}'s beats: {error}"
@@ -420,6 +455,15 @@ let private writeAct
 
             let strays, kept = beats |> List.partition (isStray cast)
             let left = strays |> List.map (fun beat -> $"left out, in another act's land: {beat.What}")
+
+            let kept =
+                kept
+                |> List.map (fun beat ->
+                    match unnamedPlace cast beat with
+                    | Some name ->
+                        { beat with
+                            What = ArcPrompts.withPlace name beat.What }
+                    | None -> beat)
 
             match List.rev kept with
             | last :: (_ :: _ as smaller) ->

@@ -100,6 +100,18 @@ module ArcDraft =
         { Cast: Cast list
           Beats: NodeBeat list }
 
+    /// An event of an act with a land of its own (#365): its place first, one of that land's, then what happens there.
+    type PlacedBeat =
+        { Place: string
+          What: string
+          Lead: string
+          Needs: string list }
+
+    /// Call 2 for such an act.
+    type PlacedDetail =
+        { Cast: Cast list
+          Beats: PlacedBeat list }
+
     type Route =
         {
             Text: string

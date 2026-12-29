@@ -108,15 +108,28 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                 count.Value <- count.Value + 1
                 Task.FromResult(Ok spines[index])
           Detail =
-            fun count prompt _ ->
+            fun _ prompt _ ->
                 asked.Enqueue("detail", prompt)
-                // One more for an act that writes its own turning point (#365).
-                let more = max 0 (count - detail.Beats.Length)
+                Task.FromResult(Ok detail)
+          Act =
+            fun count places prompt _ ->
+                asked.Enqueue("detail", prompt)
+
+                // One more than the detail has: the turning point.
+                let beats = detail.Beats @ detail.Beats |> List.truncate count
 
                 Task.FromResult(
-                    Ok
-                        { detail with
-                            Beats = detail.Beats @ List.truncate more detail.Beats }
+                    Ok(
+                        { Cast = detail.Cast
+                          Beats =
+                            beats
+                            |> List.mapi (fun index beat ->
+                                { Place = places[index % places.Length]
+                                  What = beat.What
+                                  Lead = beat.Lead
+                                  Needs = beat.Needs }) }
+                        : ArcDraft.PlacedDetail
+                    )
                 )
           Routes =
             fun beats sites prompt _ ->
