@@ -809,6 +809,15 @@ let private decideDestroyItem (ctx: Context) (world: World) (id, reason) : Check
                 (unequip @ spilled world item @ [ ItemDestroyed(item.Id, reason) ])
     }
 
+/// Whether this `Damage` is a blow that lands on nobody, since no fight is on (#578). Not a hurt that is applied already or a
+/// dead hero's: those are refused for their own reasons. A round page plays its blows itself, and the page that ends a
+/// fight has no fight left in the world.
+let isBlowOutsideFight (ctx: Context) (world: World) (who: CharacterId) (reason: string) : bool =
+    not ctx.RoundPage
+    && not (ctx.AttackedThisPage.Contains who)
+    && World.tryCharacter who world |> Option.exists (fun hero -> hero.Life <> Dead)
+    && Blow.isBlow world who reason
+
 let private decideDamage (ctx: Context) (world: World) (who, reason, severity, damageType) : Checked<Event list> =
     result {
         let! character = findCharacter world who
@@ -819,10 +828,9 @@ let private decideDamage (ctx: Context) (world: World) (who, reason, severity, d
                   not (ctx.AttackedThisPage.Contains who),
                   $"{character.Name} was attacked this page and that damage is already applied; Damage is for hazards" ]
 
-        // A round page plays its blows itself, and the page that ends a fight has no fight left in the world.
         do!
             require
-                [ ctx.RoundPage || not (Blow.isBlow world who reason),
+                [ not (isBlowOutsideFight ctx world who reason),
                   $"no fight is on, so this blow lands on nobody and {character.Name} is not hurt. Leave this Damage out and write the Beat again: the blow misses {character.Name}, or a shield, a wall or the ground stops it. No wound, blood or pain from it in the Beat, and no op that tells of one" ]
 
         let level = if character.Kind = PlayerCharacter then character.Level else partyLevel world

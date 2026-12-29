@@ -33,6 +33,7 @@ let private applied: Resolve.Attempt =
       World = Evolve.empty
       Events = []
       Rejected = []
+      BlowRefused = false
       Dropped = []
       SumChanged = false
       Untold = [] }
@@ -894,9 +895,33 @@ let tests =
               let same = attempt (context ()) scene false (answer [ blow ])
               Expect.isTrue (obj.ReferenceEquals(Resolve.better first same, first)) "the same blow again wins nothing"
 
+              // The striker may walk off in the same answer.
+              let leaves = MoveCharacter(CharacterId "old-tam", Place "ledge-cave")
+              let left = attempt (context ()) scene false (answer [ blow; wound; leaves ])
+              Expect.isTrue (obj.ReferenceEquals(Resolve.better left obeyed, obeyed)) "the striker has left"
+
               // Any other refusal: an empty repair still replaces nothing.
               let badFact = attempt (context ()) scene false (answer [ SetFact("!!!", "x"); wound ])
               Expect.isTrue (obj.ReferenceEquals(Resolve.better badFact obeyed, badFact)) "a bad fact key"
+          }
+
+          test
+              "a hurt that is applied already is real, so a short repair does not replace the page that tells it (#578)" {
+              let mira = CharacterId "mira"
+              let scene = withTam false
+
+              let attacked =
+                  { context () with
+                      AttackedThisPage = Set.singleton mira }
+
+              let wound = UpdateDescription(EntityRef.Character mira, "a bruise on her arm")
+
+              for reason in [ "Old Tam's strike"; "falling rocks" ] do
+                  let again = Damage(mira, reason, Nuisance, Bludgeoning)
+                  let first = attempt attacked scene false (answer [ again; wound ])
+                  Expect.equal (first.Rejected |> List.map _.Op) [ again ] "refused: the damage is applied already"
+                  let short = attempt attacked scene false (answer [])
+                  Expect.isTrue (obj.ReferenceEquals(Resolve.better first short, first)) reason
           }
 
           test "net counters: markers and settle markers are counted by name in the page timings (#259)" {

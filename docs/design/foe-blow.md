@@ -173,3 +173,10 @@ All 76 cases are read, so **no unseen page is left**: this run shows that the me
 - The danger question comes on 19 of the 22 pages.
 - Known gap: "the club strikes Fenn as he falls" still takes hit points, since "falls" is a word of harm by itself. Seen once in the 57.
 - A cruel foe of the cast who stays was not played live; a test covers it.
+
+### The choice, narrowed (after the coordinator's review)
+
+As first built, any refused `Damage` gave the repair the place, so also "was attacked this page and that damage is already applied" and a dead hero's. There the wound is real, and a short repair would have replaced a good page for nothing. Now only a refused blow does (`Attempt.BlowRefused`; the refusal and the choice ask the same `Decide.isBlowOutsideFight`).
+
+- **Did the wider rule matter?** Hardly (`repairs.mjs`): of 8,958 different repaired pages in the saved runs, 18 had a `Damage` refused in the first answer (14 applied already, 4 of a dead hero). The first answer was kept on 2 of them, so at most 2 pages would have changed. The lost repairs are not saved, so the exact number is not known.
+- The third run's 22 refusals, put through the real code again (`choose.fsx`): the repair is chosen on all 22, as it was live. So there was no new live run.
