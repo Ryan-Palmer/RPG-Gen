@@ -77,9 +77,8 @@ let told (pages: Page list) (events: Event list) (after: World) : string list =
 
     (if came events then shut else []) @ opened events @ before |> List.distinct
 
-/// What the page says when a refused op was to take the party past a way that is still shut. No name of a place: the players
-/// may not know it. From afar, not that it is shut either: they have not seen it.
-let notThrough (after: World) (rejected: Rejection list) : string list =
+/// The shut ways that refused ops were to take the party past.
+let private refused (after: World) (rejected: Rejection list) : ShutWay list =
     rejected
     |> List.choose (fun rejection ->
         match rejection.Op with
@@ -90,12 +89,33 @@ let notThrough (after: World) (rejected: Rejection list) : string list =
             |> Option.map _.Id
         | _ -> None)
     |> List.choose (World.shutBetween after after.PartyLocation)
+
+/// What the page says when a refused op was to take the party past a way that is still shut. No name of a place: the players
+/// may not know it. From afar, not that it is shut either: they have not seen it.
+let notThrough (after: World) (rejected: Rejection list) : string list =
+    refused after rejected
     |> List.map (fun way ->
         if way.Has after.PartyLocation then
             "They do not get through: the way is shut."
         else
             "They do not get there on this page.")
     |> List.distinct
+
+/// The last answer still takes the party past the shut way in front of them, so its story is of the other side: a sentence
+/// after it does not bring them back (one page of the second live check). Code tells the page in its place.
+let turnedBack (after: World) (rejected: Rejection list) (answer: Resolution) : Resolution =
+    match refused after rejected |> List.tryFind _.Has(after.PartyLocation) with
+    | None -> answer
+    | Some way ->
+        let place = World.placeName after after.PartyLocation
+
+        let told =
+            $"The party tries to get on from {place}, and cannot. {way.Seen} All of them are still at {place} when the page ends."
+
+        { answer with
+            Beat = told
+            Summary = told
+            Illustration.Shot = $"The party at {place}. {way.Seen}" }
 
 /// Those of these sentences that the storyteller left out.
 let leftOut (narration: string) (sentences: string list) : string list =

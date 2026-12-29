@@ -271,6 +271,11 @@ let shutWayTests =
 
               Expect.equal (Evolve.ofPages (pages @ [ past ])).PartyLocation way.One "they stay"
               Expect.stringContains past.Narration "They do not get through" "the second is no better: the page says so"
+              Expect.isFalse (past.Beat.Contains "They go on.") "and what it told of the other side is gone"
+              Expect.isFalse (past.Summary.Contains "They go on.") "from what later pages read, too"
+              Expect.stringContains past.Beat way.Seen "code tells the page"
+              Expect.stringContains (string past.Shot) way.Seen "and gives the picture"
+              Expect.stringContains held.Beat "They go on." "a page told right keeps its own words"
           }
 
           testTask "a file without a shut way plays on as before: every way is open, and code adds no word" {

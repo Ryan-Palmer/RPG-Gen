@@ -1105,8 +1105,14 @@ let private writeTurn
 
                 CompanionStep.settleCompanions engine mechanics.World joined said rng resolverStep ct
 
-        let answered, resolved, rejected, repaired =
-            resolverStep.Resolution, resolverStep.World, resolverStep.Rejected, resolverStep.Repaired
+        let resolved, rejected, repaired = resolverStep.World, resolverStep.Rejected, resolverStep.Repaired
+
+        let answered =
+            if play.IsSome || fallen.IsSome then
+                resolverStep.Resolution
+            else
+                ShutWays.turnedBack resolved rejected resolverStep.Resolution
+
         // The first answer as applied (rest-dropped ops out of both, as on the final answer's Requested/Rejected).
         let first, firstRejected = resolverStep.First.Resolution.Ops, resolverStep.First.Rejected
 

@@ -586,8 +586,8 @@ type private Settled =
     }
 
 /// Where the beat takes a hero past a way that is still shut, or opens it (#567), the answer gets the move that it tells and
-/// does not order: the rules refuse that as any other, so there is a repair, and if that is no better the page says that they
-/// do not get through. A wrong yes costs a repair and at most that sentence, which is true.
+/// does not order: the rules refuse that as any other, so there is a repair, and if that is no better code
+/// tells the page (`ShutWays.turnedBack`).
 let private toldPast (turn: Turn) (answer: Resolution) ct =
     task {
         let world = turn.Mechanics.World

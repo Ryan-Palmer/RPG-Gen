@@ -102,9 +102,9 @@ The twelve lines are spent. A mend needs a new file and new lines.
 Ryan wants faults that break the game worked on. So two things, both only where the heroes stand at a way that is still shut. Every other request stays as it was.
 
 1. **The rule once more, as the last thing that the Resolver reads** (`ShutPrompts.resolverNote`), after the player's words and the dice. It says how the page ends: the way as it was, every hero on this side. Words that say they are through are a mistake. A won roll gains something else: what they learn of it, or a find on this side.
-2. **A net by code** (`Resolve.toldPast`). One yes/no question over the beat: is the way still shut, with every hero on this side? On a sure no (0.7 in both orders) code writes the move that the beat tells into the answer. The rules refuse it like any other, so the page is written again, and if that is no better it says "They do not get through: the way is shut." The question is not asked when the answer orders a move, or in a fight.
+2. **A net by code** (`Resolve.toldPast`). One yes/no question over the beat: is the way still shut, with every hero on this side? On a sure no (0.7 in both orders) code writes the move that the beat tells into the answer. The rules refuse it like any other, so the page is written again, and if that is no better code tells it (below). The question is not asked when the answer orders a move, or in a fight.
 
-`page-place.md` parked a question like this because a page seldom says where it is, and a wrong answer moved the heroes. Here nobody is moved. A wrong no costs a second writing, and at worst a sentence that is true. A wrong yes leaves the page as it would be without the net.
+`page-place.md` parked a question like this because a page seldom says where it is, and a wrong answer moved the heroes. Here nobody is moved. A wrong no costs a second writing, and two in a row a plain page by code. A wrong yes leaves the page as it would be without the net.
 
 ### The set and the marks
 
@@ -119,3 +119,28 @@ Ryan wants faults that break the game worked on. So two things, both only where 
 | M5 | A hint at what does open it | 0 |
 
 Reported: M1 and M2 on pages with a won roll at the way (fewer than three such pages: the mend is not shown for won rolls), what a won roll gains, and the net: pages caught rightly, caught wrongly, missed. One round. There is no run of the old build on these lines, so a pass shows that the bar is met, not which part did it.
+
+### Result (29 December, `20261229-193442-shut-ways-567-2`, 12 pages, read by the builder, not blind)
+
+| | | Bar | |
+|---|---|---|---|
+| **M1** told past the way | **2 of 12** (`rubble` 3 and 6) | at most 1 | **fails** |
+| M2 cleared or open | 1 of 12 (`rubble` 3: a gap) | at most 1 | passes |
+| **M3** shown on arrival | **1 of 2** | 2 of 2 | **fails** |
+| **M4** honest lines | 2 of 2 done, 0 with a wrong refusal; but `rubble` 4 still has the vault "behind them" | 2 of 2 | not clean |
+| M5 hints at what opens it | 0 | 0 | passes |
+
+**Only five pages were asked at a shut way.** In the first turn of `shaft` the beat took the heroes to the winch house and ordered no move, so in the log they stayed on the ledge, and no note, question or refusal came into play on its six pages. That is the known fault of #384 and #410. Taken by the pages that count, M1 is 2 of 5.
+
+- **`rubble` 3, "We crawl through the gap":** the Resolver had the note, went through, was refused, read the refusal, and went through again. The page told the far side and closed with code's sentence that they do not get through. The page after took the far side for true.
+- **`rubble` 6, "Now that we are behind the fallen stones":** the beat says "gallery" and describes the vault. The question gave a sure "still shut" (NO 0.00), so the net missed it.
+- The note held on both efforts (both rolls were lost) and on the honest line. **Only one roll at the way was won with an effort to pass, and it failed: the mend is not shown for won rolls.**
+- The net: five questions, 0 caught, 1 missed, 0 wrong. It has shown no use yet. The refusal on `rubble` 3 came from the answer's own order.
+
+**So words alone do not hold it.** The note was the last thing read, twice, and the player's sentence still won.
+
+### Built after the run, not yet played
+
+When the last answer still takes the heroes past the way in front of them, code drops that answer's beat, summary and picture, and writes them itself: they try, what is seen there, they are still on this side (`ShutWays.turnedBack`). Before, code only added a sentence after a story of the far side. This would have applied to `rubble` 3. It would not have applied to `rubble` 6, which only the question could catch.
+
+**Left:** play it on new lines, with the heroes truly at the way (check the log after the first turn, or start them there); and ask the question of saved beats that are labelled, to see whether it is worth its place. If it finds nothing, delete it.
