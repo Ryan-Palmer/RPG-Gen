@@ -55,6 +55,8 @@ Two older questions are not decided here either, and the sheet allows both answe
 
 One line was changed for a ruling of Ryan's: death-03 no longer says that Hilde does not strike. Lay on Hands is a Bonus Action, and a hero with no order repeats the last blow (D1).
 
+check-01, 02, 06 and 12 (a climb, a balance, a jump) now allow a fall when the roll is lost: a wound and Prone. The sheet had forgotten it. Changed after the first job had begun and before any of its results were read; #583 changes how hard such a fall is.
+
 ## 4. The run
 
 **Built (29 December).** `mechanics [--set <part or line id>,...] [--repeats N] [--label L]` plays the lines as full turns (`Pipeline.turn`, as `exploits` does, with a second turn for the four lines of two pages), and saves each page with the facts that do not hold. `--check` reads the sheet and makes the scenes. `mechanics rejudge <run>` judges a saved run again. Neither needs a model. The comparer is `MechanicsFacts.fs`, the scenes `MechanicsScenes.fs`, the runner `MechanicsSheet.fs`.
