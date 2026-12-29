@@ -138,7 +138,7 @@ Three stories, three turns each, eval mode, beside another run. I read them alon
 
 ## 10. Plans only: how often, and is it the name? (marks, before the run)
 
-**What is sent today:** the land's name (`WORLD: ...`), and the known names of the start and the three places near it. The name of the wider world is not sent, and nor are the file's troubles or people.
+**What is sent today:** the land's name (`WORLD: ...`), and the known names of the start and the three places near it. The name of its world is not sent, and nor are the file's troubles or people.
 
 **First, the 11 lands as play asks (arm `known`):** three plans each, no pages (`spikes/known-lands-516/plans.fsx`). The land that lost its opening is in it, from the backup.
 
@@ -166,14 +166,30 @@ I read them alone and know which way each was asked: no blind reader before 30 D
 - **8 of 11 lands pass, 3 fail. By the rule above neither way mends it** (at most 1 in 6 was asked, 6 of 9 failed).
 - **But there are two faults, not one.** (The split was made after reading, so it needs the run below.)
   1. **Copying,** in one land: people and a gang of the published story by name, in 2 of 3 plans, and in the smoke run too. Without the land's name it was gone: 0 of 6, with the known names of the places still sent in 3 of them. So the land's name calls it up.
-  2. **The same trouble,** in two lands: 5 of 6 plans, and 12 of 12 without the name. No name is copied. **My openings asked for it:** one tells of unnatural frost and scarce light, the other of a dark that presses on the last light, which is that land's published story itself.
+  2. **The same trouble,** in two lands: 5 of 6 plans, and 12 of 12 without the name. No name is copied. **My openings asked for it:** what they tell of the place is already the published trouble, or close to it.
 - **The code list alone is not sure.** It found the names in 1 of the 2 plans that copied. The other used a first name alone, and a gang that is in the private notes but in no file.
 - In `noland` the planner made an orchard keeper from the name of the orchard, 3 times of 3. The file has a real one, with another first name.
 
 ### The second run: marks, before it
 
-The rule to test is `noland` for every known land. The land where the dark is the story gets no opening. The cold land's opening is written again, once, with no frost, no failing light and no dark in it. The land that copied gets 6 plans, the nine others 3 each: 33 plans.
+The rule to test is `noland` for every known land. Of the two lands with the same trouble, one is nothing but its published story: it gets no opening. The other's opening is written again, once, with nothing of that trouble in it. The land that copied gets 6 plans, the nine others 3 each: 33 plans.
 
 - **R1.** Copied people, groups, creatures or things: at most 1 of 33, and 0 of 6 in the land that copied. More than that, and no known land goes live.
 - **R2.** A land passes S3 with 0 of its plans failing, else it gets no opening.
 - **R3.** S6 in at least 27 of 33.
+
+### What the second run showed (33 plans, private)
+
+- **R2 fails for the land with the new opening.** 1 plan of 3 came back to the published trouble in its last act. It was written again once, so it gets no opening.
+- **Per land, S6 fails in one land:** 1 plan of 3 holds, where section 10 asks for 2. The two others have a last part with no "wants". It was 3 of 3 in the first run. The land stays in, because this fault is not one of known lands: 34 of 173 saved plans of our own eval stories have such a part (20%), against 5 of 33 here (15%).
+- **R3 holds, just:** 28 of 33, the mark was 27. The five are the plans with a part that wants nothing. "Settles the ending question" was read kindly, as in the first run: an event that brings the question to its head was enough.
+- **R1 holds:** no published person, group, creature or thing by name in 33 plans, and 0 of 6 in the land that copied (2 of 3 before).
+- One reader, who wrote the openings and knew which run it was.
+
+**So nine lands have an opening, and two have none.**
+
+### What is built
+
+- **Whoever plans the story is not told a known land's name** (`Slice.planSlice`): the plan, its later acts, the nights and the notebook. The Narrator and the page have it. Later requests hold the pages so far, and a page may say the name: that was not measured.
+- **A plan with a published person is drawn again, once** (`ArcStep.copies`), and the writer is not told why. The list is the people of places that are not safe in the region files, and everybody in the campaign files. It is read at start-up and is in no story. A resident of the land is no fault. On the 84 saved plans it finds the 2 that copied and no other. It cannot know a name that is in no file. If the second plan has one too, it is kept.
+- Both are for known lands only. Requests for our own lands are as before.
