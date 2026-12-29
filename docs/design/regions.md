@@ -22,7 +22,7 @@
 | `Settings`, `Needs` | as in the other tables | at least one setting |
 | `Places` | name, map kind, open or rough, safe, hub, `Here` or `Below`, who is there, one thing to see, one to ask about | 8 to 14, at least 1 hub, at least 2 `Below` in our own rows (a file needs none), at least 3 not safe (code puts the big event at one of them) |
 | `BelowShut` | what the player sees when the way down is shut, or left out | code decides whether it is shut, and what opens it |
-| `Ways` | how one comes in and goes out, the Id of the region there if there is one (`To`), and what the player sees when it is shut (`Shut`) | 2 to 4 |
+| `Ways` | how one comes in and goes out, and what the player sees when it is shut (`Shut`) | 2 to 4 |
 | `Dangers` | what, a stat block if one fits, and from which party level | 3 or 4 |
 
 What lies **below** is a part of the region. What lies **beside** it is another region, reached by a way. `Atlas.faults` checks a file and our rows by the same rules.

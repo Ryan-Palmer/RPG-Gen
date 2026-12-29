@@ -16,7 +16,7 @@
 | Somebody or something tells the way to an event's place (#469) | live |
 | **Anything that opens a region** | **nothing. No story has ever had two maps** |
 | 40 lands by hand, 16 of them with names, looks and an opening ("Surprise me") | live, only as places to begin |
-| Which land lies beside which | written for the 16 (`Tables/Neighbours.fs`), read by nothing yet. The older field `Ways.To` is empty in all 40 and goes with the build |
+| Which land lies beside which | written for the 16 (`Tables/Neighbours.fs`), read by `Engine/NextLand.fs`. The older field `Ways.To`, empty in all 40, is gone |
 
 ## 2. What saved stories say
 
@@ -32,7 +32,7 @@ So a second map made from today's plans would be a sheet with an alley and a cel
 
 **For stories that begin in one of our 16 lands. The three tales and typed worlds keep one map:** a land of ours may not belong in their world (`region-plan.md`, S3).
 
-1. **By hand, for each of the 16:** which lands lie beside it and how many days off (**written**, 15 pairs with a reason each: `Tables/Neighbours.fs`). Still to write: a name for the map ("Redwater") and the place where the road comes in. No question to a model. All the roads go on foot, since a journey's pages tell of a march. Five lands have one neighbour only (the quarry, the caravan, the colleges, the mushroom terraces, the tide farms), so code must not send act 2 there when an act 3 has to follow.
+1. **By hand, for each of the 16:** which lands lie beside it and how many days off (**written**, 15 pairs with a reason each: `Tables/Neighbours.fs`). A name for each map ("Redwater") is written there too; the road comes in at the land's first place. No question to a model. All the roads go on foot, since a journey's pages tell of a march. Five lands have one neighbour only (the quarry, the caravan, the colleges, the mushroom terraces, the tide farms), so code must not send act 2 there when an act 3 has to follow.
 2. **When act 2 begins,** behind that page, code makes the next land's start and its three places, lays the long road to it from the place where the story began, and opens both regions. A new act moves nobody. **The map shows a place next door by its name (#536), so an open road would show the new land at once.** The way is therefore laid hidden, until step 4.
 3. **Then act 2's detail is written,** by the same request as today. It reads the known places, and now the new land is among them.
 4. **The heroes hear of it as of any place:** a won look or question tells the way (#469). That opens the way: the map then shows the road, and the button sets out.
@@ -55,6 +55,18 @@ The shape stands. These points change:
 - **Which land:** beside the one where the party stands, and not opened yet. For act 2, one that has another beyond it. If a land was opened and nobody has gone there, the next act uses that one.
 - **No second land:** a campaign file (#576: its own places and words stand, and its acts are written already), the three tales, typed worlds, a sequel's new place. Other heroes (#577) change nothing: the land goes by the world and not by the party.
 - **Where the road comes in** is the land's own first place, for all 16.
+
+### 3b. The marks, fixed on 29 December before any run
+
+`spikes/act-lands-365/acts.fsx` writes act 1 of a story in a land, takes it as happened as it was planned, and writes act 2 three times from the same page: without a land, with the land among the known places (`named`), and with the two lines too (`told`).
+
+- **Tuning lands** (may be run again, wording may change): the bogs, the bridge, the charcoal forest, the tide farms.
+- **Unseen lands** (run once, after the wording is fixed): the ship-breakers' port, the cider valley, the cheese caves, the hanging houses, the valley of the long bones, the painted streets.
+- **Which wording:** on the tuning lands, `named` if it reaches 8 of 12 events in the new land; else `told`.
+- **M1, by code, unseen lands:** at least 9 of the 18 smaller events have their place in the new land, and at least 5 of the 6 stories have one there.
+- **M2, two blind readers, unseen lands:** each reads both versions of each act 2, not told which is which, and says of each whether it hangs together with act 1 and the aim. Of the 12 answers for each side, the version with the land has at most 1 fewer yes than the one without.
+- **Reported, no mark:** people whom an event in the new land needs and who are still in the old one; places not made.
+- If M1 fails, the act is not worth a land in this form, and it is not merged. If M2 fails, nor. A run that breaks off for the machine's sake is played again whole.
 
 **What is not known.** Act 2's turning point is written before page 0, so it knows only the first land. The detail may stay with it at home, and then the new land is scenery. Ryan, 25 December: the land should "support the story, not sit alongside it."
 
