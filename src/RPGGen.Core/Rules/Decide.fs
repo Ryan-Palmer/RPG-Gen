@@ -180,7 +180,10 @@ let rec private search (world: World) (toward: LocationId) (seen: Set<LocationId
         let next =
             world.Locations.TryFind here
             |> Option.map (fun location ->
-                location.Exits |> List.map _.To |> List.filter (fun neighbour -> not (Set.contains neighbour seen)))
+                location.Exits
+                |> List.filter (fun exit -> not (exit.Tags.Contains "locked"))
+                |> List.map _.To
+                |> List.filter (fun neighbour -> not (Set.contains neighbour seen)))
             |> Option.defaultValue []
 
         search world toward (Set.union seen (Set.ofList next)) (rest @ next)
@@ -542,6 +545,24 @@ let private decideCreateItem (world: World) (spec: NewItem) : Checked<Event list
                     Tags = Set.empty } ]
     }
 
+/// Why nobody gets from one place to the other while a way between them is shut (#567): with what is seen there when the
+/// party is there to see it, and else how far they get.
+let private shutOff (world: World) (from: LocationId) (toward: LocationId) : string option =
+    World.shutBetween world from toward
+    |> Option.map (fun way ->
+        let name = World.placeName world
+
+        let there =
+            if way.Has world.PartyLocation then
+                way.Seen
+            else
+                let nearEnd =
+                    if (World.shutBetween world world.PartyLocation way.One).IsNone then way.One else way.Other
+
+                $"If the party goes that way they get as far as {name nearEnd} [{Id.location nearEnd}] and no further."
+
+        $"the way between {name way.One} and {name way.Other} is shut, so nobody gets to {name toward} on this page. {there} Make no other way there, and do not say what would open it")
+
 /// Does the arc or a side story have a place of this name that no page has made yet?
 let private isPlannedPlace (world: World) (name: string) =
     [ yield! world.Arc |> Option.map _.Cast |> Option.defaultValue []
@@ -623,6 +644,17 @@ let private decideCreateLocation (world: World) (spec: NewLocation) : Checked<Ev
             (connect |> Option.exists (reachable world world.PartyLocation))
             || (known.IsSome && reachable world world.PartyLocation id)
 
+        // Where the new place, or the known one of that name, would be joined on (#567).
+        let shut =
+            match connect with
+            | Some from when known.IsSome && from <> id -> shutOff world from id
+            | _ -> None
+            |> Option.orElseWith (fun () ->
+                if enters then
+                    (if known.IsSome then Some id else connect) |> Option.bind (shutOff world world.PartyLocation)
+                else
+                    None)
+
         // Entering needs a route from the party's place (#83): the new place must join one the party can reach
         // by exits, here included. That is MoveParty's rule, so it allows exactly what CreateLocation (not
         // entering) followed by MoveParty already allows; joining only "here" would make the one op stricter
@@ -630,9 +662,10 @@ let private decideCreateLocation (world: World) (spec: NewLocation) : Checked<Ev
         let! () =
             require
                 [ not enters || world.Combat.IsNone, "the party is in a fight; it leaves only by a Flee order (#99)"
-                  not enters || connect.IsSome || routed,
+                  shut.IsNone, Option.defaultValue "" shut
+                  shut.IsSome || not enters || connect.IsSome || routed,
                   "the party can only enter a new place connected to a known one"
-                  not enters || connect.IsNone || routed,
+                  shut.IsSome || not enters || connect.IsNone || routed,
                   "the party can only enter a new place joined to here or to a place it can reach from here" ]
 
         let way from toward label =
@@ -676,6 +709,8 @@ let private decideAddExit (world: World) (from, toward, label) : Checked<Event l
         do!
             require
                 [ origin.Id <> endpoint.Id, "an exit cannot lead to the same place"
+                  (shutOff world origin.Id endpoint.Id).IsNone,
+                  shutOff world origin.Id endpoint.Id |> Option.defaultValue ""
                   not (origin.Exits |> List.exists (fun exit -> exit.To = endpoint.Id)),
                   $"{origin.Name} already has an exit to {endpoint.Name}" ]
 
@@ -697,7 +732,9 @@ let private decideMoveCharacter (ctx: Context) (world: World) (who, toward) : Ch
             require
                 [ character.Kind = NonPlayer, $"{character.Name} is in the party; the party moves together (MoveParty)"
                   alive character
-                  not (inFight world character.Id), $"{character.Name} is in the fight; code moves combatants (#99)" ]
+                  not (inFight world character.Id), $"{character.Name} is in the fight; code moves combatants (#99)"
+                  (shutOff world character.Location destination).IsNone,
+                  shutOff world character.Location destination |> Option.defaultValue "" ]
 
         // A Hostile foe moved in is an arrival at its new place (#171).
         do!
@@ -718,12 +755,14 @@ let private decideMoveCharacter (ctx: Context) (world: World) (who, toward) : Ch
 let private decideMoveParty (world: World) toward : Checked<Event list> =
     result {
         let! destination = findLocation world toward
+        let shut = shutOff world world.PartyLocation destination.Id
 
         do!
             require
                 [ world.Combat.IsNone, "the party is in a fight; it leaves only by a Flee order (#99)"
                   destination.Id <> world.PartyLocation, "the party is already there"
-                  reachable world world.PartyLocation destination.Id,
+                  shut.IsNone, Option.defaultValue "" shut
+                  shut.IsSome || reachable world world.PartyLocation destination.Id,
                   $"no route from here to {destination.Name}; create or connect it first" ]
 
         return [ PartyMoved(destination.Id, world.Party) ]

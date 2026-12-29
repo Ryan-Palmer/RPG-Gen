@@ -710,6 +710,90 @@ let tests =
               Expect.stringContains stays.Beat "have not set out for Far Ford" "and says so"
           }
 
+          testTask
+              "a road of days that is shut is no journey until it opens, and a shut way behind one ends it there (#567)" {
+              let shut one other =
+                  WayShut
+                      { One = one
+                        Other = other
+                        Seen = "A rockfall fills the road from wall to wall."
+                        Open = "The road is clear."
+                        Until = Opener.Happened(BeatKey "b1") }
+
+              let days = [ road 40; shut here ford ]
+              let pages = pagesWith days
+              let world = Evolve.ofPages pages
+              Expect.isNone (Road.longMarch pages world ford) "no march"
+              Expect.isNone (Road.alone pages world ford) "no journey"
+
+              Expect.isError
+                  (Pipeline.journeyOf
+                      pages
+                      { Shared.PlayerTurn.first "" with
+                          Toward = Some ford })
+                  "no button"
+
+              let! (page: Page), _, _, _ = pressedAfter false days false [ [ MoveParty ford ]; [ MoveParty ford ] ]
+              Expect.isFalse (page.Events |> List.exists (fun event -> event.IsPartyMoved || event.IsRoadTaken)) "here"
+              Expect.stringContains page.Beat "A rockfall fills the road" "and the page says what is seen"
+              Expect.isFalse (page.Beat.Contains "have not set out") "not that they only have not left yet"
+
+              let clear = days @ [ WayOpened(here, ford, "The road is clear.") ]
+              let! (page: Page), _, _, _ = pressedAfter false clear false [ [ MoveParty ford ] ]
+              Expect.isTrue (page.Events |> List.exists _.IsRoadTaken) "open, it is a journey"
+
+              // The refusal says how far they get, and the answer that takes them there is the journey's page.
+              let beyond = LocationId "beyond"
+
+              let behind =
+                  [ LocationCreated
+                        { world.Locations[here] with
+                            Id = beyond
+                            Name = "Beyond"
+                            Exits = [] }
+                    ExitAdded(
+                        ford,
+                        { To = beyond
+                          Label = "on"
+                          Tags = Set.empty }
+                    )
+                    ExitAdded(
+                        beyond,
+                        { To = ford
+                          Label = "back"
+                          Tags = Set.empty }
+                    )
+                    road 40
+                    shut ford beyond ]
+
+              let! (page: Page), _, (requests: string list), _ =
+                  pressedAfter false behind false [ [ MoveParty beyond ]; [ MoveParty ford ] ]
+
+              Expect.equal requests.Length 2 "refused once"
+              Expect.stringContains (List.last requests) "as far as Far Ford" "with how far they get"
+              Expect.isTrue (page.Events |> List.exists _.IsRoadTaken) "and they set out for there"
+
+              // A long road round the shut way: they get there by it, and it takes its days.
+              let round =
+                  [ WayMeasured
+                        { One = here
+                          Other = beyond
+                          Miles = 2
+                          Terrain = Terrain.Open }
+                    ExitAdded(
+                        here,
+                        { To = beyond
+                          Label = "the short road"
+                          Tags = Set.empty }
+                    ) ]
+
+              let pages = pagesWith ((behind |> List.filter (_.IsWayShut >> not)) @ round @ [ shut here beyond ])
+
+              let journey = Expect.wantSome (Road.alone pages (Evolve.ofPages pages) beyond) "the way round"
+
+              Expect.equal journey.Path.Head ford "by the ford"
+          }
+
           testTask "the button for a place near by: the party is there, though the answer wrote no move (#435)" {
               for ops in [ []; [ MoveParty here ] ] do
                   let! (page: Page), isThere, (requests: string list), (asked: string list) = pressed true [ ops ]

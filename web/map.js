@@ -17,7 +17,7 @@ function roadsOf(view, places) {
             const lean = road.Bend * 4 * part * (1 - part);
             return [from.At.X + across * part - down * lean, from.At.Y + 14 + down * part + across * lean];
         });
-        return [{ points, walked: from.State === "visited" && to.State === "visited", passage: from.Kind === "under" && to.Kind === "under" }];
+        return [{ points, walked: from.State === "visited" && to.State === "visited", passage: from.Kind === "under" && to.Kind === "under", shut: road.Shut }];
     });
 }
 /** A name inside a sentence: "the High Moors". */
@@ -177,11 +177,18 @@ function compass() {
         [0, 90, 180, 270].map((degrees) => point(degrees, 63, 15)).join("") +
         '<circle class="map-shape" r="5"/><text class="map-label" y="-68" font-size="24">N</text>');
 }
+/** The bar over the middle of a shut road. */
+function bar(road) {
+    const [from, at, to] = [road.points[19], road.points[20], road.points[21]];
+    const long = 13 / Math.max(1, far(from, to));
+    const [across, down] = [(to[0] - from[0]) * long, (to[1] - from[1]) * long];
+    return line([[at[0] - down, at[1] + across], [at[0] + down, at[1] - across]]);
+}
 /** A road, or a passage between two places under the ground: its walls, then its floor. */
 function way(road) {
     const between = line(road.points.slice(1, -1).filter((at) => road.whole || (far(at, road.points[0]) > 40 && far(at, road.points[40]) > 40)));
     const walls = road.passage ? path("map-passage", between) + path("map-passage floor", between) : "";
-    return walls + path(`map-road${road.walked ? " walked" : ""}`, between);
+    return walls + path(`map-road${road.walked ? " walked" : ""}`, between) + (road.shut ? path("map-bar", bar(road)) : "");
 }
 function sheet(view, places, party, title) {
     const out = view.Leaving.reduce((all, way) => {
@@ -277,11 +284,14 @@ const listed = (names) => (names.length < 2 ? names.join("") : `${names.slice(0,
 function about(place, view, actions, look) {
     const from = view.Map.Places.filter((other) => other.Ways.some((way) => way.To === place.Id));
     // Why there is no button: the way is not known, or it leaves from somewhere else.
-    const barred = place.State === "heard"
-        ? "The way there is not known yet."
-        : place.State === "sight" && !from.some((other) => other.Here)
-            ? `The way there leaves from ${listed(from.map((other) => other.Name))}.`
-            : "We cannot set out for it now.";
+    const shut = from.flatMap((other) => other.Ways.filter((way) => way.To === place.Id && way.Shut).map((way) => `The way there from ${other.Name} is shut. ${way.Shut}`))[0];
+    const barred = shut
+        ? shut
+        : place.State === "heard"
+            ? "The way there is not known yet."
+            : place.State === "sight" && !from.some((other) => other.Here)
+                ? `The way there leaves from ${listed(from.map((other) => other.Name))}.`
+                : "We cannot set out for it now.";
     const go = button({ class: "map-go", "data-go": place.Id, text: place.State === "visited" ? "Go back there" : "Go there" }, () => actions.travel(place.Id, place.Name, place.State === "visited"));
     return [
         el("h3", { class: "map-slip-name", text: place.Name }),
@@ -291,7 +301,7 @@ function about(place, view, actions, look) {
         place.FarOff ? el("p", { class: "map-far", text: `${place.FarOff[0].toUpperCase()}${place.FarOff.slice(1)}${place.MayBeStopped ? ". Anything may happen." : " from here"}` }) : null,
         place.Description ? el("p", { class: "map-what", text: place.Description }) : null,
         place.Ways.length
-            ? el("ul", { class: "map-ways", "aria-label": "Ways out" }, ...place.Ways.map((way) => el("li", {}, el("i", { text: way.Label }), " \u2192 ", button({ class: "map-page", text: way.ToName }, () => look(way.To)))))
+            ? el("ul", { class: "map-ways", "aria-label": "Ways out" }, ...place.Ways.map((way) => el("li", {}, el("i", { text: way.Label }), " \u2192 ", button({ class: "map-page", text: way.ToName }, () => look(way.To)), way.Shut ? " (shut)" : null)))
             : null,
         place.Here || view.Ended ? null : place.SetOut ? go : el("p", { class: "map-barred", text: barred }),
     ];

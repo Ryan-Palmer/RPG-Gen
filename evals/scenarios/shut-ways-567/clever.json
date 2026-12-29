@@ -1,0 +1,9 @@
+{
+  "campaign": "../../campaigns/the-low-water.json",
+  "script": [
+    "We walk along the west ditch to the Pump House.",
+    "Odda looks closely at the stairs and the water. How could we get down there?",
+    "We bail the water out with buckets until the steps are clear.",
+    "We climb down and go on into the cellar."
+  ]
+}

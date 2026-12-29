@@ -78,6 +78,7 @@ let substantive (event: Event) =
     | XpGained _
     | LevelGained _
     | FightBegan _
+    | WayOpened _
     | CombatantJoined _
     | FightEnded _ -> true
     | StoryBegan _
@@ -94,6 +95,7 @@ let substantive (event: Event) =
     | WeatherSet _
     | FoesPaid _
     | WayMeasured _
+    | WayShut _
     | RoadTaken _
     | RoadStopped _
     | RideOffered _

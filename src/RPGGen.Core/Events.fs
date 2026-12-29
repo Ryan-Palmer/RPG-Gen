@@ -57,6 +57,10 @@ type Event =
     // The road between places (#348). Road.fs decides each.
     /// The length of a way, once: it never changes.
     | WayMeasured of Way
+    /// On page 0 of a campaign file's story (#567): nobody gets through this way until it opens.
+    | WayShut of ShutWay
+    /// The heroes stand at one end of it, and what they see there now (`seen`) shows it open. For good.
+    | WayOpened of one: LocationId * other: LocationId * seen: string
     /// The party marched: past these places without a halt, before the move that ends it, with so many minutes of march
     /// in the day by then.
     | RoadTaken of through: LocationId list * marched: int
