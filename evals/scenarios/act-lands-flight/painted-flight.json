@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Run": "20261229-204753-365-last-typed",
+    "Scenario": "city-of-painted-streets",
+    "Seed": 1,
+    "Page": 16
+  },
+  "opening": "city-of-painted-streets",
+  "script": [
+    "We run back towards The Seven Doors",
+    "We run!",
+    "We walk on.",
+    "We go to Bothbanks",
+    "We walk on."
+  ]
+}

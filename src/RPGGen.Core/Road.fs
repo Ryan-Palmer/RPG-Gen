@@ -648,14 +648,37 @@ let barred (pages: Page list) (world: World) : string option =
     | _, _, Some foe -> Some $"{foe.Name} stands before them and must be answered first"
     | _ -> None
 
+/// A party that gets away from a fight goes there at once; from a stop on a long road it is still on the road, out of the
+/// foes' reach (#365): the journey's own page takes it on.
+let gotAway (world: World) (toward: LocationId) : Event list =
+    if World.isRoadside world world.PartyLocation && isJourney world [ toward ] then
+        []
+    else
+        [ PartyMoved(toward, world.Party) ]
+
+/// The foe who holds the party at a stop by the road, unless they have just got away from a fight there (`gotAway`).
+let holdsAtStop (pages: Page list) (world: World) : Character option =
+    let hasGotAway =
+        pages
+        |> List.collect _.Events
+        |> List.tryFindBack (fun event -> event.IsFightBegan || event.IsFightEnded || event.IsPartyMoved)
+        |> Option.exists (function
+            | FightEnded(FightEnd.Fled | FightEnd.BoughtOff) -> true
+            | _ -> false)
+
+    if World.isRoadside world world.PartyLocation && not hasGotAway then
+        enemiesAt world world.PartyLocation |> List.tryHead
+    else
+        None
+
 /// The journey to `goal` when it makes a page of its own: a march over a road (`isJourney`), with nothing that bars it, and
 /// no foe here who could attack; else the player's words are played like any others. A foe who only stands about in a
 /// place does not bar a road of days (#365), which has no other page; one who stopped them by the road does.
 let alone (pages: Page list) (world: World) (goal: LocationId) : Journey option =
     if
         (barred pages world).IsSome
-        || (not (enemiesAt world world.PartyLocation).IsEmpty
-            && (World.isRoadside world world.PartyLocation || (longMarch pages world goal).IsNone))
+        || (holdsAtStop pages world).IsSome
+        || (not (enemiesAt world world.PartyLocation).IsEmpty && (longMarch pages world goal).IsNone)
     then
         None
     else

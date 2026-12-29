@@ -342,11 +342,7 @@ let overRoad (pages: Page list) (world: World) (events: Event list) (ops: Op lis
         let name = World.placeName world goal
 
         // The road has to be there before this page: the journey's page is written on the pages before it.
-        let inTheWay =
-            if World.isRoadside world world.PartyLocation then
-                Road.enemiesAt world world.PartyLocation |> List.tryHead
-            else
-                None
+        let inTheWay = Road.holdsAtStop pages world
 
         match Road.barred pages world, Road.alone pages (Evolve.ofPages pages) goal with
         | Some why, _ -> Some(Stays $"They do not get to {name}: {why}.")

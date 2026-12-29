@@ -669,6 +669,27 @@ let tests =
               match over with
               | Some(PartyMove.Stays told) -> Expect.stringContains told "Robber is in the way" "and the page says why"
               | other -> failtest $"{other}"
+
+              // Whoever gets away from the fight is still on the road, and nothing there holds them any more.
+              let fled =
+                  [ CharacterCreated
+                        { robber with
+                            Location = (Evolve.ofPages pages).PartyLocation }
+                    FightEnded FightEnd.Fled ]
+
+              let pages =
+                  pages
+                  @ [ { blank pages.Length with
+                          Events = fled } ]
+
+              let world = Evolve.ofPages pages
+              Expect.isEmpty (Road.gotAway world ford) "days of road are not run in a round"
+              Expect.isNonEmpty (Road.enemiesAt world world.PartyLocation) "the foe is still by the road"
+              Expect.isSome (Road.alone pages world ford) "the journey goes on"
+
+              Expect.isNonEmpty
+                  (Road.gotAway (Evolve.ofPages (pagesWith [ road 8 ])) ford)
+                  "from a place they go at once"
           }
 
           testTask "typed words that lead over a road of days are told by the journey's own page (#365)" {
