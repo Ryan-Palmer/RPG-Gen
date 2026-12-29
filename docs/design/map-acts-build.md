@@ -211,6 +211,8 @@ By field, every event has a place of its own land: that part is a rule now. What
 
 **An event is counted as told when one in five of its own words is on the page** (`StoryArc.takenUp`). A longer sentence asks for more words: with the line behind it, 3 of 30 told events were not counted. The played stories must show whether that happens with a long turning point.
 
+**The same lands once more, with no event cut** (`acts-8`, 29 December): 24 of 24 acts 2 and 3 and 12 of 12 acts 1; no sentence cut off; nothing left out. By my reading of its 96 events: U1 0, U2 0, 2 in doubt (Aldermoot, "threatens to pull the entire bridge into The River"; Oldcoppice, "the underside of the pier"), all in the city on the bridge. The turning point tells the way on in 12 of 12. One smaller event of act 2 tells of the next land as well (the berry bogs), which M4 wants to be 0; it was 0 on the unseen lands.
+
 **Played first acts.** Act 1 "as happened as planned" cannot show what a played act leaves behind. Saved stories with an act 1 that ended in play are many, but only one is in a land of ours with a plan of its own (Harrowslate, page 20); the rest are other worlds, campaign files or the rehearsal's, which stay out. One is read as an example and no mark is put on it; the played stories of 3c have to show it.
 
 ### 3c. What the played stories must show, written on 29 December before any is played
