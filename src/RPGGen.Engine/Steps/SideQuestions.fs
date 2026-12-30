@@ -940,10 +940,16 @@ let askSpared
             asked
             |> List.choose fst
             |> List.groupBy (fun (order, _) -> order.Actor, order.Intent)
-            |> List.map (fun (key, foes) -> key, SpareAnswer(List.map snd foes))
+            |> List.map (fun (key, foes) -> key, List.map snd foes)
 
         return
-            spared |> List.fold (fun (answers: RulingAnswers) (key, answer) -> answers.Add(key, answer)) answers,
+            spared
+            |> List.fold
+                (fun (answers: RulingAnswers) (key, foes) ->
+                    match answers.TryFind key with
+                    | Some(SpareAnswer others) -> answers.Add(key, SpareAnswer(others @ foes))
+                    | _ -> answers.Add(key, SpareAnswer foes))
+                answers,
             asked |> List.collect snd
     }
 

@@ -187,6 +187,61 @@ let tests =
               Expect.contains (played RulingAnswers.none armed bow).Felled (bow, wolfId) "asked about first"
           }
 
+          test "a shot that only wounds him is not held: it helps to bring him down" {
+              let bow = act bramId "shoots again" (Attack(wolfId, Some sword))
+              let wish = RulingAnswers.none.Add((miraId, "knocks him out"), SpareAnswer [ wolfId ])
+
+              let hale =
+                  armed
+                  |> update wolfId (fun wolf ->
+                      { wolf with
+                          Hp = { Current = 40; Max = 40; Temp = 0 } })
+
+              let shot =
+                  Round.roundDefaulted
+                      [ bramId ]
+                      wish
+                      None
+                      (streamsWith [ 18; 18; 6; 6 ])
+                      Set.empty
+                      hale
+                      [ bow; act miraId "waits" (Dodge "waits") ]
+
+              Expect.isLessThan shot.World.Characters[wolfId].Hp.Current 40 "wounded"
+
+              Expect.isFalse
+                  (shot.Rolls |> List.contains (Skipped(bramId, "holds the shot, so that Wolf lives")))
+                  "nothing held"
+          }
+
+          test "one who lies knocked out is asked about no more, and a command means the one who stands" {
+              let left = (play spare field [ bramsBlow ]).World
+
+              let again =
+                  play RulingAnswers.none left [ act bramId "hits the wolf again" (Attack(wolfId, Some sword)) ]
+
+              Expect.isEmpty again.Felled "the wish was granted"
+
+              let named =
+                  left
+                  |> update greyId (fun grey ->
+                      { grey with
+                          Name = left.Characters[wolfId].Name })
+
+              let target said =
+                  match Commands.parse named bramId said with
+                  | Ok [ { Kind = Attack(who, _) } ] -> who
+                  | other -> failtest $"{other}"
+
+              Expect.equal (target "/attack wolf") greyId "the one who stands"
+              let alone = named |> update greyId (fun grey -> { grey with Life = Dead })
+              Expect.isError (Commands.parse alone bramId "/attack nobody") "as ever"
+
+              match Commands.parse alone bramId "/attack wolf" with
+              | Ok [ { Kind = Attack(who, _) } ] -> Expect.equal who wolfId "he alone is left"
+              | other -> failtest $"{other}"
+          }
+
           test "he sleeps for an hour after the fight, and healing wakes him" {
               let left = (play spare field [ bramsBlow ]).World
               let ended = Evolve.fold left (Clock.endFight left FightEnd.Won)

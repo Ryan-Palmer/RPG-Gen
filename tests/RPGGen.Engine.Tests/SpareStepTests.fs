@@ -70,6 +70,26 @@ let tests =
               Expect.stringContains asked.Head "Knock it out!" "what was written before"
           }
 
+          test "a yes about a second foe keeps the first who was spared by the same order" {
+              let odds = new Answers([ "YES"; "YES" ])
+              let engine = Shared.create (new HttpClient(odds)) Llm.defaults
+              let grey = CharacterId "grey"
+              let typed = RulingAnswers.none.Add((mira, blow.Intent), SpareAnswer [ wolf ])
+
+              let kept, _ =
+                  (SideQuestions.askSpared
+                      engine
+                      Evolve.empty
+                      []
+                      "/spare wolf"
+                      typed
+                      [ blow, grey ]
+                      CancellationToken.None)
+                      .Result
+
+              Expect.equal (Spare.wanted kept) (Set [ wolf; grey ]) "both"
+          }
+
           test "one doubt, or nobody killed, changes nothing" {
               Expect.equal
                   (ask [ "YES"; "NO" ] [ blow, wolf ])

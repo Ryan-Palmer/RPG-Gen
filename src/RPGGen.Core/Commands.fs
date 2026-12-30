@@ -380,7 +380,15 @@ let private attack (world: World) (actor: Character) (phrase: string) =
         |> List.map characterCandidate
 
     let target (said: string) =
-        match find said foes with
+        // One who lies knocked out (#546) is meant only when nobody else fits.
+        let upright = foes |> List.filter (fun foe -> not (Spare.isKnockedOut world foe.Value))
+
+        let found =
+            match find said upright with
+            | NotFound -> find said foes
+            | found -> found
+
+        match found with
         | Found id -> Ok world.Characters[id]
         | Ambiguous _ as several -> required "" said several |> Result.map (fun id -> world.Characters[id])
         | NotFound ->

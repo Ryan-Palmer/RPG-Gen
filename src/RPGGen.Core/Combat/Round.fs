@@ -987,7 +987,10 @@ let private sparing (plan: Plan) (order: PlannedAction) (before: State) (after: 
             { after.Outcome with
                 World = if wanted.IsEmpty then after.Outcome.World else Evolve.fold world told
                 Events = before.Outcome.Events @ told
-                Felled = after.Outcome.Felled @ (killed |> List.map (fun foe -> order, foe)) } }
+                // One who lay knocked out as the page began is not asked about again: the wish was granted.
+                Felled =
+                    after.Outcome.Felled
+                    @ (killed |> List.filter (Spare.isKnockedOut plan.World >> not) |> List.map (fun foe -> order, foe)) } }
 
 /// Whether an order can be the second act of an Action Surge beside this first one: a blow, or a try beside a blow.
 let private isSecondAct (first: PlannedAction option) (order: PlannedAction) =
@@ -1179,19 +1182,24 @@ let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
         given @ added
         |> List.fold
             (fun state order ->
-                match holdsFor plan state combatant order, letsLive plan state combatant order with
-                | None, Some foe ->
-                    let name = World.characterName state.Outcome.World foe
-                    add state (Skipped(combatant.Id, $"holds the shot, so that {name} lives")) []
-                | Some foe, _ ->
-                    let name = World.characterName state.Outcome.World foe
-                    // A Prone hero gets up all the same, as for the blow.
+                // A Prone hero gets up all the same, as for the blow.
+                let hold reason =
                     let up = Mechanics.standUp state.Outcome.World.Characters[combatant.Id] order.Kind
-                    add state (Skipped(combatant.Id, $"holds the blow, to let {name} give up")) up
-                | None, None ->
-                    turn plan state combatant order
-                    |> fortitude (plan.StreamOf combatant.Id) state
-                    |> sparing plan order state)
+                    add state (Skipped(combatant.Id, reason)) up
+
+                match holdsFor plan state combatant order with
+                | Some foe -> hold $"holds the blow, to let {World.characterName state.Outcome.World foe} give up"
+                | None ->
+                    let struck =
+                        turn plan state combatant order
+                        |> fortitude (plan.StreamOf combatant.Id) state
+                        |> sparing plan order state
+
+                    // Only the shot that would kill is held: a wound helps to bring them down.
+                    match letsLive plan state combatant order with
+                    | Some foe when struck.Outcome.World.Characters[foe].Life = Dead ->
+                        hold $"holds the shot, so that {World.characterName state.Outcome.World foe} lives"
+                    | _ -> struck)
             { state with
                 Outcome =
                     { state.Outcome with

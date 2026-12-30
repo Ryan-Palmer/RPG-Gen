@@ -1,6 +1,6 @@
 # A blow meant to spare a foe (#546)
 
-A proposal, 27 December. **Built on 30 December, on the coordinator's word (section "As built"); not yet played.**
+A proposal, 27 December. **Built and played on 30 December, on the coordinator's word (section "As built").**
 
 "Bram hits Corvin Slate with the flat of his longsword and tells him to give up." The blow took his last hit points, so he is dead.
 
@@ -84,7 +84,8 @@ About 6 minutes of GPU, and the recording. One wording is tuned on other lines f
 
 - **Where:** `Core/Combat/Spare.fs` (the rule), `Round.sparing` (after each hero's order, beside `fortitude`), `SideQuestions.askSpared`, and the second play in `Pipeline.ruleStage`. A hero's blow that lands always starts a fight, so this one place covers "outside a fight" too.
 - **He is out of it at once.** For the rest of the round he counts as fallen: a second hero, a Flurry or an Action Surge goes to the next foe, with the same dice as if he had died. On a later page he can be struck, if the player says so.
-- **A hero to whom the player gave nothing** repeats his last act, and could shoot the man whom another is knocking out. If that act kills, the question is asked too; on a yes he holds his shot, and a blow of his spares.
+- **A hero to whom the player gave nothing** repeats his last act, and could shoot the man whom another is knocking out. If that act kills, the question is asked too; on a yes he holds the shot that would kill (one that only wounds is shot), and a blow of his spares.
+- **A won fight that code ends** ("the heroes' last blows", #401) kills nobody who is to live: the foe whom a melee order strikes is asked about, and the fight goes on for a page if he is spared.
 - **The question also sees what the player wrote earlier in this fight**, since the last blow may be a plain "Bram attacks". What is written now counts first.
 - **Waking:** the hour, any healing, or the Resolver's word (`RemoveCondition`), as for anyone unconscious.
 - **Not covered:** a smite (a spell carried by a blow) kills as before. Bows, throws and spells kill, as in the SRD.
@@ -134,7 +135,7 @@ The pages: six lines with a page after each, twice, on ids whose dice always fel
 | S5. The next page: he answers or lies there | 10 of 12 | 11 |
 | S6. Failed turns | 0 | 0 |
 
-**The question stays:** its own marks, which decide, are met. **The pages** (`20261230-220510-546-pages-2`, `evals/mechanics/spares-2.json`) mostly did not test it. The ids were chosen so that a plain blow fells Cob. The new lines are less plain: "jabs him with the butt of the haft" and "thumps him in the ribs" became a wrestling try (4 plays), and one blow was refused. So 7 plays of 12 had a killing act:
+**The question stays:** its own marks, which decide, are met. **The pages** (`20261230-220510-546-pages-2`, `evals/mechanics/spares-2.json`) mostly did not test it. The ids were chosen so that a plain blow fells Cob. The new lines are less plain: "jabs him with the butt of the haft" and "thumps him in the ribs" became a wrestling try (4 plays), and one blow was refused. So 7 plays of 12 had a killing act, and S3 says little either way; it is not played again:
 
 - **6 were spared,** right in the log. Four pages say plainly that he is knocked out. One says only that he is "motionless and still". One says that his breath "stilled altogether" and then that he "slips into unconsciousness".
 - **1 died,** by Pip's own repeated shot: "You'll live to regret this, lad, and I do mean live!" reads as a threat, and the question was not sure.
@@ -145,3 +146,9 @@ The pages: six lines with a page after each, twice, on ids whose dice always fel
 ### `/spare <target> [with <weapon>]`
 
 Typed like `/attack`, it needs no question: code marks the order, and the blow leaves the foe at 1 hit point if it would kill. A shot, a throw or a spell is refused with the reason. It stays whatever the second round gives.
+
+### After a fresh reader (30 December, code only)
+
+Mended, each with a test: a repeated shot that would only wound was held, so that the blow after it no longer felled him; a yes about a second foe wiped out the first one's `/spare`; `/attack bandit` struck the man on the floor and not the other bandit; the last blows of a won fight killed without a question; and one who lay knocked out already was asked about again when the player struck him.
+
+Left as they are: a wish from an earlier page may spare a second foe of the same name; a foe asleep by a spell wakes when that spell ends; a wish holds for the whole page, so another hero's blow spares him too.
