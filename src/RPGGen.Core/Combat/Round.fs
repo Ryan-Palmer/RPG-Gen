@@ -872,6 +872,16 @@ let private beginTurn (plan: Plan) (combatant: Combatant) (state: State) =
               | TurnedBlow
               | Reckless
               | Stunning _ -> FeatureEnded(combatant.Id, held.Feature, "their next turn began")
+              // "at the start of each of its turns" (#610).
+              | Spelled("heroism", by) ->
+                  match
+                      world.Characters.TryFind by
+                      |> Option.bind (fun caster ->
+                          Sheet.casting caster |> Option.map (fun entry -> Sheet.modifier caster entry.Ability))
+                  with
+                  | Some amount -> yield! CastSpell.braced world.Characters[combatant.Id] amount
+                  | None -> ()
+              | Spelled _
               | Raging
               | Turned
               | Inspired _

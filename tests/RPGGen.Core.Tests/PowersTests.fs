@@ -41,8 +41,25 @@ let tests =
 
               for key in Spells.told.Keys do
                   Expect.isTrue
-                      (Spells.tryFind key |> Option.exists _.Effect.IsNarrated)
+                      // Faerie Fire is a save, and what it does is told all the same (#610).
+                      (key = "faerie-fire" || Spells.tryFind key |> Option.exists _.Effect.IsNarrated)
                       $"{key} is a spell that the story tells"
+          }
+
+          test "no hero is given a spell that nobody can cast, and an older one loses it (#610)" {
+              Expect.isEmpty
+                  (preparable |> List.map _.Key |> List.filter (fun key -> key = "revivify" || key = "counterspell"))
+                  "neither is prepared"
+
+              let cleric =
+                  { heroOf "cleric" 7 with
+                      Id = CharacterId "old"
+                      Spells = Some(set [ "cure-wounds"; "revivify" ]) }
+
+              Expect.equal
+                  (Evolve.evolve Fixture.world (CharacterCreated cleric)).Characters[cleric.Id].Spells
+                  (Some(set [ "cure-wounds" ]))
+                  "taken off the sheet"
           }
 
           test "a caster's sheet: spells by level with the slots left, and a cantrip as strong as the caster (#595)" {

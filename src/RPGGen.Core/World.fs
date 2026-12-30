@@ -125,6 +125,8 @@ and FeatureEffect =
     | Stunning of foe: CharacterId
     /// An undead creature that a cleric turned (#610): Frightened and Incapacitated until it is hurt.
     | Turned
+    /// A spell that only changes numbers is at work on them (#610): its key, and who cast it.
+    | Spelled of spell: string * by: CharacterId
 
 /// A feature in effect and when it runs out (None: until something ends it). Started in a fight, it also ends after
 /// round `EndsAfterRound`, since the clock does not move during rounds (None outside a fight).
@@ -1523,6 +1525,7 @@ module Active =
         | Stunning _, Stunning _
         | Turned, Turned
         | Inspired _, Inspired _ -> true
+        | Spelled _, Spelled _ -> first = second
         | _ -> false
 
     let all (character: Character) = character.Active |> Option.defaultValue []
@@ -1536,6 +1539,14 @@ module Active =
         all character |> List.tryFind (fun held -> sameKind held.Feature effect)
 
     let has (effect: FeatureEffect) (character: Character) = (tryFind effect character).IsSome
+
+    /// Whether this spell is at work on them, whoever cast it (#610).
+    let isUnder (spell: string) (character: Character) =
+        all character
+        |> List.exists (fun held ->
+            match held.Feature with
+            | Spelled(key, _) -> key = spell
+            | _ -> false)
 
 /// Death saving throws (SRD 5.2.1, #26): the tally rules, shared by the round runner, damage and the page's save.
 [<RequireQualifiedAccess; CompilationRepresentation(CompilationRepresentationFlags.ModuleSuffix)>]

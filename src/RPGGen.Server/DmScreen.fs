@@ -174,6 +174,7 @@ let words (world: World) (event: Event) : string =
         | TurnedBlow -> "Deflect Attacks"
         | Reckless -> "Reckless Attack"
         | Turned -> "turned"
+        | Spelled(spell, by) -> $"{spell} by {character by}"
         | Stunning foe -> $"Stunning Strike on {character foe}"
 
     match event with

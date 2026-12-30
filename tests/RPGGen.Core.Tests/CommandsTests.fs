@@ -440,7 +440,9 @@ let tests =
                   "/dance"
                   "there is no /dance command; the commands are /rest, /go, /attack, /use, /give, /check, /say, /recruit, /power, and /ask for a question to the DM"
 
-              refused "/" "type a command after the slash: /rest, /go, /attack, /use, /give, /check, /say, /recruit, /power"
+              refused
+                  "/"
+                  "type a command after the slash: /rest, /go, /attack, /use, /give, /check, /say, /recruit, /power"
           }
 
           test "a party member who cannot act is refused; the turn's actor is the first who can" {

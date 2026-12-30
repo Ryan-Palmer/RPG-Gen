@@ -54,9 +54,12 @@ let private land rng (world: World) (actor: Character) (target: Character) (line
             |> List.map (fun (dice, damageType) ->
                 snd (Rng.roll rng (if critical then { dice with Count = dice.Count * 2 } else dice)), damageType)
 
-        let wounds, reacted = UseFeature.reaction rng world actor target ((amount + extra, damageType) :: added)
+        let more, moved = Spellcasting.marked rng world actor target critical
 
-        let hurt = reacted @ Harm.woundsRolled rng world critical target wounds reason
+        let wounds, reacted =
+            UseFeature.reaction rng world actor target ((amount + extra, damageType) :: added @ more)
+
+        let hurt = moved @ reacted @ Harm.woundsRolled rng world critical target wounds reason
 
         let after = (Evolve.fold world hurt).Characters[target.Id]
 

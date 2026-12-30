@@ -761,6 +761,9 @@ let facts (before: World) (after: World) (events: Event list) =
               | TurnedBlow -> $"{characterName who} turns the blow aside with bare hands, and most of its force is gone"
               | Reckless -> $"{characterName who} strikes with no thought of defence, and is open to blows"
               | Turned -> $"{characterName who} is turned: it shrinks away and does nothing until it is hurt"
+              | Spelled(spell, by) ->
+                  let name = Spells.tryFind spell |> Option.map _.Name |> Option.defaultValue spell
+                  $"{characterName who} is under {characterName by}'s {name}"
               | Stunning foe -> $"{characterName who}'s blow leaves {characterName foe} stunned"
           | FeatureEnded(who, Raging, why) -> $"{characterName who}'s rage ends ({why})"
           | FeatureEnded(who, Inspired _, "spent on a failed roll") ->

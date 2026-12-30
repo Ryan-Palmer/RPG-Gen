@@ -69,8 +69,12 @@ let autoFail (character: Character) =
 
 /// What the character rolls a check or save with: the advantage once every source is in, and the modifier.
 let private rolledWith (world: World) (character: Character) (check: CheckKind) (asked: Advantage) =
+    // Pass without Trace: "a +10 bonus to Dexterity (Stealth) checks" (#610).
+    let unseen =
+        if check = SkillCheck Stealth && Active.isUnder "pass-without-trace" character then 10 else 0
+
     Rules.combine (asked :: checkSources world character check),
-    Sheet.checkBonus character check + exhaustionPenalty character
+    Sheet.checkBonus character check + exhaustionPenalty character + unseen
 
 /// The average total of that roll.
 let average (world: World) (character: Character) (check: CheckKind) (asked: Advantage) =
@@ -84,8 +88,14 @@ let average (world: World) (character: Character) (check: CheckKind) (asked: Adv
 
     die + float modifier
 
+/// The 1d4 that a spell adds to a roll (#610): Bless to attacks and saves, Guidance to ability checks.
+let private blessing (rng: Rng) (spell: string) (character: Character) =
+    if Active.isUnder spell character then snd (Rng.roll rng (Dice.d 1 4)) else 0
+
 let test (rng: Rng) (world: World) (character: Character) (check: CheckKind) (asked: Advantage) =
-    rolledWith world character check asked ||> rollD20 rng
+    let advantage, modifier = rolledWith world character check asked
+    let spell = if check.IsSavingThrow then "bless" else "guidance"
+    rollD20 rng advantage (modifier + blessing rng spell character)
 
 /// An ability check or save against a number (a spell save DC, a Concentration DC). Ability checks have no critical
 /// results (SRD).
@@ -198,12 +208,26 @@ let private attackSources (world: World) (attacker: Character) (target: Characte
           Disadvantage
       if [ Blinded; Paralyzed; Restrained; Stunned; Unconscious; Petrified ] |> List.exists (has target) then
           Advantage
-      if Active.has Reckless target then
+      if Active.has Reckless target || Active.isUnder "faerie-fire" target then
           Advantage
       if has target Prone then
           (if near world attacker target ranged then Advantage else Disadvantage)
       if ranged && crowded world attacker then
           Disadvantage ]
+
+/// Armour Class with the spells at work on it (#610): Mage Armor makes the base "13 plus its Dexterity modifier" for one who
+/// wears no armour, Shield of Faith adds 2, and with Barkskin it is 17 at least.
+let armorClass (world: World) (character: Character) =
+    let own = character.ArmorClass
+
+    let dressed =
+        if Active.isUnder "mage-armor" character && (Sheet.bodyArmor world character).IsNone then
+            max own (Sheet.armorClass world { character with Class = None } + 3)
+        else
+            own
+
+    let guarded = if Active.isUnder "shield-of-faith" character then dressed + 2 else dressed
+    if Active.isUnder "barkskin" character then max 17 guarded else guarded
 
 /// An attack roll and, on a hit, its damage. Natural 20 always hits and doubles the damage dice;
 /// natural 1 always misses. A hit from within 5 feet on a Paralyzed or Unconscious target is critical.
@@ -220,8 +244,9 @@ let attackWithLine
     let sources =
         attackSources world attacker target line.Ranged @ edgeSources world attacker target @ extra
 
-    let roll = rollD20 rng (Rules.combine sources) (line.ToHit + exhaustionPenalty attacker)
-    let ac = target.ArmorClass
+    let blessed = blessing rng "bless" attacker
+    let roll = rollD20 rng (Rules.combine sources) (line.ToHit + exhaustionPenalty attacker + blessed)
+    let ac = armorClass world target
     let hit = roll.Kept <> 1 && (roll.Kept = 20 || roll.Total >= ac)
 
     let critical =
