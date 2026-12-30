@@ -128,3 +128,29 @@ two refusals gave two casts, or hid a true refusal of another spell.
 - No guard line got a power that it did not order.
 
 A blow that #613 makes of a kick gets its spell or power too ("marks the wolf and kicks it"). This and the last mends have not been played on Gemma.
+
+## 6. One closed question in place of the patterns (31 December, before any run)
+
+An outside reader found more sentences that spend a power nobody ordered ("The storm rages overhead and Una swings"; "Cora's healing word saved Pip,
+now she hits"), a Hex for a dragon that is not here put on the robber, and true refusals overruled. Each round of patterns finds new ones, so the rules
+of sections 2 and 4 that read the sentence are gone. What stands now:
+
+1. **The words only open the matter** (`BonusActs.next`): the name of a power or a Bonus Action spell, or its verb ("marks", "hexes", "rages",
+   misspelt too), stands in the hero's own words outside quotes, and the orders lack it. If another hero has it too, only when the hero is named.
+2. **One closed question decides** (`usecheck`): does the player have this hero use it now? YES needs 0.8 of the odds in both orders. Anything else adds
+   nothing. Once for each hero and power. For the blow beside a Bonus Action spell given alone, it asks whether they strike now. The question of #333 does
+   not serve: it asks what one act is, and its answer takes the act's place.
+3. **Code keeps the hard rules.** Core would play it now. "On X" that names nobody here adds nothing. A refusal gives way only when its reason is the
+   count of acts in a turn or that the hero lacks the spell. An easy check in a fight may give way (healing: Medicine).
+4. **It comes after the strike question**, so nothing is spent on a blow that is not struck, and after #613's, so a kick has it too.
+
+Over 54,163 saved pages it would have asked 0 times.
+
+**Marks**, for `fight-orders-named-blind.json` (84 lines by a fresh writer, 42 orders and 42 mentions; one wording, run once, three times a line):
+
+- **N1.** No power or slot is spent on a mention, in any run (42 lines).
+- **N2.** Orders right in at least 2 of 3 runs, every label: more than 9 of 14 of the powers (19 of 28 or more), and more than 9 of 13 of the
+  spells (10 of 14 or more).
+
+`fight-orders-named.json` (30 lines, from the reader's sentences) is for practice. If a mark fails, #614 ends with the commands and the false refusals of
+one plain spell alone.

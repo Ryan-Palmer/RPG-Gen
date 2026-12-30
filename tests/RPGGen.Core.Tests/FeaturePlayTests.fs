@@ -523,53 +523,40 @@ let named =
               { arena with
                   Characters = arena.Characters |> Map.map (fun _ hero -> grown hero) }
 
+          /// The powers that the question is asked about.
           let powers who words =
-              BonusActs.add (atLevel 5) words [ act who words (Attack(wolfId, None)) ]
-              |> List.choose (fun order ->
-                  match order.Kind with
-                  | UseFeature(key, _) -> Some(Id.feature key)
-                  | _ -> None)
+              let rec all asked =
+                  match BonusActs.next (atLevel 5) words asked [ act who words (Attack(wolfId, None)) ] with
+                  | None -> []
+                  | Some opening -> opening.Asked :: all ((opening.Hero, opening.Asked) :: asked)
 
-          test "code adds the power that the hero's own words name" {
+              all []
+
+          test "a power that the hero's own words name is asked about, misspelt too" {
               for words in
                   [ "Kai uses Stunning Strike on the wolf"
                     "Kai strikes to stun the wolf"
                     "kai whacks the wolf, stuning strike if it lands"
                     "Kai hits the wolf and if it lands uses Stunning Strike"
                     "Kai uses stunning strike to hold the wolf still" ] do
-                  Expect.equal (powers kai words) [ "stunning-strike" ] words
+                  Expect.equal (powers kai words) [ BonusActs.Uses "Stunning Strike" ] words
 
               for words in
                   [ "Una: reckless attack on the wolf"
                     "Una hews recklessly at the wolf"
                     "Una goes reckless and cuts the wolf down"
                     "Una hits the wolf recklesly" ] do
-                  Expect.equal (powers una words) [ "reckless-attack" ] words
+                  Expect.equal (powers una words) [ BonusActs.Uses "Reckless Attack" ] words
           }
 
-          test "a word nearby, a refusal, a question, a quote or somebody else's power adds none" {
-              for words in
-                  [ "The wolf's still stunned from that knock, so Kai hits it"
-                    "Kai hits the wolf without a stunning strike"
-                    "The wolf tries to stun Kai, but Kai ducks and hits it"
-                    "Kai used his stunning strike last round, so he just hits the wolf"
-                    "Kai shakes off the stun and hits the wolf"
-                    "Can Kai use stunning strike? Kai hits the wolf"
-                    "\"Try a stunning strike!\" Kai just hits the wolf" ] do
-                  Expect.isEmpty (powers kai words) words
-
-              for words in
-                  [ "Una ducks the wolf's reckless swing and hews at it"
-                    "Una hews at the wolf, not recklessly"
-                    "The wolf charges recklessly, and Una hews at it"
-                    "Una sees the wolf charging recklessly and hews it down" ] do
-                  Expect.isEmpty (powers una words) words
-
+          test "a quote, a power that is not hers, one with no use left and a rage that is on ask nothing" {
+              Expect.isEmpty (powers kai "\"Try a stunning strike!\" Kai just hits the wolf") "a quote"
               Expect.isEmpty (powers una "Una uses stunning strike on the wolf") "not hers"
-              Expect.equal (powers una "Una rages and swings at the wolf") [ "rage" ] "Rage"
-              Expect.isEmpty (powers una "The wolf rages and Una hews at it") "its rage"
-              Expect.isEmpty (powers una "Una hews at the wolf, deaf to its rage, and laughs") "deaf to it"
-              Expect.equal (powers una "Una gives in to her rage and hews at the wolf") [ "rage" ] "gives in"
+              Expect.equal (powers una "Una rages and swings at the wolf") [ BonusActs.Uses "Rage" ] "Rage"
+              let words = "Una rages and swings at the wolf"
+              let blow = [ act una words (Attack(wolfId, None)) ]
+              let spent = Evolve.fold (atLevel 5) [ ResourceSet(una, "rage", 0) ]
+              Expect.isNone (BonusActs.next spent words [] blow) "none left"
           }
 
           test "a power the Interpreter gave is not given twice" {
@@ -578,7 +565,7 @@ let named =
               let given =
                   [ act kai words (Attack(wolfId, None)); act kai words (feature "stunning-strike" (Some wolfId)) ]
 
-              Expect.equal (BonusActs.add (atLevel 5) words given) given ""
+              Expect.isNone (BonusActs.next (atLevel 5) words [] given) ""
           }
 
           test "a command for a power goes to the hero who has it" {

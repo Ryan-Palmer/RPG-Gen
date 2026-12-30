@@ -226,6 +226,42 @@ let tests =
                       $"{replies}: counted"
           }
 
+          testTask "a spell that the words name is added only on a clear yes in both orders (#614)" {
+              let marked =
+                  { world with
+                      Characters =
+                          world.Characters
+                          |> Map.change
+                              (CharacterId "bram")
+                              (Option.map (fun hero ->
+                                  { hero with
+                                      Class = Some "cleric"
+                                      Spells = Some(Set.ofList [ "shield-of-faith" ])
+                                      Resources =
+                                          hero.Resources.Add(
+                                              Spellcasting.slotPool 1,
+                                              { Current = 1
+                                                Max = 1
+                                                Recharge = OnLongRest }
+                                          ) })) }
+
+              let words = "Bram casts shield of faith and hits Mira."
+
+              for replies, isAdded in [ [ "YES"; "YES" ], true; [ "YES"; "NO" ], false; [ "NO" ], false; [ "" ], false ] do
+                  let server = new Server(replies)
+                  let engine = Shared.create (new HttpClient(server)) Llm.defaults
+
+                  let! (orders: PlannedAction list), calls =
+                      SideQuestions.askBeside engine marked words [ blow (Some longsword) ] CancellationToken.None
+
+                  Expect.equal orders.Length (if isAdded then 2 else 1) $"{replies}"
+
+                  Expect.equal
+                      (server.Asked.Length, count "useadded" calls)
+                      (replies.Length, (if isAdded then 1 else 0))
+                      $"{replies}"
+          }
+
           testTask "in any doubt a later round's order stands (#558)" {
               for replies in
                   [ [ "OPEN" ]

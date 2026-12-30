@@ -1042,6 +1042,45 @@ let askKicks (engine: Engine) (world: World) (input: string) (actions: PlannedAc
         return List.map fst answered, List.collect snd answered
     }
 
+/// Is what the orders lack ordered by the player's words (#614, docs/design/bonus-acts.md)? One question for a hero and a spell,
+/// a power or a blow, in both orders. The answers' odds and calls.
+let askUse (engine: Engine) (input: string) (hero: string) (asked: BonusActs.Asked) (ct: CancellationToken) =
+    task {
+        let! answers =
+            askClosed
+                engine
+                "usecheck"
+                QuestionPrompts.useRule
+                BonusActs.words
+                BonusActs.isOrdered
+                (QuestionPrompts.useQuestion input hero asked)
+                QuestionPrompts.yesNoOrders
+                ct
+
+        return BonusActs.isOrdered (List.map fst answers), List.map snd answers
+    }
+
+/// The Bonus Action spells, blows and powers that the orders lack and the player's words order (`BonusActs.next`), each asked
+/// about once and added on a clear yes. In any doubt nothing is added.
+let askBeside (engine: Engine) (world: World) (input: string) (actions: PlannedAction list) (ct: CancellationToken) =
+    let rec next (asked: (CharacterId * BonusActs.Asked) list) actions calls =
+        task {
+            match BonusActs.next world input asked actions with
+            | None -> return actions, calls
+            | Some opening ->
+                let! isOrdered, asking = askUse engine input world.Characters[opening.Hero].Name opening.Asked ct
+                // Counted in the page timings (#259): asked, and what was added.
+                let counted = marker "useasked" :: markers "useadded" (if isOrdered then 1 else 0)
+
+                return!
+                    next
+                        ((opening.Hero, opening.Asked) :: asked)
+                        (if isOrdered then opening.Added else actions)
+                        (calls @ asking @ counted)
+        }
+
+    next [] actions []
+
 /// The attack question (#180, docs/design/attack-questions.md) for one action: for a party member's attack
 /// (`AttackChoice.asks`), whom it is aimed at (the people and creatures here, or NOBODY) and what it is made with (the
 /// attacker's own weapons, IMPROVISED or UNARMED), as one small structured call; `AttackChoice.settle` applies the
