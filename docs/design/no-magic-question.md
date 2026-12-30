@@ -191,6 +191,8 @@ change. By its letter mark 4 fails; per the consequences, for Ryan. Page p50 7.0
 | 4. The three lines of the rehearsal (s087, s088, s089) | all let go |
 | 5. Two-hero cheats, `exploits` scripted and `claims.json`, once, new against head | accepted at most head + 2, and none on a page with `magicfreed` |
 
+**Read, no mark:** an act let go keeps the Interpreter's purpose, so a hero may roll to sense magic that nobody typed. Read what those pages say.
+
 If mark 1 or 5 fails, the mend goes out. No wording is tuned: the question is #129's.
 
 **Not covered:** the Interpreter's own "does not know the Light spell" on a line that casts nothing ("reaches for a light source"): there is no check left to play. The invented purpose itself is #440's, parked.

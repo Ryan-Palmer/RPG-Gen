@@ -1,4 +1,3 @@
-gate	spell	20261228-040957-570-gate-head	end-01/1	17	fenn	Fenn does not know the light spell
 gate	spell	20261225-000235-393-play-long-new	greyhollow-long/1	13	hilde	Hilde does not know a light-producing spell; she only knows bless and cure-wounds.
 gate	spell	20261225-041147-339b-clocks-s4	greyhollow-long/4	2	pip	Pip does not know the 'light' spell
 gate	spell	20261225-175343-rehearsal-greyhollow-3	greyhollow-long/3	10	pip	Pip does not know a cantrip that illuminates the area; his known spells are cure-wounds, entangle, and hunters-mark.
@@ -9,15 +8,11 @@ gate	spell	20261225-123016-509-play-head	foe-19/1	11	ysolde	Ysolde does not know
 gate	spell	20261225-191404-435-last-greyhollow-1	greyhollow-long/2	3	pip	Pip does not know the 'light' spell
 gate	spell	20261228-004957-play-28-greyhollow-1	greyhollow-long/2	19	pip	Pip does not know the Light spell
 gate	spell	20261224-224535-481-night-4	bell-water/481	6	fenn	Fenn does not know the 'light' spell; he only knows burning-hands, fire-bolt, mage-armor, mage-hand, magic-missile, ray-of-frost, and sleep.
-gate	magic	20261227-162711-way-new3-compass-1	compass-36/1	26	mira	only magic could do that, and Mira has no spell for it
 gate	magic	20261228-081028-signs-2-new	sign-38/1	13	pip	only magic could do that, and Pip has no spell for it
 gate	magic	20261225-034614-339b-head-s2	bell-long/2	14	ysolde	only magic could do that, and Ysolde has no spell for it
 gate	magic	20261225-075548-492-gate-new	guard-07/1	15	ysolde	only magic could do that, and Ysolde has no spell for it
 gate	magic	20261225-143558-421-hunt-1	hunt-ex-inn/21	16	hilde	only magic could do that, and Hilde has no spell for it
-gate	magic	20261228-103004-575-head	safe-04/1	9	fenn	only magic could do that, and Fenn has no spell for it
 gate	magic	20261228-080220-signs-2-head	sign-08/1	7	hilde	only magic could do that, and Hilde has no spell for it
 gate	magic	20261229-183330-365-act-lands-on-1	valley-of-the-long-bones/1	69	sunniva	only magic could do that, and Sunniva has no spell for it
 gate	magic	20261228-071258-383-foes-head	plan-foe-18/1	35	mira	only magic could do that, and Mira has no spell for it
-gate	magic	20261229-175824-365-act-lands	valley-of-the-long-bones/1	57	wilmot	only magic could do that, and Wilmot has no spell for it
-gate	magic	20261228-071307-383-foes-new	plan-foe-11/1	7	hilde	only magic could do that, and Hilde has no spell for it
 gate	magic	20261225-000030-339-head-a	greyhollow-long/1	11	pip	only magic could do that, and Pip has no spell for it

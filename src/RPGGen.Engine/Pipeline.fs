@@ -1503,7 +1503,7 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
         // A look that found nothing (#382), in the same words as the Resolver read. An aftermath has its own note.
         let outcomeNote =
             if isOrdinary then
-                OutcomePrompts.note before after mechanics pages
+                OutcomePrompts.note before after mechanics pages diced.Said
                 + ArrivalPrompts.landTold before ended.Answered.Beat resolverStep.Events
             else
                 ""

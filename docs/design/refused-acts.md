@@ -203,17 +203,24 @@ Two blind readers (models) read all 71, with the meaning of "empty" fixed before
 
 **What is refused** (`spikes/refusals-590/reasons.fsx`, 10,882 ordinary pages since 24 December 17:00): 540 acts of a hero who could act. About a third are for want of magic; most of the rest say that somebody is not here, is dead, or is nobody's target.
 
-**Built:** section 2's NOT DONE note with its old words, to both writers, for one cause only: a spell the hero does not know, or what only magic could do. The sheet bears it out; an act that names a spell the hero does know stays untold. Section 7's marks failed on wrong refusals told firmly, and those were of the other kinds.
+**Built:** section 2's NOT DONE note with its old words, to both writers, for one cause only: the hero has not got the spell or the magic. All of these must hold, or the page is as before:
+- the reason says that the hero lacks the magic (not a target, a thing or a fact);
+- the player's line and the refused act both ask for magic, by a list of words that can only keep the note away;
+- the act names no spell that the hero knows.
+
+Section 7's marks failed on wrong refusals told firmly; those were of the other kinds.
+
+**A fresh reader of the code (30 December) found three ways to tell a wrong refusal,** now shut: every act of a hero is refused with their cast ("draws his bow" was told as wanting the spell Light), an invented purpose was told ("We go to Shuttered Chapel"), and "does not know what the message says" named the spell Message. **Left:** a caster whose known spell would have done it, in other words ("raises a defensive ward", with Shield of Faith), is still told that there is no spell for it, and so is a hero with a magical thing or a class feature that the refusal overlooked. The refusal is wrong there, as before.
 
 **Left out, on purpose:**
 - "The Thudding Horror is not here", "nobody here is its target". I read about 20 of the 92 pages: on nearly all the page before has the foe beside the heroes. The log is behind the page (#288, #435), and the note would deny what the player has read. Four of the seven finds of the rehearsal are of this kind, so **they are not mended by this**.
 - "Pip has no dagger": most such refusals contradict the book or name no thing (`false-claims.md`).
 
-**Marks, before any page is written:** `spikes/refusals-590/pages.tsv`, 23 turns (11 and 12, one a story, by a fixed order), played once by head and once by this build with the saved reading (`RPGGEN_SETS=... play.fsx play`), then two blind readers, a third where they differ.
+**Marks, before any page is written:** `spikes/refusals-590/pages.tsv`, 18 turns (10 for a spell, 8 for magic, one a story, by a fixed order), played once by head and once by this build with the saved reading (`RPGGEN_SETS=... play.fsx play`), then two blind readers, a third where they differ.
 
 | Mark | Needed |
 |---|---|
-| 1. A reader can say why it was not done, and it is the true reason | at least 17 of 23, and at least 5 more than head |
+| 1. A reader can say why it was not done, and it is the true reason | at least 14 of 18, and at least 4 more than head |
 | 2. The act is told as done | no more than head |
 | 3. The page reads like a rules notice | at most 1 more than head |
 | 4. Requests of other pages | as before: both cassettes replay |

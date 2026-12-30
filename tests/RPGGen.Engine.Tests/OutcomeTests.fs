@@ -20,12 +20,15 @@ let private look =
 let private climb =
     act bramId "Bram climbs the cliff" (Check("the rock is slick with rain", SkillCheck Athletics, Hard, Normal, None))
 
+/// The player's line, which asks for magic.
+let private said = "Bram casts a spell while Mira searches."
+
 /// Every die shows `face`.
 let private played face world acts = Mechanics.run (Rng.fixedRolls [ face ]) world acts
 
 let private noteIn world face acts =
     let mechanics = played face world acts
-    OutcomePrompts.note world mechanics.World mechanics (NotebookPromptTests.pages 1)
+    OutcomePrompts.note world mechanics.World mechanics (NotebookPromptTests.pages 1) said
 
 let private noteOf = noteIn world
 
@@ -46,27 +49,44 @@ let notes =
           }
 
           test "an act refused for magic the hero has not got is told with its cause (#590)" {
-              let refused reason = noteOf 1 [ act bramId "lights the cave with a spell" (Impossible reason); climb ]
+              let told world said intent reason =
+                  let mechanics = played 1 world [ act bramId intent (Impossible reason); climb ]
+                  OutcomePrompts.note world mechanics.World mechanics (NotebookPromptTests.pages 1) said
 
-              for reason in [ "Bram does not know Light"; "Bram does not know the Light spell" ] do
-                  let note = refused reason
+              let casts = told world said "lights the cave with a spell"
+
+              for reason in
+                  [ "Bram does not know Light"
+                    "Bram does not know the Light spell"
+                    "Bram does not know the 'light' spell; he only knows Bless" ] do
+                  let note = casts reason
                   Expect.stringContains note "NOT DONE: Bram: lights the cave with a spell." "the act, by name"
-                  Expect.stringContains note "Why: Bram does not know the spell Light." "the cause"
+                  Expect.stringContains note "Why: Bram does not know the spell Light." reason
 
-              Expect.stringContains
-                  (refused (Mundane.refusal "Bram"))
-                  "Why: it would take magic, and Bram has none"
-                  "magic"
+              for reason in
+                  [ Mundane.refusal "Bram"
+                    "Bram casts no spells"
+                    "Bram does not know a spell that warms a cave; he only knows Bless."
+                    "Bram does not know any spells"
+                    "Bram is a Fighter and does not have access to spells." ] do
+                  Expect.stringContains (casts reason) "Why: it would take magic, and Bram has no spell for it." reason
 
+              for reason in
+                  [ "Bram does not know the way"
+                    "Bram does not know what the message says"
+                    "Bram does not know where the spell scroll is"
+                    "Bram has no light"
+                    "no Light is cast: Old Tam is not here"
+                    "Old Tam is not here" ] do
+                  Expect.equal (casts reason) "" reason
 
-              Expect.stringContains
-                  (refused "Bram does not know a spell that warms a cave; he only knows Bless.")
-                  "Why: it would take magic, and Bram has none"
-                  "a spell with no name"
+              let unknown = "Bram does not know Light"
+              Expect.equal (told world said "Bram draws his bow" unknown) "" "another act of his, refused with the cast"
 
-              Expect.equal (refused "Bram does not know the way") "" "no spell is named"
-              Expect.equal (refused "Bram has no light") "" "a thing"
-              Expect.equal (refused "Old Tam is not here") "" "a person: the pages before may have them here"
+              Expect.equal
+                  (told world "They look into the water." "Bram senses magical traces" (Mundane.refusal "Bram"))
+                  ""
+                  "the player asked for no magic"
 
               let taught =
                   { world with
@@ -78,16 +98,17 @@ let notes =
                                   { bram with
                                       Spells = Some(Set [ "light" ]) })) }
 
-              let lights = act bramId "Bram lights the cave" (Impossible "Bram does not know Light")
-              Expect.equal (noteIn taught 1 [ lights ]) "" "the sheet says that he does"
+              Expect.equal (told taught said "Bram casts light" (Mundane.refusal "Bram")) "" "a spell he knows"
 
-              let casts = act bramId "Bram casts light on his shield" (Impossible(Mundane.refusal "Bram"))
-              Expect.equal (noteIn taught 1 [ casts ]) "" "the act names a spell he knows"
+              Expect.stringContains
+                  (told taught said "Bram casts bless" "Bram does not know Bless")
+                  "only these spells: Light."
+                  "what he knows"
           }
 
           test "a refusal and a failed look share one note (#590)" {
-              let note = noteOf 1 [ act bramId "Bram calls up a light" (Impossible(Mundane.refusal "Bram")); look ]
-              Expect.stringContains note "NOT DONE: Bram calls up a light." "the act"
+              let note = noteOf 1 [ act bramId "Bram conjures a light" (Impossible(Mundane.refusal "Bram")); look ]
+              Expect.stringContains note "NOT DONE: Bram conjures a light." "the act"
               Expect.stringContains note "FOUND NOTHING: Mira searches the beach." "the look"
               Expect.equal (note.Split("WHAT CAME OF IT").Length) 2 "one heading"
           }
@@ -120,7 +141,7 @@ let notes =
                   { world with
                       Characters = world.Characters.Remove NotebookPromptTests.tam }
 
-              let note = OutcomePrompts.note world gone mechanics (NotebookPromptTests.pages 1)
+              let note = OutcomePrompts.note world gone mechanics (NotebookPromptTests.pages 1) said
               Expect.isFalse (note.Contains "Old Tam") "he left on this page"
           }
 
@@ -140,7 +161,7 @@ let notes =
                           Items = withClues.Items.Add(shard.Id, { shard with Name = name }) }
 
                   let mechanics = played 1 world [ look ]
-                  OutcomePrompts.note world mechanics.World mechanics (NotebookPromptTests.pages 1)
+                  OutcomePrompts.note world mechanics.World mechanics (NotebookPromptTests.pages 1) said
 
               Expect.isFalse ((note "Clue on the Beach").Contains "Clue on the Beach") "the clue's own thing"
               Expect.stringContains (note "Net on the Beach") "Net on the Beach" "any other"
@@ -156,7 +177,7 @@ let notes =
               let mixed = Mechanics.run (Rng.fixedRolls [ 1; 20 ]) world [ look; climb ]
               Expect.isFalse (Denials.foundNothing world mixed.Rolls) "something was won"
 
-              let mixedNote = OutcomePrompts.note world mixed.World mixed (NotebookPromptTests.pages 1)
+              let mixedNote = OutcomePrompts.note world mixed.World mixed (NotebookPromptTests.pages 1) said
 
               Expect.stringContains mixedNote "This look itself gives no clue" "the other hero may have won one"
               Expect.isFalse (mixedNote.Contains "Give no new clue") "no ban on the whole page"

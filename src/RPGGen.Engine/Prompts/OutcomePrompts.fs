@@ -42,44 +42,64 @@ let private meant (actor: Character) (action: PlannedAction) =
     let said = action.Intent.Trim().TrimEnd '.'
     if (Spellcasting.namedAt actor said).IsSome then said else $"{actor.Name}: {said}"
 
-/// Why `actor`'s act was refused, only where the sheet bears it out: a spell they do not know, or what only magic could do.
-/// Any other refusal stays untold: most say that a thing or a person is not there, which the pages before often deny. So does
-/// one of an act that names a spell they do know: the refusal is the doubtful part.
+/// Words that ask for magic. They only ever keep the note away: an act or a line without one is not told of (#590).
+let private asksForMagic =
+    Regex(
+        @"\b(cast(s|ing)?|spells?|cantrips?|magic\w*|conjur\w*|summon\w*|channel\w*|chant\w*|charm\w*|wards?|rituals?|incantations?|enchant\w*|divine|arcane|holy)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// A refusal that says the hero has no such magic: code's own, or the Interpreter's, which sees the sheet. Not one about
+/// the target, nor a thing or a fact the hero does not know.
+let private wantsMagic =
+    Regex(
+        @"^only magic could do that|\bcasts no spells\b|\byet \(a level|\bdoes not (know|have)\b(?! (what|where|who|how|why|which|if|whether|that)\b)[^;(]*\b(spells?|cantrips?|magic|magical|spellcasting)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// Why `actor`'s act was refused, when it was the magic that they have not got (#590). Any other refusal stays untold: most
+/// say that a thing or a person is not there, which the pages before often deny. So does an act that asks for no magic (all
+/// acts of a hero are refused with their cast), and one that names a spell they do know: there the refusal is in doubt.
 let private noMagic (actor: Character) (action: PlannedAction) (reason: string) =
     let known = actor.Spells |> Option.defaultValue Set.empty
 
     // What they lack stands before any list of what they do know ("Pip does not know a light spell; he knows ...").
     let lacks = reason.Split([| ';'; '(' |])[0]
-    let named = if lacks.Contains " does not know " then Spellcasting.namedSpells lacks else Set.empty
-    let unknown = Set.difference named known |> Seq.tryPick Spells.tryFind
 
-    let isWanting =
-        reason = Mundane.refusal actor.Name
-        || lacks.Contains " does not know " && named.IsEmpty && Regex.IsMatch(lacks, @"\b(spell|cantrip)\b")
+    let unknown = Set.difference (Spellcasting.namedSpells lacks) known |> Seq.tryPick Spells.tryFind
 
-    let knows =
-        match known |> Seq.choose Spells.tryFind |> Seq.map _.Name |> List.ofSeq with
-        | [] -> ""
-        | spells -> $""" {actor.Name} knows only these spells: {String.concat ", " spells}."""
+    let isLacking =
+        wantsMagic.IsMatch reason
+        || unknown |> Option.exists (fun spell -> lacks.Contains $"does not know {spell.Name}")
 
-    match unknown with
-    | _ when not (Set.intersect known (Spellcasting.namedSpells action.Intent)).IsEmpty -> None
-    | Some spell -> Some $"{actor.Name} does not know the spell {spell.Name}.{knows}"
-    | None when isWanting -> Some $"it would take magic, and {actor.Name} has none that does this.{knows}"
-    | None -> None
+    let namesKnown = not (Set.intersect known (Spellcasting.namedSpells action.Intent)).IsEmpty
 
-/// The party's acts refused for want of magic (#590).
-let private notDone (before: World) (mechanics: Mechanics.Outcome) =
-    mechanics.Played
-    |> List.choose (fun (action, rolls) ->
-        match before.Characters.TryFind action.Actor with
-        | Some actor when Sheet.canAct actor && List.contains actor.Id before.Party ->
-            rolls
-            |> List.tryPick (function
-                | Refused(who, reason) when who = actor.Id -> noMagic actor action reason
-                | _ -> None)
-            |> Option.map (fun why -> $"NOT DONE: {meant actor action}. Why: {why}")
-        | _ -> None)
+    if not isLacking || namesKnown || not (asksForMagic.IsMatch action.Intent) then
+        None
+    else
+        match unknown, known |> Seq.choose Spells.tryFind |> Seq.map _.Name |> List.ofSeq with
+        | Some spell, [] -> Some $"{actor.Name} does not know the spell {spell.Name}."
+        | Some spell, spells ->
+            Some
+                $"""{actor.Name} does not know the spell {spell.Name}. {actor.Name} knows only these spells: {String.concat ", " spells}."""
+        | None, _ -> Some $"it would take magic, and {actor.Name} has no spell for it."
+
+/// The party's acts refused for want of magic (#590), on a page whose line asks for magic: the Interpreter gives a plain
+/// look a magical purpose, and the page is not told of a refusal that the player's words did not earn.
+let private notDone (before: World) (mechanics: Mechanics.Outcome) (said: string) =
+    if not (asksForMagic.IsMatch said) then
+        []
+    else
+        mechanics.Played
+        |> List.choose (fun (action, rolls) ->
+            match before.Characters.TryFind action.Actor with
+            | Some actor when Sheet.canAct actor && List.contains actor.Id before.Party ->
+                rolls
+                |> List.tryPick (function
+                    | Refused(who, reason) when who = actor.Id -> noMagic actor action reason
+                    | _ -> None)
+                |> Option.map (fun why -> $"NOT DONE: {meant actor action}. Why: {why}")
+            | _ -> None)
 
 /// The party's failed looks, as they were meant.
 let private failedLooks (before: World) (mechanics: Mechanics.Outcome) =
@@ -115,9 +135,9 @@ let private lookLines (before: World) (now: World) (mechanics: Mechanics.Outcome
 
 /// The note, at the end of the Resolver's request and of the storyteller's: what came of the acts, and the way that code
 /// found on this page (#469). `now`: the world its reader is shown (after the dice, and for the storyteller after the page's
-/// ops too), which says what is in plain sight.
-let note (before: World) (now: World) (mechanics: Mechanics.Outcome) (pages: Page list) =
-    let refused = notDone before mechanics
+/// ops too), which says what is in plain sight. `said`: the player's line.
+let note (before: World) (now: World) (mechanics: Mechanics.Outcome) (pages: Page list) (said: string) =
+    let refused = notDone before mechanics said
 
     let outcome =
         [ yield! refused
