@@ -1,5 +1,5 @@
 /// What people have told the party that may be about a place it now comes to (#498, docs/design/told-places.md section 6).
-/// Nothing is stored: the pages hold it. Which of it is about the place, one closed question says.
+/// Nothing is stored: the pages hold it. Whether one of them is about the place, a closed question about each says.
 module RPGGen.Core.ToldPlace
 
 open System.Text.RegularExpressions
@@ -65,27 +65,33 @@ let since (pages: Page list) (world: World) (place: LocationId) : Telling list =
 
     List.skip (max 0 (tellings.Length - most)) tellings
 
-/// The options of the question, in its two orders: each telling by its index, and none of them.
-let orders (tellings: Telling list) : int option list list =
-    let options = List.mapi (fun index _ -> Some index) tellings @ [ None ]
-    [ options; List.rev options ]
+/// Where a telling's words put what they tell of.
+type Where =
+    | Here
+    | Elsewhere
+    | NotSaid
 
-/// What "none" may have of the odds in either order (section 6 of the design page: set on the tuning set).
-let private doubt = 0.005
+/// The options of the question about one telling, in its two orders.
+let orders = [ [ Here; Elsewhere; NotSaid ]; [ NotSaid; Elsewhere; Here ] ]
 
-/// Is an order's answer sure that one of them is about the place?
-let isSure (order: int option list, odds: Map<string, float> option) =
+/// The least share of "here" in either order (section 6 of the design page: set on the tuning set).
+let private leastHere = 0.8
+
+/// The share of "here" in one order; 0 when it has no odds.
+let hereIn (order: Where list, odds: Map<string, float> option) =
     let letters = Creatures.letters order.Length
 
     Odds.sharesInEveryOrder letters [ odds ]
-    |> Option.exists (List.forall (fun share -> share letters[List.findIndex Option.isNone order] <= doubt))
+    |> Option.bind List.tryHead
+    |> Option.map (fun share -> share letters[List.findIndex ((=) Here) order])
+    |> Option.defaultValue 0.0
 
-/// The telling that is about the place; None when any order is in doubt.
-let chosen (tellings: Telling list) (answers: (int option list * Map<string, float> option) list) : Telling option =
-    if List.forall isSure answers then
-        Creatures.shares answers
-        |> Option.bind (List.filter (fst >> Option.isSome) >> List.sortByDescending snd >> List.tryHead)
-        |> Option.bind fst
-        |> Option.map (fun index -> tellings[index])
-    else
-        None
+let isHere answer = hereIn answer >= leastHere
+
+/// The telling that is surest about the place, by its answers; None when none is sure in both orders.
+let chosen (asked: (Telling * (Where list * Map<string, float> option) list) list) : Telling option =
+    asked
+    |> List.filter (fun (_, answers) -> answers.Length = orders.Length && List.forall isHere answers)
+    |> List.sortByDescending (snd >> List.map hereIn >> List.min)
+    |> List.tryHead
+    |> Option.map fst

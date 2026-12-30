@@ -23,7 +23,7 @@ let private asker (asked: string list ref) (words: string) : ToldPlaceStep.Ask =
 
         let letter =
             question.Split '\n'
-            |> Array.find (fun line -> line.Length > 1 && line[1] = ':' && line.Contains words)
+            |> Array.find (fun line -> line.Length > 1 && line[1] = ':' && line.Contains(words: string))
             |> _.Substring(0, 1)
 
         Task.FromResult(
@@ -46,14 +46,14 @@ let tests =
         "told place question"
         [ testTask "asked in two orders, and the line it is sure of is found" {
               let asked = ref []
-              let! (found: ToldPlace.Telling option), (calls: Llm.CallRecord list) = find asked "A light burns"
+              let! (found: ToldPlace.Telling option), (calls: Llm.CallRecord list) = find asked "at Far Mill"
               Expect.equal (found |> Option.map _.Says) (Some "A light burns in the mill.") "found"
               Expect.equal (asked.Value.Length, calls.Length) (2, 2) "both orders"
           }
 
-          testTask "none of them: one order settles it" {
+          testTask "not of the place: one order settles it" {
               let asked = ref []
-              let! (found: ToldPlace.Telling option), (_: Llm.CallRecord list) = find asked "none of these"
+              let! (found: ToldPlace.Telling option), (_: Llm.CallRecord list) = find asked "do not say"
               Expect.isNone found "none"
               Expect.equal asked.Value.Length 1 "one question"
           }

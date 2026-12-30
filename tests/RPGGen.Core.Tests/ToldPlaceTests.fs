@@ -53,7 +53,10 @@ let private told pages = ToldPlace.since pages (Evolve.ofPages pages) mill
 
 let private hero = world.Characters[world.Party.Head].Name
 
-let private odds none first = Some(Map [ "A", first; "B", 1.0 - none - first; "C", none ])
+/// The answers in both orders, with "here" at these shares.
+let private answers straight turned =
+    [ ToldPlace.orders[0], Some(Map [ "A", straight; "B", 0.0; "C", 1.0 - straight ])
+      ToldPlace.orders[1], Some(Map [ "A", 1.0 - turned; "B", 0.0; "C", turned ]) ]
 
 [<Tests>]
 let tests =
@@ -102,16 +105,17 @@ let tests =
                   "the last ones"
           }
 
-          test "a telling is chosen only when none is unlikely in both orders" {
-              let tellings: ToldPlace.Telling list =
-                  [ { By = None; Says = "one one" }; { By = None; Says = "two two" } ]
+          test "a telling is chosen only when it is sure in both orders, the surest of them" {
+              let telling says : ToldPlace.Telling = { By = None; Says = says }
+              let one, two = telling "one one", telling "two two"
+              Expect.equal (ToldPlace.chosen [ one, answers 0.9 0.85; two, answers 0.95 0.9 ]) (Some two) "the surest"
+              Expect.equal (ToldPlace.chosen [ one, answers 0.9 0.85; two, answers 0.99 0.5 ]) (Some one) "both orders"
+              Expect.isNone (ToldPlace.chosen [ one, answers 0.99 0.5 ]) "in doubt in one"
+              Expect.isNone (ToldPlace.chosen [ one, List.truncate 1 (answers 0.99 0.99) ]) "one order alone"
 
-              let orders = ToldPlace.orders tellings
-              Expect.equal orders [ [ Some 0; Some 1; None ]; [ None; Some 1; Some 0 ] ] "two orders"
-              let straight = orders[0], odds 0.001 0.9
-              // Turned round, A is "none" and C the first telling.
-              let turned none = orders[1], odds (0.99 - none) none
-              Expect.equal (ToldPlace.chosen tellings [ straight; turned 0.001 ]) (Some tellings[0]) "sure"
-              Expect.isNone (ToldPlace.chosen tellings [ straight; turned 0.3 ]) "in doubt in one"
-              Expect.isNone (ToldPlace.chosen tellings [ straight; orders[1], None ]) "no answer"
+              Expect.isNone
+                  (ToldPlace.chosen [ one, [ ToldPlace.orders[0], None; ToldPlace.orders[1], None ] ])
+                  "no answer"
+
+              Expect.isNone (ToldPlace.chosen []) "nothing told"
           } ]

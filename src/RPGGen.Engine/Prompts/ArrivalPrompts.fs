@@ -140,21 +140,24 @@ let private saidOnce (telling: ToldPlace.Telling) =
     | None -> telling.Says
 
 let toldRule =
-    "You help run a D&D storybook game. The heroes come to a place. You say which thing they were told before tells of that place."
+    "You help run a D&D storybook game. You read one thing that the heroes were told and say where its words put it. You go by the words alone and never guess."
 
-/// Which of the tellings is about the place the party comes to (#498)? `order`: the options as listed, None for none.
-let toldQuestion (place: Location) (tellings: ToldPlace.Telling list) (order: int option list) =
+/// Where do a telling's words put it, as the party comes to the place (#498)? Asked to choose among all of them, the model took
+/// the one that fits the mood of the place. `order`: the options as listed.
+let toldQuestion (place: Location) (telling: ToldPlace.Telling) (order: ToldPlace.Where list) =
     let letters = Creatures.letters order.Length
 
     let words =
         function
-        | Some index -> saidOnce tellings[index]
-        | None -> "none of these tells of this place"
+        | ToldPlace.Here -> $"at {place.Name}, by its name or by plain words for it"
+        | ToldPlace.Elsewhere -> "at some other place"
+        | ToldPlace.NotSaid -> "they do not say where"
 
     String.concat
         "\n"
-        [ yield $"The heroes now come to {place.Name}: {place.Description}"
-          yield $"Which of these tells of something that is at {place.Name}, that happened there, or that waits there?"
+        [ yield $"The place: {place.Name}. {place.Description}"
+          yield $"What the heroes were told: {saidOnce telling}"
+          yield "Where do these words put what they tell of?"
           yield! List.zip letters order |> List.map (fun (letter, option) -> $"{letter}: {words option}")
           yield $"""Answer with one letter: {String.concat ", " letters}.""" ]
 
