@@ -14,20 +14,20 @@
 
 ## 2. The power question (faults 4 and 15)
 
-`Core/PlainPowers.fs` says which acts are asked about and which powers are offered. `SideQuestions.askPowers` asks, after the cast question.
+`Core/PlainPowers.fs` says which acts are asked about and which powers are offered. `SideQuestions.askPowers` asks, after the cast question, and outside a fight after the strike question, so that "gets ready to hurl fire" is no cast.
 
-- **Asked** about a hero's act that is an attack whose weapon the player's words do not name (powers that harm), a refusal by the Interpreter (any power), Medicine (powers that heal), and in a fight any other check (features that neither harm nor heal, such as a song).
+- **Asked** about a hero's act that is an attack whose weapon the player's words do not name (powers that harm), a refusal by the Interpreter (any power), Medicine (powers that heal), and in a fight any other check (Bardic Inspiration). Not an act with no roll, which is most often talk.
 - **Not asked** when the player's words name a spell or a feature for the act, when another act of the hero is a power already, or when the hero is down.
-- **Offered:** the hero's own spells whose effect code plays, and Bardic Inspiration, Lay on Hands and Divine Spark, when a use is left (Core would refuse the use, and the honest roll would be lost). Rage, Turn Undead and Divine Sense were offered at first. "Lisk beats a marching rhythm on her lute to fire Torva up" then spent Torva's Rage in 2 of 3 turns, and over the saved pages the three were offered once, wrongly. They need their names now, as before. A spent slot hides a spell only in place of a Medicine check; elsewhere Core refuses the cast and says why.
-- **The answer** is one id from a closed list and the people, asked in both orders. Both must agree. Every doubt of `CastChoice.settle` holds, and a feature for a friend is never used on a foe. Healing goes only to those who lack hit points (Lay on Hands to the Poisoned too), and nobody is inspired twice.
+- **Offered:** the hero's own spells whose effect code plays, Bardic Inspiration and Lay on Hands. Divine Spark was offered at first, and heals or burns by whom it is aimed at, not by what was meant. Rage, Turn Undead and Divine Sense were too. "Lisk beats a marching rhythm on her lute to fire Torva up" then spent Torva's Rage in 2 of 3 turns, and over the saved pages the three were offered once, wrongly. They need their names now, as before.
+- **The answer** is one id from a closed list and the people, asked in both orders. Both must agree. Every doubt of `CastChoice.settle` holds, and a feature for a friend is never used on a foe. Healing goes only to those who lack hit points. Then the power is tried on dice that count for nothing (`Mechanics.isUsable`): what Core would refuse (too many people, no slot, inspired already) leaves the honest roll or blow as it was. Only an act that the Interpreter refused becomes such a power all the same, and Core says why not. A song keeps its check beside the inspiration, which is a Bonus Action: without it code gave the hero last round's blow again.
 
 No existing prompt was changed, and neither cassette asks the question: with a crash put into it, only its own tests failed.
 
-**Cost** (`spikes/plain-powers-588/count.fsx`): over 21,721 saved pages it is asked on 1,128, one short call when the answer is no.
+**Cost** (`spikes/plain-powers-588/count.fsx`): over 21,721 saved pages it is asked on 1,129, one short call when the answer is no.
 
 ## 3. A foe who gave up (fault 5)
 
-- A foe whom the party has beaten and who is no friend since (`World.PaidFoes`) can be struck without a name, when the Interpreter aims at them. If the attack question says NOBODY, a closed question asks whether the blow is meant for that foe (`AttackChoice.yieldedTarget`, `QuestionPrompts.yieldedQuestion`): YES must hold 0.8 in both orders, or nobody is struck. A list of words ("him", "her", "them") had that say at first; "swings at the shadow and it moves" showed what it was worth. When the question picks somebody else, the beaten foe is not named, so no blow moves to them. Three saved pages had a blow at a shadow or a noise beside a beaten foe, and those stay refused.
+- A foe whom the party has beaten and who is no friend since (`World.PaidFoes`) can be struck without a name, when the Interpreter aims at them. If the attack question names that foe or says NOBODY, a closed question asks whether the blow is meant for that foe (`AttackChoice.yieldedTarget`, `QuestionPrompts.yieldedQuestion`): YES must hold 0.8 in both orders, or nobody is struck. A list of words ("him", "her", "them") had that say at first; "swings at the shadow and it moves" showed what it was worth. When the question picks somebody else, the beaten foe is not named, so no blow moves to them. Three saved pages had a blow at a shadow or a noise beside a beaten foe, and those stay refused.
 - The body of a named person who is here and alive is not made ("Dead Cob", "Cob's Body"). Over 53,441 saved pages it happened three times.
 
 ## 4. A roll nobody needs, and a spell falsely refused (faults 33 and 34)
@@ -64,6 +64,19 @@ My own lines are in `evals/mechanics/powers.json`, `beaten.json` and `needless.j
 | | new blows at a shadow, a noise, a gatepost ("others"), mark none of 15 at him | none: met |
 | `20261230-110729-588-group` | orders for the whole party ("We keep fighting") | 0 of 12 became a power, mark none: met |
 
+**The final build** (`d51939ce3`, other dice: `--first 11`), after a reader who had not seen the work found eight ways that it hurt honest play:
+
+| Run | Lines | Result |
+|---|---|---|
+| `20261230-130455-588-final-powers` | first, second, third set of powers (all seen) | 16 of 18, 9 of 12, 12 of 12 |
+| | plain acts and orders for all | 0 of 51 became a power |
+| | a power held back or not meant ("held", new), mark 1 of 12 at most | 0 of 12: met |
+| `20261230-131503-588-final-beaten` | a foe who gave up, mercy, shadows and things | 45 of 45 |
+| `20261230-131902-588-final-sheet` | magic-04, magic-06, magic-13, level-05, rob-12 | 15 of 15 |
+| | ten lines that must not change | 30 of 30 |
+
+The two misses of the first set are "shouts a verse of courage" read as talk, the price of not asking about talk. The three of the second set are "strums a brave chord", as before.
+
 **What the bard lines prove.** The words for Bardic Inspiration in the question share "song" and "put heart into" with level-05, and "verse" with power-06, so those two prove little. Lines that share none of it: power-05, third-01 and third-02, 9 of 9 on the last build, against fresh-03, 0 of 3.
 
 What was mended between the runs:
@@ -87,7 +100,8 @@ Ten more lines that must not change were right in 29 of 30. In level-08 the hero
 
 ## 7. Still wrong
 
-- "Strums a brave chord and tells Torva she cannot lose" stays talk (0 of 6). "Hurls a ball of fire" is refused as a Fireball that Fenn has not (0 of 6), which a DM might say too.
+- "Strums a brave chord and tells Torva she cannot lose" stays talk (0 of 9). "Hurls a ball of fire" was refused as a Fireball that Fenn has not (0 of 6), and came right 3 of 3 with the last dice.
+- Lay on Hands told by its look does not cure a poisoned friend unless the act says poison or venom; the check stays.
 - A heal that both orders aim at two people is refused, since Cure Wounds has one target (1 of 12).
 - **death-01, first aid: 0 of 3 in the last run, 1 of 3 before any mend. This is fault 33 still.** In two of the three turns the Interpreter wrote "uses a potion to stop Mira's bleeding", and the potion was used up, once after a lost roll, though the player told of none. In the other a won roll healed her instead of making her stable. The potion goes by the reason on the answer's `Heal` (#530), which leaves out the player's words on purpose, so it was not changed here. In a later run it was right 3 of 3 (`20261230-124136-588-review-sheet`), so it comes and goes with the wording and the dice.
 - "Lunges at Dirk to drive him back" is a contest of strength, as at head.
