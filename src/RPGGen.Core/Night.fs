@@ -271,6 +271,27 @@ let told (world: World) (events: Event list) : NightEvent option =
         | NightTold(key, _) -> world.Nights.Values |> Seq.collect id |> Seq.tryFind (fun night -> night.Key = key)
         | _ -> None)
 
+/// Whoever an event of these brought goes with the party, when the answer then takes the party to another place on the same
+/// page: "we go back to the inn and sleep". The dice come first, so they were brought to where the party stood. `before`: the
+/// world after the dice; `after`: the one after the answer.
+let follow (before: World) (events: Event list) (after: World) : Event list =
+    if after.PartyLocation = before.PartyLocation then
+        []
+    else
+        events
+        |> List.skipWhile (_.IsNightTold >> not)
+        |> List.choose (function
+            | CharacterMoved(id, _) -> Some id
+            | CharacterCreated someone -> Some someone.Id
+            | _ -> None)
+        |> List.filter (fun id ->
+            let someone = after.Characters[id]
+
+            someone.Location = before.PartyLocation
+            && Sheet.canAct someone
+            && not (List.contains id after.Party))
+        |> List.map (fun id -> CharacterMoved(id, after.PartyLocation))
+
 /// The first five letters of each word of four or more that is not a stop word: "scraping" and "scrape" are one.
 let private stems (text: string) =
     Pacing.words text
@@ -321,7 +342,8 @@ let missed (pages: Page list) (world: World) : Event list =
 /// Whoever an earlier night brought from elsewhere and left where the party slept goes home once the party has gone on, so
 /// that a visit never moves what the story keeps with them. Not one who joined, or whom the story has moved since.
 let home (pages: Page list) (world: World) : Event list =
-    let befores = Evolve.empty :: Pacing.worldsOf pages |> List.truncate pages.Length
+    let afters = Pacing.worldsOf pages
+    let befores = Evolve.empty :: afters |> List.truncate pages.Length
 
     let movesLater (number: int) (id: CharacterId) =
         pages
@@ -331,14 +353,17 @@ let home (pages: Page list) (world: World) : Event list =
             | CharacterMoved(moved, _) -> moved = id
             | _ -> false)
 
-    List.zip pages befores
-    |> List.choose (fun (page, before) ->
+    List.zip3 pages befores afters
+    |> List.choose (fun (page, before, after) ->
         let asleep = Evolve.fold before (page.Events |> List.takeWhile (_.IsNightTold >> not))
 
         // Whom the event itself brought: somebody else may walk away on the same page.
         match told asleep page.Events |> Option.map (arrival asleep) with
         | Some(CharacterMoved(id, camp) :: _) ->
             let someone = world.Characters[id]
+
+            // Where the party went to bed on that page, if they came there with it (`follow`).
+            let camp = if after.Characters[id].Location = after.PartyLocation then after.PartyLocation else camp
 
             if
                 world.PartyLocation <> camp

@@ -282,6 +282,9 @@ let private attemptWith
     // What came out of a locked thing after a won roll against it left it open (#584).
     let unlocked = Obstacles.opened before mechanics.Played paid.Events paid.World
 
+    // Whom an event of the night brought goes on to the bed with the party.
+    let followed = Night.follow world mechanics.Events paid.World
+
     let copies, idle =
         paid.Idle |> List.map snd |> List.partition (fun refused -> refused.Errors = [ FoundTwice.reason ])
 
@@ -292,8 +295,8 @@ let private attemptWith
             Beat = beat
             Summary = summary
             Ops = requested |> List.filter (fun op -> not (List.contains op lateDropped)) }
-      World = Evolve.fold paid.World (poured @ shop @ unlocked)
-      Events = time @ paid.Events @ poured @ paid.OvercomeXp @ shop @ unlocked
+      World = Evolve.fold paid.World (poured @ shop @ unlocked @ followed)
+      Events = time @ paid.Events @ poured @ paid.OvercomeXp @ shop @ unlocked @ followed
       Rejected = paid.Rejected
       BlowRefused =
         paid.Rejected
