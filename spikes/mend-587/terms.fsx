@@ -31,7 +31,7 @@ printfn "turn pages %d" turns.Length
 for world, (page: Page) in turns do
     if page.Round.IsNone then
         let won = page.Rolls |> List.exists (function Checked(who, _, _, _, true) -> List.contains who world.Party | _ -> false)
-        let after = QuestTerms.apply world page.Input won false page.Requested
+        let after, _ = QuestTerms.apply world page.Input won false page.Requested
         if after <> page.Requested then printfn "TERMS | %s | %A -> %A" page.Input (List.except after page.Requested) (List.except page.Requested after)
 
         if world.Combat.IsNone && page.Rolls |> List.forall (_.IsUnrolled >> not) then
@@ -42,3 +42,24 @@ for world, (page: Page) in turns do
 
         if page.Requested |> List.exists _.IsStartQuest && page.Requested |> List.exists _.IsAwardXp then
             printfn "JOBXP | %s" page.Input
+
+        let unpaid = WorkForPay.unpaid world page.Input page.Requested
+        if unpaid <> page.Requested then printfn "WORK | %s | %A" page.Input (List.except unpaid page.Requested)
+
+        let plain = QuestTerms.handingIn world page.Input page.Actions
+        if plain <> page.Actions then
+            printfn "HANDIN | won %b | %s | %A" won page.Input (List.except plain page.Actions |> List.map _.Intent)
+
+        let refused = page.Rejected |> List.map _.Op
+        for op in page.Requested do
+            match op with
+            | Heal(who, reason, _) when not (List.contains op refused) ->
+                let byHealer =
+                    World.present world
+                    |> List.exists (fun person ->
+                        not (List.contains person.Id world.Party)
+                        && Cues.namesSomeone person.Name (Id.character person.Id) page.Input)
+                let tended = FirstAid.isTended world.Party [ for action in page.Actions -> action, page.Rolls ]
+                let isRefused = (FirstAid.refusal tended (List.contains who world.Party) byHealer page.Input reason).IsSome
+                printfn "HEAL | refused %b | tended %b | %s | %s" isRefused tended reason page.Input
+            | _ -> ()

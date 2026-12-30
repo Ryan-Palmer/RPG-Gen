@@ -309,6 +309,38 @@ let telling (words: string) (resolution: Resolution) =
         Beat = $"{resolution.Beat} {words}"
         Summary = $"{resolution.Summary} {words}" }
 
+/// The quest's own thing (Core/QuestTerms.fs, #587): when the answer hands it over, the payer's gear question asks from the player's
+/// words whether they do; a clear KEEP leaves the thing, the quest and the reward where they are.
+let private judgeGoods (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
+    task {
+        match QuestTerms.asked world resolution.Ops with
+        | None -> return resolution, []
+        | Some handover ->
+            let! _, isKept, calls =
+                put
+                    engine
+                    "goodscheck"
+                    QuestionPrompts.gearRule
+                    PayerGear.answers
+                    PayerGear.isKept
+                    (QuestionPrompts.gearQuestion
+                        handover
+                        (World.itemsHeldBy handover.Giver.Id world |> List.map _.Name)
+                        input)
+                    QuestionPrompts.gearOrders
+                    "goodsasked"
+                    "goodskept"
+                    1
+                    ct
+
+            if isKept then
+                let ops, line = QuestTerms.kept world resolution.Ops
+                let resolution = { resolution with Ops = ops }
+                return line |> Option.fold (fun answer words -> telling words answer) resolution, calls
+            else
+                return resolution, calls
+    }
+
 /// The party-move check (Core/PartyMove.fs, #182): when the answer shows a move that does not land, ask whether the
 /// party has left and where it is; code makes the move. Returns the answer (changed only when the party moves), the
 /// check as asked (None when not asked) and the calls. Any failure changes nothing.
@@ -374,6 +406,7 @@ let settle
     ct
     =
     task {
+        let! resolution, goodsCalls = judgeGoods engine world input resolution ct
         let! undealt, _, dealCalls = judgeDeal engine world deals input resolution.Ops ct
         let written = Payments.fill world undealt
 
@@ -429,7 +462,8 @@ let settle
             settled,
             slips |> List.filter (fun (_, _, dropped) -> dropped) |> List.map (fun (op, _, _) -> op),
             moveCheck,
-            dealCalls
+            goodsCalls
+            @ dealCalls
             @ parts
             @ repeated
             @ hostileCalls

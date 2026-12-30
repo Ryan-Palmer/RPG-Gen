@@ -131,12 +131,13 @@
     <Compile Include="Completion.fs" />
     <Compile Include="HandIn.fs" />
     <Compile Include="QuestPaid.fs" />
-    <Compile Include="QuestTerms.fs" />
     <Compile Include="JobPaid.fs" />
     <Compile Include="JobDeal.fs" />
     <Compile Include="Slips.fs" />
     <Compile Include="Sales.fs" />
     <Compile Include="PayerGear.fs" />
+    <Compile Include="QuestTerms.fs" />
+    <Compile Include="WorkForPay.fs" />
     <Compile Include="DealTalk.fs" />
     <Compile Include="PricedPromise.fs" />
     <Compile Include="LetGo.fs" />

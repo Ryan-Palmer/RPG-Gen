@@ -996,7 +996,11 @@ let private writeTurn
             | _ -> Threading.Tasks.Task.FromResult JobTelling.nothing
 
         let actions = if telling.Offer.IsSome then JobOffer.settled input actions else actions
-        let actions = RestBeside.refuse pages before said actions |> QuestPaid.taking before said
+
+        let actions =
+            RestBeside.refuse pages before said actions
+            |> QuestPaid.taking before said
+            |> QuestTerms.handingIn before said
 
         emit (Interpreted actions)
 

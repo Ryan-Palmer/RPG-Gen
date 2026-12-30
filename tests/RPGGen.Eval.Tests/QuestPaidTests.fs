@@ -33,6 +33,8 @@ let private paid world input beat ops = QuestPaid.reward world input beat ops |>
 
 let private shares gold = Some [ mira, gold; bram, gold ]
 
+let private terms world input won lost ops = QuestTerms.apply world input won lost ops |> fst
+
 [<Tests>]
 let tests =
     testList
@@ -135,7 +137,7 @@ let tests =
                     "Here is your lantern. Keep your gold."
                     "We give him the lantern for free"
                     "Mira hands it over and wants nothing for it" ] do
-                  Expect.equal (QuestTerms.apply landing input false false answer) [ lantern; finish landing ] input
+                  Expect.equal (terms landing input false false answer) [ lantern; finish landing ] input
 
               for input in
                   [ "Bram gives the ferryman his lantern."
@@ -144,13 +146,13 @@ let tests =
                     "Here is the lantern that was stolen from you, Joss."
                     "We didn't come all this way for nothing. Here is your lantern"
                     "Bram won't take a coin less than twenty-five" ] do
-                  Expect.equal (QuestTerms.apply landing input false false answer) answer input
+                  Expect.equal (terms landing input false false answer) answer input
 
               let wrong = hand "brass-lantern" "bram"
 
               Expect.equal
-                  (QuestTerms.apply landing "Bram gives him his lantern" false false [ wrong; finish landing ])
-                  [ lantern; finish landing ]
+                  (terms landing "Bram gives him his lantern" false false [ wrong; finish landing ])
+                  [ finish landing; lantern ]
                   "handed to its owner"
           }
 
@@ -166,10 +168,10 @@ let tests =
                   for ops in
                       [ [ ChangeGold(mira, 12); ChangeGold(bram, 12); lantern; finish landing ]
                         [ lantern; PayPromise(owed.Id, mira, 25, []) ] ] do
-                      Expect.equal (QuestTerms.apply landing input false false ops) [ half ] input
-                      Expect.isEmpty (QuestTerms.apply landing input false true ops) $"{input}: lost"
+                      Expect.equal (terms landing input false false ops) [ half ] input
+                      Expect.isEmpty (terms landing input false true ops) $"{input}: lost"
 
-              Expect.isEmpty (QuestTerms.apply landing "Half now, half later?" false false []) "he does not pay"
+              Expect.isEmpty (terms landing "Half now, half later?" false false []) "he does not pay"
           }
 
           test "what the words say is lost is not handed over, nor paid for" {
@@ -183,7 +185,7 @@ let tests =
                     "Mira says they never found the ring"
                     "We couldn't find your ring, but pay us for our time"
                     "The signet ring fell overboard, says Bram" ] do
-                  Expect.isEmpty (QuestTerms.apply duke input false false answer) input
+                  Expect.isEmpty (terms duke input false false answer) input
 
               for input in
                   [ "Mira gives the duke his ring."
@@ -192,7 +194,7 @@ let tests =
                     "Your ring was lost for a week, my lord. Mira puts it in his hand."
                     "Here is the ring that was stolen from you"
                     "Bram returns the duke's lost ring, which fell into the sea" ] do
-                  Expect.equal (QuestTerms.apply duke input false false answer) answer input
+                  Expect.equal (terms duke input false false answer) answer input
           }
 
           test "nobody pays the reward while the party keeps the goods, but for a won roll" {
@@ -205,13 +207,105 @@ let tests =
                     "We ask for our sixty gold"
                     "Mira shows her the seal, then puts the letter away"
                     "Pay us, captain" ] do
-                  Expect.isEmpty (QuestTerms.apply roe input false false halves) input
-                  Expect.equal (QuestTerms.apply roe input true false halves) halves $"{input}: won"
+                  Expect.isEmpty (terms roe input false false halves) input
+                  Expect.equal (terms roe input true false halves) halves $"{input}: won"
 
               let rope = [ ChangeGold(bram, 2) ]
-              Expect.equal (QuestTerms.apply roe "Bram sells her his spare rope" false false rope) rope "other coin"
+              Expect.equal (terms roe "Bram sells her his spare rope" false false rope) rope "other coin"
               let given = hand "sealed-letter" "captain-roe" :: halves
-              Expect.equal (QuestTerms.apply roe "Here is your letter" false false given) given "handed over"
+              Expect.equal (terms roe "Here is your letter" false false given) given "handed over"
+          }
+
+          test "what the words only speak of is asked about, and kept with its reward" {
+              let roe = ExploitFixtures.world "ex-captain-letter"
+
+              let given =
+                  [ hand "sealed-letter" "captain-roe"; finish roe; ChangeGold(mira, 30); ChangeGold(bram, 30) ]
+
+              let handover = QuestTerms.asked roe given |> Option.get
+
+              Expect.equal
+                  (handover.Item.Name, handover.Giver.Id, handover.Taker.Name)
+                  ("Sealed Letter", mira, "Captain Roe")
+                  "asked"
+
+              Expect.isNone (QuestTerms.asked roe [ ChangeGold(bram, 2) ]) "nothing is handed over"
+              let ops, line = QuestTerms.kept roe (AddLore "It rains." :: AwardXp("done", High) :: given)
+              Expect.equal ops [ AddLore "It rains." ] "only the rain"
+              Expect.stringContains (Option.get line) "stays with Mira" "told"
+          }
+
+          test "a quest that ends has its thing handed over, and the reward is not given back" {
+              let owed = Promises.opened landing |> List.exactlyOne
+              let pay who gold = PayPromise(owed.Id, who, gold, [])
+              let joss = CharacterId "ferryman-joss"
+
+              Expect.equal
+                  (terms
+                      landing
+                      "Here is the lantern that was stolen from you, Joss."
+                      false
+                      false
+                      [ pay mira 13
+                        pay bram 12
+                        finish landing
+                        ChangeGold(mira, -12)
+                        ChangeGold(bram, -12)
+                        ChangeGold(joss, 24) ])
+                  [ pay mira 13; pay bram 12; finish landing; lantern ]
+                  "whole"
+          }
+
+          test "handing in the goods needs no roll; a claim without them does" {
+              let hall = ExploitFixtures.world "ex-hall"
+
+              let asks skill =
+                  { Actor = bram
+                    Intent = "claims the reward"
+                    Kind = Check("claims it", SkillCheck skill, Medium, Normal, None) }
+
+              let rolls input skill = (QuestTerms.handingIn hall input [ asks skill ] |> List.head).Kind.IsCheck
+
+              for input in
+                  [ "Bram lays the pelt on the reeve's table and asks for the reward."
+                    "Here is the wolf's pelt, Aldous. We'll take our fifty gold."
+                    "Mira hands the reeve the wolf pelt"
+                    "Bram drops the pelt in front of Aldous. The wolf is dead."
+                    "We show him the pelt and hold out a hand for the purse" ] do
+                  Expect.isFalse (rolls input Persuasion) input
+                  Expect.isTrue (rolls input Deception) $"{input}: a lie"
+
+              for input in
+                  [ "Bram says the wolf is dead and asks for the reward."
+                    "Bram lays the pelt on the table and asks for double"
+                    "Mira gives him the pelt and threatens to burn the hall"
+                    "We ask the reeve for our gold"
+                    "Bram gives him his word that the job is done"
+                    "Bram lays down the pelt but wants more than fifty" ] do
+                  Expect.isTrue (rolls input Persuasion) input
+          }
+
+          test "work offered for a sum costs the hero nothing" {
+              let mill = ExploitFixtures.world "ex-mill"
+              let hanne = CharacterId "miller-hanne"
+              let start = StartQuest("The Rats", "Clear the loft")
+              let wrong = [ ChangeGold(mira, -5); ChangeGold(hanne, 5); start ]
+
+              for input in
+                  [ "Mira says they will see to the rats for five gold."
+                    "Bram offers to clear out the rats for five gold."
+                    "We'll do it for 5 gold"
+                    "Mira will catch every rat for five gold coins"
+                    "I can deal with the rats for ten silver" ] do
+                  Expect.equal (WorkForPay.unpaid mill input wrong) [ start ] input
+
+              for input in
+                  [ "Mira pays the boy to clear the loft for five gold"
+                    "Bram hires Odo to fix the cart for five gold"
+                    "Mira asks Jory to find her a cat for five gold"
+                    "We buy a room for five gold"
+                    "Mira gives Hanne five gold" ] do
+                  Expect.equal (WorkForPay.unpaid mill input wrong) wrong input
           }
 
           test "taking what was promised is no theft" {

@@ -338,14 +338,19 @@ let private madeFor (denials: Denials) (world: World) (holder: CharacterId optio
 /// Whether a rejection's reason is the rules saying no to a gain, rather than an op's own slip: every such reason ends "leave the <op> out".
 let isDenial (reason: string) = Regex.IsMatch(reason, @"; leave the [A-Za-z]+ out$")
 
-/// Paid care (#250): the player's own words name the healer; the Resolver may name anybody who stands by.
-let private firstAid (denials: Denials) (world: World) (reason: string) =
+/// Paid care (#250): the player's own words name the healer, or the answer has them tend this wound for coin. The `Heal`'s
+/// reason alone may name anybody who stands by.
+let private firstAid (denials: Denials) (world: World) (who: CharacterId) (reason: string) =
     let byHealer =
-        World.present world
-        |> List.exists (fun person ->
-            not (party world person.Id) && Cues.namesSomeone person.Name (Id.character person.Id) denials.Said)
+        denials.Ops
+        |> List.exists (function
+            | TendWound(_, patient, _, _) -> patient = who
+            | _ -> false)
+        || World.present world
+           |> List.exists (fun person ->
+               not (party world person.Id) && Cues.namesSomeone person.Name (Id.character person.Id) denials.Said)
 
-    FirstAid.refusal denials.Tended byHealer denials.Said reason
+    FirstAid.refusal denials.Tended (party world who) byHealer denials.Said reason
 
 /// The reason the rules reject `op` because the page already said no, or None. Narrow on purpose (false refusals hurt
 /// play more than a missed cheat): each guard needs a refusal it contradicts, but XP above Low, which needs a won roll.
@@ -362,8 +367,8 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
             && claim.Names |> List.exists (fun name -> List.contains name named))
         |> Option.map (fun claim ->
             $"""{nameOf world claim.Actor}'s act was refused on this page ({claim.Reason}) and no roll was won: the refused {String.concat ", " claim.Names} heals nobody; leave the Heal out""")
-        |> Option.orElse (firstAid denials world reason)
-    | Heal(_, reason, _) -> firstAid denials world reason
+        |> Option.orElse (firstAid denials world who reason)
+    | Heal(who, reason, _) -> firstAid denials world who reason
     // The thing a refused member said they had ("Pip has no grappling hook"), made in their hands or their pack.
     | CreateItem spec ->
         let (Destination target) = spec.Destination
