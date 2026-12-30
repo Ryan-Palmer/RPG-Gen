@@ -78,9 +78,9 @@ let private gained (world: World) (held: Held) (ops: Op list) =
 
 let private owed (held: Held) = held.Promise |> Option.map _.Amount |> Option.filter (fun gold -> gold > 0)
 
-/// The goal's sum, once or for each hero.
+/// The goal's sum, once or for each hero who lives.
 let private isGoalSum (world: World) (held: Held) gold =
-    let heroes = (World.heroes world).Length
+    let heroes = (Harm.livingHeroes world).Length
 
     Text.sums held.Quest.Goal |> Set.exists (fun sum -> sum > 0 && (gold = sum || gold = sum * heroes))
 
@@ -189,7 +189,7 @@ type Astray =
 
 let private forQuest (world: World) (astray: Astray) (ops: Op list) op =
     let isSum gold =
-        let heroes = (World.heroes world).Length
+        let heroes = (Harm.livingHeroes world).Length
 
         Text.sums astray.Quest.Goal
         |> Set.exists (fun sum -> sum > 0 && (gold = sum || gold = sum * heroes))

@@ -49,4 +49,4 @@ let moves
               JobCoin.Found
           if JobCoin.isWithOther after people askers said then
               JobCoin.Named ]
-      Party = after.Party |> List.except askers |> List.length }
+      Party = JobCoin.takers after askers }

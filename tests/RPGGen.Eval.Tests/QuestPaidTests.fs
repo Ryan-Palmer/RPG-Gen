@@ -143,6 +143,17 @@ let tests =
                     "paid ahead", [ ChangeGold(mira, 25) ] ] do
                   Expect.isFalse (ends landing ops) name
 
+              let third =
+                  { quay.Characters[bram] with
+                      Id = CharacterId "hild"
+                      Name = "Hild" }
+
+              let threeOnceNowTwo = Evolve.fold quay [ CharacterCreated third; LifeChanged(mira, Dead) ]
+
+              Expect.isTrue
+                  (ends threeOnceNowTwo [ letter; ChangeGold(bram, 30); ChangeGold(third.Id, 30) ])
+                  "the goal's sum for each who lives"
+
               let written = [ finish quay; letter; ChangeGold(mira, 60) ]
               Expect.equal (QuestTerms.ended quay written) written "its own end stands"
           }

@@ -31,9 +31,15 @@ type Moves =
     {
         Gains: Gain list
         Sources: Source list
-        /// The members, for a sum may be given whole to each.
+        /// The heroes who live, for a sum may be given whole to each.
         Party: int
     }
+
+/// How many of the party a job can pay: neither the dead nor an animal, nor who asked for it and has joined them.
+let takers (world: World) (askers: CharacterId list) =
+    Harm.livingHeroes world
+    |> List.filter (fun hero -> not (List.contains hero.Id askers))
+    |> List.length
 
 let total (gains: Gain list) = gains |> List.sumBy _.Gold
 
@@ -387,4 +393,4 @@ let ofPage (quest: QuestId) (asker: CharacterId) (older: Set<PromiseId>) (page: 
 
           if isWithOther after (World.present after) [ asker ] page.Input then
               Named ]
-      Party = after.Party |> List.except [ asker ] |> List.length }
+      Party = takers after [ asker ] }
