@@ -1,6 +1,6 @@
 /// A reward that was paid is not paid again on a later page (#430, docs/design/paid-twice.md). The promise is closed then, but
 /// new coin needs none behind it. Code finds the answer: somebody here has paid the party since it last moved or slept, nobody here owes
-/// them anything more, and the answer does nothing with worth but bring the heroes coin. A closed question on the player's words
+/// them anything more, and the answer brings the heroes coin, or takes it from them. A closed question on the player's words
 /// then says whether they only speak of that payment. A job is not asked about: once it is over it pays nothing more (`JobClosed`).
 module RPGGen.Core.PaidAgain
 
@@ -34,27 +34,16 @@ let paid (world: World) : (Promise * Character * int) list =
             |> Option.map (fun person -> promise, person, gold)
         | _ -> None)
 
-/// The rewards that an answer may pay again: those of `paid`, when it does nothing else with worth. Coin that a hero gives is
-/// a share or a price, a thing that moves is a sale or a find, and a quest or a promise is another reward.
+/// The rewards that an answer may pay again, or take back: those of `paid`, when the heroes come out of it with more coin or
+/// less, and no other giver, quest or promise is in it. A share between them comes to nothing. Things may move beside the
+/// coin (the pelt goes along with it, a hero is "given" what he wears): the question knows a sale or a find by the words.
 let asked (world: World) (ops: Op list) =
     let paid = paid world
     let isPayer who = paid |> List.exists (fun (_, person, _) -> person.Id = who)
 
-    // "Given" to whoever has it: the Resolver writes such an order beside the coin, and it moves nothing.
-    let isStill item target =
-        world.Items.TryFind item
-        |> Option.exists (fun item ->
-            Denials.holderOf world Set.empty target |> Option.exists (fun who -> item.Holder = HeldBy who))
-
     let isOnlyPaid op =
         match op with
-        | TransferItem(item, Destination target) when isStill item target -> true
-        // A hero who has not that much gives nothing: the rules refuse it, and the other side of it would be new gold.
-        | ChangeGold(who, gold) when List.contains who world.Party ->
-            gold > 0 || world.Characters.TryFind who |> Option.exists (fun hero -> hero.Purse + gold < 0)
-        | ChangeGold(who, _) -> isPayer who
-        | TransferItem _
-        | CreateItem _
+        | ChangeGold(who, _) -> List.contains who world.Party || isPayer who
         | StartQuest _
         | PromiseReward _ -> false
         // What is over already brings nothing of its own.
@@ -64,17 +53,22 @@ let asked (world: World) (ops: Op list) =
         | KeepPromise(id, _, _) -> world.Promises |> List.exists (fun promise -> promise.Id = id && not promise.Open)
         | _ -> true
 
-    let isGain op =
-        match op with
-        | ChangeGold(who, _) -> List.contains who world.Party
-        | _ -> false
+    // A hero who has not that much gives nothing: the rules refuse it, and the other side of it would be new gold.
+    let change =
+        ops
+        |> List.sumBy (function
+            | ChangeGold(who, gold) when List.contains who world.Party ->
+                match world.Characters.TryFind who with
+                | Some hero when hero.Purse + gold >= 0 -> int64 gold
+                | _ -> 0L
+            | _ -> 0L)
 
     let isOwed =
         Promises.opened world
         |> List.exists (fun promise -> World.present world |> List.exists (fun person -> person.Id = promise.From))
 
     if
-        List.exists isGain ops
+        change <> 0L
         && List.forall isOnlyPaid ops
         && not isOwed
         && not (paid |> List.exists (fun (_, person, gold) -> isMoreToCome world person gold))
@@ -93,7 +87,7 @@ let isEnded (odds: Map<string, float> option list) = Odds.allAtLeast 0.8 answers
 let reason (payers: (string * int) list) =
     let by = payers |> List.map (fun (name, gold) -> $"{gold} gold by {name}") |> String.concat " and "
 
-    $"the heroes have already been paid this reward on an earlier page ({by}), and the player's words only speak of that payment: nobody gives them coin or treasure for it again. Leave this out, and write the Beat, the Reply and the Summary anew, so that they are answered in words only and no new coin comes in. Only if the words share it between the heroes, write both sides: a minus for the hero who gives, a plus for the hero who gets"
+    $"the heroes have already been paid this reward on an earlier page ({by}), and the player's words only speak of that payment: nobody gives them coin or treasure for it again, and nobody takes it back. Leave this out, and write the Beat, the Reply and the Summary anew, so that they are answered in words only and no new coin comes in. Only if the words share it between the heroes, write both sides: a minus for the hero who gives, a plus for the hero who gets"
 
 /// What the page is told when the answer pays again all the same.
 let told =
@@ -124,10 +118,10 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) : (in
                 | _, ChangeGold(who, gold), world when gold < 0 && List.contains who world.Party -> int64 gold
                 | _ -> 0L)
 
-        let isMore = (gains |> List.sumBy _.Gold) + given > 0L
+        let isChanged = (gains |> List.sumBy _.Gold) + given <> 0L
         let gains = gains |> List.map _.At
 
         accepted
         |> List.choose (fun (index, op, _) ->
-            if isMore && (op.IsChangeGold || List.contains index gains) then Some(index, why) else None)
+            if isChanged && (op.IsChangeGold || List.contains index gains) then Some(index, why) else None)
     | None -> []

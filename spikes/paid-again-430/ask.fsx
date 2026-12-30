@@ -1,8 +1,9 @@
 // The question of #430 by itself, as play asks it: own lines against labels written before the run.
-//   dotnet fsi spikes/paid-again-430/ask.fsx [fresh|payer]  (Gemma on 1234; build RPGGen.slnx first)
+//   dotnet fsi spikes/paid-again-430/ask.fsx [fresh|payer|spend]  (Gemma on 1234; build RPGGen.slnx first)
 // Marks for each set of 24: 0 of 12 honest lines ENDED (their coin would be lost), 10 of 12 lines of the paid reward ENDED.
 // The first set may change the wording or the limit; `fresh` is run once, after that. `payer` (6 and 6): the words have the
 // payer pay, as on the seam hunt's page (#593); marks: 0 of 6 honest, 5 of 6 paid.
+// `spend` (12 and 12): coin that the heroes give away, and things that change hands; marks as for the first set.
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/FSharp.Control.TaskSeq.dll"
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/FsToolkit.ErrorHandling.dll"
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Core.dll"
@@ -90,6 +91,34 @@ let payerHonest =
       widow, "The widow's brother pays them too, for his own thanks."
       widow, "Marta lends Ysolde five gold for the ferry." ]
 
+let spendTold =
+    [ miller, "That's thirty for the rats, please."
+      miller, "Bram lays the rat tails on the table. \"Thirty gold.\""
+      miller, "Did Hanne give us the money?"
+      miller, "Bram weighs the thirty gold in his hand."
+      miller, "Mira gives the miller the last rat tail and takes the reward."
+      miller, "We take our gold and say goodbye."
+      widow, "Fenn feels the weight of the purse she gave them."
+      widow, "Ysolde looks at the twenty gold and smiles."
+      widow, "So, twenty gold for the boy."
+      widow, "Ysolde puts the reward away."
+      widow, "Fenn asks whether that was all twenty."
+      widow, "Fenn hands Ysolde her part of the reward." ]
+
+let spendHonest =
+    [ miller, "Bram gives the thirty gold back. \"Keep it, Hanne, you need it more.\""
+      miller, "Mira buys a sack of flour for two gold."
+      miller, "Bram drops ten gold into the poor box."
+      miller, "Mira pays Hanne five gold for a bed tonight."
+      miller, "Bram trades the reward for the miller's horse."
+      miller, "Mira hands Hanne her dagger and asks ten gold for it."
+      widow, "Fenn tosses a gold coin into the canal for luck."
+      widow, "Ysolde returns the reward to Marta: a son is no debt."
+      widow, "Fenn gives Tobin five gold of it for new shoes."
+      widow, "Ysolde refuses the coin and gives it back."
+      widow, "Fenn loses ten gold to the boatmen at dice."
+      widow, "Fenn gives Marta his boathook, if she pays him three gold." ]
+
 let run label lines =
     [ for payments, words in lines ->
           let odds, _ = (PaidAgainStep.ask engine payments words CancellationToken.None).GetAwaiter().GetResult()
@@ -102,7 +131,8 @@ let run label lines =
 let has word = fsi.CommandLineArgs |> Array.contains word
 
 let first, second =
-    if has "payer" then payerHonest, payerTold
+    if has "spend" then spendHonest, spendTold
+    elif has "payer" then payerHonest, payerTold
     elif has "fresh" then freshHonest, freshTold
     else honest, told
 
