@@ -41,7 +41,7 @@ let private spine: ArcDraft.Spine =
           Present = [] }
       Acts = [ act 1; act 2; act 3 ] }
 
-let private arcOf (world: World) = Expect.wantOk (StoryArc.ofSpine world world.PartyLocation 0 spine) "the spine passes"
+let arcOf (world: World) = Expect.wantOk (StoryArc.ofSpine world world.PartyLocation 0 spine) "the spine passes"
 
 let private place (world: World) = world.Locations[world.PartyLocation]
 

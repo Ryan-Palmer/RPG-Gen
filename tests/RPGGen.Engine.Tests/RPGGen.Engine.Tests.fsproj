@@ -72,6 +72,7 @@
     <Compile Include="DeathsTests.fs" />
     <Compile Include="ReplyTests.fs" />
     <Compile Include="CareStepTests.fs" />
+    <Compile Include="FriendTurnedTests.fs" />
     <Compile Include="DrawnInTests.fs" />
     <Compile Include="ThrownOffFightTests.fs" />
     <Compile Include="CalmedStruckTests.fs" />

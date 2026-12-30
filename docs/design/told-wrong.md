@@ -33,3 +33,10 @@ Faults 6, 8 and 12 of the rehearsal of 29 December. Counted over 53,441 differen
 - Left: "unconscious" written before the Unconscious condition in one answer is dropped, and the condition says it. A schemer who does not fight may be judged NOT, and then keeps the attitude they had.
 
 The mend B changes a request of the skirmish recording ("Now: unconscious and bleeding heavily" of Mira, awake in the log), so nine Engine tests fail until it is recorded again.
+
+## Results, 30 December
+
+- **Mark 2 failed**: 3 of my 5 friends NOT, 4 asked for. The keeper with a raised poker reads as an enemy (NOT 0.06/0.01), the nun who shouts "thief" is not sure enough (0.62/0.79). Both stay as today. No foe of 5 was NOT.
+- Mark 1 met: Silas 1.00/1.00 and Elias 1.00/1.00 NOT; the Hollow Guard, the dock gang and the scavenger goblin stay enemies (at most 0.01). Also NOT: a ferryman and a thief who flees. The debt collector and the sentry are not asked about, since a member attacks them on that page.
+- Mark 3 met, and it proves little: in five replays nobody strikes Silas, but the Resolver never made him Hostile, so the question was asked 0 times (run `20261230-145711-591-ferryman`). What shows that the mend works on the page is the first line above and `FriendTurnedTests` (the whole step with a scripted answer).
+- Mark 4 met: 10 notes stopped and 36 requests put right, all read.

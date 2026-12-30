@@ -10,7 +10,7 @@ open RPGGen.Core
 open RPGGen.Engine
 
 /// Every question gets this word, at even odds with the other one when `isSure` is false.
-type private Server(word: string, isSure: bool) =
+type Server(word: string, isSure: bool) =
     inherit HttpMessageHandler()
 
     override _.SendAsync(_, _) =
