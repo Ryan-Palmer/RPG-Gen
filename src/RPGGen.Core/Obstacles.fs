@@ -206,7 +206,7 @@ let changes (obstacle: Obstacle) (event: Event) =
 
 /// The locks that the page opened (#584): a won roll was against a locked thing here, and the page then took something out of it, so it is open. The
 /// answer often forgot to say so. A chest heaved onto a cart takes nothing out. Won Sleight of Hand on it is its lock picked, with nothing taken yet
-/// too: all 47 in the saved runs were that. The act must name the lock, for a hand is as quick at a trap or at palming the whole box. `before`: the world before the page; `after`: with
+/// too. The act must say so, for a hand is as quick at a trap, or at palming the whole box. `before`: the world before the page; `after`: with
 /// `events`, the page's.
 let opened (before: World) (played: (PlannedAction * RollResult list) list) (events: Event list) (after: World) =
     let isTakenFrom container =
@@ -221,8 +221,8 @@ let opened (before: World) (played: (PlannedAction * RollResult list) list) (eve
         let says words = (Cues.wholeWords words).IsMatch $"{action.Intent} {reason}"
 
         check = SkillCheck SleightOfHand
-        && says [ "lock"; "unlock"; "unlocks" ]
-        && (says [ "pick"; "picks"; "picking" ] || not (says [ "trap"; "traps" ]))
+        && (says [ "unlock(?:s|ing)?" ]
+            || (says [ "lock" ] && says [ "pick(?:s|ing)?"; "open(?:s|ing)?"; "works?" ]))
 
     played
     |> List.choose (fun (action, rolls) ->

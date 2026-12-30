@@ -344,6 +344,8 @@ let tests =
               let openedAs intent later = openedBy intent later locked picks (Some theChest) true []
               Expect.isEmpty (openedAs "disarms the trap in the lock" []) "a trap disarmed"
               Expect.equal (openedAs "disarms the trap and picks the lock" []) unlocked "the trap, then the lock"
+              Expect.isEmpty (openedAs "checks the lock on the chest" []) "a look at the lock"
+              Expect.isEmpty (openedAs "jams the lock" []) "a lock jammed"
 
               Expect.isEmpty
                   (openedAs "slips a note under the lid of the locked chest" [])
