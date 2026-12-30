@@ -1350,6 +1350,61 @@ let tests =
               Expect.isFalse (own.Events |> List.contains (CharacterMoved(weaver, mill))) "she never went"
           }
 
+          test "who stays, who goes and who is only named is told apart (#604)" {
+              let start = Evolve.ofPages (story [ [ stranger "Tobin" Friendly None foot ] ])
+              let tobin = CharacterId "tobin"
+              let waiting = Evolve.fold start [ WaitSet(tobin, Some foot) ]
+              let wrong world expected = List.filter (fun words -> Escorted.toldToWait world words <> expected)
+
+              // The party waits, for him or with him.
+              Expect.equal
+                  (wrong
+                      start
+                      []
+                      [ "Wait until Tobin is ready, then go to Kiln."
+                        "Stay here with Tobin tonight."
+                        "Wait here until Tobin wakes."
+                        "Tobin, we stay here tonight."
+                        "We thank Tobin and stay here for the night."
+                        "I tell Tobin I'll wait here."
+                        "We leave the mill with Tobin close behind."
+                        "We leave with Tobin right behind us." ])
+                  []
+                  "nobody told to wait"
+
+              Expect.equal
+                  (wrong
+                      waiting
+                      []
+                      [ "We leave Tobin and follow the path into the woods."
+                        "We leave the horses with Tobin and go into the barn."
+                        "Let's leave Tobin to rest."
+                        "We nod to Tobin and follow the tracks."
+                        "Mira follows the river along to Tobin."
+                        "Let's ask Tobin about the mill." ])
+                  []
+                  "nobody fetched"
+
+              let still = "Tobin waits while we follow the tracks."
+
+              Expect.isFalse
+                  (Escorted.toldToWait waiting still |> List.contains (WaitSet(tobin, None)))
+                  "he waits, they go"
+
+              Expect.equal
+                  (wrong
+                      waiting
+                      [ WaitSet(tobin, None) ]
+                      [ "Come with us, Tobin."
+                        "We ask Tobin to come."
+                        "Tobin follows us."
+                        "We leave with Tobin."
+                        "We take Tobin to Kiln and tell him to rest there."
+                        "Let's go, Tobin!" ])
+                  []
+                  "fetched"
+          }
+
           test "whom the player's words tell to wait, and whom they fetch (#604)" {
               let start =
                   Evolve.ofPages (
