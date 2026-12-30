@@ -24,11 +24,18 @@ A fresh reader of the mends found one that broke something: when a villain's dea
 
 | What a player met | Cause | Mend |
 |---|---|---|
-| Somebody gives or sells them the very thing the story waits for, and nothing opens | the answer made a new one of that name (or a longer one), and the plan waits for the first. #424 took the thing itself only from the dead or the ground | a thing of the plan or of a job is handed over itself, by the living too, and for coin (`FoundTwice.instead`, `World.plannedThings`). Rare: 1 such copy on 46,913 saved pages, few of them of a campaign file |
-| The one with a job joins them, and then the job cannot be taken | only somebody outside the party could offer | a companion's job stays on offer wherever they go. It does not keep the next town from having its own (`SideQuests.offered`, `toSeed`) |
-| A plot step fails twice, and who was met or which event came is never noted | the step was given up whole | the second time code does what it can with no model: a question that nobody answers is a no, as ever (`PlotStep.byCodeAlone`, `Pictures.withLastResort`) |
+| Somebody gives or sells them the very thing the story waits for, and nothing opens | the answer made a new one of that name, and the plan waits for the first. #424 took the thing itself only from the dead or the ground | a thing of the plan or of a job is handed over itself (`FoundTwice.instead`, `World.plannedThings`): only by its exact name, never where the player speaks of a copy, and where coin is paid only by whoever gets it. The rules judge it as if the answer had written it. Rare: 1 such copy on 46,913 saved pages, few of them of a campaign file |
+| The one with a job joins them, and then the job cannot be taken | only somebody outside the party could offer | a companion's job stays on offer wherever they go, and they pay the others the whole sum as it ends (`JobPaid`). It does not keep the next town from having its own, nor from telling them (`SideQuests.toSeed`, `JobPayment.isWaitedFor`) |
+| A plot step fails twice, and who was met or which event came is never noted | the step was given up whole | the second time code does what it can with no model (`PlotStep.stepAlone`). What is written down for good after a question is left out, so the next page asks again: a town with no jobs, a place that is not safe, an act with no nights, a revision. On 830 saved pages none of these is lost |
+| A job for signed papers, or a chest for somebody else, is over once they have the thing | having it counted for every job (the first mend of this page) | only where bringing it is the whole job (`JobVisit.isFetched`) |
+| The plotter may write a secret again that leads nowhere any more | such secrets left its text (the first mend of this page) | it reads the newest six in one line, as over (`Notebook.overSecrets`). Not measured with the model |
 
-**The state that grew** is limited since #594. Four long saved stories were grown to 300 pages, then to page 100 of a second and a third book, with no chronicler's answer ever kept (`spikes/account-size/blown.fsx`): the uncut state reaches 50,800 letters, and no request passes 32,000. What is left is quality, the old story being cut and not condensed: #608.
+**The state that grew** is limited since #594. Four long saved stories were grown to 300 pages, then to page 100 of a second and a third book, with no chronicler's answer ever kept (`spikes/account-size/blown.fsx`): the uncut state reaches 67,300 letters, and no request passes 32,000 (the Resolver's and the Narrator's state 24,100, the plot step 25,600, the chronicler 15,300).
+
+- **The account is saved whole** (#608); only what is sent of it is cut (`Slice.within`, `Slice.withShortAccount`). So a sequel gets all of it.
+- **What goes first:** the notes of finished quests, the looks of places left behind, what earlier books told beyond 10,000 letters, this book's story down to its newest 1,600, the looks of the other places, old lore, the rest of the story, old facts. The third is there because a whole first book would push out the second one's own story.
+
+What is left is quality, the old story being cut and not condensed: #608.
 
 ## Not mended, worst for a player first
 

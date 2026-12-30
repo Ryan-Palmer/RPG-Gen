@@ -156,3 +156,7 @@ would have come back beside the real one.
 - A foe who fell, or a friend who fell, counts the same: each is down.
 - Only the same name counts. A made thing with a longer name ("Vosk's Scimitar") is still made anew: 28 things, 16 of them on the dead.
 - When a living person gives the party a thing out of nothing, and one of just that name lies there, the one on the ground is taken. No saved page read shows this.
+
+## The story's own things (30 December, `story-read.md`)
+
+A thing of the story's plan or of a job is the one exception to "a living person loses nothing": there is one of it, and the story waits for that one. So a new one of exactly its name, in a member's hands, becomes the handing over of the real one, also from somebody who is up. Not where the player speaks of a copy, a sketch or a decoy, and where a member pays, only if its holder gets the coin. The first build took a longer name too: "Wooden Copy of the Black Idol" then took the idol itself. A fresh reader found that before it landed.
