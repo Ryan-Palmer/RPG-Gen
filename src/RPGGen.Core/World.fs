@@ -1324,7 +1324,8 @@ module World =
         |> List.exists (fun hook -> hook.Place.IsSome && hook.Taken |> Option.exists (fst >> (=) quest))
 
     /// The party is at this job: at its place, or, without the one who asked, at a spot that leads off it or with one of its
-    /// people. The sands have a pickers' patch, and the page that makes it may leave the pickers behind.
+    /// people. The sands have a pickers' patch, and the page that makes it may leave the pickers behind. The town where the
+    /// jobs were dealt is no such spot, though the way home leads there: the asker may have joined the party, or died.
     let isAtJob (world: World) (hook: Hook) =
         let isHere who =
             tryCharacter who world
@@ -1335,8 +1336,9 @@ module World =
         | Some place, _ when place.At = world.PartyLocation -> true
         | Some place, ContactPerson asker ->
             let leadsOff =
-                world.Locations.TryFind place.At
-                |> Option.exists (_.Exits >> List.exists (fun exit -> exit.To = world.PartyLocation))
+                not (world.Seeded.ContainsKey world.PartyLocation)
+                && world.Locations.TryFind place.At
+                   |> Option.exists (_.Exits >> List.exists (fun exit -> exit.To = world.PartyLocation))
 
             not (isHere asker) && (leadsOff || place.Wants |> List.exists (fst >> isHere))
         | _ -> false

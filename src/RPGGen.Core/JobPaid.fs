@@ -86,7 +86,9 @@ let settle
         |> List.collect (fun terms ->
             Payments.divide
                 (max 0 (terms.Sum - terms.Given))
-                (world.Party |> List.map (fun who -> { Member = who; Amount = 0 })))
+                (World.heroes world
+                 |> List.filter (fun hero -> hero.Life <> Dead)
+                 |> List.map (fun hero -> { Member = hero.Id; Amount = 0 })))
         |> List.map (fun share -> ChangeGold(share.Member, share.Amount))
 
     let written = written |> List.sumBy JobCoin.total
