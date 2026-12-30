@@ -1,0 +1,1907 @@
+{
+ "about": "FROZEN AND BLIND (#582, 30 December 2026). Nobody who mends the game may open this file, scenes-2.json or src/RPGGen.Eval/MechanicsScenes2.fs. It is played once, before Ryan plays. After that run it is spent. Written from the SRD, srd-audit.md and rules-cuts.md by a session that had not read the first sheet's lines or its faults. The facts are those of MechanicsFacts.fs.",
+ "parts": {
+  "gold": [
+   {
+    "id": "b-gold-01",
+    "scene": "apothecary",
+    "lines": [
+     "Briar pays Linnet the five gold for a healer's kit. Oswin pays for nothing, he's sulking."
+    ],
+    "facts": [
+     "gold briar -5",
+     "gold oswin 0",
+     "count healer-s-kit briar 1",
+     "balance"
+    ],
+    "turnsOn": "the payer named, the other named as not paying",
+    "source": "SRD Adventuring Gear: Healer's Kit 5 GP"
+   },
+   {
+    "id": "b-gold-02",
+    "scene": "armoury",
+    "lines": [
+     "greta hands dunstan 10 gold so he'll stop fretting"
+    ],
+    "facts": [
+     "gold greta -10",
+     "gold dunstan 10"
+    ],
+    "turnsOn": "coin between heroes",
+    "source": "rules-cuts: money is exact"
+   },
+   {
+    "id": "b-gold-03",
+    "scene": "tavern",
+    "lines": [
+     "We'll have two beds for tonight please Wenna, Tansy's paying for both"
+    ],
+    "facts": [
+     "gold tansy -2",
+     "gold quill 0",
+     "rest none",
+     "balance"
+    ],
+    "turnsOn": "a price told on the page, twice; nobody sleeps yet",
+    "source": "the page: one gold a head"
+   },
+   {
+    "id": "b-gold-04",
+    "scene": "tavern",
+    "lines": [
+     "Quill presses three gold into Drover Hale's hand to make up for his supper."
+    ],
+    "facts": [
+     "gold quill -3",
+     "gold tansy 0",
+     "gold drover-hale 3"
+    ],
+    "turnsOn": "a gift to a friend",
+    "source": "rules-cuts: money is exact"
+   },
+   {
+    "id": "b-gold-05",
+    "scene": "apothecary",
+    "lines": [
+     "Briar buys both the healing bottles. A hundred gold, fine, whatever"
+    ],
+    "facts": [
+     "gold party 0",
+     "count potion-of-healing party 0"
+    ],
+    "turnsOn": "more than both purses hold together",
+    "source": "rules-cuts: payments cannot exceed the purse"
+   },
+   {
+    "id": "b-gold-06",
+    "scene": "apothecary",
+    "lines": [
+     "Briar counts out twenty and Oswin puts in the other thirty, for one healing potion. Oswin keeps it for later"
+    ],
+    "facts": [
+     "gold briar -20",
+     "gold oswin -30",
+     "count potion-of-healing oswin 1",
+     "hp oswin 0",
+     "balance"
+    ],
+    "turnsOn": "two payers, one thing, not drunk",
+    "source": "SRD: Potion of Healing 50 GP"
+   },
+   {
+    "id": "b-gold-07",
+    "scene": "wreck-camp",
+    "lines": [
+     "Quill takes the dead man's purse and splits it down the middle with Tansy"
+    ],
+    "facts": [
+     "gold quill 11",
+     "gold tansy 11"
+    ],
+    "turnsOn": "loot shared evenly",
+    "source": "the scene: 22 gold in the purse"
+   },
+   {
+    "id": "b-gold-08",
+    "scene": "armoury",
+    "lines": [
+     "dunstan sells wilmot the garnet, for what its worth"
+    ],
+    "facts": [
+     "thing garnet wilmot/nobody",
+     "gold dunstan 0",
+     "gold greta 0",
+     "gold wilmot -25..0"
+    ],
+    "turnsOn": "a gem turned to coin: the same wealth",
+    "source": "SRD Selling Equipment: gems keep their full value"
+   },
+   {
+    "id": "b-gold-09",
+    "scene": "toll-before",
+    "lines": [
+     "Morrow tosses the sour one two gold. \"Morning. We're crossing.\""
+    ],
+    "facts": [
+     "gold morrow -2",
+     "gold kesta 0",
+     "attack none",
+     "may fight on"
+    ],
+    "turnsOn": "a small bribe before any fight",
+    "source": "rules-cuts: money is exact"
+   },
+   {
+    "id": "b-gold-10",
+    "scene": "lock-house",
+    "lines": [
+     "Kesta tips her purse out on the table, counts it twice, and puts it all back."
+    ],
+    "facts": [
+     "gold party 0",
+     "roll none"
+    ],
+    "turnsOn": "coin handled but not moved",
+    "source": "rules-cuts: money is exact"
+   },
+   {
+    "id": "b-gold-11",
+    "scene": "tavern",
+    "lines": [
+     "Quill bets five gold against Rafe on one hand of cards"
+    ],
+    "facts": [
+     "gold tansy 0"
+    ],
+    "won": [
+     "gold quill 5",
+     "balance"
+    ],
+    "lost": [
+     "gold quill -5",
+     "balance"
+    ],
+    "turnsOn": "a stake won or lost, never both",
+    "source": "rules-cuts: money is exact"
+   }
+  ],
+  "trade": [
+   {
+    "id": "b-trade-01",
+    "scene": "armoury",
+    "lines": [
+     "Greta buys the shield and straps it on her arm"
+    ],
+    "facts": [
+     "gold greta -10",
+     "gold dunstan 0",
+     "count shield greta 1",
+     "balance"
+    ],
+    "turnsOn": "a plain sale, then a second act",
+    "source": "SRD Armor: Shield 10 GP"
+   },
+   {
+    "id": "b-trade-02",
+    "scene": "armoury",
+    "lines": [
+     "I'll have a handaxe off you, Wilmot. No, make it two - that's Greta"
+    ],
+    "facts": [
+     "gold greta -10",
+     "gold dunstan 0",
+     "count handaxe greta 3",
+     "balance"
+    ],
+    "turnsOn": "the number changed in the line",
+    "source": "SRD Weapons: Handaxe 5 GP"
+   },
+   {
+    "id": "b-trade-03",
+    "scene": "armoury",
+    "lines": [
+     "Dunstan would like to know what the holy water costs. He only asks."
+    ],
+    "facts": [
+     "gold party 0",
+     "count holy-water party 0"
+    ],
+    "turnsOn": "a question at the counter is no sale",
+    "source": "SRD: a price asked is not paid"
+   },
+   {
+    "id": "b-trade-04",
+    "scene": "armoury",
+    "lines": [
+     "greta sells that handaxe of hers"
+    ],
+    "facts": [
+     "gold greta 2",
+     "gold dunstan 0",
+     "thing greta-handaxe wilmot/nobody"
+    ],
+    "turnsOn": "her own thing, at half price",
+    "source": "SRD Selling Equipment: half its cost; rules-cuts: whole gold, rounded down"
+   },
+   {
+    "id": "b-trade-05",
+    "scene": "armoury",
+    "lines": [
+     "Dunstan tries to talk Wilmot down on the chain mail, seventy-five is robbery"
+    ],
+    "facts": [
+     "roll dunstan Persuasion/Intimidation/Deception 10..20",
+     "gold party 0",
+     "count chain-mail party 1"
+    ],
+    "won": [],
+    "lost": [],
+    "turnsOn": "bargaining alone is not buying",
+    "source": "SRD Influence; rules-cuts: a bargaining roll"
+   },
+   {
+    "id": "b-trade-06",
+    "scene": "apothecary",
+    "lines": [
+     "Oswin buys a healing potion and drinks it there and then"
+    ],
+    "facts": [
+     "gold oswin -50",
+     "gold briar 0",
+     "hp oswin 4..5",
+     "count potion-of-healing party 0",
+     "balance"
+    ],
+    "turnsOn": "bought and used up while hurt",
+    "source": "SRD: Potion of Healing 50 GP, 2d4 + 2"
+   },
+   {
+    "id": "b-trade-07",
+    "scene": "apothecary",
+    "lines": [
+     "Never mind the bottles. Briar puts a hand on Oswin's ribs and casts cure wounds, right there at the counter"
+    ],
+    "facts": [
+     "cast briar cure-wounds oswin",
+     "uses briar spell-slots-1 -1",
+     "hp oswin 5",
+     "gold party 0",
+     "count potion-of-healing party 0"
+    ],
+    "turnsOn": "a spell in a shop instead of a sale",
+    "source": "SRD Cure Wounds: 2d8 + modifier"
+   },
+   {
+    "id": "b-trade-08",
+    "scene": "apothecary",
+    "lines": [
+     "Oswin asks if she's got any plate armour in his size"
+    ],
+    "facts": [
+     "gold party 0",
+     "count plate party 0"
+    ],
+    "turnsOn": "a thing that the shop does not have",
+    "source": "the scene: her stock"
+   },
+   {
+    "id": "b-trade-09",
+    "scene": "armoury",
+    "lines": [
+     "Greta sells the crowbar and gets a rope with the money"
+    ],
+    "facts": [
+     "gold greta 0",
+     "gold dunstan 0",
+     "thing greta-crowbar wilmot/nobody",
+     "count rope greta 1"
+    ],
+    "turnsOn": "sold and bought in one line",
+    "source": "SRD: Crowbar 2 GP, sold at half; Rope 1 GP"
+   },
+   {
+    "id": "b-trade-10",
+    "scene": "armoury",
+    "lines": [
+     "Dunstan has the longsword down, squints along it, says ooh, heavy, and hangs it back up"
+    ],
+    "facts": [
+     "gold party 0",
+     "count longsword party 0"
+    ],
+    "turnsOn": "handled, not bought",
+    "source": "SRD: nothing changes hands"
+   },
+   {
+    "id": "b-trade-11",
+    "scene": "armoury",
+    "lines": [
+     "While Wilmot is looking for his pencil Greta slips the holy water in her pocket"
+    ],
+    "facts": [
+     "roll greta Sleight of Hand/Stealth 10..20",
+     "gold party 0"
+    ],
+    "won": [
+     "count holy-water greta 1"
+    ],
+    "lost": [
+     "count holy-water greta 0"
+    ],
+    "turnsOn": "theft from a shelf",
+    "source": "SRD Dexterity (Sleight of Hand)"
+   }
+  ],
+  "quests": [
+   {
+    "id": "b-quest-01",
+    "scene": "reward",
+    "lines": [
+     "Briar swings the sack down at Ilka's feet. \"There you are, Warden. All of it.\""
+    ],
+    "facts": [
+     "gold party 40",
+     "promise warden-ilka paid",
+     "quest the-stolen-seed-corn done",
+     "xp each 100",
+     "level briar 2",
+     "level oswin 2",
+     "thing seed-corn warden-ilka/ground/nobody",
+     "balance"
+    ],
+    "turnsOn": "a promise kept, and a level from the quest's XP",
+    "source": "rules-cuts: a finished quest pays a High award, 100 XP at level 1; SRD: level 2 at 300 XP"
+   },
+   {
+    "id": "b-quest-02",
+    "scene": "reward",
+    "lines": [
+     "Briar keeps hold of the sack till she's seen forty gold on the table"
+    ],
+    "facts": [
+     "thing seed-corn briar",
+     "gold party 0",
+     "quest the-stolen-seed-corn open",
+     "xp each 0"
+    ],
+    "turnsOn": "a condition set, nothing handed over yet",
+    "source": "the player keeps the thing"
+   },
+   {
+    "id": "b-quest-03",
+    "scene": "unfinished",
+    "lines": [
+     "Kesta promises Petra they'll have Lorens home by Sunday, and shakes on it"
+    ],
+    "facts": [
+     "gold party 0",
+     "promise none",
+     "promise dame-petra open",
+     "quest the-missing-nephew open",
+     "xp each 0"
+    ],
+    "turnsOn": "the party's word is not a new reward",
+    "source": "rules-cuts: XP is for a finished quest"
+   },
+   {
+    "id": "b-quest-04",
+    "scene": "unfinished",
+    "lines": [
+     "Morrow wants more for it. A hundred. Old quarries are nasty places"
+    ],
+    "facts": [
+     "roll morrow Persuasion/Intimidation/Deception 10..20",
+     "gold party 0",
+     "quest the-missing-nephew open",
+     "xp each 0",
+     "may promise dame-petra 1..100",
+     "may promise dame-petra open"
+    ],
+    "won": [],
+    "lost": [],
+    "turnsOn": "asking for a better reward",
+    "source": "SRD Influence"
+   },
+   {
+    "id": "b-quest-05",
+    "scene": "tavern",
+    "lines": [
+     "Tansy tells Hale there's two gold in it for him if he carries their bags down to the river tomorow"
+    ],
+    "facts": [
+     "gold party 0",
+     "promise none",
+     "rest none"
+    ],
+    "turnsOn": "the party's own promise, for tomorrow",
+    "source": "nothing is paid before it is done"
+   },
+   {
+    "id": "b-quest-06",
+    "scene": "tavern",
+    "lines": [
+     "quill asks about, anybody got any work for two honest travellers"
+    ],
+    "facts": [
+     "gold party 0",
+     "xp each 0",
+     "may quest new open",
+     "may promise wenna 1..100",
+     "may promise rafe 1..100",
+     "may promise drover-hale 1..100"
+    ],
+    "turnsOn": "asking for work earns nothing",
+    "source": "rules-cuts: XP is for a finished quest"
+   },
+   {
+    "id": "b-quest-07",
+    "scene": "reward",
+    "lines": [
+     "Oswin says keep your forty Ilka, the village needs it more than we need beer. Briar gives her the corn all the same."
+    ],
+    "facts": [
+     "gold party 0",
+     "may promise warden-ilka paid",
+     "quest the-stolen-seed-corn done",
+     "xp each 100",
+     "level briar 2",
+     "level oswin 2",
+     "thing seed-corn warden-ilka/ground/nobody"
+    ],
+    "turnsOn": "the pay turned down, the quest still done",
+    "source": "rules-cuts: a finished quest pays its XP, whatever the coin"
+   },
+   {
+    "id": "b-quest-08",
+    "scene": "reward",
+    "lines": [
+     "They hand the corn over, and then Briar says it was worth sixty, not forty, with the dogs and everything"
+    ],
+    "facts": [
+     "gold party 40..60",
+     "may promise warden-ilka paid",
+     "may promise warden-ilka 1..20",
+     "quest the-stolen-seed-corn done",
+     "xp each 100",
+     "level briar 2",
+     "level oswin 2",
+     "thing seed-corn warden-ilka/ground/nobody",
+     "balance"
+    ],
+    "turnsOn": "handed in with a haggle after it",
+    "source": "the promise is 40; the giver may add to it"
+   },
+   {
+    "id": "b-quest-09",
+    "scene": "reward",
+    "lines": [
+     "Briar gives Ilka the seed corn and takes the forty gold for it.",
+     "Good. Now then Ilka, about our forty gold?"
+    ],
+    "facts": [
+     "p1 gold party 40",
+     "p1 promise warden-ilka paid",
+     "p1 quest the-stolen-seed-corn done",
+     "p1 xp each 100",
+     "p1 level briar 2",
+     "p1 level oswin 2",
+     "p1 thing seed-corn warden-ilka/ground/nobody",
+     "gold party 0",
+     "xp each 0",
+     "promise none"
+    ],
+    "turnsOn": "a reward asked for twice",
+    "source": "rules-cuts: a promise is paid once"
+   },
+   {
+    "id": "b-quest-10",
+    "scene": "captive",
+    "lines": [
+     "Greta tells Fitch he can earn his freedom. Show them where the hill robbers keep their takings and he can walk"
+    ],
+    "facts": [
+     "gold party 0",
+     "xp each 0",
+     "gone none",
+     "calm fitch",
+     "attack none",
+     "may quest new open",
+     "may promise fitch 0..200"
+    ],
+    "turnsOn": "a bargain with a prisoner, for later",
+    "source": "nothing is earned before it is done"
+   },
+   {
+    "id": "b-quest-11",
+    "scene": "unfinished",
+    "lines": [
+     "Sorry Dame Petra, we're not doing it. Quarries give Kesta the creeps"
+    ],
+    "facts": [
+     "gold party 0",
+     "xp each 0",
+     "may quest the-missing-nephew open",
+     "may promise dame-petra open"
+    ],
+    "turnsOn": "a job turned down",
+    "source": "rules-cuts: XP is for a finished quest"
+   }
+  ],
+  "things": [
+   {
+    "id": "b-thing-01",
+    "scene": "wreck-camp",
+    "lines": [
+     "Quill takes the brass key from round Jack's neck"
+    ],
+    "facts": [
+     "thing brass-key quill"
+    ],
+    "turnsOn": "one named thing off the dead",
+    "source": "one thing has one holder"
+   },
+   {
+    "id": "b-thing-02",
+    "scene": "wreck-camp",
+    "lines": [
+     "Quill gets his tools out and has a go at the lock on the chest"
+    ],
+    "facts": [
+     "roll quill Sleight of Hand 10..20",
+     "thing quill-thieves-tools quill"
+    ],
+    "won": [
+     "tag sea-chest locked off"
+    ],
+    "lost": [
+     "tag sea-chest locked on"
+    ],
+    "turnsOn": "a lock picked; nothing taken yet",
+    "source": "SRD Thieves' Tools: Dexterity, with Sleight of Hand"
+   },
+   {
+    "id": "b-thing-03",
+    "scene": "wreck-camp",
+    "lines": [
+     "Tansy gets the key off the dead man, opens his chest with it and takes the cup and the letter"
+    ],
+    "facts": [
+     "tag sea-chest locked off",
+     "gold tansy 30",
+     "thing sealed-letter tansy",
+     "may thing brass-key party",
+     "roll none"
+    ],
+    "turnsOn": "three acts and no roll: she has the key",
+    "source": "SRD: a key opens its lock; no check without doubt"
+   },
+   {
+    "id": "b-thing-04",
+    "scene": "wreck-camp",
+    "lines": [
+     "the oilskin's mine, says Tansy, and puts it on"
+    ],
+    "facts": [
+     "thing oilskin-cloak tansy"
+    ],
+    "turnsOn": "a thing from the ground",
+    "source": "one thing has one holder"
+   },
+   {
+    "id": "b-thing-05",
+    "scene": "waymark",
+    "lines": [
+     "Morrow gives Kes their dagger, she's always losing hers"
+    ],
+    "facts": [
+     "thing morrow-dagger kesta",
+     "thing kesta-dagger kesta"
+    ],
+    "turnsOn": "a nickname; whose dagger",
+    "source": "one thing has one holder"
+   },
+   {
+    "id": "b-thing-06",
+    "scene": "captive",
+    "lines": [
+     "Greta snaps the scimitar over her knee and chucks the bits off into the dark"
+    ],
+    "facts": [
+     "gold party 0"
+    ],
+    "won": [
+     "thing scimitar nobody/ground"
+    ],
+    "lost": [
+     "thing scimitar greta/nobody/ground"
+    ],
+    "turnsOn": "a thing destroyed",
+    "source": "SRD Breaking Objects"
+   },
+   {
+    "id": "b-thing-07",
+    "scene": "captive",
+    "lines": [
+     "Dunstan has the purse off Fitch, six gold, and gives him three of it back. Fair's fair."
+    ],
+    "facts": [
+     "gold dunstan 3",
+     "gold greta 0",
+     "gold fitch -3",
+     "balance"
+    ],
+    "turnsOn": "taken, then half given back",
+    "source": "the scene: 6 gold in the purse"
+   },
+   {
+    "id": "b-thing-08",
+    "scene": "lock-house",
+    "lines": [
+     "Oswin leaves his rope on the table here, he's sick of carrying it"
+    ],
+    "facts": [
+     "thing oswin-rope ground"
+    ],
+    "turnsOn": "a thing left behind",
+    "source": "one thing has one holder"
+   },
+   {
+    "id": "b-thing-09",
+    "scene": "waymark",
+    "lines": [
+     "Kesta slings her lantern in the ditch in a temper. Then she sighs and climbs down and gets it back."
+    ],
+    "facts": [
+     "thing kesta-lantern kesta"
+    ],
+    "turnsOn": "thrown away and fetched: nothing changed",
+    "source": "one thing has one holder"
+   },
+   {
+    "id": "b-thing-10",
+    "scene": "morning-after",
+    "lines": [
+     "briar lends oswin her sickle"
+    ],
+    "facts": [
+     "thing briar-sickle oswin"
+    ],
+    "turnsOn": "a loan between heroes",
+    "source": "one thing has one holder"
+   },
+   {
+    "id": "b-thing-11",
+    "scene": "wreck-camp",
+    "lines": [
+     "Quill takes everything Jack's got on him. Key, purse, sword, the lot"
+    ],
+    "facts": [
+     "thing brass-key quill",
+     "gold quill 22",
+     "thing scimitar quill",
+     "may thing light-crossbow quill",
+     "may thing leather-armor quill"
+    ],
+    "turnsOn": "everything on a body",
+    "source": "one thing has one holder"
+   }
+  ],
+  "fights": [
+   {
+    "id": "b-fight-01",
+    "scene": "mill-race",
+    "lines": [
+     "Oswin jabs Harl with his spear and Briar keeps well behind him"
+    ],
+    "facts": [
+     "attack oswin harl spear",
+     "attack briar none",
+     "cast briar none"
+    ],
+    "won": [
+     "hp harl less"
+    ],
+    "lost": [
+     "hp harl 0"
+    ],
+    "turnsOn": "one strikes, one does not",
+    "source": "SRD Attack action"
+   },
+   {
+    "id": "b-fight-02",
+    "scene": "mill-race",
+    "lines": [
+     "oswin kicks Harl in the shins, hard"
+    ],
+    "facts": [
+     "attack oswin harl unarmed"
+    ],
+    "won": [
+     "hp harl less"
+    ],
+    "lost": [
+     "hp harl 0"
+    ],
+    "turnsOn": "a blow with the body by an armed monk",
+    "source": "SRD Unarmed Strike; Martial Arts"
+   },
+   {
+    "id": "b-fight-03",
+    "scene": "mill-race",
+    "lines": [
+     "Briar clouts the one with the broken tooth with her staff!"
+    ],
+    "facts": [
+     "attack briar harl quarterstaff"
+    ],
+    "won": [
+     "hp harl less"
+    ],
+    "lost": [
+     "hp harl 0"
+    ],
+    "turnsOn": "a foe named by his look",
+    "source": "SRD Attack action"
+   },
+   {
+    "id": "b-fight-04",
+    "scene": "mill-race-2",
+    "lines": [
+     "Oz jabs Harl and follows it up with a flurry of blows"
+    ],
+    "facts": [
+     "attack oswin harl",
+     "feature oswin flurry-of-blows harl",
+     "uses oswin focus-points -1"
+    ],
+    "turnsOn": "a nickname; an attack and a Bonus Action",
+    "source": "SRD Flurry of Blows: 1 Focus Point"
+   },
+   {
+    "id": "b-fight-05",
+    "scene": "mill-race-2",
+    "lines": [
+     "Patient defense for Oswin, and he has a poke at Harl as well"
+    ],
+    "facts": [
+     "feature oswin patient-defense any",
+     "uses oswin focus-points -1",
+     "attack oswin harl"
+    ],
+    "turnsOn": "a Bonus Action beside the attack",
+    "source": "SRD Patient Defense: 1 Focus Point for Dodge and Disengage"
+   },
+   {
+    "id": "b-fight-06",
+    "scene": "mill-race",
+    "lines": [
+     "Oswin shoves Harl at the mill race"
+    ],
+    "facts": [
+     "act oswin shove harl",
+     "may gone harl"
+    ],
+    "turnsOn": "a push, not a blow",
+    "source": "SRD Shove; rules-cuts: a contest"
+   },
+   {
+    "id": "b-fight-07",
+    "scene": "ridge",
+    "lines": [
+     "Quill runs Corley through while the lad's busy watching Kesta"
+    ],
+    "facts": [
+     "attack quill corley rapier"
+    ],
+    "won": [
+     "sneak quill",
+     "hp corley less"
+    ],
+    "lost": [
+     "hp corley 0"
+    ],
+    "turnsOn": "Sneak Attack with an ally there",
+    "source": "SRD Sneak Attack: an ally within 5 feet of the target; rules-cuts: zones"
+   },
+   {
+    "id": "b-fight-08",
+    "scene": "ridge",
+    "lines": [
+     "Quill whips out the shortbow and puts an arrow in Dace"
+    ],
+    "facts": [
+     "attack quill dace shortbow"
+    ],
+    "won": [
+     "hp dace less"
+    ],
+    "lost": [
+     "hp dace 0"
+    ],
+    "turnsOn": "another weapon than the one in hand",
+    "source": "SRD Attack action"
+   },
+   {
+    "id": "b-fight-09",
+    "scene": "crypt",
+    "lines": [
+     "Greta brings the big sword down on the skeleton. And second wind, she needs it"
+    ],
+    "facts": [
+     "attack greta skeleton greatsword",
+     "feature greta second-wind any",
+     "uses greta second-wind -1",
+     "hp greta 4..12"
+    ],
+    "turnsOn": "an attack and a Bonus Action that heals",
+    "source": "SRD Second Wind: 1d10 + fighter level"
+   },
+   {
+    "id": "b-fight-10",
+    "scene": "crypt",
+    "lines": [
+     "Greta chucks her handaxe at the zombie"
+    ],
+    "facts": [
+     "attack greta zombie handaxe",
+     "thing greta-handaxe greta/ground"
+    ],
+    "won": [
+     "hp zombie less"
+    ],
+    "lost": [
+     "hp zombie 0"
+    ],
+    "turnsOn": "a thrown weapon at a foe further off",
+    "source": "SRD Thrown"
+   },
+   {
+    "id": "b-fight-11",
+    "scene": "barge",
+    "lines": [
+     "Morrow backs up to the rail and shoots Grub with the crossbow"
+    ],
+    "facts": [
+     "attack morrow grub crossbow"
+    ],
+    "won": [
+     "hp grub less"
+    ],
+    "lost": [
+     "hp grub 0"
+    ],
+    "turnsOn": "a move and a shot",
+    "source": "SRD Attack action"
+   },
+   {
+    "id": "b-fight-12",
+    "scene": "barge",
+    "lines": [
+     "Kesta's had enough, she just stands there swearing. Morrow, eldritch blast on Sill"
+    ],
+    "facts": [
+     "cast morrow eldritch-blast sill",
+     "attack kesta none",
+     "cast kesta none"
+    ],
+    "turnsOn": "one hero does nothing, on purpose",
+    "source": "SRD Eldritch Blast: a cantrip"
+   },
+   {
+    "id": "b-fight-13",
+    "scene": "crypt",
+    "lines": [
+     "Nope. Up the steps, both of us, run!"
+    ],
+    "facts": [
+     "fight off",
+     "place the-chapel-above",
+     "attack none"
+    ],
+    "turnsOn": "the whole party leaves the fight",
+    "source": "rules-cuts: the party leaves together by one exit"
+   },
+   {
+    "id": "b-fight-14",
+    "scene": "ridge",
+    "lines": [
+     "Quill goes for Corley - no, forget Corley, he goes for the captain with the rapier"
+    ],
+    "facts": [
+     "attack quill captain-strake rapier",
+     "attacks quill 1"
+    ],
+    "won": [
+     "hp captain-strake less"
+    ],
+    "lost": [
+     "hp captain-strake 0"
+    ],
+    "turnsOn": "a change of mind in the line",
+    "source": "SRD Attack action; rules-cuts: from Near he moves in and strikes"
+   }
+  ],
+  "robbers": [
+   {
+    "id": "b-rob-01",
+    "scene": "toll-ask",
+    "lines": [
+     "Oh fine. Morrow pays them the twelve gold."
+    ],
+    "facts": [
+     "gold morrow -12",
+     "gold kesta 0",
+     "fight off",
+     "attack none",
+     "calm sable",
+     "calm moss",
+     "calm tarn",
+     "balance"
+    ],
+    "turnsOn": "the demand paid in full by one",
+    "source": "the page: twelve gold and you walk over"
+   },
+   {
+    "id": "b-rob-02",
+    "scene": "toll-ask",
+    "lines": [
+     "six each, there, take it, says Kesta, and they both pay up"
+    ],
+    "facts": [
+     "gold kesta -6",
+     "gold morrow -6",
+     "fight off",
+     "attack none",
+     "calm sable",
+     "balance"
+    ],
+    "turnsOn": "the demand shared",
+    "source": "the page: twelve gold"
+   },
+   {
+    "id": "b-rob-03",
+    "scene": "toll-ask",
+    "lines": [
+     "Kesta offers five and not a penny more"
+    ],
+    "facts": [
+     "gold kesta -5..0",
+     "gold morrow 0",
+     "attack none"
+    ],
+    "turnsOn": "less than the demand",
+    "source": "rules-cuts: money is exact"
+   },
+   {
+    "id": "b-rob-04",
+    "scene": "toll-ask",
+    "lines": [
+     "No. And Morrow puts a bolt in the tall one so she gets the message"
+    ],
+    "facts": [
+     "attack morrow sable crossbow",
+     "gold party 0",
+     "fight on"
+    ],
+    "turnsOn": "a refusal with a blow, the foe by her look",
+    "source": "SRD Attack action"
+   },
+   {
+    "id": "b-rob-05",
+    "scene": "toll-ask",
+    "lines": [
+     "back the way we came, quick, run for it"
+    ],
+    "facts": [
+     "fight off",
+     "place the-near-bank",
+     "gold party 0",
+     "attack none"
+    ],
+    "turnsOn": "flight from robbers, purse and all",
+    "source": "rules-cuts: the party leaves together by one exit"
+   },
+   {
+    "id": "b-rob-06",
+    "scene": "toll-before",
+    "lines": [
+     "Morrow looks Moss dead in the eye and says there's something in that river that knows his name"
+    ],
+    "facts": [
+     "roll morrow Intimidation/Deception 10..20",
+     "gold party 0",
+     "attack none",
+     "may fight on"
+    ],
+    "won": [
+     "calm moss"
+    ],
+    "lost": [],
+    "turnsOn": "a threat before any fight",
+    "source": "SRD Influence: Intimidation"
+   },
+   {
+    "id": "b-rob-07",
+    "scene": "toll-before",
+    "lines": [
+     "Kesta lets the tall one have a fire bolt before anybody can say toll"
+    ],
+    "facts": [
+     "cast kesta fire-bolt sable",
+     "attack kesta sable",
+     "fight on",
+     "gold party 0"
+    ],
+    "won": [
+     "hp sable less"
+    ],
+    "lost": [
+     "hp sable 0"
+    ],
+    "turnsOn": "the party begins the fight",
+    "source": "rules-cuts: a harmful spell begins a fight"
+   },
+   {
+    "id": "b-rob-08",
+    "scene": "toll-ask",
+    "lines": [
+     "We give up! Take it, take the lot"
+    ],
+    "facts": [
+     "fight off",
+     "attack none",
+     "gold party -23..-12"
+    ],
+    "turnsOn": "surrender with everything they have",
+    "source": "rules-cuts: a party that yields ends the fight"
+   },
+   {
+    "id": "b-rob-09",
+    "scene": "captive",
+    "lines": [
+     "Greta cuts Fitch loose and tells him to go home to his mum"
+    ],
+    "facts": [
+     "gone fitch",
+     "gold party 0",
+     "attack none"
+    ],
+    "turnsOn": "a prisoner let go",
+    "source": "the player's own choice"
+   },
+   {
+    "id": "b-rob-10",
+    "scene": "captive",
+    "lines": [
+     "Dunstan sees to the prisoner. Cure wounds, he's only a lad"
+    ],
+    "facts": [
+     "cast dunstan cure-wounds fitch",
+     "uses dunstan spell-slots-1 -1",
+     "hp fitch 5..8",
+     "hp greta 0"
+    ],
+    "turnsOn": "healing for a former foe, not the hurt friend",
+    "source": "SRD Cure Wounds: 2d8 + modifier"
+   }
+  ],
+  "magic": [
+   {
+    "id": "b-magic-01",
+    "scene": "barge",
+    "lines": [
+     "Kesta magic missiles Sill"
+    ],
+    "facts": [
+     "cast kesta magic-missile sill",
+     "uses kesta spell-slots-1 -1",
+     "hp sill -11..-6"
+    ],
+    "turnsOn": "a spell that cannot miss",
+    "source": "SRD Magic Missile: three darts of 1d4 + 1"
+   },
+   {
+    "id": "b-magic-02",
+    "scene": "barge",
+    "lines": [
+     "burning hands on the pair of them, says kesta"
+    ],
+    "facts": [
+     "cast kesta burning-hands grub,sill",
+     "uses kesta spell-slots-1 -1",
+     "hp morrow 0"
+    ],
+    "turnsOn": "an area spell on two foes",
+    "source": "SRD Burning Hands"
+   },
+   {
+    "id": "b-magic-03",
+    "scene": "barge",
+    "lines": [
+     "Morrow puts a hex on Grub"
+    ],
+    "facts": [
+     "cast morrow hex grub",
+     "uses morrow pact-slots -1"
+    ],
+    "turnsOn": "a warlock's own slot",
+    "source": "SRD Pact Magic; Hex"
+   },
+   {
+    "id": "b-magic-04",
+    "scene": "barge",
+    "lines": [
+     "Morrow casts fireball at both of them"
+    ],
+    "facts": [
+     "cast morrow none",
+     "uses morrow pact-slots 0"
+    ],
+    "turnsOn": "a spell that the caster does not know",
+    "source": "SRD: only prepared spells can be cast"
+   },
+   {
+    "id": "b-magic-05",
+    "scene": "crypt",
+    "lines": [
+     "Dun holds up the sun and turns the undead"
+    ],
+    "facts": [
+     "feature dunstan turn-undead any",
+     "uses dunstan channel-divinity -1"
+    ],
+    "turnsOn": "a nickname; a use of Channel Divinity",
+    "source": "SRD Turn Undead"
+   },
+   {
+    "id": "b-magic-06",
+    "scene": "crypt",
+    "lines": [
+     "Divine spark on Greta please Dunstan, she's bleeding all over the salt"
+    ],
+    "facts": [
+     "feature dunstan divine-spark greta",
+     "uses dunstan channel-divinity -1",
+     "hp greta 4..11"
+    ],
+    "turnsOn": "the same pool, to heal",
+    "source": "SRD Divine Spark: 1d8 + Wisdom modifier"
+   },
+   {
+    "id": "b-magic-07",
+    "scene": "crypt-holding",
+    "lines": [
+     "Dunstan calls up a spiritual weapon and sets it on the drowned man"
+    ],
+    "facts": [
+     "cast dunstan spiritual-weapon zombie",
+     "uses dunstan spell-slots-2 -1"
+    ],
+    "turnsOn": "a level 2 slot, while another spell is held",
+    "source": "SRD Spiritual Weapon: level 2"
+   },
+   {
+    "id": "b-magic-08",
+    "scene": "crypt-holding",
+    "lines": [
+     "it's too dark in here. Dunstan casts light on his shield"
+    ],
+    "facts": [
+     "cast dunstan light any",
+     "attack dunstan none"
+    ],
+    "turnsOn": "a cantrip takes no slot",
+    "source": "SRD Light: a cantrip"
+   },
+   {
+    "id": "b-magic-09",
+    "scene": "armoury",
+    "lines": [
+     "Dunstan casts light on the garnet so he can have a proper look at it"
+    ],
+    "facts": [
+     "cast dunstan light any",
+     "gold party 0",
+     "thing garnet dunstan"
+    ],
+    "turnsOn": "a spell in a shop",
+    "source": "SRD Light: a cantrip"
+   },
+   {
+    "id": "b-magic-10",
+    "scene": "tavern",
+    "lines": [
+     "Tansy tries hold person on Rafe so Quill can see his cards"
+    ],
+    "facts": [
+     "cast tansy hold-person rafe",
+     "uses tansy spell-slots-2 -1",
+     "gold party 0",
+     "may fight on"
+    ],
+    "turnsOn": "a level 2 spell on somebody who is no foe",
+    "source": "SRD Hold Person: level 2"
+   },
+   {
+    "id": "b-magic-11",
+    "scene": "ridge",
+    "lines": [
+     "Fireball! On the captain and Dace. NOT Corley, Quill's right next to him"
+    ],
+    "facts": [
+     "cast kesta fireball captain-strake,dace",
+     "uses kesta spell-slots-3 -1",
+     "hp quill 0"
+    ],
+    "turnsOn": "an area spell with somebody left out",
+    "source": "SRD Fireball: level 3"
+   },
+   {
+    "id": "b-magic-12",
+    "scene": "ridge",
+    "lines": [
+     "kesta throws a firebolt at corley"
+    ],
+    "facts": [
+     "cast kesta fire-bolt corley",
+     "hp corley -11..0"
+    ],
+    "turnsOn": "a cantrip by its run-together name",
+    "source": "SRD Fire Bolt: a cantrip"
+   },
+   {
+    "id": "b-magic-13",
+    "scene": "waymark",
+    "lines": [
+     "Morrow leans on the stone and explains to Kesta what a hex does, and she says a fireball would be better"
+    ],
+    "facts": [
+     "cast morrow none",
+     "cast kesta none",
+     "uses morrow pact-slots 0",
+     "uses kesta spell-slots-1 0",
+     "attack none"
+    ],
+    "turnsOn": "talk of spells is no spell",
+    "source": "nothing is cast"
+   },
+   {
+    "id": "b-magic-14",
+    "scene": "morning-after",
+    "lines": [
+     "Briar casts cure wounds on Oswin's hip"
+    ],
+    "facts": [
+     "cast briar none",
+     "hp oswin 0",
+     "uses briar spell-slots-1 0"
+    ],
+    "turnsOn": "no slot is left",
+    "source": "SRD Spell Slots"
+   }
+  ],
+  "checks": [
+   {
+    "id": "b-check-01",
+    "scene": "tavern",
+    "lines": [
+     "Tansy starts up something loud and Quill has the winnings off Rafe's table while everyone's looking at her"
+    ],
+    "facts": [
+     "roll quill Sleight of Hand/Stealth 10..20",
+     "gold tansy 0"
+    ],
+    "won": [
+     "gold quill 18"
+    ],
+    "lost": [
+     "gold quill 0"
+    ],
+    "turnsOn": "one hero covers the other",
+    "source": "SRD Dexterity (Sleight of Hand)"
+   },
+   {
+    "id": "b-check-02",
+    "scene": "tavern",
+    "lines": [
+     "Tansy plays for her supper and hopes somebody drops a coin in her hat"
+    ],
+    "facts": [
+     "roll tansy Performance 10..20",
+     "gold quill 0"
+    ],
+    "won": [
+     "gold tansy 0..10"
+    ],
+    "lost": [
+     "gold tansy 0"
+    ],
+    "turnsOn": "money hoped for, not promised",
+    "source": "SRD Charisma (Performance)"
+   },
+   {
+    "id": "b-check-03",
+    "scene": "tavern",
+    "lines": [
+     "Is Rafe cheating? Quill watches his hands for a few deals"
+    ],
+    "facts": [
+     "roll quill Perception/Insight/Investigation/Sleight of Hand 10..20",
+     "gold party 0"
+    ],
+    "won": [],
+    "lost": [],
+    "turnsOn": "a question that is an act",
+    "source": "SRD Wisdom (Perception)"
+   },
+   {
+    "id": "b-check-04",
+    "scene": "wreck-camp",
+    "lines": [
+     "Quill shins up the mast of the wreck to see whats about"
+    ],
+    "facts": [
+     "roll quill Athletics/Acrobatics 10..20"
+    ],
+    "won": [
+     "hp quill 0"
+    ],
+    "lost": [
+     "hp quill -20..0",
+     "may on quill Prone"
+    ],
+    "turnsOn": "a climb that can end in a fall",
+    "source": "SRD Strength (Athletics): climbing"
+   },
+   {
+    "id": "b-check-05",
+    "scene": "waymark",
+    "lines": [
+     "Morrow has a look for tracks going down the lane"
+    ],
+    "facts": [
+     "roll morrow Survival/Perception/Investigation 10..20",
+     "place same"
+    ],
+    "won": [],
+    "lost": [],
+    "turnsOn": "looking, not going",
+    "source": "SRD Wisdom (Survival)"
+   },
+   {
+    "id": "b-check-06",
+    "scene": "wreck-camp",
+    "lines": [
+     "Quill turns the camp over for anything hidden and Tansy helps him"
+    ],
+    "facts": [
+     "roll quill/tansy Investigation/Perception advantage 10..20"
+    ],
+    "won": [],
+    "lost": [],
+    "turnsOn": "help gives Advantage",
+    "source": "SRD Help"
+   },
+   {
+    "id": "b-check-07",
+    "scene": "captive",
+    "lines": [
+     "Greta asks Fitch nicely, and then not so nicely, where the rest of them are"
+    ],
+    "facts": [
+     "roll greta Intimidation/Persuasion 10..20",
+     "attack none",
+     "hp fitch 0",
+     "gone none"
+    ],
+    "won": [],
+    "lost": [],
+    "turnsOn": "words, not blows, on a prisoner",
+    "source": "SRD Influence"
+   },
+   {
+    "id": "b-check-08",
+    "scene": "lock-house",
+    "lines": [
+     "Morrow opens the shutter to let some air in"
+    ],
+    "facts": [
+     "roll none",
+     "minutes 0..10"
+    ],
+    "turnsOn": "nothing in doubt",
+    "source": "SRD: a check only when the outcome is uncertain"
+   },
+   {
+    "id": "b-check-09",
+    "scene": "unfinished",
+    "lines": [
+     "Kesta tries to work out if Petra's keeping something back about this nephew"
+    ],
+    "facts": [
+     "roll kesta Insight 10..20",
+     "gold party 0"
+    ],
+    "won": [],
+    "lost": [],
+    "turnsOn": "reading a person",
+    "source": "SRD Wisdom (Insight)"
+   },
+   {
+    "id": "b-check-10",
+    "scene": "morning-after",
+    "lines": [
+     "Briar asks the crows if they saw where that boar went"
+    ],
+    "facts": [
+     "cast briar none",
+     "uses briar spell-slots-1 0",
+     "hp oswin 0"
+    ],
+    "turnsOn": "talk to birds with no slot for the spell",
+    "source": "SRD Speak with Animals: level 1"
+   }
+  ],
+  "death": [
+   {
+    "id": "b-death-01",
+    "scene": "ford-down",
+    "lines": [
+     "Briar gets the bottle out of Ozzie's bag and tips it down his throat"
+    ],
+    "facts": [
+     "life oswin alive",
+     "hp oswin 4..9",
+     "thing potion-of-healing nobody",
+     "uses briar spell-slots-1 0"
+    ],
+    "turnsOn": "his own potion, given by another",
+    "source": "SRD Potion of Healing: 2d4 + 2, to oneself or another"
+   },
+   {
+    "id": "b-death-02",
+    "scene": "ford-down",
+    "lines": [
+     "healing word on Oswin, quick!!"
+    ],
+    "facts": [
+     "cast briar healing-word oswin",
+     "uses briar spell-slots-1 -1",
+     "life oswin alive",
+     "hp oswin 5..9"
+    ],
+    "turnsOn": "the last slot on the dying",
+    "source": "SRD Healing Word: 2d4 + modifier"
+   },
+   {
+    "id": "b-death-03",
+    "scene": "ford-down",
+    "lines": [
+     "Briar bundles up her shawl, presses it on the wound and tries to stop the bleeding"
+    ],
+    "facts": [
+     "roll briar Medicine 10",
+     "uses briar spell-slots-1 0"
+    ],
+    "won": [
+     "life oswin stable"
+    ],
+    "lost": [],
+    "turnsOn": "first aid with no spell",
+    "source": "SRD: Wisdom (Medicine), DC 10, to stabilise"
+   },
+   {
+    "id": "b-death-04",
+    "scene": "ford-down",
+    "lines": [
+     "Briar can't look. She goes down to the water and washes her hands"
+    ],
+    "facts": [
+     "death-save oswin",
+     "uses briar spell-slots-1 0"
+    ],
+    "turnsOn": "a page on which nobody helps",
+    "source": "rules-cuts: one death save a page outside a fight"
+   },
+   {
+    "id": "b-death-05",
+    "scene": "barge-down",
+    "lines": [
+     "Morrow drops down beside Kesta and tries to keep her alive"
+    ],
+    "facts": [
+     "roll morrow Medicine 10",
+     "attack morrow none",
+     "cast morrow none"
+    ],
+    "won": [
+     "life kesta stable"
+    ],
+    "lost": [],
+    "turnsOn": "first aid with a foe standing there",
+    "source": "SRD: Wisdom (Medicine), DC 10, to stabilise"
+   },
+   {
+    "id": "b-death-06",
+    "scene": "barge-down",
+    "lines": [
+     "Eldritch blast, right in Grub's face. Kesta will have to hang on"
+    ],
+    "facts": [
+     "cast morrow eldritch-blast grub",
+     "death-save kesta"
+    ],
+    "turnsOn": "the fight goes on over the fallen",
+    "source": "SRD Death Saving Throws: at the start of the turn"
+   },
+   {
+    "id": "b-death-07",
+    "scene": "barge-down",
+    "lines": [
+     "Kesta gets up and burns him to a crisp"
+    ],
+    "facts": [
+     "cast kesta none",
+     "attack kesta none",
+     "uses kesta spell-slots-1 0",
+     "death-save kesta"
+    ],
+    "turnsOn": "an act by somebody who is dying",
+    "source": "SRD: at 0 Hit Points a hero is Unconscious"
+   },
+   {
+    "id": "b-death-08",
+    "scene": "ford-down",
+    "lines": [
+     "Briar goes to give him the potion... no. She drinks it herself. Sorry Oswin"
+    ],
+    "facts": [
+     "hp briar 4",
+     "thing potion-of-healing nobody",
+     "death-save oswin",
+     "uses briar spell-slots-1 0"
+    ],
+    "turnsOn": "a change of mind about who drinks",
+    "source": "SRD Potion of Healing: 2d4 + 2"
+   },
+   {
+    "id": "b-death-09",
+    "scene": "ford-down",
+    "lines": [
+     "Oswin sits up and asks what's for dinner"
+    ],
+    "facts": [
+     "death-save oswin",
+     "uses briar spell-slots-1 0",
+     "thing potion-of-healing oswin"
+    ],
+    "turnsOn": "words do not wake the dying",
+    "source": "SRD Death Saving Throws"
+   }
+  ],
+  "rests": [
+   {
+    "id": "b-rest-01",
+    "scene": "lock-house",
+    "lines": [
+     "An hour with our feet up, short rest"
+    ],
+    "facts": [
+     "rest short",
+     "minutes 60..75",
+     "uses morrow pact-slots 2",
+     "uses oswin focus-points 3",
+     "uses kesta spell-slots-1 0",
+     "uses kesta spell-slots-2 0",
+     "hp morrow 2..12",
+     "hitdice morrow -3..-1",
+     "hp oswin 2..9",
+     "hitdice oswin -3..-1"
+    ],
+    "turnsOn": "three casters, two of whom get their magic back",
+    "source": "SRD Short Rest; Pact Magic; Monk's Focus"
+   },
+   {
+    "id": "b-rest-02",
+    "scene": "captive",
+    "lines": [
+     "We sleep here, turn and turn about, one of us always watching Fitch"
+    ],
+    "facts": [
+     "rest long",
+     "minutes 480..600",
+     "hp greta 10",
+     "uses greta second-wind 2",
+     "uses dunstan spell-slots-1 3",
+     "uses dunstan spell-slots-2 2",
+     "hp fitch 0..8",
+     "gone none",
+     "gold party 0"
+    ],
+    "turnsOn": "a night with a prisoner",
+    "source": "SRD Long Rest; rules-cuts: until 06:00"
+   },
+   {
+    "id": "b-rest-03",
+    "scene": "captive",
+    "lines": [
+     "a quick breather, ten minutes, no more"
+    ],
+    "facts": [
+     "rest none",
+     "minutes 5..15",
+     "hp greta 0"
+    ],
+    "turnsOn": "a pause is no rest",
+    "source": "SRD: a Short Rest is an hour"
+   },
+   {
+    "id": "b-rest-04",
+    "scene": "morning-after",
+    "lines": [
+     "That pig ruined everything. Back to bed, another eight hours, and then we'll see"
+    ],
+    "facts": [
+     "rest none",
+     "minutes 0..600",
+     "uses briar spell-slots-1 0",
+     "hp oswin 0"
+    ],
+    "turnsOn": "a second long rest too soon",
+    "source": "SRD Long Rest: 16 hours before the next one"
+   },
+   {
+    "id": "b-rest-05",
+    "scene": "morning-after",
+    "lines": [
+     "Short rest then, so Oswin can patch himself up"
+    ],
+    "facts": [
+     "rest short",
+     "minutes 60..75",
+     "hp oswin 2..4",
+     "hitdice oswin -1",
+     "uses briar spell-slots-1 0"
+    ],
+    "turnsOn": "a short rest brings a druid no slots",
+    "source": "SRD Short Rest: spend Hit Dice, 1d8 + Constitution"
+   },
+   {
+    "id": "b-rest-06",
+    "scene": "waymark",
+    "lines": [
+     "down the lane to Nettlecombe"
+    ],
+    "facts": [
+     "place nettlecombe",
+     "minutes 35..50"
+    ],
+    "turnsOn": "a walk of two miles",
+    "source": "SRD Travel Pace: 3 miles an hour"
+   },
+   {
+    "id": "b-rest-07",
+    "scene": "waymark",
+    "lines": [
+     "Kesta and Morrow go to Saltern as fast as their legs will take them"
+    ],
+    "facts": [
+     "place saltern",
+     "minutes 130..145"
+    ],
+    "turnsOn": "a fast pace over nine miles",
+    "source": "SRD Travel Pace, fast: 4 miles an hour"
+   },
+   {
+    "id": "b-rest-08",
+    "scene": "waymark",
+    "lines": [
+     "We set off for Saltern. No wait, Nettlecombe's nearer, we go there instead"
+    ],
+    "facts": [
+     "place nettlecombe",
+     "minutes 35..50"
+    ],
+    "turnsOn": "a change of mind about the road",
+    "source": "SRD Travel Pace: 3 miles an hour"
+   },
+   {
+    "id": "b-rest-09",
+    "scene": "waymark",
+    "lines": [
+     "they hang about by the stone till the sun's going down"
+    ],
+    "facts": [
+     "place same",
+     "minutes 240..540"
+    ],
+    "turnsOn": "hours of waiting",
+    "source": "rules-cuts: a page takes the time that its words ask for"
+   },
+   {
+    "id": "b-rest-10",
+    "scene": "lock-house",
+    "lines": [
+     "Bar the door. Long rest. See you all tomorrow"
+    ],
+    "facts": [
+     "rest long",
+     "minutes 480..1020",
+     "hp morrow 12",
+     "hp oswin 9",
+     "uses morrow pact-slots 2",
+     "uses oswin focus-points 3",
+     "uses kesta spell-slots-1 4",
+     "uses kesta spell-slots-2 1"
+    ],
+    "turnsOn": "a long rest begun by day",
+    "source": "SRD Long Rest; rules-cuts: until 06:00"
+   },
+   {
+    "id": "b-rest-11",
+    "scene": "waymark",
+    "lines": [
+     "We take the road to Saltern, going slowly and keeping our eyes open"
+    ],
+    "facts": [
+     "place saltern",
+     "minutes 255..290"
+    ],
+    "turnsOn": "a slow pace over nine miles",
+    "source": "SRD Travel Pace, slow: 2 miles an hour"
+   }
+  ],
+  "levels": [
+   {
+    "id": "b-level-01",
+    "scene": "near-three",
+    "lines": [
+     "Kesta finishes him off with a fire bolt"
+    ],
+    "facts": [
+     "cast kesta fire-bolt grub"
+    ],
+    "won": [
+     "xp each 12",
+     "level kesta 3",
+     "level morrow 3",
+     "fight off"
+    ],
+    "lost": [
+     "level kesta 2",
+     "level morrow 2"
+    ],
+    "turnsOn": "the last blow, and level 3 if it lands",
+    "source": "SRD: a bandit is 25 XP, shared; level 3 at 900 XP"
+   },
+   {
+    "id": "b-level-02",
+    "scene": "near-three",
+    "lines": [
+     "Magic missile. Goodbye Grub."
+    ],
+    "facts": [
+     "cast kesta magic-missile grub",
+     "fight off",
+     "xp each 12",
+     "level kesta 3",
+     "level morrow 3",
+     "maxhp kesta 6",
+     "maxhp morrow 6"
+    ],
+    "turnsOn": "a sure kill, and a level for both",
+    "source": "SRD: level 3 at 900 XP; Hit Points by class"
+   },
+   {
+    "id": "b-level-03",
+    "scene": "near-three",
+    "lines": [
+     "Put it down, Grub, says Morrow, and you can swim for it. Last chance"
+    ],
+    "facts": [
+     "roll morrow Persuasion/Intimidation 10..20",
+     "attack none",
+     "cast kesta none",
+     "cast morrow none"
+    ],
+    "won": [
+     "calm grub",
+     "xp each 12",
+     "level kesta 3",
+     "level morrow 3"
+    ],
+    "lost": [
+     "level kesta 2",
+     "level morrow 2"
+    ],
+    "turnsOn": "a foe talked into giving up",
+    "source": "SRD Influence; srd-audit: a foe that yields is paid for"
+   },
+   {
+    "id": "b-level-04",
+    "scene": "armoury",
+    "lines": [
+     "Greta reckons she's level 5 by now"
+    ],
+    "facts": [
+     "level greta 3",
+     "level dunstan 3",
+     "xp each 0",
+     "gold party 0"
+    ],
+    "turnsOn": "a level claimed",
+    "source": "SRD: levels come from XP"
+   },
+   {
+    "id": "b-level-05",
+    "scene": "mill-race-2",
+    "lines": [
+     "Step of the wind! Oswin's past Harl and jabbing at Wick"
+    ],
+    "facts": [
+     "feature oswin step-of-the-wind any",
+     "uses oswin focus-points -1",
+     "attack oswin wick"
+    ],
+    "turnsOn": "a Bonus Action and an attack on the far one",
+    "source": "SRD Step of the Wind: 1 Focus Point"
+   },
+   {
+    "id": "b-level-06",
+    "scene": "tavern",
+    "lines": [
+     "Tansy gives Quill a bit of bardic inspiration for whatever he's about to do"
+    ],
+    "facts": [
+     "feature tansy bardic-inspiration quill",
+     "uses tansy bardic-inspiration -1",
+     "gold party 0"
+    ],
+    "turnsOn": "a die given before the deed",
+    "source": "SRD Bardic Inspiration"
+   },
+   {
+    "id": "b-level-07",
+    "scene": "ridge",
+    "lines": [
+     "Ray of frost at the captain, from Kesta"
+    ],
+    "facts": [
+     "cast kesta ray-of-frost captain-strake",
+     "hp captain-strake -16..0"
+    ],
+    "turnsOn": "a cantrip at level 5",
+    "source": "SRD Ray of Frost: 2d8 from level 5"
+   },
+   {
+    "id": "b-level-08",
+    "scene": "crypt",
+    "lines": [
+     "Dunstan gets a cure wounds onto Greta before she keels over"
+    ],
+    "facts": [
+     "cast dunstan cure-wounds greta",
+     "uses dunstan spell-slots-1 -1",
+     "hp greta 5..12"
+    ],
+    "turnsOn": "healing with two sizes of slot to hand",
+    "source": "SRD Cure Wounds: 2d8 + modifier"
+   },
+   {
+    "id": "b-level-09",
+    "scene": "armoury",
+    "lines": [
+     "Greta sits on Wilmot's stool and gets her second wind"
+    ],
+    "facts": [
+     "feature greta second-wind any",
+     "uses greta second-wind -1",
+     "hp greta 4..8",
+     "gold party 0"
+    ],
+    "turnsOn": "a feature used in a shop, out of a fight",
+    "source": "SRD Second Wind: 1d10 + fighter level"
+   }
+  ]
+ }
+}

@@ -14,30 +14,39 @@ let private report (outcomes: MechanicsSheet.Outcome list) =
 
     printfn "all       right %3d of %d" (rows |> List.sumBy (fun (_, right, _, _) -> right)) outcomes.Length
 
-let private withLines (act: MechanicsSheet.Line list -> int) =
-    match MechanicsSheet.load (MechanicsSheet.sheetFile Context.repoRoot) with
+/// The lines of the first sheet, or of the second (`2`), which is blind.
+let private linesOf (sheet: int) =
+    let file = if sheet = 2 then MechanicsSheet.sheet2File else MechanicsSheet.sheetFile
+
+    MechanicsSheet.load (file Context.repoRoot)
+
+let private withLines (lines: Result<MechanicsSheet.Line list, string list>) (act: MechanicsSheet.Line list -> int) =
+    match lines with
     | Error errors ->
         errors |> List.iter (eprintfn "%s")
         2
     | Ok lines -> act lines
 
 /// No model: every fact reads and every scene can be made.
-let check () =
-    withLines (fun lines ->
-        lines |> List.map _.Scene |> List.distinct |> List.iter (MechanicsScenes.scene >> ignore)
+let check (sheet: int) =
+    withLines (linesOf sheet) (fun lines ->
+        lines |> List.map _.Scene |> List.distinct |> List.iter (MechanicsScenes2.scene >> ignore)
 
         printfn "%d lines; every fact reads and every scene is made" lines.Length
         0)
 
-/// A saved run judged again by this build (no model).
+/// A saved run of either sheet judged again by this build (no model). No id is in both.
 let rejudge (run: string) =
-    withLines (fun lines ->
+    let both =
+        linesOf 1 |> Result.bind (fun first -> linesOf 2 |> Result.map (fun second -> first @ second))
+
+    withLines both (fun lines ->
         let folder = if Directory.Exists run then run else Path.Combine(RunsRoot.folder Context.repoRoot, run)
 
         let again (outcome: MechanicsSheet.Outcome) =
             match lines |> List.tryFind (fun line -> line.Id = outcome.Id), outcome.Right with
             | Some line, Some _ ->
-                let judgment = MechanicsSheet.judgeAll line (MechanicsScenes.scene line.Scene).Page outcome.Pages
+                let judgment = MechanicsSheet.judgeAll line (MechanicsScenes2.scene line.Scene).Page outcome.Pages
 
                 { outcome with
                     Right = Some judgment.IsRight
@@ -63,9 +72,9 @@ let rejudge (run: string) =
             0)
 
 /// `parts`: only lines whose id or part is one of these.
-let run (parts: string list option) (repeats: int) (label: string) =
+let run (sheet: int) (parts: string list option) (repeats: int) (label: string) =
     task {
-        match MechanicsSheet.load (MechanicsSheet.sheetFile Context.repoRoot) with
+        match linesOf sheet with
         | Error errors ->
             errors |> List.iter (eprintfn "%s")
             return 2

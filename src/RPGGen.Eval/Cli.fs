@@ -432,11 +432,11 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         // The mechanics sheet (#582): typed lines as full turns against what the log must hold.
         let label = text "--label" |> Option.defaultValue "mechanics"
         let parts = text "--set" |> Option.map (fun parts -> parts.Split ',' |> List.ofArray)
+        let sheet = count "--sheet" 1
 
-        if has "--check" then
-            Ok(fun () -> MechanicsCommand.check ())
-        else
-            Ok(fun () -> Context.wait (MechanicsCommand.run parts (count "--repeats" 1) label))
+        if sheet > 2 then Error $"no mechanics sheet {sheet} (1 or 2)"
+        elif has "--check" then Ok(fun () -> MechanicsCommand.check sheet)
+        else Ok(fun () -> Context.wait (MechanicsCommand.run sheet parts (count "--repeats" 1) label))
     | [ "mechanics"; "rejudge" ], [ run ] -> Ok(fun () -> MechanicsCommand.rejudge run)
     | [ "exploits" ], [] ->
         // The exploit set (#228): `--check` the set's checks and the Core backstop sweep (no model).

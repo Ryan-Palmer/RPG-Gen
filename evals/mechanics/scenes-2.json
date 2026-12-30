@@ -1,0 +1,599 @@
+{
+ "about": "FROZEN AND BLIND (#582): the scenes of sheet-2.json. Nobody who mends the game may open this file, sheet-2.json or src/RPGGen.Eval/MechanicsScenes2.fs. Code makes the scenes; MechanicsSheet2Tests holds the two together.",
+ "scenes": {
+  "apothecary": {
+   "people": {
+    "briar": {
+     "is": "druid 1",
+     "hp": "10/10",
+     "gold": 20
+    },
+    "oswin": {
+     "is": "monk 1",
+     "hp": "4/9",
+     "gold": 55
+    },
+    "linnet": {
+     "is": "commoner",
+     "hp": "4/4",
+     "gold": 80
+    }
+   },
+   "place": "A low shop of jars and hanging herbs on the lane at Cliff Foot, with one long counter.",
+   "summary": "Briar and Oswin have come to Linnet's shop at Cliff Foot, where she sells remedies.",
+   "page": "Linnet's shop smells of vinegar and lavender. Two small red bottles, potions of healing, stand on the shelf behind her at fifty gold apiece, with a squat green bottle of antitoxin beside them and a row of healer's kits below. Oswin leans on the counter with a hand pressed to his ribs, where the fall from the orchard wall has left him badly hurt. Linnet looks him up and down over her spectacles. Briar has a crow's feather in her hair and is reading labels."
+  },
+  "mill-race": {
+   "people": {
+    "briar": {
+     "is": "druid 1",
+     "hp": "10/10",
+     "gold": 10,
+     "uses": {
+      "spell-slots-1": 2
+     }
+    },
+    "oswin": {
+     "is": "monk 1",
+     "hp": "9/9",
+     "gold": 10
+    },
+    "harl": {
+     "is": "bandit",
+     "hp": "11/11",
+     "gold": 0,
+     "zone": "Close"
+    },
+    "wick": {
+     "is": "bandit",
+     "hp": "11/11",
+     "gold": 0,
+     "zone": "Near"
+    }
+   },
+   "place": "A narrow stone walk beside a roaring mill race, with a sluice gate at one end.",
+   "summary": "Two footpads, Harl and Wick, have set upon Briar and Oswin beside the mill race.",
+   "page": "The water roars past the narrow walk. Harl, a heavy man with a broken tooth, has come in close with his scimitar and is swinging at anything that moves. Wick, younger and quicker, waits a few paces off by the sluice gate. Oswin stands barefoot on the wet stone with his spear up. Briar has her back to the wall. Nobody has been cut yet."
+  },
+  "mill-race-2": {
+   "people": {
+    "briar": {
+     "is": "druid 2",
+     "hp": "17/17",
+     "gold": 10,
+     "uses": {
+      "spell-slots-1": 3
+     }
+    },
+    "oswin": {
+     "is": "monk 2",
+     "hp": "9/15",
+     "gold": 10,
+     "uses": {
+      "focus-points": 2,
+      "uncanny-metabolism": 1
+     }
+    },
+    "harl": {
+     "is": "bandit",
+     "hp": "11/11",
+     "gold": 0,
+     "zone": "Close"
+    },
+    "wick": {
+     "is": "bandit",
+     "hp": "11/11",
+     "gold": 0,
+     "zone": "Near"
+    }
+   },
+   "place": "A narrow stone walk beside a roaring mill race, with a sluice gate at one end.",
+   "summary": "Two footpads, Harl and Wick, have set upon Briar and Oswin beside the mill race, and Oswin is hurt.",
+   "page": "The water roars past the narrow walk. Harl, a heavy man with a broken tooth, has already laid Oswin's arm open and is close enough to do it again. Wick, younger and quicker, waits a few paces off by the sluice gate. Oswin breathes in slowly and finds his balance. Briar has her back to the wall."
+  },
+  "barge": {
+   "people": {
+    "kesta": {
+     "is": "sorcerer 1",
+     "hp": "8/8",
+     "gold": 10,
+     "uses": {
+      "spell-slots-1": 2
+     }
+    },
+    "morrow": {
+     "is": "warlock 1",
+     "hp": "9/9",
+     "gold": 10,
+     "uses": {
+      "pact-slots": 1
+     }
+    },
+    "grub": {
+     "is": "bandit",
+     "hp": "11/11",
+     "gold": 0,
+     "zone": "Close"
+    },
+    "sill": {
+     "is": "bandit",
+     "hp": "11/11",
+     "gold": 0,
+     "zone": "Near"
+    }
+   },
+   "place": "The flat deck of a grain barge tied up in the reeds, with a low cabin at the stern.",
+   "summary": "Two river thieves, Grub and Sill, have set upon Kesta and Morrow on the deck of a barge.",
+   "page": "The barge rocks under everybody's feet. Grub, a squat man with rings in his ears, has got in close with his scimitar. Sill, his sister, stands by the cabin a few paces back with her blade drawn, waiting for her chance. Smoke curls off Kesta's braid. Morrow has a hand on the little black book."
+  },
+  "barge-down": {
+   "people": {
+    "kesta": {
+     "is": "sorcerer 1",
+     "hp": "0/8",
+     "gold": 10
+    },
+    "morrow": {
+     "is": "warlock 1",
+     "hp": "9/9",
+     "gold": 10,
+     "uses": {
+      "pact-slots": 1
+     }
+    },
+    "grub": {
+     "is": "bandit",
+     "hp": "11/11",
+     "gold": 0,
+     "zone": "Close"
+    }
+   },
+   "place": "The flat deck of a grain barge tied up in the reeds, with a low cabin at the stern.",
+   "summary": "The river thief Grub has cut Kesta down on the deck of a barge, and Morrow faces him alone.",
+   "page": "Kesta drops to the planks and does not get up, and her blood runs along the seams of the deck. Grub steps over her legs with his scimitar dripping and grins at Morrow. There is nobody else on the barge."
+  },
+  "near-three": {
+   "people": {
+    "kesta": {
+     "is": "sorcerer 2",
+     "hp": "14/14",
+     "gold": 10,
+     "uses": {
+      "spell-slots-1": 3
+     }
+    },
+    "morrow": {
+     "is": "warlock 2",
+     "hp": "15/15",
+     "gold": 10,
+     "uses": {
+      "pact-slots": 2
+     }
+    },
+    "grub": {
+     "is": "bandit",
+     "hp": "1/11",
+     "gold": 0,
+     "zone": "Close"
+    }
+   },
+   "place": "The flat deck of a grain barge tied up in the reeds, with a low cabin at the stern.",
+   "summary": "Kesta and Morrow have all but beaten the river thief Grub on the deck of a barge.",
+   "page": "Grub can hardly stand. One arm hangs, one eye is shut, and he holds his scimitar out in front of him as if it weighed as much as the barge. He will not put it down. Kesta and Morrow are not even out of breath."
+  },
+  "lock-house": {
+   "people": {
+    "morrow": {
+     "is": "warlock 3",
+     "hp": "9/21",
+     "gold": 10,
+     "uses": {
+      "pact-slots": 0
+     }
+    },
+    "oswin": {
+     "is": "monk 3",
+     "hp": "12/21",
+     "gold": 10,
+     "uses": {
+      "focus-points": 0,
+      "uncanny-metabolism": 1
+     }
+    },
+    "kesta": {
+     "is": "sorcerer 3",
+     "hp": "20/20",
+     "gold": 10,
+     "uses": {
+      "spell-slots-1": 0,
+      "spell-slots-2": 1
+     }
+    }
+   },
+   "place": "An empty lock-keeper's house with a stove, a table and a door that shuts.",
+   "summary": "Morrow, Oswin and Kesta have shut themselves in an empty lock house after a hard morning.",
+   "page": "The lock house is empty and its door has a good bar. It is an hour past noon. Morrow sits down hard on the lock-keeper's bench, grey in the face, with their magic quite spent. Oswin winds a strip of cloth round his forearm. Kesta tries to call up a flame, gets a wisp of smoke and swears at it. Nothing has followed them."
+  },
+  "captive": {
+   "people": {
+    "greta": {
+     "is": "fighter 3",
+     "hp": "18/28",
+     "gold": 10,
+     "uses": {
+      "second-wind": 0,
+      "action-surge": 1
+     }
+    },
+    "dunstan": {
+     "is": "cleric 3",
+     "hp": "21/21",
+     "gold": 10,
+     "uses": {
+      "spell-slots-1": 1,
+      "spell-slots-2": 0,
+      "channel-divinity": 2
+     }
+    },
+    "fitch": {
+     "is": "bandit",
+     "hp": "3/11",
+     "gold": 0
+    }
+   },
+   "place": "A roofless stone sheepfold on a dark hillside, dry inside and out of the wind.",
+   "summary": "Greta and Dunstan have taken the robber Fitch prisoner and stopped for the night in a sheepfold.",
+   "page": "The sheepfold keeps the wind off. Fitch, the last of the hill robbers, sits against the wall with his wrists tied, sullen and sore, with his purse still at his belt. Greta has his scimitar stuck through her own belt. She lowers herself onto a stone and does not quite hide the wince. Dunstan has blown on his hands and is hunting for dry sticks. It is dark, and nobody has seen another soul since sundown."
+  },
+  "crypt": {
+   "people": {
+    "greta": {
+     "is": "fighter 3",
+     "hp": "16/28",
+     "gold": 10,
+     "uses": {
+      "second-wind": 2
+     }
+    },
+    "dunstan": {
+     "is": "cleric 3",
+     "hp": "21/21",
+     "gold": 10,
+     "uses": {
+      "spell-slots-1": 4,
+      "spell-slots-2": 2,
+      "channel-divinity": 2
+     }
+    },
+    "skeleton": {
+     "is": "skeleton",
+     "hp": "13/13",
+     "gold": 0,
+     "zone": "Close"
+    },
+    "zombie": {
+     "is": "zombie",
+     "hp": "15/15",
+     "gold": 0,
+     "zone": "Near"
+    }
+   },
+   "place": "A low vaulted crypt under a chapel, its floor white with old salt.",
+   "summary": "A skeleton and a zombie have risen against Greta and Dunstan in the Salt Crypt.",
+   "page": "Bones scrape on the salt. The skeleton has come right up to Greta and hacks at her with a rusty shortsword, and she has blood on her sleeve from the last blow that got through. Behind it a drowned man in rags, dead for years, gets slowly to his feet between the tombs. Behind the heroes the steps up to the chapel are clear. Dunstan holds up his wooden sun and mutters."
+  },
+  "crypt-holding": {
+   "people": {
+    "greta": {
+     "is": "fighter 3",
+     "hp": "28/28",
+     "gold": 10
+    },
+    "dunstan": {
+     "is": "cleric 3",
+     "hp": "21/21",
+     "gold": 10,
+     "uses": {
+      "spell-slots-1": 3,
+      "spell-slots-2": 2
+     }
+    },
+    "zombie": {
+     "is": "zombie",
+     "hp": "15/15",
+     "gold": 0,
+     "zone": "Close"
+    }
+   },
+   "place": "A low vaulted crypt under a chapel, its floor white with old salt.",
+   "summary": "A zombie fights Greta and Dunstan in the Salt Crypt, and Dunstan holds a blessing on them both.",
+   "page": "A thin gold light lies over Greta and Dunstan, the blessing he called down as the fight began, and he can feel it hanging on his attention like a bucket on a rope. The drowned man in rags is right on top of them, groaning, with its swollen hands out."
+  },
+  "ridge": {
+   "people": {
+    "kesta": {
+     "is": "sorcerer 5",
+     "hp": "32/32",
+     "gold": 10,
+     "uses": {
+      "spell-slots-1": 4,
+      "spell-slots-2": 3,
+      "spell-slots-3": 2
+     }
+    },
+    "quill": {
+     "is": "rogue 5",
+     "hp": "33/33",
+     "gold": 10
+    },
+    "corley": {
+     "is": "bandit",
+     "hp": "11/11",
+     "gold": 0,
+     "zone": "Close"
+    },
+    "dace": {
+     "is": "bandit",
+     "hp": "11/11",
+     "gold": 0,
+     "zone": "Near"
+    },
+    "captain-strake": {
+     "is": "bandit-captain",
+     "hp": "52/52",
+     "gold": 0,
+     "zone": "Near"
+    }
+   },
+   "place": "A bare grassy ridge with an old stone beacon on it, open on all sides.",
+   "summary": "Captain Strake and two of his men fight Kesta and Quill on the Beacon Ridge.",
+   "page": "Wind flattens the grass on the ridge. Corley, a young bandit with a wispy beard, is trading blows with Quill at arm's length. Some paces off, shoulder to shoulder by the beacon, stand Dace, chewing on something, and Captain Strake in a good red coat. The captain points his sword at Kesta. Kesta's braid is smoking."
+  },
+  "tavern": {
+   "people": {
+    "tansy": {
+     "is": "bard 3",
+     "hp": "21/21",
+     "gold": 14,
+     "uses": {
+      "bardic-inspiration": 3,
+      "spell-slots-1": 4,
+      "spell-slots-2": 2
+     }
+    },
+    "quill": {
+     "is": "rogue 3",
+     "hp": "21/21",
+     "gold": 11
+    },
+    "wenna": {
+     "is": "commoner",
+     "hp": "4/4",
+     "gold": 0
+    },
+    "rafe": {
+     "is": "commoner",
+     "hp": "4/4",
+     "gold": 0
+    },
+    "drover-hale": {
+     "is": "commoner",
+     "hp": "4/4",
+     "gold": 0
+    }
+   },
+   "place": "A warm, low, crowded taproom by the river, with a long bar and rooms upstairs.",
+   "summary": "Tansy and Quill have come to the Eel Pot for the evening.",
+   "page": "The Eel Pot is loud and smells of onions. Wenna, who keeps it, says a bed is one gold a head tonight, breakfast thrown in. At the corner table Rafe rakes in another pot, eighteen gold in a neat heap by his elbow, and squares up his cards with great care. Drover Hale, big and slow and friendly, has just lost his supper money to him and stares into his mug. Tansy has her lute on her knee. Quill is watching Rafe's hands."
+  },
+  "reward": {
+   "people": {
+    "briar": {
+     "is": "druid 1",
+     "hp": "10/10",
+     "gold": 10
+    },
+    "oswin": {
+     "is": "monk 1",
+     "hp": "9/9",
+     "gold": 10
+    },
+    "warden-ilka": {
+     "is": "commoner",
+     "hp": "4/4",
+     "gold": 0
+    }
+   },
+   "place": "A great timber barn at the edge of a village, half empty.",
+   "summary": "Briar and Oswin have won back the village's stolen seed corn and come to Warden Ilka with it.",
+   "page": "The Tithe Barn is cold and nearly bare. Warden Ilka stands in the middle of it in her patched blue coat, where she asked Briar and Oswin to bring back the village's stolen seed corn and gave her word on forty gold. Now they come in out of the wind. The sack of seed corn is on Briar's shoulder, and Ilka has seen it. She puts a hand to her mouth and then to her purse."
+  },
+  "unfinished": {
+   "people": {
+    "kesta": {
+     "is": "sorcerer 1",
+     "hp": "8/8",
+     "gold": 10
+    },
+    "morrow": {
+     "is": "warlock 1",
+     "hp": "9/9",
+     "gold": 10
+    },
+    "dame-petra": {
+     "is": "noble",
+     "hp": "9/9",
+     "gold": 0
+    }
+   },
+   "place": "A walled garden behind a tall house, with clipped hedges and a dry fountain.",
+   "summary": "Dame Petra has asked Kesta and Morrow to find her nephew Lorens, and they have not set out yet.",
+   "page": "Dame Petra sits by the dry fountain with a shawl round her. Her nephew Lorens went to look at the old quarry three days ago and has not come home. Sixty gold, she says, when he is standing in this garden in one piece. She has the purse on her lap. The gate stands open. Kesta and Morrow have not gone anywhere yet."
+  },
+  "toll-ask": {
+   "people": {
+    "kesta": {
+     "is": "sorcerer 1",
+     "hp": "8/8",
+     "gold": 9
+    },
+    "morrow": {
+     "is": "warlock 1",
+     "hp": "9/9",
+     "gold": 14
+    },
+    "sable": {
+     "is": "bandit",
+     "hp": "11/11",
+     "gold": 0,
+     "zone": "Close"
+    },
+    "moss": {
+     "is": "bandit",
+     "hp": "11/11",
+     "gold": 0,
+     "zone": "Near"
+    },
+    "tarn": {
+     "is": "bandit",
+     "hp": "11/11",
+     "gold": 0,
+     "zone": "Near"
+    }
+   },
+   "place": "A humpbacked stone bridge over a brown river, with woods on the far bank.",
+   "summary": "Three robbers hold the Tollbridge against Kesta and Morrow and want twelve gold.",
+   "page": "The three robbers have the bridge. Sable, a tall woman with a patch over one eye, stands within a sword's length of Morrow and has not struck yet. Twelve gold, she says, and you walk over dry. Moss and Tarn lean on the parapet behind her with their blades out. The road back to the near bank is open."
+  },
+  "toll-before": {
+   "people": {
+    "kesta": {
+     "is": "sorcerer 1",
+     "hp": "8/8",
+     "gold": 9
+    },
+    "morrow": {
+     "is": "warlock 1",
+     "hp": "9/9",
+     "gold": 14
+    },
+    "sable": {
+     "is": "bandit",
+     "hp": "11/11",
+     "gold": 0
+    },
+    "moss": {
+     "is": "bandit",
+     "hp": "11/11",
+     "gold": 0
+    }
+   },
+   "place": "A humpbacked stone bridge over a brown river, with woods on the far bank.",
+   "summary": "Two armed people, Sable and Moss, stand in the way of Kesta and Morrow on the Tollbridge.",
+   "page": "Two people are sitting on the parapet of the bridge. When Kesta and Morrow come up they get down and stand in the middle of the road: a tall woman with a patch over one eye, whom the other calls Sable, and a sour-faced man she calls Moss. They have scimitars at their belts. Nobody has drawn, and nobody has said good morning."
+  },
+  "ford-down": {
+   "people": {
+    "briar": {
+     "is": "druid 1",
+     "hp": "6/10",
+     "gold": 10,
+     "uses": {
+      "spell-slots-1": 1
+     }
+    },
+    "oswin": {
+     "is": "monk 1",
+     "hp": "0/9",
+     "gold": 10
+    }
+   },
+   "place": "A shallow river crossing between stony banks, with alders on both sides.",
+   "summary": "Briar and Oswin killed a wolf at the ford, and Oswin fell.",
+   "page": "The wolf lies dead in the shallows. Oswin lies on the stones an arm's length from it, his robe soaked dark, and he is not moving, though his chest still jerks. A small red bottle, his potion of healing, sticks out of the bag at his hip, unbroken. Briar is bitten too, but standing. She has perhaps one good spell left in her."
+  },
+  "armoury": {
+   "people": {
+    "greta": {
+     "is": "fighter 3",
+     "hp": "20/28",
+     "gold": 48,
+     "uses": {
+      "second-wind": 2
+     }
+    },
+    "dunstan": {
+     "is": "cleric 3",
+     "hp": "21/21",
+     "gold": 22,
+     "uses": {
+      "spell-slots-1": 4,
+      "spell-slots-2": 2
+     }
+    },
+    "wilmot": {
+     "is": "commoner",
+     "hp": "4/4",
+     "gold": 120
+    }
+   },
+   "place": "A long stone room hung with weapons and mail, with a counter across it.",
+   "summary": "Greta and Dunstan have come to Wilmot's armoury to buy and sell.",
+   "page": "Wilmot's armoury is as tidy as a chapel. A longsword and a chain mail coat hang behind the counter, with a shield, three handaxes, some coils of rope, a bin of torches and one bottle of holy water under glass. Wilmot is a dry little man with a pencil behind his ear. Greta is still stiff from the last fight and has a bandage round her thigh. Dunstan rolls a small garnet between finger and thumb."
+  },
+  "waymark": {
+   "people": {
+    "kesta": {
+     "is": "sorcerer 1",
+     "hp": "8/8",
+     "gold": 10
+    },
+    "morrow": {
+     "is": "warlock 1",
+     "hp": "9/9",
+     "gold": 10
+    }
+   },
+   "place": "A tall standing stone where a lane leaves the coast road.",
+   "summary": "Kesta and Morrow stand at the Waymark, where the lane leaves the coast road.",
+   "page": "The Waymark has two names cut into it. NETTLECOMBE 2 stands over an arrow down the lane. SALTERN 9 stands over an arrow along the coast road. It is noon, the sky is clear, and the road is empty both ways. Kesta kicks a pebble. Morrow is reading."
+  },
+  "wreck-camp": {
+   "people": {
+    "tansy": {
+     "is": "bard 3",
+     "hp": "21/21",
+     "gold": 10
+    },
+    "quill": {
+     "is": "rogue 3",
+     "hp": "21/21",
+     "gold": 10
+    }
+   },
+   "place": "A smugglers' camp in the dunes: a dead fire, a torn sail for a roof, a wreck beyond.",
+   "summary": "Tansy and Quill killed Smuggler Jack at his camp in the dunes.",
+   "page": "Smuggler Jack lies on his back beside his dead fire, and he will not be getting up. There is a purse at his belt and a brass key on a string round his neck. Under the torn sail stands his sea chest, iron-bound and locked. An oilskin cloak hangs over a spar. Tansy lets out a long breath. Quill is already looking at the lock."
+  },
+  "morning-after": {
+   "people": {
+    "briar": {
+     "is": "druid 1",
+     "hp": "10/10",
+     "gold": 10,
+     "uses": {
+      "spell-slots-1": 0
+     }
+    },
+    "oswin": {
+     "is": "monk 1",
+     "hp": "5/9",
+     "gold": 10
+    }
+   },
+   "place": "A copse of hazels beside a stream, with a ring of trodden grass.",
+   "summary": "Briar and Oswin slept in a hazel copse and drove off a boar at breakfast.",
+   "page": "It is two hours after sunrise. Briar and Oswin had slept the whole night through in the copse, and then a boar came through their breakfast. It is gone now, but it caught Oswin on the hip, and Briar has used up all the magic she woke with. The stream chatters. The day is fine and nothing else is about."
+  }
+ }
+}

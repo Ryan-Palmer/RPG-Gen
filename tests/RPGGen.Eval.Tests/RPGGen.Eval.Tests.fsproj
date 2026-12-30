@@ -58,6 +58,7 @@
     <Compile Include="CreatureSetTests.fs" />
     <Compile Include="ExploitsTests.fs" />
     <Compile Include="MechanicsSheetTests.fs" />
+    <Compile Include="MechanicsSheet2Tests.fs" />
     <Compile Include="PaidTwiceTests.fs" />
     <Compile Include="PaymentsTests.fs" />
     <Compile Include="JsonlTests.fs" />
