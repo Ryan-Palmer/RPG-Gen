@@ -11,9 +11,11 @@
 | `/flee` by a shut way: the whole party lost its round and the foes struck. The quill itself offered the way | the refusal came only in the round | refused before the page, and not offered |
 | Heroes chosen for one tale were gone once another tale's form was opened. The heroes' lines before a next book likewise | one place for all forms | kept for each tale and each book, over a reload too |
 | "Make a Stealth check" from the DM's answer stayed under later pages, and wrote its old check over the words in the quill | nothing took it away | it goes when a page is written or torn out |
-| `/use` and `/give` could not reach a thing in the hero's own bag, though the Party page shows it and a trader buys it | only what is held directly counted | what can be seen in their own bags counts. A weapon for `/attack ... with` must still be in the hand |
+| `/use` and `/give` could not reach a thing in the hero's own bag, though the Party page shows it and a trader buys it | only what is held directly counted | what is named is looked for in the hand first, then in their own bags, never in a locked one. A healing potion drunk from a bag is used up (`Potions.heldBy`), in typed prose too. A weapon for `/attack ... with` must still be in the hand |
 | A foe beaten in one book could pay XP again in the next | who has paid was not carried | carried for those who go on (`Sequel`) |
 | "The way there leaves from ." on the map | no way on the map leads there | "We cannot set out for it now." |
+
+A fresh reader found that the first mend for bags made a like thing in the hand ambiguous, left a drunk potion whole and reached under a lock; all three are in the table's mend. Also from that read, left: the DM screen says "XP paid for" on a next book's page 0, and the map's redraw after the last steps moves the keyboard's focus from "Go there" to the place's mark.
 
 The harm in a roll is also what the Resolver and the Narrator's facts are given. No prompt's words changed.
 

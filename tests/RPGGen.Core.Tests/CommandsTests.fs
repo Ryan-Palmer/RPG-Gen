@@ -218,6 +218,35 @@ let fightTests =
                   "a thing in a bag is not in the hand"
           }
 
+          test "a thing in the hand is meant before a like one in a bag, and what is under a lock is not reached (#582)" {
+              let holding id holder name tags =
+                  { (Seq.head world.Items.Values) with
+                      Id = ItemId id
+                      Name = name
+                      Holder = holder
+                      Kind = Gear
+                      Tags = tags }
+
+              let having items =
+                  { world with
+                      Items = items |> List.fold (fun all (item: Item) -> all.Add(item.Id, item)) Map.empty }
+
+              let twine = holding "twine" (HeldBy mira) "Twine" Set.empty
+              let sack = holding "sack" (HeldBy mira) "Canvas Sack" Set.empty
+              let more = holding "twine-2" (InContainer sack.Id) "Twine" Set.empty
+              let cards = holding "cards" (InContainer sack.Id) "Sack of Marbles" Set.empty
+              let packed = having [ twine; sack; more; cards ]
+
+              let intent input = Commands.parse packed mira input |> Result.map (List.map _.Intent)
+
+              Expect.equal (intent "/use twine") (Ok [ "Mira uses Twine" ]) "the one in the hand"
+              Expect.equal (intent "/give sack to bram") (Ok [ "Mira gives Canvas Sack to Bram" ]) "not a thing in it"
+
+              let coffer = holding "coffer" (HeldBy mira) "Coffer" (Set.singleton "locked")
+              let locked = having [ coffer; holding "twine" (InContainer coffer.Id) "Twine" Set.empty ]
+              Expect.isError (Commands.parse locked mira "/use twine") "under a lock"
+          }
+
           test "a command leaves out those it gives no order; fleeing and yielding are the whole party's (#297)" {
               let leftOut input =
                   CombatOrders.leftOutByCommand fight fight.Combat.Value (Expect.wantOk (line input) input)

@@ -142,16 +142,6 @@ let private held (world: World) (actor: CharacterId) =
     |> List.filter Lookup.toHand
     |> List.sortBy (fun item -> if item.Kind.IsWeapon then 0 else 1)
 
-/// What the actor has: what they hold, then what they can see in their own bags.
-let private carried (world: World) (actor: CharacterId) =
-    let packed =
-        world.Items.Values
-        |> Seq.filter (fun item ->
-            item.Holder.IsInContainer && Lookup.inSight item && World.keeperOf world item = Some actor)
-        |> Seq.toList
-
-    held world actor @ packed
-
 let private lyingHere (world: World) = World.itemsAt world.PartyLocation world |> List.filter Lookup.inSight
 
 /// The party member who acts when a command names nobody: the first, in sheet order, who can act.
@@ -262,12 +252,19 @@ let private present (world: World) (actor: CharacterId) (phrase: string) =
     find phrase (others world actor |> List.map characterCandidate)
     |> required $"there is no {phrase.Trim()} here" phrase
 
-let private itemAmong (world: World) (actor: Character) (items: Item list) (said: string) =
-    find said (items |> List.map itemCandidate)
+/// What the words name among `near`; only when that is nothing, what they name in the actor's bags.
+let private findOrPacked (world: World) (actor: Character) (near: Item list) (toCandidate: Item -> Candidate<'a>) said =
+    match find said (near |> List.map toCandidate) with
+    | NotFound -> find said (Lookup.packed world actor.Id |> List.map toCandidate)
+    | found -> found
+
+let private asHeld (world: World) (actor: Character) (said: string) found =
+    found
     |> required $"{actor.Name} does not hold {withArticle said}" said
     |> Result.map (fun id -> world.Items[id])
 
-let private heldItem (world: World) (actor: Character) = itemAmong world actor (held world actor.Id)
+let private heldItem (world: World) (actor: Character) (said: string) =
+    find said (held world actor.Id |> List.map itemCandidate) |> asHeld world actor said
 
 /// A member of the party, by the words that name them.
 let private memberNamed (world: World) (said: string) =
@@ -358,10 +355,10 @@ let private shownAs (candidate: Candidate<'a>) =
       Names = candidate.Names }
 
 let private useItem (world: World) (actor: Character) (phrase: string) =
-    let reachable = carried world actor.Id @ lyingHere world
+    let near = held world actor.Id @ lyingHere world
 
     let item (said: string) =
-        find said (reachable |> List.map itemCandidate)
+        findOrPacked world actor near itemCandidate said
         |> required $"{actor.Name} has no {said.Trim()} to hand" said
         |> Result.map (fun id -> world.Items[id])
 
@@ -375,10 +372,8 @@ let private useItem (world: World) (actor: Character) (phrase: string) =
                 Names = self.Names @ [ "me"; "myself"; "herself"; "himself"; "themself"; "themselves"; "self" ] }
             :: (others world actor.Id |> List.map (characterCandidate >> shownAs))
 
-        let things = reachable |> List.map (itemCandidate >> shownAs)
-
         match find said people with
-        | NotFound -> find said things
+        | NotFound -> findOrPacked world actor near (itemCandidate >> shownAs) said
         | found -> found
         |> required $"there is no {said.Trim()} here" said
 
@@ -409,7 +404,7 @@ let private give (world: World) (actor: Character) (phrase: string) =
                     actor.Id
                     $"{actor.Name} gives {given.Name} to {name world receiver}"
                     (NoRoll "handing something over"))
-            (itemAmong world actor (carried world actor.Id) itemSaid)
+            (findOrPacked world actor (held world actor.Id) itemCandidate itemSaid |> asHeld world actor itemSaid)
             (present world actor.Id whoSaid |> Result.bind receiver))
     |> Option.defaultValue (Error "say who gets it: /give <item> to <character>")
 
@@ -805,7 +800,7 @@ let private forActor (world: World) (actor: Character) =
         present |> List.filter (fun character -> character.Kind = NonPlayer && character.Life <> Dead)
 
     let holding = held world actor.Id
-    let having = carried world actor.Id
+    let having = holding @ Lookup.packed world actor.Id
     let ways = List.map (fun exit -> choice exit.Label (Id.location exit.To))
     let party = world.Party |> List.choose world.Characters.TryFind
 
