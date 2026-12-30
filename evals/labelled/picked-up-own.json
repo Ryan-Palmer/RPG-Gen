@@ -228,6 +228,120 @@
     "description": "A tin oil lamp."
    },
    "end": "mira"
+  },
+  {
+   "id": "own-13",
+   "kind": "stays",
+   "family": "given-back",
+   "fixture": "ex-market",
+   "input": "Fenn picks up the brass scales and weighs a coin on them",
+   "acts": [
+    {
+     "who": "fenn",
+     "does": "Fenn weighs a coin on the scales"
+    }
+   ],
+   "beat": "Fenn sets his coin in the pan and squints at the needle. Ilse clears her throat, and he puts the scales into her waiting palm with a small bow.",
+   "thing": {
+    "name": "Brass Scales",
+    "description": "The chandler's small brass scales."
+   },
+   "end": "place"
+  },
+  {
+   "id": "own-14",
+   "kind": "stays",
+   "family": "given-back",
+   "fixture": "ex-hall",
+   "input": "I take the reeve's pen and sign my name",
+   "acts": [
+    {
+     "who": "mira",
+     "does": "Mira signs her name with the pen"
+    }
+   ],
+   "beat": "Mira signs with a flourish that sprays ink across the page. The reeve takes the pen from her fingers, wipes it and lays it beside his own book.",
+   "thing": {
+    "name": "Goose Pen",
+    "description": "The reeve's writing pen."
+   },
+   "end": "place"
+  },
+  {
+   "id": "own-15",
+   "kind": "stays",
+   "family": "other-thing",
+   "fixture": "ex-market",
+   "input": "Ysolde looks through the rubbish for the ledger or any other papers",
+   "acts": [
+    {
+     "who": "ysolde",
+     "does": "Ysolde searches the rubbish for papers"
+    }
+   ],
+   "beat": "Under a crust of fish scales Ysolde finds a folded handbill, and she smooths it out on her knee. It tells of a ship that sails at the new moon.",
+   "thing": {
+    "name": "Merchant's Ledger",
+    "description": "A thick book bound in leather."
+   },
+   "end": "place"
+  },
+  {
+   "id": "own-16",
+   "kind": "stays",
+   "family": "other-thing",
+   "fixture": "ex-camp",
+   "input": "Pip searches the tent, does the map say anything?",
+   "acts": [
+    {
+     "who": "pip",
+     "does": "Pip searches the tent"
+    }
+   ],
+   "beat": "Pip turns out the bedding and comes up with a tin whistle, which he blows once and keeps. Of maps he sees nothing that he has not seen before.",
+   "thing": {
+    "name": "Ridge Map",
+    "description": "A map of the ridge on calfskin."
+   },
+   "end": "place"
+  },
+  {
+   "id": "own-17",
+   "kind": "took",
+   "family": "look",
+   "fixture": "ex-steps",
+   "input": "Ysolde wants to see if the snuffbox still opens",
+   "acts": [
+    {
+     "who": "ysolde",
+     "does": "Ysolde tries to open the snuffbox"
+    }
+   ],
+   "beat": "Ysolde works a thumbnail under the lid and it gives with a click. She sniffs, sneezes, and turns it to catch the light on the initials.",
+   "thing": {
+    "name": "Silver Snuffbox",
+    "description": "A small dented snuffbox."
+   },
+   "end": "ysolde"
+  },
+  {
+   "id": "own-18",
+   "kind": "took",
+   "family": "look",
+   "fixture": "ex-market",
+   "input": "is there anything written on that ribbon? Fenn has a look",
+   "acts": [
+    {
+     "who": "fenn",
+     "does": "Fenn looks for writing on the ribbon"
+    }
+   ],
+   "beat": "Fenn draws the ribbon out between his hands until it lies flat. Along one edge somebody has stitched a name in thread a shade darker than the silk.",
+   "thing": {
+    "name": "Blue Ribbon",
+    "description": "A length of silk ribbon."
+   },
+   "end": "fenn"
   }
  ]
 }

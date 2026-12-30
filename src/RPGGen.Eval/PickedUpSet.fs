@@ -22,9 +22,10 @@ type Item =
 let setName (name: string option) =
     match name with
     | Some "blind" -> Ok "picked-up-blind"
+    | Some "blind-2" -> Ok "picked-up-blind-2"
     | Some "own" -> Ok "picked-up-own"
-    | Some other -> Error $"unknown picked-up set '{other}' (use own or blind)"
-    | None -> Error "picked-up needs --set own|blind"
+    | Some other -> Error $"unknown picked-up set '{other}' (use own, blind or blind-2)"
+    | None -> Error "picked-up needs --set own|blind|blind-2"
 
 let load (set: string) : Item list =
     use file = JsonDocument.Parse(File.ReadAllText(SetRun.labelled set))

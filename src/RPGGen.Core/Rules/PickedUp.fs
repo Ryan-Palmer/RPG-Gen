@@ -10,7 +10,9 @@ type Spot =
     | With of CharacterId
     /// No hero has it.
     | Lies
-    /// Somebody else has it, it is used up, or the text does not say. It stays where it is.
+    /// Whose it is has it, or took it back. It stays where it is, as with the next.
+    | Another
+    /// The text does not say.
     | Unsaid
 
 /// The most things asked about after one answer.
@@ -76,7 +78,7 @@ let spots (world: World) : Spot list =
     (Handed.members world
      |> List.filter (fun hero -> hero.Location = world.PartyLocation)
      |> List.map (_.Id >> With))
-    @ [ Lies; Unsaid ]
+    @ [ Lies; Another; Unsaid ]
 
 /// The least share of the odds that gives a hero the thing, in every order.
 let private least = 0.9
