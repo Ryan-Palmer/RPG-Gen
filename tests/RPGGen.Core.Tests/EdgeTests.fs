@@ -571,6 +571,55 @@ let wonActs =
               Expect.isTrue (holds (bram GiveUp [ bramId ] [ 1 ] later orders)) "nobody knows yet"
           }
 
+          test "the blow is not held for a foe who has fallen meanwhile (#584)" {
+              let threat = order miraId "tells the bandit to yield" (check (SkillCheck Intimidation))
+              let shot = order bramId "keeps attacking Bandit" (Attack(banditId, None))
+
+              // The captain is a third hero here, whose turn comes between the threat and Bram.
+              let current =
+                  arena
+                  |> withHp banditId 1
+                  |> update thugId (fun captain -> { captain with Attitude = Friendly })
+                  |> fun world ->
+                      { world with
+                          Party = world.Party @ [ thugId ] }
+                  |> fighting
+                      [ { Id = thugId
+                          Side = PartySide
+                          Initiative = 18
+                          Zone = None }
+                        foe banditId Close
+                        foe zombieId Close ]
+                  |> fun world ->
+                      { world with
+                          Combat =
+                              world.Combat
+                              |> Option.map (fun fight ->
+                                  { fight with
+                                      Order = fight.Order |> List.sortByDescending _.Initiative }) }
+
+              let bram killer =
+                  let outcome =
+                      Round.roundDefaulted
+                          [ bramId ]
+                          (answered threat (EdgeAnswer(banditId, GiveUp)))
+                          None
+                          (dice [ miraId, [ 20 ]; thugId, [ 20; 6; 6; 6; 6; 6; 6 ]; bramId, [ 1; 1 ] ])
+                          Set.empty
+                          current
+                          [ threat; killer; shot; dodge banditId; dodge zombieId ]
+
+                  outcome.World.Characters[banditId].Life, outcome.Turns |> List.find (fst >> (=) bramId) |> snd
+
+              let life, rolls = bram (order thugId "shoots the bandit" (Attack(banditId, None)))
+              Expect.equal life Dead "the bandit has fallen"
+              Expect.isFalse (rolls |> List.exists _.IsSkipped) "Bram does not wait for a dead man"
+
+              let life, rolls = bram (dodge thugId)
+              Expect.equal life Alive "the bandit stands"
+              Expect.isTrue (rolls |> List.exists _.IsSkipped) "and may answer first"
+          }
+
           test "a blow that was held is repeated in the next round (#584)" {
               let shot = order bramId "keeps attacking Bandit" (Attack(banditId, None))
 

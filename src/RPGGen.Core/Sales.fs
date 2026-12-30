@@ -112,10 +112,21 @@ let private bringDown (most: int) (ops: Op list) =
     |> fst
 
 /// A thing owed to somebody, or that a quest asks for: handing it over is a delivery, not a sale.
-let private awaited (world: World) (sale: Sale) =
+let awaited (world: World) (sale: Sale) =
     Promises.opened world |> List.exists (fun promise -> promise.From = sale.Buyer.Id)
     || world.Quests.Values
        |> Seq.exists (fun quest -> quest.Status = Active && Cues.namesThing quest.Goal sale.Item)
+
+/// Whether coin came to the party on one of the last two pages, not the opening's own: the sale may be paid already, and the
+/// thing handed over now.
+let paidLately (world: World) (pages: Page list) =
+    pages
+    |> List.skip (max 0 (pages.Length - 2))
+    |> List.filter (fun page -> page.Number > 0)
+    |> List.collect Evolve.pageEvents
+    |> List.exists (function
+        | GoldChanged(who, gold) -> gold > 0 && List.contains who world.Party
+        | _ -> false)
 
 /// A thing of a member's own, named by the words, that goes to a shopkeeper, or to somebody who has the coin for it, while the
 /// party gets nothing for it (#586): the sale to ask about, the price, and the answer with the price paid.
@@ -150,6 +161,11 @@ let unpaid (world: World) (input: string) (ops: Op list) : (Sale * int * Op list
     | [ sale ] when
         world.Combat.IsNone
         && not getsSomething
+        // Coin that goes to somebody else is for another thing.
+        && ops
+           |> List.forall (function
+               | ChangeGold(who, gold) -> gold <= 0 || inParty who || who = sale.Buyer.Id
+               | _ -> true)
         && empty sale.Item.Id
         && not (awaited world sale)
         && sale.Buyer.Attitude <> Hostile
