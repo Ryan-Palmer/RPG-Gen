@@ -212,6 +212,19 @@ let tests =
               let note = noteOf world [] [] [ blow ] ""
               Expect.stringContains note "Bram strikes nobody on this page" "none"
               Expect.isFalse (note.Contains "no wolf") "the pages before may have one"
+
+              let fall =
+                  Damaged(
+                      miraId,
+                      2,
+                      Bludgeoning,
+                      "a fall",
+                      { world.Characters[miraId].Hp with
+                          Current = 1 }
+                  )
+
+              Expect.equal (noteOf world [ fall ] [] [ blow ] "") "" "somebody is hurt on the page"
+              Expect.equal (noteOf world [ LifeChanged(tam, Dead) ] [] [ blow ] "") "" "somebody dies on the page"
           }
 
           test "a promise paid is told with its sum" {

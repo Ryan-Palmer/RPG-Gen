@@ -173,7 +173,9 @@ let private ruledOut (before: World) (played: (PlannedAction * RollResult list) 
 let private noBlow (before: World) (events: Event list) (played: (PlannedAction * RollResult list) list) =
     let rolls = played |> List.collect snd
 
-    let struck = rolls |> List.exists _.IsAttacked || events |> List.exists _.IsDamaged
+    let struck =
+        rolls |> List.exists _.IsAttacked
+        || events |> List.exists (fun event -> event.IsDamaged || event.IsLifeChanged)
 
     rolls
     |> List.choose (function

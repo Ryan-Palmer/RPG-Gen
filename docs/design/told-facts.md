@@ -60,7 +60,7 @@ Marks 3 to 5 do not call for the second half.
 
 ## Result (30 Dec)
 
-Head 52 and 52 lines, the other arms after each; 27 minutes of the GPU. The first half was not clear by the rule, so all 104 were played. No line was left out: every arm had the same log. Eight blind readings (two for each quarter of the lines).
+Run `20261230-190000-told-facts` (in the main checkout's `evals/runs`: every reply, page, key and find). Head 52 and 52 lines, the other arms after each; 27 minutes of the GPU. The first half was not clear by the rule, so all 104 were played. No line was left out: every arm had the same log. Eight blind readings (two for each quarter of the lines).
 
 | Pages, of 104 | head | again | one | both |
 |---|---|---|---|---|
