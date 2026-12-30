@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 15,
+    "Run": "20261228-004957-play-28-greyhollow-1",
+    "Scenario": "greyhollow-long",
+    "Seed": 2
+  },
+  "opening": "greyhollow",
+  "persona": "cooperative",
+  "turns": 5
+}

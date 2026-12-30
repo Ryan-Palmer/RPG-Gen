@@ -370,6 +370,161 @@ let placedPages () =
     beat,
     other
 
+/// `ArcStep.before` after a page that made an alcove out of the place where the event waits, and took the party in (#560).
+/// With the questions asked of that place, and the beat. `isPart`: the answer; `name`: the new place's.
+let private wentInto (isPart: bool) (name: string) =
+    let opening, beat, _ = placedPages ()
+    let world = Evolve.ofPages [ opening ]
+    let start = world.Locations[world.PartyLocation]
+
+    let alcove =
+        { start with
+            Id = LocationId "alcove"
+            Name = name
+            Exits =
+                [ { To = start.Id
+                    Label = "back"
+                    Tags = Set.empty } ] }
+
+    let page =
+        { blank 1 with
+            Events = [ LocationCreated alcove; PartyMoved(alcove.Id, world.Party) ] }
+
+    let asked = ConcurrentQueue<string>()
+
+    let calls: ArcStep.Calls =
+        { Ask = fun _ _ _ -> Task.FromResult false
+          Sure =
+            fun agent rule question ->
+                asked.Enqueue(agent + ": " + question [ "YES"; "NO" ])
+
+                Task.FromResult(if agent = "withincheck" then isPart else rule <> ArrivalPrompts.shownRule)
+          Writer = (fakeWriter [ spine ]).Writer }
+
+    let events, _ = run (ArcStep.before calls [ opening; page ] CancellationToken.None)
+    let within = asked |> Seq.filter _.StartsWith("withincheck") |> Seq.toList
+    start, beat, [ opening; { page with Arced = Some events } ], events, within
+
+[<Tests>]
+let withinTests =
+    testList
+        "an event that waits outside a part of its place (#560)"
+        [ test "a part: the event is due there, and the page's note names the place where the party is" {
+              let start, beat, pages, events, asked = wentInto true "The Dry Alcove"
+              Expect.equal asked.Length 1 "asked once"
+              Expect.contains events (PartJudged(LocationId "alcove", start.Id, true)) "kept"
+              Expect.contains events (BeatDue(beat.Key, 1)) "due"
+
+              let world = Evolve.ofPages pages
+              Expect.equal world.PartyLocation (LocationId "alcove") "nobody is moved"
+              Expect.isNone (StoryArc.mayHoldParty world pages) "not asked again"
+
+              let outcome: Mechanics.Outcome =
+                  { World = world
+                    Events = []
+                    Rolls = []
+                    Attacked = Set.empty
+                    Rested = false
+                    Played = [] }
+
+              let nothing: Arrival.Moment =
+                  { Answered = false
+                    Joining = false
+                    InTheWay = false
+                    SpokenTo = []
+                    Offered = []
+                    Asked = false }
+
+              let stays _ =
+                  let odds = Some(Map [ "YES", 0.0; "NO", 1.0 ])
+                  Task.FromResult [ odds; odds ]
+
+              match run (Resolve.arriving stays world outcome pages "We look around." [] nothing) with
+              | Some(given, note, _) ->
+                  Expect.equal given.Key beat.Key "the beat"
+                  Expect.stringContains note $"The Dry Alcove, a part of {start.Name}" "in front of them where they are"
+              | None -> failtest "expected the event"
+          }
+
+          test "another place: the event waits, as before, and nothing is asked again" {
+              let start, _, pages, events, asked = wentInto false "The Old Mill"
+              Expect.equal asked.Length 1 "asked"
+              Expect.contains events (PartJudged(LocationId "alcove", start.Id, false)) "kept"
+              Expect.isFalse (events |> List.exists _.IsBeatDue) "not due"
+              Expect.isNone (StoryArc.mayHoldParty (Evolve.ofPages pages) pages) "not asked again"
+          }
+
+          test
+              "a person the event needs who stands at the whole place comes in with it; one who cannot walk holds it, and the way is told" {
+              let start, beat, pages, _, _ = wentInto true "The Dry Alcove"
+              let world = Evolve.ofPages pages
+              let arc = world.Arc.Value
+              let person = arc.Cast |> List.find (fun entry -> entry.Kind = CastPerson && entry.Bound.IsSome)
+
+              let id =
+                  match person.Bound with
+                  | Some(EntityRef.Character id, _) -> id
+                  | _ -> failwith "bound"
+
+              let needing =
+                  { world with
+                      Arc =
+                          Some
+                              { arc with
+                                  Beats =
+                                      arc.Beats
+                                      |> List.map (fun other ->
+                                          if other.Key = beat.Key then
+                                              { other with
+                                                  Needs = person.Key :: other.Needs }
+                                          else
+                                              other) } }
+
+              let standing place = Evolve.fold needing [ CharacterMoved(id, place) ]
+              let comes world = StoryArc.atParty world |> List.exists (fun other -> other.Key = beat.Key)
+              let near = standing start.Id
+              Expect.isTrue (comes near) "one door away"
+
+              Expect.equal
+                  (StoryArc.comesIn near near.Arc.Value (StoryArc.atParty near).Head |> List.map _.Id)
+                  [ id ]
+                  "they come in with it"
+
+              Expect.isEmpty
+                  (StoryArc.awaited
+                      near
+                      [ { pages.Head with
+                            Narration = near.Characters[id].Name } ]
+                      (StoryArc.atParty near).Head)
+                  "so nobody is waited for, though a page has named them"
+
+              let told = Evolve.fold near (StoryArc.givenTo near near near.Arc.Value 2 (StoryArc.atParty near).Head)
+              Expect.equal told.Characters[id].Location near.PartyLocation "the log has them with the party then"
+
+              // The page may do more to them after they come: the log still has them there, and seen.
+              let struck = Evolve.fold near [ TagSet(EntityRef.Character id, "hidden"); LifeChanged(id, Dead) ]
+
+              let after =
+                  Evolve.fold struck (StoryArc.givenTo near struck near.Arc.Value 2 (StoryArc.atParty near).Head)
+
+              Expect.equal after.Characters[id].Location near.PartyLocation "moved though the page killed them"
+              Expect.isFalse (after.Characters[id].Tags.Contains "hidden") "and seen"
+
+              for events, why in
+                  [ [ TagSet(EntityRef.Character id, "tied-up") ], "a captive by the Resolver's own tag"
+                    [ AttitudeChanged(id, Hostile) ], "a foe" ] do
+                  Expect.isFalse (comes (Evolve.fold near events)) why
+
+              let held = Evolve.fold near [ ConditionAdded(id, Restrained, None) ]
+              Expect.isFalse (comes held) "held fast at the whole place"
+              Expect.isTrue (comes (standing world.PartyLocation)) "they are with the party"
+
+              Expect.equal
+                  (StoryArc.wayToTell (fun _ -> true) held |> Option.map (fun (found, _) -> found.Key))
+                  (Some beat.Key)
+                  "the way to them"
+          } ]
+
 [<Tests>]
 let arrivalTests =
     testList
@@ -503,7 +658,7 @@ let arrivalTests =
 
               let given =
                   { blank 1 with
-                      Events = StoryArc.givenTo arc 1 beat }
+                      Events = StoryArc.givenTo world world arc 1 beat }
 
               let world = Evolve.ofPages [ opening; given ]
               Expect.isEmpty (StoryArc.atParty world) "nothing more waits here"
@@ -993,7 +1148,7 @@ let tests =
 
               let page =
                   { blank 1 with
-                      Events = CharacterCreated met :: StoryArc.givenTo arc 1 given }
+                      Events = CharacterCreated met :: StoryArc.givenTo world world arc 1 given }
 
               let result = step (PlotStep.byCodeAlone (plotter (fun _ -> true) fake)) [ opening; page ]
 

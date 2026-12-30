@@ -412,7 +412,19 @@ let ownWeapon (world: World) (input: string) (action: PlannedAction) =
         let isHolder one = item |> Option.exists (fun item -> item.Holder = HeldBy one)
         let isLaidDown = world.Lying.TryFind thing |> Option.exists (fun left -> left.Owner = actor.Id)
 
-        if isHolder actor.Id || isLaidDown then
+        // Told to slash with a longsword from the cart, Pip was given his own longbow (#607).
+        let ofItsKind =
+            shopWeapon world actor action.Intent
+            |> Option.filter (fun _ -> not (item |> Option.exists (Cues.namesThing action.Intent)))
+            |> Option.bind (fun snatched ->
+                let isOfKind weapon = (Sheet.attackWith world actor (Some weapon)).Ranged = snatched.Ranged
+
+                if isOfKind thing then None else inPlaceOf world actor snatched |> Option.filter isOfKind)
+
+        if isHolder actor.Id && ofItsKind.IsSome then
+            { action with
+                Kind = Attack(target, ofItsKind) }
+        elif isHolder actor.Id || isLaidDown then
             action
         else
             let own = ownFirst world actor
