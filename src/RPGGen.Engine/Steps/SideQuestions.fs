@@ -917,6 +917,93 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
         return targets |> Option.map (List.map CharacterId), answers |> List.map snd
     }
 
+/// The power question (#588) for one act: which of the hero's spells and features it is, told by its look, and on whom. None
+/// unless both orders name the same power and the same people; the second is asked only when the first names one.
+let private askPower (engine: Engine) (world: World) (input: string) (action: PlannedAction) offered ct =
+    task {
+        use span = Telemetry.span "powers"
+        let actor = world.Characters[action.Actor]
+
+        let schema =
+            Schema.forType<PowerReply>
+                { Schema.Ids.Empty with
+                    Powers = offered |> List.map PlainPowers.keyOf
+                    AttackTargets = actor :: AttackChoice.offeredTargets world actor |> List.map (_.Id >> Id.character) }
+
+        let ask flipped =
+            task {
+                let prompt = Prompts.powersUser world input action offered flipped
+                let! reply, call = tryJson<PowerReply> engine.Powers "PowerReply" schema prompt ct
+
+                let answer =
+                    match reply with
+                    | Ok { Power = PowerId key; People = people } ->
+                        offered
+                        |> List.tryFind (PlainPowers.keyOf >> (=) key)
+                        |> Option.map (fun power ->
+                            power,
+                            people
+                            |> List.map (fun (AttackTargetId id) -> id)
+                            |> List.filter ((<>) AttackChoice.Nobody)
+                            |> List.distinct
+                            |> List.sort)
+                    | Error _ -> None
+
+                return answer, call
+            }
+
+        let! answers = [ false; true ] |> untilShort (List.forall Option.isSome) ask
+
+        let agreed =
+            match answers |> List.map fst with
+            | [ Some first; Some second ] when first = second -> Some first
+            | _ -> None
+
+        span.Tag("rpggen.power", $"{Id.character action.Actor} %A{agreed |> Option.map (fst >> PlainPowers.keyOf)}")
+
+        return
+            agreed |> Option.map (fun (power, people) -> power, people |> List.map CharacterId),
+            (answers |> List.map snd) @ [ marker "powerasked" ]
+    }
+
+/// The spells and features told by their look (#588): each act that could be one (`PlainPowers.offered`) is asked about, and
+/// becomes it when both orders agree and `PlainPowers.settle` has no doubt. `answer`: as in `askCasts`, whose turn comes first.
+let askPowers
+    (engine: Engine)
+    (world: World)
+    (story: string)
+    (input: string)
+    (answer: PlannedAction list)
+    (actions: PlannedAction list)
+    (ct: CancellationToken)
+    =
+    task {
+        let isOpen (action: PlannedAction) =
+            not action.Kind.IsImpossible
+            || answer |> List.exists (fun given -> given.Actor = action.Actor && given.Kind = action.Kind)
+
+        let! asked =
+            actions
+            |> inOrder (fun action ->
+                task {
+                    match (if isOpen action then PlainPowers.offered world input action else []) with
+                    | [] -> return action, []
+                    | offered ->
+                        let! power, calls = askPower engine world input action offered ct
+
+                        let settled =
+                            power
+                            |> Option.map (fun (power, people) ->
+                                PlainPowers.settle world story input power people action)
+                            |> Option.defaultValue action
+
+                        // Counted in the page timings (#259): asked, and the powers made.
+                        return settled, calls @ markers "powermade" (if settled <> action then 1 else 0)
+                })
+
+        return asked |> List.map fst, asked |> List.collect snd
+    }
+
 /// The casts the Interpreter missed (#333), for each member and spell of `CastChoice.missedCasts`: every act of theirs that
 /// could be the cast is asked about, and the act becomes a `Cast` when it alone says yes and `CastChoice.settle` has no
 /// doubt. `story` is the slice the named-target check reads, `answer` the Interpreter's own acts: a refusal that code's

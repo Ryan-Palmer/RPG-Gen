@@ -723,6 +723,60 @@ let casterUser (world: World) (input: string) (action: PlannedAction) (spell: Sp
           yield! answers ]
     )
 
+/// The power question (#588, `PlainPowers`): asked about an act that could be a spell or a class feature told by its look.
+/// Asked twice, the second time with the answers and the people in the other order (`flipped`).
+let powers =
+    """You help run a D&D 5e storybook game. Players often tell of a spell or a power by its look and not by its name. Say
+whether one act of a character is one of the powers listed, used now, and on whom.
+Power: the id of the power, or NONE.
+People: the id of each person or creature it is used on, the character too when it is on themself. NOBODY when it is used on a
+thing or a place, and with NONE."""
+
+/// What a class feature of `PlainPowers` looks like.
+let private featureLook (entry: Features.Usable) =
+    match entry.Key with
+    | "rage" -> "a battle fury comes over the character"
+    | "second-wind" -> "the character catches their breath, rallies and regains hit points"
+    | "bardic-inspiration" -> "music, a song or stirring words that put heart into another"
+    | "lay-on-hands" -> "a healing touch, by holy power"
+    | "divine-spark" -> "holy power that heals another or burns them"
+    | "turn-undead" -> "a holy symbol is raised to drive the undead away"
+    | "divine-sense" -> "the character opens their senses to holy and unholy beings"
+    | _ -> entry.Name
+
+let powersUser
+    (world: World)
+    (input: string)
+    (action: PlannedAction)
+    (offered: PlainPowers.Power list)
+    (flipped: bool)
+    =
+    let actor = world.Characters[action.Actor]
+    let turned lines = if flipped then List.rev lines else lines
+
+    let people =
+        actor :: AttackChoice.offeredTargets world actor
+        |> List.map (fun person -> $"- {Id.character person.Id}: {person.Name}")
+        |> turned
+
+    let answers =
+        [ for power in offered do
+              match power with
+              | PlainPowers.Spell spell -> $"- {spell.Key}: the spell {spell.Name}. {Ask.effectText spell.Effect}"
+              | PlainPowers.Feature entry -> $"- {entry.Key}: {entry.Name}, {featureLook entry}"
+          $"- {PlainPowers.NoPower}: {actor.Name} uses a weapon, bare hands, a skill, plain words or a thing they carry; or the act may be any of these; or it is magic that is not in this list; or somebody else does it; or it is not done now" ]
+        |> turned
+
+    String.Join(
+        "\n",
+        [ yield $"THE PLAYER WRITES:\n{input}\n"
+          yield $"THE ACT:\n{actor.Name}: {action.Intent}\n"
+          yield "PEOPLE AND CREATURES HERE:"
+          yield! people
+          yield $"\nWhich of these does {actor.Name} do, by the player's words?"
+          yield! answers ]
+    )
+
 /// The target question (#135, Ryan 11 Dec; docs/design/sticky-dcs.md): after the Interpreter, for each skill or
 /// ability check, which of everything here (things, ways, this place, people and creatures) the check is made against,
 /// or none. Its answer is an id from a generated enum (`Shared.TargetReply`), so it cannot name anything that is not

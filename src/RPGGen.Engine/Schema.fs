@@ -42,6 +42,8 @@ type Ids =
         /// `AttackTargetId` (the attack question, #180): whom an attack may be aimed at; the enum always ends with
         /// "NOBODY".
         AttackTargets: string list
+        /// `PowerId` (the power question, #588): the hero's spells and features; the enum always ends with "NONE".
+        Powers: string list
         /// `WieldId` (the attack question, #180): the attacker's own weapons; the enum always ends with "IMPROVISED"
         /// and "UNARMED".
         Wielded: string list
@@ -74,6 +76,7 @@ type Ids =
           Obstacles = []
           Features = []
           AttackTargets = []
+          Powers = []
           Wielded = []
           Turns = []
           Promises = []
@@ -212,6 +215,8 @@ let private idEnum (ids: Ids) (dataType: Type) =
         Some ids.Features
     elif dataType = typeof<AttackTargetId> then
         Some(ids.AttackTargets @ [ AttackChoice.Nobody ])
+    elif dataType = typeof<PowerId> then
+        Some(ids.Powers @ [ PlainPowers.NoPower ])
     elif dataType = typeof<TurnId> then
         Some ids.Turns
     elif dataType = typeof<WieldId> then
