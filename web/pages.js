@@ -173,7 +173,7 @@ const stageWords = {
     // After the page is shown, while its picture is drawn (the status line; the quill is free).
     illustrating: "The illustrator draws the plate…",
     // A turn sent while the last page's picture is still drawn: the server waits for it.
-    waiting: "The engraver finishes the last plate…",
+    waiting: "The illustrator finishes the last plate…",
 };
 /** The words for a turn's stage. */
 export const stageText = (name) => stageWords[name] ?? name;
