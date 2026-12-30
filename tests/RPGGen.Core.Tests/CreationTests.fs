@@ -286,13 +286,17 @@ let tests =
                   "Wren and Wren. are one id"
 
               Expect.equal
-                  (errorsOf (opening (world [ choiceFor "Wren Holt" "rogue"; choiceFor "Sir Wren Vane" "fighter" ])))
-                  [ "another name for Sir Wren Vane: one hero has the same first name already" ]
+                  (errorsOf (opening (world [ choiceFor "Wren Holt" "rogue"; choiceFor "Wren Vane" "fighter" ])))
+                  [ "another name for Wren Vane: one hero has the same first name already" ]
                   "one first name for two (#594)"
 
               for first, second in
                   [ "Sir Aldric Holt", "Sir Borin Holt"
                     "Old Tam", "Old Meg"
+                    "Lord Ashby", "Lady Ashby"
+                    "The Keeper of Ash", "The Watcher of Vale"
+                    "Ser Aldric", "Ser Borin"
+                    "Wolf Vane", "Shadow Vane"
                     "The Grey Wolf", "The Grey Fox"
                     "Wren", "Wrenna" ] do
                   Expect.isOk

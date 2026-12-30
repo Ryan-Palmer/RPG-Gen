@@ -12,9 +12,10 @@ type Likeness =
         ArtStyle: string
     }
 
-/// Is a picture drawn from `drawn` still of someone with this look and these pronouns?
+/// Is a picture drawn from `drawn` still of someone with this look and these pronouns? White space makes no other look: a
+/// form saves a look on one line (#594), and a picture may be older than that.
 let still (look: string) (pronouns: Pronouns option) (drawn: Likeness) =
-    drawn.Look = look && (drawn.Pronouns.IsNone || drawn.Pronouns = pronouns)
+    Text.oneLine drawn.Look = Text.oneLine look && (drawn.Pronouns.IsNone || drawn.Pronouns = pronouns)
 
 type LibraryCharacter =
     {

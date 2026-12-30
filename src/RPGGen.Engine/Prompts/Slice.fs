@@ -357,18 +357,41 @@ let private lastPages (choose: Event -> 'thing option) (pages: Page list) =
               for thing in page.Events |> List.choose choose do
                   thing, page.Number ]
 
-/// The world without the look of one place that the party is not at: the one it left longest ago, and a place where it has
-/// not been last. Its name, its id and its people stay.
+/// The world without the look of one place that the party is not at: the one it left or first heard of longest ago. Last
+/// come a place that the plan still needs and one next door to here. Its name, its id and its people stay.
 let private plainerPlace (pages: Page list) (world: World) =
+    let made =
+        pages
+        |> lastPages (function
+            | LocationCreated place -> Some place.Id
+            | _ -> None)
+
     let visits =
         pages
         |> lastPages (function
             | PartyMoved(toward, _) -> Some toward
             | _ -> None)
 
+    let planned =
+        set
+            [ for arc in Option.toList world.Arc do
+                  for entry in arc.Cast do
+                      match entry.Bound with
+                      | Some(Location place, _) -> place
+                      | _ -> () ]
+
+    let nextDoor = world.Locations[world.PartyLocation].Exits |> List.map _.To |> set
+
+    let need (place: Location) =
+        match visits.TryFind place.Id with
+        | _ when nextDoor.Contains place.Id -> 2, 0
+        | Some page -> 0, page
+        | None when planned.Contains place.Id -> 1, 0
+        | None -> 0, made.TryFind place.Id |> Option.defaultValue 0
+
     world.Locations.Values
     |> Seq.filter (fun place -> place.Id <> world.PartyLocation && place.Description <> "")
-    |> Seq.sortBy (fun place -> visits.TryFind place.Id |> Option.defaultValue Int32.MaxValue)
+    |> Seq.sortBy need
     |> Seq.tryHead
     |> Option.map (fun place ->
         { world with

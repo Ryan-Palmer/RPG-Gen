@@ -33,7 +33,7 @@ let tests =
                       backend.WithHeroes
                       backend.Tales
                       "{\"Surprise\":true}")
-                  (Ok(land.Title, Backend.FromTale land.Key, None))
+                  (Ok(land.Title, Backend.FromTale land.Key, Some StoryDifficulty.Normal))
                   "the drawn land"
 
               let titles = backend.Tales |> List.map _.Title

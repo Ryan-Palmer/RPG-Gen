@@ -288,16 +288,55 @@ let pc (choice: PcChoice) : Validation<Setup.PcSpec, string> =
               GoldGp = classKit.GoldGp }
     }
 
-/// What a hero is called for short: the first word of the name that is no title and no kind ("Sir Bram Holt": "bram").
+/// Words that open many names, beside `PlayersView.address` and `Names.isGeneric`.
+let private openers =
+    set
+        [ ""
+          "the"
+          "a"
+          "an"
+          "ser"
+          "lord"
+          "lady"
+          "sergeant"
+          "doctor"
+          "dr"
+          "professor"
+          "prince"
+          "princess"
+          "king"
+          "queen"
+          "baron"
+          "baroness"
+          "count"
+          "countess"
+          "duke"
+          "duchess"
+          "elder"
+          "friar"
+          "saint"
+          "st"
+          "mr"
+          "mrs"
+          "ms"
+          "miss"
+          "big"
+          "little"
+          "old"
+          "young"
+          "red"
+          "black"
+          "white"
+          "grey" ]
+
+/// The name's first word, unless it is a title, a kind or a look ("Sir Bram": none): then two may well share it.
 let private firstName (name: string) =
-    name.Split(' ')
-    |> Seq.map Slug.ofName
-    |> Seq.tryFind (fun word ->
-        not (
-            PlayersView.address.Contains word
-            || Names.isGeneric word
-            || List.contains word [ ""; "the"; "a"; "an" ]
-        ))
+    name.Trim().Split(' ')
+    |> Array.head
+    |> Slug.ofName
+    |> Some
+    |> Option.filter (fun word ->
+        not (PlayersView.address.Contains word || Names.isGeneric word || openers.Contains word))
 
 /// The heroes who are called as one before them is (#594): "Mira looks" would be either of them.
 let private calledAlike (names: string list) =

@@ -28,7 +28,16 @@ let private people =
 /// Page 0 makes the places; the party is at the first two on pages 1 and 2; each page after sets a fact and a line of lore.
 let private events number =
     match number with
-    | 0 -> setupEvents @ List.map LocationCreated farPlaces @ List.map CharacterCreated people
+    | 0 ->
+        let toFifty: Exit =
+            { To = placeId 50
+              Label = "a lane"
+              Tags = Set.empty }
+
+        setupEvents
+        @ List.map LocationCreated farPlaces
+        @ [ ExitAdded(here, toFifty) ]
+        @ List.map CharacterCreated people
     | 1 -> [ PartyMoved(placeId 1, world.Party) ]
     | 2 -> [ PartyMoved(placeId 2, world.Party) ]
     | 3 -> [ PartyMoved(here, world.Party) ]
@@ -155,8 +164,9 @@ let tests =
                       Lore = late.Lore |> List.truncate 130 }
 
               let state = Slice.resolversState false more told
-              Expect.isFalse (state.Contains "look-of-1.") "the place left longest ago"
-              Expect.stringContains state "look-of-50" "a place still to come"
+              Expect.isFalse (state.Contains "look-of-10.") "a place heard of longest ago"
+              Expect.stringContains state "look-of-2." "the place left last"
+              Expect.stringContains state "look-of-50" "the place next door"
               Expect.stringContains state "lore-4." "lore, while a place can still give"
           }
 
