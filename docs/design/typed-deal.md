@@ -119,8 +119,9 @@ By code alone: when nothing but strays was "sold", the shopkeeper's coin goes ba
 thing may explain it. A copy of a thing that the one person named holds is their own thing, once. A thing of the stock made in the room
 and not paid for stays the shop's.
 
-**Counted** (`count.fsx`, `unnamed.fsx`; 70,198 story pages): the sold question on 3, the owed question on 1, the coin question on 52. A thing
-left in a sale unnamed on two pages, the two of #601.
+**Counted** (`count.fsx`, `unnamed.fsx`; 70,296 story pages, first answers before a repair with them): the sold question on 11, the owed question on 1, the coin question on 52. A thing
+left in a sale unnamed on two pages, the two of #601. The sold question first asked only when a hero got coin (4 pages). The mule story
+then lost Bram's gear again: the repair wrote the coin to the reeve and paid by the promise, and nothing was asked.
 
 **A fresh reader** found ten faults, all mended, each traced: coin for a bystander bought the thing on the shelf; a reward went with a
 stray; loot was called a hero's own; a letter put in one's own bag was dropped; "leather armor" bought three suits; one crowbar was sold
@@ -134,6 +135,7 @@ sold Fenn's own dagger at 0.75, and the log shows that the party never got the r
 |---|---|
 | Do the words buy it (14 lines, unseen, 7 of them no purchase) | 14 of 14 |
 | Things in a sale, 10 lines written after the rule | 28 of 29 (26 while the first order alone could let a thing go) |
+| Things in a sale, every saved page that the rule asks about (8 pages, no sheet line) | 14 of 14: 13 stay, a gift goes |
 | A hero's thing in place of the shop's, 6 lines written after the rule | 6 of 6 |
 
 **Played** (`20261230-194148-601-shop`, three times each, eval mode, before the last merge): trade 35 of 45 (29 on the joined build of the morning), gold 29
