@@ -260,7 +260,7 @@ let isWonByHand (party: CharacterId list) (rolls: RollResult list) =
 
 let private payWords =
     Regex(
-        @"\b(?:pay|pays|paid|paying|payment|reward|wages?|fee|owes?|owed|promised|advance|up\s+front|upfront)\b",
+        @"\b(?:pay|pays|paid|paying|payment|reward|wages?|fee|owes?|owed|(?<!\bas\s)promised|(?:an|in)\s+advance|up\s+front|upfront|(?:for\s+our|(?:hand|give)\s+us\s+(?:the|our|that))\s+(?:gold|coins?|money|share))\b",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
@@ -275,6 +275,13 @@ let private partyPays =
 let private anotherPays =
     Regex(
         @"\b(?:the|an?)\s+(?:\w+\s+)?(?<who>\w+)\s+(?:pay|owe|reward)s?\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// Coin that is found: "I hand Wend the torch and open the chest" gives nobody their thing back.
+let private finding =
+    Regex(
+        @"\b(?:chests?|coffers?|strongbox|caskets?|hoard|loot\w*|search\w*|bod(?:y|ies)|gold|coins?|treasure)\b",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
@@ -296,7 +303,10 @@ let mayBeOf (world: World) (asker: CharacterId) (isShown: bool) (said: string) =
         && anotherPays.Matches left
            |> Seq.forall (fun found -> List.contains (found.Groups["who"].Value.ToLowerInvariant()) trades)
 
-    let isHanded () = Cues.namesSomeone world.Characters[asker].Name (Id.character asker) said && handing.IsMatch said
+    let isHanded () =
+        Cues.namesSomeone world.Characters[asker].Name (Id.character asker) said
+        && handing.IsMatch said
+        && not (finding.IsMatch said)
 
     not (List.contains asker world.Party) || isShown || speaksOfPay () || isHanded ()
 

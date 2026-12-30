@@ -199,28 +199,74 @@ let private payVerb =
       Usage = "/pay"
       Help = "the party gives the robbers the gold they ask for, and they leave" }
 
-/// Offered only in a fight, to a party with a fighter who has it (#600).
-let private surgeVerb =
-    { Verb = "surge"
-      Usage = "/surge <target> [with <weapon>]"
-      Help = "Action Surge: attack twice in one turn, once until the next rest" }
+/// An attack with a class feature: offered only in a fight, to a hero who has it (#600, #610). The feature, the command, and
+/// the words for what the hero does.
+let private powerBlows =
+    [ for key, verb, help, said in
+          [ "action-surge", "surge", "attack twice in one turn, once until the next rest", "surges and strikes again"
+            "stunning-strike", "stun", "a blow that may stun, for a Focus Point", "strikes to stun"
+            "reckless-attack",
+            "reckless",
+            "attack with Advantage; attacks on you have it too until your next turn",
+            "strikes recklessly"
+            "steady-aim", "aim", "stand still and attack with Advantage", "takes steady aim" ] do
+          let entry = (Features.tryUsable key).Value
 
-let private surgeEntry = Features.tryUsable "action-surge" |> Option.get
+          entry,
+          { Verb = verb
+            Usage = $"/{verb} <target> [with <weapon>]"
+            Help = $"{entry.Name}: {help}" },
+          said ]
 
-let private hasSurge (character: Character) = Features.canUse character.Class character.Level surgeEntry
+let private hasPower (character: Character) (entry: Features.Usable) =
+    Features.canUse character.Class character.Level entry
+
+/// The powers that need no target and no blow: `/power second wind` (#610).
+let private powerVerb =
+    { Verb = "power"
+      Usage = "/power <name>"
+      Help = "use a class feature of your own" }
+
+let private ownPowers (world: World) (character: Character) =
+    Features.usable
+    |> List.filter (fun entry ->
+        entry.Aim = Features.Self
+        && entry.Feature <> Features.ActionSurge
+        && hasPower character entry
+        // Never one that would only be refused.
+        && Mechanics.isUsable
+            world
+            { Actor = character.Id
+              Intent = entry.Name
+              Kind = UseFeature(FeatureId entry.Key, None) })
+
+/// Whether this hero has what the command uses.
+let private canGive (world: World) (character: Character) (verb: Verb) =
+    match powerBlows |> List.tryFind (fun (_, power, _) -> power.Verb = verb.Verb) with
+    | Some(entry, _, _) -> hasPower character entry
+    | None -> verb.Verb <> powerVerb.Verb || not (ownPowers world character).IsEmpty
 
 /// Commands that make no sense while a fight is on: the round has no time for them (leaving is `/flee`).
 let private notInFight = [ "rest"; "go"; "recruit" ]
 
 /// The commands on offer: the fight's in a fight (without those that wait for peace), the others outside one.
 let verbsFor (world: World) =
+    let powers =
+        if World.heroes world |> List.exists (fun hero -> canGive world hero powerVerb) then
+            [ powerVerb ]
+        else
+            []
+
     if world.Combat.IsSome then
         (if (Ransom.stands world).IsSome then [ payVerb ] else [])
         @ fightVerbs
-        @ (if World.heroes world |> List.exists hasSurge then [ surgeVerb ] else [])
+        @ [ for _, verb, _ in powerBlows do
+                if World.heroes world |> List.exists (fun hero -> canGive world hero verb) then
+                    verb ]
+        @ powers
         @ (verbs |> List.filter (fun verb -> not (List.contains verb.Verb notInFight)))
     else
-        verbs
+        verbs @ powers
 
 /// The player's words are a command (they start with a slash).
 let isCommand (input: string) = input.TrimStart().StartsWith '/'
@@ -357,7 +403,18 @@ let private attack (world: World) (actor: Character) (phrase: string) =
         phrase
         (fun (targetSaid, weaponSaid) ->
             Result.map2 attackWith (target targetSaid) (heldItem world actor weaponSaid |> Result.map Some))
-        (target >> Result.map (fun target -> attackWith target None))
+        (target
+         >> Result.map (fun target ->
+             // With no weapon named, the one in hand (#582): a bare fist only for a hero who holds none. An animal bites,
+             // whatever it carries, and a Monk's fists are better than a weapon that is not a Monk's.
+             let isUsed (weapon: Item) =
+                 match weapon.Kind with
+                 | Weapon key when Sheet.martialArts world actor -> Srd.tryWeapon key |> Option.exists Sheet.monkWeapon
+                 | _ -> not (World.isAnimal actor)
+
+             let weapons = AttackChoice.offeredWeapons world actor |> List.filter isUsed
+             let inHand = weapons |> List.tryFind (fun weapon -> actor.Equipped.Contains weapon.Id)
+             attackWith target (inHand |> Option.orElse (List.tryHead weapons))))
 
 /// The candidate for the name shown, not the thing itself.
 let private shownAs (candidate: Candidate<'a>) =
@@ -533,7 +590,7 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
     let known = available |> List.map (fun verb -> $"/{verb.Verb}") |> String.concat ", "
 
     let usage verb =
-        payVerb :: surgeVerb :: fightVerbs @ verbs
+        payVerb :: (powerBlows |> List.map (fun (_, verb, _) -> verb)) @ powerVerb :: fightVerbs @ verbs
         |> List.tryFind (fun candidate -> candidate.Verb = verb)
         |> Option.map _.Usage
         |> Option.defaultValue ""
@@ -578,15 +635,25 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
         | "go" -> go world character argument
         | "flee" -> flee world character argument
         | "attack" -> attack world character argument
-        | "surge" ->
-            Mechanics.featureReady character surgeEntry
+        | "power" ->
+            let said = argument.Trim()
+
+            match
+                ownPowers world character
+                |> List.tryFind (fun entry -> entry.Name.Equals(said, StringComparison.OrdinalIgnoreCase))
+            with
+            | None -> Error $"{character.Name} has no power called {said} to use now"
+            | Some entry ->
+                Mechanics.featureReady character entry
+                |> Result.map (fun () ->
+                    action character.Id $"{character.Name} uses {entry.Name}" (UseFeature(FeatureId entry.Key, None)))
+        | _ when powerBlows |> List.exists (fun (_, power, _) -> power.Verb = verb) ->
+            let entry, _, said = powerBlows |> List.find (fun (_, power, _) -> power.Verb = verb)
+
+            Mechanics.featureReady character entry
             |> Result.bind (fun () -> attack world character argument)
             |> Result.map (fun blow ->
-                blow
-                @ action
-                    character.Id
-                    $"{character.Name} surges and strikes again"
-                    (UseFeature(FeatureId surgeEntry.Key, None)))
+                blow @ action character.Id $"{character.Name} {said}" (UseFeature(FeatureId entry.Key, None)))
         | "use" -> useItem world character argument
         | "give" -> give world character argument
         | _ -> say world character argument
@@ -606,10 +673,18 @@ let private parts (line: string) =
     |> List.map _.Trim()
     |> List.filter (fun part -> part <> "")
 
+/// The name and the command of a part that begins with the member it is for: `mira: /dodge`.
+let private addressed (part: string) =
+    match part.Split(':', 2) with
+    | [| who; command |] when who.Trim() <> "" && not (who.Contains '/') && isCommand command -> Some(who, command)
+    | _ -> None
+
 /// Whether a turn's input is the command that pays the robbers (#531).
 let pays (input: string) =
     match parts (input.Trim()) with
-    | [ part ] -> isCommand part && fst (verbAndArgument part) = "pay"
+    | [ part ] ->
+        let command = addressed part |> Option.map snd |> Option.defaultValue part
+        isCommand command && fst (verbAndArgument command) = "pay"
     | _ -> false
 
 /// One order of a fight line: `mira: /dodge` is for Mira, `/dodge` for the default actor.
@@ -666,7 +741,11 @@ let private fightLine (world: World) (defaultActor: CharacterId) (input: string)
 /// A turn's input as actions, when it is a command: None for free text (the Interpreter reads it); Some Error when
 /// the command does not fit the world or nobody can act. The actor is `defaultActor` (part B may let the quill pick).
 let ofInput (world: World) (input: string) : Result<PlannedAction list, string> option =
-    if not (isCommand input) then
+    // The first order of a fight line may name its member as the others do (#582).
+    let isAddressed =
+        world.Combat.IsSome && (addressed input |> Option.exists (fst >> memberNamed world >> Result.isOk))
+
+    if not (isCommand input || isAddressed) then
         None
     else
         let run (actor: CharacterId) =
@@ -844,8 +923,12 @@ let private forActor (world: World) (actor: Character) =
         | "pay"
         | "dodge" -> []
         | "yield" -> [ argument "words" None true [] ]
+        | "power" -> [ argument "name" None false (ownPowers world actor |> List.map (_.Name >> plain)) ]
         | "attack"
-        | "surge" ->
+        | "surge"
+        | "stun"
+        | "reckless"
+        | "aim" ->
             [ argument
                   "target"
                   None
@@ -879,7 +962,7 @@ let private forActor (world: World) (actor: Character) =
         verbsFor world
         |> List.filter (fun verb ->
             not (World.isAnimal actor && List.contains verb.Verb [ "say"; "recruit" ])
-            && (verb.Verb <> surgeVerb.Verb || hasSurge actor))
+            && canGive world actor verb)
         |> List.map (fun verb ->
             { Verb = verb.Verb
               Usage = verb.Usage

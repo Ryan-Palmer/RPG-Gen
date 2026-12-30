@@ -521,3 +521,81 @@ let onlyMade =
               Expect.isEmpty snapped.Rejected "the made knife snaps"
               Expect.isEmpty snapped.Taken "taken, there would be no second knife to snap"
           } ]
+
+[<Tests>]
+let letGo =
+    testList
+        "a hero's own thing that is put down is not made anew (#582)"
+        [ let javelins name destination =
+              CreateItem
+                  { Name = name
+                    Description = "five of them"
+                    Category = ItemCategory.Weapon
+                    SrdKey = Some "javelin"
+                    Worth = None
+                    Destination = Destination destination
+                    Quantity = 5 }
+
+          let armed = fst (apply beach [ javelins "Javelins" "bram" ])
+          let leaves = "Bram leaves his javelins by the door."
+          let toGround = take "javelins" "here"
+
+          test "it goes there itself, or the second is dropped" {
+              for name in [ "Javelins"; "Bram's Javelins" ] do
+                  let applied = settledOn id armed leaves [ javelins name "here" ]
+                  Expect.equal applied.Taken [ 0, toGround ] name
+                  Expect.isEmpty applied.Rejected "nothing to repair"
+
+                  Expect.equal
+                      (named "Javelins" applied.World |> List.map _.Holder)
+                      [ InLocation armed.PartyLocation ]
+                      "they lie there"
+
+                  Expect.isEmpty (named "Bram's Javelins" applied.World) "and there are no more"
+
+                  for ops in [ [ javelins name "here"; toGround ]; [ toGround; javelins name "here" ] ] do
+                      Expect.equal (droppedOn armed leaves ops) [ javelins name "here" ] "both were written"
+          }
+
+          test "handed to another hero, all or some of them" {
+              let hands = "Bram hands two of his javelins to Mira."
+              let two = lot 2 "Javelins" "mira"
+
+              Expect.equal
+                  (droppedOn armed hands [ take "javelins" "mira"; two ])
+                  [ two ]
+                  "the two are among those that go"
+
+              Expect.isEmpty (takenOn armed hands [ two ]) "not all five for two"
+
+              Expect.equal
+                  (takenOn armed "Bram gives Mira his javelins." [ javelins "Javelins" "mira" ])
+                  [ 0, take "javelins" "mira" ]
+                  "all"
+          }
+
+          test "another's, or one the words do not let go of, stays made" {
+              let stays (world: World) said ops =
+                  Expect.isEmpty (takenOn world said ops) said
+                  Expect.isEmpty (droppedOn world said ops) said
+
+              let torch = [ made "Torch" "here" ]
+
+              for said in
+                  [ "Bram holds up his torch."
+                    "Bram leaves with his torch held high."
+                    "Bram asks who left the torch here."
+                    "Bram drops the lamp."
+                    "Bram drops his torch and lights another torch." ] do
+                  stays beach said torch
+
+              Expect.equal
+                  (takenOn beach "Bram drops his torch." torch)
+                  [ 0, take "torch" "here" ]
+                  "with the words it goes"
+
+              stays beach "Bram drops his torch." [ made "Guard's Torch" "here" ]
+              stays beach "Bram drops his torch." [ made "Torch" "bram" ]
+              stays (fst (apply beach [ made "Torch" "mira" ])) "Bram drops his torch." torch
+              stays beach "Bram drops his torch." [ made "Torch" "here"; ChangeGold(CharacterId "bram", -1) ]
+          } ]

@@ -41,7 +41,7 @@ What is left is quality, the old story being cut and not condensed: #608.
 
 1. **They go in by a back door, and the building is made a second time.** The turning point then waits at the first one: 130 pages in one saved story. With #560.
 2. **A long story's account is cut at its oldest end, not condensed:** #608.
-3. **A copy of a planned thing whose own one is hidden, or not there,** still opens nothing. Nor does one with a longer name ("Manifest Ledger" for "The Ledger", the one saved case), or one given or bought where two could be meant. Those get a second one, as before. The rules leave a hidden thing hidden; one that is elsewhere belongs to where its author put it.
+3. **A copy of a planned thing whose own one is hidden, or not there,** still opens nothing. Nor does one with a longer name ("Manifest Ledger" for "The Ledger", the one saved case), or one given or bought where two could be meant. Those get a second one, as before. A companion's pay asked for in words that say none of this ("We found the stamp!", for a job without a thing of its own) can still come twice, and so can a gift out of their own purse before the job's end: they have that much less, but the job pays in full. A companion's job turned down stays in the Resolver's note. The rules leave a hidden thing hidden; one that is elsewhere belongs to where its author put it.
 
 ## Traced and found right
 

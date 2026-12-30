@@ -1904,6 +1904,7 @@ let oddOrder =
                     "I want Wend to pay us."
                     "I ask the potter for the money she promised."
                     "We give the stamp to Wend."
+                    "I hand Wend the stamp and ask for our gold."
                     "\"Here is your stamp, Wend.\"" ] do
                   Expect.equal (refusedAs start world said [ coins ]) [ coins ] $"but no pay before it: {said}"
 
@@ -1938,8 +1939,15 @@ let oddOrder =
                     "I tell Wend to open the chest and take the gold."
                     "Wend, grab the gold!"
                     "Mira pays the ferryman, and finds coins under the bench."
+                    "We advance into the vault and take the gold."
+                    "We return to the cave with Wend and take the coins."
+                    "I hand Wend the torch and open the chest."
+                    "Wend, give me a hand with this chest."
+                    "As promised, I show Wend the gold."
+                    "We bring Wend along and search the crypt."
                     "The sexton pays Mira for digging the grave." ] do
                   Expect.isEmpty (refusedAs over world said [ ChangeGold(miraId, 7) ]) $"after it: {said}"
+                  Expect.isEmpty (refusedAs start (Evolve.ofPages start) said [ coins ]) $"during it: {said}"
 
               Expect.isEmpty (refusedAs over world "Mira settles the ferry fare." [ ChangeGold(miraId, -sum) ]) "a fare"
 
