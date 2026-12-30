@@ -207,11 +207,20 @@ let private soldCheck (world: World) (pages: Page list) (input: string) (ops: Op
 
 /// Every thing of a hero's that leaves them and the words do not name: the gear check's or a sale's.
 let judgeUnnamed (engine: Engine) (world: World) (pages: Page list) (input: string) (ops: Op list) ct =
+    let isPaid =
+        ops
+        |> List.exists (function
+            | ChangeGold(who, gold) -> gold > 0 && List.contains who world.Party
+            | _ -> false)
+
     settleOps
         engine
         (fun op ->
-            // The sold question knows where the thing is from.
-            if (PayerGear.asked world input ops op).IsSome then
+            // The gear question knows the shelf, the sold question where the thing is from.
+            if
+                (PayerGear.asked world input ops op).IsSome
+                || not isPaid && (ShopSlip.stray world input ops op).IsSome
+            then
                 gearCheck world input ops op
             else
                 soldCheck world pages input ops op |> Option.orElse (gearCheck world input ops op))
