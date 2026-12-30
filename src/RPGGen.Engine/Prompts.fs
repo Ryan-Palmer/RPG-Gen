@@ -109,8 +109,6 @@ third person, 90 to 160 words, no headings, no lists, no quotation of dice, numb
 'DC', 'HP', 'check', 'roll', 'damage', 'level').
 Add sight, sound, smell and feeling. Do not add new named people, places, objects or events beyond the beat
 and the facts: anything that matters has already been decided. Dialogue is welcome if the beat implies it.
-Where the beat and the facts differ, the facts are what happened: a coin, a thing, a place or a body that a fact
-says has changed is changed on the page too, in the story's own words.
 Do not describe the storyteller or the telling; begin inside the story. Do not repeat the weather or the
 characters' looks from earlier pages unless they changed; keep each page fresh.
 {Slice.goldOnly}
