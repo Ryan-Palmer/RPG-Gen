@@ -236,6 +236,8 @@ Passes 2 and 3 were played in the night of 29 December (`20261229-225708-sheet-f
 | level-03 | after Hilde's miss the fight may still be won, with its XP and level | Pip repeats his last shot (D1) |
 | trade-12 | Osric may own something new | it is his own stock, and costs the player nothing |
 
+Corrected on 30 December, before any mend was played: thing-08 has a won and a lost side (Mira has tools and may pick the lock; with no won roll the chest stays shut), and in thing-07 and thing-08 the purse may count as her gold (25). No verdict of the three passes changes.
+
 ## 7. Limits
 
 One author wrote all lines, who knows the tickets; so the open faults are well covered, and unknown ones less. The openings have six classes, and a barbarian and a bard are added; the other four are not here. Levels 1 and 2 only. The comparer does not read the page's words: a page may still tell something else than the log.
