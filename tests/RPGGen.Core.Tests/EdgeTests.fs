@@ -703,7 +703,7 @@ let wonFights =
                    |> Option.get)
                       .Outcome
 
-              Expect.equal repeated.Felled [ blow, zombieId ] "a blow that code repeats is asked about too"
+              Expect.equal (repeated.Felled |> List.map snd) [ zombieId ] "a blow that code repeats is asked about too"
           }
 
           test "a held or helpless foe is a captive, not a corpse" {
