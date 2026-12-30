@@ -114,11 +114,12 @@ let setName (set: string option) =
     | Some "leaving" -> Ok "fight-orders-leaving"
     | Some "stay" -> Ok "fight-orders-stay"
     | Some "riders" -> Ok "fight-orders-riders"
+    | Some "riders-blind" -> Ok "fight-orders-riders-blind"
     | Some "beside" -> Ok "fight-orders-beside"
     | Some "beside-blind" -> Ok "fight-orders-beside-blind"
     | Some other ->
         Error
-            $"unknown set '{other}' (use blind, adversarial, features, leaving, stay, riders, beside or beside-blind, or no --set for the dev items)"
+            $"unknown set '{other}' (use blind, adversarial, features, leaving, stay, riders, riders-blind, beside or beside-blind, or no --set for the dev items)"
 
 /// The labels that an item of the `beside` sets (#610) says in fields: what its hero `wants`, the `spell` and whom it is `on`.
 let private besideLabels (entry: JsonElement) =

@@ -30,6 +30,8 @@ let private joined =
 let private somebody =
     pattern @"\b(?:so|who|which|he|she|they|every(?:one|body)|some(?:one|body)|others?|before|until)\b"
 
+let private questions = pattern @"[^.!?;\r\n]*\?"
+
 /// Spells whose names are everyday words: only "casts sanctuary" is the spell.
 let private everyday = set [ "sanctuary"; "magic-weapon"; "jump" ]
 
@@ -83,22 +85,31 @@ let private aimed (world: World) (otherwise: CharacterId option) (words: string)
     | [], _ -> otherwise
     | named, Some foe when List.contains foe named -> otherwise
     | [ one ], _ -> Some one
+    // Two alike, and nothing else to go by: the one whose whole name is said, else either, not a lost turn.
+    | one :: _ as alike, None ->
+        alike
+        |> List.filter (fun id ->
+            Cues.hasWord ((World.characterName world id).ToLowerInvariant()) (words.ToLowerInvariant()))
+        |> List.sortByDescending (fun id -> (World.characterName world id).Length)
+        |> List.tryHead
+        |> Option.orElse (Some one)
     | _ -> None
 
 /// The hero's own part of the player's words, clause by clause. "I", or nobody named, is the hero when no other hero knows the
-/// spell.
-let private ownWords (world: World) (input: string) (hero: Character) (spell: Spells.SpellData) =
+/// spell or has the power. A question is no order.
+let private ownWords (world: World) (input: string) (hero: Character) (isAble: Character -> bool) =
     let isOnlyKnower =
-        World.heroes world
-        |> List.forall (fun other ->
-            other.Id = hero.Id || other.Spells |> Option.forall (fun known -> not (known.Contains spell.Key)))
+        World.heroes world |> List.forall (fun other -> other.Id = hero.Id || not (isAble other))
 
-    CastChoice.told world input
+    CastChoice.told world (questions.Replace(Cues.outsideQuotes input, " "))
     |> List.choose (fun (who, words) ->
         match who with
         | CastChoice.Member id when id = hero.Id -> Some words
         | CastChoice.Speaker when isOnlyKnower -> Some words
         | _ -> None)
+
+let private knows (spell: Spells.SpellData) (hero: Character) =
+    hero.Spells |> Option.exists (fun known -> known.Contains spell.Key)
 
 /// Where these words cast this spell now: the clause, and what follows the spell.
 let private said (world: World) (spell: Spells.SpellData) (words: string) =
@@ -140,7 +151,7 @@ let private bonusSpells (world: World) (input: string) (hero: Character) =
     |> List.choose Spells.tryFind
     |> List.filter (isHeld >> not)
     |> List.choose (fun spell ->
-        ownWords world input hero spell
+        ownWords world input hero (knows spell)
         |> List.tryPick (said world spell)
         |> Option.map (fun (words, rest) -> spell, words, rest))
 
@@ -175,7 +186,10 @@ let private targetsOf (world: World) (hero: Character) (foe: CharacterId option)
     | "hunters-mark"
     | "hex"
     | "spiritual-weapon" when (friends (segment rest)).IsEmpty ->
-        aimed world foe (segment rest) |> Option.map List.singleton
+        aimed world foe (segment rest)
+        // "Curses the robber with a hex": the foe stands before the spell.
+        |> Option.orElseWith (fun () -> foesIn world words |> List.tryExactlyOne)
+        |> Option.map List.singleton
     | "hunters-mark"
     | "hex"
     | "spiritual-weapon" -> None
@@ -287,33 +301,37 @@ let private actBeside (world: World) (hero: Character) clauses (order: PlannedAc
                 $"{hero.Name} attacks {World.characterName world foe}: {words.Trim()}"
                 (Attack(foe, weaponFor world hero words)))
 
+/// The spell that the hero's words cast now, as an order. `foe`: the one it is for when the words name none.
+let private spellOrder world input (hero: Character) foe (action: PlannedAction) =
+    bonusSpells world input hero
+    |> List.tryPick (fun (spell, words, rest) ->
+        targetsOf world hero foe spell words rest
+        |> Option.map (fun targets ->
+            let on =
+                match targets with
+                | [ one ] when one = hero.Id -> ""
+                | targets -> $" on {targets |> List.map (World.characterName world) |> Names.joinAnd}"
+
+            { action with
+                Intent = $"{hero.Name} casts {spell.Name}{on}"
+                Kind = Cast(SpellId spell.Key, targets) }))
+
 /// The orders with the half that the Interpreter left out: a Bonus Action spell beside an attack or a cantrip, or the attack
 /// beside a Bonus Action spell. Only for a hero with one act and a free Bonus Action, and only what Core would play now.
-let add (world: World) (input: string) (actions: PlannedAction list) =
+let private addHalf (world: World) (input: string) (actions: PlannedAction list) =
     let half (hero: Character) (action: PlannedAction) =
         let added kept (order: PlannedAction) = if Mechanics.isUsable world order then kept order else [ action ]
 
         let withSpell foe =
-            bonusSpells world input hero
-            |> List.tryPick (fun (spell, words, rest) ->
-                targetsOf world hero foe spell words rest
-                |> Option.map (fun targets ->
-                    let on =
-                        match targets with
-                        | [ one ] when one = hero.Id -> ""
-                        | targets -> $" on {targets |> List.map (World.characterName world) |> Names.joinAnd}"
-
-                    { action with
-                        Intent = $"{hero.Name} casts {spell.Name}{on}"
-                        Kind = Cast(SpellId spell.Key, targets) }))
-            |> Option.map (added (fun order -> [ order; action ]))
+            spellOrder world input hero foe action |> Option.map (added (fun order -> [ order; action ]))
 
         match action.Kind with
         | Attack(foe, _) -> withSpell (Some foe)
         | Cast(SpellId key, targets) when isBonusCast action.Kind ->
             bonusSpells world input hero
             |> List.tryFind (fun (spell, _, _) -> spell.Key = key)
-            |> Option.bind (fun (spell, _, _) -> actBeside world hero (ownWords world input hero spell) action targets)
+            |> Option.bind (fun (spell, _, _) ->
+                actBeside world hero (ownWords world input hero (knows spell)) action targets)
             |> Option.map (added (fun order -> [ action; order ]))
         | Cast(SpellId key, targets) when Spells.tryFind key |> Option.exists (fun spell -> spell.Level = 0) ->
             withSpell (targets |> List.tryFind (fun id -> world.Characters.TryFind id |> Option.exists isFoe))
@@ -330,3 +348,86 @@ let add (world: World) (input: string) (actions: PlannedAction list) =
         | Some hero when List.contains hero.Id world.Party && isAlone action ->
             half hero action |> Option.defaultValue [ action ]
         | _ -> [ action ])
+
+/// A refusal that is about the casting ("cannot cast two spells in one round"), not about something else in the words.
+let private ofCasting =
+    Cues.wholeWords [ "cast(?:s|ing)?"; "spells?"; "magic"; "actions?"; "rounds?"; "turn"; "slots?" ]
+
+/// A refusal, or an easy check, that stands where the hero's own words cast a Bonus Action spell becomes the cast (#614):
+/// "Vane cannot cast two spells in one round" for one Hex cost him the turn. Only a spell that Core would play now: a true
+/// refusal stands.
+let private unrefuse (world: World) (input: string) (actions: PlannedAction list) =
+    let foeOf (hero: Character) =
+        actions
+        |> List.tryPick (fun other ->
+            match other.Kind with
+            | Attack(foe, _)
+            | Cast(_, foe :: _) when other.Actor = hero.Id -> Some foe
+            | _ -> None)
+        |> Option.orElse (foesHere world |> List.map _.Id |> List.tryExactlyOne)
+
+    let stoodFor (action: PlannedAction) (key: string) =
+        let spell = Spells.tryFind key
+
+        match action.Kind with
+        | Impossible reason -> ofCasting.IsMatch reason || (Spellcasting.namedSpells reason).Contains key
+        | Check(_, SkillCheck(Religion | Arcana), (VeryEasy | Easy), _, _) -> true
+        | Check(_, (SkillCheck Medicine | AbilityCheck Wisdom), (VeryEasy | Easy), _, _) ->
+            spell |> Option.exists _.Effect.IsHealing
+        | _ -> false
+
+    let isCast (hero: Character) = actions |> List.exists (fun other -> other.Actor = hero.Id && isBonusCast other.Kind)
+
+    actions
+    |> List.map (fun action ->
+        match world.Characters.TryFind action.Actor with
+        | Some hero when List.contains hero.Id world.Party && not (isCast hero) ->
+            spellOrder world input hero (foeOf hero) action
+            |> Option.filter (fun order ->
+                match order.Kind with
+                | Cast(SpellId key, _) -> stoodFor action key && Mechanics.isUsable world order
+                | _ -> false)
+            |> Option.defaultValue action
+        | _ -> action)
+
+/// The words that name a power used with a blow (#614). "Stunned" and "the robber's reckless swing" name none.
+let private namings =
+    [ "stunning-strike", pattern @"\bstunning\s+(?:strike|blow|fist|palm|hit)\b|\bstuns?\b"
+      "reckless-attack",
+      pattern @"\brecklessly\b|(?<!['’]s\s+|\bthe\s+)\breckless\s+(?:attack|swing|blow|strike|abandon)\b|^\W*reckless\b"
+      "steady-aim", pattern @"\bstead(?:y|ies|ying)\s+(?:\w+\s+){0,2}aim\b" ]
+
+/// The powers that a hero's own words name beside their attack, when the Interpreter gave the blow alone.
+let private withPowers (world: World) (input: string) (actions: PlannedAction list) =
+    let named (hero: Character) (key: string, naming: Regex) =
+        let entry = (Features.tryUsable key).Value
+        let has (other: Character) = Features.canUse other.Class other.Level entry
+        let order = UseFeature(FeatureId key, None)
+
+        let isGiven =
+            actions |> List.exists (fun other -> other.Actor = hero.Id && usableOf other.Kind = Some entry)
+
+        let isNamed () =
+            ownWords world input hero has
+            |> List.exists (fun words ->
+                naming.Matches words
+                |> Seq.exists (fun found ->
+                    let before = words.Substring(0, found.Index)
+
+                    not (notNow.IsMatch before || others.IsMatch before)
+                    && not (otherTime.IsMatch(words.Substring(found.Index + found.Length)))))
+
+        if has hero && not isGiven && isNamed () then Some order else None
+
+    actions
+    |> List.collect (fun action ->
+        match action.Kind, world.Characters.TryFind action.Actor with
+        | Attack _, Some hero when List.contains hero.Id world.Party ->
+            action
+            :: (namings |> List.choose (named hero) |> List.map (fun kind -> { action with Kind = kind }))
+        | _ -> [ action ])
+
+/// What the hero's own words tell and the Interpreter's orders leave out or refuse: a Bonus Action spell in place of a false
+/// refusal, the other half of a spell and a blow, and the powers named beside an attack.
+let add (world: World) (input: string) (actions: PlannedAction list) =
+    actions |> unrefuse world input |> addHalf world input |> withPowers world input

@@ -974,6 +974,48 @@ let private besideTests =
                   Expect.equal (BonusActs.add one words [ mend ]) [ mend ] words
           }
 
+          test "a false refusal or an easy check gives way to the spell of the words; a true refusal stands" {
+              let refusal reason = order "wren" (Impossible reason)
+              let hex = Cast(SpellId "hex", [ id "wolf" ])
+              let blast = Cast(SpellId "eldritch-blast", [ id "wolf" ])
+              let two = "Wren cannot cast two spells in one round"
+
+              Expect.equal (kinds "Wren hexes the wolf and blasts it" [ refusal two ]) [ hex; blast ] "both"
+              Expect.equal (kinds "Wren hexes the wolf and steps back" [ refusal two ]) [ hex ] "the spell alone"
+              let flight = refusal "nobody can fly here"
+
+              Expect.equal
+                  (kinds "Wren hexes the wolf and flies away" [ flight ])
+                  [ flight.Kind ]
+                  "about something else"
+
+              let words = "Wren hexes the wolf and blasts it"
+
+              let spent =
+                  armed |> set [ for pool in (who "wren" armed).Resources.Keys -> ResourceSet(id "wren", pool, 0) ]
+
+              Expect.equal (BonusActs.add spent words [ refusal two ]) [ refusal two ] "no slot"
+
+              Expect.equal
+                  (kinds "Mira hexes the wolf" [ order "mira" (Impossible two) ])
+                  [ Impossible two ]
+                  "not known"
+
+              let tend = order "lyra" (Check("tending", SkillCheck Medicine, Easy, Normal, None))
+              let cut = order "lyra" (Attack(id "wolf", None))
+              let mend = Cast(SpellId "healing-word", [ id "bram" ])
+
+              Expect.equal
+                  (kinds "Lyra: healing word for Bram, rapier for the wolf" [ tend; cut ])
+                  [ mend; cut.Kind ]
+                  "a check"
+
+              Expect.equal
+                  (kinds "Lyra binds Bram's wounds and stabs the wolf" [ tend; cut ])
+                  [ tend.Kind; cut.Kind ]
+                  "no spell"
+          }
+
           test "an added blow is struck with the weapon of the words" {
               let both = armed |> arm "shortsword" "rhea"
 

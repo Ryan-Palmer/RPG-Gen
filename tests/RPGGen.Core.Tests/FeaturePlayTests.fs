@@ -506,6 +506,68 @@ let private dice (rolls: (CharacterId * int list) list) =
 let private wolfBites target : PlannedAction = act wolfId "the wolf bites" (Attack(target, None))
 
 [<Tests>]
+let named =
+    testList
+        "powers named beside a blow (#614)"
+        [ let arena = fighting [ member' kai 18; member' una 12; foe wolfId 10 Close ] party
+
+          let atLevel five =
+              { arena with
+                  Characters =
+                      arena.Characters
+                      |> Map.map (fun _ hero -> if hero.Class.IsSome then { hero with Level = five } else hero) }
+
+          let powers who words =
+              BonusActs.add (atLevel 5) words [ act who words (Attack(wolfId, None)) ]
+              |> List.choose (fun order ->
+                  match order.Kind with
+                  | UseFeature(key, _) -> Some(Id.feature key)
+                  | _ -> None)
+
+          test "code adds the power that the hero's own words name" {
+              for words in
+                  [ "Kai uses Stunning Strike on the wolf"
+                    "Kai strikes to stun the wolf"
+                    "Kai hits the wolf, stunning strike if it lands" ] do
+                  Expect.equal (powers kai words) [ "stunning-strike" ] words
+
+              for words in [ "Una: reckless attack on the wolf"; "Una hews recklessly at the wolf" ] do
+                  Expect.equal (powers una words) [ "reckless-attack" ] words
+          }
+
+          test "a word nearby, a refusal, a question, a quote or somebody else's power adds none" {
+              for words in
+                  [ "The wolf's still stunned from that knock, so Kai hits it"
+                    "Kai hits the wolf without a stunning strike"
+                    "Can Kai use stunning strike? Kai hits the wolf"
+                    "\"Try a stunning strike!\" Kai just hits the wolf" ] do
+                  Expect.isEmpty (powers kai words) words
+
+              for words in
+                  [ "Una ducks the wolf's reckless swing and hews at it"; "Una hews at the wolf, not recklessly" ] do
+                  Expect.isEmpty (powers una words) words
+
+              Expect.isEmpty (powers una "Una uses stunning strike on the wolf") "not hers"
+          }
+
+          test "a power the Interpreter gave is not given twice" {
+              let words = "Kai uses Stunning Strike on the wolf"
+
+              let given =
+                  [ act kai words (Attack(wolfId, None)); act kai words (feature "stunning-strike" (Some wolfId)) ]
+
+              Expect.equal (BonusActs.add (atLevel 5) words given) given ""
+          }
+
+          test "the Party page says what to type" {
+              let told name = (Powers.sheet (who name (atLevel 5))).Features |> List.map _.Told |> String.concat " "
+
+              Expect.stringContains (told kai) "In a fight, type /stun." "Stunning Strike"
+              Expect.stringContains (told una) "In a fight, type /reckless." "Reckless Attack"
+              Expect.stringContains (told una) "Type /power rage." "Rage"
+          } ]
+
+[<Tests>]
 let rounds =
     testList
         "features in a round"

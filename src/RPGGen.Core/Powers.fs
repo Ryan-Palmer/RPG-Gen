@@ -66,7 +66,14 @@ let private features (character: Character) =
         Features.gained
         |> List.filter (fun (owner, from, _) -> owner = key && from <= character.Level)
         |> List.map (fun (_, _, feature) ->
-            let named = Features.told key character.Level feature ||> power
+            let name, told = Features.told key character.Level feature
+
+            let typed =
+                match Commands.typedFor character feature with
+                | "" -> ""
+                | commands -> $" {commands}"
+
+            let named = power name (told + typed)
 
             match Features.poolName feature |> Option.bind character.Resources.TryFind with
             | Some pool when not (Features.unplayed feature) -> counted pool named

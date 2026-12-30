@@ -81,3 +81,18 @@ Nothing was ever added where it should not be (21 of 21). The causes:
 - A Rage told as a story, and an Eldritch Blast struck with the dagger (1 line each).
 
 The blind set was not run.
+
+## 4. False refusals and named powers, by code (30 December, before the second runs)
+
+1. **A false refusal.** The hero's own words cast a Bonus Action spell, and Gemma's order for them is Impossible with a reason about the casting, or
+   a very easy or easy check in the spell's place (Medicine or Wisdom for a healing spell, Religion or Arcana for any). Code puts the cast there,
+   and the act beside it by section 2. Only when Core would play the spell now: no slot, not known or held stands with its own reason, and so does
+   a reason about something else in the line.
+2. **A named power.** Stunning Strike, Reckless Attack or Steady Aim named in the hero's own words, and an attack without it: code adds the power.
+   "Stunned", "the robber's reckless swing", a "not", "saves", a question and a quote name none, nor another hero's power.
+3. **"Stunned" is no cue** any more, so Gemma is not offered Stunning Strike for it.
+4. Powers told as a story stay with the commands. The Party page now says under each power what to type ("In a fight, type /stun."); the quill's
+   list has them already, with a line each, while a hero has them.
+
+**Marks for the powers**, on new lines written blind (`fight-orders-riders-blind.json`, run once): the power is there on 12 of 14 lines that name one;
+no power on 9 of 10 guards. A line is right in at least 2 of 3 runs. The marks of section 2 stand for `fight-orders-beside-blind.json`.

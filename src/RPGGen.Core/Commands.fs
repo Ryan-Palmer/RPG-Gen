@@ -240,6 +240,23 @@ let private ownPowers (world: World) (character: Character) =
               Intent = entry.Name
               Kind = UseFeature(FeatureId entry.Key, None) })
 
+/// What to type to use this feature of a hero, for the Party page; "" when no command does.
+let typedFor (character: Character) (feature: Features.Feature) =
+    let blows =
+        [ for entry, verb, _ in powerBlows do
+              if entry.Feature = feature && hasPower character entry then
+                  $"/{verb.Verb}" ]
+
+    let own =
+        [ for entry in Features.usable do
+              if entry.Feature = feature && entry.Aim = Features.Self && hasPower character entry then
+                  $"/{powerVerb.Verb} {entry.Name.ToLowerInvariant()}" ]
+
+    match blows, own with
+    | [], [] -> ""
+    | [], own -> $"""Type {String.concat " or " own}."""
+    | blows, _ -> $"""In a fight, type {String.concat " or " blows}."""
+
 /// Whether this hero has what the command uses.
 let private canGive (world: World) (character: Character) (verb: Verb) =
     match powerBlows |> List.tryFind (fun (_, power, _) -> power.Verb = verb.Verb) with
