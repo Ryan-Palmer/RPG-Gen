@@ -32,6 +32,10 @@ let asked (world: World) (input: string) (action: PlannedAction) =
 /// Both orders say only magic could do it. False on any missing odds, too little mass or a split.
 let needsMagic (odds: Map<string, float> option list) = Odds.allAtLeast threshold words "NO" odds
 
+/// Both orders say that a person could do it without magic (#590), asked of the player's own line after a no to one of its
+/// acts: the magic was the Interpreter's word, not the player's. Unsure keeps the refusal.
+let needsNone (odds: Map<string, float> option list) = Odds.allAtLeast threshold words "YES" odds
+
 /// The reason shown for a refusal.
 let private refusal (actor: string) = $"only magic could do that, and {actor} has no spell for it"
 
