@@ -690,6 +690,22 @@ let fights =
               Expect.equal name "Dagger and True Strike" "an action, not a Bonus Action"
           }
 
+          test "a feature that cannot be used takes no Bonus Action from a smite (#582)" {
+              // Rhea is not hurt, so there is nothing for the hands to mend.
+              let lay = act pell "Pell lays his hands on Rhea" (UseFeature(FeatureId "lay-on-hands", Some rhea))
+
+              let outcome =
+                  round
+                      (Map [ pell, [ 15; 6; 4; 5 ] ])
+                      (fighting Close plain)
+                      [ lay; cast pell "Pell smites the ogre with his longsword" "divine-smite" [ ogre ] ]
+
+              let _, name, _, _, _ = hitOf outcome.Rolls
+              Expect.stringContains name "Divine Smite" "the smite lands"
+              Expect.equal (slots pell 1 outcome.World) (slots pell 1 plain - 1) "and is paid for"
+              Expect.equal (refusal outcome.Rolls) (Some "no Lay on Hands is used: Rhea is not hurt") "the hands alone"
+          }
+
           test "with no new order the smite's blow is repeated, and spends no slot (#423)" {
               let start = fighting Close plain
               let combat = start.Combat |> Option.get

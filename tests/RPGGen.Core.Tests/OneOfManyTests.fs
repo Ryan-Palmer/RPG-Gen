@@ -288,6 +288,32 @@ let tests =
               check (divide hurt [ { Op = ops[0]; Pieces = 1 } ] (applied.Events @ [ healed ]))
           }
 
+          test "some given, and some of those used or put away by the one who got them" {
+              let parts (ops: Op list) = [ { Op = ops[0]; Pieces = 3 }; { Op = ops[1]; Pieces = 1 } ]
+              let eats = [ give bram; DestroyItem(pile, "eaten by Bram") ]
+
+              Expect.equal
+                  (piles torches (parts eats) eats)
+                  [ HeldBy mira, 3; HeldBy bram, 2 ]
+                  "he ate one of his three"
+
+              let pack: Item =
+                  { torches.Items[pile] with
+                      Id = ItemId "bram-pack"
+                      Name = "Pack"
+                      Holder = HeldBy bram
+                      Quantity = 1 }
+
+              let start = Evolve.fold torches [ ItemCreated pack ]
+              let away = [ give bram; TransferItem(pile, Destination "bram-pack") ]
+              let left = piles start (parts away) away
+
+              Expect.equal
+                  (List.sort left)
+                  (List.sort [ HeldBy mira, 3; HeldBy bram, 2; InContainer pack.Id, 1 ])
+                  "one in the pack"
+          }
+
           test "a piece that comes back is part of the pile again, and nothing else is" {
               let handed (start: World) (id: ItemId) who =
                   let applied =

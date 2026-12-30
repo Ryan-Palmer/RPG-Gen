@@ -58,22 +58,23 @@ let tests =
               // One whom the page names is asked about first.
               let another = CharacterId "a-rat"
 
+              // Two weak foes: a danger stands only while the fight would be fair.
+              let weak =
+                  { threatened.Characters[wolfId] with
+                      StatBlock = Some "commoner" }
+
               let two =
                   { threatened with
                       Characters =
-                          threatened.Characters.Add(
-                              another,
-                              { threatened.Characters[wolfId] with
-                                  Id = another
-                                  Name = "Rat" }
-                          )
+                          threatened.Characters.Add(wolfId, weak).Add(another, { weak with Id = another; Name = "Rat" })
                       Notebook.Danger =
                           Some
                               { Foe = another
                                 Stage = DangerStage.Warned 1 } }
 
-              let asked = RestBeside.asked near two [ sleep ] |> Option.map (fst >> _.Id)
-              Expect.equal asked (Some wolfId) "the one on the page"
+              let asked pages = RestBeside.asked pages two [ sleep ] |> Option.map (fst >> _.Id)
+              Expect.equal (asked unnamed) (Some another) "the danger, when the page names nobody"
+              Expect.equal (asked near) (Some wolfId) "the one on the page"
           }
 
           test "nothing is asked: no foe, one not on the page, one who cannot attack, and a roll that may deal with it" {

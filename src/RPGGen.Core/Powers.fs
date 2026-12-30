@@ -45,7 +45,11 @@ let private spellLine (level: int) (spell: Spells.SpellData) =
             text
 
 let private known (character: Character) =
-    character.Spells |> Option.defaultValue Set.empty |> Set.toList |> List.choose Spells.tryFind
+    character.Spells
+    |> Option.defaultValue Set.empty
+    |> Spells.castable
+    |> Set.toList
+    |> List.choose Spells.tryFind
 
 /// Each pool of slots: its name in the resources, its spell level and what is left.
 let private slots (character: Character) =
@@ -156,7 +160,7 @@ let brought (before: Character) (after: Character) : string option =
             let had = before.Spells |> Option.defaultValue Set.empty
 
             known after
-            |> List.filter (fun spell -> not (had.Contains spell.Key || spell.Key = "revivify")) // nobody can cast it
+            |> List.filter (fun spell -> not (had.Contains spell.Key))
             |> List.sortBy (fun spell -> spell.Level, spell.Name)
             |> List.map _.Name
 

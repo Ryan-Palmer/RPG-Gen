@@ -450,6 +450,35 @@ let ownWeaponTests =
                   (Some bramsSword)
                   "her own order names it: refused"
           }
+          test "which orders of a later round may be a blow with the body (#558)" {
+              let sword = attack miraId "Mira attacks the wolf" wolfId (Some shortsword)
+              let brams = attack bramId "Bram attacks the wolf" wolfId (Some(itemNamed "Longsword"))
+              let both = [ sword; brams ]
+              let actors voice actions = AttackChoice.mayBeBare scene voice actions |> List.map _.Actor
+
+              for voice, expected in
+                  [ "They keep at it.", [ miraId; bramId ]
+                    "Mira kicks the wolf and Bram holds it.", [ miraId; bramId ]
+                    // Who "I" is, is not clear.
+                    "I kick the wolf while the others keep at it.", []
+                    "I kick the wolf while Bram swings at it.", [ miraId ]
+                    "I, Mira, kick the wolf while the others keep at it.", [ miraId ]
+                    "I kick the wolf, and Mira and Bram swing at it.", [] ] do
+                  Expect.equal (actors voice both) expected voice
+
+              Expect.equal (actors "I kick the wolf." [ sword ]) [ miraId ] "the only order"
+
+              let line = "Mira cuts the wolf, then surges and kicks it."
+              Expect.equal (actors line [ sword; sword; brams ]) [ bramId ] "two blows of one hero"
+
+              let flurry =
+                  { sword with
+                      Kind = UseFeature(FeatureId "flurry-of-blows", Some wolfId) }
+
+              Expect.isEmpty (actors "Mira cuts the wolf, then a flurry of fists." [ flurry; sword ]) "a Flurry's fists"
+              Expect.isEmpty (actors "Mira kicks the wolf." [ attack miraId "kicks" wolfId None ]) "a fist already"
+          }
+
           test "an attack with a thing the hero holds, an unarmed one and a foe's are left alone" {
               let bite = "Mira bites the wolf with her dagger by"
               Expect.equal (struckWith "" bite (Some rope)) (Some rope) "held, no weapon"

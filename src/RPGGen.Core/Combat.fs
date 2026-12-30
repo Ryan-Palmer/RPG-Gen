@@ -40,7 +40,7 @@ module Combat =
         | Cast(spell, _) ->
             Spells.tryFind (Id.spell spell)
             |> Option.exists (fun data -> data.Range <> Spells.Self && data.Range <> Spells.Touch)
-        | UseFeature(feature, _) -> feature = FeatureId "divine-spark"
+        | UseFeature(FeatureId("divine-spark" | "turn-undead"), _) -> true
         | _ -> false
 
     /// The party members' attacks on this page that pass every guard (`Mechanics.run` on a throwaway stream, so no
