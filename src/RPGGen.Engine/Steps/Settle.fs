@@ -205,8 +205,8 @@ let telling (words: string) (resolution: Resolution) =
         Beat = $"{resolution.Beat} {words}"
         Summary = $"{resolution.Summary} {words}" }
 
-/// The trade-in check (Core/TypedDeal.fs, #586): a hero's own thing goes to the one who sells goods on this page. The sale
-/// question's clear TRADE has code count it towards them. The thing, and the calls.
+/// The trade-in check (Core/TypedDeal.fs, #586): a hero's own thing goes to the one who sells goods on this page. A
+/// clear TRADE has code count it towards them. The thing, and the calls.
 let judgeTrade (engine: Engine) (world: World) (input: string) (ops: Op list) ct =
     task {
         match TypedDeal.tradeToAsk world input ops with
@@ -216,11 +216,11 @@ let judgeTrade (engine: Engine) (world: World) (input: string) (ops: Op list) ct
                 put
                     engine
                     "salecheck"
-                    QuestionPrompts.saleRule
-                    Sales.answers
+                    QuestionPrompts.tradeRule
+                    TypedDeal.tradeAnswers
                     TypedDeal.isTrade
-                    (QuestionPrompts.saleQuestion sale input)
-                    QuestionPrompts.saleOrders
+                    (QuestionPrompts.tradeQuestion sale input)
+                    QuestionPrompts.tradeOrders
                     "tradeasked"
                     "tradecounted"
                     1

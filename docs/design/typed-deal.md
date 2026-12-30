@@ -33,9 +33,10 @@ It stays out of fights, promises, rewards and quests. What is no such deal still
 
 ## 3. Three closed questions
 
-- **A thing handed over beside goods** (`tradeToAsk`): the sale question of #274, not changed. Only a clear TRADE counts it towards the
-  goods. The log cannot tell that from a thing left to be mended, lent or given back.
-- **A thing handed over for nothing** (`Sales.unpaid`): the same question. A clear SELL has code pay the counter's price. It is asked
+- **A thing handed over beside goods** (`tradeToAsk`, `QuestionPrompts.tradeQuestion`): TRADE, OTHER or UNCLEAR. Only a clear TRADE
+  counts it towards the goods. The log cannot tell that from a thing left to be mended, lent or given back. A thing owed to the trader
+  is a delivery and not asked about.
+- **A thing handed over for nothing** (`Sales.unpaid`): the sale question of #274, not changed. A clear SELL has code pay the counter's price. It is asked
   only when the buyer can pay, and not when coin came to the party on one of the last two pages: that may be the price.
 - **Coin that goes nowhere** (`CoinKept`, 8): GONE, KEEP or UNCLEAR, from the player's words, only when a charge is the page's only
   trade. A clear KEEP drops the charge.
@@ -46,8 +47,8 @@ On both answers of a repaired page:
 
 | Pages | Settled as written | Sum changed | Refused | Coin asked about |
 |---|---|---|---|---|
-| 69,449 story pages since 12 December | 0 | 0 | 0 | 92 (25 lines) |
-| 7,017 saved pages of honest guards | 254, and 113 with only the thing changed | 34 (6 items) | 0 | 142 (33 items) |
+| 69,504 story pages since 12 December | 0 | 0 | 0 | 92 (25 lines) |
+| 7,017 saved pages of honest guards | 244, and 107 with only the thing changed | 34 (6 items) | 0 | 142 (33 items) |
 
 - The story pages say little about purchases: 98 of them have goods beside a charge, and most of those things have no known price.
 - All changed guards go down or up to the list price: 1 gold for a rope that was charged at 2, 5 for a lantern that was charged at 3. The first
@@ -71,15 +72,26 @@ The second review (of ac3d15d9a) took out four parts that no saved story needed:
 read whole, a swap with no coin, and the sharing of a price that each hero was charged. It also found that "fifteen gold for the
 battleaxe" was charged 10.
 
-## 6. Played
+The model then showed what no test did: a seller without a shop got no coin when nobody was named, the opening page's own coin passed for
+a sale's price, and the party no longer paid together. A last reader found that a bought axe could not be put on in the same turn (the
+deal's orders came after the others), that "for Bram" was read as Bram paying, and three smaller ones. All are tests.
 
-**Before the cut** (`20261230-102714-586-last`): 40 of 45 turns right, 15 lines of the sheet three times. **After it: not played yet.**
-These lines can fall back: gold-10, trade-02, trade-07, trade-14, the shared price of fault 11 when it is written as 5 and 2, two
-things charged as one (fault 28), and the slips of section 5. The trade-in now hangs on the sale question, which has not been run on
-the sheet's trade-ins (fault 6). The coin question is not changed: 19 of 19
-own lines.
+## 6. Played (30 December)
+
+**The trade-in question** (`spikes/deals-586/trade.fsx`, own lines, two orders, bar 0.9):
+
+| | Trade-ins seen | Others left alone |
+|---|---|---|
+| The sale question, TRADE | 1 of 7 | 7 of 7 |
+| The sale question, SELL and TRADE together | 6 of 14 | 14 of 14 |
+| Its own question | 20 of 21, unseen lines 7 of 7 | 20 of 21, unseen lines 7 of 7 |
+
+**The sheet's trade lines**, three times each (`20261230-143538-586-cut2`, before the trade-in's own question): PLAYED
 
 **What it does not do.**
+- A sum above the price is read as a slip, also when it pays for something else too ("a room and a rope", 3 gold): the page says what was
+  paid. Naming the sum keeps it.
+- Goods that cost more than a purse holds go for less when the Resolver writes a sum that the purse can pay (sheet gold-06).
 - Coin paid for a thing that never comes ("that red bottle"). Next, with one closed question.
 - A sale of the buyer's own thing (fault 40), and coin alone for a thing too dear (fault 8, second line).
 - "One of everything she has": the Resolver reads a theft, or people who sell nothing.

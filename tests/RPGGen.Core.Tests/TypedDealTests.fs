@@ -213,7 +213,7 @@ let private refused =
         [ for input, ops in
               [ "Bram buys the potion.", [ gear "Potion of Healing" bram; ChangeGold(bram, -50) ]
                 "Bram will have the battleaxe, thank you.", [ move "battleaxe" bram; ChangeGold(bram, -10) ]
-                "A rope and a mace for Bram, on his own purse.",
+                "Bram pays for a rope and a mace out of his own purse.",
                 [ gear "Rope" bram; created "Mace" ItemCategory.Weapon None bram 1; ChangeGold(bram, -6) ]
                 "Bram offers his spear and the rest in coin for the battleaxe and a mace.",
                 [ move "spear" hesper
@@ -411,6 +411,27 @@ let private honest =
               Expect.equal (coinOf bram deal, deal.IsRefused) (-4, false) "his 4"
           }
 
+          test "nobody named: the party pays the list price together, though the one who is charged has the written sum" {
+              let ops = [ move "battleaxe" bram; ChangeGold(bram, -4) ]
+              let deal = settle [] false "We'll take the battleaxe." ops |> Option.get
+              Expect.equal (coinOf bram deal, coinOf mira deal) (-4, -6) "his 4 and her 6"
+          }
+
+          for input in
+              [ "I buy the crowbar."; "The crowbar, please."; "Mira puts her coin down and takes the crowbar." ] do
+              test $"nobody is named, and the thing's own holder gets the coin: {input}" {
+                  let deal = settle [] false input [ ChangeGold(mira, -2); move "crowbar" mira ] |> Option.get
+                  Expect.equal (coinOf jorn deal) 2 "Jorn keeps no shop"
+
+                  Expect.isNone
+                      (settle
+                          []
+                          false
+                          $"{input} I pay Bram's friend Hesper."
+                          [ ChangeGold(mira, -2); move "crowbar" mira ])
+                      "somebody else is named"
+              }
+
           test "what is not read whole is no deal, whatever the coin" {
               let ops = [ gear "Hesper's Odds and Ends" bram; gear "Rope" mira; ChangeGold(bram, -30) ]
 
@@ -451,6 +472,54 @@ let private honest =
                   let input = "Mira leaves her handaxe with Hesper."
                   Expect.isSome (TypedDeal.tradeToAsk market input ops) "asked about"
                   Expect.isNone (TypedDeal.settle market [] false None input ops) "and without a clear TRADE it stands"
+          }
+
+          test "what is bought comes before what is done with it, and after what came first" {
+              let first, last = SetFact("market", "loud"), Equip(mira, ItemId "battleaxe")
+              let ops = [ first; move "battleaxe" mira; last; ChangeGold(mira, -10) ]
+              let deal = settle [] false "Mira buys the battleaxe and straps it on." ops |> Option.get
+              Expect.equal deal.Ops [ first; move "battleaxe" mira; ChangeGold(mira, -10); last ] "in order"
+          }
+
+          for input in [ "We buy the battleaxe for Bram."; "Mira hands the battleaxe to Bram and we pay." ] do
+              test $"who gets it is not who pays: {input}" {
+                  Expect.isNone
+                      (settle [] false input [ move "battleaxe" bram; ChangeGold(bram, -10) ])
+                      "the rules see to it"
+              }
+
+          test "a thing given under a loose name is in doubt" {
+              let ops = [ move "handaxe" hesper; gear "Rope" mira; ChangeGold(mira, -3) ]
+              Expect.isNone (settle [] false "I trade in the old chopper for a rope." ops) "no price on top"
+              Expect.equal (TypedDeal.handedOut market ops) [ ItemId "handaxe", hesper ] "it goes to her"
+          }
+
+          test "two made of the one on the shelf are not one" {
+              let axe = created "Battleaxe" ItemCategory.Weapon (Some "battleaxe") mira 1
+
+              Expect.isNone
+                  (settle [] false "Two battleaxes, please." [ axe; axe; ChangeGold(mira, -20) ])
+                  "she has one"
+          }
+
+          test "a thing owed to the trader is a delivery, and not asked about" {
+              let ops = [ move "handaxe" hesper; gear "Rope" mira; ChangeGold(mira, -1) ]
+              let asked world = TypedDeal.tradeToAsk world "Mira brings Hesper the handaxe and buys a rope." ops
+
+              let owed =
+                  Evolve.fold
+                      market
+                      [ PromiseMade
+                            { Id = PromiseId "hesper-1"
+                              From = hesper
+                              Amount = 5
+                              Item = None
+                              For = "the handaxe"
+                              Made = market.Clock
+                              Open = true } ]
+
+              Expect.isSome (asked market) "nothing is owed"
+              Expect.isNone (asked owed) "she is to pay for it"
           }
 
           test "a thing without a price is not traded in for nothing" {
@@ -598,7 +667,8 @@ let private unpaid =
           }
 
           for name, ops in
-              [ "paid already, and charged", [ move "handaxe" hesper; ChangeGold(mira, -2); ChangeGold(mira, 5) ]
+              [ "beside coin for somebody else", [ move "handaxe" hesper; ChangeGold(mira, -2); ChangeGold(jorn, 2) ]
+                "paid already, and charged", [ move "handaxe" hesper; ChangeGold(mira, -2); ChangeGold(mira, 5) ]
                 "paid already", [ move "handaxe" hesper; ChangeGold(mira, 2) ]
                 "swapped", [ move "handaxe" hesper; gear "Rope" mira ]
                 "for a promise", [ move "handaxe" hesper; PromiseReward(hesper, 5, None, "the axe") ]
@@ -606,11 +676,16 @@ let private unpaid =
               test $"no question when it is {name}" { Expect.isNone (sale "Mira hands over the handaxe." ops) "" }
 
           test "coin that came to the party on the last two pages may be the price" {
-              let page events = { ArcTests.blank with Events = events }
+              let page events =
+                  { ArcTests.blank with
+                      Number = 3
+                      Events = events }
+
               let paid = page [ GoldChanged(mira, 2); GoldChanged(hesper, -2) ]
               let quiet = page [ GoldChanged(mira, -2) ]
               Expect.isTrue (Sales.paidLately market [ paid; quiet ]) "two pages back"
               Expect.isFalse (Sales.paidLately market [ paid; quiet; quiet ]) "three pages back"
+              Expect.isFalse (Sales.paidLately market [ { paid with Number = 0 } ]) "the opening's own coin"
               Expect.isFalse (Sales.paidLately market []) "the first page"
           } ]
 

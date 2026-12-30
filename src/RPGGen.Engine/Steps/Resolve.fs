@@ -138,9 +138,9 @@ let private attemptWith
     // A purchase, with what is traded in, is settled whole (#586); else a sale is brought down to its price.
     let deal = TypedDeal.settle world (Rulings.lastTold pages) won traded input shaped
 
-    // What is no such deal still has its prices put right.
+    // What is no such deal still has its prices put right, but not when a hero's thing may be part of the price.
     let priced, priceFixed =
-        if deal.IsSome then
+        if deal.IsSome || not (TypedDeal.handedOut world shaped).IsEmpty then
             shaped, []
         else
             Rulings.fixPrices world (Rulings.lastTold pages) mechanics.Played input shaped
