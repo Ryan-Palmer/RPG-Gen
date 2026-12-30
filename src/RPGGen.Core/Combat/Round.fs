@@ -187,6 +187,13 @@ let private afterBlow (rng: Rng) start (before: State) (attacker: Combatant) tar
 
             let events =
                 match save with
+                // An opening won before may last longer, and this one would replace it.
+                | Checked(_, _, _, _, true) when
+                    combat.Edges
+                    |> Option.defaultValue []
+                    |> List.exists (fun edge -> edge.On = targetId && edge.Kind = EdgeKind.Open)
+                    ->
+                    []
                 | Checked(_, _, _, _, true) ->
                     [ EdgeWon
                           { On = targetId
@@ -376,7 +383,8 @@ let private heroBlows carried rng start (state: State) (attacker: Combatant) tar
                 Some targetId
             else
                 nearestFoes world combat
-                |> List.tryFind (fun foe -> isShot || zoneBetween combat attacker foe = Close)
+                |> List.tryFind (fun foe ->
+                    not (isTurned world foe) && (isShot || zoneBetween combat attacker foe = Close))
 
         let isSpent =
             first.Outcome.Events |> List.skip state.Outcome.Events.Length |> List.exists _.IsResourceSet
@@ -1047,12 +1055,15 @@ let private freeHand
             |> not)
 
     match action, struck with
-    | Some { Kind = Attack _ }, Some target when
-        not isBonusUsed && Sheet.martialArts world world.Characters[combatant.Id]
+    | Some { Kind = Attack(_, weapon) }, Some target when
+        not isBonusUsed
+        && Sheet.martialArts world world.Characters[combatant.Id]
+        && Sheet.isMonkBlow world weapon
         ->
         target :: nearestFoes world combat
         |> List.tryFind (fun foe ->
             standing world foe
+            && not (isTurned world foe)
             // One that lies there spared is left alone (#546).
             && not (world.Characters[foe].Conditions.ContainsKey Unconscious)
             && zoneBetween combat combatant foe = Close)

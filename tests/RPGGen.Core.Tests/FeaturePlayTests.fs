@@ -1118,6 +1118,84 @@ let rounds =
               Expect.equal (blows [ kick; act kai "a flurry" (feature "flurry-of-blows" None) ]) 3 "a flurry is two"
           }
 
+          test "a blow that code aims leaves a turned foe alone, and the free blow needs a monk's weapon (#610)" {
+              let boar =
+                  { (who wolfId level5) with
+                      Id = id "boar"
+                      Name = "Boar"
+                      Hp = { Current = 90; Max = 90; Temp = 0 } }
+
+              let arena =
+                  fighting
+                      [ member' kai 18; foe wolfId 10 Close; foe (id "boar") 9 Close ]
+                      (Evolve.fold level5 [ CharacterCreated boar ])
+
+              let turned =
+                  Evolve.fold
+                      arena
+                      [ FeatureStarted(id "boar", ClassFeatures.lasting arena Turned 1)
+                        ItemCreated
+                            { arena.Items[axe] with
+                                Id = ItemId "kai-longsword"
+                                Name = "Longsword"
+                                Kind = Weapon "longsword"
+                                Holder = HeldBy kai } ]
+
+              let struck (current: World) actor weapon =
+                  Round.round
+                      (fun _ -> Rng.fixedRolls [ 19; 6; 19; 6; 19; 6 ])
+                      Set.empty
+                      current
+                      [ act actor "strikes" (Attack(wolfId, weapon))
+                        act wolfId "waits" (Dodge "waits")
+                        act (id "boar") "waits" (Dodge "waits") ]
+                  |> _.Rolls
+                  |> attacks
+                  |> List.map (fun (_, target, _, _) -> target)
+
+              let weak =
+                  Evolve.fold
+                      turned
+                      [ Damaged(
+                            wolfId,
+                            1,
+                            Slashing,
+                            "a cut",
+                            { (who wolfId turned).Hp with
+                                Current = 1 }
+                        ) ]
+
+              Expect.equal (struck weak kai None) [ wolfId ] "no other foe is free to strike"
+
+              let sturdy =
+                  Evolve.fold turned [ Damaged(wolfId, 1, Slashing, "a cut", { Current = 90; Max = 90; Temp = 0 }) ]
+
+              Expect.equal (struck sturdy kai None).Length 3 "two blows and the free one"
+              Expect.equal (struck sturdy kai (Some(ItemId "kai-longsword"))).Length 2 "no monk's weapon"
+          }
+
+          test "a save against Stunning Strike does not cut an opening short (#610)" {
+              let arena = fighting [ member' kai 18; foe wolfId 10 Close ] level5
+
+              let won =
+                  { On = wolfId
+                    Kind = EdgeKind.Open
+                    By = una
+                    EndsAfterRound = 5 }
+
+              let outcome =
+                  Round.round
+                      (dice [ kai, [ 15; 15; 1; 19; 15; 15; 1; 15; 15; 1 ]; wolfId, [ 1 ] ])
+                      Set.empty
+                      (Evolve.fold arena [ EdgeWon won ])
+                      [ act kai "Kai strikes to stun" (feature "stunning-strike" (Some wolfId))
+                        act kai "Kai kicks the wolf" (Attack(wolfId, None))
+                        act wolfId "waits" (Dodge "waits") ]
+
+              Expect.equal (uses kai Features.Pools.focusPoints outcome.World) 4 "a point"
+              Expect.isFalse (outcome.Events |> List.exists _.IsEdgeWon) "the longer one stands"
+          }
+
           test "a feature of the blow given alone is a blow; the commands give both (#610)" {
               let arena = fighting [ member' kai 18; member' una 17; foe wolfId 10 Close ] level5
               let stun = act kai "Kai strikes to stun" (feature "stunning-strike" (Some wolfId))
