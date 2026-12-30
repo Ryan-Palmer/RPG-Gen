@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 35,
+    "Run": "20261228-102827-575-new",
+    "Scenario": "safe-02",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde asks the dockworker gently who is squeezing him for coin and who was arguing in the arcade.",
+    "Fenn wedges an iron bar under the lid of the crate and Ysolde helps him to break it open.",
+    "Ysolde puts her cloak around the dockworker's shoulders and asks him about his family."
+  ]
+}

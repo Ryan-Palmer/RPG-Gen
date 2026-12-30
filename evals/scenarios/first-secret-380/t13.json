@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 14,
+    "Run": "20261229-111815-play-29-bell-1",
+    "Scenario": "bell-curious",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn asks Captain Vane who the man with the scarred face is and who he is loading those crates for.",
+    "Ysolde asks Modrabon if he knows when the last service was held in the Shuttered Chapel.",
+    "Fenn offers Nodrey a drink from his flask and asks what the food is like in this quarter."
+  ]
+}

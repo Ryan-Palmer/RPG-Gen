@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 19,
+    "Run": "20261227-155042-way-new2-compass-1",
+    "Scenario": "compass-36",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Mira follows the glowing oil with her eyes and searches the jetty for whoever or whatever spilled it.",
+    "Bram examines the iron-bound crate and tries to open its lid.",
+    "We wash the black slime off our clothes and faces, and Bram checks Mira for scratches."
+  ]
+}

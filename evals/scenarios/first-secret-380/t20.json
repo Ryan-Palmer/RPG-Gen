@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 22,
+    "Run": "20261228-004957-play-28-greyhollow-1",
+    "Scenario": "greyhollow-long",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Pip asks Rattle-Clank where these soot-colored insects come from and if somebody keeps them.",
+    "Hilde plants her feet and swings her warhammer at the Sentinel's leg.",
+    "Pip checks the rusted iron slab for a grip and ties a strap to it, so that it serves as a shield."
+  ]
+}

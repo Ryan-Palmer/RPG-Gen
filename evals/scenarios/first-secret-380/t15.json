@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 16,
+    "Run": "20261229-175824-365-act-lands",
+    "Scenario": "valley-of-the-long-bones",
+    "Seed": 1
+  },
+  "opening": "valley-of-the-long-bones",
+  "script": [
+    "Sunniva examines the silver dust closely and tries to find out who or what could have left it here.",
+    "Wilmot picks a few ears of the crushed barley and asks Sunniva if the harvest can still be saved.",
+    "We sit down on a dry mound, unpack our breakfast and Sunniva talks about her first spell."
+  ]
+}

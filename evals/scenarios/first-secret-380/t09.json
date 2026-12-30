@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 10,
+    "Run": "20261228-035606-570-tune-new",
+    "Scenario": "guard-25",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Mira asks Kaelen who the shivering man in the oilskin coat is and what he is waiting for out there.",
+    "Bram asks Kaelen when the tide turns and how high the water comes on this beach.",
+    "We crouch under an overhang out of the rain, share some dried meat and check our gear."
+  ]
+}

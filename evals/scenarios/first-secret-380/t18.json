@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 26,
+    "Run": "20261227-161840-way-new3-bell-1",
+    "Scenario": "bell-36",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn asks the disheveled man who is dumping the evidence into the canal and who wants the ledger gone.",
+    "Ysolde treats her scraped shoulder and asks Fenn to tie the bandage.",
+    "Fenn gives the disheveled man some bread and asks him his name and where he sleeps."
+  ]
+}

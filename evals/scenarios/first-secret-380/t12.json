@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 17,
+    "Run": "20261228-071307-383-foes-new",
+    "Scenario": "plan-foe-05",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde calls down to the Shadowy Figure and asks who it is and what is making that humming in the dark.",
+    "Pip checks the walls of the landing for old carvings and copies the best one with his charcoal.",
+    "Hilde tightens the straps of her armour and asks Pip how much food and torches we have left."
+  ]
+}

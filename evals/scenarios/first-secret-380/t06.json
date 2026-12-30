@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 6,
+    "Run": "20261228-080220-signs-2-head",
+    "Scenario": "sign-24",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Pip lifts the cracked glass away from the tarnished brass and looks for a name or a maker's mark on it.",
+    "Hilde puts her shoulder to the fallen stone slab to see if it can be moved.",
+    "Pip takes out his charcoal and draws the landing while Hilde tells him how dwarves cut such stairs."
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 10,
+    "Run": "20261227-140105-492-speaks-warned",
+    "Scenario": "warned-12",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde and Fenn search the alleyway for a knot-shaped seal or anything else that shows who the heavy metal goods were meant for.",
+    "Fenn raises his empty hands and tells the watcher in the doorway that we want no fight.",
+    "Ysolde leans against the wall, catches her breath and asks Fenn how he learned to move so quietly."
+  ]
+}

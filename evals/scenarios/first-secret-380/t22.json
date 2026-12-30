@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 10,
+    "Run": "20261227-174023-535-throws-3",
+    "Scenario": "throw3-04",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde studies the wet footprints and the sodden cap to find out who came out of the water.",
+    "Fenn asks Ysolde why she called him a wanted criminal in front of all those people.",
+    "We sit down out of the drizzle, share the last of the bread and count our coins."
+  ]
+}

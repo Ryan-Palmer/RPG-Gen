@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261229-112732-play-29-unseen-compass-5",
+    "Scenario": "compass-36",
+    "Seed": 5
+  },
+  "opening": "compass",
+  "script": [
+    "Mira asks Kaelen who or what drove his skiff onto the rocks, and if somebody wished him harm.",
+    "Bram gathers dry driftwood in the shelter of the cliff and tries to light a small fire.",
+    "Mira shares her rations with everybody and tells Bram about the food her mother used to cook."
+  ]
+}

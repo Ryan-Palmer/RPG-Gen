@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 9,
+    "Run": "20261229-115525-play-29-compass-1",
+    "Scenario": "compass-long",
+    "Seed": 2
+  },
+  "opening": "compass",
+  "script": [
+    "Mira asks Thalric whose empty boat that is and who was in it.",
+    "Bram cuts a way through the thorns with his sword and climbs out of the hollow.",
+    "Mira sits down for a moment, takes off her wet boots and eats an apple."
+  ]
+}

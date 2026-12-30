@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 14,
+    "Run": "20261229-122346-play-29-unseen-compass-7",
+    "Scenario": "compass-36",
+    "Seed": 7
+  },
+  "opening": "compass",
+  "script": [
+    "Mira asks Kaelen who left the bloodied footprints and who is lying hurt behind the driftwood.",
+    "Bram looks into the splintered crate to see if anything useful is left in it.",
+    "Mira pours Kaelen some water, sits down beside him and asks where his home is."
+  ]
+}

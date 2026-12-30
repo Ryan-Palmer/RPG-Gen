@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 16,
+    "Run": "20261228-010339-holds-head-bell-1",
+    "Scenario": "bell-36",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn goes through the wine-stained ledger again and looks at its cover and binding for the name of its owner.",
+    "Ysolde and Fenn order a hot meal and look for a table near the fire.",
+    "Ysolde asks Fenn why he left his old work, and tells him about her own first pilgrimage."
+  ]
+}

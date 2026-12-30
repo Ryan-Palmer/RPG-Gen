@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 15,
+    "Run": "20261228-011558-play-28-compass-1",
+    "Scenario": "compass-long",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Bram asks Silas whose blood is on the rocks and who is wheezing up there in the dark.",
+    "Bram hurries to Mira, helps her up and bandages the cuts from her fall.",
+    "Mira asks Silas what brought him to this shore and whether he has eaten today."
+  ]
+}

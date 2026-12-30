@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 6,
+    "Run": "20261230-203028-560-comes",
+    "Scenario": "comes-21",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde asks Captain Vane who the child with the silver coin is and what has frightened him so much.",
+    "Fenn apologises to Captain Vane for the empty pockets and asks what the weather will do tonight.",
+    "Ysolde wrings the canal water out of her robes and tells Milo about the saint she serves."
+  ]
+}

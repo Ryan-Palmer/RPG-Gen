@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 21,
+    "Run": "20261228-052747-play-28b-greyhollow-1",
+    "Scenario": "greyhollow-long",
+    "Seed": 2
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde kneels and studies the stairs by torchlight for tracks or marks that show who or what is moving down there.",
+    "Pip looks through the rusted remains of the Sludge-Walker for a part worth keeping.",
+    "Hilde wipes the grease from her boots and shield and asks Pip if he is hurt or hungry."
+  ]
+}

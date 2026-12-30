@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 12,
+    "Run": "20261228-020959-play-28-event-compass-3",
+    "Scenario": "compass-36",
+    "Seed": 3
+  },
+  "opening": "compass",
+  "script": [
+    "Mira asks the scavenger who is hiding on the jetty and breathing so heavily behind the ferryman's hut.",
+    "Bram opens the chest in the rocks and looks at what is inside.",
+    "Mira offers the scavenger a dry blanket and a piece of bread, and asks for their name."
+  ]
+}

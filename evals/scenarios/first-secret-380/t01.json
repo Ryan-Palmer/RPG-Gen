@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 27,
+    "Run": "20261228-013531-play-28-event-compass-2",
+    "Scenario": "compass-36",
+    "Seed": 2
+  },
+  "opening": "compass",
+  "script": [
+    "Mira shows Elowen the grey garment and asks her whose it is and who might have torn it.",
+    "Bram asks Elowen how she came to be out here in such weather, and offers her his dry blanket.",
+    "We find shelter from the wind under the rocks and eat something while Mira tells a story from home."
+  ]
+}

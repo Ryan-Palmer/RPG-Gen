@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 17,
+    "Run": "20261228-074550-signs-1-head",
+    "Scenario": "sign-25",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Hilde searches the alcove around the silver and the brass badge for any sign of who gathered it all here.",
+    "Hilde binds Pip's wounds with clean cloth and gives him water until he wakes.",
+    "Hilde sits down with her back to the wall, eats some bread and says a quiet prayer."
+  ]
+}

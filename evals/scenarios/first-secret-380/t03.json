@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 12,
+    "Run": "20261228-040957-570-gate-head",
+    "Scenario": "end-09",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn asks Halandrel who the merchant in the passage is and who sent those men after him.",
+    "Ysolde asks the Debt Collector how much he says we owe, and to whom.",
+    "Fenn asks Avorya whether she knows a good song, and tells her about the worst inn he ever slept in."
+  ]
+}

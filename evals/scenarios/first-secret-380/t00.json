@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 13,
+    "Run": "20261229-114916-play-29-event-compass-2",
+    "Scenario": "compass-36",
+    "Seed": 2
+  },
+  "opening": "compass",
+  "script": [
+    "Mira asks Silt who the parchment and the scrap of oily leather belonged to, and how they came to the landing.",
+    "Bram shares some of his rations with Silt and asks him how long he has lived by the sea.",
+    "Mira wrings out her cloak and asks Bram what he plans to do when the rain stops."
+  ]
+}
