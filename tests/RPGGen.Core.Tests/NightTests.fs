@@ -479,6 +479,34 @@ let private dueTests =
               Expect.isEmpty (home after) "once"
           }
 
+          test "goes with the party to the bed that the same page takes them to, and home from there" {
+              let before =
+                  page
+                      0
+                      ""
+                      (setupEvents
+                       @ [ ArcDrafted arc
+                           CastBound(keyOf "Old Tam", Character tam, 0)
+                           NightsWritten(1, [ night (Comes(keyOf "Old Tam")) (Met(keyOf "Old Tam")) InTheNight ])
+                           CharacterMoved(tam, LocationId "elsewhere") ])
+
+              let slept = sleep (Evolve.ofPages [ before ])
+              let walk = [ PartyMoved(cave, world.Party) ]
+              let follow = Night.follow slept.World slept.Events (Evolve.fold slept.World walk)
+              Expect.equal follow [ CharacterMoved(tam, cave) ] "to the cave"
+              Expect.isEmpty (Night.follow slept.World slept.Events slept.World) "nobody went anywhere"
+
+              let parted = Evolve.fold slept.World (CharacterMoved(tam, LocationId "elsewhere") :: walk)
+              Expect.isEmpty (Night.follow slept.World slept.Events parted) "the answer sent him away"
+
+              let told = page 1 "Old Tam is at the fire." (slept.Events @ walk @ follow)
+              let home pages = Night.home pages (Evolve.ofPages pages)
+              Expect.isEmpty (home [ before; told ]) "still by the bed"
+
+              let gone = [ before; told; page 2 "On." [ PartyMoved(here, world.Party) ] ]
+              Expect.equal (home gone) [ CharacterMoved(tam, LocationId "elsewhere") ] "home once they have gone on"
+          }
+
           test "somebody who walks away on the page of an event that did not bring them stays away" {
               for kind in [ Sign; Comes(keyOf "Old Tam") ] do
                   let before =
