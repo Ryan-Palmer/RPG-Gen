@@ -61,6 +61,18 @@ let tests =
                   Expect.equal (Starts.faults (eventsOf hero.Name (start cards.Head (Some [ hero ])))) [] hero.Name
           }
 
+          test "a hero with the name of a place, or of the land, is asked for another name" {
+              for card in cards do
+                  match Backend.openingOf [] card.Key with
+                  | Error _ -> () // the campaign: CampaignTests
+                  | Ok spec ->
+                      for name in spec.Bible.Title :: spec.StartName :: (spec.Nearby |> List.map _.Name) do
+                          Expect.equal
+                              (start card (Some [ { heroes.Head with Name = name } ]))
+                              (Error [ $"another name for {name}: this tale has one too like it already" ])
+                              name
+          }
+
           test "the acts that follow: every march from each of our lands is made, walked, and leads home" {
               let plan =
                   campaigns.Head.Events

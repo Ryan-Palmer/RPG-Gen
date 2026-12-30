@@ -32,9 +32,13 @@ let cards = backend.Tales @ backend.Lands |> List.distinctBy _.Key
 /// The library's heroes as the form sends them. It asks for pronouns that a file does not have.
 let heroes =
     library
+    |> List.filter (fun kept -> (CharacterLibrary.faults kept.Character).IsEmpty) // the page brings no other
     |> List.map (fun kept ->
         { kept.Character.Hero with
             Pronouns = kept.Character.Hero.Pronouns |> Option.orElse (Some Pronouns.They) })
+
+if heroes.Length < Creation.maxParty then
+    failwith $"{heroes.Length} sound heroes in the library: a full party needs {Creation.maxParty}"
 
 let checkedStart what card party =
     match start card party with
@@ -51,8 +55,7 @@ let parties =
     [ for index, card in List.indexed cards do
           for count in 2 .. Creation.maxParty do
               for turn in 0..11 do
-                  let party =
-                      [ for place in 0 .. count - 1 -> heroes[(index * 7 + turn * 3 + place * 5) % heroes.Length] ]
+                  let party = [ for place in 0 .. count - 1 -> heroes[(index * 7 + turn * 5 + place) % heroes.Length] ]
 
                   let names = party |> List.map _.Name |> String.concat " and "
                   yield! checkedStart names card (Some party) ]
@@ -77,7 +80,7 @@ let marches =
 
           for second, third in chains do
               match world with
-              | Error _ -> ()
+              | Error reasons -> yield "march fault", $"{home.Name}: {reasons}"
               | Ok world ->
                   yield "march", ""
 

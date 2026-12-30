@@ -192,11 +192,6 @@ let private heroFaults (world: World) (hero: Character) : string list =
           "no gear"
       if not (canBe scores) then
           $"ability scores that no new hero has: %A{scores}"
-      if
-          Residents.unmet world
-          |> List.exists (fun resident -> Slug.ofName resident.Name = Slug.ofName hero.Name)
-      then
-          "still to be met in the land, as somebody else"
       if hero.Pronouns.IsNone then
           "no pronouns"
       if hero.Concept.Trim() = "" || hero.Visual.Trim() = "" then
@@ -270,7 +265,7 @@ let faults (events: Event list) : string list =
           Created = System.DateTimeOffset.UnixEpoch
           Parent = None
           Style = None
-          Difficulty = Some StoryDifficulty.Normal
+          Difficulty = None
           Follows = None }
 
     [ yield! worldFaults world
@@ -313,7 +308,7 @@ let start
           Party = heroes
           World = None
           Style = None
-          Difficulty = Some StoryDifficulty.Normal
+          Difficulty = None
           Brief = None
           People = None }
 
@@ -379,9 +374,18 @@ let marchFaults (known: StoryLand list) (plan: Arc) (start: World) (second: Stor
 
                 walk (tries - 1) (Evolve.fold after gone) goal
 
-    let into (land: StoryLand) number (world: World) =
+    // `before`: the land that they come from, where they are now.
+    let into (land: StoryLand) number (before: string) (world: World) =
+        // The road leaves from the last land that the pages went to.
+        let pages =
+            [ { Blank.page 1 with
+                  Events =
+                      [ StoryBegan(start.Bible, start.PartyLocation); PartyMoved(world.PartyLocation, world.Party) ] } ]
+
         let made =
-            Evolve.fold world (NextLand.opened known [] world (arc.Acts |> List.find (fun act -> act.Number = number)))
+            Evolve.fold
+                world
+                (NextLand.opened known pages world (arc.Acts |> List.find (fun act -> act.Number = number)))
 
         match made.Regions |> List.tryFind (fun region -> region.Name = land.Name) with
         | None -> made, [ $"{land.Name} is not made" ]
@@ -399,13 +403,20 @@ let marchFaults (known: StoryLand list) (plan: Arc) (start: World) (second: Stor
                     there,
                     [ yield! mapFaults there
                       yield! Invariants.check open' there
+                      let from = World.regionOf road.Near there |> Option.map _.Name
+                      let days = land.Beside |> List.tryFind (fst >> (=) before) |> Option.map snd
+
+                      if from <> Some before || Some road.Way.Miles <> (days |> Option.map ((*) 24)) then
+                          $"the road into {land.Name} is {road.Way.Miles} miles from {from}"
+
                       if gate <> land.Spec.StartName then
                           $"the road into {land.Name} ends at {gate}"
+
                       if there.Weather <> land.Spec.Weather then
                           $"{land.Name} has the weather {there.Weather}" ]
 
-    let there, first = into second 2 begun
-    let last, next = into third 3 there
+    let there, first = into second 2 start.Regions.Head.Name begun
+    let last, next = into third 3 second.Name there
 
     let home =
         match walk 18 last start.PartyLocation with
