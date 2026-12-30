@@ -106,11 +106,10 @@ let private stocked (name: string) (lots: int) =
 /// The plain goods on the shelf, each with its name in the stock.
 let stock (shop: Shop) = shop.Stock |> Map.toList |> List.map (fun (name, lots) -> name, good (stocked name lots))
 
-/// `isShown`: what in it the players may know of: not a secret in the trader's box, but all that they put in their own.
-let private emptyFirst (isShown: Item -> bool) (world: World) (good: Good) =
+let private emptyFirst (world: World) (good: Good) =
     let full =
         world.Items.Values
-        |> Seq.exists (fun inside -> inside.Holder = InContainer good.Item.Id && isShown inside)
+        |> Seq.exists (fun inside -> inside.Holder = InContainer good.Item.Id && Lookup.inSight inside)
 
     if full then
         { good with
@@ -123,7 +122,7 @@ let shelf (world: World) (trader: CharacterId) (shop: Shop) =
     shop.Goods
     |> List.choose world.Items.TryFind
     |> List.filter (fun item -> item.Holder = HeldBy trader && Lookup.inSight item)
-    |> List.map (good >> emptyFirst Lookup.inSight world)
+    |> List.map (good >> emptyFirst world)
 
 /// The companion whose own thing it is, also when they have lent it to somebody else of the party. The dead never leave, so
 /// nothing is kept for them.
@@ -143,9 +142,9 @@ let pack (world: World) (member': Character) =
            |> Seq.exists (fun quest -> quest.Status = Active && named.IsMatch $"{quest.Title} {quest.Goal}")
 
     world.Items.Values
-    |> Seq.filter (fun item -> Lookup.toHand item && World.keeperOf world item = Some member'.Id)
+    |> Seq.filter (fun item -> Lookup.inSight item && World.keeperOf world item = Some member'.Id)
     |> Seq.map (fun item ->
-        let good = good item |> emptyFirst Lookup.toHand world
+        let good = good item |> emptyFirst world
 
         { good with
             Barred =
