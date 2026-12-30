@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Fine. We turn our backs, look at the water and don't say another word."
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-13",
+    "Seed": 1,
+    "Page": 14
+  }
+}

@@ -704,6 +704,37 @@ let tests =
               Expect.isEmpty (NextLand.withoutStrays [] world [ MoveBeat(first, 2) ]) "nor by a move to act 2"
           }
 
+          test "the reviser takes the way to the next land out of no turning point of a written act (#592)" {
+              let pages, _ = opened bog
+              let world = Evolve.ofPages pages
+              let arc = world.Arc.Value
+              let turn = (StoryArc.turnOf 1 arc).Value
+              let land = (actOf world 2).Land.Value
+
+              let written what =
+                  { world with
+                      Arc =
+                          Some
+                              { arc with
+                                  Beats =
+                                      arc.Beats
+                                      |> List.map (fun beat ->
+                                          if beat.Key = turn.Key then { beat with What = what } else beat) } }
+
+              let silent = RewordBeat(turn.Key, "The bell falls and breaks.")
+              let still = RewordBeat(turn.Key, $"The bell breaks. The trouble leads on to {land}.")
+              let kept what = NextLand.withoutStrays [] (written what) [ silent; still ]
+              Expect.equal (kept $"The bell falls. The trouble leads on to {land}.") [ still ] "the one that keeps it"
+              Expect.equal (kept "The bell falls.") [ silent; still ] "none was there to lose"
+          }
+
+          test "each land has its own weather, for the day they come (#592)" {
+              let _, events = opened bog
+              let region = regionOf events
+              Expect.equal region.Weather (Some Lands.openings[idOf region].Weather) "act 2's"
+              Expect.equal (regionOf (setup bog)).Weather (Some Lands.openings[bog].Weather) "the first"
+          }
+
           test "nobody sees the land before it is told of: not the map, nor the storyteller" {
               let pages, events = opened bog
               let world = Evolve.ofPages pages
@@ -779,7 +810,7 @@ let tests =
 
               let world = Evolve.ofPages pages
               let hero = world.Party.Head
-              let over events ops = PartyMove.overRoad pages world events ops
+              let over events ops = PartyMove.overRoad pages world [] [] events ops
 
               match over [] [ MoveParty road.Gate ] with
               | Some(PartyMove.SetsOut journey) -> Expect.equal journey.Path [ road.Gate ] "the journey"
@@ -798,7 +829,7 @@ let tests =
 
               let down = Evolve.ofPages fallen
 
-              match PartyMove.overRoad fallen down [] [ MoveParty road.Gate ] with
+              match PartyMove.overRoad fallen down [] [] [] [ MoveParty road.Gate ] with
               | Some(PartyMove.Stays told) ->
                   Expect.stringContains told $"do not get to {world.Locations[road.Gate].Name}" "barred"
                   Expect.stringContains told down.Characters[hero].Name "and why"
@@ -807,6 +838,49 @@ let tests =
               Expect.isTrue
                   (PartyMove.press fallen down [] [] road.Gate |> Option.exists _.IsKept)
                   "the button is told so too"
+
+              // A foe who told them to turn back (#492).
+              let captain =
+                  { world.Characters[hero] with
+                      Id = CharacterId "captain"
+                      Name = "the captain"
+                      Kind = NonPlayer
+                      StatBlock = Some "guard"
+                      Attitude = Hostile }
+
+              let warned =
+                  { world with
+                      Characters = world.Characters.Add(captain.Id, captain)
+                      Notebook.Danger =
+                          Some
+                              { Foe = captain.Id
+                                Stage = DangerStage.Warned (List.last pages).Number } }
+
+              let leaves kind =
+                  let act: PlannedAction =
+                      { Actor = hero
+                        Intent = "turns back"
+                        Kind = NoRoll kind }
+
+                  match PartyMove.overRoad pages warned [ act ] [] [] [ MoveParty road.Gate ] with
+                  | Some(PartyMove.Stays told) -> told
+                  | other -> failtest $"{other}"
+
+              Expect.stringContains (leaves "walks") "must be answered first" "unanswered, it bars the way"
+              Expect.stringContains (leaves Dangers.ObeyedReason) "have not set out" "doing as told is no bar"
+
+              let givingWay =
+                  { warned with
+                      Notebook.Danger =
+                          Some
+                              { Foe = captain.Id
+                                Stage = DangerStage.GivingWay (List.last pages).Number } }
+
+              Expect.isTrue
+                  (match PartyMove.overRoad pages givingWay [] [] [] [ MoveParty road.Gate ] with
+                   | Some(PartyMove.SetsOut _) -> true
+                   | _ -> false)
+                  "one who gave way before holds nobody"
 
               for words, isThere in
                   [ $"We go to {region.Name}.", true
@@ -863,7 +937,8 @@ let tests =
 
               let leads = arc.Beats |> List.map _.Lead |> Set.ofList
               Expect.equal (World.parked away) leads "its secrets wait"
-              Expect.isEmpty (World.parked there) "and no longer"
+              let ofFirst = StoryArc.beatsOf 1 arc |> List.map _.Lead |> Set.ofList
+              Expect.equal (World.parked there) ofFirst "and no longer, but for those of the act that is over"
               Expect.equal (StoryArc.feed away false away.Notebook) away.Notebook "no sign of it begins"
               Expect.isEmpty (ArcPrompts.noteLines away 1) "nor is any in the note"
           }

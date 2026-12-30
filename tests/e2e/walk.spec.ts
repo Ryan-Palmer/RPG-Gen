@@ -259,3 +259,64 @@ test("music turned on does not move the settings from under the hand", async ({ 
   await expect(page.locator(".another-tune")).toBeVisible();
   expect(await soft.boundingBox()).toEqual(before);
 });
+
+// The first walk before the play test (#594), in the window of a small laptop.
+test.describe("in a low window", () => {
+  test.use({ viewport: { width: 1280, height: 640 } });
+
+  test("the reader's text size changes the page's text", async ({ page }) => {
+    await open(page);
+    const size = (chosen: string) =>
+      page.evaluate((chosen) => {
+        document.documentElement.dataset.textSize = chosen;
+        return parseFloat(getComputedStyle(document.querySelector("#spread")!).fontSize);
+      }, chosen);
+    const normal = await size("normal");
+    expect(await size("large")).toBeGreaterThan(normal * 1.1);
+    expect(await size("larger")).toBeGreaterThan(normal * 1.3);
+  });
+
+  test("the shop shows a whole row of goods, and does not fade in again at each press", async ({ page, request }) => {
+    await open(page, `/#/${await newStory(request)}`);
+    await turn(page, "We go into Hesper Pell's shop", 1);
+    await page.locator(".trader-here button").click();
+    const shelf = page.locator("#trade .left .goods");
+    const [card, view] = [await shelf.locator(".good").first().boundingBox(), await shelf.boundingBox()];
+    expect(card!.y + card!.height).toBeLessThanOrEqual(view!.y + view!.height);
+    // The screen has come in; nothing of its size comes in after that.
+    await page.locator("#trade").evaluate(async (trade) => {
+      await Promise.all(trade.getAnimations().map((animation) => animation.finished));
+      trade.addEventListener("animationstart", (event) => /shop/.test(event.animationName) && (trade.dataset.again = "yes"));
+    });
+    await page.locator("#trade .good", { hasText: "Rope" }).first().click();
+    await expect(page.locator('#trade [data-part="get"]')).toContainText("Rope");
+    await page.waitForTimeout(200);
+    await expect(page.locator("#trade")).not.toHaveAttribute("data-again", "yes");
+  });
+
+  test("a rolled world says so in view, and what is written is upright", async ({ page }) => {
+    await open(page);
+    await writeOwn(page);
+    // Pressed where the line under it is out of view.
+    await page.locator("form.wizard").getByRole("button", { name: "Surprise me" }).evaluate((button) => {
+      button.scrollIntoView({ block: "end" });
+      button.click();
+    });
+    await expect(page.locator(".surprise-status")).toContainText("Change anything");
+    await expect(page.locator(".surprise-status")).toBeInViewport({ ratio: 0.9 });
+    await expect(page.locator("form.wizard textarea").last()).toHaveCSS("font-style", "normal");
+  });
+});
+
+test("the form for the next book goes when another story is opened", async ({ page, request }) => {
+  const other = await newStory(request);
+  const ended = await newStory(request);
+  await (await request.post(`/api/stories/${ended}/turns`, { data: { Input: "Happily ever after" } })).body();
+  await open(page, `/#/${ended}`);
+  await page.locator("#end-next").click();
+  await expect(page.locator(".next-book")).toBeVisible();
+  await page.evaluate((other) => (location.hash = `#/${other}`), other);
+  await expect(page).toHaveURL(new RegExp(`${other}/\\d+$`));
+  await expect(page.locator("#panel")).toBeHidden();
+  await expect(quill(page)).toBeFocused();
+});

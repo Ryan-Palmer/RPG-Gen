@@ -13,12 +13,13 @@ open RPGGen.Engine.SideQuestions
 
 /// What the Interpreter reads of the world (#247): the players' view before the page (`PlayersView.seen`, as the
 /// Narrator's since #239), so the player's words cannot resolve to anyone, anything or any way the world hides, nor to
-/// a place the arc made that no page has named. `Slice`: `Slice.playersSlice` over it; the grammar's ids come from it
-/// too (`Schema.Ids.ofSeen`). Only for what the call reads and may name: every code check reads the real world.
+/// a place the arc made that no page has named. The grammar's ids come from it (`Schema.Ids.ofSeen`). `Slice`:
+/// `Slice.playersState` over it, as the requests send it. `Whole`: with nothing cut (#594), for the named-target check. Only for what the call reads and may name: every code check reads the real world.
 type View =
     {
         Seen: PlayersView.Seen
         Slice: string
+        Whole: string
         /// The foes that a page made next door and told as here (`Combat.madeNextDoor`, #541): a blow at one is at somebody here.
         NextDoor: CharacterId list
         /// The page just read has a word of rest: it may offer one (`RestBeside.unsaid`, #587).
@@ -36,7 +37,8 @@ let view (world: World) (pages: Page list) =
             World = PlayersView.roleless pages seen.World }
 
     { Seen = seen'
-      Slice = Slice.playersSlice seen' pages
+      Slice = Slice.playersState seen' pages
+      Whole = Slice.playersSlice seen' pages
       NextDoor = Combat.madeNextDoor pages world |> List.map _.Id
       OffersRest = List.tryLast pages |> Option.exists (_.Narration >> Cues.rest.IsMatch) }
 
@@ -123,7 +125,7 @@ let refuseAbsent (view: View) (input: string) (actions: PlannedAction list) =
                 Evolve.fold here [ CharacterMoved(target, here.PartyLocation) ]
             | _ -> here
 
-        Targets.refuseAbsent world view.Slice input [ action ])
+        Targets.refuseAbsent world view.Whole input [ action ])
 
 /// The code checks on the Interpreter's actions that read only the words and the state, in order: `dropUnasked`, the
 /// spell check (#125), the jump check (#129), the
@@ -222,7 +224,10 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             let! targeted, targetCalls =
                 askTargets engine view.Seen.World input (CastChoice.smites world input answeredAttacks) ct
 
-            let settledDcs, dcKept, dcChanged = Obstacles.settle world targeted
+            // The skill question (#351) first: a DC that stands is one for this kind of check.
+            let! skilled = targeted |> inOrder (fun action -> askLostSkill engine view.Seen.World action ct)
+            let settledDcs, dcKept, dcChanged = Obstacles.settle world (List.map fst skilled)
+            let targetCalls = targetCalls @ (skilled |> List.collect snd)
 
             let actions = settledDcs |> List.map (Mechanics.settleTrivial world)
 

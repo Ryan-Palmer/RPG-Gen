@@ -7,7 +7,7 @@ const isOpening = (page) => page.Number === 0;
 export function leftPage(page, context) {
     const picture = page.Image
         ? el("img", { class: "plate-image", src: storyFile(context.storyId, page.Image, page.ImagePrompt), alt: page.Shot?.Shot ?? (isOpening(page) ? `Frontispiece: ${context.title}` : "") })
-        : el("div", { class: context.engraving ? "plate-placeholder engraving" : "plate-placeholder" }, el("div", { class: "plate-hatch" }), el("div", { class: "plate-vignette" }, el("p", { class: "plate-shot", text: page.Shot?.Shot ?? (isOpening(page) ? context.title : "The illustrator has not yet drawn this plate.") }), page.Shot?.Mood ? el("p", { class: "plate-mood", text: page.Shot.Mood }) : null, context.engraving || context.toCome ? el("p", { class: "plate-note", text: context.engraving ? "The illustrator is at work" : "Plate to be drawn" }) : null));
+        : el("div", { class: context.engraving ? "plate-placeholder engraving" : "plate-placeholder" }, el("div", { class: "plate-hatch" }), el("div", { class: "plate-vignette" }, el("p", { class: "plate-shot", text: page.Shot?.Shot ?? (isOpening(page) ? context.title : "The illustrator has not yet drawn this plate.") }), page.Shot?.Mood ? el("p", { class: "plate-mood", text: page.Shot.Mood }) : null, context.engraving || context.toCome ? el("p", { class: "plate-note", text: context.engraving ? "The illustrator is at work" : "Plate to be drawn" }) : null, context.draw ? button({ class: "plain-button plate-draw", text: "Draw this picture" }, context.draw) : null));
     const corners = ["top-left", "top-right", "bottom-left", "bottom-right"].map((position) => svg(corner, `plate-corner ${position}`));
     const [number, words] = isOpening(page) ? ["Frontispiece.", context.title] : [`Plate ${roman(page.Number)}.`, page.Summary || ""];
     const caption = el("p", { class: "plate-caption" }, el("span", { class: "plate-number", text: number }), " ", words);
@@ -156,7 +156,7 @@ export function rightPage(page, context) {
             : el("div", { class: "dice-row" }, ...dice.map(diceBadge));
     return el("div", { class: classes.filter(Boolean).join(" "), "data-number": page.Number }, el("header", { class: "running-head", text: context.title }), round !== undefined && context.order?.length ? orderOfBattle(round, context.order) : null, el("div", { class: "text-scroll" }, chapter && !isOpening(page) ? chapterHead(chapter) : null, heading(page, context.title), chapter && isOpening(page) ? chapterHead(chapter) : null, diceRow, svg(fleuron, "rule"), 
     // A chapter's first page: a vine down the margin beside its illuminated initial (book.css).
-    chapter ? svg(vine, "vine") : null, narration, ...ledgers(context.deals ?? []), context.ended ? el("p", { class: "tale-end-line", text: "Here the tale ends." }) : null), 
+    chapter ? svg(vine, "vine") : null, narration, context.gained?.length ? el("section", { class: "level-gained", "aria-label": "Levels gained" }, ...context.gained.map((text) => el("p", { text }))) : null, ...ledgers(context.deals ?? []), context.ended ? el("p", { class: "tale-end-line", text: "Here the tale ends." }) : null), 
     // Under the text, not in it, so that it is in reach however long the page.
     ...traders(context), ...(context.going ? [goingOn(context.going.Name, () => context.goOn?.())] : []), ...(context.demand ? [asksForGold(context.demand, () => context.pay?.())] : []), el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }));
 }
@@ -173,7 +173,7 @@ const stageWords = {
     // After the page is shown, while its picture is drawn (the status line; the quill is free).
     illustrating: "The illustrator draws the plate…",
     // A turn sent while the last page's picture is still drawn: the server waits for it.
-    waiting: "The engraver finishes the last plate…",
+    waiting: "The illustrator finishes the last plate…",
 };
 /** The words for a turn's stage. */
 export const stageText = (name) => stageWords[name] ?? name;

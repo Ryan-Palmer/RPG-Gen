@@ -4,14 +4,10 @@ module RPGGen.Engine.CareStep
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
-/// The end of the last page: enough to hold an offer made there.
-let private ending (pages: Page list) =
-    match List.tryLast pages with
-    | Some page when page.Narration.Length > 400 -> page.Narration.Substring(page.Narration.Length - 400)
-    | Some page -> page.Narration
-    | None -> ""
+/// The last page, whole: the offer may stand anywhere on it.
+let private lastPage (pages: Page list) = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
 
-/// Do the player's words ask for this care? The odds in each order, and the calls. `before`: the end of the last page.
+/// Do the player's words ask for this care? The odds in each order, and the calls. `before`: the last page.
 let askAfter (engine: Engine) (world: World) (before: string) (input: string) healer patient ct =
     task {
         let name = World.characterName world
@@ -58,7 +54,7 @@ let judge (engine: Engine) (world: World) pages (answer: Asked.Answer option) in
                     task {
                         match op with
                         | TendWound(healer, patient, _, _) when isAsked op ->
-                            let! odds, calls = askAfter engine world (ending pages) input healer patient ct
+                            let! odds, calls = askAfter engine world (lastPage pages) input healer patient ct
                             let isUnasked = Care.isUnasked odds
 
                             return

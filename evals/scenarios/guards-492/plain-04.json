@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "\"We're not drunk, it's just slippery. We're trying to find out what's in the water off this pier. That's the truth of it.\""
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-06",
+    "Seed": 1,
+    "Page": 14
+  }
+}

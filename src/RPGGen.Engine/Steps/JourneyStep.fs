@@ -273,6 +273,10 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
 
     let light = Illustrate.partOfDay after.Clock
 
+    let toldAs (weather: string) (ways: string list) =
+        let words = weather.Trim().TrimEnd '.'
+        " " + filled [ "weather", words[..0].ToLowerInvariant() + words[1..] ] (turn way ways)
+
     // Only when it is another than on the last journey: ten pages with the same rain tired a reader.
     let weather =
         let last =
@@ -280,12 +284,10 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
             |> List.tryFindIndexBack (_.Events >> List.exists _.IsRoadTaken)
             |> Option.map (fun index -> (Evolve.ofPages (List.truncate (index + 1) pages)).Weather)
 
-        let now = before.Weather.Trim().TrimEnd '.'
-
-        if now = "" || last = Some before.Weather then
+        if String.IsNullOrWhiteSpace before.Weather || last = Some before.Weather then
             ""
         else
-            " " + filled [ "weather", now[..0].ToLowerInvariant() + now[1..] ] (turn way Journeys.weather)
+            toldAs before.Weather Journeys.weather
 
     /// The slots of the ways to tell it. No page says where they set out: the reader was there.
     let slots goal =
@@ -396,6 +398,10 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
 
                 let further =
                     if journey.Goal = after.PartyLocation then "" else " " + filled slots (turn way Journeys.further)
+
+                // Come to another land (#592), its weather counts, not the road's.
+                let weather =
+                    if after.Weather = before.Weather then weather else toldAs after.Weather Journeys.weatherThere
 
                 $"{came}{atHour}{look}{weather}{further}"
 

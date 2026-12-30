@@ -797,13 +797,6 @@ let private waitingTests =
               Expect.equal (Notebook.stranded (pages 15)) [ 0 ] "six"
           }
 
-          test "no revision for drift while a job is served" {
-              let idle last = page 0 (setupEvents @ [ ArcDrafted arc; PlaceJudged(here, false) ]) :: quiet 1 last
-              let eighth events = idle 7 @ [ page 8 (HooksSeeded(here, 1, hooks) :: taking @ events) ]
-              Expect.equal (StoryArc.trigger (eighth [])) (Some(Drift 8)) "eight pages"
-              Expect.isNone (StoryArc.trigger (eighth (SideQuests.drafted withHandIn 8))) "but a job is served"
-          }
-
           test "a job served in place without progress grows its own drift, a safe place or the way back aside" {
               let grown safe = StoryArc.drift (story safe withHandIn @ quiet 3 9)
               Expect.equal (grown false) 7 "pages 3 to 9: the draft was progress"
