@@ -734,7 +734,17 @@ let rewards =
                                 | ChangeGold(_, gold) -> gold < 0
                                 | _ -> false)
 
-                        Expect.equal (List.sort (stood @ turnedDown)) (List.sort written) $"whole or refused; {about}"
+                        // A charge that only takes the reward back is dropped (#603).
+                        let dropped =
+                            applied.Idle
+                            |> List.map snd
+                            |> List.filter (fun idle -> idle.Errors = [ TakenBack.reason ])
+                            |> List.map _.Op
+
+                        Expect.equal
+                            (List.sort (stood @ turnedDown @ dropped))
+                            (List.sort written)
+                            $"whole, refused or dropped; {about}"
 
                         // The staff's 1 gold is the only gear; the ruby's worth is off the party's wealth when it goes.
                         let gain = PageLimit.gain start applied.World

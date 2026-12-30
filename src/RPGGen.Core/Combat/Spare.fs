@@ -2,7 +2,6 @@
 /// is asked about, and what the foe has in place of death.
 module RPGGen.Core.Spare
 
-open RPGGen.Core.CombatOrders
 
 /// The answers of the question whether the player wants this foe left alive.
 let words = [ "YES"; "NO" ]
@@ -18,6 +17,31 @@ let isMelee (world: World) (order: PlannedAction) =
         |> Option.exists (fun actor -> not (Throws.lineOf world actor (Throws.blowOf world order weapon)).Ranged)
     | UseFeature(feature, _) -> feature = FeatureId "flurry-of-blows"
     | _ -> false
+
+/// The end of the intent that code writes for a typed `/spare`.
+let private typedMark = ", to leave them alive"
+
+/// The blow of a typed `/spare` (#546): refused when it would be a shot, a throw or a spell, which cannot spare.
+let typed (world: World) (order: PlannedAction) =
+    if isMelee world order then
+        Ok
+            { order with
+                Intent = order.Intent + typedMark }
+    else
+        Error
+            "only a blow in melee can leave a foe alive; name a weapon to strike with, such as /spare <target> with <weapon>"
+
+/// The answers with the foes of the typed `/spare` orders left alive, with no question asked. For a command's orders alone:
+/// their intents are written by code.
+let withTyped (orders: PlannedAction list) (answers: RulingAnswers) =
+    orders
+    |> List.fold
+        (fun (answers: RulingAnswers) order ->
+            match order.Kind with
+            | Attack(foe, _) when order.Intent.EndsWith typedMark ->
+                answers.Add((order.Actor, order.Intent), SpareAnswer [ foe ])
+            | _ -> answers)
+        answers
 
 /// Somebody outside the party who lies knocked out and is nobody's enemy now.
 let isKnockedOut (world: World) (id: CharacterId) =

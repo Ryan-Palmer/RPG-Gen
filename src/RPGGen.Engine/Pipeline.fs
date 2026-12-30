@@ -947,6 +947,13 @@ let private ruleStage (turn: Turn) (span: Telemetry.Span) ct =
         let! answers, rulingCalls =
             rulingsStage turn.Engine arriving turn.Ready turn.Players turn.Input actions ct
 
+        // A typed `/spare` is an answer already (#546).
+        let answers =
+            if (Commands.ofInput turn.Players turn.Input).IsSome then
+                Spare.withTyped actions answers
+            else
+                answers
+
         span.Tag("rpggen.rulings", Json.serialize (Map.toList answers))
 
         let! wants, aimCalls =
@@ -968,12 +975,18 @@ let private ruleStage (turn: Turn) (span: Telemetry.Span) ct =
 
         // A melee blow that kills a foe whom the player wants alive (#546): the round is played again with the same dice.
         let! spared, spareCalls =
+            let felled =
+                play
+                |> Option.map _.Outcome.Felled
+                |> Option.defaultValue []
+                |> List.filter (fun (_, foe) -> not (Set.contains foe (Spare.wanted answers)))
+
             match play with
-            | Some played when not played.Outcome.Felled.IsEmpty ->
+            | Some played when not felled.IsEmpty ->
                 let earlier =
                     if turn.Before.Combat.IsSome then fightPages turn.Pages |> List.rev |> List.map _.Input else []
 
-                askSpared turn.Engine played.Outcome.World earlier turn.Input answers played.Outcome.Felled ct
+                askSpared turn.Engine played.Outcome.World earlier turn.Input answers felled ct
             | _ -> Threading.Tasks.Task.FromResult(answers, [])
 
         return

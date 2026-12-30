@@ -17,7 +17,17 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
 
         let pay = JobCoin.ofJob sum before moves
 
-        if JobCoin.isWhole moves.Party sum before (JobCoin.total pay) then pay else []
+        if
+            JobCoin.mayBeOf
+                after
+                asker
+                (JobCoin.isShownIn after asker (accepted |> List.map (fun (_, op, _) -> op)))
+                denials.Said
+            && JobCoin.isWhole moves.Party sum before (JobCoin.total pay)
+        then
+            pay
+        else
+            []
 
     let because reason = List.map (fun (gain: JobCoin.Gain) -> gain.At, reason)
 

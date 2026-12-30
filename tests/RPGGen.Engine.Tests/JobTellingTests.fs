@@ -294,8 +294,46 @@ let tests =
                       return told page, List.contains "work" judge.Asked
                   }
 
+              // Wend has joined the party (story-read.md), here and in the next town.
+              let joined =
+                  offered
+                  @ [ page
+                          2
+                          [ CompanionJoined
+                                { someone "wend" "Wend" with
+                                    Kind = PlayerCharacter } ]
+                          "Wend came along." ]
+
+              let next = LocationId "next-town"
+
+              let further =
+                  joined
+                  @ [ page
+                          3
+                          [ LocationCreated
+                                { opened.Locations[town] with
+                                    Id = next
+                                    Name = "Next Town" }
+                            PartyMoved(next, CharacterId "wend" :: opened.Party)
+                            CharacterMoved(CharacterId "orra", next) ]
+                          "They came to the next town." ]
+
+              // Turned down, it is not asked about on every page of every land.
+              let mayTake pages words = JobOffer.mayBeTaken pages words owls
+              Expect.isTrue (mayTake offered "We open the door.") "nobody has joined: as ever"
+              Expect.isTrue (mayTake joined "We will do it.") "where it was told"
+              Expect.isFalse (mayTake further "We open the door.") "away from there"
+              Expect.isTrue (mayTake further "We will do your job, Wend.") "but when they are named"
+
+              Expect.isTrue
+                  (mayTake further "We go to fetch the nine clay owls from the kiln at Redbank.")
+                  "or its goal"
+
               for pages, words in
-                  [ offered, "\"What does it pay?\" asks Mira. \"And what is it really about?\""
+                  [ joined, "\"What does it pay?\" asks Mira."
+                    joined, "\"We will do it,\" says Mira."
+                    further, "\"We will do your job, Wend,\" says Mira."
+                    offered, "\"What does it pay?\" asks Mira. \"And what is it really about?\""
                     offered, "\"We will do it,\" Mira tells Wend. We go to the kiln."
                     later, "\"We will do it,\" says Mira."
                     offered, "\"How much do you pay for the job?\" asks Mira."
@@ -315,6 +353,8 @@ let tests =
                     offered, "\"No, not for us. Who else has work?\" says Mira."
                     offered, "\"What else is there?\" says Mira."
                     offered, "\"Does anybody else here have work for us?\" says Mira."
+                    further, "\"What does this town need?\" asks Mira."
+                    further, "Wend asks the innkeeper if there is work here."
                     taken, "Mira asks if there is work." ] do
                   let! heard = hears pages words
                   Expect.equal heard ([ "h2" ], true) $"the other job: {words}"

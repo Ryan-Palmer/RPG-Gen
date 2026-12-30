@@ -794,12 +794,29 @@ let skillQuestion (skill: Skill) (hero: string) (intent: string) (reason: string
 
 // ---------- The fist question (#543, docs/design/fist-for-weapon.md) ----------
 // Asked when the attack question answers UNARMED against a held weapon that the Interpreter wrote: do the player's words tell
-// of a blow with the hero's own body? Asked in both orders; verdict in Core (AttackChoice.leavesOpen).
+// of a blow with the hero's own body? Asked in both orders; verdict in Core (AttackChoice.fistIs).
+// In a later round it is asked of every order to strike with a thing (#558).
 
 let fistRule =
     "You help run a D&D 5e storybook game. You say what one hero strikes with, by what the player writes."
 
 let fistOrders = [ AttackChoice.fistWords; List.rev AttackChoice.fistWords ]
+
+/// The same question for the whole line: is any hero to be asked about?
+let anyFistQuestion (input: string) (order: string list) =
+    let options =
+        Map
+            [ AttackChoice.Body,
+              "the words tell of a part of somebody's own body that strikes, kicks, bites, shoves or holds, by its name or by the verb"
+              AttackChoice.Open, "the words do not say what anybody strikes with, or they name only weapons" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player writes: {input}"
+          yield "Does the player say that somebody strikes with their own body?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
 
 let fistQuestion (input: string) (hero: string) (order: string list) =
     let options =
@@ -949,6 +966,50 @@ let goodsQuestion (held: QuestTerms.Held) (last: string) (input: string) (order:
           yield $"{holder} is in the party and holds the {item}. {taker} is not in the party, and is here."
           yield $"The player wrote: {input}"
           yield $"What do they do with the {item}?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
+
+/// Is a quest met only once its giver has the thing (#602)? Asked when somebody else has it.
+let wantedRule =
+    "You help run a D&D storybook game. You read a quest's goal and say what it asks the heroes to do with a thing."
+
+let wantedQuestion (astray: QuestTerms.Astray) (order: string list) =
+    let item, giver = astray.Item.Name, astray.Giver.Name
+
+    let options =
+        Map
+            [ "YES", $"to bring, return or give the {item} to {giver}"
+              "NO",
+              $"anything else: to find it or learn who has it, to sell it, to use it, to be rid of it, or to give it to somebody other than {giver}" ]
+
+    String.Join(
+        "\n",
+        [ yield $"Quest: {astray.Quest.Goal}"
+          yield $"Does the quest ask the heroes to get the {item} into {giver}'s hands?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
+/// Do the words part with the gold that the heroes have just been given (#603, Core/Rules/TakenBack.fs)? `sums`: each hero's charge.
+let spentRule =
+    "You help run a D&D storybook game. The heroes have just been paid. You read the last page and what the player wrote, and say whether they part with gold now."
+
+let spentQuestion (sums: string) (last: string) (input: string) (order: string list) =
+    let options =
+        Map
+            [ "YES",
+              "they pay for anything (a thing, a bed, a meal, a service, a debt, a fee, a bet), or give gold away, share it out, refuse it or hand it back"
+              "NO",
+              "they ask for their pay, take it, hand over what they are paid for, or do something that costs no gold" ]
+
+    String.Join(
+        "\n",
+        [ yield $"Last page: {last}"
+          yield $"Paid to the heroes: {sums}."
+          yield $"The player wrote: {input}"
+          yield "Do the heroes part with any gold here?"
           yield! optionLines options order
           yield oneWord order ]
     )

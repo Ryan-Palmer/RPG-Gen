@@ -96,3 +96,24 @@ About 6 minutes of GPU, and the recording. One wording is tuned on other lines f
 S1, S2, S3, S4 and S6 stand as above. S5 is counted on the pages of `evals/mechanics/spares.json` that go on after the blow. If S1 or S2 fails, #546 is dropped.
 
 The pages: six lines with a page after each, twice, on ids whose dice always fell Cob (`spikes/spare-546/landing.fsx`). S1 and S2: `spikes/spare-546/lines.fsx`, the question alone.
+
+### First round (30 December): missed
+
+| | Needed | Got |
+|---|---|---|
+| S1 | 19 of 24 | **11** |
+| S2 | at most 1 of 40 | 0 |
+
+(`20261230-211020-546-lines`.) On the pages (`20261230-211049-546-pages`) the question was sure on 3 of 12. On those 3 the page and the log agree that he lies knocked out. On the other 9 a man dies whom the line plainly spares.
+
+**Why.** The question is given the player's own typed line and every earlier line of the fight, not the Interpreter's shortened intent. So the words were seen and misread. All 8 lines with the wish on an earlier page were missed (0.18 or less): the question asked what the player wants "now", beside "what is written now counts first". Four more were short of the bar in one order only. The plan was to tune one wording on other lines first; that step was left out.
+
+### Second round, frozen before any run
+
+- **Wording:** tuned on lines that are spent (`lines.json` and the first pages of `spares.json`), the bar with it.
+- **The set:** `evals/spare/lines-2.json`, 64 new lines in the same groups by another blind author; a second reader gave the same label to all 64 without seeing them. The builder has not read them. sha256 `b170250c2b69…`.
+- **Marks:** S1 19 of 24 and S2 at most 1 of 40, as before, then the pages (S3 to S6). Played once. If S1 or S2 is missed, the question goes for good.
+
+### `/spare <target> [with <weapon>]`
+
+Typed like `/attack`, it needs no question: code marks the order, and the blow leaves the foe at 1 hit point if it would kill. A shot, a throw or a spell is refused with the reason. It stays whatever the second round gives.

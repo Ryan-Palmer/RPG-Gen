@@ -1,4 +1,4 @@
-// #546: the question alone, as play asks it, over the 64 blind lines of evals/spare/lines.json. Prints ids and odds, never a line's text. Needs Gemma
+// #546: the question alone, as play asks it, over the 64 blind lines of evals/spare/lines-2.json (the first set, lines.json, is spent). Prints ids and odds, never a line's text. Needs Gemma
 // in eval mode and the GPU queue; `--check` needs none.
 //   dotnet fsi spikes/spare-546/lines.fsx <label | --check>
 #load "../refs.fsx"
@@ -15,7 +15,7 @@ type Case = { Id: string; Label: string; Hero: string; Foe: string; Earlier: str
 let cases =
     let text (name: string) (row: JsonElement) = row.GetProperty(name).GetString()
 
-    [ for row in (JsonDocument.Parse(File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, "../../evals/spare/lines.json")))).RootElement.EnumerateArray() ->
+    [ for row in (JsonDocument.Parse(File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, "../../evals/spare/lines-2.json")))).RootElement.EnumerateArray() ->
           { Id = text "id" row; Label = text "label" row; Hero = text "hero" row; Foe = text "foe" row; Line = text "line" row
             Earlier = [ for line in row.GetProperty("earlier").EnumerateArray() -> line.GetString() ] } ]
 

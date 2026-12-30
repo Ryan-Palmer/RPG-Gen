@@ -138,6 +138,17 @@ let woundsRolled
             | Damaged(_, dealt, _, _, _) -> dealt
             | _ -> 0)
 
+    // "This effect ends early on the creature if it takes any damage" (Turn Undead, #610).
+    let hurt =
+        if Active.has Turned character && taken > 0 then
+            hurt
+            @ [ for condition in [ Frightened; Incapacitated ] do
+                    if character.Conditions.ContainsKey condition then
+                        ConditionRemoved(character.Id, condition)
+                FeatureEnded(character.Id, Turned, "it was hurt") ]
+        else
+            hurt
+
     let saved = hurt @ snd (Spellcasting.concentrationSave rng (Evolve.fold world hurt) character.Id taken)
     // A Rage ends when its bearer falls (#27).
     saved @ ClassFeatures.lapses (Evolve.fold world saved)

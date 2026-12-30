@@ -1,6 +1,6 @@
 /// Class feature data from the System Reference Document 5.2.1 by Wizards of the Coast LLC
 /// (https://www.dndbeyond.com/srd), licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/).
-/// The class features of levels 1 to 3 that code plays (#27) and Extra Attack (#600), the levels each class gains them at, and the columns of
+/// The class features of levels 1 to 3 that code plays (#27) and those of level 5 (#600, #610), the levels each class gains them at, and the columns of
 /// the class feature tables that size their uses (Rages, Rage Damage, Second Wind, Focus Points, Martial Arts, Bardic
 /// Die, Channel Divinity, Wild Shape, Favored Enemy, Sneak Attack). Transcribed by hand from the class descriptions;
 /// tests in Core.Tests pin the columns against the text. Features left out are in docs/rules-cuts.md. F# data like
@@ -30,6 +30,12 @@ type Feature =
     | MagicalCunning
     | ArcaneRecovery
     | ExtraAttack
+    | RecklessAttack
+    | CunningAction
+    | SteadyAim
+    | UncannyDodge
+    | DeflectAttacks
+    | StunningStrike
 
 /// The level each class gains each feature at (the class feature tables). Subclass features are not
 /// played: no subclass is chosen (docs/rules-cuts.md).
@@ -37,6 +43,7 @@ let gained: (string * int * Feature) list =
     [ "barbarian", 1, Rage
       "barbarian", 1, UnarmoredDefense
       "barbarian", 2, DangerSense
+      "barbarian", 2, RecklessAttack
       "barbarian", 5, ExtraAttack
       "bard", 1, BardicInspiration
       "bard", 2, JackOfAllTrades
@@ -50,7 +57,9 @@ let gained: (string * int * Feature) list =
       "monk", 1, UnarmoredDefense
       "monk", 2, MonksFocus
       "monk", 2, UncannyMetabolism
+      "monk", 3, DeflectAttacks
       "monk", 5, ExtraAttack
+      "monk", 5, StunningStrike
       "paladin", 1, LayOnHands
       "paladin", 2, PaladinsSmite
       "paladin", 3, ChannelDivinity
@@ -58,6 +67,9 @@ let gained: (string * int * Feature) list =
       "ranger", 1, FavoredEnemy
       "ranger", 5, ExtraAttack
       "rogue", 1, SneakAttack
+      "rogue", 2, CunningAction
+      "rogue", 3, SteadyAim
+      "rogue", 5, UncannyDodge
       "sorcerer", 1, InnateSorcery
       "warlock", 2, MagicalCunning
       "wizard", 1, ArcaneRecovery ]
@@ -80,9 +92,7 @@ let improvesAt (classKey: string option) (level: int) =
 /// A feature that nobody can use here (docs/rules-cuts.md, #27).
 let unplayed (feature: Feature) =
     match feature with
-    | WildShape
-    | InnateSorcery
-    | MagicalCunning -> true
+    | WildShape -> true
     | _ -> false
 
 let private atLevel (table: int list) (level: int) = table[max 1 (min 20 level) - 1]
@@ -157,7 +167,8 @@ let poolName =
     | WildShape -> Some Pools.wildShape
     | SecondWind -> Some Pools.secondWind
     | ActionSurge -> Some Pools.actionSurge
-    | MonksFocus -> Some Pools.focusPoints
+    | MonksFocus
+    | StunningStrike -> Some Pools.focusPoints
     | UncannyMetabolism -> Some Pools.uncannyMetabolism
     | LayOnHands -> Some Pools.layOnHands
     | PaladinsSmite -> Some Pools.paladinsSmite
@@ -171,6 +182,11 @@ let poolName =
     | TacticalMind
     | MartialArts
     | ExtraAttack
+    | RecklessAttack
+    | CunningAction
+    | SteadyAim
+    | UncannyDodge
+    | DeflectAttacks
     | SneakAttack -> None
 
 /// How many uses a feature gives and when they come back, for a class at a level (Charisma sizes Bardic
@@ -215,6 +231,13 @@ let private uses (classKey: string) (level: int) (abilities: AbilityScores) (fea
         | TacticalMind
         | MartialArts
         | ExtraAttack
+        | RecklessAttack
+        | CunningAction
+        | SteadyAim
+        | UncannyDodge
+        | DeflectAttacks
+        // Paid from the Monk's Focus.
+        | StunningStrike
         | SneakAttack -> None
 
 /// A feature's name, and what it does for this class at this level in one plain line for the hero's sheet (#595).
@@ -236,7 +259,8 @@ let told (classKey: string) (level: int) (feature: Feature) : string * string =
     | ChannelDivinity when classKey = "paladin" ->
         "Channel Divinity", "Divine Sense: feel what is holy or unholy near by."
     | ChannelDivinity ->
-        "Channel Divinity", "Divine Spark heals a friend or burns a foe. Turn Undead drives back the undead."
+        "Channel Divinity",
+        "Divine Spark heals a friend or burns a foe. Turn Undead leaves the undead too afraid to act, until they are hurt."
     | WildShape -> "Wild Shape", noRules
     | SecondWind -> "Second Wind", "Regains 1d10 hit points and one more for each level, and still leaves time to act."
     | ActionSurge ->
@@ -245,7 +269,9 @@ let told (classKey: string) (level: int) (feature: Feature) : string * string =
         "Extra Attack", "Two blows with each attack. When the first fells a foe, the second goes at another in reach."
     | TacticalMind ->
         "Tactical Mind", "A use of Second Wind adds 1d10 to a failed check. It is spent only when that turns the check."
-    | MartialArts -> "Martial Arts", $"Bare hands do 1d{martialArtsDie level} damage, by Strength or Dexterity."
+    | MartialArts ->
+        "Martial Arts",
+        $"Bare hands do 1d{martialArtsDie level} damage, by Strength or Dexterity, and add a blow to each turn's attack."
     | MonksFocus ->
         "Monk's Focus",
         "In a fight, each point gives Flurry of Blows (two more strikes), Patient Defense (harder to hit) or Step of the Wind (a dash)."
@@ -257,8 +283,20 @@ let told (classKey: string) (level: int) (feature: Feature) : string * string =
     | SneakAttack ->
         "Sneak Attack",
         $"{sneakAttackDice level}d6 more damage with a light blade or a bow, with Advantage or with a friend beside the foe."
-    | InnateSorcery -> "Innate Sorcery", noRules
-    | MagicalCunning -> "Magical Cunning", noRules
+    | InnateSorcery ->
+        "Innate Sorcery", "For a minute, spell attacks have Advantage and spells are harder to resist by one."
+    | MagicalCunning -> "Magical Cunning", "A quiet minute of ritual brings back half the pact slots."
+    | RecklessAttack ->
+        "Reckless Attack",
+        "Strike with Advantage, by Strength. Until the next turn, attacks on the barbarian have Advantage too."
+    | CunningAction -> "Cunning Action", "Leaves a fight with no parting blow, whatever else they did that turn."
+    | SteadyAim -> "Steady Aim", "Stands still to take aim: Advantage on the next blow of the turn."
+    | UncannyDodge -> "Uncanny Dodge", "The first hit in each round does half its harm."
+    | DeflectAttacks ->
+        "Deflect Attacks",
+        $"The first hit in each round by a weapon, a claw or a fist does 1d10 less harm, and less again by Dexterity and level ({level})."
+    | StunningStrike ->
+        "Stunning Strike", "Spends Focus on a hit: a foe that fails its save is stunned until the monk's next turn."
     | ArcaneRecovery -> "Arcane Recovery", "The first short rest after a slot is spent brings some slots back."
 
 /// Every feature-use pool a class has at a level, full.
@@ -322,6 +360,18 @@ let usable: Usable list =
     [ entry "rage" "Rage" Rage [] BonusAction Self @"rages?|raging|enrage[sd]?"
       entry "second-wind" "Second Wind" SecondWind [] BonusAction Self @"second\s+wind"
       entry "action-surge" "Action Surge" ActionSurge [] NoAction Self @"action\s+surg(?:e|es|ing)"
+      entry "reckless-attack" "Reckless Attack" RecklessAttack [] NoAction Foe @"reckless(?:ly)?"
+      entry
+          "steady-aim"
+          "Steady Aim"
+          SteadyAim
+          []
+          BonusAction
+          Foe
+          @"steady\s+aim|(?:tak(?:e|es|ing)|stead(?:y|ies|ying))\s+(?:\w+\s+){0,2}aim"
+      entry "stunning-strike" "Stunning Strike" StunningStrike [] NoAction Foe @"stun(?:s|ned|ning)?"
+      entry "innate-sorcery" "Innate Sorcery" InnateSorcery [] BonusAction Self @"innate\s+sorcery"
+      entry "magical-cunning" "Magical Cunning" MagicalCunning [] FullAction Self @"magical\s+cunning"
       entry
           "bardic-inspiration"
           "Bardic Inspiration"
@@ -358,6 +408,14 @@ let usable: Usable list =
       entry "flurry-of-blows" "Flurry of Blows" MonksFocus [] BonusAction Foe @"flurry"
       entry "patient-defense" "Patient Defense" MonksFocus [] BonusAction Self @"patient\s+defen[cs]e"
       entry "step-of-the-wind" "Step of the Wind" MonksFocus [] BonusAction Self @"step\s+of\s+the\s+wind" ]
+
+/// Used with a blow, and nothing by itself (#610).
+let isWithBlow (entry: Usable) =
+    match entry.Feature with
+    | RecklessAttack
+    | SteadyAim
+    | StunningStrike -> true
+    | _ -> false
 
 let tryUsable (key: string) = usable |> List.tryFind (fun entry -> entry.Key = key)
 

@@ -212,4 +212,24 @@ let tests =
               Expect.isTrue (Spare.isSure [ odds 0.95; odds 0.92 ]) "sure"
               Expect.isFalse (Spare.isSure [ odds 0.95; odds 0.8 ]) "one in doubt"
               Expect.isFalse (Spare.isSure [ odds 0.95; None ]) "no answer"
+          }
+
+          test "a typed /spare is a blow that leaves them alive, with no question" {
+              let orders =
+                  match Commands.parse field bramId "/spare wolf" with
+                  | Ok orders -> orders
+                  | Error reason -> failtest reason
+
+              let answers = Spare.withTyped orders RulingAnswers.none
+              Expect.equal (Spare.wanted answers) (Set.singleton wolfId) "the one named"
+              Expect.isTrue (Spare.isKnockedOut (play answers field orders).World wolfId) "knocked out"
+
+              let struck = Commands.parse field bramId "/attack wolf" |> Result.defaultValue []
+              Expect.isEmpty (Spare.withTyped struck RulingAnswers.none) "a plain attack is as it was"
+          }
+
+          test "/spare is refused for a blow that cannot spare" {
+              let bow = armed.Characters[bramId].Name
+              Expect.isError (Commands.parse armed bramId "/spare wolf") $"{bow} holds a bow"
+              Expect.isError (Commands.parse field bramId "/spare mira") "nor a companion"
           } ]

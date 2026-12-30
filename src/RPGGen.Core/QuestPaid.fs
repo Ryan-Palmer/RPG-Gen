@@ -12,7 +12,7 @@ let private things (world: World) = world.Items.Values |> Seq.filter (fun item -
 /// The things that the goal means: every word of the thing's name stands in it (a wolf's pelt is not "the wolf"), but for the "s" of whose
 /// it is: "Bring Marta the silver locket" means Marta's Silver Locket, and "the lantern" is not Bram's Lantern. The goal names no other
 /// thing more fully (the stolen Brass Lantern, not Bram's own Lantern).
-let private named (world: World) (quest: Quest) : Item list =
+let named (world: World) (quest: Quest) : Item list =
     let goal = Cues.words quest.Goal
 
     let named =
