@@ -1610,6 +1610,31 @@ let tests =
               Expect.equal (agents fake |> List.filter ((=) "revise") |> List.length) 1 "the reviser is asked once"
           }
 
+          test "an act break that code did alone is put to the reviser after the next page, once (story-read.md)" {
+              let fake = fakeWriter [ spine ]
+              let calls = plotter (fun _ -> false) fake
+              let opening = recorded (step calls [ openingPage () ]) [ openingPage () ]
+
+              let lost =
+                  { blank 1 with
+                      Arced = Some [ ActEnded(1, 1); ActBegan(2, 1) ]
+                      Narration = "one" }
+
+              let revised (result: PlotStep.PlotStep) =
+                  result.Arc
+                  |> List.choose (function
+                      | ArcRevised(ActBreak number, _) -> Some number
+                      | _ -> None)
+
+              let pages = opening @ [ lost; { blank 2 with Narration = "two" } ]
+              let result = step calls pages
+              Expect.equal (revised result) [ 1 ] "asked now"
+              let later = recorded result pages @ [ { blank 3 with Narration = "three" } ]
+              Expect.isEmpty (revised (step calls later)) "and not again"
+              let late = opening @ [ lost; { blank 12 with Narration = "twelve" } ]
+              Expect.isNone (StoryArc.missedBreak late) "nor long after"
+          }
+
           test "after the last act's turning point the next turn page closes the book" {
               let fake = fakeWriter [ spine ]
               let calls = plotter (fun _ -> false) fake

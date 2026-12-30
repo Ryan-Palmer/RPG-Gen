@@ -103,7 +103,7 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
 
             /// The coin that `JobCoin` gives to this job.
             let pay =
-                if not (JobCoin.mayBeOf after job.Asker denials.Said) then
+                if not (JobCoin.mayBeOf after job.Asker (JobCoin.isShownIn after job.Asker ops) denials.Said) then
                     []
                 else
                     JobAnswer.moves

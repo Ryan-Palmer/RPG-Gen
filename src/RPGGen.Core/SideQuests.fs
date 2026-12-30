@@ -126,6 +126,8 @@ module SideQuests =
             world.Hooks
             |> List.filter (fun hook ->
                 hook.Taken.IsNone && (List.contains hook.Holder (holders world) || isCompanions world hook))
+            // A companion's goes everywhere, so it takes no place from one that is only here.
+            |> List.sortBy (isCompanions world)
             |> List.truncate maxOffered
 
     /// Those of them that the party has been told of. A job with no place of its own has nobody to tell it for certain.

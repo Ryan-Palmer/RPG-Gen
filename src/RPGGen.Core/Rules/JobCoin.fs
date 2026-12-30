@@ -234,7 +234,8 @@ let private trades (person: Character) =
         |> fun words -> Regex.Matches(words, "[a-z]+") |> Seq.tryLast |> Option.map _.Value)
     |> List.filter (fun word -> word.Length > 2 && not (Cues.describes word) && not (nobody.Contains word))
 
-let private isNamed (said: string) (person: Character) =
+/// By name or by trade.
+let isNamed (said: string) (person: Character) =
     Cues.namesSomeone person.Name (Id.character person.Id) said
     || trades person
        |> List.exists (fun trade ->
@@ -257,31 +258,67 @@ let isWonByHand (party: CharacterId list) (rolls: RollResult list) =
         | Contested(actor, _, _, _, true) -> List.contains actor party
         | _ -> false)
 
-let private coinWords =
+let private payWords =
     Regex(
-        @"\b(?:pay|pays|paid|paying|payment|advance|up\s+front|upfront|fee|wages?|reward|owes?|owed|gold|silver|coins?|money|share)\b",
+        @"\b(?:pay|pays|paid|paying|payment|reward|wages?|fee|owes?|owed|promised|advance|up\s+front|upfront)\b",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
-/// The words put something to this person ("I ask Wend", "Wend, ...", "from Wend") or have them pay, not only do something beside the
-/// others ("Wend opens the chest").
-let private isAskedOf (person: Character) (said: string) =
-    person.Name.Split ' '
-    |> Array.filter (fun word -> word.Length > 2)
-    |> Array.exists (fun word ->
-        let name = Regex.Escape word
+/// The party itself pays: "Mira pays the ferryman".
+let private partyPays =
+    Regex(
+        @"\bpay(?:s|ing)?\s+(?:for|the|an?|him|her|them)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
 
-        Regex.IsMatch(
-            said,
-            $@"\b(?:ask|tell|beg|demand|press|urge|remind|make|have|let|from|to)s?\s+(?:\w+\s+)?{name}\b|\b{name}\s*,|,\s*{name}\s*[.!?""”]|\b{name}\s+(?:pay|give|hand|owe)s?\b",
-            RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
-        ))
+/// Somebody else pays: "the sexton pays Mira".
+let private anotherPays =
+    Regex(
+        @"\b(?:the|an?)\s+(?:\w+\s+)?(?<who>\w+)\s+(?:pay|owe|reward)s?\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+let private handing =
+    Regex(
+        @"\b(?:(?:give|hand|bring|pass|present|deliver|return|show)s?|here(?:['’]s|\s+(?:is|are)))\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
 
 /// May coin on a page with these words of the player be the pay of `asker`'s job, before or after the page that ends it? One who has
-/// joined the party is with it wherever it finds coin, so then only where the words ask them for coin.
-let mayBeOf (world: World) (asker: CharacterId) (said: string) =
-    not (List.contains asker world.Party)
-    || coinWords.IsMatch said && isAskedOf world.Characters[asker] said
+/// joined the party is with it wherever it finds coin, so then something must show that it is theirs: the job's thing comes to them (`isShown`), the words speak of pay and of nobody else who pays, or something is handed to them.
+/// Coin out of their own purse is none of it: they have that much less, and the job still pays.
+let mayBeOf (world: World) (asker: CharacterId) (isShown: bool) (said: string) =
+    let speaksOfPay () =
+        let left = partyPays.Replace(said, " ")
+        let trades = trades world.Characters[asker]
+
+        payWords.IsMatch left
+        && anotherPays.Matches left
+           |> Seq.forall (fun found -> List.contains (found.Groups["who"].Value.ToLowerInvariant()) trades)
+
+    let isHanded () = Cues.namesSomeone world.Characters[asker].Name (Id.character asker) said && handing.IsMatch said
+
+    not (List.contains asker world.Party) || isShown || speaksOfPay () || isHanded ()
+
+/// The things of this person's own jobs.
+let private thingsOf (world: World) (asker: CharacterId) =
+    world.Hooks
+    |> List.filter (fun hook -> hook.Holder = ContactPerson asker)
+    |> List.choose (_.Place >> Option.bind _.Thing)
+
+/// `isShown` of a page that is written, and of an answer.
+let isShownBy (world: World) (asker: CharacterId) (events: Event list) =
+    events
+    |> List.exists (function
+        | ItemTransferred(item, HeldBy who) -> who = asker && List.contains item (thingsOf world asker)
+        | _ -> false)
+
+let isShownIn (world: World) (asker: CharacterId) (ops: Op list) =
+    ops
+    |> List.exists (function
+        | TransferItem(item, Destination target) ->
+            target = Id.character asker && List.contains item (thingsOf world asker)
+        | _ -> false)
 
 /// The things that jobs are about: handing one over is no sale.
 let ofJobs (world: World) = world.Hooks |> List.choose (_.Place >> Option.bind _.Thing)

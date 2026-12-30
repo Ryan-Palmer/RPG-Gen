@@ -307,7 +307,49 @@ let onlyMade =
                   Evolve.fold { beach with Hooks = [ hook ] } [ CharacterCreated osric ]
 
               let handed = [ 0, take "fishing-knife" "mira" ]
-              Expect.equal (takenOn planned "I ask him for it." [ made "Fishing Knife" "mira" ]) handed "he gives it"
+
+              Expect.equal
+                  (takenOn planned "I ask Old Tam for it." [ made "Fishing Knife" "mira" ])
+                  handed
+                  "he gives it"
+
+              // Osric, beside him, gives her his own.
+              for said in [ "I ask Osric for his knife."; "I ask for a knife." ] do
+                  Expect.isEmpty (takenOn planned said [ made "Fishing Knife" "mira" ]) $"Old Tam gave nothing: {said}"
+
+              let two = fst (apply planned [ made "Small Fishing Knife" "osric" ])
+
+              Expect.isEmpty
+                  (takenOn two "I ask Old Tam for it." [ made "Fishing Knife" "mira" ])
+                  "either could be meant"
+
+              let forged =
+                  CreateItem
+                      { Name = "Fishing Knife"
+                        Description = "A forged copy, badly made."
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination "mira"
+                        Quantity = 1 }
+
+              Expect.isEmpty (takenOn planned "I ask Old Tam for it." [ forged ]) "told as a copy"
+
+              let fake =
+                  { planned with
+                      Items =
+                          planned.Items
+                          |> Map.change
+                              (ItemId "fishing-knife")
+                              (Option.map (fun knife ->
+                                  { knife with
+                                      Description = "A forged copy, badly made." })) }
+
+              Expect.equal (takenOn fake "I ask Old Tam for it." [ forged ]) handed "the thing itself is a copy"
+
+              Expect.isEmpty
+                  (takenOn planned "I ask Osric to make me one like Old Tam's knife." [ made "Fishing Knife" "mira" ])
+                  "like his, not his"
 
               for other in
                   [ "Knife"
@@ -315,7 +357,7 @@ let onlyMade =
                     "Sketch of the Fishing Knife"
                     "Decoy Fishing Knife"
                     "Sheath for the Fishing Knife" ] do
-                  Expect.isEmpty (takenOn planned "I ask him for it." [ made other "mira" ]) other
+                  Expect.isEmpty (takenOn planned "I ask Old Tam for it." [ made other "mira" ]) other
 
               for said in
                   [ "I carve a wooden knife like his."

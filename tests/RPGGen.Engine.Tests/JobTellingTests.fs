@@ -318,6 +318,17 @@ let tests =
                             CharacterMoved(CharacterId "orra", next) ]
                           "They came to the next town." ]
 
+              // Turned down, it is not asked about on every page of every land.
+              let mayTake pages words = JobOffer.mayBeTaken pages words owls
+              Expect.isTrue (mayTake offered "We open the door.") "nobody has joined: as ever"
+              Expect.isTrue (mayTake joined "We will do it.") "where it was told"
+              Expect.isFalse (mayTake further "We open the door.") "away from there"
+              Expect.isTrue (mayTake further "We will do your job, Wend.") "but when they are named"
+
+              Expect.isTrue
+                  (mayTake further "We go to fetch the nine clay owls from the kiln at Redbank.")
+                  "or its goal"
+
               for pages, words in
                   [ joined, "\"What does it pay?\" asks Mira."
                     joined, "\"We will do it,\" says Mira."

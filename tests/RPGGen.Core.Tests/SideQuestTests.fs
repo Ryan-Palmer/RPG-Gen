@@ -272,6 +272,30 @@ let private hookTests =
               Expect.isTrue (taken.Hooks |> List.exists (World.isOpenJob taken)) "and the party may take it"
               Expect.isEmpty (known (Evolve.fold withTam [ LifeChanged(tam, Dead) ])) "not from the dead"
 
+              // Nor does it take the place of one that is only there.
+              let elder = CharacterId "elder"
+
+              let crowded =
+                  { away with
+                      Characters =
+                          away.Characters.Add(
+                              elder,
+                              { away.Characters[tam] with
+                                  Id = elder
+                                  Kind = NonPlayer }
+                          )
+                      Hooks =
+                          away.Hooks
+                          @ [ for number in 1 .. SideQuests.maxOffered ->
+                                  { hook with
+                                      Key = HookKey $"town-{number}"
+                                      Holder = ContactPerson elder } ] }
+
+              Expect.equal
+                  (known crowded |> List.map (fun (HookKey key) -> key))
+                  [ for number in 1 .. SideQuests.maxOffered -> $"town-{number}" ]
+                  "the town's own come first"
+
               // It keeps no other town from having jobs of its own.
               Expect.isFalse (SideQuests.toSeed seeded 5) "one waits in this town"
               Expect.isTrue (SideQuests.toSeed (Evolve.fold away [ HubJudged(cave, true) ]) 5) "none in the next"

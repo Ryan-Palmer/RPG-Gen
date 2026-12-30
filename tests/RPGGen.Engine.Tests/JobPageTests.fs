@@ -1895,8 +1895,31 @@ let oddOrder =
               Expect.isEmpty (refusedAs [] onOffer chest [ coins ]) "on offer"
               Expect.isEmpty (refusedAs start world chest [ coins ]) "open"
 
-              for said in [ "I ask Wend to pay us now."; "Wend, hand us the gold now."; "Wend gives us our pay." ] do
+              for said in
+                  [ "I ask Wend to pay us now."
+                    "Wend, hand us the gold now."
+                    "Wend gives us our pay."
+                    "I ask for our pay now."
+                    "I ask her for our reward."
+                    "I want Wend to pay us."
+                    "I ask the potter for the money she promised."
+                    "We give the stamp to Wend."
+                    "\"Here is your stamp, Wend.\"" ] do
                   Expect.equal (refusedAs start world said [ coins ]) [ coins ] $"but no pay before it: {said}"
+
+              let own = [ ChangeGold(CharacterId "wend", -sum); coins ]
+
+              let rich = start @ [ page 2 [ GoldChanged(CharacterId "wend", 100) ] ]
+
+              Expect.isEmpty (refusedAs rich (Evolve.ofPages rich) chest own) "their own coin, given to a friend"
+
+              let handed = [ TransferItem(stamp.Id, Destination "wend"); coins ]
+              let holding = start @ [ page 2 [ ItemTransferred(stamp.Id, HeldBy miraId) ] ]
+
+              Expect.contains
+                  (refusedAs holding (Evolve.ofPages holding) "We found it!" handed)
+                  coins
+                  "coin for the job's thing"
 
               let found said =
                   { page 2 [ GoldChanged(miraId, sum / 2) ] with
@@ -1910,7 +1933,12 @@ let oddOrder =
               let world = Evolve.ofPages over
 
               for said in
-                  [ chest; "Wend opens the chest and takes the gold."; "The sexton pays Mira for digging the grave." ] do
+                  [ chest
+                    "Wend opens the chest and takes the gold."
+                    "I tell Wend to open the chest and take the gold."
+                    "Wend, grab the gold!"
+                    "Mira pays the ferryman, and finds coins under the bench."
+                    "The sexton pays Mira for digging the grave." ] do
                   Expect.isEmpty (refusedAs over world said [ ChangeGold(miraId, 7) ]) $"after it: {said}"
 
               Expect.isEmpty (refusedAs over world "Mira settles the ferry fare." [ ChangeGold(miraId, -sum) ]) "a fare"

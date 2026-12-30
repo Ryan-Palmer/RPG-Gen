@@ -214,6 +214,17 @@ let private copies =
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
+/// "One like Tam's idol" is not of Tam.
+let private likeTheirs =
+    Regex(@"\blike\s+(?:\w+\s+){0,2}\w+['’]s?\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
+/// What is made is told as no more than a likeness. "Forged" is left out, for a smith forges too.
+let private isLikeness =
+    Regex(
+        @"\b(?:copy|copies|replica|decoy|fake|forgery|counterfeit|imitation|duplicate|likeness)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
 /// The words speak of a copy, and not only by the thing's own name: "The Counterfeit Seal".
 let private wantsCopy (said: string) (name: string) =
     (said, words name)
@@ -256,15 +267,14 @@ let instead (said: string) (failedAgainst: Set<CharacterId>) (accepted: (int * O
                 | ChangeGold(paid, gold) when gold > 0 && not (party paid) -> Some paid
                 | _ -> None)
 
-        /// The coin is theirs. Most answers leave out who gets it: then the player's words name them and nobody else who is here, or
-        /// they are alone with the party.
-        let isPaid (who: CharacterId) =
+        /// The answer says that the coin is theirs. Most say nothing of who gives a thing or gets the coin: then the player's words name them and
+        /// nobody else who is here, or they are alone with the party.
+        let isMeant (who: CharacterId) =
             let others =
                 World.present start
                 |> List.filter (fun person -> not (party person.Id || World.isAnimal person) && person.Life = Alive)
 
-            let named =
-                others |> List.filter (fun person -> Cues.namesSomeone person.Name (Id.character person.Id) said)
+            let named = others |> List.filter (JobCoin.isNamed (likeTheirs.Replace(said, " ")))
 
             match paid, named, others with
             | [], [ one ], _
@@ -307,19 +317,23 @@ let instead (said: string) (failedAgainst: Set<CharacterId>) (accepted: (int * O
                 |> Seq.toList
 
             let isFree (item: Item) =
-                item.Quantity = spec.Quantity && start.Items.ContainsKey item.Id && not (touched item)
+                // Told as a copy, unless the thing itself is one ("the counterfeit seal").
+                (not (isLikeness.IsMatch spec.Description) || isLikeness.IsMatch $"{item.Name} {item.Description}")
+                && item.Quantity = spec.Quantity
+                && start.Items.ContainsKey item.Id
+                && not (touched item)
 
-            /// By somebody outside the party who is up; where coin is paid, it is theirs.
+            /// By somebody outside the party who is up, and whom the words or the coin mean: another may give one of their own.
             let isGiven (item: Item) =
                 match Denials.holderOf world Set.empty (Id.item item.Id) |> Option.bind world.Characters.TryFind with
                 | Some person ->
                     not (party person.Id || failedAgainst.Contains person.Id)
                     && person.Life = Alive
-                    && (not pays || isPaid person.Id)
+                    && isMeant person.Id
                 | None -> false
 
             match planned, couldBe with
-            | [ item ], _ when isFree item && isGiven item -> Some item
+            | [ item ], [ _ ] when isFree item && isGiven item -> Some item
             | _, [ item ] when not pays && sameName item.Name spec.Name && isFree item ->
                 match Denials.holderOf world Set.empty (Id.item item.Id) |> Option.bind world.Characters.TryFind with
                 | Some person when party person.Id || person.Life = Alive -> None
