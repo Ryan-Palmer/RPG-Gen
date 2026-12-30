@@ -131,6 +131,28 @@ let tests =
               Expect.equal untrained (plain, 0) "nothing to gain: no question"
               let! easy = askFor athlete (heave (AbilityCheck Strength) VeryEasy) "YES" "YES"
               Expect.equal (snd easy) 0 "a check that never rolls"
+              let here = ObstacleId(Id.location athlete.PartyLocation)
+
+              let against check difficulty =
+                  { plain with
+                      Kind = Check("to climb", check, difficulty, Normal, Some here) }
+
+              let set check =
+                  { athlete with
+                      Dcs =
+                          [ { Against = Scene athlete.PartyLocation
+                              Check = check
+                              Difficulty = Hard } ] }
+
+              let! stands = askFor (set (AbilityCheck Strength)) (against (AbilityCheck Strength) Medium) "YES" "YES"
+              Expect.equal (snd stands) 0 "a difficulty stands for the bare ability"
+              let! retry = askFor (set (SkillCheck Athletics)) (against (AbilityCheck Strength) VeryEasy) "YES" "YES"
+
+              Expect.equal
+                  (fst retry)
+                  (against (SkillCheck Athletics) VeryEasy)
+                  "one that stands for the skill is found again"
+
               let! save = askFor athlete (heave (SavingThrow Strength) Medium) "YES" "YES"
               Expect.equal (snd save) 0 "a save is no lost skill"
           }

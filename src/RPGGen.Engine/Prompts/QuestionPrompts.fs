@@ -697,7 +697,7 @@ let strikeQuestion (input: string) (hero: string) (order: string list) =
           yield oneWord order ]
     )
 
-// ---------- The answer question (#492, docs/design/dangers.md section 16) ----------
+// ---------- The answer question (#492, docs/design/dangers.md section 18) ----------
 
 /// Whether the player's line does what a threatening foe asked, or answers it plainly.
 let obeyRule =

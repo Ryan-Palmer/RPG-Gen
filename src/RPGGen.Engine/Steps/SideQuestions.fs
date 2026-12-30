@@ -795,7 +795,7 @@ let askObeyed (engine: Engine) (pages: Page list) (world: World) (input: string)
             let isAnswer = answers |> List.map fst |> Dangers.obeys
 
             return
-                (if isAnswer then List.map (Dangers.settleObeyed world foe.Id) actions else actions),
+                (if isAnswer then Dangers.settleObeyed world foe.Id actions else actions),
                 List.map snd answers @ markers "obeyasked" 1 @ markers "obeyed" (if isAnswer then 1 else 0)
         | _ -> return actions, []
     }

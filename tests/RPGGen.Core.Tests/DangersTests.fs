@@ -290,16 +290,37 @@ let tests =
 
               let warned = play [ hostile ] [ page 1 [], true ]
               let world = Evolve.ofPages warned
-              let settled = Dangers.settleObeyed world wolfId (words None)
+              let settle actions = Dangers.settleObeyed world wolfId actions
+              let settled = settle [ words None ] |> List.head
               Expect.equal settled.Kind (NoRoll Dangers.ObeyedReason) "words to nobody named"
               Expect.isTrue (Dangers.obeyed [ settled ]) "read back from the page's acts"
 
-              let kept action = Dangers.settleObeyed world wolfId action = action
-              Expect.isTrue (kept (words (Some(ObstacleId "bram")))) "words to somebody else keep their roll"
+              let toBram = words (Some(ObstacleId "bram"))
+              let theft = act (Check("", SkillCheck SleightOfHand, Medium, Normal, None))
 
-              Expect.isTrue
-                  (kept (act (Check("", SkillCheck SleightOfHand, Medium, Normal, None))))
-                  "and so does another act of the same line"
+              Expect.equal
+                  (settle [ toBram; theft ])
+                  [ toBram; theft ]
+                  "words to somebody else and other acts keep their rolls"
+
+              let drink = act (NoRoll "drinks")
+
+              Expect.equal
+                  (settle [ drink; words None ])
+                  [ drink; settled ]
+                  "another act beside the words is left alone"
+
+              let handed = settle [ drink ] |> List.head
+              Expect.isTrue (Dangers.obeyed [ handed ]) "with no words, the act without a roll is the answer"
+              Expect.equal handed.Intent drink.Intent "known by the same intent"
+
+              let both =
+                  settle
+                      [ words None
+                        { words None with
+                            Actor = CharacterId "bram" } ]
+
+              Expect.equal (Helping.joined world both) both "two who answer are not one roll and a help"
 
               let attack = act (Attack(wolfId, None))
               Expect.isTrue (Dangers.mayBeObeyed world wolfId [ words None ]) "asked about words"

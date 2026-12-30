@@ -241,14 +241,31 @@ let mayBeObeyed (world: World) (foe: CharacterId) (actions: PlannedAction list) 
         |> List.exists (fun action -> action.Kind.IsAttack || (ActionKinds.harmfulCast action.Kind).IsSome)
     )
 
-/// An act that answers the foe needs no roll. The intent says so: the Interpreter's often says "tries to persuade".
-let settleObeyed (world: World) (foe: CharacterId) (action: PlannedAction) =
-    if mayObey world foe action then
-        { action with
-            Intent = $"{action.Intent.TrimEnd().TrimEnd('.')} ({ObeyedReason})"
-            Kind = NoRoll ObeyedReason }
+/// The page's acts once the party has done what the foe asked: the words to it need no roll, and their intent says so (the
+/// Interpreter's often says "tries to persuade"). With no such words, the first act without a roll was the answer; its intent
+/// stays, since the rulings know it by that.
+let settleObeyed (world: World) (foe: CharacterId) (actions: PlannedAction list) =
+    let isAnswer = mayObey world foe
+    let isWords action = isAnswer action && not action.Kind.IsNoRoll
+
+    if List.exists isWords actions then
+        actions
+        |> List.map (fun action ->
+            if isWords action then
+                { action with
+                    Intent = $"{action.Intent.TrimEnd().TrimEnd('.')} ({ObeyedReason})"
+                    Kind = NoRoll ObeyedReason }
+            else
+                action)
     else
-        action
+        match List.tryFindIndex isAnswer actions with
+        | Some first ->
+            actions
+            |> List.updateAt
+                first
+                { actions[first] with
+                    Kind = NoRoll ObeyedReason }
+        | None -> actions
 
 /// How a won roll answered the foe.
 type private Answer =

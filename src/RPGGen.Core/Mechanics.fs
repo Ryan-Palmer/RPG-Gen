@@ -1196,16 +1196,29 @@ let runWith (story: StoryDifficulty option) (rng: Rng) (world: World) (actions: 
 let run (rng: Rng) (world: World) (actions: PlannedAction list) = runWith None rng world actions
 
 /// The skill that a member's plain Strength or Dexterity check may have lost (#351): Athletics or Acrobatics, only when it would
-/// change the hero's roll. The model names the skill in its reason and then writes the bare ability.
+/// change the hero's roll. The model names the skill in its reason and then writes the bare ability. A difficulty that stands
+/// (#135) for the bare ability keeps the check as it is; one that stands for the skill is not lost to a "very easy".
 let mayLoseSkill (world: World) (action: PlannedAction) : Skill option =
     match action.Kind, world.Characters.TryFind action.Actor with
     | _ when isDisarming world action -> None
-    | Check(_, (AbilityCheck(Strength | Dexterity as ability) as plain), difficulty, _, _), Some hero when
-        difficulty <> VeryEasy && List.contains action.Actor world.Party
+    | Check(reason, (AbilityCheck(Strength | Dexterity as ability) as plain), difficulty, advantage, against), Some hero when
+        List.contains action.Actor world.Party && not (Obstacles.holdsDc world action)
         ->
         let skill = if ability = Strength then Athletics else Acrobatics
 
-        if Sheet.checkBonus hero (SkillCheck skill) > Sheet.checkBonus hero plain then Some skill else None
+        let stands () =
+            Obstacles.holdsDc
+                world
+                { action with
+                    Kind = Check(reason, SkillCheck skill, difficulty, advantage, against) }
+
+        if
+            Sheet.checkBonus hero (SkillCheck skill) > Sheet.checkBonus hero plain
+            && (difficulty <> VeryEasy || stands ())
+        then
+            Some skill
+        else
+            None
     | _ -> None
 
 /// The skill question's answer (#351): a clear yes in every order asked.
