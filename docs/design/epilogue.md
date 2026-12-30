@@ -1,6 +1,6 @@
 # An epilogue: what became of the people the party met (#581, 30 December)
 
-**Built; sections 1 to 3 were written before any page was played.**
+**Stopped on 30 December: Ryan wants the game itself to work well first. Built on branch `claude/epilogue-581-e12c2b`, not on v2.** The four test projects pass and the cassettes replay. Not done: no epilogue was ever written by Gemma, so section 2 has no result; the browser spec was never run; no fresh review; no gate.
 
 A book closes on its last page (`last-page.md`). One page more, some months later, tells what became of the people the party met. No ending is written beforehand: code picks the people and what is so, and the page is written from that.
 
