@@ -295,26 +295,10 @@ let private speaker (world: World) (voice: string) (actions: PlannedAction list)
     | [], [ hero ] -> Some hero
     | _ -> None
 
-/// The foe of an order that may be a blow with the body: a blow with a thing (#558), or a contest, which is how the orders
-/// call often writes a kick (#613). Not hiding, and not a held hero's contest, which is the way to break free.
-let bareTarget (world: World) (action: PlannedAction) =
-    match action.Kind, world.Characters.TryFind action.Actor with
-    | Attack(target, Some _), Some _ when asks world action -> Some target
-    | Contest(SkillCheck Stealth, _, _), _ -> None
-    | Contest(_, opponent, _), Some hero when
-        List.contains hero.Id world.Party
-        && not (List.contains opponent world.Party)
-        && not (Sheet.held hero)
-        ->
-        world.Characters.TryFind opponent
-        |> Option.filter (fun foe -> foe.Life = Alive && foe.Location = hero.Location)
-        |> Option.map _.Id
-    | _ -> None
-
-/// The orders of a later round that the player's words may make a blow with the body (`bareTarget`). With an "I", only
-/// the speaker's: the question takes "I" for the hero it asks about. Not a hero's with two blows, nor beside a Flurry, whose
-/// fists are its own: the words do not say which blow the body makes. `voice`: the player's words outside quotes.
-let mayBeBare (world: World) (voice: string) (actions: PlannedAction list) : PlannedAction list =
+/// The acts that a question about a hero's own body may be asked of, of those `isAsked` picks. With an "I", only the speaker's:
+/// the question takes "I" for the hero it asks about. Not a hero's with another blow, nor beside a Flurry, whose fists are its
+/// own: the words do not say which blow the body makes. `voice`: the player's words outside quotes.
+let private bodily isAsked (world: World) (voice: string) (actions: PlannedAction list) : PlannedAction list =
     let isBlow (action: PlannedAction) =
         match action.Kind with
         | Attack _
@@ -332,9 +316,38 @@ let mayBeBare (world: World) (voice: string) (actions: PlannedAction list) : Pla
     |> List.filter (fun action ->
         let blows = actions |> List.filter (fun other -> other.Actor = action.Actor && isBlow other)
 
-        (bareTarget world action).IsSome
-        && speaks action.Actor
-        && blows.Length = (if isBlow action then 1 else 0))
+        isAsked action && speaks action.Actor && blows.Length = (if isBlow action then 1 else 0))
+
+/// The orders of a later round to strike with a thing that the player's words may make with the body (#558).
+let mayBeBare (world: World) =
+    bodily
+        (fun action ->
+            match action.Kind with
+            | Attack(_, Some _) -> asks world action
+            | _ -> false)
+        world
+
+/// The contests that the player's words may make a plain blow (#613, docs/design/fight-lines.md): "I kick him in the shin"
+/// is often read as Athletics against him, which does no harm. Not hiding, and not a held hero's, who breaks free by it.
+let mayBeKick (world: World) =
+    bodily
+        (fun action ->
+            match action.Kind, world.Characters.TryFind action.Actor with
+            | Contest(SkillCheck Stealth, _, _), _ -> false
+            | Contest(_, opponent, _), Some hero ->
+                List.contains hero.Id world.Party
+                && not (List.contains opponent world.Party)
+                && not (Sheet.held hero)
+                && world.Characters.TryFind opponent
+                   |> Option.exists (fun foe -> foe.Life = Alive && foe.Location = hero.Location)
+            | _ -> false)
+        world
+
+/// The kick question's answers: a plain blow with the body, or any other act.
+let kickWords = [ Body; "OTHER" ]
+
+/// A plain blow, by every order's odds. In doubt, and when an order has no odds, the contest stands.
+let isKick (odds: Map<string, float> option list) = Odds.allAtLeast bodyThreshold kickWords Body odds
 
 /// The weapon that an UNARMED answer would take from the Interpreter's attack: one the hero holds.
 let weaponTaken (world: World) (action: PlannedAction) (answer: string) =

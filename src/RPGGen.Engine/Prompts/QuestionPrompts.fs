@@ -803,6 +803,28 @@ let fistQuestion (input: string) (hero: string) (order: string list) =
           yield oneWord order ]
     )
 
+// ---------- The kick question (#613, docs/design/fight-lines.md) ----------
+// Asked of a contest: a plain kick is often read as one, and does no harm. Asked in both orders; verdict in Core
+// (AttackChoice.isKick).
+
+let kickOrders = [ AttackChoice.kickWords; List.rev AttackChoice.kickWords ]
+
+let kickQuestion (input: string) (hero: string) (order: string list) =
+    let options =
+        Map
+            [ AttackChoice.Body, $"{hero} hits, kicks, bites, slaps or butts a foe, to hurt them"
+              "OTHER",
+              $"{hero} trips, shoves, tackles, throws, grabs, holds or disarms a foe, or hits a thing, kicks something at them, pushes past, uses a weapon or does something else" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player writes: {input}"
+          yield $"If the player writes I or my, that is {hero}. The others' acts do not count."
+          yield $"What does {hero} do with their own body?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 // ---------- The sale question (#274, docs/design/sale-direction.md section 7) ----------
 
 /// Asked only when an answer hands a member's own thing to someone outside the party and charges that member

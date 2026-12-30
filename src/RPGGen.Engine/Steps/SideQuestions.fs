@@ -915,9 +915,8 @@ let private askAttacker (engine: Engine) (world: World) (input: string) (action:
 
 /// A later round's order to strike with a thing, made a blow with the body when the player's words say so (#558,
 /// docs/design/fight-lines.md): the fist question must say BODY and then the attack question UNARMED, at the same foe. That
-/// one reads a plain intent, since the order's own may name a weapon that the player did not write. A contest (#613) must
-/// also be none of the rules' own, by the contest question: "trips him" and "grabs his arm" stay what they are. In any
-/// doubt the order stands.
+/// one reads a plain intent, since the order's own may name a weapon that the player did not write. In any doubt the order
+/// stands.
 let private askBody
     (engine: Engine)
     (world: World)
@@ -930,32 +929,9 @@ let private askBody
         let nameOf id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
         let hero = nameOf action.Actor
         let! isBody, answers = askFist engine voice hero AttackChoice.Body ct
+        let fistCalls = answers |> List.map snd
 
-        let! isBlow, contestCalls =
-            task {
-                match action.Kind with
-                | Contest _ when isBody ->
-                    let options = QuestionPrompts.contestOptions hero (nameOf target)
-                    let isNone = Rulings.contestVerdict >> (=) (Some NoHold)
-
-                    let! answers =
-                        askClosed
-                            engine
-                            "rulingcheck"
-                            QuestionPrompts.contestRule
-                            (List.map fst options)
-                            isNone
-                            (QuestionPrompts.contestQuestion action.Intent hero (nameOf target))
-                            (QuestionPrompts.rulingOrders options)
-                            ct
-
-                    return isNone (List.map fst answers), List.map snd answers
-                | _ -> return isBody, []
-            }
-
-        let fistCalls = (answers |> List.map snd) @ contestCalls
-
-        if not isBlow then
+        if not isBody then
             return action, fistCalls
         else
             let bare =
@@ -1009,13 +985,54 @@ let askBodies (engine: Engine) (world: World) (input: string) (actions: PlannedA
             let! asked =
                 actions
                 |> inOrder (fun action ->
-                    match AttackChoice.bareTarget world action with
-                    | Some target when lineTells && List.contains action armed ->
+                    match action.Kind with
+                    | Attack(target, Some _) when lineTells && List.contains action armed ->
                         askBody engine world voice target action ct
                     | _ -> Task.FromResult(action, []))
 
             // Counted in the page timings (#259): a page on which it was asked, and each blow made with the body.
             return List.map fst asked, lineCalls @ List.collect snd asked @ [ marker "bodyasked" ]
+    }
+
+/// Contests that the player's words make a plain blow with the body, made so (#613, docs/design/fight-lines.md): one question
+/// for each. In any doubt the contest stands.
+let askKicks (engine: Engine) (world: World) (input: string) (actions: PlannedAction list) (ct: CancellationToken) =
+    task {
+        // A threat that a hero shouts is no blow.
+        let voice = Cues.outsideQuotes input
+        let asked = AttackChoice.mayBeKick world voice actions
+
+        let! answered =
+            actions
+            |> inOrder (fun action ->
+                task {
+                    match action.Kind with
+                    | Contest(_, opponent, _) when List.contains action asked ->
+                        let! answers =
+                            askClosed
+                                engine
+                                "kickcheck"
+                                QuestionPrompts.fistRule
+                                AttackChoice.kickWords
+                                AttackChoice.isKick
+                                (QuestionPrompts.kickQuestion voice world.Characters[action.Actor].Name)
+                                QuestionPrompts.kickOrders
+                                ct
+
+                        let isKick = AttackChoice.isKick (List.map fst answers)
+
+                        // Counted in the page timings (#259): each contest made a blow.
+                        return
+                            (if isKick then
+                                 { action with
+                                     Kind = Attack(opponent, None) }
+                             else
+                                 action),
+                            List.map snd answers @ markers "kickmade" (if isKick then 1 else 0)
+                    | _ -> return action, []
+                })
+
+        return List.map fst answered, List.collect snd answered
     }
 
 /// The attack question (#180, docs/design/attack-questions.md) for one action: for a party member's attack
