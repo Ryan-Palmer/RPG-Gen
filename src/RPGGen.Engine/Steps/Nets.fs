@@ -81,6 +81,9 @@ let harmDropped, xpDropped, proneDropped = "harmdropped", "xpdropped", "pronedro
 /// Its orders for the gold that robbers ask for (#531). Only pages with such a demand carry the key.
 let ransomDropped = "ransomdropped"
 
+/// A deal in the answer to words that only ask about a price (#490).
+let askingDropped = "askingdropped"
+
 /// What takes a party on that has just got away from a fight (#585, `PartyMove.afterFlight`).
 let onwardDropped = "onwarddropped"
 
@@ -117,6 +120,9 @@ let all: Net list =
       net "person" (count "personasked") (seconds "personcheck") (count "personno") None
       // A gift the player's words told (#261): did the last page offer it? It fires when it did not (`Denials.Told`).
       net "offer" (count "giftasked") (seconds "offercheck") (count "gifttold") None
+      // Do the words only ask about a price (#490)? With the deal that the answer then still made.
+      acts "price" (count "priceasked") (seconds "pricecheck") (count "priceonly")
+      acts "undealt" None None (drops askingDropped)
       // Someone asked to join the party (#224): it fires when they come.
       net "join" (count "joinasked") (seconds "joincheck") (count "joinyes") None
       acts "roll" (count "rollasked") (seconds "rollcheck") (count "rollsettled")

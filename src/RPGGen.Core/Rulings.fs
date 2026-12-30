@@ -507,6 +507,15 @@ let fixPrices
 
 // ---------- foes overcome without a fight ----------
 
+/// Did a member of the party win a roll: a check, a contest or a hit?
+let private succeeded (party: CharacterId list) (rolls: RollResult list) =
+    rolls
+    |> List.exists (function
+        | Checked(actor, _, _, _, true)
+        | Contested(actor, _, _, _, true)
+        | Attacked(actor, _, _, _, _, true, _, _) -> List.contains actor party
+        | _ -> false)
+
 /// Foes overcome without a fight between `before` and `after` (#133): NPCs who were Hostile, up and with the party
 /// before, and after are Down or Dead, or no longer Hostile after a party member's success on the page (a check or
 /// contest won, a hit), so a failed plea that the Resolver still rewards pays nothing. None while a fight is on
@@ -516,15 +525,7 @@ let overcome (before: World) (after: World) (rolls: RollResult list) =
     if before.Combat.IsSome || after.Combat.IsSome then
         []
     else
-        let party = Set.ofList before.Party
-
-        let succeeded =
-            rolls
-            |> List.exists (function
-                | Checked(actor, _, _, _, true)
-                | Contested(actor, _, _, _, true)
-                | Attacked(actor, _, _, _, _, true, _, _) -> party.Contains actor
-                | _ -> false)
+        let succeeded = succeeded before.Party rolls
 
         before.Characters.Values
         |> Seq.filter (fun foe ->
@@ -556,6 +557,24 @@ let overcomeXp (before: World) (after: World) (rolls: RollResult list) =
                 Party = before.Party
                 Characters = asFoes }
             foes
+
+/// The events of a danger's foes who give way as a page closes (`Dangers.yielded`), and their XP when a won roll made
+/// them, as if the Resolver had calmed them. None for a foe that they hid from, or that obeyed without a roll.
+let sentOff
+    (world: World)
+    (reason: Dangers.Reason)
+    (foes: (CharacterId * Dangers.Yields) list)
+    (rolls: RollResult list)
+    =
+    let events = Dangers.yielded foes
+
+    let overcome =
+        if reason.IsWon && succeeded world.Party rolls then
+            foes |> List.filter (snd >> _.IsHoldsBack >> not) |> List.map fst
+        else
+            []
+
+    events @ Xp.awardFightXp (Evolve.fold world events) overcome
 
 // ---------- the Resolver's ops for what code already did ----------
 

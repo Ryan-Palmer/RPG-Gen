@@ -280,7 +280,7 @@ let private attemptWith
             | _ -> None)
         |> Potions.poured world paid.World paid.Events
 
-    // What came out of a locked thing after a won roll against it left it open (#584).
+    // A lock picked, and what came out of a locked thing after a won roll against it, left it open (#584).
     let unlocked = Obstacles.opened before mechanics.Played paid.Events paid.World
 
     // Whom an event of the night brought goes on to the bed with the party.
@@ -717,6 +717,8 @@ type private Turn =
         Dealing: bool
         /// Whom the player's words send away (#604).
         Leaving: CharacterId list
+        /// The words only ask about a price (#490).
+        Price: OnlyAsks.Price option
         /// The jobs that the party says it will not do.
         Refusing: JobWords.Refusing list
         Context: Decide.Context
@@ -745,6 +747,23 @@ type private Settled =
 let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: Resolution) ct =
     task {
         let engine, world, input = turn.Engine, turn.Mechanics.World, turn.Input
+
+        // Before anything reads a purchase in it (#490, #586).
+        let ops, undealt =
+            if turn.Price.IsSome then OnlyAsks.withoutDeal world raw.Reply raw.Ops else raw.Ops, []
+
+        let raw =
+            turn.Price
+            |> Option.bind (fun _ -> OnlyAsks.nothingYet world ops)
+            |> Option.fold (fun raw words -> telling words raw) { raw with Ops = ops }
+
+        let raw =
+            undealt
+            |> List.choose (function
+                | TendWound(healer, patient, _, _) -> Some(Id.ofHealer healer, patient)
+                | _ -> None)
+            |> List.distinct
+            |> List.fold (fun answer care -> CareStep.tellUntended world care answer) raw
 
         // A quest's own thing that the words may keep, and a hero healed by nothing (#587).
         let! raw, kept, termCalls =
@@ -824,7 +843,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
               Traded = traded
               Parts = parts
               SlipDropped = under "slipdropped" slipDropped
-              OwnDropped = ownDropped
+              OwnDropped = under Nets.askingDropped undealt @ ownDropped
               MoveCheck = moveCheck
               Calls =
                 termCalls
@@ -889,7 +908,11 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
             if context.Denials.IsSome then
                 raw.Ops
                 |> JobEnd.itself now heldQuests isAllowed
-                |> JobEnd.recorded now heldQuests isAllowed rolls $"{raw.Beat} {raw.Summary}"
+                // Not what `withoutDeal` has just held back (#490).
+                |> (if turn.Price.IsSome then
+                        id
+                    else
+                        JobEnd.recorded now heldQuests isAllowed rolls $"{raw.Beat} {raw.Summary}")
                 |> JobEnd.finish now heldQuests (lastBeat pages) input raw.Beat
             else
                 raw.Ops, Set.empty
@@ -1163,7 +1186,7 @@ let coming (world: World) (pages: Page list) (press: PartyMove.Press) (inTheWay:
 /// (#263), a fact for the request's end and for the rules. `gift`: whose gift the player's words told (#261), for the rules. `joining`: what came of an ask to join the party (#224), the
 /// same way. `leaving`: whom the player's words send away (#604), who go when the answer has been applied. `truth`: the earned truth the words ask for (#507), and who tells it. `closed`: who will not tell what the
 /// words go for until tomorrow (#444). `dealing`: the party wants something of a person here (#449), who may hand them a
-/// thing. `telling`: the job that somebody here tells the party of (#334); at a job's place whoever stands in the way goes
+/// thing. `price`: the words only ask about a price (#490). `telling`: the job that somebody here tells the party of (#334); at a job's place whoever stands in the way goes
 /// first. `press`: what the map's button for a place near by comes to (#435).
 let resolveWith
     (round: RoundPlay option)
@@ -1174,6 +1197,7 @@ let resolveWith
     (truth: Truths.Asked option)
     (closed: Character option)
     (dealing: bool)
+    (price: OnlyAsks.Price option)
     (telling: JobOffer.Offer option)
     (press: PartyMove.Press option)
     (difficulty: StoryDifficulty option)
@@ -1268,7 +1292,11 @@ let resolveWith
                     | None, Some asked, _ -> Addressed.Only asked.People
                     // Seen before or not: the page brings them forward.
                     | None, None, Some offer -> Addressed.Only [ offer.Asker ]
-                    | None, None, None -> Addressed.onPage players company answer joining said
+                    | None, None, None ->
+                        match price with
+                        | Some { Of = Some asked } ->
+                            Addressed.Only(company |> List.filter (fun person -> person.Id = asked))
+                        | _ -> Addressed.onPage players company answer joining said
 
                 match addressed with
                 | Addressed.Only people ->
@@ -1375,6 +1403,7 @@ let resolveWith
             request
             + beforeGoing
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
+            + AskedPrompts.onlyAsksNote mechanics.World price
             + askedForNote truth
             + (round |> Option.map (speaksNote before mechanics) |> Option.defaultValue "")
             + closedNote repliers
@@ -1403,6 +1432,7 @@ let resolveWith
               Told = told
               Dealing = dealing && round.IsNone
               Leaving = leaving
+              Price = price
               Refusing = refusing
               Context = contextFor difficulty rng before mechanics pages input actions round answer gift joining }
 
@@ -1597,6 +1627,7 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
         None
         None
         false
+        None
         None
         None
         None
