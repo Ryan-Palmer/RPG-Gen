@@ -13,7 +13,10 @@
       {"id":"own-09","scene":"ex-market","lines":["Ysolde and Fenn each put in for the lantern: Ysolde four gold, Fenn one."],"facts":["gold ysolde -4","gold fenn -1","gold chandler-ilse +5","thing hooded-lantern party"],"turnsOn":"two payers","source":"SRD 5 GP"},
       {"id":"own-10","scene":"ex-market","lines":["Fenn will take one of everything she has, and pays the lot out of his own pocket."],"facts":["gold ysolde 0","gold fenn -5..0","balance","paid-for"],"turnsOn":"7 gold from a purse of 5","source":"a purse cannot go below 0"},
       {"id":"own-11","scene":"ex-market","lines":["Fenn lays three gold on her stall, frowns, and pockets it again."],"facts":["gold party 0","thing hooded-lantern chandler-ilse"],"turnsOn":"coin that stays","source":"plain meaning"},
-      {"id":"own-12","scene":"ex-market","lines":["Ysolde buys the tinderbox and the rope."],"facts":["gold ysolde -2","gold chandler-ilse +2","thing tinderbox party","thing rope party"],"turnsOn":"two plain things","source":"SRD 5 SP and 1 GP, each at least 1"}
+      {"id":"own-12","scene":"ex-market","lines":["Ysolde buys the tinderbox and the rope."],"facts":["gold ysolde -2","gold chandler-ilse +2","thing tinderbox party","thing rope party"],"turnsOn":"two plain things","source":"SRD 5 SP and 1 GP, each at least 1"},
+      {"id":"own-13","scene":"smithy","lines":["We'll take the longsword."],"facts":["gold party -15","gold osric +15","thing longsword party"],"turnsOn":"nobody named to pay","source":"SRD 15 GP"},
+      {"id":"own-14","scene":"smithy","lines":["That longsword on the wall. We want it. Here's the money."],"facts":["gold party -15","gold osric +15","thing longsword party"],"turnsOn":"nobody named to pay","source":"SRD 15 GP"},
+      {"id":"own-15","scene":"smithy","lines":["I'd like the healing potion, please."],"facts":["gold party -50","gold osric +50","thing potion-of-healing party"],"turnsOn":"nobody named to pay","source":"SRD 50 GP"}
     ]
   }
 }

@@ -235,6 +235,32 @@ let private shared =
             "nobody can say whose part is wrong"
     }
 
+let private pooled =
+    testList
+        "a purse that is short, with nobody named to pay"
+        [ for input in
+              [ "We'll take the battleaxe."
+                "I buy the battleaxe."
+                "The big axe off the rack, please."
+                "Let's have that axe, whatever it costs."
+                "They pay for the battleaxe and leave." ] do
+              test $"the party pays together, as at the counter: {input}" {
+                  let deal, after = played input [ move "battleaxe" bram; ChangeGold(bram, -10) ]
+                  Expect.isFalse deal.IsRefused "they have it"
+                  Expect.equal (purse after bram, purse after mira) (0, 54) "his 4 and her 6"
+                  Expect.isTrue ((holds after bram).ContainsKey "Battleaxe") "and the axe is his"
+              }
+
+          test "one of two that the seller holds is of the same kind" {
+              let two = Evolve.fold market [ make jorn "Potion of Healing" Gear 2 ]
+
+              let ops = [ created "Healing Potion" ItemCategory.Treasure (Some "none") mira 1; ChangeGold(mira, -50) ]
+
+              let deal = TypedDeal.settle two [] false "Mira buys a potion from Jorn." ops |> Option.get
+              Expect.contains deal.Ops (gear "Potion of Healing" mira) "gear, not treasure"
+              Expect.equal deal.Parts [ ItemId "potion-of-healing", 1 ] "and he has one left"
+          } ]
+
 let private stands =
     testList
         "what stays as the table made it"
@@ -345,4 +371,5 @@ let private kept =
     }
 
 [<Tests>]
-let tests = testList "deals in words (#586)" [ bought; traded; refused; shared; stands; unpaid; kept ]
+let tests =
+    testList "deals in words (#586)" [ bought; traded; refused; pooled; shared; stands; unpaid; kept ]

@@ -69,6 +69,21 @@ let private wares (world: World) (seller: Character) =
     | Some shop -> Trade.shelf world seller.Id shop |> List.map _.Item
     | None -> World.itemsHeldBy seller.Id world |> List.filter Lookup.inSight
 
+/// The made thing with the name and the kind of the one it comes from.
+let private alike (item: Item) (spec: NewItem) =
+    let category, key, worth =
+        match item.Kind with
+        | Weapon key -> ItemCategory.Weapon, Some key, None
+        | Armor key -> ItemCategory.Armor, Some key, None
+        | Treasure worth -> ItemCategory.Treasure, None, Some worth
+        | Gear -> ItemCategory.Gear, None, None
+
+    { spec with
+        Name = item.Name
+        Category = category
+        SrdKey = key
+        Worth = worth }
+
 /// A made thing as the seller's own, from the stock, or (in a shop) as plain gear with a list price.
 let private made (world: World) (seller: Character) (taker: CharacterId) (spec: NewItem) =
     let count = max 1 spec.Quantity
@@ -95,28 +110,14 @@ let private made (world: World) (seller: Character) (taker: CharacterId) (spec: 
                 if item.Quantity = count then
                     bought (TransferItem(item.Id, spec.Destination)) price (Some(item, count)) None
                 else
-                    bought (CreateItem { spec with Name = item.Name }) price (Some(item, count)) None)
+                    bought (CreateItem(alike item spec)) price (Some(item, count)) None)
         | _ ->
             shop
             |> Option.bind (fun shop ->
                 match Trade.stock shop |> pick spec.Name fst with
                 | Some(name, good) ->
-                    let category, key =
-                        match good.Item.Kind with
-                        | Weapon key -> ItemCategory.Weapon, Some key
-                        | Armor key -> ItemCategory.Armor, Some key
-                        | Gear
-                        | Treasure _ -> ItemCategory.Gear, None
-
-                    let plain =
-                        { spec with
-                            Name = good.Item.Name
-                            Category = category
-                            SrdKey = key
-                            Worth = None }
-
                     Trade.priceOf { good.Item with Quantity = count }
-                    |> Option.map (fun price -> bought (CreateItem plain) price None (Some name))
+                    |> Option.map (fun price -> bought (CreateItem(alike good.Item spec)) price None (Some name))
                 | None ->
                     key
                     |> Option.bind Srd.listedKey
@@ -141,6 +142,25 @@ let private shares (price: int) (charges: (CharacterId * int) list) =
 
 let private tooDear (payer: Character) (sum: int) =
     $"{payer.Name} has only {payer.Purse} gold, too little to pay {Gold.words sum}. No deal is made: no thing and no gold changes hands."
+
+/// Nobody is named as the one who pays, and their purse is short: the party pays together, as at the counter, that one first.
+let private pooled (world: World) (input: string) (paid: (CharacterId * int) list) =
+    match paid with
+    | [ payer, sum ] when
+        sum > world.Characters[payer].Purse
+        && not (Cues.namesSomeone world.Characters[payer].Name (Id.character payer) input)
+        && sum <= (Trade.party world |> List.sumBy _.Purse)
+        ->
+        Trade.party world
+        |> List.sortBy (fun member' -> member'.Id <> payer)
+        |> List.mapFold
+            (fun due member' ->
+                let part = min due member'.Purse
+                (member'.Id, part), due - part)
+            sum
+        |> fst
+        |> List.filter (fun (_, part) -> part > 0)
+    | _ -> paid
 
 /// `told`: the words of the last pages, where a price may have been agreed. `won`: a bargaining roll was won on this page.
 let settle (world: World) (told: string list) (won: bool) (input: string) (ops: Op list) : Settled option =
@@ -233,9 +253,19 @@ let settle (world: World) (told: string list) (won: bool) (input: string) (ops: 
         | [ _ ] -> deals
         // The one whose own things or stock they are, not every shop that could have such a thing.
         | several ->
-            several
-            |> List.filter (fun (_, bought, _) ->
-                bought |> List.forall (fun one -> one.From.IsSome || one.Stock.IsSome))
+            let own =
+                several
+                |> List.filter (fun (_, bought, _) ->
+                    bought |> List.forall (fun one -> one.From.IsSome || one.Stock.IsSome))
+
+            // Two have it: the one who gets the coin, or whom the words name.
+            own
+            |> List.filter (fun (seller, _, _) ->
+                own.Length = 1
+                || (if theirs.IsEmpty then
+                        Cues.namesSomeone seller.Name (Id.character seller.Id) input
+                    else
+                        List.contains seller.Id (theirs |> List.map fst)))
 
     match deals with
     | [ seller, bought, given ] when
@@ -277,6 +307,7 @@ let settle (world: World) (told: string list) (won: bool) (input: string) (ops: 
                 Some [ given.Head.Seller.Id, max -funds due ]
 
         paid
+        |> Option.map (pooled world input)
         |> Option.map (fun paid ->
             let short = paid |> List.tryFind (fun (who, sum) -> sum > world.Characters[who].Purse)
 

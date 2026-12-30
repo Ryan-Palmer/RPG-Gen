@@ -1,4 +1,4 @@
-// #586: what the deal rules would change on saved pages. No model.
+// #586: what the deal rules would change on saved pages: the answer kept, and the first one where a repair ran. No model.
 // Usage: dotnet fsi spikes/deals-586/count.fsx <runs folder> <out.txt>
 #load "../story-bugs/saved.fsx"
 
@@ -75,8 +75,7 @@ let trading (op: Op) =
     | TransferItem _ -> true
     | _ -> false
 
-let judge (case: Case) =
-    let ops = case.Page.Requested
+let judgeOps (case: Case) (ops: Op list) =
     let mine = ops |> List.filter trading
 
     match TypedDeal.settle case.Before case.Told (won case) case.Page.Input ops with
@@ -98,9 +97,17 @@ let judge (case: Case) =
 
 let report name (cases: Case list) =
     let found =
-        cases |> List.choose (fun case -> judge case |> Option.map (fun (kind, text) -> kind, case, text))
+        [ for case in cases do
+              for ops in case.Page.Requested :: Option.toList case.Page.FirstOps do
+                  match judgeOps case ops with
+                  | Some(kind, text) -> kind, case, text
+                  | None -> () ]
 
-    printfn "%s: %d pages" name cases.Length
+    printfn
+        "%s: %d pages, %d with a first answer before a repair"
+        name
+        cases.Length
+        (cases |> List.filter _.Page.FirstOps.IsSome |> List.length)
 
     for kind, group in List.groupBy (fun (kind, _, _) -> kind) found do
         let lines = group |> List.distinctBy (fun (_, case, _) -> case.Line)
