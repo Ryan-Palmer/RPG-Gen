@@ -359,3 +359,12 @@ So the share of pages in copies did not fall in these stories: what is left is t
 | "Does B need its own mark on the map?" | 9 of 83 | 1 of 52 |
 
 The fourth is in the build, picked on these places. The 80 are the test.
+
+**The 80 held-out places, asked once.** The first mark is missed by one place.
+
+| Mark | Result | |
+|---|---|---|
+| Of the places called AWAY, a yes: 10% or less | 4 of 39 (10.3%) | **missed** |
+| Of the places called IN, a yes: 60% or more | 23 of 34 (68%) | met |
+
+The four: a side room of the next hall, a fissure at the foot of a cliff, a storage shed at the market, and an altar that belongs to the chapel by the steps. Each is one door or a few steps away. The places called not sure got no yes. No bar was changed: 0.95 gives the same four.
