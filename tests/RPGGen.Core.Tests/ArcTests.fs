@@ -651,12 +651,6 @@ let private safeTests =
               Expect.equal (StoryArc.drift judged) 5 "safe pages skipped"
               let unsafe = judged @ [ pageAt 8 [ PlaceJudged(here, false) ] ]
               Expect.equal (StoryArc.drift unsafe) 6 "counted again"
-              // No drift revision on a safe page, even when the count of the pages before it calls for one.
-              let eight = opening :: [ for number in 1..8 -> pageAt number [] ]
-              Expect.equal (StoryArc.trigger eight) (Some(Drift 8)) "drift outside"
-              let safeNinth = eight @ [ pageAt 9 [ PlaceJudged(here, true) ] ]
-              Expect.equal (StoryArc.drift safeNinth) 8 "still eight"
-              Expect.isNone (StoryArc.trigger safeNinth) "none in a safe place"
               let progress = unsafe @ [ pageAt 9 [ CastBound(CastKey "k9", Character tam, 9) ] ]
               Expect.equal (StoryArc.drift progress) 0 "a bind is progress"
           }
@@ -664,13 +658,17 @@ let private safeTests =
           test "a trigger fires only after a turn page, and once asked it is not asked again" {
               let arc, detailed = drafted ()
               let opening = pageAt 0 (setupEvents @ [ ArcDrafted arc; detailed ])
-              let eight = opening :: [ for number in 1..8 -> pageAt number [] ]
-              Expect.equal (StoryArc.trigger eight) (Some(Drift 8)) "drift on a turn page"
-              let round = eight @ [ { pageAt 9 [] with Round = Some 1 } ]
-              Expect.isNone (StoryArc.trigger round) "none after a fight round"
+              // An event that waits because nobody has come is as good as it was (#592).
+              let long = opening :: [ for number in 1..32 -> pageAt number [] ]
+
+              Expect.isTrue
+                  ([ 1..33 ] |> List.forall (fun count -> (StoryArc.trigger (List.truncate count long)).IsNone))
+                  "nothing is wrong"
               // A lost beat stays lost. The reviser was asked on page 2 and Core kept nothing: it is not asked again.
               let lost = [ opening; pageAt 1 []; pageAt 2 [ BeatGone(BeatKey "a2", 2) ] ]
               Expect.equal (StoryArc.trigger lost) (Some(BeatLost(BeatKey "a2"))) "asked for"
+              let round = lost @ [ { pageAt 3 [] with Round = Some 1 } ]
+              Expect.isNone (StoryArc.trigger round) "none after a fight round"
 
               let asked =
                   [ opening
@@ -718,6 +716,16 @@ let private editTests =
               Expect.isTrue (refused (AddBeat(beat "a3" bound)) (Drift 8)) "AddBeat mid-act"
               Expect.isFalse (refused (RewordBeat(BeatKey "a3", "The ledger burns.")) (Drift 8)) "a waiting beat"
               Expect.isFalse (refused (MoveBeat(BeatKey "a3", 2)) (Drift 8)) "to a later act"
+
+              // A key of the request that has no name is left in the words (#592).
+              for words in [ "A route to [a1]: a trail of frost."; "Smoke over [k99]."; "[A1] burns." ] do
+                  Expect.isTrue (refused (RewordBeat(BeatKey "a3", words)) (Drift 8)) words
+                  Expect.isTrue (refused (AddRoute(BeatKey "a3", { Text = words; Via = None })) (Drift 8)) words
+                  Expect.isTrue (refused (RewordThroughline(words, "Who?")) (ActBreak 1)) words
+
+              for words in [ "The sign says [closed]."; "Room 12 burns."; "He counts (a1) and smiles." ] do
+                  Expect.isFalse (refused (RewordBeat(BeatKey "a3", words)) (Drift 8)) words
+
               Expect.isFalse (refused (NewFrontOwner(1, Some oriel)) (Drift 8)) "a person may take a front on"
 
               let joined =

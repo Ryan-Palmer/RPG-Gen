@@ -442,11 +442,19 @@ story has lacked. It changes the plotter's schema, so it is its own A/B.
 | **Beat lost** | A beat needs a bound person who is `Dead`, or a bound thing that is destroyed (`ItemDestroyed`, the `destroyed` tag). A destroyed place has no event in Core today, so it cannot trigger; drift covers it. | That beat and the beats that need the same entry: up to 2 edits. |
 | **Front stopped** | The front's bound owner is `Dead` (its notebook clock stops, as any clock does). | `NewFrontOwner` and up to 1 more edit. With no edit, the act goes on without a front, and the push still applies. |
 | **Front filled** | The front's notebook clock is full. | `RewordBeat` of the turning point, and up to 1 more edit, so that the turning point fits what the outcome changed. |
-| **Drift** | `driftAfter` (8) turn pages outside safe places in a row with no arc progress: no route clue found, no beat reached, no cast bound. Counted like `strandedAfter`. | Up to 2 edits, most often `AddRoute` sited on someone or something present now. |
+| **Drift** | Not asked since 30 December (#592). An event that waits for the party is as good as it was. | Nothing. Older stories hold such revisions. |
 | **Act break** | `ActEnded` (the turning point was reached). | The next act is detailed. Up to 6 edits to later acts, and the throughline and ending question may be reworded. |
 
-**Slowness by code.** At most one revision that is not an act break in any 8 turn pages. A beat lost and a drift on
-the same page make one revision.
+**Slowness by code.** At most one revision that is not an act break in any 8 turn pages.
+
+**Why drift went (#592, counted over 3,449 saved stories).** It asked the reviser 840 times, for one more clue to the event that
+waits. Core kept 621 such clues, and none ever came into the notebook: a secret holds three clues, and it had them. (Of the
+planned clues 13% were found.) What it did instead was to rewrite the event 1,221 times: 470 near copies, 321 with a key of the
+request in the words, and turning points without the way to the next land. The push after a long drift is code's and stays.
+
+**What Core refuses in the edits that are left (#592).** Words with a key of the request that has no name ("A route to [a1]: ...");
+the old words stand. And, in a story whose acts have lands of their own, new words for a turning point that no longer tell of
+the next land (`NextLand.withoutStrays`).
 
 **The reviser** is one call. Its schema is a list of `ArcEdit` whose key fields are enums that code builds: only
 waiting beats of the current and later acts, only unbound cast entries for `ReplaceCast`, only acts from the

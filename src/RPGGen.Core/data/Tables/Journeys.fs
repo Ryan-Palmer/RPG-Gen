@@ -110,6 +110,12 @@ let weather =
       "There was weather along the road: {weather}."
       "The weather on the road was this: {weather}." ]
 
+/// Another land has a weather of its own (#592): after the words for the arrival.
+let weatherThere =
+    [ "It had a weather of its own: {weather}."
+      "The weather there was another: {weather}."
+      "The road's weather had stayed behind, and here it was this: {weather}." ]
+
 /// The weather stops the party on a later day: one of the road's own skies ("thick fog").
 let weatherTurned =
     [ "The weather changed to {weather}, and there the walk stopped."
