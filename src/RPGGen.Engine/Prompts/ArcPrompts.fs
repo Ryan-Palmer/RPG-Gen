@@ -378,7 +378,7 @@ let private before (world: World) (pages: Page list) (arc: Arc) (act: Act) (cast
     let section (title: string) (lines: string list) = if lines.IsEmpty then [] else "" :: title :: lines
 
     [ yield $"WHAT CAME BEFORE. All of it is past, and its places lie behind the party:"
-      yield! Slice.storySoFar pages |> List.filter ((<>) "")
+      yield! Slice.storySoFar (Slice.withShortAccount pages) |> List.filter ((<>) "")
       yield! section "THE STORY'S EVENTS SO FAR, and where each happened:" told
       yield! section "WHAT THE PARTY HAS FOUND OUT:" (newest found)
       yield! section "WHAT THEY HAVE NOT FOUND OUT:" (newest hidden)

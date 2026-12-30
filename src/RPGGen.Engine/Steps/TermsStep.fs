@@ -8,25 +8,32 @@ open RPGGen.Engine.Shared
 
 let private lastOf (pages: Page list) = List.tryLast pages |> Option.map _.Narration |> Option.defaultValue ""
 
-/// Do the words hand this thing over? `verdict`: the answer that counts, under `changed`.
-let private goodsAsked (engine: Engine) (pages: Page list) (input: string) held verdict changed ct =
+/// Do the words hand this thing over?
+let private goodsAsked (engine: Engine) (pages: Page list) (input: string) held ct =
     task {
-        let! _, isSo, calls =
+        let! odds, _, calls =
             Settle.put
                 engine
                 "goodscheck"
                 QuestionPrompts.goodsRule
                 QuestTerms.answers
-                verdict
+                QuestTerms.isKept
                 (QuestionPrompts.goodsQuestion held (lastOf pages) input)
                 QuestionPrompts.goodsOrders
                 "goodsasked"
-                changed
+                "goodskept"
                 1
                 ct
 
-        return isSo, calls
+        return odds, calls
     }
+
+/// The hand-over in the beat, for the quest question and the page read it there. Not where the beat names the thing: it tells it its own way.
+let private toldHanded (held: QuestTerms.Held) (answer: Resolution) =
+    if Cues.namesThing answer.Beat held.Item then
+        answer
+    else
+        Settle.telling $"{held.Holder.Name} hands {QuestTerms.the held.Item} to {held.Giver.Name}." answer
 
 /// The quest's own thing: a clear KEEP leaves it though the answer hands it over, and a clear HAND moves it though the answer ends or
 /// pays the quest without that (#602). Where somebody else has it, a goal that clearly wants it brought is not met. The thing, if it is kept.
@@ -36,25 +43,33 @@ let private goods (engine: Engine) (pages: Page list) (world: World) (input: str
             QuestTerms.asked world answer.Ops, QuestTerms.unmoved world answer.Ops, QuestTerms.astray world answer.Ops
         with
         | Some held, _, _ ->
-            let! isKept, calls = goodsAsked engine pages input held QuestTerms.isKept "goodskept" ct
+            let! odds, calls = goodsAsked engine pages input held ct
 
-            if isKept then
+            if QuestTerms.isKept odds then
+                let ops, line = QuestTerms.kept held answer.Ops
+                return Settle.telling line { answer with Ops = ops }, Some held, calls
+            elif QuestTerms.isHanded odds then
+                return toldHanded held answer, None, calls
+            else
+                return answer, None, calls
+        | None, Some held, _ ->
+            let! odds, calls = goodsAsked engine pages input held ct
+
+            if QuestTerms.isHanded odds then
+                return
+                    toldHanded
+                        held
+                        { answer with
+                            Ops = QuestTerms.handed held answer.Ops },
+                    None,
+                    calls @ [ marker "goodshanded" ]
+            elif QuestTerms.isKept odds then
+                // Where the quest stays open, nothing is paid for it (`unpaid`).
                 let ops, line = QuestTerms.kept held answer.Ops
                 return Settle.telling line { answer with Ops = ops }, Some held, calls
             else
                 return answer, None, calls
-        | None, Some held, _ ->
-            let! isHanded, calls = goodsAsked engine pages input held QuestTerms.isHanded "goodshanded" ct
-
-            return
-                (if isHanded then
-                     { answer with
-                         Ops = QuestTerms.handed held answer.Ops }
-                 else
-                     answer),
-                None,
-                calls
-        | None, None, Some astray ->
+        | None, None, Some astray when QuestTerms.isUndelivered pages astray ->
             let! _, isWanted, calls =
                 Settle.put
                     engine
@@ -62,7 +77,7 @@ let private goods (engine: Engine) (pages: Page list) (world: World) (input: str
                     QuestionPrompts.wantedRule
                     [ "YES"; "NO" ]
                     QuestTerms.isWanted
-                    (QuestionPrompts.wantedQuestion astray (lastOf pages) input)
+                    (QuestionPrompts.wantedQuestion astray)
                     QuestionPrompts.yesNoOrders
                     "wantedasked"
                     "wantedheld"
@@ -74,7 +89,7 @@ let private goods (engine: Engine) (pages: Page list) (world: World) (input: str
                 return Settle.telling line { answer with Ops = ops }, None, calls
             else
                 return answer, None, calls
-        | None, None, None -> return answer, None, []
+        | None, None, _ -> return answer, None, []
     }
 
 /// Each heal of a hero that nothing in the log explains; a clear NONE drops it.
@@ -134,6 +149,12 @@ let settle
     ct
     =
     task {
+        // Paid before it was handed over: not paid again now (#602).
+        let answer, onceCalls =
+            match QuestTerms.paidOnce pages world answer.Ops with
+            | Some(ops, line) -> Settle.telling line { answer with Ops = ops }, [ marker "paidonce" ]
+            | None -> answer, []
+
         let! answer, kept, goodsCalls = goods engine pages world input answer ct
 
         let! answer, healCalls =
@@ -149,7 +170,7 @@ let settle
                 { answer with
                     Ops = QuestTerms.ended world answer.Ops }
 
-        return answer, kept, goodsCalls @ healCalls
+        return answer, kept, onceCalls @ goodsCalls @ healCalls
     }
 
 /// After the quest question: what was paid for a thing that the words keep. `written`: the answer that the question was asked of.

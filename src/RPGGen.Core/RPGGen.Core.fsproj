@@ -99,6 +99,7 @@
     <Compile Include="Rules/JobAnswer.fs" />
     <Compile Include="Rules/JobAdvance.fs" />
     <Compile Include="Rules/JobClosed.fs" />
+    <Compile Include="Rules/PaidAgain.fs" />
     <Compile Include="Rules/TakenBack.fs" />
     <Compile Include="Rules/Decide.fs" />
     <Compile Include="Rules/PartOf.fs" />

@@ -103,17 +103,20 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
 
             /// The coin that `JobCoin` gives to this job.
             let pay =
-                JobAnswer.moves
-                    (JobPayment.isPayOf job.Asker job.Job)
-                    [ job.Quest ]
-                    [ job.Asker ]
-                    people
-                    denials.Said
-                    denials.WonByHand
-                    accepted
-                    after
-                |> JobCoin.ofJob sum 0
-                |> List.map _.At
+                if not (JobCoin.mayBeOf after job.Asker (JobCoin.isShownIn after job.Asker ops) denials.Said) then
+                    []
+                else
+                    JobAnswer.moves
+                        (JobPayment.isPayOf job.Asker job.Job)
+                        [ job.Quest ]
+                        [ job.Asker ]
+                        people
+                        denials.Said
+                        denials.WonByHand
+                        accepted
+                        after
+                    |> JobCoin.ofJob sum 0
+                    |> List.map _.At
 
             let isHere (world: World) = World.present world |> List.exists (fun person -> person.Id = job.Asker)
 
@@ -127,6 +130,8 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
             let isTakenBack =
                 // Half the pay or more: a drink or a bed costs less.
                 gone > 0L
+                // Coin that the party spends is no coin to a companion.
+                && not (isMember after job.Asker)
                 && sum > 0
                 && gone * 2L >= int64 sum
                 && not (parting.IsMatch denials.Said)
@@ -156,9 +161,19 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
 
         jobs |> List.collect ofJob |> List.distinctBy fst
 
-/// Coin that a repair takes from a hero because the rules refused to give it: the sum with a minus. `refused`: what they refused.
-let withoutTurnedBack (refused: Op list) (ops: Op list) : Op list =
+/// Coin that the rules refused to give a hero, and a repair turns round: the hero pays it, or the giver gets it. `refused`: what
+/// they refused. Not when another hero gets it: that is a share, put right. `party`: the heroes.
+let withoutTurnedBack (party: CharacterId list) (refused: Op list) (ops: Op list) : Op list =
+    let isHero who = List.contains who party
+
+    let isShare who gold =
+        ops
+        |> List.exists (function
+            | ChangeGold(other, given) -> other <> who && isHero other && given = -gold
+            | _ -> false)
+
     ops
     |> List.filter (function
-        | ChangeGold(who, gold) when gold < 0 -> not (List.contains (ChangeGold(who, -gold)) refused)
+        | ChangeGold(who, gold) when gold < 0 || not (isHero who) ->
+            not (List.contains (ChangeGold(who, -gold)) refused) || gold < 0 && isShare who gold
         | _ -> true)

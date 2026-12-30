@@ -140,6 +140,37 @@ let tests =
               Expect.equal (healed world [ heal "a healing potion" Full ]) 39 "no hero holds one"
               Expect.equal (healed one [ heal "the priest's prayer" Full ]) 39 "not by a potion"
 
+              // A potion that the answer brings to the party counts too: from a friend's hand, or out of a chest.
+              let give id who = TransferItem(id, Destination who)
+
+              let tams =
+                  apply world [ potionOf "Potion of Healing" "bram"; potionOf "Potion of Greater Healing" "old-tam" ]
+                  |> fst
+
+              let tamsPlain =
+                  apply world [ potionOf "Potion of Greater Healing" "bram"; potionOf "Potion of Healing" "old-tam" ]
+                  |> fst
+
+              let short = "a healing potion"
+
+              for holder, id, size, expected in [ tams, greater, Greater, 20; tamsPlain, plain, Light, 10 ] do
+                  let drunk = DestroyItem(id, "drunk")
+
+                  for name, ops in
+                      [ "given", [ give id "bram"; heal short size ]
+                        "given to Mira", [ give id "mira"; heal short size ]
+                        "given, then drunk", [ give id "bram"; heal short size; drunk ]
+                        "given and drunk first", [ give id "bram"; drunk; heal short size ]
+                        "drunk where it was", [ drunk; heal short size ]
+                        "given, called a full cure", [ give id "bram"; heal short Full ]
+                        "drunk where it was, called a full cure", [ drunk; heal short Full ] ] do
+                      Expect.equal (healed holder ops) expected $"{size}: {name}"
+
+              Expect.equal
+                  (healed tams [ give greater "mira"; heal short Light ])
+                  10
+                  "his own, while Mira takes the other"
+
               let crimson = apply one [ potionOf "Crimson Potion" "bram" ] |> fst
               Expect.equal (healed crimson [ heal "Bram drinks the crimson potion" Full ]) 39 "another potion of theirs"
           } ]

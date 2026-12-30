@@ -466,3 +466,57 @@ let private planDeadline = TimeSpan.FromMinutes 1.0
 
 /// The plot step with the plotter's usual deadline (`planDeadline`).
 let plotStep calls pages ct = plotStepWithin planDeadline calls pages ct
+
+/// The step's calls with no model behind them: every question gets no odds, which is a no, and nothing is written.
+let byCodeAlone (calls: Plotter) : Plotter =
+    let away () = Threading.Tasks.Task.FromResult(Error "code alone")
+
+    { Odds = fun _ _ _ _ -> Threading.Tasks.Task.FromResult []
+      Plan = fun _ _ _ -> away ()
+      Scene = fun _ _ -> away ()
+      Arc =
+        calls.Arc
+        |> Option.map (fun writer ->
+            { writer with
+                Places = fun _ _ -> away ()
+                Spine = fun _ _ -> away ()
+                Detail = fun _ _ _ -> away ()
+                Act = fun _ _ _ _ -> away ()
+                Routes = fun _ _ _ _ -> away ()
+                Revise = fun _ _ _ -> away ()
+                Nights = fun _ _ _ _ -> away ()
+                Where = fun _ _ _ -> away ()
+                Which = fun _ _ _ -> Threading.Tasks.Task.FromResult []
+                Odds = fun _ _ _ _ -> Threading.Tasks.Task.FromResult [] })
+      Looks = None
+      Shops = None
+      Ways = None
+      Beside = None }
+
+/// What code alone may keep of its step on a story whose danger stood at `danger`. Nobody was asked, and that is not a no: what is
+/// written down for good after a question or a draft is left out, so the next page's step asks again, and no foe backs off for it. Such a danger does
+/// not strike either: nobody judged the page (`Dangers.strikes`).
+let withoutGuesses (danger: Danger option) (step: PlotStep) : PlotStep =
+    let isGuess =
+        function
+        | HubJudged(_, false)
+        | PlaceJudged(_, false)
+        | NightsWritten(_, [])
+        | ArcRevised _ -> true
+        | _ -> false
+
+    let waits (notebook: DmNotebook) =
+        match notebook.Danger with
+        | Some { Stage = DangerStage.GivingWay _ } -> { notebook with Danger = danger }
+        | _ -> notebook
+
+    { step with
+        Arc = step.Arc |> List.filter (isGuess >> not)
+        Notebook = step.Notebook |> Option.map waits }
+
+/// The plot step with no model (`byCodeAlone`, `withoutGuesses`).
+let stepAlone (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
+    task {
+        let! step = plotStep (byCodeAlone calls) pages ct
+        return withoutGuesses (Evolve.ofPages pages).Notebook.Danger step
+    }
