@@ -52,6 +52,46 @@ let tests =
                   Expect.isTrue (kept "We wait." "The wind blows." op) $"{op}"
           }
 
+          test "honest words that name no thing (#618, after a fresh reader)" {
+              let op = gives blade "osric"
+
+              Expect.isTrue
+                  (kept "We let Osric take the robbers' weapons." "He gathers them." op)
+                  "the player's loose words"
+
+              Expect.isTrue (kept "Hilde tells Reed to hand it back to Osric." "He does." op) "it"
+
+              let dead =
+                  { road with
+                      Characters =
+                          road.Characters.Change(CharacterId "reed", Option.map (fun reed -> { reed with Life = Dead })) }
+
+              let kept', _, _ =
+                  OthersThings.dropUntold dead "We wait." [ "Osric gathers the fallen men's weapons." ] [ op ]
+
+              Expect.equal kept' [ op ] "off the dead"
+          }
+
+          test "a deal goes or stays whole, and so does a thing that a hero passes on" {
+              let op = gives blade "osric"
+
+              for others in
+                  [ [ ChangeGold(CharacterId "hilde", -5); ChangeGold(CharacterId "reed", 5) ]
+                    [ gives (held "osric" (fun _ -> true)) "reed" ]
+                    [ gives blade "hilde" ] ] do
+                  let kept, refused, told =
+                      OthersThings.dropUntold road "We wait." [ "The wind blows." ] (others @ [ op ])
+
+                  Expect.equal (kept, refused, told) (others @ [ op ], [], "") $"{others}"
+          }
+
+          test "no line about a ware that a hero has just got" {
+              let bought = gives (held "cob" (fun _ -> true)) "pip"
+              let words = "Pip buys the longsword from Osric."
+              let _, refused, told = OthersThings.dropUntold road words [ "He pays." ] [ bought; gives blade "osric" ]
+              Expect.equal (refused.Length, told) (1, "") "refused without a word"
+          }
+
           test "no line for the page when the words name no ware" {
               let _, refused, told = judge "We wait." "The wind blows." (gives blade "osric")
               Expect.equal (refused.Length, told) (1, "") "only refused"

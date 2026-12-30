@@ -101,7 +101,7 @@ let tests =
                       Requested = ops
                       Rejected = [] }
 
-              let recent pages = Care.isRecent pages (HealerId "old-tam") bram
+              let recent pages = Care.isRecent pages (CharacterId "old-tam") bram
               Expect.isTrue (recent [ page 1 [ care ]; page 2 [] ]) "two pages ago"
               Expect.isFalse (recent [ page 1 [ care ]; page 2 []; page 3 [] ]) "long ago"
               Expect.isFalse (recent []) "never"
@@ -111,6 +111,11 @@ let tests =
                       Rejected = [ { Op = care; Errors = [ "no" ] } ] }
 
               Expect.isFalse (recent [ refused ]) "refused then"
+
+              let told pages = (CareStep.tellUntended world pages (CharacterId "old-tam", bram) (answer' [])).Beat
+
+              Expect.stringEnds (told [ page 1 [ care ] ]) "wound now, and takes no more coin." "he did tend it"
+              Expect.stringEnds (told []) "wound, and takes no coin for it." "he did not"
 
               let asked =
                   QuestionPrompts.careAgainQuestion "Old Tam" "Bram" "He tied the knot." "Bram drinks." [ "YES"; "NO" ]

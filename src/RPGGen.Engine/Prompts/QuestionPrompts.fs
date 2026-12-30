@@ -1189,7 +1189,8 @@ let careQuestion (healer: string) (patient: string) (before: string) (input: str
 let careAgainQuestion (healer: string) (patient: string) (before: string) (input: string) (order: string list) =
     let options =
         Map
-            [ "YES", $"the words ask for more care or healing, pay for more, or say yes to a new offer of it"
+            [ "YES",
+              $"the words ask for more care or healing, give {healer} another coin, or say yes to a new offer of care"
               "NO", "the words are about something else: thanks, food or drink, rest, talk, or what the heroes do next" ]
 
     [ $"The page before: {before}"

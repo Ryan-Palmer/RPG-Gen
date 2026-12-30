@@ -33,9 +33,15 @@ let private isDown (world: World) patient =
     world.Characters.TryFind patient |> Option.exists (fun hero -> hero.Life <> Alive)
 
 /// The answer with the line that this care is not given.
-let tellUntended (world: World) (healer, patient) answer =
+let tellUntended (world: World) (pages: Page list) (healer, patient) answer =
     let name = World.characterName world
-    Settle.telling $"But {name healer} does not tend {name patient}'s wound, and takes no coin for it." answer
+
+    Settle.telling
+        (if Care.isRecent pages healer patient then
+             $"But {name healer} does nothing more for {name patient}'s wound now, and takes no more coin."
+         else
+             $"But {name healer} does not tend {name patient}'s wound, and takes no coin for it.")
+        answer
 
 /// The answer without the paid care that the player's words do not ask for, its price written a second time too, and the line
 /// that tells the page so.
@@ -65,7 +71,7 @@ let judge (engine: Engine) (world: World) pages (answer: Asked.Answer option) in
                                 askAfter
                                     engine
                                     world
-                                    (Care.isRecent pages healer patient)
+                                    (Care.isRecent pages (Id.ofHealer healer) patient)
                                     (lastPage pages)
                                     input
                                     healer
@@ -101,7 +107,7 @@ let judge (engine: Engine) (world: World) pages (answer: Asked.Answer option) in
                 { resolution with
                     Ops = judged |> List.choose fst |> List.filter (isOfCare >> not) }
 
-            let told = untended |> List.fold (fun answer care -> tellUntended world care answer) kept
+            let told = untended |> List.fold (fun answer care -> tellUntended world pages care answer) kept
 
             return told, List.collect snd judged
     }

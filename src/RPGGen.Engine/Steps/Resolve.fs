@@ -761,7 +761,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
                 | TendWound(healer, patient, _, _) -> Some(Id.ofHealer healer, patient)
                 | _ -> None)
             |> List.distinct
-            |> List.fold (fun answer care -> CareStep.tellUntended world care answer) raw
+            |> List.fold (fun answer care -> CareStep.tellUntended world turn.Pages care answer) raw
 
         // A quest's own thing that the words may keep, and a hero healed by nothing (#587).
         let! raw, kept, termCalls =

@@ -26,14 +26,14 @@ let answers = [ "YES"; "NO" ]
 let isUnasked (odds: Map<string, float> option list) = Odds.allAtLeast 0.6 answers "NO" odds
 
 /// This person tended this patient for coin on one of the last two pages (#617). The page may still tell of it.
-let isRecent (pages: Page list) healer patient =
+let isRecent (pages: Page list) (healer: CharacterId) (patient: CharacterId) =
     pages
     |> List.skip (max 0 (pages.Length - 2))
     |> List.exists (fun page ->
         page.Requested
         |> List.exists (fun op ->
             match op with
-            | TendWound(who, whose, _, _) when who = healer && whose = patient ->
+            | TendWound(who, whose, _, _) when Id.ofHealer who = healer && whose = patient ->
                 not (page.Rejected |> List.exists (fun refused -> refused.Op = op))
             | _ -> false))
 

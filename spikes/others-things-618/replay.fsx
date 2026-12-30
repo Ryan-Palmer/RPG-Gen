@@ -1,4 +1,4 @@
-// #618, offline (no model): the saved pages on which `OthersThings` would refuse a hand-over. Speech is not read, so this is an upper bound.
+// #618, offline (no model): the saved pages on which `OthersThings` would refuse a hand-over. Speech is not read, and the beat is the saved one, with the lines that code added.
 // Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/others-things-618/replay.fsx <folder of runs>
 #load "../refs.fsx"
 open System.IO
@@ -31,5 +31,5 @@ printfn $"pages {all.Length}"
 
 for run, story, before, page in all do
     let kept = page.Requested |> List.filter (fun op -> not (page.Rejected |> List.exists (fun one -> one.Op = op)))
-    let _, refused, told = OthersThings.dropUntold before page.Input (page.Beat :: List.map _.Intent page.Actions) kept
+    let _, refused, told = OthersThings.dropUntold before page.Input (page.Beat :: (if page.Round.IsNone then List.map _.Intent page.Actions else [])) kept
     for one in refused do printfn "%s %s p%d | %s | %s" run story page.Number (List.head one.Errors) told
