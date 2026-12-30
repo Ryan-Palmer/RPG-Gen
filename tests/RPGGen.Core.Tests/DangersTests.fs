@@ -278,6 +278,51 @@ let tests =
               Expect.isTrue (Dangers.suits world (Some "skeleton")) "with a fighter there it is fair too"
           }
 
+          test "doing what the foe asked ends the danger with no roll, on the answer page and on the strike page (#492)" {
+              let mira = CharacterId "mira"
+
+              let act kind : PlannedAction =
+                  { Actor = mira
+                    Intent = "Mira tries to explain."
+                    Kind = kind }
+
+              let words against = act (Check("", SkillCheck Persuasion, Medium, Normal, against))
+
+              let warned = play [ hostile ] [ page 1 [], true ]
+              let world = Evolve.ofPages warned
+              let settled = Dangers.settleObeyed world wolfId (words None)
+              Expect.equal settled.Kind (NoRoll Dangers.ObeyedReason) "words to nobody named"
+              Expect.isTrue (Dangers.obeyed [ settled ]) "read back from the page's acts"
+
+              let kept action = Dangers.settleObeyed world wolfId action = action
+              Expect.isTrue (kept (words (Some(ObstacleId "bram")))) "words to somebody else keep their roll"
+
+              Expect.isTrue
+                  (kept (act (Check("", SkillCheck SleightOfHand, Medium, Normal, None))))
+                  "and so does another act of the same line"
+
+              let attack = act (Attack(wolfId, None))
+              Expect.isTrue (Dangers.mayBeObeyed world wolfId [ words None ]) "asked about words"
+              Expect.isFalse (Dangers.mayBeObeyed world wolfId [ words None; attack ]) "never when a hero strikes"
+
+              let ends (pages: Page list) =
+                  let now = Evolve.ofPages pages
+
+                  let next =
+                      { page pages.Length [] with
+                          Actions = [ settled ] }
+
+                  Expect.equal (Dangers.givesWay pages now [ settled ] []) (Some Dangers.Reason.Won) "it gives way"
+                  Expect.isFalse (Dangers.strikes pages now [ settled ] []) "and does not strike"
+                  let after = playOn pages [ next, true ]
+                  Expect.equal (stageAfter after) (Some(DangerStage.Over next.Number)) "over"
+
+              ends warned
+              let ready = play [ hostile ] [ page 1 [], true; page 2 [], true ]
+              Expect.isTrue (Dangers.strikes ready (Evolve.ofPages ready) [ words None ] []) "the control: it strikes"
+              ends ready
+          }
+
           test "in a safe place a foe who is already there threatens and strikes, and nobody comes to (#575)" {
               let safe = [ hostile; PlaceJudged(here, true) ]
               let ready = play safe [ page 1 [], true; page 2 [], true ]

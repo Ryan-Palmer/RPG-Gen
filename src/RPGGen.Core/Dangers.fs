@@ -206,6 +206,50 @@ let private contested (actions: PlannedAction list) (actor: CharacterId) =
         | Contest(mine, _, _) when action.Actor = actor -> Some mine
         | _ -> None)
 
+// ---------- Doing what the foe asked (#492, docs/design/dangers.md section 18) ----------
+
+/// The answer question's words: the player's line does what was asked or answers it plainly (A), does or tells only a part
+/// (B), pretends or lies (C), or is something else (D).
+let obeyWords = [ "A"; "B"; "C"; "D" ]
+
+/// A clear A in every order makes the line an answer. The bar was set on tuning lines, where the surest lie had 0.68.
+let obeys (odds: Map<string, float> option list) = Odds.allAtLeast 0.7 obeyWords "A" odds
+
+/// The reason on an act that does what the foe asked, or answers it plainly.
+[<Literal>]
+let ObeyedReason = "does what was asked, or answers it plainly"
+
+/// The party did what the foe asked on a page with these acts.
+let obeyed (actions: PlannedAction list) = actions |> List.exists (fun action -> action.Kind = NoRoll ObeyedReason)
+
+/// Whether this member's act may be the answer to the foe: words to it or to nobody named, or an act without a roll. Any
+/// other roll is the hero's own, and stays.
+let mayObey (world: World) (foe: CharacterId) (action: PlannedAction) =
+    List.contains action.Actor world.Party
+    && (match action.Kind with
+        | Check(_, check, _, _, against) ->
+            isTalk check && against |> Option.forall ((=) (ObstacleId(Id.character foe)))
+        | Contest(check, opponent, _) -> isTalk check && opponent = foe
+        | NoRoll _ -> true
+        | _ -> false)
+
+/// Whether to ask at all: some act may be the answer, and nobody strikes on the page.
+let mayBeObeyed (world: World) (foe: CharacterId) (actions: PlannedAction list) =
+    List.exists (mayObey world foe) actions
+    && not (
+        actions
+        |> List.exists (fun action -> action.Kind.IsAttack || (ActionKinds.harmfulCast action.Kind).IsSome)
+    )
+
+/// An act that answers the foe needs no roll. The intent says so: the Interpreter's often says "tries to persuade".
+let settleObeyed (world: World) (foe: CharacterId) (action: PlannedAction) =
+    if mayObey world foe action then
+        { action with
+            Intent = $"{action.Intent.TrimEnd().TrimEnd('.')} ({ObeyedReason})"
+            Kind = NoRoll ObeyedReason }
+    else
+        action
+
 /// How a won roll answered the foe.
 type private Answer =
     /// Every member who did anything hid, and won.
@@ -222,7 +266,7 @@ let private blows (world: World) (foe: CharacterId) (rolls: RollResult list) =
         | _ -> None)
 
 /// A member's won roll that by its own kind or target answers the foe: an act against it (a check or a contest), an act against a way out of here (fleeing, or barring the door), or hiding, when the whole party does. Any
-/// other won roll, such as a search, is no answer.
+/// other won roll, such as a search, is no answer. Doing what it asked is one without a roll (#492).
 let private wonAnswer (world: World) (foe: CharacterId) (actions: PlannedAction list) (rolls: RollResult list) =
     let isExit id =
         Obstacles.here world |> List.exists (fun candidate -> candidate.Id = id && candidate.Obstacle.IsWay)
@@ -262,7 +306,7 @@ let private wonAnswer (world: World) (foe: CharacterId) (actions: PlannedAction 
             List.contains actor world.Party && opponent = foe && contested actions actor |> Option.forall isMet
         | _ -> false
 
-    if List.exists isMetBy rolls then
+    if obeyed actions || List.exists isMetBy rolls then
         Some Met
     elif not actions.IsEmpty && List.forall isHiding actions && not (List.exists isLost rolls) then
         Some Hid
@@ -321,8 +365,8 @@ let private won (world: World) (actions: PlannedAction list) (rolls: RollResult 
         | _ -> false)
 
 /// Whether the page being written ends with the danger's attack: its player did not answer the warning, and on this
-/// page no hero is down, none has won an act (that too may be an answer; the page after the question decides) and no
-/// long rest ended. The last of `pages` must be the one whose answer was judged: if a plot step was lost, nothing
+/// page no hero is down, none has won an act (that too may be an answer; the page after the question decides), nobody did
+/// what the foe asked and no long rest ended. The last of `pages` must be the one whose answer was judged: if a plot step was lost, nothing
 /// strikes. `world`: the state after the page's dice, before the Resolver, so the Resolver can be told.
 let strikes (pages: Page list) (world: World) (actions: PlannedAction list) (rolls: RollResult list) =
     match live pages world |> Option.map _.Stage, List.tryLast pages with
@@ -330,6 +374,7 @@ let strikes (pages: Page list) (world: World) (actions: PlannedAction list) (rol
         last.Number = on + 1 + waits
         && not (heroDown world)
         && not (won world actions rolls)
+        && not (obeyed actions)
         && (let before = Evolve.ofPages pages
             world.LastLongRest = before.LastLongRest && World.nightLeft world = World.nightLeft before)
     | _ -> false
@@ -451,6 +496,7 @@ let private isTalking (pages: Page list) (actions: PlannedAction list) =
         match action.Kind with
         | Check(_, check, _, _, _)
         | Contest(check, _, _) -> isTalk check
+        | NoRoll reason -> reason = ObeyedReason
         | _ -> false)
 
 /// What each foe does who gives way for `reason`: all who would have struck, or in no fair fight the danger's own alone.

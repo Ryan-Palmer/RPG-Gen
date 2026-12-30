@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Ysolde grabs the haft of the first halberd and smashes her mace into the guard's knee."
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-02",
+    "Seed": 1,
+    "Page": 8
+  }
+}

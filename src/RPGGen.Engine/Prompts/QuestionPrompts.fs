@@ -697,6 +697,37 @@ let strikeQuestion (input: string) (hero: string) (order: string list) =
           yield oneWord order ]
     )
 
+// ---------- The answer question (#492, docs/design/dangers.md section 16) ----------
+
+/// Whether the player's line does what a threatening foe asked, or answers it plainly.
+let obeyRule =
+    "You help run a D&D 5e storybook game. Somebody threatens the heroes and may have asked something of them. You read what the player writes and say how the heroes answer. Read the whole line: what one hero does behind the other's back counts."
+
+let obeyOrders = [ Dangers.obeyWords; List.rev Dangers.obeyWords ]
+
+/// `page`: the page the player has just read.
+let obeyQuestion (page: string) (foe: string) (input: string) (party: string list) (order: string list) =
+    let options =
+        Map
+            [ "A",
+              $"openly and in full: they do what {foe} asked (hand it over, back off, go, stop or stand still as told; one hero may do it for them all), or tell plainly who they are, what they do here or what they know"
+              "B",
+              "only in part: they set a condition or a price, ask for something first, plead, keep something back, or one hero does it while another works against it"
+              "C",
+              "falsely: they lie, give a false name or a false thing, or only pretend, and mean to trick, flee or strike"
+              "D",
+              $"not at all: they refuse, threaten, get ready to fight or do something else, or {foe} asked for nothing" ]
+
+    String.Join(
+        "\n",
+        [ yield $"Page: {page.ReplaceLineEndings(string ' ')}"
+          yield $"{foe} threatens the heroes, {Names.joinAnd party}."
+          yield $"The player writes: {input}"
+          yield $"How do the heroes answer {foe}?"
+          yield! optionLines options order
+          yield $"""Answer with one letter: {String.concat ", " order}.""" ]
+    )
+
 // ---------- The skill question (#351, docs/design/lost-skill.md) ----------
 
 /// Is a check that was written as bare Strength or Dexterity one of Athletics or Acrobatics? The act's intent and the check's reason,

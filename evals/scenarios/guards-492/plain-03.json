@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "\"My name is Ysolde, I serve the temple. My friend fell in and I was helping him out. We didn't know the pier was closed.\""
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-04",
+    "Seed": 1,
+    "Page": 6
+  }
+}

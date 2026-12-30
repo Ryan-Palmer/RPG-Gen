@@ -1021,6 +1021,13 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
         // An act two heroes share is rolled once (#440). An ask to join has its own roll, which decides it.
         let actions = if isRead then Helping.joined before joining.Actions else joining.Actions
 
+        // Whoever threatens the party and gets what they asked for has their answer, with no roll (#492).
+        let! actions, obeyCalls =
+            if isRead && not (isUnable actions) then
+                askObeyed engine pages before said actions ct
+            else
+                Threading.Tasks.Task.FromResult(actions, [])
+
         // A truth the party has earned, asked for (#507): it is told, and no roll can hide it.
         let! truth, truthCalls =
             if isRead && not (isUnable actions) then
@@ -1076,7 +1083,7 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
               Truth = truth
               Closed = closed
               Telling = telling
-              Calls = truthCalls @ hidesCalls @ termCalls }
+              Calls = obeyCalls @ truthCalls @ hidesCalls @ termCalls }
     }
 
 /// The page once the dice have fallen.

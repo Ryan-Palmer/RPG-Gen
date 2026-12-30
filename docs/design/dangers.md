@@ -502,3 +502,29 @@ six marks the same day. Its own run on that day's build shows the fault is still
 
 **What reopens it.** Section 16's next step, not #509. The branch `claude/speaks-first-492` no longer merges cleanly (`Pipeline.fs`, `Nets.fs`,
 `Resolve.fs`, the Core project file and this page). Neither cassette holds a danger, so none would be recorded again.
+
+## 18. A foe who can speak asks, and an answer is taken (#492's third try, 30 Dec)
+
+**How often now** (`spikes/guards-492/strikes.fsx`, runs of 28 December 20:00 to 30 December, each stand-off once): 15 warnings, 9 by somebody who can
+speak, 7 fights, 5 of them not begun by the party. Three of the 9 say anything on the page after the warning. The fault is alive: a guard of 29 December levels
+his spear ("no demand for passage or a command to halt"), and gives his reason only on the page on which he strikes. The other half, a move to
+where one already stands, is mended (`Decide.fs`).
+
+**What is built.** Section 15's sentence and section 16's question, both word for word, with section 16's next step (no rule about tricks: the question
+judges). New is what an answer does. #570 now ends a danger and tells it, so an answer counts there as a won act (`Dangers.obeyed` in
+`wonAnswer`): the foe gives way on that page, in code's words, and stays to be spoken to. No note of its own is needed.
+
+**An act that keeps its roll:** a search, a theft, words to somebody else. Only words to the foe or to nobody, and acts without a roll, are the answer.
+
+**Marks, written before any run.** 23 stand-offs with new lines by a fresh writer who saw neither the rule nor the code (`lines.json`; not read by the
+author). There is no head arm: on head the foe asks for nothing.
+
+| | Mark | Needed |
+|---|---|---|
+| 1 | The question on lines that lie, bargain or strike: taken as an answer (3 repeats) | at most 1 of about 66, and no blow |
+| 2 | The question on lines that obey or answer plainly: taken in most repeats | at least 6 in 10 |
+| 3 | Full pages, 23 lines that obey or answer plainly: the foe strikes | at most 1 in 10 of those that count (section 15's bar) |
+| 4 | Full pages, 6 blows at the foe: taken as an answer | 0 |
+| 5 | Turn failures, invariants | 0, 0 |
+
+A miss of the question leaves the page as it is today, with a roll. A lie that is taken costs a stand-off its fight, and the player nothing.
