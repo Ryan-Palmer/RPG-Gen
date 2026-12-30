@@ -229,14 +229,16 @@ let stay (world: World) (ops: Op list) =
         | op when op.IsMoveParty || isMemberMove world op -> None
         | op -> Some op)
 
+/// Did the party get away in this round's events? Then they are where they ran to, and no question asks whether they went on.
+let isAway (events: Event list) =
+    events |> List.exists (fun event -> event.IsPartyMoved || event = FightEnded FightEnd.Fled)
+
 /// The answer to a round in which the party got away, as far as it makes up where they go on to from there (#585): they are where
 /// they ran to. A place it makes for them is made and not entered, and the people they ran from are not made a second time. A move to a
 /// place that is there already stands: the words may have run on to it. The ops kept, and those changed or dropped.
 let afterFlight (before: World) (world: World) (events: Event list) (ops: Op list) =
     let left =
         World.present before |> List.filter (fun person -> not (List.contains person.Id before.Party))
-
-    let isFled = events |> List.exists (fun event -> event.IsPartyMoved || event = FightEnded FightEnd.Fled)
 
     let isMadeUp op =
         match op with
@@ -245,7 +247,7 @@ let afterFlight (before: World) (world: World) (events: Event list) (ops: Op lis
         | MoveParty toward -> not (world.Locations.ContainsKey toward)
         | op -> isMemberMove world op && ops |> List.exists enters
 
-    let dropped = if isFled then ops |> List.filter isMadeUp else []
+    let dropped = if isAway events then ops |> List.filter isMadeUp else []
 
     let kept =
         ops

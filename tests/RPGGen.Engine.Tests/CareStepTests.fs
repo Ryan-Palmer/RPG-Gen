@@ -124,7 +124,7 @@ let tests =
               Expect.equal (kept, calls) (answer' [ care ], []) "a gold is little for a life"
           }
 
-          testTask "the way on that code took out is not asked about" {
+          testTask "a party that got away is not asked whether it went on" {
               let tunnel =
                   CreateLocation
                       { Name = "Low Tunnel"
@@ -135,9 +135,9 @@ let tests =
                         WayBack = "up the steps"
                         PartyEntersNow = false }
 
-              let settled isStopped =
+              let settled isAway =
                   let engine = Shared.create (new HttpClient(new Server("NO", true))) Llm.defaults
-                  Settle.settle engine world [] None isStopped [] "We run." (answer' [ tunnel ]) CancellationToken.None
+                  Settle.settle engine world [] None isAway [] "We run." (answer' [ tunnel ]) CancellationToken.None
 
               let! (stopped: Resolution), _, stoppedCheck, _ = settled true
               Expect.equal stopped.Ops [ tunnel ] "the place is made"
