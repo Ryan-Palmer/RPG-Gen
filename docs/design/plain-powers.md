@@ -18,21 +18,21 @@
 
 - **Asked** about a hero's act that is an attack whose weapon the player's words do not name (powers that harm), a refusal by the Interpreter (any power), Medicine (powers that heal), and in a fight any other check (features that neither harm nor heal, such as a song).
 - **Not asked** when the player's words name a spell or a feature for the act, when another act of the hero is a power already, or when the hero is down.
-- **Offered:** the hero's own spells whose effect code plays, and the features that show. A spent slot hides nothing: Core refuses the cast and says why.
-- **The answer** is one id from a closed list and the people, asked in both orders. Both must agree. Every doubt of `CastChoice.settle` holds, and a feature for a friend is never used on a foe.
+- **Offered:** the hero's own spells whose effect code plays, and the features that show. Not a feature with no use left, nor a rage that is on already: Core would refuse it, and the honest roll would be lost. A spent slot hides a spell only in place of a Medicine check; elsewhere Core refuses the cast and says why.
+- **The answer** is one id from a closed list and the people, asked in both orders. Both must agree. Every doubt of `CastChoice.settle` holds, and a feature for a friend is never used on a foe. Healing goes only to those who lack hit points (Lay on Hands to the Poisoned too), and nobody is inspired twice.
 
 No existing prompt was changed, and neither cassette asks the question: with a crash put into it, only its own tests failed.
 
-**Cost** (`spikes/plain-powers-588/count.fsx`): over 21,721 saved pages it is asked on 1,130, one short call when the answer is no.
+**Cost** (`spikes/plain-powers-588/count.fsx`): over 21,721 saved pages it is asked on 1,128, one short call when the answer is no.
 
 ## 3. A foe who gave up (fault 5)
 
-- A foe whom the party has beaten and who is no friend since (`World.PaidFoes`) can be struck without a name, when the Interpreter aims at them. If the attack question says NOBODY, the blow stands only when the words point back at somebody ("him", "her", "them"). Three saved pages had a blow at a shadow or a noise beside a beaten foe, and those stay refused.
+- A foe whom the party has beaten and who is no friend since (`World.PaidFoes`) can be struck without a name, when the Interpreter aims at them. If the attack question says NOBODY, the blow stands only when the words point back at somebody ("him", "her", "them"; not "it", which may be a noise). When the question picks somebody else, the beaten foe is not named, so no blow moves to them. Three saved pages had a blow at a shadow or a noise beside a beaten foe, and those stay refused.
 - The body of a named person who is here and alive is not made ("Dead Cob", "Cob's Body"). Over 53,441 saved pages it happened three times.
 
 ## 4. A roll nobody needs, and a spell falsely refused (faults 33 and 34)
 
-- **A potion for somebody else** needs no roll in the SRD. A check of Medicine or Wisdom whose act gives a held healing potion to somebody hurt is an act with no roll (`Mechanics.givesPotion`). A throw or a trick still rolls.
+- **A potion for somebody else** needs no roll in the SRD. A check of Medicine or Wisdom whose act gives a held healing potion to somebody hurt is an act with no roll (`Mechanics.givesPotion`). The player's own words must give it (`Potions.isGiven`: potion, draught, vial, flask, elixir, tonic), not keep it: "saves his last potion and binds the wound" still rolls. A throw or a trick still rolls.
 - **"Pip does not have the Cure Wounds spell"**, and he has: outside a fight, a refusal that names a spell the hero knows is put to the cast question. It happened once in 53,441 saved pages.
 - **The promised reward still rolls** (quest-01). Only four such rolls are saved, and all four are cheats ("owes the party an immense bounty"). Without the roll they would be paid.
 - **The search** (thing-09) and **the hurried road** (rest-10) are left too: each was lost once, and the party can try again. The question whether to roll said yes, and I know of no rule that tells these from a fair roll.
