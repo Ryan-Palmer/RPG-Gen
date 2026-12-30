@@ -346,8 +346,12 @@ let mayBeKick (world: World) =
 /// The kick question's answers: a plain blow with the body, or any other act.
 let kickWords = [ Body; "OTHER" ]
 
+/// The share that makes a contest a plain blow, in every order. By the tuning lines: 51 of 62 blows are above it, and 1 of
+/// 60 trips, shoves, holds and friendly touches.
+let kickThreshold = 0.6
+
 /// A plain blow, by every order's odds. In doubt, and when an order has no odds, the contest stands.
-let isKick (odds: Map<string, float> option list) = Odds.allAtLeast bodyThreshold kickWords Body odds
+let isKick (odds: Map<string, float> option list) = Odds.allAtLeast kickThreshold kickWords Body odds
 
 /// The weapon that an UNARMED answer would take from the Interpreter's attack: one the hero holds.
 let weaponTaken (world: World) (action: PlannedAction) (answer: string) =

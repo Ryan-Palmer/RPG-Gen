@@ -1,6 +1,6 @@
-// #613 on Gemma, through gpu.sh: does a blow with the body become an attack in a later round, and does every other act stay
-// what it was? Rows: kind<TAB>hero id<TAB>line. Writes each question's odds and the order before and after; lines stay in .run.
-//   dotnet fsi spikes/kicks-613/live.fsx <in.tsv> <out.tsv>
+// #613 on Gemma, through gpu.sh: does a plain blow with the body become an attack, and does every other act stay what it was?
+// Rows: kind<TAB>hero id<TAB>line. Writes the kick question's shares and the acts before and after; the lines stay in .run.
+//   dotnet fsi spikes/kicks-613/live.fsx <fight|calm> <in.tsv> <out.tsv>     (a later round, or hostile people there and no fight)
 #load "../story-bugs/saved.fsx"
 
 open System
@@ -10,7 +10,7 @@ open System.Threading
 open RPGGen.Core
 open RPGGen.Engine
 
-let source, out = fsi.CommandLineArgs[1], fsi.CommandLineArgs[2]
+let isFight, source, out = fsi.CommandLineArgs[1] = "fight", fsi.CommandLineArgs[2], fsi.CommandLineArgs[3]
 let engine = Shared.create (new HttpClient(Timeout = TimeSpan.FromMinutes 5.0)) Llm.defaults
 let ct = CancellationToken.None
 let clock = Diagnostics.Stopwatch.StartNew()
@@ -19,7 +19,7 @@ let scene =
     Saved.stories "I:/Repos/RPGGen/evals/runs"
     |> Seq.filter (fun (run, _) -> run = "20261227-194048-hunt2-6")
     |> Seq.collect Saved.turns
-    |> Seq.find (fun turn -> turn.Story = "brawl/1" && turn.Page.Number = 2)
+    |> Seq.find (fun turn -> turn.Story = "brawl/1" && turn.Page.Number = (if isFight then 2 else 1))
 
 let world = Evolve.fold scene.Before (Throws.returned scene.Before)
 let nameOf id = world.Characters[id].Name
@@ -38,42 +38,28 @@ let told (actions: PlannedAction list) =
 
 let run index (line: string) =
     let cells = line.TrimEnd('\r').Split '\t'
-    let label, actor, input = cells[0], CharacterId cells[1], cells[2]
-    let hero = nameOf actor
-    let ask agent rule words question orders = (Shared.askClosed engine agent rule words Shared.everyOrder question orders ct).Result |> List.map fst
-    let result, _, _ = (Interpret.interpretOrders engine world world.Combat.Value (Interpret.view world scene.Earlier) input ct).Result
-    let fist = ask "fistcheck" QuestionPrompts.fistRule AttackChoice.fistWords (QuestionPrompts.fistQuestion input hero) QuestionPrompts.fistOrders
-    let strike = ask "strikecheck" QuestionPrompts.strikeRule AttackChoice.strikeWords (QuestionPrompts.strikeQuestion input hero) QuestionPrompts.strikeOrders
+    let actor, input = CharacterId cells[1], cells[2]
 
-    let written, played =
-        match result with
-        | Ok(actions, Some trace) -> trace.Answer, actions
-        | _ -> [], []
+    let before, after =
+        if isFight then
+            match (Interpret.interpretOrders engine world world.Combat.Value (Interpret.view world scene.Earlier) input ct).Result with
+            | Ok(actions, Some trace), _, _ -> trace.Answer, actions
+            | _ -> [], []
+        else
+            match (Interpret.interpret engine world (Interpret.view world scene.Earlier) input ct).Result with
+            | Ok(actions, trace), _, _ -> trace.Answer, actions
+            | _ -> [], []
 
-    // The contest question on the order as it was written: the shares of OTHER.
-    let contest =
-        written
-        |> List.tryPick (fun action ->
-            match action.Kind with
-            | Contest(_, foe, _) when action.Actor = actor ->
-                let options = QuestionPrompts.contestOptions hero (nameOf foe)
-                Some(ask "rulingcheck" QuestionPrompts.contestRule (List.map fst options) (QuestionPrompts.contestQuestion action.Intent hero (nameOf foe)) (QuestionPrompts.rulingOrders options))
-            | _ -> None)
-        |> Option.defaultValue []
+    let kick =
+        (Shared.askClosed engine "kickcheck" QuestionPrompts.fistRule AttackChoice.kickWords Shared.everyOrder (QuestionPrompts.kickQuestion (Cues.outsideQuotes input) (nameOf actor)) QuestionPrompts.kickOrders ct).Result
+        |> List.map (fst >> share AttackChoice.Body)
 
-    let cells =
-        [ yield string (index + 1)
-          yield label
-          yield Id.character actor
-          yield fist |> List.map (share AttackChoice.Body) |> String.concat " "
-          yield strike |> List.map (share AttackChoice.Strike) |> String.concat " "
-          yield contest |> List.map (share "OTHER") |> String.concat " "
-          yield told written
-          yield told played ]
-
-    File.AppendAllText(out, String.Join('\t', cells) + "\n")
+    File.AppendAllText(out, String.Join('\t', [ string (index + 1); cells[0]; cells[1]; String.Join(' ', kick); told before; told after ]) + "\n")
 
 File.Delete out
 let rows = File.ReadAllLines source |> Array.filter (String.IsNullOrWhiteSpace >> not)
-rows |> Array.iteri run
+
+if fsi.CommandLineArgs.Length <= 4 then
+    rows |> Array.iteri run
+
 printfn $"{rows.Length} rows, {clock.Elapsed.TotalMinutes:F2} minutes"

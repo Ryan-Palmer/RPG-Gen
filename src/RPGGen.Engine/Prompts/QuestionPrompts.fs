@@ -812,15 +812,16 @@ let kickOrders = [ AttackChoice.kickWords; List.rev AttackChoice.kickWords ]
 let kickQuestion (input: string) (hero: string) (order: string list) =
     let options =
         Map
-            [ AttackChoice.Body, $"{hero} hits, kicks, bites, slaps or butts a foe, to hurt them"
+            [ AttackChoice.Body,
+              $"yes, {hero} punches, kicks, knees, butts, bites, slaps or stamps on a foe, on any part of the foe"
               "OTHER",
-              $"{hero} trips, shoves, tackles, throws, grabs, holds or disarms a foe, or hits a thing, kicks something at them, pushes past, uses a weapon or does something else" ]
+              $"no, the act is meant to bring the foe down, move, hold, blind or disarm them, or it lands on a thing (a blade, a strap, a post, dirt), or it is made with a weapon or a shield" ]
 
     String.Join(
         "\n",
         [ yield $"The player writes: {input}"
           yield $"If the player writes I or my, that is {hero}. The others' acts do not count."
-          yield $"What does {hero} do with their own body?"
+          yield $"Is {hero}'s own act a plain blow with the body?"
           yield! optionLines options order
           yield oneWord order ]
     )
