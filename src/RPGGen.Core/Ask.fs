@@ -444,7 +444,13 @@ let opOf (world: World) (fact: TableFact) : Op =
     | Fact(key, value) -> SetFact(key, value)
     | Lore text -> AddLore text
     | Describe(Character id as target, text) ->
-        let known = world.Characters.TryFind id |> Option.map _.Description |> Option.defaultValue ""
+        // A stale "unconscious" of a hero who woke does not take the detail with it (`Awake`).
+        let known =
+            world.Characters.TryFind id
+            |> Option.map _.Description
+            |> Option.filter (Awake.contradicts world id >> not)
+            |> Option.defaultValue ""
+
         UpdateDescription(target, addDetail known text)
     | Describe(Item id as target, text) ->
         let known = world.Items.TryFind id |> Option.map _.Description |> Option.defaultValue ""

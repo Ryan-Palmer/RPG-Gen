@@ -83,7 +83,7 @@ let tests =
                     "Mira lies unconscious in the mud."
                     "Dead"
                     "Bruised, and now unconscious"
-                    "lifeless on the shingle" ] do
+                    "Slumped and unconscious amidst the rubble" ] do
                   Expect.isTrue (says world text) text
 
               for text in
@@ -93,6 +93,16 @@ let tests =
                     "half-dead with cold"
                     "nearly unconscious with cold"
                     "lying motionless under the hedge"
+                    "holding two dead rats by their tails"
+                    "cradling Bram's lifeless body"
+                    "left for dead, now on her feet"
+                    "swears her brothers are dead"
+                    "tall, with lifeless grey eyes"
+                    "her left arm hangs lifeless"
+                    "was unconscious, now sitting up"
+                    "unconscious no more"
+                    "kneeling by Bram, who is unconscious"
+                    "awake after lying unconscious all night"
                     "bleeding from a cut on her arm" ] do
                   Expect.isFalse (says world text) text
 
@@ -105,6 +115,14 @@ let tests =
               Expect.isFalse
                   (Awake.contradicts world (CharacterId "old-tam") "unconscious")
                   "nobody else: the log may not hold it"
+
+              let stale =
+                  Evolve.evolve world (DescriptionUpdated(EntityRef.Character mira, "unconscious and battered"))
+
+              Expect.equal
+                  (Ask.opOf stale (Ask.Describe(EntityRef.Character mira, "A scar on her wrist.")))
+                  (UpdateDescription(EntityRef.Character mira, "A scar on her wrist."))
+                  "a detail told by the DM is kept without the stale note"
 
               let update text = UpdateDescription(EntityRef.Character mira, text)
               Expect.isEmpty (apply world [ update "unconscious and battered" ] |> snd) "her description stays"

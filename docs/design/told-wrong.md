@@ -25,3 +25,11 @@ Faults 6, 8 and 12 of the rehearsal of 29 December. Counted over 53,441 differen
 2. A, on ten beats of my own, five friends in trouble and five foes: at least 4 friends NOT, no foe NOT.
 3. Fault 8 played again from compass-36 6 p8, five times: nobody of the party strikes Silas unless the player's words say so.
 4. B, over the saved pages: it stops every "unconscious" written on a hero who is awake, and nothing else (all stopped lines read).
+
+## A fresh reader (code only), 30 December
+
+- Mended: honest words were caught ("two dead rats", "Bram's lifeless body", "was unconscious, now sitting up"), now ten more wordings in the tests; a detail told by the DM was lost with the stale note it was added to.
+- Not so: a friend taken out of the foes cannot sink a `StartFight`, since that op is hidden from the model.
+- Left: "unconscious" written before the Unconscious condition in one answer is dropped, and the condition says it. A schemer who does not fight may be judged NOT, and then keeps the attitude they had.
+
+The mend B changes a request of the skirmish recording ("Now: unconscious and bleeding heavily" of Mira, awake in the log), so nine Engine tests fail until it is recorded again.
