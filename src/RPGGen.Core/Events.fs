@@ -159,6 +159,8 @@ type Event =
     | HubJudged of place: LocationId * hub: bool
     /// What a place is, for the map (#349). Written by code that knows it, never asked of the model.
     | KindJudged of place: LocationId * kind: PlaceKind
+    /// Whether a place that a page made is a part of another, where an event waits (#560).
+    | PartJudged of place: LocationId * whole: LocationId * isPart: bool
     /// An act's own map is ready, and the road to it known (#365). Its places are made before
     /// this, on the same page: else they are drawn on the old map.
     | RegionOpened of Region

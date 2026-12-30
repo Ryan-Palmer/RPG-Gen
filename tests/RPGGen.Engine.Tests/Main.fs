@@ -3,4 +3,6 @@ module RPGGen.Engine.Tests.Main
 open Expecto
 
 [<EntryPoint>]
-let main argv = runTestsInAssemblyWithCLIArgs [] argv
+let main argv =
+    RPGGen.Core.Cues.keepPatterns ()
+    runTestsInAssemblyWithCLIArgs [] argv

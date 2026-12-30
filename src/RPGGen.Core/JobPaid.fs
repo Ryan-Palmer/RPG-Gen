@@ -76,6 +76,16 @@ let settle
 
     let moves = JobCoin.searched said moves
 
+    // Only the player's words say that something was found: no roll does.
+    let moves =
+        if byHand then
+            moves
+        else
+            { moves with
+                Sources =
+                    moves.Sources
+                    |> List.map (fun source -> if source.IsFound then JobCoin.Sought else source) }
+
     let written =
         if not payable.IsEmpty && moves.Sources.IsEmpty then
             [ moves.Gains ]
@@ -92,6 +102,8 @@ let settle
         && not moves.Sources.IsEmpty
         && owed > 0
         && others > 0L
+        // A find of twice the pay: the sum that the text tells is the pay, and not the find.
+        && others <> int64 owed
         && Text.sums told |> Set.exists (fun sum -> int64 sum = others)
         // "30 gold in the purse, and 15 from Wend" is 30 found, and not the pay in it.
         && not (Text.sums told |> Set.exists (fun sum -> int64 sum = JobCoin.total moves.Gains))

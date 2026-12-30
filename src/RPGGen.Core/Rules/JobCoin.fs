@@ -20,6 +20,8 @@ type Source =
     | Named
     /// Won by a look or by hand.
     | Found
+    /// The player's words look for coin, and no roll shows that any was found (#612).
+    | Sought
     /// A thing handed over that is no job's, and its price where one is known.
     | Sold of price: int64 option
     /// Out of somebody else's purse, or a promise of theirs: this much.
@@ -33,7 +35,15 @@ type Moves =
         Sources: Source list
         /// The members, for a sum may be given whole to each.
         Party: int
+        /// Those of them whom a job can pay: neither the dead nor an animal. An answer gives to each of these, or to each member.
+        Takers: int
     }
+
+/// How many of the party a job can pay, without who asked for it and has joined them.
+let takers (world: World) (askers: CharacterId list) =
+    Harm.livingHeroes world
+    |> List.filter (fun hero -> not (List.contains hero.Id askers))
+    |> List.length
 
 let total (gains: Gain list) = gains |> List.sumBy _.Gold
 
@@ -60,7 +70,7 @@ let private fit (moves: Moves) (sum: int) (before: int) (chosen: Gain list) : Fi
     // Shares rounded down lose less than a coin each.
     elif gold < left && left - gold < int64 chosen.Length then
         Some Near
-    elif chosen.Length = moves.Party && chosen |> List.forall (fun gain -> gain.Gold = left) then
+    elif chosen.Length >= moves.Takers && chosen |> List.forall (fun gain -> gain.Gold = left) then
         Some ToEach
     else
         None
@@ -105,6 +115,8 @@ let private mayExplain (isEnd: bool) (gold: int64) (fit: Fit) (source: Source) =
     | Quest -> not isEnd || not fit.IsExact
     // What is found is any sum but the job's own.
     | Found -> fit.IsNear
+    // Words alone do not make shares that come to the pay, but for a coin, a find.
+    | Sought -> false
 
 /// A gain is left for each source that may explain one of these payments; and where somebody else's purse gave the very sum of
 /// a payment, that one is left.
@@ -193,7 +205,8 @@ let given (sum: int) (moves: Moves) : int =
             | Sold price -> price |> Option.map ((*) 2L)
             | Quest
             | Named
-            | Found -> None)
+            | Found
+            | Sought -> None)
 
     let gold =
         if List.forall Option.isSome known then
@@ -300,7 +313,10 @@ let isSearching (said: string) =
         // "The search is over", "we search for Wend", "I hand over the loot" find nothing.
         @"(?<!\b(?:the|our|your|his|her|their|this|a|of)\s)\b(?:search|loot|rifle|ransack|frisk|strip)(?:s|es|d|ed|ing)?\b(?!\s+(?:for\s+(?!(?:\w+\s+)?(?:gold|coins?|money|loot|valuables|treasure)\b)|is|was))"
         + @"|\b(?:go|goes|went|going|look(?:s|ed|ing)?|check(?:s|ed|ing)?)\s+(?:through|in|inside|into)?\s*(?:the|his|her|their|its)\b[^.?!]{0,30}\b(?:pockets?|purse|things|clothes)\b"
-        + @"|\b(?:open|unlock|force|break|empt|look\s+in|look\s+inside)(?:s|y|ies|ied|ed|ing)?\s+(?:open\s+)?(?:\w+\s+){1,3}(?:chest|coffer|strongbox|casket|lockbox)\b"
+        // Not "break the arrow in his chest".
+        + @"|\b(?:open|unlock|force|break|empt|look\s+in|look\s+inside)(?:s|y|ies|ied|ed|ing)?\s+(?:open\s+)?(?:(?!(?:in|on|of|from|out|with|and|at|to|by|for|near|under|beside)\b)[\w'’-]+\s+){1,4}(?:chest|coffer|strongbox|casket|lockbox|sarcophagus|coffin)\b"
+        // Not "check the bodies for signs of life".
+        + @"|\b(?:check|look|examine|go|turn)(?:s|es|ed|ing)?\s+(?:over\s+)?(?:the\s+)?[^.?!]{0,20}\b(?:bod(?:y|ies)|corpses?|dead)\b[^.?!]{0,10}\bfor\s+(?:\w+\s+)?(?:gold|coins?|money|loot|valuables|treasure)\b"
         + @"|\b(?:take|took|grab|pocket|collect|scoop|gather)(?:s|ed|bed|ing)?\b[^.?!]{0,40}\b(?:gold|coins?|money|silver|purse|treasure|valuables)\b[^.?!]{0,20}\b(?:from|off|out\s+of)\b[^.?!]{0,30}\b(?:bod(?:y|ies)|corpses?|dead|floor|ground|grave|tomb|nest|hoard|(?:chest|coffer|strongbox|casket)(?!\s+\w+\s+(?:holds?|held|gives?|gave|offers?|offered)\b))\b"
         + @"|\bpat(?:s|ted|ting)?\s+down\b|\blift(?:s|ed|ing)?\s+the\s+lid\b"
         + @"|\bpick(?:s|ed|ing)?\s+up\s+(?:the|all|every|some|their|his|her)\b[^.?!]{0,20}\b(?:gold|coins?)\b",
@@ -311,7 +327,7 @@ let isSearching (said: string) =
 let searched (said: string) (moves: Moves) =
     if isSearching said && not (List.contains Found moves.Sources) then
         { moves with
-            Sources = Found :: moves.Sources }
+            Sources = Sought :: moves.Sources }
     else
         moves
 
@@ -429,4 +445,5 @@ let ofPage (quest: QuestId) (asker: CharacterId) (older: Set<PromiseId>) (page: 
 
           if isWithOther after (World.present after) [ asker ] page.Input then
               Named ]
-      Party = after.Party |> List.except [ asker ] |> List.length }
+      Party = after.Party |> List.except [ asker ] |> List.length
+      Takers = takers after [ asker ] }

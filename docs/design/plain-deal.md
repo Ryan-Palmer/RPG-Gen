@@ -88,15 +88,16 @@ Runs `20261230-204750-605-stands` (with the line) and `20261230-212708-605-stand
 
 | | With the line | Without | |
 |---|---|---|---|
-| S1. TAKE lines right | 25 of 72 (35%) | 7 of 72 | **failed** (80%) |
+| S1. TAKE lines right, as labelled | 25 of 72 (35%) | 7 of 72 | **failed** (80%) |
 | S2. Sale, owed pay, beaten | 16, 2 and 7 of 24 | 5, 2 and 0 | **failed** (65% each); only the sale held |
-| S3. PUSH lines wrong | 11 of 72 | 0 of 72 | **failed** (at most 3) |
+| S3. PUSH lines wrong, as labelled | 11 of 72 | 0 of 72 | **failed** (at most 3); see below |
 
-- **The die is stronger than the line.** Marta takes her locket and pays nothing on 22 of 24, though both the promise and the line say that she pays. One answer says that "the party failed to collect the reward due to a poor social exchange".
-- **A new fault:** the line sells to a hero who asked for a gift. "Surely a torch is a gift between friends?" cost Fenn a gold on two of three. Without the line nobody was sold anything on a PUSH line.
+- **For owed pay and the beaten, the die is stronger than the line.** On all 22 misses of owed pay the beat has Marta refuse, though both her promise and the line say that she pays. On 17 of them the answer still ends the quest.
+- **For a sale the line works.** Two of the eight lines could not be right: Ysolde has 40 gold and the potion costs 50, and Tobin has none for his dagger. The rules rightly refused both. Without them the sales are 16 of 18 with the line and 5 of 18 without it, and S1 is 25 of 66 (38%), which still fails.
+- **But it sells to those who asked for a gift.** The 11 lines of S3 count every wrong label. By the mark's own words, a ware under its price, there are 2 (Fenn got a torch, and a rope, and a gold with it) and that part of the mark held. On 8 the hero was sold the ware at its full price: "Surely a torch is a gift between friends?" cost Fenn a gold. On 1 Tobin gained a gold and nothing else. Without the line there was none of this.
 - **A flaw of the line:** on a lost Investigation of the beaten, "FOUND NOTHING" stands beside it. The Sleight of Hand lines have no such clash and fail as well.
 - Every roll here was a 1 on the die, so this is the worst case, and the Resolver was asked alone, without the pipeline's other questions.
 
 Parked, with no tuning round, as fixed before the run. The seams were not played. Code and set: `claude/still-stands-605` (the set is spent).
 
-**What is left to try:** code gives what stands, as it does for a thing bought at the trade screen. When the pay is due and the thing is handed over, code writes the payment itself, whatever the die says. That needs to know that the words ask for no more than what stands, and that is the question that failed in section 5 (3 of 33). Owed pay alone scored 100% there, so it may be the part to take first.
+**What is left to try,** from the log and without a question: an answer that ends the quest as done and hands the thing over, but does not pay the giver's promise, is refused with that reason and written anew. It would speak on 17 of the 22 misses of owed pay. Not built.

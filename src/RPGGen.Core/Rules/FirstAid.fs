@@ -3,7 +3,7 @@
 module RPGGen.Core.FirstAid
 
 /// Somebody outside the party who is here is named in one of these texts, or the answer has them tend this member.
-let private byHealer (world: World) (texts: string list) (ops: Op list) (who: CharacterId) =
+let byHealer (world: World) (texts: string list) (ops: Op list) (who: CharacterId) =
     ops
     |> List.exists (function
         | TendWound(_, patient, _, _) -> patient = who
@@ -14,9 +14,14 @@ let private byHealer (world: World) (texts: string list) (ops: Op list) (who: Ch
            && texts |> List.exists (Cues.namesSomeone person.Name (Id.character person.Id)))
 
 /// A hero's `Heal` in which nobody outside the party has a part (paid care, #250): the words are asked whether anything heals them.
+/// Not one from a potion that the heroes hold: whether they want that is asked by itself (`PotionKept`).
 let asked (world: World) (input: string) (ops: Op list) (op: Op) : (Character * string) option =
     match op with
-    | Heal(who, reason, _) when List.contains who world.Party && not (byHealer world [ input; reason ] ops who) ->
+    | Heal(who, reason, _) when
+        List.contains who world.Party
+        && not (byHealer world [ input; reason ] ops who)
+        && (Potions.pouredFrom world world who reason).IsNone
+        ->
         world.Characters.TryFind who |> Option.map (fun hero -> hero, reason)
     | _ -> None
 

@@ -75,3 +75,57 @@ Left: "kicks the stool aside and lunges at Cob" may still be a kick at Cob.
 - **What the line question saves:** it says yes for 25 of the 68 weapon lines, so the others cost one call and no more.
 - **The kicks that become no attack** (34 of 62 body lines): 30 are a contest, mostly Athletics, and 4 a Dodge. A contest does no damage by itself, so a plain "I headbutt Nan" may hurt nobody. That is the orders call's reading, not this step's, and is left.
 - Two dagger blows were refused, "Pip has no dagger": an older check, and right, as he has none.
+
+# A plain kick that is no attack (#613)
+
+"I kick him in the ribs" means a blow. A contest does no damage, so half of such lines did nothing.
+
+**Where it comes from** (62 written body blows, 30 December):
+
+| | Contest | Check | An attack |
+|---|---|---|---|
+| A later round (the orders call) | 30 | 0 | 28; in the other 4 "I" was read as the other hero, who got the act |
+| The first blow, with hostile people there (the Interpreter) | 35 | 4 | 19; 4 again went to the other hero |
+
+So the mend is in both places. It is not the shove and grapple rule: the reader itself writes Athletics.
+
+**The existing questions cannot carry it.** Tried in a later round on those lines and 40 other bodily acts of mine: the fist question, then the contest question (none of hold, trip, push), then the attack question. It cured 12 of 30 contests, since "boots Cob in the chest" reads as a push. And it made 8 of 36 other acts a blow: "kicks wet leaves up into Cob's face", "bites through the strap".
+
+**The mend:** one closed question for each contest of a hero with somebody outside the party, on the player's words, in both orders: does the hero hit a foe with the body to hurt them, or do anything else? At 0.6 in both, the contest is an unarmed attack on the same person. Then the strike question (#317), so that one who only gets ready to kick strikes nobody. Not for a held hero, a hero with another blow or contest, or an "I" whose hero is not clear. A kick read as a check (4 of 62) is left: a check names nobody.
+
+**A fresh reader's finds, mended before the fresh lines were played:** only a contest of strength or agility is asked about, for "slaps him and demands the key" is a threat; only against somebody hostile, for a boxing match would have become a real fight, and a blow at a calm person whom the act does not name is refused. So a punch at somebody who is not hostile may still be a contest, as today.
+
+**The rule that picks one of three wordings, set before their results are read:** 62 blows, 40 other acts, 68 weapon blows, 20 friendly touches. At most 2 of the other 128 may read as a blow, and none that is friendly; then the most blows. The pick must catch 50 of 62, or a new design is needed.
+
+**No wording met it.** At the bar of 0.9 that the other body questions use:
+
+| Wording | Blows | Other acts | Friendly touches | Weapon blows |
+|---|---|---|---|---|
+| 1, what the hero does with the body | 29 of 62 | 0 of 40 | 0 of 20 | 1 of 68 |
+| 2, what the act does | 22 | 0 | 0 | 0 |
+| 3, "is it a plain blow with the body?" | 42 | 0 | 0 | 4 |
+| **3 at a bar of 0.6** | **51** | **1** | **0** | **5** |
+
+**What I changed after seeing this, and why:** the bar, to 0.6, since the other acts and the friendly touches lie far below the blows (all but one under 0.3). And I no longer count the weapon blows in the choice: the question is asked only of a contest, and 3 of 68 weapon blows were one. So the choice is fitted to the tuning lines. The marks below were set before it and have not moved; they decide.
+
+**Marks, set before the fresh lines are read.** 109 lines by a fresh writer, labelled again by a second reader who did not see the labels (they differ on 1, left out): 50 blows, 49 other acts, 10 weapon blows. And 20 friendly touches by another writer. I have read none. Each is played twice: in a later round, and with hostile people there and no fight (the friendly ones only there).
+
+| | Mark | Needed |
+|---|---|---|
+| 1 | harm: other acts and weapon blows that this step makes a bare blow, both scenes together (118 plays) | at most 4 |
+| 2 | harm: friendly touches that this step makes a blow | at most 1 of 20 |
+| 3 | cure: blows that were a contest and become an attack, both scenes together | at least 4 in 5 |
+
+If 1 or 2 fails, it does not go in.
+
+**Results (30 December, one run on the final code, 13 minutes): every mark is met.**
+
+| | Mark | Result |
+|---|---|---|
+| 1 | at most 4 of 118 | 2: one line in both scenes, a gate kicked shut in a robber's face |
+| 2 | at most 1 of 20 | 0 |
+| 3 | at least 4 in 5 | 40 of 43 |
+
+Of the 50 blows, 42 end as blows with the body in a later round and 44 before a fight. Of the 14 others, 8 stay attacks with the weapon in hand, 3 stay contests, 1 is a check, and in 2 the hero has no blow at all. Two other lines became bare blows by the older fist question, not by this step: "kicks the gate open and hammers" (#558), and a lantern kicked at a robber.
+
+**An unmentioned hero after a kick (the coordinator's rule, 30 December).** They go on with the weapon in hand (#558), but with the fists while no hero has used a weapon or a harmful spell in this fight: the player may mean to hurt nobody badly (`CombatOrders.toRepeat`).

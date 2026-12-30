@@ -58,6 +58,7 @@
     <Compile Include="WayClueTests.fs" />
     <Compile Include="BlowTests.fs" />
     <Compile Include="PaidAgainStepTests.fs" />
+    <Compile Include="PotionStepTests.fs" />
     <Compile Include="PartOfTests.fs" />
     <Compile Include="LackTests.fs" />
     <Compile Include="StrikeTests.fs" />

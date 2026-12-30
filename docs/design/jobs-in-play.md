@@ -875,7 +875,9 @@ A body searched and the job handed in on one page gave the pay alone: with nothi
 
 **Evidence.** Tests and two readers' scripts only: of 78 saved pages that end a quest in the job runs, none has a player looking for coin, so none of them changes (`spikes/job-loot-612/survey.fsx`).
 
-**Left:** a find of just the job's sum is taken for the pay. One sum for both that the text does not split pays the job on top. Words that name no place ("we take the gold and tell Wend") still lose the find, for they may as well mean the pay.
+**An outside reader** found four more, each now a test. The pay written as 7 and 7 of 15 stayed beside code's 15 when the words looked for coin: unless a roll found it, shares that come to the pay but for a coin are the pay (`Sought`). A find of 30 with "Wend pays the 15 gold" told gave no pay: the told sum is the pay when both are alike. A companion's job lost a tale's 15 after a part was given. "The old iron-bound chest", "the dead man's chest", the sarcophagus and "check the bodies for coin" are looked in too.
+
+**Left:** a find of just the job's sum is taken for the pay, also on the pages before the job is done, where the asker travels with the party. One sum for both that the text does not split pays the job on top. Words that name no place ("we take the gold and tell Wend") still lose the find, for they may as well mean the pay.
 
 ### 4v. Where it meets #444: what somebody hides, or the job they have (27 Dec)
 
