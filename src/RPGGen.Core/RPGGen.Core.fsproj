@@ -117,6 +117,7 @@
     <Compile Include="CastMade.fs" />
     <Compile Include="WayClue.fs" />
     <Compile Include="Night.fs" />
+    <Compile Include="Rules/TimeTold.fs" />
     <Compile Include="Rules/RestBeside.fs" />
     <Compile Include="Rulings.fs" />
     <Compile Include="CastChoice.fs" />
@@ -129,6 +130,7 @@
     <Compile Include="Hostility.fs" />
     <Compile Include="Completion.fs" />
     <Compile Include="HandIn.fs" />
+    <Compile Include="QuestPaid.fs" />
     <Compile Include="JobPaid.fs" />
     <Compile Include="JobDeal.fs" />
     <Compile Include="Slips.fs" />

@@ -140,7 +140,19 @@ let attempt
     let sourced, conditionsDropped = Rulings.dropHeroConditions world sold
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events sourced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
-    let time = Clock.pageTime world rested raw.Time
+
+    let time =
+        let rest =
+            if not rested then None
+            elif mechanics.Events |> List.exists _.IsLongRestEnded then Some LongRest
+            else Some ShortRest
+
+        // A foe in the way, or a roll that was lost, may stop an act that would last the night (#587).
+        let isStopped =
+            mechanics.Rolls |> List.exists _.IsRefused || not (Road.enemiesAt world world.PartyLocation).IsEmpty
+
+        TimeTold.pageTime world input rest isStopped raw.Ops raw.Time
+
     let timed = Evolve.fold world time
     let judged = Rulings.applyPaying context before timed mechanics.Rolls ops
 
