@@ -37,6 +37,7 @@ let empty: World =
       Hubs = Map.empty
       Kinds = Map.empty
       Regions = []
+      Land = None
       Residents = []
       Promises = []
       PaidHere = Map.empty
@@ -364,6 +365,11 @@ let evolve (world: World) (event: Event) : World =
         { world with
             Refusals = world.Refusals.Add(who, refusal) }
     | PartyMoved(toward, members) ->
+        // In another land, by whatever way they came, its own weather (#592). A roadside is on the way still.
+        let come =
+            World.regionOf toward world
+            |> Option.filter (fun region -> not (World.isRoadside world toward) && world.Land <> Some region.Name)
+
         let moved =
             members
             |> List.fold
@@ -373,6 +379,8 @@ let evolve (world: World) (event: Event) : World =
 
         { moved with
             PartyLocation = toward
+            Land = come |> Option.map _.Name |> Option.orElse world.Land
+            Weather = come |> Option.bind _.Weather |> Option.defaultValue world.Weather
             Ride = None
             Going = None
             PaidHere =
@@ -792,7 +800,8 @@ let evolve (world: World) (event: Event) : World =
                     Places = other.Places - region.Places })
 
         { world with
-            Regions = others @ [ region ] }
+            Regions = others @ [ region ]
+            Land = if region.Places.Contains world.PartyLocation then Some region.Name else world.Land }
     | ResidentsKnown residents ->
         { world with
             Residents = world.Residents @ residents }
