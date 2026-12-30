@@ -1129,8 +1129,8 @@ type World =
         Residents: Resident list
         /// Rewards promised to the party (#245), oldest first, open or kept.
         Promises: Promise list
-        /// Coin paid on each promise (0 for an item) since the party last moved, or on one still open (#332): the same
-        /// reward is not promised again at once.
+        /// Coin paid on each promise (0 for an item) since the party last moved or slept, that day, or on one still open
+        /// (#332): the same reward is not promised again at once.
         PaidHere: Map<PromiseId, int>
         /// The foes the party has had XP for (#360, `FoesPaid`): each pays once, however often it is beaten.
         PaidFoes: Set<CharacterId>
