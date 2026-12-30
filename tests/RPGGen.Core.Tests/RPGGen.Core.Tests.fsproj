@@ -101,6 +101,7 @@
     <Compile Include="MusicMoodsTests.fs" />
     <Compile Include="GraphTests.fs" />
     <Compile Include="NightTests.fs" />
+    <Compile Include="RestBesideTests.fs" />
     <Compile Include="RoadTests.fs" />
     <Compile Include="MapTests.fs" />
     <Compile Include="ArcCopyTests.fs" />

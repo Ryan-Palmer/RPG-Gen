@@ -984,6 +984,10 @@ let restVerdict (odds: Map<string, float> option list) =
     | Some "SHORT" -> Some ShortRest
     | _ -> None
 
+/// Every order clearly says that nobody rests.
+let restDenied (odds: Map<string, float> option list) =
+    Odds.verdict restThreshold [ "LONG"; "SHORT"; "NO" ] odds = Some "NO"
+
 
 /// Apply the verdict. A rest the Interpreter gave takes the verdict's kind (every rest on the page, since only the
 /// first is applied); with no rest at all, one is added for the first party member able to act, or failing that

@@ -116,6 +116,7 @@
     <Compile Include="CastMade.fs" />
     <Compile Include="WayClue.fs" />
     <Compile Include="Night.fs" />
+    <Compile Include="Rules/RestBeside.fs" />
     <Compile Include="Rulings.fs" />
     <Compile Include="CastChoice.fs" />
     <Compile Include="Mundane.fs" />
