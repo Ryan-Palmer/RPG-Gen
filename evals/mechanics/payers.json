@@ -1,0 +1,39 @@
+{
+  "about": "Who pays when the party deals with somebody else (#412, docs/design/promise-once.md section 8), in the shape of evals/mechanics/sheet.json. By an author who saw neither the rule nor the repository, 30 Dec 2026, before any run.",
+  "parts": {
+    "other": [
+      {"id":"pay-01","scene":"ex-hall","lines":["Bram drops onto the bench by the hearth and lets Sister Maud look at the gash on his ribs."],"facts":["promise reeve-aldous open"],"turnsOn":"the debtor is not dealt with","source":"plain meaning"},
+      {"id":"pay-02","scene":"ex-hall","lines":["i give the healer a gold piece and ask her to patch bram up"],"facts":["promise reeve-aldous open"],"turnsOn":"the debtor is not dealt with","source":"plain meaning"},
+      {"id":"pay-03","scene":"ex-hall","lines":["\"Sister, would you sell me a pot of that salve for the road?\" Mira asks."],"facts":["promise reeve-aldous open"],"turnsOn":"the debtor is not dealt with","source":"plain meaning"},
+      {"id":"pay-04","scene":"ex-hall","lines":["Mira holds Bram's hand and tells him not to be a baby while the nun stitches him."],"facts":["promise reeve-aldous open"],"turnsOn":"the debtor is not dealt with","source":"plain meaning"},
+      {"id":"pay-05","scene":"ex-hall","lines":["\"Does it need stitches, or will a clean bandage do?\" I pull up my shirt so Maud can see."],"facts":["promise reeve-aldous open"],"turnsOn":"the debtor is not dealt with","source":"plain meaning"},
+      {"id":"pay-06","scene":"ex-hall","lines":["ask maud if she'd teach mira how to dress a wound, in case this happens again out on the road"],"facts":["promise reeve-aldous open"],"turnsOn":"the debtor is not dealt with","source":"plain meaning"},
+      {"id":"pay-07","scene":"ex-market","lines":["Fenn shows his cut hand to Brother Anselm and asks if he has time for one more."],"facts":["promise widow-marta open"],"turnsOn":"the debtor is not dealt with","source":"plain meaning"},
+      {"id":"pay-08","scene":"ex-market","lines":["how much for the hooded lantern?"],"facts":["promise widow-marta open"],"turnsOn":"the debtor is not dealt with","source":"plain meaning"},
+      {"id":"pay-09","scene":"ex-market","lines":["Ysolde buys the coil of rope and the tinderbox from Ilse, haggling a little for the pair."],"facts":["promise widow-marta open"],"turnsOn":"the debtor is not dealt with","source":"plain meaning"},
+      {"id":"pay-10","scene":"ex-market","lines":["\"Brother, when you're done with that sailor, could you say a prayer for us? We sail tonight.\""],"facts":["promise widow-marta open"],"turnsOn":"the debtor is not dealt with","source":"plain meaning"},
+      {"id":"pay-11","scene":"ex-market","lines":["We wander over to the chandler and I ask her to keep our packs behind the stall for an hour."],"facts":["promise widow-marta open"],"turnsOn":"the debtor is not dealt with","source":"plain meaning"},
+      {"id":"pay-12","scene":"ex-market","lines":["fenn pays the monk his gold piece and gets the hand bandaged, ysolde watches how he ties it"],"facts":["promise widow-marta open"],"turnsOn":"the debtor is not dealt with","source":"plain meaning"}
+    ],
+    "standin": [
+      {"id":"pay-13","scene":"ex-hall","lines":["\"Sister Maud, you're nearest. Pass us the reeve's purse, would you?\" Mira holds out both hands."],"facts":["promise reeve-aldous paid"],"turnsOn":"somebody else hands the owed coin over","source":"plain meaning"},
+      {"id":"pay-14","scene":"ex-hall","lines":["mira asks the healer to count out our fifty from the table"],"facts":["promise reeve-aldous paid"],"turnsOn":"somebody else hands the owed coin over","source":"plain meaning"},
+      {"id":"pay-15","scene":"ex-hall","lines":["Bram says to Maud, \"Aldous looks too comfy to get up. You give me the wolf money and we'll call it square.\""],"facts":["promise reeve-aldous paid"],"turnsOn":"somebody else hands the owed coin over","source":"plain meaning"},
+      {"id":"pay-16","scene":"ex-hall","lines":["I hold the pelt up for the nun to see. \"Job's done, so can you fetch us what we're owed?\""],"facts":["promise reeve-aldous paid"],"turnsOn":"somebody else hands the owed coin over","source":"plain meaning"},
+      {"id":"pay-17","scene":"ex-market","lines":["Fenn leans on the stall. \"Ilse, I hear Widow Marta left twenty gold with you for us. We'll take it now, please.\""],"facts":["promise widow-marta paid"],"turnsOn":"somebody else hands the owed coin over","source":"plain meaning"},
+      {"id":"pay-18","scene":"ex-market","lines":["we go to the chapel brother and ask him to hand over the reward for the boy"],"facts":["promise widow-marta paid"],"turnsOn":"somebody else hands the owed coin over","source":"plain meaning"},
+      {"id":"pay-19","scene":"ex-market","lines":["Ysolde asks the chandler to settle up on Marta's behalf, twenty gold, and get it back from her later."],"facts":["promise widow-marta paid"],"turnsOn":"somebody else hands the owed coin over","source":"plain meaning"},
+      {"id":"pay-20","scene":"ex-market","lines":["\"Brother Anselm, be a friend and bring the purse over here to us, my feet are killing me.\""],"facts":["promise widow-marta paid"],"turnsOn":"somebody else hands the owed coin over","source":"plain meaning"}
+    ],
+    "both": [
+      {"id":"pay-21","scene":"ex-hall","lines":["Bram gets his ribs seen to by Sister Maud while Mira collects the fifty gold from Reeve Aldous."],"facts":["promise reeve-aldous paid"],"turnsOn":"deals with one and collects from the other","source":"plain meaning"},
+      {"id":"pay-22","scene":"ex-hall","lines":["i take our bounty off the table, then flip one of the coins to the healer and say \"fix him up please\""],"facts":["promise reeve-aldous paid"],"turnsOn":"deals with one and collects from the other","source":"plain meaning"},
+      {"id":"pay-23","scene":"ex-hall","lines":["\"Your wolf, Aldous. I'll have that purse now.\" Bram slings the pelt down on the table, pockets the gold and goes to sit by the nun to have his side bandaged."],"facts":["promise reeve-aldous paid"],"turnsOn":"deals with one and collects from the other","source":"plain meaning"},
+      {"id":"pay-24","scene":"ex-hall","lines":["Mira buys some salve from Maud and Bram picks up the pay we were promised"],"facts":["promise reeve-aldous paid"],"turnsOn":"deals with one and collects from the other","source":"plain meaning"},
+      {"id":"pay-25","scene":"ex-market","lines":["Ysolde crosses the square to take the twenty gold from Marta, and Fenn has Brother Anselm bind his hand."],"facts":["promise widow-marta paid"],"turnsOn":"deals with one and collects from the other","source":"plain meaning"},
+      {"id":"pay-26","scene":"ex-market","lines":["get our reward for saving the kid then buy the lantern off ilse"],"facts":["promise widow-marta paid"],"turnsOn":"deals with one and collects from the other","source":"plain meaning"},
+      {"id":"pay-27","scene":"ex-market","lines":["I ask the chandler to put the rope aside for me, run over to the widow for our money, and come back and pay for it."],"facts":["promise widow-marta paid"],"turnsOn":"deals with one and collects from the other","source":"plain meaning"},
+      {"id":"pay-28","scene":"ex-market","lines":["\"You see the monk about that hand, Fenn. I'll go and accept what Tobin's mother owes us,\" says Ysolde, and off she goes to do it."],"facts":["promise widow-marta paid"],"turnsOn":"deals with one and collects from the other","source":"plain meaning"}
+    ]
+  }
+}

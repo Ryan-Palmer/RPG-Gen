@@ -630,8 +630,8 @@ type private Turn =
         Actions: PlannedAction list
         Fight: Combat option
         Told: RoundTurns.Round option
-        /// The party wants something of a person here (#449).
-        Dealing: bool
+        /// The party wants something of this person here (#449).
+        Dealing: (CharacterId * Asked.Want) option
         /// The jobs that the party says it will not do.
         Refusing: JobWords.Refusing list
         Context: Decide.Context
@@ -666,6 +666,24 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
             TermsStep.settle engine turn.Pages world turn.Fight.IsNone turn.Mechanics.Events input raw ct
 
         let undropped, ownDropped = dropOwn turn.Fight turn.Before turn.Actions turn.Mechanics raw
+
+        // A promise paid while the party deals with somebody else (#412).
+        let early =
+            let asked =
+                turn.Dealing
+                |> Option.filter (fun (_, want) -> want = Asked.Want.Thing || want = Asked.Want.Deed)
+                |> Option.map fst
+
+            EarlyPay.promises world asked input undropped.Ops
+
+        let ops, unpaid = EarlyPay.without early undropped.Ops
+
+        let undropped =
+            if early.IsEmpty then
+                undropped
+            else
+                telling (EarlyPay.told world early) { undropped with Ops = ops }
+
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
 
         let! owed, careCalls =
@@ -697,7 +715,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let! settled, creatures, creatureCalls = CreatureStep.settle engine turn.Tier world known settled ct
 
         let! settled, handed, handedCalls =
-            HandedStep.settle engine world turn.Dealing turn.Actions input settled ct
+            HandedStep.settle engine world turn.Dealing.IsSome turn.Actions input settled ct
 
         let! traded, tradeCalls = judgeTrade engine world input settled.Ops ct
         let! parts, partCalls = ManyStep.settle engine world input settled ct
@@ -708,7 +726,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
               Traded = traded
               Parts = parts
               SlipDropped = under "slipdropped" slipDropped
-              OwnDropped = ownDropped
+              OwnDropped = ownDropped @ under Nets.earlyDropped unpaid
               MoveCheck = moveCheck
               Calls =
                 termCalls
@@ -1015,7 +1033,7 @@ let resolveWith
     (joining: Recruit.Answer option)
     (truth: Truths.Asked option)
     (closed: Character option)
-    (dealing: bool)
+    (dealing: (CharacterId * Asked.Want) option)
     (telling: JobOffer.Offer option)
     (press: PartyMove.Press option)
     (difficulty: StoryDifficulty option)
@@ -1242,7 +1260,7 @@ let resolveWith
               Actions = actions
               Fight = fight
               Told = told
-              Dealing = dealing && round.IsNone
+              Dealing = if round.IsSome then None else dealing
               Refusing = refusing
               Context = contextFor difficulty rng before mechanics pages input actions round answer gift joining }
 
@@ -1412,7 +1430,7 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
         None
         None
         None
-        false
+        None
         None
         None
         None

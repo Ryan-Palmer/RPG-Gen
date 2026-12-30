@@ -84,6 +84,9 @@ let ransomDropped = "ransomdropped"
 /// What takes a party on that has just got away from a fight (#585, `PartyMove.afterFlight`).
 let onwardDropped = "onwarddropped"
 
+/// The payment of a promise while the party deals with somebody else (#412).
+let earlyDropped = "earlydropped"
+
 /// The nets: the Interpreter's side first, then the Resolver's, then a fight's.
 let all: Net list =
     [ acts "attack" (countOf "attackasked" "attacker") (seconds "attacker") (count "attackchanged")
@@ -150,6 +153,7 @@ let all: Net list =
       acts "untoldTaking" None None (drops "untolddropped")
       acts "untoldLore" None None (drops "loredropped")
       // Coin that repeats a treasure's worth (#413, `TreasureCoin`), or a purse its paid coin (#354, `Promises.paidFrom`).
+      acts "early" None None (drops earlyDropped)
       acts "moneyTwice" None None (drops "moneydropped")
       // A thing the answer hands to the party and makes anew too (#411, `FoundTwice`).
       acts "foundTwice" None None (drops "copydropped")

@@ -285,7 +285,7 @@ let tests =
                       None
                       None
                       None
-                      true
+                      (Some(CharacterId "sister-maud", Asked.Want.Thing))
                       None
                       None
                       None

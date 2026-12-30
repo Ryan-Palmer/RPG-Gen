@@ -44,13 +44,12 @@ let nothing =
       Offered = []
       Calls = [] }
 
-/// Did the reader find that the party wants something of a person outside the party (#449)?
+/// Whom outside the party the reader found that the party wants something of (#449), and what.
 let dealing (world: World) (outcome: Outcome) =
     outcome.Reading
-    |> Option.exists (fun reading ->
-        let person = CharacterId reading.Person
-
-        reading.Want <> Asked.Want.Nothing
+    |> Option.map (fun reading -> CharacterId reading.Person, reading.Want)
+    |> Option.filter (fun (person, want) ->
+        want <> Asked.Want.Nothing
         && world.Characters.ContainsKey person
         && not (List.contains person world.Party))
 

@@ -85,6 +85,7 @@
     <Compile Include="Rules/Denials.fs" />
     <Compile Include="Rules/JobEnd.fs" />
     <Compile Include="Rules/Promises.fs" />
+    <Compile Include="Rules/EarlyPay.fs" />
     <Compile Include="Rules/Gifts.fs" />
     <Compile Include="Rules/FoundTwice.fs" />
     <Compile Include="Rules/TreasureCoin.fs" />

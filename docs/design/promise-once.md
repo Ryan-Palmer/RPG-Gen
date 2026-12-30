@@ -82,3 +82,19 @@ The cheap order: play the set once without the rule (84 turns) and put the rule 
 - **Rule A** (section 4) would now hold back 6 payments, all 6 wrong, and none of the 610 right ones on honest lines. `hd-03` came after the rule was shaped. That is one new line, so still no proof.
 
 **Seen on the way, and worse than both:** the 3 promises paid in stories were none of them a reward. Rocco named his price for a ride and it became *his* promise to pay 30 cp; Nonna Pell was asked what she had heard and "promised" 50 cp; the composer was asked how he works and "promised" 500 cp. Each was then paid to the party. This is #287, and here it does create coin.
+
+## 8. Rule A built (30 December), on the coordinator's word; not yet played
+
+`Core/Rules/EarlyPay.fs`, called in `Resolve.settleAll`. Narrower than rule A of section 4. A `KeepPromise` goes, and the promise stays open, when:
+
+- the reader says that the party wants a thing or a deed of somebody (by id) who is not the giver, and the words name that person;
+- the words name neither the giver nor what the promise is for, and hold no word of pay (a list that can only leave the answer as it is);
+- the page ends no quest, and no coin moves beside the payment (it would stay, and the promise could be paid again).
+
+The storyteller hears that the giver pays nothing on this page and still owes it.
+
+**Counted over the runs saved since 27 December** (`spikes/promise-once-430/held.fsx`, 12,414 pages, 303 payments): it holds 6, all wrong (`tended-01`, `02`, `05`, twice each), and none of the others, also when the reader's want is left out. The seventh wrong one (`own-h3`) ends a quest and is left.
+
+**The set for the marks of section 5:** `evals/mechanics/payers.json`, 12 / 8 / 8 lines by an author who saw neither the rule nor the repository. The rule stood before the lines were read and was not changed after. No model is needed for its worst case, where whoever else is there counts as asked: it speaks on **0 of the 16** honest lines, and it can speak on 5 of the 12 others. The rest say "the healer" or "the monk", or name what the promise is for. Letting those in would refuse "Mira asks the healer to count out our fifty".
+
+Read for the marks: payments without the rule = those in the log and those held (`earlydropped`). A3 is answered by the count above and by the existing tests; `blind3` is not played again for it.
