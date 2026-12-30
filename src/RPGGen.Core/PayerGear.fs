@@ -148,6 +148,9 @@ let answers = [ "HAND"; "KEEP"; "UNCLEAR" ]
 /// The sale rule's: a lost gift costs more than a missed stray.
 let private threshold = Sales.threshold
 
+/// HAND for a hero's own thing in a sale (#601): "strips off his plate and sells it" has 0.83, "all our weapons" 0.73 for a breastplate.
+let private handed = 0.8
+
 /// KEEP in every order, by at least the threshold. Missing odds are no answer.
 let isKept (odds: Map<string, float> option list) = Odds.allAtLeast threshold answers "KEEP" odds
 
@@ -155,9 +158,22 @@ let isKept (odds: Map<string, float> option list) = Odds.allAtLeast threshold an
 /// Of what is owed, and of loot, the KEEP must be clear, as for a payer's gear. Missing odds are no answer.
 let staysInSale (sold: Sold) (odds: Map<string, float> option list) =
     if not sold.IsOwed && (sold.IsWorn || sold.Past = OwnAlways) then
-        (Odds.sharesInEveryOrder answers odds).IsSome && not (Odds.allAtLeast threshold answers "HAND" odds)
+        (Odds.sharesInEveryOrder answers odds).IsSome && not (Odds.allAtLeast handed answers "HAND" odds)
     else
         isKept odds
+
+/// What the page is told of the things that stay: its beat may have them gone.
+let told (world: World) (strays: Op list) : string =
+    strays
+    |> List.choose (function
+        | TransferItem(id, _) ->
+            match world.Items.TryFind id with
+            | Some { Name = name; Holder = HeldBy who } -> Some(World.characterName world who, name)
+            | _ -> None
+        | _ -> None)
+    |> List.distinct
+    |> List.map (fun (who, name) -> $"{who} still has the {name}.")
+    |> String.concat " "
 
 /// For a thing that goes in the place of one on the shelf (#601): it stays unless each order has HAND as likely as
 /// not. To lose one's sword for good is worse than to say a trade again. Missing odds are no answer.

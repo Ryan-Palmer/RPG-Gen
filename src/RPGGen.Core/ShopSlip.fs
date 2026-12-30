@@ -87,8 +87,8 @@ let idle (world: World) (input: string) (ops: Op list) =
                 | _ -> false
             | _ -> false)
 
-/// The answer without its strays. What a shopkeeper pays for one goes too, when nothing else of the party's is handed over and nobody else
-/// pays or owes anything; true then. Any other coin may be a reward or a gift.
+/// The answer without its strays. What the one who was to get them pays or promises goes too, when nothing else of the party's is handed
+/// over, no quest ends or begins, and nobody else pays or owes anything; true then: nobody keeps a thing and its price (#601).
 let without (world: World) (input: string) (strays: Op list) (ops: Op list) : Op list * bool =
     let kept = ops |> List.filter (fun op -> not (List.contains op strays))
 
@@ -101,20 +101,21 @@ let without (world: World) (input: string) (strays: Op list) (ops: Op list) : Op
         | _ -> None
 
     let isPlain (buyer: CharacterId) =
-        world.Shops.ContainsKey buyer
-        && Promises.opened world |> List.forall (fun promise -> promise.From <> buyer)
+        Promises.opened world |> List.forall (fun promise -> promise.From <> buyer)
         && kept
            |> List.forall (function
                | ChangeGold(who, gold) -> gold > 0 && isMember world who || gold < 0 && who = buyer
                | CompleteQuest _
                | StartQuest _
-               | PromiseReward _
                | PayPromise _
                | KeepPromise _ -> false
+               | PromiseReward(who, _, _, _) -> who = buyer
                | op -> (soldTo op).IsNone)
 
+    let isPrice (op: Op) = op.IsChangeGold || op.IsPromiseReward
+
     match strays |> List.choose soldTo |> List.distinct with
-    | [ buyer ] when isPlain buyer -> kept |> List.filter (_.IsChangeGold >> not), kept |> List.exists _.IsChangeGold
+    | [ buyer ] when isPlain buyer -> kept |> List.filter (isPrice >> not), kept |> List.exists isPrice
     | _ -> kept, false
 
 /// A thing of the stock that the answer only makes in the room, and nobody pays for, is still the shop's: it lies on the counter.

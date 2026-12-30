@@ -628,6 +628,9 @@ let settle
         let kept = kept |> List.filter (fun op -> not (List.contains op idle))
         let afterGear = ShopSlip.dropShown world input kept |> ShopSlip.theirOwn world beat
 
+        // The beat may have them taken or sold.
+        let resolution = if strays.IsEmpty then resolution else telling (PayerGear.told world strays) resolution
+
         // The reply was written of the sale.
         let resolution =
             if isUnsold then

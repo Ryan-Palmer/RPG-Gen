@@ -68,7 +68,14 @@ let lines =
       // Written after the pack line, and not seen by it.
       hall, "Mira sells the beast and all that she bears to Aldous.", "reeve-aldous", [], [ "mira-rope"; "bram-longsword"; "bram-breastplate" ]
       hall, "Aldous can have the mule with her whole load for eighty gold.", "reeve-aldous", [], [ "mira-rope"; "bram-shield" ]
-      hall, "Mira sells the lot on Bess's back.", "reeve-aldous", [], [ "mira-rope"; "bram-longsword" ] ]
+      hall, "Mira sells the lot on Bess's back.", "reeve-aldous", [], [ "mira-rope"; "bram-longsword" ]
+      // Written after the bar of 0.8.
+      hall, "Bram unbuckles his plate and lets the reeve have it for ten gold.", "reeve-aldous", [ "bram-breastplate" ], [ "bram-shield" ]
+      hall, "Bram sells the reeve the blade off his own belt.", "reeve-aldous", [ "bram-longsword" ], [ "bram-breastplate" ]
+      hall, "Mira pulls the knife from her boot and sells it to Aldous.", "reeve-aldous", [ "mira-dagger" ], [ "mira-shortsword" ]
+      hall, "Bram sells the reeve news of the wreck.", "reeve-aldous", [], [ "bram-longsword" ]
+      hall, "We sell Aldous what came off the wreck.", "reeve-aldous", [], [ "bram-breastplate"; "mira-rope" ]
+      hall, "Mira sells the reeve her silence for five gold.", "reeve-aldous", [], [ "mira-dagger" ] ]
 
 /// The same with no coin in the answer: a thing in use goes to anybody.
 let unpaid =

@@ -872,7 +872,7 @@ let private slips =
                               { market.Characters[mira] with
                                   Equipped = set [ ItemId "handaxe" ] } }
 
-              let doubt = Some(Map [ "HAND", 0.85; "KEEP", 0.1; "UNCLEAR", 0.05 ])
+              let doubt = Some(Map [ "HAND", 0.75; "KEEP", 0.2; "UNCLEAR", 0.05 ])
               let sword = created "Longsword" ItemCategory.Weapon (Some "longsword") mira 1
 
               let stays who ops =
@@ -883,6 +883,31 @@ let private slips =
               Expect.isTrue (stays hesper [ coin mira 5 ]) "sold for coin: it stays"
               Expect.isFalse (stays hesper [ coin mira 2; sword ]) "a sword comes for it"
               Expect.isFalse (stays bram [ coin bram -5; coin mira 5 ]) "a friend pays"
+              Expect.isFalse (stays jorn [ move "crowbar" mira ]) "a swap with somebody who has no shop"
+              Expect.isTrue (stays jorn []) "nothing comes"
+          }
+
+          test "the page is told who still has what stays (#601)" {
+              Expect.equal (PayerGear.told market [ move "handaxe" jorn ]) "Mira still has the Handaxe." "one"
+              Expect.equal (PayerGear.told market []) "" "none"
+          }
+
+          test "a hero's own thing is sold at HAND 0.8 in both orders, and not under it (#601)" {
+              let op = move "handaxe" jorn
+
+              let world =
+                  { market with
+                      Characters =
+                          market.Characters
+                          |> Map.add
+                              mira
+                              { market.Characters[mira] with
+                                  Equipped = set [ ItemId "handaxe" ] } }
+
+              let sold = (PayerGear.sold world [] "Mira sells it." [ op; coin mira 5 ] op).Value
+              let odds hand = Some(Map [ "HAND", hand; "KEEP", 1.0 - hand; "UNCLEAR", 0.0 ])
+              Expect.isFalse (PayerGear.staysInSale sold [ odds 0.83; odds 0.99 ]) "strips off his plate and sells it"
+              Expect.isTrue (PayerGear.staysInSale sold [ odds 0.98; odds 0.73 ]) "all our weapons"
           }
 
           test "a foe who strips the fallen buys nothing (#601)" {
@@ -924,13 +949,24 @@ let private slips =
               Expect.equal (won.Past, won.IsWorn) (PayerGear.WonFrom "Jorn", true) "Jorn's"
           }
 
-          test "what somebody pays who keeps no shop may be a reward, and stays (#601)" {
+          test "nobody keeps a thing and its price: not with a buyer who keeps no shop, nor promised (#601)" {
               let stray = move "handaxe" jorn
 
               Expect.equal
                   (ShopSlip.without market "Mira sells it for the mace." [ stray ] [ stray; coin mira 6 ])
-                  ([ coin mira 6 ], false)
-                  "paid"
+                  ([], true)
+                  "no shop: kept, and so not paid"
+
+              let promise = PromiseReward(hesper, 6, None, "the axe")
+
+              Expect.equal
+                  (ShopSlip.without
+                      market
+                      "Mira sells it for the mace."
+                      [ move "handaxe" hesper ]
+                      [ move "handaxe" hesper; promise ])
+                  ([], true)
+                  "nor promised"
           }
 
           test "a stray's price goes with it, but not a coin that may be for something else" {

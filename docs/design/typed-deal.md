@@ -103,19 +103,19 @@ deal's orders came after the others), that "for Bram" was read as Bram paying, a
 The stock has no ids, so the Resolver writes the id of a hero's own thing for what is bought, or leaves the thing out. And a sale takes
 gear that nobody named: Bram's breastplate, shield and longsword went with the mule. `Core/ShopSlip.fs` and `Core/PayerGear.fs` read it
 from the log; where only the words know, one closed question asks for each thing (of one sale the loot goes and the dagger stays), two
-orders, bar 0.9. Not sure = as written, but not for a hero's own gear: see below.
+orders, bar 0.9 where no other is named. Not sure = as written, but not for a hero's own gear: see below.
 
 | What | Asked when | What a clear answer does |
 |---|---|---|
 | The gear question (#280, wider) | a hero's unnamed thing goes to anybody beside their payment, or to the shop, its counter or another hero in place of what is named on the shelf | KEEP: it stays. In place of a shelf's thing it stays unless HAND has half in both orders |
-| The sold question (new) | a hero's unnamed thing goes to somebody who is no foe: worn or in hand, to anybody, a friend or the mule too; anything else, out of the party when a member is paid or promised pay, or the taker's coin moves | It is told who had the thing before the party, by the log, whether it is in use, and what a companion carries. A hero's own from the start, or a thing in use, stays unless HAND is clear. Loot goes unless KEEP is clear, and so does anything that a friend gets, that something comes back for, or that is not in use on the page that ends a quest |
+| The sold question (new) | a hero's unnamed thing goes to somebody who is no foe: worn or in hand, to anybody, a friend or the mule too; anything else, out of the party when a member is paid or promised pay, or the taker's coin moves | It is told who had the thing before the party, by the log, whether it is in use, and what a companion carries. A hero's own from the start, or a thing in use, stays unless HAND has 0.8 in both orders. Loot goes unless KEEP is clear, and so does anything that a friend gets, that something comes back for, or that is not in use on the page that ends a quest |
 | The owed question (new) | one hero pays, nothing comes, and the words name a thing on one person's shelf | YES: it is handed over, and the deal rules settle the price |
 | The coin question (new) | a hero's coin goes, and the answer has nobody get it | YES: the one person named has it |
 
 What a quest asks for is a delivery and is not asked about. In a swap (something comes, nobody pays) the hero's
 thing goes unless KEEP is clear: with it kept back the shop's sword would be free. A thing of the name that a hero sells is not bought back.
 
-By code alone: when nothing but strays was "sold", the shopkeeper's coin goes back too, unless a promise, a quest, another payer or another
+By code alone: when nothing but strays was "sold", the buyer's coin or promise goes too, with or without a shop, unless a promise, a quest, another payer or another
 thing may explain it. A copy of a thing that the one person named holds is their own thing, once. A thing of the stock made in the room
 and not paid for stays the shop's.
 
@@ -150,14 +150,12 @@ of 48. trade-05, gold-07 and gold-16 3 of 3; trade-14 2 of 3 (the third is a wro
   has" (the staff). Nothing is lost, and naming the thing sells it. No bar divides these from "all our weapons", which would take a
   breastplate at 0.98 and 0.70.
 - "The gear of her old trade, picks and all" takes a dagger with the picks.
-- "Strips off his plate and sells it" (0.83) and "loads his armour on the mule" are held back. The first went before the question was told
-  what the mule carries; that line keeps the rope out of "everything on her back" (it went at 0.99 and 0.91).
 - A worn thing laid on the ground or in a bag is not asked about (`worn.fsx`: 18 things on 12 lines of the saved pages). There the story often tells
   a mishap, the tide that takes a sword, and the player's words cannot show it. "Bram takes his things from the saddlebags" once put his
   armour on the floor.
 - "Swaps her little sword", "offers her picks" with nothing written to come: the thing stays, and the trade must be said again.
 - Coin for bread from somebody without a shop is nobody's; coin in a poor box beside a widow is hers.
-- A thing kept back from a buyer who keeps no shop leaves their coin with the hero: it may be a reward.
+- A friend who pays for a thing that a clear KEEP holds back has paid for nothing.
 - "Her old handaxe and three gold for a new one", when the answer leaves the new one out: nothing comes, and nothing is asked.
 - A thing bought "for Bram" may end with the one who pays. "That red bottle" is the next job.
 - The words name the thing and two heroes have one like it: the Resolver's choice stands unless the shop has one too.
