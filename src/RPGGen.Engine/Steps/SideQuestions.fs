@@ -994,6 +994,54 @@ let askBodies (engine: Engine) (world: World) (input: string) (actions: PlannedA
             return List.map fst asked, lineCalls @ List.collect snd asked @ [ marker "bodyasked" ]
     }
 
+/// Contests that the player's words make a plain blow with the body, made so (#613, docs/design/fight-lines.md): one question
+/// for each, then the strike question (#317), so that one who only gets ready to kick strikes nobody. In any doubt the contest
+/// stands.
+let askKicks (engine: Engine) (world: World) (input: string) (actions: PlannedAction list) (ct: CancellationToken) =
+    task {
+        // A threat that a hero shouts is no blow.
+        let voice = Cues.outsideQuotes input
+        let asked = AttackChoice.mayBeKick world voice actions
+
+        let! answered =
+            actions
+            |> inOrder (fun action ->
+                task {
+                    match action.Kind with
+                    | Contest(_, opponent, _) when List.contains action asked ->
+                        let! answers =
+                            askClosed
+                                engine
+                                "kickcheck"
+                                QuestionPrompts.fistRule
+                                AttackChoice.kickWords
+                                AttackChoice.isKick
+                                (QuestionPrompts.kickQuestion voice world.Characters[action.Actor].Name)
+                                QuestionPrompts.kickOrders
+                                ct
+
+                        let calls = List.map snd answers
+
+                        if not (AttackChoice.isKick (List.map fst answers)) then
+                            return action, calls
+                        else
+                            let kick =
+                                { action with
+                                    Kind = Attack(opponent, None) }
+
+                            let! struck, strikeCalls = askStrike engine world voice kick ct
+                            let isKick = struck.Kind.IsAttack
+
+                            // Counted in the page timings (#259): each contest made a blow.
+                            return
+                                (if isKick then kick else action),
+                                calls @ strikeCalls @ markers "kickmade" (if isKick then 1 else 0)
+                    | _ -> return action, []
+                })
+
+        return List.map fst answered, List.collect snd answered
+    }
+
 /// The attack question (#180, docs/design/attack-questions.md) for one action: for a party member's attack
 /// (`AttackChoice.asks`), whom it is aimed at (the people and creatures here, or NOBODY) and what it is made with (the
 /// attacker's own weapons, IMPROVISED or UNARMED), as one small structured call; `AttackChoice.settle` applies the

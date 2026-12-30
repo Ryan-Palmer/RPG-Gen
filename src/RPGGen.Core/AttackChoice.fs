@@ -6,6 +6,7 @@
 /// are in `SideQuestions.askAttack`.
 module RPGGen.Core.AttackChoice
 
+open System
 open System.Text.RegularExpressions
 
 /// The target answer for an attack at no one listed: scenery, a thing, the dark.
@@ -295,10 +296,10 @@ let private speaker (world: World) (voice: string) (actions: PlannedAction list)
     | [], [ hero ] -> Some hero
     | _ -> None
 
-/// The orders of a later round to strike with a thing that the player's words may make with the body (#558). With an "I", only
-/// the speaker's: the question takes "I" for the hero it asks about. Not a hero's with two blows, nor beside a Flurry, whose
-/// fists are its own: the words do not say which blow the body makes. `voice`: the player's words outside quotes.
-let mayBeBare (world: World) (voice: string) (actions: PlannedAction list) : PlannedAction list =
+/// The acts that a question about a hero's own body may be asked of, of those `isAsked` picks. With an "I", only the speaker's:
+/// the question takes "I" for the hero it asks about. Not a hero's with another blow, nor beside a Flurry, whose fists are its
+/// own: the words do not say which blow the body makes. `voice`: the player's words outside quotes.
+let private bodily isAsked (world: World) (voice: string) (actions: PlannedAction list) : PlannedAction list =
     let isBlow (action: PlannedAction) =
         match action.Kind with
         | Attack _
@@ -314,12 +315,52 @@ let mayBeBare (world: World) (voice: string) (actions: PlannedAction list) : Pla
 
     actions
     |> List.filter (fun action ->
-        match action.Kind with
-        | Attack(_, Some _) ->
-            asks world action
-            && speaks action.Actor
-            && (actions |> List.filter (fun other -> other.Actor = action.Actor && isBlow other)).Length = 1
-        | _ -> false)
+        let blows = actions |> List.filter (fun other -> other.Actor = action.Actor && isBlow other)
+
+        isAsked action && speaks action.Actor && blows.Length = (if isBlow action then 1 else 0))
+
+/// The orders of a later round to strike with a thing that the player's words may make with the body (#558).
+let mayBeBare (world: World) =
+    bodily
+        (fun action ->
+            match action.Kind with
+            | Attack(_, Some _) -> asks world action
+            | _ -> false)
+        world
+
+/// The contests that the player's words may make a plain blow (#613, docs/design/fight-lines.md): "I kick him in the shin"
+/// is often read as Athletics against him, which does no harm. Only against somebody hostile, for a blow at anybody else may be
+/// sport or a jest, and would start a fight. Not a threat, a trick or a theft, though a slap goes with it; not a held hero's,
+/// who breaks free by it; and not one of two, which may not be the kick.
+let mayBeKick (world: World) (voice: string) (actions: PlannedAction list) =
+    let isOnly (action: PlannedAction) =
+        (actions |> List.filter (fun other -> other.Actor = action.Actor && other.Kind.IsContest)).Length = 1
+
+    bodily
+        (fun action ->
+            match action.Kind, world.Characters.TryFind action.Actor with
+            | Contest((OfStrength | SkillCheck Acrobatics | AbilityCheck Dexterity), opponent, _), Some hero ->
+                isOnly action
+                && List.contains hero.Id world.Party
+                && not (List.contains opponent world.Party)
+                && not (Sheet.held hero)
+                && world.Characters.TryFind opponent
+                   |> Option.exists (fun foe ->
+                       foe.Life = Alive && foe.Attitude = Hostile && foe.Location = hero.Location)
+            | _ -> false)
+        world
+        voice
+        actions
+
+/// The kick question's answers: a plain blow with the body, or any other act.
+let kickWords = [ Body; "OTHER" ]
+
+/// The share that makes a contest a plain blow, in every order. By the tuning lines: 51 of 62 blows are above it, and 1 of
+/// 60 trips, shoves, holds and friendly touches.
+let kickThreshold = 0.6
+
+/// A plain blow, by every order's odds. In doubt, and when an order has no odds, the contest stands.
+let isKick (odds: Map<string, float> option list) = Odds.allAtLeast kickThreshold kickWords Body odds
 
 /// The weapon that an UNARMED answer would take from the Interpreter's attack: one the hero holds.
 let weaponTaken (world: World) (action: PlannedAction) (answer: string) =
@@ -361,6 +402,30 @@ let settleStrike (action: PlannedAction) (odds: Map<string, float> option list) 
     else
         action
 
+/// The hero's own weapons, the one in hand first: the sort keeps the order of the rest.
+let private ownFirst (world: World) (actor: Character) =
+    offeredWeapons world actor |> List.sortBy (fun one -> not (actor.Equipped.Contains one.Id))
+
+/// The hero's own weapon in place of one from a shop: for near or for far as that one is, if they have such, and first the one in hand.
+let private inPlaceOf (world: World) (actor: Character) (snatched: Srd.WeaponData) =
+    ownFirst world actor
+    |> List.sortBy (fun own -> (Sheet.attackWith world actor (Some own.Id)).Ranged <> snatched.Ranged)
+    |> List.tryHead
+    |> Option.map _.Id
+
+/// The weapon that these words name and a shop beside this hero sells. Its goods are no items until somebody buys them.
+let private shopWeapon (world: World) (actor: Character) (words: string) =
+    [ for keeper, shop in Map.toList world.Shops do
+          if world.Characters.TryFind keeper |> Option.exists (fun one -> one.Location = actor.Location) then
+              for name, count in Map.toList shop.Stock do
+                  if
+                      count > 0 && Regex.IsMatch(words, Cues.boundedPattern "A-Za-z0-9" name, RegexOptions.IgnoreCase)
+                  then
+                      yield!
+                          Srd.weapons
+                          |> List.filter (fun weapon -> weapon.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) ]
+    |> List.tryHead
+
 /// A round's attack with a thing that its hero does not hold (#518, docs/design/wrong-weapon.md). The orders call picks
 /// the weapon from every item in sight, and at times takes the foe's own, or a crate for "a heavy stone". Code settles
 /// it from the order's words and what the hero holds:
@@ -369,21 +434,40 @@ let settleStrike (action: PlannedAction) (odds: Map<string, float> option list) 
 /// - the thing is another of a weapon that the hero holds (the foe's Shortsword): the hero's own;
 /// - the order's words name the thing, or the player's do and it is no companion's, and somebody else holds it: as it is,
 ///   and the rules refuse it;
+/// - the order's words name a weapon that a shop here sells ("snatches a longsword from the cart", #607): no item yet, and
+///   the shop keeps it, so the hero strikes with their own;
 /// - else the blow is made with something that is no item of theirs (teeth, fists, a stone, a branch): an Unarmed
 ///   Strike, as `weaponOf` has it outside a fight.
 /// Every other order, and an attack with a thing the hero holds, is returned as it is.
 let ownWeapon (world: World) (input: string) (action: PlannedAction) =
     match action.Kind, world.Characters.TryFind action.Actor with
+    | Attack(target, None), Some actor when asks world action ->
+        match shopWeapon world actor action.Intent with
+        | Some snatched ->
+            { action with
+                Kind = Attack(target, inPlaceOf world actor snatched) }
+        | None -> action
     | Attack(target, Some thing), Some actor when asks world action ->
         let item = world.Items.TryFind thing
         let isHolder one = item |> Option.exists (fun item -> item.Holder = HeldBy one)
         let isLaidDown = world.Lying.TryFind thing |> Option.exists (fun left -> left.Owner = actor.Id)
 
-        if isHolder actor.Id || isLaidDown then
+        // Told to slash with a longsword from the cart, Pip was given his own longbow (#607).
+        let ofItsKind =
+            shopWeapon world actor action.Intent
+            |> Option.filter (fun _ -> not (item |> Option.exists (Cues.namesThing action.Intent)))
+            |> Option.bind (fun snatched ->
+                let isOfKind weapon = (Sheet.attackWith world actor (Some weapon)).Ranged = snatched.Ranged
+
+                if isOfKind thing then None else inPlaceOf world actor snatched |> Option.filter isOfKind)
+
+        if isHolder actor.Id && ofItsKind.IsSome then
+            { action with
+                Kind = Attack(target, ofItsKind) }
+        elif isHolder actor.Id || isLaidDown then
             action
         else
-            // The one in hand first: the sort keeps the order of the rest.
-            let own = offeredWeapons world actor |> List.sortBy (fun one -> not (actor.Equipped.Contains one.Id))
+            let own = ownFirst world actor
 
             let named = own |> List.tryFind (Cues.namesThing action.Intent)
             let alike = own |> List.tryFind (fun one -> item |> Option.exists (fun item -> item.Kind = one.Kind))
@@ -403,5 +487,5 @@ let ownWeapon (world: World) (input: string) (action: PlannedAction) =
             | None when isSomebodys -> action
             | None ->
                 { action with
-                    Kind = Attack(target, None) }
+                    Kind = Attack(target, shopWeapon world actor action.Intent |> Option.bind (inPlaceOf world actor)) }
     | _ -> action

@@ -324,3 +324,65 @@ So the share of pages in copies did not fall in these stories: what is left is t
 **Not measured:** a dropped creature or thing in play. None came, so we do not know if the story then makes it as what it is.
 
 **GPU:** 37 minutes, of the 40 allowed.
+
+## 16. A place gone into at once: what waits outside comes to the party there (30 December)
+
+**The trouble.** A copy that the party goes into on the page that makes it is still made (section 15). The harm is not the second place on the map. It is the event of the plan: it waits at the first place, and the party stands one door away from it. In a story of 205 pages the last event of act 1 waited so for more than 130 pages.
+
+**The count** (`spikes/part-events-560/cards.fsx`, no model). Runs of 27 to 29 December: 714 stories, 14,507 pages. The party stood 946 pages in 148 places that a page had made out of one where an event of the act waited. 197 events waited there, and 25 of them came before the story's end. Runs of 20 to 26 December: 366 places, 1,773 pages; 24 of 571 events came.
+
+**The design.** Nothing is dropped. The place is made and entered as now. Behind the picture, where the plot step already asks two things about each new place, it asks one more: is this place a part of the one where the event waits? The answer is kept (`PartJudged`). When it is yes, an event that waits at the whole place can come to the party in its part.
+
+- It is asked only when an event of the act waits there, and once for two places. The party's place must be made out of that place or out of a part of it, or have its name in its own name. A copy by the very same name is asked about too: two bridges may have one name.
+- Not sure (under 0.9 in one of the two orders) is no, as today.
+- A wrong yes lets an event come one door too early. A wrong no is what happens now. So a miss costs nothing new, and this can do what the question of section 11 could not.
+- A person whom the event needs, who is at the whole place or in another part of it and can walk, comes in with the event: the Resolver is asked to move them first, and else the log moves them on the page that tells it. While a needed thing is at the whole place, or a needed person who cannot walk, is tied, or is Hostile, the event does not come to the part, and the party can be told the way there as before. (First every needed person held the event. That was wrong: the story of 205 pages would still have waited. With the rule as it is now, 28 of the 197 events of the count wait for a person who is somewhere else.) Clues at a place are not changed: nobody has counted them.
+
+**Marks, written before any answer.** The 144 places of 27 to 29 December are for the wording (`labels-tune.tsv`, by me, from the texts: 83 in, 9 not sure, 52 away). For the test, 80 places of 20 to 26 December are drawn by chance, and a reader who has not seen this design labels them. They are asked once.
+
+| Mark on the 80 | Good when |
+|---|---|
+| Of the places the reader calls AWAY, a yes | 10% or less |
+| Of the places the reader calls IN, a yes | 60% or more |
+| Then, played on from saved pages with the party in such a place: events that come, new build against the build without it | more, and a reader finds no page that the event breaks more often than in the other build |
+
+**The wording, on the 144** (`wordings.fsx`; a yes is 0.9 or more in both orders). The first wording failed: it gave both places' texts, and the text of the main place tells of its neighbours, so the model called the chapel by the steps a part of the steps. Without that text the question is right.
+
+| Wording | IN, yes | AWAY, yes |
+|---|---|---|
+| The first: "Is B a part of A?", both texts | 81 of 83 | 20 of 52 |
+| The same, with its neighbours named in the no | 80 of 83 | 14 of 52 |
+| "Are they still at A?", both texts | 80 of 83 | 18 of 52 |
+| **"Are they still at A?", without A's text** | **69 of 83** | **2 of 52** |
+| "Can they see a small thing held up at A?" | 26 of 83 | 1 of 52 |
+| "Have they left A?" | 36 of 83 | 0 of 52 |
+| "Does B need its own mark on the map?" | 9 of 83 | 1 of 52 |
+
+The fourth is in the build, picked on these places. The 80 are the test.
+
+**The 80 held-out places, asked once.** The first mark is missed by one place.
+
+| Mark | Result | |
+|---|---|---|
+| Of the places called AWAY, a yes: 10% or less | 4 of 39 (10.3%) | **missed** |
+| Of the places called IN, a yes: 60% or more | 23 of 34 (68%) | met |
+
+The four: a side room of the next hall, a fissure at the foot of a cliff, a storage shed at the market, and an altar that belongs to the chapel by the steps. Each is one door or a few steps away. The places called not sure got no yes. No bar was changed: 0.95 gives the same four.
+
+**Played on.** Twelve saved stories with the party in such a place, five pages each, one run of each build.
+
+| | Without the change | With it |
+|---|---|---|
+| Events that came in a part | 0 | 8 |
+| All events that came | 3 | 11 |
+| Event pages, and head's page at the same place in the story, with a break for a blind reader | 4 of 13 (1 bad) | 2 of 16 (0 bad) |
+
+The run with the change was made twice: once before a needed person could come in (5 events, all in a part) and once after (the table). The reader had the event pages of both. The third mark is met. It is one run of each, so read it as a direction and not as a size.
+
+The story of 205 pages, played on once from page 30 with the change: act 1 ended on page 31. As it was played, it ended after page 160. But the page was not given the event. The plot step, which now looks there, read it as told already, against a wording that the reviser had just made and that is more a description than an event. The person whom the event needs stayed in the log at the first place, while the page had one of the same name in the part. So the wait is gone, and the event was not told well. In a story saved before the change, a party that is already two places deep is not asked about, because nobody judged the first place.
+
+An event that can only happen in the open waits while the party is inside, as before.
+
+**A person who comes in with the event: tested, never seen in play.** The table was made before a second reader of the code found seven faults in this part, and before v2 was merged. Four are mended and tested: a hidden person is seen, who comes in is read from the world before the page, a person in another part of the place counts, and a Hostile one holds the event. Two are mended in part: a held person holds the event only when a condition or a tag says so, and the Resolver is asked to move them before their other acts, which no page has shown. The seventh is not mended: when a page tells an event that it was not given, a needed person who is one door away is not moved. That is what happened in the story above. Nobody has read these mends afresh.
+
+Then 36 saved places with such a person near were played on (12 for three pages, 24 for two), and the four nearest three times more for five pages (runs `20261230-203028-560-comes`, `-comes2`, `-comes3`; only the first twelve cases are kept, in `comes-560`). In no page did a person come in by the event's note. Most of the 24 places were judged another place. Where the place was a part, the story often had the person beside the party before the event was due, and other steps moved them in the log. So this rule is a net, and only tests have checked it.

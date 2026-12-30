@@ -33,7 +33,15 @@ type Moves =
         Sources: Source list
         /// The members, for a sum may be given whole to each.
         Party: int
+        /// Those of them whom a job can pay: neither the dead nor an animal. An answer gives to each of these, or to each member.
+        Takers: int
     }
+
+/// How many of the party a job can pay, without who asked for it and has joined them.
+let takers (world: World) (askers: CharacterId list) =
+    Harm.livingHeroes world
+    |> List.filter (fun hero -> not (List.contains hero.Id askers))
+    |> List.length
 
 let total (gains: Gain list) = gains |> List.sumBy _.Gold
 
@@ -60,7 +68,7 @@ let private fit (moves: Moves) (sum: int) (before: int) (chosen: Gain list) : Fi
     // Shares rounded down lose less than a coin each.
     elif gold < left && left - gold < int64 chosen.Length then
         Some Near
-    elif chosen.Length = moves.Party && chosen |> List.forall (fun gain -> gain.Gold = left) then
+    elif chosen.Length >= moves.Takers && chosen |> List.forall (fun gain -> gain.Gold = left) then
         Some ToEach
     else
         None
@@ -387,4 +395,5 @@ let ofPage (quest: QuestId) (asker: CharacterId) (older: Set<PromiseId>) (page: 
 
           if isWithOther after (World.present after) [ asker ] page.Input then
               Named ]
-      Party = after.Party |> List.except [ asker ] |> List.length }
+      Party = after.Party |> List.except [ asker ] |> List.length
+      Takers = takers after [ asker ] }
