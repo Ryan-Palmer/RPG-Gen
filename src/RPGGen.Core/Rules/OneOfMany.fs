@@ -151,7 +151,12 @@ let divide (start: World) (parts: Part list) (events: Event list) : Event list =
         let taken, stayed =
             match event with
             // Whoever has it puts it in their own pack: the same piece.
-            | ItemTransferred(id, toward) when stayed.ContainsKey id && keeperAt world toward = World.keeperOf world world.Items[id] && (keeperAt world toward).IsSome -> [ event ], stayed
+            | ItemTransferred(id, toward) when
+                stayed.ContainsKey id
+                && keeperAt world toward = World.keeperOf world world.Items[id]
+                && (keeperAt world toward).IsSome
+                ->
+                [ event ], stayed
             | ItemTransferred(id, toward) when stayed.ContainsKey id && world.Items[id].Holder <> toward ->
                 let rest = stayed[id]
                 let before, again = part |> Option.map (cut world rest) |> Option.defaultValue ([], None)
@@ -186,13 +191,15 @@ let join (start: World) (events: Event list) : Event list =
         && world.Promises |> List.forall (fun promise -> promise.Item <> Some piece.Id)
         && world.Items.Values |> Seq.forall (fun other -> other.Holder <> InContainer piece.Id)
 
+    let isLike (pile: Item) (piece: Item) =
+        let likeness (item: Item) = item.Name, item.Kind, item.Description, item.Holder, item.Tags
+        likeness pile = likeness piece
+
     let pileOf (world: World) (piece: Item) =
         world.Items.Values
         |> Seq.tryFind (fun pile ->
             pile.Id <> piece.Id
-            && { pile with
-                   Id = piece.Id
-                   Quantity = piece.Quantity } = piece
+            && isLike pile piece
             && pile.Quantity + piece.Quantity > 2
             && not piece.Kind.IsArmor
             && ownersOf world pile.Id = ownersOf world piece.Id)
@@ -208,8 +215,7 @@ let join (start: World) (events: Event list) : Event list =
             |> Option.filter (fun piece -> isHeros piece && isFree world piece)
             |> Option.bind (fun piece -> pileOf world piece |> Option.map (fun pile -> piece, pile))
             |> Option.map (fun (piece, pile) ->
-                [ QuantitySet(pile.Id, pile.Quantity + piece.Quantity)
-                  ItemDestroyed(piece.Id, Lookup.joined) ])
+                [ QuantitySet(pile.Id, pile.Quantity + piece.Quantity); ItemDestroyed(piece.Id, Lookup.joined) ])
             |> Option.defaultValue []
 
         back, Evolve.fold world back
