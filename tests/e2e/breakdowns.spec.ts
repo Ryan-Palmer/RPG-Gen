@@ -94,3 +94,48 @@ test("the alarm goes as soon as the page goes on", async ({ page, request }) => 
   await tell("NarrationDelta", { text: "The shingle" });
   await expect(told).toHaveText("The tale is set down…");
 });
+
+test("a page that missed its picture and its reading gets them when the reader asks", async ({ page, request }) => {
+  const id = await newStory(request);
+  // The opening as a page whose picture and reading failed.
+  await page.route(`**/api/stories/${id}`, async (route) => {
+    const response = await route.fetch();
+    const view = (await response.json()) as { Pages: { Image?: string; Audio?: string }[] };
+    delete view.Pages[0]!.Image;
+    delete view.Pages[0]!.Audio;
+    await route.fulfill({ response, json: view });
+  });
+  const asked: unknown[] = [];
+  let answer = 'event: Stage\ndata: {"Stage":{"name":"undrawn"}}\n\n';
+  await page.route("**/missed", async (route) => {
+    asked.push(route.request().postDataJSON());
+    await route.fulfill({ status: 200, contentType: "text/event-stream", body: answer });
+  });
+  await open(page, `/#/${id}`);
+  const draw = page.getByRole("button", { name: "Draw this picture" });
+  await draw.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#status")).toContainText("No picture came for page 0");
+  await expect(draw).toBeFocused(); // to try again
+  answer = `event: PictureReady\ndata: ${JSON.stringify({ PictureReady: { Number: 0, Image: "pages/0.png", ImagePrompt: "a plate", Timings: {} } })}\n\n`;
+  await draw.click();
+  await expect(page.locator("#left-page .plate-image")).toBeVisible();
+  await expect(draw).toHaveCount(0);
+  await expect(page.locator("#status")).toHaveText("");
+
+  answer = "";
+  await page.getByRole("button", { name: "Read aloud" }).click();
+  await expect(page.getByRole("button", { name: "Read aloud" })).toBeEnabled();
+  await expect.poll(() => asked).toEqual([{ Page: 0, What: "Picture" }, { Page: 0, What: "Picture" }, { Page: 0, What: "Reading" }]);
+});
+
+test("nothing is asked for while a page is still written, drawn or read", async ({ page, request }) => {
+  await open(page, `/#/${await newStory(request)}`);
+  await write(page, "We climb down to the shingle");
+  await expect(quill(page)).toBeEnabled({ timeout: 30_000 }); // the page is there; its picture and reading are not
+  const reading = page.locator("#voice-replay");
+  await expect(reading).toContainText("Read aloud");
+  await expect(reading).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Draw this picture" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Read again" })).toBeEnabled({ timeout: 40_000 });
+});

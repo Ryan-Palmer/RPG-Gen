@@ -293,8 +293,10 @@ export interface StoryView {
   Recap?: Recap;
   /** Every player character is dead (#126), or the book has closed (#211): the server refuses new turns. */
   Ended: boolean;
-  /** The last page's picture has still to be drawn (#363); any other plate without one stays without. */
+  /** The last page's picture has still to be drawn (#363); any other plate without one stays without, unless it is asked for. */
   PlateToCome: boolean;
+  /** Pictures are on: a page that missed its picture can still have it drawn (#594). */
+  Draws: boolean;
   Dice: PageDice[];
   /** Each page's music mood, in page order (#47). */
   Moods: string[];
@@ -631,6 +633,10 @@ export const takeTurn = (
     { Input: input, Answering: answer !== undefined, ...answer, Toward: toward, LastPage: shownPage(last) },
     onEvent,
   );
+
+/** Make what a page missed because the program for it was down (#594). The reading is heard over the voice's socket. */
+export const makeMissed = (id: string, page: number, what: "Picture" | "Reading", onEvent: (event: TurnEvent) => void) =>
+  streamPost(`${storyAddress(id)}/missed`, { Page: page, What: what }, onEvent);
 
 // ---------- The new-story wizard (GET /api/creation; Core.Creation holds the rules) ----------
 

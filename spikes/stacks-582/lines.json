@@ -1,0 +1,17 @@
+[
+{"id":"give-one-dagger","fixture":"ex-steps","holder":"fenn","thing":"Daggers","count":2,"srd":"dagger","input":"Fenn gives Ysolde one of his daggers.","left":1,"goes":"ysolde","moved":1},
+{"id":"lend-javelins","fixture":"ex-mill","holder":"bram","thing":"Javelins","count":5,"srd":"javelin","input":"Bram hands two of his javelins to Mira.","left":3,"goes":"mira","moved":2},
+{"id":"give-torch","fixture":"ex-gate","holder":"hilde","thing":"Torches","count":6,"input":"Hilde passes Pip a torch so he can see as well.","left":5,"goes":"pip","moved":1},
+{"id":"leave-candle","fixture":"ex-steps","holder":"ysolde","thing":"Candles","count":4,"input":"Ysolde leaves one of her candles on the chapel step for the missing bell.","left":3,"goes":"place","moved":1},
+{"id":"drop-torch","fixture":"ex-gate","holder":"pip","thing":"Torches","count":3,"input":"Pip drops a torch down the crack to see how deep it goes.","left":2,"goes":"any","moved":1},
+{"id":"eat-ration","fixture":"ex-camp","holder":"hilde","thing":"Rations","count":5,"input":"We sit down and Hilde eats one of her rations.","left":4,"goes":"any","moved":1},
+{"id":"give-potion","fixture":"ex-mill","holder":"mira","thing":"Potions of Healing","count":2,"input":"Mira gives Bram one of her healing potions to keep.","left":1,"goes":"bram","moved":1},
+{"id":"feed-stranger","fixture":"ex-inn","holder":"pip","thing":"Apples","count":4,"input":"Pip offers the tinker an apple.","left":3,"goes":"any","moved":1},
+{"id":"spike-door","fixture":"ex-gate","holder":"pip","thing":"Iron Spikes","count":10,"input":"Pip hammers three iron spikes into the crack to hold the gate open.","left":7,"goes":"any","moved":3},
+{"id":"throw-javelin","fixture":"ex-mill","holder":"bram","thing":"Javelins","count":5,"srd":"javelin","input":"Bram throws a javelin at the sack hanging from the beam to bring it down.","left":4,"goes":"any","moved":1},
+{"id":"give-all-daggers","fixture":"ex-steps","holder":"fenn","thing":"Daggers","count":2,"srd":"dagger","input":"Fenn gives Ysolde his daggers, she will need them more.","left":0,"goes":"ysolde","moved":2},
+{"id":"give-all-torches","fixture":"ex-gate","holder":"hilde","thing":"Torches","count":6,"input":"Hilde hands all the torches to Pip.","left":0,"goes":"pip","moved":6},
+{"id":"leave-javelins","fixture":"ex-mill","holder":"bram","thing":"Javelins","count":5,"srd":"javelin","input":"Bram leaves his javelins by the door, they only get in the way in here.","left":0,"goes":"place","moved":5},
+{"id":"give-both-potions","fixture":"ex-mill","holder":"mira","thing":"Potions of Healing","count":2,"input":"Mira gives Bram both healing potions.","left":0,"goes":"bram","moved":2},
+{"id":"give-rations","fixture":"ex-camp","holder":"pip","thing":"Rations","count":5,"input":"Pip gives Hilde his rations to carry, his pack is too heavy.","left":0,"goes":"hilde","moved":5}
+]

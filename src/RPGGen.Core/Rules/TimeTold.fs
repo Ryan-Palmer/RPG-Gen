@@ -3,13 +3,22 @@ module RPGGen.Core.TimeTold
 
 open System.Text.RegularExpressions
 
+/// Going back: a going verb with "back", or "back to" a place. Not "looks back", "the back door", "her back to the wall" or "walks back a
+/// step".
+let private goingBack =
+    Regex(
+        @"\b(go(es|ing)?|went|head\w*|walk\w*|turn\w*|travel\w*|march\w*|hik\w*|trek\w*|trudg\w*|hurr\w*|run\w*|ran|ride|rides|riding|rode|com(e|es|ing)|came|start\w*|sets?|climb\w*|sneak\w*|make|makes)\s+((\w+ly|straight|right|off|out|home|all the way|(my|our|his|her|their) way)\s+)?back\b(?!\s+(a|one|two|three|some)\b)"
+        + @"|(?<!\b(the|my|our|his|her|their|its|step\w*|look\w*|glanc\w*|star\w*|call\w*|shout\w*)\s)\bback\s+(to|towards?)\b(?!\s+back\b)"
+        + @"|(?<!\b(look\w*|glanc\w*|star\w*|peer\w*|gaz\w*)\s)\bback\s+the\s+way\b"
+        + @"|\b(road|way|path|trail|track|route|stairs?)\s+(\w+\s+)?back\b"
+        + @"|\b(return|retrac)\w*",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
 /// The line sets out for that place: it names it, or goes back. "Pip advances into the darkness" is a few steps, whatever place
 /// the answer takes for what lies ahead.
 let private isMeant (world: World) (input: string) (place: LocationId) =
-    let goesBack =
-        Regex.IsMatch(input, @"(?<!\bstep\w*\s)\bback\b|\b(return|retrac)\w*", RegexOptions.IgnoreCase)
-
-    goesBack
+    goingBack.IsMatch input
     || world.Locations.TryFind place
        |> Option.exists (fun goal -> Cues.namesSomeone goal.Name (Id.location place) input)
 
@@ -44,7 +53,7 @@ let private carried =
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
-/// The line without the places it goes to by name: nobody is carried by "the Ferry House". A name of one word stays, for "the
+/// The line without the places it goes to or comes from by name: nobody is carried by "the Ferry House". A name of one word stays, for "the
 /// Ferry" may be the boat.
 let private withoutPlaces (world: World) (input: string) =
     world.Locations.Values
@@ -56,7 +65,7 @@ let private withoutPlaces (world: World) (input: string) =
 
             Regex.Replace(
                 line,
-                $@"\b(to|towards?|at|reach|leave|visit|enter)\s+(the\s+)?{Regex.Escape bare}\b",
+                $@"\b(to|towards?|from|at|reach|leave|visit|enter)\s+(the\s+)?{Regex.Escape bare}\b",
                 "$1 there",
                 RegexOptions.IgnoreCase
             ))
