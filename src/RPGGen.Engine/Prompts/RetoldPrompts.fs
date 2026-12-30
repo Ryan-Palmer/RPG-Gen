@@ -45,4 +45,4 @@ let user (slice: string) (said: string) (dice: string) (facts: string list) (not
             $"\n\nWHO ANSWERS: {person.Name}. Before the outcome was settled they were to say: \"{words}\"\nKeep what these words tell the party: news, a name, a way, a reason, a price, a refusal. Change what WHAT IS SO does not bear out: they do not hand over, sell, take or thank for anything that has not changed hands. As long and as lively as before."
 
     // What is so comes after the draft, to be read last.
-    $"{slice}\nTHE PLAYER WRITES:\n{said}\n\nFIRST DRAFT of the Beat, written before the outcome was settled:\n{first.Beat}\nKeep every piece of news in it that a player would want: a clue, a name, a way onward, a reason, what somebody is like. Change or leave out what WHAT IS SO and the dice do not bear out.{reply}\n\nTHE DICE:\n{dice}\n\nWHAT IS SO:\n{changes}{notes}\n\nWrite the Beat, Says and the Summary."
+    $"{slice}\nTHE PLAYER WRITES:\n{said}{reply}\n\nTHE DICE:\n{dice}\n\nWHAT IS SO:\n{changes}{notes}\n\nWrite the Beat, Says and the Summary."
