@@ -150,6 +150,7 @@ let substantive (event: Event) =
     | PlaceJudged _
     | HubJudged _
     | KindJudged _
+    | PartJudged _
     | RegionOpened _
     | ResidentsKnown _
     | MapDrawn _

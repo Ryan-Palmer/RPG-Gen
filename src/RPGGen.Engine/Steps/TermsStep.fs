@@ -33,7 +33,7 @@ let private toldHanded (held: QuestTerms.Held) (answer: Resolution) =
     if Cues.namesThing answer.Beat held.Item then
         answer
     else
-        Settle.telling $"{held.Holder.Name} hands the {held.Item.Name} to {held.Giver.Name}." answer
+        Settle.telling $"{held.Holder.Name} hands {QuestTerms.the held.Item} to {held.Giver.Name}." answer
 
 /// The quest's own thing: a clear KEEP leaves it though the answer hands it over, and a clear HAND moves it though the answer ends or
 /// pays the quest without that (#602). Where somebody else has it, a goal that clearly wants it brought is not met. The thing, if it is kept.
@@ -149,6 +149,12 @@ let settle
     ct
     =
     task {
+        // Paid before it was handed over: not paid again now (#602).
+        let answer, onceCalls =
+            match QuestTerms.paidOnce pages world answer.Ops with
+            | Some(ops, line) -> Settle.telling line { answer with Ops = ops }, [ marker "paidonce" ]
+            | None -> answer, []
+
         let! answer, kept, goodsCalls = goods engine pages world input answer ct
 
         let! answer, healCalls =
@@ -164,7 +170,7 @@ let settle
                 { answer with
                     Ops = QuestTerms.ended world answer.Ops }
 
-        return answer, kept, goodsCalls @ healCalls
+        return answer, kept, onceCalls @ goodsCalls @ healCalls
     }
 
 /// After the quest question: what was paid for a thing that the words keep. `written`: the answer that the question was asked of.

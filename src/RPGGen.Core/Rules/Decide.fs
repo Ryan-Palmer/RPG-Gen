@@ -1699,6 +1699,8 @@ let rec private settled
           fun () -> refuse (Rewards.unfinished accepted applied.Rejected applied.World)
           fun () -> onPage (fun denials -> refuse (JobAdvance.refused denials accepted applied.World))
           fun () -> onPage (fun denials -> refuse (JobClosed.refused denials accepted applied.World))
+          fun () -> onPage (fun denials -> refuse (PaidAgain.refused denials accepted))
+          fun () -> onPage (fun denials -> refuse (PotionKept.refused denials world accepted))
           fun () -> onPage (fun denials -> TakenBack.payments denials accepted |> repeats TakenBack.reason)
           fun () -> onPage (fun _ -> refuse (Promises.duplicates accepted))
           fun () -> onPage (fun denials -> refuse (Gifts.unearned denials accepted (applied.Rejected |> List.map _.Op)))

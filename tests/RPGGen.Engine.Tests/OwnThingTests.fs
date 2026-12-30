@@ -48,4 +48,31 @@ let tests =
               let _, (fighting, began) = told "a stranger"
               Expect.isFalse (fighting.Contains "carrying") "nothing held"
               Expect.stringContains began "Wenna Pike fights with bare hands" "said"
+          }
+
+          test "what is in the bag that somebody carries is in their line" {
+              let made name destination =
+                  CreateItem
+                      { Name = name
+                        Description = name
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination destination
+                        Quantity = 1 }
+
+              let page =
+                  Samples.withSetup
+                      [ CreateCharacter(baker "a baker")
+                        made "Flour Sack" "wenna-pike"
+                        made "Chapel Bell" "flour-sack" ]
+                      { blank 1 with Events = setupEvents }
+
+              let after = Evolve.fold world ((Expect.wantOk page "it is made").Events |> List.skip setupEvents.Length)
+              let line = (Slice.stateSlice after []).Split '\n' |> Array.find _.Contains("- Wenna Pike [")
+
+              Expect.stringContains
+                  line
+                  "carrying Flour Sack (in it: Chapel Bell [chapel-bell])"
+                  "the bell is there to be taken"
           } ]

@@ -1121,6 +1121,8 @@ type World =
         Hubs: Map<LocationId, bool>
         /// What each place is (#349, `KindJudged`). A place not here has the plain mark.
         Kinds: Map<LocationId, PlaceKind>
+        /// Is the first place a part of the second, its inside or its edge (#560, `PartJudged`)? Asked only where an event waits.
+        Parts: Map<LocationId * LocationId, bool>
         /// The regions opened so far, in order (#365). None: the whole world is on one map.
         Regions: Region list
         /// The name of the region that the party is in, or was in last before a roadside: whose weather it is (#592).
@@ -1129,8 +1131,8 @@ type World =
         Residents: Resident list
         /// Rewards promised to the party (#245), oldest first, open or kept.
         Promises: Promise list
-        /// Coin paid on each promise (0 for an item) since the party last moved, or on one still open (#332): the same
-        /// reward is not promised again at once.
+        /// Coin paid on each promise (0 for an item) since the party last moved or slept, that day, or on one still open
+        /// (#332): the same reward is not promised again at once.
         PaidHere: Map<PromiseId, int>
         /// The foes the party has had XP for (#360, `FoesPaid`): each pays once, however often it is beaten.
         PaidFoes: Set<CharacterId>
@@ -1376,6 +1378,37 @@ module World =
 
             not (isHere asker) && (leadsOff || place.Wants |> List.exists (fst >> isHere))
         | _ -> false
+
+    /// The party stands at this place, or in a part of it (#560): what waits at the place can come to them.
+    let isAt (world: World) (place: LocationId) =
+        place = world.PartyLocation || world.Parts.TryFind(world.PartyLocation, place) = Some true
+
+    let incapacitating = [ Unconscious; Petrified; Paralyzed; Stunned; Incapacitated ]
+
+    /// Words in a tag that say its bearer can do nothing. Tags are the Resolver's own words ("trapped-in-rubble"), so this
+    /// is only a net behind the conditions.
+    let private helpless =
+        set
+            [ "captured"
+              "captive"
+              "prisoner"
+              "bound"
+              "tied"
+              "trapped"
+              "asleep"
+              "sleeping"
+              "unconscious"
+              "dead"
+              "fled" ]
+
+    let isTaggedHelpless (character: Character) =
+        character.Tags |> Seq.collect (_.Split('-', ' ')) |> Seq.exists helpless.Contains
+
+    /// Alive, able to act, and held by nothing.
+    let canWalk (character: Character) =
+        character.Life = Alive
+        && not (Grappled :: Restrained :: incapacitating |> List.exists character.Conditions.ContainsKey)
+        && not (isTaggedHelpless character)
 
     /// The party is at an open job (#334).
     let isAtOpenJob (world: World) = world.Hooks |> List.exists (fun hook -> isOpenJob world hook && isAtJob world hook)

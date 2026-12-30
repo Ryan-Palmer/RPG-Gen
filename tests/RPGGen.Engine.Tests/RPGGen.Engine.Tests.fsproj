@@ -57,6 +57,8 @@
     <Compile Include="AskPersonTests.fs" />
     <Compile Include="WayClueTests.fs" />
     <Compile Include="BlowTests.fs" />
+    <Compile Include="PaidAgainStepTests.fs" />
+    <Compile Include="PotionStepTests.fs" />
     <Compile Include="PartOfTests.fs" />
     <Compile Include="LackTests.fs" />
     <Compile Include="StrikeTests.fs" />
@@ -71,6 +73,7 @@
     <Compile Include="FallenWordsTests.fs" />
     <Compile Include="LastPageTests.fs" />
     <Compile Include="OutcomeTests.fs" />
+    <Compile Include="SettledTests.fs" />
     <Compile Include="DeathsTests.fs" />
     <Compile Include="ReplyTests.fs" />
     <Compile Include="HandOverTests.fs" />

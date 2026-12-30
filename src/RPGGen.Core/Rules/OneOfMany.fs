@@ -171,8 +171,10 @@ let divide (start: World) (parts: Part list) (events: Event list) : Event list =
             | Healed(patient, _, _) -> patient = who
             | _ -> false)
 
-    let isUser (world: World) (reason: string) who =
-        isHealed who || Cues.namesSomeone world.Characters[who].Name (Id.character who) reason
+    let isNamed (world: World) (reason: string) who =
+        Cues.namesSomeone world.Characters[who].Name (Id.character who) reason
+
+    let isUser (world: World) (reason: string) who = isHealed who || isNamed world reason who
 
     let isFromRest (world: World) (divided: Divided) (reason: string) =
         let isUser = isUser world reason
@@ -255,12 +257,16 @@ let divide (start: World) (parts: Part list) (events: Event list) : Event list =
 
                     before @ use' world rest reason, piles.Add(id, { divided with Rest = again })
                 | _ ->
-                    // The part of the one who uses it, else the last that moved.
+                    // The part of the one whom the reason names, else of one who is healed, else the last that moved.
                     let theirs =
-                        divided.Parts
-                        |> List.tryFind (fun id ->
-                            not (world.Items[id].Tags.Contains "destroyed")
-                            && World.keeperOf world world.Items[id] |> Option.exists (isUser world reason))
+                        let ofOne isOne =
+                            divided.Parts
+                            |> List.tryFind (fun id ->
+                                not (world.Items[id].Tags.Contains "destroyed")
+                                && World.keeperOf world world.Items[id] |> Option.exists isOne)
+
+                        ofOne (isNamed world reason)
+                        |> Option.orElseWith (fun () -> ofOne isHealed)
                         |> Option.defaultValue divided.Last
 
                     // "And he eats one": the others of his part stay his.
