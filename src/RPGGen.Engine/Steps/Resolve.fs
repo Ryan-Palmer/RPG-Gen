@@ -502,8 +502,13 @@ let private contextFor
         if round.IsSome then
             None
         else
+            let page = Denials.ofPage before mechanics.Played
+
             Some
-                { Denials.ofPage before mechanics.Played with
+                { page with
+                    // A lost search does not close the hands of the beaten (#605).
+                    FailedAgainst =
+                        page.FailedAgainst - PlainDeal.yielded (PlainDeal.kept before input mechanics.Played)
                     Said = input
                     SparesSlips = StoryDifficulty.sparesSlips difficulty
                     Answer = answer

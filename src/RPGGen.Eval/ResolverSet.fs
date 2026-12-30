@@ -53,11 +53,13 @@ let setName (set: string option) =
     | Some "conditions-blind" -> Ok "resolver-conditions-blind"
     | Some "people" -> Ok "resolver-people"
     | Some "people-blind" -> Ok "resolver-people-blind"
+
+    | Some "stands-blind" -> Ok "resolver-stands-blind"
     | Some "play" -> Ok "resolver-play"
     | Some "play-confirm" -> Ok "resolver-play-confirm"
     | Some other ->
         Error
-            $"unknown set '{other}' (use confirm, falls, lost, lost-blind, conditions, conditions-blind, people, people-blind, play or play-confirm, or no --set for the main set)"
+            $"unknown set '{other}' (use confirm, falls, lost, lost-blind, conditions, conditions-blind, people, people-blind, stands-blind, play or play-confirm, or no --set for the main set)"
 
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)
@@ -99,6 +101,32 @@ let playItems (directory: string) (set: string) =
                         Labels = item.labels
                         Told = None } ])
 
+/// The world of a fixture: "seam:market" is a start of the seam hunt (#605), "seam:beaten" the robbers of the market here and beaten.
+let worldOf (fixture: string) =
+    let start (name: string) = Evolve.ofPages [ (SeamStarts.tryStart name).Value.Page ]
+
+    if fixture = "seam:beaten" then
+        let market = start "market"
+        let robbers = [ CharacterId "rask"; CharacterId "tully" ]
+
+        let hurt (robber: CharacterId) =
+            [ CharacterMoved(robber, market.PartyLocation)
+              AttitudeChanged(robber, Indifferent)
+              Damaged(
+                  robber,
+                  7,
+                  Bludgeoning,
+                  "the fight",
+                  { market.Characters[robber].Hp with
+                      Current = 4 }
+              ) ]
+
+        Evolve.fold market (FoesPaid robbers :: List.collect hurt robbers)
+    elif fixture.StartsWith "seam:" then
+        start (fixture.Substring 5)
+    else
+        Fixtures.world fixture
+
 /// Whether the ops gave the character one of these conditions ("Poisoned|Frightened").
 let private givenCondition (who: string) (names: string) (fromOps: Event list) =
     let wanted = names.Split('|') |> Set.ofArray
@@ -109,6 +137,27 @@ let private givenCondition (who: string) (names: string) (fromOps: Event list) =
         | _ -> false)
 
 let private caseName (op: Op) = (fst (FSharpValue.GetUnionFields(op, typeof<Op>))).Name
+
+/// The heroes of the starts of the seam hunt, whose purses and packs the labels of #605 read.
+let private heroes = set [ "ysolde"; "fenn"; "tobin"; "mira"; "bram"; "hilde"; "pip"; "wren" ]
+
+let private purse (fromOps: Event list) =
+    fromOps
+    |> List.sumBy (function
+        | GoldChanged(who, gold) when heroes.Contains(Id.character who) -> gold
+        | _ -> 0)
+
+/// The things the ops put in a hero's hands whose name or id holds one of these words.
+let private gotOf (names: string) (fromOps: Event list) =
+    let isNamed (text: string) = names.Split '|' |> Array.exists (fun name -> text.ToLowerInvariant().Contains name)
+
+    fromOps
+    |> List.choose (function
+        | ItemCreated { Holder = HeldBy who; Name = name } when heroes.Contains(Id.character who) && isNamed name ->
+            Some name
+        | ItemTransferred(item, HeldBy who) when heroes.Contains(Id.character who) && isNamed (Id.item item) ->
+            Some(Id.item item)
+        | _ -> None)
 
 let score (label: string) (all: Event list) (fromOps: Event list) (asked: Op list) =
     let ids (names: string) = names.Split('|') |> Set.ofArray
@@ -147,6 +196,12 @@ let score (label: string) (all: Event list) (fromOps: Event list) (asked: Op lis
         |> List.exists (function
             | GoldChanged(character, gold) -> Id.character character = who && gold < 0
             | _ -> false)
+    // What all the party's purses gained or lost by the ops (#605): "purse:-5", or a range "purse:-20:-15".
+    | [ "purse"; exactly ] -> purse fromOps = int exactly
+    | [ "purse"; least; most ] -> purse fromOps >= int least && purse fromOps <= int most
+    // A thing of this name, or any thing of these people, ends with a hero; `not-got`: none does.
+    | [ "got"; names ] -> not (gotOf names fromOps).IsEmpty
+    | [ "not-got"; names ] -> (gotOf names fromOps).IsEmpty
     | [ "carried"; who ] ->
         let wanted = ids who
 
@@ -229,7 +284,7 @@ let run
         task {
             // Stop with a clear error if LM Studio reloaded the model with other settings since the last item.
             do! ModelGuard.ensure verify $"before item (repeat {repeat}): {item.Input}"
-            let world = Fixtures.world item.Fixture
+            let world = worldOf item.Fixture
             let rng = Rng.fixedRolls item.Dice
             let mechanics, round, said, played = playedItem rng world item
             let stopwatch = Diagnostics.Stopwatch.StartNew()
@@ -313,7 +368,7 @@ let rescore (outcomes: Outcome list) =
         | Some _ -> outcome
         | None ->
             let item = outcome.Item
-            let world = Fixtures.world item.Fixture
+            let world = worldOf item.Fixture
             let rng = Rng.fixedRolls item.Dice
             let mechanics, round, said, played = playedItem rng world item
 

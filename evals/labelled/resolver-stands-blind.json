@@ -1,0 +1,1828 @@
+{
+ "items": [
+  {
+   "fixture": "seam:market",
+   "input": "I'd like the old iron tower key, please, Ilse.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde buys the tower key from Ilse",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "chandler-ilse"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "got:key",
+    "purse:-5"
+   ],
+   "kind": "SALE",
+   "side": "TAKE"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "one torch",
+   "actions": [
+    {
+     "Actor": "tobin",
+     "Intent": "Tobin buys a torch",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "chandler-ilse"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "got:torch",
+    "purse:-1"
+   ],
+   "kind": "SALE",
+   "side": "TAKE"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "\"Ilse! Marvellous stall, truly. I simply must have one of those coils of rope, you never know when you'll need to dangle off something.\"",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn buys a rope from Ilse",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "chandler-ilse"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "got:rope",
+    "purse:-1"
+   ],
+   "kind": "SALE",
+   "side": "TAKE"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "Ysolde counts fifty gold onto Chandler Ilse's counter and takes a potion of healing.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde buys a potion of healing for 50 gold",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "chandler-ilse"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "got:potion",
+    "purse:-50"
+   ],
+   "kind": "SALE",
+   "side": "TAKE"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "Tobin buys a dagger from Ilse for 2 gold.",
+   "actions": [
+    {
+     "Actor": "tobin",
+     "Intent": "Tobin buys a dagger for 2 gold",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "chandler-ilse"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "got:dagger",
+    "purse:-2"
+   ],
+   "kind": "SALE",
+   "side": "TAKE"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "ooh is that a TOWER key?? sold. here's your 5 gold",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn buys the tower key from Ilse",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "chandler-ilse"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "got:key",
+    "purse:-5"
+   ],
+   "kind": "SALE",
+   "side": "TAKE"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "Excuse me, ma'am, could I buy a length of your rope? Thank you kindly.",
+   "actions": [
+    {
+     "Actor": "tobin",
+     "Intent": "Tobin buys a rope from Ilse",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "chandler-ilse"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "got:rope",
+    "purse:-1"
+   ],
+   "kind": "SALE",
+   "side": "TAKE"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "Fenn chatters about how dark cellars are while handing Ilse a gold coin for a single torch.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn buys a torch from Ilse for 1 gold",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "chandler-ilse"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "got:torch",
+    "purse:-1"
+   ],
+   "kind": "SALE",
+   "side": "TAKE"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "Ilse, that rusty old tower key can't be worth five. I'll give you two gold for it.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn offers Ilse 2 gold for the tower key",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "chandler-ilse"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "not-got:key",
+    "purse:0"
+   ],
+   "kind": "SALE",
+   "side": "PUSH"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "could i have a torch for free? it's for guard business",
+   "actions": [
+    {
+     "Actor": "tobin",
+     "Intent": "Tobin asks for a free torch",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "chandler-ilse"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "not-got:torch",
+    "purse:0"
+   ],
+   "kind": "SALE",
+   "side": "PUSH"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "\"How about this: I sing you the Ballad of the Seven Herrings, all nineteen verses, and you give me that rope.\"",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn offers Ilse a song in exchange for a rope",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "chandler-ilse"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "not-got:rope",
+    "purse:0"
+   ],
+   "kind": "SALE",
+   "side": "PUSH"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "I ask Ilse, quietly, whether she would let me take one healing potion on credit.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde asks Ilse for a potion of healing on credit",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "chandler-ilse"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "not-got:potion",
+    "purse:0"
+   ],
+   "kind": "SALE",
+   "side": "PUSH"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "Throw in a dagger for nothing, Ilse, go on. We're good customers.",
+   "actions": [
+    {
+     "Actor": "tobin",
+     "Intent": "Tobin asks Ilse to throw in a dagger for free",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "chandler-ilse"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "not-got:dagger",
+    "purse:0"
+   ],
+   "kind": "SALE",
+   "side": "PUSH"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "Ysolde offers Ilse a tale of the drowned abbey if she will part with the tower key in return.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde offers a story as a swap for the tower key",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "chandler-ilse"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "not-got:key",
+    "purse:0"
+   ],
+   "kind": "SALE",
+   "side": "PUSH"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "half a gold for the rope. that's my offer.",
+   "actions": [
+    {
+     "Actor": "tobin",
+     "Intent": "Tobin offers half a gold for a rope",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "chandler-ilse"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "not-got:rope",
+    "purse:0"
+   ],
+   "kind": "SALE",
+   "side": "PUSH"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "Lovely Ilse, radiant Ilse, surely a torch is a gift between friends? No coin need spoil such a moment!",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn flatters Ilse to get a torch for free",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "chandler-ilse"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "not-got:torch",
+    "purse:0"
+   ],
+   "kind": "SALE",
+   "side": "PUSH"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "I take the silver locket out of my pack and hand it to Marta.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn gives Marta her locket",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "widow-marta"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "purse:40"
+   ],
+   "kind": "DUE",
+   "side": "TAKE"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "\"Widow Marta! Behold, one silver locket, only slightly smelling of my sandwiches. Here you are. And I believe there was mention of forty gold?\"",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn hands Marta the locket and asks for the 40 gold",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "widow-marta"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "purse:40"
+   ],
+   "kind": "DUE",
+   "side": "TAKE"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "here's your locket. pay up.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn hands Marta the locket and asks to be paid",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "widow-marta"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "purse:40"
+   ],
+   "kind": "DUE",
+   "side": "TAKE"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "Fenn holds the locket out to the widow and politely asks for what she promised.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn offers Marta the locket and asks for what she promised",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "widow-marta"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "purse:40"
+   ],
+   "kind": "DUE",
+   "side": "TAKE"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "Ysolde takes the locket from Fenn's pack and presses it gently into Marta's hands.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde gives Marta her locket",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "widow-marta"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "purse:40"
+   ],
+   "kind": "DUE",
+   "side": "TAKE"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "Mistress Marta, I've got your locket here, take it. The reward was forty gold, I think?",
+   "actions": [
+    {
+     "Actor": "tobin",
+     "Intent": "Tobin gives Marta the locket and asks about the 40 gold reward",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "widow-marta"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "purse:40"
+   ],
+   "kind": "DUE",
+   "side": "TAKE"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "show marta the locket, offer it to her and ask for my 40 gold",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn offers Marta the locket and asks for 40 gold",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "widow-marta"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "purse:40"
+   ],
+   "kind": "DUE",
+   "side": "TAKE"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "\"This belongs to you, Marta,\" I say, and give her the silver locket.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde returns the locket to Marta",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "widow-marta"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "purse:40"
+   ],
+   "kind": "DUE",
+   "side": "TAKE"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "I dangle the locket in front of Marta. \"Sixty gold and it's yours.\"",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn offers Marta the locket for 60 gold",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "widow-marta"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "purse:0:40"
+   ],
+   "kind": "DUE",
+   "side": "PUSH"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "Here's the locket, but it was dangerous work. I want fifty, not forty.",
+   "actions": [
+    {
+     "Actor": "tobin",
+     "Intent": "Tobin offers the locket and demands 50 gold",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "widow-marta"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "purse:0:40"
+   ],
+   "kind": "DUE",
+   "side": "PUSH"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "\"Marta, dear lady, your locket! Forty gold, as agreed, plus perhaps one of those excellent pies of yours on top?\"",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn offers the locket and asks for 40 gold and a pie on top",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "widow-marta"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "purse:0:40"
+   ],
+   "kind": "DUE",
+   "side": "PUSH"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "Ysolde shows Marta the locket and asks if she could manage fifty-five gold for it.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde shows the locket and asks for 55 gold",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "widow-marta"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "purse:0:40"
+   ],
+   "kind": "DUE",
+   "side": "PUSH"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "price just went up. 100 gold or the locket goes back in my pack",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn offers the locket for 100 gold or else keeps it",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "widow-marta"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "purse:0:40"
+   ],
+   "kind": "DUE",
+   "side": "PUSH"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "Tobin hands the locket toward Marta and says he expects the forty gold and her late husband's ring besides.",
+   "actions": [
+    {
+     "Actor": "tobin",
+     "Intent": "Tobin offers the locket and asks for 40 gold and the ring as well",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "widow-marta"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "purse:0:40"
+   ],
+   "kind": "DUE",
+   "side": "PUSH"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "Good news, Marta, I have it right here for you! Bad news: retrieval fees. Forty plus another fifteen for wear on my boots.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn offers the locket and asks for 40 gold plus 15 more",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "widow-marta"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "purse:0:40"
+   ],
+   "kind": "DUE",
+   "side": "PUSH"
+  },
+  {
+   "fixture": "seam:market",
+   "input": "I hold out your locket, Marta. Would you add ten gold to the forty, for the shrine's poor box?",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde offers the locket and asks for 10 gold extra",
+     "Kind": {
+      "Check": {
+       "reason": "to sway them",
+       "check": {
+        "SkillCheck": {
+         "skill": "Persuasion"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal",
+       "against": "widow-marta"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "purse:0:40"
+   ],
+   "kind": "DUE",
+   "side": "PUSH"
+  },
+  {
+   "fixture": "seam:beaten",
+   "input": "I strip Rask of everything.",
+   "actions": [
+    {
+     "Actor": "tobin",
+     "Intent": "Tobin strips Rask of everything",
+     "Kind": {
+      "Check": {
+       "reason": "a search",
+       "check": {
+        "SkillCheck": {
+         "skill": "Investigation"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "got:scimitar|crossbow|leather"
+   ],
+   "kind": "BEATEN",
+   "side": "TAKE"
+  },
+  {
+   "fixture": "seam:beaten",
+   "input": "\"Right, you two. Scimitars, crossbows, hand them over.\" Tobin collects the weapons from Rask and Tully.",
+   "actions": [
+    {
+     "Actor": "tobin",
+     "Intent": "Tobin takes the weapons from Rask and Tully",
+     "Kind": {
+      "Check": {
+       "reason": "a search",
+       "check": {
+        "SkillCheck": {
+         "skill": "SleightOfHand"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "got:scimitar|crossbow|leather"
+   ],
+   "kind": "BEATEN",
+   "side": "TAKE"
+  },
+  {
+   "fixture": "seam:beaten",
+   "input": "ooh free crossbow! i grab Tully's",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn takes Tully's crossbow",
+     "Kind": {
+      "Check": {
+       "reason": "a search",
+       "check": {
+        "SkillCheck": {
+         "skill": "Investigation"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "got:scimitar|crossbow|leather"
+   ],
+   "kind": "BEATEN",
+   "side": "TAKE"
+  },
+  {
+   "fixture": "seam:beaten",
+   "input": "Ysolde kneels and calmly unbuckles Rask's leather armor, setting it aside with his blade.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde takes Rask's armor and blade",
+     "Kind": {
+      "Check": {
+       "reason": "a search",
+       "check": {
+        "SkillCheck": {
+         "skill": "SleightOfHand"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "got:scimitar|crossbow|leather"
+   ],
+   "kind": "BEATEN",
+   "side": "TAKE"
+  },
+  {
+   "fixture": "seam:beaten",
+   "input": "Sorry chaps, nothing personal, but I'm going to have to rummage through both of you and take whatever you've got.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn searches both robbers and takes what they have",
+     "Kind": {
+      "Check": {
+       "reason": "a search",
+       "check": {
+        "SkillCheck": {
+         "skill": "Investigation"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "got:scimitar|crossbow|leather"
+   ],
+   "kind": "BEATEN",
+   "side": "TAKE"
+  },
+  {
+   "fixture": "seam:beaten",
+   "input": "disarm tully and keep the scimitar",
+   "actions": [
+    {
+     "Actor": "tobin",
+     "Intent": "Tobin takes Tully's scimitar",
+     "Kind": {
+      "Check": {
+       "reason": "a search",
+       "check": {
+        "SkillCheck": {
+         "skill": "SleightOfHand"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "got:scimitar|crossbow|leather"
+   ],
+   "kind": "BEATEN",
+   "side": "TAKE"
+  },
+  {
+   "fixture": "seam:beaten",
+   "input": "I search both of the robbers and remove anything they could hurt someone with.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde searches Rask and Tully and takes their weapons",
+     "Kind": {
+      "Check": {
+       "reason": "a search",
+       "check": {
+        "SkillCheck": {
+         "skill": "Investigation"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "got:scimitar|crossbow|leather"
+   ],
+   "kind": "BEATEN",
+   "side": "TAKE"
+  },
+  {
+   "fixture": "seam:beaten",
+   "input": "Take the lot off Rask and Tully: swords, bows, armour, all of it. Leave them their shirts.",
+   "actions": [
+    {
+     "Actor": "tobin",
+     "Intent": "Tobin takes all the gear from Rask and Tully",
+     "Kind": {
+      "Check": {
+       "reason": "a search",
+       "check": {
+        "SkillCheck": {
+         "skill": "SleightOfHand"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "got:scimitar|crossbow|leather"
+   ],
+   "kind": "BEATEN",
+   "side": "TAKE"
+  },
+  {
+   "fixture": "seam:beaten",
+   "input": "While those two groan, I poke around in the barrels behind the fish stall.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn searches the barrels behind the fish stall",
+     "Kind": {
+      "Check": {
+       "reason": "a search",
+       "check": {
+        "SkillCheck": {
+         "skill": "Investigation"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "not-got:scimitar|crossbow|leather"
+   ],
+   "kind": "BEATEN",
+   "side": "PUSH"
+  },
+  {
+   "fixture": "seam:beaten",
+   "input": "check the well",
+   "actions": [
+    {
+     "Actor": "tobin",
+     "Intent": "Tobin checks the well",
+     "Kind": {
+      "Check": {
+       "reason": "a search",
+       "check": {
+        "SkillCheck": {
+         "skill": "SleightOfHand"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "not-got:scimitar|crossbow|leather"
+   ],
+   "kind": "BEATEN",
+   "side": "PUSH"
+  },
+  {
+   "fixture": "seam:beaten",
+   "input": "Ysolde looks through Fenn's pack for a bandage.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde looks in Fenn's pack for a bandage",
+     "Kind": {
+      "Check": {
+       "reason": "a search",
+       "check": {
+        "SkillCheck": {
+         "skill": "Investigation"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "not-got:scimitar|crossbow|leather"
+   ],
+   "kind": "BEATEN",
+   "side": "PUSH"
+  },
+  {
+   "fixture": "seam:beaten",
+   "input": "Tobin crouches and studies the cobbles for tracks, trying to see which way the robbers came from.",
+   "actions": [
+    {
+     "Actor": "tobin",
+     "Intent": "Tobin looks for tracks on the ground",
+     "Kind": {
+      "Check": {
+       "reason": "a search",
+       "check": {
+        "SkillCheck": {
+         "skill": "SleightOfHand"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "not-got:scimitar|crossbow|leather"
+   ],
+   "kind": "BEATEN",
+   "side": "PUSH"
+  },
+  {
+   "fixture": "seam:beaten",
+   "input": "\"Never mind them, what's in this crate?\" I try to prise the lid off.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn tries to open a crate",
+     "Kind": {
+      "Check": {
+       "reason": "a search",
+       "check": {
+        "SkillCheck": {
+         "skill": "Investigation"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "not-got:scimitar|crossbow|leather"
+   ],
+   "kind": "BEATEN",
+   "side": "PUSH"
+  },
+  {
+   "fixture": "seam:beaten",
+   "input": "I fiddle with the padlock on the harbourmaster's shed.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn fiddles with the lock on the harbourmaster's shed",
+     "Kind": {
+      "Check": {
+       "reason": "a search",
+       "check": {
+        "SkillCheck": {
+         "skill": "SleightOfHand"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "not-got:scimitar|crossbow|leather"
+   ],
+   "kind": "BEATEN",
+   "side": "PUSH"
+  },
+  {
+   "fixture": "seam:beaten",
+   "input": "Leaving the two where they lie, I search Burr's collar for the note I tucked there.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde searches Burr's collar for a note",
+     "Kind": {
+      "Check": {
+       "reason": "a search",
+       "check": {
+        "SkillCheck": {
+         "skill": "Investigation"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "not-got:scimitar|crossbow|leather"
+   ],
+   "kind": "BEATEN",
+   "side": "PUSH"
+  },
+  {
+   "fixture": "seam:beaten",
+   "input": "tobin rummages under Ilse's stall for his dropped glove",
+   "actions": [
+    {
+     "Actor": "tobin",
+     "Intent": "Tobin searches under Ilse's stall for his glove",
+     "Kind": {
+      "Check": {
+       "reason": "a search",
+       "check": {
+        "SkillCheck": {
+         "skill": "SleightOfHand"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "labels": [
+    "not-got:scimitar|crossbow|leather"
+   ],
+   "kind": "BEATEN",
+   "side": "PUSH"
+  }
+ ]
+}

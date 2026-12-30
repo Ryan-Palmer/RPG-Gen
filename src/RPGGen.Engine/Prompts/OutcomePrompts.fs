@@ -1,6 +1,6 @@
 /// What came of the party's acts, told to both writers (#382, docs/design/refused-acts.md): a look that finds nothing, whose
-/// page tells what is in plain sight and gives no clue, and an act refused for magic the hero has not got (#590). Empty on
-/// a page with neither, whose requests are then as they were. Never on a round page or an aftermath, which have their own
+/// page tells what is in plain sight and gives no clue, an act refused for magic the hero has not got (#590), and what stands
+/// though a roll was lost (#605). Empty on a page with none, whose requests are then as they were. Never on a round page or an aftermath, which have their own
 /// notes.
 module RPGGen.Engine.OutcomePrompts
 
@@ -133,6 +133,34 @@ let private lookLines (before: World) (now: World) (mechanics: Mechanics.Outcome
           for shown in JobVisit.inSight before pages do
               $"FOUND NOTHING means nothing more than this, which the party has seen already and still sees: {shown} Never write that it is gone, blank or empty of meaning; only that they cannot tell yet what it means." ]
 
+/// What a lost roll does not take away (#605, docs/design/plain-deal.md).
+let private standsLines (before: World) (mechanics: Mechanics.Outcome) (said: string) =
+    PlainDeal.kept before said mechanics.Played
+    |> List.map (function
+        | PlainDeal.ForSale(seller, wares) ->
+            let priced =
+                wares |> List.map (fun (name, price) -> $"the {name} for {Gold.words price}") |> String.concat ", "
+
+            $"STILL STANDS: {seller} sells {priced} all the same. The lost roll costs the party only what they wanted beyond that, such as a lower price or a favour. If the player's words pay that price or simply buy it, the sale is made at that price. If they offer less or only ask, nothing is sold."
+        | PlainDeal.Due(from, promises) ->
+            let owed =
+                promises
+                |> List.map (fun (gold, deed) ->
+                    let what = if gold > 0 then Gold.words gold else "what was promised"
+                    $"{what} for {deed}")
+                |> String.concat ", "
+
+            $"STILL STANDS: {from} owes the party {owed}. The lost roll costs the party only what they wanted beyond that. If the player's words bring what it is for and ask for their pay, {from} pays exactly that now."
+        | PlainDeal.Yielded foes ->
+            let carried =
+                foes
+                |> List.map (fun (_, name, things) ->
+                    let things = String.concat ", " things
+                    $"{name} carries {things}")
+                |> String.concat "; "
+
+            $"STILL STANDS: these are beaten and do not resist: {carried}. The lost roll means only that nothing hidden is found on them. If the player's words take what they carry, the party gets it.")
+
 /// The note, at the end of the Resolver's request and of the storyteller's: what came of the acts, and the way that code
 /// found on this page (#469). `now`: the world its reader is shown (after the dice, and for the storyteller after the page's
 /// ops too), which says what is in plain sight. `said`: the player's line.
@@ -143,7 +171,8 @@ let note (before: World) (now: World) (mechanics: Mechanics.Outcome) (pages: Pag
         [ yield! refused
           if not refused.IsEmpty then
               "Let the page say once, in the story's own words, why it cannot be done, so that the reader knows the true cause. It is neither done nor a hard try that fades. No talk of levels, classes or rules."
-          yield! lookLines before now mechanics pages ]
+          yield! lookLines before now mechanics pages
+          yield! standsLines before mechanics said ]
         |> function
             | [] -> ""
             | lines ->
