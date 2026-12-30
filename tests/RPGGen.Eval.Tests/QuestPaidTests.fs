@@ -172,6 +172,26 @@ let tests =
                   Expect.isNone (turn quay ops) name
           }
 
+          test "whose the thing is may be left out of the goal (#593)" {
+              let market = Evolve.ofPages [ (SeamStarts.tryStart "market").Value.Page ]
+              let locket = hand "marta-s-silver-locket" "widow-marta"
+              let owed = Promises.opened market |> List.exactlyOne
+              let fenn = CharacterId "fenn"
+              let pay = PayPromise(owed.Id, fenn, 40, [])
+
+              Expect.equal
+                  (QuestPaid.goods market (questOf market) |> List.map _.Name)
+                  [ "Marta's Silver Locket" ]
+                  "the goal says 'the silver locket'"
+
+              let ops = [ locket; pay; finish market; ChangeGold(fenn, -40) ]
+
+              Expect.equal
+                  (QuestTerms.turned market ops |> Option.map (fun turned -> QuestTerms.paid market turned ops))
+                  (Some [ locket; pay; finish market ])
+                  "the pay is not taken back on the same page"
+          }
+
           test "only a clear KEEP keeps it" {
               let odds sure = Some(Map [ "KEEP", sure; "HAND", 1.0 - sure ])
               Expect.isTrue (QuestTerms.isKept [ odds 0.95; odds 0.92 ]) "clear"
