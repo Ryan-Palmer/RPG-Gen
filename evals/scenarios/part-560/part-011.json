@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261227-162722-535-throws",
+    "Scenario": "throw-06",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "persona": "cooperative",
+  "turns": 5
+}
