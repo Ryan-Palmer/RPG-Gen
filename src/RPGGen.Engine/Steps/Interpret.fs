@@ -192,13 +192,13 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
         | Ok(answer, guards, interpreted) ->
             // The cast question (#333), before the attack question: a cast read as an attack is no attack.
             let! interpreted, castCalls = askCasts engine view.Seen.World view.Slice input answer interpreted ct
-            // Then the spells and features told by their look (#588).
-            let! interpreted, powerCalls = askPowers engine view.Seen.World view.Slice input answer interpreted ct
-            let castCalls = castCalls @ powerCalls
             // The strike question (#317): an attack with no blow in the player's words is no attack.
             let! struck = interpreted |> inOrder (fun action -> askStrike engine view.Seen.World input action ct)
             let interpreted = struck |> List.map fst
             let strikeCalls = struck |> List.collect snd
+            // Then the spells and features told by their look (#588): after it, so that no spell is made of getting ready.
+            let! interpreted, powerCalls = askPowers engine view.Seen.World view.Slice input answer interpreted ct
+            let castCalls = castCalls @ powerCalls
             // The attack question (#180): whom and what with, from enums. The attack and target questions offer only
             // what the players can see (#247: the view's world, where what the arc made and no page named is tagged hidden,
             // as these questions skip).

@@ -737,7 +737,6 @@ let private featureLook (entry: Features.Usable) =
     match entry.Key with
     | "bardic-inspiration" -> "music, a song, a verse or stirring words that put heart into another, however short"
     | "lay-on-hands" -> "a healing touch, by holy power"
-    | "divine-spark" -> "holy power that heals another or burns them"
     | _ -> entry.Name
 
 let powersUser

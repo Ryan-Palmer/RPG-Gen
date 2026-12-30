@@ -84,7 +84,8 @@ let private worldOf (heroClass: string) (spells: string list) (isFight: bool) =
                     { opened.Characters[hero] with
                         Class = Some heroClass
                         Spells = (if spells.IsEmpty then None else Some(Set spells)) }
-            Items = opened.Items |> Map.add staff.Id staff }
+            // No armour, which her new class may not be trained with.
+            Items = opened.Items |> Map.filter (fun _ item -> item.Holder <> HeldBy hero) |> Map.add staff.Id staff }
 
     if isFight then
         { ready with
@@ -130,7 +131,9 @@ let private wounded (person: Character) =
     { person with
         Hp = { person.Hp with Current = 1 } }
 
-let private wizard = worldOf "wizard" [ "fire-bolt"; "magic-missile"; "light"; "sleep" ]
+let private wizard isFight =
+    worldOf "wizard" [ "fire-bolt"; "magic-missile"; "light"; "sleep" ] isFight
+    |> withPool "spell-slots-1" 2
 
 let private does kind intent : PlannedAction =
     { Actor = hero
@@ -196,7 +199,7 @@ let tests =
           testTask "orders that name some of the same people: the spell is cast at those" {
               let! (kinds: ActionKind list), _ =
                   ask
-                      (worldOf "wizard" [ "magic-missile" ] true)
+                      (worldOf "wizard" [ "magic-missile" ] true |> withPool "spell-slots-1" 1)
                       "Mira flings darts of light."
                       [ does staffBlow "Mira flings darts" ]
                       [ says "magic-missile" [ "goblin-lookout"; "bram" ]; says "magic-missile" [ "goblin-lookout" ] ]
@@ -247,7 +250,8 @@ let tests =
                   let! (kinds: ActionKind list), _ =
                       ask bard "Mira sings to give Bram courage." [ does song "Mira sings" ] [ answer; answer ]
 
-                  Expect.equal kinds [ expected ] target
+                  let kept = if expected = song then [] else [ song ]
+                  Expect.equal kinds (expected :: kept) $"{target}: the check stays beside it"
           }
 
           test "a name counts when the player gives it, not when the Interpreter's rewording does" {
@@ -267,20 +271,55 @@ let tests =
                   Expect.equal (PlainPowers.offered bard input [ act; guard ] act |> List.isEmpty |> not) isAsked input
           }
 
-          test "a power with nothing left to pay for it is not offered, nor a Rage" {
-              let song = does (Check("a song", SkillCheck Performance, Easy, Normal, None)) "Mira sings"
+          testTask "a power that Core would refuse leaves the blow or the check as it was" {
+              let care = Check("care", SkillCheck Medicine, Easy, Normal, None)
 
-              let sings world = offered world "Mira sings for Bram." song
-              let bard = worldOf "bard" [] true
-              Expect.equal (sings (bard |> withPool "bardic-inspiration" 1)) [ "bardic-inspiration" ] "a die to give"
-              Expect.isEmpty (sings (bard |> withPool "bardic-inspiration" 0)) "none left"
-              Expect.isEmpty (sings (worldOf "barbarian" [] true |> withPool "rage" 2)) "Rage"
+              let everyoneHurt =
+                  withFriend wounded
+                  >> (fun world ->
+                      { world with
+                          Characters = world.Characters.Add(hero, wounded world.Characters[hero]) })
 
-              let tend = does (Check("care", SkillCheck Medicine, Easy, Normal, None)) "Mira tends Bram"
-              let cleric = worldOf "cleric" [ "cure-wounds" ] false
-              let tends world = offered world "Mira lays a glowing hand on Bram." tend
-              Expect.equal (tends (cleric |> withPool "spell-slots-1" 1)) [ "cure-wounds" ] "a slot to spend"
-              Expect.isEmpty (tends (cleric |> withPool "spell-slots-1" 0)) "no slot: the check is all there is"
+              for world, kind, power, people in
+                  [ wizard true, staffBlow, "fire-bolt", [ "bram"; "goblin-lookout" ]
+                    wizard true |> withPool "spell-slots-1" 0, staffBlow, "magic-missile", [ "goblin-lookout" ]
+                    worldOf "cleric" [ "cure-wounds" ] false |> withPool "spell-slots-1" 0 |> withFriend wounded,
+                    care,
+                    "cure-wounds",
+                    [ "bram" ]
+                    worldOf "cleric" [ "cure-wounds" ] false |> withPool "spell-slots-1" 2 |> everyoneHurt,
+                    care,
+                    "cure-wounds",
+                    [ "bram"; "mira" ] ] do
+                  let answer = says power people
+
+                  let! (kinds: ActionKind list), counts =
+                      ask world "Mira does it." [ does kind "Mira does it" ] [ answer; answer ]
+
+                  Expect.equal (kinds, counts) ([ kind ], (2, 0)) $"{power} %A{people}"
+
+              // The Interpreter's own refusal has no roll to lose: Core says why not.
+              let answer = says "magic-missile" [ "goblin-lookout" ]
+
+              let! (kinds: ActionKind list), _ =
+                  ask
+                      (wizard true |> withPool "spell-slots-1" 0)
+                      "Mira does it."
+                      [ does (Impossible "no") "Mira does it" ]
+                      [ answer; answer ]
+
+              Expect.equal kinds [ Cast(SpellId "magic-missile", [ foe ]) ] "refused by Core later"
+          }
+
+          test "neither a Rage nor talk in a fight is asked about" {
+              let song = Check("a song", SkillCheck Performance, Easy, Normal, None)
+
+              let asked heroClass kind =
+                  offered (worldOf heroClass [] true) "Mira bids Bram take heart." (does kind "Mira speaks")
+
+              Expect.equal (asked "bard" song) [ "bardic-inspiration" ] "a check"
+              Expect.isEmpty (asked "bard" (NoRoll "talk")) "talk"
+              Expect.isEmpty (asked "barbarian" song) "Rage"
           }
 
           testTask "a friend who is inspired already, or hears nothing, leaves the song a check" {
@@ -322,7 +361,7 @@ let tests =
                     withFriend wounded cleric, "cure-wounds", [ "bram"; "mira" ], heals [ friend ]
                     paladin, "lay-on-hands", [ "bram" ], care
                     withFriend wounded paladin, "lay-on-hands", [ "bram" ], lays
-                    withFriend poisoned paladin, "lay-on-hands", [ "bram" ], lays ] do
+                    withFriend poisoned paladin, "lay-on-hands", [ "bram" ], care ] do
                   let answer = says power people
 
                   let! (kinds: ActionKind list), _ =

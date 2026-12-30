@@ -180,35 +180,34 @@ let tests =
               let input = "Mira kills him anyway."
               let blow = attack miraId "Mira strikes the surrendering robber" tamId (Some shortsword)
 
-              let lands world answer =
+              let lands world blow answer =
                   let struck = AttackChoice.settle world input blow answer (Id.item shortsword)
                   not (Combat.partyAttacks 7UL 3 world [ struck ]).IsEmpty
 
-              for world, isStruck, words in
+              for world, isAsked, words in
                   [ left Indifferent true, true, "beaten"
                     left Indifferent false, false, "never a foe"
-                    left Friendly true, false, "a friend since" ] do
-                  Expect.equal (lands world "old-tam") isStruck words
-                  Expect.isFalse (lands world AttackChoice.Nobody) $"{words}, and the question says nobody"
-                  let asked answer = (AttackChoice.yieldedTarget world blow answer).IsSome
-                  Expect.equal (asked AttackChoice.Nobody) isStruck $"{words}: asked about by name"
-                  Expect.isFalse (asked "old-tam") $"{words}: not asked when the answer names somebody"
+                    left Friendly true, false, "a friend since"
+                    left Hostile true, false, "hostile, and needs no name" ] do
+                  for answer in [ AttackChoice.Nobody; "old-tam" ] do
+                      let foe = AttackChoice.yieldedTarget world input blow answer
+                      Expect.equal foe.IsSome isAsked $"{words}, {answer}: asked about by name"
+
+                      if isAsked then
+                          Expect.isFalse (lands world blow answer) $"{answer}: not struck without the question"
+                          let named = AttackChoice.atYielded blow foe.Value
+                          Expect.isTrue (lands world named "old-tam") $"{answer}: struck after a yes"
+
+                  Expect.isNone (AttackChoice.yieldedTarget world input blow "wolf") $"{words}: the answer is another"
+
+              Expect.isNone
+                  (AttackChoice.yieldedTarget (left Indifferent true) "Mira kills Old Tam." blow "old-tam")
+                  "the player names him: no question"
 
               let yes share = Some(Map [ "YES", share; "NO", 1.0 - share ])
               Expect.isTrue (AttackChoice.isAtYielded [ yes 0.9; yes 0.85 ]) "both orders sure"
               Expect.isFalse (AttackChoice.isAtYielded [ yes 0.9; yes 0.6 ]) "one in doubt"
               Expect.isFalse (AttackChoice.isAtYielded [ yes 0.9; None ]) "one with no odds"
-
-              // The question picks somebody who may not be struck: the blow does not move to the beaten foe.
-              let atAnother =
-                  let world = apply (left Indifferent true) [ npc "Innkeeper" None ] |> fst
-                  AttackChoice.settle world "Mira strikes out." blow "innkeeper" (Id.item shortsword)
-
-              Expect.isFalse (atAnother.Intent.Contains "Old Tam") "his name is not given"
-              Expect.notEqual atAnother.Kind (Attack(tamId, Some shortsword)) "the blow is not at him"
-
-              let atWolf = AttackChoice.settle (left Indifferent true) input blow "wolf" (Id.item shortsword)
-              Expect.isFalse (atWolf.Intent.Contains "Old Tam") "a blow moved to the wolf does not name him"
           }
 
           test "somebody named for another reason is not struck when the plan aims at another (#526)" {

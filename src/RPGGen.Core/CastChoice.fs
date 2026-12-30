@@ -191,18 +191,16 @@ let private unsmitten =
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
-/// Something is left to pay for this spell: a cantrip, a feature's use or a slot.
-let hasPay (hero: Character) (spell: Spells.SpellData) =
-    let left pool = hero.Resources.TryFind pool |> Option.exists (fun uses -> uses.Current > 0)
-
-    spell.Level = 0
-    || (Spellcasting.featurePool hero spell.Key |> Option.exists left)
-    || [ spell.Level .. 9 ] |> List.exists (Spellcasting.slotPool >> left)
-
 /// The smite these words mean for this hero, if they know it and something is left to pay for it: the one the words name,
 /// else Divine Smite, else the only one they know.
 let private smiteOf (hero: Character) (text: string) =
     let isKnown (spell: Spells.SpellData) = hero.Spells.IsSome && (Spellcasting.unknownReason hero spell).IsNone
+
+    let hasPay (spell: Spells.SpellData) =
+        let left pool = hero.Resources.TryFind pool |> Option.exists (fun uses -> uses.Current > 0)
+
+        (Spellcasting.featurePool hero spell.Key |> Option.exists left)
+        || [ spell.Level .. 9 ] |> List.exists (Spellcasting.slotPool >> left)
 
     let smites = Spells.spells |> List.filter _.Key.EndsWith("-smite")
     let named = Spellcasting.namedSpells text
@@ -213,7 +211,7 @@ let private smiteOf (hero: Character) (text: string) =
         known
         |> List.tryFind (fun spell -> spell.Key = "divine-smite")
         |> Option.orElse (List.tryExactlyOne known)
-    |> Option.filter (fun spell -> isKnown spell && hasPay hero spell)
+    |> Option.filter (fun spell -> isKnown spell && hasPay spell)
 
 /// The blows that carry a spell (#405, docs/design/smites.md). An attack of a hero who knows a smite and can pay, when the
 /// player says that this hero smites, is the cast: the model is offered no cast for "I smite the wolf". And a cast that lands with a weapon's hit

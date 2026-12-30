@@ -142,16 +142,23 @@ let tests =
                       Intent = "Bram strikes the robber who gave up"
                       Kind = Attack(mira, None) }
 
-              for yielded, isStruck, expected in
-                  [ "YES", true, [ "attack"; "yielded"; "yielded" ]
-                    "NO", false, [ "attack"; "yielded"; "blow"; "blow" ] ] do
-                  let server = new Server("NOBODY", "bram-longsword", "SOMEONE", yielded)
+              // The attack question may name them itself: that alone strikes nobody.
+              for target, yielded, isStruck, expected in
+                  [ "NOBODY", "YES", true, [ "attack"; "yielded"; "yielded" ]
+                    "NOBODY", "NO", false, [ "attack"; "yielded"; "blow"; "blow" ]
+                    "mira", "YES", true, [ "attack"; "yielded"; "yielded" ]
+                    "mira", "NO", false, [ "attack"; "yielded" ] ] do
+                  let server = new Server(target, "bram-longsword", "SOMEONE", yielded)
                   let engine = Shared.create (new HttpClient(server)) Llm.defaults
 
                   let! (settled: PlannedAction), (calls: Llm.CallRecord list) =
                       SideQuestions.askAttack engine beaten "Bram finishes her." blow CancellationToken.None
 
-                  Expect.equal settled.Kind.IsAttack isStruck yielded
+                  Expect.equal
+                      (Combat.partyAttacks 7UL 3 beaten [ settled ]).IsEmpty
+                      (not isStruck)
+                      $"{target} {yielded}"
+
                   Expect.equal (settled.Intent.Contains "Mira") isStruck $"{yielded}: named for the later guards"
                   Expect.equal server.Asked expected $"{yielded}: the calls"
                   Expect.equal (count "yieldedasked" calls) 1 "counted"

@@ -800,12 +800,12 @@ let private keepWeapon engine (world: World) (input: string) (action: PlannedAct
                 (answers |> List.map snd) @ [ marker "fistasked" ] @ markers "fistarmed" (if isOpen then 1 else 0)
     }
 
-/// The attack question's target, or the beaten foe that the Interpreter aims at when the answer is NOBODY and the player's words
-/// mean them (#588, `AttackChoice.yieldedTarget`). Any other answer is returned as it is, with no call.
+/// The blow and the attack question's target; or both at the foe who gave up, when the player's words mean them (#588,
+/// `AttackChoice.yieldedTarget`). With nobody like that, they are returned as they are, with no call.
 let private aimAtYielded engine (world: World) (input: string) (action: PlannedAction) (answer: string) ct =
     task {
-        match AttackChoice.yieldedTarget world action answer with
-        | None -> return answer, []
+        match AttackChoice.yieldedTarget world input action answer with
+        | None -> return action, answer, []
         | Some foe ->
             let actor = world.Characters[action.Actor]
 
@@ -829,6 +829,7 @@ let private aimAtYielded engine (world: World) (input: string) (action: PlannedA
 
             // Counted in the page timings (#259): asked, and the blow that is at them.
             return
+                (if isAtThem then AttackChoice.atYielded action foe else action),
                 (if isAtThem then Id.character foe.Id else answer),
                 (answers |> List.map snd)
                 @ [ marker "yieldedasked" ]
@@ -861,7 +862,7 @@ let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAc
             match result with
             | Ok reply ->
                 let (AttackTargetId answered) = reply.Target
-                let! target, yieldedCalls = aimAtYielded engine world input action answered ct
+                let! action, target, yieldedCalls = aimAtYielded engine world input action answered ct
                 let (WieldId weapon) = reply.Weapon
                 span.Tag("rpggen.attack.target", target)
                 span.Tag("rpggen.attack.weapon", weapon)
@@ -1044,7 +1045,8 @@ let askPowers
 
                             // Counted in the page timings (#259): asked, and the powers made.
                             let made = markers "powermade" (if settled <> action then 1 else 0)
-                            return List.updateAt index settled current, calls @ asked @ made
+                            let kept = if PlainPowers.keepsCheck action settled then [ action ] else []
+                            return List.updateAt index settled current @ kept, calls @ asked @ made
                     })
                 (actions, [])
     }

@@ -103,21 +103,19 @@ let private givesName (input: string) (target: Character) =
 let private withName (action: PlannedAction) (other: Character) =
     $"{action.Intent.TrimEnd().TrimEnd('.')} (at {other.Name})"
 
-/// A foe that the party has beaten and left alive (#588): it paid its XP, and is no friend since. A blow the Interpreter aims
-/// at it needs no name: "Hilde kills him anyway", of a robber who has just given up, was refused and then told as done.
-let private isBeaten (world: World) (target: Character) =
-    world.PaidFoes.Contains target.Id && target.Attitude <> Friendly && target.Life <> Dead
-
-/// The beaten foe that the Interpreter aims at when the attack question says NOBODY: who is asked about by name
-/// (`yieldedWords`). The words of a blow often leave them out, and "nobody" is then the wrong answer.
-let yieldedTarget (world: World) (action: PlannedAction) (answer: string) =
+/// The foe who gave up that this blow may be meant for (#588): the Interpreter aims at somebody whom the party has beaten
+/// (`PaidFoes`) and who is no friend since, the attack question names them too or says NOBODY, and code would refuse the blow
+/// because no words name them ("Hilde kills him anyway"). They are asked about by name (`yieldedWords`).
+let yieldedTarget (world: World) (input: string) (action: PlannedAction) (answer: string) =
     match action.Kind, world.Characters.TryFind action.Actor with
-    | Attack(target, _), Some actor when answer = Nobody && asks world action ->
+    | Attack(target, _), Some actor when asks world action && (answer = Nobody || answer = Id.character target) ->
         world.Characters.TryFind target
         |> Option.filter (fun other ->
-            isBeaten world other
-            && other.Location = actor.Location
-            && not (lawful world actor action.Intent other))
+            world.PaidFoes.Contains other.Id
+            && other.Attitude <> Friendly
+            && not (lawful world actor action.Intent other)
+            && lawful world actor (withName action other) other
+            && not (givesName input other))
     | _ -> None
 
 /// The answers of the question whether a blow is meant for that foe.
@@ -125,6 +123,11 @@ let yieldedWords = [ "YES"; "NO" ]
 
 /// The blow is meant for them: YES holds the blow question's share in both orders. In doubt nobody is struck.
 let isAtYielded (odds: Map<string, float> option list) = Odds.allAtLeast 0.8 yieldedWords "YES" odds
+
+/// The blow with that foe's name in it, which `settle` and every later guard read.
+let atYielded (action: PlannedAction) (foe: Character) =
+    { action with
+        Intent = withName action foe }
 
 /// The answer applied to one action (`asks` must hold; any other action is returned as it is).
 /// - A target offered: the attack is on them, unless code would refuse them (a companion, or someone not hostile and
@@ -138,29 +141,16 @@ let isAtYielded (odds: Map<string, float> option list) = Odds.allAtLeast 0.8 yie
 ///   `nobodyReason`), and the blow question is asked next (`settleBlow`). Otherwise the Interpreter's target stays, and
 ///   code's guards decide (someone elsewhere or dead is refused; a lawful target is struck).
 /// - Any other answer keeps the Interpreter's target.
-/// A beaten foe that the Interpreter aims at (`isBeaten`) counts as named, and its name goes into the intent, when the answer is
-/// that foe too.
 /// The weapon answer is applied in every case that stays an attack (`weaponOf`).
 let settle (world: World) (input: string) (action: PlannedAction) (target: string) (weapon: string) =
     match action.Kind, world.Characters.TryFind action.Actor with
     | Attack(asked, held), Some actor when asks world action ->
-        let interpreters = world.Characters.TryFind asked
-
-        let intent =
-            match interpreters with
-            | Some other when
-                isBeaten world other && target = Id.character asked && not (lawful world actor action.Intent other)
-                ->
-                withName action other
-            | _ -> action.Intent
-
         let attack targetId =
             { action with
-                Intent = (if targetId = asked then intent else action.Intent)
                 Kind = Attack(targetId, weaponOf world actor held weapon) }
 
-        let isLawful (target: Character) =
-            lawful world actor (if target.Id = asked then intent else action.Intent) target
+        let isLawful = lawful world actor action.Intent
+        let interpreters = world.Characters.TryFind asked
 
         if target = Nobody then
             match interpreters with

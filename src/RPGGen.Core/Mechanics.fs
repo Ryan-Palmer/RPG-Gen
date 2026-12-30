@@ -506,6 +506,18 @@ let castSpell
                 (if outcome.Rolls.IsEmpty then [ Unrolled actor.Id ] else outcome.Rolls), outcome.Events))
         |> Result.mapError (fun reason -> $"no {spellName} is cast: {reason}")
 
+/// Whether Core would play this cast or feature use as things stand (#588): tried on dice that count for nothing. True for
+/// any other act.
+let isUsable (world: World) (order: PlannedAction) =
+    let ally (other: Character) = other.Kind = PlayerCharacter || List.contains other.Id world.Party
+    let dice = Rng.seeded 0UL
+
+    match order.Kind, world.Characters.TryFind order.Actor with
+    | Cast(spell, targets), Some actor -> castSpell Set.empty dice world actor order ally spell targets |> Result.isOk
+    | UseFeature(feature, target), Some actor ->
+        useFeature dice world actor order.Intent ally feature target |> Result.isOk
+    | _ -> true
+
 /// A Prone character who can act stands up as part of their next action (#87, Ryan 9 Dec: as in the rules): the
 /// event to emit before the action, so its roll is made standing. Not for a rest (the rest stands them up), an
 /// impossible act, or a fight order outside a fight; a downed character stays Prone (#94), and so does one who is held:

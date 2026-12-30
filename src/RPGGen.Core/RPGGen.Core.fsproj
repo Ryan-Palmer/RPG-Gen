@@ -118,12 +118,12 @@
     <Compile Include="Night.fs" />
     <Compile Include="Rulings.fs" />
     <Compile Include="CastChoice.fs" />
-    <Compile Include="PlainPowers.fs" />
     <Compile Include="Mundane.fs" />
     <Compile Include="Speakers.fs" />
     <Compile Include="Replies.fs" />
     <Compile Include="Rules/JobOffer.fs" />
     <Compile Include="Mechanics.fs" />
+    <Compile Include="PlainPowers.fs" />
     <Compile Include="Truths.fs" />
     <Compile Include="Hostility.fs" />
     <Compile Include="Completion.fs" />
