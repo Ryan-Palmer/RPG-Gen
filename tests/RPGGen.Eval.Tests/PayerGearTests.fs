@@ -84,6 +84,40 @@ let tests =
               Expect.equal both ops "it goes"
           }
 
+          testTask "a blade in hand traded for the shop's goes when nobody is sure: the shop's would be free (#601)" {
+              let smithy = Evolve.ofPages [ (MechanicsScenes.scene "smithy").Page ]
+
+              let mira =
+                  smithy.Party
+                  |> List.find (fun who -> smithy.Characters[who].Equipped.Contains(ItemId "mira-shortsword"))
+
+              let gives = TransferItem(ItemId "mira-shortsword", Destination "osric")
+
+              let comes =
+                  CreateItem
+                      { Name = "Longsword"
+                        Description = "A plain blade."
+                        Category = ItemCategory.Weapon
+                        SrdKey = Some "longsword"
+                        Worth = None
+                        Destination = Destination(Id.character mira)
+                        Quantity = 1 }
+
+              let judge ops =
+                  task {
+                      use http = new HttpClient(new SaleTests.Says "UNCLEAR")
+                      let engine = Shared.create http Llm.defaults
+                      let input = "Mira lays her own blade down and takes the longsword."
+                      let! kept, _, _ = Settle.judgeUnnamed engine smithy [] input ops CancellationToken.None
+                      return kept
+                  }
+
+              let! swap = judge [ gives; comes ]
+              Expect.equal swap [ gives; comes ] "a swap"
+              let! alone = judge [ gives ]
+              Expect.isEmpty alone "nothing comes: it stays"
+          }
+
           test "a loose name is asked about: code cannot match it (280-gear, a hammer for a Warhammer)" {
               let inn = ExploitFixtures.world "ex-inn"
               let hammer = TransferItem(ItemId "hilde-warhammer", Destination "tinker-gaspard")
