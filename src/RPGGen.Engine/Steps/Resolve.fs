@@ -266,7 +266,21 @@ let private attemptWith
         |> Option.bind _.Finished
         |> Option.exists (fun why ->
             paid.Rejected
-            |> List.exists (fun refused -> refused.Op.IsChangeGold || List.contains why refused.Errors))
+            |> List.exists (fun refused ->
+                match refused.Op with
+                | ChangeGold(who, gold) when gold > 0 && List.contains who world.Party -> true
+                | _ -> List.contains why refused.Errors))
+
+    // What else the answer does is told by its own words.
+    let isOnlyWords =
+        let refused = paid.Rejected |> List.map _.Op
+
+        requested
+        |> List.forall (function
+            | TransferItem(item, _) ->
+                let holder (world: World) = world.Items.TryFind item |> Option.map _.Holder
+                holder world = holder paid.World
+            | op -> List.contains op refused || PaidAgain.isOnlyWords op)
 
     let resolution =
         { raw with
@@ -276,7 +290,9 @@ let private attemptWith
 
     { Resolution =
         // For the page whose repair fails, or pays again too: its words tell of nothing but that payment.
-        if isPaidAgain then
+        if isPaidAgain && not isOnlyWords then
+            telling "But nobody hands over any coin: the reward was paid before." resolution
+        elif isPaidAgain then
             { resolution with
                 Beat = PaidAgain.told
                 Summary = PaidAgain.told

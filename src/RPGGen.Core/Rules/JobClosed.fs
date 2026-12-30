@@ -157,8 +157,14 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
         jobs |> List.collect ofJob |> List.distinctBy fst
 
 /// Coin that a repair takes from a hero because the rules refused to give it: the sum with a minus. `refused`: what they refused.
+/// Not when another gets it: that is a share, put right.
 let withoutTurnedBack (refused: Op list) (ops: Op list) : Op list =
     ops
     |> List.filter (function
-        | ChangeGold(who, gold) when gold < 0 -> not (List.contains (ChangeGold(who, -gold)) refused)
+        | ChangeGold(who, gold) when gold < 0 ->
+            not (List.contains (ChangeGold(who, -gold)) refused)
+            || ops
+               |> List.exists (function
+                   | ChangeGold(other, given) -> other <> who && given = -gold
+                   | _ -> false)
         | _ -> true)

@@ -141,6 +141,22 @@ let tests =
               Expect.isTrue (applied.World.Facts.ContainsKey "tide") "the fact"
           }
 
+          test "a share between heroes stands in the repair, whatever the question said" {
+              let why = PaidAgain.reason [ "Old Tam", 20 ]
+              let share = [ ChangeGold(miraId, -5); ChangeGold(bramId, 5) ]
+              Expect.isEmpty (judge paid (Some why) share).Rejected "it comes to nothing"
+
+              // Mira has not that much, so the other half would be new gold.
+              let poor = [ ChangeGold(miraId, -9000); ChangeGold(bramId, 9000) ]
+              Expect.equal (judge paid (Some why) poor).Rejected.Length 2 "both halves"
+
+              Expect.equal (JobClosed.withoutTurnedBack [ ChangeGold(miraId, 5) ] share) share "a share put right"
+
+              Expect.isEmpty
+                  (JobClosed.withoutTurnedBack [ ChangeGold(miraId, 5) ] [ ChangeGold(miraId, -5) ])
+                  "a refusal turned back"
+          }
+
           test "words that ask for more, or for something else, leave the coin" {
               let applied = judge paid None coin
               Expect.isEmpty applied.Rejected "nothing refused"

@@ -92,15 +92,35 @@ let reason (payers: (string * int) list) =
 let told =
     "The heroes speak of their reward. It was paid before and they have it already: nobody hands over any coin now."
 
+/// Does this op leave the page with nothing but words to tell? Then `told` is all of it.
+let isOnlyWords (op: Op) =
+    match op with
+    | SetTag _
+    | SetFact _
+    | UpdateDescription _
+    | UpdateQuest _
+    | SetAttitude _ -> true
+    | _ -> false
+
 /// The coin of an answer whose page only speaks of a payment that is done (`Denials.Finished`), by position, each with its
 /// reason: the payer's side too, or it would be gone. Treasure is refused as well: a repair may bring the coin back as a full
 /// purse, and the first answer's ENDED holds for it. `accepted`: as `Promises.duplicates` takes them.
 let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) : (int * string) list =
     match denials.Finished with
     | Some why ->
-        let gains = Rewards.gains accepted |> List.map _.At
+        let gains = Rewards.gains accepted
+
+        // What the heroes give in the same answer: a share between them comes to nothing, and stands.
+        let given =
+            accepted
+            |> List.sumBy (function
+                | _, ChangeGold(who, gold), world when gold < 0 && List.contains who world.Party -> int64 gold
+                | _ -> 0L)
+
+        let isMore = (gains |> List.sumBy _.Gold) + given > 0L
+        let gains = gains |> List.map _.At
 
         accepted
         |> List.choose (fun (index, op, _) ->
-            if op.IsChangeGold || List.contains index gains then Some(index, why) else None)
+            if isMore && (op.IsChangeGold || List.contains index gains) then Some(index, why) else None)
     | None -> []

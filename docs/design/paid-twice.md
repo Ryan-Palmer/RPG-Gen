@@ -148,3 +148,5 @@ Runs `20261230-164924-430-sheet-2` and `20261230-165209-430-own-2`. Two causes i
 And the Resolver often writes the same payment again when it is asked to leave it out. A line behind such a beat ("But no coin changes hands") left the page with both. The words speak of nothing but that payment, so then code writes the beat, and nobody says a line.
 
 Five more fresh wordings (`third`), twice each, with the marks of section 9.
+
+**A second fresh reader (code only)** found that section 10 went too far: after "Mira divides the fifty gold", written from the wrong purse, a repair that put it right (Bram gives 25, Mira gets 25) was refused as well. Now, whatever the question said, coin is refused only when the heroes together come out richer. A repair may also put a share right after a refusal (`JobClosed.withoutTurnedBack`). And code writes the whole beat only when the answer does nothing else; beside a move or a new person it adds its line, as before.
