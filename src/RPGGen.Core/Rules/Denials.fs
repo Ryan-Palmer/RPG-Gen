@@ -487,19 +487,31 @@ let private outsider (denials: Denials) (world: World) (op: Op) =
 let private potion = Cues.wholeWords [ @"potions?" ]
 
 /// The reason the rules reject `op` because it tells of an act that nobody did (#585), or None: the fall of a leap that could
-/// not be, or a cure on a page where every act of the heroes was refused. Not a cure whose potion the player's own words name.
+/// not be, or a cure, or a hero's healing potion used or handed over, on a page where every act of the heroes was refused.
+/// Not when the player's own words name a potion, nor a cure by somebody else there.
 let private nobodyDid (denials: Denials) (world: World) (op: Op) =
     let anew =
         "Leave this out, and write the Beat and the Summary anew, so that nothing in them tells of it"
+
+    let isIdle = denials.Idle && not (potion.IsMatch denials.Said)
+
+    let isHeroesPotion item =
+        world.Items.TryFind item
+        |> Option.exists (fun item ->
+            (Potions.healing item).IsSome && world.Party |> List.exists (fun hero -> item.Holder = HeldBy hero))
 
     match op with
     | Fall(who, _, _)
     | Damage(who, _, _, _) when denials.Undone.Contains who ->
         Some
             $"{nameOf world who}'s act was impossible, so it did not happen, and nobody is hurt by it: {nameOf world who} is still where they were. {anew}"
-    | Heal(who, _, _) when denials.Idle && party world who && not (potion.IsMatch denials.Said) ->
+    | Heal(who, reason, _) when isIdle && party world who && not (Potions.isAnothers world who reason) ->
         Some
             $"no hero did anything on this page that could be done, so nobody heals or tends {nameOf world who}, and no potion is used. {anew}"
+    | TransferItem(item, _)
+    | DestroyItem(item, _) when isIdle && isHeroesPotion item ->
+        Some
+            $"no hero did anything on this page that could be done, so nobody takes out, hands over or uses the potion: it stays where it was. {anew}"
     | _ -> None
 
 /// An op's case name ("ChangeGold"), for a reason that names it.

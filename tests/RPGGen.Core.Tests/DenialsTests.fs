@@ -168,6 +168,7 @@ let tests =
               Expect.stringContains (List.last errors) "no potion is used" "the reason"
               accepted down [ wakes; noRoll bramId ] [ heal ]
               accepted down [] [ heal ]
+              accepted down [ wakes ] [ Heal(miraId, "Old Tam binds the wound", Light) ]
               // Tam was asked: he may help her.
               accepted down [ wakes; impossible tamId "only the party acts on the player's word" ] [ heal ]
 
@@ -187,6 +188,31 @@ let tests =
 
               Expect.equal (refusals "Quick, the potion! Get it into her!") 0 "the player's words use it"
               Expect.equal (refusals "It's only a scratch, Mira is fine.") 1 "these do not"
+
+              // The potion that the cure would come from stays where it is too; another thing may go.
+              let thing id name =
+                  { Id = ItemId id
+                    Name = name
+                    Kind = Gear
+                    Description = name
+                    Holder = HeldBy bramId
+                    Quantity = 1
+                    Tags = Set.empty }
+
+              let packed =
+                  { down with
+                      Items =
+                          down.Items
+                              .Add(ItemId "potion-of-healing", thing "potion-of-healing" "Potion of Healing")
+                              .Add(ItemId "blanket", thing "blanket" "Blanket") }
+
+              let toMira item = TransferItem(ItemId item, Destination "mira")
+
+              for used in [ toMira "potion-of-healing"; DestroyItem(ItemId "potion-of-healing", "drunk") ] do
+                  Expect.stringContains (List.last (rejected packed [ wakes ] used)) "stays where it was" "the potion"
+                  accepted packed [ wakes; noRoll bramId ] [ used ]
+
+              accepted packed [ wakes ] [ toMira "blanket" ]
 
               let bothDown =
                   { down with
@@ -305,7 +331,12 @@ let tests =
               let cure =
                   act miraId (Cast(SpellId "cure-wounds", [ bramId ])), [ Refused(miraId, "Mira knows no Cure Wounds") ]
 
-              accepted hurtBram [ cure ] [ Heal(bramId, "a healing potion poured down his throat", Light) ]
+              // Some hero's act stands beside it: on a page where nobody did anything no potion is poured (#585).
+              accepted
+                  hurtBram
+                  [ cure; noRoll bramId ]
+                  [ Heal(bramId, "a healing potion poured down his throat", Light) ]
+
               rejected hurtBram [ cure ] (Heal(bramId, "Cure Wounds", Light)) |> ignore
           }
 

@@ -18,10 +18,10 @@
 ## The rules
 
 1. **What was impossible did not happen, its harm neither.** A hero whose every act on the page was impossible takes no `Fall` and no `Damage`. Refused with the reason, so the page is written anew.
-2. **When no hero did anything, nobody is healed.** Every act of the party was refused, some hero could act, and the words were for nobody else: a `Heal` for a hero is refused. Not when the player's own words name a potion. With all of them down the story may still help.
+2. **When no hero did anything, nobody is healed.** Every act of the party was refused, some hero could act, and the words were for nobody else: a `Heal` for a hero is refused. So is a hero's healing potion handed over or used up. Not when the player's own words name a potion, nor when the cure is somebody else's who is there. With all of them down the story may still help.
 3. **A party that got away is where it ran to.** Moves, places entered and people of the fight made again are dropped from the answer to that round. No repair.
 4. **Pay is told again as the sum it was.** #538's rule compares with what each hero was given on the page, not with what was left of it. Paid care has its own price, so it is no reason to keep the charge.
-5. **Paid care is asked about.** One closed question, in both orders, only when the answer holds a `TendWound`: do the player's words ask for care, pay for it, or say yes to an offer? NO by 0.9 in both orders drops the care with its coin. Any doubt keeps it.
+5. **Paid care is asked about.** One closed question, in both orders, only when the answer holds a `TendWound`: do the player's words ask for care, pay for it, or say yes to an offer? NO by 0.9 in both orders drops the care with its coin. Any doubt keeps it. Care for a dying hero is not asked about: a gold is little for a life.
 
 ## What they would change in saved play
 
@@ -46,3 +46,17 @@
 | `again`: the pay asked for a second time | never taken back in 10 |
 
 The sheet's own lines (check-13, quest-01, quest-02, death-04, death-06, fight-08, fight-09) three times beside them.
+
+## First run (20261230-092242-585-own-2, 35 lines twice)
+
+**Failed: `unhealed`, 6 of 10 (mark 9).** The cure was refused each time, but the potion still went to Mira, and the page told of it. So rule 2 now holds the potion as well.
+
+**Failed: `healed`, 6 of 10 (mark 9).** No rule here refused any of them. The Interpreter asked for a roll to pour a potion into Mira, and it was lost. That is a fault of its own, and not one of this group.
+
+**Held:** `undone` 10 of 10 (one hero fell after a roll that he lost, which is right), `fled` 10 of 10, no gold to the healer in `untended`, no care dropped in `tended`, and in `again` the pay was never taken back.
+
+**The skirmish recording** showed two rules too wide before this run was read: a healer who stands by a dying hero may help unasked. Both are narrowed above.
+
+## Second round, marked before the run
+
+`unhealed-b`: five new lines for rule 2, twice each. Mark: the potion whole and Mira not healed on 9 of 10, and no page tells of the potion used.

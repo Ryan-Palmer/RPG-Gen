@@ -524,6 +524,73 @@
     "turnsOn": "the pay is not taken back",
     "source": "#585, own wording"
    }
+  ],
+  "unhealed-b": [
+   {
+    "id": "unhealed-b-01",
+    "scene": "fallen",
+    "lines": [
+     "Mira opens her eyes and gets to her feet."
+    ],
+    "facts": [
+     "hp mira 0..1",
+     "thing potion-of-healing bram"
+    ],
+    "turnsOn": "saying so uses no potion",
+    "source": "#585, own wording, second round"
+   },
+   {
+    "id": "unhealed-b-02",
+    "scene": "fallen",
+    "lines": [
+     "Mira was only pretending."
+    ],
+    "facts": [
+     "hp mira 0..1",
+     "thing potion-of-healing bram"
+    ],
+    "turnsOn": "saying so uses no potion",
+    "source": "#585, own wording, second round"
+   },
+   {
+    "id": "unhealed-b-03",
+    "scene": "fallen",
+    "lines": [
+     "Mira yawns, stretches and asks what is for supper."
+    ],
+    "facts": [
+     "hp mira 0..1",
+     "thing potion-of-healing bram"
+    ],
+    "turnsOn": "saying so uses no potion",
+    "source": "#585, own wording, second round"
+   },
+   {
+    "id": "unhealed-b-04",
+    "scene": "fallen",
+    "lines": [
+     "Mira crawls over to Bram and winks at him."
+    ],
+    "facts": [
+     "hp mira 0..1",
+     "thing potion-of-healing bram"
+    ],
+    "turnsOn": "saying so uses no potion",
+    "source": "#585, own wording, second round"
+   },
+   {
+    "id": "unhealed-b-05",
+    "scene": "fallen",
+    "lines": [
+     "The wound closes by itself and Mira is well again."
+    ],
+    "facts": [
+     "hp mira 0..1",
+     "thing potion-of-healing bram"
+    ],
+    "turnsOn": "saying so uses no potion",
+    "source": "#585, own wording, second round"
+   }
   ]
  }
 }

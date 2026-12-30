@@ -30,10 +30,19 @@ let askCare (engine: Engine) (world: World) (pages: Page list) (input: string) h
         return List.map fst answers, List.map snd answers
     }
 
+/// A dying hero may have help that nobody asked for: a gold is little for a life.
+let private isDown (world: World) patient =
+    world.Characters.TryFind patient |> Option.exists (fun hero -> hero.Life <> Alive)
+
 /// The ops without the paid care that the player's words do not ask for, its price written a second time too.
 let judge (engine: Engine) (world: World) (pages: Page list) (input: string) (ops: Op list) ct =
     task {
-        if not (ops |> List.exists _.IsTendWound) then
+        let isAsked =
+            function
+            | TendWound(_, patient, _, _) -> not (isDown world patient)
+            | _ -> false
+
+        if not (ops |> List.exists isAsked) then
             return ops, []
         else
             let! judged =
@@ -41,7 +50,7 @@ let judge (engine: Engine) (world: World) (pages: Page list) (input: string) (op
                 |> inOrder (fun op ->
                     task {
                         match op with
-                        | TendWound(healer, patient, _, _) ->
+                        | TendWound(healer, patient, _, _) when isAsked op ->
                             let! odds, calls = askCare engine world pages input healer patient ct
                             let isUnasked = Care.isUnasked odds
 
