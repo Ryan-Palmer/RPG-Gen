@@ -288,6 +288,69 @@ let tests =
               check (divide hurt [ { Op = ops[0]; Pieces = 1 } ] (applied.Events @ [ healed ]))
           }
 
+          test "one potion goes for one who is healed, though the words gave no clear number for it" {
+              let potions = withPile "Potions of Healing" Gear 5 PropertyTests.world
+
+              let hurt who world =
+                  Evolve.fold
+                      world
+                      [ Damaged(
+                            who,
+                            3,
+                            Cold,
+                            "the sea",
+                            { world.Characters[who].Hp with
+                                Current = 2 }
+                        ) ]
+
+              let start = potions |> hurt mira |> hurt bram
+
+              let left who pieces reason =
+                  let ops = [ give bram; DestroyItem(pile, reason) ]
+                  let applied = Decide.applyInOrder (ctx [ 4 ]) start ops
+
+                  let healed =
+                      Healed(
+                          who,
+                          3,
+                          { start.Characters[who].Hp with
+                              Current = 5 }
+                      )
+
+                  let events = divide start [ { Op = ops[0]; Pieces = pieces } ] (applied.Events @ [ healed ])
+                  let world = Evolve.fold start events
+
+                  [ for item in world.Items.Values do
+                        if item.Name = "Potions of Healing" && not (item.Tags.Contains "destroyed") then
+                            item.Holder, item.Quantity ]
+                  |> List.sort
+
+              Expect.equal (left mira 1 "drunk") (List.sort [ HeldBy mira, 3; HeldBy bram, 1 ]) "hers"
+              Expect.equal (left bram 3 "drunk") (List.sort [ HeldBy mira, 2; HeldBy bram, 2 ]) "one of his three"
+              Expect.equal (left mira 1 "the rest are drunk") [ HeldBy bram, 1 ] "the words say the rest"
+          }
+
+          test "one each, and the one who uses theirs is named" {
+              let tam = CharacterId "tam"
+
+              let start =
+                  Evolve.fold
+                      torches
+                      [ CharacterCreated
+                            { torches.Characters[bram] with
+                                Id = tam
+                                Name = "Tam"
+                                Equipped = Set.empty } ]
+
+              let start =
+                  { start with
+                      Party = start.Party @ [ tam ] }
+
+              let ops = [ give bram; give tam; DestroyItem(pile, "eaten by Bram") ]
+              let left = piles start [ for op in ops -> { Op = op; Pieces = 1 } ] ops
+              Expect.equal (List.sort left) (List.sort [ HeldBy mira, 4; HeldBy tam, 1 ]) "his own"
+          }
+
           test "some given, and some of those used or put away by the one who got them" {
               let parts (ops: Op list) = [ { Op = ops[0]; Pieces = 3 }; { Op = ops[1]; Pieces = 1 } ]
               let eats = [ give bram; DestroyItem(pile, "eaten by Bram") ]

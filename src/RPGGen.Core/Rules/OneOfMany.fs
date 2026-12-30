@@ -165,20 +165,31 @@ let divide (start: World) (parts: Part list) (events: Event list) : Event list =
 
     /// What a later op uses up is what stayed, when it says so or the giver is the one who uses it: "I give Bram a potion and drink one
     /// myself". Else it is the part that moved last: "and she drinks it".
+    let isHealed who =
+        events
+        |> List.exists (function
+            | Healed(patient, _, _) -> patient = who
+            | _ -> false)
+
+    let isUser (world: World) (reason: string) who =
+        isHealed who || Cues.namesSomeone world.Characters[who].Name (Id.character who) reason
+
     let isFromRest (world: World) (divided: Divided) (reason: string) =
-        let isHealed who =
-            events
-            |> List.exists (function
-                | Healed(patient, _, _) -> patient = who
-                | _ -> false)
-
-        let isUser who = isHealed who || Cues.namesSomeone world.Characters[who].Name (Id.character who) reason
-
+        let isUser = isUser world reason
         let keeper = World.keeperOf world world.Items[divided.Last]
 
         divided.Rest.IsSome
         && (others.IsMatch reason
             || (divided.Giver |> Option.exists isUser && not (keeper |> Option.exists isUser)))
+
+    /// How many of them are used up when no number was clear: of healing potions one for one who is healed, else all.
+    let used (world: World) id (reason: string) part =
+        let isDrunk =
+            (Potions.healing world.Items[id]).IsSome
+            && not (others.IsMatch reason)
+            && World.keeperOf world world.Items[id] |> Option.exists isHealed
+
+        part |> Option.orElse (if isDrunk then Some 1 else None)
 
     let use' (world: World) id reason =
         [ for who in holdersOf world id do
@@ -239,13 +250,24 @@ let divide (start: World) (parts: Part list) (events: Event list) : Event list =
 
                 match divided.Rest with
                 | Some rest when isFromRest world divided reason ->
-                    let before, again = part |> Option.map (cut world rest) |> Option.defaultValue ([], None)
+                    let before, again =
+                        used world rest reason part |> Option.map (cut world rest) |> Option.defaultValue ([], None)
+
                     before @ use' world rest reason, piles.Add(id, { divided with Rest = again })
                 | _ ->
-                    // "And he eats one": the others of his part stay his.
-                    let before, stays = part |> Option.map (cut world divided.Last) |> Option.defaultValue ([], None)
+                    // The part of the one who uses it, else the last that moved.
+                    let theirs =
+                        divided.Parts
+                        |> List.tryFind (fun id ->
+                            not (world.Items[id].Tags.Contains "destroyed")
+                            && World.keeperOf world world.Items[id] |> Option.exists (isUser world reason))
+                        |> Option.defaultValue divided.Last
 
-                    before @ use' world divided.Last reason,
+                    // "And he eats one": the others of his part stay his.
+                    let before, stays =
+                        used world theirs reason part |> Option.map (cut world theirs) |> Option.defaultValue ([], None)
+
+                    before @ use' world theirs reason,
                     piles.Add(
                         id,
                         { divided with

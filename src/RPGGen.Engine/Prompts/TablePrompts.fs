@@ -146,9 +146,6 @@ let private chronicleFullPages = 8
 let maxThesePages = 700
 let private maxWholeStory = 1600
 
-/// The longest whole story that code writes itself (#594): more than any saved story has, and the chronicler reads it.
-let private longestFolded = 10000
-
 /// The first page the latest entry does not tell of (0 before any entry).
 let private unchronicled (pages: Page list) =
     Slice.latestChronicle pages
@@ -178,7 +175,7 @@ storytelling. Never add anything the pages do not say."""
 /// The chronicler's user turn, for an entry after the last of `pages` (chronicleDue): the story's title, the party's
 /// names, the latest entry's whole story (if any), and every page since it, the newest `chronicleFullPages` in full.
 let chronicleUser (story: string) (party: string list) (pages: Page list) =
-    let previous = Slice.latestChronicle pages
+    let previous = Slice.latestChronicle (Slice.withShortAccount pages)
 
     let from = unchronicled pages
     let since = pages |> List.filter (fun page -> page.Number >= from)
@@ -253,7 +250,7 @@ let private asSentence (summary: string) =
 
 /// The entry code writes when the chronicler's answer cannot be kept (#269): the last entry's whole story, then the
 /// summary of every page since, nothing cut, so it tells no less than the slice already did and the next entry is asked
-/// about new pages only. The one cut is at `longestFolded` letters (#594): the oldest sentences go. A refused answer left to be asked again grew with every page and was never accepted.
+/// about new pages only. It is saved whole, however long; what is sent of it is cut (`Slice.within`, `Slice.withShortAccount`, #608). A refused answer left to be asked again grew with every page and was never accepted.
 /// `account`: the answer's own account of the new pages, when it could be read. None when those pages have no summary.
 let foldedChronicle (pages: Page list) (account: string option) : Chronicle option =
     let previous = Slice.latestChronicle pages
@@ -284,7 +281,7 @@ let foldedChronicle (pages: Page list) (account: string option) : Chronicle opti
         Some
             { From = from
               ThesePages = tidyAccount maxThesePages these
-              WholeStory = Slice.newest longestFolded whole }
+              WholeStory = whole }
 
 // ---------- Roll a world (#42) ----------
 

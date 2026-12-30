@@ -42,7 +42,13 @@ let private givenOn (who: CharacterId) (quest: QuestId) (sum: int) (older: Set<P
                |> List.exists (fun hook -> hook.Holder = ContactPerson person.Id && World.isOpenJob after hook))
         |> List.map _.Id
 
-    if told = [ who ] then JobCoin.ofPage quest who older page after |> JobCoin.given sum else 0
+    if
+        told = [ who ]
+        && JobCoin.mayBeOf after who (JobCoin.isShownBy after who (Evolve.pageEvents page)) page.Input
+    then
+        JobCoin.ofPage quest who older page after |> JobCoin.given sum
+    else
+        0
 
 let private termsOf (steps: (Page * World) list) (hook: Hook) : Terms option =
     match hook.Holder, hook.Taken with
@@ -135,8 +141,7 @@ let private settledInWords (pages: Page list) (world: World) (who: CharacterId) 
                            | PartyMoved(toward, _) -> toward = person.Location
                            | _ -> false)
 
-                not (List.contains who before.Party)
-                && World.tryCharacter who before |> Option.exists (fun person -> Sheet.canAct person && isMet person)
+                World.tryCharacter who before |> Option.exists (fun person -> Sheet.canAct person && isMet person)
                 && page.Events
                    |> List.exists (function
                        | GoldChanged(member', gold) -> gold > 0 && List.contains member' before.Party
@@ -145,7 +150,7 @@ let private settledInWords (pages: Page list) (world: World) (who: CharacterId) 
     theirs |> List.exists _.Open || paidSince || paidInFront
 
 /// The promises of pay that the jobs call for after the last of `pages`. Read from the whole story, so one that a lost step
-/// left out is made after the next page. Somebody in the party owes it once they have left.
+/// left out is made after the next page. Somebody in the party pays as the job ends (`JobPaid`); if they were elsewhere, they owe it once they have left.
 let after (pages: Page list) : Event list =
     let steps = stepsOf pages
     let world = steps |> List.tryLast |> Option.map snd |> Option.defaultValue Evolve.empty
