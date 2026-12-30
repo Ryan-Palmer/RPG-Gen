@@ -944,6 +944,8 @@ let settings (args: string array) (configuration: IConfiguration) =
 
 [<EntryPoint>]
 let main args =
+    RPGGen.Core.Cues.keepPatterns ()
+
     // Traces, model-call metrics and logs to the Aspire Dashboard (scripts/dev.ps1; OTLP on 127.0.0.1:4317 unless
     // OTEL_EXPORTER_OTLP_ENDPOINT says otherwise). With no dashboard running they are dropped.
     let viewer = Telemetry.endpointFromEnvironment () |> Option.defaultValue (Uri "http://127.0.0.1:4317")

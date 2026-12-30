@@ -704,6 +704,19 @@ let private factsWith (own: Event -> string list option) (before: World) (after:
     let isPiece id = stays |> List.exists (fst >> (=) id)
     let isRest id = stays |> List.exists (snd >> (=) id)
 
+    // Several levels at once are told once, by the last.
+    let levels =
+        events
+        |> List.choose (function
+            | LevelGained(who, level, _) -> Some(who, level)
+            | _ -> None)
+        |> Map.ofList
+
+    let growth who =
+        match before.Characters.TryFind who, after.Characters.TryFind who with
+        | Some was, Some now -> Powers.growth was now |> String.concat "; "
+        | _ -> ""
+
     let itemName id = if isPiece id then $"{after.Items[id].Quantity} of the {itemName id}" else itemName id
 
     [ for index, (change, next) in List.indexed withNext do
@@ -769,13 +782,23 @@ let private factsWith (own: Event -> string list option) (before: World) (after:
           | QuestEnded(quest, Completed outcome) -> $"{after.Quests[quest].Title} is done: {outcome}"
           | QuestEnded(quest, Failed outcome) -> $"{after.Quests[quest].Title} has failed: {outcome}"
           | TimeAdvanced _ when untilMorning = Some index -> "the party sleeps until morning"
-          | TimeAdvanced minutes when minutes >= 60 -> $"{minutes / 60} hours pass"
+          | TimeAdvanced minutes when minutes >= 120 -> $"{minutes / 60} hours pass"
+          | TimeAdvanced minutes when minutes >= 60 -> "1 hour passes"
           | NightTold _ ->
               match Night.told after [ change ] |> Option.map _.Moment with
               | Some InTheNight -> "the party's sleep is broken in the dark, and it is still night"
               | _ -> "the party has slept, and wakes"
           | WeatherSet weather -> $"the weather turns: {weather}"
-          | LevelGained(who, level, _) -> $"{characterName who} grows stronger (level {level})"
+          | LevelGained(who, level, _) when levels[who] <> level -> ()
+          | LevelGained(who, level, _) ->
+              match growth who with
+              | "" -> $"{characterName who} grows stronger (level {level})"
+              | brought -> $"{characterName who} grows stronger (level {level}): {brought}"
+          // Given to an older story's hero, with no new level (#600).
+          | AbilitiesImproved(who, _, _, _) when not (levels.ContainsKey who) ->
+              match growth who with
+              | "" -> ()
+              | brought -> $"{characterName who} has grown: {brought}"
           | Equipped(who, item) -> $"{characterName who} readies {itemName item}"
           // Somebody made on this page may have their thing from the start (#467): told only when they fight at once.
           | TookUp(who, _) when

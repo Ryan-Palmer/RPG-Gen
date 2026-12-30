@@ -83,7 +83,7 @@ puts its danger table (ideas 2 and 3) before this idea; the XP limit stands in f
 ## 4. What it does not do
 
 - **Spoil the plot.** The arc's fronts and people never strike by this rule (13 of the 38 clocks, 7 of the 189 stand-offs): later beats need them. A new foe may not take an arc name.
-- **Bring progress, as #288 did.** Ryan said no to story progress the party had not earned. A danger gives no clue, no beat and no reward but a fight's normal XP.
+- **Bring progress, as #288 did.** Ryan said no to story progress the party had not earned. A danger gives no clue, no beat and no reward but a foe's normal XP: for a fight, and since 30 December for a foe that gives way to a won roll, whichever way the page sends it off (`Rulings.sentOff`). One that they hid from, or that gave way without a roll, pays nothing.
 - **Hazards** (flood, collapse). The same steps would serve, with a saving throw and small damage that never takes a hero below 1 hit point. A second step, if foes pass.
 - **End all looming.** Ten stories have a looming run of 10 pages or more. A strike could come inside three and before three more. The ticket's two stories go from 27
   pages to about 12, and from 17 to about 2.
