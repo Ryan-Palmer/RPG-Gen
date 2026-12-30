@@ -388,6 +388,14 @@ let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (
 /// `isAway`: the round has moved them already (#585), so nothing is asked.
 let private settleMove (engine: Engine) (world: World) press isAway (input: string) (resolution: Resolution) ct =
     task {
+        // They walked there as the page began: the answer's own order for that is no second going, so nothing is asked of it.
+        let resolution =
+            match press, resolution.Ops |> List.tryFindIndex _.IsMoveParty with
+            | Some(PartyMove.Came(_, toward)), Some index when resolution.Ops[index] = MoveParty toward ->
+                { resolution with
+                    Ops = List.removeAt index resolution.Ops }
+            | _ -> resolution
+
         let question = if isAway then None else PartyMove.question world resolution.Ops
 
         match press, question with
@@ -410,8 +418,8 @@ let private settleMove (engine: Engine) (world: World) press isAway (input: stri
                         Ops = ops },
                     None,
                     markers "pressmoved" 1
-        | None, None -> return resolution, None, []
-        | None, Some question ->
+        | _, None -> return resolution, None, []
+        | _, Some question ->
             let here = world.Locations.TryFind question.Here
             let hereName = here |> Option.map _.Name |> Option.defaultValue (Id.location question.Here)
             let! choice, check, calls = askMove engine hereName input resolution.Beat question ct

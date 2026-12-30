@@ -976,8 +976,9 @@ let arriving
 let coming (world: World) (pages: Page list) (press: PartyMove.Press) (inTheWay: bool) =
     match press with
     | PartyMove.Kept _ -> None
-    | PartyMove.Goes toward when inTheWay || Arrival.busy pages world -> None
-    | PartyMove.Goes toward ->
+    | _ when inTheWay || Arrival.busy pages world -> None
+    | PartyMove.Goes toward
+    | PartyMove.Came(_, toward) ->
         let there = Evolve.fold world [ PartyMoved(toward, world.Party) ]
 
         StoryArc.atParty there
@@ -1164,7 +1165,13 @@ let resolveWith
             // A pressed button (#435) takes the party away: nothing is told at the place left, only at the one come to.
             match press with
             | _ when round.IsSome -> Threading.Tasks.Task.FromResult None
-            | Some press -> Threading.Tasks.Task.FromResult(coming mechanics.World pages press standing.IsSome)
+            | Some press ->
+                // Words that walked there first may ask somebody something there: that is answered first.
+                let isTaken =
+                    press.IsCame
+                    && (answer.IsSome || joining.IsSome || truth.IsSome || telling.IsSome || not won.IsEmpty)
+
+                Threading.Tasks.Task.FromResult(coming mechanics.World pages press (standing.IsSome || isTaken))
             | None ->
                 let moment: Arrival.Moment =
                     { Answered = answer.IsSome || telling.IsSome || not handing.IsEmpty || not refusing.IsEmpty

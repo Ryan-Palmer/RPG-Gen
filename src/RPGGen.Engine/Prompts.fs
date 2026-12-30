@@ -314,11 +314,21 @@ let nobodyActed = "Nobody in the party could act."
 /// 16 of 20 live pages.
 let undone = "Whatever they had meant to do, nobody was left standing to do it."
 
+/// For the Interpreter, on a page that begins with the walk that the words ask for (#574).
+let cameNote (world: World) (from: LocationId) (toward: LocationId) =
+    let name = World.placeName world toward
+
+    $"\n\nJUST NOW: the party has walked from {World.placeName world from} to {name}, as the player's words say, and stands at {name}. The going is done and needs no roll. Plan what else the words have them do, at {name}."
+
 /// The map's button sends the party to a place near by (#435): told to the Resolver, which writes the move and the arrival, or
 /// what keeps them.
 let goingNote (world: World) (press: PartyMove.Press option) =
     match press with
     | None -> ""
+    | Some(PartyMove.Came(from, toward)) ->
+        let name = World.placeName world toward
+
+        $"\n\nWHERE THEY ARE (settled): as this page begins the whole party walks from {World.placeName world from} to {name}, as the player wrote, and they are at {name} now. No MoveParty for that. In the beat, first a few words of the way, then what they do at {name}."
     | Some(PartyMove.Kept(toward, why)) ->
         $"\n\nWHERE THEY GO (settled): the party wants to go to {World.placeName world toward} and stays here on this page, because {why}. Tell in the beat that this is what keeps them. No MoveParty."
     | Some(PartyMove.Goes toward) ->

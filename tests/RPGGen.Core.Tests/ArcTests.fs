@@ -2068,4 +2068,33 @@ let typedGoingTests =
                   Expect.isNone (going words) words
 
               Expect.isNone (PartyMove.goingFor [] world "We go to the Old Mill.") "no way was told"
+
+              // To begin the page there (#574) no way need be told, and how they walk is rolled for there.
+              let walking words = PartyMove.walkFor [] world words
+              let names = World.heroes world |> List.map (fun hero -> hero.Name.Split(' ')[0])
+              let all = String.concat " and " names
+
+              for words in
+                  [ "We go to the Old Mill and look around."
+                    "We creep quietly toward the Old Mill to listen at the door."
+                    $"{all} walk to the Old Mill, and {names.Head} asks the miller about the bell."
+                    "Let's head back to the old mill together." ] do
+                  Expect.equal (walking words) (Some(LocationId "old-mill")) words
+
+              for words in
+                  [ $"{names.Head} goes to the Old Mill."
+                    $"{names.Head} goes to the Old Mill while the others wait."
+                    "We look toward the Old Mill."
+                    "We ask about the Old Mill."
+                    "Tomorrow we go to the Old Mill."
+                    "We go to the Old Mill tomorrow."
+                    "We plan to go to the Old Mill."
+                    "We want to go to the Old Mill."
+                    "Can we go to the Old Mill?"
+                    "We go to the Old Mill Pond."
+                    "We go to the old mill's owner."
+                    "We climb to the Old Mill."
+                    "We tell the miller that we go to the Old Mill."
+                    "We don't go to the Old Mill." ] do
+                  Expect.isNone (walking words) words
           } ]

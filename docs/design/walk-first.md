@@ -32,3 +32,23 @@ The rule before "quietly" was allowed, since 27 December: with no roll the log a
 It widens #288 from told ways to every known place near by. That takes back a part of #435 ("typed words send nobody") and changes the five Engine tests that say so. #589 measured the same widening by itself: 17 right, 2 elsewhere.
 
 **Not mended:** #502's unknown places (code has no place to match); lines where one hero goes; "the stairs", "down there"; an act first and then the walk.
+
+## Built, and the marks (written before the fresh lines were)
+
+The coordinator said yes to the plan and the widening. In the build: `PartyMove.walkFor` (which place), `PartyMove.walk` (its events, with the march where code has measured the way), `Press.Came` (told to the Resolver; nothing is asked or forced), `Prompts.cameNote` (the Interpreter). Tighter than the count in three ways: one hero of several who goes moves nobody; after the place's name the words end or go on with a small word or an act ("the mill pond" is not the mill); nobody leaves past somebody who stands in the way of a job. Looser in one: a foe at the place they go to does not stop them, as with the button, so #544's own line can work.
+
+**The lines.** Ten saved starts drawn by code from the runs of 29 December (`starts.tsv`). An author who has seen neither the rule nor the code writes eight lines for each: four on which everybody goes to a known place and does something there, and four that are no such going (one hero goes, a plan, a question, talk or a look about a place, an act first).
+
+| | Mark | Needed |
+|---|---|---|
+| W1, harm, no model | lines that are no going of everybody, moved by the rule | **0 of 40** |
+| W2, help, no model | goings that the rule sees | at least 20 of 40 |
+
+Then played once by head and by this build with the same dice: up to 20 goings that the rule sees, two from each start by their order, and 10 of the others, one from each start. A reader who does not know the builds reads the pages.
+
+| | Mark | Needed |
+|---|---|---|
+| P1 | goings where the log ends at the place named | at least 9 in 10, and more than head |
+| P2 | goings where the page has the act done, or tried, at that place | at least 8 in 10, and no fewer than head |
+| P3 | pages, of all 30, that end with the party somewhere else than the log | no more than head |
+| P4 | failed turns; no more repairs than head by more than 2 | 0 failed |

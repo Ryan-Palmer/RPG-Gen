@@ -93,6 +93,8 @@ let all: Net list =
       acts "strike" (count "strikeasked") (seconds "strikecheck") (count "strikenone")
       // A blow at a foe that a page made next door, which comes in (#541, `Combat.drawnIn`).
       acts "nextDoor" None None (count "nextdoor")
+      // The walk that the player's words begin with, made as the page begins (#574, `PartyMove.walkFor`).
+      acts "walkFirst" None None (count "walkedfirst")
       // A blow at a creature that only the encounter budget made Indifferent, which lands (#529, `Combat.atCalmed`).
       acts "calmed" None None (count "calmedstruck")
       // A held weapon that the attack question took with no word of a hand or foot (#543).
