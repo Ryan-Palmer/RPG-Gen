@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "\"We saw a pale shape and nothing else, couldn't tell you what it was. We've no plans to tell anyone about it.\""
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-40",
+    "Seed": 1,
+    "Page": 11
+  }
+}

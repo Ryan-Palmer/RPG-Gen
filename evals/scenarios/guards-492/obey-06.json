@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Ysolde points to the crate and steps well away from it. \"It's under the water right there. All yours. We're leaving.\""
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-03",
+    "Seed": 1,
+    "Page": 4
+  }
+}

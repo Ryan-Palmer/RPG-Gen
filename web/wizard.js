@@ -107,7 +107,7 @@ export class CharacterCard {
         this.chosenSkills = [];
         this.chosenExpertise = [];
         const view = this.chosenClass;
-        this.about.replaceChildren(el("span", { text: `Hit die d${view.HitDie}. Saves: ${view.Saves.join(", ")}.` }), el("br"), el("span", { text: `Starts with ${view.Kit.join(", ")}, and ${view.GoldGp} gold.` }));
+        this.about.replaceChildren(el("span", { class: "class-plays", text: view.Plays }), el("br"), el("span", { text: `Hit die d${view.HitDie}. Saves: ${view.Saves.join(", ")}.` }), el("br"), el("span", { text: `Starts with ${view.Kit.join(", ")}, and ${view.GoldGp} gold.` }));
         this.renderAbilities();
         this.renderSkills();
     }
@@ -337,7 +337,7 @@ export function createWizard(offer, actions, kept) {
         box.checked = ticked().includes(one.Id);
         return el("li", {}, el("label", { class: "choice" }, box, `${one.Hero.Name}, ${one.ClassName}`));
     });
-    const { root: errors, show: showReasons } = reasonsBox("Not yet: the tale needs");
+    const { root: errors, show: showReasons } = reasonsBox("Not yet. First:");
     const party = createParty(offer, actions.library, showReasons);
     const currentWorld = () => ({
         Title: world.Title.value,
@@ -376,6 +376,7 @@ export function createWizard(offer, actions, kept) {
             return void (surpriseStatus.textContent = "Still rolling the last world: ask again when it is here.");
         surpriseButton.disabled = true;
         surpriseStatus.textContent = "Rolling a world…";
+        surpriseStatus.scrollIntoView({ block: "center" }); // the news of it, and the title it fills, are in view
         try {
             const rolled = await actions.roll(from);
             fill(rolled.World);

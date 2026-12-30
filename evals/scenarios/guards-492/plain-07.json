@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "\"I was gathering some of this silt. It's warm and it hums, and I don't know why. We're trying to find out, nothing more.\""
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-29",
+    "Seed": 1,
+    "Page": 4
+  }
+}

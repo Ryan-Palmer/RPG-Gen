@@ -16,14 +16,14 @@ let private standing (last: Page) (world: World) =
     |> List.tryFind isShown
 
 /// The foe that a rest is asked about: does it stand in the way, by the page just read and the words? Not where a member rolls for
-/// something first: that may deal with it.
+/// something first, or does what the foe asked (#492): that may deal with it.
 let asked (pages: Page list) (world: World) (actions: PlannedAction list) : (Character * Page) option =
     let isOnlyRest =
         actions |> List.exists _.Kind.IsTakeRest
         && actions
            |> List.forall (fun action -> action.Kind.IsTakeRest || action.Kind.IsNoRoll || action.Kind.IsImpossible)
 
-    if world.Combat.IsNone && isOnlyRest then
+    if world.Combat.IsNone && isOnlyRest && not (Dangers.obeyed actions) then
         List.tryLast pages
         |> Option.bind (fun last -> standing last world |> Option.map (fun foe -> foe, last))
     else

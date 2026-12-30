@@ -421,7 +421,7 @@ let private requestFor
             Prompts.combatNote fight.Round isPartly (Prompts.downNote before mechanics.World fight))
         |> Option.defaultWith (fun () ->
             Prompts.unableNote before mechanics.World (actions |> List.map _.Actor)
-            + OutcomePrompts.note before mechanics.World mechanics pages)
+            + OutcomePrompts.note before mechanics.World mechanics pages input)
 
     let pacing =
         match fight with
@@ -714,7 +714,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
 
         // No page but a journey's own takes the party over a road of days (#365); `Pipeline` writes that one.
         let settled =
-            match PartyMove.overRoad turn.Pages world turn.Mechanics.Events ops with
+            match PartyMove.overRoad turn.Pages world turn.Actions turn.Mechanics.Rolls turn.Mechanics.Events ops with
             | Some(PartyMove.Stays told) ->
                 { telling told settled with
                     Ops = PartyMove.stay world ops }

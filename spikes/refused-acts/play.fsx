@@ -22,6 +22,10 @@ let live = part = "play"
 /// A file of cases (run|story|page) to take alone; without one, every row of the set.
 let only = fsi.CommandLineArgs |> Array.tryItem 5 |> Option.map (File.ReadAllLines >> Set.ofArray)
 
+/// Another file of rows than this folder's (#590).
+let setsFile =
+    Environment.GetEnvironmentVariable "RPGGEN_SETS" |> Option.ofObj |> Option.defaultValue (Path.Combine(__SOURCE_DIRECTORY__, "sets.tsv"))
+
 type Told =
     { Case: string
       Kind: string
@@ -68,11 +72,11 @@ type Keeping() =
         }
 
 let resolution =
-    { Beat = "The rain falls."; Time = Moments 6; Ops = []; Illustration = { Shot = "The place"; Mood = "grim" }; Summary = "It rained." }
+    { Beat = "The rain falls."; Time = Moments 6; Ops = []; Illustration = { Shot = "The place"; Mood = "grim" }; Summary = "It rained."; Reply = None }
 
 let stories = Collections.Generic.Dictionary<string, StoryJudge.Story list>()
 
-for line in File.ReadAllLines(Path.Combine(__SOURCE_DIRECTORY__, "sets.tsv")) do
+for line in File.ReadAllLines(setsFile) do
     match line.Split '\t' with
     | [| set; kind; run; name; number; who; about |] when set = set' && (only |> Option.forall _.Contains(String.Join("|", run, name, number))) ->
         if not (stories.ContainsKey run) then

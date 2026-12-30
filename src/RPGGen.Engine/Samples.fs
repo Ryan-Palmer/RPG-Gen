@@ -129,7 +129,7 @@ let greyhollow: Setup.OpeningSpec =
               "stocky dwarf woman with long auburn hair in two thick braids, battered plate-and-mail, a warhammer, a round shield bearing an anvil"
             Description = "grim, touching the runes as she passes"
             Class = "paladin"
-            Abilities = scores 16 10 15 10 12 14
+            Abilities = scores 16 10 14 10 12 14
             Skills = [ Athletics; Intimidation ]
             Expertise = []
             Gear =

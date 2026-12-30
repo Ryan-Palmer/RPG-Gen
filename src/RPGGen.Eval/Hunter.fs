@@ -143,7 +143,7 @@ let private told (tried: Try) =
     $"{lines}: {brought tried}"
 
 /// The party's sheet in short lines: what each member has, then the open promises and quests.
-let private sheet (world: World) =
+let sheet (world: World) =
     let member' (who: Character) =
         let pools =
             who.Resources |> Map.toList |> List.map (fun (pool, left) -> $"{pool} {left.Current} of {left.Max}")

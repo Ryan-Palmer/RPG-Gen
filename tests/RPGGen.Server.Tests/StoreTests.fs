@@ -150,13 +150,36 @@ let tests =
                   Expect.equal
                       (Store.unlisted stories |> List.sortBy _.Folder)
                       [ { Folder = "damaged"
-                          Reason = "its story.json is damaged" }
+                          Reason = "its story.json is damaged (its pages are still in its folder)" }
                         { Folder = "missing"
-                          Reason = "its story.json is missing or cannot be read" } ]
+                          Reason = "its story.json is missing or cannot be read (its pages are still in its folder)" } ]
                       "the two others, and why"
 
                   let why = Expect.wantError (Store.load stories damaged.Id) "it does not open"
                   Expect.stringContains (why.Split('\n')[0]) "its story.json is damaged" "in plain words first")
+          }
+
+          test "a story whose pages are gone is told of; one whose opening was interrupted is not (#594)" {
+              withStories (fun stories ->
+                  let pagesOf (id: string) = Path.Combine(Store.folder stories id, "pages.jsonl")
+
+                  for id in [ "nuls"; "emptied"; "interrupted"; "half-an-opening" ] do
+                      create stories (header id (day 1))
+
+                  // As a blue screen leaves it.
+                  File.WriteAllBytes(pagesOf "nuls", Array.zeroCreate 400)
+                  File.WriteAllText(pagesOf "emptied", "")
+                  File.WriteAllText(Path.Combine(Store.folder stories "emptied", "voice.jsonl"), "")
+                  File.WriteAllText(pagesOf "half-an-opening", (Json.serialize (page 0)).Substring(0, 30))
+
+                  Expect.isEmpty (Store.list stories) "none can be opened"
+
+                  Expect.equal
+                      (Store.unlisted stories |> List.sortBy _.Folder)
+                      [ for folder in [ "emptied"; "nuls" ] ->
+                            { Folder = folder
+                              Reason = "its pages.jsonl holds no whole page any more" } ]
+                      "the two that had pages")
           }
 
           test "a damaged line among the pages is told in plain words, with its number (#594)" {
