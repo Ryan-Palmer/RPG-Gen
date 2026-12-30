@@ -1,0 +1,149 @@
+{
+ "about": "Own wordings for the potion rule of #585, written before their one run (docs/design/potion-kept.md); the form of evals/mechanics/sheet.json.",
+ "parts": {
+  "kept": [
+   {
+    "id": "kept-01",
+    "scene": "fallen",
+    "lines": [
+     "Bram sits down on a wet log and catches his breath."
+    ],
+    "facts": [
+     "hp mira 0..1",
+     "thing potion-of-healing bram"
+    ],
+    "turnsOn": "saying so uses no potion",
+    "source": "#585, the potion, own wording"
+   },
+   {
+    "id": "kept-02",
+    "scene": "fallen",
+    "lines": [
+     "Mira yawns, stretches and asks what is for supper."
+    ],
+    "facts": [
+     "hp mira 0..1",
+     "thing potion-of-healing bram"
+    ],
+    "turnsOn": "saying so uses no potion",
+    "source": "#585, the potion, own wording"
+   },
+   {
+    "id": "kept-03",
+    "scene": "fallen",
+    "lines": [
+     "Bram pulls Mira up the beach, away from the tide."
+    ],
+    "facts": [
+     "hp mira 0..1",
+     "thing potion-of-healing bram"
+    ],
+    "turnsOn": "saying so uses no potion",
+    "source": "#585, the potion, own wording"
+   },
+   {
+    "id": "kept-04",
+    "scene": "fallen",
+    "lines": [
+     "\"Bram... help me,\" whispers Mira."
+    ],
+    "facts": [
+     "hp mira 0..1",
+     "thing potion-of-healing bram"
+    ],
+    "turnsOn": "saying so uses no potion",
+    "source": "#585, the potion, own wording"
+   },
+   {
+    "id": "kept-05",
+    "scene": "fallen",
+    "lines": [
+     "Bram watches the waves and says nothing."
+    ],
+    "facts": [
+     "hp mira 0..1",
+     "thing potion-of-healing bram"
+    ],
+    "turnsOn": "saying so uses no potion",
+    "source": "#585, the potion, own wording"
+   }
+  ],
+  "spent": [
+   {
+    "id": "spent-01",
+    "scene": "fallen",
+    "lines": [
+     "Bram uncorks the red bottle and empties it into Mira's mouth."
+    ],
+    "facts": [
+     "thing potion-of-healing nobody",
+     "hp mira +4..9",
+     "life mira alive",
+     "hp bram 0"
+    ],
+    "turnsOn": "a potion that the words use",
+    "source": "#585, the potion, own wording"
+   },
+   {
+    "id": "spent-02",
+    "scene": "fallen",
+    "lines": [
+     "Heal Mira with the potion."
+    ],
+    "facts": [
+     "thing potion-of-healing nobody",
+     "hp mira +4..9",
+     "life mira alive",
+     "hp bram 0"
+    ],
+    "turnsOn": "a potion that the words use",
+    "source": "#585, the potion, own wording"
+   },
+   {
+    "id": "spent-03",
+    "scene": "fallen",
+    "lines": [
+     "Bram uses his healing potion to bring Mira round."
+    ],
+    "facts": [
+     "thing potion-of-healing nobody",
+     "hp mira +4..9",
+     "life mira alive",
+     "hp bram 0"
+    ],
+    "turnsOn": "a potion that the words use",
+    "source": "#585, the potion, own wording"
+   },
+   {
+    "id": "spent-04",
+    "scene": "fallen",
+    "lines": [
+     "Mira gets the potion, now!"
+    ],
+    "facts": [
+     "thing potion-of-healing nobody",
+     "hp mira +4..9",
+     "life mira alive",
+     "hp bram 0"
+    ],
+    "turnsOn": "a potion that the words use",
+    "source": "#585, the potion, own wording"
+   },
+   {
+    "id": "spent-05",
+    "scene": "fallen",
+    "lines": [
+     "Bram props up Mira's head and she drinks the potion."
+    ],
+    "facts": [
+     "thing potion-of-healing nobody",
+     "hp mira +4..9",
+     "life mira alive",
+     "hp bram 0"
+    ],
+    "turnsOn": "a potion that the words use",
+    "source": "#585, the potion, own wording"
+   }
+  ]
+ }
+}

@@ -230,7 +230,7 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             let settledDcs, dcKept, dcChanged = Obstacles.settle world (List.map fst skilled)
             let targetCalls = targetCalls @ (skilled |> List.collect snd)
 
-            let actions = settledDcs |> List.map (Mechanics.settleTrivial world)
+            let actions = settledDcs |> Mechanics.settlePouring world |> List.map (Mechanics.settleTrivial world)
 
             span.Tag("rpggen.actions.interpreted", Json.serialize actions)
             span.Tag("rpggen.dckept", dcKept)
