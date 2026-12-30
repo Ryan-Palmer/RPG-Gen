@@ -230,17 +230,19 @@ let private righted (world: World) (input: string) (ops: Op list) =
             ops
     | _ -> ops
 
+let private stockOf (world: World) (seller: Character) =
+    world.Shops.TryFind seller.Id
+    |> Option.map (Trade.stock >> List.map (fun (_, good) -> good.Item))
+    |> Option.defaultValue []
+
+let private priceOfOne (item: Item) = Trade.priceOf { item with Quantity = 1 }
+
 /// Coin alone, for a thing in a shop here that the words name and that costs more than the payer has: nothing was bought with it.
 let private forNothing (world: World) (input: string) (ops: Op list) =
     let costs (seller: Character) =
-        let stock =
-            world.Shops.TryFind seller.Id
-            |> Option.map (Trade.stock >> List.map (fun (_, good) -> good.Item))
-            |> Option.defaultValue []
-
-        wares world seller @ stock
+        wares world seller @ stockOf world seller
         |> List.filter (Cues.namesThing input)
-        |> List.choose (fun item -> Trade.priceOf { item with Quantity = 1 } |> Option.map (fun price -> seller, price))
+        |> List.choose (priceOfOne >> Option.map (fun price -> seller, price))
 
     match ops |> List.filter (fun op -> op.IsChangeGold || op.IsCreateItem || op.IsTransferItem) with
     | [ ChangeGold(who, gold) as coin ] when gold < 0 && inParty world who && (Text.sums input).IsEmpty ->
@@ -304,6 +306,102 @@ let private notTheirs (world: World) (input: string) (ops: Op list) =
               Sold = []
               Coin = 0 }
     | _ -> None
+
+/// The sums that the last pages told, without the price of another thing of the seller's.
+let private toldFor (world: World) (seller: Character) (bought: Bought list) (told: string list) =
+    let isBought (item: Item) =
+        bought
+        |> List.exists (fun one ->
+            one.Stock |> Option.exists (isSame item.Name)
+            || one.From |> Option.exists (fun (from, _) -> from.Id = item.Id))
+
+    let others =
+        wares world seller @ stockOf world seller
+        |> List.filter (isBought >> not)
+        |> List.choose priceOfOne
+        |> Set.ofList
+
+    let own = bought |> List.map (fun one -> one.Price / max 1 one.Count) |> Set.ofList
+    Set.unionMany (told |> List.map Text.sums) - (others - own)
+
+let private wants =
+    Regex(
+        @"\b(?:buy|buys|buying|purchas(?:e|es|ing)|pays? for|takes?|taking|wants?|have|swaps?|trades?|(?:walks?|leaves?) (?:out|off|away)? ?with)\b",
+        RegexOptions.IgnoreCase
+    )
+
+/// The one thing of the seller's that the words ask for: not "his longsword", which is there to be sharpened.
+let private wanted (world: World) (input: string) (seller: Character) =
+    let isTheirs (item: Item) =
+        let last = item.Name.Split ' ' |> Array.last
+
+        Regex.IsMatch(
+            input,
+            $@"\b(?:his|her|my|our|their|\w+['’]s)\s+(?:\w+\s+)?{Regex.Escape last}",
+            RegexOptions.IgnoreCase
+        )
+
+    match
+        wares world seller @ stockOf world seller
+        |> List.filter (Cues.namesThing input)
+        |> List.distinctBy _.Name
+    with
+    | [ one ] when wants.IsMatch input && not (isTheirs one) -> Some one
+    | _ -> None
+
+/// "The longsword goes to Mira", written with the id of her own shortsword: the thing that the words ask for is meant.
+let private meant (world: World) (input: string) (ops: Op list) =
+    let toSelf op =
+        match op with
+        | TransferItem(id, toward) ->
+            match world.Items.TryFind id, memberAt world toward with
+            | Some item, Some taker when item.Holder = HeldBy taker -> Some(op, toward)
+            | _ -> None
+        | _ -> None
+
+    let comes op =
+        match op with
+        | CreateItem spec -> (memberAt world spec.Destination).IsSome
+        | TransferItem(id, toward) ->
+            (memberAt world toward).IsSome
+            && world.Items.TryFind id |> Option.exists (Rulings.isHeldByParty world >> not)
+        | _ -> false
+
+    let own = ops |> List.choose toSelf
+
+    match own, Asked.company world |> List.choose (wanted world input) with
+    | (first, toward) :: _, [ item ] when ops |> List.exists _.IsChangeGold && not (ops |> List.exists comes) ->
+        let thing =
+            alike
+                item
+                { Name = item.Name
+                  Description = item.Description
+                  Category = ItemCategory.Gear
+                  SrdKey = None
+                  Worth = None
+                  Destination = toward
+                  Quantity = 1 }
+
+        ops
+        |> List.filter (fun op -> op = first || not (own |> List.exists (fun (other, _) -> other = op)))
+        |> List.distinct
+        |> List.map (fun op -> if op = first then CreateItem thing else op)
+    | _ -> ops
+
+/// A thing sold and also made for the buyer is one thing.
+let once (world: World) (input: string) (ops: Op list) =
+    let sold = ops |> List.choose (Sales.handedOver world input)
+
+    ops
+    |> List.filter (function
+        | CreateItem spec ->
+            sold
+            |> List.exists (fun sale ->
+                Denials.holderOf world Set.empty (let (Destination target) = spec.Destination in target) =
+                    Some sale.Buyer.Id
+                && isSame spec.Name sale.Item.Name)
+            |> not
+        | _ -> true)
 
 let private settleRead (world: World) (told: string list) (won: bool) (input: string) (ops: Op list) : Settled option =
     let isDone =
@@ -432,9 +530,10 @@ let private settleRead (world: World) (told: string list) (won: bool) (input: st
 
         // What was traded in is left out of a sum that is the whole price of the goods.
         let stands =
-            won
+            // A bargain won never raises the price.
+            (won && written <= cost - traded)
             || (not (not given.IsEmpty && written = cost)
-                && Rulings.agreed (input :: told |> List.map Text.sums |> Set.unionMany) count written)
+                && Rulings.agreed (Set.union (Text.sums input) (toldFor world seller bought told)) count written)
 
         let due = if stands then written else cost - traded
         let funds = shop |> Option.map _.Till |> Option.defaultValue seller.Purse
@@ -571,7 +670,7 @@ let private settleRead (world: World) (told: string list) (won: bool) (input: st
 
 /// `told`: the words of the last pages, where a price may have been agreed. `won`: a bargaining roll was won on this page.
 let settle (world: World) (told: string list) (won: bool) (input: string) (ops: Op list) : Settled option =
-    settleRead world told won input (righted world input ops)
+    settleRead world told won input (righted world input (meant world input ops))
     |> Option.map (fun deal ->
         { deal with
             Changed = ops |> List.filter (fun op -> not (List.contains op deal.Ops)) })

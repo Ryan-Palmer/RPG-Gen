@@ -135,6 +135,7 @@ let attempt
     let priced, priceFixed = Rulings.fixPrices world (Rulings.lastTold pages) mechanics.Played input shaped
     let won = Rulings.haggled world mechanics.Played
     // A purchase, with what is traded in, is settled whole (#586); else a sale is brought down to its price.
+    let priced = TypedDeal.once world input priced
     let deal = TypedDeal.settle world (Rulings.lastTold pages) won input priced
 
     let sale = if deal.IsSome then None else Sales.capped world won input priced
