@@ -48,7 +48,7 @@ let heavy (rest: string list) = rest.Length > 1 && int rest[1] >= 2
 let isFault (rest: string list) = (rest.Head.StartsWith "T-" || rest.Head.StartsWith "L-") && heavy rest
 
 for least in [ 1; 2 ] do
-    printfn "\n== at least %d of %d readers ==" least (readersOf "faults").Length
+    printfn "\n== at least %d of 2 readers ==" least
     let count is arm = string (pages faults least is arm |> Set.count)
     line "pages with a fault (weight 2 or 3)" (count isFault)
     line "  that tell what is not so" (count (fun rest -> isFault rest && rest.Head.StartsWith "T-"))
@@ -62,7 +62,7 @@ let news = finds "news"
 
 line "\npieces of news on the pages, a reader's mean" (fun arm ->
     let told = news |> List.filter (fun (_, _, of', rest) -> of' = arm && rest.Head = "COUNT") |> List.sumBy (fun (_, _, _, rest) -> float rest[1])
-    $"%.1f{told / float (readersOf "news").Length}")
+    sprintf "%.1f" (told / float (readersOf "news").Length))
 
 printfn "\n== speech: which is the flatter, of the pairs with head =="
 
@@ -70,7 +70,7 @@ for arm in List.tail arms do
     let calls =
         [ for reader in readersOf "speech" do
               let key = rows $"key-speech-{reader}.tsv" |> List.filter (fun row -> row[4] = arm)
-              let called = rows $"finds-speech-{reader}.tsv" |> List.map (fun row -> row[0], row[1]) |> Map.ofList
+              let called = rows $"finds-speech-{reader}.tsv" |> List.map (fun row -> "s" + row[0].TrimStart 's', row[1]) |> Map.ofList
 
               for number, letters in key |> List.groupBy (fun row -> row[0]) do
                   match called.TryFind number with

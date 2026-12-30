@@ -67,3 +67,28 @@ Two blind readers for each brief. A page counts when both have a line for it; wh
 About 27 GPU minutes in eval mode, one lane, in pieces of at most 10: head 8, again 6.5, C 6.5, B1 3, B2 3.
 
     bash I:/Repos/RPGGen/.run/gpu.sh 582 dotnet fsi --lib:.run/beat-<build> spikes/beat-582/play.fsx <run> <arm> <head|anew|told> 9
+
+## 7. Result so far (30 December, run `20261230-224500-beat-after-log`): B1 and B2 fail
+
+Head, again, B1 and B2 are complete, 50 of 50 pages each, about 19 GPU minutes with a false start. **C is not played**: the lanes closed for the night. Counted where both readers agree:
+
+| | head | again | B1 | B2 | needed of B |
+|---|---|---|---|---|---|
+| 1. Faulty pages | 5 | 7 | **5** | **5** | at most 2: **both fail** |
+| 2. Something new | 2 | 1 | 2 | 2 | at most 3: pass |
+| 3. Pages that lost news | 1 | 0 | 1 | **2** | at most 1: B1 passes, **B2 fails** |
+| 4. Pieces of news | 74.0 | 72.5 | 75.5 | 69.5 | at least 65.3: pass |
+| 5. Words aloud; called flatter, of 62 (again: of 60) | 23 | 24; 11 | 23; 2 | 23; 2 | pass |
+| 7. Like a ledger | 0 | 1 | 0 | 0 | at most 2: pass |
+| Seconds of the new call, median and 95% (eval mode) | | | 0.8, 2.4 | 1.2, 1.9 | |
+
+- **Four of head's five faulty pages stay faulty in B1 and B2**: coin-04, coin-07, coin-08, thing-05. On all four the log differs from what the player typed (the seller is paid and the buyer not charged; half price paid for a sale at a named price; the hero's own rope given for rope from the wreck). The new beat follows the player's words, though the facts stand below them: "hands Mira two gold pieces", where the log has one.
+- **Each arm mends one page and spoils one.** Both mend reward-01 (who got the 150 gold). B1 spoils talk-01, where it tells our note as a story. B2 spoils coin-01: it tells a purchase that was refused, with the note there to say so.
+- **The set had few faults to mend**, 5 to 7 of 50, where I expected about 12. So it cannot show a small gain. But 5 against 5 with four pages the same is no sign of one either.
+- **What I had wrong:** I counted where a fault stands (the beat) and took that for its cause. On these pages the beat is wrong because the log is not what the player asked for, and a second beat from the same words goes wrong in the same place.
+
+**A fault of the test:** the readers' log did not show quantities, so "two daggers" on again's coin-04 was marked and is right. Again is 6, not 7; no verdict changes.
+
+**Before the first reader:** the call put the speaker's name before the spoken words, and code now takes it off. The first seven pages of B1 were set aside and played again. The first commit of the marks is `763ce92de`.
+
+**The log's own faults**, seen by both readers on 7 to 8 of 50 pages, and checked in the events: a question to Sister Maud or for the tax rolls ends the wolf quest and pays its reward (talk-01 in both plays, news-03 in one); a purchase pays the seller and charges nobody (coin-04, one play); a thing from the scene becomes the hero's own (thing-05, both); a hero gives a torch that nobody has, and it lies on the ground (thing-06, both). Selling at half the named price is our rule, but the page does not say so.
