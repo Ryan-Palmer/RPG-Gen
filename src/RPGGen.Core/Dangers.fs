@@ -66,7 +66,7 @@ let private hasTagWord (words: Set<string>) (character: Character) =
 /// Tied, or somebody's prisoner. A rope outlives the condition, which has a clock; the tag stays.
 let isHeld (character: Character) =
     character.Conditions.ContainsKey Restrained
-    || hasTagWord (set [ "captured"; "captive"; "prisoner"; "bound"; "tied" ]) character
+    || hasTagWord (set [ "captured"; "captive"; "prisoner"; "bound"; "tied"; "restrained" ]) character
 
 /// A foe a danger may be about, and that may join its fight: able to attack, and not hidden, since the players could
 /// not answer that one.

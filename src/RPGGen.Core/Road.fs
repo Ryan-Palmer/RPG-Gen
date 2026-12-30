@@ -555,8 +555,9 @@ let takenAlong (world: World) : Character list =
 
 /// Whoever is with the party and sleeps through its long rest heals too: somebody it escorts, a friend, a prisoner. Not a
 /// bystander, nor a foe who gave way or holds the party. Where the page ends, for "we go back to the inn and sleep" is
-/// rolled where they stood. Nobody who came in the night, and nobody hurt by the answer. `before`: the world before the
-/// page; `answer`: the events of the answer; `after`: the world after them.
+/// rolled where they stood. Nobody who came in the night, and nobody hurt since waking. A page that sleeps and then walks on reads the same: there it
+/// heals a friend at the place they come to, and not one left at the camp. `before`: the world before the
+/// page; `rest`: the events of the dice; `answer`: those of the answer; `after`: the world after them.
 let sleepBeside (before: World) (rest: Event list) (answer: Event list) (after: World) : Event list =
     if not (rest |> List.exists _.IsLongRestEnded) then
         []
@@ -567,8 +568,10 @@ let sleepBeside (before: World) (rest: Event list) (answer: Event list) (after: 
             before.Characters.TryFind person.Id
             |> Option.exists (fun was -> was.Location = person.Location || was.Location = before.PartyLocation)
 
+        let sinceWaking = (rest |> List.skipWhile (_.IsLongRestEnded >> not)) @ answer
+
         let isHurt (person: Character) =
-            answer
+            sinceWaking
             |> List.exists (function
                 | Damaged(who, _, _, _, _) -> who = person.Id
                 | _ -> false)
@@ -576,9 +579,13 @@ let sleepBeside (before: World) (rest: Event list) (answer: Event list) (after: 
         after.Characters.Values
         |> Seq.filter (fun person ->
             person.Location = after.PartyLocation
-            && not (List.contains person.Id after.Party)
+            // The dice healed these; whoever joins on this page they did not.
+            && not (List.contains person.Id before.Party)
             && not (person.Tags.Contains "hidden")
-            && (person.Attitude = Friendly || Dangers.isHeld person || List.contains person.Id along)
+            && (List.contains person.Id after.Party
+                || person.Attitude = Friendly
+                || Dangers.isHeld person
+                || List.contains person.Id along)
             && wasThere person
             && not (isHurt person))
         |> Seq.toList

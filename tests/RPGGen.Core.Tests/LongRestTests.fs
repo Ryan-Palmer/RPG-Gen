@@ -100,6 +100,23 @@ let tests =
 
               let stabbed = [ Damaged(tam.Id, 1, Cold, "the cold", { tam.Hp with Current = 2; Max = 4 }) ]
               Expect.equal (after night stabbed id).Hp.Current 2 "hurt on this page"
+              Expect.equal (after (night @ stabbed) [] id).Hp.Current 2 "hurt after the night"
+              Expect.equal (after (stabbed @ night) [] id).Hp.Current 4 "hurt before it"
+
+              let bound (one: Character) =
+                  { one with
+                      Attitude = Hostile
+                      Tags = one.Tags.Add "restrained" }
+
+              Expect.equal (after night [] bound).Hp.Current 4 "a captive whose bonds are only a tag"
+
+              let joined =
+                  [ CompanionJoined
+                        { tam with
+                            Location = inn
+                            Hp = { tam.Hp with Current = 1; Max = 4 } } ]
+
+              Expect.equal (after night joined id).Hp.Current 4 "one who joins them that evening"
 
               let elsewhere = LocationId "far-away"
 
