@@ -1266,7 +1266,7 @@ type private Ended =
         Events: Event list
         After: World
         AmbushRolls: RollResult list
-        /// Code's sentence for foes that give way (#570), unless the answer has it.
+        /// Code's sentence for foes that give way (#570).
         GaveWay: string option
         /// The jobs the page would have ended though they are not done (#334).
         Doubts: JobStory.Told list
@@ -1345,13 +1345,23 @@ let private endStage (turn: Turn) (talked: Talked) (diced: Diced) (resolverStep:
       Events = events
       After = after
       AmbushRolls = ambushRolls
-      // The Resolver may have copied it from its note.
-      GaveWay = gaveWay |> Option.filter (answered.Beat.Contains >> not)
+      GaveWay = gaveWay
       Doubts = doubts
       Offer = offer
       Died = Deaths.between before after
       Ransom = if play.IsSome then RansomPrompts.course before after turn.Heard.Payment.IsStruck events else None
       IsTakenBack = isTakenBack }
+
+/// What the beat does not know, or has wrong: code settled it after the beat was written (#582).
+let private settledNote (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ended: Ended) (resolution: Resolution) =
+    SettledPrompts.note
+        (PlayersView.seenOn turn.Pages ended.Events (writing resolution) ended.After)
+        turn.Before
+        ended.After
+        ended.Events
+        resolverStep.Rejected
+        ended.Mechanics.Played
+        (diced.Said + "\n" + resolution.Beat)
 
 /// The words of the person spoken to (#379), checked against what the page tells without them.
 let private replyChecked (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ended: Ended) =
@@ -1381,6 +1391,78 @@ let private replyChecked (turn: Turn) (diced: Diced) (resolverStep: Resolved) (e
             | Some(RansomPrompts.Paid { Gold = gold }) when Ransom.asksOther gold line.Says -> Error Replies.SumChanged
             | _ -> Ok line)
     )
+
+/// The beat, the reply and the summary written again from what the page came to (#582), outside a fight. The first beat
+/// stands when the call fails, and on a page that may close the book, whose beat has a sentence that code asked for.
+let private retellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ended: Ended) (ct: CancellationToken) =
+    task {
+        let before, after, answered = turn.Before, ended.After, ended.Answered
+
+        if not (isOrdinary turn diced.Play) || StoryArc.mayClose before after then
+            return Ok(resolverStep, ended, None)
+        else
+            use span = Telemetry.span "retell"
+            let seen = PlayersView.seenOn turn.Pages ended.Events (writing answered) after
+
+            // Words that the page may not hold are not handed on.
+            let reply =
+                match replyChecked turn diced { resolverStep with SumChanged = false } ended, answered.Reply with
+                | Some(Ok line), Some reply -> Some(line.Speaker, reply.Says)
+                | _ -> None
+
+            let notes =
+                settledNote turn diced resolverStep ended answered
+                + OutcomePrompts.note before after ended.Mechanics turn.Pages diced.Said
+
+            let request =
+                RetoldPrompts.user
+                    (Slice.narratorsState false seen turn.Pages)
+                    (Commands.turnSaid before ended.Mechanics diced.Played diced.Said)
+                    (Slice.rolls after ended.Mechanics.Rolls)
+                    (Slice.settledFacts seen before after ended.Events)
+                    notes
+                    { Beat = answered.Beat; Reply = reply }
+
+            let! retold, _, call =
+                task {
+                    try
+                        return!
+                            Llm.runJson<RetoldPrompts.Retold>
+                                turn.Engine.Teller
+                                "Retold"
+                                (Schema.forType<RetoldPrompts.Retold>(Schema.Ids.ofWorld after))
+                                request
+                                ct
+                    with
+                    | :? OperationCanceledException when ct.IsCancellationRequested ->
+                        return raise (OperationCanceledException ct)
+                    | error -> return Error error.Message, "", marker turn.Engine.Teller.Name
+                }
+
+            match retold with
+            | Ok retold when retold.Beat.Trim() <> "" ->
+                span.Tag("rpggen.beat", retold.Beat)
+
+                let says =
+                    answered.Reply
+                    |> Option.map (fun first ->
+                        if reply.IsSome && retold.Says.Trim() <> "" then { first with Says = retold.Says } else first)
+
+                return
+                    Ok(
+                        // The new words were written with the sum that was paid.
+                        { resolverStep with
+                            SumChanged = resolverStep.SumChanged && says = answered.Reply },
+                        { ended with
+                            Answered =
+                                { answered with
+                                    Beat = retold.Beat
+                                    Reply = says
+                                    Summary = retold.Summary } },
+                        Some call
+                    )
+            | _ -> return Ok(resolverStep, ended, Some call)
+    }
 
 /// What code says for itself on the page: in the beat, and under the page where the storyteller leaves it out.
 type private CodeWords =
@@ -1483,12 +1565,15 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
     let ransomTold = ended.Ransom |> Option.map (RansomPrompts.told after)
     let ransomNews = if ended.Ransom |> Option.exists _.IsOpen then None else ransomTold
 
+    // The Resolver may have copied it from its note.
+    let gaveWay = ended.GaveWay |> Option.filter (answered.Beat.Contains >> not) |> Option.toList
+
     { answered with
         Beat =
             (if words.Wanting = "" then answered.Beat else $"{words.Wanting} {answered.Beat}")
             |> Replies.toldAfter line
             |> withJob
-            |> fun beat -> String.concat " " (beat :: lost @ Option.toList ransomNews @ Option.toList ended.GaveWay)
+            |> fun beat -> String.concat " " (beat :: lost @ Option.toList ransomNews @ gaveWay)
             |> Deaths.toldAfter ended.Died
         Summary =
             String.concat
@@ -1496,7 +1581,7 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
                 [ yield answered.Summary
                   yield! atJob
                   yield! Option.toList ransomTold
-                  yield! Option.toList ended.GaveWay
+                  yield! gaveWay
                   match ended.Offer with
                   | Some offer -> yield $"{offer.Asker.Name} told the party of a job: {offer.Goal}"
                   | None -> () ]
@@ -1536,19 +1621,7 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
         let above = if turn.Fallen.IsSome then Prompts.undone + "\n\n" else ""
         show emit above
 
-        // What the beat does not know, or has wrong: code settled it after the beat was written (#582).
-        let settledNote =
-            if isOrdinary then
-                SettledPrompts.note
-                    (PlayersView.seenOn pages ended.Events (writing resolution) after)
-                    before
-                    after
-                    ended.Events
-                    resolverStep.Rejected
-                    mechanics.Played
-                    (diced.Said + "\n" + resolution.Beat)
-            else
-                ""
+        let settledNote = if isOrdinary then settledNote turn diced resolverStep ended resolution else ""
 
         let request =
             narrationRequest
@@ -1639,7 +1712,9 @@ let private writeTurn
         let! talked = talkStage turn ruled.Play ct
         let! diced = diceStage turn ruled talked ct
         let! resolverStep = answerStage turn talked diced ct
-        let ended = endStage turn talked diced resolverStep
+
+        let! resolverStep, ended, retelling =
+            retellStage turn diced resolverStep (endStage turn talked diced resolverStep) ct
 
         let reply = replyChecked turn diced resolverStep ended
         let line = reply |> Option.bind Result.toOption
@@ -1685,6 +1760,7 @@ let private writeTurn
                 castSeconds
                 diced.Play
             |> Map.add "setting" (seconds settingClock)
+            |> Map.add "retell" (retelling |> Option.map _.Seconds |> Option.defaultValue 0.0)
             // The cast rule's counts (#259).
             |> Map.add "castasked" (float castCounts.Asked)
             |> Map.add "tiebreakasked" (float castCounts.Tiebreaks)

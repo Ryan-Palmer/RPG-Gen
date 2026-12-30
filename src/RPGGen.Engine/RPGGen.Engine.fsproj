@@ -35,6 +35,7 @@
     <Compile Include="Prompts\NotebookPrompts.fs" />
     <Compile Include="Prompts\OutcomePrompts.fs" />
     <Compile Include="Prompts\SettledPrompts.fs" />
+    <Compile Include="Prompts\RetoldPrompts.fs" />
     <Compile Include="Prompts\TablePrompts.fs" />
     <Compile Include="Prompts.fs" />
     <Compile Include="Portraits.fs" />
