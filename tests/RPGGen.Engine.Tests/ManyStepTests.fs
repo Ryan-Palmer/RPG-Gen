@@ -169,4 +169,26 @@ let tests =
                   "used"
 
               Expect.equal (told [] [ give ]) [ $"Throwing Daggers: now with {nameOf taker}" ] "whole"
+
+              let ground = TransferItem(pile, Destination "here")
+
+              Expect.equal
+                  (told [ { Op = give; Pieces = 1 } ] [ give; ground ])
+                  [ $"1 of the Throwing Daggers: now with {nameOf taker}"
+                    $"Throwing Daggers: left at {start.Locations[start.PartyLocation].Name}" ]
+                  "one each: the giver keeps none"
+
+              // Over the counter what goes is the new thing.
+              let sold =
+                  { start.Items[pile] with
+                      Id = ItemId "sold"
+                      Holder = HeldBy taker
+                      Quantity = 1 }
+
+              let events = [ QuantitySet(pile, 1); ItemCreated sold ]
+
+              Expect.equal
+                  (Slice.facts start (Evolve.fold start events) events)
+                  [ "Throwing Daggers: one is used up, 1 left"; "there is Throwing Daggers: Well kept." ]
+                  "a sale is told as before"
           } ]

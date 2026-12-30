@@ -76,9 +76,12 @@ module ActionKinds =
         | _ -> None
 
     /// A feature used as a Bonus Action (SRD 5.2.1): in a round it is played beside the member's action, not in its
-    /// place (docs/design/class-features.md section 3).
+    /// place (docs/design/class-features.md section 3). Action Surge, which takes no action, is one too.
     let isBonusFeature (kind: ActionKind) =
-        usableOf kind |> Option.exists (fun entry -> entry.Timing = Features.BonusAction)
+        usableOf kind |> Option.exists (fun entry -> entry.Timing <> Features.FullAction)
+
+    /// A fighter's Action Surge (#600): one more act in the same turn.
+    let isSurge (kind: ActionKind) = usableOf kind |> Option.exists (fun entry -> entry.Feature = Features.ActionSurge)
 
     /// A spell aimed against its targets (`Spells.harms`): Some of its targets. Unknown spells harm
     /// nobody here (`CastSpell.cast` refuses them).

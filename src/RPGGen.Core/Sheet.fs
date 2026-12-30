@@ -12,6 +12,17 @@ let score (scores: AbilityScores) =
     | Wisdom -> scores.Wis
     | Charisma -> scores.Cha
 
+/// The scores with `amount` added to one ability.
+let increase (ability: Ability) (amount: int) (scores: AbilityScores) : AbilityScores =
+    let on one = score scores one + (if one = ability then amount else 0)
+
+    { Str = on Strength
+      Dex = on Dexterity
+      Con = on Constitution
+      Int = on Intelligence
+      Wis = on Wisdom
+      Cha = on Charisma }
+
 let modifier (character: Character) ability = Rules.modifier (score character.Abilities ability)
 
 /// A hero's by level, a creature's by its stat block's Challenge Rating (#367).

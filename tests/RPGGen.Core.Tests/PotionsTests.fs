@@ -56,6 +56,25 @@ let tests =
               Expect.equal (used [] both handed [ pour ]) (gone plain) "the one that was handed over"
           }
 
+          test "a potion in the drinker's own bag goes too, and not another hero's (#582)" {
+              let bag = ItemId "satchel"
+
+              let bagged =
+                  (apply both [ potionOf "Satchel" "mira" ] |> fst, [ ItemTransferred(plain, InContainer bag) ])
+                  ||> Evolve.fold
+
+              let bothPlain =
+                  { bagged with
+                      Items =
+                          bagged.Items.Add(
+                              greater,
+                              { bagged.Items[greater] with
+                                  Name = "Potion of Healing" }
+                          ) }
+
+              Expect.equal (used [] bothPlain bothPlain [ miraId, "Mira drinks a healing potion" ]) (gone plain) "hers"
+          }
+
           test "which of two: the one the words call greater, else a plain one" {
               Expect.equal (used [] both both [ miraId, "a greater healing potion" ]) (gone greater) "greater"
               Expect.equal (used [] both both [ bramId, "a healing potion" ]) (gone plain) "plain"

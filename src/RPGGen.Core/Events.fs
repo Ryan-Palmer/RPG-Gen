@@ -72,6 +72,8 @@ type Event =
     /// Code has paid the party XP for these foes (#360): none of them is paid for again.
     | FoesPaid of foes: CharacterId list
     | LevelGained of who: CharacterId * level: int * hp: Hp // hp after (a downed character gains only maximum)
+    /// An Ability Score Improvement (#600): the points added, one ability for each, and the scores and hit points after.
+    | AbilitiesImproved of who: CharacterId * points: Ability list * abilities: AbilityScores * hp: Hp
     | Equipped of who: CharacterId * item: ItemId
     /// What a commoner fights with from now on (#442).
     | TookUp of who: CharacterId * thing: OwnThing

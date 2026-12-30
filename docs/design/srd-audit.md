@@ -71,7 +71,7 @@ The first three matter most. Choice 1 is decided and built (Ryan, 23 Dec: "Yes, 
 10. Ammunition, tool proficiency, passive Perception and standing jumps are not played.
 11. A Charmed foe may still attack its charmer. Sleep works on the undead.
 12. Narrated spells have no limit on targets.
-13. Spare the Dying and Lesser Restoration change nothing on the sheet by code; the storyteller can end the condition. (Revivify is fixed: G.)
+13. Lesser Restoration changes nothing on the sheet by code (Spare the Dying does since #600); the storyteller can end the condition. (Revivify is fixed: G.)
 14. Fear and Stinking Cloud do not cost the target its actions.
 15. A successful save against a hazard means no damage. Three of the SRD's traps deal half.
 16. Invisible does not end when its bearer attacks, and a hero cannot become Invisible at all since #281.
@@ -81,7 +81,7 @@ The first three matter most. Choice 1 is decided and built (Ryan, 23 Dec: "Yes, 
 20. Help, Hide, Ready and Disengage are not orders in a fight. Foes are never surprised.
 21. A held foe may still move in to attack, and never spends a turn to break free. Fix both together, or Entangle would pin a foe for its whole minute.
 22. A hostile creature that arrives during a fight does not join it. Do not simply let it: 9 of the 14 such "arrivals" in the saved runs were bodies described again.
-23. Action Surge, Wild Shape, Innate Sorcery and Magical Cunning are written but not offered. No class feature above level 3 exists, and there are no spells above level 3.
+23. (Action Surge, Extra Attack and Ability Score Improvements: built in #600.) Wild Shape, Innate Sorcery and Magical Cunning are written but not offered. No other class feature above level 3 exists, and there are no spells above level 3.
 24. A bargain at the trader's counter does not use a Bardic die or Tactical Mind.
 25. Some gear has no copper price (ammunition, foci, instruments).
 26. **A fall after a lost roll (#583, 29 Dec): a house rule, not the SRD's.** Outside a fight it leaves a hero who had at least half their hit points with 1. At Hard the SRD's fall stands. Decided by the coordinator, for Ryan to judge in the play test (`slip-falls.md`).

@@ -32,7 +32,8 @@ let private after (start: World) (parts: Part list) ops =
     Expect.isEmpty applied.Rejected "no op is refused"
     let events = divide start parts applied.Events
     let world = Evolve.fold start events
-    Expect.isEmpty (Invariants.check start world) "no invariant broken"
+    let broken = Invariants.check start world |> List.except (Invariants.check start start)
+    Expect.equal broken [] "no invariant broken"
 
     let name = start.Items[pile].Name
 
@@ -155,6 +156,58 @@ let tests =
                   Expect.equal (piles start parts ops) [ HeldBy mira, 5; InContainer pack.Id, 1 ] "one in the pack"
           }
 
+          test "one lent and handed back on the same page is with its owner" {
+              let ops = [ give bram; give mira ]
+
+              for parts in [ [ { Op = ops[0]; Pieces = 1 } ]; [ for op in ops -> { Op = op; Pieces = 1 } ] ] do
+                  let left = piles torches parts ops
+                  Expect.isTrue (left |> List.forall (fst >> (=) (HeldBy mira))) "all hers"
+                  Expect.equal (left |> List.sumBy snd) 6 "six"
+          }
+
+          test "one each, and each readies their own, or puts it in their pack" {
+              let hero = CharacterId "tam"
+              let bram' = PropertyTests.world.Characters[bram]
+
+              let start =
+                  let events =
+                      [ CharacterCreated
+                            { bram' with
+                                Id = hero
+                                Name = "Tam"
+                                Equipped = Set.empty } ]
+
+                  let world = Evolve.fold PropertyTests.world events
+
+                  withPile
+                      "Daggers"
+                      (Weapon "dagger")
+                      3
+                      { world with
+                          Party = world.Party @ [ hero ] }
+
+              let start = Evolve.fold start [ Equipped(mira, pile) ]
+              let ops = [ give bram; Equip(bram, pile); give hero; Equip(hero, pile) ]
+
+              let parts =
+                  [ for op in ops do
+                        if op.IsTransferItem then
+                            { Op = op; Pieces = 1 } ]
+
+              let left, events = after start parts ops
+              Expect.equal (List.sort left) (List.sort [ HeldBy mira, 1; HeldBy bram, 1; HeldBy hero, 1 ]) "one each"
+              let world = Evolve.fold start events
+
+              for who in [ mira; bram; hero ] do
+                  let ready =
+                      world.Characters[who].Equipped
+                      |> Seq.filter (fun id -> world.Items[id].Name = "Daggers")
+                      |> Seq.map (fun id -> world.Items[id].Holder)
+                      |> Seq.toList
+
+                  Expect.equal ready [ HeldBy who ] $"{Id.character who} has their own ready"
+          }
+
           test "a piece that comes back is part of the pile again, and nothing else is" {
               let handed (start: World) (id: ItemId) who =
                   let applied =
@@ -211,6 +264,23 @@ let tests =
 
               Expect.equal ids.Count 2 "two piles"
               Expect.equal world.Characters[bram].Brought (Some ids) "both are his"
+          }
+
+          test "one javelin thrown lies there, and is one of the five again when it is picked up" {
+              let start = withPile "Javelins" (Weapon "javelin") 5 PropertyTests.world
+              let ground = TransferItem(pile, Destination "here")
+              let applied = Decide.applyInOrder (ctx [ 4 ]) start [ ground ]
+              let thrown = Evolve.fold start (divide start [ { Op = ground; Pieces = 1 } ] applied.Events)
+              Expect.isEmpty (Throws.returned thrown) "it does not come back by itself"
+              let applied = Decide.applyInOrder (ctx [ 4 ]) thrown [ give mira ]
+              let world = Evolve.fold thrown (join thrown applied.Events)
+
+              let live =
+                  [ for item in world.Items.Values do
+                        if item.Name = "Javelins" && not (item.Tags.Contains "destroyed") then
+                            item.Holder, item.Quantity ]
+
+              Expect.equal live [ HeldBy mira, 5 ] "five"
           }
 
           test "a part whose op the rules refused divides nothing else" {

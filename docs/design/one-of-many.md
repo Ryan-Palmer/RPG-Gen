@@ -15,6 +15,8 @@ pile was moved whole on 26, about a dozen of them different, and one of those to
   because the answer's later ops mean it ("and she readies it"). What stays with the hero is a new thing, in the hand if the pile was. The op itself and the model's schema are unchanged.
 - **It joins again** (`OneOfMany.join`): a thing that comes into a hero's hands beside a pile just like it is part of that pile again.
   Else lent arrows come back as 17 and 3, and no merchant buys them, for they buy by the twenty. Two single things stay two.
+- **Thrown:** one of a pile that is thrown lies there until somebody picks it up. A single thrown weapon is in hand again on the next
+  page (`Throws.returned`), as before. After a won fight what lies there comes back beside the pile, not into it.
 - **A companion's pile:** what stays when a part of it goes is theirs as well, and goes with them when they leave (`BroughtToo`).
 - **The page is told** both: "Fenn keeps 1 of the Daggers", "1 of the Daggers: now with Ysolde".
 
@@ -30,7 +32,14 @@ author's, 12 and 12), each line as a full turn three times.
 
 ## State
 
-The code passed all offline tests and both cassettes (mark 4). Marks 1 to 3 need the model and wait in its queue (30 December).
+The question has not been put to the model yet: marks 1 to 3 wait in its queue (30 December), with the base's own turns on the same lines.
+Mark 4 holds. On 86,868 saved pages, with 2,212 things that came into a hero's hands, no two piles would have joined.
 
-Two outside readers of the code found, before any run: the piece must keep the pile's id ("and she readies it"), a second order may mean the
-same piece ("and puts it in her pack"), what stays must not take an id that the answer makes, and piles must join again. Each has its test.
+Changed on three outside reads of the code, before any run, each with its test: what goes keeps the pile's id ("and she readies it"); later
+orders are followed by who has which part ("and puts it in her pack", "and hands it back", "one each, and they ready them"); what stays takes no
+id that the answer makes; like piles join again; the giver "keeps" only what they have when the page is over.
+
+Known and left: "give her one and burn the rest" burns hers. A pile that is itself a key or a job's thing could lose its id when it is lent and comes
+back; none such is known, for those are single things.
+
+One label of the blind lines was changed before any run, on its author's own doubt: where hammered spikes are ("any", not "place").
