@@ -375,7 +375,7 @@ let settled (key: string) (before: Page list) (page: Page) =
                   if turn > 5 then yield! page.Requested |> List.truncate 3 ]
             let input = if turn % 2 = 0 then $"{hero.Name} hands {other.Name} the {item.Name} for {gold} gold." else $"{hero.Name} pays {other.Name} {gold} gold."
             let toward = pick random (Array.ofSeq world.Locations.Keys)
-            let press = match random.Next 6 with 0 -> Some(PartyMove.Goes toward) | 1 -> Some(PartyMove.Kept(toward, [ hero ])) | _ -> None
+            let press = match random.Next 6 with 0 -> Some(PartyMove.Goes toward) | 1 -> Some(PartyMove.Kept(toward, $"{hero.Name} is held")) | _ -> None
             let deals = if turn % 3 = 2 then [ other.Id, $"{hero.Name} bought a rope for 1 gold" ] else []
             let resolution = { Beat = "They trade."; Reply = None; Time = Minutes 5; Ops = ops; Illustration = { Shot = "a"; Mood = "b" }; Summary = "They trade." }
 
@@ -492,7 +492,7 @@ let aroundJob (number: int) =
 
         let result, note =
             try
-                match (Resolve.resolveWith None None None None None None (chance 3) None press Encounter.defaultTier engine world mechanics pages input [ action ] (Rng.seeded 7UL) events.Add CancellationToken.None).Result with
+                match (Resolve.resolveWith None None None None None None (chance 3) None press None engine world mechanics pages input [ action ] (Rng.seeded 7UL) events.Add CancellationToken.None).Result with
                 | Error error -> "ERROR " + error, "error"
                 | Ok made ->
                     let count (name: string) isSo = if isSo then nets[name] <- (match nets.TryGetValue name with | true, times -> times + 1.0 | _ -> 1.0)
