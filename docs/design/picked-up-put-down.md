@@ -153,6 +153,7 @@ Core dropped none of them. So the one main cause is the Resolver, and it is a th
 | 1. Things that stay, given to a hero | at most 1 of 36, none somebody else's | **failed**: 1 of 36, and it is somebody else's (a tinker's hammer, used and handed back) |
 | 2. Wrong hero | 0 | 0 |
 | 3. Pick-ups given in every repeat | at least 20 of 24 | **failed**: 19 |
+| 4. Takes on other saved pages, by a blind reader | at least 19 of 20 | **not shown**: 9 takes in 173 questions, on 6 different pages; by my own look one is wrong (a ledger given when the plan finds a parchment) |
 | 5. Full turns, new misses at most half of the base's | at most 3 | **failed**: 4 of 30, the base 6 of 30 (`20261230-150207-474-turns-head`, `20261230-150340-474-turns-new`) |
 
 Mark 5 by cause: all 6 of the base's misses are a pick-up with no op, the fault that this mends; the new build has 1 of those. Its other 3 are answers with an op, so the question was not asked: twice a second feather was made beside the first (a double, #584's kind), once the cord went into the hero's own map case, which the count takes for a miss.
