@@ -35,14 +35,7 @@ let private receiver (world: World) (input: string) (target: string) =
 
 /// Something comes and nobody pays: the hero's thing may be the price.
 let isSwap (world: World) (ops: Op list) =
-    ops
-    |> List.exists (function
-        | CreateItem spec -> (TypedDeal.memberAt world spec.Destination).IsSome
-        | TransferItem(id, toward) ->
-            (TypedDeal.memberAt world toward).IsSome
-            && world.Items.TryFind id |> Option.exists (Rulings.isHeldByParty world >> not)
-        | _ -> false)
-    && ops |> List.forall (Op.payer >> Option.forall (isMember world >> not))
+    PayerGear.comes world ops && ops |> List.forall (Op.payer >> Option.forall (isMember world >> not))
 
 /// A hero's own thing that goes to a shopkeeper or on their counter, or to another hero when one of them pays, while the words name a
 /// thing on the shelf: they name nothing of the hero's, or both things have that name and the hero is not named. The gear question asks about it

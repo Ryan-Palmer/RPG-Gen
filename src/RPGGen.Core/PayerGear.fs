@@ -44,9 +44,14 @@ type Past =
     | CameLater
 
 type Sold =
-    { Handover: Handover
-      Past: Past
-      IsWorn: bool }
+    {
+        Handover: Handover
+        Past: Past
+        IsWorn: bool
+        /// It goes unless KEEP is clear, whatever it is: kept back on a doubt, it would cost somebody else more. A friend gets it, something
+        /// comes for it, or it may be what a quest asked for.
+        IsOwed: bool
+    }
 
 let private pastOf (world: World) (pages: Page list) (id: ItemId) =
     let wasTheirs =
@@ -80,6 +85,17 @@ let isAwaited (world: World) (id: ItemId) =
         world.Quests.Values
         |> Seq.exists (fun quest -> quest.Status = Active && Cues.namesThing quest.Goal item))
 
+/// Does a thing come to a hero in this answer? Coins made as a thing are pay.
+let comes (world: World) (ops: Op list) =
+    ops
+    |> List.exists (function
+        | CreateItem spec ->
+            spec.Category <> ItemCategory.Treasure && (TypedDeal.memberAt world spec.Destination).IsSome
+        | TransferItem(id, toward) ->
+            (TypedDeal.memberAt world toward).IsSome
+            && world.Items.TryFind id |> Option.exists (Rulings.isHeldByParty world >> not)
+        | _ -> false)
+
 /// The sale to ask about in this op of an answer.
 let sold (world: World) (pages: Page list) (input: string) (ops: Op list) (op: Op) : Sold option =
     let isMember who = List.contains who world.Party
@@ -89,8 +105,9 @@ let sold (world: World) (pages: Page list) (input: string) (ops: Op list) (op: O
         ops
         |> List.exists (function
             | ChangeGold(who, gold) -> gold > 0 && isMember who || gold <> 0 && who = taker
-            | PayPromise _
-            | KeepPromise _
+            | PayPromise(promise, _, _, _)
+            | KeepPromise(promise, _, _) ->
+                Promises.opened world |> List.exists (fun one -> one.Id = promise && one.From = taker)
             | PromiseReward _ -> true
             | _ -> false)
 
@@ -116,7 +133,11 @@ let sold (world: World) (pages: Page list) (input: string) (ops: Op list) (op: O
                       Giver = giver
                       Taker = taker }
                   Past = pastOf world pages id
-                  IsWorn = giver.Equipped.Contains id }
+                  IsWorn = giver.Equipped.Contains id
+                  IsOwed =
+                    isMember taker.Id
+                    || comes world ops
+                    || not (giver.Equipped.Contains id) && ops |> List.exists _.IsCompleteQuest }
         | _ -> None
     | _ -> None
 
@@ -131,9 +152,9 @@ let private threshold = Sales.threshold
 let isKept (odds: Map<string, float> option list) = Odds.allAtLeast threshold answers "KEEP" odds
 
 /// A sale's thing that nobody named (#601): one in use, or a hero's own since before the story, stays unless HAND is clear in every order.
-/// Of loot the KEEP must be clear, as for a payer's gear. Missing odds are no answer.
+/// Of what is owed, and of loot, the KEEP must be clear, as for a payer's gear. Missing odds are no answer.
 let staysInSale (sold: Sold) (odds: Map<string, float> option list) =
-    if sold.IsWorn || sold.Past = OwnAlways then
+    if not sold.IsOwed && (sold.IsWorn || sold.Past = OwnAlways) then
         (Odds.sharesInEveryOrder answers odds).IsSome && not (Odds.allAtLeast threshold answers "HAND" odds)
     else
         isKept odds

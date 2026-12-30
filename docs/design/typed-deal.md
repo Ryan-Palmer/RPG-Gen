@@ -108,7 +108,7 @@ orders, bar 0.9. Not sure = as written, but not for a hero's own gear: see below
 | What | Asked when | What a clear answer does |
 |---|---|---|
 | The gear question (#280, wider) | a hero's unnamed thing goes to anybody beside their payment, or to the shop, its counter or another hero in place of what is named on the shelf | KEEP: it stays. In place of a shelf's thing it stays unless HAND has half in both orders |
-| The sold question (new) | a hero's unnamed thing goes to somebody who is no foe: worn or in hand, to anybody, a friend or the mule too; anything else, out of the party when a member is paid or promised pay, or the taker's coin moves | It is told who had the thing before the party, by the log, whether it is in use, and what a companion carries. A hero's own from the start, or a thing in use, stays unless HAND is clear; loot goes unless KEEP is clear |
+| The sold question (new) | a hero's unnamed thing goes to somebody who is no foe: worn or in hand, to anybody, a friend or the mule too; anything else, out of the party when a member is paid or promised pay, or the taker's coin moves | It is told who had the thing before the party, by the log, whether it is in use, and what a companion carries. A hero's own from the start, or a thing in use, stays unless HAND is clear. Loot goes unless KEEP is clear, and so does anything that a friend gets, that something comes back for, or that is not in use on the page that ends a quest |
 | The owed question (new) | one hero pays, nothing comes, and the words name a thing on one person's shelf | YES: it is handed over, and the deal rules settle the price |
 | The coin question (new) | a hero's coin goes, and the answer has nobody get it | YES: the one person named has it |
 
@@ -119,7 +119,7 @@ By code alone: when nothing but strays was "sold", the shopkeeper's coin goes ba
 thing may explain it. A copy of a thing that the one person named holds is their own thing, once. A thing of the stock made in the room
 and not paid for stays the shop's.
 
-**Counted** (`count.fsx`, `unnamed.fsx`; 70,296 story pages, first answers before a repair with them): the sold question on 11, the owed question on 1, the coin question on 52. A thing
+**Counted** (`count.fsx`, `unnamed.fsx`; 70,296 story pages, first answers before a repair with them): the sold question on 48 (22 lines, most of them worn gear), the owed question on 1, the coin question on 52. A thing
 left in a sale unnamed on two pages, the two of #601. The sold question first asked only when a hero got coin (4 pages). The mule story
 then lost Bram's gear again: the repair wrote the coin to the reeve and paid by the promise, and nothing was asked.
 
@@ -144,6 +144,8 @@ sold Fenn's own dagger at 0.75, and the log shows that the party never got the r
 of 48. trade-05, gold-07 and gold-16 3 of 3; trade-14 2 of 3 (the third is a wrong YES of the owed question: "sells ... off his own wall" was charged as a purchase, and she got the sword for her coin); trade-08 loses no weapon, and fails for its debt that becomes a quest (#490).
 
 **Not done.**
+- "Fenn sells the robbers' weapons", which the party never took: the answer charged Fenn 15 and made a bundle for Ilse (1 of 2 plays of the last run). The first answer
+  had the wrong sign too, and no question here was asked. The mule's hundred gold is sometimes written to the reeve in the same way.
 - An honest sale in loose words is held back when the second order is not sure: "his stick and his knife" (0.98 and 0.60), "everything he
   has" (the staff). Nothing is lost, and naming the thing sells it. No bar divides these from "all our weapons", which would take a
   breastplate at 0.98 and 0.70.

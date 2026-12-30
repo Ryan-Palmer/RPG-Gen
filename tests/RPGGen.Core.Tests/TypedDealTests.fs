@@ -753,7 +753,12 @@ let private slips =
               let sold = PayerGear.sold market [] "Mira sells the rest." [ coin mira 5; op ] op |> Option.get
 
               let stays past worn hand =
-                  PayerGear.staysInSale { sold with Past = past; IsWorn = worn } [ odds hand; odds hand ]
+                  PayerGear.staysInSale
+                      { sold with
+                          Past = past
+                          IsWorn = worn
+                          IsOwed = false }
+                      [ odds hand; odds hand ]
 
               Expect.isTrue (stays PayerGear.OwnAlways false 0.75) "her own, not sure"
               Expect.isFalse (stays PayerGear.OwnAlways false 0.95) "her own, clear"
@@ -855,6 +860,29 @@ let private slips =
               Expect.isFalse (asks (holds true Alive) mira) "to themself"
               Expect.isFalse (asks (holds false Alive) bram) "not in use"
               Expect.isFalse (asks (holds true Dead) bram) "of the dead"
+          }
+
+          test "what is given for a thing does not move without it: on a doubt it goes (#601)" {
+              let wears =
+                  { market with
+                      Characters =
+                          market.Characters
+                          |> Map.add
+                              mira
+                              { market.Characters[mira] with
+                                  Equipped = set [ ItemId "handaxe" ] } }
+
+              let doubt = Some(Map [ "HAND", 0.85; "KEEP", 0.1; "UNCLEAR", 0.05 ])
+              let sword = created "Longsword" ItemCategory.Weapon (Some "longsword") mira 1
+
+              let stays who ops =
+                  let op = move "handaxe" who
+                  let sold = PayerGear.sold wears [] "Mira trades in her old blade." (op :: ops) op
+                  PayerGear.staysInSale sold.Value [ doubt; doubt ]
+
+              Expect.isTrue (stays hesper [ coin mira 5 ]) "sold for coin: it stays"
+              Expect.isFalse (stays hesper [ coin mira 2; sword ]) "a sword comes for it"
+              Expect.isFalse (stays bram [ coin bram -5; coin mira 5 ]) "a friend pays"
           }
 
           test "a foe who strips the fallen buys nothing (#601)" {
