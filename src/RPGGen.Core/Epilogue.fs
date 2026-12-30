@@ -21,7 +21,8 @@ type Told =
         Pages: string list
     }
 
-type Epilogue = { Place: LocationId; People: Told list }
+type Epilogue =
+    { Place: LocationId; People: Told list }
 
 let private mostPeople = 3
 
@@ -39,12 +40,10 @@ let private days = 120
 let private hour = 17
 
 /// Whether the last of these pages is an epilogue.
-let isTold (pages: Page list) =
-    pages |> List.tryLast |> Option.exists (_.Events >> List.exists _.IsEpilogueTold)
+let isTold (pages: Page list) = pages |> List.tryLast |> Option.exists (_.Events >> List.exists _.IsEpilogueTold)
 
 /// The book itself.
-let without (pages: Page list) =
-    if isTold pages then List.truncate (pages.Length - 1) pages else pages
+let without (pages: Page list) = if isTold pages then List.truncate (pages.Length - 1) pages else pages
 
 let private withStop (text: string) = text.Trim().TrimEnd('.') + "."
 
@@ -123,12 +122,10 @@ let private worthTelling (pages: Page list) (world: World) =
         let named = pages |> List.map _.Summary |> List.filter (PlayersView.named who.Name)
 
         let living =
-            if who.Life = Alive && named.Length >= leastPages then
-                [ 5, $"{who.Name} is alive." ]
-            else
-                []
+            if who.Life = Alive && named.Length >= leastPages then [ 5, $"{who.Name} is alive." ] else []
 
-        factsOf world events who @ living
+        // Whoever no page has named is nobody the reader knows, whatever the log has of them.
+        (if named.IsEmpty then [] else factsOf world events who @ living)
         |> List.sortBy fst
         |> List.tryFind (snd >> PlayersView.namesHidden seen >> not)
         |> Option.map (fun (weight, fact) -> weight, named, who, fact))
@@ -163,8 +160,7 @@ let due (pages: Page list) : Epilogue option =
     if not (StoryArc.closed world) || World.partyDead world || isTold pages then
         None
     else
-        let dead, living =
-            worthTelling pages world |> List.partition (fun (who, _, _) -> who.Life = Dead)
+        let dead, living = worthTelling pages world |> List.partition (fun (who, _, _) -> who.Life = Dead)
 
         living
         |> List.tryHead
@@ -191,8 +187,7 @@ let events (world: World) (epilogue: Epilogue) : Event list =
     let until = (now / (24 * 60) + days) * 24 * 60 + hour * 60
     let passed = Clock.advanceTime world (until - now)
 
-    let living =
-        world.Party |> List.filter (fun id -> world.Characters[id].Life <> Dead)
+    let living = world.Party |> List.filter (fun id -> world.Characters[id].Life <> Dead)
 
     [ yield! passed
       if world.PartyLocation <> epilogue.Place then

@@ -24,7 +24,9 @@ let request (world: World) (pages: Page list) (epilogue: Epilogue.Epilogue) =
     let place = world.Locations[epilogue.Place]
 
     let heroes, fallen =
-        world.Party |> List.map (fun id -> world.Characters[id]) |> List.partition (fun hero -> hero.Life <> Dead)
+        world.Party
+        |> List.map (fun id -> world.Characters[id])
+        |> List.partition (fun hero -> hero.Life <> Dead)
 
     let named (people: Character list) =
         people |> List.map (fun who -> who.Name + Slice.bracket who.Pronouns) |> String.concat ", "

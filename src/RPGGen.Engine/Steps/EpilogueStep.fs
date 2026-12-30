@@ -37,11 +37,7 @@ let draft (pages: Page list) (epilogue: Epilogue.Epilogue) : Page * string =
       Plotted = None
       Arced = None
       Interpreted = None
-      Cast =
-        epilogue.People
-        |> List.filter _.Part.IsComes
-        |> List.map _.Who.Id
-        |> Some
+      Cast = epilogue.People |> List.filter _.Part.IsComes |> List.map _.Who.Id |> Some
       Setting = None
       FirstOps = None
       FirstRejected = None

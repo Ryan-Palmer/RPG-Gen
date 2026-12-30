@@ -53,6 +53,7 @@
     <Compile Include="VoiceTests.fs" />
     <Compile Include="MetricsTests.fs" />
     <Compile Include="WorkSpansTests.fs" />
+    <Compile Include="EpilogueTests.fs" />
     <Compile Include="SequelTests.fs" />
     <Compile Include="DictationTests.fs" />
     <Compile Include="MusicTests.fs" />

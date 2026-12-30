@@ -501,6 +501,19 @@ let private plain
                 // A slash command is parsed as in the real pipeline: refused with its reason (no page), or the
                 // canned page carries the command's actions in place of the Interpreter's.
                 match Pipeline.journeyOf pages sent, Commands.ofInput players input, question with
+                // An epilogue (#581) is the real one, with code's summary in place of the Narrator's words.
+                | _ when input = Epilogue.asked && (Epilogue.due pages).IsSome ->
+                    let page, _ = EpilogueStep.draft pages (Epilogue.due pages).Value
+                    emit (Shared.Resolved(page.Beat, page.Summary, 0, page.Shot))
+
+                    let! written =
+                        narrate
+                            { page with
+                                Narration = page.Narration + "\n\n" + page.Summary }
+                            emit
+                            cancel
+
+                    return written |> Result.map Shared.Written
                 | Error reason, _, _ -> return Error reason
                 // A journey (#348) is the real one, told in the words that code gives the Narrator.
                 | Ok(Some journey), _, _ ->
@@ -554,14 +567,21 @@ let private plain
                             | None -> page
 
                         let page =
-                            { page with
-                                Events =
-                                    let here = Evolve.fold world page.Events
+                            let here = Evolve.fold world page.Events
 
-                                    page.Events
-                                    @ FakeCompanion.events here input
-                                    @ FakeTrader.events here input
-                                    @ milestones here input }
+                            let added =
+                                FakeCompanion.events here input @ FakeTrader.events here input @ milestones here input
+
+                            // As on a real page, the summary names whoever is new.
+                            let arrived =
+                                added
+                                |> List.choose (function
+                                    | CharacterCreated who -> Some $" {who.Name} was there."
+                                    | _ -> None)
+
+                            { page with
+                                Summary = page.Summary + String.concat "" arrived
+                                Events = page.Events @ added }
 
                         if command.IsNone then
                             emit (Shared.Stage "interpreting")

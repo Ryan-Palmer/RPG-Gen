@@ -24,6 +24,7 @@ const seconds = {
   "voice.spec.ts": 30,
   "stale-tab.spec.ts": 29,
   "ended.spec.ts": 23,
+  "epilogue.spec.ts": 15,
   "screen.spec.ts": 18,
   "map.spec.ts": 17,
   "previously.spec.ts": 16,

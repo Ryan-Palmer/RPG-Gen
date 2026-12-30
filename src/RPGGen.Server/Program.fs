@@ -550,9 +550,12 @@ let private turnInput (ctx: HttpContext) =
 /// page, no model call; tear-out and fork are not refused, so the reader can go back. The book closed after the story's
 /// ending (#211 §6): no more turns but the epilogue's, for the words of its button (#581).
 let private playable (input: string) (story: Store.Story) =
-    if World.partyDead story.World then Error tellEnded
-    elif StoryArc.closed story.World && not (input = Epilogue.asked && (Epilogue.due story.Pages).IsSome) then Error tellClosed
-    else Ok story
+    if World.partyDead story.World then
+        Error tellEnded
+    elif StoryArc.closed story.World && not (input = Epilogue.asked && (Epilogue.due story.Pages).IsSome) then
+        Error tellClosed
+    else
+        Ok story
 
 /// Take the pen once no picture is being drawn. Not for a reader who left meanwhile (a reload): the words they send again
 /// wait beside this request, and would find the pen taken by a turn that nobody reads.
