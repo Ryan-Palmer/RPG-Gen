@@ -15,7 +15,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Open now
 
-- **Travel, camp and searching** read for faults, six mended (`travel-read.md`). **To decide:** healing for people outside the party; the ride that is written and never offered; a march begun at night that walks until morning.
+- **Travel, camp and searching** read for faults, five mended (`travel-read.md`). **To decide:** clues that a lost look still gives; healing for people outside the party; the ride that is written and never offered; a march begun at night that walks until morning.
 - **#288** stories that get stuck: events are told on arrival, and typed words that set out for a told place are the map's button (`typed-go.md`; missed its mark, 9 of 22 unseen wordings, and none moved wrongly). **Left:** the place is reached and nothing comes (`event-due.md`: that design was too weak), one hero goes and the other stays (#574).
 - **#560** a place made inside a place: live for places not entered at once. **Left:** copies that the party enters on the page that makes them (`place-in-place.md`).
 - **#486** another event becomes the turning point when its person dies: live. The dead one's part given to somebody else failed both wordings and is parked (`lost-part.md`).

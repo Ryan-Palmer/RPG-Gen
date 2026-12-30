@@ -34,12 +34,13 @@ let blank (page: Page) number input events =
 let play (name: string, start: Page list) =
     let rng = Random(start.Length)
     let note kind text = notes.Add(kind, $"{name} {text}")
-    let mutable pages = start
-    for press in 1..presses do
+    let press (pages: Page list) (_: int) : Page list =
         let world = Evolve.ofPages pages
         let chart = Chart.ofPages pages world
         let open' = chart.Places |> List.filter _.MaySetOut
-        if open'.IsEmpty then note "nowhere to go" $"p{pages.Length} at {Id.location world.PartyLocation}, roadside {World.isRoadside world world.PartyLocation}, dead {World.partyDead world} down {World.allDown world} closed {StoryArc.closed world}"
+        if open'.IsEmpty then
+            note "nowhere to go" $"p{pages.Length} at {Id.location world.PartyLocation}, roadside {World.isRoadside world world.PartyLocation}, dead {World.partyDead world} down {World.allDown world} closed {StoryArc.closed world}"
+            pages
         else
             let goal =
                 // On, after a stop, half the time.
@@ -49,7 +50,9 @@ let play (name: string, start: Page list) =
             let sent = { Shared.PlayerTurn.first $"We go to {goal.Name}." with Toward = Some goal.Id }
             let tag = $"p{pages.Length} {Id.location world.PartyLocation} -> {Id.location goal.Id}"
             match Pipeline.journeyOf pages sent with
-            | Error why -> note "offered and refused" $"{tag}: {why}"
+            | Error why ->
+                note "offered and refused" $"{tag}: {why}"
+                pages
             | Ok(Some journey) ->
                 let page, told = JourneyStep.draft ({ LogVersion = 1; Id = name; Title = "x"; Seed = uint64 (rng.Next 100000); Created = DateTimeOffset.UnixEpoch; Parent = None; Style = None; Difficulty = None; Follows = None }: StoryHeader) pages sent.Input journey
                 let page = { page with Narration = (if page.Narration = "" then page.Beat else page.Narration) }
@@ -74,7 +77,7 @@ let play (name: string, start: Page list) =
                     | Some on ->
                         let next = Road.alone (pages @ [ page ]) after on
                         if next.IsNone && (Road.enemiesAt after after.PartyLocation).IsEmpty then note "'We walk on' is no journey" $"{tag}: near {Road.isNear (pages @ [ page ]) after on} barred {Road.barred false (pages @ [ page ]) after} on={Id.location on} may={(could.Contains on)}"
-                pages <- pages @ [ page ]
+                pages @ [ page ]
             | Ok None ->
                 let near = Road.isNear pages world goal.Id
                 let kept = PartyMove.press pages world [] [] goal.Id
@@ -82,11 +85,16 @@ let play (name: string, start: Page list) =
                 | Some(PartyMove.Goes _) ->
                     note "near" ""
                     if goal.FarOff.IsSome then note "near, and the map calls it far" tag
-                    pages <- pages @ [ blank pages.Head pages.Length sent.Input [ PartyMoved(goal.Id, world.Party); TimeAdvanced 5 ] ]
-                | Some(PartyMove.Kept(_, why)) -> note "kept" $"{tag}: {why}"
+                    pages @ [ blank pages.Head pages.Length sent.Input [ PartyMoved(goal.Id, world.Party); TimeAdvanced 5 ] ]
+                | Some(PartyMove.Kept(_, why)) ->
+                    note "kept" $"{tag}: {why}"
+                    pages
                 | None ->
                     let foes = (Road.enemiesAt world world.PartyLocation).Length
                     note "left to the writer" $"{tag}: near {near}, foes {foes}, barred {Road.barred false pages world}, stop {(Road.holdsAtStop pages world).IsSome}, captors {(Road.captors pages).Length}, far {goal.FarOff}"
+                    pages
+
+    [ 1..presses ] |> List.fold press start |> ignore
 
 let clock = Diagnostics.Stopwatch.StartNew()
 stories |> List.toArray |> Array.Parallel.iter (fun story -> try play story with error -> notes.Add("broke", $"{fst story}: {error.Message} {error.StackTrace.Split('\n')[0]}"))
