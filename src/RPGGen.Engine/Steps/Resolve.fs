@@ -280,7 +280,7 @@ let private attemptWith
             | _ -> None)
         |> Potions.poured world paid.World paid.Events
 
-    // What came out of a locked thing after a won roll against it left it open (#584).
+    // A lock picked, and what came out of a locked thing after a won roll against it, left it open (#584).
     let unlocked = Obstacles.opened before mechanics.Played paid.Events paid.World
 
     // Whom an event of the night brought goes on to the bed with the party.

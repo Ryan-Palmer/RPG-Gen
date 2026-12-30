@@ -205,7 +205,8 @@ let changes (obstacle: Obstacle) (event: Event) =
     | _ -> false
 
 /// The locks that the page opened (#584): a won roll was against a locked thing here, and the page then took something out of it, so it is open. The
-/// answer often forgot to say so. A trap disarmed or a chest heaved onto a cart takes nothing out. `before`: the world before the page; `after`: with
+/// answer often forgot to say so. A chest heaved onto a cart takes nothing out. Won Sleight of Hand on it is its lock picked, with nothing taken yet
+/// too. The act must say so, for a hand is as quick at a trap, or at palming the whole box. `before`: the world before the page; `after`: with
 /// `events`, the page's.
 let opened (before: World) (played: (PlannedAction * RollResult list) list) (events: Event list) (after: World) =
     let isTakenFrom container =
@@ -216,22 +217,30 @@ let opened (before: World) (played: (PlannedAction * RollResult list) list) (eve
                 && before.Items.TryFind item |> Option.exists (fun inside -> inside.Holder = InContainer container)
             | _ -> false)
 
+    let isPicking (action: PlannedAction) reason check =
+        let says words = (Cues.wholeWords words).IsMatch $"{action.Intent} {reason}"
+
+        check = SkillCheck SleightOfHand
+        && (says [ "unlock(?:s|ing)?" ]
+            || (says [ "lock" ] && says [ "pick(?:s|ing)?"; "open(?:s|ing)?"; "works?" ]))
+
     played
     |> List.choose (fun (action, rolls) ->
         match action.Kind with
-        | Check(_, check, _, _, against) when
+        | Check(reason, check, _, _, against) when
             rolls
             |> List.exists (function
                 | Checked(_, _, _, _, won) -> won
                 | _ -> false)
             ->
             target before check against
+            |> Option.map (fun candidate -> candidate, isPicking action reason check)
         | _ -> None)
-    |> List.choose (fun candidate ->
+    |> List.choose (fun (candidate, isPicked) ->
         match candidate.Obstacle with
         | Thing item when
             seen before candidate
-            && isTakenFrom item
+            && (isPicked || isTakenFrom item)
             // Not when the page locks it again.
             && not (List.contains (TagSet(EntityRef.Item item, "locked")) events)
             && after.Items.TryFind item |> Option.exists _.Tags.Contains("locked")
