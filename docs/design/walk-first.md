@@ -62,3 +62,20 @@ A fresh reader of the code found six more, mended: a companion alone moved every
 ### Round two: the marks again, on new lines (written before them)
 
 The forty and forty above are spent. Another author, the same brief, the same ten starts, `fresh-2.tsv`. **W1: 0 of 40. W2: at least 20 of 40.** The marks P1 to P4 are for these lines. One round: if W1 fails, the build is not played.
+
+### Round two's results: every mark held (30 December)
+
+| Mark | Head | New |
+|---|---|---|
+| W1: lines that are no going, moved | | 0 of 40 |
+| W2: goings seen (20 needed) | | 21 of 40, none to a wrong place |
+| P1: the log ends at the named place | 13 of 17 | 17 of 17 |
+| P2: the act is done or tried there | 12 of 17 | 17 of 17 |
+| P3: page and log at different places | 9 of 27 | 5 of 27 |
+| P4: failed turns; repaired turns | 0; 0 | 0; 1 |
+
+Each line was played once by each build. One reader read the 54 pages without knowing which build wrote which. The set gave 17 goings and 10 others, not the 20 and 10 planned: no start gives more than two, and one gave none.
+
+W2 passed by one line. The rule sees about half of what people type, and the rest go as they did before. What it misses most: "leads", "trudge", "bolt", "both of them", "retreat into", a sentence or a word before the going, and no verb at all. P3 counts a page where one hero goes alone, which the log cannot hold: four of the new build's five are those. The fifth is a hero left out of a climb by the page.
+
+On the labels of #574 the rule moves 44 goings and none of the 132 other lines. Not mended: places the map does not know (most of #502), as code has nothing to match.
