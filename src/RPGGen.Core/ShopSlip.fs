@@ -20,7 +20,7 @@ let shelved (world: World) (input: string) =
 
 let private isMember (world: World) who = List.contains who world.Party
 
-/// A hero's own thing that goes to a shopkeeper or on their counter, or from one who pays to another hero, while the words name a thing on the shelf: they
+/// A hero's own thing that goes to a shopkeeper or on their counter, or to another hero when one of them pays, while the words name a thing on the shelf: they
 /// name nothing of the hero's, or both things have that name and the hero is not named. The gear question asks about it
 /// (`PayerGear`, #280).
 let stray (world: World) (input: string) (ops: Op list) (op: Op) : PayerGear.Handover option =
@@ -48,7 +48,7 @@ let stray (world: World) (input: string) (ops: Op list) (op: Op) : PayerGear.Han
 
             let goesAstray =
                 if isMember world taker.Id then
-                    ops |> List.exists (fun op -> Op.payer op = Some owner)
+                    ops |> List.exists (Op.payer >> Option.exists (isMember world))
                 else
                     shelf |> List.exists (fun (keeper, _, _) -> keeper = taker.Id)
 

@@ -711,6 +711,10 @@ let private slips =
                 "Mira buys the healing potion and hands it to Bram.",
                 [ coin mira -50; move "handaxe" bram ],
                 1
+                "another hero's thing goes to the one who pays",
+                "Bram buys the healing potion.",
+                [ coin bram -50; move "handaxe" bram ],
+                1
                 "a hero's thing is sold for the shop's",
                 "Mira sells Hesper the mace off her own wall.",
                 [ move "handaxe" hesper; coin mira 6 ],
