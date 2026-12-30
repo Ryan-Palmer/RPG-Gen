@@ -887,6 +887,20 @@ let private slips =
               Expect.isTrue (stays jorn []) "nothing comes"
           }
 
+          test "a lantern does not go with the delivery on the page that ends the quest (#601)" {
+              let op = move "handaxe" jorn
+
+              let pages =
+                  [ { ArcTests.blank with
+                        Number = 1
+                        Events = [ make mira "Handaxe" (Weapon "handaxe") 1 ] } ]
+
+              let ops = [ CompleteQuest(QuestId "wolves", "Done."); coin mira 5; op ]
+              let sold = PayerGear.sold market pages "Mira sells the mule and her load." ops op
+              let odds hand keep = Some(Map [ "HAND", hand; "KEEP", keep; "UNCLEAR", 1.0 - hand - keep ])
+              Expect.isTrue (PayerGear.staysInSale sold.Value [ odds 0.23 0.76; odds 0.08 0.92 ]) "it leans to KEEP"
+          }
+
           test "the page is told who still has what stays (#601)" {
               Expect.equal (PayerGear.told market [ move "handaxe" jorn ]) "Mira still has the Handaxe." "one"
               Expect.equal (PayerGear.told market []) "" "none"

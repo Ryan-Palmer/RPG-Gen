@@ -134,10 +134,7 @@ let sold (world: World) (pages: Page list) (input: string) (ops: Op list) (op: O
                       Taker = taker }
                   Past = pastOf world pages id
                   IsWorn = giver.Equipped.Contains id
-                  IsOwed =
-                    isMember taker.Id
-                    || comes world ops
-                    || not (giver.Equipped.Contains id) && ops |> List.exists _.IsCompleteQuest }
+                  IsOwed = isMember taker.Id || comes world ops }
         | _ -> None
     | _ -> None
 

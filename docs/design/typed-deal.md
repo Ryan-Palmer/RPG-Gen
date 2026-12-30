@@ -108,7 +108,7 @@ orders, bar 0.9 where no other is named. Not sure = as written, but not for a he
 | What | Asked when | What a clear answer does |
 |---|---|---|
 | The gear question (#280, wider) | a hero's unnamed thing goes to anybody beside their payment, or to the shop, its counter or another hero in place of what is named on the shelf | KEEP: it stays. In place of a shelf's thing it stays unless HAND has half in both orders |
-| The sold question (new) | a hero's unnamed thing goes to somebody who is no foe: worn or in hand, to anybody, a friend or the mule too; anything else, out of the party when a member is paid or promised pay, or the taker's coin moves | It is told who had the thing before the party, by the log, whether it is in use, and what a companion carries. A hero's own from the start, or a thing in use, stays unless HAND has 0.8 in both orders. Loot goes unless KEEP is clear, and so does anything that a friend gets, that something comes back for, or that is not in use on the page that ends a quest |
+| The sold question (new) | a hero's unnamed thing goes to somebody who is no foe: worn or in hand, to anybody, a friend or the mule too; anything else, out of the party when a member is paid or promised pay, or the taker's coin moves | It is told who had the thing before the party, by the log, whether it is in use, and what a companion carries. A hero's own from the start, or a thing in use, stays unless HAND has 0.8 in both orders. Loot goes unless KEEP is clear, and so does anything that a friend gets or that something comes back for |
 | The owed question (new) | one hero pays, nothing comes, and the words name a thing on one person's shelf | YES: it is handed over, and the deal rules settle the price |
 | The coin question (new) | a hero's coin goes, and the answer has nobody get it | YES: the one person named has it |
 
@@ -136,6 +136,7 @@ sold Fenn's own dagger at 0.75, and the log shows that the party never got the r
 | Do the words buy it (14 lines, unseen, 7 of them no purchase) | 14 of 14 |
 | Things in a sale, 10 lines written after the rule | 27 of 29 |
 | The mule's load in 3 new wordings, sold | 6 of 7: "the beast and all that she bears" takes the rope |
+| Six more lines, written after the bar of 0.8 | 10 of 10 |
 | A thing in use and no pay, 13 lines ("Bram lends Mira his blade", "Bram loads the cask on the mule") | 14 and 15 of 16, in two runs |
 | Things in a sale, every saved page that the rule asks about (8 pages, no sheet line) | 14 of 14: 13 stay, a gift goes |
 | A hero's thing in place of the shop's, 6 lines written after the rule | 6 of 6 |
@@ -155,6 +156,9 @@ of 48. trade-05, gold-07 and gold-16 3 of 3; trade-14 2 of 3 (the third is a wro
   armour on the floor.
 - "Swaps her little sword", "offers her picks" with nothing written to come: the thing stays, and the trade must be said again.
 - Coin for bread from somebody without a shop is nobody's; coin in a poor box beside a widow is hers.
+- "Strips off his plate and sells it" is on the edge of the bar: 0.78 to 0.87 in five runs. A lower bar would sell a breastplate with "all our weapons" (0.66 to 0.73).
+- A delivery that a hero had from the start and that neither the quest nor the words name ("hands it to the abbot") may stay behind. To let such
+  a thing go on the page that ends a quest cost Bram his lantern in the mule story (KEEP 0.76 and 0.92).
 - A friend who pays for a thing that a clear KEEP holds back has paid for nothing.
 - "Her old handaxe and three gold for a new one", when the answer leaves the new one out: nothing comes, and nothing is asked.
 - A thing bought "for Bram" may end with the one who pays. "That red bottle" is the next job.
