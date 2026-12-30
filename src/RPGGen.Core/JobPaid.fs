@@ -82,9 +82,7 @@ let settle
             moves
         else
             { moves with
-                Sources =
-                    moves.Sources
-                    |> List.map (fun source -> if source.IsFound then JobCoin.Sought else source) }
+                Sources = moves.Sources |> List.map (fun source -> if source.IsFound then JobCoin.Sought else source) }
 
     let written =
         if not payable.IsEmpty && moves.Sources.IsEmpty then

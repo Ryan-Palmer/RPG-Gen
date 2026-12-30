@@ -120,7 +120,8 @@ let tests =
                           (JobPayment.terms pages)
                           Set.empty
                           "It is done, and Orla can see it."
-                          "" false
+                          ""
+                          false
                           (ending first :: pay)
 
                   Expect.equal (coin settled.Ops) sum $"{name}: the pay once"
