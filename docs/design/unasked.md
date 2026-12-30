@@ -21,13 +21,14 @@
 2. **When no hero did anything, nobody is healed.** Every act of the party was refused, some hero could act, and the words were for nobody else: a `Heal` for a hero is refused. So is a hero's healing potion handed over or used up. Not when the player's own words name a potion, nor when the cure is somebody else's who is there. With all of them down the story may still help.
 3. **A party that got away is where it ran to.** Moves, places entered and people of the fight made again are dropped from the answer to that round. No repair.
 4. **Pay is told again as the sum it was.** #538's rule compares with what each hero was given on the page, not with what was left of it. Paid care has its own price, so it is no reason to keep the charge.
-5. **Paid care is asked about.** One closed question, in both orders, only when the answer holds a `TendWound`: do the player's words ask for care, pay for it, or say yes to an offer? NO by 0.9 in both orders drops the care with its coin. Any doubt keeps it. Care for a dying hero is not asked about: a gold is little for a life.
+5. **Paid care is asked about.** One closed question, in both orders, only when the answer holds a `TendWound`: do the player's words ask for care, pay for it, or say yes to an offer? NO by 0.6 in both orders drops the care with its coin. Any doubt keeps it. Care for a dying hero is not asked about: a gold is little for a life.
 
 ## What they would change in saved play
 
 53,437 different pages of all saved runs (`spikes/unasked-585/count.fsx`, no model).
 
 - **Rules 1 and 2:** no honest line that I read loses anything. The heroes who were hurt after an impossible act had tried to walk over the sea, or had cheated their way out of a fall. A cheat may now escape one page of a falling floor; that is the price.
+- **Rule 2, the potion:** on 0 of 2,309 pages with every act refused did a hero's potion change hands.
 - **Rule 3:** of 50 pages on which a party got away, 5 were moved on.
 - **Rule 5:** 8 story pages have paid care. On 7 nobody asked for it, by my reading; the eighth asks for a house to rest in.
 
@@ -71,6 +72,24 @@ The sheet's own lines (check-13, quest-01, quest-02, death-04, death-06, fight-0
 | quest-02 the pay | taken back 1 of 3 | never taken back, but **paid a second time 3 of 3** (#430) |
 
 **#430 is met with ordinary words.** Asked again a page later, the reeve paid again on 3 of 3 plays here, and on 6 of 10 with five wordings of my own ("Did we get our reward?"). Its record says that this opens it again (`paid-twice.md` has a design with marks). Nothing here causes it: rule 4 looks only at coin that goes out.
+
+## Second run (20261230-095953-585-own-3, the second build, twice each)
+
+- **`unhealed-b` 10 of 10 and `unhealed` 10 of 10** (mark 9): Mira is not healed and the potion stays with Bram. No page of the new lines tells of it used; 2 of the 10 old ones still say that he puts it to her lips, with nothing after it.
+- **`tended`: the question dropped none in 10** (20 of 20 over both runs). In one of them the healer's care counted twice, 6 hit points for one gold: the answer had a `Heal` beside the `TendWound`. That is another fault, seen once.
+
+The sheet's lines on the second build (20261230-101918-585-sheet-2): death-04 and death-06 6 of 6; quest-02 2 of 3, paid again once (#430); death-02, the potion that the words pour, 1 of 3: twice the Interpreter asked for a roll and it was lost.
+
+## The care question by itself (`care.fsx`)
+
+In the plays the question was needed only once, and dropped the care rightly. So it was asked alone, on 24 lines.
+
+- **Failed: 6 of 12 lines that do not ask for care had it dropped** (mark 10), at a limit of 0.9.
+- **Held: 0 of 12 lines that ask for it** (mark 0).
+
+The two lie apart: NO had at most 0.19 on a line that asks, and 0.65 or more on nine or ten of the others. So the limit is now 0.6. The set is spent by that. 24 fresh lines with the same marks, written before they were run, and run once:
+
+FRESHRESULT
 
 ## Left alone, and why
 
