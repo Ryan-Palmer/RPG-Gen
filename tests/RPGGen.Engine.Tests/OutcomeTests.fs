@@ -32,17 +32,61 @@ let private noteOf = noteIn world
 [<Tests>]
 let notes =
     testList
-        "failed looks (#382)"
+        "what came of the acts (#382, #590)"
         [ test "no failed look: no note, so the request is as it was" {
               Expect.equal (noteOf 20 [ look; climb ]) "" "both won"
               Expect.equal (noteOf 1 [ act bramId "Bram sits down" (NoRoll "ordinary") ]) "" "no roll"
           }
 
-          test "a refused act or any other failed roll has no note" {
+          test "an act refused for a thing, or any other failed roll, has no note" {
               Expect.equal
                   (noteOf 1 [ act bramId "Bram draws his dagger" (Impossible "Bram has no dagger"); climb ])
                   ""
                   "none"
+          }
+
+          test "an act refused for magic the hero has not got is told with its cause (#590)" {
+              let refused reason = noteOf 1 [ act bramId "lights the cave with a spell" (Impossible reason); climb ]
+
+              for reason in [ "Bram does not know Light"; "Bram does not know the Light spell" ] do
+                  let note = refused reason
+                  Expect.stringContains note "NOT DONE: Bram: lights the cave with a spell." "the act, by name"
+                  Expect.stringContains note "Why: Bram does not know the spell Light." "the cause"
+
+              Expect.stringContains
+                  (refused (Mundane.refusal "Bram"))
+                  "Why: it would take magic, and Bram has none"
+                  "magic"
+
+
+              Expect.stringContains
+                  (refused "Bram does not know a spell that makes light; he only knows Bless.")
+                  "Why: it would take magic, and Bram has none"
+                  "a spell with no name"
+
+              Expect.equal (refused "Bram does not know the way") "" "no spell is named"
+              Expect.equal (refused "Bram has no light") "" "a thing"
+              Expect.equal (refused "Old Tam is not here") "" "a person: the pages before may have them here"
+
+              let taught =
+                  { world with
+                      Characters =
+                          world.Characters
+                          |> Map.change
+                              bramId
+                              (Option.map (fun bram ->
+                                  { bram with
+                                      Spells = Some(Set [ "light" ]) })) }
+
+              let lights = act bramId "Bram lights the cave" (Impossible "Bram does not know Light")
+              Expect.equal (noteIn taught 1 [ lights ]) "" "the sheet says that he does"
+          }
+
+          test "a refusal and a failed look share one note (#590)" {
+              let note = noteOf 1 [ act bramId "Bram calls up a light" (Impossible(Mundane.refusal "Bram")); look ]
+              Expect.stringContains note "NOT DONE: Bram calls up a light." "the act"
+              Expect.stringContains note "FOUND NOTHING: Mira searches the beach." "the look"
+              Expect.equal (note.Split("WHAT CAME OF IT").Length) 2 "one heading"
           }
 
           test "an act of someone who cannot act is not here: it has its own note (#385)" {

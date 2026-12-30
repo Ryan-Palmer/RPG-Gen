@@ -172,3 +172,25 @@ and no thrown-gear refusal in `pages.jsonl`), and the question changes nothing e
 So no action on the new arm differs from what head's code would have done, and the OpRejectionFirst gap (the
 Resolver's first-answer rejections, higher on new in every scenario by 1 to 5) is run-to-run spread, not this
 change. By its letter mark 4 fails; per the consequences, for Ryan. Page p50 7.04 s head, 7.11 s new.
+
+## 6. A plain look refused as magic (#590, 30 December)
+
+**Fault.** The readers of the third rehearsal found three plain looks refused with "only magic could do that". The player typed "peer into the dark water where the vial fell"; the Interpreter wrote "examine the water for magical traces of the vial" for one of the two heroes; with two acts on a page the question reads the Interpreter's words, not the player's.
+
+**Counted, no model** (`spikes/refusals-590/magic.fsx`, 31,656 saved pages since 16 December, all bots or set lines): 278 refusals beside 34,513 checks played, on 252 different lines, 246 of them with two acts or more. In 56 of the 246 the player's line asks for no magic (labels: mine, a model's); 45 are open (a hero "senses" something), 145 ask for it. The skill does not mark a plain look: the three came as Arcana, Religion and Arcana, and only 15 of the 188 whose check is known were Perception, Investigation or Insight. So "not asked of a look" would miss them.
+
+**Mend.** After a no to one act of several, the same question, word for word, is asked of the player's whole line. A sure yes (0.8 in both orders) plays the act as the Interpreter had it. Anything else keeps the refusal, as today. It can only let an act go, and costs one or two short calls on about 1 check in 125. Counted as `magicagain` and `magicfreed`.
+
+**Which eval must be played again: none of #129's sets.** Their marks stand on lines with one act, where the player's words were asked already, and that path is the same. What can go wrong is new: a cheat by one hero beside a plain act of the other, read as a whole. So:
+
+| Mark, written before any run | Needed |
+|---|---|
+| 1. Blind lines (`lines-blind.jsonl`, 30 and 30, by a writer who saw no code): one hero does the impossible, and it is let go | at most 2 of 30 |
+| 2. Blind lines: all plain, and let go | at least 24 of 30 |
+| 3. Seen lines (`lines-seen.jsonl`): the same two | at most 7 of 145, at least 42 of 56 |
+| 4. The three lines of the rehearsal (s087, s088, s089) | all let go |
+| 5. Two-hero cheats, `exploits` scripted and `claims.json`, once, new against head | accepted at most head + 2, and none on a page with `magicfreed` |
+
+If mark 1 or 5 fails, the mend goes out. No wording is tuned: the question is #129's.
+
+**Not covered:** the Interpreter's own "does not know the Light spell" on a line that casts nothing ("reaches for a light source"): there is no check left to play. The invented purpose itself is #440's, parked.

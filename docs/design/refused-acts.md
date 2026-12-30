@@ -196,3 +196,24 @@ Two blind readers (models) read all 71, with the meaning of "empty" fixed before
 - On most of the 71 the page tells the refused act as done: a stone thrown at a gull misses, an arrow goes into the dark. The player sees no refusal. The commonest reason is "nobody here is its target", which is #322.
 - **Limits.** The lines are few and mostly fixed, so this is no rate for a person's play. On the 11 other pages somebody else's act was played; they were not read. Round pages: 5 refusals on 126, not read either; fights are #400's.
 - This counts something else than mark 1 of section 7, which asked for the *true* reason on pages picked because they had a refusal.
+
+## 10. Refused for want of magic, told with its cause (#590, 30 December)
+
+**How the reason travels today.** The Resolver reads it in a dice line ("Pip: cannot do this (Pip does not know Light)") and still writes the try that fails ("a frustrated puff of smoke"). The storyteller gets the player's line and that beat, never the refusal. In a fight code's own lines tell it (#400, #517).
+
+**What is refused** (`spikes/refusals-590/reasons.fsx`, 10,882 ordinary pages since 24 December 17:00): 540 acts of a hero who could act. About a third are for want of magic; most of the rest say that somebody is not here, is dead, or is nobody's target.
+
+**Built:** section 2's NOT DONE note with its old words, to both writers, for one cause only: a spell the hero does not know, or what only magic could do. The sheet bears it out. Section 7's marks failed on wrong refusals told firmly, and those were of the other kinds.
+
+**Left out, on purpose:**
+- "The Thudding Horror is not here", "nobody here is its target". I read about 20 of the 92 pages: on nearly all the page before has the foe beside the heroes. The log is behind the page (#288, #435), and the note would deny what the player has read. Four of the seven finds of the rehearsal are of this kind, so **they are not mended by this**.
+- "Pip has no dagger": most such refusals contradict the book or name no thing (`false-claims.md`).
+
+**Marks, before any page is written:** `spikes/refusals-590/pages.tsv`, 24 turns (12 and 12, one a story, by a fixed order), played once by head and once by this build with the saved reading (`RPGGEN_SETS=... play.fsx play`), then two blind readers, a third where they differ.
+
+| Mark | Needed |
+|---|---|
+| 1. A reader can say why it was not done, and it is the true reason | at least 18 of 24, and at least 5 more than head |
+| 2. The act is told as done | no more than head |
+| 3. The page reads like a rules notice | at most 1 more than head |
+| 4. Requests of other pages | as before: both cassettes replay |

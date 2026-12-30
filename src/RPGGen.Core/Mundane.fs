@@ -37,7 +37,7 @@ let needsMagic (odds: Map<string, float> option list) = Odds.allAtLeast threshol
 let needsNone (odds: Map<string, float> option list) = Odds.allAtLeast threshold words "YES" odds
 
 /// The reason shown for a refusal.
-let private refusal (actor: string) = $"only magic could do that, and {actor} has no spell for it"
+let refusal (actor: string) = $"only magic could do that, and {actor} has no spell for it"
 
 /// The action after its answer: Impossible when it needs magic, otherwise as it was. `actorName` names the actor.
 let settle (actorName: string) (action: PlannedAction) (odds: Map<string, float> option list) =
