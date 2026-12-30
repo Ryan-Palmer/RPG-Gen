@@ -94,8 +94,8 @@ Neither blind set had a line with a second act before "to". So a third, by a new
 | Blind set 2 | 0 of 40, 21 of 40 | 0 of 40, 21 of 40 |
 | Blind set 3 | 2 of 40, 3 of 20 | 0 of 40, 5 of 20 |
 | #574's labels | 0 of 132, 44 of 154 | 0 of 132, 39 of 154 |
-| Saved lines, different ones moved | 67 | 60 |
+| Saved lines moved (a line and its place) | 67 | 60 |
 
-The seven saved lines that it lost follow somebody or something ("We follow the name we learned to the fish market"): four are goings that the page tells as before.
+What it lost of the saved lines follows somebody or something ("We follow the name we learned to the fish market"); five of them are labelled as goings, and the page tells those as before.
 
 Joined with #604: a living person of the party who is not named stays, so the line is the page's to tell; "I" is the whole party when the player has one hero of their own. Whom the words walk somewhere and send home there parts there.
