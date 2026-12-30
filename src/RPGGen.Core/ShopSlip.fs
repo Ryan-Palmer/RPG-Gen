@@ -20,23 +20,38 @@ let shelved (world: World) (input: string) =
 
 let private isMember (world: World) who = List.contains who world.Party
 
-/// A hero's own thing that goes to a shopkeeper or on their counter, or to another hero when one of them pays, while the words name a thing on the shelf: they
-/// name nothing of the hero's, or both things have that name and the hero is not named. The gear question asks about it
+/// Who gets what goes to this target: whoever holds it, or, for a thing laid down here with no fight on, the one whose shelf the words
+/// name (it is on their counter).
+let private receiver (world: World) (input: string) (target: string) =
+    Denials.holderOf world Set.empty target
+    |> Option.orElse (
+        match onShelf world input |> List.map (fun (keeper, _, _) -> keeper) |> List.distinct with
+        | [ keeper ] when
+            world.Combat.IsNone && (target = "here" || LocationId target = world.Characters[keeper].Location)
+            ->
+            Some keeper
+        | _ -> None
+    )
+
+/// Something comes and nobody pays: the hero's thing may be the price.
+let isSwap (world: World) (ops: Op list) =
+    ops
+    |> List.exists (function
+        | CreateItem spec -> (TypedDeal.memberAt world spec.Destination).IsSome
+        | TransferItem(id, toward) ->
+            (TypedDeal.memberAt world toward).IsSome
+            && world.Items.TryFind id |> Option.exists (Rulings.isHeldByParty world >> not)
+        | _ -> false)
+    && ops |> List.forall (Op.payer >> Option.forall (isMember world >> not))
+
+/// A hero's own thing that goes to a shopkeeper or on their counter, or to another hero when one of them pays, while the words name a
+/// thing on the shelf: they name nothing of the hero's, or both things have that name and the hero is not named. The gear question asks about it
 /// (`PayerGear`, #280).
 let stray (world: World) (input: string) (ops: Op list) (op: Op) : PayerGear.Handover option =
     match op with
-    | TransferItem(id, Destination target) ->
+    | TransferItem(id, Destination target) when not (PayerGear.isAwaited world id) ->
         let shelf = onShelf world input
-
-        // Laid down here: on the counter of the one whose shelf it is.
-        let taker =
-            Denials.holderOf world Set.empty target
-            |> Option.orElse (
-                match shelf |> List.map (fun (keeper, _, _) -> keeper) |> List.distinct with
-                | [ keeper ] -> Some keeper
-                | _ -> None
-            )
-            |> Option.bind world.Characters.TryFind
+        let taker = receiver world input target |> Option.bind world.Characters.TryFind
 
         match world.Items.TryFind id, taker with
         | Some({ Holder = HeldBy owner } as item), Some taker when isMember world owner && owner <> taker.Id ->
@@ -55,18 +70,7 @@ let stray (world: World) (input: string) (ops: Op list) (op: Op) : PayerGear.Han
             let isUnsaid =
                 not isNamed || (isLikeShelf && not (Cues.namesSomeone giver.Name (Id.character owner) input))
 
-            // Something comes and nobody pays: it is a swap, and the trade-in question's (TypedDeal).
-            let isSwap =
-                ops
-                |> List.exists (function
-                    | CreateItem spec -> (TypedDeal.memberAt world spec.Destination).IsSome
-                    | TransferItem(id, toward) ->
-                        (TypedDeal.memberAt world toward).IsSome
-                        && world.Items.TryFind id |> Option.exists (Rulings.isHeldByParty world >> not)
-                    | _ -> false)
-                && ops |> List.forall (Op.payer >> Option.forall (isMember world >> not))
-
-            if goesAstray && isUnsaid && not shelf.IsEmpty && not isSwap then
+            if goesAstray && isUnsaid && not shelf.IsEmpty then
                 Some
                     { Item = item
                       Giver = giver
@@ -92,13 +96,13 @@ let idle (world: World) (input: string) (ops: Op list) =
 
 /// The answer without its strays. What a shopkeeper pays for one goes too, when nothing else of the party's is handed over and nobody else
 /// pays or owes anything; true then. Any other coin may be a reward or a gift.
-let without (world: World) (strays: Op list) (ops: Op list) : Op list * bool =
+let without (world: World) (input: string) (strays: Op list) (ops: Op list) : Op list * bool =
     let kept = ops |> List.filter (fun op -> not (List.contains op strays))
 
     let soldTo op =
         match op with
         | TransferItem(ItemId id, Destination target) ->
-            match Denials.holderOf world Set.empty id, Denials.holderOf world Set.empty target with
+            match Denials.holderOf world Set.empty id, receiver world input target with
             | Some giver, Some taker when isMember world giver && not (isMember world taker) -> Some taker
             | _ -> None
         | _ -> None

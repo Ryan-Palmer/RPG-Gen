@@ -157,6 +157,9 @@ let private partCheck (world: World) (beat: string) (ops: Op list) (op: Op) =
 let private gearCheck (world: World) (input: string) (ops: Op list) (op: Op) =
     let stray = ShopSlip.stray world input ops op
 
+    // In a swap the shop's thing would come for nothing.
+    let staysOnDoubt = stray.IsSome && not (ShopSlip.isSwap world ops)
+
     stray
     |> Option.orElse (PayerGear.asked world input ops op)
     |> Option.map (fun handover ->
@@ -172,8 +175,8 @@ let private gearCheck (world: World) (input: string) (ops: Op list) (op: Op) =
                 (World.itemsHeldBy handover.Giver.Id world |> List.map _.Name)
                 (if stray.IsSome then ShopSlip.shelved world input else [])
                 input
-          Changes = if stray.IsSome then PayerGear.isNotHanded else PayerGear.isKept
-          AsksEach = stray.IsSome
+          Changes = if staysOnDoubt then PayerGear.isNotHanded else PayerGear.isKept
+          AsksEach = staysOnDoubt
           Becomes = None })
 
 /// The same for a thing that goes in a sale (#601): the words do not name it, and a member is paid.
@@ -195,7 +198,12 @@ let private soldCheck (world: World) (pages: Page list) (input: string) (ops: Op
 let judgeUnnamed (engine: Engine) (world: World) (pages: Page list) (input: string) (ops: Op list) ct =
     settleOps
         engine
-        (fun op -> gearCheck world input ops op |> Option.orElse (soldCheck world pages input ops op))
+        (fun op ->
+            // The sold question knows where the thing is from.
+            if (PayerGear.asked world input ops op).IsSome then
+                gearCheck world input ops op
+            else
+                soldCheck world pages input ops op |> Option.orElse (gearCheck world input ops op))
         ops
         ct
 
@@ -595,7 +603,7 @@ let settle
 
         let strays = gear |> List.filter (fun (_, _, isKept) -> isKept) |> List.map (fun (op, _, _) -> op)
 
-        let kept, isUnsold = ShopSlip.without world strays afterSlips
+        let kept, isUnsold = ShopSlip.without world input strays afterSlips
         let idle = ShopSlip.idle world input kept
         let kept = kept |> List.filter (fun op -> not (List.contains op idle))
         let afterGear = ShopSlip.dropShown world input kept |> ShopSlip.theirOwn world beat

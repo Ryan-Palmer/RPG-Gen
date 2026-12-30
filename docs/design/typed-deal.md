@@ -112,8 +112,8 @@ orders, bar 0.9. Not sure = as written, but not for a hero's own gear: see below
 | The owed question (new) | one hero pays, nothing comes, and the words name a thing on one person's shelf | YES: it is handed over, and the deal rules settle the price |
 | The coin question (new) | a hero's coin goes, and the answer has nobody get it | YES: the one person named has it |
 
-What a quest asks for is a delivery and is not asked about. A swap (something comes, nobody pays) is the trade-in question's: with the
-hero's blade kept back the shop's sword would be free. A thing of the name that a hero sells is not bought back.
+What a quest asks for is a delivery and is not asked about. In a swap (something comes, nobody pays) the hero's
+thing goes unless KEEP is clear: with it kept back the shop's sword would be free. A thing of the name that a hero sells is not bought back.
 
 By code alone: when nothing but strays was "sold", the shopkeeper's coin goes back too, unless a promise, a quest, another payer or another
 thing may explain it. A copy of a thing that the one person named holds is their own thing, once. A thing of the stock made in the room
@@ -144,5 +144,7 @@ of 48. trade-05, gold-07 and gold-16 3 of 3; trade-14 2 of 3 (the third is a wro
   of the ten new lines. The words of the ticket ("with everything on her back") keep them.
 - "Swaps her little sword", "offers her picks" with nothing written to come: the thing stays, and the trade must be said again.
 - Coin for bread from somebody without a shop is nobody's; coin in a poor box beside a widow is hers.
+- A thing kept back from a buyer who keeps no shop leaves their coin with the hero: it may be a reward.
+- "Her old handaxe and three gold for a new one", when the answer leaves the new one out: nothing comes, and nothing is asked.
 - A thing bought "for Bram" may end with the one who pays. "That red bottle" is the next job.
 - The words name the thing and two heroes have one like it: the Resolver's choice stands unless the shop has one too.

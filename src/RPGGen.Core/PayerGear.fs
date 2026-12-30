@@ -73,6 +73,13 @@ let private pastOf (world: World) (pages: Page list) (id: ItemId) =
     |> Option.map WonFrom
     |> Option.defaultValue (if wasTheirs then OwnAlways else CameLater)
 
+/// What an open quest asks for: handing it over is a delivery.
+let isAwaited (world: World) (id: ItemId) =
+    world.Items.TryFind id
+    |> Option.exists (fun item ->
+        world.Quests.Values
+        |> Seq.exists (fun quest -> quest.Status = Active && Cues.namesThing quest.Goal item))
+
 /// The sale to ask about in this op of an answer.
 let sold (world: World) (pages: Page list) (input: string) (ops: Op list) (op: Op) : Sold option =
     let isMember who = List.contains who world.Party
@@ -83,15 +90,8 @@ let sold (world: World) (pages: Page list) (input: string) (ops: Op list) (op: O
             | ChangeGold(who, gold) -> gold > 0 && isMember who
             | _ -> false)
 
-    // What a quest asks for is a delivery.
-    let isAwaited id =
-        world.Items.TryFind id
-        |> Option.exists (fun item ->
-            world.Quests.Values
-            |> Seq.exists (fun quest -> quest.Status = Active && Cues.namesThing quest.Goal item))
-
     match op with
-    | TransferItem(id, Destination target) when isPaid && not (isAwaited id) ->
+    | TransferItem(id, Destination target) when isPaid && not (isAwaited world id) ->
         match
             world.Items.TryFind id, Denials.holderOf world Set.empty target |> Option.bind world.Characters.TryFind
         with

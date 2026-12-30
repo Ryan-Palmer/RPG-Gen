@@ -763,13 +763,25 @@ let private slips =
               Expect.isFalse (PayerGear.staysInSale { sold with IsWorn = true } [ None ]) "no answer: as written"
           }
 
-          test "a swap is the trade-in question's (#601)" {
+          test "a swap is known, for then the shop's thing would come for nothing (#601)" {
               let gives = move "handaxe" hesper
               let comes = created "Mace" ItemCategory.Weapon (Some "mace") mira 1
-              let asked ops = (ShopSlip.stray market "Mira swaps her old blade for the mace." ops gives).IsSome
-              Expect.isFalse (asked [ gives; comes ]) "nobody pays"
-              Expect.isTrue (asked [ gives; comes; coin mira -5 ]) "paid for"
-              Expect.isTrue (asked [ gives ]) "nothing comes"
+              Expect.isTrue (ShopSlip.isSwap market [ gives; comes ]) "nobody pays"
+              Expect.isFalse (ShopSlip.isSwap market [ gives; comes; coin mira -5 ]) "paid for"
+              Expect.isFalse (ShopSlip.isSwap market [ gives ]) "nothing comes"
+          }
+
+          test "only what is laid down here, with no fight on, is on the counter; and its price goes with it (#601)" {
+              let input = "Mira lays an old blade beside the mace."
+              let laid = TransferItem(ItemId "handaxe", Destination "here")
+              let away = TransferItem(ItemId "handaxe", Destination "the-iron-chest")
+              Expect.isSome (ShopSlip.stray market input [ laid ] laid) "the counter"
+              Expect.isNone (ShopSlip.stray market input [ away ] away) "a chest"
+
+              Expect.equal
+                  (ShopSlip.without market input [ laid ] [ laid; coin mira 5; coin hesper -5 ])
+                  ([], true)
+                  "no sale"
           }
 
           test "what a quest asks for is a delivery, and not asked about (#601)" {
@@ -786,6 +798,11 @@ let private slips =
                               Status = Active } ]
 
               Expect.isNone (PayerGear.sold world [] "Mira hands over the delivery." [ coin mira 5; op ] op) "due"
+              let toShop = move "handaxe" hesper
+
+              Expect.isNone
+                  (ShopSlip.stray world "Mira hands it over and looks at the mace." [ toShop ] toShop)
+                  "at a shop"
           }
 
           test "a thing in use stays unless the question leans to HAND in both orders (#601)" {
@@ -837,27 +854,32 @@ let private slips =
 
           test "what somebody pays who keeps no shop may be a reward, and stays (#601)" {
               let stray = move "handaxe" jorn
-              Expect.equal (ShopSlip.without market [ stray ] [ stray; coin mira 6 ]) ([ coin mira 6 ], false) "paid"
+
+              Expect.equal
+                  (ShopSlip.without market "Mira sells it for the mace." [ stray ] [ stray; coin mira 6 ])
+                  ([ coin mira 6 ], false)
+                  "paid"
           }
 
           test "a stray's price goes with it, but not a coin that may be for something else" {
               let stray = move "handaxe" hesper
 
-              let left, isUnsold = ShopSlip.without market [ stray ] [ stray; coin mira 6; coin hesper -6 ]
+              let left, isUnsold =
+                  ShopSlip.without market "Mira sells it for the mace." [ stray ] [ stray; coin mira 6; coin hesper -6 ]
 
               Expect.isEmpty left "no sale"
               Expect.isTrue isUnsold "told"
 
               for other in [ coin bram -5; coin jorn -6; move "spear" hesper; CompleteQuest(QuestId "wolves", "Done.") ] do
                   Expect.equal
-                      (ShopSlip.without market [ stray ] [ stray; coin mira 6; other ])
+                      (ShopSlip.without market "Mira sells it for the mace." [ stray ] [ stray; coin mira 6; other ])
                       ([ coin mira 6; other ], false)
                       "it may be for that"
 
               let between = move "handaxe" bram
 
               Expect.equal
-                  (ShopSlip.without market [ between ] [ coin mira -50; between ])
+                  (ShopSlip.without market "Mira sells it for the mace." [ between ] [ coin mira -50; between ])
                   ([ coin mira -50 ], false)
                   "a purchase"
           }
