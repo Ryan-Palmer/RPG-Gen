@@ -34,6 +34,7 @@
     <Compile Include="Prompts\RoadPrompts.fs" />
     <Compile Include="Prompts\NotebookPrompts.fs" />
     <Compile Include="Prompts\OutcomePrompts.fs" />
+    <Compile Include="Prompts\SettledPrompts.fs" />
     <Compile Include="Prompts\TablePrompts.fs" />
     <Compile Include="Prompts.fs" />
     <Compile Include="Portraits.fs" />
@@ -61,6 +62,7 @@
     <Compile Include="Steps\JobTelling.fs" />
     <Compile Include="Steps\PricedPromiseStep.fs" />
     <Compile Include="Steps\CareStep.fs" />
+    <Compile Include="Steps\PaidAgainStep.fs" />
     <Compile Include="Steps\CreatureStep.fs" />
     <Compile Include="Steps\HandedStep.fs" />
     <Compile Include="Steps\ManyStep.fs" />
