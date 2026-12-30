@@ -349,6 +349,20 @@ let tests =
               let ops = [ give bram; give tam; DestroyItem(pile, "eaten by Bram") ]
               let left = piles start [ for op in ops -> { Op = op; Pieces = 1 } ] ops
               Expect.equal (List.sort left) (List.sort [ HeldBy mira, 4; HeldBy tam, 1 ]) "his own"
+
+              // Bram is healed by something else; the reason names Tam.
+              let ops = [ give tam; give bram; DestroyItem(pile, "burnt by Tam") ]
+              let applied = Decide.applyInOrder (ctx [ 4 ]) start ops
+              let healed = Healed(bram, 1, start.Characters[bram].Hp)
+              let parts = [ for op in ops -> { Op = op; Pieces = 1 } ]
+              let world = Evolve.fold start (divide start parts (applied.Events @ [ healed ]))
+
+              let left =
+                  [ for item in world.Items.Values do
+                        if item.Name = "Torches" && not (item.Tags.Contains "destroyed") then
+                            item.Holder ]
+
+              Expect.equal (List.sort left) (List.sort [ HeldBy mira; HeldBy bram ]) "the one who is named"
           }
 
           test "some given, and some of those used or put away by the one who got them" {
