@@ -475,7 +475,7 @@ let private dropFight
         let resolution =
             if isStopped then
                 let here = World.placeName mechanics.World mechanics.World.PartyLocation
-                telling $"They stop at {here} and go no further for now." resolution
+                telling $"But they stop at {here} and go no further for now." resolution
             else
                 resolution
 
@@ -608,7 +608,9 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let engine, world, input = turn.Engine, turn.Mechanics.World, turn.Input
         let undropped, ownDropped = dropOwn turn.Fight turn.Before turn.Actions turn.Mechanics raw
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
-        let! owed, careCalls = CareStep.judge engine world turn.Pages input owed ct
+
+        let! owed, careCalls =
+            CareStep.judge engine world turn.Pages (turn.Context.Denials |> Option.bind _.Answer) input owed ct
 
         let! settled, slipDropped, moveCheck, calls =
             settle engine world (Trade.settledSince turn.Pages) press turn.Actions input owed ct

@@ -1,5 +1,7 @@
 # Things that happen though nobody asked for them (#585)
 
+**In the code now:** rules 1, 3, 4 and 5, as the last two sections have them. **Rule 2 (fault 14, the potion) is taken out:** it refused a dying hero's own plea for help.
+
 30 December. Faults 1, 2, 3, 14, 18 and 19 of the mechanics sheet (`mechanics-sheet.md` section 5). In each the Resolver writes an order that nothing on the page calls for.
 
 ## The causes: they are not one
@@ -101,6 +103,13 @@ The two lie apart: NO had at most 0.19 on a line that asks, and 0.65 or more on 
 
 ## After the coordinator's review (30 December)
 
-- **Rule 1 held back every harm.** A hero whose spell could not be cast alone did not burn in a burning house. Now a `Damage` is refused only when it is a blow (bludgeoning) and its reason tells of a jump or a fall of their own; whatever else it says, it hurts. A `Fall` stands when somebody of the party who did something falls in the same answer: then the ground gave way.
-- **Rule 2 asked for a name.** "The old woman's salve" was refused to a dying hero. For one who is down a cure is now refused only when its reason names a potion or another hero.
+- **Rule 1 held back every harm.** A hero whose spell could not be cast alone did not burn in a burning house. Now a `Damage` is refused only when its reason tells of a jump or a fall of their own; whatever else it says, it hurts. A `Fall` stands when somebody of the party who did something falls in the same answer: then the ground gave way.
+- **Rule 2 asked for a name.** "The old woman's salve" was refused to a dying hero.
 - **Rules 3 and 5 left the beat as it was.** The page is now told that nobody tended the wound, or that the party stops where it ran to.
+
+## After a fresh reader (30 December, code only)
+
+- **Rule 2 is out.** "Mira... help me," gasps the dying Bram, and Mira, who was given no act, may not use her potion: in the log this looks just like "Mira is fine" with Bram's potion. Only the words tell the two apart. The next try is a closed question, do the words ask for help or for the potion, and any doubt lets it be used. The code as it was is on the branch `claude/mech-585-potion`.
+- **Rule 3 took more than it had to.** A move to a place that is there already now stands ("we run and don't stop until we reach the village"). A place made for them is made, and not entered. Only somebody who stood where they ran from counts as made twice, not anybody of that name in the story.
+- **Rule 5:** a healer who said yes on this page gives the care, and nothing is asked. A `Heal` beside the care that names the healer goes with it. The page is told of this healer and this wound only, for other coin may change hands.
+- **What stays:** the beat can still tell of the care or the way on, with the line after it that says otherwise. An impossible leap can still end in a move to where it led. A lone hero whose act was impossible is spared a trapdoor on that page. The harm of the leap needs its half of rule 1, though it reads words: on 2 of 3 plays of check-13 the fall came a second time as `Damage`.

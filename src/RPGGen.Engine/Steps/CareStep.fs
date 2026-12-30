@@ -36,13 +36,17 @@ let private isDown (world: World) patient =
 
 /// The answer without the paid care that the player's words do not ask for, its price written a second time too, and the line
 /// that tells the page so.
-let judge (engine: Engine) (world: World) (pages: Page list) (input: string) (resolution: Resolution) ct =
+/// `answer`: what the person asked on this page said. A healer who said yes gives the care, and nothing is asked.
+let judge (engine: Engine) (world: World) pages (answer: Asked.Answer option) input (resolution: Resolution) ct =
     task {
         let ops = resolution.Ops
 
+        let isGranted healer =
+            answer |> Option.exists (fun answer -> answer.Yes && answer.Ask.Person = Id.ofHealer healer)
+
         let isAsked =
             function
-            | TendWound(_, patient, _, _) -> not (isDown world patient)
+            | TendWound(healer, patient, _, _) -> not (isDown world patient || isGranted healer)
             | _ -> false
 
         if not (ops |> List.exists isAsked) then
@@ -63,16 +67,35 @@ let judge (engine: Engine) (world: World) (pages: Page list) (input: string) (re
                         | _ -> return Some op, []
                     })
 
-            let kept = List.choose fst judged
-
+            // The care that goes, with a `Heal` that tells of it too.
             let untended =
-                { resolution with Ops = kept }
-                |> if kept |> List.exists (fun op -> op.IsChangeGold || op.IsPayPromise || op.IsTendWound) then
-                       Settle.telling "The healer does not tend the wound."
-                   else
-                       Settle.telling "Nobody tends the wound, and no coin changes hands."
+                List.zip (Care.once ops) judged
+                |> List.choose (function
+                    | TendWound(healer, patient, _, _), (None, _) -> Some(Id.ofHealer healer, patient)
+                    | _ -> None)
 
-            return
-                (if judged |> List.exists (fst >> _.IsNone) then untended else { resolution with Ops = kept }),
-                List.collect snd judged
+            let name = World.characterName world
+
+            let isOfCare op =
+                match op with
+                | Heal(who, reason, _) ->
+                    untended
+                    |> List.exists (fun (healer, patient) ->
+                        who = patient && Cues.namesSomeone (name healer) (Id.character healer) reason)
+                | _ -> false
+
+            let kept =
+                { resolution with
+                    Ops = judged |> List.choose fst |> List.filter (isOfCare >> not) }
+
+            let told =
+                untended
+                |> List.fold
+                    (fun answer (healer, patient) ->
+                        Settle.telling
+                            $"But {name healer} does not tend {name patient}'s wound, and takes no coin for it."
+                            answer)
+                    kept
+
+            return told, List.collect snd judged
     }
