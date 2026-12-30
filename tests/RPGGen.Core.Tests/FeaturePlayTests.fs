@@ -834,6 +834,47 @@ let rounds =
               Expect.equal (shots "light-crossbow", shots "shortbow") (1, 2) "Loading"
           }
 
+          test "at level 5 a hurled handaxe lies on the ground after it, and one axe is hurled once (#582, #600)" {
+              for quantity, throws, order in [ 1, 1, None; 1, 1, Some(ItemId "handaxe"); 2, 2, Some(ItemId "handaxe") ] do
+                  let arena =
+                      Evolve.evolve
+                          level5
+                          (ItemCreated
+                              { Id = ItemId "handaxe"
+                                Name = "Handaxe"
+                                Kind = Weapon "handaxe"
+                                Description = ""
+                                Holder = HeldBy una
+                                Quantity = quantity
+                                Tags = Set.empty })
+                      |> fighting [ member' una 18; foe wolfId 10 Near ]
+
+                  let intent = "Una rages and hurls her handaxe at the wolf"
+
+                  let outcome =
+                      Round.round
+                          (fun _ -> Rng.fixedRolls [ 15; 1 ])
+                          Set.empty
+                          arena
+                          [ act una intent (feature "rage" None)
+                            act una intent (Attack(wolfId, order))
+                            act wolfId "waits" (Dodge "waits") ]
+
+                  let names =
+                      outcome.Rolls
+                      |> List.choose (function
+                          | Attacked(_, _, name, _, _, _, _, _) -> Some name
+                          | _ -> None)
+
+                  Expect.isTrue (names |> List.forall _.Contains("Handaxe")) $"{names}"
+                  Expect.equal names.Length throws "throws"
+
+                  Expect.equal
+                      (outcome.World.Items[ItemId "handaxe"].Holder = HeldBy una)
+                      (quantity > 1)
+                      "the one axe is on the ground; of a pile another is in hand"
+          }
+
           test "Action Surge does not throw one spear twice (#600)" {
               let held, _ =
                   apply
