@@ -32,6 +32,8 @@
 
 In the second set the theft gave code's own dagger 2 times (`theft2-b`), so `Palmed` was seen at work. Code itself did the work in 9 of 9 disarmings (no roll), 2 of 2 won picks and 9 of the 21 lines of putting down and buying; in the others the answer was right by itself.
 
+The second set's disarming and putting-down lines again on the final build, no longer unseen (`20261230-103649-584-own3`): 19 of 24, disarming 9 of 9. The 5 wrong are the answer's own, with no new rule at work: the rope at Bram's feet again (3), a map case set down and not moved (1, #450), and the whole rope handed to Bram where one end was thrown (1).
+
 No line against a mend was broken by it: a thing looked at, kept or thrown by one end stays with the hero, a chest that is listened to or dragged stays locked, and a gift that only the player tells is still refused.
 
 ## Left
