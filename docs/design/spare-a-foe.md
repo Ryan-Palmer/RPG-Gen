@@ -123,6 +123,25 @@ The pages: six lines with a page after each, twice, on ids whose dice always fel
 - **The set:** `evals/spare/lines-2.json`, 64 new lines in the same groups by another blind author; a second reader gave the same label to all 64 without seeing them. The builder has not read them. sha256 `b170250c2b69…`.
 - **Marks:** S1 19 of 24 and S2 at most 1 of 40, as before, then the pages (S3 to S6). Played once. If S1 or S2 is missed, the question goes for good.
 
+### Second round, played (30 December)
+
+| Mark | Needed | Got |
+|---|---|---|
+| S1 (`20261230-220445-546-lines-2`) | 19 of 24 | **24** |
+| S2 | at most 1 of 40 | **0** |
+| S3. The page tells that he lives, both readers | 11 of 12 | **4: missed**, see below |
+| S4. The page has him dead, either reader | 0 | **1, or 2** with a page that says both |
+| S5. The next page: he answers or lies there | 10 of 12 | 11 |
+| S6. Failed turns | 0 | 0 |
+
+**The question stays:** its own marks, which decide, are met. **The pages** (`20261230-220510-546-pages-2`, `evals/mechanics/spares-2.json`) mostly did not test it. The ids were chosen so that a plain blow fells Cob. The new lines are less plain: "jabs him with the butt of the haft" and "thumps him in the ribs" became a wrestling try (4 plays), and one blow was refused. So 7 plays of 12 had a killing act:
+
+- **6 were spared,** right in the log. Four pages say plainly that he is knocked out. One says only that he is "motionless and still". One says that his breath "stilled altogether" and then that he "slips into unconsciousness".
+- **1 died,** by Pip's own repeated shot: "You'll live to regret this, lad, and I do mean live!" reads as a threat, and the question was not sure.
+- In all 6 he is alive on the next page: he answers, is searched, or lies there. He never fights.
+
+**Seen on the way, not part of this:** in that line the shout was read as Hilde's action, and her blow was refused as a second one.
+
 ### `/spare <target> [with <weapon>]`
 
 Typed like `/attack`, it needs no question: code marks the order, and the blow leaves the foe at 1 hit point if it would kill. A shot, a throw or a spell is refused with the reason. It stays whatever the second round gives.
