@@ -226,6 +226,59 @@ let tests =
               Expect.stringContains note $"This scene has run {Notebook.sceneLong} pages." "the long scene is pushed"
           }
 
+          test "a secret that leads nowhere any more is named to the plotter as over, in one line (story-read.md)" {
+              let beat number reached : Beat =
+                  { Key = BeatKey $"b{number}"
+                    Act = 1
+                    What = "deed"
+                    Lead = $"lead-{number}."
+                    Turn = false
+                    Needs = []
+                    Routes = []
+                    Opened = None
+                    Pushed = None
+                    Reached = (if reached then Some 1 else None)
+                    Lost = None
+                    Waits = None }
+
+              let secret number : Secret =
+                  { Truth = $"lead-{number}."
+                    Clues = []
+                    EarnedOn = None
+                    ToldOn = None }
+
+              let arc: Arc =
+                  { Throughline = ""
+                    Ending = "?"
+                    Opening =
+                      { Place = CastKey "place"
+                        Situation = ""
+                        Present = [] }
+                    Cast = []
+                    Acts = []
+                    Beats = [ for number in 1..9 -> beat number (number < 9) ]
+                    Closed = None
+                    Truth = None }
+
+              let now =
+                  Evolve.fold
+                      world
+                      [ ArcDrafted arc
+                        NotebookUpdated
+                            { notebook with
+                                Secrets = [ for number in 1..9 -> secret number ] } ]
+
+              let text = NotebookPrompts.notebookText now
+              Expect.stringContains text "- lead-9. (not yet known)" "one still open"
+
+              Expect.stringContains
+                  text
+                  "- Over, never to be written again: lead-3. | lead-4. | lead-5. | lead-6. | lead-7. | lead-8."
+                  "the newest of the others"
+
+              Expect.isFalse (text.Contains "lead-1.") "no more than a line"
+          }
+
           test "the plotter reads the state and its whole notebook, and is told what to write" {
               let all: Notebook.Needs =
                   { Scene = true

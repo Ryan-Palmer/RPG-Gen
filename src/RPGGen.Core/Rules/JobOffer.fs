@@ -87,6 +87,56 @@ let private otherWork =
 /// that one, though the work question, which sees the words alone, says yes to both (#553).
 let maySeekOther (input: string) = otherWork.IsMatch input
 
+/// The party stands where it was told this job.
+let private isToldHere (pages: Page list) (hook: Hook) =
+    pages
+    |> List.tryFindIndex (Evolve.pageEvents >> List.contains (JobTold hook.Key))
+    |> Option.exists (fun index ->
+        (Evolve.ofPages (List.truncate (index + 1) pages)).PartyLocation = (Evolve.ofPages pages).PartyLocation)
+
+/// May the party take this job, told before, on a page with these words? One of a companion comes along everywhere, so away from where it was told
+/// it is asked about only when the words name them or tell its goal: a job turned down is not asked about on every page. `pages`: before the page.
+let mayBeTaken (pages: Page list) (input: string) (hook: Hook) =
+    let world = Evolve.ofPages pages
+
+    match hook.Holder with
+    | ContactPerson who when List.contains who world.Party ->
+        Cues.namesSomeone world.Characters[who].Name (Id.character who) input
+        || SideQuests.tellsGoal hook.Goal input
+        || isToldHere pages hook
+        // The answer to the page just read.
+        || List.tryLast pages
+           |> Option.exists (fun page -> Cues.namesSomeone world.Characters[who].Name (Id.character who) page.Beat)
+    | _ -> true
+
+/// Somebody here has told a job, and the party's words may be the answer to it. The job of one who has joined them goes along
+/// (docs/design/story-read.md), so it waits only in the place where it was told, or when `input` is said to them: another town has work of its own.
+let isWaitedFor (pages: Page list) (input: string) =
+    let world = Evolve.ofPages pages
+
+    let isSpokenTo (person: Character) =
+        Cues.namesSomeone person.Name (Id.character person.Id) (Cues.insideQuotes input)
+        || Cues.namingWords person.Name
+           |> List.exists (fun word -> Regex.IsMatch(input, $@"\b{Regex.Escape word}\s*,", RegexOptions.IgnoreCase))
+        // A member's name is read as the one who acts, so they are no member here.
+        || (match
+                Addressed.answerers
+                    { world with
+                        Party = List.except [ person.Id ] world.Party }
+                    [ person ]
+                    input
+            with
+            | Addressed.Only people -> not people.IsEmpty
+            | _ -> false)
+
+    let waits (who: CharacterId) =
+        not (List.contains who world.Party)
+        || isSpokenTo world.Characters[who]
+        || world.Hooks
+           |> List.exists (fun hook -> hook.Holder = ContactPerson who && hook.Taken.IsNone && isToldHere pages hook)
+
+    JobPayment.onOffer world |> List.exists (fst >> waits)
+
 /// A page on which the party strikes or grapples is no talk about work.
 let isTalk (actions: PlannedAction list) =
     actions

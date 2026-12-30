@@ -76,7 +76,7 @@ let rows =
 
                               {| Name = $"{Path.GetFileName folder} {key}{scenario} s{seed} p{page.Number}"
                                  Page = page
-                                 Caught = page.Round.IsNone && not (TakenBack.payments denials (ops |> List.mapi (fun at op -> at, op, world))).IsEmpty
+                                 Caught = page.Round.IsNone && not (TakenBack.suspected denials (ops |> List.mapi (fun at op -> at, op, world))).IsEmpty
                                  Like = isLike recent world.Party page |} ]
 
 let pages = rows |> List.distinctBy _.Page.Narration

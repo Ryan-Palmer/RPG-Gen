@@ -9,7 +9,9 @@ open RPGGen.Engine
 let private ask (engine: Shared.Engine) (repeat: int) (item: FistSet.Item) =
     task {
         let ct = CancellationToken.None
-        let! isOpen, answers = SideQuestions.askFist engine item.Input (FistSet.heroName item) ct
+
+        let! isOpen, answers =
+            SideQuestions.askFist engine item.Input (FistSet.heroName item) AttackChoice.Open ct
 
         let! played, isGivenBack =
             task {

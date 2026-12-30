@@ -262,6 +262,9 @@ let private attemptWith
     // What came out of a locked thing after a won roll against it left it open (#584).
     let unlocked = Obstacles.opened before mechanics.Played paid.Events paid.World
 
+    // Whom an event of the night brought goes on to the bed with the party.
+    let followed = Night.follow world mechanics.Events paid.World
+
     let copies, idle =
         paid.Idle |> List.map snd |> List.partition (fun refused -> refused.Errors = [ FoundTwice.reason ])
 
@@ -272,8 +275,8 @@ let private attemptWith
             Beat = beat
             Summary = summary
             Ops = requested |> List.filter (fun op -> not (List.contains op lateDropped)) }
-      World = Evolve.fold paid.World (poured @ shop @ unlocked)
-      Events = time @ paid.Events @ poured @ paid.OvercomeXp @ shop @ unlocked
+      World = Evolve.fold paid.World (poured @ shop @ unlocked @ followed)
+      Events = time @ paid.Events @ poured @ paid.OvercomeXp @ shop @ unlocked @ followed
       Rejected = paid.Rejected
       BlowRefused =
         paid.Rejected
@@ -795,6 +798,8 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
         let paid =
             JobPaid.settle now (JobPayment.terms pages) refused input (JobCoin.isWonByHand now.Party rolls) ops
 
+        let! isUnspent, spentCalls = TermsStep.unspent engine pages now context.Denials paid.Ops ct
+
         return
             { Context =
                 { context with
@@ -809,7 +814,8 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
                                         (fun puppets held -> Set.remove held.Giver.Id puppets)
                                         denials.Puppeted
                                 Unshown = unshown
-                                Claimed = claimed }) }
+                                Claimed = claimed
+                                Unspent = isUnspent }) }
               Answer =
                 { raw with
                     Ops = paid.Ops
@@ -818,7 +824,7 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
               Doubts = unshown.Values |> Seq.toList
               IsClaim = claimed.IsSome
               IsSumChanged = paid.IsChanged && raw.Reply |> Option.exists (_.Says >> Replies.namesSum)
-              Calls = goingCalls @ calls }
+              Calls = goingCalls @ calls @ spentCalls }
     }
 
 /// The answer applied to the world. What the rules refuse to hand over (#449) stands as it was written.
