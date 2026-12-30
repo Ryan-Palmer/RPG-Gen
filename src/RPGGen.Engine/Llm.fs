@@ -681,11 +681,15 @@ let private oddsOfFirstWord
                 Retried = retried }
     }
 
+/// The most time that one side question gets. It is one word: a second, or a few while a picture is drawn.
+let private oddsLimit = TimeSpan.FromSeconds 60.0
+
 /// One plain-text question at temperature 0 whose answer is one word, and the odds of each word in `answers`,
 /// read from the first token's top_logprobs with case and spacing variants summed (Holly's first_word_odds,
 /// docs/holly-lessons.md). A direct HTTP call: the Agent Framework does not surface logprobs, and the cassette
 /// records at the HTTP layer anyway. None on any failure or when no logprobs come back; the caller must then keep
-/// its default. The odds are not normalised: the caller sees how much of the mass the answers hold.
+/// its default. The odds are not normalised: the caller sees how much of the mass the answers hold. A model that has not
+/// answered within `oddsLimit` counts as a failure (#594): the client's own limit, ten minutes, is a turn's whole patience.
 let firstWordOdds
     (http: HttpClient)
     (settings: Settings)
@@ -696,8 +700,15 @@ let firstWordOdds
     (ct: CancellationToken)
     =
     task {
-        let! odds, record = oddsOfFirstWord http settings agentName system (user :> obj) answers ct
-        return Result.toOption odds, record
+        use limit = CancellationTokenSource.CreateLinkedTokenSource ct
+        limit.CancelAfter oddsLimit
+        let stopwatch = Stopwatch.StartNew()
+
+        try
+            let! odds, record = oddsOfFirstWord http settings agentName system (user :> obj) answers limit.Token
+            return Result.toOption odds, record
+        with :? OperationCanceledException when not ct.IsCancellationRequested ->
+            return None, callRecord agentName stopwatch.Elapsed.TotalSeconds
     }
 
 /// A structured reply with its tokens' odds (the story judge, docs/evals.md "Story-quality judge").

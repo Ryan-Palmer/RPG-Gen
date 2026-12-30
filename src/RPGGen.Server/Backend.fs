@@ -139,13 +139,18 @@ let surprise (rng: Rng) (stories: Store.StoriesRoot) (lands: Tale list) : Tale o
 
     lands |> List.tryFind (fun land -> land.Key = key)
 
-/// The real pipeline against LM Studio, its plot step's calls (#30: the DM's notebook, always on in play) and who speaks a
+/// The real pipeline against LM Studio (`model`: where it answers), its plot step's calls (#30: the DM's notebook, always on in play) and who speaks a
 /// page's quotes (#46).
-let live (campaigns: CampaignStore.Ready list) (known: RegionStore.KnownOpening list) (published: string list) =
+let live
+    (model: Llm.Settings)
+    (campaigns: CampaignStore.Ready list)
+    (known: RegionStore.KnownOpening list)
+    (published: string list)
+    =
     let http = Cassette.httpClient Cassette.Live
 
     let engine =
-        { Shared.create http Llm.defaults with
+        { Shared.create http model with
             Published = published
             KnownLands = known |> List.map _.Land }
 

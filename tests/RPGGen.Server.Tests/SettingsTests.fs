@@ -6,6 +6,7 @@ open System.Collections.Generic
 open System.IO
 open Expecto
 open Microsoft.Extensions.Configuration
+open RPGGen.Engine
 open RPGGen.Server
 
 let private configuration (pairs: (string * string) list) =
@@ -32,6 +33,20 @@ let tests =
                   settings.Pictures
                   (Program.ComfyAt(System.Uri "http://127.0.0.1:8188"))
                   "pictures from the local ComfyUI"
+          }
+
+          test "model: LM Studio, or an address given (a test's stub); never another thing (#594)" {
+              Expect.equal (Program.settings [||] (configuration [])).Model Llm.defaults "LM Studio"
+
+              Expect.equal
+                  (Program.settings [||] (configuration [ "model", "http://127.0.0.1:5595/v1" ])).Model
+                  { Llm.defaults with
+                      Endpoint = "http://127.0.0.1:5595/v1" }
+                  "the given address, the same model"
+
+              Expect.throws
+                  (fun () -> Program.settings [||] (configuration [ "model", "off" ]) |> ignore)
+                  "not an address"
           }
 
           test "comfy off: no pictures; an address: pictures from there, even for the fake engine" {

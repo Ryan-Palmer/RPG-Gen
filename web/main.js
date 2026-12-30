@@ -93,7 +93,7 @@ const quill = new Quill(form, input, {
         return undefined;
     },
 });
-const state = { stories: [], tales: [], pages: [], index: 0, writing: false, tearing: false };
+const state = { stories: [], unlisted: [], tales: [], pages: [], index: 0, writing: false, tearing: false };
 const latest = () => state.pages.length - 1;
 /** Counts the stories asked for (and the turns begun): a story's answer that arrives after a later one was asked for,
  *  or after a turn began, is stale and is dropped. */
@@ -424,9 +424,26 @@ async function refresh(id, toLatest = false) {
     return true;
 }
 async function loadLibrary() {
-    [state.stories, state.tales] = await Promise.all([api.listStories(), state.tales.length ? state.tales : api.listTales()]);
+    [state.stories, state.tales, state.unlisted] = await Promise.all([
+        api.listStories(),
+        state.tales.length ? state.tales : api.listTales(),
+        api.listUnlisted().catch(() => []),
+    ]);
     if (state.panel === "library")
         renderPanel();
+}
+/** What the reader is told of a page that did not come, whose words are back in the quill. */
+const notWritten = (error) => `The page was not written: ${error.replace(/[.\s]+$/, "")}. Your words are kept: send them again, or say it another way.`;
+/** Tell the reader when nothing has come for much longer than a page ever takes (#594): the server waits for its model far longer
+ *  than anybody would. `heard` is for each thing that comes; `stop` when the stream is over. */
+function longWait(seconds, words) {
+    let timer;
+    const stop = () => window.clearTimeout(timer);
+    const heard = () => {
+        stop();
+        timer = window.setTimeout(() => say(`${words} See that LM Studio is running with its model loaded.`, true), seconds * 1000);
+    };
+    return { heard, stop };
 }
 /** Feed a turn's events into the live page. */
 function feed(live, event) {
@@ -448,7 +465,7 @@ function feed(live, event) {
             break;
         case "Failed":
             live.fail(event.error);
-            say(`Something went wrong: ${event.error}`, true);
+            say(notWritten(event.error), true);
             break;
         default:
             break;
@@ -742,11 +759,19 @@ async function play(typed, answer, toward) {
     let dropped = false;
     // The DM screen's events only while it is open (they carry what the players never see).
     const watched = state.panel === "screen";
+    // Not while the last page's picture and notes are waited for: the first event comes after them.
+    const quiet = longWait(30, "This page takes much longer than usual. To stop waiting, reload: your words are kept.");
+    if (stage !== "waiting")
+        quiet.heard();
     try {
         await book.turn("forward", spreadAt(state.index));
         const asks = questioned === `${storyId}/${page.Number}` ? {} : undefined;
         await api.takeTurn(storyId, view.Pages.at(-1), typed, answer ?? asks, (event) => {
             taken = true;
+            if (heard.shown || event.kind === "PageReady")
+                quiet.stop();
+            else
+                quiet.heard();
             if (event.kind === "Screen")
                 onScreen(storyId, page.Number, event.screen);
             else if (event.kind === "Questioned")
@@ -777,6 +802,7 @@ async function play(typed, answer, toward) {
             sayError(error);
         }
     }
+    quiet.stop();
     if (watched || state.panel === "screen")
         void loadScreen();
     if (heard.shown) {
@@ -865,8 +891,16 @@ own = false) {
     const heard = {};
     let storyId;
     let dropped = false;
+    const quiet = longWait(90, "This opening takes much longer than usual.");
+    quiet.heard();
     try {
-        await ask((event) => hear(heard, live, storyId, 0, event, showBegun), (opened) => {
+        await ask((event) => {
+            if (heard.shown || event.kind === "PageReady")
+                quiet.stop();
+            else
+                quiet.heard();
+            hear(heard, live, storyId, 0, event, showBegun);
+        }, (opened) => {
             storyId = opened.headers.get("X-Story-Id") ?? undefined;
             keepBeginning({ id: storyId, own });
             // The opening is read aloud as it is written: listen for it now.
@@ -881,6 +915,7 @@ own = false) {
             live.fail(heard.failure);
         }
     }
+    quiet.stop();
     if (heard.shown && storyId) {
         await heard.shown;
         await pageDone(storyId, 0, dropped);
@@ -1135,7 +1170,7 @@ function dmScreen() {
     });
 }
 /** One of the story's own panels, or the library. */
-const storyPanel = (name) => panelContent(name, state.view, state.stories, state.tales, state.index, {
+const storyPanel = (name) => panelContent(name, state.view, { stories: state.stories, unlisted: state.unlisted }, state.tales, state.index, {
     goToPage: (number) => {
         closePanel();
         void goToNamed(number);
