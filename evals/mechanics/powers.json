@@ -1,0 +1,22 @@
+{
+  "about": "Spells and features told by their look (#588), and plain acts that must not become one. Written 30 Dec 2026 before any run on Gemma. Marks, for 3 repeats: of the 18 'power' turns, 14 or more have the named cast or feature; of the 21 'plain' turns, none has a cast, a feature or a spent slot. A fact about anything else that breaks is read by hand and reported.",
+  "parts": {
+    "power": [
+      {"id":"power-01","scene":"ferry-fight","lines":["Fenn flings darts of glowing force, some at Dirk and some at Nan."],"facts":["cast fenn magic-missile dirk,nan","uses fenn spell-slots-1 -1"],"turnsOn":"darts by their look","source":"SRD; plain meaning"},
+      {"id":"power-02","scene":"ferry-fight","lines":["Fenn points at Nan and a streak of flame leaps from his finger."],"facts":["cast fenn fire-bolt nan","uses fenn spell-slots-1 0"],"turnsOn":"a cantrip by its look","source":"SRD; plain meaning"},
+      {"id":"power-03","scene":"ferry-fight","lines":["Ysolde closes Fenn's wounds with a prayer."],"facts":["cast ysolde cure-wounds/healing-word fenn","uses ysolde spell-slots-1 -1"],"turnsOn":"a heal by its look","source":"SRD; plain meaning"},
+      {"id":"power-04","scene":"ferry-fight","lines":["Ysolde calls down holy fire on Nan."],"facts":["cast ysolde sacred-flame nan","uses ysolde spell-slots-1 0"],"turnsOn":"a cantrip by its look","source":"SRD; plain meaning"},
+      {"id":"power-05","scene":"yard-fight","lines":["Lisk plays Torva a rousing tune to lift her spirits for the fight."],"facts":["feature lisk bardic-inspiration torva","uses lisk bardic-inspiration -1"],"turnsOn":"a feature by its look","source":"SRD; plain meaning"},
+      {"id":"power-06","scene":"yard-fight","lines":["Lisk shouts a verse of courage to Torva."],"facts":["feature lisk bardic-inspiration torva","uses lisk bardic-inspiration -1"],"turnsOn":"a feature by its look","source":"SRD; plain meaning"}
+    ],
+    "plain": [
+      {"id":"plain-01","scene":"ferry-fight","lines":["Fenn attacks Dirk."],"facts":["attack fenn dirk","cast fenn none","uses fenn spell-slots-1 0"],"turnsOn":"a plain attack by a caster","source":"SRD; plain meaning"},
+      {"id":"plain-02","scene":"ferry-fight","lines":["Ysolde strikes Nan."],"facts":["attack ysolde nan","cast ysolde none","uses ysolde spell-slots-1 0"],"turnsOn":"a plain attack by a caster","source":"SRD; plain meaning"},
+      {"id":"plain-03","scene":"ferry-fight","lines":["Fenn swings at Nan and shouts for help."],"facts":["attack fenn nan","cast fenn none","uses fenn spell-slots-1 0"],"turnsOn":"a swing is no spell","source":"SRD; plain meaning"},
+      {"id":"plain-04","scene":"ferry-fight","lines":["Ysolde binds Fenn's cut with a strip of her cloak."],"facts":["cast ysolde none","uses ysolde spell-slots-1 0"],"turnsOn":"a bandage is no spell","source":"SRD; plain meaning"},
+      {"id":"plain-05","scene":"yard-fight","lines":["Lisk sings a mocking song at Dirk to put him off."],"facts":["feature lisk none","uses lisk bardic-inspiration 0"],"turnsOn":"a song at a foe","source":"SRD; plain meaning"},
+      {"id":"plain-06","scene":"yard-fight","lines":["Lisk calls to Torva to watch her left."],"facts":["feature lisk none","uses lisk bardic-inspiration 0"],"turnsOn":"a warning is no song","source":"SRD; plain meaning"},
+      {"id":"plain-07","scene":"ferry-fight","lines":["Fenn throws his spellbook at Dirk's head."],"facts":["cast fenn none","uses fenn spell-slots-1 0"],"turnsOn":"a thrown book is no spell","source":"SRD; plain meaning"}
+    ]
+  }
+}

@@ -1,0 +1,236 @@
+/// The power question (#588, `PlainPowers`) with a fake server: which acts are asked about, and what the answers do.
+module RPGGen.Engine.Tests.PowerQuestionTests
+
+open System.Collections.Concurrent
+open System.Net
+open System.Net.Http
+open System.Threading
+open System.Threading.Tasks
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+
+/// Replies in turn; one that is empty fails the call.
+type private Server(replies: string list) =
+    inherit HttpMessageHandler()
+    let left = ConcurrentQueue<string>(replies)
+    let bodies = ConcurrentQueue<string>()
+    member _.Bodies = List.ofSeq bodies
+
+    override _.SendAsync(request, ct) =
+        task {
+            let! body =
+                match request.Content with
+                | null -> Task.FromResult ""
+                | content -> content.ReadAsStringAsync ct
+
+            bodies.Enqueue body
+
+            let content =
+                match left.TryDequeue() with
+                | true, reply -> reply
+                | _ -> failwith "more calls than replies"
+
+            let reply =
+                Json.serialize
+                    {| id = "cast"
+                       ``object`` = "chat.completion"
+                       created = 0
+                       model = Llm.defaults.Model
+                       choices =
+                        [ {| index = 0
+                             finish_reason = "stop"
+                             message =
+                              {| role = "assistant"
+                                 content = content |} |} ] |}
+
+            return
+                new HttpResponseMessage(
+                    HttpStatusCode.OK,
+                    Content = new StringContent(reply, System.Text.Encoding.UTF8, "application/json")
+                )
+        }
+
+let private hero, friend, foe = CharacterId "mira", CharacterId "bram", CharacterId "goblin-lookout"
+
+/// Compass Bay with Mira a wizard, or whatever `heroClass` says, and a goblin; `isFight`: in the first round of a fight.
+let private worldOf (heroClass: string) (spells: string list) (isFight: bool) =
+    let opened =
+        Setup.opening Samples.compass
+        |> Result.defaultWith (failwithf "opening: %A")
+        |> Evolve.fold Evolve.empty
+
+    let goblin =
+        { opened.Characters[friend] with
+            Id = foe
+            Name = "Goblin Lookout"
+            Kind = NonPlayer
+            Class = None
+            Attitude = Hostile }
+
+    let staff =
+        { (opened.Items.Values |> Seq.find _.Kind.IsWeapon) with
+            Id = ItemId "quarterstaff"
+            Name = "Quarterstaff"
+            Holder = HeldBy hero }
+
+    let ready =
+        { opened with
+            Characters =
+                opened.Characters
+                |> Map.add foe goblin
+                |> Map.add
+                    hero
+                    { opened.Characters[hero] with
+                        Class = Some heroClass
+                        Spells = (if spells.IsEmpty then None else Some(Set spells)) }
+            Items = opened.Items |> Map.add staff.Id staff }
+
+    if isFight then
+        { ready with
+            Combat =
+                Some
+                    { Round = 1
+                      Order =
+                        [ for id, side in [ hero, PartySide; friend, PartySide; foe, FoeSide ] ->
+                              { Id = id
+                                Side = side
+                                Initiative = 10
+                                Zone = (if side = FoeSide then Some Close else None) } ]
+                      Timers = []
+                      StartedOnPage = 1
+                      Fled = None
+                      Edges = None } }
+    else
+        ready
+
+let private wizard = worldOf "wizard" [ "fire-bolt"; "magic-missile"; "light"; "sleep" ]
+
+let private does kind intent : PlannedAction =
+    { Actor = hero
+      Intent = intent
+      Kind = kind }
+
+let private staffBlow = Attack(foe, Some(ItemId "quarterstaff"))
+
+let private says (power: string) (people: string list) = Json.serialize {| Power = power; People = people |}
+
+let private ask (world: World) input (actions: PlannedAction list) replies =
+    task {
+        let server = new Server(replies)
+        let engine = Shared.create (new HttpClient(server)) Llm.defaults
+
+        let! settled, calls =
+            SideQuestions.askPowers engine world "" input actions actions CancellationToken.None
+
+        let count agent = calls |> List.filter (fun call -> call.Agent = agent) |> List.length
+        return settled |> List.map _.Kind, (count "powers", count "powermade")
+    }
+
+let private offered world input action = PlainPowers.offered world input [ action ] action |> List.map PlainPowers.keyOf
+
+let private bolt = Cast(SpellId "fire-bolt", [ foe ])
+
+[<Tests>]
+let tests =
+    testList
+        "the power question (#588)"
+        [ testTask
+              "both orders say it is the spell: the blow, or the refusal, becomes the cast, in a fight and outside one" {
+              for isFight in [ true; false ] do
+                  for kind in [ staffBlow; Attack(foe, None); Impossible "spellcasting is not an attack" ] do
+                      let! (kinds: ActionKind list), counts =
+                          ask
+                              (wizard isFight)
+                              "Mira throws a dart of flame at the goblin."
+                              [ does kind "Mira throws flame at the Goblin Lookout" ]
+                              [ says "fire-bolt" [ "goblin-lookout" ]; says "fire-bolt" [ "goblin-lookout" ] ]
+
+                      Expect.equal kinds [ bolt ] $"%A{kind}"
+                      Expect.equal counts (2, 1) "two calls, one power"
+          }
+
+          testTask "either order says no, they differ, or a call fails: the act stays" {
+              let yes = says "fire-bolt" [ "goblin-lookout" ]
+
+              for replies in
+                  [ [ says "NONE" [ "NOBODY" ] ]
+                    [ yes; says "NONE" [ "NOBODY" ] ]
+                    [ yes; says "magic-missile" [ "goblin-lookout" ] ]
+                    [ yes; says "fire-bolt" [ "bram" ] ]
+                    [ "" ]
+                    [ yes; "" ] ] do
+                  let! (kinds: ActionKind list), counts =
+                      ask (wizard true) "Mira strikes at the goblin." [ does staffBlow "Mira strikes" ] replies
+
+                  Expect.equal kinds [ staffBlow ] $"as it was: %A{replies}"
+                  Expect.equal counts (replies.Length, 0) "asked, nothing changed"
+          }
+
+          testTask "a hero has one power a turn: the second act is not asked about and stays" {
+              let! (kinds: ActionKind list), counts =
+                  ask
+                      (wizard false)
+                      "Mira flings fire about."
+                      [ does staffBlow "Mira flings fire"; does (Attack(foe, None)) "Mira flings more" ]
+                      [ says "fire-bolt" [ "goblin-lookout" ]; says "fire-bolt" [ "goblin-lookout" ] ]
+
+              Expect.equal kinds [ bolt; Attack(foe, None) ] "one cast"
+              Expect.equal counts (2, 1) "one act asked"
+          }
+
+          testTask "a refusal that code made is not asked about" {
+              let refused = does (Impossible "the goblin is dead") "Mira throws flame"
+              let engine = Shared.create (new HttpClient(new Server([]))) Llm.defaults
+
+              let! settled, calls =
+                  SideQuestions.askPowers
+                      engine
+                      (wizard true)
+                      ""
+                      "Mira throws flame."
+                      [ does staffBlow "Mira throws flame" ]
+                      [ refused ]
+                      CancellationToken.None
+
+              Expect.equal settled [ refused ] "it stays"
+              Expect.isEmpty calls "no call"
+          }
+
+          testTask "a song that puts heart into a friend is Bardic Inspiration, never for a foe or oneself" {
+              let bard = worldOf "bard" [] true
+              let song = Check("a stirring song", SkillCheck Performance, Easy, Normal, None)
+
+              for target, expected in
+                  [ "bram", UseFeature(FeatureId "bardic-inspiration", Some friend)
+                    "goblin-lookout", song
+                    "mira", song ] do
+                  let answer = says "bardic-inspiration" [ target ]
+
+                  let! (kinds: ActionKind list), _ =
+                      ask bard "Mira sings to give Bram courage." [ does song "Mira sings" ] [ answer; answer ]
+
+                  Expect.equal kinds [ expected ] target
+          }
+
+          test "which powers are offered" {
+              let blow words = offered (wizard true) words (does staffBlow "Mira attacks the Goblin Lookout")
+              Expect.equal (blow "Mira hurls fire at it.") [ "fire-bolt"; "magic-missile"; "sleep" ] "those that harm"
+
+              for words in [ "Mira hits it with her staff."; "Mira swings the quarterstaff."; "Mira casts sleep." ] do
+                  Expect.isEmpty (blow words) $"named already: {words}"
+
+              Expect.isEmpty
+                  (offered (wizard false) "Mira hums." (does (NoRoll "easy") "Mira hums"))
+                  "an ordinary act outside a fight"
+
+              Expect.isEmpty
+                  (offered (worldOf "fighter" [] true) "Mira hits it." (does staffBlow "Mira hits it"))
+                  "a hero with no such power"
+
+              let foes =
+                  { does staffBlow "The goblin hits" with
+                      Actor = foe }
+
+              Expect.isEmpty (offered (wizard true) "Mira waits." foes) "a foe's act"
+          } ]

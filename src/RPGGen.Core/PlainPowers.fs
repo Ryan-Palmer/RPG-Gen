@@ -18,19 +18,12 @@ let keyOf power =
     | Spell spell -> spell.Key
     | Feature entry -> entry.Key
 
-/// Features that show when they are used. The rest look like a step or a blow.
+/// Features that show when they are used. The rest look like a step or a blow, and a Second Wind like any pause for breath.
 let private showing =
-    set
-        [ "rage"
-          "second-wind"
-          "bardic-inspiration"
-          "lay-on-hands"
-          "divine-spark"
-          "turn-undead"
-          "divine-sense" ]
+    set [ "rage"; "bardic-inspiration"; "lay-on-hands"; "divine-spark"; "turn-undead"; "divine-sense" ]
 
-/// The spells this hero knows, but for one held already and those that land with a weapon's blow (`CastChoice.smites`). A
-/// spent slot hides none: Core refuses the cast and says why, and the act is not taken for another spell.
+/// The spells this hero knows whose effect code plays, but for one held already and those that land with a weapon's blow
+/// (`CastChoice.smites`). What only the story tells of (`Narrated`) is too easily taken for an ordinary act. A spent slot hides none: Core refuses the cast and says why, and the act is not taken for another spell.
 let private spells (hero: Character) =
     hero.Spells
     |> Option.defaultValue Set.empty
@@ -38,6 +31,7 @@ let private spells (hero: Character) =
     |> List.choose Spells.tryFind
     |> List.filter (fun spell ->
         not spell.Effect.IsOnHit
+        && not spell.Effect.IsNarrated
         && not (hero.Concentration |> Option.exists (fun held -> held.Spell = spell.Key)))
 
 let private features (hero: Character) =
@@ -47,30 +41,54 @@ let private features (hero: Character) =
 let private heals power =
     match power with
     | Spell spell -> spell.Effect.IsHealing
-    | Feature entry -> List.contains entry.Key [ "second-wind"; "lay-on-hands"; "divine-spark" ]
+    | Feature entry -> List.contains entry.Key [ "lay-on-hands"; "divine-spark" ]
 
 let private harms power =
     match power with
     | Spell spell -> Spells.harms spell
     | Feature entry -> entry.Key = "divine-spark"
 
-/// The player's words name the weapon of this attack.
+/// The player's words name the weapon of this attack, or a part of its name ("staff" for a Quarterstaff).
 let private namesWeapon (world: World) (input: string) (weapon: ItemId option) =
     weapon
     |> Option.bind world.Items.TryFind
     |> Option.exists (fun item ->
         item.Kind.IsWeapon
-        && Set.intersect (Objects.words item.Name) (Objects.words input) |> Set.isEmpty |> not)
+        && Cues.words input
+           |> Set.exists (fun word ->
+               word.Length > 2 && Cues.words item.Name |> Set.exists (fun own -> own = word || own.EndsWith word)))
+
+/// The words that tell of this act name a spell or a feature: then the Interpreter was offered it by name, and the cast
+/// question and Core's refusals have the say. Of several heroes' acts, only this one's own words count.
+let private isNamed (input: string) (actions: PlannedAction list) (action: PlannedAction) =
+    let text =
+        if actions |> List.forall (fun other -> other.Actor = action.Actor) then
+            $"{input} {action.Intent}"
+        else
+            action.Intent
+
+    not (Spellcasting.namedSpells (Cues.outsideQuotes text)).IsEmpty || ClassFeatures.namesFeature text
 
 /// The powers that this act of a party member could be, sorted by key:
 /// - an attack: one that harms, unless the words name its weapon;
 /// - a refusal: any (Core then judges whether it can be done, and says why not);
 /// - Medicine: one that heals;
-/// - in a fight, any other check and an act with no roll: any that does no harm. Outside a fight such acts are most of play.
-/// Empty for anything else, a hero who only stands on guard included.
-let offered (world: World) (input: string) (action: PlannedAction) =
+/// - in a fight, any other check and an act with no roll: a feature that does no harm and heals nobody (a song, a fury).
+///   Outside a fight such acts are most of play.
+/// Empty for anything else, a hero who only stands on guard or has fallen included; when the words name a spell or a feature; and when
+/// another act of the hero is one already, since the turn has one such act (`actions`: all the acts, as they are now).
+let offered (world: World) (input: string) (actions: PlannedAction list) (action: PlannedAction) =
+    let isSpent =
+        actions
+        |> List.exists (fun other -> other.Actor = action.Actor && (other.Kind.IsCast || other.Kind.IsUseFeature))
+
     match world.Characters.TryFind action.Actor with
-    | Some hero when List.contains hero.Id world.Party ->
+    | Some hero when
+        List.contains hero.Id world.Party
+        && hero.Hp.Current > 0
+        && not isSpent
+        && not (isNamed input actions action)
+        ->
         let powers = (spells hero |> List.map Spell) @ (features hero |> List.map Feature)
         let isFight = world.Combat.IsSome
 
@@ -80,7 +98,7 @@ let offered (world: World) (input: string) (action: PlannedAction) =
             | Impossible _ -> fun _ -> true
             | Check(_, SkillCheck Medicine, _, _, _) -> heals
             | Check(_, (SkillCheck _ | AbilityCheck _), _, _, _)
-            | NoRoll _ when isFight -> harms >> not
+            | NoRoll _ when isFight -> fun power -> power.IsFeature && not (heals power || harms power)
             | _ -> fun _ -> false
 
         powers |> List.filter fits |> List.sortBy keyOf

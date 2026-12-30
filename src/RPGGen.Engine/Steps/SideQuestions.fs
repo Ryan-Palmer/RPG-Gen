@@ -982,26 +982,30 @@ let askPowers
             not action.Kind.IsImpossible
             || answer |> List.exists (fun given -> given.Actor = action.Actor && given.Kind = action.Kind)
 
-        let! asked =
-            actions
-            |> inOrder (fun action ->
-                task {
-                    match (if isOpen action then PlainPowers.offered world input action else []) with
-                    | [] -> return action, []
-                    | offered ->
-                        let! power, calls = askPower engine world input action offered ct
+        // One act after another, each judged with the acts before it as they are by then: a hero has one power a turn.
+        return!
+            TaskSeq.ofList [ 0 .. actions.Length - 1 ]
+            |> TaskSeq.foldAsync
+                (fun (current: PlannedAction list, calls) index ->
+                    task {
+                        let action = current[index]
 
-                        let settled =
-                            power
-                            |> Option.map (fun (power, people) ->
-                                PlainPowers.settle world story input power people action)
-                            |> Option.defaultValue action
+                        match (if isOpen action then PlainPowers.offered world input current action else []) with
+                        | [] -> return current, calls
+                        | offered ->
+                            let! power, asked = askPower engine world input action offered ct
 
-                        // Counted in the page timings (#259): asked, and the powers made.
-                        return settled, calls @ markers "powermade" (if settled <> action then 1 else 0)
-                })
+                            let settled =
+                                power
+                                |> Option.map (fun (power, people) ->
+                                    PlainPowers.settle world story input power people action)
+                                |> Option.defaultValue action
 
-        return asked |> List.map fst, asked |> List.collect snd
+                            // Counted in the page timings (#259): asked, and the powers made.
+                            let made = markers "powermade" (if settled <> action then 1 else 0)
+                            return List.updateAt index settled current, calls @ asked @ made
+                    })
+                (actions, [])
     }
 
 /// The casts the Interpreter missed (#333), for each member and spell of `CastChoice.missedCasts`: every act of theirs that

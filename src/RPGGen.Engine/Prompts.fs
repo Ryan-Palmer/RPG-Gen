@@ -736,7 +736,6 @@ thing or a place, and with NONE."""
 let private featureLook (entry: Features.Usable) =
     match entry.Key with
     | "rage" -> "a battle fury comes over the character"
-    | "second-wind" -> "the character catches their breath, rallies and regains hit points"
     | "bardic-inspiration" -> "music, a song or stirring words that put heart into another"
     | "lay-on-hands" -> "a healing touch, by holy power"
     | "divine-spark" -> "holy power that heals another or burns them"
