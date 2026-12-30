@@ -58,9 +58,11 @@ let pouredFrom (before: World) (world: World) (patient: CharacterId) (reason: st
             world.Characters.TryFind who
             |> Option.exists (fun hero -> who <> patient && Cues.namesSomeone hero.Name (Id.character who) reason)
 
-        // The answer often hands the potion over as well: that one first, then the giver's, then the patient's own.
+        // The answer often hands the potion over as well: that one first, then the giver's, then the patient's own. Not one that went to
+        // another while the patient has their own (#582): "I give Bram a potion and drink one myself".
         let changedHands (item: Item) =
             before.Items.TryFind item.Id |> Option.exists (fun was -> was.Holder <> item.Holder)
+            && (item.Holder = HeldBy patient || (heldBy world patient).IsEmpty)
 
         world.Party
         |> List.collect (fun who -> heldBy world who |> List.map (fun (item, size) -> who, item, size))
