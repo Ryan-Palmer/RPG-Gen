@@ -374,6 +374,9 @@ let private keepDamaged (path: string) (source: FileStream) =
     source.CopyTo copy
     copy.Flush true
 
+/// Whether a file of the story was damaged once and mended since: a copy of it is kept (keepDamaged).
+let hasCopies root (id: string) = Directory.EnumerateFiles(folder root id, "*.damaged-*") |> Seq.isEmpty |> not
+
 /// The log's last line when the log does not end in a newline: where it starts (in bytes) and its text.
 let private unendedLine (stream: FileStream) =
     let endsInNewline () =

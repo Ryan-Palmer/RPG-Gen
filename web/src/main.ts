@@ -425,7 +425,7 @@ async function openStory(id: string, page?: number, recap = false): Promise<bool
   if (state.panel === "library" || othersForm) closePanel();
   else renderPanel();
   updateControls();
-  if (missing && statusLine.textContent === missing) say(""); // of the story open before
+  if (missing && statusLine.textContent?.endsWith(missing)) say(""); // of the story open before
   missing = view.Missing.join(" ");
   if (missing) say(missing);
   if (othersForm) focusQuill(); // the button that opened the form went with the other story
@@ -778,7 +778,7 @@ function giveBackSent(): void {
   if (!sent || sent.storyId !== state.view?.Header.Id || sent.number !== state.pages.length || input.value) return sessionStorage.removeItem(sentKey);
   input.value = sent.typed;
   givenBack = sent;
-  say("That page was not written. Your words are kept: send them again.");
+  say(`That page was not written. Your words are kept: send them again. ${missing}`.trim());
   showQuill();
 }
 
@@ -1294,7 +1294,8 @@ async function tellLeftOpening(): Promise<void> {
     return;
   }
   if (own) await writeOwn();
-  say(own ? "That tale's opening was not written. Your world is kept: begin it again." : "That tale's opening was not written. Begin it again from the library.");
+  const again = own ? "Your world is kept: begin it again." : "Begin it again from the library.";
+  say(`That tale's opening was not written. ${again} ${missing}`.trim());
   showQuill();
 }
 

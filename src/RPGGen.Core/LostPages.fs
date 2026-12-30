@@ -1,5 +1,5 @@
-/// A story with a page that is lost (#599, Store.placed): what the later pages speak of and only that page made. Without a place
-/// for the party to stand in, or a foe of the fight that is on, no page could be written after it.
+/// A story with a page or another line that is lost (#599, Store.loadTold): what the later pages speak of and only that line made.
+/// Without a place for the party to stand in, or a foe of the fight that is on, no page could be written after it.
 module RPGGen.Core.LostPages
 
 /// "old-mill" is Old Mill: all that is still known of it.
@@ -50,58 +50,78 @@ let private somebody (world: World) (foes: Set<CharacterId>) (id: CharacterId) =
 
     Decide.newNpc world spec world.PartyLocation id
 
-/// The pages with stand-ins on the first lost one, as its events: each place that a page speaks of and none made, with a way to
-/// where the party stood before it, and each trader and fighter likewise.
-let fill (isLost: Page -> bool) (pages: Page list) =
-    match pages |> List.tryFindIndex isLost with
-    | None -> pages
-    | Some first ->
-        let before = pages |> List.truncate first |> Evolve.ofPages
-        let events = pages |> List.collect Evolve.pageEvents
-        // Whatever is in the world in the end was made on a page that is here, however it was.
-        let made = Evolve.ofPages pages
+/// A page that begins in a fight is a round of it. So where the page after a lost one is none, the fight ended on the lost page,
+/// and how is not known: the foes are gone, but they live.
+let private endFights (isLost: Page -> bool) (pages: Page list) =
+    let isOver (index: int) (page: Page) =
+        isLost page
+        && (pages
+            |> List.tryItem (index + 1)
+            |> Option.exists (fun next -> not (isLost next) && next.Round.IsNone))
+        && (pages |> List.truncate index |> Evolve.ofPages |> _.Combat.IsSome)
 
-        let places =
-            events |> List.collect placesOf |> List.distinct |> List.filter (made.Locations.ContainsKey >> not)
+    pages
+    |> List.mapi (fun index page ->
+        if isOver index page then
+            { page with
+                Events = [ FightEnded FightEnd.Routed ] }
+        else
+            page)
 
-        let people =
-            pages |> List.collect peopleOf |> List.distinct |> List.filter (made.Characters.ContainsKey >> not)
+/// The pages with a stand-in for each place, trader and fighter that nothing made, on the page that first speaks of it. A place has
+/// a way to where the party stood before that page. No whole story has any (0 of 5,694 saved ones), so this asks for
+/// no sign of damage: what was made may have been in a lost page, or in a line of the notebook, the counter or the table talk,
+/// and a line can be gone without a trace.
+let private standIn (pages: Page list) =
+    let made = Evolve.ofPages pages
 
-        let foes =
-            events
-            |> List.collect (function
-                | FightBegan combat -> combat.Order |> List.filter _.Side.IsFoeSide |> List.map _.Id
-                | _ -> [])
-            |> set
-
-        let way (toward: Location) : Exit =
-            { To = toward.Id
-              Label = $"the way to {toward.Name}"
-              Tags = Set.empty }
-
-        let home = before.Locations.TryFind before.PartyLocation
-
-        let standIns =
-            [ for id in places do
-                  let place =
-                      { Id = id
-                        Name = named (Id.location id)
-                        Description = ""
-                        Visual = ""
-                        Exits = home |> Option.map way |> Option.toList
-                        Tags = Set.empty }
-
-                  yield LocationCreated place
-
-                  if home.IsSome then
-                      yield ExitAdded(before.PartyLocation, way place)
-              for id in people do
-                  yield! somebody before foes id ]
-
+    let foes =
         pages
-        |> List.mapi (fun index page ->
-            if index = first then
+        |> List.collect Evolve.pageEvents
+        |> List.collect (function
+            | FightBegan combat -> combat.Order |> List.filter _.Side.IsFoeSide |> List.map _.Id
+            | _ -> [])
+        |> set
+
+    let way (toward: Location) : Exit =
+        { To = toward.Id
+          Label = $"the way to {toward.Name}"
+          Tags = Set.empty }
+
+    let isUnmade (world: World) (id: LocationId) = not (made.Locations.ContainsKey id || world.Locations.ContainsKey id)
+
+    let isUnknown (world: World) (id: CharacterId) =
+        not (made.Characters.ContainsKey id || world.Characters.ContainsKey id)
+
+    let standInsFor (world: World) (page: Page) =
+        let home = world.Locations.TryFind world.PartyLocation
+
+        [ for id in Evolve.pageEvents page |> List.collect placesOf |> List.distinct |> List.filter (isUnmade world) do
+              let place =
+                  { Id = id
+                    Name = named (Id.location id)
+                    Description = ""
+                    Visual = ""
+                    Exits = home |> Option.map way |> Option.toList
+                    Tags = Set.empty }
+
+              yield LocationCreated place
+
+              if home.IsSome then
+                  yield ExitAdded(world.PartyLocation, way place)
+          for id in peopleOf page |> List.distinct |> List.filter (isUnknown world) do
+              yield! somebody world foes id ]
+
+    pages
+    |> List.mapFold
+        (fun world page ->
+            let whole =
                 { page with
-                    Events = standIns @ page.Events }
-            else
-                page)
+                    Events = standInsFor world page @ page.Events }
+
+            whole, Evolve.pageEvents whole |> List.fold Evolve.evolve world)
+        Evolve.empty
+    |> fst
+
+/// The pages, so mended that a turn can be written after them.
+let fill (isLost: Page -> bool) (pages: Page list) = pages |> endFights isLost |> standIn

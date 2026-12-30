@@ -700,14 +700,14 @@ let undo (services: Services) (id: string) : HttpHandler =
 
             let tearOut () =
                 result {
-                    let! story = Store.load services.Stories id
+                    let! story, missing = Store.loadTold ignore services.Stories id
                     do! (lastPage.IsSome && isBehind story.Pages lastPage) |> not |> Result.requireTrue tellMovedOn
                     // No page could be written in its place.
                     do! lostOpening story |> not |> Result.requireTrue tellNoOpening
                     do! Store.tearOut services.Stories id
 
-                    // Whose the portraits and voices are is not known with a page lost (#599): all are kept.
-                    if not (story.Pages |> List.exists Store.isLost) then
+                    // Whose the pictures, portraits and voices are is not known with a line lost (#599), now or before: all are kept.
+                    if missing.IsEmpty && not (Store.hasCopies services.Stories id) then
                         pruneAfterTearOut services id
                 }
 

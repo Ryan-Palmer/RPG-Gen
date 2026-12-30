@@ -756,6 +756,21 @@ let tests =
                         Fled = None
                         Edges = None }
 
+                  // As in a real story, each place and fighter is made (what nothing made gets a stand-in, #599).
+                  let shore: Location =
+                      { Id = LocationId "shore"
+                        Name = "Shore"
+                        Description = ""
+                        Visual = ""
+                        Exits = []
+                        Tags = Set.empty }
+
+                  let fighter id =
+                      CharacterCreated
+                          { Fixture.story.World.Characters[mira] with
+                              Id = id
+                              Location = shore.Id }
+
                   let round number events =
                       { page number with
                           Round = Some number
@@ -763,7 +778,11 @@ let tests =
 
                   let pages =
                       [ { page 0 with
-                            Events = [ StoryBegan(Evolve.emptyBible, LocationId "shore") ] }
+                            Events =
+                                [ StoryBegan(Evolve.emptyBible, shore.Id)
+                                  LocationCreated shore
+                                  fighter mira
+                                  fighter wolf ] }
                         { round 1 [ FightBegan fight ] with
                             Defaulted = Some [ mira ] }
                         round

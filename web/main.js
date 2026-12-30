@@ -384,7 +384,7 @@ async function openStory(id, page, recap = false) {
     else
         renderPanel();
     updateControls();
-    if (missing && statusLine.textContent === missing)
+    if (missing && statusLine.textContent?.endsWith(missing))
         say(""); // of the story open before
     missing = view.Missing.join(" ");
     if (missing)
@@ -755,7 +755,7 @@ function giveBackSent() {
         return sessionStorage.removeItem(sentKey);
     input.value = sent.typed;
     givenBack = sent;
-    say("That page was not written. Your words are kept: send them again.");
+    say(`That page was not written. Your words are kept: send them again. ${missing}`.trim());
     showQuill();
 }
 /** Send words for a page past the quill, which may hold words not sent yet (#341). `toward`: the place they set out for. */
@@ -1264,7 +1264,8 @@ async function tellLeftOpening() {
     }
     if (own)
         await writeOwn();
-    say(own ? "That tale's opening was not written. Your world is kept: begin it again." : "That tale's opening was not written. Begin it again from the library.");
+    const again = own ? "Your world is kept: begin it again." : "Begin it again from the library.";
+    say(`That tale's opening was not written. ${again} ${missing}`.trim());
     showQuill();
 }
 /** Open the character library (#330). */
