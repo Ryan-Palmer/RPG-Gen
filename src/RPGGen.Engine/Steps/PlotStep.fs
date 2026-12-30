@@ -466,3 +466,29 @@ let private planDeadline = TimeSpan.FromMinutes 1.0
 
 /// The plot step with the plotter's usual deadline (`planDeadline`).
 let plotStep calls pages ct = plotStepWithin planDeadline calls pages ct
+
+/// The step's calls with no model behind them: every question gets no odds, which is a no, and nothing is written.
+let byCodeAlone (calls: Plotter) : Plotter =
+    let away () = Threading.Tasks.Task.FromResult(Error "code alone")
+
+    { Odds = fun _ _ _ _ -> Threading.Tasks.Task.FromResult []
+      Plan = fun _ _ _ -> away ()
+      Scene = fun _ _ -> away ()
+      Arc =
+        calls.Arc
+        |> Option.map (fun writer ->
+            { writer with
+                Places = fun _ _ -> away ()
+                Spine = fun _ _ -> away ()
+                Detail = fun _ _ _ -> away ()
+                Act = fun _ _ _ _ -> away ()
+                Routes = fun _ _ _ _ -> away ()
+                Revise = fun _ _ _ -> away ()
+                Nights = fun _ _ _ _ -> away ()
+                Where = fun _ _ _ -> away ()
+                Which = fun _ _ _ -> Threading.Tasks.Task.FromResult []
+                Odds = fun _ _ _ _ -> Threading.Tasks.Task.FromResult [] })
+      Looks = None
+      Shops = None
+      Ways = None
+      Beside = None }

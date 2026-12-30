@@ -978,6 +978,36 @@ let tests =
               Expect.contains result.Arc (BeatReached(BeatKey "a2", 2)) "reached"
           }
 
+          test "by code alone no call is made, and what the page did for the story is kept (story-read.md)" {
+              let fake = fakeWriter [ spine ]
+              let opening, given, _ = placedPages ()
+              let world = Evolve.ofPages [ opening ]
+              let arc = world.Arc.Value
+              let netta = world.Characters.Values |> Seq.find (fun who -> who.Name = "Netta Crane")
+              let entry = arc.Cast |> List.find (fun entry -> entry.Name = "Oriel Vane")
+
+              let met =
+                  { netta with
+                      Id = CharacterId "oriel-vane"
+                      Name = entry.Name }
+
+              let page =
+                  { blank 1 with
+                      Events = CharacterCreated met :: StoryArc.givenTo arc 1 given }
+
+              let result = step (PlotStep.byCodeAlone (plotter (fun _ -> true) fake)) [ opening; page ]
+
+              Expect.isEmpty fake.Asked "no call"
+              Expect.contains result.Arc (CastBound(entry.Key, Character met.Id, 1)) "who was met"
+              let after = Evolve.ofPages (recorded result [ opening; page ])
+              let next = (StoryArc.nextFrom after given).Value
+
+              Expect.isTrue
+                  (after.Notebook.Secrets
+                   |> List.exists (fun secret -> secret.Truth = next.Lead && secret.EarnedOn = Some 1))
+                  "and the way to the next event"
+          }
+
           test "a fight kills whom the turning point needs: the act has another after the same page (#486)" {
               let opening, _, far = placedPages ()
               let world = Evolve.ofPages [ opening ]

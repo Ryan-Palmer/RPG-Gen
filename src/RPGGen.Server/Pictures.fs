@@ -187,6 +187,8 @@ type Engraver =
             Chronicler: Chronicles.Chronicler option
             /// Moves the DM's notebook on after a page (#30), behind its picture and chronicle entry.
             Plotter: Plots.Plotter option
+            /// The plot step by code alone, for a page whose own has failed twice.
+            LastResort: Plots.Plotter option
             Log: Log.Note -> unit
             /// The narration read aloud (#14): spoken around the picture, never while it is drawn.
             Voice: Voice.Voice
@@ -206,6 +208,7 @@ let engraver (illustrator: Illustrator) (log: Log.Note -> unit) =
       Covers = None
       Chronicler = None
       Plotter = None
+      LastResort = None
       Log = log
       Voice = Voice.silent ()
       Drawing = ConcurrentDictionary()
@@ -226,6 +229,7 @@ let none () =
       Covers = None
       Chronicler = None
       Plotter = None
+      LastResort = None
       Log = ignore
       Voice = Voice.silent ()
       Drawing = ConcurrentDictionary()
@@ -264,6 +268,11 @@ let withChronicler (chronicler: Chronicles.Chronicler) (engraver: Engraver) =
 
 /// The engraver, also moving each story's notebook on after every page (#30), last of all.
 let withPlotter (plotter: Plots.Plotter) (engraver: Engraver) = { engraver with Plotter = Some plotter }
+
+/// The engraver, with the plot step that asks no model: what a page did for the story is not lost with its answers.
+let withLastResort (plotter: Plots.Plotter) (engraver: Engraver) =
+    { engraver with
+        LastResort = Some plotter }
 
 /// The writer's own PageReady is held until the page is stored, so PageReady always means "stored".
 let private held (emit: Emit) (event: Shared.TurnEvent) =
@@ -508,7 +517,8 @@ let private storeThenPicture
 /// its plot step, before the next turn builds on it. The plot step is the last of them and always records a line once it
 /// has run (Plots.recorder), so a page with one is done and nothing is run twice. A page that missed only its picture
 /// (ComfyUI was away) has one too and stays without, unless FLUX.3 had no room (#34): that picture alone is tried once
-/// more. The old page is not read aloud. True when there was work to do:
+/// more. A plot step that fails here too is done by code alone (`withLastResort`), for no later page asks again who was met or
+/// which event was reached on this one. The old page is not read aloud. True when there was work to do:
 /// the story must be loaded again.
 let finishLastPage
     (engraver: Engraver)
@@ -540,7 +550,19 @@ let finishLastPage
             }
 
         match engraver.Plotter, List.tryLast pages with
-        | Some _, Some page when page.Plotted.IsNone -> return! finish page engraver
+        | Some _, Some page when page.Plotted.IsNone ->
+            let! _ = finish page engraver
+
+            let isLeft (story: Store.Story) = story.Pages |> List.tryLast |> Option.exists _.Plotted.IsNone
+
+            match engraver.LastResort, Store.load root header.Id with
+            | Some plotter, Ok story when isLeft story ->
+                do!
+                    afterStored engraver header page.Number () "the plot step by code alone" (fun () ->
+                        plotter header story.Pages)
+            | _ -> ()
+
+            return true
         | _, Some page when page.Image.IsNone && fst (engraver.NoRoom.TryRemove((header.Id, page.Number))) ->
             return!
                 finish

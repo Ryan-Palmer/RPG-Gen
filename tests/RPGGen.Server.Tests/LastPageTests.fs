@@ -166,6 +166,31 @@ let tests =
                       })
           }
 
+          testTask "a plot step that fails twice is done by code alone, so what the page did is kept (story-read.md)" {
+              do!
+                  withStopped (fun _ _ _ -> failwith "out of time") (fun services id order ->
+                      task {
+                          let alone = Plots.recorder (PlotStep.byCodeAlone FakeEngine.plotter) services.Stories ignore
+
+                          let services =
+                              { services with
+                                  Pictures = services.Pictures |> Pictures.withLastResort alone }
+
+                          let! told = turn services id
+                          Expect.stringContains told "event: PageReady" "the turn is taken"
+
+                          Expect.equal
+                              (List.ofSeq order)
+                              [ "picture 1"; "plot 1"; "turn 2"; "picture 2"; "plot 2" ]
+                              "tried with the model first"
+
+                          Expect.equal
+                              ((load services id).Pages |> List.map _.Plotted.IsSome)
+                              [ false; true; false ]
+                              "page 1 is recorded; page 2 has its second try to come"
+                      })
+          }
+
           testTask "a last page that closes the book closes it before the next turn, which is refused" {
               let closes (stories: Store.StoriesRoot) : Plots.Plotter =
                   fun header pages ->

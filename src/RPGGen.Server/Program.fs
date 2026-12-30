@@ -938,13 +938,13 @@ let main args =
     for file in unread do
         Log.started $"Known lands: {file.File} is left out: {file.Reason}"
 
-    let written, plotter, who =
+    let written, plotter, alone, who =
         match settings.Fake with
         | None ->
             let backend, calls, who =
                 Backend.live settings.Model campaigns known (CampaignStore.published settings.RegionsFolder)
 
-            backend, plots calls, who
+            backend, plots calls, PlotStep.byCodeAlone calls, who
         | Some folder ->
             match FakeEngine.load folder with
             | Ok canned ->
@@ -952,6 +952,7 @@ let main args =
 
                 FakeEngine.createWith campaigns known canned.Header.Title canned.Pages settings.FakePace,
                 FakeEngine.closing stories (plots FakeEngine.plotter),
+                PlotStep.byCodeAlone FakeEngine.plotter,
                 Voice.fakeWho
             | Error error -> failwith $"fake engine: {error}"
 
@@ -979,7 +980,7 @@ let main args =
         |> Pictures.withChronicler (Chronicles.recorder written.Chronicle stories (Log.write "Chronicle"))
 
     // The DM's notebook (#30): after each stored page, last of all.
-    let pictures = pictures |> Pictures.withPlotter plotter
+    let pictures = pictures |> Pictures.withPlotter plotter |> Pictures.withLastResort (plots alone)
 
     let voice =
         match settings.Voice with

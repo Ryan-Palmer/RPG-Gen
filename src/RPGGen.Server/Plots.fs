@@ -4,7 +4,7 @@
 /// story's pen and the next turn waits for it (Pictures.settled), so the Resolver's note never depends on a race.
 /// Nothing is sent to the page: the notebook is the DM's. A step that fails never costs the page: the reason goes to
 /// the log, the notebook stays as it was, and the step is tried once more before the next turn, as is one the server
-/// stopped before (#324, Pictures.finishLastPage). A plotter that fails or runs out of time is not a failed step (#191):
+/// stopped before (#324, Pictures.finishLastPage). If that fails too, code does what it can alone (`PlotStep.byCodeAlone`). A plotter that fails or runs out of time is not a failed step (#191):
 /// the notebook as code moved it is still recorded.
 module RPGGen.Server.Plots
 

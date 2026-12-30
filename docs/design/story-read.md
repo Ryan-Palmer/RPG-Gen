@@ -20,13 +20,21 @@ The first two change what the Resolver and the plotter read on many pages. Both 
 
 A fresh reader of the mends found one that broke something: when a villain's death also loses two events, the question who takes the villain's plan over waited behind both, eight pages each. It now comes after the first. The reader also counted that the plotter has room for a secret of its own more often (on 621 of 6,453 saved pages, 59 before), so expect some more plan calls.
 
+## Mended after the read (30 December, evening)
+
+| What a player met | Cause | Mend |
+|---|---|---|
+| Somebody gives or sells them the very thing the story waits for, and nothing opens | the answer made a new one of that name (or a longer one), and the plan waits for the first. #424 took the thing itself only from the dead or the ground | a thing of the plan or of a job is handed over itself, by the living too, and for coin (`FoundTwice.instead`, `World.plannedThings`). Rare: 1 such copy on 46,913 saved pages, few of them of a campaign file |
+| The one with a job joins them, and then the job cannot be taken | only somebody outside the party could offer | a companion's job stays on offer wherever they go. It does not keep the next town from having its own (`SideQuests.offered`, `toSeed`) |
+| A plot step fails twice, and who was met or which event came is never noted | the step was given up whole | the second time code does what it can with no model: a question that nobody answers is a no, as ever (`PlotStep.byCodeAlone`, `Pictures.withLastResort`) |
+
+**The state that grew** is limited since #594. Four long saved stories were grown to 300 pages, then to page 100 of a second and a third book, with no chronicler's answer ever kept (`spikes/account-size/blown.fsx`): the uncut state reaches 50,800 letters, and no request passes 32,000. What is left is quality, the old story being cut and not condensed: #608.
+
 ## Not mended, worst for a player first
 
-1. **A long story's state grows without a ceiling, until a turn may fail for good.** When the chronicler's answer is too long, code writes the last account and every summary since (#269), and the next answer is longer still: 1,366 characters on page 39 of one saved story, 8,515 on page 95. A sequel takes the whole account with it, so book 3 begins with more. The request is the same when it is tried again. By estimate, not by a run, the Resolver's answer no longer fits near page 150 of such a story, or some 20 pages into a third book. `chronicle.md` has the open question and two designs; it did not see this end. **Its own ticket, before Ryan plays a second book.**
-2. **They go in by a back door, and the building is made a second time.** The turning point then waits at the first one: 130 pages in one saved story. #560 takes "X Interior" for X only next door to it. Two or three steps would do, counted on saved places first.
-3. **Campaign: a copy of a needed thing opens nothing.** A living person hands it over, and the Resolver makes a new one with the same name. The pack shows it, and the event waits for the real one. `found-twice.md` leaves living persons out on purpose, and did not see this. How often is not known.
-4. **An asker who joins before the party says yes takes the job off offer** until they part. Read in the code, not played.
-5. **A plot step that fails twice running** is given up, and with it what its page did for the plan (who was met, an event reached). Both the step and its second try must fail. Read, not played.
+1. **They go in by a back door, and the building is made a second time.** The turning point then waits at the first one: 130 pages in one saved story. With #560.
+2. **A long story's account is cut at its oldest end, not condensed:** #608.
+3. **A copy of a planned thing whose own one is hidden, or not there,** still opens nothing. The rules leave a hidden thing hidden; one that is elsewhere belongs to where its author put it.
 
 ## Traced and found right
 
