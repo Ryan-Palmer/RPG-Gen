@@ -1,5 +1,5 @@
-/// The fist question (#543, docs/design/fist-for-weapon.md) after the attack question, with a fake server: when it is asked,
-/// and what its answer does.
+/// The fist question (#543, docs/design/fist-for-weapon.md) after the attack question, and on a later round's order (#558,
+/// docs/design/fight-lines.md), with a fake server: when it is asked, and what its answer does.
 module RPGGen.Engine.Tests.FistTests
 
 open System.Collections.Concurrent
@@ -11,11 +11,12 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 
-/// The attack question's reply, then the first word of each closed question in turn; an empty word comes with no odds.
-type private Server(weapon: string, words: string list) =
+/// Answers with `replies` in turn: the attack question's reply, or the word of a closed question; an empty one comes with
+/// no odds.
+type private Server(replies: string list) =
     inherit HttpMessageHandler()
     let asked = ConcurrentQueue<string>()
-    member _.Questions = asked.Count - 1
+    member _.Asked = List.ofSeq asked
 
     override _.SendAsync(request, ct) =
         task {
@@ -26,11 +27,7 @@ type private Server(weapon: string, words: string list) =
 
             asked.Enqueue body
 
-            let content =
-                if asked.Count = 1 then
-                    Json.serialize {| Target = "mira"; Weapon = weapon |}
-                else
-                    words[asked.Count - 2]
+            let content = replies[asked.Count - 1]
 
             let odds =
                 if content = "" then
@@ -75,15 +72,33 @@ let private blow weapon : PlannedAction =
       Intent = "Bram charges Mira"
       Kind = Attack(mira, weapon) }
 
+let private answered weapon = Json.serialize {| Target = "mira"; Weapon = weapon |}
+
 let private ask written answer words : Task<ActionKind * Llm.CallRecord list * int> =
     task {
-        let server = new Server(answer, words)
+        let server = new Server(answered answer :: words)
         let engine = Shared.create (new HttpClient(server)) Llm.defaults
 
         let! settled, calls =
             SideQuestions.askAttack engine world "Bram charges Mira." (blow written) CancellationToken.None
 
-        return settled.Kind, calls, server.Questions
+        return settled.Kind, calls, server.Asked.Length - 1
+    }
+
+/// A later round's order, whose own sentence names a sword that the player did not write.
+let private order replies =
+    task {
+        let server = new Server(replies)
+        let engine = Shared.create (new HttpClient(server)) Llm.defaults
+
+        let written =
+            { blow (Some longsword) with
+                Intent = "Bram strikes Mira with his longsword" }
+
+        let! struck, calls =
+            SideQuestions.askBody engine world "Bram punches Mira." written CancellationToken.None
+
+        return struck, calls, server.Asked
     }
 
 let private count agent (calls: Llm.CallRecord list) =
@@ -118,4 +133,25 @@ let tests =
                     Some(ItemId "mira-dagger"), "UNARMED", None ] do
                   let! (kind: ActionKind), _, (asked: int) = ask written answer []
                   Expect.equal (kind, asked) (Attack(mira, expected), 0) $"{written} {answer}"
+          }
+
+          testTask "a later round's order is a blow with the body when both questions say so (#558)" {
+              let! (struck: PlannedAction), calls, (asked: string list) = order [ "BODY"; "BODY"; answered "UNARMED" ]
+              Expect.equal struck.Kind (Attack(mira, None)) "the fist"
+              Expect.equal (asked.Length, count "bodyasked" calls, count "bodymade" calls) (3, 1, 1) "counted"
+              Expect.stringContains asked[2] "Bram attacks Mira" "the attack question reads a plain intent"
+              Expect.isFalse (asked[2].Contains "strikes Mira with his longsword") "not the order's own"
+          }
+
+          testTask "in any doubt a later round's order stands (#558)" {
+              for replies in
+                  [ [ "OPEN" ]
+                    [ "" ]
+                    [ "BODY"; "OPEN" ]
+                    [ "BODY"; "BODY"; answered "bram-longsword" ]
+                    [ "BODY"; "BODY"; answered "IMPROVISED" ]
+                    [ "BODY"; "BODY"; "no answer"; "no answer" ] ] do
+                  let! (struck: PlannedAction), calls, (asked: string list) = order replies
+                  Expect.equal struck.Kind (Attack(mira, Some longsword)) $"{replies}"
+                  Expect.equal (asked.Length, count "bodymade" calls) (replies.Length, 0) $"{replies}: counted"
           } ]

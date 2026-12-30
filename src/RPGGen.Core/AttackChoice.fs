@@ -233,8 +233,11 @@ let settleBlow
     | _ -> settled
 
 // ---------- The fist question (#543, docs/design/fist-for-weapon.md) ----------
-// Asked after the attack question answers UNARMED against a weapon that the Interpreter wrote and the hero holds. It can only
-// give that weapon back.
+// Asked on two paths, and in doubt the attack stays as it is:
+// - after the attack question answers UNARMED against a weapon that the Interpreter wrote and the hero holds: it can only give
+//   that weapon back;
+// - in a later round, of an order to strike with a thing (#558, docs/design/fight-lines.md): only when BODY is clear is the
+//   attack question asked, and only when that says UNARMED too is the blow made with the body.
 
 /// The fist question's answers: the words tell of a blow with the hero's own body, or leave open what it is made with.
 [<Literal>]
@@ -245,12 +248,11 @@ let Open = "OPEN"
 
 let fistWords = [ Body; Open ]
 
-/// The share of OPEN, in every order, that gives the weapon back. Fixed before any run.
-let openThreshold = 0.8
+/// The share that an answer must hold in every order to change a blow. Fixed before any run.
+let fistThreshold = 0.8
 
-/// The words name no part of the body, by every order's odds. In doubt, and when an order has no odds, the fist stays: a
-/// punch that becomes a sword blow is worse than a blow that is too weak.
-let leavesOpen (odds: Map<string, float> option list) = Odds.allAtLeast openThreshold fistWords Open odds
+/// The fist question says `answer`, by every order's odds. In doubt, and when an order has no odds, it does not.
+let fistIs (answer: string) (odds: Map<string, float> option list) = Odds.allAtLeast fistThreshold fistWords answer odds
 
 /// The weapon that an UNARMED answer would take from the Interpreter's attack: one the hero holds.
 let weaponTaken (world: World) (action: PlannedAction) (answer: string) =

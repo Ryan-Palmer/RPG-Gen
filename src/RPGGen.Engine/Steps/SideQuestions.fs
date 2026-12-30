@@ -767,9 +767,10 @@ let askStrike (engine: Engine) (world: World) (input: string) (action: PlannedAc
                 @ markers "strikefailed" (answers |> List.filter (fst >> Option.isNone) |> List.length)
     }
 
-/// The fist question (#543, docs/design/fist-for-weapon.md): do the player's words leave open what this hero strikes with?
-/// Asked again in the other order only when the first says so. With each order's odds and call.
-let askFist (engine: Engine) (input: string) (hero: string) (ct: CancellationToken) =
+/// The fist question (#543, docs/design/fist-for-weapon.md): do the player's words tell of a blow with this hero's own body, or
+/// leave open what it is made with? Whether `answer` is clear in both orders (the other is asked only when the first says so),
+/// with each order's odds and call.
+let askFist (engine: Engine) (input: string) (hero: string) (answer: string) (ct: CancellationToken) =
     task {
         let! answers =
             askClosed
@@ -777,12 +778,12 @@ let askFist (engine: Engine) (input: string) (hero: string) (ct: CancellationTok
                 "fistcheck"
                 QuestionPrompts.fistRule
                 AttackChoice.fistWords
-                AttackChoice.leavesOpen
+                (AttackChoice.fistIs answer)
                 (QuestionPrompts.fistQuestion input hero)
                 QuestionPrompts.fistOrders
                 ct
 
-        return AttackChoice.leavesOpen (answers |> List.map fst), answers
+        return AttackChoice.fistIs answer (answers |> List.map fst), answers
     }
 
 /// The attack question's weapon answer, or the Interpreter's own weapon when UNARMED would take it from the hero and the
@@ -792,7 +793,7 @@ let private keepWeapon engine (world: World) (input: string) (action: PlannedAct
         match AttackChoice.weaponTaken world action answer with
         | None -> return answer, []
         | Some weapon ->
-            let! isOpen, answers = askFist engine input world.Characters[action.Actor].Name ct
+            let! isOpen, answers = askFist engine input world.Characters[action.Actor].Name AttackChoice.Open ct
 
             // Counted in the page timings (#259): asked, and the weapon given back.
             return
@@ -836,6 +837,55 @@ let private aimAtYielded engine (world: World) (input: string) (action: PlannedA
                 @ markers "yieldedstruck" (if isAtThem then 1 else 0)
     }
 
+/// The attack question's call: whom the blow is aimed at and what it is made with, by the player's words and the action's.
+let private askAttacker (engine: Engine) (world: World) (input: string) (action: PlannedAction) ct =
+    let actor = world.Characters[action.Actor]
+
+    let schema =
+        Schema.forType<AttackReply>
+            { Schema.Ids.Empty with
+                AttackTargets = AttackChoice.offeredTargets world actor |> List.map (_.Id >> Id.character)
+                Wielded = AttackChoice.offeredWeapons world actor |> List.map (_.Id >> Id.item) }
+
+    tryJson<AttackReply> engine.Attacker "AttackReply" schema (Prompts.attackUser world input action) ct
+
+/// A later round's order to strike with a thing, made a blow with the body when the player's words say so (#558,
+/// docs/design/fight-lines.md): the fist question must say BODY and then the attack question UNARMED. That one reads a plain
+/// intent, since the order's own may name a weapon that the player did not write. In any doubt the order stands.
+let askBody (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
+    task {
+        match action.Kind with
+        | Attack(target, Some _) when AttackChoice.asks world action ->
+            let nameOf id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
+            let hero = nameOf action.Actor
+            let! isBody, answers = askFist engine input hero AttackChoice.Body ct
+            let fistCalls = (answers |> List.map snd) @ [ marker "bodyasked" ]
+
+            if not isBody then
+                return action, fistCalls
+            else
+                let bare =
+                    { action with
+                        Kind = Attack(target, None) }
+
+                let plain =
+                    { bare with
+                        Intent = $"{hero} attacks {nameOf target}" }
+
+                let! reply, call = askAttacker engine world input plain ct
+
+                let isUnarmed =
+                    match reply with
+                    | Ok { Weapon = WieldId weapon } -> weapon = AttackChoice.Unarmed
+                    | Error _ -> false
+
+                // Counted in the page timings (#259): asked, and the blow made with the body.
+                return
+                    (if isUnarmed then bare else action),
+                    fistCalls @ [ call ] @ markers "bodymade" (if isUnarmed then 1 else 0)
+        | _ -> return action, []
+    }
+
 /// The attack question (#180, docs/design/attack-questions.md) for one action: for a party member's attack
 /// (`AttackChoice.asks`), whom it is aimed at (the people and creatures here, or NOBODY) and what it is made with (the
 /// attacker's own weapons, IMPROVISED or UNARMED), as one small structured call; `AttackChoice.settle` applies the
@@ -849,15 +899,7 @@ let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAc
         else
             use span = Telemetry.span "attacker"
             let actor = world.Characters[action.Actor]
-
-            let schema =
-                Schema.forType<AttackReply>
-                    { Schema.Ids.Empty with
-                        AttackTargets = AttackChoice.offeredTargets world actor |> List.map (_.Id >> Id.character)
-                        Wielded = AttackChoice.offeredWeapons world actor |> List.map (_.Id >> Id.item) }
-
-            let! result, call =
-                tryJson<AttackReply> engine.Attacker "AttackReply" schema (Prompts.attackUser world input action) ct
+            let! result, call = askAttacker engine world input action ct
 
             match result with
             | Ok reply ->

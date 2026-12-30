@@ -97,6 +97,8 @@ let all: Net list =
       acts "calmed" None None (count "calmedstruck")
       // A held weapon that the attack question took with no word of a hand or foot (#543).
       acts "fist" (count "fistasked") (seconds "fistcheck") (count "fistarmed")
+      // A later round's order with a weapon, where the words tell of a blow with the body (#558). Its seconds are in "fist".
+      acts "body" (count "bodyasked") None (count "bodymade")
       // A blow at a foe who gave up (#588).
       acts "yielded" (count "yieldedasked") (seconds "yieldedcheck") (count "yieldedstruck")
       // A blow at a thing (#314).
