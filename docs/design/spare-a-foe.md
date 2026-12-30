@@ -1,6 +1,6 @@
 # A blow meant to spare a foe (#546)
 
-A proposal, 27 December. Nothing is built, and no GPU was used.
+A proposal, 27 December. **Built on 30 December, on the coordinator's word (section "As built"); not yet played.**
 
 "Bram hits Corvin Slate with the flat of his longsword and tells him to give up." The blow took his last hit points, so he is dead.
 
@@ -79,3 +79,18 @@ About 6 minutes of GPU, and the recording. One wording is tuned on other lines f
 **There is one argument for it.** The harm is silent and final: the player says "spare him" and the book kills him. A player who explores and talks to people is the one who would mind, and the player-bot, which writes nearly all these lines, hardly talks like that.
 
 **My advice: leave it for now**, keep #546 open with this page, and build it when Ryan wants it or play shows one more real case. If it is built, then only in this small form, and dropped if S1 or S2 fails. Correcting the reason in `rules-cuts.md` is worth doing either way.
+
+## As built (30 December)
+
+- **Where:** `Core/Combat/Spare.fs` (the rule), `Round.sparing` (after each hero's order, beside `fortitude`), `SideQuestions.askSpared`, and the second play in `Pipeline.ruleStage`. A hero's blow that lands always starts a fight, so this one place covers "outside a fight" too.
+- **He is out of it at once.** For the rest of the round he counts as fallen: a second hero, a Flurry or an Action Surge goes to the next foe, with the same dice as if he had died. On a later page he can be struck, if the player says so.
+- **A hero to whom the player gave nothing** repeats his last act, and could shoot the man whom another is knocking out. If that act kills, the question is asked too; on a yes he holds his shot, and a blow of his spares.
+- **The question also sees what the player wrote earlier in this fight**, since the last blow may be a plain "Bram attacks". What is written now counts first.
+- **Waking:** the hour, any healing, or the Resolver's word (`RemoveCondition`), as for anyone unconscious.
+- **Not covered:** a smite (a spell carried by a blow) kills as before. Bows, throws and spells kill, as in the SRD.
+
+### The marks, frozen before any run
+
+`evals/spare/lines.json` was written blind (24 to spare, 8 of them said only on an earlier page; 40 to kill: 12 plain, 12 near misses, 8 with mercy for somebody else, 8 where the player changed their mind). The wording of the question was finished before the lines were read, and is not tuned on them.
+
+S1, S2, S3, S4 and S6 stand as above. S5 is counted on the pages of `evals/mechanics/spares.json` that go on after the blow. If S1 or S2 fails, #546 is dropped.

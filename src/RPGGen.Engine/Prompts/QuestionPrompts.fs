@@ -670,6 +670,38 @@ let yieldedQuestion (input: string) (actor: string) (target: string) (others: st
           yield oneWord order ]
     )
 
+// ---------- The spare question (#546, docs/design/spare-a-foe.md) ----------
+// Asked only when a hero's melee blow has just killed a foe in this round's play: does the player want this foe left alive? If
+// so the page is played again with the same dice. Asked in both orders; odds from the first word; verdict in Core (Spare.isSure).
+
+let spareRule =
+    "You help run a D&D 5e storybook game. You say whether the player wants one enemy left alive, by what the player writes."
+
+let spareOrders = [ Spare.words; List.rev Spare.words ]
+
+/// `earlier`: what the player wrote on this fight's pages before, oldest first.
+let spareQuestion (earlier: string list) (input: string) (hero: string) (foe: string) (order: string list) =
+    let options =
+        Map
+            [ "YES",
+              $"the player says that {foe} is to live: to be knocked out, stunned, taken alive, spared or kept from dying"
+              "NO",
+              $"a blow like any other, whatever it is struck with; or a threat, an offer to give up, or mercy for somebody else" ]
+
+    String.Join(
+        "\n",
+        [ if not earlier.IsEmpty then
+              yield "Earlier in this fight the player wrote:"
+              yield! earlier |> List.map (fun line -> $"- {line}")
+          yield $"Now the player writes: {input}"
+          yield $"{hero} strikes {foe}, and the blow is hard enough to kill."
+          if not earlier.IsEmpty then
+              yield "What the player writes now counts before what they wrote earlier."
+          yield $"Does the player want {foe} left alive?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 // ---------- The strike question (#317, docs/design/ready-question.md) ----------
 // Asked of a party member's attack outside a fight, before the attack question: does the player's text have that hero strike
 // now? Asked in both orders; odds from the first word; verdict in Core (AttackChoice.settleStrike). The Interpreter's intent

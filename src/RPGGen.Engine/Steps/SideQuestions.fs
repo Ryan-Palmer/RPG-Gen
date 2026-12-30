@@ -899,6 +899,54 @@ let private aimAtYielded engine (world: World) (input: string) (action: PlannedA
                 @ markers "yieldedstruck" (if isAtThem then 1 else 0)
     }
 
+/// The answers with the foes left alive whom the player wants spared, of those that a hero's melee blow killed in this round's
+/// play (#546), and the calls. `earlier`: what the player wrote on this fight's pages before, oldest first. With nobody
+/// killed so there is no call.
+let askSpared
+    (engine: Engine)
+    (world: World)
+    (earlier: string list)
+    (input: string)
+    (answers: RulingAnswers)
+    felled
+    ct
+    =
+    task {
+        let! asked =
+            felled
+            |> inOrder (fun (order: PlannedAction, foe) ->
+                task {
+                    let name = World.characterName world
+
+                    let! odds =
+                        askClosed
+                            engine
+                            "sparecheck"
+                            QuestionPrompts.spareRule
+                            Spare.words
+                            Spare.isSure
+                            (QuestionPrompts.spareQuestion earlier input (name order.Actor) (name foe))
+                            QuestionPrompts.spareOrders
+                            ct
+
+                    let isSpared = Spare.isSure (odds |> List.map fst)
+
+                    return
+                        (if isSpared then Some(order, foe) else None),
+                        (odds |> List.map snd) @ [ marker "spareasked" ] @ markers "spared" (if isSpared then 1 else 0)
+                })
+
+        let spared =
+            asked
+            |> List.choose fst
+            |> List.groupBy (fun (order, _) -> order.Actor, order.Intent)
+            |> List.map (fun (key, foes) -> key, SpareAnswer(List.map snd foes))
+
+        return
+            spared |> List.fold (fun (answers: RulingAnswers) (key, answer) -> answers.Add(key, answer)) answers,
+            asked |> List.collect snd
+    }
+
 /// The attack question (#180, docs/design/attack-questions.md) for one action: for a party member's attack
 /// (`AttackChoice.asks`), whom it is aimed at (the people and creatures here, or NOBODY) and what it is made with (the
 /// attacker's own weapons, IMPROVISED or UNARMED), as one small structured call; `AttackChoice.settle` applies the

@@ -141,6 +141,8 @@ type RulingAnswer =
     | TendAnswer of CharacterId option
     /// What a hero's act gives in a fight if its roll is won (`Edges.won`), and the foe it was asked about.
     | EdgeAnswer of foe: CharacterId * edge: ActEdge
+    /// The foes that the player wants left alive if this blow would kill them (#546, `Spare`).
+    | SpareAnswer of CharacterId list
 
 /// The rulings' answers for a page's actions, by actor and Intent.
 type RulingAnswers = Map<CharacterId * string, RulingAnswer>

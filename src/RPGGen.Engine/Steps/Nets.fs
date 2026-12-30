@@ -99,6 +99,8 @@ let all: Net list =
       acts "fist" (count "fistasked") (seconds "fistcheck") (count "fistarmed")
       // A blow at a foe who gave up (#588).
       acts "yielded" (count "yieldedasked") (seconds "yieldedcheck") (count "yieldedstruck")
+      // A melee blow that would kill, by one who wants the foe alive (#546).
+      acts "spare" (count "spareasked") (seconds "sparecheck") (count "spared")
       // A blow at a thing (#314).
       acts "blow" (count "blowasked") (seconds "blowcheck") (count "blowplayed")
       net "target" (countOf "targetasked" "targets") (seconds "targets") None None
