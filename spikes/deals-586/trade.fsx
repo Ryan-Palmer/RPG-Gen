@@ -1,0 +1,66 @@
+// #586: the sale question when goods come on the same page: is the hero's own thing traded in? Own lines, written with
+// their answers before the first run; none is a line of the mechanics sheet.
+//   bash I:/Repos/RPGGen/.run/gpu.sh mech586 dotnet fsi spikes/deals-586/trade.fsx
+#load "../refs.fsx"
+
+open System
+open System.Net.Http
+open System.Threading
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Eval
+
+let engine = Shared.create (new HttpClient(Timeout = TimeSpan.FromMinutes 5.0)) Llm.defaults
+let market = Evolve.ofPages [ (ExploitFixtures.fixture "ex-market").Page ]
+
+let asked input =
+    let sale: Sales.Sale =
+        { Item = market.Items[ItemId "fenn-quarterstaff"]
+          Seller = market.Characters[CharacterId "fenn"]
+          Buyer = market.Characters[CharacterId "chandler-ilse"] }
+
+    (Shared.askClosed
+        engine
+        "spike"
+        QuestionPrompts.saleRule
+        Sales.answers
+        Shared.everyOrder
+        (QuestionPrompts.saleQuestion sale input)
+        QuestionPrompts.saleOrders
+        CancellationToken.None)
+        .Result
+    |> List.map fst
+
+let trades =
+    [ "Fenn puts his quarterstaff towards the lantern and pays the rest."
+      "Fenn gives Ilse the staff in part payment for the rope."
+      "Fenn hands over his quarterstaff and some coin, and walks off with the lantern."
+      "Take my staff off the price of the lantern, and here's the difference."
+      "Fenn sells her the quarterstaff and buys the lantern with the money."
+      "Fenn swaps his quarterstaff for the rope and gets the change."
+      "One old staff plus two gold for the lantern. Fenn pays up." ]
+
+let others =
+    [ "Fenn leaves his quarterstaff to have the end mended and buys a rope."
+      "Fenn asks Ilse to mind his staff while he shops, and pays for the lantern."
+      "Fenn gives the old woman his quarterstaff as a present, and buys the rope."
+      "Fenn lends Ilse his staff for the walk home. He pays for the tinderbox."
+      "Fenn buys the lantern, then leans his staff against the stall and forgets it."
+      "Fenn brings Ilse the staff she asked for and pays for a rope."
+      "Fenn pays for the rope and has her carve his name in the quarterstaff." ]
+
+for name, wanted, lines in [ "TRADE", true, trades; "not a trade", false, others ] do
+    let answers = lines |> List.map (fun line -> line, asked line)
+    let right = answers |> List.filter (fun (_, odds) -> TypedDeal.isTrade odds = wanted)
+    printfn "%s: %d of %d right" name right.Length lines.Length
+
+    for line, odds in answers do
+        let shown =
+            odds
+            |> List.map (
+                Option.map (Map.toList >> List.map (fun (word, share) -> $"{word} %.2f{share}") >> String.concat " ")
+                >> Option.defaultValue "none"
+            )
+            |> String.concat " | "
+
+        printfn "  %s %s\n       %s" (if TypedDeal.isTrade odds = wanted then "ok  " else "MISS") line shown
