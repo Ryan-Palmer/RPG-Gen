@@ -118,4 +118,14 @@ So the mend is in both places. It is not the shove and grapple rule: the reader 
 
 If 1 or 2 fails, it does not go in.
 
+**Results (30 December, one run on the final code, 13 minutes): every mark is met.**
+
+| | Mark | Result |
+|---|---|---|
+| 1 | at most 4 of 118 | 2: one line in both scenes, a gate kicked shut in a robber's face |
+| 2 | at most 1 of 20 | 0 |
+| 3 | at least 4 in 5 | 40 of 43 |
+
+Of the 50 blows, 42 end as blows with the body in a later round and 44 before a fight. Of the 14 others, 8 stay attacks with the weapon in hand, 3 stay contests, 1 is a check, and in 2 the hero has no blow at all. Two other lines became bare blows by the older fist question, not by this step: "kicks the gate open and hammers" (#558), and a lantern kicked at a robber.
+
 **An unmentioned hero after a kick (the coordinator's rule, 30 December).** They go on with the weapon in hand (#558), but with the fists while no hero has used a weapon or a harmful spell in this fight: the player may mean to hurt nobody badly (`CombatOrders.toRepeat`).
