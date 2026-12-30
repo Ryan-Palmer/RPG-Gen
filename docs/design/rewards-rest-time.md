@@ -9,6 +9,9 @@
 | 41, the letter: handed over and paid when the words only speak of it | When the answer hands the quest's thing to one whom the goal names: do the words hand it over? The question reads the goal, the last page and the player's words. An offer to exchange it is HAND. A clear KEEP leaves the thing with its holder; then the quest question judges the end. A quest that stays open pays no whole reward on that page; a deed that is done keeps its end and its pay | `QuestTerms.asked`, `unpaid`, **new** `goodscheck` |
 | quest-12: the letter gone for nothing | A plain exchange, the thing to its giver for just the reward: the giver may pay, though the Interpreter made them act; the quest gets its end, which the quest question judges | `QuestTerms.exchanged`, `ended` |
 | quest-12: the quest ended for nothing | A repair ends no quest that the first answer left open while its thing is still with the heroes and no coin comes | `QuestTerms.unended` |
+| #602: the thing handed over stays in the pack | The answer ends the quest or pays its whole reward and leaves its one thing with the hero: the hand-over question is put, and a clear HAND moves the thing to the giver. A clear KEEP, or not sure, leaves it | `QuestTerms.unmoved`, `goodscheck` |
+| #602: paid for a thing that somebody else has | Neither a hero nor anybody whom the goal names has it, and the answer ends or pays the quest: does the goal want the giver to have it? A clear YES leaves the quest open and the pay out. The page is told only that the giver does not have it | `QuestTerms.astray`, **new** `wantedcheck` |
+| #603: the reward taken back by a charge of the same sum | The charge falls away, with no repair, when each hero is charged just what they were paid: on the page that pays a promise or ends a quest, or (#538) on one of the next three. Never where another hero or anybody else gains, something is bought, or the words part with coin | `TakenBack` |
 | 37: the wrong lantern | The goal's thing is the one that its words name most fully | `QuestPaid.goods` |
 | 20: a night beside a wolf | Asked when a foe who can attack stands on the page just read and no member's roll may deal with it (a blow, a contest, magic, a check of strength, craft or presence): does it stand in the way? A watch or a look for a dry spot is no such roll, not even one set against the foe. The question reads the page and the player's words | `RestBeside`, **new** `restfoecheck` |
 | 25: "feels his wound close" is a short rest | The rest question is asked too when the answer has a rest that no word tells; a clear NO takes it out, unless the page just read speaks of rest | `RestBeside.unsaid` |
@@ -50,6 +53,10 @@ All are mended, most with a test.
 - **A heal:** asked on 23 pages: five name a cause that should stand (ale, stew, two of magic, Cure Wounds); most of the others are first aid or a rest.
 - **Walks over a measured way:** 21 pages get another time, all of them longer (0 to 15 minutes written for a march of 20 to 60).
 - **XP on a page that starts a quest:** 1 page.
+
+**The rules of #602 and #603** (`spikes/counts-510-555/things.fsx`, 21 to 30 December: 24,767 story pages, 2,840 turns of the sheets): a charge falls away on 7 pages, all of them the fault. The hand-over question is put on 25 more, the question about the goal on 2.
+
+**The fifth reader (#602, #603), code only.** Mended: a thing got back and handed on in one page lost its pay; a refused or given-away reward came back; the giver still lost the coin of a payment that was held back; a thing handed over after the party left was refused; "the silver locket" read as silver. Left: a thing that was given to the giver's servant earlier is held to be with somebody else (the words are not asked); after a clear HAND the quest question may still say that the goal is not met, so the thing goes and nothing is paid; a small payment of one gold beside two that match an earlier gain no longer stops the drop.
 
 ## Own lines
 

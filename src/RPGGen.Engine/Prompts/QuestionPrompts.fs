@@ -858,6 +858,28 @@ let goodsQuestion (held: QuestTerms.Held) (last: string) (input: string) (order:
           yield oneWord order ]
     )
 
+
+/// Is a quest met only once its giver has the thing (#602)? Asked when somebody else has it.
+let wantedRule =
+    "You help run a D&D storybook game. You read a quest's goal and say what it asks the heroes to do with a thing."
+
+let wantedQuestion (astray: QuestTerms.Astray) (order: string list) =
+    let item, giver = astray.Item.Name, astray.Giver.Name
+
+    let options =
+        Map
+            [ "YES", $"to bring, return or give the {item} to {giver}"
+              "NO",
+              $"anything else: to find it or learn who has it, to sell it, to use it, to be rid of it, or to give it to somebody other than {giver}" ]
+
+    String.Join(
+        "\n",
+        [ yield $"Quest: {astray.Quest.Goal}"
+          yield $"Does the quest ask the heroes to get the {item} into {giver}'s hands?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 /// Does a foe stand in the way of a rest (#587, Core/Rules/RestBeside.fs)?
 let restFoeRule =
     "You help run a D&D storybook game. The heroes want to rest. You read the last page and what the player wrote, and say whether an enemy stands there who would attack them as they lie down."

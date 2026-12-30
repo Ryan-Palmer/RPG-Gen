@@ -176,6 +176,83 @@ let tests =
               isPaid (given 10 10 3) said (minus 10 10) 20
           }
 
+          test "a small payment beside it stands (#603)" {
+              let said =
+                  "Mira grabs her rope and gestures toward the door, deciding she would much rather be at the quiet tavern."
+
+              let lost, applied = play (given 30 30 0) said (minus 30 30 @ [ ChangeGold(bramId, -1) ])
+              Expect.equal lost 1 "the one gold alone"
+              Expect.isEmpty applied.Rejected "no repair"
+          }
+
+          test "a reward is not taken back on its own page (#603)" {
+              let owed =
+                  PromiseMade
+                      { Id = PromiseId "vance-1"
+                        From = vance
+                        Amount = 40
+                        Item = None
+                        For = "the locket"
+                        Made = GameTime 0
+                        Open = true }
+
+              let pages = [ setup; page 1 [ owed ] ]
+              let pay who gold = PayPromise(PromiseId "vance-1", who, gold, [])
+
+              let gain said ops =
+                  let lost, applied = play pages said ops
+                  Expect.isEmpty applied.Rejected $"no repair: {said}"
+                  -lost
+
+              for said in
+                  [ "Fenn holds up the locket and says he will hand it over once he has the forty gold."
+                    "Mira lifts the salt cask off Bess and gives it to the reeve for the promised sixty gold."
+                    "Mira hands him the locket and asks for the forty gold." ] do
+                  Expect.equal (gain said [ pay miraId 40; ChangeGold(miraId, -40) ]) 40 said
+
+              let shares = [ pay miraId 20; pay bramId 20 ]
+              Expect.equal (gain "We want our pay." (minus 20 20 @ shares)) 40 "in shares"
+
+              // One who has it hands a share on, or all of it: 40 in all, not a coin more.
+              for share in [ 20; 40 ] do
+                  Expect.equal
+                      (gain
+                          "Mira hands Bram his share."
+                          [ pay miraId 40; ChangeGold(miraId, -share); ChangeGold(bramId, share) ])
+                      40
+                      $"a share of {share}"
+
+              for said in
+                  [ "\"Keep the gold,\" says Mira."
+                    "Mira gives him the locket and gives the forty gold to the beggar."
+                    "Mira donates it to the poor."
+                    "Mira hands him the locket and give it all to the orphans."
+                    "Mira hands him the locket and puts it all in the poor box."
+                    "Mira hands him the locket but refuses the reward."
+                    "\"Keep it,\" says Mira."
+                    "Mira hands him the locket and tells him to keep his gold."
+                    "Mira waves the coins away."
+                    "Mira hands him the locket and treats the whole tavern with it." ] do
+                  Expect.equal (gain said [ pay miraId 40; ChangeGold(miraId, -40) ]) 0 said
+
+              Expect.equal
+                  (gain "Mira hands him the locket." [ pay miraId 40; ChangeGold(miraId, -40); ChangeGold(vance, 40) ])
+                  0
+                  "he gets it back"
+
+              Expect.equal
+                  (gain
+                      "Mira hands him the locket."
+                      [ pay miraId 40; ChangeGold(miraId, -40); thing "Handcart" ItemCategory.Gear None ])
+                  0
+                  "a cart for it"
+
+              Expect.equal
+                  (gain "Mira hands him the locket." [ pay miraId 40; ChangeGold(miraId, -5) ])
+                  35
+                  "another sum"
+          }
+
           test "where somebody gains it, it is a payment" {
               isPaid (given 10 10 0) "We nod to Vance." (minus 10 10 @ [ ChangeGold(vance, 20) ]) 20
           }
@@ -191,4 +268,33 @@ let tests =
               Expect.hasLength applied.Rejected 2 "both are refused"
               Expect.isTrue (applied.Rejected |> List.forall JobClosed.isRefusal) "by the job's rule"
               Expect.isEmpty applied.Idle "none is dropped in silence"
+          }
+
+          test "a silver thing handed over is not silver paid (#603)" {
+              let locket =
+                  { Seq.head world.Items.Values with
+                      Id = ItemId "locket"
+                      Name = "Vance's Silver Locket"
+                      Holder = HeldBy miraId }
+
+              let owed =
+                  PromiseMade
+                      { Id = PromiseId "vance-1"
+                        From = vance
+                        Amount = 40
+                        Item = None
+                        For = "the locket"
+                        Made = GameTime 0
+                        Open = true }
+
+              let lost, applied =
+                  play
+                      [ setup; page 1 [ ItemCreated locket; owed ] ]
+                      "Mira gives Vance the silver locket."
+                      [ TransferItem(locket.Id, Destination "vance")
+                        PayPromise(PromiseId "vance-1", miraId, 40, [])
+                        ChangeGold(miraId, -40) ]
+
+              Expect.equal (-lost) 40 "the reward stays"
+              Expect.isEmpty applied.Rejected "no repair"
           } ]

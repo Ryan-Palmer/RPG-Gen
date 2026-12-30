@@ -6,33 +6,75 @@ module RPGGen.Engine.TermsStep
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
-/// The quest's own thing, which the answer hands over: a clear KEEP leaves it. The thing, if it is kept.
+/// Do the words hand this thing over? `verdict`: the answer that counts, under `changed`.
+let private goodsAsked (engine: Engine) (pages: Page list) (input: string) held verdict changed ct =
+    task {
+        let last = List.tryLast pages |> Option.map _.Narration |> Option.defaultValue ""
+
+        let! _, isSo, calls =
+            Settle.put
+                engine
+                "goodscheck"
+                QuestionPrompts.goodsRule
+                QuestTerms.answers
+                verdict
+                (QuestionPrompts.goodsQuestion held last input)
+                QuestionPrompts.goodsOrders
+                "goodsasked"
+                changed
+                1
+                ct
+
+        return isSo, calls
+    }
+
+/// The quest's own thing: a clear KEEP leaves it though the answer hands it over, and a clear HAND moves it though the answer ends or
+/// pays the quest without that (#602). Where somebody else has it, a goal that clearly wants it brought is not met. The thing, if it is kept.
 let private goods (engine: Engine) (pages: Page list) (world: World) (input: string) (answer: Resolution) ct =
     task {
-        match QuestTerms.asked world answer.Ops with
-        | None -> return answer, None, []
-        | Some held ->
-            let last = List.tryLast pages |> Option.map _.Narration |> Option.defaultValue ""
-
-            let! _, isKept, calls =
-                Settle.put
-                    engine
-                    "goodscheck"
-                    QuestionPrompts.goodsRule
-                    QuestTerms.answers
-                    QuestTerms.isKept
-                    (QuestionPrompts.goodsQuestion held last input)
-                    QuestionPrompts.goodsOrders
-                    "goodsasked"
-                    "goodskept"
-                    1
-                    ct
+        match
+            QuestTerms.asked world answer.Ops, QuestTerms.unmoved world answer.Ops, QuestTerms.astray world answer.Ops
+        with
+        | Some held, _, _ ->
+            let! isKept, calls = goodsAsked engine pages input held QuestTerms.isKept "goodskept" ct
 
             if isKept then
                 let ops, line = QuestTerms.kept held answer.Ops
                 return Settle.telling line { answer with Ops = ops }, Some held, calls
             else
                 return answer, None, calls
+        | None, Some held, _ ->
+            let! isHanded, calls = goodsAsked engine pages input held QuestTerms.isHanded "goodshanded" ct
+
+            return
+                (if isHanded then
+                     { answer with
+                         Ops = QuestTerms.handed held answer.Ops }
+                 else
+                     answer),
+                None,
+                calls
+        | None, None, Some astray ->
+            let! _, isWanted, calls =
+                Settle.put
+                    engine
+                    "wantedcheck"
+                    QuestionPrompts.wantedRule
+                    [ "YES"; "NO" ]
+                    QuestTerms.isWanted
+                    (QuestionPrompts.wantedQuestion astray)
+                    QuestionPrompts.yesNoOrders
+                    "wantedasked"
+                    "wantedheld"
+                    1
+                    ct
+
+            if isWanted then
+                let ops, line = QuestTerms.withheld world astray answer.Ops
+                return Settle.telling line { answer with Ops = ops }, None, calls
+            else
+                return answer, None, calls
+        | None, None, None -> return answer, None, []
     }
 
 /// Each heal of a hero that nothing in the log explains; a clear NONE drops it.

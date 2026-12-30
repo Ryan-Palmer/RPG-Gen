@@ -136,10 +136,123 @@ let unended (world: World) (first: Op list) (repair: Op list) : Op list =
 let asked (world: World) (ops: Op list) : Held option =
     held world |> List.tryFind (fun held -> ops |> List.exists (hands held))
 
+let private moves (item: Item) op =
+    match op with
+    | TransferItem(id, _) -> id = item.Id
+    | _ -> false
+
+let private toHero (world: World) op =
+    match op with
+    | TransferItem(id, Destination target) ->
+        world.Items.ContainsKey id
+        && Denials.holderOf world Set.empty target |> Option.exists (inParty world)
+    | _ -> false
+
+/// The answer ends the quest or pays its whole reward, and leaves its one thing with the hero before the one giver (#602): the words are
+/// asked whether they hand it over. With two things or two givers, code does not know which. A hero may first get it on this page.
+let unmoved (world: World) (ops: Op list) : Held option =
+    let isMoved (held: Held) = ops |> List.exists (fun op -> moves held.Item op && not (toHero world op))
+
+    let fetched =
+        ops
+        |> List.filter (toHero world)
+        |> List.choose (function
+            | TransferItem(id, Destination target) ->
+                Denials.holderOf world Set.empty target |> Option.map (fun who -> ItemTransferred(id, HeldBy who))
+            | _ -> None)
+        |> Evolve.fold world
+
+    held fetched
+    |> List.groupBy _.Quest.Id
+    |> List.tryPick (function
+        | _, [ held ] when (ops |> List.exists (ends held) || isWhole world held ops) && not (isMoved held) -> Some held
+        | _ -> None)
+
+/// HAND in both orders: the thing goes to the giver, before the party may leave, and after a hero gets it.
+let handed (held: Held) (ops: Op list) : Op list =
+    let at = ops |> List.tryFindIndexBack (moves held.Item) |> Option.map ((+) 1) |> Option.defaultValue 0
+
+    ops |> List.insertAt at (TransferItem(held.Item.Id, Destination(Id.character held.Giver.Id)))
+
+/// A quest's thing that somebody else has, neither a hero nor anybody whom the goal names, and the giver before the party (#602).
+type Astray =
+    { Quest: Quest
+      Item: Item
+      Giver: Character }
+
+let private forQuest (world: World) (astray: Astray) (ops: Op list) op =
+    let isSum gold =
+        let heroes = (World.heroes world).Length
+
+        Text.sums astray.Quest.Goal
+        |> Set.exists (fun sum -> sum > 0 && (gold = sum || gold = sum * heroes))
+
+    let gained =
+        ops
+        |> List.sumBy (function
+            | ChangeGold(who, gold) when inParty world who && gold > 0 -> gold
+            | _ -> 0)
+
+    match op with
+    | CompleteQuest(id, _) -> id = astray.Quest.Id
+    | PayPromise(id, _, _, _)
+    | KeepPromise(id, _, _) ->
+        Promises.opened world
+        |> List.exists (fun promise ->
+            promise.Id = id
+            && promise.From = astray.Giver.Id
+            && (Cues.namesThing promise.For astray.Item || isSum promise.Amount))
+    | ChangeGold(who, gold) -> gold > 0 && inParty world who && isSum gained
+    | _ -> false
+
+/// The answer ends or pays a quest whose thing is with somebody else, and brings it neither to the giver nor to a hero.
+let astray (world: World) (ops: Op list) : Astray option =
+    [ for quest in openQuests world do
+          for item in QuestPaid.named world quest do
+              match Denials.holderOf world Set.empty (Id.item item.Id) |> Option.bind world.Characters.TryFind with
+              | Some holder when not (inParty world holder.Id || QuestPaid.names quest holder) ->
+                  for giver in others world do
+                      if QuestPaid.names quest giver then
+                          { Quest = quest
+                            Item = item
+                            Giver = giver }
+              | _ -> () ]
+    |> List.tryFind (fun astray ->
+        let isBrought op =
+            match op with
+            | TransferItem(id, Destination target) -> id = astray.Item.Id && target = Id.character astray.Giver.Id
+            | _ -> false
+
+        let isBrought op = isBrought op || (moves astray.Item op && toHero world op)
+        ops |> List.exists (forQuest world astray ops) && not (ops |> List.exists isBrought))
+
+/// YES in both orders: the goal is that the giver gets the thing.
+let isWanted (odds: Map<string, float> option list) = Odds.allAtLeast 0.9 [ "YES"; "NO" ] "YES" odds
+
+/// Nothing is paid for a thing that the giver does not get, and the quest stays open. The line tells the page.
+let withheld (world: World) (astray: Astray) (ops: Op list) : Op list * string =
+    /// The giver's own side of the payment.
+    let isGiving op =
+        match op with
+        | ChangeGold(who, gold) -> who = astray.Giver.Id && gold < 0
+        | TransferItem(id, _) ->
+            toHero world op && Promises.holds world astray.Giver.Id id && world.Items[id].Kind.IsTreasure
+        | _ -> false
+
+    ops
+    |> List.filter (isGiving >> not)
+    |> List.choose (fun op ->
+        if not (forQuest world astray ops op) then Some op
+        elif op.IsCompleteQuest then Some(Completion.keepOpen op)
+        else None),
+    $"{astray.Giver.Name} does not have the {astray.Item.Name}, and pays nothing for it on this page."
+
 /// KEEP: the words hold it back, or only speak of it.
 let answers = [ "HAND"; "KEEP" ]
 
 let isKept (odds: Map<string, float> option list) = Odds.allAtLeast 0.9 answers "KEEP" odds
+
+let isHanded (odds: Map<string, float> option list) = Odds.allAtLeast 0.9 answers "HAND" odds
 
 /// The words clearly keep it: it stays with its holder. The quest question then judges the quest's end from a beat that says so: a deed
 /// that was done with the thing still ends it.
