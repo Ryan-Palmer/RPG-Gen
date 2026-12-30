@@ -351,6 +351,8 @@ function showStory(view, index) {
     byId("almanac").textContent = [view.Clock, view.Weather].filter(Boolean).join(" · ");
     book.show(spreadAt(index));
 }
+/** What was last said to be missing from a story, because a file of it was damaged (#599). */
+let missing = "";
 /** Open a story. False if its answer came too late to be shown (another story was asked for, or a turn began).
  *  `recap`: a story being reopened, so the "Previously..." card is laid over it if it opens on its latest page. */
 async function openStory(id, page, recap = false) {
@@ -382,8 +384,11 @@ async function openStory(id, page, recap = false) {
     else
         renderPanel();
     updateControls();
-    if (view.Missing.length)
-        say(view.Missing.join(" "));
+    if (missing && statusLine.textContent === missing)
+        say(""); // of the story open before
+    missing = view.Missing.join(" ");
+    if (missing)
+        say(missing);
     if (othersForm)
         focusQuill(); // the button that opened the form went with the other story
     void awaitPlate(id);
@@ -421,9 +426,9 @@ async function forkHere(page) {
     try {
         const fork = await api.forkStory(id, page);
         await loadLibrary();
+        say("");
         await openStory(fork.Id, page);
         writeHash();
-        say("");
         leavePanel();
         focusQuill();
     }

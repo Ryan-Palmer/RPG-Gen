@@ -26,11 +26,12 @@ What was tried, against the real server code with a stand-in for LM Studio (`spi
 A page line holds the page's own events, and is written in one write and flushed. So a crash leaves a page with its events or no page, never one without the other. The plot step, picture, reading and Journal entry come after it in files of their own, and the next turn makes what the last page misses (#324).
 
 - **Pages stand by their own number.** Where one is missing, a lost page stands in its place, and the pages after it stay. The other way was to open the story only up to the damage: of a long story that loses far more. In 200 saved stories each page was lost in turn (`spikes/damaged-599/lost.fsx`, no model): all 2,731 cases opened. Of 2,531 later pages, the party ended elsewhere in 186 (7%), somebody met was missing in 313 (12%), and a hero in none. A reader who does not want the gap tells the story another way from before it.
-- **The opening page is the exception:** the heroes and their world are on it. Such a story can be read and takes no turn.
+- **What only the lost page made has a stand-in** (`LostPages.fs`): each place, trader and fighter that a later page speaks of, named from its id, on the lost page. Without them the story opened, and in 15 of 1,080 cases (90 stories) no turn could begin, since the party stood in a place that was gone; with them in none.
+- **The opening page is the exception:** the heroes and their world are on it. Such a story can be read. It takes no turn, and no page is torn out of it.
 - **Damage is a line that is not JSON.** A line that is JSON and does not read is of another build. It keeps the old rule (#240): no page is written after it, since that build may read it.
 - **A damaged line of a side file** costs what it held and no more. The story goes on without it.
 - **The reader is told** at the quill when the story is opened, and on the lost page. A cut end is told of until the story has gone on.
-- **Nothing is written over without a copy.** A cut end is taken off by the next write, after the file is copied to `<name>.damaged-<time>` beside it. If the copy fails, nothing is written. A damaged line in the middle is left where it is.
+- **Nothing is written over without a copy.** A cut end is taken off by the next write, after the file is copied to `<name>.damaged-<time>` beside it. If the copy fails, nothing is written. A damaged line in the middle is left where it is. The records of a damaged page (its picture, its deals) are copied in the same way before another page takes its number. With a page lost, a tear-out deletes no portrait or voice: whose they are is not known.
 - `story.json` is now flushed to the disk when a story begins. It was not, and it is never written again.
 
 Tests: `DamageTests.fs` (seven side files and the pages, ten kinds of damage), `damaged.spec.ts`.

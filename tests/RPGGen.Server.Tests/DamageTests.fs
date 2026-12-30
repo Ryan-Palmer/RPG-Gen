@@ -8,6 +8,7 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Server
+open RPGGen.Tests
 
 let private id = "harmed"
 
@@ -278,6 +279,89 @@ let tests =
                   Expect.isNone again.Pages[2].Image "no line of the old page 2 is on it")
           }
 
+          test
+              "what only a lost page made has a stand-in: the party's place, a trader and a foe of the fight that is on" {
+              withStory (fun stories ->
+                  let world = Fixture.story.World
+                  let mill = LocationId "old-mill"
+                  let wolf = CharacterId "grey-wolf"
+                  let before = Evolve.ofPages canned
+
+                  let place: Location =
+                      { Id = mill
+                        Name = "Old Mill"
+                        Description = "A mill."
+                        Visual = "a mill"
+                        Exits = []
+                        Tags = Set.empty }
+
+                  let combatant id side : Combatant =
+                      { Id = id
+                        Side = side
+                        Initiative = 10
+                        Zone = None }
+
+                  let fight: Combat =
+                      { Round = 1
+                        Order = combatant wolf FoeSide :: (world.Party |> List.map (fun id -> combatant id PartySide))
+                        Timers = []
+                        StartedOnPage = count + 1
+                        Fled = None
+                        Edges = None }
+
+                  let written number events =
+                      { Blank.page number with
+                          Narration = "They walk on."
+                          Events = events }
+
+                  Expect.isOk (Store.append stories id (written count [ LocationCreated place ])) "the page to lose"
+                  Expect.isOk (Store.append stories id (written (count + 1) [ PartyMoved(mill, world.Party) ])) "there"
+                  Expect.isOk (Store.append stories id (written (count + 2) [ FightBegan fight ])) "a fight"
+                  harm (pathOf stories "pages.jsonl") (List.removeAt count >> ended)
+
+                  let story = fst (opened stories)
+                  let after = story.World
+                  Expect.equal after.PartyLocation mill "the party stands there"
+                  Expect.equal after.Locations[mill].Name "Old Mill" "named from its id"
+
+                  Expect.equal
+                      (after.Locations[mill].Exits |> List.map _.To)
+                      [ before.PartyLocation ]
+                      "with a way back"
+
+                  Expect.equal after.Characters[wolf].StatBlock (Some "wolf") "a wolf fights as one"
+                  Expect.equal after.Characters[wolf].Attitude Hostile "against them"
+                  Expect.equal after.Characters[CharacterId "hesper"].Name "Hesper" "a trader who made a deal"
+                  Expect.isNonEmpty (StoryView.ofStory story).Pages "the book opens"
+
+                  Expect.isNonEmpty
+                      (Slice.playersState (PlayersView.seen story.Pages "" after) story.Pages)
+                      "a turn begins")
+          }
+
+          test "a story with nothing lost is as it was written" {
+              withStory (fun stories ->
+                  Expect.equal
+                      ((fst (opened stories)).Pages |> List.map _.Events)
+                      (canned |> List.map _.Events)
+                      "no stand-ins")
+          }
+
+          test "the records of a page that was damaged are kept in a copy when another page takes its number" {
+              withStory (fun stories ->
+                  let copies () = Directory.GetFiles(Store.folder stories id, "*.damaged-*")
+                  Expect.isOk (Store.append stories id next) "a page"
+                  Expect.isOk (Store.tearOut stories id) "torn out"
+                  Expect.isEmpty (copies ()) "a whole story makes no copies"
+
+                  let notes = pathOf stories "notebook.jsonl"
+                  let before = File.ReadAllBytes notes
+                  harm (pathOf stories "pages.jsonl") (fun lines -> ended (List.take 4 lines) + half lines[4])
+                  Expect.isOk (Store.append stories id { next with Number = 4 }) "written again"
+                  Expect.isNone (fst (opened stories)).Pages[4].Plotted "with none of the lost page's notes"
+                  Expect.isTrue (isKept notes before) "which are in a copy")
+          }
+
           test "a line of another build is no damage: no page is written over what a newer build may read" {
               withStory (fun stories ->
                   let foreign = """{"Number":2,"Page":"of another build"}"""
@@ -310,6 +394,12 @@ let tests =
               Expect.stringContains reply "Page 2 was damaged on the disk and is lost" "and at the quill"
               let! _ = Http.send (Program.takeTurn services id) "POST" """{"Input":"We wait a while"}"""
               Expect.equal (fst (opened stories)).Pages.Length (count + 1) "a page more"
+
+              let face = Path.Combine(Store.folder stories id, "portraits", "nobody-known.png")
+              Store.writeWhole face [| 1uy |]
+              let! status, _ = Http.send (Program.undo services id) "POST" "{}"
+              Expect.equal status 200 "torn out"
+              Expect.isTrue (File.Exists face) "whose face it is may be on the lost page"
           }
 
           testTask "a story that lost its opening page can be read, and takes no turn" {
@@ -328,5 +418,7 @@ let tests =
               Expect.stringContains reply "can be read, but not played on" "told"
               let! status, _ = Http.send (Program.takeTurn services id) "POST" """{"Input":"We wait a while"}"""
               Expect.equal status 409 "refused"
+              let! status, _ = Http.send (Program.undo services id) "POST" "{}"
+              Expect.equal status 409 "and no page is torn out: none could be written in its place"
               Expect.equal (fst (opened stories)).Pages.Length count "nothing written"
           } ]

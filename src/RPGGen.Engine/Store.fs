@@ -508,8 +508,9 @@ type private Unforgotten =
 /// Forget every side file's lines recorded against page `first` or later (pages that are not, or no longer, stored):
 /// each file that has one is rewritten in one move (replaceLines) with its other lines exactly as written. A line with
 /// no number that reads is kept: nothing is deleted that cannot be read (#240). A torn last line is dropped, as the
-/// next append would cut it off. Why each file was not done (no path), or none.
-let private forgetFrom root id (first: int) : Unforgotten list =
+/// next append would cut it off. `torn`: the page the reader tore out. A copy of the file is kept before the lines of any other
+/// go: that page was damaged (#599). Why each file was not done (no path), or none.
+let private forgetFrom root id (first: int) (torn: int option) : Unforgotten list =
     sideFiles root id
     |> List.choose (fun (path, whole) ->
         let name = Path.GetFileName path
@@ -520,15 +521,20 @@ let private forgetFrom root id (first: int) : Unforgotten list =
             match tryReadText path with
             | None -> Some(Unread $"{name} cannot be read")
             | Some text ->
-                let lines, torn = splitLines whole text
+                let lines, cut = splitLines whole text
 
                 let kept =
                     lines |> List.filter (fun line -> numberOf line |> Option.forall (fun number -> number < first))
 
+                let isOfAnother (line: string) =
+                    numberOf line |> Option.exists (fun number -> number >= first && Some number <> torn)
+
+                let isLosing = cut.IsSome || lines |> List.exists isOfAnother
+
                 if kept.Length = lines.Length then
                     None
                 else
-                    match tryRead (replaceDamaged torn.IsSome kept) path with
+                    match tryRead (replaceDamaged isLosing kept) path with
                     | Some() -> None
                     | None -> Some(NotRewritten $"{name} could not be rewritten"))
 
@@ -589,7 +595,7 @@ let appendWith (log: Log.Note -> unit) root (id: string) (page: Page) =
     result {
         do! requireStory root id
 
-        let unforgotten = forgetFrom root id page.Number
+        let unforgotten = forgetFrom root id page.Number None
 
         unforgotten
         |> List.iter (fun reason -> log (Log.fault $"story '{id}': before page {page.Number}, {reason.Text}"))
@@ -879,6 +885,7 @@ let loadTold (report: Log.Note -> unit) root (id: string) : Result<Story * strin
                     Counter = Some(lines |> List.map _.Entry) })
             |> putOn chronicles _.Number chronicled
             |> putOn notebooks _.Number plotted
+            |> LostPages.fill isLost
 
         return { Header = header; Pages = told }, lost @ lostSides
     }
@@ -970,7 +977,7 @@ let tearOutWith (log: Log.Note -> unit) root (id: string) =
             tryRead (replaceDamaged isLosing kept) (pagesPath root id)
             |> Result.requireSome "the page could not be torn out"
 
-        forgetFrom root id torn
+        forgetFrom root id torn (numberOf lines[last])
         |> List.iter (fun failure ->
             log (
                 Log.fault

@@ -700,12 +700,15 @@ let undo (services: Services) (id: string) : HttpHandler =
 
             let tearOut () =
                 result {
-                    if lastPage.IsSome then
-                        let! story = Store.load services.Stories id
-                        do! isBehind story.Pages lastPage |> not |> Result.requireTrue tellMovedOn
-
+                    let! story = Store.load services.Stories id
+                    do! (lastPage.IsSome && isBehind story.Pages lastPage) |> not |> Result.requireTrue tellMovedOn
+                    // No page could be written in its place.
+                    do! lostOpening story |> not |> Result.requireTrue tellNoOpening
                     do! Store.tearOut services.Stories id
-                    pruneAfterTearOut services id
+
+                    // Whose the portraits and voices are is not known with a page lost (#599): all are kept.
+                    if not (story.Pages |> List.exists Store.isLost) then
+                        pruneAfterTearOut services id
                 }
 
             // A scribe only for a story on disk.
@@ -717,7 +720,8 @@ let undo (services: Services) (id: string) : HttpHandler =
 
                 match! Scribe.tearOut (Scribe.forStory id) tearOut with
                 | Ok() -> return! getStory services id next ctx
-                | Error(Scribe.Failed reason) when reason = tellMovedOn -> return! problem 409 reason next ctx
+                | Error(Scribe.Failed reason) when reason = tellMovedOn || reason = tellNoOpening ->
+                    return! problem 409 reason next ctx
                 | Error refusal -> return! refused refusal next ctx
         }
 

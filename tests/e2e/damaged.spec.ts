@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { fork, open, viewOf, write } from "./helpers.js";
+import { fork, open, story, viewOf, write } from "./helpers.js";
 
 const run = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", ".run");
 const storiesFolder = path.join(run, `e2e-stories-${process.env.RPGGEN_E2E_PORT ?? "5081"}`);
@@ -21,6 +21,10 @@ test("a page damaged in the middle is shown as lost, and the story goes on", asy
   await open(page, `/#/${id}`);
   await expect(page.locator("#status")).toContainText("Page 2 was damaged on the disk and is lost.");
   await expect(page.locator("#book")).toHaveAttribute("data-page", "3");
+  await page.evaluate((other) => void (location.hash = `#/${other}`), story);
+  await expect(page.locator("#status")).not.toContainText("damaged"); // no word of it over a whole story
+  await page.evaluate((other) => void (location.hash = `#/${other}`), id);
+  await expect(page.locator("#status")).toContainText("Page 2 was damaged");
   await page.locator("#previous").click();
   await expect(page.locator(right)).toHaveText("This page was damaged on the disk, and its words are lost.");
   await page.locator("#next").click();
