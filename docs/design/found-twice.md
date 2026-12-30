@@ -161,7 +161,8 @@ would have come back beside the real one.
 
 "Bram leaves his javelins by the door" had five in his hands and five at the door, or ten at the door when the answer moved them as well: all 6 saved turns were wrong.
 
-**The rule** (`FoundTwice.letGo`), on an exploration page: the player's words let go of a thing by its name ("leaves his javelins"), one hero alone has such a thing
+**The rule** (`FoundTwice.letGo`), on an exploration page: the player's words have a hero let go of a thing by its name ("Bram leaves his javelins", "I leave my
+javelins"; not "I ask the smith to lend me a torch"), that hero alone has such a thing
 and none lies here, and the answer makes one of just that name (but for the owner's: "Bram's Javelins") on the ground or with somebody else here. When the answer moves the
 thing there too, the made one is dropped. When it does not, and both are as many pieces, the thing itself goes. Not when the party moves or pays, when the words ask
 for more, or when an op needs the made one.
@@ -173,5 +174,6 @@ for more, or when an op needs the made one.
 | The other 13 saved answers there that make a thing | the same as before |
 | 87,220 saved pages | 5,020 like things made beside a hero's own (556 different lines), nearly all a foe's or a found one. Typed words that name the thing and let go of it: 14 lines, 25 pages, all read. None is one that the rule would take wrongly |
 
-The rule was shaped on these turns, so they show that it works, not how often. Still open: a part of a pile that is only made ("leaves one of her candles": four candles still
+The rule was shaped on these turns, so they show that it works, not how often. On the 12 answers of the blind lines of `one-of-many.md` that make a thing
+it changes none, rightly or wrongly: the made names are others ("Two Candles", "Darts on Millstone"). Still open: a part of a pile that is only made ("leaves one of her candles": four candles still
 hers and an "Offering Candle" on the step, 6 of 6 turns).
