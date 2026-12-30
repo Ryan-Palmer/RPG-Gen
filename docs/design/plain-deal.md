@@ -41,3 +41,5 @@ One tuning round of the wording is allowed. If M1 fails, nothing lands.
 ## 4. Tuning (run `20261230-185727-605-tune`)
 
 First wording: every SAME line lost its roll, and 1 of 22 PUSH lines did too, `t12`: "Mira asks if she would sell us her coil of rope, and for how much." "Says no sum" let a question about the price in. The one rewording: the hero buys it *now*, and "only asks whether it is for sale or what it costs" stands first under PUSH.
+
+After the rewording (run `*-605-tune2`): `t12` still loses its roll, and one SAME line of 16 (`t28`, 0.75) now keeps it. No second rewording: the wording is frozen here. The tuning set has no mark of its own; the blind set decides, once.
