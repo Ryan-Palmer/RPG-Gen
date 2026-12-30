@@ -581,13 +581,13 @@ let letGo =
                   "all"
           }
 
-          test "handed over in other words" {
+          test "handed over, in the plainest words" {
               for said in
                   [ "Bram passes the torch to Mira."
                     "Bram passes his torch on to Mira."
                     "Bram passes Mira the torch."
                     "Bram hands Mira the torch back."
-                    "Bram puts the torch in her hand." ] do
+                    "I quickly give Mira my torch." ] do
                   Expect.equal (takenOn beach said [ made "Torch" "mira" ]) [ 0, take "torch" "mira" ] said
           }
 
@@ -628,13 +628,9 @@ let letGo =
 
               for said in
                   [ "I leave my torch here."
-                    "I nod to Old Tam and leave my torch here."
-                    "Bram takes off his pack and carefully sets down the torch."
-                    "Bram puts his torch on the table."
                     "Bram puts down his torch."
-                    "Bram leaves the torch on the table."
-                    "Bram sets his torch down and looks about."
-                    "We leave the torch here." ] do
+                    "Bram throws his torch into the cave."
+                    "We leave our torch here." ] do
                   Expect.equal (takenOn beach said torch) [ 0, take "torch" "here" ] said
 
               Expect.equal

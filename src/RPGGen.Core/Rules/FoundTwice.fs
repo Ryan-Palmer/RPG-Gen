@@ -352,57 +352,25 @@ let instead (said: string) (failedAgainst: Set<CharacterId>) (accepted: (int * O
                 | _ -> None
             | _ -> None)
 
-/// Somebody lets go of a thing, and it comes after: "Bram leaves his javelins by the door", "I hand Mira the rope". Not "leaves with his dagger
-/// drawn", "lays his hand on the rope", "asks the smith to lend me a torch", "Drop the dagger!", nor what was done before ("who left the lantern here").
-/// Nor "puts away his dagger", "passes the torch on the wall" (it takes "passes Mira the torch" or "passes the torch to Mira") or "leaves the torch in its sconce".
-let private lettingGo =
-    @"(\w+ly\s+)?((?<over>give|giving|hand|handing|lend|lending|passing"
-    + @"|pass(?!(es)?\s+(the|an?|his|her|their|my|our|its)\b(?!\s+([\w'’-]+\s+){1,3}?((on|over|across|back)\s+)?to\s+(him|her|them|me|us|(?-i:[A-Z])))))"
-    + @"|leave(?!s?\s+the\s+[\w'’-]+\s+(on\s+the\s+wall|in\s+(its|the)\s+(sconce|bracket|holder)|from|alone|be|hanging|burning|where)\b)|leaving|lay|laying|put|putting|set|setting|drop|dropping|place|placing|toss|tossing|throw|throwing|lean|leaning)(s|es)?\s+((?!(with|by|from|at|for|on|onto|in|into|to|under|and|or|that|who|away|out|back|off|up|over|aside)\b)[\w'’-]+\s+){0,5}?"
+/// Do the words have this hero let go of the thing, in the plainest way? "Bram gives Mira the torch", "I leave my torch here". Only these few verbs, with the hero or
+/// the player's "I" just before: a longer list broke as many lines as it mended, and a question to the model found too few (docs/design/whose-is-it.md).
+/// What it misses is made beside the hero's, as the answer wrote it. `isHandedOver`: somebody has the made one.
+let private letsGo (said: string) (keeper: Character) (item: Item) isHandedOver =
+    let names = words keeper.Name |> List.filter (fun word -> word.Length > 2)
 
-/// After the thing, it stays with them, unless it was handed over ("hands Mira the torch back", "puts it in her hand"): "puts his torch away", "puts his cloak on", "puts his dagger back in his belt", "in his pack".
-let private keptAfter =
-    @"(?(over)|(?!\s+(away|back|out|off|up)\b|\s+on\s*([.,;:!?]|$|(and|then|before)\b)|\s+(in|into|inside|through|under)\s+(his|her|their|my|our|its)\b(?!\s+(hands?|palms?|arms|lap)\b)))"
+    match words (Cues.ownName item) |> List.tryLast with
+    | Some thing when not names.IsEmpty ->
+        let who = "I" :: "we" :: List.map Regex.Escape names |> String.concat "|"
+        let thing = Regex.Escape(Regex.Replace(thing, "s$", "")) + "s?"
 
-/// Do the words have this hero let go of the thing? The one who does it is named just before, or is the player's "I" or "we"; or it is "and", "then" or "he"
-/// after the last one named.
-let private letsGo (world: World) (said: string) (keeper: Character) (item: Item) =
-    let parts (name: string) = words name |> List.filter (fun word -> word.Length > 2) |> List.map Regex.Escape
+        let deed =
+            if isHandedOver then
+                @"(gives?|hands?|lends?|pass(es)?)\s+([\w'’-]+\s+){0,4}?"
+            else
+                @"(leaves?|drops?|throws?|puts?\s+down|sets?\s+down|lays?\s+down)\s+(his|her|their|my|our)\s+([\w'’-]+\s+)?"
 
-    let lastNamed (text: string) =
-        world.Characters.Values
-        |> Seq.collect (fun person ->
-            parts person.Name
-            |> List.map (fun name ->
-                Regex($@"\b{name}\b", RegexOptions.IgnoreCase ||| RegexOptions.RightToLeft).Match text)
-            |> List.filter _.Success
-            |> List.map (fun found -> found.Index, person.Id))
-        |> Seq.sortDescending
-        |> Seq.tryHead
-        |> Option.map snd
-
-    let isI = Regex(@"\b(I|we|We)\b")
-
-    match words (Cues.ownName item) |> List.tryLast, parts keeper.Name with
-    | None, _
-    | _, [] -> false
-    | Some thing, names ->
-        let one = Regex.Escape(Regex.Replace(thing, "s$", ""))
-        let name = String.concat "|" names
-
-        Regex.Matches(
-            said,
-            $@"\b((?<self>{name}|I|we|I['’]m|I am|I['’]ll|I will)|and|then|he|she|they)\s+{lettingGo}{one}s?\b{keptAfter}",
-            RegexOptions.IgnoreCase
-        )
-        |> Seq.exists (fun found ->
-            let before = said[.. found.Index - 1]
-
-            found.Groups["self"].Success
-            || Regex.IsMatch(found.Value, @"\bmy\b", RegexOptions.IgnoreCase)
-            || (match lastNamed before with
-                | Some who -> who = keeper.Id
-                | None -> isI.IsMatch before))
+        Regex.IsMatch(said, $@"\b({who})\s+(\w+ly\s+)?{deed}{thing}\b", RegexOptions.IgnoreCase)
+    | _ -> false
 
 /// Things that the answer makes and that may be a hero's own, put down or handed over (#582): "Bram leaves his javelins by the door" had five in his
 /// hands and five at the door. Each with the position of the `CreateItem`, the thing, and the op that takes its place: None when the answer moves the
@@ -498,9 +466,10 @@ let letGo (said: string) (accepted: (int * Op * World) list) : (int * Op option)
             let index, op, _ = accepted[at]
 
             match op, World.keeperOf start item |> Option.bind start.Characters.TryFind with
-            // "Two of his torches" are of a pile.
-            | CreateItem spec, Some keeper when
-                (item.Quantity > 1 || not (wantsMore said spec.Name)) && letsGo start said keeper item
-                ->
-                Some(index, take)
+            | CreateItem spec, Some keeper ->
+                let (Destination target) = spec.Destination
+                let isHandedOver = (Denials.holderOf start Set.empty target).IsSome
+                // "Two of his torches" are of a pile.
+                let isMore = item.Quantity = 1 && wantsMore said spec.Name
+                if not isMore && letsGo said keeper item isHandedOver then Some(index, take) else None
             | _ -> None)

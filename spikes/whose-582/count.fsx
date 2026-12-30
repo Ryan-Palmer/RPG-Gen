@@ -22,8 +22,6 @@ let pages =
                   let worlds = told |> List.scan (fun world page -> try Evolve.fold world (Evolve.pageEvents page) with _ -> world) Evolve.empty
 
                   for world, page in List.zip (List.take told.Length worlds) told do
-                      let events = page.Events |> List.takeWhile (fun _ -> false)
-                      let world = Evolve.fold world events
                       let made = page.Requested |> List.exists _.IsCreateItem
                       let found = if made then FoundTwice.ownAnew world page.Requested else []
                       let byWords = if made then FoundTwice.letGo page.Input (page.Requested |> List.mapi (fun index op -> index, op, world)) else []
