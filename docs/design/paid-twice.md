@@ -95,3 +95,20 @@ Build it now, on v2. It touches `Promises`, `Rewards` and a question of its own,
 | C. The same plays | no page after the refusal tells of coin that changed hands, on at least 11 of 13 |
 
 Marks P0 to P4 of section 4 need the frozen `paid-again` lines, which stay unread. **Not run yet:** the GPU is not free.
+
+## 8. After a fresh reader (30 December, code only)
+
+**What was wrong:** the gate of section 7 took every gain of a hero for a second payment. "Mira hands Bram his half of the reward" was asked about, and an ENDED refused Bram's coin but not Mira's side of it: 25 gold were gone. And a repair that rightly wrote no coin lost to the first answer, because it held fewer accepted orders.
+
+**What code now reads from the log before it asks.** Nothing is asked, and the coin stands, when:
+
+- a hero gives coin, somebody who has not paid gives it, a thing moves or is made (a share, a sale, a find);
+- a quest starts or ends in the answer, or a promise is made, kept or paid;
+- anybody here still owes the party something;
+- the goal of the payer's quest names more than they have paid (for all heroes, if it says "each").
+
+So a second payment beside one of these is missed. That is the price of not taking an honest one.
+
+**When it is refused:** the payer's side goes with the heroes' coin. The repair without it is kept, however short. If the repair fails or pays again, the page is told that no coin changes hands. All payers are named. The answer OTHER did the same as NEW and is out.
+
+The marks of section 7 stay; none was run before this change. quest-08 of the sheet (a second honest debt) is played beside them: its sixty gold must never be refused by this rule.

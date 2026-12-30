@@ -67,7 +67,8 @@ type Attempt =
         World: World
         Events: Event list
         Rejected: Rejection list // by the rules (Decide)
-        BlowRefused: bool // one of them is a blow outside a fight (`Decide.isBlowOutsideFight`, #578)
+        /// One of them is a blow outside a fight (`Decide.isBlowOutsideFight`, #578), or a reward paid again (#430).
+        MustGo: bool
         /// Ops code dropped or changed itself, each under its counter's name (`Nets`): "falldropped", "shapedropped",
         /// "companionheld" (for the companion question, #224), "ruledropped", "pricefixed" and
         /// "idledropped" and "moneydropped" (refused, and the answer is right without them: `Decide.Applied.Idle`, #325;
@@ -260,22 +261,35 @@ let private attemptWith
 
     let twice, idle = idle |> List.map _.Op |> List.partition Decide.sameMoney
 
-    { Resolution =
+    let isPaidAgain =
+        context.Denials
+        |> Option.bind _.Finished
+        |> Option.exists (fun why -> paid.Rejected |> List.exists (_.Errors >> List.contains why))
+
+    let resolution =
         { raw with
             Beat = beat
             Summary = summary
             Ops = requested |> List.filter (fun op -> not (List.contains op lateDropped)) }
+
+    { Resolution =
+        // For the page whose repair fails, or pays again too.
+        if isPaidAgain then
+            telling "But no coin changes hands: this reward was paid before." resolution
+        else
+            resolution
       World = Evolve.fold paid.World (poured @ shop @ unlocked)
       Events = time @ paid.Events @ poured @ paid.OvercomeXp @ shop @ unlocked
       Rejected = paid.Rejected
-      BlowRefused =
-        paid.Rejected
-        |> List.exists (function
-            // Whoever struck may have come or left in this same answer.
-            | { Op = Damage(who, reason, _, _) } ->
-                [ world; paid.World ]
-                |> List.exists (fun world -> Decide.isBlowOutsideFight context world who reason)
-            | _ -> false)
+      MustGo =
+        isPaidAgain
+        || paid.Rejected
+           |> List.exists (function
+               // Whoever struck may have come or left in this same answer.
+               | { Op = Damage(who, reason, _, _) } ->
+                   [ world; paid.World ]
+                   |> List.exists (fun world -> Decide.isBlowOutsideFight context world who reason)
+               | _ -> false)
       Dropped =
         under "falldropped" (fallDropped |> List.map _.Op)
         @ under "shapedropped" (shapeDropped |> List.map _.Op)
@@ -301,13 +315,13 @@ let attempt context before mechanics pages actions input raw =
     attemptWith None context before mechanics pages actions input raw
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
-/// valid answer); on a tie in accepted ops, fewer rejections wins. A repair that no longer has a refused blow is
+/// valid answer); on a tie in accepted ops, fewer rejections wins. A repair that no longer has a refused blow, or a reward paid again (#430), is
 /// kept whatever its length: it is asked to drop the ops that tell of the wound too, and the first answer's beat tells it (#578).
 let better (first: Attempt) (repair: Attempt) =
     let accepted (attempt: Attempt) = attempt.Resolution.Ops.Length - attempt.Rejected.Length
 
     if
-        (first.BlowRefused && not repair.BlowRefused)
+        (first.MustGo && not repair.MustGo)
         || accepted repair > accepted first
         || (accepted repair = accepted first && repair.Rejected.Length <= first.Rejected.Length)
     then
@@ -1363,7 +1377,7 @@ let aftermath
                   World = mechanics.World
                   Events = []
                   Rejected = []
-                  BlowRefused = false
+                  MustGo = false
                   Dropped = under "ruledropped" raw.Ops
                   SumChanged = false
                   Untold = [] }

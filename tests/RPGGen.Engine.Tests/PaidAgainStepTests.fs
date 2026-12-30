@@ -91,7 +91,7 @@ let tests =
         "a paid reward told again (#430)"
         [ testTask "a clear ENDED gives the reason that the rules refuse the coin with" {
               let! (why: string option), (calls: Llm.CallRecord list) = finished "ENDED" true [ ChangeGold(bram, 20) ]
-              Expect.equal why (Some(PaidAgain.reason payer.Name 20)) "why"
+              Expect.equal why (Some(PaidAgain.reason [ payer.Name, 20 ])) "why"
 
               Expect.equal
                   (count "paidcheck" calls, count "paidasked" calls, count "paidended" calls)
@@ -99,8 +99,8 @@ let tests =
                   "both orders, counted"
           }
 
-          testTask "NEW, OTHER and a doubt leave the coin" {
-              for word, isSure in [ "NEW", true; "OTHER", true; "ENDED", false ] do
+          testTask "NEW and a doubt leave the coin" {
+              for word, isSure in [ "NEW", true; "ENDED", false ] do
                   let! (why: string option), (calls: Llm.CallRecord list) =
                       finished word isSure [ ChangeGold(bram, 20) ]
 

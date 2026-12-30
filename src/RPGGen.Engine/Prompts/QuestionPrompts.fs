@@ -960,10 +960,9 @@ let paidQuestion (payments: (string * int * string) list) (input: string) (order
     let options =
         Map
             [ "NEW",
-              "more than that: an extra or a higher reward, a gift, a loan, a price for something sold, other work, or coin got by a trick or by force"
+              "anything else: another reward or debt, one that somebody else owes, a higher reward, a gift, a loan, a price for something sold, other work, coin that is found, or got by a trick or by force, or no coin at all"
               "ENDED",
-              "only that same reward: asking for it, claiming it, asking where it is, taking, counting, sharing or thanking for it"
-              "OTHER", "something else, or no coin at all" ]
+              "only that same reward: asking for it, claiming it, asking where it is, taking, counting, sharing or thanking for it" ]
 
     [ for name, gold, reason in payments do
           $"Already paid by {name}: {gold} gold, for: {reason}"

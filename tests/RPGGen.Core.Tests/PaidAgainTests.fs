@@ -53,8 +53,44 @@ let tests =
               Expect.equal (sums whole) [ tamId, 20 ] "both halves are paid"
           }
 
+          test "nothing is asked when the answer does more with worth, or more is owed" {
+              let isAsked world ops = not (PaidAgain.asked world ops).IsEmpty
+              let ledger = CompleteQuest(QuestId "ledger", "handed in")
+
+              Expect.isTrue (isAsked paid (ChangeGold(tamId, -20) :: coin)) "his own side of it"
+              Expect.isFalse (isAsked paid [ ChangeGold(miraId, -10); ChangeGold(bramId, 10) ]) "a share"
+              Expect.isFalse (isAsked paid (ChangeGold(CharacterId "hanne", -20) :: coin)) "somebody else pays"
+              Expect.isFalse (isAsked paid (ledger :: coin)) "another job"
+              Expect.isFalse (isAsked paid (PromiseReward(tamId, 5, None, "the rest") :: coin)) "a new promise"
+
+              let owed = fst (apply paid [ PromiseReward(tamId, 7, None, "mending his boat") ])
+              Expect.isFalse (isAsked owed coin) "he owes something else"
+
+              let withGoal goal =
+                  Evolve.fold
+                      paid
+                      [ QuestStarted
+                            { Id = QuestId "nets"
+                              Title = "The nets"
+                              Goal = goal
+                              Notes = []
+                              Status = QuestStatus.Active } ]
+
+              Expect.isTrue (isAsked (withGoal "Carry the nets for Old Tam for twenty gold") coin) "paid whole"
+              Expect.isFalse (isAsked (withGoal "Carry the nets for Old Tam for forty gold") coin) "paid half"
+              Expect.isFalse (isAsked (withGoal "Carry the nets for Old Tam for 20 gold each") coin) "paid to one"
+          }
+
+          test "the payer's side is refused with the coin, so that none is lost" {
+              let why = PaidAgain.reason [ "Old Tam", 20 ]
+              let rich = Evolve.fold paid [ GoldChanged(tamId, 50) ]
+              let applied = judge rich (Some why) (ChangeGold(tamId, -20) :: coin)
+              Expect.equal applied.Rejected.Length 3 "all three"
+              Expect.equal applied.World.Characters[tamId].Purse rich.Characters[tamId].Purse "his purse"
+          }
+
           test "the coin is refused with the reason, and the rest of the answer stands" {
-              let why = PaidAgain.reason "Old Tam" 20
+              let why = PaidAgain.reason [ "Old Tam", 20 ]
               let applied = judge paid (Some why) (SetFact("tide", "rising") :: coin)
 
               Expect.equal (applied.Rejected |> List.map _.Op) coin "the coin"

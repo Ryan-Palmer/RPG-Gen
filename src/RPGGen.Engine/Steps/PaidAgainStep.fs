@@ -33,9 +33,9 @@ let finished (engine: Engine) (world: World) (input: string) (ops: Op list) ct =
 
             let! odds, calls = ask engine payments input ct
             let isEnded = PaidAgain.isEnded odds
-            let name, gold, _ = List.last payments
+            let payers = payments |> List.map (fun (name, gold, _) -> name, gold)
 
             return
-                (if isEnded then Some(PaidAgain.reason name gold) else None),
+                (if isEnded then Some(PaidAgain.reason payers) else None),
                 calls @ [ marker "paidasked" ] @ markers "paidended" (if isEnded then 1 else 0)
     }
