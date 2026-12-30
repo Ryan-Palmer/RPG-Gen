@@ -469,6 +469,16 @@ let private dropFight
 
         let kept, onward = PartyMove.afterFlight before mechanics.World mechanics.Events kept
 
+        let isStopped = onward |> List.exists (fun op -> op.IsMoveParty || op.IsCreateLocation)
+
+        // The answer may tell of the next place (#585).
+        let resolution =
+            if isStopped then
+                let here = World.placeName mechanics.World mechanics.World.PartyLocation
+                telling $"But they stop at {here} and go no further for now." resolution
+            else
+                resolution
+
         { resolution with Ops = kept },
         under Nets.harmDropped harm
         @ under Nets.xpDropped xp
@@ -598,8 +608,9 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let engine, world, input = turn.Engine, turn.Mechanics.World, turn.Input
         let undropped, ownDropped = dropOwn turn.Fight turn.Before turn.Actions turn.Mechanics raw
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
-        let! asked, careCalls = CareStep.judge engine world turn.Pages input owed.Ops ct
-        let owed = { owed with Ops = asked }
+
+        let! owed, careCalls =
+            CareStep.judge engine world turn.Pages (turn.Context.Denials |> Option.bind _.Answer) input owed ct
 
         let! settled, slipDropped, moveCheck, calls =
             settle engine world (Trade.settledSince turn.Pages) press turn.Actions input owed ct

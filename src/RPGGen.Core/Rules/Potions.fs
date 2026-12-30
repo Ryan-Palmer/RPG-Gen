@@ -32,26 +32,21 @@ let pouredReason = "poured"
 
 let private potionWord = Cues.wholeWords [ @"potions?" ]
 
-/// Whether a `Heal`'s reason names somebody who is with the patient and no hero: the help is theirs.
-let isAnothers (world: World) (patient: CharacterId) (reason: string) =
-    let place = world.Characters.TryFind patient |> Option.map _.Location
-
-    world.Characters.Values
-    |> Seq.exists (fun person ->
-        person.Id <> patient
-        && not (List.contains person.Id world.Party)
-        && Some person.Location = place
-        && Cues.namesSomeone person.Name (Id.character person.Id) reason)
-
 /// The hero's potion that a `Heal` for `patient` was poured from, by the `Heal`'s own reason ("Mira gives a healing
 /// potion"). Never by the player's words, which may leave the potion in the pack. None when the reason names a healing
 /// spell, or somebody else here, whose own potion it is. `before`: the world before the answer.
 let pouredFrom (before: World) (world: World) (patient: CharacterId) (reason: string) =
-    if
-        not (potionWord.IsMatch reason)
-        || Spellcasting.namesHealing reason
-        || isAnothers world patient reason
-    then
+    let place = world.Characters.TryFind patient |> Option.map _.Location
+
+    let isAnothers =
+        world.Characters.Values
+        |> Seq.exists (fun person ->
+            person.Id <> patient
+            && not (List.contains person.Id world.Party)
+            && Some person.Location = place
+            && Cues.namesSomeone person.Name (Id.character person.Id) reason)
+
+    if not (potionWord.IsMatch reason) || Spellcasting.namesHealing reason || isAnothers then
         None
     else
         let wantsGreater = reason.ToLowerInvariant().Contains "greater"

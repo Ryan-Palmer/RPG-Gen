@@ -146,84 +146,32 @@ let tests =
                   accepted world [ feature bramId "second-wind" None "it is spent" ] [ harm ]
           }
 
-          test "nobody is healed on a page where no hero did anything (#585)" {
-              let mira = world.Characters[miraId]
+          test "a hazard hurts a hero whose act was impossible, and a floor that gives way takes them all (#585)" {
+              let fly = impossible miraId "Mira does not know Fly"
 
-              let down =
-                  { world with
-                      Characters =
-                          world.Characters.Add(
-                              miraId,
-                              { mira with
-                                  Life = Down
-                                  Hp = { mira.Hp with Current = 0 } }
-                          ) }
+              for reason, kind in
+                  [ "the burning rafters", Fire
+                    "smoke in the lungs", Poison
+                    "cold water", Cold
+                    "a falling beam", Bludgeoning
+                    "the fall of the roof", Bludgeoning
+                    "rubble falls from the ceiling", Bludgeoning
+                    "a leap of the flames", Fire
+                    "rocks fall from the ceiling", Bludgeoning
+                    "rock fall", Bludgeoning ] do
+                  accepted world [ fly ] [ Damage(miraId, reason, Nuisance, kind) ]
+                  accepted world [ fly; impossible bramId "he has no rope" ] [ Damage(miraId, reason, Nuisance, kind) ]
 
-              let wakes =
-                  act miraId (Check("waking", AbilityCheck Constitution, Medium, Normal, None)),
-                  [ Refused(miraId, "Mira cannot act right now") ]
+              for reason in
+                  [ "failed leap"
+                    "a hard landing"
+                    "her fall to the rocks"
+                    "Fall from cliff"
+                    "she jumps and misses" ] do
+                  rejected world [ fly ] (Damage(miraId, reason, Nuisance, Necrotic)) |> ignore
 
-              let heal = Heal(miraId, "Bram uses a potion of healing on Mira", Full)
-              let errors = rejected down [ wakes ] heal
-              Expect.stringContains (List.last errors) "no potion is used" "the reason"
-              accepted down [ wakes; noRoll bramId ] [ heal ]
-              accepted down [] [ heal ]
-              accepted down [ wakes ] [ Heal(miraId, "Old Tam binds the wound", Light) ]
-              // Tam was asked: he may help her.
-              accepted down [ wakes; impossible tamId "only the party acts on the player's word" ] [ heal ]
-
-              let said words =
-                  { Denials.ofPage down [ wakes ] with
-                      Said = words }
-
-              let refusals words =
-                  let _, _, refused =
-                      Decide.applyOps
-                          { ctx [ 4 ] with
-                              Denials = Some(said words) }
-                          down
-                          [ heal ]
-
-                  refused.Length
-
-              Expect.equal (refusals "Quick, the potion! Get it into her!") 0 "the player's words use it"
-              Expect.equal (refusals "It's only a scratch, Mira is fine.") 1 "these do not"
-
-              // The potion that the cure would come from stays where it is too; another thing may go.
-              let thing id name =
-                  { Id = ItemId id
-                    Name = name
-                    Kind = Gear
-                    Description = name
-                    Holder = HeldBy bramId
-                    Quantity = 1
-                    Tags = Set.empty }
-
-              let packed =
-                  { down with
-                      Items =
-                          down.Items
-                              .Add(ItemId "potion-of-healing", thing "potion-of-healing" "Potion of Healing")
-                              .Add(ItemId "blanket", thing "blanket" "Blanket") }
-
-              let toMira item = TransferItem(ItemId item, Destination "mira")
-
-              for used in [ toMira "potion-of-healing"; DestroyItem(ItemId "potion-of-healing", "drunk") ] do
-                  Expect.stringContains (List.last (rejected packed [ wakes ] used)) "stays where it was" "the potion"
-                  accepted packed [ wakes; noRoll bramId ] [ used ]
-
-              accepted packed [ wakes ] [ toMira "blanket" ]
-
-              let bothDown =
-                  { down with
-                      Characters =
-                          down.Characters.Add(
-                              bramId,
-                              { down.Characters[bramId] with
-                                  Life = Down }
-                          ) }
-
-              Expect.isFalse (Denials.ofPage bothDown [ wakes ]).Idle "with nobody on their feet the story may help"
+              let falls = [ Fall(miraId, 20, "floor collapse"); Fall(bramId, 20, "floor collapse") ]
+              accepted world [ fly; noRoll bramId ] falls
           }
 
           test "a fall after a lost roll leaves a healthy hero at 1 hit point (#583)" {
@@ -331,12 +279,7 @@ let tests =
               let cure =
                   act miraId (Cast(SpellId "cure-wounds", [ bramId ])), [ Refused(miraId, "Mira knows no Cure Wounds") ]
 
-              // Some hero's act stands beside it: on a page where nobody did anything no potion is poured (#585).
-              accepted
-                  hurtBram
-                  [ cure; noRoll bramId ]
-                  [ Heal(bramId, "a healing potion poured down his throat", Light) ]
-
+              accepted hurtBram [ cure ] [ Heal(bramId, "a healing potion poured down his throat", Light) ]
               rejected hurtBram [ cure ] (Heal(bramId, "Cure Wounds", Light)) |> ignore
           }
 
