@@ -664,14 +664,11 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let! owed, careCalls =
             CareStep.judge engine world turn.Pages (turn.Context.Denials |> Option.bind _.Answer) input owed ct
 
-        // A move that `dropOwn` took out is not asked about: the page is told that they stop (#585).
-        let isStopped =
-            ownDropped
-            |> List.choose (fun (net, op) -> if net = Nets.onwardDropped then Some op else None)
-            |> PartyMove.isStopped
+        // A party that got away from the fight is where it ran to: a place made beside that is not asked about (#585).
+        let isAway = turn.Fight.IsSome && PartyMove.isAway turn.Mechanics.Events
 
         let! settled, slipDropped, moveCheck, calls =
-            settle engine world (Trade.settledSince turn.Pages) press isStopped turn.Actions input owed ct
+            settle engine world (Trade.settledSince turn.Pages) press isAway turn.Actions input owed ct
         // After the move question, which would ask about a place the party is kept out of (#334).
         let ops, stayed = JobVisit.stay world turn.Pages input settled.Ops
         let settled = { settled with Ops = ops }

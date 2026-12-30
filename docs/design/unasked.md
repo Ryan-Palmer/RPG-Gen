@@ -118,4 +118,4 @@ The two lie apart: NO had at most 0.19 on a line that asks, and 0.65 or more on 
 
 - **Rule 1:** a leap counts as the hero's own only as a blow (bludgeoning), for wolves and flames leap too. A fall counts with any damage type: the one of check-13 was written as Necrotic on 2 of 3 plays. A fall written as `Damage` on a hero who did something also shows that the ground gave way, and then nobody is spared.
 - **Rule 5:** the question is sent the whole last page, not its last 400 characters. The limit of 0.6 was measured with short pages, so it is to be measured again with whole ones.
-- **Rule 3:** when code took the way on from the answer, the move question is not asked. It could take the party there after the page was told that they stop.
+- **Rule 3:** after a flight the move question is not asked. On 3 of 6 plays of fight-08 and fight-09 the answer only made a place, and the question then sent the party into it.

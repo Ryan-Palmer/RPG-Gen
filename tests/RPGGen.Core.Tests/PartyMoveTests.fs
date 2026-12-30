@@ -66,6 +66,9 @@ let tests =
               Expect.isTrue (PartyMove.isStopped dropped) "they stop"
               Expect.isFalse (PartyMove.isStopped [ foe "Old Tam" ]) "only a person made twice"
 
+              Expect.isTrue (PartyMove.isAway fled) "they got away"
+              Expect.isFalse (PartyMove.isAway [ FightEnded FightEnd.Won ]) "they won"
+
               Expect.equal (PartyMove.afterFlight world world [ FightEnded FightEnd.Won ] ops) (ops, []) "a won fight"
 
               Expect.equal (PartyMove.afterFlight world world [] ops) (ops, []) "a fight that goes on"
