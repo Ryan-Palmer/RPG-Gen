@@ -307,7 +307,11 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
               [ for KeyValue(who, place) in world.Waiting do
                     match world.Characters.TryFind who, world.Locations.TryFind place with
                     | Some person, Some at when
-                        Escorted.isWaiting world person && person.Life <> Dead && showsCharacter who && showsPlace place
+                        Escorted.isWaiting world person
+                        && not (List.contains who world.Party)
+                        && person.Life <> Dead
+                        && showsCharacter who
+                        && showsPlace place
                         ->
                         let until =
                             if place = here.Id then
