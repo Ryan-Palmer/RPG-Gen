@@ -62,3 +62,16 @@ Both read the code only. An order stays as it is when it is not sure whose blow 
 Left: "kicks the stool aside and lunges at Cob" may still be a kick at Cob.
 
 **The replay, marks set before it:** all 130 lines, read before, on this code. The lines from the blind set must still pass marks 4 and 5. Of all the lines that tell of a blow with the body, the question for the line may miss at most 1 in 10.
+
+**The replay's result, 30 December: every mark is met.**
+
+| | Mark | Needed | Found |
+|---|---|---|---|
+| 4 | weapon blows that lose the weapon (once-blind lines) | at most 1 | **1**, "headbutts nothing" again |
+| 5 | body blows that became attacks and are struck with the body (once-blind lines) | at least 3 in 4 | **8 of 9** |
+| Line | body lines that the question for the line misses | at most 1 in 10 | **1 of 62** |
+
+- **On the 80 tuning lines, which are no mark:** 14 of 19 body blows are struck with the body, three fewer than before the bar rose to 0.9 and the guards came in; the other five keep the weapon, as today. 1 of 38 weapon blows lost the weapon ("elbows his way through the brambles and shoots").
+- **What the line question saves:** it says yes for 25 of the 68 weapon lines, so the others cost one call and no more.
+- **The kicks that become no attack** (34 of 62 body lines): 30 are a contest, mostly Athletics, and 4 a Dodge. A contest does no damage by itself, so a plain "I headbutt Nan" may hurt nobody. That is the orders call's reading, not this step's, and is left.
+- Two dagger blows were refused, "Pip has no dagger": an older check, and right, as he has none.
