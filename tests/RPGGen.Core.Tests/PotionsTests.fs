@@ -100,4 +100,46 @@ let tests =
                   (used [] one one [ tam, "Mira gives Old Tam her potion" ])
                   (gone plain)
                   "his name is the patient's"
+          }
+
+          test "a potion heals by its own dice, whichever op the answer writes first (#582)" {
+              let hurt = Damaged(bramId, 39, Slashing, "a fall", { Current = 1; Max = 40; Temp = 0 })
+
+              // Every die shows 4: 2d4 + 2 is 10, 4d4 + 4 is 20, and a full cure is 39.
+              let healed holder ops = (apply (Evolve.fold holder [ hurt ]) ops |> fst |> bram').Hp.Current - 1
+
+              let heal reason size = Heal(bramId, reason, size)
+              let mine = "Mira gives him her healing potion"
+              let two = [ potionOf "Potion of Healing" "bram"; potionOf "Potion of Greater Healing" "mira" ]
+              let hers = apply world two |> fst
+              let onlyGreater = apply world [ potionOf "Potion of Greater Healing" "mira" ] |> fst
+
+              for holder, id, answered, expected in
+                  [ one, plain, Full, 10
+                    onlyGreater, greater, Light, 20
+                    onlyGreater, greater, Full, 20
+                    hers, greater, Greater, 20 ] do
+                  let ops = [ DestroyItem(id, "drunk"); heal mine answered ]
+                  Expect.equal (healed holder ops) expected $"{id} used up first, {answered}"
+                  Expect.equal (healed holder (List.rev ops)) expected $"{id} used up after, {answered}"
+
+              Expect.equal (healed one [ heal mine Full ]) 10 "with no op for the potion"
+
+              Expect.equal
+                  (healed hers [ DestroyItem(greater, "drunk"); heal mine Full ])
+                  20
+                  "of two, the one that went"
+
+              Expect.equal
+                  (healed hers [ TransferItem(greater, Destination "bram"); heal mine Full ])
+                  20
+                  "of two, the one handed to him"
+
+              Expect.equal (healed one [ heal "the priest gives him a greater healing potion" Greater ]) 20 "not hers"
+              Expect.equal (healed one [ heal "a potion of superior healing" Full ]) 39 "a stronger one"
+              Expect.equal (healed world [ heal "a healing potion" Full ]) 39 "no hero holds one"
+              Expect.equal (healed one [ heal "the priest's prayer" Full ]) 39 "not by a potion"
+
+              let crimson = apply one [ potionOf "Crimson Potion" "bram" ] |> fst
+              Expect.equal (healed crimson [ heal "Bram drinks the crimson potion" Full ]) 39 "another potion of theirs"
           } ]
