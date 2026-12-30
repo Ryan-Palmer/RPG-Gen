@@ -35,6 +35,43 @@ let private goods (engine: Engine) (pages: Page list) (world: World) (input: str
                 return answer, None, calls
     }
 
+/// Coin that runs from the heroes to the one who owes them the reward (#555) is turned round.
+let private turned (engine: Engine) (world: World) (answer: Resolution) ct =
+    task {
+        match QuestTerms.turned world answer.Ops with
+        | None -> return answer, []
+        | Some turned ->
+            let! isTheirs, calls =
+                if turned.IsPromised then
+                    System.Threading.Tasks.Task.FromResult(true, markers "payturned" 1)
+                else
+                    task {
+                        let! _, isTheirs, calls =
+                            Settle.put
+                                engine
+                                "paycheck"
+                                QuestionPrompts.payRule
+                                [ "YES"; "NO" ]
+                                QuestTerms.isTheirs
+                                (QuestionPrompts.payQuestion turned)
+                                QuestionPrompts.yesNoOrders
+                                "payasked"
+                                "payturned"
+                                1
+                                ct
+
+                        return isTheirs, calls
+                    }
+
+            return
+                (if isTheirs then
+                     { answer with
+                         Ops = QuestTerms.paid world turned answer.Ops }
+                 else
+                     answer),
+                calls
+    }
+
 /// Each heal of a hero that nothing in the log explains; a clear NONE drops it.
 let private heals (engine: Engine) (world: World) (events: Event list) (input: string) (answer: Resolution) ct =
     task {
@@ -94,13 +131,15 @@ let settle
     task {
         let! answer, kept, goodsCalls = goods engine pages world input answer ct
 
+        let! answer, turnedCalls = turned engine world answer ct
+
         let! answer, healCalls =
             if isCalm then
                 heals engine world events input answer ct
             else
                 System.Threading.Tasks.Task.FromResult(answer, [])
 
-        return answer, kept, goodsCalls @ healCalls
+        return answer, kept, goodsCalls @ turnedCalls @ healCalls
     }
 
 /// After the quest question: what was paid for a thing that the words keep. `written`: the answer that the question was asked of.
