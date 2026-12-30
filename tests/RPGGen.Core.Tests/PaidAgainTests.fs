@@ -59,8 +59,33 @@ let tests =
 
               Expect.isTrue (isAsked paid (ChangeGold(tamId, -20) :: coin)) "his own side of it"
               Expect.isFalse (isAsked paid [ ChangeGold(miraId, -10); ChangeGold(bramId, 10) ]) "a share"
+
+              Expect.isTrue
+                  (isAsked paid [ ChangeGold(miraId, -9000); ChangeGold(bramId, 10) ])
+                  "a share she has not got"
+
               Expect.isFalse (isAsked paid (ChangeGold(CharacterId "hanne", -20) :: coin)) "somebody else pays"
-              Expect.isFalse (isAsked paid (ledger :: coin)) "another job"
+
+              let withLedger status =
+                  Evolve.fold
+                      paid
+                      [ QuestStarted
+                            { Id = QuestId "ledger"
+                              Title = "The ledger"
+                              Goal = "Bring back the ledger"
+                              Notes = []
+                              Status = status } ]
+
+              Expect.isFalse (isAsked (withLedger QuestStatus.Active) (ledger :: coin)) "another job"
+
+              Expect.isTrue
+                  (isAsked (withLedger (QuestStatus.Completed "handed in")) (ledger :: coin))
+                  "one that is over"
+
+              Expect.isTrue
+                  (isAsked paid (PayPromise(PromiseId "old-tam-1", miraId, 20, []) :: coin))
+                  "a promise that is kept"
+
               Expect.isFalse (isAsked paid (PromiseReward(tamId, 5, None, "the rest") :: coin)) "a new promise"
 
               let own = paid.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy bramId)

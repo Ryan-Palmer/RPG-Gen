@@ -42,14 +42,19 @@ let asked (world: World) (ops: Op list) =
     let isOnlyPaid op =
         match op with
         | TransferItem(item, Destination target) when isStill item target -> true
-        | ChangeGold(who, gold) -> if List.contains who world.Party then gold > 0 else isPayer who
+        // A hero who has not that much gives nothing: the rules refuse it, and the other side of it would be new gold.
+        | ChangeGold(who, gold) when List.contains who world.Party ->
+            gold > 0 || world.Characters.TryFind who |> Option.exists (fun hero -> hero.Purse + gold < 0)
+        | ChangeGold(who, _) -> isPayer who
         | TransferItem _
         | CreateItem _
         | StartQuest _
-        | CompleteQuest _
-        | PromiseReward _
-        | PayPromise _
-        | KeepPromise _ -> false
+        | PromiseReward _ -> false
+        // What is over already brings nothing of its own.
+        | CompleteQuest(quest, _) ->
+            world.Quests.TryFind quest |> Option.exists (fun quest -> quest.Status <> QuestStatus.Active)
+        | PayPromise(id, _, _, _)
+        | KeepPromise(id, _, _) -> world.Promises |> List.exists (fun promise -> promise.Id = id && not promise.Open)
         | _ -> true
 
     let isGain op =
@@ -82,6 +87,10 @@ let reason (payers: (string * int) list) =
     let by = payers |> List.map (fun (name, gold) -> $"{gold} gold by {name}") |> String.concat " and "
 
     $"the heroes have already been paid this reward on an earlier page ({by}), and the player's words only speak of that payment: nobody gives them coin or treasure for it again. Leave this out, and write the Beat, the Reply and the Summary anew, so that they are answered in words only and no coin changes hands"
+
+/// What the page is told when the answer pays again all the same.
+let told =
+    "The heroes speak of their reward. It was paid before and they have it already: nobody hands over any coin now."
 
 /// The coin of an answer whose page only speaks of a payment that is done (`Denials.Finished`), by position, each with its
 /// reason: the payer's side too, or it would be gone. Treasure is refused as well: a repair may bring the coin back as a full
