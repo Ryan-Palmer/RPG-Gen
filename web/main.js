@@ -1089,8 +1089,8 @@ async function askHeroes(card) {
     const form = createHeroes(card, offer, {
         back: () => openPanel("library"),
         library: () => api.getCharacters().then((library) => library.Characters),
-        begin: async (party) => {
-            const beginning = { ...(card.Tale === undefined ? { Surprise: true } : { Tale: card.Tale }), Party: party };
+        begin: async (difficulty, party) => {
+            const beginning = { ...(card.Tale === undefined ? { Surprise: true } : { Tale: card.Tale }), Party: party, Difficulty: difficulty };
             if (state.writing)
                 return [wait];
             const reasons = party ? await api.checkBeginning(beginning).catch((error) => [error.message]) : [];
@@ -1118,7 +1118,7 @@ const worldKey = "rpggen.world";
 const beginningKey = "rpggen.beginning";
 /** Whoever was being written in the character library, kept likewise. */
 const characterKey = "rpggen.character";
-/** The player's own heroes for a ready-made tale, kept likewise. */
+/** The heroes and the difficulty chosen for a ready-made tale, kept likewise. */
 const heroesKey = "rpggen.heroes";
 /** The heroes' lines before a next book, kept likewise. */
 const nextBookKey = "rpggen.next-book";

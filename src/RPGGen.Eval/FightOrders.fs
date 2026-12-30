@@ -322,7 +322,7 @@ let recheck (item: Item) (answers: Answered list) =
 
         match answer.Target with
         | Some target when not answer.Refused && (answer.Kind = "attack" || shoveOrGrapple) ->
-            match Targets.refusal view.Seen.World view.Slice item.Input (CharacterId target) with
+            match Targets.refusal view.Seen.World view.Whole item.Input (CharacterId target) with
             | Some _ ->
                 { answer with
                     Kind = "impossible"

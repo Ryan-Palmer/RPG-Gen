@@ -89,6 +89,16 @@ let tests =
               Expect.isNone (fromStory { sheetOf tamsin with Class = None }) "no class"
           }
 
+          test "a portrait stays with a look that is saved on one line now (#594)" {
+              let drawn =
+                  { Look = "Tall.  Grey hair,\r\nand a cloak."
+                    Pronouns = None
+                    ArtStyle = "ink" }
+
+              Expect.isTrue (still "Tall. Grey hair, and a cloak." None drawn) "the same look"
+              Expect.isFalse (still "Tall. Red hair, and a cloak." None drawn) "another look"
+          }
+
           test "a file that breaks a rule is told so" {
               let refused hero =
                   problems

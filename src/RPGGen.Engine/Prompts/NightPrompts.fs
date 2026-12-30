@@ -6,10 +6,10 @@ open RPGGen.Core
 
 /// The arc writer's request: `afters` and `people` are the words it may pick (Night.afters, Night.people).
 let nightsUser (world: World) (pages: Page list) (arc: Arc) (act: Act) (afters: string list) (people: CastEntry list) =
-    String.concat
+    Slice.planState world pages
+    <| String.concat
         "\n"
-        [ yield (Slice.planSlice world pages).TrimEnd()
-          yield ""
+        [ yield ""
           yield "THE STORY'S SHAPE:"
           yield ArcPrompts.arcText arc
           yield ""
