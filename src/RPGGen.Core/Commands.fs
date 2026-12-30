@@ -403,7 +403,18 @@ let private attack (world: World) (actor: Character) (phrase: string) =
         phrase
         (fun (targetSaid, weaponSaid) ->
             Result.map2 attackWith (target targetSaid) (heldItem world actor weaponSaid |> Result.map Some))
-        (target >> Result.map (fun target -> attackWith target None))
+        (target
+         >> Result.map (fun target ->
+             // With no weapon named, the one in hand (#582): a bare fist only for a hero who holds none. An animal bites,
+             // whatever it carries, and a Monk's fists are better than a weapon that is not a Monk's.
+             let isUsed (weapon: Item) =
+                 match weapon.Kind with
+                 | Weapon key when Sheet.martialArts world actor -> Srd.tryWeapon key |> Option.exists Sheet.monkWeapon
+                 | _ -> not (World.isAnimal actor)
+
+             let weapons = AttackChoice.offeredWeapons world actor |> List.filter isUsed
+             let inHand = weapons |> List.tryFind (fun weapon -> actor.Equipped.Contains weapon.Id)
+             attackWith target (inHand |> Option.orElse (List.tryHead weapons))))
 
 /// The candidate for the name shown, not the thing itself.
 let private shownAs (candidate: Candidate<'a>) =
