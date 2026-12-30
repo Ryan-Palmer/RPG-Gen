@@ -275,6 +275,41 @@ let tests =
               Expect.isNone (QuestTerms.astray forty [ share; ChangeGold(bram, -40) ]) "from the other hero"
               Expect.isNone (QuestTerms.astray forty [ share; ChangeGold(ilse, -40) ]) "from Ilse"
 
+              // By the log: sold, given away for nothing (to a servant, it may be), or never the heroes' own.
+              let start = (SeamStarts.tryStart "market").Value.Page
+
+              let went events =
+                  [ start
+                    { start with
+                        Number = start.Number + 1
+                        Events = events } ]
+
+              let toIlse = ItemTransferred(locket, HeldBy ilse)
+
+              for name, pages, isSo in
+                  [ "sold", went [ toIlse; GoldChanged(market.Party.Head, 25) ], true
+                    "given", went [ toIlse ], false ] do
+                  Expect.equal (QuestTerms.isUndelivered pages gone) isSo name
+
+              let stolen =
+                  { start with
+                      Events =
+                          start.Events
+                          |> List.map (function
+                              | ItemCreated item when item.Id = locket -> ItemCreated { item with Holder = HeldBy ilse }
+                              | event -> event) }
+
+              Expect.isTrue (QuestTerms.isUndelivered [ stolen ] gone) "never theirs"
+
+              // Two things of that name: the one that Marta or a hero has is the quest's.
+              let other =
+                  { sold.Items[locket] with
+                      Id = ItemId "locket-2" }
+
+              for holder, isAstray in [ marta, false; bram, false; ilse, true ] do
+                  let two = Evolve.fold sold [ ItemCreated { other with Holder = HeldBy holder } ]
+                  Expect.equal (QuestTerms.astray two [ pay; ending ]).IsSome isAstray $"another with {holder}"
+
               // A hero gets it on this page: the words are asked whether it goes on to Marta, and nothing is held back.
               let hero = market.Party.Head
               let back = [ TransferItem(locket, Destination(Id.character hero)); pay; ending ]

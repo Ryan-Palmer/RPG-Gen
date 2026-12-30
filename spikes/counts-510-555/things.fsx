@@ -16,7 +16,7 @@ for name, turns in [ "stories", stories; "sheets", sheets ] do
         | None -> ()
 
         match QuestTerms.astray world page.Requested with
-        | Some astray -> show "ASTRAY" $"{astray.Item.Name}, {astray.Giver.Name} | GOAL {astray.Quest.Goal}"
+        | Some astray -> show (if QuestTerms.isUndelivered turn.Earlier astray then "ASTRAY" else "GIVEN") $"{astray.Item.Name}, {astray.Giver.Name} | GOAL {astray.Quest.Goal}"
         | None -> ()
 
         if world.Combat.IsNone then
