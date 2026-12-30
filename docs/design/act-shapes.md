@@ -40,3 +40,12 @@ They read two sheets (`plans.fsx sheets`, written before any gate plan was read)
 The words were frozen on 30 December after one reading of the three tuning worlds; nothing in them was changed.
 
 **Not measured here:** how long an act takes in play. Plans cannot show it.
+
+## Results, 30 December
+
+**Mark 1 of the count failed.** Stories with all three acts complete: `head` 12 of 12, `count` 10, `both` 11. The mark allows one fewer.
+
+- Two acts (`count` act 2, `both` act 1) had an event with fewer than three usable routes, so the act was refused. Play asks for such an act again on the next page (`ArcStep.before`); the plan writer here asks once.
+- One act (`count` act 3) lost an event that happened in another act's land. Of two events, one was left.
+
+**One repeat, its rule fixed before it runs:** `head` and `count` are each written once more from the same twelve spines. Over both runs (24 stories each), `count` may have at most two fewer complete stories than `head`. The failed mark above stays reported, whatever the repeat says.
