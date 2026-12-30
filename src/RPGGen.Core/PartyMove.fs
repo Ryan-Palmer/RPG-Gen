@@ -339,10 +339,7 @@ let saysGoingTo (pages: Page list) (world: World) (input: string) (place: Locati
 
     let first = (input.Split([| '.'; '!' |], 2)[0]).Trim()
 
-    let heroes =
-        world.Party
-        |> List.choose world.Characters.TryFind
-        |> List.map (fun hero -> Regex.Escape(hero.Name.Split(' ')[0]))
+    let heroes = Harm.livingHeroes world |> List.map (fun hero -> Regex.Escape(hero.Name.Split(' ')[0]))
 
     let named = heroes |> List.filter (fun hero -> has $@"\b{hero}\b" input)
     let any = String.concat "|" heroes

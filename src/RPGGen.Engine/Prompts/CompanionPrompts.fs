@@ -124,6 +124,27 @@ let food (name: string) (input: string) (order: string list) =
           QuestionPrompts.oneWord order ]
     )
 
+/// Do the player's words send a companion away (#604)? Asked before the page, of the words alone: who the party sends
+/// away goes, however the page would have told it.
+let sent (party: string list) (name: string) (input: string) (order: string list) =
+    String.Join(
+        "\n",
+        [ if not party.IsEmpty then
+              yield $"""The party: {String.Join(", ", party)}."""
+          yield $"{name} travels with them, as one of the party."
+          yield $"The player writes: {input}"
+          yield $"By these words, does the party part with {name} now, for good?"
+          yield!
+              QuestionPrompts.optionLines
+                  (Map
+                      [ "YES",
+                        $"they send {name} home or away, dismiss {name}, set {name} free, take their leave of {name}, or leave {name} behind for good: from here on {name} no longer travels with them"
+                        "NO",
+                        $"{name} stays one of the party: they send {name} on an errand, or to wait somewhere, and go on together after it; or they only threaten, joke, ask, offer or plan it for another time; or somebody or something else is sent away; or it is about something else" ])
+                  order
+          yield QuestionPrompts.oneWord order ]
+    )
+
 /// How willing someone asked to join is (section 11). They answer for themselves, from what they know; the player's words
 /// are not shown to them, so words cannot make them willing.
 let willingRule =

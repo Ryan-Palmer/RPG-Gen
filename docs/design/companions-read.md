@@ -1,0 +1,48 @@
+# Companions, animals and the people round the party: a bug read
+
+30 December. Three readers of the code alone (joining and leaving; fights and robbers; road, counter and feelings), and #604 from the seam hunt. Each find below was checked by a test that failed first.
+
+## 1. Sent home, and still here (#604)
+
+**Seen.** "Ysolde thanks Tobin and tells him that his road ends here; he should go home." Tobin stays in the party, two plays of two. "Mira leads Bess out and sends her home": the mule stays too, two of two.
+
+**Cause.** The parting question reads the beat alone (companions.md section 6): what a player says of somebody else's heart is no evidence. But whom the party travels with is the party's own choice, and nobody read that. The Resolver was not told either. For Tobin it wrote no op and a beat that does not say that he goes. For Bess it wrote the right move, code held it, the question about the beat said NO, and code put her back.
+
+**Mend.** Before the Resolver writes, one closed question about the player's words (`CompanionPrompts.sent`) for each companion who may leave and whom the words name; an animal also by its kind ("the mule"). YES at 0.8 or more in both orders, and code writes the parting. The Resolver and the Narrator are told it as a fact of the page. Anything less is as today: the beat is asked about after the page. Never in a fight, and never for a command.
+
+**What goes with them.** What they hold, as for anybody who leaves (Ryan, 22 December): who wants a thing back asks for it first. An animal's load goes to a hero, as animals.md has it.
+
+**Marks**, written before any run. The set `spikes/parting-604/blind.json` is by a writer who saw neither the code nor the question: 20 lines that send a companion away, 24 that do not (errands, "wait here", threats, offers, plans, goodbyes to somebody else). Two repeats, both orders.
+
+1. At least 17 of 20 are read as sent away, in each repeat.
+2. At most 1 of 24 others is, in each repeat, and no errand and no "wait here".
+3. In the seam hunt's own two stories, played twice: Tobin and Bess are out of the party after the line, 4 of 4.
+
+A miss costs little (as today). A wrong parting costs a companion, so mark 2 is the one that decides: if it fails, the question does not go in as it is.
+
+## 2. Mended
+
+| Play | What was wrong | Mend |
+|---|---|---|
+| A guard takes Mira's sword after a fall, later joins and gives it back; at the parting he takes it out of her hand. A tent loaded on a mule before it joined goes off with the mule. | Everything held on joining counted as theirs (`Brought`) | A thing whose first holder in the log was a member of the party is not (`CompanionCheck.partysOwn`) |
+| The armour on the mule is traded in for a rope and the rest in gold | The change was written to the mule, refused, and lost: the armour gone and no gold | A hero is paid (`Sales.payee`) |
+| "We sell the handaxe from the mule's pack", with no coin in the answer | The same, for code's own price | The same |
+| A hostile wolf is won over and joins | No XP: a member is worth nothing as a foe. The same wolf calmed pays 50 | Paid by what it was; the newcomer takes no share |
+| The first hero is dead and a promise or a job's pay comes with nobody named | The pay, or the thing to carry, went to the body | The first living hero. Core refuses a promise paid to the dead |
+| "10 gold each" with a dead hero | The dead were counted | Living heroes only |
+| "Holt stays here, we go on to the ford" | "Here" was read after the walk, so Holt stood at the ford | Held with the name of the place they leave |
+| "Mira and Bram go to the mill", with a mule or a dead hero in the party | Read as part of the party, so code did not take them | All the living heroes are the party |
+| `/say` or `/recruit` with the first hero down and a dog next | The dog was to speak, and refused | An animal only when no hero can act |
+| `/attack old tam`, who stands beside a fight | "a companion" | "is not in this fight" |
+
+## 3. Not mended, worst first
+
+1. **Somebody whom a quest escorts stays behind on a short walk or a flight.** Only a journey takes them along (`Road.takenAlong`). The question after the page (`Beside`) brings them when the page names them. Rare; no such quest in 80 saved ones, but a campaign file may have one. Whether they run along in a flight is a choice.
+2. **A friend told to wait at a roadside is gone after 34 hours.** Everybody at a stop moves on (`Road.movedOn`), by design for those met on the road. Nobody thought of a companion left there. Ryan's or the coordinator's choice.
+3. **In the last act the greyed Ask button says "that may change when the story turns to its next part".** There is no next part. Words only.
+4. **A thing that the party sold to somebody who then joins** counts as the party's under the new rule, so it stays with a hero who borrows it. The older rule failed the other way; coin leaves no mark on a thing.
+5. **"Send them home" leaves them standing where the party is** unless the answer moves them: code does not know where home is. They are out of the party, and can be spoken to until the party goes on.
+
+## 4. Traced and found right
+
+Joining while dead, hidden, in a fight or with five already; kits, levels and Hit Dice on a second joining; two partings on a page; betrayers' weapons; promisers who join and pay others, never themselves; shopkeepers who join; XP, budget and level without animals and the dead; sequels, undo and forks; robbers paid once and never twice; foes who yield, flee or join; dangers about somebody who joins; paid care, stables and rests with animals.

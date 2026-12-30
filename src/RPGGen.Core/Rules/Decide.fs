@@ -1319,6 +1319,7 @@ let private decidePayPromise
                   // A promiser may have joined since (#224).
                   taker.Id <> promiser.Id, $"{promiser.Name} cannot pay a promise to themselves"
                   not (World.isAnimal taker), $"{taker.Name} is an animal: a promise is paid to a hero"
+                  taker.Life <> Dead, $"{taker.Name} is dead: a promise is paid to a living hero"
                   gold >= 0, "gold must not be negative"
                   gold > 0 || not items.IsEmpty, "a payment holds coin or items"
                   List.distinct items = items, "name each item once"

@@ -142,9 +142,11 @@ let private held (world: World) (actor: CharacterId) =
 
 let private lyingHere (world: World) = World.itemsAt world.PartyLocation world |> List.filter Lookup.inSight
 
-/// The party member who acts when a command names nobody: the first, in sheet order, who can act.
+/// The party member who acts when a command names nobody: the first hero, in sheet order, who can act, or else an animal.
 let defaultActor (world: World) =
-    world.Party |> List.tryFind (fun id -> world.Characters.TryFind id |> Option.exists Sheet.canAct)
+    let able = world.Party |> List.choose world.Characters.TryFind |> List.filter Sheet.canAct
+
+    able |> List.tryFind (World.isAnimal >> not) |> Option.orElse (List.tryHead able) |> Option.map _.Id
 
 // ---------- The commands ----------
 
@@ -317,10 +319,9 @@ let private attack (world: World) (actor: Character) (phrase: string) =
             |> Result.bind (fun id ->
                 let target = world.Characters[id]
 
-                if target.Life = Dead then
-                    Error $"{target.Name} is already dead"
-                else
-                    Error $"{actor.Name} will not attack {target.Name}, a companion")
+                if target.Life = Dead then Error $"{target.Name} is already dead"
+                elif target.Kind = NonPlayer then Error $"{target.Name} is not in this fight"
+                else Error $"{actor.Name} will not attack {target.Name}, a companion")
 
     let attackWith (target: Character) (weapon: Item option) =
         let intent =

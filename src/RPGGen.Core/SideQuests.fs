@@ -226,7 +226,11 @@ module SideQuests =
           // What the party is to carry, if the page has not handed it over itself.
           match hook.Place |> Option.bind _.Carried |> Option.bind world.Items.TryFind, hook.Holder with
           | Some item, ContactPerson asker when item.Holder = HeldBy asker ->
-              yield! world.Party |> List.truncate 1 |> List.map (fun hero -> ItemTransferred(item.Id, HeldBy hero))
+              yield!
+                  World.heroes world
+                  |> List.filter (fun hero -> hero.Life <> Dead)
+                  |> List.truncate 1
+                  |> List.map (fun hero -> ItemTransferred(item.Id, HeldBy hero.Id))
           | _ -> () ]
 
     let private holderEntry (world: World) (key: CastKey) (hook: Hook) (page: int) : CastEntry option =

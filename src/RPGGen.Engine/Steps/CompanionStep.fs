@@ -48,6 +48,19 @@ let askTerms (engine: Engine) (party: string list) (name: string) (beat: string)
         ct
     |> answered
 
+/// Do the player's words send this companion away (#604)?
+let askSent (engine: Engine) (world: World) (input: string) (person: Character) ct =
+    askClosed
+        engine
+        "sendcheck"
+        CompanionPrompts.foodRule
+        CompanionCheck.yesNo
+        CompanionCheck.isYes
+        (CompanionPrompts.sent (CompanionCheck.partyBeside world person.Id) (CompanionCheck.calledFully person) input)
+        QuestionPrompts.yesNoOrders
+        ct
+    |> answered
+
 /// How willing someone asked to join is; unclear in one order is the middle tier. Their aims and an arc person's role are
 /// in the question: the DM's secrets.
 let askWilling (engine: Engine) (known: AskedPrompts.Known) ct =
@@ -207,4 +220,37 @@ let settleCompanions
                     @ List.collect snd answers
                     @ markers "companionasked" answers.Length
                     @ markers "companionstayed" unsettled.Length }
+    }
+
+/// The companions whom the player's words send away (#604), gone before the answer is asked for, so that the page is told
+/// of a parting that has happened. `mechanics`: the page's dice. Anything unsure is left to the page
+/// (`settleCompanions`).
+let sendOff (engine: Engine) (rng: Rng) (input: string) (mechanics: Mechanics.Outcome) ct =
+    task {
+        let! answers =
+            CompanionCheck.maySend mechanics.World input
+            |> inOrder (fun person ->
+                task {
+                    let! answer = askSent engine mechanics.World input person ct
+                    return person.Id, answer
+                })
+
+        let sent = answers |> List.filter (snd >> _.Odds >> CompanionCheck.isYes) |> List.map fst
+
+        let outcome =
+            sent
+            |> List.fold
+                (fun (outcome: Mechanics.Outcome) who ->
+                    let parted = Decide.applyInOrder (Decide.unchecked rng) outcome.World [ LeaveParty(who, Friendly) ]
+
+                    { outcome with
+                        World = parted.World
+                        Events = outcome.Events @ parted.Events })
+                mechanics
+
+        return
+            outcome,
+            (answers |> List.collect (snd >> _.Calls))
+            @ markers "sendasked" answers.Length
+            @ markers "sentaway" sent.Length
     }

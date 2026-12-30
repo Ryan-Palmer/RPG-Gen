@@ -296,6 +296,27 @@ let tests =
               Expect.isTrue (played.Page.Rejected |> List.exists (fun no -> no.Op = warms)) "he does not warm"
           }
 
+          testTask "words that send a companion away part with him before the answer is written (#604)" {
+              let withTam =
+                  let world = Evolve.ofPages pages
+                  pagesWith (Expect.wantOk (Companions.join world "ranger" world.Characters[tam]) "joins")
+
+              let sentAway = "does the party part with"
+              let words = "Mira thanks Old Tam and tells him that his road ends here; he should go home."
+              let play answers = playAfter withTam words talk Asked.Want.Nothing answers []
+              let! (played: Played) = play [ sentAway, "YES" ]
+              Expect.isFalse (isIn played) "gone"
+              Expect.equal played.After.Characters[tam].Attitude Friendly "a friend"
+              Expect.stringContains played.Resolver.Head "parts from the party" "the answer is told"
+              Expect.equal (count "sentaway" played) 1.0 "counted"
+              Expect.equal (count "companionasked" played) 0.0 "and nobody asks again"
+              Expect.isEmpty (Invariants.check (Evolve.ofPages withTam) played.After) "invariants"
+
+              let! (stays: Played) = play []
+              Expect.isTrue (isIn stays) "a NO leaves him where he is"
+              Expect.equal (count "sendasked" stays) 1.0 "asked in one order"
+          }
+
           testTask "a typed ask by a social check is the same ask, and that check is not rolled as well" {
               let! (played: Played) =
                   play "Mira urges Tam to come along for good." sway Asked.Want.Nothing ((invited, "YES") :: eager) []

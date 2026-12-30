@@ -1150,7 +1150,17 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
         let! play, mechanics, tryCalls = triesStage engine before ruled.Answers ruled.Play mechanics ct
         let play = play |> Option.map (withSpeaker before turn.Pages mechanics)
         let joining = talked.Joining
-        let! mechanics, joinAnswer, joinCalls = JoinStep.settle engine turn.Rng joining.Asking mechanics ct
+
+        let! mechanics, joinAnswer, joinCalls =
+            JoinStep.settle engine turn.Rng turn.Pages joining.Asking mechanics ct
+
+        // Whom the player's words send away is gone before the Resolver writes (#604).
+        let! mechanics, sentCalls =
+            if isOrdinary turn play && not (Commands.isCommand turn.Input) then
+                CompanionStep.sendOff engine turn.Rng turn.Input mechanics ct
+            else
+                Threading.Tasks.Task.FromResult(mechanics, [])
+
         let way = wayTold turn talked play mechanics
 
         let mechanics =
@@ -1178,7 +1188,7 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
                 | None -> turn.Heard.Said
               JoinAnswer = joinAnswer
               Way = way
-              Calls = tryCalls @ joining.Asked.Calls @ joining.Calls @ talked.Telling.Calls @ joinCalls }
+              Calls = tryCalls @ joining.Asked.Calls @ joining.Calls @ talked.Telling.Calls @ joinCalls @ sentCalls }
     }
 
 /// The Resolver's answer, with one repair pass, and who joins the party or leaves it (#224).

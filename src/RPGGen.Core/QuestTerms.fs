@@ -72,7 +72,7 @@ let private isWhole (world: World) (held: Held) (ops: Op list) =
             | PayPromise(_, _, gold, _) as op when pays world held op -> gold
             | _ -> 0)
 
-    let heroes = (World.heroes world).Length
+    let heroes = (Harm.livingHeroes world).Length
 
     gained > 0
     && (held.Promise |> Option.exists (fun promise -> gained >= promise.Amount)
