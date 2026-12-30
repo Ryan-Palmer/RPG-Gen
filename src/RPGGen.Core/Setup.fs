@@ -230,7 +230,7 @@ let places (taken: string -> bool) (spec: OpeningSpec) : LocationId * Event list
           way id start near.WayBack ]
 
 /// What the region file says of the places made, so that the model is not asked; its map; and who lives there.
-let ofLand (places: (LocationId * string) list) (land: KnownLand) : Event list =
+let ofLand (places: (LocationId * string) list) (weather: string) (land: KnownLand) : Event list =
     let known =
         places
         |> List.choose (fun (id, name) ->
@@ -245,7 +245,8 @@ let ofLand (places: (LocationId * string) list) (land: KnownLand) : Event list =
       RegionOpened
           { Name = land.Name
             Places = places |> List.map fst |> Set.ofList
-            World = Some land.World }
+            World = Some land.World
+            Weather = Some weather }
       if not land.Residents.IsEmpty then
           ResidentsKnown land.Residents ]
 
@@ -265,12 +266,12 @@ let opening (spec: OpeningSpec) : Validation<Event list, string> =
               yield!
                   spec.Land
                   |> Option.map (
-                      ofLand (
-                          places
-                          |> List.choose (function
-                              | LocationCreated place -> Some(place.Id, place.Name)
-                              | _ -> None)
-                      )
+                      ofLand
+                          (places
+                           |> List.choose (function
+                               | LocationCreated place -> Some(place.Id, place.Name)
+                               | _ -> None))
+                          spec.Weather
                   )
                   |> Option.defaultValue [] ]
 

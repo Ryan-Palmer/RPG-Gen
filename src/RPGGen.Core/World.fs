@@ -540,7 +540,7 @@ type Revision =
     | FrontStopped of act: int
     /// The front's outcome happened: the turning point must fit the new situation.
     | FrontFilled of act: int
-    /// The party has ignored the arc.
+    /// The party has ignored the arc. Only in older stories: such an event waits, and nothing in it is wrong (#592).
     | Drift of pages: int
     | ActBreak of act: int
 
@@ -1020,6 +1020,9 @@ type Region =
         Places: Set<LocationId>
         /// The known world that it is a land of (#516), from the player's own region file. None: a land of ours.
         World: string option
+        /// The land's own weather (#592), there when the party comes from another land. None: a story from before, or a land
+        /// with none.
+        Weather: string option
     }
 
 /// What stops a journey.
@@ -1104,6 +1107,8 @@ type World =
         Kinds: Map<LocationId, PlaceKind>
         /// The regions opened so far, in order (#365). None: the whole world is on one map.
         Regions: Region list
+        /// The name of the region that the party is in, or was in last before a roadside: whose weather it is (#592).
+        Land: string option
         /// Who lives in the known world that the story is set in (#516). Empty in every other story.
         Residents: Resident list
         /// Rewards promised to the party (#245), oldest first, open or kept.
