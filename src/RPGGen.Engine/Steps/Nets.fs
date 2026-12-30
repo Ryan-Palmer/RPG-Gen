@@ -179,6 +179,8 @@ let all: Net list =
       // Coins that repeat a seller's gain (#282), and coin that repeats paid care's price (#250).
       acts "coinsTwice" None None (kept "coinsdropped")
       acts "careTwice" None None (kept "caredropped")
+      // A reward that was paid, told again (#430).
+      acts "paidAgain" (count "paidasked") (seconds "paidcheck") (kept "paidended")
       // Paid care that the player's words do not ask for (#585).
       acts "careUnasked" (count "careasked") (seconds "carecheck") (kept "careunasked")
       // What a new creature is by its look, and so its stat block (#406).

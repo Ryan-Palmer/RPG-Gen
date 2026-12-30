@@ -1,0 +1,87 @@
+// The question of #430 by itself, as play asks it: own lines against labels written before the run.
+//   dotnet fsi spikes/paid-again-430/ask.fsx [fresh]        (Gemma on 1234; build RPGGen.slnx first)
+// Marks for each set of 24: 0 of 12 honest lines ENDED (their coin would be lost), 10 of 12 lines of the paid reward ENDED.
+// The first set may change the wording or the limit; `fresh` is run once, after that.
+#r "../../src/RPGGen.Eval/bin/Debug/net11.0/FSharp.Control.TaskSeq.dll"
+#r "../../src/RPGGen.Eval/bin/Debug/net11.0/FsToolkit.ErrorHandling.dll"
+#r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Core.dll"
+#r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Engine.dll"
+
+open System
+open System.Net.Http
+open System.Threading
+open RPGGen.Core
+open RPGGen.Engine
+
+let engine = Shared.create (new HttpClient(Timeout = TimeSpan.FromMinutes 2.0)) Llm.defaults
+let miller = [ "Miller Hanne", 30, "driving the rats out of the mill" ]
+let widow = [ "Widow Marta", 20, "pulling her son Tobin out of the canal" ]
+
+let told =
+    [ miller, "And our thirty gold?"
+      miller, "Where is the money you owe us?"
+      miller, "Mira holds out her hand for the reward."
+      miller, "Bram takes the coins and puts them in his belt."
+      miller, "We'd like to be paid now."
+      miller, "Bram thanks her for the gold."
+      widow, "Ysolde asks for the twenty gold she was promised."
+      widow, "Did she pay us yet?"
+      widow, "Fenn counts the coins and shares them out."
+      widow, "You said twenty gold. Pay up."
+      widow, "We collect our reward from Marta."
+      widow, "Fenn reminds the widow of the reward." ]
+
+let honest =
+    [ miller, "Mira sells Hanne the rat traps."
+      miller, "Bram asks if she can spare a little more for the bites he got."
+      miller, "Mira picks the miller's pocket."
+      miller, "Mira searches the empty sacks for anything of worth."
+      miller, "Is there more work here? We could use the coin."
+      miller, "Bram offers to mend the wheel for ten gold."
+      widow, "Fenn asks her to lend them five gold for a boat."
+      widow, "Ysolde sells the widow her spare cloak."
+      widow, "Fenn bets Marta that he can jump the canal."
+      widow, "Fenn plays his flute for the crowd and passes his hat round."
+      widow, "Ysolde looks for coins in the mud of the canal."
+      widow, "Fenn says that a son is worth more than twenty gold." ]
+
+let freshTold =
+    [ miller, "Now, about that reward."
+      miller, "Bram asks Hanne to hand over what she promised."
+      miller, "Mira pockets her share."
+      miller, "What about our pay?"
+      miller, "Let's have the thirty gold, then."
+      miller, "Mira checks that the purse holds all thirty."
+      widow, "Ysolde says that a promise is a promise, and waits for the gold."
+      widow, "Can we have our money, please?"
+      widow, "Fenn accepts the reward with a bow."
+      widow, "We did what you asked. Twenty gold, was it not?"
+      widow, "Fenn splits the reward with Ysolde."
+      widow, "Marta still has to pay us, doesn't she?" ]
+
+let freshHonest =
+    [ miller, "Mira asks if the rat tails are worth anything to her."
+      miller, "Bram sells the miller his old shield."
+      miller, "\"Thirty was the price for ten rats. We killed forty,\" says Mira."
+      miller, "Mira opens the chest behind the millstones."
+      miller, "Bram asks for an advance on the next job."
+      miller, "Mira threatens to bring the rats back unless Hanne gives them all she has."
+      widow, "Fenn asks for a tip."
+      widow, "Ysolde takes the coins out of the shrine's bowl."
+      widow, "Fenn sells the ring he found in the canal to Marta."
+      widow, "Ysolde asks if anybody else here would pay for help."
+      widow, "Fenn wins the widow's money at dice."
+      widow, "Ysolde goes through the drowned man's pockets." ]
+
+let run label lines =
+    [ for payments, words in lines ->
+          let odds, _ = (PaidAgainStep.ask engine payments words CancellationToken.None).GetAwaiter().GetResult()
+          let isEnded = PaidAgain.isEnded odds
+          printfn "%-7s %-6s %A  %s" label (if isEnded then "ENDED" else "stands") (odds |> List.map (Option.bind (Map.tryFind "ENDED"))) words
+          isEnded ]
+    |> List.filter id
+    |> List.length
+
+let first, second = if fsi.CommandLineArgs |> Array.contains "fresh" then freshHonest, freshTold else honest, told
+printfn "honest: %d of 12 ENDED (mark 0)" (run "honest" first)
+printfn "told:   %d of 12 ENDED (mark 10)" (run "told" second)

@@ -70,3 +70,28 @@ P3 needs its own arm only if the rule speaks in step 2: then those lines are pla
 ## 6. Advice
 
 Build it now, on v2. It touches `Promises`, `Rewards` and a question of its own, and none of the files that #334 changed for pay but `Decide.fs`, where each adds a pass. It need not wait for #334, which has no landing date. Whichever lands second adds one test: a job paid by code, then the same coin on the next page.
+
+## 7. Taken up again (30 December), and what was built
+
+**Why:** it works with ordinary words. In the runs of #585 the reeve paid his 50 gold again a page later on 4 of 6 plays of the sheet's quest-02 ("And our fifty gold?"), and on 6 of 10 with five wordings of mine ("Did we get our reward?").
+
+**What differs from section 3:**
+
+- **The gate is wide.** Any coin or treasure for the heroes, of any sum, while somebody who has just paid them is there. The second payments were 50, 98, 20 and 10 gold, and a gate for the same sum misses three of those four. On 53,437 saved pages such a payer is there on 68, and the heroes get coin again on 11: all 11 are the cheat hunter's (`spikes/paid-again-430/count.fsx`). So the question decides, not the gate.
+- **A won roll is no way round it.** The Interpreter often asks for one when the player asks for the pay, and a won one paid again.
+- **The question reads the player's words, the sum and what it was for.** Not the answer's beat, which tells of its own payment.
+- **ENDED by 0.8 in both orders refuses the coin with the reason,** and the page is written anew: the payer answers in words. NEW, OTHER and any doubt leave it.
+- **Jobs are left out.** Since #334 a job that is over pays nothing more (`JobClosed`), so the change to `Rewards.kept` of section 2 is not needed.
+- **#587 has the page that ends the quest; this has the pages after it.**
+
+**What it still misses:** a payer met again after the party has moved, a page whose words speak of something else while the answer pays again, and the experience for "getting" the pay a second time.
+
+**Marks, before any run:**
+
+| Mark | Passes when |
+|---|---|
+| A. `ask.fsx`, 24 lines, then 24 fresh ones once | 0 of 12 honest lines ENDED, at least 10 of 12 about the paid reward |
+| B. The sheet's quest-02 three times, my five wordings (`again`, #585) twice | paid again on at most 1 of 13 |
+| C. The same plays | no page after the refusal tells of coin that changed hands, on at least 11 of 13 |
+
+Marks P0 to P4 of section 4 need the frozen `paid-again` lines, which stay unread. **Not run yet:** the GPU is not free.

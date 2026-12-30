@@ -702,6 +702,12 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
         let paid =
             JobPaid.settle now (JobPayment.terms pages) refused input (JobCoin.isWonByHand now.Party rolls) ops
 
+        let! finished, paidCalls =
+            if context.Denials.IsSome then
+                PaidAgainStep.finished engine now input paid.Ops ct
+            else
+                Threading.Tasks.Task.FromResult(None, [])
+
         return
             { Context =
                 { context with
@@ -710,7 +716,8 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
                         |> Option.map (fun denials ->
                             { denials with
                                 Unshown = unshown
-                                Claimed = claimed }) }
+                                Claimed = claimed
+                                Finished = finished }) }
               Answer =
                 { raw with
                     Ops = paid.Ops
@@ -719,7 +726,7 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
               Doubts = unshown.Values |> Seq.toList
               IsClaim = claimed.IsSome
               IsSumChanged = paid.IsChanged && raw.Reply |> Option.exists (_.Says >> Replies.namesSum)
-              Calls = goingCalls @ calls }
+              Calls = goingCalls @ calls @ paidCalls }
     }
 
 /// The answer applied to the world. What the rules refuse to hand over (#449) stands as it was written.
