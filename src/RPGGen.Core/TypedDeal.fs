@@ -199,7 +199,7 @@ let private righted (world: World) (input: string) (ops: Op list) =
             ops
     | _ -> ops
 
-/// Coin alone, for a thing here that the words name and that costs more than the payer has: nothing was bought with it.
+/// Coin alone, for a thing in a shop here that the words name and that costs more than the payer has: nothing was bought with it.
 let private forNothing (world: World) (input: string) (ops: Op list) =
     let costs (seller: Character) =
         let stock =
@@ -216,6 +216,7 @@ let private forNothing (world: World) (input: string) (ops: Op list) =
         let payer = world.Characters[who]
 
         Asked.company world
+        |> List.filter (fun seller -> world.Shops.ContainsKey seller.Id)
         |> List.collect costs
         |> List.tryFind (fun (_, price) -> price > -gold && price > payer.Purse)
         |> Option.map (fun (seller, price) ->

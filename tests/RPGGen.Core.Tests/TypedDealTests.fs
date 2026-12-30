@@ -261,6 +261,7 @@ let private wrongWay =
                 "Bram wants the potion, please.", ChangeGold(bram, -4), true
                 "Bram tips Hesper two gold and looks at the battleaxe.", ChangeGold(bram, -2), false
                 "Bram pays the ferryman.", ChangeGold(bram, -2), false
+                "Bram gives Jorn all he has and points at the bag of silver.", ChangeGold(bram, -4), false
                 "Mira buys the battleaxe.", ChangeGold(mira, -10), false ] do
               test $"coin alone for a thing too dear is not taken: {input}" {
                   let deal = settle [] false input [ coin ]
