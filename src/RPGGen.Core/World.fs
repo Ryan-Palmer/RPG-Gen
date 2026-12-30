@@ -1120,6 +1120,8 @@ type World =
         PaidFoes: Set<CharacterId>
         /// The latest no of each person who would not join the party, or left it (#224).
         Refusals: Map<CharacterId, Refusal>
+        /// When each companion who left did so: who comes back after a night has rested (#582).
+        Parted: Map<CharacterId, GameTime>
         /// What the player asked for in the quest builder (#222). None: the story was begun without it.
         Brief: QuestBrief option
         /// The kind of trouble code picked for a later story in the same world (#482), for the arc's writer. None: the

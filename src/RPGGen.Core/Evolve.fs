@@ -43,6 +43,7 @@ let empty: World =
       PaidHere = Map.empty
       PaidFoes = Set.empty
       Refusals = Map.empty
+      Parted = Map.empty
       Brief = None
       Trouble = None
       Given = []
@@ -348,6 +349,7 @@ let evolve (world: World) (event: Event) : World =
     | CompanionLeft(who, attitude, attacks) ->
         { world with
             Party = world.Party |> List.filter ((<>) who)
+            Parted = world.Parted.Add(who, world.Clock)
             Refusals =
                 world.Refusals.Add(
                     who,
