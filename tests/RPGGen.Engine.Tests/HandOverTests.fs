@@ -111,4 +111,16 @@ let tests =
               for word, isMoved in [ Some "HAND", true; Some "KEEP", false; None, false ] do
                   let! (page: Page), _, _, _ = play word ops ops
                   Expect.equal (after page) (60, isMoved, false) $"%A{word}"
+
+              // The beat says so, and the quest question reads it there.
+              let! (page: Page), _, _, _ = play (Some "HAND") ops ops
+              Expect.stringContains page.Beat "Mira hands the Sealed Letter to Tam." "told"
+          }
+
+          testTask "a letter that clearly stays is not paid for, where the quest stays open" {
+              let ops = [ TransferItem(letter, Destination "mira"); UpdateQuest(quest, "success") ] @ pay 30
+
+              let! (page: Page), _, _, _ = play (Some "KEEP") ops ops
+              Expect.equal (after page) (0, false, true) "she keeps it, and he his gold"
+              Expect.stringContains page.Beat "Tam pays nothing on this page." "told"
           } ]

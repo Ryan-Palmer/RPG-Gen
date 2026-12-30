@@ -195,7 +195,10 @@ let tests =
               for name, ops in [ "ended", [ ending ]; "paid", [ pay ] ] do
                   let held = QuestTerms.unmoved market ops |> Option.get
 
-                  Expect.equal (QuestTerms.handed held ops) (hand "marta-s-silver-locket" "widow-marta" :: ops) name
+                  Expect.equal
+                      (fst (QuestTerms.handed held ops))
+                      (hand "marta-s-silver-locket" "widow-marta" :: ops)
+                      name
 
               Expect.isNone (QuestTerms.unmoved market [ UpdateQuest((questOf market).Id, "soon") ]) "neither"
 
@@ -247,7 +250,7 @@ let tests =
               let held = QuestTerms.unmoved sold back |> Option.get
 
               Expect.equal
-                  (QuestTerms.handed held back)
+                  (fst (QuestTerms.handed held back))
                   [ back[0]; hand "marta-s-silver-locket" "widow-marta"; pay; ending ]
                   "handed on after it is got"
 

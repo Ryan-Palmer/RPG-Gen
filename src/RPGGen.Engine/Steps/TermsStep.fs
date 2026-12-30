@@ -8,24 +8,24 @@ open RPGGen.Engine.Shared
 
 let private lastOf (pages: Page list) = List.tryLast pages |> Option.map _.Narration |> Option.defaultValue ""
 
-/// Do the words hand this thing over? `verdict`: the answer that counts, under `changed`.
-let private goodsAsked (engine: Engine) (pages: Page list) (input: string) held verdict changed ct =
+/// Do the words hand this thing over?
+let private goodsAsked (engine: Engine) (pages: Page list) (input: string) held ct =
     task {
-        let! _, isSo, calls =
+        let! odds, _, calls =
             Settle.put
                 engine
                 "goodscheck"
                 QuestionPrompts.goodsRule
                 QuestTerms.answers
-                verdict
+                QuestTerms.isKept
                 (QuestionPrompts.goodsQuestion held (lastOf pages) input)
                 QuestionPrompts.goodsOrders
                 "goodsasked"
-                changed
+                "goodskept"
                 1
                 ct
 
-        return isSo, calls
+        return odds, calls
     }
 
 /// The quest's own thing: a clear KEEP leaves it though the answer hands it over, and a clear HAND moves it though the answer ends or
@@ -36,24 +36,26 @@ let private goods (engine: Engine) (pages: Page list) (world: World) (input: str
             QuestTerms.asked world answer.Ops, QuestTerms.unmoved world answer.Ops, QuestTerms.astray world answer.Ops
         with
         | Some held, _, _ ->
-            let! isKept, calls = goodsAsked engine pages input held QuestTerms.isKept "goodskept" ct
+            let! odds, calls = goodsAsked engine pages input held ct
 
-            if isKept then
+            if QuestTerms.isKept odds then
                 let ops, line = QuestTerms.kept held answer.Ops
                 return Settle.telling line { answer with Ops = ops }, Some held, calls
             else
                 return answer, None, calls
         | None, Some held, _ ->
-            let! isHanded, calls = goodsAsked engine pages input held QuestTerms.isHanded "goodshanded" ct
+            let! odds, calls = goodsAsked engine pages input held ct
 
-            return
-                (if isHanded then
-                     { answer with
-                         Ops = QuestTerms.handed held answer.Ops }
-                 else
-                     answer),
-                None,
-                calls
+            if QuestTerms.isHanded odds then
+                // The beat says it, for the quest question and the page read it there.
+                let ops, line = QuestTerms.handed held answer.Ops
+                return Settle.telling line { answer with Ops = ops }, None, calls @ [ marker "goodshanded" ]
+            elif QuestTerms.isKept odds then
+                // Where the quest stays open, nothing is paid for it (`unpaid`).
+                let ops, line = QuestTerms.kept held answer.Ops
+                return Settle.telling line { answer with Ops = ops }, Some held, calls
+            else
+                return answer, None, calls
         | None, None, Some astray ->
             let! _, isWanted, calls =
                 Settle.put
