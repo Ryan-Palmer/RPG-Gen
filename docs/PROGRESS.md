@@ -60,7 +60,6 @@ Folded on 29 December (closed; the kept ticket has their counts and next steps):
 | #471 who paid at the counter | `trade-1b.md` § 11 | The page told that the sold thing is the trader's for good, on a new set |
 | #474, #454 a gift told and never made | `never-made-gift.md` | Such a gift lost in real play |
 | #486 a clue moves to a new holder | `clue-healing.md`, `clue-facts.md` § 6 | #380 gives a beat a cause for a clue to tell |
-| #490 asking a price buys it | `ask-or-pay.md`, `ask-or-buy.md` § 9 | A design in which answer, beat and spoken words all leave the deal out |
 | #492 a foe who can speak says what they want | `dangers.md` § 15 to 17 | The next step at the end of § 16; "an answer needs no roll" was built and failed |
 | #493, #497 arrives twice; talk pages built alike | `arrives-again.md` | #493: a way to show the last page that cannot be copied |
 | #495, #527 a torch burns again; somebody who left is there | `state-forgets.md` | Seen in Ryan's own play |
