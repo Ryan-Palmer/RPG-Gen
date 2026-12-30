@@ -995,7 +995,8 @@ let askBodies (engine: Engine) (world: World) (input: string) (actions: PlannedA
     }
 
 /// Contests that the player's words make a plain blow with the body, made so (#613, docs/design/fight-lines.md): one question
-/// for each. In any doubt the contest stands.
+/// for each, then the strike question (#317), so that one who only gets ready to kick strikes nobody. In any doubt the contest
+/// stands.
 let askKicks (engine: Engine) (world: World) (input: string) (actions: PlannedAction list) (ct: CancellationToken) =
     task {
         // A threat that a hero shouts is no blow.
@@ -1019,16 +1020,22 @@ let askKicks (engine: Engine) (world: World) (input: string) (actions: PlannedAc
                                 QuestionPrompts.kickOrders
                                 ct
 
-                        let isKick = AttackChoice.isKick (List.map fst answers)
+                        let calls = List.map snd answers
 
-                        // Counted in the page timings (#259): each contest made a blow.
-                        return
-                            (if isKick then
-                                 { action with
-                                     Kind = Attack(opponent, None) }
-                             else
-                                 action),
-                            List.map snd answers @ markers "kickmade" (if isKick then 1 else 0)
+                        if not (AttackChoice.isKick (List.map fst answers)) then
+                            return action, calls
+                        else
+                            let kick =
+                                { action with
+                                    Kind = Attack(opponent, None) }
+
+                            let! struck, strikeCalls = askStrike engine world voice kick ct
+                            let isKick = struck.Kind.IsAttack
+
+                            // Counted in the page timings (#259): each contest made a blow.
+                            return
+                                (if isKick then kick else action),
+                                calls @ strikeCalls @ markers "kickmade" (if isKick then 1 else 0)
                     | _ -> return action, []
                 })
 

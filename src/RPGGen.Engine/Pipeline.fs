@@ -597,10 +597,12 @@ let private playStage
     let lastRound =
         match before.Combat, List.tryLast pages with
         | Some fight, Some last when last.Round.IsSome ->
-            pages
-            |> List.filter (fun page -> page.Round.IsSome && page.Number >= fight.StartedOnPage)
-            |> List.map _.Actions
-            |> CombatOrders.toRepeat (Evolve.fold before (Throws.returned before))
+            let rounds =
+                pages
+                |> List.filter (fun page -> page.Round.IsSome && page.Number >= fight.StartedOnPage)
+                |> List.map _.Actions
+
+            CombatOrders.toRepeat (Evolve.fold before (Throws.returned before)) rounds actions
         | _ -> []
 
     Combat.playRoundAnswered pays wants answers header.Difficulty header.Seed number before arriving lastRound actions

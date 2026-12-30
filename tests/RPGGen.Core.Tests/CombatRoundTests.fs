@@ -320,13 +320,20 @@ let private defaultTests =
 
               let after rounds (current: World) =
                   let current = current |> fighting [ party miraId 20; foe wolfId 10 Close ]
-                  let lastRound = CombatOrders.toRepeat current rounds
+                  let lastRound = CombatOrders.toRepeat current rounds []
                   let orders, _ = CombatOrders.withDefaults current (combatOf current) lastRound []
                   orders |> List.find (fun order -> order.Actor = miraId) |> _.Kind
 
               let next = after [ [ by bramId (Attack(wolfId, weaponOf bramId arena)) ]; [ kick ] ]
 
               Expect.equal (next arena) (Attack(wolfId, weaponOf miraId arena)) "her shortsword"
+
+              let drawn = by bramId (Attack(wolfId, weaponOf bramId arena))
+
+              Expect.equal
+                  (CombatOrders.toRepeat arena [ [ kick ] ] [ drawn ] |> List.map _.Kind)
+                  [ Attack(wolfId, weaponOf miraId arena) ]
+                  "Bram draws steel in this very round"
 
               let monk = arena |> update miraId (fun mira -> { mira with Class = Some "monk" })
               Expect.equal (next monk) (Attack(wolfId, None)) "a Monk"

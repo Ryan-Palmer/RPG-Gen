@@ -294,22 +294,23 @@ let defaultsToward
     orders @ defaults, defaults |> List.map _.Actor
 
 /// The last round's acts, as heroes whom the player's next words leave out go on with them. `rounds`: the acts of the fight's
-/// rounds so far. A fist, a kick or a throw is what the words told, once: with none, the weapon in hand (#558), but a Monk's
+/// rounds so far; `orders`: this round's. A fist, a kick or a throw is what the words told, once: with none, the weapon in hand (#558), but a Monk's
 /// fists go on, and so do everybody's while no hero has used a weapon or a harmful spell (#613): the player may mean to
 /// hurt nobody badly.
-let toRepeat (world: World) (rounds: PlannedAction list list) : PlannedAction list =
+let toRepeat (world: World) (rounds: PlannedAction list list) (orders: PlannedAction list) : PlannedAction list =
     let hero (action: PlannedAction) =
         world.Characters.TryFind action.Actor |> Option.filter (fun who -> List.contains who.Id world.Party)
 
     let isArmed (action: PlannedAction) =
         (hero action).IsSome
         && (match action.Kind with
-            | Attack(_, Some _) -> true
+            | Attack(_, Some _)
+            | UseFeature(FeatureId "divine-spark", _) -> true
             | kind -> (harmfulCast kind).IsSome)
 
     let last = List.tryLast rounds |> Option.defaultValue []
 
-    if rounds |> List.concat |> List.exists isArmed then
+    if orders :: rounds |> List.concat |> List.exists isArmed then
         last
         |> List.map (fun action ->
             match action.Kind, hero action with

@@ -91,7 +91,9 @@ So the mend is in both places. It is not the shove and grapple rule: the reader 
 
 **The existing questions cannot carry it.** Tried in a later round on those lines and 40 other bodily acts of mine: the fist question, then the contest question (none of hold, trip, push), then the attack question. It cured 12 of 30 contests, since "boots Cob in the chest" reads as a push. And it made 8 of 36 other acts a blow: "kicks wet leaves up into Cob's face", "bites through the strap".
 
-**The mend:** one closed question for each contest of a hero with somebody outside the party, on the player's words, in both orders: does the hero hit a foe with the body to hurt them, or do anything else? At 0.6 in both, the contest is an unarmed attack on the same person. Not for hiding, a held hero, a hero with another blow, or an "I" whose hero is not clear. A kick read as a check (4 of 62) is left: a check names nobody.
+**The mend:** one closed question for each contest of a hero with somebody outside the party, on the player's words, in both orders: does the hero hit a foe with the body to hurt them, or do anything else? At 0.6 in both, the contest is an unarmed attack on the same person. Then the strike question (#317), so that one who only gets ready to kick strikes nobody. Not for a held hero, a hero with another blow or contest, or an "I" whose hero is not clear. A kick read as a check (4 of 62) is left: a check names nobody.
+
+**A fresh reader's finds, mended before the fresh lines were played:** only a contest of strength or agility is asked about, for "slaps him and demands the key" is a threat; only against somebody hostile, for a boxing match would have become a real fight, and a blow at a calm person whom the act does not name is refused. So a punch at somebody who is not hostile may still be a contest, as today.
 
 **The rule that picks one of three wordings, set before their results are read:** 62 blows, 40 other acts, 68 weapon blows, 20 friendly touches. At most 2 of the other 128 may read as a blow, and none that is friendly; then the most blows. The pick must catch 50 of 62, or a new design is needed.
 

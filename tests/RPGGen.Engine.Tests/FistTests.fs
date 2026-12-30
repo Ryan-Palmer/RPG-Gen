@@ -197,7 +197,7 @@ let tests =
           testTask "a contest is a plain blow when the words say so in both orders (#613)" {
               // Mira is out of the party here.
               let apart =
-                  { world with
+                  { Evolve.fold world [ AttitudeChanged(mira, Hostile) ] with
                       Party = [ CharacterId "bram" ] }
 
               let written =
@@ -206,7 +206,9 @@ let tests =
                       Kind = Contest(SkillCheck Athletics, mira, SkillCheck Athletics) }
 
               for replies, expected in
-                  [ [ "BODY"; "BODY" ], Attack(mira, None)
+                  [ [ "BODY"; "BODY"; "STRIKE" ], Attack(mira, None)
+                    [ "BODY"; "BODY"; "" ], Attack(mira, None)
+                    [ "BODY"; "BODY"; "NOT"; "NOT" ], written.Kind
                     [ "BODY"; "OTHER" ], written.Kind
                     [ "OTHER" ], written.Kind
                     [ "" ], written.Kind ] do

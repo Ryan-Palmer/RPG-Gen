@@ -494,7 +494,16 @@ let ownWeaponTests =
                   "the speaker's"
 
               Expect.isEmpty (kicks "Mira cuts and kicks the wolf." [ sword; kick ]) "one blow already"
-              Expect.isEmpty (kicks "Mira hides." [ contest miraId Stealth wolfId ]) "hiding"
+
+              Expect.isEmpty
+                  (kicks "Mira trips and kicks the wolf." [ kick; contest miraId Acrobatics wolfId ])
+                  "which of the two?"
+
+              for skill in [ Stealth; Intimidation; SleightOfHand ] do
+                  Expect.isEmpty (kicks "Mira slaps it." [ contest miraId skill wolfId ]) $"{skill}"
+
+              let friendly = Evolve.fold scene [ AttitudeChanged(wolfId, Friendly) ]
+              Expect.isEmpty (AttackChoice.mayBeKick friendly "Mira kicks the wolf." [ kick ]) "a bout among friends"
               Expect.isEmpty (kicks "Mira kicks Bram." [ contest miraId Athletics bramId ]) "a friend"
 
               let held = Evolve.fold scene [ ConditionAdded(miraId, Grappled, None) ]

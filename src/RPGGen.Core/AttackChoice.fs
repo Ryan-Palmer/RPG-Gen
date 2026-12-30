@@ -328,20 +328,28 @@ let mayBeBare (world: World) =
         world
 
 /// The contests that the player's words may make a plain blow (#613, docs/design/fight-lines.md): "I kick him in the shin"
-/// is often read as Athletics against him, which does no harm. Not hiding, and not a held hero's, who breaks free by it.
-let mayBeKick (world: World) =
+/// is often read as Athletics against him, which does no harm. Only against somebody hostile, for a blow at anybody else may be
+/// sport or a jest, and would start a fight. Not a threat, a trick or a theft, though a slap goes with it; not a held hero's,
+/// who breaks free by it; and not one of two, which may not be the kick.
+let mayBeKick (world: World) (voice: string) (actions: PlannedAction list) =
+    let isOnly (action: PlannedAction) =
+        (actions |> List.filter (fun other -> other.Actor = action.Actor && other.Kind.IsContest)).Length = 1
+
     bodily
         (fun action ->
             match action.Kind, world.Characters.TryFind action.Actor with
-            | Contest(SkillCheck Stealth, _, _), _ -> false
-            | Contest(_, opponent, _), Some hero ->
-                List.contains hero.Id world.Party
+            | Contest((OfStrength | SkillCheck Acrobatics | AbilityCheck Dexterity), opponent, _), Some hero ->
+                isOnly action
+                && List.contains hero.Id world.Party
                 && not (List.contains opponent world.Party)
                 && not (Sheet.held hero)
                 && world.Characters.TryFind opponent
-                   |> Option.exists (fun foe -> foe.Life = Alive && foe.Location = hero.Location)
+                   |> Option.exists (fun foe ->
+                       foe.Life = Alive && foe.Attitude = Hostile && foe.Location = hero.Location)
             | _ -> false)
         world
+        voice
+        actions
 
 /// The kick question's answers: a plain blow with the body, or any other act.
 let kickWords = [ Body; "OTHER" ]
