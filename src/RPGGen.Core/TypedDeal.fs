@@ -182,6 +182,23 @@ let private paysForSome (written: int) (bought: Bought list) =
     |> List.fold (fun sums one -> sums |> Set.map ((+) one.Price) |> Set.union sums) (set [ 0 ])
     |> Set.contains written
 
+/// The heroes' own things that go to somebody who is not in the party.
+let handedOut (world: World) (ops: Op list) =
+    ops
+    |> List.choose (function
+        | TransferItem(id, Destination target) ->
+            match world.Items.TryFind id, Denials.holderOf world Set.empty target with
+            | Some item, Some taker when Rulings.isHeldByParty world item && not (inParty world taker) ->
+                Some(id, taker)
+            | _ -> None
+        | _ -> None)
+    |> List.distinct
+
+/// "For Bram": the words say who gets it. They do not say that he pays.
+let private isReceiver (world: World) (who: CharacterId) (input: string) =
+    let name = Regex.Escape((world.Characters[who].Name.Split ' ')[0])
+    Regex.IsMatch(input, $@"\b(?:for|to)\s+{name}\b", RegexOptions.IgnoreCase)
+
 /// Nothing of theirs is sold twice: one thing for two heroes, or a stack in parts that leave none of it.
 let private hasEnough (bought: Bought list) =
     bought
@@ -258,20 +275,17 @@ let settle
                 | _, Some(item, _) -> words world item.Name
                 | _ -> Set.empty
 
-            // Handed over and made as well.
-            let once = bought |> List.sortBy _.Op.IsCreateItem |> List.distinctBy (fun one -> one.Taker, nameOf one)
-
-            let isHandedAndMade =
-                bought
-                |> List.exists (fun one ->
-                    one.Op.IsTransferItem
-                    && (bought |> List.filter (fun other -> other.Taker = one.Taker && nameOf other = nameOf one))
-                        .Length
-                        >
-                        1)
-
             // What is handed over whole cannot be made again.
-            let bought = if isHandedAndMade then once else bought
+            let whole, others =
+                bought |> List.partition (fun one -> List.contains one.Op ops && one.Op.IsTransferItem)
+
+            let nameIn one = one.Taker, nameOf one
+
+            let whole = whole |> List.distinctBy _.Op
+
+            let bought =
+                whole
+                @ (others |> List.filter (fun one -> not (List.contains (nameIn one) (List.map nameIn whole))))
 
             let given =
                 ops
@@ -324,6 +338,8 @@ let settle
     match deals with
     | [ seller, bought, given ] when
         isSeller seller bought
+        // Something else of a hero's goes to them too, under a name that the words do not know.
+        && (handedOut world ops |> List.filter (fun (_, who) -> who = seller.Id)).Length = given.Length
         && (match given with
             | [] ->
                 let cost = bought |> List.sumBy _.Price
@@ -385,6 +401,9 @@ let settle
 
         paid
         |> Option.map (pooled world input)
+        |> Option.filter (
+            List.forall (fun (who, sum) -> sum <= world.Characters[who].Purse || not (isReceiver world who input))
+        )
         |> Option.map (fun paid ->
             /// An op of the deal: the goods on both sides, and the coin.
             let isOfDeal op =
@@ -397,6 +416,9 @@ let settle
                 | _ -> false
 
             let rest = ops |> List.filter (isOfDeal >> not)
+            // The deal stands where it began: what is bought can be put on after it, and the seller can leave.
+            let before = ops |> List.takeWhile (isOfDeal >> not)
+            let later = rest |> List.skip before.Length
 
             match paid |> List.tryFind (fun (who, sum) -> sum > world.Characters[who].Purse) with
             | Some(who, sum) ->
@@ -433,7 +455,7 @@ let settle
                         let name = world.Characters[who].Name
                         if sum > 0 then $"{name} pays {Gold.words sum}" else $"{name} gets {Gold.words -sum}")
 
-                { Ops = rest @ now
+                { Ops = before @ now @ later
                   Changed = ops |> List.filter (fun op -> not (List.contains op (rest @ now)))
                   Told =
                     if Set.ofList coin = Set.ofList (ours |> List.map ChangeGold) then ""

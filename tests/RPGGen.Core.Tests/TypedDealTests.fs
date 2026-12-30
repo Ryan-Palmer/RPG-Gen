@@ -213,7 +213,7 @@ let private refused =
         [ for input, ops in
               [ "Bram buys the potion.", [ gear "Potion of Healing" bram; ChangeGold(bram, -50) ]
                 "Bram will have the battleaxe, thank you.", [ move "battleaxe" bram; ChangeGold(bram, -10) ]
-                "A rope and a mace for Bram, on his own purse.",
+                "Bram pays for a rope and a mace out of his own purse.",
                 [ gear "Rope" bram; created "Mace" ItemCategory.Weapon None bram 1; ChangeGold(bram, -6) ]
                 "Bram offers his spear and the rest in coin for the battleaxe and a mace.",
                 [ move "spear" hesper
@@ -474,6 +474,34 @@ let private honest =
                   Expect.isNone (TypedDeal.settle market [] false None input ops) "and without a clear TRADE it stands"
           }
 
+          test "what is bought comes before what is done with it, and after what came first" {
+              let first, last = SetFact("market", "loud"), Equip(mira, ItemId "battleaxe")
+              let ops = [ first; move "battleaxe" mira; last; ChangeGold(mira, -10) ]
+              let deal = settle [] false "Mira buys the battleaxe and straps it on." ops |> Option.get
+              Expect.equal deal.Ops [ first; move "battleaxe" mira; ChangeGold(mira, -10); last ] "in order"
+          }
+
+          for input in [ "We buy the battleaxe for Bram."; "Mira hands the battleaxe to Bram and we pay." ] do
+              test $"who gets it is not who pays: {input}" {
+                  Expect.isNone
+                      (settle [] false input [ move "battleaxe" bram; ChangeGold(bram, -10) ])
+                      "the rules see to it"
+              }
+
+          test "a thing given under a loose name is in doubt" {
+              let ops = [ move "handaxe" hesper; gear "Rope" mira; ChangeGold(mira, -3) ]
+              Expect.isNone (settle [] false "I trade in the old chopper for a rope." ops) "no price on top"
+              Expect.equal (TypedDeal.handedOut market ops) [ ItemId "handaxe", hesper ] "it goes to her"
+          }
+
+          test "two made of the one on the shelf are not one" {
+              let axe = created "Battleaxe" ItemCategory.Weapon (Some "battleaxe") mira 1
+
+              Expect.isNone
+                  (settle [] false "Two battleaxes, please." [ axe; axe; ChangeGold(mira, -20) ])
+                  "she has one"
+          }
+
           test "a thing owed to the trader is a delivery, and not asked about" {
               let ops = [ move "handaxe" hesper; gear "Rope" mira; ChangeGold(mira, -1) ]
               let asked world = TypedDeal.tradeToAsk world "Mira brings Hesper the handaxe and buys a rope." ops
@@ -639,7 +667,8 @@ let private unpaid =
           }
 
           for name, ops in
-              [ "paid already, and charged", [ move "handaxe" hesper; ChangeGold(mira, -2); ChangeGold(mira, 5) ]
+              [ "beside coin for somebody else", [ move "handaxe" hesper; ChangeGold(mira, -2); ChangeGold(jorn, 2) ]
+                "paid already, and charged", [ move "handaxe" hesper; ChangeGold(mira, -2); ChangeGold(mira, 5) ]
                 "paid already", [ move "handaxe" hesper; ChangeGold(mira, 2) ]
                 "swapped", [ move "handaxe" hesper; gear "Rope" mira ]
                 "for a promise", [ move "handaxe" hesper; PromiseReward(hesper, 5, None, "the axe") ]

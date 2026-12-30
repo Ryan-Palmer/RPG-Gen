@@ -161,6 +161,11 @@ let unpaid (world: World) (input: string) (ops: Op list) : (Sale * int * Op list
     | [ sale ] when
         world.Combat.IsNone
         && not getsSomething
+        // Coin that goes to somebody else is for another thing.
+        && ops
+           |> List.forall (function
+               | ChangeGold(who, gold) -> gold <= 0 || inParty who || who = sale.Buyer.Id
+               | _ -> true)
         && empty sale.Item.Id
         && not (awaited world sale)
         && sale.Buyer.Attitude <> Hostile
