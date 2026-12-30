@@ -230,6 +230,14 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         |> Result.map (fun set ->
             let label = text "--label" |> Option.defaultValue "dodges"
             fun () -> Context.wait (DodgesCommand.run set (has "--check") (count "--repeats" 3) label))
+    | [ "plain-deals" ], [] ->
+        // Does an act only take what already stands (#605): `--check` the set's own checks (no model).
+        match text "--set" |> Option.defaultValue "tune" with
+        | "tune"
+        | "blind" as set ->
+            let label = text "--label" |> Option.defaultValue "plain-deals"
+            Ok(fun () -> Context.wait (PlainDealsCommand.run set (has "--check") (count "--repeats" 3) label))
+        | other -> Error $"unknown plain-deals set '{other}' (use tune or blind)"
     | [ "edges" ], [] ->
         // What a won act in a fight gives (#398): `--check` the set's own checks (no model).
         match text "--set" with

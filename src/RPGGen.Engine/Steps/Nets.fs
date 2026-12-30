@@ -113,6 +113,8 @@ let all: Net list =
       net "offer" (count "giftasked") (seconds "offercheck") (count "gifttold") None
       // Someone asked to join the party (#224): it fires when they come.
       net "join" (count "joinasked") (seconds "joincheck") (count "joinyes") None
+      // A roll for what already stands (#605): it changes the act when the words only take it.
+      acts "deal" (count "dealasked") (seconds "dealcheck") (count "dealplain")
       acts "roll" (count "rollasked") (seconds "rollcheck") (count "rollsettled")
       // "restadded": the check added a rest.
       net "rest" (count "restasked") (seconds "restcheck") None (count "restadded")

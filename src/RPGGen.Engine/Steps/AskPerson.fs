@@ -153,7 +153,8 @@ let readWith (asker: Asker) (world: World) (pages: Page list) (input: string) (a
         match
             Asked.offered (PlayersView.world pages world) actions
             // Nor is a beaten foe asked for what is taken off them (#584).
-            |> List.filter (fun person -> not (Mechanics.isDisarmed world actions person.Id))
+            |> List.filter (fun person ->
+                not (Mechanics.isDisarmed world actions person.Id || PlainDeal.isSearched world actions person.Id))
         with
         | [] -> return nothing
         | people ->

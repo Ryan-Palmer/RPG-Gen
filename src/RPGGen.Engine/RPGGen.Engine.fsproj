@@ -20,6 +20,7 @@
     <Compile Include="Prompts\CreaturePrompts.fs" />
     <Compile Include="Prompts\HandedPrompts.fs" />
     <Compile Include="Prompts\AskedPrompts.fs" />
+    <Compile Include="Prompts\DealPrompts.fs" />
     <Compile Include="Prompts\CompanionPrompts.fs" />
     <Compile Include="Prompts\SetPiecePrompts.fs" />
     <Compile Include="Prompts\ArcPrompts.fs" />

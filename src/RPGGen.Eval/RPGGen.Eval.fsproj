@@ -24,6 +24,7 @@
     <Compile Include="FightOrders.fs" />
     <Compile Include="RulingsSet.fs" />
     <Compile Include="EdgesSet.fs" />
+    <Compile Include="PlainDealsSet.fs" />
     <Compile Include="WonTriesSet.fs" />
     <Compile Include="SetPieceFixtures.fs" />
     <Compile Include="SetPieceSet.fs" />
@@ -118,6 +119,7 @@
     <Compile Include="Commands\UnclearCommand.fs" />
     <Compile Include="Commands\RulingsCommand.fs" />
     <Compile Include="Commands\EdgesCommand.fs" />
+    <Compile Include="Commands\PlainDealsCommand.fs" />
     <Compile Include="Commands\WonTriesCommand.fs" />
     <Compile Include="Commands\AimsCommand.fs" />
     <Compile Include="Commands\SheetsCommand.fs" />

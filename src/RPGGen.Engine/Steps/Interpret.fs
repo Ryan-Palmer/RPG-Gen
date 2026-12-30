@@ -173,6 +173,32 @@ let tracedOrderChecks (world: World) (view: View) (input: string) (actions: Plan
 let orderChecks (world: World) (view: View) (input: string) (actions: PlannedAction list) =
     tracedOrderChecks world view input actions |> fst
 
+/// Does the act only take what already stands (#605, `PlainDeal`)? The odds in each order asked, and the calls.
+let askPlainDeal (engine: Engine) (input: string) (actor: string) (intent: string) (standing: PlainDeal.Standing) ct =
+    askClosed
+        engine
+        "dealcheck"
+        DealPrompts.rule
+        PlainDeal.words
+        PlainDeal.isSame
+        (DealPrompts.question input actor intent standing)
+        DealPrompts.orders
+        ct
+
+/// An act that only takes what stands loses its roll, and the person it meets may answer for themselves.
+let private settleDeal (engine: Engine) (world: World) (input: string) ct (action: PlannedAction) =
+    task {
+        match PlainDeal.standing world input action with
+        | None -> return action, []
+        | Some standing ->
+            let! answers = askPlainDeal engine input (Slice.name world action.Actor) action.Intent standing ct
+            let isPlain = answers |> List.map fst |> PlainDeal.isSame
+
+            return
+                (if isPlain then PlainDeal.settle action else action),
+                (answers |> List.map snd) @ [ marker "dealasked" ] @ markers "dealplain" (if isPlain then 1 else 0)
+    }
+
 let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
     task {
         use span = Telemetry.span "interpret"
@@ -233,6 +259,11 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
                 checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct
 
             let trace = { Answer = answer; Guards = guards }
+
+            // The players' view, as for the attack and target questions: what no page named stands for nobody.
+            let! dealt = checkedActions |> inOrder (settleDeal engine view.Seen.World input ct)
+            let checkedActions = dealt |> List.map fst
+            let dealCalls = dealt |> List.collect snd
 
             // The roll check (Mechanics.settleByOdds): Easy checks that may need no roll at all. The question sees
             // the player's words for a single action, otherwise the action's intent (as in the spike).
@@ -331,7 +362,7 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             return
                 Ok(final, trace),
                 call,
-                (attackCalls @ targetCalls @ objectCalls @ rollCalls @ restCalls @ dcCalls @ magicCalls)
+                (attackCalls @ targetCalls @ objectCalls @ dealCalls @ rollCalls @ restCalls @ dcCalls @ magicCalls)
     }
 
 /// The combat Interpreter (#99, docs/combat-rounds.md §5): the player's words as one order per party member for this
