@@ -29,3 +29,16 @@ The wording is tried on the plain checks of saved pages. Then `spikes/skill-351/
 | 1 | The question on Athletics and Acrobatics lines: yes | at least 7 in 10 |
 | 2 | The question on raw force: yes | at most 1 in 10 |
 | 3 | In effect, lines of mark 1 that end with the right skill | more than the Interpreter's own |
+
+## 4. Results (30 December)
+
+Wording as first written; the saved checks changed nothing in it (249 asked, 84 yes: climbs, swims, leaps, holding on in the surf).
+
+| | Mark | Result |
+|---|---|---|
+| 1 | yes on Athletics and Acrobatics lines | **39 of 41** |
+| 2 | yes on raw force | **0 of 27** |
+| 3 | right skill in effect | **37 of 41**, the Interpreter alone 31 |
+
+Not mended: two climbs written as plain Dexterity (play asks those about Acrobatics), two the question missed, and six of the 27 lines of raw force that the
+Interpreter itself wrote as Athletics. The blind set is spent.

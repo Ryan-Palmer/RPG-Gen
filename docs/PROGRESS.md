@@ -41,7 +41,6 @@ Folded on 29 December (closed; the kept ticket has their counts and next steps):
 | #298 options panel | `options-panel.md` § 10 | Ryan's five questions, after play |
 | #317, #322, #520 getting ready to strike | `answers-and-attacks.md`, `ready-question.md` | #520 seen in Ryan's play; #322's plain moves counted again (not done since #509) |
 | #323 the plan makes mostly men | `plan-people.md` | Code can tell what names suit a world |
-| #351 names of checks | `one-check-list.md`, `forced-names.md` | A cure that also stops the needless roll, against today's build; the blind set is unread |
 | #371, #372, #376 to #378 pictures and portraits | `picture-moment.md`, `portraits.md` | A shot line that knows who does what, on new pages; #372 alone perhaps |
 | #380 nothing behind the first mystery | `first-mystery-next.md`, `earned-shown.md` | Truths made to be told or shown from the start: on paper first |
 | #383 a danger neither comes nor goes | `hung-threats.md` § 12, `left-out.md`, `waiting-dangers.md` | Why pages hang even when a danger began; an unseen list for the kind question. Pages that leave a foe out are not the cause to mend (`left-out.md`: 3 faults in 149 pages read) |
@@ -61,7 +60,6 @@ Folded on 29 December (closed; the kept ticket has their counts and next steps):
 | #474, #454 a gift told and never made | `never-made-gift.md` | Such a gift lost in real play |
 | #486 a clue moves to a new holder | `clue-healing.md`, `clue-facts.md` § 6 | #380 gives a beat a cause for a clue to tell |
 | #490 asking a price buys it | `ask-or-pay.md`, `ask-or-buy.md` § 9 | A design in which answer, beat and spoken words all leave the deal out |
-| #492 a foe who can speak says what they want | `dangers.md` § 15 to 17 | The next step at the end of § 16; "an answer needs no roll" was built and failed |
 | #493, #497 arrives twice; talk pages built alike | `arrives-again.md` | #493: a way to show the last page that cannot be copied |
 | #495, #527 a torch burns again; somebody who left is there | `state-forgets.md` | Seen in Ryan's own play |
 | #498 a thing told is missing on arrival | `told-places.md` § 4 | A different question, and new pages |
