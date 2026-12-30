@@ -324,3 +324,24 @@ So the share of pages in copies did not fall in these stories: what is left is t
 **Not measured:** a dropped creature or thing in play. None came, so we do not know if the story then makes it as what it is.
 
 **GPU:** 37 minutes, of the 40 allowed.
+
+## 16. A place gone into at once: what waits outside comes to the party there (30 December)
+
+**The trouble.** A copy that the party goes into on the page that makes it is still made (section 15). The harm is not the second place on the map. It is the event of the plan: it waits at the first place, and the party stands one door away from it. In a story of 205 pages the last event of act 1 waited so for more than 130 pages.
+
+**The count** (`spikes/part-events-560/cards.fsx`, no model). Runs of 27 to 29 December: 714 stories, 14,507 pages. The party stood 949 pages in 148 places that a page had made out of one where an event of the act waited. 199 events waited there, and 25 of them came before the story's end. Runs of 20 to 26 December: 366 places, 1,773 pages; 24 of 571 events came.
+
+**The design.** Nothing is dropped, and nobody is moved. The place is made and entered as now. Behind the picture, where the plot step already asks two things about each new place, it asks one more: is this place a part of the one where the event waits? The answer is kept (`PartJudged`). When it is yes, an event that waits at the whole place can come to the party in its part.
+
+- It is asked only when an event of the act waits there, and once for two places. The party's place must be made out of that place or out of a part of it, or have its name in its own name. A copy by the very same name is a part without a question.
+- Not sure (under 0.9 in one of the two orders) is no, as today.
+- A wrong yes lets an event come one door too early. A wrong no is what happens now. So a miss costs nothing new, and this can do what the question of section 11 could not.
+- A person whom the event needs, and who stands at the whole place, still holds it back (40 of the 199). Clues at a place are not changed: nobody has counted them.
+
+**Marks, written before any answer.** The 144 places of 27 to 29 December are for the wording (`labels-tune.tsv`, by me, from the texts: 83 in, 9 not sure, 52 away). For the test, 80 places of 20 to 26 December are drawn by chance, and a reader who has not seen this design labels them. They are asked once.
+
+| Mark on the 80 | Good when |
+|---|---|
+| Of the places the reader calls AWAY, a yes | 10% or less |
+| Of the places the reader calls IN, a yes | 60% or more |
+| Then, played on from saved pages with the party in such a place: events that come, new build against the build without it | more, and a reader finds no page that the event breaks more often than in the other build |
