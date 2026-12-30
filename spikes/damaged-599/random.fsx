@@ -193,6 +193,7 @@ let outcomes =
 
               if File.Exists path then
                   let whole = File.ReadAllText path
+                  let before = Directory.GetFiles folder |> Array.map (fun file -> file, File.ReadAllBytes file)
                   let lines = whole.TrimEnd('\n').Split '\n'
 
                   for name, harm in harms do
@@ -207,7 +208,20 @@ let outcomes =
                       |> String.concat ""
                       |> fun text -> File.WriteAllText(path, text)
 
-                      let outcome = stops (fun () -> Store.loadTold ignore root id |> Result.map (fst >> turnBegins))
+                      let outcome =
+                          stops (fun () ->
+                              Store.loadTold ignore root id
+                              |> Result.bind (fun (story, _) ->
+                                  turnBegins story
+
+                                  Store.append
+                                      root
+                                      id
+                                      { List.last pages with
+                                          Number = pages.Length }))
+
+                      for file, bytes in before do
+                          File.WriteAllBytes(file, bytes)
 
                       yield (file, name), outcome
 
