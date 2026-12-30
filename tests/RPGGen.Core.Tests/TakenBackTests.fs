@@ -242,4 +242,66 @@ let tests =
               Expect.hasLength applied.Rejected 2 "both are refused"
               Expect.isTrue (applied.Rejected |> List.forall JobClosed.isRefusal) "by the job's rule"
               Expect.isEmpty applied.Idle "none is dropped in silence"
+          }
+
+          test
+              "a reward paid before the thing is handed over is not paid again when it is, and takes nothing back (#602)" {
+              let quest = QuestId "locket"
+
+              let locket =
+                  { Seq.head world.Items.Values with
+                      Id = ItemId "locket"
+                      Name = "Vance's Silver Locket"
+                      Holder = HeldBy miraId }
+
+              let start =
+                  { setup with
+                      Events =
+                          setup.Events
+                          @ [ ItemCreated locket
+                              QuestStarted
+                                  { Id = quest
+                                    Title = "The locket"
+                                    Goal = "Bring Vance his silver locket, for 40 gold"
+                                    Status = Active
+                                    Notes = [] } ] }
+
+              let owed =
+                  PromiseMade
+                      { Id = PromiseId "vance-1"
+                        From = vance
+                        Amount = 40
+                        Item = None
+                        For = "the locket"
+                        Made = GameTime 0
+                        Open = true }
+
+              let first = "Mira will hand the locket over once she has the forty gold."
+              let next = "Mira gives Vance the locket."
+              let ending = CompleteQuest(quest, "done")
+              let handing = TransferItem(locket.Id, Destination "vance")
+
+              for name, before, reward in
+                  [ "promised", [ start; page 1 [ owed ] ], [ PayPromise(PromiseId "vance-1", miraId, 40, []) ]
+                    "only in the goal", [ start; page 1 [] ], [ ChangeGold(miraId, 40) ]
+                    "shared", [ start; page 1 [] ], [ ChangeGold(miraId, 20); ChangeGold(bramId, 20) ] ] do
+                  let lost, paid = play before first (ending :: reward)
+                  Expect.equal lost -40 $"paid first: {name}"
+                  let pages = before @ [ page 2 paid.Events ]
+
+                  // What the engine takes out before (the same coin again) is in QuestTerms.paidOnce.
+                  let charge =
+                      reward
+                      |> List.choose (function
+                          | ChangeGold(who, gold) -> Some(ChangeGold(who, -gold))
+                          | PayPromise(_, who, gold, _) -> Some(ChangeGold(who, -gold))
+                          | _ -> None)
+
+                  for again, ops in [ "nothing", []; "the end again", [ ending ]; "a charge", charge ] do
+                      let lost, applied = play pages next (handing :: ops)
+                      Expect.equal lost 0 $"{name}, {again}"
+                      Expect.equal applied.World.Items[locket.Id].Holder (HeldBy vance) $"{name}, {again}: he has it"
+
+              // Two heroes or a thing handed over: a lone payment of that sum is a price.
+              isPaid (given 10 0 0) "Mira nods." [ ChangeGold(miraId, -10) ] 10
           } ]

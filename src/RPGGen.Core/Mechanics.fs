@@ -737,7 +737,9 @@ let private act
                 Attacked = Set.union outcome.Attacked harmed }
     | TakeRest kind ->
         match (if outcome.Rested then None else Rest.restRefusal world kind) with
-        | Some reason -> refuse outcome actor.Id reason
+        | Some reason ->
+            // Said plainly: the page told a whole night that gave nothing. They may still wait for the evening.
+            refuse outcome actor.Id $"{reason}: nobody falls asleep, and no rest is taken however long they lie there"
         | None ->
             // One rest per page covers the whole party, however many members asked for it.
             let events = if outcome.Rested then [] else Night.rest rng world kind
@@ -1106,10 +1108,16 @@ let restDenied (odds: Map<string, float> option list) =
 
 /// Apply the verdict. A rest the Interpreter gave takes the verdict's kind (every rest on the page, since only the
 /// first is applied); with no rest at all, one is added for the first party member able to act, or failing that
-/// the first not dead. Never removes a rest. Returns the actions and whether a rest was added.
+/// the first not dead. Never removes a rest. Returns the actions and whether a rest was added. With no verdict a night
+/// that may be had wins over an hour's rest on the same page, which has one rest.
 let settleRest (world: World) (verdict: RestKind option) (actions: PlannedAction list) =
     match verdict with
-    | None -> actions, false
+    | None ->
+        let isNight =
+            actions |> List.exists (fun action -> action.Kind = TakeRest LongRest)
+            && (Rest.restRefusal world LongRest).IsNone
+
+        actions |> List.filter (fun action -> not (isNight && action.Kind = TakeRest ShortRest)), false
     | Some kind ->
         if actions |> List.exists _.Kind.IsTakeRest then
             actions
