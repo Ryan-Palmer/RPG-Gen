@@ -134,7 +134,7 @@ let dropUntold (world: World) (input: string) (texts: string list) (ops: Op list
     ops |> List.filter (untold >> Option.isNone), ops |> List.choose untold
 
 /// A blow and nothing else, by its words. A verb that is not here makes the order unclear.
-let private strikes =
+let strikes =
     wordOf
         @"attack\w*|str(?:ikes?|iking|uck)|swing\w*|swung|stab\w*|slash\w*|shoot\w*|shot|fir(?:es?|ed|ing)|loos(?:es?|ed|ing)|lung(?:es?|ed|ing)|thrust\w*|hack\w*|chop\w*|smash\w*|slam\w*|bash\w*|jab\w*|hits?|hitting"
 

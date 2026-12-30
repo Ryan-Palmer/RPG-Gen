@@ -330,6 +330,13 @@ let useFeature
 
         played |> Result.mapError (featureRefusal entry)
 
+/// The weapon a hero has in hand; None: bare hands.
+let weaponInHand (world: World) (actor: Character) =
+    World.itemsHeldBy actor.Id world
+    |> List.tryFind (fun item ->
+        item.Kind.IsWeapon && actor.Equipped.Contains item.Id && not (item.Tags.Contains "destroyed"))
+    |> Option.map _.Id
+
 /// A feature used with a blow, given with no act beside it, is that blow too (#610): "Kai strikes the wolf to stun it" may come
 /// as the feature alone. With the weapon in hand, or a monk's bare hands.
 let withBlow (world: World) (actions: PlannedAction list) =
@@ -340,20 +347,14 @@ let withBlow (world: World) (actions: PlannedAction list) =
 
         match action.Kind, world.Characters.TryFind action.Actor with
         | UseFeature(_, Some foe), Some actor when isWithBlow action.Kind && isAlone ->
-            let weapon =
-                World.itemsHeldBy actor.Id world
-                |> List.tryFind (fun item ->
-                    item.Kind.IsWeapon && actor.Equipped.Contains item.Id && not (item.Tags.Contains "destroyed"))
-                |> Option.map _.Id
-
             [ action
               { action with
-                  Kind = Attack(foe, weapon) } ]
+                  Kind = Attack(foe, weaponInHand world actor) } ]
         | _ -> [ action ])
 
 /// The feature's pool that pays for this spell in place of a slot, while it has a use left: Favored Enemy and Paladin's
 /// Smite (#360).
-let private freeUse (actor: Character) (spell: string) =
+let freeUse (actor: Character) (spell: string) =
     Spellcasting.featurePool actor spell
     |> Option.filter (fun pool -> actor.Resources.TryFind pool |> Option.exists (fun uses -> uses.Current > 0))
 

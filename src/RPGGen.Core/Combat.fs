@@ -166,8 +166,8 @@ module Combat =
     /// Who dodged last round (its orders), still protected until their own turn this round.
     let lastDodgers (lastRound: PlannedAction list) =
         lastRound
-        // A Bonus Action feature is played beside the action (#27); Patient Defense's Dodge is carried as `Dodging`.
-        |> List.filter (fun order -> not (isBonusFeature order.Kind))
+        // Patient Defense's Dodge is carried as `Dodging`.
+        |> List.filter (isBeside lastRound >> not)
         |> List.distinctBy _.Actor // a second order was refused, never played
         |> List.filter _.Kind.IsDodge
         |> List.map _.Actor

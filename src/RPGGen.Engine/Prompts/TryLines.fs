@@ -67,7 +67,7 @@ let undone (turn: RoundTurns.Told) =
             | DeathSave _ -> true
             | _ -> false)
 
-    match turn.Orders |> List.filter (fun order -> not (ActionKinds.isBonusFeature order.Kind)) with
+    match turn.Orders |> List.filter (isBeside turn.Orders >> not) with
     | played :: extras when isRefused && not isLost && not (turn.Orders |> List.exists _.Kind.IsFlee) ->
         extras
         |> List.filter (fun order ->

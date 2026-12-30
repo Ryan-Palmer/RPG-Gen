@@ -846,8 +846,167 @@ let private featureTests =
               Expect.isError (cast (knowing |> fight [ "wolf", Near ])) "not in a round"
           } ]
 
+/// A spell of a Bonus Action and the act beside it (#610, docs/design/bonus-acts.md).
+let private besideTests =
+    let armed =
+        party
+        |> arm "longbow" "rhea"
+        |> knows "eldritch-blast" "wren"
+        |> knows "hex" "wren"
+        |> knows "healing-word" "lyra"
+        |> fight [ "wolf", Near; "scout", Near ]
+
+    let shot = order "rhea" (Attack(id "wolf", Some(ItemId "longbow")))
+    let mark = Cast(SpellId "hunters-mark", [ id "wolf" ])
+    let kinds words orders = BonusActs.add armed words orders |> List.map _.Kind
+    let quiet names = [ for name in names -> order name (NoRoll "waits") ]
+
+    let stream name faces =
+        [ for one in [ "bram"; "mira"; "rhea"; "wren"; "lyra"; "pell"; "wolf"; "scout" ] ->
+              one, (if one = name then faces else []) ]
+
+    testList
+        "a spell beside a blow"
+        [ test "the words give the shot its Hunter's Mark" {
+              for words in
+                  [ "I mark the wolf and shoot it"
+                    "Rhea marks the wolf and shoots it"
+                    "Rhea casts hunters mark on the wolf, then shoots"
+                    "Pell guards Mira while Rhea marks it and shoots" ] do
+                  Expect.equal (kinds words [ shot ]) [ mark; shot.Kind ] words
+          }
+
+          test "in doubt the shot goes alone" {
+              for words in
+                  [ "Rhea shoots the wolf"
+                    "Rhea keeps her hunter's mark on the wolf and shoots it"
+                    "Rhea shoots the wolf without her hunter's mark"
+                    "Rhea marks the trail with a cut and shoots the wolf"
+                    "Rhea shoots the wolf while Pell marks the scout"
+                    "\"Cast hunter's mark on the wolf!\" Rhea shoots it" ] do
+                  Expect.equal (kinds words [ shot ]) [ shot.Kind ] words
+          }
+
+          test "nothing is added that Core would refuse, nor to a hero with two acts or a mark held" {
+              let words = "Rhea marks the wolf and shoots it"
+
+              let spent =
+                  armed
+                  |> set [ for pool in who ("rhea") armed |> _.Resources.Keys -> ResourceSet(id "rhea", pool, 0) ]
+
+              Expect.equal (BonusActs.add spent words [ shot ]) [ shot ] "no slot and no free use"
+              let two = [ shot; order "rhea" (Dodge "waits") ]
+              Expect.equal (BonusActs.add armed words two) two "two acts"
+
+              let held =
+                  (Mechanics.castSpell
+                      Set.empty
+                      (Rng.fixedRolls [])
+                      armed
+                      (who "rhea" armed)
+                      (order "rhea" mark)
+                      (fun _ -> false)
+                      (SpellId "hunters-mark")
+                      [ id "wolf" ]
+                   |> fun cast -> Expect.wantOk cast "marked")
+                  |> snd
+
+              Expect.equal (BonusActs.add (set held armed) words [ shot ]) [ shot ] "marked already"
+          }
+
+          test "the spell alone gets the blow of the words, at the marked one or the one named" {
+              let marking = order "rhea" mark
+              let bow = AttackChoice.offeredWeapons armed (who "rhea" armed) |> List.map _.Id
+
+              let struck words =
+                  match kinds words [ marking ] with
+                  | [ spell; Attack(foe, _) ] when spell = mark -> Some foe
+                  | [ _ ] -> None
+                  | other -> failtestf "%A" other
+
+              Expect.isNonEmpty bow "she is armed"
+              Expect.equal (struck "Rhea marks the wolf and shoots it") (Some(id "wolf")) "it"
+              Expect.equal (struck "Rhea marks the wolf and shoots the scout") (Some(id "scout")) "the other"
+
+              for words in
+                  [ "Rhea marks the wolf"
+                    "Rhea marks the wolf but doesn't shoot"
+                    "Rhea marks the wolf as the scout shoots at her"
+                    "Rhea marks the wolf while Bram strikes it" ] do
+                  Expect.equal (struck words) None words
+          }
+
+          test "Hex goes with the blast, and Healing Word with a blow for a friend who is named" {
+              let blast = Cast(SpellId "eldritch-blast", [ id "wolf" ])
+              let hex = Cast(SpellId "hex", [ id "wolf" ])
+              let words = "Wren hexes the wolf and blasts it"
+              Expect.equal (kinds words [ order "wren" blast ]) [ hex; blast ] "from the blast"
+              Expect.equal (kinds words [ order "wren" hex ]) [ hex; blast ] "from the hex"
+
+              let cut = order "lyra" (Attack(id "wolf", None))
+              let mend = Cast(SpellId "healing-word", [ id "bram" ])
+              Expect.equal (kinds "Lyra casts healing word on Bram and stabs the wolf" [ cut ]) [ mend; cut.Kind ] ""
+              Expect.equal (kinds "Lyra casts healing word and stabs the wolf" [ cut ]) [ cut.Kind ] "for whom?"
+          }
+
+          test "the round plays both, the Mark first, and its die is on the arrow" {
+              let outcome =
+                  round
+                      (stream "rhea" [ 15; 4; 6 ])
+                      Set.empty
+                      (order "rhea" mark :: shot :: quiet [ "bram"; "mira"; "wren"; "lyra"; "pell"; "wolf"; "scout" ])
+                      armed
+
+              Expect.isFalse (outcome.Rolls |> List.exists _.IsRefused) "nothing refused"
+
+              Expect.exists
+                  outcome.Rolls
+                  (function
+                  | Attacked(who, _, _, _, _, true, _, damage) -> who = id "rhea" && damage = 4 + 3 + 6
+                  | _ -> false)
+                  "the bow's 4, Dexterity 3 and the Mark's 6"
+          }
+
+          test "a spell that cannot be cast costs no blow, and one slot is the turn's limit" {
+              let raw = armed |> knows "cure-wounds" "lyra"
+
+              let play faces orders current =
+                  let others = [ "bram"; "mira"; "rhea"; "wren"; "pell"; "wolf"; "scout" ]
+                  round (stream "lyra" faces) Set.empty (orders @ quiet others) current
+
+              let refusals (outcome: RoundOutcome) =
+                  outcome.Rolls
+                  |> List.choose (function
+                      | Refused(_, why) -> Some why
+                      | _ -> None)
+
+              let mend = order "lyra" (Cast(SpellId "healing-word", [ id "bram" ]))
+              let cut = order "lyra" (Attack(id "wolf", None))
+              let empty = raw |> set [ ResourceSet(id "lyra", Spellcasting.slotPool 1, 0) ]
+              let bare = play [ 15; 1 ] [ mend; cut ] empty
+              Expect.hasLength (refusals bare) 1 "the spell"
+              Expect.exists bare.Rolls _.IsAttacked "the blow is struck"
+
+              let both = play [ 4; 4 ] [ mend; order "lyra" (Cast(SpellId "cure-wounds", [ id "pell" ])) ] raw
+
+              Expect.equal
+                  (refusals both)
+                  [ "no Healing Word is cast: one spell slot per turn" ]
+                  "the act keeps the slot"
+
+              let slots (current: World) = (who "lyra" current).Resources[Spellcasting.slotPool 1].Current
+              Expect.equal (slots both.World) (slots raw - 1) "one slot"
+          } ]
+
 [<Tests>]
 let tests =
     testList
         "the SRD audit (#360)"
-        [ weaponTests; closeQuartersTests; conditionTests; roundTests; startTests; xpTests; featureTests ]
+        [ weaponTests
+          closeQuartersTests
+          conditionTests
+          roundTests
+          startTests
+          besideTests
+          xpTests
+          featureTests ]

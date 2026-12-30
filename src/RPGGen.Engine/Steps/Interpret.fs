@@ -137,7 +137,8 @@ let private answerSteps (world: World) (view: View) (input: string) : Check list
       absentGuard, refuseAbsent view input
       "againstSelf", List.map Mechanics.notAgainstSelf
       "partyOnly", List.map (partyOnly world)
-      "withBlow", Mechanics.withBlow world ]
+      "withBlow", Mechanics.withBlow world
+      "bonusActs", BonusActs.add world input ]
 
 /// The same checks on the orders call's actions (`Orders.toActions`), with `dropForTheFallen` (#116) after
 /// `dropUnasked`, the weapon check (#518) and the smites (#405) after the named-target check, and `settleTrivial` last.
@@ -150,6 +151,7 @@ let private orderSteps (world: World) (view: View) (input: string) : Check list 
       "withBlow", Mechanics.withBlow world
       "ownWeapon", List.map (AttackChoice.ownWeapon world input)
       "smites", CastChoice.smites world input
+      "bonusActs", BonusActs.add world input
       "againstSelf", List.map Mechanics.notAgainstSelf
       "partyOnly", List.map (partyOnly world)
       "settleTrivial", List.map (Mechanics.settleTrivial world) ]
