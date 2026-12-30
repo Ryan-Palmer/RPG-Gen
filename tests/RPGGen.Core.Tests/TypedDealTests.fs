@@ -835,6 +835,28 @@ let private slips =
                   Expect.equal asked.Length count input
               }
 
+          test "a thing in use is asked about whoever gets it, paid or not; a dead hero's is not (#601)" {
+              let holds worn life =
+                  { market with
+                      Characters =
+                          market.Characters
+                          |> Map.add
+                              mira
+                              { market.Characters[mira] with
+                                  Life = life
+                                  Equipped = if worn then set [ ItemId "handaxe" ] else Set.empty } }
+
+              let asks world who =
+                  let op = move "handaxe" who
+                  (PayerGear.sold world [] "Mira sells the mule and her load." [ op ] op).IsSome
+
+              Expect.isTrue (asks (holds true Alive) jorn) "to a stranger"
+              Expect.isTrue (asks (holds true Alive) bram) "to a friend"
+              Expect.isFalse (asks (holds true Alive) mira) "to themself"
+              Expect.isFalse (asks (holds false Alive) bram) "not in use"
+              Expect.isFalse (asks (holds true Dead) bram) "of the dead"
+          }
+
           test "a foe who strips the fallen buys nothing (#601)" {
               let foes =
                   { market with

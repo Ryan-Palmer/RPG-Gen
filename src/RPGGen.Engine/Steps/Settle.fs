@@ -181,6 +181,8 @@ let private gearCheck (world: World) (input: string) (ops: Op list) (op: Op) =
 
 /// The same for a thing that goes in a sale (#601): the words do not name it, and a member is paid.
 let private soldCheck (world: World) (pages: Page list) (input: string) (ops: Op list) (op: Op) =
+    let namesOf who = World.itemsHeldBy who world |> List.map _.Name
+
     PayerGear.sold world pages input ops op
     |> Option.map (fun sold ->
         { Name = "sold"
@@ -189,7 +191,16 @@ let private soldCheck (world: World) (pages: Page list) (input: string) (ops: Op
           Words = PayerGear.answers
           Orders = QuestionPrompts.gearOrders
           Wording =
-            QuestionPrompts.soldQuestion sold (World.itemsHeldBy sold.Handover.Giver.Id world |> List.map _.Name) input
+            QuestionPrompts.soldQuestion
+                sold
+                (List.contains sold.Handover.Taker.Id world.Party)
+                (namesOf sold.Handover.Giver.Id)
+                [ for who in world.Party do
+                      if who <> sold.Handover.Giver.Id && world.Characters[who].Joined.IsSome then
+                          match namesOf who with
+                          | [] -> ()
+                          | load -> world.Characters[who].Name, load ]
+                input
           Changes = PayerGear.staysInSale sold
           AsksEach = true
           Becomes = None })

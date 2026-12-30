@@ -33,8 +33,8 @@ let asked (world: World) (input: string) (ops: Op list) (op: Op) : Handover opti
         | _ -> None
     | _ -> None
 
-/// A hero's own thing that the words do not name, in an answer that pays for it: it goes to somebody outside the party as if it
-/// were sold (#601). `Past`: where it is from, by the log. `IsWorn`: worn or in hand.
+/// A hero's own thing that the words do not name and that goes to somebody: out of the party in an answer that pays for it, or, worn or in
+/// hand, to anybody (#601). `Past`: where it is from, by the log. `IsWorn`: worn or in hand.
 type Past =
     /// Theirs as the story began.
     | OwnAlways
@@ -101,10 +101,11 @@ let sold (world: World) (pages: Page list) (input: string) (ops: Op list) (op: O
         with
         | Some({ Holder = HeldBy owner } as item), Some taker when
             isMember owner
-            && not (isMember taker.Id)
-            // A foe who strips the fallen buys nothing.
+            && taker.Id <> owner
+            // A foe who strips the fallen buys nothing, and a friend may take what the dead leave.
             && taker.Attitude <> Hostile
-            && isPaidBy taker.Id
+            && world.Characters[owner].Life <> Dead
+            && (world.Characters[owner].Equipped.Contains id || not (isMember taker.Id) && isPaidBy taker.Id)
             && not (Cues.namesThing input item)
             ->
             let giver = world.Characters[owner]

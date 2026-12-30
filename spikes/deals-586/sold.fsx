@@ -64,7 +64,27 @@ let lines =
       hall, "Mira sells him the gear of her old trade, picks and all.", "reeve-aldous", [ "mira-thieves-tools" ], [ "mira-dagger" ]
       hall, "Bram sells the reeve the light he carries.", "reeve-aldous", [ "bram-lantern" ], [ "bram-shield" ]
       hall, "Bram strips off his plate and sells it.", "reeve-aldous", [ "bram-breastplate" ], [ "bram-longsword" ]
-      hall, "Mira sells the reeve a song for five gold.", "reeve-aldous", [], [ "mira-shortsword"; "mira-rope" ] ]
+      hall, "Mira sells the reeve a song for five gold.", "reeve-aldous", [], [ "mira-shortsword"; "mira-rope" ]
+      // Written after the pack line, and not seen by it.
+      hall, "Mira sells the beast and all that she bears to Aldous.", "reeve-aldous", [], [ "mira-rope"; "bram-longsword"; "bram-breastplate" ]
+      hall, "Aldous can have the mule with her whole load for eighty gold.", "reeve-aldous", [], [ "mira-rope"; "bram-shield" ]
+      hall, "Mira sells the lot on Bess's back.", "reeve-aldous", [], [ "mira-rope"; "bram-longsword" ] ]
+
+/// The same with no coin in the answer: a thing in use goes to anybody.
+let unpaid =
+    [ hall, "Bram lends Mira his blade.", "mira", [ "bram-longsword" ], []
+      hall, "Bram gives the reeve his sword as a pledge.", "reeve-aldous", [ "bram-longsword" ], []
+      hall, "Bram loads his armour on the mule.", "bess", [ "bram-breastplate" ], []
+      hall, "Bram lets Sister Maud hold his weapon while he prays.", "sister-maud", [ "bram-longsword" ], []
+      hall, "Bram hands everything he has to Mira before he goes in.", "mira", [ "bram-longsword"; "bram-shield"; "bram-breastplate" ], []
+      hall, "Bram takes off his plate and straps it to Bess.", "bess", [ "bram-breastplate" ], [ "bram-longsword" ]
+      hall, "Mira offers to sell Bess the mule to Reeve Aldous, with everything on her back, for a hundred gold.", "bess", [], [ "bram-breastplate" ]
+      hall, "Bram loads the cask on the mule.", "bess", [], [ "bram-breastplate" ]
+      hall, "Bram bows to the reeve and tells him about the wreck.", "reeve-aldous", [], [ "bram-longsword" ]
+      hall, "Bram pulls Mira up onto the jetty.", "mira", [], [ "bram-shield" ]
+      hall, "Bram gives Mira a leg up through the window.", "mira", [], [ "bram-longsword" ]
+      hall, "Bram hands Sister Maud the letter.", "sister-maud", [], [ "bram-longsword" ]
+      hall, "Bram gives the mule a rub and some oats.", "bess", [], [ "bram-shield" ] ]
 
 let show (odds: Map<string, float> option list) =
     odds
@@ -74,7 +94,7 @@ let show (odds: Map<string, float> option list) =
     )
     |> String.concat " | "
 
-for pages, line, taker, go, stay in lines do
+for (pages, line, taker, go, stay), isPaid in (lines |> List.map (fun one -> one, true)) @ (unpaid |> List.map (fun one -> one, false)) do
     let world = Evolve.ofPages pages
     printfn "\n%s" line
 
@@ -84,8 +104,8 @@ for pages, line, taker, go, stay in lines do
         printfn "  NOT HERE %A" id
 
     let ops =
-        ChangeGold(world.Party.Head, 5)
-        :: (ids |> List.filter world.Items.ContainsKey |> List.map (fun id -> TransferItem(id, Destination taker)))
+        (if isPaid then [ ChangeGold(world.Party.Head, 5) ] else [])
+        @ (ids |> List.filter world.Items.ContainsKey |> List.map (fun id -> TransferItem(id, Destination taker)))
 
     if isDry then
         for op in ops do

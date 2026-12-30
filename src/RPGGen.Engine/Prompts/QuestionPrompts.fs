@@ -901,8 +901,15 @@ let gearQuestion
     )
 
 /// Of a thing that the words do not name, in a sale (#601): whose it is and where it came from, from the log. `holds`: the names of
-/// everything the giver holds.
-let soldQuestion (sold: PayerGear.Sold) (holds: string list) (input: string) (order: string list) =
+/// everything the giver holds. `packs`: each companion who carries something, and what.
+let soldQuestion
+    (sold: PayerGear.Sold)
+    (isInParty: bool)
+    (holds: string list)
+    (packs: (string * string list) list)
+    (input: string)
+    (order: string list)
+    =
     let item, giver, taker = sold.Handover.Item.Name, sold.Handover.Giver.Name, sold.Handover.Taker.Name
 
     let past =
@@ -923,7 +930,10 @@ let soldQuestion (sold: PayerGear.Sold) (holds: string list) (input: string) (or
     String.Join(
         "\n",
         [ yield $"The player wrote: {input}"
-          yield $"""{giver} is in the party and holds: {String.concat ", " holds}. {taker} is not in the party."""
+          yield
+              $"""{giver} is in the party and holds: {String.concat ", " holds}. {taker} is {if isInParty then "in the party too" else "not in the party"}."""
+          for companion, load in packs do
+              yield $"""{companion} carries: {String.concat ", " load}. Nothing else is on {companion}."""
           yield $"{past}{use'}"
           yield $"What happens to {giver}'s {item}?"
           yield! optionLines options order
