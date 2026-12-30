@@ -1369,7 +1369,8 @@ let private decidePayPromise
             @ [ settled ]
     }
 
-/// How somebody looks never says their secret role (#505); no event when it says nothing else.
+/// How somebody looks never says their secret role (#505), nor that a hero who is awake is not (`Awake`); no event when it
+/// says nothing else.
 let private decideUpdateDescription (world: World) (target, text) : Checked<Event list> =
     validation {
         let! () = entityExists world target
@@ -1384,6 +1385,7 @@ let private decideUpdateDescription (world: World) (target, text) : Checked<Even
 
         let text =
             match target with
+            | Character id when Awake.contradicts world id text -> ""
             | Character id -> StoryArc.withoutRole world world.Characters[id].Name text
             | _ -> text
 

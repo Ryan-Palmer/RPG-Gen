@@ -27,6 +27,29 @@ let createdHostile (op: Op) =
     | CreateCharacter created when created.Attitude = Hostile -> Some created
     | _ -> None
 
+/// The arc's own person who is no enemy yet and whom the op makes again as Hostile (#356 brings the real one, who would take
+/// the attitude from it: #591). Not one whom a member attacks on this page.
+let private friendTurned (world: World) (actions: PlannedAction list) (created: NewCharacter) =
+    let struck id =
+        actions
+        |> List.exists (fun action ->
+            match action.Kind with
+            | Attack(target, _) -> target = id
+            | _ -> false)
+
+    Decide.castNamesake world created
+    |> Option.filter (fun person -> person.Attitude <> Hostile && not (struck person.Id))
+
+/// Who the check asks about, as (name, concept): on a calm page everybody whom an op creates Hostile, on any page the arc's
+/// own person (`friendTurned`), as the story knows them.
+let asked (world: World) (actions: PlannedAction list) (op: Op) : (string * string) option =
+    createdHostile op
+    |> Option.bind (fun created ->
+        match friendTurned world actions created with
+        | Some person -> Some(person.Name, person.Concept)
+        | None when calm actions -> Some(created.Name, created.Concept)
+        | None -> None)
+
 let threshold = 0.8
 
 /// NOT in every order, by at least the threshold (normalised over ENEMY and NOT, which must hold at least half the

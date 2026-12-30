@@ -67,16 +67,17 @@ let private settleOps (engine: Engine) (check: Op -> OpCheck option) (ops: Op li
     }
 
 /// The hostile check (Core/Hostility.fs): on a calm page, each character the Resolver creates Hostile is asked
-/// about from the beat; a confident NOT makes them Indifferent.
-let private hostileCheck (actions: PlannedAction list) (beat: string) (op: Op) =
-    (if Hostility.calm actions then Hostility.createdHostile op else None)
-    |> Option.map (fun created ->
+/// about from the beat, and on any page the arc's own person who is no enemy yet; a confident NOT makes them Indifferent,
+/// which leaves the arc's own person as they were.
+let private hostileCheck (world: World) (actions: PlannedAction list) (beat: string) (op: Op) =
+    Hostility.asked world actions op
+    |> Option.map (fun (name, concept) ->
         { Name = "hostile"
           Changed = "hostiledemoted"
           Rule = QuestionPrompts.hostileRule
           Words = [ "ENEMY"; "NOT" ]
           Orders = QuestionPrompts.hostileOrders
-          Wording = QuestionPrompts.hostileQuestion created.Name created.Concept beat
+          Wording = QuestionPrompts.hostileQuestion name concept beat
           Changes = Hostility.notEnemy
           Becomes = Some(Hostility.calmDown op) })
 
@@ -460,7 +461,7 @@ let settle
         let beat = Replies.heard world resolution
         let once = Care.once written
         let repeated = markers "caredropped" (written.Length - once.Length)
-        let! afterHostile, _, hostileCalls = settleOps engine (hostileCheck actions beat) once ct
+        let! afterHostile, _, hostileCalls = settleOps engine (hostileCheck world actions beat) once ct
 
         let! afterQuests, _, questCalls =
             settleOps engine (questCheck world input beat afterHostile) afterHostile ct

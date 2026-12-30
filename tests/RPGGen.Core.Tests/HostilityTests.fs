@@ -14,6 +14,16 @@ let private hostile name =
     | CreateCharacter created -> CreateCharacter { created with Attitude = Hostile }
     | other -> other
 
+/// Old Tam is the arc's own; Mira sneaks, so the page is not calm.
+let private withArc =
+    Evolve.evolve
+        world
+        (ArcDrafted(
+            Expect.wantOk (StoryArc.ofSpine world (LocationId "cliff-foot") 0 ArcTests.spine) "the spine passes"
+        ))
+
+let private sneaks = [ act (Check("sneaks up", SkillCheck Stealth, Medium, Normal, None)) ]
+
 let private odds enemy not' = Some(Map [ "ENEMY", enemy; "NOT", not' ])
 
 [<Tests>]
@@ -36,6 +46,69 @@ let tests =
                   "an attack"
 
               Expect.isFalse (Hostility.calm []) "no actions"
+          }
+
+          test "the arc's own person whom an op turns on the party is asked about on any page (#591)" {
+              let asked world actions op = Hostility.asked world actions op |> Option.map fst
+              let tam = hostile "Old Tam"
+              Expect.equal (asked withArc sneaks tam) (Some "Old Tam") "a Stealth check does not stop the question"
+
+              Expect.equal
+                  (Hostility.asked withArc sneaks tam |> Option.map snd)
+                  (Some withArc.Characters[CharacterId "old-tam"].Concept)
+                  "as the story knows him, not as the op does"
+
+              Expect.isNone (asked withArc sneaks (npc "Old Tam" None)) "nobody asks when he is no enemy"
+              Expect.isNone (asked withArc sneaks (hostile "Harbour Thug")) "a stranger only on a calm page"
+
+              Expect.equal
+                  (asked withArc [ act (NoRoll "talking") ] (hostile "Harbour Thug"))
+                  (Some "Harbour Thug")
+                  "calm"
+
+              let foe = Evolve.evolve withArc (AttitudeChanged(CharacterId "old-tam", Hostile))
+              Expect.isNone (asked foe sneaks tam) "an enemy already"
+
+              Expect.isNone
+                  (asked withArc [ act (Attack(CharacterId "old-tam", None)) ] tam)
+                  "a member attacks him: he may well fight"
+          }
+
+          test "a hero who is awake is not described as unconscious (#591)" {
+              let mira = CharacterId "mira"
+              let says world text = Awake.contradicts world mira text
+
+              for text in
+                  [ "unconscious and battered"
+                    "Mira lies unconscious in the mud."
+                    "Dead"
+                    "Bruised, and now unconscious"
+                    "lifeless on the shingle" ] do
+                  Expect.isTrue (says world text) text
+
+              for text in
+                  [ "no longer unconscious, but shivering"
+                    "standing over the unconscious Bram"
+                    "dead tired and soaked"
+                    "half-dead with cold"
+                    "nearly unconscious with cold"
+                    "lying motionless under the hedge"
+                    "bleeding from a cut on her arm" ] do
+                  Expect.isFalse (says world text) text
+
+              let down = Evolve.evolve world (LifeChanged(mira, Down))
+              Expect.isFalse (says down "unconscious") "the log has her down"
+
+              let asleep = Evolve.evolve world (ConditionAdded(mira, Unconscious, Some world.Clock))
+              Expect.isFalse (says asleep "unconscious") "a spell has her asleep"
+
+              Expect.isFalse
+                  (Awake.contradicts world (CharacterId "old-tam") "unconscious")
+                  "nobody else: the log may not hold it"
+
+              let update text = UpdateDescription(EntityRef.Character mira, text)
+              Expect.isEmpty (apply world [ update "unconscious and battered" ] |> snd) "her description stays"
+              Expect.isNonEmpty (apply world [ update "soaked to the skin" ] |> snd) "an honest one is kept"
           }
 
           test "only a character created Hostile is asked about, and only it is calmed down" {

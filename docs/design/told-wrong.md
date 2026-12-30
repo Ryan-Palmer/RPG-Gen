@@ -16,8 +16,8 @@ Faults 6, 8 and 12 of the rehearsal of 29 December. Counted over 53,441 differen
 
 ## Mends
 
-- **A.** Somebody of the story's own who is not an enemy yet, and whom the answer makes again as Hostile, is asked about on every page, not only a calm one: the question that play has already (ENEMY or NOT, two orders, 0.8 in both). A clear NOT keeps their own attitude. Not sure: as today. It would be asked on 9 of the 53,441 pages.
-- **B.** A hero who is awake in the log is not described as unconscious. The description stays as it was; hit points and conditions say the rest.
+- **A.** Somebody of the story's own who is not an enemy yet, and whom the answer makes again as Hostile, is asked about on every page, not only a calm one: the question that play has already (ENEMY or NOT, two orders, 0.8 in both). A clear NOT keeps their own attitude. Not sure: as today. Not asked when a member attacks them on that page. It would be asked on 9 of the 53,441 pages.
+- **B.** A hero who is awake in the log is not described as unconscious. The description stays as it was; hit points and conditions say the rest. The requests read it the same way, since a note written while a hero lay there stays when they wake. Saved: 10 such notes written, 36 requests with one; all read, the log has the hero awake in each.
 
 ## Marks, written before the code
 

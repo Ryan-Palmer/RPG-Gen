@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "20261229-115755-play-29-unseen-compass-6",
+    "Scenario": "compass-36",
+    "Seed": 6,
+    "Page": 8
+  },
+  "opening": "compass",
+  "script": [
+    "Bram rushes toward the pier to help the thug pull Silas from the water, while Mira moves to intercept the thug's allies.",
+    "Bram tries to secure the iron box and Silas, while Mira attempts to drive the thugs back into the water.",
+    "Mira and Bram fight to drive the thugs away from the jetty, and then they ask Silas what is inside the iron box."
+  ]
+}

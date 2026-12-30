@@ -31,7 +31,6 @@
     <Compile Include="PotionsTests.fs" />
     <Compile Include="TargetsTests.fs" />
     <Compile Include="JumpsTests.fs" />
-    <Compile Include="HostilityTests.fs" />
     <Compile Include="EncounterTests.fs" />
     <Compile Include="CreatureChoiceTests.fs" />
     <Compile Include="CompletionTests.fs" />
@@ -107,6 +106,7 @@
     <Compile Include="RoadTests.fs" />
     <Compile Include="MapTests.fs" />
     <Compile Include="ArcCopyTests.fs" />
+    <Compile Include="HostilityTests.fs" />
     <Compile Include="BroughtInTests.fs" />
     <Compile Include="TablesTests.fs" />
     <Compile Include="MercyTests.fs" />

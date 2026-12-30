@@ -100,6 +100,7 @@
     <Compile Include="Rules/JobAdvance.fs" />
     <Compile Include="Rules/JobClosed.fs" />
     <Compile Include="Rules/TakenBack.fs" />
+    <Compile Include="Rules/Awake.fs" />
     <Compile Include="Rules/Decide.fs" />
     <Compile Include="Rules/PartOf.fs" />
     <Compile Include="Rules/OneThing.fs" />

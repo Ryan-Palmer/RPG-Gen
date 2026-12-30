@@ -92,10 +92,11 @@ let private sheet (shows: ItemId -> bool) (world: World) (character: Character) 
         |> fun parts -> String.Join(", ", parts)
 
     // The dead are only dead (#290): what they had on them when they died (Unconscious, Prone) and their last description
-    // read as someone who may still wake.
+    // read as someone who may still wake. Nor is one who woke still what was written of them when they lay there (#591).
     let state, now =
         match character.Life with
         | Dead -> "DEAD", "dead."
+        | Alive when Awake.contradicts world character.Id character.Description -> conditions character, "awake."
         | Alive
         | Down -> conditions character, character.Description
 
