@@ -60,8 +60,24 @@ let tests =
                           InvalidOperationException("wrapped", HttpRequestException $"No connection ({secretPath})")
                       ))
 
-              Expect.equal (failedMessage text) "the model server did not answer" "named, briefly"
+              Expect.equal
+                  (failedMessage text)
+                  "the storyteller's model did not answer: see that LM Studio is running with its model loaded"
+                  "named, briefly, with what helps"
+
               Expect.isFalse (text.Contains "someone") "no message"
+          }
+
+          testTask "a model that breaks off, answers with an error or never answers is named too (#594)" {
+              let broken =
+                  AggregateException(HttpIOException(HttpRequestError.ResponseEnded, $"ended ({secretPath})"))
+
+              let tooLong = TaskCanceledException $"The operation was cancelled ({secretPath})"
+
+              for error, words in [ (broken :> exn), "did not answer"; tooLong, "took too long to answer" ] do
+                  let! text = streamed (fun () -> raise error)
+                  Expect.stringContains (failedMessage text) $"the storyteller's model {words}: see that" words
+                  Expect.isFalse (text.Contains "someone") "no message"
           }
 
           test "a long first line is clipped" {
