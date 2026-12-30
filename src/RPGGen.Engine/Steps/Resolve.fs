@@ -515,11 +515,9 @@ let private dropFight
 
         let kept, onward = PartyMove.afterFlight before mechanics.World mechanics.Events kept
 
-        let isStopped = onward |> List.exists (fun op -> op.IsMoveParty || op.IsCreateLocation)
-
         // The answer may tell of the next place (#585).
         let resolution =
-            if isStopped then
+            if PartyMove.isStopped onward then
                 let here = World.placeName mechanics.World mechanics.World.PartyLocation
                 telling $"But they stop at {here} and go no further for now." resolution
             else
@@ -666,8 +664,14 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let! owed, careCalls =
             CareStep.judge engine world turn.Pages (turn.Context.Denials |> Option.bind _.Answer) input owed ct
 
+        // A move that `dropOwn` took out is not asked about: the page is told that they stop (#585).
+        let isStopped =
+            ownDropped
+            |> List.choose (fun (net, op) -> if net = Nets.onwardDropped then Some op else None)
+            |> PartyMove.isStopped
+
         let! settled, slipDropped, moveCheck, calls =
-            settle engine world (Trade.settledSince turn.Pages) press turn.Actions input owed ct
+            settle engine world (Trade.settledSince turn.Pages) press isStopped turn.Actions input owed ct
         // After the move question, which would ask about a place the party is kept out of (#334).
         let ops, stayed = JobVisit.stay world turn.Pages input settled.Ops
         let settled = { settled with Ops = ops }

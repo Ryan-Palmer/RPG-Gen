@@ -347,6 +347,7 @@ let tests =
                               gate
                               []
                               None
+                              false
                               []
                               "Here is your bell."
                               resolution

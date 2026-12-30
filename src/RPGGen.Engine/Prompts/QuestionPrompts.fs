@@ -981,7 +981,7 @@ let careQuestion (healer: string) (patient: string) (before: string) (input: str
               "NO", "the words are about something else, or a hero looks after the wound without help" ]
 
     [ if before <> "" then
-          $"How the page before ended: {before}"
+          $"The page before: {before}"
       $"The player wrote for the heroes: {input}"
       $"{healer}, who is no hero, could now look after {patient}'s wound and take a gold piece for it. Do the player's words ask for that?"
       yield! optionLines options order
