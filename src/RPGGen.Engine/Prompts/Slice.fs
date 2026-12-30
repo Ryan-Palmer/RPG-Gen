@@ -440,6 +440,20 @@ let private withoutOldestLore (world: World) =
     | [] -> None
     | _ :: newer -> Some { world with Lore = newer }
 
+/// The world without the oldest line of what earlier books told, while those hold more than `longestAccount` letters: else they
+/// would push out this book's own story.
+let private withoutOldestTale (world: World) =
+    let tale = world.Lore |> List.filter Sequel.isTale
+
+    if List.sumBy String.length tale <= longestAccount then
+        None
+    else
+        world.Lore
+        |> List.tryFindIndex Sequel.isTale
+        |> Option.map (fun index ->
+            { world with
+                Lore = List.removeAt index world.Lore })
+
 /// The world without the fact that was set longest ago.
 let private withoutOldestFact (pages: Page list) (world: World) =
     let set =
@@ -456,7 +470,7 @@ let private withoutOldestFact (pages: Page list) (world: World) =
             Facts = world.Facts.Remove key })
 
 /// The world and the pages without the line that is oldest and least needed: the notes of finished quests, the looks of places
-/// left behind, the old story down to its newest sentences, the looks of the other places, old lore, more of the old story, old facts. None when nothing is left to give: the
+/// left behind, most of what earlier books told, the old story down to its newest sentences, the looks of the other places, old lore, more of the old story, old facts. None when nothing is left to give: the
 /// party, who and what is here, quests, promises, every name and every id always stay.
 let private shorter (world: World, pages: Page list) =
     let ofStory least = shorterStory least pages |> Option.map (fun pages -> world, pages)
@@ -465,6 +479,7 @@ let private shorter (world: World, pages: Page list) =
     withoutEndedNotes pages world
     |> ofWorld
     |> Option.orElseWith (fun () -> plainerPlace true pages world |> ofWorld)
+    |> Option.orElseWith (fun () -> withoutOldestTale world |> ofWorld)
     |> Option.orElseWith (fun () -> ofStory storyKept)
     |> Option.orElseWith (fun () -> plainerPlace false pages world |> ofWorld)
     |> Option.orElseWith (fun () -> withoutOldestLore world |> ofWorld)

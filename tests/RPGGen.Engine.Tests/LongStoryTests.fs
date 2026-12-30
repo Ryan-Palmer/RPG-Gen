@@ -184,6 +184,33 @@ let tests =
               Expect.stringContains state "lore-4." "lore, while a place can still give"
           }
 
+          test "an earlier book's tale never pushes out this book's own story (#608)" {
+              let tale =
+                  [ for number in 1..300 -> $"{Sequel.taleOf}One\": In book one, on page {number}, it snowed all day." ]
+
+              let own =
+                  told
+                  |> List.map (fun page ->
+                      { page with
+                          Chronicle =
+                              page.Chronicle
+                              |> Option.map (fun chronicle ->
+                                  { chronicle with
+                                      WholeStory =
+                                          String.concat " " [ for number in 0..150 -> $"On page {number} it rained." ] }) })
+
+              let second =
+                  { world with
+                      Lore = tale @ [ "lore-of-here" ] }
+
+              let state = Slice.resolversState false second own
+              Expect.isLessThan state.Length (Slice.longestState + 1500) "it fits"
+              Expect.stringContains state "On page 0 it rained." "the whole of this book"
+              Expect.stringContains state "on page 300, it snowed" "the end of the last"
+              Expect.isFalse (state.Contains "on page 1, it snowed") "not its beginning"
+              Expect.stringContains state "lore-of-here" "nor any other lore"
+          }
+
           test "a state that fits is sent as it is" {
               let few = List.truncate 5 told |> List.map (fun page -> { page with Chronicle = None })
               let state = Slice.resolversState false world few
