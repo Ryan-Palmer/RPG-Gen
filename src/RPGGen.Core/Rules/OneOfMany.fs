@@ -203,7 +203,17 @@ let divide (start: World) (parts: Part list) (events: Event list) : Event list =
                 let divided = piles[id]
 
                 match meant world divided toward, divided.Rest with
-                | Some part, _ -> move world part toward, piles.Add(id, { divided with Last = part })
+                | Some given, _ ->
+                    // "I give Bram three torches and he puts one in his pack."
+                    let before, stays = part |> Option.map (cut world given) |> Option.defaultValue ([], None)
+
+                    before @ move world given toward,
+                    piles.Add(
+                        id,
+                        { divided with
+                            Parts = divided.Parts @ Option.toList stays
+                            Last = given }
+                    )
                 | None, Some rest ->
                     let before, again = part |> Option.map (cut world rest) |> Option.defaultValue ([], None)
 
@@ -231,7 +241,17 @@ let divide (start: World) (parts: Part list) (events: Event list) : Event list =
                 | Some rest when isFromRest world divided reason ->
                     let before, again = part |> Option.map (cut world rest) |> Option.defaultValue ([], None)
                     before @ use' world rest reason, piles.Add(id, { divided with Rest = again })
-                | _ -> use' world divided.Last reason, piles
+                | _ ->
+                    // "And he eats one": the others of his part stay his.
+                    let before, stays = part |> Option.map (cut world divided.Last) |> Option.defaultValue ([], None)
+
+                    before @ use' world divided.Last reason,
+                    piles.Add(
+                        id,
+                        { divided with
+                            Parts = divided.Parts @ Option.toList stays
+                            Last = stays |> Option.defaultValue divided.Last }
+                    )
             | ItemTransferred(id, _)
             | ItemDestroyed(id, _) when part.IsSome ->
                 let before, rest = cut world id part.Value

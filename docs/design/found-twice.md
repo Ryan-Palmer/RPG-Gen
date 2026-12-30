@@ -161,7 +161,8 @@ would have come back beside the real one.
 
 "Bram leaves his javelins by the door" had five in his hands and five at the door, or ten at the door when the answer moved them as well: all 6 saved turns were wrong.
 
-**The rule** (`FoundTwice.letGo`), on an exploration page: the player's words let go of a thing by its name ("leaves his javelins"), one hero alone has such a thing
+**The rule** (`FoundTwice.letGo`), on an exploration page: the player's words have a hero let go of a thing by its name ("Bram leaves his javelins", "I leave my
+javelins"; not "I ask the smith to lend me a torch"), that hero alone has such a thing
 and none lies here, and the answer makes one of just that name (but for the owner's: "Bram's Javelins") on the ground or with somebody else here. When the answer moves the
 thing there too, the made one is dropped. When it does not, and both are as many pieces, the thing itself goes. Not when the party moves or pays, when the words ask
 for more, or when an op needs the made one.

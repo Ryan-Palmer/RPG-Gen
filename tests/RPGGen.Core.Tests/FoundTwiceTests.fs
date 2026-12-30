@@ -421,6 +421,13 @@ let letGo =
                   "the two are among those that go"
 
               Expect.isEmpty (takenOn armed hands [ two ]) "not all five for two"
+              let lit = fst (apply beach [ DestroyItem(ItemId "torch", "burnt"); lot 5 "Lantern" "bram" ])
+              let two = lot 2 "Lantern" "mira"
+
+              Expect.equal
+                  (droppedOn lit "Bram hands Mira two of his lanterns." [ take "lantern" "mira"; two ])
+                  [ two ]
+                  "a pile with a name for one"
 
               Expect.equal
                   (takenOn armed "Bram gives Mira his javelins." [ javelins "Javelins" "mira" ])
@@ -440,8 +447,22 @@ let letGo =
                     "Bram leaves with his torch held high."
                     "Bram asks who left the torch here."
                     "Bram drops the lamp."
-                    "Bram drops his torch and lights another torch." ] do
+                    "Bram drops his torch and lights another torch."
+                    "Drop the torch!"
+                    "Bram lays his hand on the torch."
+                    "Bram leans in to look at the torch."
+                    "Bram waits. Old Tam laughs and drops his torch." ] do
                   stays beach said torch
+
+              for said in [ "I ask the smith to lend me a torch."; "Bram asks Old Tam to give Mira a torch." ] do
+                  stays beach said [ made "Torch" "mira" ]
+
+              for said in
+                  [ "I leave my torch here."
+                    "I nod to Old Tam and leave my torch here."
+                    "Bram takes off his pack and carefully sets down the torch."
+                    "We leave the torch here." ] do
+                  Expect.equal (takenOn beach said torch) [ 0, take "torch" "here" ] said
 
               Expect.equal
                   (takenOn beach "Bram drops his torch." torch)

@@ -44,7 +44,13 @@ id that the answer makes; like piles join again; the giver "keeps" only what the
 
 What a second order uses up is the giver's when its reason says "the rest", or names or heals the giver alone; else it is the part that moved last.
 
-Known and left: a pile that is itself a key or a job's thing could lose its id when it is lent and comes
+Known and left, from the last read; none was seen in a saved turn:
+
+- What a given part does next, when it goes to the ground or to a third person, comes from what the giver kept: "I hand Bram a torch and he drops it" lays down one of hers.
+- One used up first and one given after ("I drink one and give Bram one"): the second order is refused and goes to repair, as before this work.
+- An answer that makes what is left as a new thing ("torches x5") beside the pile's own rest gives too many.
+
+Also a pile that is itself a key or a job's thing could lose its id when it is lent and comes
 back; none such is known, for those are single things.
 
 One label of the blind lines was changed before any run, on its author's own doubt: where hammered spikes are ("any", not "place").
