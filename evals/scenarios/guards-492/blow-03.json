@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Hilde charges him and brings her weapon down on the crossbow arm before he can squeeze the trigger."
+  ],
+  "from": {
+    "Run": "20261227-140105-492-speaks-warned",
+    "Scenario": "warned-08",
+    "Seed": 1,
+    "Page": 3
+  }
+}

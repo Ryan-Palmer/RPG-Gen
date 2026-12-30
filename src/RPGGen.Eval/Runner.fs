@@ -505,14 +505,15 @@ let press (pages: Page list) : Shared.PlayerTurn option =
 let playTurn (telling: Telling) (pages: Page list) (sent: Shared.PlayerTurn) =
     task {
         let write () =
-            match sent.Toward with
-            | None -> Pipeline.turn telling.Engine telling.Header pages sent.Input ignoreEvent CancellationToken.None
-            | Some _ ->
+            match sent.Toward, sent.Answering with
+            | None, false ->
+                Pipeline.turn telling.Engine telling.Header pages sent.Input ignoreEvent CancellationToken.None
+            | _ ->
                 Pipeline.turnOrAsk telling.Engine telling.Header pages sent ignoreEvent CancellationToken.None
                 |> Task.map (
                     Result.bind (function
                         | Shared.Written page -> Ok page
-                        | Shared.DmAsks(question, _) -> Error $"the DM asked of a journey: {question}")
+                        | Shared.DmAsks(question, _) -> Error $"the DM asked: {question}")
                 )
 
         let! outcome, retried = withRetry (fun () -> underPage telling pages.Length write)

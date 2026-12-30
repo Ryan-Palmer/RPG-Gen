@@ -699,7 +699,7 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 0 60px rgba(120, 84, 40, 0.22);
   transform: rotate(-0.35deg);
   animation: panel-in 320ms cubic-bezier(.2, .9, .3, 1);
-  font-size: clamp(13px, calc(1.95cqh * var(--text-scale)), calc(18px * var(--text-scale)));
+  font-size: clamp(max(13px, calc(13px * var(--text-scale))), calc(1.95cqh * var(--text-scale)), calc(18px * var(--text-scale)));
 }
 .panel:focus { outline: none; } /* it takes the focus when it opens; its frame already shows where it is */
 @keyframes panel-in { from { transform: translateY(-3%) rotate(-1.2deg); opacity: 0; } to { transform: rotate(-0.35deg); opacity: 1; } }
@@ -836,6 +836,24 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
 .skills-label { font-style: italic; color: var(--faded); }
 .skill.expertise { font-weight: 600; color: var(--ink); }
 .skill.expertise::after { content: "\2605"; font-size: 0.7em; color: var(--ochre-ink); vertical-align: super; margin-left: 0.1em; }
+
+/* What the hero can do (#595). */
+.powers { margin-top: 0.9em; }
+.powers h4 { margin: 0 0 0.25em; font-weight: 400; font-variant: small-caps; letter-spacing: 0.12em; font-size: 0.95em; color: var(--ink-soft); }
+.powers h5 {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1em; margin: 0.6em 0 0.2em; padding-bottom: 0.1em;
+  border-bottom: 1px solid rgba(43, 29, 20, 0.25);
+  font-weight: 400; font-size: 0.92em; font-variant: small-caps; letter-spacing: 0.08em; color: var(--vermilion);
+}
+.powers ul { list-style: none; margin: 0; padding: 0; }
+.power { margin: 0.22em 0; padding-left: 0.9em; text-indent: -0.9em; font-size: 0.9em; line-height: 1.35; }
+.power-name { font-weight: 600; margin-right: 0.45em; }
+.power-told { color: var(--ink-soft); }
+.powers-note { margin: 0 0 0.3em; font-size: 0.85em; font-style: italic; color: var(--faded); }
+.uses { margin-right: 0.45em; white-space: nowrap; color: var(--woad); font-variant: normal; letter-spacing: 0; font-variant-numeric: lining-nums; }
+.uses.spent { color: var(--faded); }
+.uses-marks { margin-right: 0.3em; letter-spacing: 0.08em; }
+.slots .uses { margin-right: 0; }
 
 .inventory { margin-top: 0.8em; }
 .inventory h4 {
@@ -1318,7 +1336,7 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
   background: rgba(255, 252, 240, 0.45);
   min-width: 0; width: 100%; box-sizing: border-box;
 }
-.wizard textarea { font-style: italic; background: rgba(255, 252, 240, 0.45); resize: vertical; }
+.wizard textarea { resize: vertical; } /* upright: only an example is in italics */
 .wizard input[type="text"]::placeholder, .wizard textarea::placeholder { color: var(--faded); font-style: italic; }
 .wizard select { width: auto; cursor: pointer; }
 
@@ -1449,11 +1467,12 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
 .another-tune:disabled { opacity: 0.7; border-style: dotted; cursor: default; }
 
 /* Text size scales the page type (desktop: the container-query size; narrow: the fixed 15px). */
+/* The least size grows with the reader's choice too: in a low window every size is the least one (#594). */
 html { --text-scale: 1; }
 html[data-text-size="small"] { --text-scale: 0.88; }
 html[data-text-size="large"] { --text-scale: 1.18; }
 html[data-text-size="larger"] { --text-scale: 1.38; }
-@container (min-height: 0px) { .book > .spread { font-size: clamp(12.5px, calc(2.15cqh * var(--text-scale)), 30px); } }
+@container (min-height: 0px) { .book > .spread { font-size: clamp(max(12.5px, calc(12.5px * var(--text-scale))), calc(2.15cqh * var(--text-scale)), 30px); } }
 @media (max-width: 800px), (max-aspect-ratio: 1/1), (max-height: 500px) {
   .book, .book > .spread { font-size: calc(15px * var(--text-scale)); }
 }
@@ -1518,7 +1537,7 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .book:has(> .panel[data-panel="places"]:not([hidden])) .ribbons { left: calc(50% + var(--map-width) / 2 - 1.6em); }
 .panel[data-panel="places"] {
   inset: -0.6rem auto auto calc(50% - var(--map-width) / 2); width: var(--map-width); aspect-ratio: 1500 / 940;
-  font-size: clamp(13px, calc(1.1vw * var(--text-scale)), calc(18px * var(--text-scale))); transform: none; animation: map-open 320ms ease-out; border-radius: 4px;
+  font-size: clamp(max(13px, calc(13px * var(--text-scale))), calc(1.1vw * var(--text-scale)), calc(18px * var(--text-scale))); transform: none; animation: map-open 320ms ease-out; border-radius: 4px;
   box-shadow: 0 0 0 2px rgba(43, 29, 20, 0.6), 0 0 0 0.6rem var(--leather), 0 24px 50px rgba(0, 0, 0, 0.7), inset 0 0 60px rgba(120, 84, 40, 0.22);
 }
 .panel[data-panel="places"]::before { display: none; }

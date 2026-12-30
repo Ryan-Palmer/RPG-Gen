@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "\"We were on the steps and went into the water. My friend's shoulder is hurt. We saw the light same as you did and we don't know what made it.\""
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-02",
+    "Seed": 1,
+    "Page": 8
+  }
+}

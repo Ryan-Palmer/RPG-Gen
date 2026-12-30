@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Ysolde counts the coins into his open hand, the full toll, no haggling."
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-15",
+    "Seed": 1,
+    "Page": 3
+  }
+}
