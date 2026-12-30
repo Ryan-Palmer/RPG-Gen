@@ -596,7 +596,13 @@ let private playStage
     =
     let lastRound =
         match before.Combat, List.tryLast pages with
-        | Some _, Some last when last.Round.IsSome -> last.Actions
+        | Some fight, Some last when last.Round.IsSome ->
+            let rounds =
+                pages
+                |> List.filter (fun page -> page.Round.IsSome && page.Number >= fight.StartedOnPage)
+                |> List.map _.Actions
+
+            CombatOrders.toRepeat (Evolve.fold before (Throws.returned before)) rounds actions
         | _ -> []
 
     Combat.playRoundAnswered pays wants answers header.Difficulty header.Seed number before arriving lastRound actions
@@ -749,7 +755,9 @@ let private writing (resolution: Resolution) =
 /// page's beat, summary or shot names is shown, and nothing hidden, unknown or arc-secret beyond it. `said`: the words it
 /// reads; `given`: whom the player gave an act.
 /// `hidden`: places that the request may not hold, though the players know of them (a journey's page, #348).
+/// `factsOf`: the words of its facts (`Slice.playersFacts`, or `Slice.settledFacts` on an ordinary page).
 let private narrationRequest
+    factsOf
     (hidden: Set<LocationId>)
     (before: World)
     (after: World)
@@ -769,8 +777,7 @@ let private narrationRequest
             Unknown = Set.union seen.Unknown hidden }
 
     // The next round's start is the next page's business, not a fact of this one.
-    let facts =
-        Slice.playersFacts seen before after (allEvents |> List.filter (fun event -> not event.IsRoundBegan))
+    let facts = factsOf seen before after (allEvents |> List.filter (fun event -> not event.IsRoundBegan))
 
     let narratorSlice = Slice.narratorsState play.IsSome seen pages
     let worn = Prompts.wornPhrases (pages |> List.map _.Narration)
@@ -876,6 +883,8 @@ let private beginStage
         // (#535), else the page's first ones (#554).
         let returning = if before.Combat.IsSome then [] else Throws.returned before @ Xp.overdue before
 
+        // Whom the words tell to wait here does not go along, whatever kind of page this is (#604).
+        let returning = returning @ Escorted.waiting pages before sent.Input
         let before = Evolve.fold before returning
         // The Interpreter reads the players' view (#247), as the Narrator does (#239); `players` is its world.
         let ready = Evolve.fold before (Throws.returned before)
@@ -1104,6 +1113,8 @@ type private Diced =
         /// The words that the Resolver and the Narrator read.
         Said: string
         JoinAnswer: Recruit.Answer option
+        /// Whom the player's words send away (#604).
+        Leaving: CharacterId list
         /// The way to an event that a won look or question tells (#469), with code's sentence for it.
         Way: (Event list * string) option
         Calls: Llm.CallRecord list
@@ -1151,7 +1162,17 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
         let! play, mechanics, tryCalls = triesStage engine before ruled.Answers ruled.Play mechanics ct
         let play = play |> Option.map (withSpeaker before turn.Pages mechanics)
         let joining = talked.Joining
-        let! mechanics, joinAnswer, joinCalls = JoinStep.settle engine turn.Rng joining.Asking mechanics ct
+
+        let! mechanics, joinAnswer, joinCalls =
+            JoinStep.settle engine turn.Rng turn.Pages joining.Asking mechanics ct
+
+        // Whom the player's words send away (#604): the Resolver is told, and they go when its answer has been applied.
+        let! leaving, sentCalls =
+            if isOrdinary turn play && not (Commands.isCommand turn.Input) then
+                CompanionStep.sentAway engine before turn.Input ct
+            else
+                Threading.Tasks.Task.FromResult([], [])
+
         let way = wayTold turn talked play mechanics
 
         let mechanics =
@@ -1178,8 +1199,9 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
                 | None when turn.Fallen.IsSome -> Prompts.nobodyActed
                 | None -> turn.Heard.Said
               JoinAnswer = joinAnswer
+              Leaving = leaving
               Way = way
-              Calls = tryCalls @ joining.Asked.Calls @ joining.Calls @ talked.Telling.Calls @ joinCalls }
+              Calls = tryCalls @ joining.Asked.Calls @ joining.Calls @ talked.Telling.Calls @ joinCalls @ sentCalls }
     }
 
 /// The Resolver's answer, with one repair pass, and who joins the party or leaves it (#224).
@@ -1213,6 +1235,7 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
                     (JobTelling.answerBeside talked.Telling.Offer asked.Answer)
                     asked.Told
                     diced.JoinAnswer
+                    diced.Leaving
                     talked.Truth
                     talked.Closed
                     (AskPerson.dealing before asked)
@@ -1237,7 +1260,7 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
                     mechanics.World
                     diced.Played
                     mechanics.Rolls
-                    mechanics.Events
+                    (mechanics.Events @ CompanionCheck.leaving diced.Leaving)
                     resolverStep.Resolution.Ops
             with
             | Some(PartyMove.SetsOut journey) when isOrdinary turn diced.Play -> Error(SetsOut journey)
@@ -1249,7 +1272,17 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
                 diced.JoinAnswer |> Option.filter (fun answer -> answer.Reply = Recruit.Joins) |> Option.map _.Who
 
             return!
-                CompanionStep.settleCompanions engine mechanics.World joined diced.Said turn.Rng resolverStep ct
+                CompanionStep.settleCompanions
+                    engine
+                    // From the log: a walk may be this page's first event.
+                    (Evolve.ofPages turn.Pages).PartyLocation
+                    mechanics.World
+                    joined
+                    diced.Leaving
+                    diced.Said
+                    turn.Rng
+                    resolverStep
+                    ct
                 |> Task.map Ok
         else
             return resolverStep
@@ -1535,8 +1568,23 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
         let above = if turn.Fallen.IsSome then Prompts.undone + "\n\n" else ""
         show emit above
 
+        // What the beat does not know, or has wrong: code settled it after the beat was written (#582).
+        let settledNote =
+            if isOrdinary then
+                SettledPrompts.note
+                    (PlayersView.seenOn pages ended.Events (writing resolution) after)
+                    before
+                    after
+                    ended.Events
+                    resolverStep.Rejected
+                    mechanics.Played
+                    (diced.Said + "\n" + resolution.Beat)
+            else
+                ""
+
         let request =
             narrationRequest
+                (if isOrdinary then Slice.settledFacts else Slice.playersFacts)
                 Set.empty
                 before
                 after
@@ -1546,6 +1594,7 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
                 resolution
                 ended.Events
                 play
+            + settledNote
             + outcomeNote
             + CompanionPrompts.joinNote after diced.JoinAnswer
             + Prompts.aftermathNote mechanics.World turn.Fallen
@@ -1788,7 +1837,17 @@ let private journeyPage
                         (Set.ofList ([ before.PartyLocation; after.PartyLocation; journey.Goal ] @ about))
 
                 let request =
-                    narrationRequest hidden before after pages input [] resolution (JourneyStep.told page.Events) None
+                    narrationRequest
+                        Slice.playersFacts
+                        hidden
+                        before
+                        after
+                        pages
+                        input
+                        []
+                        resolution
+                        (JourneyStep.told page.Events)
+                        None
 
                 // What code says of those who come along or stay (#483) is not the Narrator's to tell.
                 let above = JourneyStep.above page

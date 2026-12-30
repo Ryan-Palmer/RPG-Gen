@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 8,
+    "Run": "20261228-014557-holds-head-bell-2",
+    "Scenario": "bell-36",
+    "Seed": 2
+  },
+  "opening": "bell",
+  "persona": "cooperative",
+  "turns": 5
+}

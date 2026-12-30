@@ -1,0 +1,6 @@
+{
+  "from": { "Page": 8, "Run": "20261225-051558-380-c-s1", "Scenario": "compass-shore", "Seed": 1 },
+  "opening": "compass",
+  "persona": "cooperative",
+  "turns": 3
+}

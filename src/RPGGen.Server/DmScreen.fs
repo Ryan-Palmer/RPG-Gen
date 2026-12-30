@@ -32,7 +32,11 @@ let spoilerStages =
 /// asked about may own a front), so without spoilers the call and the page's timings of it are left out whole.
 /// So too the question asked only when an event waits where the party stands (#469).
 let private hiddenStage (name: string) =
-    name.StartsWith "companion" || name = "awaycheck" || name = "wherecheck" || name = "eventcheck"
+    name.StartsWith "companion"
+    || name = "awaycheck"
+    || name = "wherecheck"
+    || name = "eventcheck"
+    || name = "withincheck"
 
 let private shows (spoilers: bool) (line: Store.CallLine) = spoilers || not (hiddenStage line.Stage)
 
@@ -194,6 +198,8 @@ let words (world: World) (event: Event) : string =
     | BroughtGiven(who, things) ->
         $"""{character who} gives up {String.Join(", ", things |> List.map item)} for good: sold, or a promised reward"""
     | BroughtToo(who, thing) -> $"{item thing} is {character who}'s own"
+    | WaitSet(who, Some at) -> $"{character who} waits at {place at}"
+    | WaitSet(who, None) -> $"{character who} waits no longer"
     | JoinRefused(who, _) -> $"{character who} will not join the party"
     | ItemTransferred(thing, toward) -> $"{item thing} goes {holder toward}"
     | ItemDestroyed(thing, reason) -> $"{item thing} is destroyed ({reason})"
@@ -260,6 +266,7 @@ let words (world: World) (event: Event) : string =
     | PlaceJudged _
     | HubJudged _
     | KindJudged _
+    | PartJudged _
     | RegionOpened _
     | ResidentsKnown _
     | BookClosed _

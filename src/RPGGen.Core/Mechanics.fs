@@ -736,7 +736,9 @@ let private act
                 Attacked = Set.union outcome.Attacked harmed }
     | TakeRest kind ->
         match (if outcome.Rested then None else Rest.restRefusal world kind) with
-        | Some reason -> refuse outcome actor.Id reason
+        | Some reason ->
+            // Said plainly: the page told a whole night that gave nothing. They may still wait for the evening.
+            refuse outcome actor.Id $"{reason}: nobody falls asleep, and no rest is taken however long they lie there"
         | None ->
             // One rest per page covers the whole party, however many members asked for it.
             let events = if outcome.Rested then [] else Night.rest rng world kind
@@ -793,6 +795,33 @@ let stabilising (world: World) (action: PlannedAction) =
     | Check(_, SkillCheck Medicine, _, _, _) ->
         world.Characters.TryFind action.Actor
         |> Option.exists (fun actor -> not (Harm.dyingNear world actor).IsEmpty)
+    | _ -> false
+
+/// The plan's words give the potion to somebody. Guards only: without these words the act rolls as it always did, so "puts the potion
+/// away and binds her wounds" and "brews a healing potion" do.
+let private givesPotion =
+    Cues.wholeWords
+        [ @"(?:administer|pour|giv|feed|offer|tip|trickl)\w*\b(?:(?!\band\b)[^.,;])*\bpotions?"
+          @"(?:us(?:e|es|ing)|with|by) (?:\S+ ){1,3}potions?"
+          @"potions?\b[^.;]*\b(?:administer|pour|giv|feed|tip|trickl)\w* (?:it|some)" ]
+
+let private leavesShut =
+    Cues.wholeWords [ "not"; @"\w+n['’]t"; "never"; "without"; "instead"; "rather" ]
+
+/// A hero gives a healing potion that the heroes hold to somebody who is hurt (#609, docs/design/spilled-potion.md): by the rules
+/// that never fails, whatever the plan says. Only for the check that the plan gives to such care. Not in a fight, where the healing
+/// comes after the round, and a check that stabilises may save the fallen before their own turn.
+let private isPouring (world: World) (action: PlannedAction) =
+    match action.Kind with
+    | Check(_, (SkillCheck Medicine | AbilityCheck Wisdom), _, _, _) ->
+        world.Combat.IsNone
+        && List.contains action.Actor world.Party
+        && givesPotion.IsMatch action.Intent
+        && not (leavesShut.IsMatch action.Intent)
+        && world.Party |> List.exists (fun hero -> not (Potions.heldBy world hero).IsEmpty)
+        && world.Characters.Values
+           |> Seq.exists (fun person ->
+               person.Location = world.PartyLocation && person.Life <> Dead && person.Hp.Current < person.Hp.Max)
     | _ -> false
 
 /// Why a member needs no roll to disarm a beaten foe.
@@ -853,6 +882,23 @@ let settleTrivial (world: World) (action: PlannedAction) =
         { action with
             Kind = NoRoll $"very easy, no roll needed ({reason})" }
     | _ -> action
+
+/// The acts that pour a potion lose their roll (`isPouring`). Not beside an attack, a spell or a feature: that may begin a fight,
+/// and its first round is played from these acts.
+let settlePouring (world: World) (actions: PlannedAction list) =
+    if
+        actions
+        |> List.exists (fun action -> action.Kind.IsAttack || action.Kind.IsCast || action.Kind.IsUseFeature)
+    then
+        actions
+    else
+        actions
+        |> List.map (fun action ->
+            if isPouring world action then
+                { action with
+                    Kind = NoRoll "a potion needs no roll" }
+            else
+                action)
 
 /// Nobody is their own opponent (#542, docs/design/self-roll.md): with nobody in the state to name, the Interpreter names the
 /// hero. The same check at Medium, with no opponent.
@@ -1105,10 +1151,16 @@ let restDenied (odds: Map<string, float> option list) =
 
 /// Apply the verdict. A rest the Interpreter gave takes the verdict's kind (every rest on the page, since only the
 /// first is applied); with no rest at all, one is added for the first party member able to act, or failing that
-/// the first not dead. Never removes a rest. Returns the actions and whether a rest was added.
+/// the first not dead. Never removes a rest. Returns the actions and whether a rest was added. With no verdict a night
+/// that may be had wins over an hour's rest on the same page, which has one rest.
 let settleRest (world: World) (verdict: RestKind option) (actions: PlannedAction list) =
     match verdict with
-    | None -> actions, false
+    | None ->
+        let isNight =
+            actions |> List.exists (fun action -> action.Kind = TakeRest LongRest)
+            && (Rest.restRefusal world LongRest).IsNone
+
+        actions |> List.filter (fun action -> not (isNight && action.Kind = TakeRest ShortRest)), false
     | Some kind ->
         if actions |> List.exists _.Kind.IsTakeRest then
             actions
@@ -1162,8 +1214,27 @@ let shapeMoves (world: World) (ops: Op list) =
 
     let isCompanion (who: CharacterId) = world.Characters.TryFind who |> Option.exists _.Joined.IsSome
 
+    // "Here", before the party goes on, is the place that it leaves: a held op is judged only after the whole answer.
+    let named (index: int) (op: Op) =
+        let goesOn (op: Op) =
+            match op with
+            | MoveParty _ -> true
+            | MoveCharacter(who, _) -> isMember who && not (isCompanion who)
+            | CreateLocation location -> location.PartyEntersNow
+            | _ -> false
+
+        let isHere (text: string) = text.Trim().ToLowerInvariant() = "here"
+
+        match op, List.splitAt index ops with
+        | MoveCharacter(who, Place text), (before, later) when
+            isCompanion who && isHere text && not (List.exists goesOn before) && List.exists goesOn later
+            ->
+            MoveCharacter(who, Place(Id.location world.PartyLocation))
+        | _ -> op
+
     let held, ops =
         ops
+        |> List.mapi named
         |> List.partition (function
             | MoveCharacter(who, _)
             | SetAttitude(who, _) -> isCompanion who

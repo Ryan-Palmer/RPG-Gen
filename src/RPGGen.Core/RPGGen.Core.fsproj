@@ -99,7 +99,10 @@
     <Compile Include="Rules/JobAnswer.fs" />
     <Compile Include="Rules/JobAdvance.fs" />
     <Compile Include="Rules/JobClosed.fs" />
+    <Compile Include="Rules/PaidAgain.fs" />
+    <Compile Include="Rules/PotionKept.fs" />
     <Compile Include="Rules/TakenBack.fs" />
+    <Compile Include="Escorted.fs" />
     <Compile Include="Rules/Decide.fs" />
     <Compile Include="Rules/PartOf.fs" />
     <Compile Include="Rules/OneThing.fs" />
@@ -144,6 +147,7 @@
     <Compile Include="DealTalk.fs" />
     <Compile Include="PricedPromise.fs" />
     <Compile Include="LetGo.fs" />
+    <Compile Include="CountAsGold.fs" />
     <Compile Include="BetweenHeroes.fs" />
     <Compile Include="PartyMove.fs" />
     <Compile Include="CompanionCheck.fs" />

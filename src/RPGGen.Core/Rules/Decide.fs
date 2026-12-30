@@ -636,7 +636,10 @@ let private isLand (world: World) (name: string) =
 
     (world.Regions |> List.map _.Name) @ toCome |> List.exists (Slug.samePlace name)
 
-let private decideCreateLocation (world: World) (spec: NewLocation) : Checked<Event list> =
+/// The ops of the answer that the rules judge together.
+let private answersOps (ctx: Context) = ctx.Denials |> Option.map _.Ops |> Option.defaultValue []
+
+let private decideCreateLocation (ctx: Context) (world: World) (spec: NewLocation) : Checked<Event list> =
     validation {
         let joint = spec.ConnectTo |> Option.traverseResult (place world)
         let known = joint |> Result.toOption |> Option.bind (placeNamed world spec)
@@ -714,7 +717,7 @@ let private decideCreateLocation (world: World) (spec: NewLocation) : Checked<Ev
                   yield! way id from spec.WayBack
               | _ -> ()
               if enters then
-                  PartyMoved(id, world.Party) ]
+                  yield! Escorted.moves (answersOps ctx) world id ]
     }
 
 let private decideAddExit (world: World) (from, toward, label) : Checked<Event list> =
@@ -769,7 +772,7 @@ let private decideMoveCharacter (ctx: Context) (world: World) (who, toward) : Ch
         return if character.Location = destination then [] else [ CharacterMoved(character.Id, destination) ]
     }
 
-let private decideMoveParty (world: World) toward : Checked<Event list> =
+let private decideMoveParty (ctx: Context) (world: World) toward : Checked<Event list> =
     result {
         let! destination = findLocation world toward
         let shut = shutOff world world.PartyLocation destination.Id
@@ -782,7 +785,7 @@ let private decideMoveParty (world: World) toward : Checked<Event list> =
                   shut.IsSome || reachable world world.PartyLocation destination.Id,
                   $"no route from here to {destination.Name}; create or connect it first" ]
 
-        return [ PartyMoved(destination.Id, world.Party) ]
+        return Escorted.moves (answersOps ctx) world destination.Id
     }
 
 /// The answer's ops come in any order, and the party may leave before the op that picks a thing up (#370). A thing not
@@ -1320,6 +1323,7 @@ let private decidePayPromise
                   // A promiser may have joined since (#224).
                   taker.Id <> promiser.Id, $"{promiser.Name} cannot pay a promise to themselves"
                   not (World.isAnimal taker), $"{taker.Name} is an animal: a promise is paid to a hero"
+                  taker.Life <> Dead, $"{taker.Name} is dead: a promise is paid to a living hero"
                   gold >= 0, "gold must not be negative"
                   gold > 0 || not items.IsEmpty, "a payment holds coin or items"
                   List.distinct items = items, "name each item once"
@@ -1418,10 +1422,10 @@ let private decideOp (ctx: Context) (start: World) (world: World) (op: Op) : Che
     match op with
     | CreateCharacter spec -> decideCreateCharacter ctx world spec
     | CreateItem spec -> decideCreateItem world spec
-    | CreateLocation spec -> decideCreateLocation world spec
+    | CreateLocation spec -> decideCreateLocation ctx world spec
     | AddExit(from, toward, label) -> decideAddExit world (from, toward, label)
     | MoveCharacter(who, toward) -> decideMoveCharacter ctx world (who, toward)
-    | MoveParty toward -> decideMoveParty world toward
+    | MoveParty toward -> decideMoveParty ctx world toward
     | TransferItem(id, toward) -> decideTransferItem start world (id, toward)
     | DestroyItem(id, reason) -> decideDestroyItem ctx world (id, reason)
     | Damage(who, reason, severity, damageType) -> decideDamage ctx world (who, reason, severity, damageType)
@@ -1699,6 +1703,8 @@ let rec private settled
           fun () -> refuse (Rewards.unfinished accepted applied.Rejected applied.World)
           fun () -> onPage (fun denials -> refuse (JobAdvance.refused denials accepted applied.World))
           fun () -> onPage (fun denials -> refuse (JobClosed.refused denials accepted applied.World))
+          fun () -> onPage (fun denials -> refuse (PaidAgain.refused denials accepted))
+          fun () -> onPage (fun denials -> refuse (PotionKept.refused denials world accepted))
           fun () -> onPage (fun denials -> TakenBack.payments denials accepted |> repeats TakenBack.reason)
           fun () -> onPage (fun _ -> refuse (Promises.duplicates accepted))
           fun () -> onPage (fun denials -> refuse (Gifts.unearned denials accepted (applied.Rejected |> List.map _.Op)))

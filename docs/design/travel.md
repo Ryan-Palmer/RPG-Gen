@@ -90,7 +90,7 @@ Difficulty and danger change the threat's share: Gentle halves it and Hard adds 
 again after that, so the ford stays the ford. It lies where the roll put it, with a way to each end that the road leads to. It is judged not safe and with no work on offer, so no question is
 asked about it. It does not begin a chapter, and it is named only by ends that the players know.
 
-**A broken cart does not wait a month.** People met there wait for a day from the meeting. After that they have gone on along the road, to the place it leads to, and the spot looks as it did before.
+**A broken cart does not wait a month.** People met there wait for a day from the meeting. After that they have gone on along the road, to the place it leads to, and the spot looks as it did before. A friend whom the player tells to wait there is there until the party is back (30 Dec, `Escorted.toldToWait`).
 Who stays: a foe, somebody who cannot move, the story's own people, and anybody who still owes the party something. Things left there stay.
 
 **Going on.** The page ends with the thing in front of the party. Then it is an ordinary page: talk to it, walk past, go on, go back, or stay and camp. The journey's goal is kept, so
@@ -417,7 +417,7 @@ Three of the four are among the seven threats, one among the eight quiet journey
 | Who | Goes? | How code knows | What the page says |
 |---|---|---|---|
 | A companion | yes | is of the party | is named with the heroes |
-| Somebody the party has the job of bringing | yes, to each stop and to the end | here, not a foe, and an open quest says to escort, bring, take, walk, guide or lead them, by name (`Road.takenAlong`). It is over when the party is at the place the quest leads to | they came along |
+| Somebody the party has the job of bringing | yes, to each stop and to the end | here, not a foe, and an open quest says to escort, bring, take, walk, guide or lead them, by name (`Escorted.along`), unless they are held, cannot act or were told to wait. The same on a short walk and in a flight (30 Dec). It is over when the party is at the place the quest leads to | they came along |
 | Anybody else at a roadside | no | neither of these | they stayed |
 | Anybody else at another place | no | the same | they stayed, only if the last page or the players' lines since they came name them: a town is full of people |
 

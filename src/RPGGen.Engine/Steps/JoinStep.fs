@@ -274,7 +274,7 @@ let private classFor (engine: Engine) (person: Character) (intent: string) ct =
     }
 
 /// What the dice made of the ask: the mechanics with the joining, or the no that holds, and the answer for the page.
-let settle (engine: Engine) (rng: Rng) (asking: Asking) (mechanics: Mechanics.Outcome) ct =
+let settle (engine: Engine) (rng: Rng) (pages: Page list) (asking: Asking) (mechanics: Mechanics.Outcome) ct =
     let withEvents (events: Event list) =
         { mechanics with
             World = Evolve.fold mechanics.World events
@@ -314,7 +314,10 @@ let settle (engine: Engine) (rng: Rng) (asking: Asking) (mechanics: Mechanics.Ou
 
                 // The page's own acts may have changed who can join.
                 if joined.Rejected.IsEmpty then
-                    return withEvents joined.Events, answer person.Id Recruit.Joins, calls @ [ marker "joinyes" ]
+                    let lent = CompanionCheck.partysOwn pages joined.World person.Id
+
+                    return
+                        withEvents (joined.Events @ lent), answer person.Id Recruit.Joins, calls @ [ marker "joinyes" ]
                 else
                     return mechanics, answer person.Id Recruit.NotAsked, calls
             | Recruit.NotAsked

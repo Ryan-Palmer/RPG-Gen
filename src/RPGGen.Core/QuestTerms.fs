@@ -5,6 +5,9 @@ module RPGGen.Core.QuestTerms
 
 let private inParty (world: World) who = List.contains who world.Party
 
+/// The thing in a sentence: "the Sealed Letter", but "Marta's Silver Locket".
+let the (item: Item) = if item.Name.Contains "'s " || item.Name.Contains "’s " then item.Name else $"the {item.Name}"
+
 type Held =
     {
         Quest: Quest
@@ -75,11 +78,14 @@ let private gained (world: World) (held: Held) (ops: Op list) =
 
 let private owed (held: Held) = held.Promise |> Option.map _.Amount |> Option.filter (fun gold -> gold > 0)
 
-/// The goal's sum, once or for each hero.
-let private isGoalSum (world: World) (held: Held) gold =
-    let heroes = (World.heroes world).Length
+/// The goal's sum, once or for each hero: those who live, or all of them when the answer has a share for a dead one too.
+let private isSumOf (world: World) (goal: string) gold =
+    let counts = [ 1; (Harm.livingHeroes world).Length; (World.heroes world).Length ]
 
-    Text.sums held.Quest.Goal |> Set.exists (fun sum -> sum > 0 && (gold = sum || gold = sum * heroes))
+    Text.sums goal
+    |> Set.exists (fun sum -> sum > 0 && counts |> List.exists (fun count -> gold = sum * count))
+
+let private isGoalSum (world: World) (held: Held) gold = isSumOf world held.Quest.Goal gold
 
 /// That coin is the whole reward: what they owe, or the goal's sum.
 let private isWhole (world: World) (held: Held) (ops: Op list) =
@@ -185,11 +191,7 @@ type Astray =
     }
 
 let private forQuest (world: World) (astray: Astray) (ops: Op list) op =
-    let isSum gold =
-        let heroes = (World.heroes world).Length
-
-        Text.sums astray.Quest.Goal
-        |> Set.exists (fun sum -> sum > 0 && (gold = sum || gold = sum * heroes))
+    let isSum = isSumOf world astray.Quest.Goal
 
     let gained =
         ops
@@ -302,7 +304,94 @@ let withheld (world: World) (astray: Astray) (ops: Op list) : Op list * string =
         if not (forQuest world astray ops op) then Some op
         elif op.IsCompleteQuest then Some(Completion.keepOpen op)
         else None),
-    $"{astray.Giver.Name} does not have the {astray.Item.Name}, and pays nothing for it on this page."
+    $"{astray.Giver.Name} does not have {the astray.Item}, and pays nothing for it on this page."
+
+/// The heroes were paid before they handed the thing over (#602), and hand it over now: the quest ended on an earlier page that brought them the sum of
+/// its goal or kept its giver's promise, and the thing has been with them since. The giver, the thing and what each page of coin was.
+let private paidBefore (pages: Page list) (world: World) (ops: Op list) =
+    let party = world.Party
+
+    let paidOn (quest: Quest) (giver: Character) (page: Page) =
+        let events = Evolve.pageEvents page
+
+        let isEnd =
+            events
+            |> List.exists (function
+                | QuestEnded(id, Completed _) -> id = quest.Id
+                | _ -> false)
+
+        let gains =
+            events
+            |> List.choose (function
+                | GoldChanged(who, gold) when gold > 0 && List.contains who party -> Some gold
+                | _ -> None)
+
+        let isKept =
+            events
+            |> List.exists (function
+                | PromiseKept id ->
+                    world.Promises |> List.exists (fun promise -> promise.Id = id && promise.From = giver.Id)
+                | _ -> false)
+
+        let sum = List.sum gains
+
+        if isEnd && sum > 0 && (isKept || isSumOf world quest.Goal sum) then Some sum else None
+
+    /// Did it change hands since that page?
+    let hasMoved (item: Item) (page: Page) =
+        pages
+        |> List.filter (fun later -> later.Number > page.Number)
+        |> List.collect Evolve.pageEvents
+        |> List.exists (function
+            | ItemTransferred(id, HeldBy who) -> id = item.Id && not (List.contains who party)
+            | _ -> false)
+
+    [ for quest in world.Quests.Values do
+          if quest.Status.IsCompleted && not (World.isJob world quest.Id) then
+              for item in QuestPaid.named world quest do
+                  for giver in others world do
+                      let isHandedNow =
+                          (holderOf world item).IsSome
+                          && ops |> List.contains (TransferItem(item.Id, Destination(Id.character giver.Id)))
+
+                      if isHandedNow && QuestPaid.names quest giver then
+                          for page in pages do
+                              match paidOn quest giver page with
+                              | Some sum when not (hasMoved item page) -> giver, item, sum
+                              | _ -> () ]
+    |> List.tryHead
+
+/// The same reward again, in coin, as a purse or as a promise, goes from an answer that hands over a thing already paid for. The line
+/// tells the page.
+let paidOnce (pages: Page list) (world: World) (ops: Op list) : (Op list * string) option =
+    paidBefore pages world ops
+    |> Option.bind (fun (giver, item, sum) ->
+        let isGain op =
+            match op with
+            | ChangeGold(who, gold) -> gold > 0 && inParty world who
+            | _ -> false
+
+        let gained =
+            ops
+            |> List.sumBy (function
+                | ChangeGold(_, gold) as op when isGain op -> gold
+                | _ -> 0)
+
+        let isAgain op =
+            match op with
+            | ChangeGold(_, gold) when isGain op -> gained = sum || gold = sum
+            | ChangeGold(who, gold) -> who = giver.Id && gold = -sum
+            | PromiseReward(who, gold, None, _) -> who = giver.Id && gold = sum
+            | CreateItem { Category = ItemCategory.Treasure
+                           Worth = Some worth
+                           Destination = Destination target } ->
+                worth = sum && Denials.holderOf world Set.empty target |> Option.exists (inParty world)
+            | _ -> false
+
+        if ops |> List.exists isAgain then
+            Some(ops |> List.filter (isAgain >> not), $"{giver.Name} has already paid for {the item}.")
+        else
+            None)
 
 /// KEEP: the words hold it back, or only speak of it.
 let answers = [ "HAND"; "KEEP" ]
@@ -314,7 +403,7 @@ let isHanded (odds: Map<string, float> option list) = Odds.allAtLeast 0.9 answer
 /// The words clearly keep it: it stays with its holder. The quest question then judges the quest's end from a beat that says so: a deed
 /// that was done with the thing still ends it.
 let kept (held: Held) (ops: Op list) : Op list * string =
-    ops |> List.filter (hands held >> not), $"The {held.Item.Name} stays with {held.Holder.Name}."
+    ops |> List.filter (hands held >> not), $"{held.Holder.Name} keeps {the held.Item}."
 
 /// Once the quest question is answered: where the quest stays open, the whole reward was paid for the thing, and goes with the note that
 /// the quest is done. Not where a won roll talked it out of the giver, or where the answer holds other business that the coin

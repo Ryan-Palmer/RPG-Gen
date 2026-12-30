@@ -65,6 +65,10 @@ type Denials =
         Unshown: Map<QuestId, JobStory.Told>
         /// The place of an open job that the party only says it goes to or has been to (#334): no answer takes it there.
         Claimed: LocationId option
+        /// Why the page brings no coin: a reward is paid, and the player's words only speak of that (#430, `PaidAgain`).
+        Finished: string option
+        /// Why no potion of the heroes' own heals anybody on this page: the player's words do not want it (#585, `PotionKept`).
+        Unwanted: string option
         /// What the open jobs pay (#334, `JobAdvance`).
         Jobs: JobPayment.Terms list
         /// What each purse gained or lost on each of the last pages (#538, `TakenBack.recent`).
@@ -226,6 +230,8 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Held = []
       Unshown = Map.empty
       Claimed = None
+      Finished = None
+      Unwanted = None
       Jobs = []
       Recent = []
       Unspent = false }

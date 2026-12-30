@@ -37,6 +37,13 @@ let bracket (pronouns: Pronouns option) =
 
 let private live (item: Item) = not (item.Tags.Contains "destroyed")
 
+/// What is in a thing, by name and id.
+let private inside (shows: ItemId -> bool) (world: World) (container: Item) =
+    world.Items.Values
+    |> Seq.filter (fun content -> live content && content.Holder = InContainer container.Id && shows content.Id)
+    |> Seq.map (fun content -> $"{content.Name} [{Id.item content.Id}]")
+    |> Seq.toList
+
 /// `shows`: which things a line may name (every thing, or the players' view's, #239).
 let private itemLine (shows: ItemId -> bool) (world: World) (owner: Character option) (item: Item) =
     let equipped = owner |> Option.exists (fun character -> character.Equipped.Contains item.Id)
@@ -49,13 +56,11 @@ let private itemLine (shows: ItemId -> bool) (world: World) (owner: Character op
         | Treasure worth -> $" (worth {Gold.words worth})"
         | Gear -> ""
 
-    let inside =
-        world.Items.Values
-        |> Seq.filter (fun content -> live content && content.Holder = InContainer item.Id && shows content.Id)
-        |> Seq.map (fun content -> $"{content.Name} [{Id.item content.Id}]")
-        |> Seq.toList
+    let contents =
+        match inside shows world item with
+        | [] -> ""
+        | things -> $"""; contains {String.Join(", ", things)}"""
 
-    let contents = if inside.IsEmpty then "" else $"""; contains {String.Join(", ", inside)}"""
     let tags = if item.Tags.IsEmpty then "" else $""" <{String.Join(", ", item.Tags)}>"""
     $"""{item.Name} [{Id.item item.Id}]{quantity}{kind}{(if equipped then " equipped" else "")}{tags}{contents}"""
 
@@ -111,7 +116,10 @@ let private npcLine (shows: ItemId -> bool) (concept: bool) (world: World) (char
     let held =
         World.itemsHeldBy character.Id world
         |> List.filter (fun item -> live item && shows item.Id)
-        |> List.map _.Name
+        |> List.map (fun item ->
+            match inside shows world item with
+            | [] -> item.Name
+            | things -> $"""{item.Name} (in it: {String.Join(", ", things)})""")
 
     let carrying = if held.IsEmpty then "" else $"""; carrying {String.Join(", ", held)}"""
     let concept = if concept then $"{character.Concept}; " else ""
@@ -293,6 +301,26 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
                             |> Option.defaultValue (Id.character promise.From)
 
                         $"- {promiser} [{Id.character promise.From}]: {what}, for {promise.For} (promise {Id.promise promise.Id})" ]
+      yield!
+          section
+              "WAITING, as the party told them to:"
+              [ for KeyValue(who, place) in world.Waiting do
+                    match world.Characters.TryFind who, world.Locations.TryFind place with
+                    | Some person, Some at when
+                        Escorted.isWaiting world person
+                        && not (List.contains who world.Party)
+                        && person.Life <> Dead
+                        && showsCharacter who
+                        && showsPlace place
+                        ->
+                        let until =
+                            if place = here.Id then
+                                "stays here if the party goes on"
+                            else
+                                "stays there until the party is back"
+
+                        $"- {person.Name} [{Id.character who}] waits at {at.Name} and {until}"
+                    | _ -> () ]
       yield!
           section
               "FACTS:"
@@ -639,8 +667,8 @@ let rolls (world: World) (results: RollResult list) =
     |> List.map (fun result -> "- " + rollLine world result)
     |> fun lines -> String.Join("\n", lines)
 
-/// Events rendered as plain facts (for the Resolver after mechanics, and for the Narrator).
-let facts (before: World) (after: World) (events: Event list) =
+/// Events rendered as plain facts. `own`: other words for an event than the usual ones; an empty list leaves it out.
+let private factsWith (own: Event -> string list option) (before: World) (after: World) (events: Event list) =
     let characterName id = name after id
     let locationName id = after.Locations.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.location id)
     let itemName id = after.Items.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.item id)
@@ -659,6 +687,19 @@ let facts (before: World) (after: World) (events: Event list) =
         // Thrown on the page before, back in hand and thrown again.
         | Some _ -> before.Lying.ContainsKey id
         | _ -> false
+
+    // What a companion who leaves takes besides their own, so that the player may ask for it (#604).
+    let taken who =
+        let own = before.Characters.TryFind who |> Option.bind _.Brought
+
+        match
+            World.itemsHeldBy who after
+            |> List.filter (fun item ->
+                own |> Option.exists (_.Contains(item.Id) >> not)
+                && not (item.Tags.Contains "destroyed" || item.Tags.Contains "hidden"))
+        with
+        | [] -> ""
+        | things -> $""", and takes away {things |> List.map _.Name |> String.concat ", "}"""
 
     // A pool's use spent on this page (#197): its count went down from the page's start. A rest's refill raises it.
     let spent who pool current =
@@ -700,6 +741,9 @@ let facts (before: World) (after: World) (events: Event list) =
 
     [ for index, (change, next) in List.indexed withNext do
           match change with
+          | _ when (own change).IsSome ->
+              for line in own change |> Option.defaultValue [] do
+                  line
           | CharacterCreated character -> $"{character.Name} appears: {character.Description}"
           | ItemCreated rest when isRest rest.Id ->
               // Some of it, or all, may have gone to somebody else after.
@@ -714,8 +758,10 @@ let facts (before: World) (after: World) (events: Event list) =
           | CharacterMoved(who, toward) -> $"{characterName who} goes to {locationName toward}"
           | PartyMoved(toward, _) -> $"the party goes to {locationName toward}"
           | CompanionJoined joined -> $"{joined.Name} joins the party and goes with them from now on"
-          | CompanionLeft(who, Hostile, _) -> $"{characterName who} turns on the party and is no longer one of them"
-          | CompanionLeft(who, _, _) -> $"{characterName who} parts from the party and no longer goes with them"
+          | CompanionLeft(who, Hostile, _) ->
+              $"{characterName who} turns on the party and is no longer one of them{taken who}"
+          | CompanionLeft(who, _, _) ->
+              $"{characterName who} parts from the party and no longer goes with them{taken who}"
           | JoinRefused(who, _) -> $"{characterName who} will not join the party"
           // Thrown or laid down in a fight (#535): "left at" would leave it behind.
           | ItemTransferred(item, InLocation _) when (isFight || List.contains (WeaponThrown item) events) && letGo item ->
@@ -857,6 +903,9 @@ let facts (before: World) (after: World) (events: Event list) =
     |> List.distinct
     |> List.rev
 
+/// Events rendered as plain facts (for the Resolver after mechanics, and for the Narrator).
+let facts (before: World) (after: World) (events: Event list) = factsWith (fun _ -> None) before after events
+
 /// Whether the Narrator may be told an event (#239): not one about a person or thing the players may not see, nor one
 /// that names a place they do not know (`PlayersView.seen`).
 let private shownEvent (seen: PlayersView.Seen) (event: Event) =
@@ -922,3 +971,55 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
 /// The facts the Narrator is told (#239): `facts` over the events it may be told (`shownEvent`).
 let playersFacts (seen: PlayersView.Seen) (before: World) (after: World) (events: Event list) =
     facts before after (events |> List.filter (shownEvent seen))
+
+/// What the usual words of a fact leave out (#582, docs/design/told-facts.md): that a hero has lost the thing, who has a
+/// thing made on this page, and that nothing is left to heal. A thing that ends the page where it began is no news.
+let private settledWords (seen: PlayersView.Seen) (before: World) (after: World) (thrown: ItemId list) (event: Event) =
+    let person id =
+        if PlayersView.showsCharacter seen id then
+            World.tryCharacter id after |> Option.map _.Name
+        else
+            None
+
+    let thing id = after.Items.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.item id)
+
+    let holderOf (world: World) id = world.Items.TryFind id |> Option.map _.Holder
+
+    match event with
+    | ItemTransferred(id, _) when not (List.contains id thrown) && (holderOf before id).IsSome ->
+        match holderOf before id, holderOf after id with
+        | was, now when was = now -> Some []
+        | Some(HeldBy giver), Some(HeldBy taker) when
+            List.contains giver before.Party && event = ItemTransferred(id, HeldBy taker)
+            ->
+            match person giver, person taker with
+            | Some giver, Some taker -> Some [ $"{thing id}: no longer with {giver}, now with {taker}" ]
+            | _ -> None
+        | _ -> None
+    | ItemCreated item ->
+        match holderOf after item.Id with
+        | Some(HeldBy holder) ->
+            person holder
+            |> Option.map (fun holder ->
+                let look = if item.Description = "" then "" else $": {item.Description.TrimEnd '.'}"
+                [ $"there is {item.Name}{look}; {holder} has it" ])
+        | _ -> None
+    // By how the page leaves them: a cure in two parts is one line, and a wound after a full cure is not hidden by it.
+    | Healed(who, amount, _) when
+        amount > 0
+        && World.tryCharacter who after |> Option.exists (fun healed -> healed.Hp.Current = healed.Hp.Max)
+        ->
+        person who |> Option.map (fun healed -> [ $"{healed} is wholly healed: no wound is left" ])
+    | _ -> None
+
+/// The Narrator's facts on a page outside a fight: `playersFacts` with `settledWords`.
+let settledFacts (seen: PlayersView.Seen) (before: World) (after: World) (events: Event list) =
+    let thrown =
+        events
+        |> List.choose (function
+            | WeaponThrown item -> Some item
+            | _ -> None)
+
+    events
+    |> List.filter (shownEvent seen)
+    |> factsWith (settledWords seen before after thrown) before after
