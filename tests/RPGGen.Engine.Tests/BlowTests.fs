@@ -12,10 +12,11 @@ open RPGGen.Core
 open RPGGen.Engine
 
 /// The attack question's reply, and the first word of every blow question; it keeps the questions asked.
-type private Server(target: string, weapon: string, word: string) =
+/// `word`: the blow question's; `yielded`: the answer about a foe who gave up (#588).
+type private Server(target: string, weapon: string, word: string, yielded: string) =
     inherit HttpMessageHandler()
     let asked = ConcurrentQueue<string>()
-    /// "attack" or "blow", in order.
+    /// "attack", "yielded" or "blow", in order.
     member _.Asked = List.ofSeq asked
 
     override _.SendAsync(request, ct) =
@@ -26,9 +27,18 @@ type private Server(target: string, weapon: string, word: string) =
                 | content -> content.ReadAsStringAsync ct
 
             let isBlow = body.Contains "What is this blow meant for?"
-            asked.Enqueue(if isBlow then "blow" else "attack")
+            let isYielded = body.Contains "blow meant for Mira?"
 
-            let content = if isBlow then word else Json.serialize {| Target = target; Weapon = weapon |}
+            asked.Enqueue(
+                if isBlow then "blow"
+                elif isYielded then "yielded"
+                else "attack"
+            )
+
+            let content =
+                if isBlow then word
+                elif isYielded then yielded
+                else Json.serialize {| Target = target; Weapon = weapon |}
 
             let reply =
                 Json.serialize
@@ -69,7 +79,7 @@ let private strikes: PlannedAction =
 
 let private ask (action: PlannedAction) target word : Task<PlannedAction * Llm.CallRecord list * string list> =
     task {
-        let server = new Server(target, "bram-longsword", word)
+        let server = new Server(target, "bram-longsword", word, "")
         let engine = Shared.create (new HttpClient(server)) Llm.defaults
 
         let! settled, calls =
@@ -108,4 +118,42 @@ let tests =
               let! (settled: PlannedAction), _, (asked: string list) = ask strikes "mira" "THING"
               Expect.isTrue settled.Kind.IsAttack "an attack (code refuses it later: a companion)"
               Expect.equal asked [ "attack" ] "one call"
+          }
+
+          testTask
+              "a foe who gave up is asked about by name after NOBODY, and struck only when both orders say so (#588)" {
+              let mira = CharacterId "mira"
+
+              let beaten =
+                  { world with
+                      PaidFoes = Set [ mira ]
+                      Party = world.Party |> List.filter ((<>) mira)
+                      Characters =
+                          world.Characters.Change(
+                              mira,
+                              Option.map (fun one ->
+                                  { one with
+                                      Kind = NonPlayer
+                                      Attitude = Indifferent })
+                          ) }
+
+              let blow =
+                  { strikes with
+                      Intent = "Bram strikes the robber who gave up"
+                      Kind = Attack(mira, None) }
+
+              for yielded, isStruck, expected in
+                  [ "YES", true, [ "attack"; "yielded"; "yielded" ]
+                    "NO", false, [ "attack"; "yielded"; "blow"; "blow" ] ] do
+                  let server = new Server("NOBODY", "bram-longsword", "SOMEONE", yielded)
+                  let engine = Shared.create (new HttpClient(server)) Llm.defaults
+
+                  let! (settled: PlannedAction), (calls: Llm.CallRecord list) =
+                      SideQuestions.askAttack engine beaten "Bram finishes her." blow CancellationToken.None
+
+                  Expect.equal settled.Kind.IsAttack isStruck yielded
+                  Expect.equal (settled.Intent.Contains "Mira") isStruck $"{yielded}: named for the later guards"
+                  Expect.equal server.Asked expected $"{yielded}: the calls"
+                  Expect.equal (count "yieldedasked" calls) 1 "counted"
+                  Expect.equal (count "yieldedstruck" calls) (if isStruck then 1 else 0) "counted"
           } ]

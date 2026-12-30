@@ -108,14 +108,23 @@ let private withName (action: PlannedAction) (other: Character) =
 let private isBeaten (world: World) (target: Character) =
     world.PaidFoes.Contains target.Id && target.Attitude <> Friendly && target.Life <> Dead
 
-/// Do the words point back at somebody without a name: "kills him anyway"? Not the "her" of "her warhammer", nor "it", which
-/// may be a noise or a thing.
-let private pointsBack (input: string) =
-    Regex.IsMatch(
-        Cues.outsideQuotes input,
-        @"\b(?:him|them|her(?=\s*(?:[.,;:!?]|$|(?:anyway|and|with|where|before|while|as|for|in|on|now|too|dead|down)\b)))\b",
-        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
-    )
+/// The beaten foe that the Interpreter aims at when the attack question says NOBODY: who is asked about by name
+/// (`yieldedWords`). The words of a blow often leave them out, and "nobody" is then the wrong answer.
+let yieldedTarget (world: World) (action: PlannedAction) (answer: string) =
+    match action.Kind, world.Characters.TryFind action.Actor with
+    | Attack(target, _), Some actor when answer = Nobody && asks world action ->
+        world.Characters.TryFind target
+        |> Option.filter (fun other ->
+            isBeaten world other
+            && other.Location = actor.Location
+            && not (lawful world actor action.Intent other))
+    | _ -> None
+
+/// The answers of the question whether a blow is meant for that foe.
+let yieldedWords = [ "YES"; "NO" ]
+
+/// The blow is meant for them: YES holds the blow question's share in both orders. In doubt nobody is struck.
+let isAtYielded (odds: Map<string, float> option list) = Odds.allAtLeast 0.8 yieldedWords "YES" odds
 
 /// The answer applied to one action (`asks` must hold; any other action is returned as it is).
 /// - A target offered: the attack is on them, unless code would refuse them (a companion, or someone not hostile and
@@ -130,7 +139,7 @@ let private pointsBack (input: string) =
 ///   code's guards decide (someone elsewhere or dead is refused; a lawful target is struck).
 /// - Any other answer keeps the Interpreter's target.
 /// A beaten foe that the Interpreter aims at (`isBeaten`) counts as named, and its name goes into the intent, when the answer is
-/// that foe too, or is NOBODY and the words point back at somebody (`pointsBack`), not at a shadow or a noise.
+/// that foe too.
 /// The weapon answer is applied in every case that stays an attack (`weaponOf`).
 let settle (world: World) (input: string) (action: PlannedAction) (target: string) (weapon: string) =
     match action.Kind, world.Characters.TryFind action.Actor with
@@ -140,9 +149,7 @@ let settle (world: World) (input: string) (action: PlannedAction) (target: strin
         let intent =
             match interpreters with
             | Some other when
-                isBeaten world other
-                && (target = Id.character asked || (target = Nobody && pointsBack input))
-                && not (lawful world actor action.Intent other)
+                isBeaten world other && target = Id.character asked && not (lawful world actor action.Intent other)
                 ->
                 withName action other
             | _ -> action.Intent

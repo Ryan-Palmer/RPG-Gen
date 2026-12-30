@@ -94,6 +94,8 @@ let all: Net list =
       acts "calmed" None None (count "calmedstruck")
       // A held weapon that the attack question took with no word of a hand or foot (#543).
       acts "fist" (count "fistasked") (seconds "fistcheck") (count "fistarmed")
+      // A blow at a foe who gave up (#588).
+      acts "yielded" (count "yieldedasked") (seconds "yieldedcheck") (count "yieldedstruck")
       // A blow at a thing (#314).
       acts "blow" (count "blowasked") (seconds "blowcheck") (count "blowplayed")
       net "target" (countOf "targetasked" "targets") (seconds "targets") None None

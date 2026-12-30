@@ -2,11 +2,6 @@
 /// whole, so it would heal for ever.
 module RPGGen.Core.Potions
 
-open System.Text.RegularExpressions
-
-/// What the words of an act call a potion.
-let words = [ @"potions?"; @"vials?"; @"flasks?"; @"draughts?"; @"elixirs?"; @"tonics?" ]
-
 /// The SRD healing a potion's name gives: Light for a Potion of Healing (2d4+2), Greater for a Potion of Greater
 /// Healing (4d4+4) (Srd.healDice). None for anything else, the Superior and Supreme potions included (no dice for them
 /// in Srd.healDice yet).
@@ -36,34 +31,6 @@ let useUp (world: World) (item: Item) reason =
 let pouredReason = "poured"
 
 let private potionWord = Cues.wholeWords [ @"potions?" ]
-
-/// A potion in the act's words; not "a vial of holy water" or "a flask of brandy".
-let private potion =
-    let named = String.concat "|" words
-    $@"(?:{named})\b(?!\s+of\s+(?!(?:\w+\s+)?heal))"
-
-let private tellsOf (pattern: string) (text: string) =
-    Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
-
-/// The words tell of a potion.
-let isTold = tellsOf $@"\b{potion}"
-
-/// The player's words give a potion to somebody (#588): "pours the potion between his lips", "tends him with a draught", "takes
-/// out the vial and gives it to him". Not when they keep it: "saves his last potion and binds the wound", "not the potion".
-let isGiven (text: string) =
-    let few = @"\s+(?:[\w'’]+\s+){0,5}"
-
-    let gives =
-        @"(?:giv(?:e|es|ing)|gave|hand(?:s|ing)?|feed(?:s|ing)?|pour(?:s|ing)?|tip(?:s|ping)?|trickl(?:e|es|ing)|drip(?:s|ping)?|us(?:e|es|ing)|administer(?:s|ing)?|press(?:es|ing)?|shar(?:e|es|ing)|offer(?:s|ing)?|empt(?:y|ies|ying)|with)"
-
-    let keeps =
-        @"(?:not|never|no|without|sav(?:e|es|ing)|keep(?:s|ing)?|spar(?:e|es|ing)|leav(?:e|es|ing)|stow(?:s|ing)?|pocket(?:s|ing)?|instead\s+of|rather\s+than|hold(?:s|ing)?\s+(?:back|on\s+to)|\w+n['’]t)\s+(?:(?!with\b|by\b|using\b)[\w'’]+\s+){0,3}"
-
-    let isPassed =
-        $@"\b{potion}[^.;!?]*\b(?:giv(?:e|es|ing)|pour(?:s|ing)?|tip(?:s|ping)?|lips|mouth|throat)\b"
-
-    (tellsOf $@"\b{gives}{few}{potion}" text || tellsOf isPassed text)
-    && not (tellsOf $@"\b{keeps}{potion}" text)
 
 /// The hero's potion that a `Heal` for `patient` was poured from, by the `Heal`'s own reason ("Mira gives a healing
 /// potion"). Never by the player's words, which may leave the potion in the pack. None when the reason names a healing

@@ -642,6 +642,34 @@ let blowQuestion (input: string) (actor: string) (intent: string) (order: string
           yield oneWord order ]
     )
 
+// ---------- The yielded question (#588, docs/design/plain-powers.md section 3) ----------
+// Asked only when the attack question answered NOBODY and the Interpreter's target is a foe that the party has beaten: is the
+// blow meant for them? Asked in both orders; odds from the first word; verdict in Core (AttackChoice.isAtYielded).
+
+let yieldedRule =
+    "You help run a D&D 5e storybook game. You say whether a blow is meant for one person, by what the player writes."
+
+let yieldedOrders = [ AttackChoice.yieldedWords; List.rev AttackChoice.yieldedWords ]
+
+let yieldedQuestion (input: string) (actor: string) (target: string) (others: string list) (order: string list) =
+    let options =
+        Map
+            [ "YES",
+              $"{actor} strikes, shoots or throws at {target} now, to hurt them; the player may call {target} he, she or something else"
+              "NO",
+              $"the blow is at a thing, a shadow, a noise or somebody else, or it is a warning meant to miss, or {actor} strikes no blow" ]
+
+    String.Join(
+        "\n",
+        [ yield $"{target} is here. The party has beaten {target}, who has stopped fighting."
+          if not others.IsEmpty then
+              yield $"""Also here: {String.concat ", " others}."""
+          yield $"The player writes: {input}"
+          yield $"Is {actor}'s blow meant for {target}?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 // ---------- The strike question (#317, docs/design/ready-question.md) ----------
 // Asked of a party member's attack outside a fight, before the attack question: does the player's text have that hero strike
 // now? Asked in both orders; odds from the first word; verdict in Core (AttackChoice.settleStrike). The Interpreter's intent

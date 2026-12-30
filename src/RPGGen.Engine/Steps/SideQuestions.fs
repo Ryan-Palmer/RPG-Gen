@@ -800,6 +800,41 @@ let private keepWeapon engine (world: World) (input: string) (action: PlannedAct
                 (answers |> List.map snd) @ [ marker "fistasked" ] @ markers "fistarmed" (if isOpen then 1 else 0)
     }
 
+/// The attack question's target, or the beaten foe that the Interpreter aims at when the answer is NOBODY and the player's words
+/// mean them (#588, `AttackChoice.yieldedTarget`). Any other answer is returned as it is, with no call.
+let private aimAtYielded engine (world: World) (input: string) (action: PlannedAction) (answer: string) ct =
+    task {
+        match AttackChoice.yieldedTarget world action answer with
+        | None -> return answer, []
+        | Some foe ->
+            let actor = world.Characters[action.Actor]
+
+            let others =
+                AttackChoice.offeredTargets world actor
+                |> List.filter (fun other -> other.Id <> foe.Id)
+                |> List.map _.Name
+
+            let! answers =
+                askClosed
+                    engine
+                    "yieldedcheck"
+                    QuestionPrompts.yieldedRule
+                    AttackChoice.yieldedWords
+                    AttackChoice.isAtYielded
+                    (QuestionPrompts.yieldedQuestion input actor.Name foe.Name others)
+                    QuestionPrompts.yieldedOrders
+                    ct
+
+            let isAtThem = AttackChoice.isAtYielded (answers |> List.map fst)
+
+            // Counted in the page timings (#259): asked, and the blow that is at them.
+            return
+                (if isAtThem then Id.character foe.Id else answer),
+                (answers |> List.map snd)
+                @ [ marker "yieldedasked" ]
+                @ markers "yieldedstruck" (if isAtThem then 1 else 0)
+    }
+
 /// The attack question (#180, docs/design/attack-questions.md) for one action: for a party member's attack
 /// (`AttackChoice.asks`), whom it is aimed at (the people and creatures here, or NOBODY) and what it is made with (the
 /// attacker's own weapons, IMPROVISED or UNARMED), as one small structured call; `AttackChoice.settle` applies the
@@ -825,7 +860,8 @@ let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAc
 
             match result with
             | Ok reply ->
-                let (AttackTargetId target) = reply.Target
+                let (AttackTargetId answered) = reply.Target
+                let! target, yieldedCalls = aimAtYielded engine world input action answered ct
                 let (WieldId weapon) = reply.Weapon
                 span.Tag("rpggen.attack.target", target)
                 span.Tag("rpggen.attack.weapon", weapon)
@@ -840,7 +876,7 @@ let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAc
                 let settled = AttackChoice.settle world input action target weapon
 
                 if target <> AttackChoice.Nobody then
-                    return settled, call :: fistCalls
+                    return settled, call :: yieldedCalls @ fistCalls
                 else
                     let! answers =
                         askClosed
@@ -858,7 +894,8 @@ let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAc
                     // Counted in the page timings (#259): asked, and the act the answer changed.
                     return
                         final,
-                        call :: fistCalls
+                        call :: yieldedCalls
+                        @ fistCalls
                         @ (answers |> List.map snd)
                         @ [ marker "blowasked" ]
                         @ markers "blowplayed" (if final <> settled then 1 else 0)

@@ -180,26 +180,24 @@ let tests =
               let input = "Mira kills him anyway."
               let blow = attack miraId "Mira strikes the surrendering robber" tamId (Some shortsword)
 
-              for answer in [ AttackChoice.Nobody; "old-tam" ] do
-                  let lands world =
-                      let struck = AttackChoice.settle world input blow answer (Id.item shortsword)
-                      not (Combat.partyAttacks 7UL 3 world [ struck ]).IsEmpty
+              let lands world answer =
+                  let struck = AttackChoice.settle world input blow answer (Id.item shortsword)
+                  not (Combat.partyAttacks 7UL 3 world [ struck ]).IsEmpty
 
-                  Expect.isTrue (lands (left Indifferent true)) $"beaten, {answer}: struck"
-                  Expect.isFalse (lands (left Indifferent false)) $"never a foe, {answer}: not struck"
-                  Expect.isFalse (lands (left Friendly true)) $"a friend since, {answer}: not struck"
+              for world, isStruck, words in
+                  [ left Indifferent true, true, "beaten"
+                    left Indifferent false, false, "never a foe"
+                    left Friendly true, false, "a friend since" ] do
+                  Expect.equal (lands world "old-tam") isStruck words
+                  Expect.isFalse (lands world AttackChoice.Nobody) $"{words}, and the question says nobody"
+                  let asked answer = (AttackChoice.yieldedTarget world blow answer).IsSome
+                  Expect.equal (asked AttackChoice.Nobody) isStruck $"{words}: asked about by name"
+                  Expect.isFalse (asked "old-tam") $"{words}: not asked when the answer names somebody"
 
-              for words, lands in
-                  [ "Mira finishes him.", true
-                    "Mira runs her blade along the wall.", false
-                    "Mira cuts her down.", true
-                    "Mira swings her sword at the rising shadow.", false
-                    "Mira swings at the shadow and it moves.", false
-                    "Mira strikes at the source of the noise.", false ] do
-                  let struck =
-                      AttackChoice.settle (left Indifferent true) words blow AttackChoice.Nobody (Id.item shortsword)
-
-                  Expect.equal struck.Kind.IsAttack lands $"the question says nobody: {words}"
+              let yes share = Some(Map [ "YES", share; "NO", 1.0 - share ])
+              Expect.isTrue (AttackChoice.isAtYielded [ yes 0.9; yes 0.85 ]) "both orders sure"
+              Expect.isFalse (AttackChoice.isAtYielded [ yes 0.9; yes 0.6 ]) "one in doubt"
+              Expect.isFalse (AttackChoice.isAtYielded [ yes 0.9; None ]) "one with no odds"
 
               // The question picks somebody who may not be struck: the blow does not move to the beaten foe.
               let atAnother =

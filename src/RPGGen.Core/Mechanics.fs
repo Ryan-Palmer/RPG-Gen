@@ -722,33 +722,6 @@ let stabilising (world: World) (action: PlannedAction) =
         |> Option.exists (fun actor -> not (Harm.dyingNear world actor).IsEmpty)
     | _ -> false
 
-/// A hero gives a healing potion they hold to somebody here who has lost hit points: no roll in the SRD, so nothing to lose
-/// (#588: a lost Wisdom check broke the potion). Only a check of Medicine or Wisdom whose act tells of the potion, and which the
-/// player's own words give (`Potions.isGiven`): the Interpreter adds one of itself to "stops the bleeding". A throw or a trick
-/// keeps its roll.
-let private givesPotion (world: World) (input: string) (action: PlannedAction) =
-    match action.Kind, world.Characters.TryFind action.Actor with
-    | Check(_, (SkillCheck Medicine | AbilityCheck Wisdom), _, _, _), Some actor ->
-        Potions.isGiven (Cues.outsideQuotes input)
-        && Potions.isTold action.Intent
-        && not (Potions.heldBy world actor.Id |> Seq.isEmpty)
-        && world.Characters.Values
-           |> Seq.exists (fun other ->
-               other.Id <> actor.Id
-               && other.Location = actor.Location
-               && other.Life <> Dead
-               && other.Hp.Current < other.Hp.Max
-               && (names other action.Intent || other.Life <> Alive))
-    | _ -> false
-
-/// `givesPotion` as an act with no roll. Before `settleTrivial`, which would make it a check to stabilise.
-let settlePotion (world: World) (input: string) (action: PlannedAction) =
-    match action.Kind with
-    | Check(reason, _, _, _, _) when givesPotion world input action ->
-        { action with
-            Kind = NoRoll $"giving a potion needs no roll ({reason})" }
-    | _ -> action
-
 /// A very easy task (DC 5) succeeds without a roll (docs/rules-cuts.md, 8 Dec). The Interpreter chooses VeryEasy
 /// only for acts that need no roll: in six main-set runs, the confirmation runs and five story runs every one was
 /// lighting a torch or lantern, the straps of one's own armour, and the like. Saving throws keep their roll: a save
