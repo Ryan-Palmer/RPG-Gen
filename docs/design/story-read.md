@@ -35,7 +35,7 @@ A fresh reader of the mends found one that broke something: when a villain's dea
 - **The account is saved whole** (#608); only what is sent of it is cut (`Slice.within`, `Slice.withShortAccount`). So a sequel gets all of it.
 - **What goes first:** the notes of finished quests, the looks of places left behind, what earlier books told beyond 10,000 letters, this book's story down to its newest 1,600, the looks of the other places, old lore, the rest of the story, old facts. The third is there because a whole first book would push out the second one's own story.
 
-What is left is quality, the old story being cut and not condensed: #608.
+What is left is quality: past 10,000 letters the old story is cut and not condensed. A line that asked for a short account failed its test (#608, `chronicle.md`), and no saved account is that long.
 
 ## Not mended, worst for a player first
 
