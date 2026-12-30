@@ -349,7 +349,8 @@ let private wanted (world: World) (input: string) (seller: Character) =
     | [ one ] when wants.IsMatch input && not (isTheirs one) -> Some one
     | _ -> None
 
-/// "The longsword goes to Mira", written with the id of her own shortsword: the thing that the words ask for is meant.
+/// "The longsword goes to Mira", written with the id of her own shortsword, or its price paid and no thing at all: the thing
+/// that the words ask for is meant.
 let private meant (world: World) (input: string) (ops: Op list) =
     let toSelf op =
         match op with
@@ -369,9 +370,8 @@ let private meant (world: World) (input: string) (ops: Op list) =
 
     let own = ops |> List.choose toSelf
 
-    match own, Asked.company world |> List.choose (wanted world input) with
-    | (first, toward) :: _, [ item ] when ops |> List.exists _.IsChangeGold && not (ops |> List.exists comes) ->
-        let thing =
+    let thing (item: Item) toward =
+        CreateItem(
             alike
                 item
                 { Name = item.Name
@@ -381,12 +381,30 @@ let private meant (world: World) (input: string) (ops: Op list) =
                   Worth = None
                   Destination = toward
                   Quantity = 1 }
+        )
 
+    let paid =
         ops
-        |> List.filter (fun op -> op = first || not (own |> List.exists (fun (other, _) -> other = op)))
-        |> List.distinct
-        |> List.map (fun op -> if op = first then CreateItem thing else op)
-    | _ -> ops
+        |> List.choose (function
+            | ChangeGold(who, gold) when inParty world who -> Some(who, -gold)
+            | _ -> None)
+
+    if ops |> List.exists comes then
+        ops
+    else
+        match own, paid, Asked.company world |> List.choose (wanted world input) with
+        | (first, toward) :: _, _, [ item ] when ops |> List.exists _.IsChangeGold ->
+            ops
+            |> List.filter (fun op -> op = first || not (own |> List.exists (fun (other, _) -> other = op)))
+            |> List.distinct
+            |> List.map (fun op -> if op = first then thing item toward else op)
+        // Its very price is paid, and nothing comes for it.
+        | [], [ payer, sum ], [ item ] when
+            priceOfOne item = Some sum
+            && not (ops |> List.exists (Sales.handedOver world input >> Option.isSome))
+            ->
+            ops @ [ thing item (Destination(Id.character payer)) ]
+        | _ -> ops
 
 /// A thing sold and also made for the buyer is one thing.
 let once (world: World) (input: string) (ops: Op list) =

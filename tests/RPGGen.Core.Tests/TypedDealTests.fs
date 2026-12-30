@@ -296,6 +296,23 @@ let private slips =
                   Expect.equal gets isBought "the thing that the words ask for"
               }
 
+          for input, gold, isBought in
+              [ "Mira takes the battleaxe and pays.", 10, true
+                "Mira buys the battleaxe.", 10, true
+                "I'll have that battleaxe.", 10, true
+                "Mira wants the battleaxe, and here is the gold.", 10, true
+                "Mira walks out with the battleaxe, paid for.", 10, true
+                "Mira buys the battleaxe.", 3, false
+                "Mira pays Hesper ten gold to mend her battleaxe.", 10, false
+                "Mira admires the battleaxe and gives Hesper ten gold for the poor.", 10, false
+                "Mira wants news of the road.", 10, false
+                "Mira pays for the ferry.", 10, false ] do
+              test $"{gold} gold paid and no thing written: {input}" {
+                  let deal = settle [] false input [ ChangeGold(mira, -gold) ]
+                  let gets = deal |> Option.exists (fun deal -> deal.Ops |> List.contains (move "battleaxe" mira))
+                  Expect.equal gets isBought "its very price brings the thing that the words ask for"
+              }
+
           test "a thing sold and made again for the buyer is one" {
               let sold = [ move "handaxe" hesper; ChangeGold(mira, 2) ]
               let again = created "Hesper's Handaxe" ItemCategory.Weapon (Some "handaxe") hesper 1
@@ -335,7 +352,7 @@ let private wrongWay =
                 "Bram tips Hesper two gold and looks at the battleaxe.", ChangeGold(bram, -2), false
                 "Bram pays the ferryman.", ChangeGold(bram, -2), false
                 "Bram gives Jorn all he has and points at the bag of silver.", ChangeGold(bram, -4), false
-                "Mira buys the battleaxe.", ChangeGold(mira, -10), false ] do
+                "Mira buys the battleaxe.", ChangeGold(mira, -9), false ] do
               test $"coin alone for a thing too dear is not taken: {input}" {
                   let deal = settle [] false input [ coin ]
                   Expect.equal (deal |> Option.map _.IsRefused) (if refused then Some true else None) "only then"
