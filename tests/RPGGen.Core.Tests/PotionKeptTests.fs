@@ -101,11 +101,36 @@ let tests =
                     Intent = intent
                     Kind = Check("to save her", kind, Medium, Normal, None) }
 
-              let isRolled world kind intent = (Mechanics.settleTrivial world (act kind intent)).Kind.IsCheck
+              let isRolled world kind intent = (Mechanics.settlePouring world [ act kind intent ]).Head.Kind.IsCheck
               let pours = "tries to pour a healing potion into Mira's mouth"
               Expect.isFalse (isRolled fallen (SkillCheck Medicine) pours) "Medicine"
               Expect.isFalse (isRolled fallen (AbilityCheck Wisdom) pours) "Wisdom"
-              Expect.isTrue (isRolled fallen (SkillCheck Medicine) "binds Mira's wounds") "care without a potion"
+
+              for words in
+                  [ "Bram attempts to administer the healing potion to the unconscious Mira."
+                    "tries to stabilize Mira with a healing potion"
+                    "Bram kneels down and uses a potion to stop Mira's bleeding."
+                    "Bram opens the potion and carefully feeds it to Mira"
+                    "gives Mira the potion before she bleeds out" ] do
+                  Expect.isFalse (isRolled fallen (SkillCheck Medicine) words) words
+
+              for words in
+                  [ "binds Mira's wounds"
+                    "puts the potion away and binds Mira's wounds"
+                    "leaves the potion in his pack and tends Mira"
+                    "gives Mira water and saves the potion for later"
+                    "brews a healing potion from the herbs"
+                    "helps his unconscious friend drink the healing potion"
+                    "studies Mira to learn what was in the potion" ] do
+                  Expect.isTrue (isRolled fallen (SkillCheck Medicine) words) words
+
+              let attack =
+                  { act (SkillCheck Medicine) "swings" with
+                      Kind = Attack(miraId, None) }
+
+              Expect.isTrue
+                  (Mechanics.settlePouring fallen [ act (SkillCheck Medicine) pours; attack ]).Head.Kind.IsCheck
+                  "a fight begins, and a check may save her in its first round"
 
               Expect.isTrue
                   (isRolled fallen (SkillCheck Medicine) "tends Mira without using the potion")

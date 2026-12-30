@@ -795,9 +795,16 @@ let stabilising (world: World) (action: PlannedAction) =
         |> Option.exists (fun actor -> not (Harm.dyingNear world actor).IsEmpty)
     | _ -> false
 
-/// Words that may leave the potion shut. A guard only: with one the act rolls as it always did.
-let private keepsShut =
-    Cues.wholeWords [ "not"; @"\w+n['’]t"; "never"; "without"; "instead"; "rather"; @"keep\w*"; "before" ]
+/// The plan's words give the potion to somebody. Guards only: without these words the act rolls as it always did, so "puts the potion
+/// away and binds her wounds" and "brews a healing potion" do.
+let private givesPotion =
+    Cues.wholeWords
+        [ @"(?:administer|pour|giv|feed|offer|tip|trickl)\w*\b(?:(?!\band\b)[^.,;])*\bpotions?"
+          @"(?:us(?:e|es|ing)|with|by) (?:\S+ ){1,3}potions?"
+          @"potions?\b[^.;]*\b(?:administer|pour|giv|feed|tip|trickl)\w* (?:it|some)" ]
+
+let private leavesShut =
+    Cues.wholeWords [ "not"; @"\w+n['’]t"; "never"; "without"; "instead"; "rather" ]
 
 /// A hero gives a healing potion that the heroes hold to somebody who is hurt (#609, docs/design/spilled-potion.md): by the rules
 /// that never fails, whatever the plan says. Only for the check that the plan gives to such care. Not in a fight, where the healing
@@ -807,8 +814,8 @@ let private isPouring (world: World) (action: PlannedAction) =
     | Check(_, (SkillCheck Medicine | AbilityCheck Wisdom), _, _, _) ->
         world.Combat.IsNone
         && List.contains action.Actor world.Party
-        && Potions.isNamed action.Intent
-        && not (keepsShut.IsMatch action.Intent)
+        && givesPotion.IsMatch action.Intent
+        && not (leavesShut.IsMatch action.Intent)
         && world.Party |> List.exists (fun hero -> not (Potions.heldBy world hero).IsEmpty)
         && world.Characters.Values
            |> Seq.exists (fun person ->
@@ -862,14 +869,10 @@ let isDisarmed (world: World) (actions: PlannedAction list) (person: CharacterId
 /// resists something that happens to the character, which is not a trivial act.
 ///
 /// A Medicine check while a party member here is dying is an attempt to stabilise them (#143): code sets the SRD's
-/// DC 10 (Easy) whatever the model chose, and keeps the roll (`Harm.stabiliseWith` needs a rolled success). Not when they pour a
-/// potion (`isPouring`).
+/// DC 10 (Easy) whatever the model chose, and keeps the roll (`Harm.stabiliseWith` needs a rolled success).
 let settleTrivial (world: World) (action: PlannedAction) =
     match action.Kind with
     | _ when isDisarming world action -> { action with Kind = NoRoll unopposed }
-    | _ when isPouring world action ->
-        { action with
-            Kind = NoRoll "a potion needs no roll" }
     | Check(reason, SkillCheck Medicine, _, advantage, _) when stabilising world action ->
         { action with
             Kind = Check(reason, SkillCheck Medicine, Easy, advantage, None) }
@@ -877,6 +880,23 @@ let settleTrivial (world: World) (action: PlannedAction) =
         { action with
             Kind = NoRoll $"very easy, no roll needed ({reason})" }
     | _ -> action
+
+/// The acts that pour a potion lose their roll (`isPouring`). Not beside an attack, a spell or a feature: that may begin a fight,
+/// and its first round is played from these acts.
+let settlePouring (world: World) (actions: PlannedAction list) =
+    if
+        actions
+        |> List.exists (fun action -> action.Kind.IsAttack || action.Kind.IsCast || action.Kind.IsUseFeature)
+    then
+        actions
+    else
+        actions
+        |> List.map (fun action ->
+            if isPouring world action then
+                { action with
+                    Kind = NoRoll "a potion needs no roll" }
+            else
+                action)
 
 /// Nobody is their own opponent (#542, docs/design/self-roll.md): with nobody in the state to name, the Interpreter names the
 /// hero. The same check at Medium, with no opponent.

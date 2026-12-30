@@ -30,10 +30,6 @@ let useUp (world: World) (item: Item) reason =
 let pouredReason = "poured"
 
 let private potionWord = Cues.wholeWords [ @"potions?" ]
-
-/// The words name a potion.
-let isNamed (words: string) = potionWord.IsMatch words
-
 let private strongerWord = Cues.wholeWords [ "superior"; "supreme" ]
 
 /// The reason of a `Heal` tells of a potion that may be a hero's: not of a healing spell, nor of somebody else here, whose own
