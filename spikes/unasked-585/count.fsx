@@ -20,8 +20,6 @@ let stories =
                 | Error _ -> ()
     }
 
-let mutable pages = 0
-
 let gains (page: Page) =
     Evolve.pageEvents page
     |> List.choose (function
@@ -33,14 +31,13 @@ let gains (page: Page) =
 
 for run, story in stories do
     let turns = Saved.turns (run, story) |> Seq.toList
-    let mutable last = []
 
-    for turn in turns do
+    for index, turn in List.indexed turns do
+        // The three pages before, newest first.
+        let last = turns |> List.take index |> List.rev |> List.truncate 3 |> List.map _.Page
         let page, world = turn.Page, turn.Before
 
         if seen.Add(string page.Number + page.Narration) then
-            pages <- pages + 1
-
             let say kind (what: obj) =
                 let rolls = page.Rolls |> List.filter _.IsRefused |> List.map string |> String.concat " ; "
 
@@ -98,9 +95,7 @@ for run, story in stories do
                 |> Map.ofList
 
             if paid.Count >= 2 && paid |> Map.forall (fun _ gold -> gold > 1L) then
-                if List.truncate 3 last |> List.exists (fun page -> Map.filter (fun who _ -> isIn who) (gains page) = paid) then
+                if last |> List.exists (fun page -> Map.filter (fun who _ -> isIn who) (gains page) = paid) then
                     say "back" paid
 
-        last <- page :: last
-
-eprintfn $"{pages} pages"
+eprintfn $"{seen.Count} pages"
