@@ -179,12 +179,35 @@ let private applied (rng: Rng) (resolved: Resolved) (op: Op) =
             { resolved.Resolution with
                 Ops = resolved.Resolution.Ops @ [ op ] } }
 
+/// The companions whom the player's words send away (#604). `before`: the world before the page, so that nobody who joins on
+/// it is asked about. Anything unsure is left to the page's beat.
+let sentAway (engine: Engine) (before: World) (input: string) ct =
+    task {
+        let! answers =
+            CompanionCheck.maySend before input
+            |> inOrder (fun person ->
+                task {
+                    let! answer = askSent engine before input person ct
+                    return person.Id, answer
+                })
+
+        let sent = answers |> List.filter (snd >> _.Odds >> CompanionCheck.isYes) |> List.map fst
+
+        return
+            sent,
+            (answers |> List.collect (snd >> _.Calls))
+            @ markers "sendasked" answers.Length
+            @ markers "sentaway" sent.Length
+    }
+
 /// The page's partings, on a page that is not a round page. `before`: the world the Resolver answered. `joined`: who
-/// joined on this page, and is not asked about.
+/// joined on this page, and is not asked about. `leaving`: whom the player's words send away (`sentAway`): friends still, and
+/// they part last, so that the rest of the answer finds them in the party.
 let settleCompanions
     (engine: Engine)
     (before: World)
     (joined: CharacterId option)
+    (leaving: CharacterId list)
     (input: string)
     (rng: Rng)
     (resolved: Resolved)
@@ -201,9 +224,14 @@ let settleCompanions
                 | SetAttitude(who, _) -> Some who <> joined
                 | _ -> true)
 
+        let resolved =
+            leaving
+            |> List.collect (fun who -> CompanionCheck.leaveOps held Friendly before.Characters[who])
+            |> List.fold (applied rng) resolved
+
         let asked =
             CompanionCheck.asked resolved.World resolved.Resolution.Ops held $"{input}\n{beat}"
-            |> List.filter (fun member' -> Some member'.Id <> joined)
+            |> List.filter (fun member' -> Some member'.Id <> joined && not (List.contains member'.Id leaving))
 
         let! answers = asked |> inOrder (parting engine before held beat ct)
         let settled = answers |> List.collect fst |> List.fold (applied rng) resolved
@@ -220,37 +248,4 @@ let settleCompanions
                     @ List.collect snd answers
                     @ markers "companionasked" answers.Length
                     @ markers "companionstayed" unsettled.Length }
-    }
-
-/// The companions whom the player's words send away (#604), gone before the answer is asked for, so that the page is told
-/// of a parting that has happened. `mechanics`: the page's dice. Anything unsure is left to the page
-/// (`settleCompanions`).
-let sendOff (engine: Engine) (rng: Rng) (input: string) (mechanics: Mechanics.Outcome) ct =
-    task {
-        let! answers =
-            CompanionCheck.maySend mechanics.World input
-            |> inOrder (fun person ->
-                task {
-                    let! answer = askSent engine mechanics.World input person ct
-                    return person.Id, answer
-                })
-
-        let sent = answers |> List.filter (snd >> _.Odds >> CompanionCheck.isYes) |> List.map fst
-
-        let outcome =
-            sent
-            |> List.fold
-                (fun (outcome: Mechanics.Outcome) who ->
-                    let parted = Decide.applyInOrder (Decide.unchecked rng) outcome.World [ LeaveParty(who, Friendly) ]
-
-                    { outcome with
-                        World = parted.World
-                        Events = outcome.Events @ parted.Events })
-                mechanics
-
-        return
-            outcome,
-            (answers |> List.collect (snd >> _.Calls))
-            @ markers "sendasked" answers.Length
-            @ markers "sentaway" sent.Length
     }

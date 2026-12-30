@@ -299,20 +299,49 @@ let tests =
           testTask "words that send a companion away part with him before the answer is written (#604)" {
               let withTam =
                   let world = Evolve.ofPages pages
-                  pagesWith (Expect.wantOk (Companions.join world "ranger" world.Characters[tam]) "joins")
 
-              let sentAway = "does the party part with"
+                  pagesWith (
+                      Expect.wantOk (Companions.join world "ranger" world.Characters[tam]) "joins"
+                      @ [ GoldChanged(tam, 400) ]
+                  )
+
+              let sentAway = "Do these words part with"
               let words = "Mira thanks Old Tam and tells him that his road ends here; he should go home."
-              let play answers = playAfter withTam words talk Asked.Want.Nothing answers []
-              let! (played: Played) = play [ sentAway, "YES" ]
+              let playTam answers = playAfter withTam words talk Asked.Want.Nothing answers []
+              let! (played: Played) = playTam [ sentAway, "YES" ]
               Expect.isFalse (isIn played) "gone"
               Expect.equal played.After.Characters[tam].Attitude Friendly "a friend"
-              Expect.stringContains played.Resolver.Head "parts from the party" "the answer is told"
+              Expect.stringContains played.Resolver.Head "THE PARTY PARTS WITH OLD TAM" "the answer is told"
               Expect.equal (count "sentaway" played) 1.0 "counted"
               Expect.equal (count "companionasked" played) 0.0 "and nobody asks again"
               Expect.isEmpty (Invariants.check (Evolve.ofPages withTam) played.After) "invariants"
 
-              let! (stays: Played) = play []
+              // "Give back the gold, then go": he is still one of them when the rest of the line is carried out.
+              let hero = (Evolve.ofPages withTam).Party.Head
+
+              let! (paid: Played) =
+                  playAfter
+                      withTam
+                      "Mira asks Old Tam for the 300 gold that he carries for them, and sends him home."
+                      talk
+                      Asked.Want.Nothing
+                      [ sentAway, "YES" ]
+                      [ ChangeGold(tam, -300); ChangeGold(hero, 300) ]
+
+              Expect.isEmpty paid.Page.Rejected "no gain from a stranger"
+
+              Expect.equal
+                  paid.After.Characters[hero].Purse
+                  ((Evolve.ofPages withTam).Characters[hero].Purse + 300)
+                  "the gold is back"
+
+              Expect.isFalse (isIn paid) "and he is gone"
+
+              let! (joins: Played) = play "/recruit Old Tam" talk Asked.Want.Nothing ((sentAway, "YES") :: eager) []
+
+              Expect.isTrue (isIn joins) "nobody who joins on the page is sent away by it"
+
+              let! (stays: Played) = playTam []
               Expect.isTrue (isIn stays) "a NO leaves him where he is"
               Expect.equal (count "sendasked" stays) 1.0 "asked in one order"
           }

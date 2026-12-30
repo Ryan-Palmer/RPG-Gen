@@ -1103,6 +1103,8 @@ type private Diced =
         /// The words that the Resolver and the Narrator read.
         Said: string
         JoinAnswer: Recruit.Answer option
+        /// Whom the player's words send away (#604).
+        Leaving: CharacterId list
         /// The way to an event that a won look or question tells (#469), with code's sentence for it.
         Way: (Event list * string) option
         Calls: Llm.CallRecord list
@@ -1154,12 +1156,12 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
         let! mechanics, joinAnswer, joinCalls =
             JoinStep.settle engine turn.Rng turn.Pages joining.Asking mechanics ct
 
-        // Whom the player's words send away is gone before the Resolver writes (#604).
-        let! mechanics, sentCalls =
+        // Whom the player's words send away (#604): the Resolver is told, and they go when its answer has been applied.
+        let! leaving, sentCalls =
             if isOrdinary turn play && not (Commands.isCommand turn.Input) then
-                CompanionStep.sendOff engine turn.Rng turn.Input mechanics ct
+                CompanionStep.sentAway engine before turn.Input ct
             else
-                Threading.Tasks.Task.FromResult(mechanics, [])
+                Threading.Tasks.Task.FromResult([], [])
 
         let way = wayTold turn talked play mechanics
 
@@ -1187,6 +1189,7 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
                 | None when turn.Fallen.IsSome -> Prompts.nobodyActed
                 | None -> turn.Heard.Said
               JoinAnswer = joinAnswer
+              Leaving = leaving
               Way = way
               Calls = tryCalls @ joining.Asked.Calls @ joining.Calls @ talked.Telling.Calls @ joinCalls @ sentCalls }
     }
@@ -1222,6 +1225,7 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
                     (JobTelling.answerBeside talked.Telling.Offer asked.Answer)
                     asked.Told
                     diced.JoinAnswer
+                    diced.Leaving
                     talked.Truth
                     talked.Closed
                     (AskPerson.dealing before asked)
@@ -1246,7 +1250,7 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
                     mechanics.World
                     diced.Played
                     mechanics.Rolls
-                    mechanics.Events
+                    (mechanics.Events @ CompanionCheck.leaving diced.Leaving)
                     resolverStep.Resolution.Ops
             with
             | Some(PartyMove.SetsOut journey) when isOrdinary turn diced.Play -> Error(SetsOut journey)
@@ -1258,7 +1262,15 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
                 diced.JoinAnswer |> Option.filter (fun answer -> answer.Reply = Recruit.Joins) |> Option.map _.Who
 
             return!
-                CompanionStep.settleCompanions engine mechanics.World joined diced.Said turn.Rng resolverStep ct
+                CompanionStep.settleCompanions
+                    engine
+                    mechanics.World
+                    joined
+                    diced.Leaving
+                    diced.Said
+                    turn.Rng
+                    resolverStep
+                    ct
                 |> Task.map Ok
         else
             return resolverStep

@@ -187,13 +187,15 @@ let unpaid (world: World) (input: string) (ops: Op list) : (Sale * int * Op list
         price
         |> Option.filter (fun price -> price > 0)
         |> Option.map (fun price ->
+            let payee = payee world sale.Seller
+
             let others =
                 ops
                 |> List.filter (function
-                    | ChangeGold(who, _) -> who <> sale.Seller.Id && who <> sale.Buyer.Id
+                    | ChangeGold(who, _) -> not (List.contains who [ sale.Seller.Id; payee; sale.Buyer.Id ])
                     | _ -> true)
 
-            sale, price, others @ [ ChangeGold(payee world sale.Seller, price); ChangeGold(sale.Buyer.Id, -price) ])
+            sale, price, others @ [ ChangeGold(payee, price); ChangeGold(sale.Buyer.Id, -price) ])
     | _ -> None
 
 /// Listed gear sold in words brings at most its list price (#329, docs/design/gold-only.md section 5), so buying a thing

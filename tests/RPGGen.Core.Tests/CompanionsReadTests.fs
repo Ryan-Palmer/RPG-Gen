@@ -82,6 +82,15 @@ let tests =
               let after, _, rejected = Decide.applyOps (ctx [ 4 ]) world ops
               Expect.isEmpty rejected "the rules take it"
               Expect.equal after.Characters[mira].Purse (world.Characters[mira].Purse + 2) "her purse"
+
+              let backwards = [ toTam "handaxe"; ChangeGold(mira, -5); ChangeGold(tam, 5) ]
+
+              let _, _, ops = Expect.wantSome (Sales.unpaid world "We sell Old Tam the handaxe." backwards) "asked"
+
+              Expect.equal
+                  ops
+                  [ toTam "handaxe"; ChangeGold(mira, 2); ChangeGold(tam, -2) ]
+                  "nothing of the wrong way round"
           }
 
           test "the change for what a mule carried and the party traded in is paid to a hero" {
@@ -174,6 +183,18 @@ let tests =
                       | _ -> None)
 
               Expect.equal xp [ mira, 25; bram, 25 ] "50 XP for two, as for a wolf that is calmed"
+
+              // One who is sent away on the page was there for it.
+              let threat, _ = apply withTam [ SetAttitude(wolf, Hostile) ]
+              let calmed, _ = apply threat [ SetAttitude(wolf, Indifferent); LeaveParty(tam, Friendly) ]
+
+              let shares =
+                  Rulings.overcomeXp threat calmed won
+                  |> List.choose (function
+                      | XpGained(who, amount) -> Some(who, amount)
+                      | _ -> None)
+
+              Expect.equal shares [ mira, 16; bram, 16; tam, 16 ] "shared by the three who faced it"
           }
 
           test "what was the party's before they joined is not theirs to take back" {

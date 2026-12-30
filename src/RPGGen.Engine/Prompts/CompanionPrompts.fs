@@ -133,17 +133,26 @@ let sent (party: string list) (name: string) (input: string) (order: string list
               yield $"""The party: {String.Join(", ", party)}."""
           yield $"{name} travels with them, as one of the party."
           yield $"The player writes: {input}"
-          yield $"By these words, does the party part with {name} now, for good?"
+          yield $"Do these words part with {name}, so that {name} no longer travels with the party from here on?"
           yield!
               QuestionPrompts.optionLines
                   (Map
                       [ "YES",
-                        $"they send {name} home or away, dismiss {name}, set {name} free, take their leave of {name}, or leave {name} behind for good: from here on {name} no longer travels with them"
+                        $"{name} is to leave them now: somebody tells {name}, in quoted or reported words and however gently, that it is time to go home, that their ways part or that they go on without {name}; or {name} is let go, set free, sent off for good or left behind"
                         "NO",
-                        $"{name} stays one of the party: they send {name} on an errand, or to wait somewhere, and go on together after it; or they only threaten, joke, ask, offer or plan it for another time; or somebody or something else is sent away; or it is about something else" ])
+                        $"{name} is to stay with them or to come back to them: an errand, a wait, advice for a later day, a joke, a threat or a question; or the words are about somebody or something else" ])
                   order
           yield QuestionPrompts.oneWord order ]
     )
+
+/// Whom the party sends away on this page (#604), as a fact for the Resolver; empty when it is nobody.
+let leavingNote (world: World) (leaving: CharacterId list) =
+    leaving
+    |> List.map (fun who ->
+        let name = Slice.name world who
+
+        $"\n\nTHE PARTY PARTS WITH {name.ToUpperInvariant()} (a fact; the page follows it):\nThe party sends {name} away, and when this page ends {name} is no longer one of them. Show {name} going. Whatever else the player's words ask of {name} comes first.")
+    |> String.concat ""
 
 /// How willing someone asked to join is (section 11). They answer for themselves, from what they know; the player's words
 /// are not shown to them, so words cannot make them willing.

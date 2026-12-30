@@ -117,6 +117,9 @@ let maySend (world: World) (input: string) : Character list =
     Companions.leavable world
     |> List.filter (fun member' -> Recruit.isNamed input member' || kindWord member' |> Option.exists words.Contains)
 
+/// The partings that close the page, for what must know of them before they are written: a journey's page would lose them.
+let leaving (sent: CharacterId list) : Event list = sent |> List.map (fun who -> CompanionLeft(who, Friendly, []))
+
 /// How the question calls them: "Bess the mule", "Hilde the paladin".
 let calledFully (person: Character) =
     match kindWord person |> Option.orElse person.Class |> Option.orElse person.StatBlock with

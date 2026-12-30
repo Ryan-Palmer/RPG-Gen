@@ -20,6 +20,10 @@
 
 A miss costs little (as today). A wrong parting costs a companion, so mark 2 is the one that decides: if it fails, the question does not go in as it is.
 
+**First run** (30 December, `.run/parting-*.jsonl`; stories `20261230-183756-604-parting`, on `abd6bf63`). Marks 1 and 2 met: 17 of 20 and 0 of 24, in both repeats. **Mark 3 failed:** Bess leaves 2 of 2, Tobin 0 of 2. The question says NO to the ticket's own line, which reports speech and says "should".
+
+**Second round, marks written before it.** The wording is tuned on ten lines of mine (`tune.json`). Then twelve fresh lines by a writer who saw no wording (`fresh.json`: six reported or soft partings, six of advice, errands and waits): at least 5 of 6 partings and 0 of 6 others, in each of two repeats. The first set again only shows that nothing got worse: at least 17, at most 1. The two stories: 4 of 4. One round only: if Tobin still stays, it lands as it is, with no false parting.
+
 ## 2. Mended
 
 | Play | What was wrong | Mend |
