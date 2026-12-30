@@ -939,6 +939,33 @@ let tests =
                   Expect.equal (requests.Head.Contains beat.What) isTold words
           }
 
+          testTask "whom the party escorts walks with it, unless the line before told them to wait (#574, #604)" {
+              let job =
+                  QuestStarted
+                      { Id = QuestId "job"
+                        Title = "A Slow Walk"
+                        Goal = "Escort Old Tam to Kiln."
+                        Notes = []
+                        Status = Active }
+
+              let opening = pagesWith (caveBeside here world.Locations[here] @ [ job ])
+
+              let told =
+                  { blank 1 with
+                      Input = "Old Tam, wait here."
+                      Events = [ WaitSet(tam, Some here) ] }
+
+              for pages, stands, why in
+                  [ opening, cave, "nobody told him to wait"
+                    opening @ [ told ], here, "told on the line before"
+                    opening @ [ told; blank 2 ], cave, "the party stayed beside him: the wait is over" ] do
+                  let! (page: Page), isThere, _, _ =
+                      playedFrom pages (NoRoll "a look") "We go to Ledge Cave and look around." false [ [] ]
+
+                  Expect.isTrue isThere "the party walks"
+                  Expect.equal (Evolve.ofPages (pages @ [ page ])).Characters[tam].Location stands why
+          }
+
           testTask "typed words walk nobody past what stops them (#574)" {
               let words = "We go to Ledge Cave and look around."
 
