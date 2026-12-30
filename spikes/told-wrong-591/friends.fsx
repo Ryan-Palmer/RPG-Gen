@@ -1,5 +1,6 @@
 // #591, marks 1 and 2: the arc's own people whom an answer turns on the party, asked play's own hostile question.
 // Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/told-wrong-591/friends.fsx <runs folder> <dry | run>
+// First `dry`: it reads the saved stories (minutes, no model) and keeps the cases in .run/friends.json, which `run` asks.
 #load "../story-bugs/saved.fsx"
 
 open System.Net.Http
@@ -25,7 +26,9 @@ let own =
       "The Pale Hound", "a beast that hunts at night", "Ada holds her breath in the ditch. The Pale Hound finds her scent, bares its teeth and leaps.", true ]
 
 /// The pages of the saved stories on which play would now ask.
-let saved =
+let cases = System.IO.Path.Combine(__SOURCE_DIRECTORY__, "../../.run/friends.json")
+
+let findSaved () =
     [ for story in stories runs do
           for turn in turns story do
               for op in turn.Page.Requested do
@@ -34,6 +37,14 @@ let saved =
                       | Some(name, concept) -> $"{turn.Story} p{turn.Page.Number} {name}", (name, concept, turn.Page.Beat)
                       | None -> () ]
     |> List.distinctBy snd
+
+let saved: (string * (string * string * string)) list =
+    if live then
+        Json.deserialize (System.IO.File.ReadAllText cases) |> Result.defaultWith failwith
+    else
+        let found = findSaved ()
+        System.IO.File.WriteAllText(cases, Json.serialize found)
+        found
 
 let http = new HttpClient()
 
