@@ -190,7 +190,7 @@ let private atHome =
                 "tall lodging built of ship decks, old captains on a balcony with a telescope"
                 "the steps with a rope for a rail"
                 "down the steps by the rope" ]
-          "a grey morning, with a warm wind that smells of tar"
+          "a grey sky, and a warm wind that smells of tar"
           10
           [ hero
                 "Tovey"
@@ -617,7 +617,7 @@ let private atAnInn =
                 "ancient oaks, each with a small brass number plate, mist"
                 "the forester's path, by the brass plates"
                 "the forester's path back to the inn" ]
-          "a still, cool evening with smoke lying low"
+          "still, cool air, with smoke lying low"
           18
           [ hero
                 "Edrick"
@@ -664,7 +664,7 @@ let private atAnInn =
                 "long low mounds in a fan shape, early green barley"
                 "the farm track across the valley"
                 "the farm track back toward the skull" ]
-          "a soft spring morning after rain"
+          "soft spring air after rain"
           9
           [ hero
                 "Wilmot"
@@ -805,7 +805,7 @@ let private atAnInn =
                 "workshop with long wooden gutters, iron balls and trays of dried peas"
                 "follow the noise, past the tinsmiths"
                 "past the tinsmiths, toward the smell of dinner" ]
-          "a fine evening, with paint drying in the air"
+          "fine, dry air that smells of wet paint"
           18
           [ hero
                 "Perpetua"

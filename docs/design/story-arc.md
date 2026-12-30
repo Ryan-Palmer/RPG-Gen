@@ -439,7 +439,7 @@ story has lacked. It changes the plotter's schema, so it is its own A/B.
 
 | Trigger | How code reads it | What may change |
 |---|---|---|
-| **Beat lost** | A beat needs a bound person who is `Dead`, or a bound thing that is destroyed (`ItemDestroyed`, the `destroyed` tag). A destroyed place has no event in Core today, so it cannot trigger; drift covers it. | That beat and the beats that need the same entry: up to 2 edits. |
+| **Beat lost** | A beat needs a bound person who is `Dead`, or a bound thing that is destroyed (`ItemDestroyed`, the `destroyed` tag). A destroyed place has no event in Core today, so it cannot trigger. | That beat and the beats that need the same entry: up to 2 edits. |
 | **Front stopped** | The front's bound owner is `Dead` (its notebook clock stops, as any clock does). | `NewFrontOwner` and up to 1 more edit. With no edit, the act goes on without a front, and the push still applies. |
 | **Front filled** | The front's notebook clock is full. | `RewordBeat` of the turning point, and up to 1 more edit, so that the turning point fits what the outcome changed. |
 | **Drift** | Not asked since 30 December (#592). An event that waits for the party is as good as it was. | Nothing. Older stories hold such revisions. |

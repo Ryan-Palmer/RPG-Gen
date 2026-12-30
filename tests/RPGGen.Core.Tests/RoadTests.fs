@@ -1247,7 +1247,7 @@ let tests =
               Expect.equal (at "weaver" there) mill "with her"
               Expect.isEmpty (Road.takenAlong there) "and the walk is over"
           }
-          test "a land has its own weather when they come from another, and keeps it for ways within it (#592)" {
+          test "a land has its own weather when they come from another, by whatever way, and keeps what it gets (#592)" {
               let land name weather places =
                   RegionOpened
                       { Name = name
@@ -1255,105 +1255,47 @@ let tests =
                         World = None
                         Weather = weather }
 
-              let lands far =
-                  [ land "Shore" (Some "sun") [ foot ]
-                    land "Hills" far [ mill; quarry; kiln; den; vault ]
-                    WeatherSet "sun" ]
+              let begun far =
+                  [ page
+                        0
+                        (setupEvents
+                         @ map
+                         @ [ land "Shore" (Some "sun") [ foot ]
+                             land "Hills" far [ mill; quarry; kiln; den; vault ]
+                             WeatherSet "gulls" ]) ]
 
-              let set events =
-                  events
-                  |> List.choose (function
-                      | WeatherSet weather -> Some weather
-                      | _ -> None)
+              let world = Evolve.ofPages (begun (Some "snow"))
+              let weather world events = (Evolve.fold world events).Weather
+              Expect.equal world.Weather "gulls" "the story's own, where it began"
+              Expect.equal (weather world [ went mill ]) "snow" "there"
+              Expect.equal (weather world [ went mill; WeatherSet "fog"; went quarry ]) "fog" "the same land"
+              Expect.equal (weather world [ went mill; went foot ]) "sun" "and back"
+              Expect.equal (weather (Evolve.ofPages (begun None)) [ went mill ]) "gulls" "a story from before"
 
-              /// Pages on to the goal, whatever stops them: the pages, and what the weather was set to on each.
-              let rec onward seed goal pages told =
-                  let world = Evolve.ofPages pages
-
-                  if world.PartyLocation = goal then
-                      Some(pages, List.rev told)
-                  else
-                      Road.alone pages world goal
-                      |> Option.bind (fun journey ->
-                          let events =
-                              Road.travel
-                                  (Rng.seeded (seed + uint64 pages.Length))
-                                  (Some StoryDifficulty.Gentle)
-                                  pages
-                                  world
-                                  journey
-
-                          let isWeatherStop =
-                              events
-                              |> List.exists (function
-                                  | RoadStopped stop -> stop.Kind.IsWeather
-                                  | _ -> false)
-
-                          let next = page pages.Length events
-                          let after = Evolve.fold world events
-                          let isRoadside = World.isRoadside after after.PartyLocation
-                          onward seed goal (pages @ [ next ]) ((set events, isRoadside, isWeatherStop) :: told))
-
-              let begun far = [ page 0 (setupEvents @ map @ lands far) ]
-              let seeds = [ 1UL .. 400UL ]
-
-              let trips = seeds |> List.choose (fun seed -> onward (seed * 100UL) mill (begun (Some "snow")) [])
-
-              Expect.isGreaterThan trips.Length 300 "most come there"
-
-              Expect.isTrue
-                  (trips |> List.exists (fun (_, told) -> told |> List.exists (fun (_, side, _) -> side)))
-                  "some are stopped"
-
-              for pages, told in trips do
-                  Expect.equal (Evolve.ofPages pages).Weather "snow" "the hills' own"
-
-                  for weather, isRoadside, isWeatherStop in told do
-                      if isRoadside && not isWeatherStop then
-                          Expect.isEmpty weather "none on the road there"
-
-              // On in the same land, then home.
-              for pages, _ in List.truncate 100 trips do
-                  match onward 7UL quarry pages [] with
-                  | Some(on, told) ->
-                      for weather, _, isWeatherStop in told do
-                          if not isWeatherStop then
-                              Expect.isEmpty weather "the same land"
-
-                      match onward 9UL foot on [] with
-                      | Some(back, _) -> Expect.equal (Evolve.ofPages back).Weather "sun" "the shore's own again"
-                      | None -> ()
-                  | None -> ()
-
-              // Turned round at a roadside: the land they never left.
-              let turned =
-                  seeds
+              // By the road, with whatever stops them there: the weather changes at a roadside only by a stop for it.
+              let stopped =
+                  [ 1UL .. 200UL ]
                   |> List.choose (fun seed ->
                       let pages = begun (Some "snow")
-                      let world = Evolve.ofPages pages
 
                       Road.alone pages world mill
-                      |> Option.map (Road.travel (Rng.seeded seed) (Some StoryDifficulty.Gentle) pages world)
-                      |> Option.filter (
-                          List.exists (function
-                              | RoadStopped stop -> not stop.Kind.IsWeather
-                              | _ -> false)
-                      )
-                      |> Option.bind (fun events -> onward seed foot (pages @ [ page 1 events ]) []))
+                      |> Option.map (Road.travel (Rng.seeded seed) (Some StoryDifficulty.Gentle) pages world))
+                  |> List.filter (List.exists _.IsRoadStopped)
 
-              Expect.isGreaterThan turned.Length 10 "enough turn round"
+              Expect.isGreaterThan stopped.Length 10 "enough stops"
 
-              for _, told in turned do
-                  for weather, _, isWeatherStop in told do
-                      if not isWeatherStop then
-                          Expect.isEmpty weather "home from the roadside"
+              for events in stopped do
+                  let there = Evolve.fold world events
 
-              // A story from before has none.
-              for seed in List.truncate 50 seeds do
-                  match onward seed mill (begun None) [] with
-                  | Some(_, told) ->
-                      for weather, _, isWeatherStop in told do
-                          if not isWeatherStop then
-                              Expect.isEmpty weather "as it was"
-                  | None -> ()
+                  if not (events |> List.exists _.IsWeatherSet) then
+                      Expect.equal there.Weather "gulls" "on the way still"
+                      Expect.equal (weather there [ went foot ]) "gulls" "turned round"
+
+                  Expect.equal (weather there [ went mill ]) "snow" "and then there"
+
+                  // Home from the hills by the same spot.
+                  let home = [ went mill; went there.PartyLocation ]
+                  Expect.equal (weather there home) "snow" "the hills' until they are home"
+                  Expect.equal (weather there (home @ [ went foot ])) "sun" "home"
+                  Expect.equal (weather there (home @ [ WeatherSet "fog"; went mill ])) "fog" "or back again"
           } ]

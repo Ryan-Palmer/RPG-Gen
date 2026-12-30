@@ -112,7 +112,7 @@ let weather =
 
 /// Another land has a weather of its own (#592): after the words for the arrival.
 let weatherThere =
-    [ "It had a weather of its own: {weather}."
+    [ "There the weather was its own: {weather}."
       "The weather there was another: {weather}."
       "The road's weather had stayed behind, and here it was this: {weather}." ]
 

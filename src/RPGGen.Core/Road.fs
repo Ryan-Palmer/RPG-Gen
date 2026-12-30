@@ -538,20 +538,6 @@ let private moves (world: World) (place: LocationId) : Event list =
     PartyMoved(place, world.Party)
     :: [ for person in takenAlong world -> CharacterMoved(person.Id, place) ]
 
-/// The weather of the land that this place is in, when they come from another land (#592). From a roadside, the land is the
-/// one that they set out from: the spot itself belongs to one of the two.
-let private weatherAt (world: World) (place: LocationId) : Event list =
-    let left =
-        world.Stops
-        |> List.tryFindBack (fun stop -> stop.Place = world.PartyLocation)
-        |> Option.map _.From
-        |> Option.defaultValue world.PartyLocation
-
-    match World.regionOf left world, World.regionOf place world with
-    | Some from, Some toward when from.Name <> toward.Name ->
-        toward.Weather |> Option.filter ((<>) world.Weather) |> Option.map WeatherSet |> Option.toList
-    | _ -> []
-
 // ---------- What stops them ----------
 
 let private halfDay = day / 2
@@ -1008,11 +994,7 @@ let private unseen (known: Known) (world: World) =
 
 /// The whole path, with nothing on the way.
 let private arrive (rng: Rng) (world: World) (path: LocationId list) =
-    let there = List.last path
-
-    pass rng world (List.take (path.Length - 1) path) (march world path)
-    @ moves world there
-    @ weatherAt world there
+    pass rng world (List.take (path.Length - 1) path) (march world path) @ moves world (List.last path)
 
 /// A page's journey: its time, and the party where it ends, or stopped on the way at a roadside with what stopped them.
 let travel
@@ -1028,9 +1010,7 @@ let travel
         let from, next = hit.Road
         let place, made = spot known world hit
         let marched = pass rng world (journey.Path |> List.takeWhile ((<>) next)) hit.Marched
-        // The road's first end may lie in another land than the one they set out from.
-        let came = moves world place @ weatherAt world from
-        let there = Evolve.fold world (marched @ made @ came)
+        let there = Evolve.fold world (marched @ made @ moves world place)
         let waiting = Encounter.foesAt there place
         let enemies = enemiesAt there place
         let brought = if waiting.IsEmpty then threat rng difficulty there else []
@@ -1052,7 +1032,7 @@ let travel
                     | [] -> RoadKind.News None, []
                     | places -> RoadKind.News(Some places[rng.Next places.Length - 1]), []
                 | RoadKind.Weather ->
-                    let others = skies |> List.filter ((<>) there.Weather)
+                    let others = skies |> List.filter ((<>) world.Weather)
                     RoadKind.Weather, [ WeatherSet others[rng.Next others.Length - 1] ]
                 | RoadKind.Threat ->
                     RoadKind.Threat,
@@ -1071,7 +1051,7 @@ let travel
             Some(
                 marched
                 @ made
-                @ came
+                @ moves world place
                 @ [ RoadStopped
                         { Place = place
                           From = from
