@@ -936,6 +936,67 @@ let private besideTests =
                   Expect.equal (struck words) None words
           }
 
+          test "a refusal, an everyday word and somebody else's act add nothing (the reader's lines)" {
+              let blast = order "wren" (Cast(SpellId "eldritch-blast", [ id "wolf" ]))
+
+              for words in
+                  [ "Rhea shoots the wolf, not wasting a slot on hunter's mark"
+                    "Rhea saves her last slot for hunter's mark and shoots the wolf" ] do
+                  Expect.equal (kinds words [ shot ]) [ shot.Kind ] words
+
+              for words in
+                  [ "I don't want to waste a slot on hex, so I blast the wolf"
+                    "Hex won't help here, so I blast it"
+                    "Wren blasts the wolf that cast hex on Bram"
+                    "Wren blasts the wolf before he can hex Bram" ] do
+                  Expect.equal (kinds words [ blast ]) [ blast.Kind ] words
+
+              let holy = armed |> knows "sanctuary" "lyra" |> knows "magic-weapon" "lyra"
+              let cut = order "lyra" (Attack(id "wolf", None))
+
+              for words in
+                  [ "Lyra backs into the sanctuary and swings at the wolf"
+                    "Lyra swings her magic weapon at the wolf" ] do
+                  Expect.equal (BonusActs.add holy words [ cut ]) [ cut ] words
+
+              Expect.hasLength (BonusActs.add holy "Lyra casts sanctuary on Bram and stabs the wolf" [ cut ]) 2 "cast"
+
+              let mend = order "lyra" (Cast(SpellId "healing-word", [ id "bram" ]))
+              let one = armed |> set [ LifeChanged(id "scout", Dead) ]
+
+              for words in
+                  [ ", everyone else attacks the wolf"
+                    ", who was struck down"
+                    " so he can strike the wolf"
+                    " so he gets up and hits the wolf"
+                    " before Grask strikes him again" ] do
+                  let words = $"Lyra casts healing word on Bram{words}"
+                  Expect.equal (BonusActs.add one words [ mend ]) [ mend ] words
+          }
+
+          test "an added blow is struck with the weapon of the words" {
+              let both = armed |> arm "shortsword" "rhea"
+
+              let equipped =
+                  { both with
+                      Characters =
+                          both.Characters.Change(
+                              id "rhea",
+                              Option.map (fun hero ->
+                                  { hero with
+                                      Equipped = Set.ofList [ ItemId "shortsword" ] })
+                          ) }
+
+              let weapon words =
+                  match BonusActs.add equipped words [ order "rhea" mark ] |> List.map _.Kind with
+                  | [ _; Attack(_, weapon) ] -> weapon
+                  | other -> failtestf "%A" other
+
+              Expect.equal (weapon "Rhea marks the wolf and shoots it") (Some(ItemId "longbow")) "a shot"
+              Expect.equal (weapon "Rhea marks the wolf and strikes it") (Some(ItemId "shortsword")) "in hand"
+              Expect.equal (weapon "Rhea marks the wolf and hits it with the longbow") (Some(ItemId "longbow")) "named"
+          }
+
           test "Hex goes with the blast, and Healing Word with a blow for a friend who is named" {
               let blast = Cast(SpellId "eldritch-blast", [ id "wolf" ])
               let hex = Cast(SpellId "hex", [ id "wolf" ])
@@ -996,6 +1057,11 @@ let private besideTests =
 
               let slots (current: World) = (who "lyra" current).Resources[Spellcasting.slotPool 1].Current
               Expect.equal (slots both.World) (slots raw - 1) "one slot"
+
+              let beyond = raw |> knows "fireball" "lyra"
+              let kept = play [ 4; 4 ] [ mend; order "lyra" (Cast(SpellId "fireball", [ id "wolf" ])) ] beyond
+              Expect.hasLength (refusals kept) 1 "only the spell with no slot"
+              Expect.isLessThan (slots kept.World) (slots beyond) "the Healing Word is cast"
           } ]
 
 [<Tests>]

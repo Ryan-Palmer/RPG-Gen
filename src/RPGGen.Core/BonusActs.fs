@@ -10,17 +10,33 @@ let private pattern text = Regex(text, RegexOptions.IgnoreCase ||| RegexOptions.
 /// Before a spell or a blow: not done, or not now ("saves his healing word", "doesn't shoot", "asks Vane to hex").
 let private notNow =
     pattern
-        @"(?:\b(?:not|cannot|never|no|without|sav(?:es?|ing)|keep(?:s|ing)?|hold(?:s|ing)?|instead\s+of|rather\s+than|refus\w+|avoid\w*|if|unless|until|could|would|might|already|still|next|later|wants?|wish\w*|plans?|ask\w*|tells?|begs?|ready|read(?:ies|ying)|prepar\w*)|n['’]t)\s+(?:(?!(?:and|then|but)\b)[\w'’]+\s+){0,3}$"
+        @"(?:\b(?:not|cannot|never|no|without|sav(?:es?|ing)|keep(?:s|ing)?|hold(?:s|ing)?|instead\s+of|rather\s+than|refus\w+|avoid\w*|if|unless|until|could|would|might|already|still|next|later|wants?|wish\w*|plans?|ask\w*|tells?|begs?|ready|read(?:ies|ying)|prepar\w*)|n['’]t)\s+(?:(?!(?:and|then|but|as|while)\b)[\w'’]+\s+){0,8}$"
 
 /// After a spell's name: it is there already, or comes later.
 let private otherTime =
     pattern
-        @"^(?:\s+(?:is|was|were|has|had|he|she|they|could|can|would|from)\b|[^,]*\b(?:already|still|later|next\s+(?:turn|round|time))\b)"
+        @"^(?:\s+(?:is|was|were|has|had|he|she|they|could|can|would|will|from)\b|\s+\w+n['’]t\b|[^,]*\b(?:already|still|later|next\s+(?:turn|round|time))\b)"
 
-/// Before a word for a blow: a thing or somebody else's act ("the shot", "as the robber swings", "before she strikes").
-let private notTheirs =
+/// Before a spell: somebody else's act ("the cultist who cast hex", "before he can hex").
+let private others =
     pattern
-        @"(?:\b(?:the|an?|his|her|its|their|my|this|that|every|each)\s+(?:(?!(?:and|then|but|or)\b)[\w'’-]+\s+){0,2}|\b(?:he|she|they|it|who|which|that|to\s+be|being|be)\s+)$"
+        @"\b(?:(?:who|which|so|before|until)\b|that\s+(?:cast|had|\w+s)\b|(?:as|while)\s+(?:he|she|they|the|an?)\b)[^,]*$"
+
+/// Before a blow, when it is the hero's next act: the start of the clause, or a word that joins it to what they did.
+let private joined =
+    pattern @"(?:^\W*(?:[\w'’-]+\s+)?|[,:+&-]\s*|\b(?:and|then|also|I)\s+)(?:(?:I|also|then|now|just|\w+ly)\s+){0,2}$"
+
+/// Between a spell and a blow: words that may bring in somebody else ("so he can strike", "everyone else attacks").
+let private somebody =
+    pattern @"\b(?:so|who|which|he|she|they|every(?:one|body)|some(?:one|body)|others?|before|until)\b"
+
+/// Spells whose names are everyday words: only "casts sanctuary" is the spell.
+let private everyday = set [ "sanctuary"; "magic-weapon"; "jump" ]
+
+let private casting = pattern @"\bcast(?:s|ing)?\s+(?:(?:his|her|their|my|an?)\s+)?$"
+
+let private shots =
+    pattern @"\b(?:shoots?|shooting|shot|fir(?:es?|ing)|loos(?:es?|ing)|arrows?|bolts?)\b"
 
 let private byOther = pattern @"^\s+by\b"
 
@@ -86,7 +102,11 @@ let private ownWords (world: World) (input: string) (hero: Character) (spell: Sp
 
 /// Where these words cast this spell now: the clause, and what follows the spell.
 let private said (world: World) (spell: Spells.SpellData) (words: string) =
-    let isMeant (at: int) (rest: string) = not (notNow.IsMatch(words.Substring(0, at)) || otherTime.IsMatch rest)
+    let isMeant (at: int) (rest: string) =
+        let before = words.Substring(0, at)
+
+        not (notNow.IsMatch before || others.IsMatch before || otherTime.IsMatch rest)
+        && (not (everyday.Contains spell.Key) || casting.IsMatch before)
 
     let named =
         if (Spellcasting.namedSpells words).Contains spell.Key then
@@ -154,13 +174,18 @@ let private targetsOf (world: World) (hero: Character) (foe: CharacterId option)
             | hurt -> Some(hurt |> List.map _.Id)
     | "hunters-mark"
     | "hex"
-    | "spiritual-weapon" -> aimed world foe (segment rest) |> Option.map List.singleton
+    | "spiritual-weapon" when (friends (segment rest)).IsEmpty ->
+        aimed world foe (segment rest) |> Option.map List.singleton
+    | "hunters-mark"
+    | "hex"
+    | "spiritual-weapon" -> None
     | _ when spell.Effect.IsHealing -> friend |> Option.map List.singleton
     | _ when spell.Targets = Spells.SelfOnly -> Some [ hero.Id ]
     | _ -> friend |> Option.defaultValue hero.Id |> List.singleton |> Some
 
-/// The first of the hero's words that match and are theirs to do now, with what follows.
-let private deed (kind: Regex) (clauses: string list) =
+/// The first of the hero's words that match and are theirs to do now: the clause, and what follows. `isTheirs` reads what stands
+/// before it.
+let private deed (kind: Regex) (isTheirs: string -> bool) (clauses: string list) =
     clauses
     |> List.tryPick (fun words ->
         kind.Matches words
@@ -168,10 +193,10 @@ let private deed (kind: Regex) (clauses: string list) =
             let before = words.Substring(0, found.Index)
             let rest = words.Substring(found.Index + found.Length)
 
-            if notNow.IsMatch before || notTheirs.IsMatch before || byOther.IsMatch rest then
+            if notNow.IsMatch before || somebody.IsMatch before || byOther.IsMatch rest || not (isTheirs before) then
                 None
             else
-                Some rest))
+                Some(words, rest)))
 
 /// The cantrip these words throw: one named, or for "blasts" Eldritch Blast, or the hero's only one that strikes.
 let private cantripIn (hero: Character) (clauses: string list) =
@@ -201,7 +226,7 @@ let private cantripIn (hero: Character) (clauses: string list) =
 
     match named, blasting with
     | Some _, _ -> named
-    | None, [ only ] -> deed blasts clauses |> Option.map (fun rest -> only, rest)
+    | None, [ only ] -> deed blasts joined.IsMatch clauses |> Option.map (fun (_, rest) -> only, rest)
     | _ -> None
 
 /// The hero's own weapon, or an arrow, going at somebody: "mace for the robber", "sends an arrow after him".
@@ -214,19 +239,23 @@ let private swung (world: World) (hero: Character) (clauses: string list) =
 
     let going = pattern $@"\b(?:{weapons})\s+(?:down\s+)?(?:for|on|at|into|through|against|after)\s+"
 
-    clauses
-    |> List.tryPick (fun words ->
-        going.Matches words
-        |> Seq.tryPick (fun found ->
-            let rest = words.Substring(found.Index + found.Length)
+    deed going (fun _ -> true) clauses
+    |> Option.filter (fun (_, rest) -> pronounFoe.IsMatch rest || not (foesIn world (segment rest)).IsEmpty)
 
-            if
-                notNow.IsMatch(words.Substring(0, found.Index))
-                || not (pronounFoe.IsMatch rest) && (foesIn world (segment rest)).IsEmpty
-            then
-                None
-            else
-                Some rest))
+/// The weapon that these words strike with: one of the hero's that they name, one that shoots for a shot, else the one in hand.
+let private weaponFor (world: World) (hero: Character) (words: string) =
+    let own = AttackChoice.offeredWeapons world hero
+
+    let shoots (item: Item) =
+        match item.Kind with
+        | Weapon key -> Srd.tryWeapon key |> Option.exists _.Ranged
+        | _ -> false
+
+    own
+    |> List.tryFind (Cues.namesThing words)
+    |> Option.orElse (if shots.IsMatch words then List.tryFind shoots own else None)
+    |> Option.map _.Id
+    |> Option.orElse (Mechanics.weaponInHand world hero)
 
 /// The act that goes with a Bonus Action spell given alone, at the foe named, else at the one the spell is on, else at the only
 /// one here.
@@ -249,11 +278,14 @@ let private actBeside (world: World) (hero: Character) clauses (order: PlannedAc
                 $"{hero.Name} casts {cantrip.Name} at {World.characterName world foe}"
                 (Cast(SpellId cantrip.Key, [ foe ])))
     | None ->
-        deed LetGo.strikes clauses
+        deed LetGo.strikes joined.IsMatch clauses
         |> Option.orElse (swung world hero clauses)
-        |> Option.bind atFoe
-        |> Option.bind (fun foe ->
-            act $"{hero.Name} attacks {World.characterName world foe}" (Attack(foe, Mechanics.weaponInHand world hero)))
+        |> Option.bind (fun (words, rest) -> atFoe rest |> Option.map (fun foe -> words, foe))
+        |> Option.bind (fun (words, foe) ->
+            // The player's words with it: they tell a throw from a blow.
+            act
+                $"{hero.Name} attacks {World.characterName world foe}: {words.Trim()}"
+                (Attack(foe, weaponFor world hero words)))
 
 /// The orders with the half that the Interpreter left out: a Bonus Action spell beside an attack or a cantrip, or the attack
 /// beside a Bonus Action spell. Only for a hero with one act and a free Bonus Action, and only what Core would play now.

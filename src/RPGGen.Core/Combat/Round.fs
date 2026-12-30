@@ -1047,15 +1047,19 @@ let private freeHand
     let isBonusUsed =
         bonus
         |> Option.exists (fun (order: PlannedAction) ->
-            match usableOf order.Kind with
-            | None -> true
-            | Some entry ->
-                rollsSince before state
-                |> List.exists (function
-                    | Refused(who, reason) ->
-                        who = combatant.Id && reason.StartsWith(Mechanics.featureRefusal entry "")
-                    | _ -> false)
-                |> not)
+            let refusal =
+                match order.Kind, usableOf order.Kind with
+                | Cast(SpellId key, _), _ ->
+                    let name = Spells.tryFind key |> Option.map _.Name |> Option.defaultValue key
+                    $"no {name} is cast"
+                | _, Some entry -> Mechanics.featureRefusal entry ""
+                | _ -> "no "
+
+            rollsSince before state
+            |> List.exists (function
+                | Refused(who, reason) -> who = combatant.Id && reason.StartsWith refusal
+                | _ -> false)
+            |> not)
 
     match action, struck with
     | Some { Kind = Attack(_, weapon) }, Some target when
@@ -1101,7 +1105,7 @@ let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
             | _ -> None
 
         match bonus |> Option.bind paid, action |> Option.bind paid with
-        | Some spell, Some _ ->
+        | Some spell, Some _ when Mechanics.isUsable state.Outcome.World action.Value ->
             None, add state (Refused(combatant.Id, $"no {spell.Name} is cast: one spell slot per turn")) []
         | _ -> bonus, state
 
