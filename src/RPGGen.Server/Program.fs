@@ -102,14 +102,15 @@ let private storyView (services: Services) (id: string) (story: Store.Story) =
 
 let getStory (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
-        // Asked before the story is read: a step that ends between the two is then in the story, or looked for again.
-        let unfinished = Pictures.isUnfinished services.Pictures id
+        // Asked before the story is read and after: a step may end, or a page be stored, between the two.
+        let isUnfinished () = Pictures.isUnfinished services.Pictures id
+        let before = isUnfinished ()
 
         match loadOpened services id with
         | Ok story ->
             json
                 { storyView services id story with
-                    Unfinished = unfinished }
+                    Unfinished = before || isUnfinished () }
                 next
                 ctx
         | Error error -> problem 404 error next ctx
