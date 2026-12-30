@@ -189,6 +189,17 @@ let tests =
                   Expect.isFalse (lands (left Indifferent false)) $"never a foe, {answer}: not struck"
                   Expect.isFalse (lands (left Friendly true)) $"a friend since, {answer}: not struck"
 
+              for words, lands in
+                  [ "Mira finishes him.", true
+                    "Mira runs her blade along the wall.", false
+                    "Mira cuts her down.", true
+                    "Mira swings her sword at the rising shadow.", false
+                    "Mira strikes at the source of the noise.", false ] do
+                  let struck =
+                      AttackChoice.settle (left Indifferent true) words blow AttackChoice.Nobody (Id.item shortsword)
+
+                  Expect.equal struck.Kind.IsAttack lands $"the question says nobody: {words}"
+
               let atWolf = AttackChoice.settle (left Indifferent true) input blow "wolf" (Id.item shortsword)
               Expect.isFalse (atWolf.Intent.Contains "Old Tam") "a blow moved to the wolf does not name him"
           }
