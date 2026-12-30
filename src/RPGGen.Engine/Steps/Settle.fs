@@ -23,7 +23,7 @@ type private OpCheck =
 
 /// A question put, with what the page timings count of it: its odds in each order, whether they change the answer, and its
 /// calls, then `asked` once, and `changed` as often as `count` says when they do.
-let private put engine agent rule words verdict wording orders (asked: string) (changed: string) (count: int) ct =
+let put engine agent rule words verdict wording orders (asked: string) (changed: string) (count: int) ct =
     task {
         let! answers = askClosed engine agent rule words verdict wording orders ct
         let odds = answers |> List.map fst
@@ -82,11 +82,12 @@ let private hostileCheck (actions: PlannedAction list) (beat: string) (op: Op) =
 
 /// The quest check (Core/Completion.fs): before each CompleteQuest, ask whether the goal is met from the goal, the
 /// player's words and the beat; a confident NO keeps the quest open (the outcome becomes a progress note). A quest the
-/// world does not hold is not asked about (Decide judges it), nor is a job with a place of its own (`JobDone`).
-let private questCheck (world: World) (input: string) (beat: string) (op: Op) =
+/// world does not hold is not asked about (Decide judges it), nor one that code knows is done (`QuestPaid`, #587), nor is a job with a place of its own (`JobDone`).
+let private questCheck (world: World) (input: string) (beat: string) (ops: Op list) (op: Op) =
     Completion.completes op
     |> Option.filter (fun (quest, _) -> not (World.isJob world quest))
     |> Option.bind (fun (quest, _) -> World.tryQuest quest world)
+    |> Option.filter (fun quest -> not (QuestPaid.isDone world ops quest))
     |> Option.map (fun quest ->
         { Name = "quest"
           Changed = "questheld"
@@ -460,11 +461,18 @@ let settle
         let once = Care.once written
         let repeated = markers "caredropped" (written.Length - once.Length)
         let! afterHostile, _, hostileCalls = settleOps engine (hostileCheck actions beat) once ct
-        let! afterQuests, _, questCalls = settleOps engine (questCheck world input beat) afterHostile ct
+
+        let! afterQuests, _, questCalls =
+            settleOps engine (questCheck world input beat afterHostile) afterHostile ct
 
         // One reward written whole for every member (#350): shared by code.
         let oneSum = HandIn.oneSum world input beat afterQuests
         let afterReward = oneSum |> Option.fold (fun ops one -> HandIn.share one ops) afterQuests
+
+        // The sum that the quest's own goal names is paid once (#587).
+        let paidOnce = if oneSum.IsSome then None else QuestPaid.reward world input beat afterReward
+
+        let afterReward = paidOnce |> Option.map fst |> Option.defaultValue afterReward
 
         let! afterSlips, slips, slipCalls =
             settleOps engine (slipCheck world input beat afterReward) afterReward ct
@@ -484,7 +492,11 @@ let settle
         let afterMove = { afterMove with Ops = afterParts }
 
         // The beat and the summary were written of the whole sum for each (#350).
-        let settled = if oneSum.IsNone then afterMove else telling HandIn.told afterMove
+        let settled =
+            match paidOnce, oneSum with
+            | Some(_, told), _ -> telling told afterMove
+            | None, Some _ -> telling HandIn.told afterMove
+            | None, None -> afterMove
 
         return
             settled,
@@ -496,6 +508,7 @@ let settle
             @ hostileCalls
             @ questCalls
             @ markers "rewardshared" (if oneSum.IsSome then 1 else 0)
+            @ markers "rewardpaid" (if paidOnce.IsSome then 1 else 0)
             @ slipCalls
             @ gearCalls
             @ coinCalls

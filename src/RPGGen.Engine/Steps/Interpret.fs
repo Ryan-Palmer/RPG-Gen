@@ -20,6 +20,8 @@ type View =
         Slice: string
         /// The foes that a page made next door and told as here (`Combat.madeNextDoor`, #541): a blow at one is at somebody here.
         NextDoor: CharacterId list
+        /// The page just read has a word of rest: it may offer one (`RestBeside.unsaid`, #587).
+        OffersRest: bool
     }
 
 /// The Interpreter's view of `world` after `pages`. In the view's world an arc-made person's Concept (the arc's secret
@@ -34,7 +36,8 @@ let view (world: World) (pages: Page list) =
 
     { Seen = seen'
       Slice = Slice.playersSlice seen' pages
-      NextDoor = Combat.madeNextDoor pages world |> List.map _.Id }
+      NextDoor = Combat.madeNextDoor pages world |> List.map _.Id
+      OffersRest = List.tryLast pages |> Option.exists (_.Narration >> Cues.rest.IsMatch) }
 
 /// The Interpreter's request for these words: its schema and its user prompt. The cast kind and the spell note (#119)
 /// are there only for the casters `Spellcasting.offeredCasters` picks, the feature kind and its note (#27) only for the
@@ -273,9 +276,9 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             let rollCalls = rolled |> List.collect snd
 
             // The rest check (Mechanics.settleRest): when the words could mean a rest, a side question sets the
-            // kind, or adds the one rest the Interpreter missed. Never removes a rest; any failure changes nothing.
+            // kind, or adds the one rest the Interpreter missed. It removes one only by `RestBeside.unsaid`; any failure changes nothing.
             let! final, restCalls =
-                if not (Mechanics.mayRest input) then
+                if not (Mechanics.mayRest input || settled |> List.exists _.Kind.IsTakeRest) then
                     Threading.Tasks.Task.FromResult(settled, [])
                 else
                     task {
@@ -285,13 +288,19 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
                                 "restcheck"
                                 QuestionPrompts.restRule
                                 [ "LONG"; "SHORT"; "NO" ]
-                                (Mechanics.restVerdict >> Option.isSome)
+                                (fun odds ->
+                                    (Mechanics.restVerdict odds).IsSome
+                                    || (not (Mechanics.mayRest input) && Mechanics.restDenied odds))
                                 (QuestionPrompts.restQuestion input)
                                 QuestionPrompts.restOrders
                                 ct
 
-                        let actions, added =
-                            Mechanics.settleRest world (Mechanics.restVerdict (answers |> List.map fst)) settled
+                        let odds = answers |> List.map fst
+                        let verdict = Mechanics.restVerdict odds
+                        let actions, added = Mechanics.settleRest world verdict settled
+
+                        // Asked too when the words hold no word of rest but the answer has one (#587): a clear no takes it out.
+                        let actions = RestBeside.unsaid (Mechanics.restDenied odds && not view.OffersRest) input actions
 
                         // Recorded in the page timings as "restasked" and "restadded" (markers, like "resampled").
                         return

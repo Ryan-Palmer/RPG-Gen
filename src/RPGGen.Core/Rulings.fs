@@ -630,6 +630,9 @@ let dropXp (before: World) (world: World) (rolls: RollResult list) (ops: Op list
     if not (overcome before calmed rolls).IsEmpty then
         let drop, keep = ops |> List.partition _.IsAwardXp
         keep, drop |> List.map (dropped "code pays this page's XP by rule")
+    elif ops |> List.exists _.IsStartQuest then
+        let drop, keep = ops |> List.partition _.IsAwardXp
+        keep, drop |> List.map (dropped "a job taken is no job done: it pays its XP when it ends (#587)")
     else
         ops, []
 

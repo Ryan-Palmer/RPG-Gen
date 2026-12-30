@@ -1601,7 +1601,7 @@ let tests =
 
               Expect.isTrue outcome.Rested ""
               Expect.equal (mira' outcome.World).Life Alive "woken by the night's sleep"
-              Expect.equal (mira' outcome.World).Hp.Current (mira' world).Hp.Max "fully healed"
+              Expect.equal (mira' outcome.World).Hp.Current 1 "no long rest for one at 0 (#587)"
           }
 
           test "mechanics: the dead do not rest" {

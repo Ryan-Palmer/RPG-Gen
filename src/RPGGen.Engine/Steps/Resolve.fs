@@ -163,9 +163,21 @@ let private attemptWith
     let sourced, conditionsDropped = Rulings.dropHeroConditions world sold
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events sourced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
-    let time = Clock.pageTime world rested raw.Time
-    let timed = Evolve.fold world time
-    let judged = Rulings.applyPaying context before timed mechanics.Rolls ops
+
+    let timeFor ops = TimeTold.pageTime world input rested ops raw.Time
+
+    let judgedAt time =
+        let timed = Evolve.fold world time
+        time, timed, Rulings.applyPaying context before timed mechanics.Rolls ops
+
+    // A move that Core refuses takes no march (#587).
+    let time, timed, judged =
+        let time, timed, judged = judgedAt (timeFor ops)
+
+        if judged.Rejected |> List.exists _.Op.IsMoveParty then
+            judgedAt (ops |> List.filter (_.IsMoveParty >> not) |> timeFor)
+        else
+            time, timed, judged
 
     let paid =
         let refused = (judged.Rejected @ List.map snd judged.Idle) |> List.map _.Op
@@ -642,6 +654,12 @@ type private Settled =
 let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: Resolution) ct =
     task {
         let engine, world, input = turn.Engine, turn.Mechanics.World, turn.Input
+
+        // A quest's own thing that the words may keep, and a hero healed by nothing (#587).
+        let! raw, termCalls =
+            let won = (Denials.ofPage turn.Before turn.Mechanics.Played).Won
+            TermsStep.settle engine turn.Pages world turn.Fight.IsNone turn.Mechanics.Events won input raw ct
+
         let undropped, ownDropped = dropOwn turn.Fight turn.Before turn.Actions turn.Mechanics raw
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
 
@@ -676,7 +694,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
               SlipDropped = under "slipdropped" slipDropped
               OwnDropped = ownDropped
               MoveCheck = moveCheck
-              Calls = whoCalls @ careCalls @ calls @ markers "jobstayed" stayed @ creatureCalls @ handedCalls @ tradeCalls
+              Calls = termCalls @ whoCalls @ careCalls @ calls @ markers "jobstayed" stayed @ creatureCalls @ handedCalls @ tradeCalls
               Creatures = creatures }
     }
 

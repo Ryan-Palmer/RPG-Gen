@@ -81,6 +81,7 @@
     <Compile Include="Rules/JobCoin.fs" />
     <Compile Include="Rules/JobPayment.fs" />
     <Compile Include="Care.fs" />
+    <Compile Include="Rules/FirstAid.fs" />
     <Compile Include="Rules/Denials.fs" />
     <Compile Include="Rules/JobEnd.fs" />
     <Compile Include="Rules/Promises.fs" />
@@ -116,6 +117,8 @@
     <Compile Include="CastMade.fs" />
     <Compile Include="WayClue.fs" />
     <Compile Include="Night.fs" />
+    <Compile Include="Rules/TimeTold.fs" />
+    <Compile Include="Rules/RestBeside.fs" />
     <Compile Include="Rulings.fs" />
     <Compile Include="CastChoice.fs" />
     <Compile Include="Mundane.fs" />
@@ -128,6 +131,7 @@
     <Compile Include="Hostility.fs" />
     <Compile Include="Completion.fs" />
     <Compile Include="HandIn.fs" />
+    <Compile Include="QuestPaid.fs" />
     <Compile Include="JobPaid.fs" />
     <Compile Include="JobDeal.fs" />
     <Compile Include="Slips.fs" />
@@ -135,6 +139,7 @@
     <Compile Include="TypedDeal.fs" />
     <Compile Include="CoinKept.fs" />
     <Compile Include="PayerGear.fs" />
+    <Compile Include="QuestTerms.fs" />
     <Compile Include="DealTalk.fs" />
     <Compile Include="PricedPromise.fs" />
     <Compile Include="LetGo.fs" />
