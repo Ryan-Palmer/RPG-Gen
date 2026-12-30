@@ -1312,6 +1312,22 @@ module World =
         let living = heroes world |> List.filter (fun hero -> hero.Life <> Dead)
         not living.IsEmpty && living |> List.forall (fun hero -> hero.Life = Down)
 
+    /// The things that the story's plan or a job speaks of. Another of the same name opens nothing.
+    let plannedThings (world: World) : Item list =
+        let ofCast =
+            (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
+            |> List.choose (fun entry ->
+                match entry.Bound with
+                | Some(EntityRef.Item id, _) -> Some id
+                | _ -> None)
+
+        let ofJobs =
+            world.Hooks
+            |> List.choose _.Place
+            |> List.collect (fun place -> Option.toList place.Thing @ Option.toList place.Carried)
+
+        ofCast @ ofJobs |> List.distinct |> List.choose world.Items.TryFind
+
     /// The party took this job, and its quest is not over.
     let isOpenJob (world: World) (hook: Hook) =
         hook.Taken

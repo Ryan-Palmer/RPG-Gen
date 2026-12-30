@@ -211,7 +211,9 @@ let standing (said: string) (dropped: Op list) (accepted: (int * Op * World) lis
 /// place: the answer gives a member a new one, and the first stays with the dead or on the ground. One live thing of just that name is in
 /// reach, on somebody dead or down outside the party or lying there, and the answer leaves it alone. None when two could be meant: another
 /// thing in reach has that name or a longer one (a member's own too), the answer makes two, the pieces differ or `said`, the player's words,
-/// asks for more. None when a member pays coin: a thing bought is the seller's. A living person who is up never loses anything by this.
+/// asks for more. None when a member pays coin: a thing bought is the seller's. A living person who is up never loses anything by this,
+/// but for a thing of the story's plan or of a job (`World.plannedThings`, docs/design/story-read.md): there is one of it, bought or given, and the story
+/// waits for that one. The made one's name says at least all that its name does.
 /// `accepted`: as `again` takes them, once the whole answer is settled.
 let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list =
     match accepted with
@@ -249,6 +251,18 @@ let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list
         let itself (world: World) (spec: NewItem) =
             let wanted = words spec.Name
 
+            let planned =
+                World.plannedThings world
+                |> List.filter (fun item ->
+                    let has = words item.Name
+
+                    live item
+                    && not (item.Tags.Contains "hidden")
+                    && not has.IsEmpty
+                    && List.forall (fun word -> List.contains word wanted) has
+                    && List.last has = List.last wanted
+                    && inReach world item)
+
             let couldBe =
                 world.Items.Values
                 |> Seq.filter (fun item ->
@@ -262,29 +276,27 @@ let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list
                     && inReach world item)
                 |> Seq.toList
 
-            match couldBe with
-            | [ item ] when
-                sameName item.Name spec.Name
-                && item.Quantity = spec.Quantity
-                && start.Items.ContainsKey item.Id
-                && not (touched item)
-                ->
+            let isFree (item: Item) =
+                item.Quantity = spec.Quantity && start.Items.ContainsKey item.Id && not (touched item)
+
+            let isPartys (item: Item) = Denials.holderOf world Set.empty (Id.item item.Id) |> Option.exists party
+
+            match planned, couldBe with
+            | [ item ], _ when isFree item && not (isPartys item) -> Some item
+            | _, [ item ] when not pays && sameName item.Name spec.Name && isFree item ->
                 match Denials.holderOf world Set.empty (Id.item item.Id) |> Option.bind world.Characters.TryFind with
                 | Some person when party person.Id || person.Life = Alive -> None
                 | _ -> Some item
             | _ -> None
 
-        if pays then
-            []
-        else
-            accepted
-            |> List.choose (fun (index, op, world) ->
-                match op with
-                | CreateItem spec when made spec.Name = 1 && not (wantsMore said spec.Name) ->
-                    let (Destination target) = spec.Destination
+        accepted
+        |> List.choose (fun (index, op, world) ->
+            match op with
+            | CreateItem spec when made spec.Name = 1 && not (wantsMore said spec.Name) ->
+                let (Destination target) = spec.Destination
 
-                    match Denials.holderOf world Set.empty target with
-                    | Some who when party who ->
-                        itself world spec |> Option.map (fun item -> index, TransferItem(item.Id, spec.Destination))
-                    | _ -> None
-                | _ -> None)
+                match Denials.holderOf world Set.empty target with
+                | Some who when party who ->
+                    itself world spec |> Option.map (fun item -> index, TransferItem(item.Id, spec.Destination))
+                | _ -> None
+            | _ -> None)

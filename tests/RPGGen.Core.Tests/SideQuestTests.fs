@@ -249,7 +249,35 @@ let private line (world: World) = StoryArc.nextTurn world |> Option.map (_.Key >
 let private hookTests =
     testList
         "hooks"
-        [ test "seeded in a hub with nothing on offer, once an act" {
+        [ test "who has a job may join the party before it says yes (story-read.md)" {
+              let joined =
+                  { opened.Characters[tam] with
+                      Kind = PlayerCharacter }
+
+              let seeded = Evolve.fold opened [ HooksSeeded(here, 1, hooks) ]
+              let withTam = Evolve.fold seeded [ CompanionJoined joined ]
+              let known world = SideQuests.known world 5 |> List.map _.Key
+              Expect.equal (known seeded) [ hook.Key ] "on offer"
+              Expect.equal (known withTam) [ hook.Key ] "still"
+
+              let away =
+                  { withTam with
+                      Characters = withTam.Characters |> Map.map (fun _ who -> { who with Location = cave })
+                      PartyLocation = cave }
+
+              Expect.equal (known away) [ hook.Key ] "wherever they go"
+
+              let taken = Evolve.fold away (SideQuests.take away 5 (SideQuests.known away 5).Head)
+
+              Expect.isTrue (taken.Hooks |> List.exists (World.isOpenJob taken)) "and the party may take it"
+              Expect.isEmpty (known (Evolve.fold withTam [ LifeChanged(tam, Dead) ])) "not from the dead"
+
+              // It keeps no other town from having jobs of its own.
+              Expect.isFalse (SideQuests.toSeed seeded 5) "one waits in this town"
+              Expect.isTrue (SideQuests.toSeed (Evolve.fold away [ HubJudged(cave, true) ]) 5) "none in the next"
+          }
+
+          test "seeded in a hub with nothing on offer, once an act" {
               Expect.isTrue (SideQuests.toSeed opened 1) "an empty hub"
               Expect.isFalse (SideQuests.toSeed world 1) "no arc"
 

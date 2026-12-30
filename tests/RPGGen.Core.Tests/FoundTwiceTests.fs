@@ -271,6 +271,59 @@ let onlyMade =
               Expect.isEmpty (takenOn beach "I take it." [ made "Torch" "mira" ]) "Bram's torch"
           }
 
+          test "a thing of the story's plan is handed over itself, by the living too and for coin (story-read.md)" {
+              let planned =
+                  let place = beach.Locations[beach.PartyLocation]
+
+                  let hook: Hook =
+                      { Key = HookKey "h1"
+                        Title = "The Knife"
+                        Goal = "Bring the fishing knife."
+                        Holder = ContactPlace place.Id
+                        Pay = Small
+                        Taken = None
+                        Place =
+                          Some
+                              { At = place.Id
+                                Why = "why"
+                                Done = "it is brought"
+                                Wants = []
+                                Really = "so"
+                                Against = CharacterId "nobody"
+                                Stood = false
+                                Doubted = false
+                                Told = true
+                                Thing = Some(ItemId "fishing-knife")
+                                Carried = None
+                                Fetch = Some JustBring
+                                Shown = "a knife"
+                                InView = true } }
+
+                  { beach with Hooks = [ hook ] }
+
+              let handed = [ 0, take "fishing-knife" "mira" ]
+              Expect.equal (takenOn planned "I ask him for it." [ made "Fishing Knife" "mira" ]) handed "he gives it"
+              let longer = [ made "Old Tam's Fishing Knife" "mira" ]
+              Expect.equal (takenOn planned "I ask him for it." longer) handed "by a name that says more"
+              Expect.isEmpty (takenOn planned "I ask him for it." [ made "Knife" "mira" ]) "not by one that says less"
+
+              let paid = [ ChangeGold(CharacterId "mira", -1); made "Fishing Knife" "mira" ]
+              Expect.equal (takenOn planned "I buy it." paid) [ 1, take "fishing-knife" "mira" ] "bought"
+
+              Expect.isEmpty (takenOn planned "I ask for another knife." [ made "Fishing Knife" "mira" ]) "one more"
+
+              let hers = Evolve.fold planned [ ItemTransferred(ItemId "fishing-knife", HeldBy(CharacterId "bram")) ]
+              Expect.isEmpty (takenOn hers "I take one." [ made "Fishing Knife" "mira" ]) "the party has it already"
+
+              let away =
+                  planned
+                  |> withTam (fun tam ->
+                      { tam with
+                          Location = LocationId "elsewhere" })
+
+              Expect.isEmpty (takenOn away "I take one." [ made "Fishing Knife" "mira" ]) "he is not here"
+          }
+
           test "a thing out of reach or hidden is not the one" {
               let away = LocationId "elsewhere"
               let gone = fallen |> withTam (fun tam -> { tam with Location = away })
