@@ -306,8 +306,9 @@ let settle
                     else
                         List.contains seller.Id (theirs |> List.map fst)))
 
-    /// It is this person who sells: they get the coin, the words name them, or they keep a shop and the words name nobody else here.
-    let isSeller (seller: Character) =
+    /// It is this person who sells: they get the coin, the words name them, or the words name nobody here and they keep a shop or
+    /// hand over the very things that they hold.
+    let isSeller (seller: Character) (bought: Bought list) =
         let named =
             Asked.company world
             |> List.filter (fun one -> Cues.namesSomeone one.Name (Id.character one.Id) input)
@@ -316,11 +317,13 @@ let settle
         if not theirs.IsEmpty then
             theirs |> List.forall (fun (who, _) -> who = seller.Id)
         else
-            List.contains seller.Id named || (named.IsEmpty && world.Shops.ContainsKey seller.Id)
+            List.contains seller.Id named
+            || (named.IsEmpty
+                && (world.Shops.ContainsKey seller.Id || bought |> List.forall (fun one -> List.contains one.Op ops)))
 
     match deals with
     | [ seller, bought, given ] when
-        isSeller seller
+        isSeller seller bought
         && (match given with
             | [] ->
                 let cost = bought |> List.sumBy _.Price
@@ -356,11 +359,12 @@ let settle
             || (written <> 0
                 && (given.IsEmpty || written <> cost)
                 && Rulings.agreed (input :: told |> List.map Text.sums |> Set.unionMany) count written)
-            // They can pay what is written, and not the list price.
+            // They can pay what is written, and not the list price, alone or (nobody named) together.
             || (match charges with
                 | [ payer, gold ] ->
                     let purse = world.Characters[payer].Purse
-                    gold <= purse && cost - traded > purse
+
+                    gold <= purse && cost - traded > purse && (pooled world input [ payer, cost - traded ]).Length = 1
                 | _ -> false)
 
         let due = if stands then written else cost - traded
@@ -460,8 +464,14 @@ let tradeToAsk (world: World) (input: string) (ops: Op list) : Sales.Sale option
         Some sale
     | _ -> None
 
-/// TRADE in every order.
-let isTrade (odds: Map<string, float> option list) = Odds.allAtLeast Sales.threshold Sales.answers "TRADE" odds
+/// SELL or TRADE, together, in every order: beside goods from the same person both come to the same sum. PAY is a thing to be
+/// worked on or kept, or a gift.
+let isTrade (odds: Map<string, float> option list) =
+    let share word (one: Map<string, float>) = one.TryFind word |> Option.defaultValue 0.0
+
+    not odds.IsEmpty
+    && odds
+       |> List.forall (Option.exists (fun one -> share "SELL" one + share "TRADE" one >= Sales.threshold))
 
 /// What the seller has less once the ops are applied, and the shop's till: nothing when the rules refused the coin.
 let after (world: World) (events: Event list) (deal: Settled) : Event list =

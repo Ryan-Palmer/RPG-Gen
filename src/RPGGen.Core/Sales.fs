@@ -117,10 +117,12 @@ let private awaited (world: World) (sale: Sale) =
     || world.Quests.Values
        |> Seq.exists (fun quest -> quest.Status = Active && Cues.namesThing quest.Goal sale.Item)
 
-/// Whether coin came to the party on one of the last two pages: the sale may be paid already, and the thing handed over now.
+/// Whether coin came to the party on one of the last two pages, not the opening's own: the sale may be paid already, and the
+/// thing handed over now.
 let paidLately (world: World) (pages: Page list) =
     pages
     |> List.skip (max 0 (pages.Length - 2))
+    |> List.filter (fun page -> page.Number > 0)
     |> List.collect Evolve.pageEvents
     |> List.exists (function
         | GoldChanged(who, gold) -> gold > 0 && List.contains who world.Party

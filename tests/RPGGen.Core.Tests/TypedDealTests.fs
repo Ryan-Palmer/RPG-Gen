@@ -411,6 +411,27 @@ let private honest =
               Expect.equal (coinOf bram deal, deal.IsRefused) (-4, false) "his 4"
           }
 
+          test "nobody named: the party pays the list price together, though the one who is charged has the written sum" {
+              let ops = [ move "battleaxe" bram; ChangeGold(bram, -4) ]
+              let deal = settle [] false "We'll take the battleaxe." ops |> Option.get
+              Expect.equal (coinOf bram deal, coinOf mira deal) (-4, -6) "his 4 and her 6"
+          }
+
+          for input in
+              [ "I buy the crowbar."; "The crowbar, please."; "Mira puts her coin down and takes the crowbar." ] do
+              test $"nobody is named, and the thing's own holder gets the coin: {input}" {
+                  let deal = settle [] false input [ ChangeGold(mira, -2); move "crowbar" mira ] |> Option.get
+                  Expect.equal (coinOf jorn deal) 2 "Jorn keeps no shop"
+
+                  Expect.isNone
+                      (settle
+                          []
+                          false
+                          $"{input} I pay Bram's friend Hesper."
+                          [ ChangeGold(mira, -2); move "crowbar" mira ])
+                      "somebody else is named"
+              }
+
           test "what is not read whole is no deal, whatever the coin" {
               let ops = [ gear "Hesper's Odds and Ends" bram; gear "Rope" mira; ChangeGold(bram, -30) ]
 
@@ -606,11 +627,16 @@ let private unpaid =
               test $"no question when it is {name}" { Expect.isNone (sale "Mira hands over the handaxe." ops) "" }
 
           test "coin that came to the party on the last two pages may be the price" {
-              let page events = { ArcTests.blank with Events = events }
+              let page events =
+                  { ArcTests.blank with
+                      Number = 3
+                      Events = events }
+
               let paid = page [ GoldChanged(mira, 2); GoldChanged(hesper, -2) ]
               let quiet = page [ GoldChanged(mira, -2) ]
               Expect.isTrue (Sales.paidLately market [ paid; quiet ]) "two pages back"
               Expect.isFalse (Sales.paidLately market [ paid; quiet; quiet ]) "three pages back"
+              Expect.isFalse (Sales.paidLately market [ { paid with Number = 0 } ]) "the opening's own coin"
               Expect.isFalse (Sales.paidLately market []) "the first page"
           } ]
 

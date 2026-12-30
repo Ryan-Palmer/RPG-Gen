@@ -49,7 +49,30 @@ let others =
       "Fenn brings Ilse the staff she asked for and pays for a rope."
       "Fenn pays for the rope and has her carve his name in the quarterstaff." ]
 
-for name, wanted, lines in [ "TRADE", true, trades; "not a trade", false, others ] do
+/// Written after the first run, which had SELL and TRADE count together (4 of 7 and 7 of 7 on the lines above).
+let trades2 =
+    [ "Fenn offers his staff and three gold for the hooded lantern, and she nods."
+      "Fenn trades the quarterstaff in for the lantern and pays the difference."
+      "The staff should cover most of the rope and the tinderbox. Fenn pays whatever is missing."
+      "Fenn sells the staff to Ilse, then spends the coin on her tinderbox."
+      "Fenn would sooner have the lantern than the staff. He makes the exchange and settles up with her."
+      "What's my quarterstaff worth against that lantern? Fenn hands it over and pays the balance."
+      "Fenn exchanges his quarterstaff for the lantern, with a gold piece on top." ]
+
+let others2 =
+    [ "Fenn drops the staff off to be oiled and pays for a tinderbox."
+      "Fenn hands her the staff to hold, digs out his purse and pays for the lantern."
+      "Fenn buys the rope. Then he gives Ilse the quarterstaff, for her bad knee."
+      "Fenn returns the staff that he borrowed from Ilse and buys the lantern."
+      "Fenn leaves his staff with Ilse as a pledge and takes the lantern for a gold piece now."
+      "Fenn buys the lantern and lets her keep the staff safe until he is back."
+      "Fenn pays for the rope and shows Ilse the crack in his quarterstaff." ]
+
+for name, wanted, lines in
+    [ "TRADE", true, trades
+      "not a trade", false, others
+      "TRADE, fresh", true, trades2
+      "not a trade, fresh", false, others2 ] do
     let answers = lines |> List.map (fun line -> line, asked line)
     let right = answers |> List.filter (fun (_, odds) -> TypedDeal.isTrade odds = wanted)
     printfn "%s: %d of %d right" name right.Length lines.Length
