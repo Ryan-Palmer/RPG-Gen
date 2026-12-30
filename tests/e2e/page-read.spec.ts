@@ -1,0 +1,159 @@
+// What a read of the whole page found: words that went to another story or were lost, a page written twice, a button or a
+// quill left dead, and a page that never learned what its own last steps found.
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page as BrowserPage, WebSocketRoute } from "@playwright/test";
+import { book, fork, hold, open, quill, still, turn, viewOf, write } from "./helpers.js";
+
+const status = (page: BrowserPage) => page.locator("#status");
+
+const inputs = async (request: APIRequestContext, id: string) =>
+  (await viewOf<{ Pages: { Input: string }[] }>(request, id)).Pages.map((page) => page.Input);
+
+/** A turn's page is written and shown; its last steps still go on. */
+const written = async (page: BrowserPage, number: number) => {
+  await expect(book(page)).toHaveAttribute("data-page", String(number));
+  await expect(page.locator("#right-page .live")).toHaveCount(0);
+  await expect(quill(page)).toBeEnabled();
+};
+
+test("a command that is checked while another story is opened is not played there", async ({ page, request }) => {
+  const [one, other] = [await fork(request, 1), await fork(request, 1)];
+  await open(page, `/#/${one}`);
+  const checks = await hold(page, "**/commands/check");
+  await quill(page).fill("/check Perception");
+  await quill(page).press("Escape"); // the choices
+  await quill(page).press("Enter");
+  await expect.poll(() => checks.asked).toBe(1);
+  await page.evaluate((id) => (location.hash = `#/${id}/1`), other);
+  await expect(page).toHaveURL(new RegExp(`${other}/1$`));
+  await expect(page.locator("#left-page .page-content")).toHaveAttribute("data-number", "1");
+  const answered = page.waitForResponse("**/commands/check");
+  checks.release();
+  await answered;
+  await expect(page.locator("#quill-note")).toContainText("not sent");
+  await expect(quill(page)).toHaveValue("/check Perception");
+  expect(await inputs(request, other)).toHaveLength(2);
+  expect(await inputs(request, one)).toHaveLength(2);
+});
+
+test("a page stored while the connection was down is not written twice", async ({ page, request }) => {
+  const id = await fork(request, 1);
+  await open(page, `/#/${id}`);
+  // The stream ends just before the page is told of, and the first question whether it is there does not arrive.
+  let stored = false;
+  await page.route("**/turns", async (route) => {
+    const text = await (await route.fetch()).text();
+    stored = true;
+    await route.fulfill({ headers: { "Content-Type": "text/event-stream" }, body: text.slice(0, text.indexOf("event: PageReady")) });
+  });
+  let failed = false;
+  await page.route(`**/api/stories/${id}`, (route) => {
+    if (!stored || failed) return route.fallback();
+    failed = true;
+    return route.abort();
+  });
+  await write(page, "look around");
+  await expect(status(page)).toHaveText("The page is written.");
+  await expect(quill(page)).toHaveValue("");
+  await expect(quill(page)).toBeEnabled();
+  await still(page, 2);
+  expect(failed).toBe(true);
+  expect(await page.evaluate(() => sessionStorage.getItem("rpggen.sent"))).toBeNull();
+  expect(await inputs(request, id)).toHaveLength(3);
+});
+
+test("a page reloaded during its last steps still learns what they found", async ({ page, request }) => {
+  await open(page, `/#/${await fork(request, 1)}`);
+  await write(page, "we look for Osric");
+  await written(page, 2);
+  await page.locator("#left-page .plate img").waitFor(); // it is read and noted after its picture
+  await expect(page.locator(".trader-here")).toHaveCount(0);
+  await page.reload();
+  await still(page, 2);
+  await expect(page.locator(".trader-here")).toContainText("Osric");
+});
+
+test("a voice whose connection drops can be asked to read again", async ({ page, request }) => {
+  const sockets: WebSocketRoute[] = [];
+  await page.routeWebSocket("**/api/voice", (socket) => {
+    socket.connectToServer();
+    sockets.push(socket);
+  });
+  await open(page, `/#/${await fork(request, 1)}`);
+  await write(page, "Mira listens");
+  const voice = page.locator("#voice");
+  await expect(voice).toHaveAttribute("data-state", "live");
+  await sockets.at(-1)!.close();
+  await expect(voice).toHaveAttribute("data-state", "idle");
+  await expect.poll(() => sockets.length).toBeGreaterThan(1);
+  const again = page.locator("#voice-replay");
+  await expect(again).toHaveText("Read again");
+  await expect(again).toBeEnabled();
+  await again.click();
+  await expect(voice).toHaveAttribute("data-state", "saved");
+});
+
+test("words not sent yet are kept over a reload, and words whose page was written are not", async ({ page, request }) => {
+  await open(page, `/#/${await fork(request, 1)}`);
+  await quill(page).fill("a long plan, half written");
+  await page.reload();
+  await still(page, 1);
+  await expect(quill(page)).toHaveValue("a long plan, half written");
+  await expect(status(page)).toHaveText("");
+  await quill(page).press("Enter");
+  await written(page, 2);
+  await page.reload();
+  await still(page, 2);
+  await expect(quill(page)).toHaveValue("");
+});
+
+test("a button's page left while it is written does not put out the words in the quill", async ({ page, request }) => {
+  await open(page, `/#/${await fork(request, 2)}`);
+  await quill(page).fill("a long plan, half written");
+  const turns = await hold(page, "**/turns");
+  await page.locator('[data-panel="bestiary"]').click();
+  await page.locator(".person-ask button").first().click();
+  await expect.poll(() => turns.asked).toBe(1);
+  await page.reload();
+  await still(page, 2);
+  await expect(quill(page)).toHaveValue("a long plan, half written");
+  await expect(status(page)).toContainText("/recruit");
+});
+
+test("a button's words come into the empty quill when their page was not written", async ({ page, request }) => {
+  await open(page, `/#/${await fork(request, 2)}`);
+  await page.route("**/turns", (route) => route.abort());
+  await page.locator('[data-panel="bestiary"]').click();
+  await page.locator(".person-ask button").first().click();
+  await expect(quill(page)).toHaveValue(/^\/recruit /);
+  await expect(quill(page)).toBeEnabled();
+});
+
+test("a tear-out that waits says so", async ({ page, request }) => {
+  await open(page, `/#/${await fork(request, 2)}`);
+  const tears = await hold(page, "**/undo");
+  page.on("dialog", (dialog) => void dialog.accept());
+  await page.locator("#undo").click();
+  await expect(status(page)).toContainText("torn out");
+  tears.release();
+  await still(page, 1);
+  await expect(status(page)).toHaveText("");
+});
+
+test("a telling set down while a page is written says where it is", async ({ page, request }) => {
+  const id = await fork(request, 2);
+  await open(page, `/#/${id}`);
+  const forks = await hold(page, "**/fork");
+  await page.locator('[data-panel="journal"]').click();
+  await page.locator('[data-fork="1"]').click();
+  await expect.poll(() => forks.asked).toBe(1);
+  await page.keyboard.press("Escape");
+  const turns = await hold(page, "**/turns");
+  await write(page, "look around");
+  await expect.poll(() => turns.asked).toBe(1);
+  forks.release();
+  await expect(status(page)).toContainText("in the library");
+  turns.release();
+  await written(page, 3);
+  await expect(page).toHaveURL(new RegExp(`${id}/3$`));
+});

@@ -98,6 +98,7 @@ let private storyView (services: Services) (id: string) (story: Store.Story) =
 
     { StoryView.ofStoryDrawn onDisk story with
         PlateToCome = Pictures.plateToCome services.Pictures story.Pages
+        Unfinished = Pictures.isUnfinished services.Pictures id
         Draws = Pictures.areOn services.Pictures }
 
 let getStory (services: Services) (id: string) : HttpHandler =
