@@ -96,7 +96,7 @@ let private atHome =
                 "flooded field covered in red berries, pickers in high boots pulling a rope of planks"
                 "a punt along the east ditch"
                 "the punt back along the ditch" ]
-          "low sun and a thin white mist on the water"
+          "cool and still, with a thin white mist on the water"
           8
           [ hero
                 "Odda"
@@ -143,7 +143,7 @@ let private atHome =
                 "rows of weathered marble statues with washing lines between them"
                 "two ladders down, past the washing"
                 "two ladders up to the ledge" ]
-          "bright and windy, with white dust in the air"
+          "dry and windy, with white dust in the air"
           11
           [ hero
                 "Marn"
@@ -237,7 +237,7 @@ let private atHome =
                 "thick golden-brown kelp on the sea's surface, cutters walking with boards on their feet"
                 "off the edge, with boards on one's feet"
                 "back over the kelp to the edge of the square" ]
-          "blue sky, a slow swell, and gulls"
+          "clear and mild, with a slow swell and gulls"
           14
           [ hero
                 "Fitch"
@@ -331,7 +331,7 @@ let private atHome =
                 "steep hillside of strange trees with three colours of fruit on one branch"
                 "the path through the gate of odd wood"
                 "down the hill and out by the odd gate" ]
-          "warm and golden, with wasps"
+          "warm and still, with wasps"
           15
           [ hero
                 "Rosamund"
