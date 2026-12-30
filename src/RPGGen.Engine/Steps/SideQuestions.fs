@@ -850,15 +850,25 @@ let private askAttacker (engine: Engine) (world: World) (input: string) (action:
     tryJson<AttackReply> engine.Attacker "AttackReply" schema (Prompts.attackUser world input action) ct
 
 /// A later round's order to strike with a thing, made a blow with the body when the player's words say so (#558,
-/// docs/design/fight-lines.md): the fist question must say BODY and then the attack question UNARMED. That one reads a plain
-/// intent, since the order's own may name a weapon that the player did not write. In any doubt the order stands.
+/// docs/design/fight-lines.md): the fist question must say BODY and then the attack question UNARMED, at the same foe. That
+/// one reads a plain intent, since the order's own may name a weapon that the player did not write. In any doubt the order
+/// stands. Not asked of a hero whom the player names beside an "I": the fist question would take the player's kick for theirs.
 let askBody (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
     task {
+        // A threat that a hero shouts is no blow.
+        let voice = Cues.outsideQuotes input
+
+        let isBesideTheSpeaker =
+            Cues.firstPerson.IsMatch voice
+            && world.Characters.TryFind action.Actor
+               |> Option.exists (fun hero ->
+                   Mechanics.names hero voice && not (Cues.introductions voice |> List.exists (Mechanics.names hero)))
+
         match action.Kind with
-        | Attack(target, Some _) when AttackChoice.asks world action ->
+        | Attack(target, Some _) when AttackChoice.asks world action && not isBesideTheSpeaker ->
             let nameOf id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
             let hero = nameOf action.Actor
-            let! isBody, answers = askFist engine input hero AttackChoice.Body ct
+            let! isBody, answers = askFist engine voice hero AttackChoice.Body ct
             let fistCalls = (answers |> List.map snd) @ [ marker "bodyasked" ]
 
             if not isBody then
@@ -872,11 +882,12 @@ let askBody (engine: Engine) (world: World) (input: string) (action: PlannedActi
                     { bare with
                         Intent = $"{hero} attacks {nameOf target}" }
 
-                let! reply, call = askAttacker engine world input plain ct
+                let! reply, call = askAttacker engine world voice plain ct
 
                 let isUnarmed =
                     match reply with
-                    | Ok { Weapon = WieldId weapon } -> weapon = AttackChoice.Unarmed
+                    | Ok { Target = AttackTargetId at
+                           Weapon = WieldId weapon } -> weapon = AttackChoice.Unarmed && at = Id.character target
                     | Error _ -> false
 
                 // Counted in the page timings (#259): asked, and the blow made with the body.

@@ -86,7 +86,7 @@ let private ask written answer words : Task<ActionKind * Llm.CallRecord list * i
     }
 
 /// A later round's order, whose own sentence names a sword that the player did not write.
-let private order replies =
+let private orderOf (input: string) replies =
     task {
         let server = new Server(replies)
         let engine = Shared.create (new HttpClient(server)) Llm.defaults
@@ -95,11 +95,12 @@ let private order replies =
             { blow (Some longsword) with
                 Intent = "Bram strikes Mira with his longsword" }
 
-        let! struck, calls =
-            SideQuestions.askBody engine world "Bram punches Mira." written CancellationToken.None
+        let! struck, calls = SideQuestions.askBody engine world input written CancellationToken.None
 
         return struck, calls, server.Asked
     }
+
+let private order replies = orderOf "Bram punches Mira." replies
 
 let private count agent (calls: Llm.CallRecord list) =
     calls |> List.filter (fun call -> call.Agent = agent) |> List.length
@@ -143,6 +144,22 @@ let tests =
               Expect.isFalse (asked[2].Contains "strikes Mira with his longsword") "not the order's own"
           }
 
+          testTask "a hero named beside the player's own I is not asked, and a shouted threat is not read (#558)" {
+              let! (struck: PlannedAction), _, (asked: string list) =
+                  orderOf "I kick Mira in the knee while Bram swings at her." []
+
+              Expect.equal (struck.Kind, asked) (Attack(mira, Some longsword), []) "the kick is the player's own"
+
+              for input in [ "I kick Mira in the knee."; "I, Bram, kick Mira in the knee." ] do
+                  let! (struck: PlannedAction), _, _ = orderOf input [ "BODY"; "BODY"; answered "UNARMED" ]
+                  Expect.equal struck.Kind (Attack(mira, None)) input
+
+              let! _, _, (asked: string list) =
+                  orderOf "Bram shouts \"I will break you with my bare hands!\" and charges Mira." [ "OPEN" ]
+
+              Expect.isFalse (asked[0].Contains "bare hands") "the threat"
+          }
+
           testTask "in any doubt a later round's order stands (#558)" {
               for replies in
                   [ [ "OPEN" ]
@@ -150,6 +167,11 @@ let tests =
                     [ "BODY"; "OPEN" ]
                     [ "BODY"; "BODY"; answered "bram-longsword" ]
                     [ "BODY"; "BODY"; answered "IMPROVISED" ]
+                    [ "BODY"
+                      "BODY"
+                      Json.serialize
+                          {| Target = "old-tam"
+                             Weapon = "UNARMED" |} ]
                     [ "BODY"; "BODY"; "no answer"; "no answer" ] ] do
                   let! (struck: PlannedAction), calls, (asked: string list) = order replies
                   Expect.equal struck.Kind (Attack(mira, Some longsword)) $"{replies}"
