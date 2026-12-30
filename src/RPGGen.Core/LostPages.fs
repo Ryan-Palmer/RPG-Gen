@@ -58,30 +58,14 @@ let fill (isLost: Page -> bool) (pages: Page list) =
     | Some first ->
         let before = pages |> List.truncate first |> Evolve.ofPages
         let events = pages |> List.collect Evolve.pageEvents
-        let missing (known: Set<'id>) (told: 'id list) = List.distinct told |> List.filter (known.Contains >> not)
+        // Whatever is in the world in the end was made on a page that is here, however it was.
+        let made = Evolve.ofPages pages
 
         let places =
-            events
-            |> List.collect placesOf
-            |> missing (
-                events
-                |> List.choose (function
-                    | LocationCreated place -> Some place.Id
-                    | _ -> None)
-                |> set
-            )
+            events |> List.collect placesOf |> List.distinct |> List.filter (made.Locations.ContainsKey >> not)
 
         let people =
-            pages
-            |> List.collect peopleOf
-            |> missing (
-                events
-                |> List.choose (function
-                    | CharacterCreated who
-                    | CompanionJoined who -> Some who.Id
-                    | _ -> None)
-                |> set
-            )
+            pages |> List.collect peopleOf |> List.distinct |> List.filter (made.Characters.ContainsKey >> not)
 
         let foes =
             events
