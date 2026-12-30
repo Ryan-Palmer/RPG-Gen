@@ -341,6 +341,8 @@ let tests =
                     Expect.equal (World.minutes evening.Clock % 1440) (20 * 60) "eight in the evening"
                     Expect.isNone (Rest.restRefusal evening LongRest) "they may go to bed"
                     Expect.isSome (Rest.restRefusal after LongRest) "not on arrival"
+                    // An hour after the camp at four, and eight hours: one in the night.
+                    Expect.equal (World.minutes after.LastLongRest.Value % 1440) 60 "over at one"
                 }
 
                 test

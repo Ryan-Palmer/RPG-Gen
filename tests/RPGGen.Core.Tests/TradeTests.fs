@@ -391,6 +391,12 @@ let private barred =
               Expect.equal (why "Coin Mould") None "and what is in it"
               Expect.equal (why "Ring") None "a word inside another is no quest's thing"
 
+              let hidden = Evolve.fold world [ TagSet(Item(ItemId "coin-mould"), "hidden") ]
+              let hers = Trade.pack hidden hidden.Characters[mira]
+              let named name = hers |> List.find (fun good -> good.Item.Name = name)
+              Expect.equal (named "Chest").Barred (Some "empty it first") "also with what she hid in it"
+              Expect.equal (named "Coin Mould").Barred None "which is hers to sell"
+
               let chest =
                   Evolve.fold
                       world

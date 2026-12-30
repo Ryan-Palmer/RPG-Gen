@@ -3,9 +3,20 @@ module RPGGen.Core.TimeTold
 
 open System.Text.RegularExpressions
 
-/// The measured ways that the answer takes the party along: the one that joins the two places, else those of the shortest walk.
+/// The line sets out for that place: it names it, or goes back. "Pip advances into the darkness" is a few steps, whatever place
+/// the answer takes for what lies ahead.
+let private isMeant (world: World) (input: string) (place: LocationId) =
+    let goesBack =
+        Regex.IsMatch(input, @"(?<!\bstep\w*\s)\bback\b|\b(return|retrac)\w*", RegexOptions.IgnoreCase)
+
+    goesBack
+    || world.Locations.TryFind place
+       |> Option.exists (fun goal -> Cues.namesSomeone goal.Name (Id.location place) input)
+
+/// The measured ways that the answer takes the party along: the one that joins the two places, else those of the shortest walk
+/// to a place that the player means.
 /// None for ways that nobody has measured, a move there and back, or a new way that the answer itself makes between the two.
-let private waysOf (world: World) (ops: Op list) =
+let private waysOf (world: World) (input: string) (ops: Op list) =
     let moves =
         ops
         |> List.choose (function
@@ -22,7 +33,7 @@ let private waysOf (world: World) (ops: Op list) =
     | [ place ] ->
         match world.Ways |> List.tryFind (fun way -> way.Joins world.PartyLocation place) with
         | Some way -> [ way ]
-        | None when isNew place -> []
+        | None when isNew place || not (isMeant world input place) -> []
         | None -> Road.measuredWays world place
     | _ -> []
 
@@ -45,7 +56,7 @@ let private withoutPlaces (world: World) (input: string) =
 
             Regex.Replace(
                 line,
-                $@"\b(to|towards?|for|at|from|into|reach)\s+(the\s+)?{Regex.Escape bare}\b",
+                $@"\b(to|towards?|at|reach|leave|visit|enter)\s+(the\s+)?{Regex.Escape bare}\b",
                 "$1 there",
                 RegexOptions.IgnoreCase
             ))
@@ -58,7 +69,8 @@ let pageTime (world: World) (input: string) (rested: bool) (ops: Op list) (time:
         if rested || world.Combat.IsSome || carried.IsMatch(withoutPlaces world input) then
             None
         else
-            let march pace = waysOf world ops |> List.sumBy (fun way -> way.Miles * Srd.minutesPerMile pace way.Terrain)
+            let march pace =
+                waysOf world input ops |> List.sumBy (fun way -> way.Miles * Srd.minutesPerMile pace way.Terrain)
 
             Some march
             |> Option.filter (fun at -> Clock.secondsOf time < at Pace.Fast * 60)
