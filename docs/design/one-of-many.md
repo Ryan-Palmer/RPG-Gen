@@ -39,7 +39,9 @@ Changed on three outside reads of the code, before any run, each with its test: 
 orders are followed by who has which part ("and puts it in her pack", "and hands it back", "one each, and they ready them"); what stays takes no
 id that the answer makes; like piles join again; the giver "keeps" only what they have when the page is over.
 
-Known and left: "give her one and burn the rest" burns hers. A pile that is itself a key or a job's thing could lose its id when it is lent and comes
+What a second order uses up is the giver's when its reason says "the rest", or names or heals the giver alone; else it is the part that moved last.
+
+Known and left: a pile that is itself a key or a job's thing could lose its id when it is lent and comes
 back; none such is known, for those are single things.
 
 One label of the blind lines was changed before any run, on its author's own doubt: where hammered spikes are ("any", not "place").
