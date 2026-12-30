@@ -1403,9 +1403,23 @@ module World =
         |> Option.bind (fun land -> world.Regions |> List.tryFind (fun region -> region.Name = land))
         |> Option.exists (fun region -> not (region.Places.Contains world.PartyLocation))
 
+    /// The leads that point nowhere any more: their beat was reached or lost, or their book is closed.
+    let spentLeads (world: World) =
+        let isClosed = world.Arc |> Option.exists _.Closed.IsSome
+        let ofArc = world.Arc |> Option.map _.Beats |> Option.defaultValue []
+
+        [ for beat in ofArc do
+              if isClosed || beat.Reached.IsSome || beat.Lost.IsSome then
+                  beat.Lead
+          for beat in world.Sides |> List.collect _.Beats do
+              if beat.Reached.IsSome || beat.Lost.IsSome then
+                  beat.Lead ]
+        |> Set.ofList
+
     /// The truths of notebook secrets that wait (#272 §3): those of every story the last page did not serve, and the main
-    /// one's while its act is in another land (#365). A parked secret keeps its found clues, but offers none and takes none
-    /// of the notebook's places.
+    /// one's while its act is in another land (#365). Also, for good, those that lead to an event that is over, or to one of
+    /// an act that is: the party often walks in on an event before it has found the clues to it. A parked secret keeps its
+    /// found clues, but offers none and takes none of the notebook's places.
     let parked (world: World) : Set<string> =
         let served = servedSide world
         let aim = served |> Option.bind sideAim |> Option.map _.Key
@@ -1421,7 +1435,15 @@ module World =
             |> List.filter (fun beat -> Some beat.Key <> aim)
             |> List.map _.Lead
 
-        Set.ofList (ofMain @ ofSides)
+        let ofEndedActs =
+            match world.Arc with
+            | Some arc ->
+                let ended = arc.Acts |> List.filter _.Ended.IsSome |> List.map _.Number |> Set.ofList
+
+                arc.Beats |> List.filter (_.Act >> ended.Contains) |> List.map _.Lead
+            | None -> []
+
+        Set.ofList (ofMain @ ofSides @ ofEndedActs) + spentLeads world
 
     /// The tag of a place made by a stop (#348): a spot beside a road, not a place on the map.
     let roadside = "roadside"

@@ -894,7 +894,8 @@ let tests =
 
               let leads = arc.Beats |> List.map _.Lead |> Set.ofList
               Expect.equal (World.parked away) leads "its secrets wait"
-              Expect.isEmpty (World.parked there) "and no longer"
+              let ofFirst = StoryArc.beatsOf 1 arc |> List.map _.Lead |> Set.ofList
+              Expect.equal (World.parked there) ofFirst "and no longer, but for those of the act that is over"
               Expect.equal (StoryArc.feed away false away.Notebook) away.Notebook "no sign of it begins"
               Expect.isEmpty (ArcPrompts.noteLines away 1) "nor is any in the note"
           }
