@@ -742,6 +742,48 @@ let private slips =
               Expect.isNone (asked "Mira lays down what she has.") "nothing on the shelf is named"
           }
 
+          test "in a sale, a hero's own thing stays unless HAND is clear, and loot goes unless KEEP is (#601)" {
+              let odds hand = Some(Map [ "HAND", hand; "KEEP", 1.0 - hand ])
+              let op = move "handaxe" hesper
+
+              let sold = PayerGear.sold market [] "Mira sells the rest." [ coin mira 5; op ] op |> Option.get
+
+              let stays past worn hand =
+                  PayerGear.staysInSale { sold with Past = past; IsWorn = worn } [ odds hand; odds hand ]
+
+              Expect.isTrue (stays PayerGear.OwnAlways false 0.75) "her own, not sure"
+              Expect.isFalse (stays PayerGear.OwnAlways false 0.95) "her own, clear"
+              Expect.isTrue (stays (PayerGear.WonFrom "Jorn") true 0.75) "in use"
+              Expect.isFalse (stays (PayerGear.WonFrom "Jorn") false 0.3) "loot, not sure"
+              Expect.isTrue (stays (PayerGear.WonFrom "Jorn") false 0.05) "loot, clear"
+              Expect.isFalse (PayerGear.staysInSale { sold with IsWorn = true } [ None ]) "no answer: as written"
+          }
+
+          test "a swap is the trade-in question's (#601)" {
+              let gives = move "handaxe" hesper
+              let comes = created "Mace" ItemCategory.Weapon (Some "mace") mira 1
+              let asked ops = (ShopSlip.stray market "Mira swaps her old blade for the mace." ops gives).IsSome
+              Expect.isFalse (asked [ gives; comes ]) "nobody pays"
+              Expect.isTrue (asked [ gives; comes; coin mira -5 ]) "paid for"
+              Expect.isTrue (asked [ gives ]) "nothing comes"
+          }
+
+          test "what a quest asks for is a delivery, and not asked about (#601)" {
+              let op = move "handaxe" jorn
+
+              let world =
+                  Evolve.fold
+                      market
+                      [ QuestStarted
+                            { Id = QuestId "axe"
+                              Title = "The Axe"
+                              Goal = "Bring Jorn the handaxe."
+                              Notes = []
+                              Status = Active } ]
+
+              Expect.isNone (PayerGear.sold world [] "Mira hands over the delivery." [ coin mira 5; op ] op) "due"
+          }
+
           test "a thing in use stays unless the question leans to HAND in both orders (#601)" {
               let odds hand keep = Some(Map [ "HAND", hand; "KEEP", keep; "UNCLEAR", 1.0 - hand - keep ])
               Expect.isTrue (PayerGear.isNotHanded [ odds 0.4 0.4; odds 0.6 0.4 ]) "not sure: it stays"

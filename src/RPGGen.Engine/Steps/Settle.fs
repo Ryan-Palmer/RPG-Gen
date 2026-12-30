@@ -146,6 +146,7 @@ let private gearCheck (world: World) (input: string) (ops: Op list) (op: Op) =
                 handover
                 (List.contains handover.Taker.Id world.Party)
                 (World.itemsHeldBy handover.Giver.Id world |> List.map _.Name)
+                (if stray.IsSome then ShopSlip.shelved world input else [])
                 input
           Changes = if stray.IsSome then PayerGear.isNotHanded else PayerGear.isKept
           Becomes = None })
@@ -161,7 +162,7 @@ let private soldCheck (world: World) (pages: Page list) (input: string) (ops: Op
           Orders = QuestionPrompts.gearOrders
           Wording =
             QuestionPrompts.soldQuestion sold (World.itemsHeldBy sold.Handover.Giver.Id world |> List.map _.Name) input
-          Changes = if sold.IsWorn then PayerGear.isNotHanded else PayerGear.isKept
+          Changes = PayerGear.staysInSale sold
           Becomes = None })
 
 /// Every thing of a hero's that leaves them and the words do not name: the gear check's or a sale's.

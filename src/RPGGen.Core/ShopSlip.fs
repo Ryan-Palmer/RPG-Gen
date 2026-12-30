@@ -14,6 +14,10 @@ let private onShelf (world: World) (input: string) : (CharacterId * Trade.Good *
         | None -> [])
     |> List.filter (fun (_, good, _) -> Cues.namesThing input good.Item)
 
+/// The names of the things on the shelves here that the words name.
+let shelved (world: World) (input: string) =
+    onShelf world input |> List.map (fun (_, good, _) -> good.Item.Name) |> List.distinct
+
 let private isMember (world: World) who = List.contains who world.Party
 
 /// A hero's own thing that goes to a shopkeeper or on their counter, or from one who pays to another hero, while the words name a thing on the shelf: they
@@ -51,7 +55,18 @@ let stray (world: World) (input: string) (ops: Op list) (op: Op) : PayerGear.Han
             let isUnsaid =
                 not isNamed || (isLikeShelf && not (Cues.namesSomeone giver.Name (Id.character owner) input))
 
-            if goesAstray && isUnsaid && not shelf.IsEmpty then
+            // Something comes and nobody pays: it is a swap, and the trade-in question's (TypedDeal).
+            let isSwap =
+                ops
+                |> List.exists (function
+                    | CreateItem spec -> (TypedDeal.memberAt world spec.Destination).IsSome
+                    | TransferItem(id, toward) ->
+                        (TypedDeal.memberAt world toward).IsSome
+                        && world.Items.TryFind id |> Option.exists (Rulings.isHeldByParty world >> not)
+                    | _ -> false)
+                && ops |> List.forall (Op.payer >> Option.forall (isMember world >> not))
+
+            if goesAstray && isUnsaid && not shelf.IsEmpty && not isSwap then
                 Some
                     { Item = item
                       Giver = giver

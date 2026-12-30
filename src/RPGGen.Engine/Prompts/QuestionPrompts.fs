@@ -851,10 +851,12 @@ let gearRule =
 let gearOrders = [ PayerGear.answers; List.rev PayerGear.answers ]
 
 /// `isHero`: the taker is in the party. `holds`: the names of everything the giver holds, so a loose name ("her hammer") finds its thing.
+/// `shelf`: what the words name of a shop's own things, when the giver's may stand for one of them by mistake (#601).
 let gearQuestion
     (handover: PayerGear.Handover)
     (isHero: bool)
     (holds: string list)
+    (shelf: string list)
     (input: string)
     (order: string list)
     =
@@ -873,6 +875,9 @@ let gearQuestion
         [ yield $"The player wrote: {input}"
           yield
               $"""{giver} is in the party and holds: {String.concat ", " holds}. {taker} is {if isHero then "in the party too" else "not in the party"}."""
+          if not shelf.IsEmpty then
+              yield
+                  $"""For sale in the shop, and not {giver}'s: {String.concat ", " shelf}. The words may be about that alone."""
           yield $"What happens to {giver}'s {item}?"
           yield! optionLines options order
           yield oneWord order ]

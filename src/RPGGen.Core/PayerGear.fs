@@ -83,8 +83,15 @@ let sold (world: World) (pages: Page list) (input: string) (ops: Op list) (op: O
             | ChangeGold(who, gold) -> gold > 0 && isMember who
             | _ -> false)
 
+    // What a quest asks for is a delivery.
+    let isAwaited id =
+        world.Items.TryFind id
+        |> Option.exists (fun item ->
+            world.Quests.Values
+            |> Seq.exists (fun quest -> quest.Status = Active && Cues.namesThing quest.Goal item))
+
     match op with
-    | TransferItem(id, Destination target) when isPaid ->
+    | TransferItem(id, Destination target) when isPaid && not (isAwaited id) ->
         match
             world.Items.TryFind id, Denials.holderOf world Set.empty target |> Option.bind world.Characters.TryFind
         with
@@ -113,7 +120,15 @@ let private threshold = Sales.threshold
 /// KEEP in every order, by at least the threshold. Missing odds are no answer.
 let isKept (odds: Map<string, float> option list) = Odds.allAtLeast threshold answers "KEEP" odds
 
-/// For a thing in use, or one that goes in the place of a thing on the shelf (#601): it stays unless each order has HAND as likely as
+/// A sale's thing that nobody named (#601): one in use, or a hero's own since before the story, stays unless HAND is clear in every order.
+/// Of loot the KEEP must be clear, as for a payer's gear. Missing odds are no answer.
+let staysInSale (sold: Sold) (odds: Map<string, float> option list) =
+    if sold.IsWorn || sold.Past = OwnAlways then
+        (Odds.sharesInEveryOrder answers odds).IsSome && not (Odds.allAtLeast threshold answers "HAND" odds)
+    else
+        isKept odds
+
+/// For a thing that goes in the place of one on the shelf (#601): it stays unless each order has HAND as likely as
 /// not. To lose one's sword for good is worse than to say a trade again. Missing odds are no answer.
 let isNotHanded (odds: Map<string, float> option list) =
     Odds.sharesInEveryOrder answers odds

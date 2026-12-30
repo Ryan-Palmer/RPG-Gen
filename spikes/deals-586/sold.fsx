@@ -22,6 +22,17 @@ let before story number =
 
 let hall, market = before "mule-sold" 1, before "robbers-next-door" 7
 
+/// The robbers' scimitars are the party's, as after a search that went well.
+let spoils =
+    let last = List.last market
+
+    List.take (market.Length - 1) market
+    @ [ { last with
+            Events =
+                last.Events
+                @ [ ItemTransferred(ItemId "scimitar", HeldBy(CharacterId "fenn"))
+                    ItemTransferred(ItemId "scimitar-2", HeldBy(CharacterId "tobin")) ] } ]
+
 /// story, line, taker, seller, things that go, things that stay (ids)
 let lines =
     [ hall, "Mira offers to sell Bess the mule to Reeve Aldous, with everything on her back, for a hundred gold.", "reeve-aldous",
@@ -36,13 +47,24 @@ let lines =
       hall, "Bram sells his blade to Aldous. He has done with fighting.", "reeve-aldous", [ "bram-longsword" ], [ "bram-breastplate"; "bram-shield" ]
       hall, "We sell the reeve all our weapons.", "reeve-aldous", [ "bram-longsword" ], [ "bram-breastplate" ]
       hall, "Mira sells the reeve what we came to deliver.", "reeve-aldous", [ "salt-cask" ], [ "bram-shield"; "bram-longsword" ]
-      market, "Fenn sells the robbers' weapons to Ilse.", "chandler-ilse", [ "club-3" ], [ "fenn-dagger"; "fenn-quarterstaff" ]
-      market, "Fenn sells Ilse what they took from the thugs.", "chandler-ilse", [ "club-3" ], [ "fenn-dagger"; "fenn-quarterstaff" ]
-      market, "Tobin sells the loot.", "chandler-ilse", [ "club-3" ], [ "fenn-dagger"; "fenn-quarterstaff" ]
+      market, "Fenn sells the robbers' weapons to Ilse.", "chandler-ilse", [], [ "club-3"; "fenn-dagger"; "fenn-quarterstaff" ]
+      market, "Fenn sells Ilse what they took from the thugs.", "chandler-ilse", [], [ "club-3"; "fenn-dagger"; "fenn-quarterstaff" ]
+      market, "Tobin sells the loot.", "chandler-ilse", [], [ "club-3"; "fenn-dagger"; "fenn-quarterstaff" ]
       market, "Fenn sells his stick and his knife to Ilse.", "chandler-ilse", [ "fenn-dagger"; "fenn-quarterstaff" ], [ "club-3" ]
       market, "Fenn sells Ilse everything he has.", "chandler-ilse", [ "fenn-dagger"; "fenn-quarterstaff" ], []
       market, "Tobin sells Ilse the thing he picked up after the fight.", "chandler-ilse", [ "club-3" ], [ "fenn-dagger" ]
-      market, "We sell every weapon we have to Ilse.", "chandler-ilse", [ "fenn-dagger"; "fenn-quarterstaff"; "club-3" ], [] ]
+      market, "We sell every weapon we have to Ilse.", "chandler-ilse", [ "fenn-dagger"; "fenn-quarterstaff"; "club-3" ], []
+      // Written after the first run, and not seen by it.
+      spoils, "Fenn sells the robbers' weapons to Ilse.", "chandler-ilse", [ "scimitar"; "scimitar-2" ], [ "fenn-dagger"; "fenn-quarterstaff"; "club-3" ]
+      spoils, "Ysolde sells Ilse the blades of the two men they beat.", "chandler-ilse", [ "scimitar"; "scimitar-2" ], [ "fenn-dagger"; "ysolde-mace" ]
+      spoils, "We turn our spoils into coin.", "chandler-ilse", [ "scimitar"; "scimitar-2" ], [ "fenn-dagger"; "ysolde-shield" ]
+      spoils, "Fenn sells what Rask left behind.", "chandler-ilse", [ "scimitar" ], [ "fenn-dagger"; "fenn-quarterstaff" ]
+      spoils, "Tobin sells Ilse the cudgel he came with.", "chandler-ilse", [ "club-3" ], [ "scimitar-2"; "tobin-flail" ]
+      hall, "Bram sells the reeve whatever the mule carries.", "reeve-aldous", [], [ "bram-longsword"; "bram-lantern" ]
+      hall, "Mira sells him the gear of her old trade, picks and all.", "reeve-aldous", [ "mira-thieves-tools" ], [ "mira-dagger" ]
+      hall, "Bram sells the reeve the light he carries.", "reeve-aldous", [ "bram-lantern" ], [ "bram-shield" ]
+      hall, "Bram strips off his plate and sells it.", "reeve-aldous", [ "bram-breastplate" ], [ "bram-longsword" ]
+      hall, "Mira sells the reeve a song for five gold.", "reeve-aldous", [], [ "mira-shortsword"; "mira-rope" ] ]
 
 let show (odds: Map<string, float> option list) =
     odds
@@ -131,7 +153,14 @@ let slips =
       "Mira leaves her blade with Osric as a pledge for the healing potion.", "mira-shortsword", true
       "Mira swaps her little sword for the longsword.", "mira-shortsword", true
       "Mira trades what is on her hip for the longsword on the wall.", "mira-shortsword", true
-      "Mira offers her picks for the dagger, an even swap.", "mira-thieves-tools", true ]
+      "Mira offers her picks for the dagger, an even swap.", "mira-thieves-tools", true
+      // Not seen by the first run.
+      "Osric, set that longsword aside for me until tomorrow.", "mira-shortsword", false
+      "Mira takes the longsword off the wall and swings it.", "mira-shortsword", false
+      "Bram asks Osric to lay the dagger on the counter.", "bram-longsword", false
+      "Mira hands over her short blade and takes the longsword for it.", "mira-shortsword", true
+      "Mira gives up her lockpicks for the healing potion.", "mira-thieves-tools", true
+      "Mira lays her own blade down and takes the longsword in its place.", "mira-shortsword", true ]
 
 for line, id, goes in slips do
     let ops = [ TransferItem(ItemId id, Destination "osric") ]
