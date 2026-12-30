@@ -41,9 +41,15 @@ let offeredWeapons (world: World) (actor: Character) =
     |> Seq.sortBy (fun item -> Id.item item.Id)
     |> Seq.toList
 
-/// The weapon a hero strikes with when nobody says which: one in hand, else one they carry. An animal bites, whatever it carries.
+/// The weapon a hero strikes with when nobody says which: one in hand, else one they carry. An animal bites, whatever it carries,
+/// and a Monk's fists are better than a weapon that is not a Monk's (#582).
 let weaponInHand (world: World) (actor: Character) =
-    let weapons = if World.isAnimal actor then [] else offeredWeapons world actor
+    let isUsed (weapon: Item) =
+        match weapon.Kind with
+        | Weapon key when Sheet.martialArts world actor -> Srd.tryWeapon key |> Option.exists Sheet.monkWeapon
+        | _ -> not (World.isAnimal actor)
+
+    let weapons = offeredWeapons world actor |> List.filter isUsed
 
     weapons
     |> List.tryFind (fun weapon -> actor.Equipped.Contains weapon.Id)
