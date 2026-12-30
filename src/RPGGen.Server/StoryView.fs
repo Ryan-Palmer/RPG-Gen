@@ -281,6 +281,8 @@ type StoryView =
         /// The last page's picture has still to be drawn (#363; `Pictures.plateToCome`, set by the server). Any other plate
         /// without a picture stays without, unless the reader asks for it (`Draws`).
         PlateToCome: bool
+        /// What is missing from the story because a file of it was damaged (#599), in words for the reader (set by the server).
+        Missing: string list
         /// Pictures are on (set by the server): a page that missed its picture can still have it drawn (#594).
         Draws: bool
         Dice: PageDice list
@@ -977,6 +979,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
       Recap = Recap.ofPages story.Pages chapters
       Ended = World.partyDead world || StoryArc.closed world
       PlateToCome = false
+      Missing = []
       Draws = false
       Dice = dice
       Moods = MusicMoods.ofPages story.Pages |> List.map MusicMoods.key

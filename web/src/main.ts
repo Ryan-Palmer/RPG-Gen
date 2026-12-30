@@ -422,6 +422,7 @@ async function openStory(id: string, page?: number, recap = false): Promise<bool
   if (state.panel === "library" || othersForm) closePanel();
   else renderPanel();
   updateControls();
+  if (view.Missing.length) say(view.Missing.join(" "));
   if (othersForm) focusQuill(); // the button that opened the form went with the other story
   void awaitPlate(id);
   return true;

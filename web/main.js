@@ -382,6 +382,8 @@ async function openStory(id, page, recap = false) {
     else
         renderPanel();
     updateControls();
+    if (view.Missing.length)
+        say(view.Missing.join(" "));
     if (othersForm)
         focusQuill(); // the button that opened the form went with the other story
     void awaitPlate(id);

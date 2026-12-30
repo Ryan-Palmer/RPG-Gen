@@ -182,27 +182,6 @@ let tests =
                       "the two that had pages")
           }
 
-          test "a damaged line among the pages is told in plain words, with its number (#594)" {
-              withStories (fun stories ->
-                  let story = header "broken" (day 1)
-                  create stories story
-                  let line = Json.serialize (page 0)
-
-                  File.WriteAllText(
-                      Path.Combine(Store.folder stories story.Id, "pages.jsonl"),
-                      $"{line}\n{line.Substring(0, 30)}\n{line}\n"
-                  )
-
-                  let why = Expect.wantError (Store.load stories story.Id) "it does not open"
-
-                  Expect.stringStarts
-                      why
-                      "the story cannot be opened: line 2 of its pages.jsonl is damaged"
-                      "first line"
-
-                  Expect.isFalse ((why.Split('\n')[0]).Contains "BytePosition") "the parser's words come after")
-          }
-
           test "list leaves out a story whose opening never got stored, and keeps its folder (#75)" {
               withStories (fun stories ->
                   let opened = header "opened" (day 1)
@@ -362,19 +341,6 @@ let tests =
                   append stories story.Id (page 2)
                   let after = Expect.wantOk (Store.load stories story.Id) "the story loads"
                   Expect.equal after.Pages [ page 0; page 1; page 2 ] "the unended page got its newline")
-          }
-
-          test "a bad line that ends in a newline is an Error, last or in the middle (#74)" {
-              withStories (fun stories ->
-                  let story = header "bad-line" (day 1)
-                  create stories story
-                  append stories story.Id (page 0)
-                  let pagesFile = Path.Combine(Store.folder stories story.Id, "pages.jsonl")
-                  File.AppendAllText(pagesFile, "{ not a page\n")
-                  Expect.isError (Store.loadWith ignore stories story.Id) "a bad last line with its newline"
-
-                  append stories story.Id (page 1)
-                  Expect.isError (Store.loadWith ignore stories story.Id) "a bad line in the middle")
           }
 
           test "a tear-out with a torn last line tears out the last whole page and drops the torn line (#74)" {

@@ -11,15 +11,31 @@ What was tried, against the real server code with a stand-in for LM Studio (`spi
 | Reload in a page or a fight round, at seven moments | Written before the reload: it is there. Not yet: the words are back, and sent again they make one page. |
 | Back button in the middle of a page, two quick sends, two tabs at once | One page. The second tab keeps its words and is told. |
 | Server killed: in the text, page stored, picture, before and in the plot step, after | The next turn finishes the last page first (#324). |
-| Half a last line, a line of NULs, an empty file, in each of the eight `.jsonl` files | Opens and plays on. Only an emptied `pages.jsonl` cannot open. |
-| A damaged `story.json`, or a damaged line among the pages | Told in plain words. The library lists a story it cannot open, also one whose pages are gone (NULs after a crash); it used to vanish. |
+| Half a last line, a line of NULs, an empty file, in each of the eight `.jsonl` files | Opens and plays on. Only a `pages.jsonl` with no whole page left cannot open. |
+| A damaged line among the pages, or a missing one | That page is lost and shown as lost; the pages after it stay and the story goes on (next section). |
+| A damaged `story.json` | Told in plain words. The library lists a story it cannot open, also one whose pages are gone (NULs after a crash); it used to vanish. |
 | Stories of older builds | From 7 December 22:45 on they open and take a turn. The two older ones do not, and say so. |
 
 ## Left, worst first
 
-1. A damaged line in the middle of `pages.jsonl` closes the whole story, though every page before it is whole. Opening it up to there would need the reader's word, since going on would drop the pages after (#599).
-2. A side question that hangs costs 120 s, and a page has about 35. With a model that answers all else and hangs on these a page would still take an hour. The reader is told after 90 s.
-3. Voices, the real pictures and LM Studio itself were not stopped in the middle: only stand-ins and closed ports.
+1. A side question that hangs costs 120 s, and a page has about 35. With a model that answers all else and hangs on these a page would still take an hour. The reader is told after 90 s.
+2. Voices, the real pictures and LM Studio itself were not stopped in the middle: only stand-ins and closed ports.
+
+## A damaged file (#599)
+
+A page line holds the page's own events, and is written in one write and flushed. So a crash leaves a page with its events or no page, never one without the other. The plot step, picture, reading and Journal entry come after it in files of their own, and the next turn makes what the last page misses (#324).
+
+- **Pages stand by their own number.** Where one is missing, a lost page stands in its place, and the pages after it stay. The other way was to open the story only up to the damage: of a long story that loses far more. In 200 saved stories each page was lost in turn (`spikes/damaged-599/lost.fsx`, no model): all 2,731 cases opened. Of 2,531 later pages, the party ended elsewhere in 186 (7%), somebody met was missing in 313 (12%), and a hero in none. A reader who does not want the gap tells the story another way from before it.
+- **The opening page is the exception:** the heroes and their world are on it. Such a story can be read and takes no turn.
+- **Damage is a line that is not JSON.** A line that is JSON and does not read is of another build. It keeps the old rule (#240): no page is written after it, since that build may read it.
+- **A damaged line of a side file** costs what it held and no more. The story goes on without it.
+- **The reader is told** at the quill when the story is opened, and on the lost page. A cut end is told of until the story has gone on.
+- **Nothing is written over without a copy.** A cut end is taken off by the next write, after the file is copied to `<name>.damaged-<time>` beside it. If the copy fails, nothing is written. A damaged line in the middle is left where it is.
+- `story.json` is now flushed to the disk when a story begins. It was not, and it is never written again.
+
+Tests: `DamageTests.fs` (seven side files and the pages, ten kinds of damage), `damaged.spec.ts`.
+
+**Left:** a `pages.jsonl` with no whole page, and a damaged `story.json`, still close a story. A second copy of each page, written as the page is, would mend both kinds and every lost page. A missing side file is not told of: a story without pictures has none either.
 
 ## Why a button
 

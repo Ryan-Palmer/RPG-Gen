@@ -39,6 +39,7 @@ const seconds = {
   "famous.spec.ts": 4,
   "campaign.spec.ts": 4,
   "breakdowns.spec.ts": 8,
+  "damaged.spec.ts": 6,
   "bind.spec.ts": 3,
   "fork.spec.ts": 2,
   "origin.spec.ts": 1,

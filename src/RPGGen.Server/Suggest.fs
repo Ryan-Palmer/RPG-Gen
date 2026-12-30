@@ -37,6 +37,7 @@ let private latestMoves stories (backend: Backend.Backend) id : HttpHandler =
                 match opened stories id with
                 | Error error -> return! problem 404 error next ctx
                 // The tale has ended (#126): no move is left to suggest, so no model call.
+                | Ok story when lostOpening story -> return! problem 409 tellNoOpening next ctx
                 | Ok story when RPGGen.Core.World.partyDead story.World -> return! problem 409 tellEnded next ctx
                 | Ok story when RPGGen.Core.StoryArc.closed story.World -> return! problem 409 tellClosed next ctx
                 | Ok story ->

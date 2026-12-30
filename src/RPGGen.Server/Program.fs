@@ -92,35 +92,50 @@ let listStories (services: Services) : HttpHandler =
 let unlistedStories (services: Services) : HttpHandler = fun next ctx -> json (Store.unlisted services.Stories) next ctx
 
 /// The story as the book shows it, with the portraits drawn in its folder (every look's, #44).
-let private storyView (services: Services) (id: string) (story: Store.Story) =
+let private storyView (services: Services) (id: string) (story: Store.Story, missing: string list) =
     let onDisk (path: string) =
         File.Exists(Path.Combine(Store.folder services.Stories id, path.Replace('/', Path.DirectorySeparatorChar)))
 
-    { StoryView.ofStoryDrawn onDisk story with
+    let view = StoryView.ofStoryDrawn onDisk story
+    let lost = story.Pages |> List.filter Store.isLost |> List.map _.Number |> set
+
+    { view with
+        // The view's own pages: they hold nothing of the DM's.
+        Pages =
+            view.Pages
+            |> List.map (fun page ->
+                if lost.Contains page.Number then
+                    { page with
+                        Input = "A lost page"
+                        Beat = ""
+                        Narration = "This page was damaged on the disk, and its words are lost." }
+                else
+                    page)
+        Missing = missing
         PlateToCome = Pictures.plateToCome services.Pictures story.Pages
         Draws = Pictures.areOn services.Pictures }
 
 let getStory (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
-        match loadOpened services id with
-        | Ok story -> json (storyView services id story) next ctx
+        match openedTold services.Stories id with
+        | Ok opened -> json (storyView services id opened) next ctx
         | Error error -> problem 404 error next ctx
 
 /// "Bind this book" (Bound.fs): the whole story as one printable page, its pictures from /story-files.
 let bindBook (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
-        match loadOpened services id with
-        | Ok story ->
+        match openedTold services.Stories id with
+        | Ok opened ->
             ctx.Response.Headers.ContentSecurityPolicy <- Bound.policy
-            htmlString (Bound.served (Store.folder services.Stories id) (storyView services id story)) next ctx
+            htmlString (Bound.served (Store.folder services.Stories id) (storyView services id opened)) next ctx
         | Error error -> problem 404 error next ctx
 
 /// The bound book as a folder in a zip: book.html beside the pictures it shows (never the log).
 let bookFolder (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
-        match loadOpened services id with
-        | Ok story ->
-            let bytes = Bound.zip (Store.folder services.Stories id) (storyView services id story)
+        match openedTold services.Stories id with
+        | Ok opened ->
+            let bytes = Bound.zip (Store.folder services.Stories id) (storyView services id opened)
             ctx.Response.Headers.ContentDisposition <- $"attachment; filename=\"{id}.zip\""
             (setContentType "application/zip" >=> setBody bytes) next ctx
         | Error error -> problem 404 error next ctx
@@ -562,7 +577,8 @@ let private turnInput (ctx: HttpContext) =
 /// page, no model call; tear-out and fork are not refused, so the reader can go back. The book closed after the story's
 /// ending (#211 §6): no more turns.
 let private playable (story: Store.Story) =
-    if World.partyDead story.World then Error tellEnded
+    if lostOpening story then Error tellNoOpening
+    elif World.partyDead story.World then Error tellEnded
     elif StoryArc.closed story.World then Error tellClosed
     else Ok story
 
