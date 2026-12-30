@@ -52,8 +52,8 @@ Where was the truth when the page was written? Sorted by me from the log and the
    writes the beat first, from the player's words, so the beat is the smoother story and the page follows it.
 2. **The beat is not checked against what code let happen (B and C).** Beat and ops come in one answer. Code then
    settles the ops, and the beat stays.
-   - B: outside a fight the Narrator gets no refused act and no reason, no lost or won roll, no refused op, no use spent.
-     This is a gap in the notes, and code has every one of these.
+   - B: outside a fight the Narrator gets no refused act and no reason, no roll (but for a failed look, #382), no refused op, no use
+     spent. This is a gap in the notes, and code has every one of these.
    - C: the beat tells a thing that has no op. No wording for the Narrator can reach this. Only 3 of the 37 faults
      of kinds 1, 2 and 6 as first counted had an op refused; most had none at all.
 
@@ -64,6 +64,17 @@ The ban on numbers in the brief is not a main cause: 7 of 83 pages with coin nam
 
 Two gaps in the facts themselves: a made thing has no holder ("there is Dagger"), and a full cure reads "recovers some
 strength".
+
+## What was tried before, for whoever mends this
+
+- #590 landed after these pages were played: a refusal for want of a spell is now told with its cause (10 of 18 pages,
+  0 before). It touches 4 of the 29 in kind 5 (magic-02, magic-07) at most. None was played again.
+- A note on every refused act (#382, `refused-acts.md` section 7) told the true reason on 15 of 24 pages (11 before; 17
+  needed) and came out: it tells a wrong refusal as firmly as a right one.
+- Asking the finished page where the heroes are (`page-place.md`) put right 5 of 37 and was parked. For C there are
+  closed questions on the beat for single subjects (`Steps/Settle.fs`); I found no record of a general one.
+- I found no record of a try of the rule that the facts win. It needs care: where the log is the side at fault (trade-05 gives
+  Bram a shortsword that nobody asked for), the page would then tell the wrong thing plainly.
 
 ## Follow-ups for the log, not the page
 
