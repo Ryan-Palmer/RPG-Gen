@@ -16,7 +16,7 @@ let starts =
     |> Map.ofList
 
 let judged =
-    [ for row in cells "fresh-2.tsv" do
+    [ for row in cells (Path.GetFileName(defaultArg (Array.tryItem 3 fsi.CommandLineArgs) "fresh-2.tsv")) do
           let turn = starts[row[1]]
           let walks =
               PartyMove.walkFor turn.Earlier turn.Before row[4]

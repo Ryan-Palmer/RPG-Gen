@@ -235,8 +235,12 @@ let stay (world: World) (ops: Op list) =
         | op -> Some op)
 
 /// Did the party get away in this round's events? Then they are where they ran to, and no question asks whether they went on.
-let isAway (events: Event list) =
-    events |> List.exists (fun event -> event.IsPartyMoved || event = FightEnded FightEnd.Fled)
+/// `before`: the world as the round began; the walk there that the page opened with (#574) is no getting away.
+let isAway (before: World) (events: Event list) =
+    events
+    |> List.exists (function
+        | PartyMoved(place, _) -> place <> before.PartyLocation
+        | event -> event = FightEnded FightEnd.Fled)
 
 /// The answer to a round in which the party got away, as far as it makes up where they go on to from there (#585): they are where
 /// they ran to. A place it makes for them is made and not entered, and the people they ran from are not made a second time. A move to a
@@ -252,7 +256,7 @@ let afterFlight (before: World) (world: World) (events: Event list) (ops: Op lis
         | MoveParty toward -> not (world.Locations.ContainsKey toward)
         | op -> isMemberMove world op && ops |> List.exists enters
 
-    let dropped = if isAway events then ops |> List.filter isMadeUp else []
+    let dropped = if isAway before events then ops |> List.filter isMadeUp else []
 
     let kept =
         ops
@@ -372,9 +376,23 @@ let private leadsTo (world: World) (input: string) (place: LocationId) : bool =
     let verb =
         @"(?:go|head|walk|return|follow|travel|set out|set off|run|rush|move|continue|hurry|hurrie|climb|scramble|descend|retreat|flee|march|race|dash|sprint|creep|sneak|trek|hike|wander|stroll|proceed|sail|row|ride)(?:s|es)?"
 
-    // The first place that the words lead to: no other "to" comes before it, and nobody else whom they follow.
+    // Between the verb and "to" stand only words of how and by what way: with any other, the "to" may belong to a second act or
+    // a thing ("run back and bar the door to the cellar").
     let way =
-        @"(?:(?!\b(?:to|toward|towards|into|for|look|looks|see|ask|asks|who|which|that|eyes?|gaze|fingers?|hands?)\b)[^;?]){0,60}?\b(?:to|toward|towards|into)"
+        let how =
+            @"on|over|up|down|back|out|off|away|straight|right|across|along|around|again|together|at once|on foot|\w+ly|as \w+ as (?:we|they) can"
+
+        let ground =
+            "roads?|paths?|tracks?|trails?|steps|stairs?|staircase|stairway|streets?|lanes?|alleys?|way|route|passage|tunnel|corridor|bank|shore|coast|river|stream|slope|hill|ladder|bridge|footprints|prints|marks|mud|fog|mist|rain|snow|woods|trees|rocks|cliffs?|beach|ditch|canal|dark|darkness|crowd"
+
+        let small = "on|of|by|in|at|to|for|from|with|past|and|or|near|beside|behind"
+
+        let along =
+            $@"(?:(?:along|down|up|by|through|across|over|on|from|out of) )?(?:the|this|that|our|its|their) (?:(?!(?:{small})\b)[\w'’-]+ ){{0,3}}(?:{ground})(?: leading)?(?: of \w+(?: and \w+(?: \w+)?)?)?"
+
+        let here = Regex.Escape(StoryArc.bareName (World.placeName world world.PartyLocation))
+
+        $@"(?: (?:{how}|{along}|(?:from|out of) (?:here|(?:the )?{here})))* (?:to|toward|towards|into)"
 
     // Verbs that are a going only with the way right after them ("get over to", not "get the key to").
     let short =

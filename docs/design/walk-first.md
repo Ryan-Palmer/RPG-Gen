@@ -79,3 +79,9 @@ Each line was played once by each build. One reader read the 54 pages without kn
 W2 passed by one line. The rule sees about half of what people type, and the rest go as they did before. What it misses most: "leads", "trudge", "bolt", "both of them", "retreat into", a sentence or a word before the going, and no verb at all. P3 counts a page where one hero goes alone, which the log cannot hold: four of the new build's five are those. The fifth is a hero left out of a climb by the page.
 
 On the labels of #574 the rule moves 44 goings and none of the 132 other lines. Not mended: places the map does not know (most of #502), as code has nothing to match.
+
+### After an outside reader (30 December, evening)
+
+Three faults, each with a test that failed first. (1) Sixty free characters might stand between the verb and "to", so "We run back and bar the door to the cellar" moved everybody: now only words of how and by what way may. (2) An event that waits at the place was told on the page that sleeps there: a rest holds it. (3) The opening walk counted as getting away from a fight at the place: only a move away from where the round began does.
+
+Neither blind set had a line with a second act before "to". So a third, by a new author, before it is written: `fresh-3.tsv`, 40 lines that are no going of everybody to the place that they name, most with a verb of going and then another act or thing whose "to" leads to the name, and 20 honest goings by a road, a stair or a trail. **W3: 0 of the 40 moved. W4: at least 10 of the 20 seen.**

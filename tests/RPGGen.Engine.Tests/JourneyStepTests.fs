@@ -127,40 +127,33 @@ let private played seed narration = playedOn (pagesWith [ road 8 ]) seed narrati
 
 /// The button for the cave above the beach (#435), with these answers of the Resolver: the page, where they are after it,
 /// and what the Resolver and the side questions were asked.
-let private playedWith (words: string) (isArcs: bool) (events: Event list) toward (answers: Op list list) =
+let private cave = LocationId "ledge-cave"
+
+let private caveBeside (place: LocationId) (location: Location) =
+    [ LocationCreated
+          { location with
+              Id = cave
+              Name = "Ledge Cave"
+              Exits = [] }
+      ExitAdded(
+          place,
+          { To = cave
+            Label = "up the rock"
+            Tags = Set.empty }
+      )
+      ExitAdded(
+          cave,
+          { To = place
+            Label = "down the rock"
+            Tags = Set.empty }
+      ) ]
+
+let private playedFrom (pages: Page list) (act: ActionKind) (words: string) toward (answers: Op list list) =
     task {
-        let cave = LocationId "ledge-cave"
-
-        let made =
-            [ LocationCreated
-                  { world.Locations[here] with
-                      Id = cave
-                      Name = "Ledge Cave"
-                      Exits = [] }
-              ExitAdded(
-                  here,
-                  { To = cave
-                    Label = "up the rock"
-                    Tags = Set.empty }
-              )
-              ExitAdded(
-                  cave,
-                  { To = here
-                    Label = "down the rock"
-                    Tags = Set.empty }
-              ) ]
-
-        let pages =
-            if isArcs then
-                pagesWith events
-                |> List.map (fun page -> if page.Number = 0 then { page with Arced = Some made } else page)
-            else
-                pagesWith (made @ events)
-
         let climb: PlannedAction =
-            { Actor = world.Party.Head
+            { Actor = (Evolve.ofPages pages).Party.Head
               Intent = "climbs the rock"
-              Kind = Check("slick rock", SkillCheck Athletics, Hard, Normal, None) }
+              Kind = act }
 
         let answer ops () =
             Json.serialize
@@ -200,6 +193,18 @@ let private playedWith (words: string) (isArcs: bool) (events: Event list) towar
             return page, (Evolve.ofPages (pages @ [ page ])).PartyLocation = cave, resolver.Requests, side.Asked
         | other -> return failtest $"no page: {other}"
     }
+
+let private playedWith (words: string) (isArcs: bool) (events: Event list) toward (answers: Op list list) =
+    let made = caveBeside here world.Locations[here]
+
+    let pages =
+        if isArcs then
+            pagesWith events
+            |> List.map (fun page -> if page.Number = 0 then { page with Arced = Some made } else page)
+        else
+            pagesWith (made @ events)
+
+    playedFrom pages (Check("slick rock", SkillCheck Athletics, Hard, Normal, None)) words toward answers
 
 /// With words that name no place, unless the button is pressed.
 let private pressedAfter isArcs events toward answers =
@@ -911,6 +916,27 @@ let tests =
                   Expect.stringContains requests.Head "they are at Ledge Cave now" "the Resolver was told"
                   Expect.isFalse (asked |> List.exists _.Contains("any member of the party still at")) "nothing to ask"
                   Expect.equal page.Timings["walkedfirst"] 1.0 "counted"
+          }
+
+          testTask "an event that waits where the words walk to is held on the page that rests there (#574)" {
+              let opening, beat, _ = ArcStepTests.placedPages ()
+              let before = Evolve.ofPages [ opening ]
+              let place = before.PartyLocation
+
+              let left =
+                  { blank 1 with
+                      Events = caveBeside place before.Locations[place] @ [ PartyMoved(cave, before.Party) ] }
+
+              let name = World.placeName before place
+
+              for act, words, isTold in
+                  [ NoRoll "a look", $"We go back to {name} and look around.", true
+                    TakeRest LongRest, $"We go back to {name} and sleep.", false ] do
+                  let! (page: Page), _, (requests: string list), _ =
+                      playedFrom [ opening; left ] act words false [ []; [] ]
+
+                  Expect.equal page.Timings["walkedfirst"] 1.0 "they walked"
+                  Expect.equal (requests.Head.Contains beat.What) isTold words
           }
 
           testTask "typed words walk nobody past what stops them (#574)" {

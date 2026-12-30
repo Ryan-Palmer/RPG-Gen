@@ -672,7 +672,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
             CareStep.judge engine world turn.Pages (turn.Context.Denials |> Option.bind _.Answer) input owed ct
 
         // A party that got away from the fight is where it ran to: a place made beside that is not asked about (#585).
-        let isAway = turn.Fight.IsSome && PartyMove.isAway turn.Mechanics.Events
+        let isAway = turn.Fight.IsSome && PartyMove.isAway turn.Before turn.Mechanics.Events
 
         let! settled, slipDropped, moveCheck, calls =
             settle engine world turn.Pages press isAway turn.Actions input owed ct
@@ -1169,10 +1169,16 @@ let resolveWith
             match press with
             | _ when round.IsSome -> Threading.Tasks.Task.FromResult None
             | Some press ->
-                // Words that walked there first may ask somebody something there: that is answered first.
+                // Words that walked there first may ask somebody something there: that is answered first. And nothing happens
+                // on the page that rests.
                 let isTaken =
                     press.IsCame
-                    && (answer.IsSome || joining.IsSome || truth.IsSome || telling.IsSome || not won.IsEmpty)
+                    && (answer.IsSome
+                        || joining.IsSome
+                        || truth.IsSome
+                        || telling.IsSome
+                        || not won.IsEmpty
+                        || actions |> List.exists _.Kind.IsTakeRest)
 
                 Threading.Tasks.Task.FromResult(coming mechanics.World pages press (standing.IsSome || isTaken))
             | None ->
