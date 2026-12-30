@@ -55,11 +55,13 @@ let private prey = pattern @"^(?:his|her|their|my|its)\s+(?:target|quarry|prey|f
 
 /// Words that say a spell without its name.
 let private verbs =
-    Map [ "hunters-mark", pattern @"\bmark(?:s|ing)?\s+"; "hex", pattern @"\bhex(?:es|ing)\s+" ]
+    Map
+        [ "hunters-mark", pattern @"\bmark(?:s|ing)?\s+(?!(?:how|where|when|what|which|who|that|why)\b)"
+          "hex", pattern @"\bhex(?:es|ing)\s+" ]
 
 let private nameOf (spell: Spells.SpellData) =
     spell.Name.Split ' '
-    |> Array.map (fun word -> Regex.Escape(word).Replace("'", "['’]?"))
+    |> Array.map (fun word -> Regex.Escape(word).Replace("'", "['’]?").Replace("Eldritch", "Eldrit?ch"))
     |> String.concat @"\s*"
     |> fun words -> pattern $@"\b{words}\b"
 
@@ -392,10 +394,15 @@ let private unrefuse (world: World) (input: string) (actions: PlannedAction list
     let stoodFor (hero: Character) (spell: Spells.SpellData) (action: PlannedAction) =
         match action.Kind with
         | Impossible reason ->
-            let named = Spellcasting.namedSpells reason
+            // "Cannot cast Fireball": about that spell. Only just after "cast", for "command" and "shield" are spells too.
+            let isAboutAnother =
+                Spells.spells
+                |> List.exists (fun other ->
+                    not (knows other hero)
+                    && reason.Contains($"cast {other.Name}", System.StringComparison.OrdinalIgnoreCase))
 
-            named.Contains spell.Key
-            || (named.IsEmpty && ofCasting.IsMatch reason && not (trueReason.IsMatch reason))
+            (nameOf spell).IsMatch reason
+            || (ofCasting.IsMatch reason && not isAboutAnother && not (trueReason.IsMatch reason))
         | Check(_, asked, (VeryEasy | Easy), _, _) when world.Combat.IsSome ->
             let isInItsPlace =
                 match asked with
@@ -436,14 +443,14 @@ let private unrefuse (world: World) (input: string) (actions: PlannedAction list
 /// The words that name a power used with a blow (#614). "Stunned", "the stun" and "the robber's reckless swing" name none.
 let private namings =
     [ "stunning-strike",
-      pattern @"\bstunning\s+(?:strike|blow|fist|palm|hit)\b|(?<!\b(?:the|an?|that|this)\s+)\bstuns?\b"
+      pattern @"\bstunn?ing\s+(?:strike|blow|fist|palm|hit)\b|(?<!\b(?:the|an?|that|this)\s+)\bstuns?\b"
       "reckless-attack",
       pattern
-          @"\brecklessly\b|(?<!['’]s\s+|\bthe\s+)\breckless\s+(?:attack|swing|blow|strike|abandon)s?\b|\b(?:goes|going|go)\s+reckless\b"
+          @"\brec?kless?ly\b|(?<!['’]s\s+|\bthe\s+)\breckless\s+(?:attack|swing|blow|strike|abandon)s?\b|\b(?:goes|going|go)\s+reckless\b"
       "rage",
       pattern
           @"\brages\b|\b(?:into|enters?|starts?|giv(?:es?|ing)\s+in\s+to|flies\s+in)\s+(?:(?:an?|her|his|their|my)\s+)?(?:(?!its\b)\w+\s+)?rage\b|(?:^\W*(?:(?!(?:her|his|their|my|the|its|in|with)\b)[\w-]+\W+)?|\b(?:I|and|then)\s+)rage\b(?=\s*(?:[,:!+]|and\b))"
-      "steady-aim", pattern @"\bstead(?:y|ies|ying)\s+(?:\w+\s+){0,2}aim\b" ]
+      "steady-aim", pattern @"\bstead(?:y|ys|ies|ying)\s+(?:\w+\s+){0,2}aim\b" ]
 
 /// Before a power's name: not done, or somebody else's. Shorter than `notNow`: to stand still, or "if it lands", is part of it.
 let private notUsed =

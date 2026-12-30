@@ -106,3 +106,25 @@ with my Hex", where the object check then said that Vane has no Hex: a spell the
 stun or reckless swing, or last round's, spent the hero's power; the Hex went to the longest name of two foes, not the first named; the Party page's
 commands went to the first hero, not the one who has the power; "stands still", "holds their breath" and "if it lands" blocked a named power; and
 two refusals gave two casts, or hid a true refusal of another spell.
+
+**The third runs, on the tuning sets** (`20261230-225306-610-riders-c`, `20261230-225707-614-beside-c`): named 8 of 8, guards 8 of 8, told as a story
+0 of 12; a Bonus Action beside an attack 13 of 13, the other lines 9 of 11.
+
+## 5. The blind sets, run once (30 December, build bc5ac8658): all four marks missed
+
+| Set | Mark | Bar | Right | The same answers through the last mends (seen, so no mark) |
+|---|---|---|---|---|
+| `20261230-230600-614-riders-blind` | A named power | 12 of 14 | **9 of 14** | 12 of 14 |
+| | No power | 9 of 10 | **8 of 10** | 8 of 10 |
+| `20261230-231214-614-beside-blind` | Spell and attack | 11 of 13 | **9 of 13** | 9 of 13 |
+| | Guards and spell alone | 11 of 11 | **7 of 11** | 9 of 11 |
+
+- **A label that cannot be met.** Four lines of spell and cantrip ask for `target:vane:<foe>`, and the scorer gives a target only to an attack. By the
+  orders, three of them played both halves at the right foe, so 12 of 13 were played right, and 13 of 13 after the mends. The labels stay.
+- **Mended after the run:** misspelt words ("stuning strike", "recklesly", "steadys their aim", "Eldrich Blast"); "marks how the skeleton favours its
+  side" spent a Hunter's Mark, the one spell added wrongly; and a refusal that says "command" or "shield" was taken to be about those spells.
+- **Left, Gemma's own orders:** a blast struck with the dagger; "a word of encouragement" played as a check in place of the blow; "sweeps the staff
+  at his knees" as a contest; "nothing reckless this time" refused; and two powers told as a story.
+- No guard line got a power that it did not order.
+
+A blow that #613 makes of a kick gets its spell or power too ("marks the wolf and kicks it"). This and the last mends have not been played on Gemma.

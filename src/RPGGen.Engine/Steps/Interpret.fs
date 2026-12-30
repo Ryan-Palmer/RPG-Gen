@@ -384,8 +384,10 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
 
                 // A blow that the words make with the body (#558), and a contest that is one (#613).
                 let! actions, bodyCalls = askBodies engine view.Seen.World input actions ct
-                let! actions, kickCalls = askKicks engine view.Seen.World input actions ct
+                let! kicked, kickCalls = askKicks engine view.Seen.World input actions ct
                 let bodyCalls = bodyCalls @ kickCalls
+                // Now that it is a blow, what the words add to a blow (#614): "marks the wolf and kicks it".
+                let actions = if kicked = actions then actions else BonusActs.add world input kicked
 
                 let! checkedActions, objectCalls =
                     checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct

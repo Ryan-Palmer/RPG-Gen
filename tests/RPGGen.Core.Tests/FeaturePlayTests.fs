@@ -534,6 +534,7 @@ let named =
               for words in
                   [ "Kai uses Stunning Strike on the wolf"
                     "Kai strikes to stun the wolf"
+                    "kai whacks the wolf, stuning strike if it lands"
                     "Kai hits the wolf and if it lands uses Stunning Strike"
                     "Kai uses stunning strike to hold the wolf still" ] do
                   Expect.equal (powers kai words) [ "stunning-strike" ] words
@@ -541,7 +542,8 @@ let named =
               for words in
                   [ "Una: reckless attack on the wolf"
                     "Una hews recklessly at the wolf"
-                    "Una goes reckless and cuts the wolf down" ] do
+                    "Una goes reckless and cuts the wolf down"
+                    "Una hits the wolf recklesly" ] do
                   Expect.equal (powers una words) [ "reckless-attack" ] words
           }
 

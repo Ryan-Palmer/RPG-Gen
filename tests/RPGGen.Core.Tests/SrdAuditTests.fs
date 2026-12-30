@@ -882,6 +882,7 @@ let private besideTests =
                     "Rhea keeps her hunter's mark on the wolf and shoots it"
                     "Rhea shoots the wolf without her hunter's mark"
                     "Rhea marks the trail with a cut and shoots the wolf"
+                    "Rhea marks how the wolf limps and shoots it"
                     "Rhea shoots the wolf while Pell marks the scout"
                     "\"Cast hunter's mark on the wolf!\" Rhea shoots it" ] do
                   Expect.equal (kinds words [ shot ]) [ shot.Kind ] words
@@ -1023,6 +1024,15 @@ let private besideTests =
               Expect.equal (kinds "Wren hexes the wolf and steps back" [ twice (); twice () ]) [ hex ] "once"
               let higher = refusal "Wren cannot cast Disintegrate yet (a level 6 spell)"
               Expect.equal (kinds "Wren casts Disintegrate, then hexes the wolf" [ higher ]) [ higher.Kind ] "true"
+
+              let long =
+                  refusal "He cannot cast a spell and dodge: the player's command to keep his shield up is one order"
+
+              Expect.equal
+                  (kinds "Wren hexes the wolf and keeps low" [ long ])
+                  [ hex ]
+                  "a command and a shield are no spells here"
+
               let study = order "wren" (Check("looking", SkillCheck Arcana, Easy, Normal, None))
               Expect.equal (kinds "Wren examines the wolf for a hex" [ study ]) [ study.Kind ] "no cast"
 
@@ -1030,6 +1040,14 @@ let private besideTests =
                   (kinds "Wren hexes the scout beside the wolf and blasts it" [ twice () ])
                   [ Cast(SpellId "hex", [ id "scout" ]); Cast(SpellId "eldritch-blast", [ id "scout" ]) ]
                   "the foe named first"
+          }
+
+          test "added once: a second look, after a kick became a blow (#613), adds nothing twice" {
+              let words = "Rhea marks the wolf and kicks it"
+              let kick = order "rhea" (Attack(id "wolf", None))
+              let once = BonusActs.add armed words [ kick ]
+              Expect.equal (once |> List.map _.Kind) [ mark; kick.Kind ] "the mark and the kick"
+              Expect.equal (BonusActs.add armed words once) once "the same"
           }
 
           test "my Hex, a spell the hero knows, is no thing to hold" {
