@@ -715,15 +715,77 @@ let rounds =
                   "a cleric has one"
           }
 
-          test "Extra Attack outside a round: two blows, once a page for each hero (#600)" {
-              let blows orders =
-                  let outcome = Mechanics.run (Rng.fixedRolls [ 15; 1 ]) level5 orders
+          test "the dry run that starts a fight strikes only the foe the words name (#600)" {
+              let near =
+                  Evolve.fold
+                      level5
+                      [ CharacterCreated
+                            { (who wolfId level5) with
+                                Id = id "boar"
+                                Name = "Boar" } ]
+                  |> hurt ((who wolfId level5).Hp.Current - 1) wolfId
 
-                  attacks outcome.Rolls |> List.length
+              let hews = act una "Una hews at the wolf" (Attack(wolfId, Some axe))
 
-              let punch = act una "Una punches the wolf" (Attack(wolfId, None))
-              Expect.equal (blows [ punch ]) 2 "two"
-              Expect.equal (blows [ punch; punch ]) 3 "a second order is one more, not two"
+              for page in 1..10 do
+                  Expect.equal (Combat.partyAttacks 7UL page near [ hews ]) [ wolfId, Close ] "not the boar too"
+          }
+
+          test "a crossbow shoots once, a bow twice (#600)" {
+              let shots key =
+                  let held, _ =
+                      apply
+                          level5
+                          [ CreateItem
+                                { Name = "Test Bow"
+                                  Description = "a bow"
+                                  SrdKey = Some key
+                                  Category = ItemCategory.Weapon
+                                  Destination = Destination "bram"
+                                  Quantity = 1
+                                  Worth = None } ]
+
+                  let bow = World.itemsHeldBy bramId held |> List.find (fun item -> item.Name = "Test Bow")
+
+                  let outcome =
+                      Round.round
+                          (fun _ -> Rng.fixedRolls [ 15; 1 ])
+                          Set.empty
+                          (fighting [ member' bramId 18; foe wolfId 10 Near ] held)
+                          [ act bramId "Bram shoots at the wolf" (Attack(wolfId, Some bow.Id))
+                            act wolfId "waits" (Dodge "waits") ]
+
+                  (attacks outcome.Rolls).Length
+
+              Expect.equal (shots "light-crossbow", shots "shortbow") (1, 2) "Loading"
+          }
+
+          test "Action Surge does not throw one spear twice (#600)" {
+              let held, _ =
+                  apply
+                      level2
+                      [ CreateItem
+                            { Name = "Ash Spear"
+                              Description = "a spear"
+                              SrdKey = Some "spear"
+                              Category = ItemCategory.Weapon
+                              Destination = Destination "bram"
+                              Quantity = 1
+                              Worth = None } ]
+
+              let spear = World.itemsHeldBy bramId held |> List.find (fun item -> item.Name = "Ash Spear")
+
+              let outcome =
+                  Round.round
+                      (fun _ -> Rng.fixedRolls [ 15; 1 ])
+                      Set.empty
+                      (fighting [ member' bramId 18; foe wolfId 10 Near ] held)
+                      [ act bramId "Bram throws his ash spear at the wolf" (Attack(wolfId, Some spear.Id))
+                        act bramId "Bram surges" (feature "action-surge" None)
+                        act wolfId "waits" (Dodge "waits") ]
+
+              Expect.equal (attacks outcome.Rolls).Length 1 "one throw"
+              Expect.equal (uses bramId Features.Pools.actionSurge outcome.World) 1 "the surge is kept"
           }
 
           test "a smite that the first blow did not spend goes with the second (#600)" {

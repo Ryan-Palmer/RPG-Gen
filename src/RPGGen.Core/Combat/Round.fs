@@ -836,8 +836,18 @@ let private surge (plan: Plan) (combatant: Combatant) (action: PlannedAction opt
             |> List.tryFind (fun order -> isTheirs order && Some order <> action && isSecondAct action order)
             |> Option.orElse (action |> Option.filter _.Kind.IsAttack)
 
+        // The one spear that the action threw lies on the ground.
+        let isGone (order: PlannedAction) =
+            match order.Kind with
+            | Attack(_, weapon) ->
+                (Throws.blowOf plan.World order weapon).Weapon
+                |> Option.bind world.Lying.TryFind
+                |> Option.exists _.IsThrown
+            | _ -> false
+
         match Mechanics.featureReady actor entry, second with
         | Error reason, _ -> refuse reason
+        | Ok(), Some order when isGone order -> refuse "the weapon is thrown already"
         | Ok(), None -> refuse "there is no second act for it"
         | Ok(), Some _ when (partyRetarget world (currentCombat state plan.Start)).IsNone ->
             refuse "no foe is left standing"
