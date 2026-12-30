@@ -220,7 +220,21 @@ let private resolveSpellAttack (cast: Casting) (attack: Spells.AttackSpell) (sta
 
                 match roll with
                 | Attacked(attacker, struck, name, d20, armorClass, true, critical, amount) ->
-                    let damaged = damageTarget cast state target amount damageType
+                    let caster = current state cast.Caster.Id
+
+                    let damaged =
+                        match Spellcasting.marked cast.Rng state.World caster target critical with
+                        | [], _ -> damageTarget cast state target amount damageType
+                        | more, moved ->
+                            moved
+                            @ woundsRolled
+                                cast.Rng
+                                state.World
+                                cast.Critical
+                                target
+                                ((amount, damageType) :: more)
+                                cast.Reason
+
                     let afterHit = Evolve.fold state.World damaged
 
                     // A target the hit killed takes no conditions and is not angered.
@@ -341,6 +355,79 @@ let private resolveHealing (cast: Casting) (dice: Dice) (addModifier: bool) (sta
             let _, amount = Rng.roll cast.Rng (scaled cast.Spell.Scaling cast.Steps dice |> Dice.plus bonus)
             push state [] (heal (current state targetId) (max 0 amount)) [])
         start
+
+/// Temporary Hit Points for one who is up, when they are more than those there. They wake nobody.
+let braced (character: Character) (amount: int) =
+    if character.Life = Alive && amount > character.Hp.Temp then
+        [ TemporaryHpGained(character.Id, amount, { character.Hp with Temp = amount }) ]
+    else
+        []
+
+/// What a spell that only changes numbers does (#610, docs/rules-cuts.md): it stays at work on whoever it is cast on, for
+/// `Checks`, `Spellcasting.marked` and the round to read, or it does its one thing now. With nobody named, a boon is
+/// for the caster first and then for the party.
+let private laid (cast: Casting) (state: Resolving) =
+    let spell = cast.Spell
+
+    let minutes =
+        match Spells.durationAt spell (spell.Level + cast.Steps) with
+        | Spells.For span -> Spellcasting.minutesOf span
+        | _ -> 1
+
+    let under (character: Character) =
+        FeatureStarted(character.Id, ClassFeatures.lasting state.World (Spelled(spell.Key, cast.Caster.Id)) minutes)
+
+    let here = List.map (current state) >> List.filter (fun character -> character.Life <> Dead)
+
+    let party =
+        cast.Caster.Id :: (state.World.Party |> List.filter ((<>) cast.Caster.Id))
+        |> List.filter (fun id -> state.World.Characters[id].Location = cast.Caster.Location)
+        |> here
+
+    // With nobody named, those in need come first.
+    let friendsFirst (inNeed: Character -> bool) count =
+        (if cast.Aimed.IsEmpty then
+             party |> List.sortBy (fun character -> if inNeed character then 0 else 1)
+         else
+             here cast.Aimed)
+        |> List.truncate count
+
+    let friends = friendsFirst (fun _ -> false)
+
+    let illness (character: Character) =
+        [ Blinded; Paralyzed; Poisoned; Deafened ] |> List.tryFind character.Conditions.ContainsKey
+
+    match spell.Key with
+    | "pass-without-trace" -> party |> List.map under
+    | "bless" -> friends (3 + cast.Steps) |> List.map under
+    | "guidance"
+    | "mage-armor"
+    | "shield-of-faith"
+    | "barkskin" -> friends 1 |> List.map under
+    | "hex"
+    | "hunters-mark" -> here cast.Aimed |> List.truncate 1 |> List.map under
+    // The SRD raises the hit point maximum by as much for 8 hours: here they are temporary.
+    | "aid" ->
+        let amount = 5 * (cast.Steps + 1)
+        let isDown (friend: Character) = friend.Life = Down
+
+        friendsFirst isDown 3
+        |> List.collect (fun friend -> if isDown friend then heal friend amount else braced friend amount)
+    | "heroism" ->
+        friends (1 + cast.Steps)
+        |> List.collect (fun friend -> under friend :: braced friend (Sheet.modifier cast.Caster cast.Entry.Ability))
+    | "lesser-restoration" ->
+        friendsFirst (illness >> Option.isSome) 1
+        |> List.collect (fun friend ->
+            illness friend
+            |> Option.map (fun condition -> ConditionRemoved(friend.Id, condition))
+            |> Option.toList)
+    | "faerie-fire" ->
+        state.Rolls
+        |> List.choose (function
+            | Checked(who, _, _, _, false) -> Some(under (current state who))
+            | _ -> None)
+    | _ -> []
 
 /// Cast a spell (SRD 5.2.1 Spellcasting). Refused unless the caster can act, knows the spell (cantrips included) and
 /// is not in armour they lack training with, a slot of the spell's level or higher is left (a Warlock's pact slot),
@@ -496,9 +583,11 @@ let castLanding
             | _ when atThing && request.Targets.IsEmpty -> push start [ Unrolled caster.Id ] [] []
             | Spells.Narrated ->
                 let stable = spared |> Option.map (fun id -> DeathSaveRolled(id, DeathSaves.stable))
-                push start [ Unrolled caster.Id ] (Option.toList stable) []
+                push start [ Unrolled caster.Id ] (Option.toList stable @ laid cast start) []
             | Spells.SpellAttack attack -> resolveSpellAttack cast attack start
-            | Spells.ForcedSave save -> resolveForcedSave cast save start
+            | Spells.ForcedSave save ->
+                let saves = resolveForcedSave cast save start
+                push saves [] (laid cast saves) []
             | Spells.OnHit hit -> resolveOnHit cast hit start
             | Spells.AutoHit(damage, _) -> resolveAutoHit cast damage start
             | Spells.Healing(dice, addModifier) -> resolveHealing cast dice addModifier start
