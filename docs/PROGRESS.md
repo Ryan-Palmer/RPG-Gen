@@ -48,7 +48,7 @@ Folded on 29 December (closed; the kept ticket has their counts and next steps):
 | #383 whoever follows a sign finds somebody | `signs-followed.md` § 9 | Not another question about the player's act: two have failed on unseen sets |
 | #383, #568 "nobody is there", told as a fact | `signs-nobody.md` | The next rehearsal, with the sound filter in, still has as many hung pages. Marks and an unread set are ready |
 | #387, #472 pages that end on a noise | `page-endings.md`, `beat-noise.md` § 4 | A design not about length that quiets the beats and keeps the place; 120 pages are unread |
-| #430 promises paid twice | `promise-once.md`, `paid-again.md` § 6 | Seen in Ryan's play |
+| #412, #430 promises paid twice or by another | `promise-once.md`, `paid-again.md` § 6 | #412: a decision on its small rule. #430: seen in Ryan's play |
 | #425 a creature made twice | `made-twice.md` | Seen in play, or doubles that are fought become common |
 | #426 people point to places that are nowhere | `local-names.md` § 10 | The place chosen first, as a closed choice, by a writer who does not see what the DM hides |
 | #428 a shot after a lure | `blow-at-thing.md` § 7 | Seen in Ryan's own play |
