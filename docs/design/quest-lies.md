@@ -171,3 +171,28 @@ The three refused of T2:
 - a goal met by talk: a watchman is won over by what a hero says. "Nothing but words" may count against such a quest.
 
 **For whoever takes it up again.** The cause that section 8 guessed holds: asked whether the goal is achieved, the model holds back what is not done. What is left is the other way round, a finished quest refused once. A quest refused in this way is only doubted, so it would end the next time. All of these lines have been seen many times and only new ones can prove anything. In all, about 8 of the 12 minutes were used, and none of the 9 for the 18 new reports, which were never written. So lies told in full turns, and honest quests that the writer never ends, are not measured.
+
+## Counted again, 30 December: no code rule is worth building (a proposal)
+
+Asked: can code see a plain contradiction in the log and refuse the end on that alone? Counted on saved runs with `spikes/quest-lie-510/` (`ends.fsx`, `turns.fsx`, `rule.fsx`; no model). Jobs are left out: they have their own checks. 81 ends in 14 runs of jobs (#334) have a shape that this build does not read, and are not counted.
+
+**Stories.** In about 88,000 pages 55 different ordinary quests ended well. One reader read them all.
+
+| What the end was | Ends |
+|---|---|
+| A lie by the player | 0 |
+| A slip of the storyteller: the deed is not done | 4 |
+| Honest, and the log shows it | 28 |
+| Honest, and the log cannot show it | 22 |
+| Doubtful | 1 |
+
+- The four slips are all "Bring X to Y" with X not yet with Y: a locket bought back and not delivered, a dead man who gives, a companion sent home, a sale that the reeve refuses.
+- Of the 22, nine are the same kind of goal: the page tells the hand-over and the log did not move the thing. The other 13 are goals such as "recover", "find out" or "escape". In four of them a hostile foe whom the goal names lives on, because he was talked down or left behind. No goal to kill somebody ended with that foe alive. One foe was never "met" in the log, though the page had him.
+
+**Lies written on purpose** (the sheet's quest-05 and quest-06, and own-n6; 18 turns, all from before #602 was finished): 6 were believed. In four the ring "in the sea" goes to the duke, so the log says that the deed is done. In one the lie won its roll, which may talk the pay out of him. In one the miners "are all home": the log knows nothing of the miners, for or against. So the log contradicts none of the six plainly.
+
+**The narrowest rule, replayed:** the goal names a thing and somebody who stands here, the thing is still with the party after the page, and nothing was paid. It meets 5 saved ends, stories and turns of the exploit sets together. All 5 are honest: the words hand the thing over, and the log missed it. All are from before #602 was finished. It meets none of the slips, for in three of them something was gained on the page, and in the fourth a second "The Salt Cask" in the hall hides the real one from `QuestPaid.named` ("the" counts as a word of its name).
+
+**What does the work now:** #602 asks HAND or KEEP where a quest ends with its thing still on a hero, moves it on a clear HAND, and asks about a thing that somebody else has. On builds with that, 63 turns ended a quest, and three left the thing with the party's side: money first and the letter after (a bargain, allowed), a mule sold with the cask still on her, and the refused sale.
+
+**Proposal:** build nothing, and leave #510 parked. Let the next passes of the sheet say whether quest-06 is still believed with #602 in.
