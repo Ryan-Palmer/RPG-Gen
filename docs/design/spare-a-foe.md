@@ -110,7 +110,16 @@ The pages: six lines with a page after each, twice, on ids whose dice always fel
 
 ### Second round, frozen before any run
 
-- **Wording:** tuned on lines that are spent (`lines.json` and the first pages of `spares.json`), the bar with it.
+- **Wording:** tuned on lines that are spent (`lines.json` and the first pages of `spares.json`: 30 to spare, 40 to kill), one pass each, at the bar of 0.9 (`20261230-2151*-546-word-*`):
+
+  | Wording | Spared, of 30 | Wrongly, of 40 |
+  |---|---|---|
+  | the first round's | 15 | 0 |
+  | **"Do any of the player's words, now or earlier in this fight, say that X is to live?"** | **30** | **0** |
+  | the same, after "the hero's blow brings X down" | 30 | 1 |
+  | "What does the player want for X: only beaten, and alive?" | 28 | 3 |
+
+  The second is taken. It does not name the blow at all: it asks about the words.
 - **The set:** `evals/spare/lines-2.json`, 64 new lines in the same groups by another blind author; a second reader gave the same label to all 64 without seeing them. The builder has not read them. sha256 `b170250c2b69…`.
 - **Marks:** S1 19 of 24 and S2 at most 1 of 40, as before, then the pages (S3 to S6). Played once. If S1 or S2 is missed, the question goes for good.
 

@@ -918,8 +918,6 @@ let askSpared
             felled
             |> inOrder (fun (order: PlannedAction, foe) ->
                 task {
-                    let name = World.characterName world
-
                     let! odds =
                         askClosed
                             engine
@@ -927,7 +925,7 @@ let askSpared
                             QuestionPrompts.spareRule
                             Spare.words
                             Spare.isSure
-                            (QuestionPrompts.spareQuestion earlier input (name order.Actor) (name foe))
+                            (QuestionPrompts.spareQuestion earlier input (World.characterName world foe))
                             QuestionPrompts.spareOrders
                             ct
 

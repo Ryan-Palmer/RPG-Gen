@@ -24,7 +24,7 @@ type Outcome = { Id: string; Label: string; Spared: bool; Odds: Map<string, floa
 match Array.last fsi.CommandLineArgs with
 | "--check" ->
     printfn "%A" (cases |> List.countBy (fun case -> case.Label, case.Earlier.IsEmpty))
-    printfn "%s\n%s" QuestionPrompts.spareRule (QuestionPrompts.spareQuestion [ "(earlier)" ] "(line)" "Mira" "Cob" Spare.words)
+    printfn "%s\n%s" QuestionPrompts.spareRule (QuestionPrompts.spareQuestion [ "(earlier)" ] "(line)" "Cob" Spare.words)
 | label ->
     let work =
         task {
@@ -35,7 +35,7 @@ match Array.last fsi.CommandLineArgs with
                     task {
                         let! answers =
                             Shared.askClosed run.Engine "sparecheck" QuestionPrompts.spareRule Spare.words Shared.everyOrder
-                                (QuestionPrompts.spareQuestion case.Earlier case.Line case.Hero case.Foe) QuestionPrompts.spareOrders CancellationToken.None
+                                (QuestionPrompts.spareQuestion case.Earlier case.Line case.Foe) QuestionPrompts.spareOrders CancellationToken.None
 
                         let odds = List.map fst answers
                         return { Id = case.Id; Label = case.Label; Spared = Spare.isSure odds; Odds = odds }

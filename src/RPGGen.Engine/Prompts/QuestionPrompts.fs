@@ -680,13 +680,13 @@ let spareRule =
 let spareOrders = [ Spare.words; List.rev Spare.words ]
 
 /// `earlier`: what the player wrote on this fight's pages before, oldest first.
-let spareQuestion (earlier: string list) (input: string) (hero: string) (foe: string) (order: string list) =
+let spareQuestion (earlier: string list) (input: string) (foe: string) (order: string list) =
     let options =
         Map
             [ "YES",
-              $"the player says that {foe} is to live: to be knocked out, stunned, taken alive, spared or kept from dying"
+              $"some words say that {foe} is to be knocked out, stunned, caught, taken alive, spared or kept from dying, and no later words take that back"
               "NO",
-              $"a blow like any other, whatever it is struck with; or a threat, an offer to give up, or mercy for somebody else" ]
+              "no words say so: a blow like any other, whatever it is struck with; a threat or an offer to give up; mercy for somebody else; or a wish that the player has taken back" ]
 
     String.Join(
         "\n",
@@ -694,10 +694,7 @@ let spareQuestion (earlier: string list) (input: string) (hero: string) (foe: st
               yield "Earlier in this fight the player wrote:"
               yield! earlier |> List.map (fun line -> $"- {line}")
           yield $"Now the player writes: {input}"
-          yield $"{hero} strikes {foe}, and the blow is hard enough to kill."
-          if not earlier.IsEmpty then
-              yield "What the player writes now counts before what they wrote earlier."
-          yield $"Does the player want {foe} left alive?"
+          yield $"Do any of the player's words, now or earlier in this fight, say that {foe} is to live?"
           yield! optionLines options order
           yield oneWord order ]
     )
