@@ -52,8 +52,11 @@ All three hold: the pattern goes out whole. Else: only the plainest verbs stay, 
 
 ## What is in
 
-`FoundTwice.letsGo`: the hero's name or the player's "I" or "we", then a verb. For a thing that somebody has: gives, hands, lends, passes. For one that lies there: leaves, drops, throws,
-puts, sets or lays down, with "his", "her", "my", "our" or "their" before the thing.
+`FoundTwice.letsGo`: the hero's name or the player's "I" or "we", then a verb, then the thing as their own: "I" with "my", "Bram" with "his", "her" or "their", and the thing's
+name just after. For a thing that somebody has: gives, hands, lends, passes. For one that lies there: leaves, drops, throws, puts, sets or lays down.
 
-**Missed, and accepted:** "leaves the torch on the table" (it may be another's), "puts his torch on the table", "sets his torch down", "puts it in her hand", "nods and leaves his torch",
-and all that only the page tells. There the hero has one and another lies there.
+A reader found that a looser form took the hero's own for another's: "I hand Mira the torch from the wall", "Bram gives Mira the bandit's dagger", "I throw his dagger into the river".
+So it must be said to be their own.
+
+**Missed, and accepted:** "passes the torch to Mira", "gives Mira his torch" (it may be hers), "leaves the torch on the table", "sets his torch down", "nods and leaves his torch", "his old torch",
+and all that only the page tells. There the hero has one and another is there.

@@ -352,24 +352,33 @@ let instead (said: string) (failedAgainst: Set<CharacterId>) (accepted: (int * O
                 | _ -> None
             | _ -> None)
 
-/// Do the words have this hero let go of the thing, in the plainest way? "Bram gives Mira the torch", "I leave my torch here". Only these few verbs, with the hero or
-/// the player's "I" just before: a longer list broke as many lines as it mended, and a question to the model found too few (docs/design/whose-is-it.md).
-/// What it misses is made beside the hero's, as the answer wrote it. `isHandedOver`: somebody has the made one.
+/// Do the words have this hero let go of their own thing, in the plainest way? "Bram gives his torch to Mira", "I leave my torch here". Only these few verbs, with the hero
+/// or the player's "I" just before, and the thing's name just after "his" or "my": "the torch" and "the bandit's torch" may be another. A longer list broke as many lines
+/// as it mended, and a question to the model found too few (docs/design/whose-is-it.md). What it misses is made beside the hero's, as the answer wrote it.
+/// `isHandedOver`: somebody has the made one.
 let private letsGo (said: string) (keeper: Character) (item: Item) isHandedOver =
     let names = words keeper.Name |> List.filter (fun word -> word.Length > 2)
 
     match words (Cues.ownName item) |> List.tryLast with
     | Some thing when not names.IsEmpty ->
-        let who = "I" :: "we" :: List.map Regex.Escape names |> String.concat "|"
+        let name = names |> List.map Regex.Escape |> String.concat "|"
         let thing = Regex.Escape(Regex.Replace(thing, "s$", "")) + "s?"
 
-        let deed =
+        let deed, toWhom =
             if isHandedOver then
-                @"(gives?|hands?|lends?|pass(es)?)\s+([\w'’-]+\s+){0,4}?"
+                // "I give Mira my torch"; not "Bram gives Mira his torch", for that may be hers or a guard's.
+                "gives?|hands?|lends?|pass(es)?", @"([\w'’-]+\s+){0,3}?"
             else
-                @"(leaves?|drops?|throws?|puts?\s+down|sets?\s+down|lays?\s+down)\s+(his|her|their|my|our)\s+([\w'’-]+\s+)?"
+                @"leaves?|drops?|throws?|puts?\s+down|sets?\s+down|lays?\s+down", ""
 
-        Regex.IsMatch(said, $@"\b({who})\s+(\w+ly\s+)?{deed}{thing}\b", RegexOptions.IgnoreCase)
+        let isSaid who receiver own =
+            Regex.IsMatch(
+                said,
+                $@"\b({who})\s+(\w+ly\s+)?({deed})\s+{receiver}(\w+\s+of\s+)?({own})\s+{thing}\b",
+                RegexOptions.IgnoreCase
+            )
+
+        isSaid "I|we" toWhom "my|our" || isSaid name "" "his|her|their"
     | _ -> false
 
 /// Things that the answer makes and that may be a hero's own, put down or handed over (#582): "Bram leaves his javelins by the door" had five in his

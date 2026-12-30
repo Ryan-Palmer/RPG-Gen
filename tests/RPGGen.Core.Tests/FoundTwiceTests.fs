@@ -571,23 +571,19 @@ let letGo =
               let two = lot 2 "Lantern" "mira"
 
               Expect.equal
-                  (droppedOn lit "Bram hands Mira two of his lanterns." [ take "lantern" "mira"; two ])
+                  (droppedOn lit "Bram hands two of his lanterns to Mira." [ take "lantern" "mira"; two ])
                   [ two ]
                   "a pile with a name for one"
 
               Expect.equal
-                  (takenOn armed "Bram gives Mira his javelins." [ javelins "Javelins" "mira" ])
+                  (takenOn armed "Bram gives his javelins to Mira." [ javelins "Javelins" "mira" ])
                   [ 0, take "javelins" "mira" ]
                   "all"
           }
 
           test "handed over, in the plainest words" {
               for said in
-                  [ "Bram passes the torch to Mira."
-                    "Bram passes his torch on to Mira."
-                    "Bram passes Mira the torch."
-                    "Bram hands Mira the torch back."
-                    "I quickly give Mira my torch." ] do
+                  [ "Bram passes his torch to Mira."; "I hand my torch to Mira."; "I quickly give Mira my torch." ] do
                   Expect.equal (takenOn beach said [ made "Torch" "mira" ]) [ 0, take "torch" "mira" ] said
           }
 
@@ -623,7 +619,20 @@ let letGo =
                     "Bram waits. Old Tam laughs and drops his torch." ] do
                   stays beach said torch
 
-              for said in [ "I ask the smith to lend me a torch."; "Bram asks Old Tam to give Mira a torch." ] do
+              for said in
+                  [ "I throw his torch into the river."
+                    "Bram throws his opponent's torch away."
+                    "Bram leaves the torch on the table." ] do
+                  stays beach said torch
+
+              for said in
+                  [ "I ask the smith to lend me a torch."
+                    "Bram asks Old Tam to give Mira a torch."
+                    "Bram hands Mira his torch back."
+                    "I give Mira back her torch."
+                    "I hand Mira the torch from the wall."
+                    "Bram gives Mira the torch he found."
+                    "Bram gives Mira the bandit's torch." ] do
                   stays beach said [ made "Torch" "mira" ]
 
               for said in
