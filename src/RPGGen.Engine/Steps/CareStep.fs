@@ -11,8 +11,8 @@ let private ending (pages: Page list) =
     | Some page -> page.Narration
     | None -> ""
 
-/// Do the player's words ask for this care? The odds in each order, and the calls.
-let askCare (engine: Engine) (world: World) (pages: Page list) (input: string) healer patient ct =
+/// Do the player's words ask for this care? The odds in each order, and the calls. `before`: the end of the last page.
+let askAfter (engine: Engine) (world: World) (before: string) (input: string) healer patient ct =
     task {
         let name = World.characterName world
 
@@ -23,7 +23,7 @@ let askCare (engine: Engine) (world: World) (pages: Page list) (input: string) h
                 QuestionPrompts.careRule
                 Care.answers
                 Care.isUnasked
-                (QuestionPrompts.careQuestion (name (Id.ofHealer healer)) (name patient) (ending pages) input)
+                (QuestionPrompts.careQuestion (name (Id.ofHealer healer)) (name patient) before input)
                 QuestionPrompts.yesNoOrders
                 ct
 
@@ -51,7 +51,7 @@ let judge (engine: Engine) (world: World) (pages: Page list) (input: string) (op
                     task {
                         match op with
                         | TendWound(healer, patient, _, _) when isAsked op ->
-                            let! odds, calls = askCare engine world pages input healer patient ct
+                            let! odds, calls = askAfter engine world (ending pages) input healer patient ct
                             let isUnasked = Care.isUnasked odds
 
                             return

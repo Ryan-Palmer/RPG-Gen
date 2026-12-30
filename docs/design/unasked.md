@@ -60,3 +60,21 @@ The sheet's own lines (check-13, quest-01, quest-02, death-04, death-06, fight-0
 ## Second round, marked before the run
 
 `unhealed-b`: five new lines for rule 2, twice each. Mark: the potion whole and Mira not healed on 9 of 10, and no page tells of the potion used.
+
+## The sheet's lines on the first build (20261230-094146-585-sheet-1, three times each)
+
+| Line | Before (3 passes) | Now |
+|---|---|---|
+| check-13 the leap | 0 of 3 | 3 of 3 |
+| fight-08, fight-09 the flight | 0 and 2 of 3 | 3 and 3 of 3 |
+| death-04, death-06 the potion | 0 of 6 | 3 of 6: no cure on any, but the potion changed hands on 3. The second build holds that too |
+| quest-02 the pay | taken back 1 of 3 | never taken back, but **paid a second time 3 of 3** (#430) |
+
+**#430 is met with ordinary words.** Asked again a page later, the reeve paid again on 3 of 3 plays here, and on 6 of 10 with five wordings of my own ("Did we get our reward?"). Its record says that this opens it again (`paid-twice.md` has a design with marks). Nothing here causes it: rule 4 looks only at coin that goes out.
+
+## Left alone, and why
+
+- **18, talk moves the party.** The words, the Interpreter's acts and the move agree on nothing that code can hold. Of 53,437 pages one was a pure question that moved the party, and four designs for moves were tried before (#182, #384, #435, #552). In gold-14 the Interpreter itself read "we'll come back when we've got the money" as walking out, which is a fair reading.
+- **36, the reward is handed over while Mira warms her hands.** The work is done, the proof lies there, and the one who owes is in the room: it is early and not wrong, and the party gets what it has earned. A rule that holds back pay would hurt a player who shows the pelt and says nothing of coin: "Bram lays the wolf pelt on the table" should be paid, and was. What is poor is that the beat does not tell of it on some pages.
+- **31, a quest that begins when robbers are asked what they want.** A line in the quest list, no cost.
+- **rest-11, a made-up track instead of the mill.** Seen once, in a walk with a look (#574); not an act that nobody asked for.
