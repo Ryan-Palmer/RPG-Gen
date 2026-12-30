@@ -290,7 +290,7 @@ let tests =
                   Expect.isTrue (rolls world takes byHand tam) name
           }
 
-          test "a won roll against a locked thing leaves it open once something is out of it (#584)" {
+          test "a won roll against a locked thing leaves it open: a lock picked, or something out of it (#584)" {
               let coin name destination =
                   CreateItem
                       { Name = name
@@ -310,7 +310,7 @@ let tests =
                             SetTag(EntityRef.Item chestId, "locked") ]
                   )
 
-              let openedWith later (world: World) kind against won moved =
+              let openedBy intent later (world: World) kind against won moved =
                   let roll =
                       Checked(
                           miraId,
@@ -328,10 +328,11 @@ let tests =
 
                   Obstacles.opened
                       world
-                      [ check miraId "tries it" kind Medium against, [ roll ] ]
+                      [ check miraId intent kind Medium against, [ roll ] ]
                       events
                       (Evolve.fold world events)
 
+              let openedWith = openedBy "picks the lock"
               let opened = openedWith []
               let picks = SkillCheck SleightOfHand
               let relocked = [ TagSet(EntityRef.Item chestId, "locked") ]
@@ -339,8 +340,29 @@ let tests =
               let unlocked = [ TagRemoved(EntityRef.Item chestId, "locked") ]
               Expect.equal (opened locked picks (Some theChest) true [ "opal" ]) unlocked "picked"
               Expect.equal (opened locked (AbilityCheck Strength) (Some theChest) true [ "opal" ]) unlocked "forced"
-              Expect.isEmpty (opened locked picks (Some theChest) true []) "a trap disarmed, a chest heaved onto a cart"
-              Expect.isEmpty (opened locked picks (Some theChest) true [ "pebble" ]) "something else"
+              Expect.equal (opened locked picks (Some theChest) true []) unlocked "picked, and nothing taken yet"
+              let openedAs intent later = openedBy intent later locked picks (Some theChest) true []
+              Expect.isEmpty (openedAs "disarms the trap in the lock" []) "a trap disarmed"
+              Expect.equal (openedAs "disarms the trap and picks the lock" []) unlocked "the trap, then the lock"
+
+              Expect.isEmpty
+                  (openedAs "slips a note under the lid of the locked chest" [])
+                  "a trick that is no lock-picking"
+
+              Expect.isEmpty (openedWith relocked locked picks (Some theChest) true []) "picked, and locked again"
+              let pocketed = [ ItemTransferred(chestId, HeldBy miraId) ]
+
+              Expect.equal
+                  (openedAs "picks the lock and carries the chest off" pocketed)
+                  unlocked
+                  "picked, then carried off"
+
+              Expect.isEmpty (openedAs "palms the locked chest" pocketed) "the whole box palmed"
+              let heaves = AbilityCheck Strength
+              Expect.isEmpty (opened locked heaves (Some theChest) true []) "heaved onto a cart"
+              Expect.isEmpty (opened locked (SkillCheck Investigation) (Some theChest) true []) "looked over"
+              Expect.isEmpty (opened locked picks (Some theChest) false []) "the lock held"
+              Expect.isEmpty (opened locked heaves (Some theChest) true [ "pebble" ]) "something else"
               Expect.isEmpty (opened locked picks (Some theChest) false [ "opal" ]) "lost"
               Expect.isEmpty (opened locked picks None true [ "opal" ]) "against nothing known"
               let hidden = Evolve.fold locked [ TagSet(EntityRef.Item chestId, "hidden") ]
