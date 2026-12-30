@@ -40,3 +40,5 @@ Runs `20261230-220932-609-sheet-1` and `20261230-221042-609-own-1`. On the play 
 ## The second plays, on the mended build: marks before the run
 
 The mark is looser than the first one: a plan that loses the word potion is now a known miss. `pour-b` (five fresh wordings twice) and death-02 three times pass when at most 1 of 13 is rolled, and Mira is healed on at least 12. death-01 three times: this rule takes no roll away.
+
+**Held:** 0 of 13 were rolled, and Mira was healed on 13 of 13. All three plays of death-01 kept their roll. Runs `20261230-222731-609-sheet-2` and `20261230-222817-609-own-2`.
