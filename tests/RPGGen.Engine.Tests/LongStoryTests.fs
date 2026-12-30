@@ -137,10 +137,21 @@ let tests =
           }
 
           test "what is oldest goes first, and no more than must" {
+              let quest number status =
+                  let id = QuestId $"quest-{number}"
+
+                  id,
+                  { Id = id
+                    Title = $"Quest {number}"
+                    Goal = "do it"
+                    Notes = [ $"note-of-{number}." ]
+                    Status = status }
+
               // Places alone are too many here: with fewer of them the story is cut and all else stays.
               let some =
                   { late with
                       Lore = List.truncate 5 late.Lore
+                      Quests = Map [ quest 1 (Completed "it is done"); quest 2 Active ]
                       Facts = Map.empty
                       Locations =
                           late.Locations
@@ -153,6 +164,10 @@ let tests =
               let whole = Slice.stateSlice some told
               Expect.isGreaterThan whole.Length Slice.longestState "too long as it stands"
               let state = Slice.resolversState false some told
+              Expect.isFalse (state.Contains "note-of-1.") "the notes of a finished quest"
+              Expect.stringContains state "Quest 1 [quest-1], completed (it is done)" "but not how it ended"
+              Expect.stringContains state "note-of-2." "nor those of an open one"
+              Expect.isFalse (state.Contains "look-of-1.") "a place left behind"
               Expect.stringContains state "On page 395 it rained." "the newest of the story"
               Expect.isFalse (state.Contains "On page 0 it rained.") "the oldest of the story"
               Expect.stringContains state "look-of-50" "a place where the party has not been"
@@ -165,9 +180,35 @@ let tests =
 
               let state = Slice.resolversState false more told
               Expect.isFalse (state.Contains "look-of-10.") "a place heard of longest ago"
-              Expect.stringContains state "look-of-2." "the place left last"
               Expect.stringContains state "look-of-50" "the place next door"
               Expect.stringContains state "lore-4." "lore, while a place can still give"
+          }
+
+          test "an earlier book's tale never pushes out this book's own story (#608)" {
+              let tale =
+                  [ for number in 1..300 -> $"{Sequel.taleOf}One\": In book one, on page {number}, it snowed all day." ]
+
+              let own =
+                  told
+                  |> List.map (fun page ->
+                      { page with
+                          Chronicle =
+                              page.Chronicle
+                              |> Option.map (fun chronicle ->
+                                  { chronicle with
+                                      WholeStory =
+                                          String.concat " " [ for number in 0..150 -> $"On page {number} it rained." ] }) })
+
+              let second =
+                  { world with
+                      Lore = tale @ [ "lore-of-here" ] }
+
+              let state = Slice.resolversState false second own
+              Expect.isLessThan state.Length (Slice.longestState + 1500) "it fits"
+              Expect.stringContains state "On page 0 it rained." "the whole of this book"
+              Expect.stringContains state "on page 300, it snowed" "the end of the last"
+              Expect.isFalse (state.Contains "on page 1, it snowed") "not its beginning"
+              Expect.stringContains state "lore-of-here" "nor any other lore"
           }
 
           test "a state that fits is sent as it is" {
@@ -176,7 +217,7 @@ let tests =
               Expect.stringStarts state (Slice.stateSlice world few) "whole"
           }
 
-          test "the account that code writes stays short enough to read" {
+          test "the account that code writes is saved whole, and sent short enough to read (#608)" {
               let pages =
                   [ for number in 0..2000 ->
                         { blank number with
@@ -184,7 +225,23 @@ let tests =
 
               match TablePrompts.foldedChronicle pages None with
               | Some chronicle ->
-                  Expect.isLessThanOrEqual chronicle.WholeStory.Length 10000 "short enough"
+                  Expect.stringStarts chronicle.WholeStory "On page 0 it rained." "the oldest"
                   Expect.stringEnds chronicle.WholeStory "On page 2000 it rained." "the newest"
+
+                  let next =
+                      List.truncate 2000 pages
+                      @ [ { List.last pages with
+                              Chronicle = Some chronicle }
+                          { blank 2001 with
+                              Summary = "On page 2001 it snowed" } ]
+
+                  let asked = TablePrompts.chronicleUser "One" [ "Mira" ] next
+                  Expect.isLessThan asked.Length 11000 "the chronicler reads less"
+                  Expect.stringContains asked "On page 2000 it rained." "the newest"
+                  Expect.stringContains asked "On page 2001 it snowed" "and the page since"
+
+                  match TablePrompts.foldedChronicle next None with
+                  | Some again -> Expect.stringStarts again.WholeStory "On page 0 it rained." "and nothing is lost"
+                  | None -> failtest "no second account"
               | None -> failtest "no account"
           } ]

@@ -157,6 +157,10 @@ would have come back beside the real one.
 - Only the same name counts. A made thing with a longer name ("Vosk's Scimitar") is still made anew: 28 things, 16 of them on the dead.
 - When a living person gives the party a thing out of nothing, and one of just that name lies there, the one on the ground is taken. No saved page read shows this.
 
+## The story's own things (30 December, `story-read.md`)
+
+A thing of the story's plan or of a job is the one exception to "a living person loses nothing": there is one of it, and the story waits for that one. So a new one of exactly its name, in a member's hands, becomes the handing over of the real one, also from somebody who is up. Not where the player speaks of a copy, a sketch or a decoy, or the new thing is told as one; nor after a lost roll against its holder. Another who is there may give one of their own, so the holder must be the one who gets the coin; where the answer does not say (60 of 63 saved purchases, a rough count), or where nothing is paid, the one whom the words name, or the only one with the party. The first build took a longer name too: "Wooden Copy of the Black Idol" then took the idol itself. A fresh reader found that before it landed.
+
 ## A hero's own thing, put down and made anew (#582, 30 December)
 
 "Bram leaves his javelins by the door" had five in his hands and five at the door, or ten at the door when the answer moved them as well: all 6 saved turns were wrong.

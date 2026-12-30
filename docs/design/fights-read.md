@@ -25,7 +25,7 @@ A third reader, after the merge with Extra Attack and Action Surge, found nothin
 
 The counts here are of the story runs alone, not of the scripted runs and sheets, so "not seen" says less than it may seem to.
 
-1. **Both heroes are dying and the dog kills the last wolf:** the fight is won, so nobody is stabilised, and each hero rolls death saves to the end and may die. Had the dog fallen too, all would live (`Aftermath`). **A question for Ryan**, not a clear fault.
+1. *Mended.* A fight that only their animal still stands to win saves the dying heroes, for no hand is left to tend them (the coordinator's yes, 30 December). With a hero or a person who joined still up, nothing changes.
 2. **A feature's healing given twice:** the dice of Lay on Hands or Second Wind, then a `Heal` that the answer writes as well (`Rulings.dropApplied` knows spells and potions only). 3 of 178 saved pages with such a feature have both. In one the `Heal` is for the feature, and it gave nothing; the two others belong to the rest beside a claimed cure (`mechanics-sheet.md`, fault 25).
 3. **"Casts Cure Wounds on herself" with no target is refused**, though the prompt says "none for a spell on the caster alone". Not seen: 10 of 10 saved casts of the healing spells name a target. The cure is a word in the prompt.
 4. **A tied-up or sleeping foe, by a tag alone, joins a fight and strikes.** Never seen: no such foe in the 1,274 fights saved since 20 December. A rule was written and taken out again.
