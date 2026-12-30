@@ -95,6 +95,8 @@ let tests =
               Expect.stringContains resolver "Grey Lurker [grey-lurker] waits at" "the Resolver knows"
               Expect.isFalse (narrator.Contains "Grey Lurker") "the players do not"
               Expect.isFalse ((fst (slices hidden)).Contains "WAITING") "and no line when nobody waits"
+              let member' = hidden.Party |> List.last
+              Expect.isFalse ((fst (slices (waiting here member'))).Contains "WAITING") "a member goes with the party"
           }
 
           test "the steps that write prose are told the pronouns in a line of its own, with no brackets or ids (#311)" {

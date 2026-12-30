@@ -55,6 +55,8 @@ An outside reader then found (30 December) that a wait beside a party which neve
 - **Beside the party, a wait holds for the line after the one that told it, and is then over.** Not at once when the party goes on, as was asked: "Weaver, wait here", and on the next line "we go into the barn", is the likeliest way to say it, and she would have come along. What lasts "while Mira looks into the barn" is over with its page. Saying it again renews it.
 - A sentence with a question mark, "if" or "should" is no order. So "the weaver should wait here" is missed too.
 - A wait no longer stops a journey from beginning.
+- A second reader of the words: "wait until Tobin is ready", "Tobin, we stay here tonight" and "we leave with Tobin close behind" told Tobin to wait; "we leave Tobin and follow the path" and "Tobin waits while we follow the tracks" fetched him. Now none of them does. "Tobin, sit and wait here" is missed.
+- A companion told to wait goes with the party still, so the line of who waits leaves companions out.
 
 Limits: "wait here", then two pages or more at the same place, then "we go on": she comes along. A miss is likelier than a wrong yes. "Tell her to stay at the inn", "wait there" and "guard the cart" are not read, and somebody escorted comes along. "She" is read only when no other woman, a hero neither, is there. A flight's own page is not read. A companion told to wait is still of the party and goes with it, as before: that is no parting. No model has played these.
 

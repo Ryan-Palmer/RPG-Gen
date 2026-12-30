@@ -194,6 +194,38 @@ let tests =
               Expect.equal (kinds, asked) ([ Attack(mira, None); miras.Kind ], 5) "Bram alone"
           }
 
+          testTask "a contest is a plain blow when the words say so in both orders (#613)" {
+              // Mira is out of the party here.
+              let apart =
+                  { Evolve.fold world [ AttitudeChanged(mira, Hostile) ] with
+                      Party = [ CharacterId "bram" ] }
+
+              let written =
+                  { blow None with
+                      Intent = "Bram kicks Mira in the shin"
+                      Kind = Contest(SkillCheck Athletics, mira, SkillCheck Athletics) }
+
+              for replies, expected in
+                  [ [ "BODY"; "BODY"; "STRIKE" ], Attack(mira, None)
+                    [ "BODY"; "BODY"; "" ], Attack(mira, None)
+                    [ "BODY"; "BODY"; "NOT"; "NOT" ], written.Kind
+                    [ "BODY"; "OTHER" ], written.Kind
+                    [ "OTHER" ], written.Kind
+                    [ "" ], written.Kind ] do
+                  let server = new Server(replies)
+                  let engine = Shared.create (new HttpClient(server)) Llm.defaults
+
+                  let! (struck: PlannedAction list), calls =
+                      SideQuestions.askKicks engine apart "Bram kicks Mira." [ written ] CancellationToken.None
+
+                  Expect.equal (List.exactlyOne struck).Kind expected $"{replies}"
+
+                  Expect.equal
+                      (server.Asked.Length, count "kickmade" calls)
+                      (replies.Length, (if expected.IsAttack then 1 else 0))
+                      $"{replies}: counted"
+          }
+
           testTask "in any doubt a later round's order stands (#558)" {
               for replies in
                   [ [ "OPEN" ]

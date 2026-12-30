@@ -117,10 +117,14 @@ let private carries = Set.unionMany [ takes; escorts; set [ "see"; "sees" ] ]
 let private goes =
     Set.union carries (set [ "go"; "goes"; "travel"; "travels"; "ride"; "rides"; "return"; "returns" ])
 
-let private comes = set [ "come"; "comes"; "follow"; "follows"; "along" ]
+let private comes = set [ "come"; "comes"; "follow"; "follows" ]
+let private setsOut = Set.union goes (set [ "set"; "sets"; "head"; "heads" ]) - carries
 
-let private setsOut =
-    Set.union goes (set [ "set"; "sets"; "leave"; "leaves"; "head"; "heads" ]) - carries
+/// Between a name and what is done, these say that somebody else does it: "Tobin, we stay here".
+let private others = set [ "we"; "i"; "and" ]
+
+/// Before a name, these say that it is not the one who waits: "wait here until Tobin wakes".
+let private beside = set [ "until"; "with"; "for"; "while"; "by" ]
 
 /// What follows somebody who is taken along: "take Tobin to Kiln", not "take Tobin's hand" nor "bring Tobin a cup".
 let private onward =
@@ -164,7 +168,8 @@ let private bids (isThem: string -> bool) (words: string list) =
 
     let waitsNext (next: string list) =
         match next |> List.tryFindIndex waits.Contains with
-        | Some found when found < 3 -> isOrder (List.skip (found + 1) next)
+        | Some found when found < 3 ->
+            isOrder (List.skip (found + 1) next) && not (List.take found next |> List.exists others.Contains)
         | _ -> false
 
     let isLeft (next: string list) =
@@ -172,16 +177,26 @@ let private bids (isThem: string -> bool) (words: string list) =
         | "behind" :: rest -> rest |> List.truncate 3 |> List.exists isThem
         | _ ->
             match next |> List.truncate 4 |> List.tryFindIndex isThem with
-            | Some found ->
+            // "We leave with Tobin close behind."
+            | Some found when not (List.take found next |> List.contains "with") ->
                 next
                 |> List.skip (found + 1)
                 |> List.truncate 2
                 |> List.exists (fun word -> word = "here" || word = "behind")
-            | None -> false
+            | _ -> false
+
+    let isNamed (rest: string list) =
+        match rest |> List.truncate 4 |> List.tryFindIndex isThem with
+        | Some found ->
+            List.take found rest
+            |> List.filter ((<>) "the")
+            |> List.tryLast
+            |> Option.forall (beside.Contains >> not)
+        | None -> false
 
     let isCalled =
         match words with
-        | first :: rest when waits.Contains first -> isOrder rest && rest |> List.truncate 4 |> List.exists isThem
+        | first :: rest when waits.Contains first -> isOrder rest && isNamed rest
         | _ -> false
 
     not (words |> List.exists denials.Contains)
@@ -199,12 +214,40 @@ let private fetches (isThem: string -> bool) (words: string list) =
 
     let isWith next = next |> after 3 ((=) "with") |> List.exists (List.exists isThem)
 
-    let calls = words |> List.pairwise |> List.exists (fun pair -> pair = ("let", "s"))
+    // "Tobin, let's go": he is spoken to.
+    let isCalled =
+        words |> List.windowed 3 |> List.contains [ "let"; "s"; "go" ]
+        && (isThem (List.head words) || isThem (List.last words))
+
+    // He is the one who comes: "we ask Tobin to come", "come with us, Tobin". Not "we nod to Tobin and follow the tracks".
+    let isComing =
+        words
+        |> after 4 isThem
+        |> List.exists (fun next ->
+            match next |> List.tryFindIndex comes.Contains with
+            | Some found -> not (List.take found next |> List.exists others.Contains)
+            | None -> false)
+        || (words |> List.tryHead |> Option.exists comes.Contains
+            && words |> List.truncate 5 |> List.exists isThem)
+
+    /// "We leave Tobin and follow the path", "Tobin waits while we follow it".
+    let stays =
+        words
+        |> after 4 leaves.Contains
+        |> List.exists (fun next ->
+            match next |> List.tryFindIndex isThem with
+            | Some found -> not (List.take found next |> List.contains "with")
+            | None -> false)
+        || words |> after 3 isThem |> List.exists (List.exists waits.Contains)
+
+    let leavesWith =
+        words
+        |> after 4 leaves.Contains
+        |> List.exists (fun next -> List.tryHead next = Some "with" && List.exists isThem next)
 
     List.exists isThem words
     && not (words |> List.exists denials.Contains)
-    && (calls
-        || words |> List.exists comes.Contains
+    && ((not stays && (isCalled || isComing || leavesWith))
         || words |> after 3 escorts.Contains |> List.exists (List.exists isThem)
         || words |> after 4 takes.Contains |> List.exists isTaken
         || words |> after 12 setsOut.Contains |> List.exists isWith)
