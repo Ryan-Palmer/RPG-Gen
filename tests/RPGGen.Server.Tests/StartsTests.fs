@@ -11,7 +11,7 @@ open RPGGen.Server
 let private campaigns, unread =
     CampaignStore.all [ Path.Combine(RepoRoot.find (DirectoryInfo __SOURCE_DIRECTORY__), "campaigns") ]
 
-let private backend, _, _ = Backend.live campaigns [] []
+let private backend, _, _ = Backend.live Llm.defaults campaigns [] []
 let private cards = backend.Tales @ backend.Lands
 let private start = Starts.start campaigns [] backend
 
