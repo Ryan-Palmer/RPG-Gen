@@ -27,7 +27,7 @@ let finds =
                           reader, row[0].Trim(), arm, row[2].Trim(), int row[3], row[4]
                   | None -> printfn "NOT IN THE KEY: %A" row ]
 
-let entries = rows $"key-{readers.Head}.tsv" |> List.map _.[0] |> List.distinct
+let entries = rows $"key-{readers.Head}.tsv" |> List.map (fun row -> row[0]) |> List.distinct
 
 let differs =
     File.ReadAllLines(Path.Combine(run, "one.jsonl"))
