@@ -1,5 +1,5 @@
 // #520 and #558 on Gemma, through gpu.sh. Rows: label<TAB>hero id<TAB>line. Writes the odds; the lines stay in .run.
-//   dotnet fsi spikes/fight-lines-520/live.fsx ready <1|2|3> <in.tsv> <out.tsv>     (does the player only get ready: #520)
+//   dotnet fsi spikes/fight-lines-520/live.fsx ready <1..5> <in.tsv> <out.tsv>     (does the player only get ready: #520)
 //   dotnet fsi spikes/fight-lines-520/live.fsx fists 0 <in.tsv> <out.tsv>           (a blow with the body in a later round: #558)
 #load "../story-bugs/saved.fsx"
 
@@ -42,6 +42,14 @@ let readyQuestion (input: string) (hero: string) (order: string list) =
             $"What is {hero}'s own act in these words? What comes after \"to\" may be only what the act is for.",
             $"to draw, raise, lift, aim or hold a weapon, to prepare or to wait, whatever it is for",
             $"to strike, swing, shoot, throw, bash, lunge, rush, charge or fight, or to try to"
+        | 4 ->
+            $"How far does {hero} get in these words? A try at a blow counts as the blow, whether or not it lands.",
+            $"as far as a weapon drawn, raised, aimed or held ready, or {hero} prepares: the blow is still to come",
+            $"as far as the blow: {hero} strikes, swings, shoots, throws, bashes, lunges, charges or fights, or attempts or tries to strike"
+        | 5 ->
+            $"How far does {hero} get in these words?",
+            $"only as far as a weapon drawn, raised, aimed or held ready, or {hero} prepares: no blow is made or tried yet",
+            $"as far as a blow made or tried: {hero} strikes, shoots, throws, bites, charges, engages, fights, attempts to strike or tries to strike"
         | _ ->
             $"How far does {hero} get in these words?",
             $"as far as a weapon drawn, raised, aimed or held ready, or {hero} prepares: the blow is still to come",

@@ -251,8 +251,12 @@ let fistWords = [ Body; Open ]
 /// The share that an answer must hold in every order to change a blow. Fixed before any run.
 let fistThreshold = 0.8
 
+/// The higher share that takes a weapon out of a later round's order (#558, by the tuning lines: "hammer Nan" was 0.70).
+let bodyThreshold = 0.9
+
 /// The fist question says `answer`, by every order's odds. In doubt, and when an order has no odds, it does not.
-let fistIs (answer: string) (odds: Map<string, float> option list) = Odds.allAtLeast fistThreshold fistWords answer odds
+let fistIs (answer: string) (odds: Map<string, float> option list) =
+    Odds.allAtLeast (if answer = Body then bodyThreshold else fistThreshold) fistWords answer odds
 
 /// The weapon that an UNARMED answer would take from the Interpreter's attack: one the hero holds.
 let weaponTaken (world: World) (action: PlannedAction) (answer: string) =

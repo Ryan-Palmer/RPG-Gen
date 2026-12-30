@@ -16,7 +16,19 @@
 
 **#558:** two questions that play already asks, with their words as they are, must agree. The fist question (BODY at 0.8 in both orders) alone took the weapon from 3 of 20 misleading blows. The attack question of the first page has UNARMED as an answer of its own. It is asked only after BODY, with a plain intent ("Hilde attacks Cob"), because the order's own sentence may name a weapon that nobody wrote. Any doubt: the order stands.
 
-## Marks, before any run
+## The tuning run (208 and 80 seen lines)
+
+| #520 wording | Waits caught, of 59 (the strike question alone: 29) | Blows lost, of 149 |
+|---|---|---|
+| 1, what they do with a weapon | 34 | 1 |
+| 2, their own act | 40 | 0 |
+| 3, how far they get | 59 | 8, most of them "attempts to strike" |
+
+Two more, 4 and 5, are wording 3 with a try at a blow said to be a blow. **The rule that picks one, set before they run:** the fewest blows lost, then the most waits caught, among 3, 4 and 5; and the pick must catch 50 of 59, or nothing goes in. Then the pick reads the fresh lines at once.
+
+**#558:** 17 of the 19 body blows that became attacks are struck with the body, and 3 of 39 weapon blows lost the weapon. Two of the three were unsure (0.70 and 0.89), so this step now needs 0.9 in both orders, not 0.8. Fixed before the fresh lines. The run also shows another fault: 21 of 40 punches, kicks and bites became no attack at all in a later round.
+
+## Marks, before the fresh lines are read
 
 Fresh lines by a writer who saw nothing of the project; I have not read them. A second reader labels them blind, and a line on which the two differ is left out.
 
