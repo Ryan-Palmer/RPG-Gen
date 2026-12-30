@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "\"Ysolde and Fenn. We heard that thrumming from the canal and came to the steps to find its source. We meant no harm by it.\""
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-07",
+    "Seed": 1,
+    "Page": 12
+  }
+}

@@ -32,6 +32,26 @@ let private scaled (scaling: Spells.Scaling) (steps: int) (dice: Dice) =
             Bonus = dice.Bonus + extra.Bonus * steps }
     | _ -> dice
 
+/// What a cantrip does in the hands of a caster of this level; any other spell as it is from its lowest slot.
+let effectAt (level: int) (spell: Spells.SpellData) =
+    let steps = if spell.Level = 0 then cantripTier level - 1 else 0
+
+    let grown (damage: Spells.SpellDamage) =
+        { damage with
+            Dice = scaled spell.Scaling steps damage.Dice }
+
+    match spell.Effect with
+    | Spells.SpellAttack attack ->
+        Spells.SpellAttack
+            { attack with
+                Damage = grown attack.Damage
+                Rays = attack.Rays + (if spell.Scaling = Spells.ExtraRay then steps else 0) }
+    | Spells.ForcedSave save ->
+        Spells.ForcedSave
+            { save with
+                Damage = save.Damage |> Option.map grown }
+    | other -> other
+
 /// The slot a cast spends: its level and pool, or (0, None) for a cantrip.
 let private slotFor (character: Character) (entry: Spells.ClassCasting) (spell: Spells.SpellData) (asked: int option) =
     if spell.Level = 0 then
@@ -209,7 +229,14 @@ let private resolveSpellAttack (cast: Casting) (attack: Spells.AttackSpell) (sta
                     let conditions, holds =
                         if bearer.Life = Dead then [], [] else impose afterHit cast.Spell bearer attack.OnHit
 
-                    let drained = if attack.Drain then heal afterHit.Characters[cast.Caster.Id] (amount / 2) else []
+                    // Half the damage dealt: what Resistance or Immunity took gives nothing back.
+                    let dealt =
+                        damaged
+                        |> List.sumBy (function
+                            | Damaged(who, dealt, _, _, _) when who = targetId -> dealt
+                            | _ -> 0)
+
+                    let drained = if attack.Drain then heal afterHit.Characters[cast.Caster.Id] (dealt / 2) else []
 
                     push state [ roll ] (damaged @ conditions @ drained @ provoked bearer) holds |> unedged
                 | _ -> push state [ roll ] (provoked target) [] |> unedged)

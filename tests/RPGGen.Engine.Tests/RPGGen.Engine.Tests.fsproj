@@ -50,6 +50,7 @@
     <Compile Include="NightStepTests.fs" />
     <Compile Include="BriefTests.fs" />
     <Compile Include="NarratorViewTests.fs" />
+    <Compile Include="LongStoryTests.fs" />
     <Compile Include="InterpreterViewTests.fs" />
     <Compile Include="StoreSharingTests.fs" />
     <Compile Include="NoMagicPromptTests.fs" />

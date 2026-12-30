@@ -53,6 +53,10 @@ let first (spec: Setup.OpeningSpec) (setup: Event list) : Event list =
               Weather = Some spec.Weather })
     |> Option.toList
 
+/// Page 0's own events of a new story, before its plan: the world, its heroes and its first map.
+let begun (spec: Setup.OpeningSpec) : Result<Event list, string list> =
+    Setup.opening spec |> Result.map (fun setup -> setup @ first spec setup)
+
 /// The maps of the acts, first to last: the one that the story began on, then those drawn for its later acts.
 let private chain (world: World) (arc: Arc) : string list =
     (world.Regions |> List.truncate 1 |> List.map _.Name) @ (arc.Acts |> List.choose _.Land)

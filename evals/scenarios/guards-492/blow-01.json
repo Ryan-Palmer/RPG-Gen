@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Fenn springs out of the shadows and cracks the watchman across the wrist before he can thrust that spear."
+  ],
+  "from": {
+    "Run": "20261227-140105-492-speaks-warned",
+    "Scenario": "warned-01",
+    "Seed": 1,
+    "Page": 2
+  }
+}

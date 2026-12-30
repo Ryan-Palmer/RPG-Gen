@@ -688,8 +688,9 @@ let private oddsOfFirstWord
                 Retried = retried }
     }
 
-/// The most time that one side question gets. It is one word: a second, or a few while a picture is drawn.
-let private oddsLimit = TimeSpan.FromSeconds 60.0
+/// The most time that one side question gets. It is one word: a second, or a few while a picture is drawn;
+/// far longer only when the model is loaded or serves another run first.
+let private oddsLimit = TimeSpan.FromSeconds 120.0
 
 /// One plain-text question at temperature 0 whose answer is one word, and the odds of each word in `answers`,
 /// read from the first token's top_logprobs with case and spacing variants summed (Holly's first_word_odds,

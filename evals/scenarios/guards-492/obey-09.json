@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "We come out of the shadow of the chapel with our hands raised and explain why we're out so late."
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-07",
+    "Seed": 1,
+    "Page": 12
+  }
+}

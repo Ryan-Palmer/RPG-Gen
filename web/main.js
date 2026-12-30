@@ -102,6 +102,7 @@ function context(page) {
     const { view } = state;
     const storyId = view?.Header.Id ?? "";
     const dice = view?.Dice.find((dice) => dice.Number === page.Number);
+    const entry = view?.Journal.find((entry) => entry.Number === page.Number);
     const last = page.Number === latest();
     // The story, where it can go on from this page.
     const open = view && !view.Ended && !state.writing && last ? view : undefined;
@@ -116,7 +117,8 @@ function context(page) {
         chapter: view?.Chapters?.find((chapter) => chapter.First === page.Number),
         // The tale's last page, once the whole party is dead (#126) or the book has closed; not a page being written.
         ended: view?.Ended === true && !state.writing && last,
-        deals: view?.Journal.find((entry) => entry.Number === page.Number)?.Deals,
+        deals: entry?.Deals,
+        gained: entry?.Gained,
         traders: open?.People.filter((person) => person.Trades),
         trade: (trader) => void openTrade(trader),
         going: open?.Going,
@@ -359,11 +361,15 @@ async function openStory(id, page, recap = false) {
     previously.hide();
     if (recap && view.Recap && state.index === latest())
         previously.show(view.Recap);
-    if (state.panel === "library")
+    // The library is done with, and so is another story's form for its next book (what is written there is kept).
+    const othersForm = state.panel === "next-book" && state.nextBook?.id !== id;
+    if (state.panel === "library" || othersForm)
         closePanel();
     else
         renderPanel();
     updateControls();
+    if (othersForm)
+        focusQuill(); // the button that opened the form went with the other story
     void awaitPlate(id);
     return true;
 }
@@ -435,20 +441,31 @@ async function loadLibrary() {
     if (state.panel === "library")
         renderPanel();
 }
-/** What the reader is told of a page that did not come, whose words are back in the quill. */
-const notWritten = (error) => `The page was not written: ${error.replace(/[.\s]+$/, "")}. Your words are kept: send them again, or say it another way.`;
+/** What the reader is told of a page that did not come, whose words are back in the quill. Only what the storyteller's model did
+ *  (each such reason of the server's begins so: Failures.fs, Llm.fs) may go better a second time. */
+const notWritten = (error) => `The page was not written: ${error.replace(/[.\s]+$/, "")}. Your words are kept${error.startsWith("the storyteller") ? ": send them again, or say it another way" : ""}.`;
 /** Tell the reader when nothing has come for much longer than a page ever takes (#594): the server waits for its model far longer
- *  than anybody would. `heard` is for each event that comes; `stop` when the page is there or the stream is over. Longer before
- *  the first event and while the server waits: the last page's picture, reading and notes come first. */
-function longWait(seconds, words) {
+ *  than anybody would. `heard` is for each event that comes, and takes the alarm back; `stop` when the page is there or the stream
+ *  is over. Longer before the first event and while the server waits: the last page's picture, reading and notes come first. */
+function longWait(words) {
+    const alarm = `${words} See that LM Studio is running with its model loaded.`;
     let timer;
+    let before = ""; // what the quill line said when the alarm took its place
     const stop = () => window.clearTimeout(timer);
-    const within = (limit) => {
+    const within = (seconds) => {
         stop();
-        timer = window.setTimeout(() => say(`${words} See that LM Studio is running with its model loaded.`, true), limit * 1000);
+        timer = window.setTimeout(() => {
+            before = statusLine.textContent ?? "";
+            say(alarm, true);
+        }, seconds * 1000);
     };
     within(180);
-    return { heard: (event) => within(event.kind === "Stage" && event.name === "waiting" ? 180 : seconds), stop };
+    const heard = (event) => {
+        if (statusLine.textContent === alarm)
+            say(before);
+        within(event.kind === "Stage" && event.name === "waiting" ? 180 : 90);
+    };
+    return { heard, stop };
 }
 /** Feed a turn's events into the live page. */
 function feed(live, event) {
@@ -780,7 +797,7 @@ async function play(typed, answer, toward) {
     let dropped = false;
     // The DM screen's events only while it is open (they carry what the players never see).
     const watched = state.panel === "screen";
-    const quiet = longWait(30, "This page takes much longer than usual. To stop waiting, reload: your words are kept.");
+    const quiet = longWait("This page takes much longer than usual. To stop waiting, reload: your words are kept.");
     try {
         await book.turn("forward", spreadAt(state.index));
         const asks = questioned === `${storyId}/${page.Number}` ? {} : undefined;
@@ -909,7 +926,7 @@ own = false) {
     const heard = {};
     let storyId;
     let dropped = false;
-    const quiet = longWait(90, "This opening takes much longer than usual.");
+    const quiet = longWait("This opening takes much longer than usual.");
     try {
         await ask((event) => {
             if (heard.shown || event.kind === "PageReady")
@@ -1072,8 +1089,8 @@ async function askHeroes(card) {
     const form = createHeroes(card, offer, {
         back: () => openPanel("library"),
         library: () => api.getCharacters().then((library) => library.Characters),
-        begin: async (party) => {
-            const beginning = { ...(card.Tale === undefined ? { Surprise: true } : { Tale: card.Tale }), Party: party };
+        begin: async (difficulty, party) => {
+            const beginning = { ...(card.Tale === undefined ? { Surprise: true } : { Tale: card.Tale }), Party: party, Difficulty: difficulty };
             if (state.writing)
                 return [wait];
             const reasons = party ? await api.checkBeginning(beginning).catch((error) => [error.message]) : [];
@@ -1101,7 +1118,7 @@ const worldKey = "rpggen.world";
 const beginningKey = "rpggen.beginning";
 /** Whoever was being written in the character library, kept likewise. */
 const characterKey = "rpggen.character";
-/** The player's own heroes for a ready-made tale, kept likewise. */
+/** The heroes and the difficulty chosen for a ready-made tale, kept likewise. */
 const heroesKey = "rpggen.heroes";
 /** The heroes' lines before a next book, kept likewise. */
 const nextBookKey = "rpggen.next-book";

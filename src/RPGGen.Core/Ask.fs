@@ -163,7 +163,7 @@ let private topicOf (party: Character list) (aboutParty: bool) (text: string) =
 
 let private plural (count: int) (one: string) (many: string) = if count = 1 then $"{count} {one}" else $"{count} {many}"
 
-let private ordinal (level: int) =
+let ordinal (level: int) =
     match level with
     | 1 -> "1st"
     | 2 -> "2nd"
@@ -354,17 +354,21 @@ let private spellsText (character: Character) =
         | [] -> $"{character.Name} has no spells ready."
         | parts -> $"""{character.Name} has {String.concat "; " parts}."""
 
+/// When the uses of a pool come back.
+let comeBack (recharge: Recharge) =
+    match recharge with
+    | OnShortRest -> "They come back on a short or long rest."
+    | OnLongRest -> "They come back on a long rest."
+    | OneOnShortRest -> "One comes back on a short rest, and all of them on a long rest."
+    | Never -> ""
+
 let private poolText (name: string) (character: Character) =
     match character.Resources.TryFind name with
     | Some pool ->
-        let back =
-            match pool.Recharge with
-            | OnShortRest -> " They come back on a short or long rest."
-            | OnLongRest -> " They come back on a long rest."
-            | OneOnShortRest -> " One comes back on a short rest, and all of them on a long rest."
-            | Never -> ""
-
-        Some $"{character.Name} has {pool.Current} of {pool.Max} uses of {poolWords name} left.{back}"
+        Some(
+            $"{character.Name} has {pool.Current} of {pool.Max} uses of {poolWords name} left. {comeBack pool.Recharge}"
+                .Trim()
+        )
     | None -> None
 
 let private hitDiceText (character: Character) =

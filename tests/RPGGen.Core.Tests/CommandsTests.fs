@@ -280,6 +280,16 @@ let tests =
               Expect.equal (only "/use rope on shortsword").Intent "Mira uses Rope on Shortsword" "on an item"
           }
 
+          test
+              "a thing that the hero hides on them is still theirs to use and give; one hidden in the place is not to be seen" {
+              let rope = world.Items.Values |> Seq.find (fun item -> item.Name = "Rope")
+              let hidden = Evolve.fold world [ TagSet(Item rope.Id, "hidden") ]
+              Expect.isOk (Commands.parse hidden mira "/use rope") "used"
+              Expect.isOk (Commands.parse hidden mira "/give rope to bram") "given"
+              let lying = Evolve.fold hidden [ ItemTransferred(rope.Id, InLocation world.PartyLocation) ]
+              Expect.isError (Commands.parse lying mira "/use rope") "hidden in the place"
+          }
+
           test "/use an item on oneself, by name or by a self word (#149)" {
               Expect.equal (only "/use rope on mira").Intent "Mira uses Rope on Mira" "her own name"
               Expect.equal (only "/use rope on herself").Intent "Mira uses Rope on Mira" "herself"
@@ -343,7 +353,7 @@ let tests =
           test "an unknown verb names the commands" {
               refused
                   "/dance"
-                  "there is no /dance command; the commands are /rest, /go, /attack, /use, /give, /check, /say, /recruit"
+                  "there is no /dance command; the commands are /rest, /go, /attack, /use, /give, /check, /say, /recruit, and /ask for a question to the DM"
 
               refused "/" "type a command after the slash: /rest, /go, /attack, /use, /give, /check, /say, /recruit"
           }

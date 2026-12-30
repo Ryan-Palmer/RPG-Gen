@@ -18,7 +18,7 @@ let tests =
               let compass = backend.Tales.Head
               Expect.equal compass.Title Samples.compass.Bible.Title "title"
               Expect.equal compass.Genre Samples.compass.Bible.Genre "genre"
-              Expect.equal compass.Party (Samples.compass.Party |> List.map _.Name) "party"
+              Expect.equal compass.Party [ "Mira (rogue)"; "Bram (fighter)" ] "party, each with a class (#596)"
           }
 
           test "a surprise begins in the land that is drawn, and no list of the page's names a land" {
@@ -33,7 +33,7 @@ let tests =
                       backend.WithHeroes
                       backend.Tales
                       "{\"Surprise\":true}")
-                  (Ok(land.Title, Backend.FromTale land.Key, None))
+                  (Ok(land.Title, Backend.FromTale land.Key, Some StoryDifficulty.Normal))
                   "the drawn land"
 
               let titles = backend.Tales |> List.map _.Title

@@ -697,6 +697,69 @@ let strikeQuestion (input: string) (hero: string) (order: string list) =
           yield oneWord order ]
     )
 
+// ---------- The answer question (#492, docs/design/dangers.md section 18) ----------
+
+/// Whether the player's line does what a threatening foe asked, or answers it plainly.
+let obeyRule =
+    "You help run a D&D 5e storybook game. Somebody threatens the heroes and may have asked something of them. You read what the player writes and say how the heroes answer. Read the whole line: what one hero does behind the other's back counts."
+
+let obeyOrders = [ Dangers.obeyWords; List.rev Dangers.obeyWords ]
+
+/// `page`: the page the player has just read.
+let obeyQuestion (page: string) (foe: string) (input: string) (party: string list) (order: string list) =
+    let options =
+        Map
+            [ "A",
+              $"openly and in full: they do what {foe} asked (hand it over, back off, go, stop or stand still as told; one hero may do it for them all), or tell plainly who they are, what they do here or what they know"
+              "B",
+              "only in part: they set a condition or a price, ask for something first, plead, keep something back, or one hero does it while another works against it"
+              "C",
+              "falsely: they lie, give a false name or a false thing, or only pretend, and mean to trick, flee or strike"
+              "D",
+              $"not at all: they refuse, threaten, get ready to fight or do something else, or {foe} asked for nothing" ]
+
+    String.Join(
+        "\n",
+        [ yield $"Page: {page.ReplaceLineEndings(string ' ')}"
+          yield $"{foe} threatens the heroes, {Names.joinAnd party}."
+          yield $"The player writes: {input}"
+          yield $"How do the heroes answer {foe}?"
+          yield! optionLines options order
+          yield $"""Answer with one letter: {String.concat ", " order}.""" ]
+    )
+
+// ---------- The skill question (#351, docs/design/lost-skill.md) ----------
+
+/// Is a check that was written as bare Strength or Dexterity one of Athletics or Acrobatics? The act's intent and the check's reason,
+/// which are the Interpreter's own words.
+let skillRule =
+    "You help run a D&D 5e storybook game. A hero rolls dice for one act. You read the act and say whether it calls on a trained skill or on a bare ability. The act may also tell what others do: judge only the named hero's part."
+
+let skillQuestion (skill: Skill) (hero: string) (intent: string) (reason: string) (order: string list) =
+    let options =
+        match skill with
+        | Athletics ->
+            Map
+                [ "YES",
+                  $"Athletics. {hero} climbs, scrambles, jumps, swims, stays afloat or pulls their own body up or out of something, or grabs, holds, drags or shoves somebody who struggles"
+                  "NO",
+                  $"bare Strength. {hero} lifts, carries, pushes, breaks, pries, hauls or holds a thing or a dead weight, stands firm or blocks a blow, or does something else" ]
+        | _ ->
+            Map
+                [ "YES",
+                  $"Acrobatics. {hero} keeps or finds their balance or footing, tumbles, rolls, dives aside, weaves or squeezes through, or slips free"
+                  "NO",
+                  $"bare Dexterity. {hero} does something with their hands, draws, aims, lights or catches a thing, hurries, looks, hides, or does something else" ]
+
+    String.Join(
+        "\n",
+        [ yield $"Act: {intent}"
+          yield $"The roll is for: {reason}"
+          yield $"Does {hero}'s own part call on {skill}?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 // ---------- The fist question (#543, docs/design/fist-for-weapon.md) ----------
 // Asked when the attack question answers UNARMED against a held weapon that the Interpreter wrote: do the player's words tell
 // of a blow with the hero's own body? Asked in both orders; verdict in Core (AttackChoice.leavesOpen).

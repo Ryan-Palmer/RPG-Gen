@@ -107,7 +107,7 @@ export class CharacterCard {
         this.chosenSkills = [];
         this.chosenExpertise = [];
         const view = this.chosenClass;
-        this.about.replaceChildren(el("span", { text: `Hit die d${view.HitDie}. Saves: ${view.Saves.join(", ")}.` }), el("br"), el("span", { text: `Starts with ${view.Kit.join(", ")}, and ${view.GoldGp} gold.` }));
+        this.about.replaceChildren(el("span", { class: "class-plays", text: view.Plays }), el("br"), el("span", { text: `Hit die d${view.HitDie}. Saves: ${view.Saves.join(", ")}.` }), el("br"), el("span", { text: `Starts with ${view.Kit.join(", ")}, and ${view.GoldGp} gold.` }));
         this.renderAbilities();
         this.renderSkills();
     }
@@ -310,6 +310,12 @@ export function createParty(offer, library, showReasons) {
         },
     };
 }
+/** The difficulty (#154): it picks the encounter budget. Normal to begin with; `kept`: the one chosen before. */
+export function createDifficulty(offer, kept) {
+    const input = select({ name: "difficulty" }, offer.Difficulties.map((choice) => [choice.Key, `${choice.Name}: ${choice.About}`]));
+    input.value = kept ?? offer.Difficulty;
+    return { input, field: field("Difficulty", input, "How strong the foes the tale brings on may be.") };
+}
 /** `kept`: a world written before a reload, put back in the form. */
 export function createWizard(offer, actions, kept) {
     const world = {
@@ -325,9 +331,7 @@ export function createWizard(offer, actions, kept) {
     };
     // The art style (#10): a preset, never free text; the server holds each one's prompt. Kept when a world is rolled.
     const style = select({ name: "art-style" }, offer.Styles.map((preset) => [preset.Key, preset.Name]));
-    // The difficulty (#154): it picks the encounter budget. Normal to begin with; kept when a world is rolled.
-    const difficulty = select({ name: "difficulty" }, offer.Difficulties.map((choice) => [choice.Key, `${choice.Name}: ${choice.About}`]));
-    difficulty.value = offer.Difficulty;
+    const { input: difficulty, field: difficultyField } = createDifficulty(offer); // kept when a world is rolled
     const hour = select({ name: "start-hour" }, Array.from({ length: 24 }, (_, value) => [String(value), hourName(value)]));
     hour.value = "9";
     // Who is ticked is read from the list itself; the server says who cannot come, and why.
@@ -337,7 +341,7 @@ export function createWizard(offer, actions, kept) {
         box.checked = ticked().includes(one.Id);
         return el("li", {}, el("label", { class: "choice" }, box, `${one.Hero.Name}, ${one.ClassName}`));
     });
-    const { root: errors, show: showReasons } = reasonsBox("Not yet: the tale needs");
+    const { root: errors, show: showReasons } = reasonsBox("Not yet. First:");
     const party = createParty(offer, actions.library, showReasons);
     const currentWorld = () => ({
         Title: world.Title.value,
@@ -376,6 +380,7 @@ export function createWizard(offer, actions, kept) {
             return void (surpriseStatus.textContent = "Still rolling the last world: ask again when it is here.");
         surpriseButton.disabled = true;
         surpriseStatus.textContent = "Rolling a world…";
+        surpriseStatus.scrollIntoView({ block: "center" }); // the news of it, and the title it fills, are in view
         try {
             const rolled = await actions.roll(from);
             fill(rolled.World);
@@ -406,7 +411,7 @@ export function createWizard(offer, actions, kept) {
     const form = el("form", { class: "wizard", novalidate: true }, el("h2", { class: "panel-title" }, svg(icons.quill, "panel-icon"), el("span", { text: "A Tale of Your Own" })), el("p", {
         class: "wizard-intro",
         text: "Choose a world and who travels in it. The words in italics are only examples: write your own, or let “Surprise me” fill everything in.",
-    }), talk.root, el("fieldset", { class: "wizard-section surprise-section" }, el("legend", { text: "Surprise me" }), field("One line", surpriseLine, "A world and party from a line; leave it empty for anything. You can change it all after."), surpriseButton, surpriseStatus), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The world" }), field("Title", world.Title), field("Genre", world.Genre), field("Tone", world.Tone), field("Magic", world.Magic, "How it works and what it costs."), field("Limits", world.Limits, "What never happens in this world."), field("Art style", style, "Every picture of the tale is drawn in this style: portraits, pages and cover."), field("Difficulty", difficulty, "How strong the foes the tale brings on may be.")), el("fieldset", { class: "wizard-section" }, el("legend", { text: "Where it begins" }), field("Place", world.Place), field("Description", world.PlaceDescription, "What the party finds there."), field("Looks", world.PlaceLooks, "For the pictures."), field("Weather", world.Weather), field("Hour", hour)), party.root, el("fieldset", { class: "wizard-section" }, el("legend", { text: "Who may turn up" }), el("p", { class: "wizard-hint", text: "Up to three people from your library get a part in the tale, as their page there describes them." }), ...meet.parts), errors, el("div", { class: "wizard-actions" }, button({ class: "wizard-back", text: "Back to the library" }, actions.back), submit));
+    }), talk.root, el("fieldset", { class: "wizard-section surprise-section" }, el("legend", { text: "Surprise me" }), field("One line", surpriseLine, "A world and party from a line; leave it empty for anything. You can change it all after."), surpriseButton, surpriseStatus), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The world" }), field("Title", world.Title), field("Genre", world.Genre), field("Tone", world.Tone), field("Magic", world.Magic, "How it works and what it costs."), field("Limits", world.Limits, "What never happens in this world."), field("Art style", style, "Every picture of the tale is drawn in this style: portraits, pages and cover."), difficultyField), el("fieldset", { class: "wizard-section" }, el("legend", { text: "Where it begins" }), field("Place", world.Place), field("Description", world.PlaceDescription, "What the party finds there."), field("Looks", world.PlaceLooks, "For the pictures."), field("Weather", world.Weather), field("Hour", hour)), party.root, el("fieldset", { class: "wizard-section" }, el("legend", { text: "Who may turn up" }), el("p", { class: "wizard-hint", text: "Up to three people from your library get a part in the tale, as their page there describes them." }), ...meet.parts), errors, el("div", { class: "wizard-actions" }, button({ class: "wizard-back", text: "Back to the library" }, actions.back), submit));
     enterMovesOn(form, surpriseLine);
     form.addEventListener("submit", (event) => {
         event.preventDefault();
