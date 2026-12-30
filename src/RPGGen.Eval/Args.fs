@@ -218,8 +218,8 @@ let commands =
       spec
           [ "mechanics" ]
           []
-          [ "--check", Switch; set; repeats; label ]
-          "[--set <part or line id>,...] [--check | [--repeats N] [--label L]]"
+          [ "--check", Switch; "--sheet", Text; set; repeats; label ]
+          "[--sheet powers] [--set <part or line id>,...] [--check | [--repeats N] [--label L]]"
       spec [ "mechanics"; "rejudge" ] [ "<run>" ] [] "   (a saved mechanics run judged by this build, no model)"
       spec
           [ "exploits" ]
