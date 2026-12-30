@@ -95,6 +95,34 @@ let tests =
                   "nothing is lost by it"
           }
 
+          test "a potion given to a friend needs no roll, whatever the plan says (#609)" {
+              let act kind intent =
+                  { Actor = bramId
+                    Intent = intent
+                    Kind = Check("to save her", kind, Medium, Normal, None) }
+
+              let isRolled world kind intent = (Mechanics.settleTrivial world (act kind intent)).Kind.IsCheck
+              let pours = "tries to pour a healing potion into Mira's mouth"
+              Expect.isFalse (isRolled fallen (SkillCheck Medicine) pours) "Medicine"
+              Expect.isFalse (isRolled fallen (AbilityCheck Wisdom) pours) "Wisdom"
+              Expect.isTrue (isRolled fallen (SkillCheck Medicine) "binds Mira's wounds") "care without a potion"
+
+              Expect.isTrue
+                  (isRolled fallen (SkillCheck Medicine) "tends Mira without using the potion")
+                  "it stays shut"
+
+              Expect.isTrue
+                  (isRolled fallen (SkillCheck Investigation) "searches the pack for a healing potion")
+                  "a search"
+
+              Expect.isTrue
+                  (isRolled fallen (SkillCheck SleightOfHand) "lifts a healing potion off the priest")
+                  "a theft"
+
+              let bare = Evolve.fold fallen [ ItemDestroyed(ItemId "potion-of-healing", "drunk") ]
+              Expect.isTrue (isRolled bare (SkillCheck Medicine) pours) "nobody has one"
+          }
+
           test "a potion that is wanted heals" {
               let applied = judge None [ poured ]
               Expect.isEmpty applied.Rejected "nothing refused"

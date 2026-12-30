@@ -795,6 +795,26 @@ let stabilising (world: World) (action: PlannedAction) =
         |> Option.exists (fun actor -> not (Harm.dyingNear world actor).IsEmpty)
     | _ -> false
 
+/// Words that may leave the potion shut. A guard only: with one the act rolls as it always did.
+let private keepsShut =
+    Cues.wholeWords [ "not"; @"\w+n['’]t"; "never"; "without"; "instead"; "rather"; @"keep\w*"; "before" ]
+
+/// A hero gives a healing potion that the heroes hold to somebody who is hurt (#609, docs/design/spilled-potion.md): by the rules
+/// that never fails, whatever the plan says. Only for the check that the plan gives to such care. Not in a fight, where the healing
+/// comes after the round, and a check that stabilises may save the fallen before their own turn.
+let private isPouring (world: World) (action: PlannedAction) =
+    match action.Kind with
+    | Check(_, (SkillCheck Medicine | AbilityCheck Wisdom), _, _, _) ->
+        world.Combat.IsNone
+        && List.contains action.Actor world.Party
+        && Potions.isNamed action.Intent
+        && not (keepsShut.IsMatch action.Intent)
+        && world.Party |> List.exists (fun hero -> not (Potions.heldBy world hero).IsEmpty)
+        && world.Characters.Values
+           |> Seq.exists (fun person ->
+               person.Location = world.PartyLocation && person.Life <> Dead && person.Hp.Current < person.Hp.Max)
+    | _ -> false
+
 /// Why a member needs no roll to disarm a beaten foe.
 let private unopposed = "beaten, they do not fight for it"
 
@@ -842,10 +862,14 @@ let isDisarmed (world: World) (actions: PlannedAction list) (person: CharacterId
 /// resists something that happens to the character, which is not a trivial act.
 ///
 /// A Medicine check while a party member here is dying is an attempt to stabilise them (#143): code sets the SRD's
-/// DC 10 (Easy) whatever the model chose, and keeps the roll (`Harm.stabiliseWith` needs a rolled success).
+/// DC 10 (Easy) whatever the model chose, and keeps the roll (`Harm.stabiliseWith` needs a rolled success). Not when they pour a
+/// potion (`isPouring`).
 let settleTrivial (world: World) (action: PlannedAction) =
     match action.Kind with
     | _ when isDisarming world action -> { action with Kind = NoRoll unopposed }
+    | _ when isPouring world action ->
+        { action with
+            Kind = NoRoll "a potion needs no roll" }
     | Check(reason, SkillCheck Medicine, _, advantage, _) when stabilising world action ->
         { action with
             Kind = Check(reason, SkillCheck Medicine, Easy, advantage, None) }
