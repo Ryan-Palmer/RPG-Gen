@@ -307,16 +307,24 @@ let private defaultTests =
           }
 
           test
-              "after a kick, a hero whom the words leave out goes on with the weapon in hand, a Monk with the fists (#558)" {
+              "after a kick, a hero whom the words leave out goes on with the weapon in hand, a Monk and a brawl with the fists (#558, #613)" {
               let kick: PlannedAction =
                   { Actor = miraId
                     Intent = "Mira kicks the wolf"
                     Kind = Attack(wolfId, None) }
 
-              let next (current: World) =
+              let by who kind : PlannedAction =
+                  { Actor = who
+                    Intent = "an act"
+                    Kind = kind }
+
+              let after rounds (current: World) =
                   let current = current |> fighting [ party miraId 20; foe wolfId 10 Close ]
-                  let orders, _ = CombatOrders.withDefaults current (combatOf current) [ kick ] []
+                  let lastRound = CombatOrders.toRepeat current rounds
+                  let orders, _ = CombatOrders.withDefaults current (combatOf current) lastRound []
                   orders |> List.find (fun order -> order.Actor = miraId) |> _.Kind
+
+              let next = after [ [ by bramId (Attack(wolfId, weaponOf bramId arena)) ]; [ kick ] ]
 
               Expect.equal (next arena) (Attack(wolfId, weaponOf miraId arena)) "her shortsword"
 
@@ -326,6 +334,15 @@ let private defaultTests =
               let bare = (weaponOf miraId arena).Value
               let bare = Evolve.evolve arena (ItemDestroyed(bare, "broken"))
               Expect.equal (next bare) (Attack(wolfId, None)) "nothing in hand"
+
+              let fists = Attack(wolfId, None)
+              let foes = by wolfId (Attack(miraId, weaponOf bramId arena))
+              Expect.equal (arena |> after [ [ foes; by bramId fists ]; [ kick ] ]) fists "no hero has drawn steel"
+
+              Expect.equal
+                  (arena |> after [ [ kick; by bramId (Cast(SpellId "fire-bolt", [ wolfId ])) ] ])
+                  (Attack(wolfId, weaponOf miraId arena))
+                  "a harmful spell"
           }
 
           test "who is left out: able heroes with no order, in the party's order; a refused order is an order (#297)" {

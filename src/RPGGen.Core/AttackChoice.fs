@@ -295,7 +295,23 @@ let private speaker (world: World) (voice: string) (actions: PlannedAction list)
     | [], [ hero ] -> Some hero
     | _ -> None
 
-/// The orders of a later round to strike with a thing that the player's words may make with the body (#558). With an "I", only
+/// The foe of an order that may be a blow with the body: a blow with a thing (#558), or a contest, which is how the orders
+/// call often writes a kick (#613). Not hiding, and not a held hero's contest, which is the way to break free.
+let bareTarget (world: World) (action: PlannedAction) =
+    match action.Kind, world.Characters.TryFind action.Actor with
+    | Attack(target, Some _), Some _ when asks world action -> Some target
+    | Contest(SkillCheck Stealth, _, _), _ -> None
+    | Contest(_, opponent, _), Some hero when
+        List.contains hero.Id world.Party
+        && not (List.contains opponent world.Party)
+        && not (Sheet.held hero)
+        ->
+        world.Characters.TryFind opponent
+        |> Option.filter (fun foe -> foe.Life = Alive && foe.Location = hero.Location)
+        |> Option.map _.Id
+    | _ -> None
+
+/// The orders of a later round that the player's words may make a blow with the body (`bareTarget`). With an "I", only
 /// the speaker's: the question takes "I" for the hero it asks about. Not a hero's with two blows, nor beside a Flurry, whose
 /// fists are its own: the words do not say which blow the body makes. `voice`: the player's words outside quotes.
 let mayBeBare (world: World) (voice: string) (actions: PlannedAction list) : PlannedAction list =
@@ -314,12 +330,11 @@ let mayBeBare (world: World) (voice: string) (actions: PlannedAction list) : Pla
 
     actions
     |> List.filter (fun action ->
-        match action.Kind with
-        | Attack(_, Some _) ->
-            asks world action
-            && speaks action.Actor
-            && (actions |> List.filter (fun other -> other.Actor = action.Actor && isBlow other)).Length = 1
-        | _ -> false)
+        let blows = actions |> List.filter (fun other -> other.Actor = action.Actor && isBlow other)
+
+        (bareTarget world action).IsSome
+        && speaks action.Actor
+        && blows.Length = (if isBlow action then 1 else 0))
 
 /// The weapon that an UNARMED answer would take from the Interpreter's attack: one the hero holds.
 let weaponTaken (world: World) (action: PlannedAction) (answer: string) =

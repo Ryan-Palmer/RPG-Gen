@@ -915,8 +915,9 @@ let private askAttacker (engine: Engine) (world: World) (input: string) (action:
 
 /// A later round's order to strike with a thing, made a blow with the body when the player's words say so (#558,
 /// docs/design/fight-lines.md): the fist question must say BODY and then the attack question UNARMED, at the same foe. That
-/// one reads a plain intent, since the order's own may name a weapon that the player did not write. In any doubt the order
-/// stands.
+/// one reads a plain intent, since the order's own may name a weapon that the player did not write. A contest (#613) must
+/// also be none of the rules' own, by the contest question: "trips him" and "grabs his arm" stay what they are. In any
+/// doubt the order stands.
 let private askBody
     (engine: Engine)
     (world: World)
@@ -929,9 +930,32 @@ let private askBody
         let nameOf id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
         let hero = nameOf action.Actor
         let! isBody, answers = askFist engine voice hero AttackChoice.Body ct
-        let fistCalls = answers |> List.map snd
 
-        if not isBody then
+        let! isBlow, contestCalls =
+            task {
+                match action.Kind with
+                | Contest _ when isBody ->
+                    let options = QuestionPrompts.contestOptions hero (nameOf target)
+                    let isNone = Rulings.contestVerdict >> (=) (Some NoHold)
+
+                    let! answers =
+                        askClosed
+                            engine
+                            "rulingcheck"
+                            QuestionPrompts.contestRule
+                            (List.map fst options)
+                            isNone
+                            (QuestionPrompts.contestQuestion action.Intent hero (nameOf target))
+                            (QuestionPrompts.rulingOrders options)
+                            ct
+
+                    return isNone (List.map fst answers), List.map snd answers
+                | _ -> return isBody, []
+            }
+
+        let fistCalls = (answers |> List.map snd) @ contestCalls
+
+        if not isBlow then
             return action, fistCalls
         else
             let bare =
@@ -985,8 +1009,8 @@ let askBodies (engine: Engine) (world: World) (input: string) (actions: PlannedA
             let! asked =
                 actions
                 |> inOrder (fun action ->
-                    match action.Kind with
-                    | Attack(target, Some _) when lineTells && List.contains action armed ->
+                    match AttackChoice.bareTarget world action with
+                    | Some target when lineTells && List.contains action armed ->
                         askBody engine world voice target action ct
                     | _ -> Task.FromResult(action, []))
 

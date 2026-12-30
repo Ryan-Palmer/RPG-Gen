@@ -477,6 +477,25 @@ let ownWeaponTests =
 
               Expect.isEmpty (actors "Mira cuts the wolf, then a flurry of fists." [ flurry; sword ]) "a Flurry's fists"
               Expect.isEmpty (actors "Mira kicks the wolf." [ attack miraId "kicks" wolfId None ]) "a fist already"
+
+              // The orders call often writes a kick as a contest (#613).
+              let contest skill opponent =
+                  { sword with
+                      Kind = Contest(SkillCheck skill, opponent, SkillCheck Athletics) }
+
+              let kick = contest Athletics wolfId
+              Expect.equal (actors "Mira kicks the wolf." [ kick; brams ]) [ miraId; bramId ] "a contest with a foe"
+
+              Expect.equal
+                  (actors "Mira cuts and kicks the wolf." [ sword; kick ])
+                  [ miraId ]
+                  "the blow, not the contest beside it"
+
+              Expect.isEmpty (actors "Mira hides." [ contest Stealth wolfId ]) "hiding"
+              Expect.isEmpty (actors "Mira shoves Bram." [ contest Athletics bramId ]) "a friend"
+
+              let held = Evolve.fold scene [ ConditionAdded(miraId, Grappled, None) ]
+              Expect.isEmpty (AttackChoice.mayBeBare held "Mira kicks free." [ kick ]) "she breaks free"
           }
 
           test "an attack with a thing the hero holds, an unarmed one and a foe's are left alone" {

@@ -194,6 +194,44 @@ let tests =
               Expect.equal (kinds, asked) ([ Attack(mira, None); miras.Kind ], 5) "Bram alone"
           }
 
+          testTask "a contest is a blow with the body when the rules have no contest for it (#613)" {
+              // Mira is out of the party here.
+              let apart =
+                  { world with
+                      Party = [ CharacterId "bram" ] }
+
+              let atTam =
+                  Json.serialize
+                      {| Target = "old-tam"
+                         Weapon = "UNARMED" |}
+
+              let written =
+                  { blow None with
+                      Intent = "Bram kicks Mira in the shin"
+                      Kind = Contest(SkillCheck Athletics, mira, SkillCheck Athletics) }
+
+              for replies, expected in
+                  [ [ "BODY"; "BODY"; "OTHER"; "OTHER"; answered "UNARMED" ], Attack(mira, None)
+                    [ "BODY"; "BODY"; "PRONE" ], written.Kind
+                    [ "BODY"; "BODY"; "OTHER"; "PUSH" ], written.Kind
+                    [ "BODY"; "BODY"; "" ], written.Kind
+                    [ "OPEN" ], written.Kind
+                    [ "BODY"; "BODY"; "OTHER"; "OTHER"; atTam ], written.Kind ] do
+                  let server = new Server(replies)
+                  let engine = Shared.create (new HttpClient(server)) Llm.defaults
+
+                  let! (struck: PlannedAction list), _ =
+                      SideQuestions.askBodies
+                          engine
+                          apart
+                          "Bram kicks Mira in the shin."
+                          [ written ]
+                          CancellationToken.None
+
+                  Expect.equal (List.exactlyOne struck).Kind expected $"{replies}"
+                  Expect.equal server.Asked.Length replies.Length $"{replies}: calls"
+          }
+
           testTask "in any doubt a later round's order stands (#558)" {
               for replies in
                   [ [ "OPEN" ]
