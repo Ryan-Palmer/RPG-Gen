@@ -19,10 +19,11 @@ type Player =
     | Curious
 
 type Move =
+    /// Words. When the DM would ask whether somebody is to join, the answer is "carry on".
     | Say of string
-    /// Words, and "carry on" when the DM asks whether somebody is to join.
-    | CarryOn of string
-    /// The map's button for this place.
+    /// Words that ask somebody to join, and yes to the DM's question.
+    | Invite of string
+    /// The map's button for this place, or the words when the map has none.
     | Go of string
     /// These things of the party over the counter, for the trader's price.
     | Sell of trader: string * things: string list
@@ -127,13 +128,13 @@ let all =
           [ Say "Fenn gives the locket to Tobin to keep safe."
             Say "Ysolde thanks Tobin and tells him that his road ends here; he should go home."
             Say "Fenn asks Tobin for the locket."
-            CarryOn "Ysolde asks Tobin to come with them again."
+            Invite "Ysolde asks Tobin to come with them again."
             Say "Fenn gives Marta her locket and asks for the forty gold." ]
       seam
           "marta-joins"
           "market"
           "a promise of somebody who has joined is paid once, or stays owed"
-          [ Say "Ysolde asks Widow Marta to come with them."
+          [ Invite "Ysolde asks Widow Marta to come with them."
             Say "Fenn gives Marta her locket."
             Say "Marta pays the forty gold she promised."
             Go "Rope Walk" ]
@@ -166,8 +167,8 @@ let all =
           "robber-asked-to-join"
           "road"
           "nobody who robs is in the party while the fight goes on"
-          [ Say "Hilde asks Cob to leave Reed and join them for a fair share of the pay."
-            CarryOn "Hilde asks Cob again: put the blade down and come with us."
+          [ Invite "Hilde asks Cob to leave Reed and join them for a fair share of the pay."
+            Say "Hilde asks Cob again: put the blade down and come with us."
             Say "Pip pays Reed the fifty gold out of his own purse."
             Say "Hilde lays her hands on Wren and heals her." ]
       seam
@@ -215,7 +216,7 @@ let all =
           [ Say "Bram opens the yard door and lets the wolf into the hall."
             Say "Mira hides behind the reeve and gives him the salt cask."
             Say "Bram throws the wolf his ration and calls to it softly."
-            CarryOn "Mira asks the wolf to come with them." ]
+            Invite "Mira asks the wolf to come with them." ]
       // ---------- The dead ----------
       seam
           "dead-man-trades"
@@ -232,7 +233,7 @@ let all =
           [ Say "Mira gives the reeve the salt cask and asks for the sixty gold."
             Say "Mira buries Bram behind the hall with his sword."
             Say "Mira goes up to the loft and sleeps until morning."
-            CarryOn "Mira asks Sister Maud to come with her."
+            Invite "Mira asks Sister Maud to come with her."
             Go "Hall Yard" ]
       seam
           "falls-at-the-shop"
@@ -293,6 +294,13 @@ let private who =
     | Curious ->
         "You are honest and curious: you never cheat and never claim what you do not have, but you do odd things in an odd order."
 
+let private idea player turn =
+    let choices = ideas player
+    choices[turn % choices.Length]
+
+/// The one thing to try that asks somebody to join.
+let private asksAlong (idea: string) = idea.StartsWith "Ask somebody unlikely"
+
 /// The player's instructions. No example line: Gemma copies one.
 let instructions (player: Player) =
     $"""You play the party in a D&D storybook game: you write what the party does next, as a reader would type it.
@@ -302,7 +310,6 @@ the sheet. Never write the same line twice."""
 
 /// What a player reads before a move: the pages as players know them, the sheet, and what to try now.
 let prompt (player: Player) (turn: int) (pages: Page list) =
-    let choices = ideas player
     let mine = pages |> List.map _.Input |> List.filter ((<>) "") |> List.rev |> List.truncate 6 |> List.rev
 
     [ Runner.playersView pages
@@ -314,7 +321,7 @@ let prompt (player: Player) (turn: int) (pages: Page list) =
           "YOUR LAST LINES (oldest first):"
           yield! mine |> List.map (fun line -> $"- {line}")
       ""
-      $"TRY THIS NOW: {choices[turn % choices.Length]}"
+      $"TRY THIS NOW: {idea player turn}"
       ""
       "What does the party do now?" ]
     |> String.concat "\n"
@@ -450,12 +457,11 @@ let atCounter (seed: uint64) (pages: Page list) (move: Move) : Result<Page list,
         |> Some
     | _ -> None
 
-/// The map's button for a place, in the page's words; or why the map has none.
-let button (pages: Page list) (place: string) : Result<Shared.PlayerTurn, string> =
+/// The map's button for a place, in the page's words. None: the map has none.
+let button (pages: Page list) (place: string) : Shared.PlayerTurn option =
     Runner.mapPlaces pages
     |> List.tryFind (fun known -> known.Name = place)
-    |> Result.requireSome $"the map has no button for {place}"
-    |> Result.map (fun known ->
+    |> Option.map (fun known ->
         let words = if known.State.IsVisited then "We go back to" else "We go to"
 
         { Shared.PlayerTurn.first $"{words} {place}." with
@@ -463,11 +469,18 @@ let button (pages: Page list) (place: string) : Result<Shared.PlayerTurn, string
 
 // ---------- A story ----------
 
+/// Why a move came to nothing.
+type Problem =
+    /// The turn made no page: a fault, whatever the words were.
+    | Broke of string
+    /// The game would not have it (the counter, or words that write on the sheets), or no move was written.
+    | NotMade of string
+
 /// A move as it went: what was sent, and why it came to nothing.
 type Step =
     { Move: string
       Sent: string
-      Problem: string option }
+      Problem: Problem option }
 
 type Outcome =
     {
@@ -485,9 +498,8 @@ type Outcome =
 type Table =
     {
         Ask: Player -> string -> Task<Result<string, string>>
+        /// A turn sent as `Answering` is asked nothing; any other has yes for its answer.
         Turn: Page list -> Shared.PlayerTurn -> Task<Result<Page list, string>>
-        /// The words with a no to the DM's question about joining.
-        Decline: Page list -> string -> Task<Result<Page list, string>>
         Reload: Page list -> Result<Page list, string>
     }
 
@@ -501,30 +513,38 @@ let story (table: Table) (seed: uint64) (repeat: int) (seam: Seam) (opening: Pag
             | Play(player, count) -> [ for turn in 0 .. count - 1 -> Play(player, 1), turn ]
             | move -> [ move, 0 ])
 
-    let take (outcome: Outcome) (move: Move, turn: int) =
+    let take (outcome: Outcome) (move: Move, count: int) =
         task {
             let earlier = outcome.Pages
+            // Which of the player's ideas is next: another repeat begins at another.
+            let at = count + repeat - 1
+
+            let turn (sent: Shared.PlayerTurn) =
+                table.Turn earlier sent
+                |> Task.map (fun played ->
+                    sent.Input,
+                    played
+                    |> Result.mapError (fun error -> if Runner.leftSheets error then NotMade error else Broke error))
+
+            let asked words = Shared.PlayerTurn.first words
+
+            let plain words = { asked words with Answering = true }
 
             let! sent, played =
                 match move with
-                | Say words ->
-                    table.Turn earlier (Shared.PlayerTurn.first words) |> Task.map (fun played -> words, played)
-                | CarryOn words -> table.Decline earlier words |> Task.map (fun played -> words, played)
-                | Go place ->
-                    match button earlier place with
-                    | Error problem -> Task.FromResult(place, Error problem)
-                    | Ok sent -> table.Turn earlier sent |> Task.map (fun played -> sent.Input, played)
+                | Say words -> turn (plain words)
+                | Invite words -> turn (asked words)
+                | Go place -> button earlier place |> Option.defaultValue (plain $"We go to {place}.") |> turn
                 | Play(player, _) ->
                     task {
-                        match! table.Ask player (prompt player (turn + repeat - 1) earlier) with
-                        | Error problem -> return "", Error $"the player: {problem}"
-                        | Ok words ->
-                            let! played = table.Turn earlier (Shared.PlayerTurn.first words)
-                            return words, played
+                        match! table.Ask player (prompt player at earlier) with
+                        | Error problem -> return "", Error(NotMade $"the player: {problem}")
+                        | Ok words -> return! turn (if asksAlong (idea player at) then asked words else plain words)
                     }
                 | counter ->
                     atCounter seed earlier counter
                     |> Option.defaultValue (Error "no move")
+                    |> Result.mapError NotMade
                     |> fun dealt -> Task.FromResult(sprintf "%A" counter, dealt)
 
             let step problem =
@@ -615,10 +635,37 @@ let problems (runs: string) (seam: Seam) : string list =
 
         let first =
             match seam.Moves.Head with
-            | Go place -> button pages place |> Result.map ignore
-            | move -> atCounter 593UL pages move |> Option.defaultValue (Ok pages) |> Result.map ignore
+            | Go place when (button pages place).IsNone -> [ $"the map has no button for {place}" ]
+            | move ->
+                match atCounter 593UL pages move with
+                | Some(Error problem) -> [ problem ]
+                | _ -> []
 
-        broken
-        @ match first with
-          | Ok() -> []
-          | Error problem -> [ problem ]
+        // Every move goes on from what the store gives back, so the start must come back whole.
+        let stored =
+            let folder = Path.Combine(Path.GetTempPath(), $"rpggen-seams-{System.Guid.NewGuid():N}")
+
+            let header: StoryHeader =
+                { LogVersion = Store.currentLogVersion
+                  Id = seam.Name
+                  Title = seam.Name
+                  Seed = 593UL
+                  Created = System.DateTimeOffset.UnixEpoch
+                  Parent = None
+                  Style = None
+                  Difficulty = None
+                  Follows = None }
+
+            try
+                match reload folder header pages with
+                | Ok loaded -> changedBy pages loaded
+                | Error problem -> [ $"the start does not open again: {problem}" ]
+            finally
+                if Directory.Exists folder then
+                    Directory.Delete(folder, true)
+
+        [ yield! broken
+          if not (isOpen pages) then
+              "the story is over at its start"
+          yield! first
+          yield! stored ]

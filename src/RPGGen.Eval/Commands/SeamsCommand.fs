@@ -53,7 +53,8 @@ let private lines (outcome: Seams.Outcome) =
     [ $"== {outcome.Seam} r{outcome.Repeat}   (look: {outcome.Look})"
       for step in outcome.Steps do
           match step.Problem with
-          | Some problem -> $"   NO PAGE: {step.Sent}: {problem.Split('\n')[0]}"
+          | Some(Seams.Broke problem) -> $"   NO PAGE: {step.Sent}: {problem.Split('\n')[0]}"
+          | Some(Seams.NotMade problem) -> $"   not made: {step.Sent}: {problem.Split('\n')[0]}"
           | None -> ()
       for one in outcome.States do
           $"   STATE: {one}"
@@ -97,12 +98,6 @@ let private table (engine: Shared.Engine) (telling: Runner.Telling) (folder: str
 
     { Ask = player engine
       Turn = turn
-      Decline =
-        fun pages words ->
-            turn
-                pages
-                { Shared.PlayerTurn.first words with
-                    Answering = true }
       Reload = Seams.reload folder telling.Header }
 
 /// Plays the seams (GPU). Each outcome goes to outcomes.jsonl as it ends, each page to pages.jsonl as a story run's.
@@ -201,7 +196,7 @@ let run (names: string list option) (first: int) (repeats: int) (label: string) 
             let steps = outcomes |> List.collect _.Steps
 
             log
-                $"""steps {steps.Length}, with no page {steps |> List.filter _.Problem.IsSome |> List.length}, states {outcomes |> List.sumBy _.States.Length}; breaks {String.concat " " kinds}"""
+                $"""steps {steps.Length}, with no page {steps |> List.choose _.Problem |> List.filter _.IsBroke |> List.length}, states {outcomes |> List.sumBy _.States.Length}; breaks {String.concat " " kinds}"""
 
             File.WriteAllText(
                 Path.Combine(folder, "summary.json"),

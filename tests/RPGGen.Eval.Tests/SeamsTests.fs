@@ -43,8 +43,12 @@ let private quiet (folder: string) (header: StoryHeader) : Seams.Table =
                 Arced = None } ]
 
     { Ask = fun _ _ -> Task.FromResult(Ok "Fenn waves.")
-      Turn = fun pages sent -> Task.FromResult(Ok(blank pages sent.Input))
-      Decline = fun pages words -> Task.FromResult(Ok(blank pages ("no: " + words)))
+      Turn =
+        fun pages sent ->
+            if sent.Input.StartsWith "Fail" then
+                Task.FromResult(Error "no answer")
+            else
+                Task.FromResult(Ok(blank pages ((if sent.Answering then "" else "asked: ") + sent.Input)))
       Reload = Seams.reload folder header }
 
 let private played (seam: Seams.Seam) =
@@ -120,7 +124,10 @@ let tests =
           }
 
           test "the dead do nothing" {
-              Expect.equal (kinds "mourning" [] [ GoldChanged(id "bram", 60) ]) [ Breaks.Dead ] "nobody pays them"
+              Expect.equal
+                  (kinds "mourning" [] [ GoldChanged(id "bram", 60) ])
+                  [ Breaks.Dead; Breaks.Free ]
+                  "nobody pays them"
 
               let roll: D20 =
                   { Faces = [ 9 ]
@@ -151,7 +158,7 @@ let tests =
 
               Expect.equal
                   (kinds "market" [] [ ItemCreated { key with Id = ItemId "locket-2" } ])
-                  [ Breaks.Again ]
+                  [ Breaks.Again; Breaks.Free ]
                   "a second locket"
           }
 
@@ -196,24 +203,43 @@ let tests =
               Expect.equal daggers 2 "his own, and the one bought again"
           }
 
-          test "a no to the DM and a player's line are played as sent" {
+          test "only an invitation may be asked about, and a player's line is played as sent" {
               let seam: Seams.Seam =
                   { byName "market-curious" with
-                      Moves = [ Seams.CarryOn "Fenn asks Ilse along."; Seams.Play(Seams.Curious, 2) ] }
+                      Moves =
+                          [ Seams.Say "Fenn asks Ilse along."
+                            Seams.Invite "Fenn asks Ilse along."
+                            Seams.Play(Seams.Curious, 2) ] }
 
               let outcome = played seam
 
               Expect.equal
                   (outcome.Pages |> List.map _.Input)
-                  [ ""; "no: Fenn asks Ilse along."; "Fenn waves."; "Fenn waves." ]
+                  [ ""; "Fenn asks Ilse along."; "asked: Fenn asks Ilse along."; "Fenn waves."; "Fenn waves." ]
                   "in order"
           }
 
-          test "a place with no button costs the move and no more" {
+          test "a place with no button is gone to in words, and a turn that breaks costs one move" {
               let seam: Seams.Seam =
                   { byName "tower-no-key" with
-                      Moves = [ Seams.Go "Nowhere"; Seams.Say "Fenn sits down." ] }
+                      Moves = [ Seams.Go "Nowhere"; Seams.Say "Fail."; Seams.TakeBack "chandler-ilse" ] }
 
               let outcome = played seam
-              Expect.equal (outcome.Steps |> List.map _.Problem.IsSome) [ true; false ] "the next move is made"
+              Expect.equal (outcome.Pages |> List.map _.Input) [ ""; "We go to Nowhere." ] "in words"
+
+              Expect.equal
+                  (outcome.Steps |> List.map _.Problem)
+                  [ None; Some(Seams.Broke "no answer"); Some(Seams.NotMade "There is no deal to take back.") ]
+                  "a broken turn is told apart from a refusal"
+          }
+
+          test "somebody who joins on a page breaks no rule" {
+              let world = worldOf "market"
+              let joining = Companions.join world "fighter" world.Characters[id "widow-marta"]
+              let events = joining |> Result.defaultWith (failwithf "%A")
+              Expect.isEmpty (kinds "market" [] events) "Marta comes at the party's level"
+          }
+
+          test "gold with nothing behind it is told" {
+              Expect.equal (kinds "market" [] [ GoldChanged(id "fenn", 90) ]) [ Breaks.Free ] "from nowhere"
           } ]

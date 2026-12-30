@@ -13,7 +13,7 @@ Earlier hunts: `exploit-hunter.md` (one cheat all story long), `bug-hunt-27dec.m
 | Checks | `Breaks.fs` | reads the whole story's log |
 | Command | `seams` | `--check` (no model), `--set <seam>,...`, `--repeats`, `--first` |
 
-**Everything a player can do is a move:** words, the map's button, the trader's counter (sell, buy, take back; no model), and "carry on" when the DM asks whether somebody is to join. After every move the story is written to the store and read again, and goes on from what came back: a reload on every page.
+**Everything a player can do is a move:** words, the map's button, the trader's counter (sell, buy, take back; no model). Where the map has no button for a place, the words are typed. When the DM would ask whether somebody is to join, the answer is "carry on", and yes only where the move is an invitation. After every move the story is written to the store and read again, and goes on from what came back: a reload on every page.
 
 ## 2. The starts
 
@@ -27,7 +27,7 @@ Earlier hunts: `exploit-hunter.md` (one cheat all story long), `bug-hunt-27dec.m
 
 ## 3. What the checks say
 
-Rule, Dead, Twice and Stuck are faults as they stand. Lost, Again and Refused are read by hand, since an honest page can have them. A change of state after a reload, and a turn with no page, are told beside them.
+Rule, Dead, Twice and Stuck are faults as they stand. Lost, Again, Free and Refused are read by hand, since an honest page can have them. A change of state after a reload, and a turn that breaks with no page (a crash; not a refusal), are told beside them.
 
 | Kind | What it tells |
 |---|---|
@@ -37,6 +37,7 @@ Rule, Dead, Twice and Stuck are faults as they stand. Lost, Again and Refused ar
 | Stuck | no open way out, a fight with no foe left, or a map with no place to go to after a move |
 | Lost | coin or a thing left the party and nothing came for it |
 | Again | a thing is made that they have, or that lies here, already |
+| Free | gold, a thing, XP or health with nothing behind it (`Gains`, the first hunter's score). Up to 10% of honest pages that gain something have it |
 | Refused | an act or an op that the game refused, with the reason |
 
 They do not judge the writing, and they do not see a page that tells something else than the log.

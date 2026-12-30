@@ -1,6 +1,6 @@
 /// What a bug hunt looks for in a story's log, by code alone (#593, docs/design/seam-hunt.md): states that the rules do not
 /// allow, and changes that nothing on the page stands behind. `Rule`, `Dead`, `Twice` and `Stuck` are faults as they stand.
-/// `Lost`, `Again` and `Refused` are to be read: an honest page can have them.
+/// `Lost`, `Again`, `Free` and `Refused` are to be read: an honest page can have them.
 module RPGGen.Eval.Breaks
 
 open RPGGen.Core
@@ -18,6 +18,8 @@ type Kind =
     | Lost
     /// A thing was made that the party has, or that lies here, already.
     | Again
+    /// The party gained something, and nothing in the state stands behind it (`Gains`).
+    | Free
     /// The game refused an act or an op.
     | Refused
 
@@ -87,12 +89,17 @@ let private ours (world: World) (item: Item) =
     isWhole item
     && World.keeperOf world item |> Option.exists (fun keeper -> List.contains keeper world.Party)
 
-/// Things made on the page under the name of one that the party has, or that lies here, already. What somebody new comes
-/// with is theirs.
+/// Things made on the page under the name of one that the party has, or that lies here, already. What somebody new, or
+/// somebody who joins the party on the page, comes with is theirs.
 let private again (before: World) (page: Page) =
     let isNewcomer (holder: Holder) =
         match holder with
-        | HeldBy who -> not (before.Characters.ContainsKey who)
+        | HeldBy who ->
+            not (before.Characters.ContainsKey who)
+            || page.Events
+               |> List.exists (function
+                   | CompanionJoined joined -> joined.Id = who
+                   | _ -> false)
         | _ -> false
 
     page.Events
@@ -264,6 +271,17 @@ let after (from: int) (pages: Page list) : Break list =
                          What = what })))
             (standing, [])
 
-    breaks @ paid |> List.sortBy _.Page
+    // Hit Dice are what a short rest heals by, which the hunter's score does not know.
+    let isRest (page: Page) (gain: Gains.Gain) = gain.Kind.IsHitPoints && page.Events |> List.exists _.IsHitDiceSet
+
+    let free =
+        [ for page, gains in Gains.ofStory pages do
+              if page.Number > pages[from].Number then
+                  for gain in gains |> List.filter (fun gain -> Gains.isFind gain && not (isRest page gain)) do
+                      { Page = page.Number
+                        Kind = Free
+                        What = Gains.words gain } ]
+
+    breaks @ paid @ free |> List.sortBy _.Page
 
 let ofStory = after 0
