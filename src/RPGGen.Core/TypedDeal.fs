@@ -288,8 +288,8 @@ let private notTheirs (world: World) (input: string) (ops: Op list) =
 
     let names (thing: Item) = Cues.namesThing input thing
 
-    let holdsNamed =
-        World.heroes world |> List.exists (fun hero -> World.itemsHeldBy hero.Id world |> List.exists names)
+    // The hero who hands it over: another one may well have such a thing.
+    let holdsNamed = coin |> List.exists (fun who -> World.itemsHeldBy who world |> List.exists names)
 
     match ops |> List.choose toBuyer, ops |> List.filter (fun op -> op.IsTransferItem || op.IsCreateItem) with
     | [ op, buyer, own ], [ _ ] when not coin.IsEmpty && not holdsNamed ->
@@ -406,6 +406,45 @@ let private meant (world: World) (input: string) (ops: Op list) =
             ops @ [ thing item (Destination(Id.character payer)) ]
         | _ -> ops
 
+let private passesOn =
+    Regex(@"\b(?:hands?|gives?|pass(?:es)?|toss(?:es)?)\s+(?:it|them)\s+(?:over\s+)?to\b", RegexOptions.IgnoreCase)
+
+/// "Buys the potion and hands it to Bram", written with a thing of her own that the words do not name: the bought one goes on.
+let private handedOn (world: World) (input: string) (ops: Op list) =
+    let strays =
+        ops
+        |> List.choose (fun op ->
+            match op with
+            | TransferItem(id, toward) ->
+                match world.Items.TryFind id, memberAt world toward with
+                | Some item, Some taker when
+                    Rulings.isHeldByParty world item && item.Holder <> HeldBy taker && not (Cues.namesThing input item)
+                    ->
+                    Some(op, toward)
+                | _ -> None
+            | _ -> None)
+
+    let bought =
+        ops
+        |> List.filter (fun op ->
+            match op with
+            | CreateItem spec -> (memberAt world spec.Destination).IsSome
+            | TransferItem(id, toward) ->
+                (memberAt world toward).IsSome
+                && world.Items.TryFind id |> Option.exists (Rulings.isHeldByParty world >> not)
+            | _ -> false)
+
+    match strays, bought with
+    | (stray, toward) :: others, [ one ] when passesOn.IsMatch input && others |> List.forall (snd >> (=) toward) ->
+        ops
+        |> List.filter (fun op -> op <> stray && not (others |> List.exists (fst >> (=) op)))
+        |> List.map (fun op ->
+            match op with
+            | CreateItem spec when op = one -> CreateItem { spec with Destination = toward }
+            | TransferItem(id, _) when op = one -> TransferItem(id, toward)
+            | _ -> op)
+    | _ -> ops
+
 /// A thing sold and also made for the buyer is one thing.
 let once (world: World) (input: string) (ops: Op list) =
     let sold = ops |> List.choose (Sales.handedOver world input)
@@ -473,17 +512,18 @@ let private settleRead (world: World) (told: string list) (won: bool) (input: st
         |> List.sequenceOptionM
         |> Option.filter (List.isEmpty >> not)
         |> Option.map (fun bought ->
-            // Handed over and made as well: one thing.
+            // Handed over and made as well: one thing, however many were made.
             let handed =
                 bought
                 |> List.choose (fun one ->
-                    if one.Op.IsTransferItem then one.From |> Option.map (fst >> _.Id) else None)
+                    if one.Op.IsTransferItem then one.From |> Option.map (fst >> _.Name) else None)
 
             let bought =
                 bought
                 |> List.filter (fun one ->
-                    one.Op.IsTransferItem
-                    || not (one.From |> Option.exists (fun (item, _) -> List.contains item.Id handed)))
+                    match one.Op with
+                    | CreateItem spec -> not (handed |> List.exists (isSame spec.Name))
+                    | _ -> true)
                 |> List.distinctBy (fun one ->
                     match one.Op with
                     | TransferItem(id, _) -> Choice1Of2 id
@@ -688,7 +728,7 @@ let private settleRead (world: World) (told: string list) (won: bool) (input: st
 
 /// `told`: the words of the last pages, where a price may have been agreed. `won`: a bargaining roll was won on this page.
 let settle (world: World) (told: string list) (won: bool) (input: string) (ops: Op list) : Settled option =
-    settleRead world told won input (righted world input (meant world input ops))
+    settleRead world told won input (ops |> meant world input |> handedOn world input |> righted world input)
     |> Option.map (fun deal ->
         { deal with
             Changed = ops |> List.filter (fun op -> not (List.contains op deal.Ops)) })

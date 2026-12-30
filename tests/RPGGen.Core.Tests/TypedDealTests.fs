@@ -38,6 +38,16 @@ let private market =
           make mira "Handaxe" (Weapon "handaxe") 1
           make mira "Plate Armor" (Armor "plate-armor") 1
           make bram "Spear" (Weapon "spear") 1 ]
+        // Bram has a battleaxe like Hesper's.
+        |> List.append
+            [ ItemCreated
+                  { Id = ItemId "bram-battleaxe"
+                    Name = "Battleaxe"
+                    Kind = Weapon "battleaxe"
+                    Description = ""
+                    Holder = HeldBy bram
+                    Quantity = 1
+                    Tags = Set.empty } ]
         |> Evolve.fold people
 
     [ GoldChanged(mira, 60 - world.Characters[mira].Purse)
@@ -266,6 +276,7 @@ let private sellersOwn =
               [ "Mira sells Hesper the battleaxe from her own rack.", "handaxe", true
                 "Hesper, want to buy this fine battleaxe?", "handaxe", true
                 "Mira offers Hesper that battleaxe for nine gold.", "plate-armor", true
+                "Mira sells Hesper the battleaxe that hangs behind her.", "handaxe", true
                 "Mira sells Hesper the handaxe.", "handaxe", false
                 "Mira sells her old weapon.", "handaxe", false
                 "Mira sells the handaxe, and says the battleaxe is a beauty.", "handaxe", false ] do
@@ -312,6 +323,35 @@ let private slips =
                   let gets = deal |> Option.exists (fun deal -> deal.Ops |> List.contains (move "battleaxe" mira))
                   Expect.equal gets isBought "its very price brings the thing that the words ask for"
               }
+
+          for input, isPassed in
+              [ "Mira buys the mace and hands it to Bram.", true
+                "Mira picks up that mace, pays, and gives it to Bram.", true
+                "Mira pays for the mace and passes it over to Bram.", true
+                "Mira gets the mace, then tosses it to Bram.", true
+                "I buy the mace and give it to Bram.", true
+                "Mira buys the mace and gives Bram her handaxe.", false ] do
+              test $"what is bought goes on, not her own: {input}" {
+                  let ops =
+                      [ move "handaxe" bram
+                        created "Mace" ItemCategory.Weapon (Some "mace") mira 1
+                        ChangeGold(mira, -5) ]
+
+                  let _, after = played input ops
+                  Expect.equal ((holds after bram).ContainsKey "Mace") isPassed "the mace"
+                  Expect.equal ((holds after mira).ContainsKey "Handaxe") isPassed "her handaxe"
+              }
+
+          test "a thing handed over and made twice more is one" {
+              let _, after =
+                  played
+                      "Mira buys the battleaxe."
+                      [ move "battleaxe" mira
+                        created "Battleaxe" ItemCategory.Weapon (Some "battleaxe") mira 2
+                        ChangeGold(mira, -10) ]
+
+              Expect.equal (gained mira after) [ "Battleaxe", 1 ] "one, for 10"
+          }
 
           test "a thing sold and made again for the buyer is one" {
               let sold = [ move "handaxe" hesper; ChangeGold(mira, 2) ]
