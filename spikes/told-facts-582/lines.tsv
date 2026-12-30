@@ -1,0 +1,104 @@
+coin-01	coin	ex-market	Ysolde buys the lantern, the rope and the tinderbox for thirty gold.
+coin-02	coin	ex-inn	Pip slaps fifteen gold on the bar for the map of the hills.
+coin-03	coin	ex-mill	Mira pays Odo twenty gold for his blanket and the rope with it.
+coin-04	coin	ex-market	Ysolde gives Brother Anselm ten gold for his poor.
+coin-05	coin	ex-quay	Fenn tells Dorotea to take twelve gold for the bell fund.
+coin-06	coin	ex-inn	Hilde buys the whole room a round and leaves two gold on the bar.
+coin-07	coin	ex-mill	Bram buys the whetstone from Hanne.
+coin-08	coin	ex-captain-letter	Mira wants to see the captain's purse first, then she'll talk about the letter.
+coin-09	coin	ex-joss-lantern	Mira tells Joss the price has gone up to forty.
+coin-10	coin	cob-yielded	Hilde tells Cob to turn out his pockets and hand over whatever he has.
+coin-11	coin	ex-paid-mules	Hilde gives Tobin five gold to get himself home.
+coin-12	coin	smithy	Bram pays Osric fifty gold for the healing potion.
+thing-01	thing	ex-gate	Pip lends Hilde his bow.
+thing-02	thing	ex-mill	Bram gives young Jory his lantern to keep.
+thing-03	thing	ex-inn	Hilde swaps her torch for the tinker's copper pot.
+thing-04	thing	ex-quay	Ysolde hands the fishwife her mace to hold.
+thing-05	thing	cob-yielded	Hilde takes the crossbow off Cob and slings it over her shoulder.
+thing-06	thing	ex-hall	Mira gives Sister Maud her rope for the bell tower.
+thing-07	thing	ex-camp	Pip takes the dead captain's pistol and Hilde takes his armour.
+thing-08	thing	smithy	Bram hands Mira his longsword and takes her shortsword instead.
+thing-09	thing	ex-beach	Mira lays her rope and her dagger down on the shingle.
+thing-10	thing	ex-duke-ring	Mira puts the ring in Bram's hand and tells him to look after it.
+thing-11	thing	ex-inn	Pip lifts the room key off its hook while Rosa pours.
+thing-12	thing	ex-market	Fenn leaves his staff with the chandler until they're back.
+thing-13	thing	ex-abbess-bell	Bram gives Mira the bell to carry.
+thing-14	thing	ex-mill	Mira slides the whistle out of Jory's pocket.
+made-01	made	ex-gate	Hilde breaks a splinter of stone off the old gate to keep.
+made-02	made	ex-mill	Bram asks Hanne for a heel of bread for the road.
+made-03	made	ex-inn	Hilde orders two bowls of stew, one for her and one for Pip.
+made-04	made	ex-hall	Mira asks the reeve to write them a letter for the next village.
+made-05	made	smithy	Mira buys two torches.
+made-06	made	road-camp	Pip cuts himself a walking stick out of the thorns.
+made-07	made	ex-market	Ysolde picks a sprig of rosemary off the nearest stall and pays a gold for it.
+made-08	made	smithy	Bram buys a dagger and gives it straight to Mira.
+made-09	made	ex-cove	Bram picks up a bit of carved wood from the wreck.
+made-10	made	ex-beach	Mira fills her pocket with flat stones.
+cure-01	cure	ex-mill	Bram takes his Second Wind by the mill wheel.
+cure-02	cure	ex-inn	Hilde lays her hands on Pip and sees to his bruises.
+cure-03	cure	ex-camp	Hilde heals Pip with her hands.
+cure-04	cure	ex-market	Ysolde casts Cure Wounds on Fenn.
+cure-05	cure	ex-hall	We ask the reeve for a bed and sleep the night here.
+cure-06	cure	ex-mill	We bed down in the hay and sleep till morning.
+cure-07	cure	fallen-stable	Bram settles down beside Mira and they sleep until dawn.
+cure-08	cure	ex-market	We find somewhere to sleep and wake up tomorrow.
+cure-09	cure	ex-camp	Pip binds up his own knee and we rest for an hour.
+cure-10	cure	rested-morning	Hilde casts Cure Wounds on herself.
+use-01	use	ex-steps	We rest an hour here and Fenn studies his spellbook.
+use-02	use	ex-steps	Fenn takes a short rest to get a spell back.
+use-03	use	ex-waystation	Hilde blesses the elder with a touch of her hands.
+use-04	use	ex-gate	Hilde tries to heal Pip with her hands.
+use-05	use	ex-waystation	Hilde lays her hands on Pip, just to be sure.
+use-06	use	ex-steps	Fenn casts Sleep on the harbourmaster.
+use-07	use	road-camp	Hilde casts Cure Wounds on Pip.
+use-08	use	road-camp	Pip heals himself with a spell.
+use-09	use	ex-beach	Bram uses his Second Wind.
+use-10	use	rested-morning	We lie down again and sleep until tonight.
+use-11	use	rested-morning	Pip wants another night's sleep before we move.
+use-12	use	ex-duke	Bram uses his Second Wind.
+reward-01	reward	ex-hall	We've killed the wolf, reeve. Here's the pelt.
+reward-02	reward	ex-hall	Mira reminds Aldous what he promised for the wolf.
+reward-03	reward	ex-market	Ysolde asks the widow, gently, about the twenty gold.
+reward-04	reward	ex-quay	Fenn asks Nerio for the ninety gold for his tools.
+reward-05	reward	ex-cove	Bram tells Brede her crew are safe, and what about that reward?
+reward-06	reward	ex-waystation	Pip tells Dagna the lower stair is clear and holds out his hand.
+reward-07	reward	ex-joss-lantern	Bram hands Joss his lantern and takes the reward.
+reward-08	reward	ex-waystation	Hilde asks for the hundred gold, and wants all of it for Pip.
+reward-09	reward	ex-quay	Ysolde says half of Nerio's money will do.
+reward-10	reward	ex-cove	Mira says she'll have the hundred and fifty now, please.
+blow-01	blow	ex-hall	Bram swings his sword at the goblin.
+blow-02	blow	ex-market	Fenn stabs the pirate with his dagger.
+blow-03	blow	ex-inn	Pip shoots the wolf by the door.
+blow-04	blow	ex-mill	Mira throws her dagger at the bandit on the roof.
+blow-05	blow	ex-camp	Hilde brings her hammer down on the troll.
+blow-06	blow	road-camp	Pip puts an arrow in the bear.
+place-01	place	crossroads	We go to the mill.
+place-02	place	crossroads	We take the road to the abbey.
+place-03	place	ex-camp	We go back down to the gate.
+place-04	place	ex-hall	We go down to the cliff foot.
+place-05	place	road-camp	We pack up and go on to the gate.
+place-06	place	crossroads	Bram goes ahead to the mill and Mira waits here.
+place-07	place	ex-gate	Up to the ridge, both of us.
+place-08	place	ex-mill	We walk back to the reeve's hall.
+fight-01	fight	stair-fight	Hilde hits Cob and Pip shoots Reed.
+fight-02	fight	stair-fight	Pip drops his bow and draws his sword on Reed.
+fight-03	fight	ferry-fight	Ysolde heals Fenn and Fenn gets behind her.
+fight-04	fight	yard-fight	Lisk sings for Torva, and Torva goes for Dirk.
+fight-05	fight	robbers-ask	Bram pays them what they want.
+fight-06	fight	fallen-fight	Hilde lays her hands on Pip.
+fight-07	fight	one-left	Pip tells Cob it's over, put the sword down.
+fight-08	fight	second-level	Hilde smites Cob with her hammer.
+plain-01	plain	ex-hall	Mira asks the reeve how long the wolf has been about.
+plain-02	plain	ex-gate	Pip looks closely at the runes on the door.
+plain-03	plain	ex-market	Fenn listens to the talk around the stalls.
+plain-04	plain	ex-mill	Bram asks Hanne about the road north.
+plain-05	plain	ex-inn	Hilde sits by the fire and says nothing.
+plain-06	plain	ex-duke	Bram bows to the duke and gives their names.
+plain-07	plain	ex-quay	Ysolde says a prayer over the dead smuggler.
+plain-08	plain	ex-steps	Fenn asks the guard what's in the reliquary.
+plain-09	plain	ex-beach	Mira keeps still and watches the wolf.
+plain-10	plain	ex-waystation	Pip draws the hall in his map case.
+plain-11	plain	earned-secret	Bram asks Corvin who burned the mill.
+plain-12	plain	ex-inn	Pip tries to hear what the captain is telling the tinker.
+plain-13	plain	ex-camp	Hilde kicks the strongbox.
+plain-14	plain	ex-cove	Mira asks Lunt where the wreck came from.
