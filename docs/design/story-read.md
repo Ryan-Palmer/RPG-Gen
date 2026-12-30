@@ -18,6 +18,8 @@
 
 The first two change what the Resolver and the plotter read on many pages. Both cassettes replay as they are. No model has played a story with them.
 
+A fresh reader of the mends found one that broke something: when a villain's death also loses two events, the question who takes the villain's plan over waited behind both, eight pages each. It now comes after the first. The reader also counted that the plotter has room for a secret of its own more often (on 621 of 6,453 saved pages, 59 before), so expect some more plan calls.
+
 ## Not mended, worst for a player first
 
 1. **A long story's state grows without a ceiling, until a turn may fail for good.** When the chronicler's answer is too long, code writes the last account and every summary since (#269), and the next answer is longer still: 1,366 characters on page 39 of one saved story, 8,515 on page 95. A sequel takes the whole account with it, so book 3 begins with more. The request is the same when it is tried again. By estimate, not by a run, the Resolver's answer no longer fits near page 150 of such a story, or some 20 pages into a third book. `chronicle.md` has the open question and two designs; it did not see this end. **Its own ticket, before Ryan plays a second book.**
