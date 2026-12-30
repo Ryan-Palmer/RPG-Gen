@@ -1073,6 +1073,28 @@ let dealQuestion (deals: (string * string) list) (input: string) (order: string 
 
 // ---------- A reward that is paid (#430, docs/design/paid-twice.md) ----------
 
+// ---------- Is a potion wanted (#585, docs/design/potion-kept.md) ----------
+
+let potionRule =
+    "You help run a D&D storybook game. The heroes hold a healing potion. It works only once, so it is used only when the player wants that. You read what the player wrote and say whether they want it used now."
+
+/// `hurt`: the hero it would heal; `before`: the last page.
+let potionQuestion (hurt: string) (before: string) (input: string) (order: string list) =
+    let options =
+        Map
+            [ "YES",
+              $"the player has a hero use the potion, or heal {hurt}, or save {hurt} by any means; or tells or asks a hero to do that; or says yes to it"
+              "NO",
+              $"none of that: {hurt} is said to be well or gets up by themselves, or calls for help and nobody in the words answers, or the heroes wait, watch, rest, talk, bind the wound or do something else" ]
+
+    [ if before <> "" then
+          $"The page before: {before}"
+      $"The player now wrote for the heroes: {input}"
+      $"Does the player want the healing potion used on {hurt} now?"
+      yield! optionLines options order
+      oneWord order ]
+    |> String.concat "\n"
+
 /// Asked when somebody here has paid the heroes and the answer brings them coin again, from the player's words alone.
 let paidRule =
     "You help run a D&D storybook game. The heroes have already been paid a reward: the coin is in their purses. The player may not know that, and may ask for it, or act it out as if it happens now. You read what the player wrote next and say whether it is about that same reward or about something else."
