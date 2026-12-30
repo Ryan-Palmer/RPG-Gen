@@ -164,7 +164,10 @@ let private attemptWith
         deal |> Option.map _.Told |> Option.orElse (sale |> Option.map _.Told) |> Option.defaultValue ""
 
     let sourced, conditionsDropped = Rulings.dropHeroConditions world sold
-    let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events mechanics.Played sourced
+
+    let unapplied, appliedDropped =
+        Rulings.dropApplied world mechanics.Events mechanics.Played mechanics.Rolls sourced
+
     let earned, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
 
     let timeFor ops = TimeTold.pageTime world input rested ops raw.Time

@@ -45,7 +45,8 @@ let private isDebt (start: World) (who: CharacterId) (op: Op) =
 /// The accepted ops that nothing stands behind, by position, each with its reason:
 /// - a thing or a promise from the person whose gift the player's words told (`Denials.Told`);
 /// - a thing of a person a party member just failed to rob or sway (`Denials.FailedAgainst`), in a member's hands or pack, unless that person agreed to it;
-/// - a thing handed to a member whose own payment in the answer was rejected: it was to be paid for.
+/// - a thing handed to a member whose own payment in the answer was rejected: it was to be paid for;
+/// - a thing made for a member who does not have the coin that the answer has them pay ("Ilse's Bundle", #597).
 /// A debt is never one, nor is anything when a member pays or hands goods over. The first two also yield to a roll won
 /// against that same person, and to a finished quest that was open before the page.
 /// `accepted`: as `Promises.duplicates` takes them; `rejected`: the answer's other ops.
@@ -67,6 +68,12 @@ let unearned (denials: Denials.Denials) (accepted: (int * Op * World) list) (rej
                 | _ -> false)
 
         let unpaid = rejected |> List.choose payer
+
+        let isShort who =
+            rejected
+            |> List.exists (function
+                | ChangeGold(payer, gold) -> payer = who && start.Characters[who].Purse + gold < 0
+                | _ -> false)
 
         /// The member the op puts something in the hands or pack of.
         let receiver (world: World) op =
@@ -108,7 +115,15 @@ let unearned (denials: Denials.Denials) (accepted: (int * Op * World) list) (rej
                     | PromiseReward(who, _, _, _) -> Some who
                     | _ -> giver start world suspects op
 
-                from |> Option.bind (fun who -> reason world who op) |> Option.map (fun why -> index, why))
+                let why =
+                    match from, receiver world op with
+                    | Some who, _ -> reason world who op
+                    | None, Some taker when op.IsCreateItem && party start taker && isShort taker ->
+                        Some
+                            $"{name taker} does not have the coin for this, so it is not handed over; leave the {Denials.opName op} out"
+                    | _ -> None
+
+                why |> Option.map (fun why -> index, why))
 
 /// The coin the members pay, and the seller gets, for a thing that was refused (#465), by position, each with its reason: nothing
 /// is bought, so nothing is paid. Only in an answer of which nothing but this coin stands: whatever else it does, a passage

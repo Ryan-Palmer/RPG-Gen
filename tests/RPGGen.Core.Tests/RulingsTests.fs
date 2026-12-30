@@ -59,7 +59,7 @@ let tests =
               let heal why = Heal(miraId, why, Light)
 
               let left played ops =
-                  Rulings.dropApplied world mended (played |> List.map (fun action -> action, [])) ops |> fst
+                  Rulings.dropApplied world mended (played |> List.map (fun action -> action, [])) [] ops |> fst
 
               let hands = act bramId "Bram lays his hands on Mira" (UseFeature(FeatureId "lay-on-hands", Some miraId))
               let rest = act bramId "They rest" (TakeRest ShortRest)
@@ -82,6 +82,60 @@ let tests =
                   (once (Set.singleton miraId))
                   [ tend; heal "Old Tam's care" ]
                   "a refused care leaves the Heal"
+          }
+
+          test "first aid that makes the dying stable gives no hit points (#582)" {
+              let roll =
+                  { Faces = [ 15 ]
+                    Kept = 15
+                    Modifier = 0
+                    Total = 15
+                    Advantage = Normal }
+
+              let heal why = Heal(miraId, why, Light)
+              let stable = [ DeathSaveRolled(miraId, DeathSaves.stable) ]
+
+              let isLeft events isWon why =
+                  Rulings.dropApplied
+                      world
+                      events
+                      []
+                      [ Checked(bramId, SkillCheck Medicine, 10, roll, isWon) ]
+                      [ heal why ]
+                  |> fst
+                  |> List.contains (heal why)
+
+              for why in
+                  [ "Bram stabilized her wounds with a medicine check."
+                    "Bram's medical attention"
+                    "tending a wound" ] do
+                  Expect.isFalse (isLeft stable true why) why
+                  Expect.isTrue (isLeft [] true why) "she was not dying"
+                  Expect.isTrue (isLeft stable false why) "something else made her stable"
+
+              Expect.isTrue (isLeft stable true "Old Tam's balm") "somebody else's care"
+              Expect.isTrue (isLeft stable true "Bram casts Cure Wounds") "a spell"
+
+              let held =
+                  apply
+                      world
+                      [ CreateItem
+                            { Name = "Green Salve"
+                              Description = "a pot"
+                              Category = ItemCategory.Gear
+                              SrdKey = None
+                              Worth = None
+                              Destination = Destination "bram"
+                              Quantity = 1 } ]
+                  |> fst
+
+              let why = heal "Bram rubs the salve in"
+
+              let left =
+                  Rulings.dropApplied held stable [] [ Checked(bramId, SkillCheck Medicine, 10, roll, true) ] [ why ]
+                  |> fst
+
+              Expect.equal left [ why ] "a thing that may heal"
           }
 
           test "a won shove knocks the loser Prone; a won grapple holds them for a minute" {
@@ -213,6 +267,7 @@ let tests =
                       first.World
                       first.Events
                       []
+                      []
                       [ DestroyItem(potion, "drunk"); Heal(miraId, "a potion", Light) ]
                    |> fst)
                   "the answer neither destroys the other nor heals again"
@@ -239,7 +294,7 @@ let tests =
               let ops =
                   [ Heal(miraId, "the potion", Light); DestroyItem(potion, "drunk"); SetFact("taste", "bitter") ]
 
-              let kept, dropped = Rulings.dropApplied drunk.World drunk.Events [] ops
+              let kept, dropped = Rulings.dropApplied drunk.World drunk.Events [] [] ops
               Expect.equal kept [ SetFact("taste", "bitter") ] "only the new fact stays"
               Expect.equal (dropped |> List.map _.Op) (List.take 2 ops) "the heal and the destroy are dropped"
           }
@@ -375,7 +430,7 @@ let tests =
               let shoved = contest "Bram shoves the wolf" [ 20; 1 ]
               let prone = AddCondition(wolfId, Prone, None)
               let other = AddCondition(bramId, Prone, None)
-              let kept, dropped = Rulings.dropApplied shoved.World shoved.Events [] [ prone; other ]
+              let kept, dropped = Rulings.dropApplied shoved.World shoved.Events [] [] [ prone; other ]
               Expect.equal kept [ other ] "someone else's Prone is the Resolver's"
               Expect.equal (dropped |> List.map _.Op) [ prone ] "the wolf's is code's"
           }
