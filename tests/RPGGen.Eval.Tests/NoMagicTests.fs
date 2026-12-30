@@ -19,12 +19,7 @@ let private door = Check("force", AbilityCheck Strength, Hard, Normal, None)
 let private fake (yes: float) (no: float) =
     let asked = System.Collections.Concurrent.ConcurrentQueue<string * string>()
 
-    let odds
-        (_: Map<string, float> option list -> bool)
-        (rule: string)
-        (question: string list -> string)
-        (_: CancellationToken)
-        =
+    let odds (rule: string) (question: string list -> string) (_: CancellationToken) =
         QuestionPrompts.yesNoOrders |> List.iter (fun order -> asked.Enqueue(rule, question order))
         let answer = Some(Map [ "YES", yes; "NO", no ]), Shared.marker "magiccheck"
         Task.FromResult [ answer; answer ]
@@ -50,7 +45,7 @@ let tests =
                       .Result
 
               Expect.equal
-                  (answered |> List.map (fun (action, _, _) -> action.Kind))
+                  (answered |> List.map (fst >> _.Kind))
                   [ Impossible "only magic could do that, and Hilde has no spell for it" ]
                   "refused"
 
@@ -79,44 +74,9 @@ let tests =
                       CancellationToken.None)
                       .Result
 
-              Expect.equal (answered |> List.map (fun (action, _, _) -> action)) actions "YES keeps every action"
-
-              Expect.equal
-                  (answered |> List.map (fun (_, _, answers) -> answers.IsEmpty))
-                  [ false; true; true ]
-                  "only the check asked"
-
+              Expect.equal (answered |> List.map fst) actions "YES keeps every action"
+              Expect.equal (answered |> List.map (snd >> List.isEmpty)) [ false; true; true ] "only the check asked"
               Expect.stringContains (snd (asked.ToArray()[0])) "Action: Hilde shoves the door" "the intent"
-          }
-
-          test "an act refused by its intent is played when the player's own line needs no magic (#590)" {
-              let world = Fixtures.world "greyhollow-gate"
-              let line = "Hilde and Pip lean over the edge and look down into the dark."
-
-              let sense =
-                  act "hilde" "sense a magical trace in the dark" (Check("", SkillCheck Arcana, Hard, Normal, None))
-
-              let watch = act "pip" "Pip keeps watch" (NoRoll "watching")
-
-              // The intent needs magic; the line has these odds.
-              let settle yes no actions =
-                  let put _ (_: string) (question: string list -> string) (_: CancellationToken) =
-                      let odds =
-                          if (question Mundane.words).Contains $"Action: {line}" then
-                              Map [ "YES", yes; "NO", no ]
-                          else
-                              Map [ "YES", 0.05; "NO", 0.95 ]
-
-                      Task.FromResult(List.replicate 2 (Some odds, Shared.marker "magiccheck"))
-
-                  (SideQuestions.noMagicCheck put world line actions CancellationToken.None).Result
-                  |> List.map (fun (action, isFreed, answers) -> action.Kind.IsImpossible, isFreed, answers.Length)
-
-              Expect.equal (settle 0.95 0.05 [ sense; watch ]) [ false, Some true, 4; false, None, 0 ] "let go"
-              Expect.equal (settle 0.6 0.4 [ sense; watch ]) [ true, Some false, 4; false, None, 0 ] "unsure: refused"
-              Expect.equal (settle 0.05 0.95 [ sense; watch ]) [ true, Some false, 4; false, None, 0 ] "refused"
-              // One act was asked by the line already.
-              Expect.equal (settle 0.05 0.95 [ sense ]) [ true, None, 2 ] "not asked twice"
           }
 
           test "a saved outcome from the gate's runs (with a Magic field) still loads" {

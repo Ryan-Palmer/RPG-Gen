@@ -117,8 +117,6 @@ let all: Net list =
       // "restadded": the check added a rest.
       net "rest" (count "restasked") (seconds "restcheck") None (count "restadded")
       acts "noMagic" (count "magicasked") (seconds "magiccheck") (count "magicrefused")
-      // The same question of the player's own line, after a refusal (#590): it fires when it lets the act go.
-      net "magicLine" (count "magicagain") None (count "magicfreed") None
       net "ruling" (count "rulingasked") (seconds "rulingcheck") (count "rulingused") None
       // What a hero's won act gives in a fight (#398).
       net "edge" (count "edgeasked") (seconds "edgecheck") (count "edgeused") None

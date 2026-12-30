@@ -20,6 +20,9 @@ let private look =
 let private climb =
     act bramId "Bram climbs the cliff" (Check("the rock is slick with rain", SkillCheck Athletics, Hard, Normal, None))
 
+/// The no-magic question's refusal (`Mundane.settle`).
+let private noSpell = "only magic could do that, and Bram has no spell for it"
+
 /// The player's line, which asks for magic.
 let private said = "Bram casts a spell while Mira searches."
 
@@ -64,7 +67,7 @@ let notes =
                   Expect.stringContains note "Why: Bram does not know the spell Light." reason
 
               for reason in
-                  [ Mundane.refusal "Bram"
+                  [ noSpell
                     "Bram casts no spells"
                     "Bram does not know a spell that warms a cave; he only knows Bless."
                     "Bram does not know any spells"
@@ -84,7 +87,7 @@ let notes =
               Expect.equal (told world said "Bram draws his bow" unknown) "" "another act of his, refused with the cast"
 
               Expect.equal
-                  (told world "They look into the water." "Bram senses magical traces" (Mundane.refusal "Bram"))
+                  (told world "They look into the water." "Bram senses magical traces" noSpell)
                   ""
                   "the player asked for no magic"
 
@@ -98,7 +101,7 @@ let notes =
                                   { bram with
                                       Spells = Some(Set [ "light" ]) })) }
 
-              Expect.equal (told taught said "Bram casts light" (Mundane.refusal "Bram")) "" "a spell he knows"
+              Expect.equal (told taught said "Bram casts light" noSpell) "" "a spell he knows"
 
               Expect.stringContains
                   (told taught said "Bram casts bless" "Bram does not know Bless")
@@ -107,7 +110,7 @@ let notes =
           }
 
           test "a refusal and a failed look share one note (#590)" {
-              let note = noteOf 1 [ act bramId "Bram conjures a light" (Impossible(Mundane.refusal "Bram")); look ]
+              let note = noteOf 1 [ act bramId "Bram conjures a light" (Impossible noSpell); look ]
               Expect.stringContains note "NOT DONE: Bram conjures a light." "the act"
               Expect.stringContains note "FOUND NOTHING: Mira searches the beach." "the look"
               Expect.equal (note.Split("WHAT CAME OF IT").Length) 2 "one heading"

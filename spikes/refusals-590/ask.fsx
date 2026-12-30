@@ -1,5 +1,6 @@
 // #590: the no-magic question of the player's own line, as play asks it after a refusal. Marks: docs/design/no-magic-question.md
-// section 6. The blind set is run once.
+// section 6. The blind set is spent, and mark 1 failed:
+// the mend is out, so this runs only at 90450b9f8.
 //   dotnet fsi spikes/refusals-590/ask.fsx <set.jsonl> <out.jsonl>   Gemma, through gpu.sh
 #load "../refs.fsx"
 

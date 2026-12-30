@@ -224,3 +224,14 @@ Section 7's marks failed on wrong refusals told firmly; those were of the other 
 | 2. The act is told as done | no more than head |
 | 3. The page reads like a rules notice | at most 1 more than head |
 | 4. Requests of other pages | as before: both cassettes replay |
+
+### Result (30 December, two blind readers, one answer of 36 apart)
+
+| Mark | Needed | Head 3a35e8ee3 | This build | |
+|---|---|---|---|---|
+| 1. The true reason | 14 of 18, and head + 4 | 0 (one reader: 1) | **10** | **fails the first half** |
+| 2. Told as done | no more than head | 1 | 1 | holds |
+| 3. Rules notice | head + 1 | 0 | 0 | holds |
+| 4. Cassettes | replay | | both replay | holds |
+
+By kind, counted afterwards: a spell 8 of 10, magic without a spell's name 2 of 8 ("no divine light answered her plea"). The 8 that miss are told as today, as a try that fails. No page was made worse on these marks. Run: `evals/runs/20261230-590`.

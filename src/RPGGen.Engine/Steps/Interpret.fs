@@ -316,20 +316,15 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             // The no-magic question (#129, docs/design/no-magic-question.md), last: a check only magic could do is
             // refused.
             let! answered = noMagicCheck (noMagicOdds engine) world input final ct
-            let magicAsked = answered |> List.filter (fun (_, _, answers) -> not answers.IsEmpty)
-            let ruled = answered |> List.map (fun (action, _, _) -> action)
-            let again = answered |> List.choose (fun (_, isFreed, _) -> isFreed)
+            let magicAsked = answered |> List.filter (fun (_, answers) -> not answers.IsEmpty)
 
-            // Counted in the page timings (#259): the questions asked, the checks they refused, and the refusals put to the
-            // player's own line and let go (#590).
+            // Counted in the page timings (#259): the questions asked, and the checks they refused.
             let magicCalls =
-                (magicAsked |> List.collect (fun (_, _, answers) -> answers |> List.map snd))
+                (magicAsked |> List.collect (snd >> List.map snd))
                 @ markers "magicasked" magicAsked.Length
-                @ markers "magicrefused" (changedBy final ruled)
-                @ markers "magicagain" again.Length
-                @ markers "magicfreed" (again |> List.filter id |> List.length)
+                @ markers "magicrefused" (changedBy final (answered |> List.map fst))
 
-            let final = ruled
+            let final = answered |> List.map fst
 
             span.Tag("rpggen.actions", Json.serialize final)
 

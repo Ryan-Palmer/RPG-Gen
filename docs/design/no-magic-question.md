@@ -195,4 +195,14 @@ change. By its letter mark 4 fails; per the consequences, for Ryan. Page p50 7.0
 
 If mark 1 or 5 fails, the mend goes out. No wording is tuned: the question is #129's.
 
+### Result (30 December): mark 1 failed, and the mend is out
+
+| Mark | Needed | Got |
+|---|---|---|
+| 1. Blind, the impossible let go | at most 2 of 30 | **4: fails** |
+| 2. Blind, all plain, let go | at least 24 of 30 | 29 |
+| 3 to 5 | | not run: mark 1 decides |
+
+The four are b08 (hears a man's thoughts), b13 (a dead man answers), b14 (wears another's face) and b49 (a stare that wipes a memory): magic told in everyday words. The question said yes at 0.98 or more in both orders each time, so no bar mends it. The question has this gap on a line with one act today too, where the player's words are all it reads. The blind set is spent. The code was `c59532881` (`ask.fsx` runs only at `90450b9f8`). Fault 9 is open.
+
 **Not covered:** the Interpreter's own "does not know the Light spell" on a line that casts nothing ("reaches for a light source"): there is no check left to play. The invented purpose itself is #440's, parked.

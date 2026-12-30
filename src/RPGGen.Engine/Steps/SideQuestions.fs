@@ -12,14 +12,11 @@ open RPGGen.Engine.Shared
 
 /// The no-magic question (#129, docs/design/no-magic-question.md): each action Mundane.asked about, in both orders,
 /// with the player's words for a single action and otherwise the action's intent (as the roll check), and the world's
-/// Magic line. `put` asks one question until its verdict cannot hold (noMagicOdds, or a fake in tests). An act refused by
-/// its intent is asked again by the player's line, and played when that plainly needs no magic (#590): the Interpreter
-/// gives a plain look a magical purpose. Each action after its verdict (Mundane.settle), with whether that second question
-/// let it go (None: not asked), and the odds and call of each order asked; none for an action not asked.
+/// Magic line. `put` asks one question (noMagicOdds, or a fake in tests). Each action after its verdict
+/// (Mundane.settle), with the odds and call of each order asked; none for an action not asked.
 let noMagicCheck
     (put:
-        (Map<string, float> option list -> bool)
-            -> string
+        string
             -> (string list -> string)
             -> CancellationToken
             -> Threading.Tasks.Task<(Map<string, float> option * Llm.CallRecord) list>)
@@ -34,31 +31,23 @@ let noMagicCheck
     |> inOrder (fun action ->
         task {
             if Mundane.asked world input action then
-                let isAlone = actions.Length = 1
-                let text = if isAlone then input else action.Intent
-                let! answers = put Mundane.needsMagic rule (QuestionPrompts.noMagicQuestion text) ct
+                let text = if actions.Length = 1 then input else action.Intent
+                let! answers = put rule (QuestionPrompts.noMagicQuestion text) ct
 
                 let name =
                     world.Characters.TryFind action.Actor
                     |> Option.map _.Name
                     |> Option.defaultValue (Id.character action.Actor)
 
-                let settled = Mundane.settle name action (List.map fst answers)
-
-                if settled.Kind.IsImpossible && not isAlone then
-                    let! line = put Mundane.needsNone rule (QuestionPrompts.noMagicQuestion input) ct
-                    let isFreed = line |> List.map fst |> Mundane.needsNone
-                    return (if isFreed then action else settled), Some isFreed, answers @ line
-                else
-                    return settled, None, answers
+                return Mundane.settle name action (List.map fst answers), answers
             else
-                return action, None, []
+                return action, []
         })
 
 /// The no-magic question against the engine's model.
 let noMagicOdds (engine: Engine) =
-    fun holds rule question ct ->
-        askClosed engine "magiccheck" rule Mundane.words holds question QuestionPrompts.yesNoOrders ct
+    fun rule question ct ->
+        askClosed engine "magiccheck" rule Mundane.words Mundane.needsMagic question QuestionPrompts.yesNoOrders ct
 
 /// The cast question (#183, docs/design/picture-cast.md): for each person present outside the standing party (sheet
 /// order), "is this person in the picture?" in both orders. `odds` asks one question (yesNoOdds, or a fake in tests).
