@@ -36,10 +36,6 @@ for world, (page: Page), before in turns do
         | Some held -> printfn "GOODS | %s | %s | %s" held.Item.Name held.Quest.Goal page.Input
         | None -> ()
 
-        match QuestTerms.due world page.Actions with
-        | Some due -> printfn "DUE | %s | %s | %s" due.Item.Name due.Payer.Name page.Input
-        | None -> ()
-
         match RestBeside.asked [ before ] world page.Actions with
         | Some(foe, _) -> printfn "REST | %s | %s" foe.Name page.Input
         | None -> ()

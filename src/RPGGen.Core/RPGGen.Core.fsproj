@@ -131,8 +131,8 @@
     <Compile Include="Truths.fs" />
     <Compile Include="Hostility.fs" />
     <Compile Include="Completion.fs" />
-    <Compile Include="HandIn.fs" />
     <Compile Include="QuestPaid.fs" />
+    <Compile Include="HandIn.fs" />
     <Compile Include="JobPaid.fs" />
     <Compile Include="JobDeal.fs" />
     <Compile Include="Slips.fs" />

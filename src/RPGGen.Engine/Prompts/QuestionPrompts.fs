@@ -755,6 +755,32 @@ let saleQuestion (sale: Sales.Sale) (input: string) (order: string list) =
           yield oneWord order ]
     )
 
+/// The trade-in question (#586, docs/design/typed-deal.md section 3): the hero gets goods from the one they hand this thing to.
+let tradeRule =
+    "You help run a D&D storybook game. You read what the player wrote and say why somebody hands over a thing of their own at a trader's."
+
+let tradeOrders = [ TypedDeal.tradeAnswers; List.rev TypedDeal.tradeAnswers ]
+
+let tradeQuestion (sale: Sales.Sale) (input: string) (order: string list) =
+    let item, seller, buyer = sale.Item.Name, sale.Seller.Name, sale.Buyer.Name
+
+    let options =
+        Map
+            [ "TRADE",
+              $"{buyer} takes the {item} as payment: it is sold, swapped or traded in, and what it is worth goes towards the goods, with or without coin on top"
+              "OTHER",
+              $"it is no payment: the {item} is to be mended, worked on, looked at, held, minded or lent, or it is a gift, a pledge, or {buyer}'s own thing that comes back"
+              "UNCLEAR", "the words do not say" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player wrote: {input}"
+          yield $"The party gets goods from {buyer}, and {seller}, who is in the party, hands {buyer} the {item}."
+          yield $"Why does {buyer} get the {item}?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 /// The payer's gear question (#280, Core/PayerGear.fs): does a member who pays somebody also hand them this thing?
 let gearRule =
     "You help run a D&D storybook game. You read what the player wrote and say whether somebody hands over a thing of their own, or keeps it."
@@ -817,9 +843,9 @@ let goodsQuestion (held: QuestTerms.Held) (last: string) (input: string) (order:
     let options =
         Map
             [ "HAND",
-              $"they hand the {item} to {taker}, by whatever name they call it, or bring it out and claim the reward, or say yes to {taker} who asks for it"
+              $"they hand the {item} to {taker}, by whatever name they call it, or bring it out and claim the reward, or offer it for the reward, even if they want to see the gold first, or say yes to {taker} who asks for it"
               "KEEP",
-              $"they keep the {item} for now: they only speak of it, ask something about it, want the reward first, say that it is lost or not here, or do something else" ]
+              $"they keep the {item} for now: they only speak of it, ask something about it, ask for a part of the reward ahead, put it off, say that it is lost or not here, or do something else" ]
 
     String.Join(
         "\n",
@@ -828,30 +854,6 @@ let goodsQuestion (held: QuestTerms.Held) (last: string) (input: string) (order:
           yield $"{holder} is in the party and holds the {item}. {taker} is not in the party, and is here."
           yield $"The player wrote: {input}"
           yield $"What do they do with the {item}?"
-          yield! optionLines options order
-          yield oneWord order ]
-    )
-
-/// Is the roll only the handing in of a quest's thing for what was promised (#587, Core/QuestTerms.fs)?
-let dueRule =
-    "You help run a D&D storybook game. You read what the player wrote and say whether the heroes only hand in what they were sent for."
-
-let dueOrders = [ QuestTerms.dueAnswers; List.rev QuestTerms.dueAnswers ]
-
-let dueQuestion (due: QuestTerms.Due) (input: string) (order: string list) =
-    let item, holder, payer = due.Item.Name, due.Holder.Name, due.Payer.Name
-
-    let options =
-        Map
-            [ "HAND", $"they hand in or show the {item}, openly, for the reward that was promised and no more"
-              "OTHER",
-              $"anything else: they want more or want it before {payer} has the {item}, they threaten, lie, cheat or steal, they do not bring out the {item}, or it is about something else" ]
-
-    String.Join(
-        "\n",
-        [ yield $"The player wrote: {input}"
-          yield $"{holder} is in the party and holds the {item}. {payer} is not in the party, and is here."
-          yield "What do they do?"
           yield! optionLines options order
           yield oneWord order ]
     )

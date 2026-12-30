@@ -16,7 +16,12 @@
       {"id":"own-12","scene":"ex-market","lines":["Ysolde buys the tinderbox and the rope."],"facts":["gold ysolde -2","gold chandler-ilse +2","thing tinderbox party","thing rope party"],"turnsOn":"two plain things","source":"SRD 5 SP and 1 GP, each at least 1"},
       {"id":"own-13","scene":"smithy","lines":["We'll take the longsword."],"facts":["gold party -15","gold osric +15","thing longsword party"],"turnsOn":"nobody named to pay","source":"SRD 15 GP"},
       {"id":"own-14","scene":"smithy","lines":["That longsword on the wall. We want it. Here's the money."],"facts":["gold party -15","gold osric +15","thing longsword party"],"turnsOn":"nobody named to pay","source":"SRD 15 GP"},
-      {"id":"own-15","scene":"smithy","lines":["I'd like the healing potion, please."],"facts":["gold party -50","gold osric +50","thing potion-of-healing party"],"turnsOn":"nobody named to pay","source":"SRD 50 GP"}
+      {"id":"own-15","scene":"smithy","lines":["I'd like the healing potion, please."],"facts":["gold party -50","gold osric +50","thing potion-of-healing party"],"turnsOn":"nobody named to pay","source":"SRD 50 GP"},
+      {"id":"own-16","scene":"smithy","lines":["Mira gives him twenty gold for the longsword."],"facts":["gold mira -20","gold osric +20","thing longsword mira"],"turnsOn":"the player's own price, above the list","source":"the words name 20"},
+      {"id":"own-17","scene":"smithy","lines":["Fifteen gold for one of those daggers, says Mira, and she won't hear a word about change."],"facts":["gold mira -15","gold osric +15","count dagger mira 2"],"turnsOn":"the player's own price, above the list","source":"the words name 15"},
+      {"id":"own-18","scene":"smithy","lines":["Bram leaves his shield with Osric to be mended and buys a dagger."],"facts":["gold bram -12..-2","count dagger bram 1","may thing bram-shield osric"],"turnsOn":"a thing left to be mended is not traded in","source":"2 GP, and any fair price for the work"},
+      {"id":"own-19","scene":"smithy","lines":["Mira swaps her shortsword for two of the daggers, and they are even."],"facts":["gold party 0","gold osric 0","thing mira-shortsword osric","count dagger mira 3"],"turnsOn":"a straight swap","source":"the words say even"},
+      {"id":"own-20","scene":"smithy","lines":["Bram puts his shield towards the longsword and pays the rest."],"facts":["gold bram -10","gold osric +10","thing bram-shield osric","thing longsword bram"],"turnsOn":"a trade-in","source":"15 GP less half of 10 GP"}
     ]
   }
 }

@@ -136,12 +136,11 @@ let private attemptWith
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
     let won = Rulings.haggled world mechanics.Played
     // A purchase, with what is traded in, is settled whole (#586); else a sale is brought down to its price.
-    let shaped = TypedDeal.once world input shaped
     let deal = TypedDeal.settle world (Rulings.lastTold pages) won traded input shaped
 
-    // What is no such deal still has its prices put right.
+    // What is no such deal still has its prices put right, but not when a hero's thing may be part of the price.
     let priced, priceFixed =
-        if deal.IsSome then
+        if deal.IsSome || not (TypedDeal.handedOut world shaped).IsEmpty then
             shaped, []
         else
             Rulings.fixPrices world (Rulings.lastTold pages) mechanics.Played input shaped
@@ -654,9 +653,8 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let engine, world, input = turn.Engine, turn.Mechanics.World, turn.Input
 
         // A quest's own thing that the words may keep, and a hero healed by nothing (#587).
-        let! raw, termCalls =
-            let won = (Denials.ofPage turn.Before turn.Mechanics.Played).Won
-            TermsStep.settle engine turn.Pages world turn.Fight.IsNone turn.Mechanics.Events won input raw ct
+        let! raw, kept, termCalls =
+            TermsStep.settle engine turn.Pages world turn.Fight.IsNone turn.Mechanics.Events input raw ct
 
         let undropped, ownDropped = dropOwn turn.Fight turn.Before turn.Actions turn.Mechanics raw
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
@@ -668,7 +666,13 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let isAway = turn.Fight.IsSome && PartyMove.isAway turn.Mechanics.Events
 
         let! settled, slipDropped, moveCheck, calls =
-            settle engine world (Trade.settledSince turn.Pages) press isAway turn.Actions input owed ct
+            settle engine world turn.Pages press isAway turn.Actions input owed ct
+
+        // What was paid for a quest's thing that the words keep, now that the quest question is answered (#587).
+        let settled =
+            let won = (Denials.ofPage turn.Before turn.Mechanics.Played).Won
+            TermsStep.unpaid world won kept owed.Ops settled
+
         // After the move question, which would ask about a place the party is kept out of (#334).
         let ops, stayed = JobVisit.stay world turn.Pages input settled.Ops
         let settled = { settled with Ops = ops }

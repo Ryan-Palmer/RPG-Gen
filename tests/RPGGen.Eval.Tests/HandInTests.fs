@@ -281,7 +281,16 @@ let tests =
               let leaves label world ops = Expect.equal (settleSum world ops) ops label
               let debt = (apply [] crowded [ PromiseReward(cass, 40, None, "carrying the water") ]).World
               let divided = (apply [] gate [ promise 80 ]).World
-              leaves "no promise" gate whole
+
+              let unnamed =
+                  { gate with
+                      Quests =
+                          gate.Quests
+                          |> Map.map (fun _ quest ->
+                              { quest with
+                                  Goal = "Bring the bell to Abbess Oda" }) }
+
+              leaves "no promise, and no sum in the goal (#587)" unnamed whole
               leaves "somebody else owes that sum" debt whole
               leaves "somebody else promises it" crowded (whole @ [ PromiseReward(cass, 40, None, "the bell") ])
               leaves "the parts together are promised here" gate (whole @ [ promise 80 ])
@@ -362,7 +371,7 @@ let tests =
               Expect.stringEnds shared.Summary HandIn.told "the summary"
               // With no promise beside it, the goal's own sum decides (#587).
               let! (paid: Resolution) = settle whole
-              Expect.stringEnds paid.Beat "one sum for the whole party, and they share it between them." "paid once"
+              Expect.stringEnds paid.Beat HandIn.told "paid once"
               let! (left: Resolution) = settle [ ChangeGold(mira, 3) ]
 
               Expect.equal (left.Beat, left.Summary) ("Oda gives them both forty gold.", "They got forty.") "as written"
