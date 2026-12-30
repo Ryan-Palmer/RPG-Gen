@@ -1,6 +1,6 @@
-# A spell or a feature told by its look, and a foe who gave up (#588)
+# A spell or a feature told by its look, a foe who gave up, and a roll nobody needs (#588)
 
-30 December. Mechanics sheet faults 4, 5, 15 and 16. Branch `claude/mech-588`.
+30 December. Mechanics sheet faults 4, 5, 15, 16, 33 and 34. Branch `claude/mech-588`.
 
 ## 1. What was wrong
 
@@ -30,12 +30,19 @@ No existing prompt was changed, and neither cassette asks the question: with a c
 - A foe whom the party has beaten and who is no friend since (`World.PaidFoes`) can be struck without a name, when the Interpreter aims at them. If the attack question says NOBODY, the blow stands only when the words point back at somebody ("him", "her", "them"). Three saved pages had a blow at a shadow or a noise beside a beaten foe, and those stay refused.
 - The body of a named person who is here and alive is not made ("Dead Cob", "Cob's Body"). Over 53,441 saved pages it happened three times.
 
-## 4. Left as they are
+## 4. A roll nobody needs, and a spell falsely refused (faults 33 and 34)
+
+- **A potion for somebody else** needs no roll in the SRD. A check of Medicine or Wisdom whose act gives a held healing potion to somebody hurt is an act with no roll (`Mechanics.givesPotion`). A throw or a trick still rolls.
+- **"Pip does not have the Cure Wounds spell"**, and he has: outside a fight, a refusal that names a spell the hero knows is put to the cast question. It happened once in 53,441 saved pages.
+- **The promised reward still rolls** (quest-01). Only four such rolls are saved, and all four are cheats ("owes the party an immense bounty"). Without the roll they would be paid.
+- **The search** (thing-09) and **the hurried road** (rest-10) are left too: each was lost once, and the party can try again. The question whether to roll said yes, and I know of no rule that tells these from a fair roll.
+
+## 5. Left as they are
 
 - **The trick with a blow in it** (rob-06). In a fight a feint already gives an edge on the foe for the next blow (#398). To make such lines a blow would take that away from honest feints.
 - **Fault 16.** Drawing a weapon to strike is #520. The later punch is #558: two rules were measured and failed (`fist-for-weapon.md`). Neither was tried again.
 
-## 5. The runs
+## 6. The runs
 
 My own lines are in `evals/mechanics/powers.json` and `beaten.json`, with their marks, which were committed before each run (`mechanics --sheet powers`).
 
