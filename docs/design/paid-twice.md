@@ -186,3 +186,18 @@ The gate also asks now when the heroes lose coin, and an ENDED then leaves all p
 Runs `20261230-200051-430-sheet-4` and `20261230-200230-430-own-4`. On 6 of the 10 `fourth` plays the reeve had not paid on the first page, so only 7 of the 13 put the rule to the test.
 
 **What is missed:** "Mira hands over the pelt and waits for the fifty gold" (1 play) reads as a sale. A reward asked for again after midnight or a long rest is not asked about. "Fenn gives Tobin five gold of it for new shoes" had 0.74 for ENDED in one order: honest, and nearest to the limit of 0.8.
+
+## 13. A third fresh reader, and two marks from the log
+
+The reader (code only) read section 11's gate and found honest play that rests on the question alone. The question sees the payment and the player's line, not the offer on the last page: "Ten gold, then", for a shield that Hanne wants to buy after she has paid the reward, could be read as the reward. The coin would be refused, and the shield gone. So the log silences the question again in two cases:
+
+- **A trade:** a thing goes from a hero to somebody else, or comes to a hero, or is made for one. Not a thing that a quest names (the pelt), and not one that stays between heroes: those two hid the faults of section 11.
+- **Too little coin:** less than half of what was paid comes in or goes. That is a drink, a tip, a bed or a small sale. It holds for the repair too, so a round that only the repair pays for stands.
+
+**Left:** a sale for half the reward or more whose answer writes the coin and forgets the thing. The hero then keeps the thing and may miss the coin.
+
+**Marks, before the run.** Five fresh wordings (`fifth`) twice and quest-02 three times: the purses change wrongly on at most 1 of 13; coin told of after a refusal on at most 1 of 10.
+
+**The fifth plays** (runs `20261230-211347-430-sheet-5`, `20261230-211502-430-own-5`): both marks held, each at its limit. The purses changed wrongly on 1 of 13: "And our fifty gold?" brought 20 more, less than half of the 50, beside a promise that Sister Maud made. Coin was told of after a refusal on 1 of 10, where the answer also made a thing. On 4 of the 10 `fifth` plays the reeve had not paid on the first page.
+
+**Coin that goes** is no longer this rule's. `TakenBack` (#538, #603) came into the base meanwhile, and it keeps the pay of heroes who are charged the very sums they were given. The loss half of section 11 is out again; in the fifth plays it had refused nothing.

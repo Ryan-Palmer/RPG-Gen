@@ -192,7 +192,10 @@ let private rested (character: Character) =
 let private nextMorning (clock: GameTime) = GameTime((World.minutes clock / 1440 + 7) * 1440 + 8 * 60)
 
 /// How each line of a finished book's tale begins.
-let private taleOf = "In the earlier book \""
+let taleOf = "In the earlier book \""
+
+/// Is this line of lore from an earlier book's tale?
+let isTale (lore: string) = lore.StartsWith(taleOf, System.StringComparison.Ordinal)
 
 /// The world the next book finds after `pages`, the pages of the book `title`; of it, what the finished arc made and no
 /// page named, kept because something known needs it; and the book's tale, in lines of lore.

@@ -44,14 +44,14 @@ let private before = Evolve.ofPages pages
 let private hand = TransferItem(letter, Destination "tam")
 let private pay gold = [ ChangeGold(mira, gold); ChangeGold(bram, gold) ]
 
-/// The quest question's word, or no answer to any question.
+/// The word of the question whether the letter is handed over, or no answer to any question.
 let private play (word: string option) first repair =
     let stub = ReplyTests.resolutionWith None
 
     ReplyTests.playOn
         "Mira shows Tam the letter but keeps hold of it until she sees the money."
         (match word with
-         | Some word -> new ReplyTests.Spoken(word, "Goal: ") :> System.Net.Http.HttpMessageHandler
+         | Some word -> new ReplyTests.Spoken(word, "What do they do with the") :> System.Net.Http.HttpMessageHandler
          | None -> new Cassette.Handler(Cassette.Replay "no-such-folder"))
         pages
         // The Interpreter had the giver act too: only the party acts on the player's words.
@@ -103,4 +103,30 @@ let tests =
               // The coin was refused, and the repair leaves it out: the deed is done.
               let! (page: Page), _, _, _ = play None (hand :: pay 200) [ hand; ending ]
               Expect.equal (after page) (0, true, false) "handed over"
+          }
+
+          testTask "words that hand it over move it, though the answer only ends the quest (#602)" {
+              let ops = CompleteQuest(quest, "done") :: pay 30
+
+              for word, isMoved in [ Some "HAND", true; Some "KEEP", false; None, false ] do
+                  let! (page: Page), _, _, _ = play word ops ops
+                  Expect.equal (after page) (60, isMoved, false) $"%A{word}"
+
+              // The beat says so, and the quest question reads it there.
+              let! (page: Page), _, _, _ = play (Some "HAND") ops ops
+              Expect.stringContains page.Beat "Mira hands the Sealed Letter to Tam." "told"
+              let! (page: Page), _, _, _ = play (Some "HAND") (hand :: ops) (hand :: ops)
+
+              Expect.stringContains
+                  page.Beat
+                  "Mira hands the Sealed Letter to Tam."
+                  "told where the answer moves it too"
+          }
+
+          testTask "a letter that clearly stays is not paid for, where the quest stays open" {
+              let ops = [ TransferItem(letter, Destination "mira"); UpdateQuest(quest, "success") ] @ pay 30
+
+              let! (page: Page), _, _, _ = play (Some "KEEP") ops ops
+              Expect.equal (after page) (0, false, true) "she keeps it, and he his gold"
+              Expect.stringContains page.Beat "Tam pays nothing on this page." "told"
           } ]

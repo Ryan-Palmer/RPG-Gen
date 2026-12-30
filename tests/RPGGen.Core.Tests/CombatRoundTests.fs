@@ -306,6 +306,28 @@ let private defaultTests =
                   "Mira again, Bram dodges; the wolf goes for Mira, who hit it; the grey wolf for Bram"
           }
 
+          test
+              "after a kick, a hero whom the words leave out goes on with the weapon in hand, a Monk with the fists (#558)" {
+              let kick: PlannedAction =
+                  { Actor = miraId
+                    Intent = "Mira kicks the wolf"
+                    Kind = Attack(wolfId, None) }
+
+              let next (current: World) =
+                  let current = current |> fighting [ party miraId 20; foe wolfId 10 Close ]
+                  let orders, _ = CombatOrders.withDefaults current (combatOf current) [ kick ] []
+                  orders |> List.find (fun order -> order.Actor = miraId) |> _.Kind
+
+              Expect.equal (next arena) (Attack(wolfId, weaponOf miraId arena)) "her shortsword"
+
+              let monk = arena |> update miraId (fun mira -> { mira with Class = Some "monk" })
+              Expect.equal (next monk) (Attack(wolfId, None)) "a Monk"
+
+              let bare = (weaponOf miraId arena).Value
+              let bare = Evolve.evolve arena (ItemDestroyed(bare, "broken"))
+              Expect.equal (next bare) (Attack(wolfId, None)) "nothing in hand"
+          }
+
           test "who is left out: able heroes with no order, in the party's order; a refused order is an order (#297)" {
               let current =
                   arena |> fighting [ party bramId 20; party miraId 15; foe wolfId 10 Close; foe greyId 5 Close ]
