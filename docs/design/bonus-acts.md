@@ -57,3 +57,27 @@ coordinator is asked before a field is built.
 Sets: `fight-orders-beside.json` (24 lines, `--set fight-orders-beside`) was written blind, but its lines were read as the rule was built: it is for tuning.
 `fight-orders-beside-blind.json` (24 lines by a second writer, `--set fight-orders-beside-blind`) carries the marks and is run once; its lines were not
 opened. Its totals from `spikes/bonus-acts-610/rule.fsx` (no model) were seen once, on an unfinished build.
+
+## 3. The first runs on Gemma (30 December, build 72a8194e, 3 runs a line)
+
+**The powers of section 1** (`20261230-213704-610-riders`): every mark is missed.
+
+| Mark | Bar | Right |
+|---|---|---|
+| By the rules' name | 8 of 8 | 4 of 8 (Turn Undead 2 of 2, Stunning Strike 1 of 2, Steady Aim 1 of 2, Reckless Attack 0 of 2) |
+| Told as a story | 9 of 12 | 0 of 12 |
+| Each power, of its five | 4 of 5 | 2, 1, 1, 0 |
+| Guards | 8 of 8 | 7 of 8 ("still stunned from that knock" spends a Focus Point) |
+
+Named, Gemma often gives the plain blow and forgets the power. Told as a story, no cue matches, so the power is not offered: Reckless Attack and
+Steady Aim cost only the power, but a story of a stunning blow becomes a contest and Turn Undead becomes talk or Persuasion.
+
+**A Bonus Action beside an attack** (`20261230-214338-614-beside`, the tuning set, so no mark): 9 of 13 lines that want both, 6 of the 11 others.
+Nothing was ever added where it should not be (21 of 21). The causes:
+
+- Impossible, "Vane cannot cast two spells in one round" (3 of the 4 Hex lines), and other false reasons for a spell alone (Hex, Hunter's Mark):
+  the hero loses the whole turn.
+- "Healing word for Korga" without the word "cast" is an easy Medicine check, which also takes the place of the blow (2 lines).
+- A Rage told as a story, and an Eldritch Blast struck with the dagger (1 line each).
+
+The blind set was not run.
