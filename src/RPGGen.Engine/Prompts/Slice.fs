@@ -37,6 +37,13 @@ let bracket (pronouns: Pronouns option) =
 
 let private live (item: Item) = not (item.Tags.Contains "destroyed")
 
+/// What is in a thing, by name and id.
+let private inside (shows: ItemId -> bool) (world: World) (container: Item) =
+    world.Items.Values
+    |> Seq.filter (fun content -> live content && content.Holder = InContainer container.Id && shows content.Id)
+    |> Seq.map (fun content -> $"{content.Name} [{Id.item content.Id}]")
+    |> Seq.toList
+
 /// `shows`: which things a line may name (every thing, or the players' view's, #239).
 let private itemLine (shows: ItemId -> bool) (world: World) (owner: Character option) (item: Item) =
     let equipped = owner |> Option.exists (fun character -> character.Equipped.Contains item.Id)
@@ -49,13 +56,11 @@ let private itemLine (shows: ItemId -> bool) (world: World) (owner: Character op
         | Treasure worth -> $" (worth {Gold.words worth})"
         | Gear -> ""
 
-    let inside =
-        world.Items.Values
-        |> Seq.filter (fun content -> live content && content.Holder = InContainer item.Id && shows content.Id)
-        |> Seq.map (fun content -> $"{content.Name} [{Id.item content.Id}]")
-        |> Seq.toList
+    let contents =
+        match inside shows world item with
+        | [] -> ""
+        | things -> $"""; contains {String.Join(", ", things)}"""
 
-    let contents = if inside.IsEmpty then "" else $"""; contains {String.Join(", ", inside)}"""
     let tags = if item.Tags.IsEmpty then "" else $""" <{String.Join(", ", item.Tags)}>"""
     $"""{item.Name} [{Id.item item.Id}]{quantity}{kind}{(if equipped then " equipped" else "")}{tags}{contents}"""
 
@@ -111,7 +116,10 @@ let private npcLine (shows: ItemId -> bool) (concept: bool) (world: World) (char
     let held =
         World.itemsHeldBy character.Id world
         |> List.filter (fun item -> live item && shows item.Id)
-        |> List.map _.Name
+        |> List.map (fun item ->
+            match inside shows world item with
+            | [] -> item.Name
+            | things -> $"""{item.Name} (in it: {String.Join(", ", things)})""")
 
     let carrying = if held.IsEmpty then "" else $"""; carrying {String.Join(", ", held)}"""
     let concept = if concept then $"{character.Concept}; " else ""
@@ -334,6 +342,24 @@ let rec newest (limit: int) (text: string) =
     | [| _; newer |] when text.Length > limit -> newest limit newer
     | _ -> text
 
+/// The most letters of the account that a request holds beside other things than the state (`within` cuts the state itself).
+let longestAccount = 10000
+
+/// The pages with the account of the story so far cut to its newest `longestAccount` letters, for a request that is not cut as a state is. What is
+/// saved is always the whole (#608).
+let withShortAccount (pages: Page list) =
+    match latestChronicle pages with
+    | Some(chronicled, chronicle) when chronicle.WholeStory.Length > longestAccount ->
+        let kept =
+            { chronicled with
+                Chronicle =
+                    Some
+                        { chronicle with
+                            WholeStory = newest longestAccount chronicle.WholeStory } }
+
+        pages |> List.map (fun page -> if page.Number = kept.Number then kept else page)
+    | _ -> pages
+
 /// The story so far without its oldest sentence, while it is longer than `least`. With no chronicle entry: without its
 /// oldest page.
 let private shorterStory (least: int) (pages: Page list) =
@@ -357,21 +383,49 @@ let private lastPages (choose: Event -> 'thing option) (pages: Page list) =
               for thing in page.Events |> List.choose choose do
                   thing, page.Number ]
 
-/// The world without the look of one place that the party is not at: the one it left or first heard of longest ago. Last
-/// come a place that the plan still needs and one next door to here. Its name, its id and its people stay.
-let private plainerPlace (pages: Page list) (world: World) =
-    let made =
+/// The page of the latest of each thing that a cut chooses by, read once: a long state takes hundreds of cuts.
+type private LastPages =
+    { Ended: Map<QuestId, int>
+      Made: Map<LocationId, int>
+      Visited: Map<LocationId, int>
+      Set: Map<string, int> }
+
+let private lastPagesOf (pages: Page list) =
+    { Ended =
+        pages
+        |> lastPages (function
+            | QuestEnded(quest, _) -> Some quest
+            | _ -> None)
+      Made =
         pages
         |> lastPages (function
             | LocationCreated place -> Some place.Id
             | _ -> None)
-
-    let visits =
+      Visited =
         pages
         |> lastPages (function
             | PartyMoved(toward, _) -> Some toward
             | _ -> None)
+      Set =
+        pages
+        |> lastPages (function
+            | FactSet(key, _) -> Some key
+            | _ -> None) }
 
+/// The world without the notes of the quest that ended longest ago. How it ended stays.
+let private withoutEndedNotes (last: LastPages) (world: World) =
+    world.Quests.Values
+    |> Seq.filter (fun quest -> not (quest.Status.IsActive || quest.Notes.IsEmpty))
+    |> Seq.sortBy (fun quest -> last.Ended.TryFind quest.Id |> Option.defaultValue -1)
+    |> Seq.tryHead
+    |> Option.map (fun quest ->
+        { world with
+            Quests = world.Quests.Add(quest.Id, { quest with Notes = [] }) })
+
+/// The world without the look of one place that the party is not at: the one it left or first heard of longest ago. Last
+/// come a place that the plan still needs and one next door to here. Its name, its id and its people stay. `isLeft`: only of
+/// those it has been to and is not next door to.
+let private plainerPlace (isLeft: bool) (last: LastPages) (world: World) =
     let planned =
         set
             [ for arc in Option.toList world.Arc do
@@ -383,14 +437,17 @@ let private plainerPlace (pages: Page list) (world: World) =
     let nextDoor = world.Locations[world.PartyLocation].Exits |> List.map _.To |> set
 
     let need (place: Location) =
-        match visits.TryFind place.Id with
+        match last.Visited.TryFind place.Id with
         | _ when nextDoor.Contains place.Id -> 2, 0
         | Some page -> 0, page
         | None when planned.Contains place.Id -> 1, 0
-        | None -> 0, made.TryFind place.Id |> Option.defaultValue 0
+        | None -> 0, last.Made.TryFind place.Id |> Option.defaultValue 0
 
     world.Locations.Values
-    |> Seq.filter (fun place -> place.Id <> world.PartyLocation && place.Description <> "")
+    |> Seq.filter (fun place ->
+        place.Id <> world.PartyLocation
+        && place.Description <> ""
+        && (not isLeft || last.Visited.ContainsKey place.Id && not (nextDoor.Contains place.Id)))
     |> Seq.sortBy need
     |> Seq.tryHead
     |> Option.map (fun place ->
@@ -402,33 +459,45 @@ let private withoutOldestLore (world: World) =
     | [] -> None
     | _ :: newer -> Some { world with Lore = newer }
 
-/// The world without the fact that was set longest ago.
-let private withoutOldestFact (pages: Page list) (world: World) =
-    let set =
-        pages
-        |> lastPages (function
-            | FactSet(key, _) -> Some key
-            | _ -> None)
+/// The world without the oldest line of what earlier books told, while those hold more than `longestAccount` letters: else they
+/// would push out this book's own story.
+let private withoutOldestTale (world: World) =
+    let tale = world.Lore |> List.filter Sequel.isTale
 
+    if List.sumBy String.length tale <= longestAccount then
+        None
+    else
+        world.Lore
+        |> List.tryFindIndex Sequel.isTale
+        |> Option.map (fun index ->
+            { world with
+                Lore = List.removeAt index world.Lore })
+
+/// The world without the fact that was set longest ago.
+let private withoutOldestFact (last: LastPages) (world: World) =
     world.Facts.Keys
-    |> Seq.sortBy (fun key -> set.TryFind key |> Option.defaultValue -1)
+    |> Seq.sortBy (fun key -> last.Set.TryFind key |> Option.defaultValue -1)
     |> Seq.tryHead
     |> Option.map (fun key ->
         { world with
             Facts = world.Facts.Remove key })
 
-/// The world and the pages without the line that is oldest and least needed: the old story down to its newest sentences,
-/// the looks of places far from here, old lore, more of the old story, old facts. None when nothing is left to give: the
+/// The world and the pages without the line that is oldest and least needed: the notes of finished quests, the looks of places
+/// left behind, most of what earlier books told, the old story down to its newest sentences, the looks of the other places, old lore, more of the old story, old facts. None when nothing is left to give: the
 /// party, who and what is here, quests, promises, every name and every id always stay.
-let private shorter (world: World, pages: Page list) =
+let private shorter (last: LastPages) (world: World, pages: Page list) =
     let ofStory least = shorterStory least pages |> Option.map (fun pages -> world, pages)
     let ofWorld = Option.map (fun world -> world, pages)
 
-    ofStory storyKept
-    |> Option.orElseWith (fun () -> plainerPlace pages world |> ofWorld)
+    withoutEndedNotes last world
+    |> ofWorld
+    |> Option.orElseWith (fun () -> plainerPlace true last world |> ofWorld)
+    |> Option.orElseWith (fun () -> withoutOldestTale world |> ofWorld)
+    |> Option.orElseWith (fun () -> ofStory storyKept)
+    |> Option.orElseWith (fun () -> plainerPlace false last world |> ofWorld)
     |> Option.orElseWith (fun () -> withoutOldestLore world |> ofWorld)
     |> Option.orElseWith (fun () -> ofStory 0)
-    |> Option.orElseWith (fun () -> withoutOldestFact pages world |> ofWorld)
+    |> Option.orElseWith (fun () -> withoutOldestFact last world |> ofWorld)
 
 /// `render` over the world and the pages, in `room` letters: the whole when it fits, else with as few lines taken out
 /// (`shorter`) as will do.
@@ -438,7 +507,10 @@ let private within (room: int) (render: World -> Page list -> string) (world: Wo
     if whole.Length <= room then
         whole
     else
-        let cuts = (world, pages) |> List.unfold (shorter >> Option.map (fun cut -> cut, cut)) |> Array.ofList
+        let cuts =
+            (world, pages)
+            |> List.unfold (shorter (lastPagesOf pages) >> Option.map (fun cut -> cut, cut))
+            |> Array.ofList
 
         // Each cut is shorter than the one before it, so the first that fits is found by halves.
         let rec firstFit low high =
@@ -575,8 +647,8 @@ let rolls (world: World) (results: RollResult list) =
     |> List.map (fun result -> "- " + rollLine world result)
     |> fun lines -> String.Join("\n", lines)
 
-/// Events rendered as plain facts (for the Resolver after mechanics, and for the Narrator).
-let facts (before: World) (after: World) (events: Event list) =
+/// Events rendered as plain facts. `own`: other words for an event than the usual ones; an empty list leaves it out.
+let private factsWith (own: Event -> string list option) (before: World) (after: World) (events: Event list) =
     let characterName id = name after id
     let locationName id = after.Locations.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.location id)
     let itemName id = after.Items.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.item id)
@@ -649,6 +721,9 @@ let facts (before: World) (after: World) (events: Event list) =
 
     [ for index, (change, next) in List.indexed withNext do
           match change with
+          | _ when (own change).IsSome ->
+              for line in own change |> Option.defaultValue [] do
+                  line
           | CharacterCreated character -> $"{character.Name} appears: {character.Description}"
           | ItemCreated rest when isRest rest.Id ->
               // Some of it, or all, may have gone to somebody else after.
@@ -808,6 +883,9 @@ let facts (before: World) (after: World) (events: Event list) =
     |> List.distinct
     |> List.rev
 
+/// Events rendered as plain facts (for the Resolver after mechanics, and for the Narrator).
+let facts (before: World) (after: World) (events: Event list) = factsWith (fun _ -> None) before after events
+
 /// Whether the Narrator may be told an event (#239): not one about a person or thing the players may not see, nor one
 /// that names a place they do not know (`PlayersView.seen`).
 let private shownEvent (seen: PlayersView.Seen) (event: Event) =
@@ -873,3 +951,55 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
 /// The facts the Narrator is told (#239): `facts` over the events it may be told (`shownEvent`).
 let playersFacts (seen: PlayersView.Seen) (before: World) (after: World) (events: Event list) =
     facts before after (events |> List.filter (shownEvent seen))
+
+/// What the usual words of a fact leave out (#582, docs/design/told-facts.md): that a hero has lost the thing, who has a
+/// thing made on this page, and that nothing is left to heal. A thing that ends the page where it began is no news.
+let private settledWords (seen: PlayersView.Seen) (before: World) (after: World) (thrown: ItemId list) (event: Event) =
+    let person id =
+        if PlayersView.showsCharacter seen id then
+            World.tryCharacter id after |> Option.map _.Name
+        else
+            None
+
+    let thing id = after.Items.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.item id)
+
+    let holderOf (world: World) id = world.Items.TryFind id |> Option.map _.Holder
+
+    match event with
+    | ItemTransferred(id, _) when not (List.contains id thrown) && (holderOf before id).IsSome ->
+        match holderOf before id, holderOf after id with
+        | was, now when was = now -> Some []
+        | Some(HeldBy giver), Some(HeldBy taker) when
+            List.contains giver before.Party && event = ItemTransferred(id, HeldBy taker)
+            ->
+            match person giver, person taker with
+            | Some giver, Some taker -> Some [ $"{thing id}: no longer with {giver}, now with {taker}" ]
+            | _ -> None
+        | _ -> None
+    | ItemCreated item ->
+        match holderOf after item.Id with
+        | Some(HeldBy holder) ->
+            person holder
+            |> Option.map (fun holder ->
+                let look = if item.Description = "" then "" else $": {item.Description.TrimEnd '.'}"
+                [ $"there is {item.Name}{look}; {holder} has it" ])
+        | _ -> None
+    // By how the page leaves them: a cure in two parts is one line, and a wound after a full cure is not hidden by it.
+    | Healed(who, amount, _) when
+        amount > 0
+        && World.tryCharacter who after |> Option.exists (fun healed -> healed.Hp.Current = healed.Hp.Max)
+        ->
+        person who |> Option.map (fun healed -> [ $"{healed} is wholly healed: no wound is left" ])
+    | _ -> None
+
+/// The Narrator's facts on a page outside a fight: `playersFacts` with `settledWords`.
+let settledFacts (seen: PlayersView.Seen) (before: World) (after: World) (events: Event list) =
+    let thrown =
+        events
+        |> List.choose (function
+            | WeaponThrown item -> Some item
+            | _ -> None)
+
+    events
+    |> List.filter (shownEvent seen)
+    |> factsWith (settledWords seen before after thrown) before after

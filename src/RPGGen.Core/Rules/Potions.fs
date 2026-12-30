@@ -77,21 +77,33 @@ let pouredFrom (before: World) (world: World) (patient: CharacterId) (reason: st
         |> List.tryHead
         |> Option.map (fun (_, item, size) -> item, size)
 
-/// How much a `Heal` heals: a hero's potion by its own dice (#582), for the answer often calls a plain one a full cure. First the
-/// potion that this answer has used up already or handed to the patient, for that is the one; then one still held. The
-/// answer's own size stands when a hero held a potion of that size and none has gone, and for a potion that is none of theirs.
+/// How much a `Heal` heals: a hero's potion by its own dice (#582), for the answer often calls a plain one a full cure. A
+/// potion that this answer has used up already is the one, whoever held it. Else the answer's own size stands when the party
+/// has a potion of that size, held as the page began or brought to it by this answer. Else it is the one handed to the
+/// patient, another one brought, or one still held. The answer's size stands too for a potion that is none of theirs.
 let healSize (start: World) (world: World) (patient: CharacterId) (reason: string) (answered: HealSize) : HealSize =
-    let held =
-        start.Party
-        |> List.collect (fun who -> heldBy start who |> List.map (fun (item, size) -> who, item, size))
+    let held (now: World) =
+        now.Party
+        |> List.collect (fun who -> heldBy now who |> List.map (fun (item, size) -> item.Id, (who, size)))
 
-    let gone =
-        held
-        |> List.filter (fun (who, item, _) ->
-            match world.Items.TryFind item.Id with
-            | Some now -> now.Tags.Contains "destroyed" || (who <> patient && now.Holder = HeldBy patient)
-            | None -> true)
-        |> List.map (fun (_, _, size) -> size)
+    let atStart = Map.ofList (held start)
+
+    let usedUp =
+        world.Items.Values
+        |> Seq.toList
+        |> List.filter (fun item ->
+            item.Tags.Contains "destroyed"
+            && not (start.Items.TryFind item.Id |> Option.exists _.Tags.Contains("destroyed")))
+        |> List.choose healing
+
+    let handed, brought =
+        held world
+        |> List.filter (fun (id, (who, _)) -> atStart.TryFind id |> Option.map fst <> Some who)
+        |> List.partition (fun (_, (who, _)) -> who = patient)
+        |> fun (his, others) -> List.map (snd >> snd) his, List.map (snd >> snd) others
+
+    let theirs = (atStart.Values |> Seq.map snd |> Seq.toList) @ handed @ brought
+    let byWords = List.sortBy (fun size -> (size = Greater) <> wantsGreater reason) >> List.tryHead
 
     // "The crimson potion": a thing with a name of its own, whose strength only the answer knows.
     let isOther =
@@ -103,14 +115,15 @@ let healSize (start: World) (world: World) (patient: CharacterId) (reason: strin
     if not (mayBeHeros world patient reason) || isOther then
         answered
     else
-        match gone |> List.sortBy (fun size -> (size = Greater) <> wantsGreater reason) with
-        | _ when List.contains answered gone -> answered
-        | size :: _ -> size
-        | [] when held |> List.exists (fun (_, _, size) -> size = answered) -> answered
-        | [] ->
-            match pouredFrom start world patient reason with
+        match byWords usedUp with
+        | _ when List.contains answered usedUp -> answered
+        | Some size -> size
+        | None when List.contains answered theirs -> answered
+        | None ->
+            match byWords handed |> Option.orElse (byWords brought), pouredFrom start world patient reason with
+            | Some size, _ -> size
             // "The priest's greater potion", and the hero's own is a plain one.
-            | Some(_, own) when own = Greater || not (wantsGreater reason) -> own
+            | None, Some(_, own) when own = Greater || not (wantsGreater reason) -> own
             | _ -> answered
 
 /// The potions that the answer's `Heal`s were poured from and that its own ops did not use up: each is used up here.

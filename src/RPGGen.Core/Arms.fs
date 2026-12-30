@@ -185,6 +185,42 @@ let dropMade (world: World) (ops: Op list) : Op list * Op list =
             | _ -> true
         | _ -> true)
 
+/// The ops, then those left out on a round (#607): they hand a hero what a foe who still fights holds, though no hero won
+/// a roll this round. A foe is disarmed by the dice, never by the storyteller's word.
+let keepFoes (world: World) (rolls: RollResult list) (ops: Op list) : Op list * Rejection list =
+    let isMember id = List.contains id world.Party
+
+    let isWon =
+        rolls
+        |> List.exists (function
+            | Checked(who, _, _, _, true)
+            | Contested(who, _, _, _, true) -> isMember who
+            | _ -> false)
+
+    let isStanding id =
+        world.Characters.TryFind id
+        |> Option.exists (fun other ->
+            other.Attitude = Hostile
+            && other.Life = Alive
+            && not (isMember id)
+            && not (world.PaidFoes.Contains id))
+
+    let isTaken =
+        function
+        | TransferItem(id, Destination target) when not isWon && isMember (CharacterId target) ->
+            match world.Items.TryFind id with
+            | Some { Holder = HeldBy foe } -> isStanding foe
+            | _ -> false
+        | _ -> false
+
+    let taken, others = ops |> List.partition isTaken
+
+    others,
+    taken
+    |> List.map (fun op ->
+        { Op = op
+          Errors = [ "a foe who still fights keeps what they hold: nobody won it from them" ] })
+
 /// Somebody just made whose look names a thing: it is theirs from the start (#467), so that when the party gets it before
 /// their first fight, no second one is made. `world`: with them and their things in it.
 let settled (world: World) (id: CharacterId) : Event list =

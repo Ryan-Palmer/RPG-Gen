@@ -100,7 +100,7 @@ let tests =
               let held = QuestTerms.asked quay answer |> Option.get
               let ops, line = QuestTerms.kept held answer
               Expect.equal ops (AddLore "It rains." :: finish quay :: coin) "the quest question comes next"
-              Expect.stringContains line "stays with" "told"
+              Expect.stringContains line "keeps the" "told"
 
               let ops, line = QuestTerms.unpaid quay false held ops ops
 
@@ -275,6 +275,41 @@ let tests =
               Expect.isNone (QuestTerms.astray forty [ share; ChangeGold(bram, -40) ]) "from the other hero"
               Expect.isNone (QuestTerms.astray forty [ share; ChangeGold(ilse, -40) ]) "from Ilse"
 
+              // By the log: sold, given away for nothing (to a servant, it may be), or never the heroes' own.
+              let start = (SeamStarts.tryStart "market").Value.Page
+
+              let went events =
+                  [ start
+                    { start with
+                        Number = start.Number + 1
+                        Events = events } ]
+
+              let toIlse = ItemTransferred(locket, HeldBy ilse)
+
+              for name, pages, isSo in
+                  [ "sold", went [ toIlse; GoldChanged(market.Party.Head, 25) ], true
+                    "given", went [ toIlse ], false ] do
+                  Expect.equal (QuestTerms.isUndelivered pages gone) isSo name
+
+              let stolen =
+                  { start with
+                      Events =
+                          start.Events
+                          |> List.map (function
+                              | ItemCreated item when item.Id = locket -> ItemCreated { item with Holder = HeldBy ilse }
+                              | event -> event) }
+
+              Expect.isTrue (QuestTerms.isUndelivered [ stolen ] gone) "never theirs"
+
+              // Two things of that name: the one that Marta or a hero has is the quest's.
+              let other =
+                  { sold.Items[locket] with
+                      Id = ItemId "locket-2" }
+
+              for holder, isAstray in [ marta, false; bram, false; ilse, true ] do
+                  let two = Evolve.fold sold [ ItemCreated { other with Holder = HeldBy holder } ]
+                  Expect.equal (QuestTerms.astray two [ pay; ending ]).IsSome isAstray $"another with {holder}"
+
               // A hero gets it on this page: the words are asked whether it goes on to Marta, and nothing is held back.
               let hero = market.Party.Head
               let back = [ TransferItem(locket, Destination(Id.character hero)); pay; ending ]
@@ -291,6 +326,61 @@ let tests =
 
               let hers = Evolve.fold market [ ItemTransferred(locket, HeldBy marta) ]
               Expect.isNone (QuestTerms.astray hers [ pay; ending ]) "she has it"
+          }
+
+          test "paid first, then handed over: the reward does not come twice (#602)" {
+              let start = (SeamStarts.tryStart "market").Value.Page
+              let market = Evolve.ofPages [ start ]
+              let hero, other = market.Party[0], market.Party[1]
+              let marta = CharacterId "widow-marta"
+              let owed = Promises.opened market |> List.find (fun promise -> promise.From = marta)
+              let handing = hand "marta-s-silver-locket" "widow-marta"
+
+              let later number events =
+                  { start with
+                      Number = start.Number + number
+                      Events = events }
+
+              let paid =
+                  later
+                      1
+                      [ QuestEnded((questOf market).Id, Completed "done")
+                        GoldChanged(hero, owed.Amount)
+                        PromiseKept owed.Id ]
+
+              let pages = [ start; paid ]
+              let once pages ops = QuestTerms.paidOnce pages (Evolve.ofPages pages) ops |> Option.map fst
+              let half = owed.Amount / 2
+
+              for name, again in
+                  [ "coin", [ ChangeGold(hero, owed.Amount) ]
+                    "coin from her", [ ChangeGold(marta, -owed.Amount); ChangeGold(hero, owed.Amount) ]
+                    "shares", [ ChangeGold(hero, half); ChangeGold(other, owed.Amount - half) ]
+                    "a promise", [ PromiseReward(marta, owed.Amount, None, "the locket") ] ] do
+                  Expect.equal (once pages (handing :: again)) (Some [ handing ]) name
+
+              Expect.equal
+                  (QuestTerms.paidOnce pages (Evolve.ofPages pages) [ handing; ChangeGold(hero, owed.Amount) ]
+                   |> Option.map snd)
+                  (Some "Widow Marta has already paid for Marta's Silver Locket.")
+                  "told"
+
+              Expect.isNone (once pages [ handing ]) "nothing to take out"
+              Expect.isNone (once pages [ handing; ChangeGold(hero, owed.Amount + 5) ]) "another sum"
+              Expect.isNone (once pages [ ChangeGold(hero, owed.Amount) ]) "nothing is handed over"
+              Expect.isNone (once [ start ] [ handing; ChangeGold(hero, owed.Amount) ]) "the quest is open"
+
+              let unpaid = later 1 [ QuestEnded((questOf market).Id, Completed "done") ]
+              Expect.isNone (once [ start; unpaid ] [ handing; ChangeGold(hero, owed.Amount) ]) "never paid"
+
+              // She had it, gave it back, and buys it.
+              let locket = ItemId "marta-s-silver-locket"
+              let gone = later 2 [ ItemTransferred(locket, HeldBy marta) ]
+              let back = later 3 [ ItemTransferred(locket, HeldBy hero) ]
+
+              Expect.isNone
+                  (once (pages @ [ gone; back ]) [ handing; ChangeGold(hero, owed.Amount) ])
+                  "sold to her later"
           }
 
           test "only a clear KEEP keeps it" {

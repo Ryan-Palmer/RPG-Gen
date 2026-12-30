@@ -316,6 +316,29 @@ let endTests =
                   "party fell"
           }
 
+          test "a fight that only their animal still stands to win saves the dying heroes" {
+              let play = roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
+
+              let wonBy (bram: Character -> Character) =
+                  let world = play.Outcome.World |> kill wolfId |> kill greyId |> down miraId |> fresh bramId
+
+                  Combat.close
+                      { world with
+                          Characters = world.Characters.Change(bramId, Option.map bram) }
+
+              let saved = DeathSaveRolled(miraId, DeathSaves.stable)
+
+              let byDog =
+                  wonBy (fun who ->
+                      { who with
+                          Class = None
+                          StatBlock = Some "wolf" })
+
+              Expect.contains byDog (FightEnded FightEnd.Won) "won"
+              Expect.contains byDog saved "nobody is left to tend her"
+              Expect.isFalse (wonBy id |> List.contains saved) "Bram stands, and may tend her"
+          }
+
           test "a foe who is no longer hostile is out of the fight" {
               let play = roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
 
@@ -944,7 +967,8 @@ let contestTests =
                   let kept, _ = Combat.dropResolverProne play.Fight play.Outcome.Rolls play.Outcome.Events [ prone ]
                   Expect.equal kept [ prone ] "kept for a contest loser"
 
-                  let unapplied, dropped = Rulings.dropApplied play.Outcome.World play.Outcome.Events kept
+                  let unapplied, dropped = Rulings.dropApplied play.Outcome.World play.Outcome.Events [] kept
+
                   Expect.isEmpty unapplied "then dropped: code applied it"
                   Expect.equal (dropped |> List.map _.Op) [ prone ] ""
           }

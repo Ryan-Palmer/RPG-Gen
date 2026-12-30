@@ -749,7 +749,9 @@ let private writing (resolution: Resolution) =
 /// page's beat, summary or shot names is shown, and nothing hidden, unknown or arc-secret beyond it. `said`: the words it
 /// reads; `given`: whom the player gave an act.
 /// `hidden`: places that the request may not hold, though the players know of them (a journey's page, #348).
+/// `factsOf`: the words of its facts (`Slice.playersFacts`, or `Slice.settledFacts` on an ordinary page).
 let private narrationRequest
+    factsOf
     (hidden: Set<LocationId>)
     (before: World)
     (after: World)
@@ -769,8 +771,7 @@ let private narrationRequest
             Unknown = Set.union seen.Unknown hidden }
 
     // The next round's start is the next page's business, not a fact of this one.
-    let facts =
-        Slice.playersFacts seen before after (allEvents |> List.filter (fun event -> not event.IsRoundBegan))
+    let facts = factsOf seen before after (allEvents |> List.filter (fun event -> not event.IsRoundBegan))
 
     let narratorSlice = Slice.narratorsState play.IsSome seen pages
     let worn = Prompts.wornPhrases (pages |> List.map _.Narration)
@@ -1587,8 +1588,23 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
         let above = if turn.Fallen.IsSome then Prompts.undone + "\n\n" else ""
         show emit above
 
+        // What the beat does not know, or has wrong: code settled it after the beat was written (#582).
+        let settledNote =
+            if isOrdinary then
+                SettledPrompts.note
+                    (PlayersView.seenOn pages ended.Events (writing resolution) after)
+                    before
+                    after
+                    ended.Events
+                    resolverStep.Rejected
+                    mechanics.Played
+                    (diced.Said + "\n" + resolution.Beat)
+            else
+                ""
+
         let request =
             narrationRequest
+                (if isOrdinary then Slice.settledFacts else Slice.playersFacts)
                 Set.empty
                 before
                 after
@@ -1598,6 +1614,7 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
                 resolution
                 ended.Events
                 play
+            + settledNote
             + outcomeNote
             + CompanionPrompts.joinNote after diced.JoinAnswer
             + Prompts.aftermathNote mechanics.World turn.Fallen
@@ -1841,7 +1858,17 @@ let private journeyPage
                         (Set.ofList ([ before.PartyLocation; after.PartyLocation; journey.Goal ] @ about))
 
                 let request =
-                    narrationRequest hidden before after pages input [] resolution (JourneyStep.told page.Events) None
+                    narrationRequest
+                        Slice.playersFacts
+                        hidden
+                        before
+                        after
+                        pages
+                        input
+                        []
+                        resolution
+                        (JourneyStep.told page.Events)
+                        None
 
                 // What code says of those who come along or stay (#483) is not the Narrator's to tell.
                 let above = JourneyStep.above page

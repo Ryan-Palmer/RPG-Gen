@@ -2350,6 +2350,20 @@ module StoryArc =
                 | ArcRevised(held, _) -> held = cause
                 | _ -> false))
 
+    /// The end of an act within the last `revisionGap` pages for which the reviser was never asked: the plot step that ended it was lost, and
+    /// code did it alone. Never for a campaign file (#576), nor for the last act.
+    let missedBreak (pages: Page list) : Revision option =
+        match (Evolve.ofPages pages).Arc, List.tryLast pages with
+        | Some arc, Some last when arc.Closed.IsNone && last.Number > 0 && last.Round.IsNone && not (fromFile arc) ->
+            arc.Acts
+            |> List.tryFind (fun act ->
+                act.Number > 1
+                && act.Ended.IsNone
+                && act.Began |> Option.exists (fun began -> last.Number - began <= revisionGap)
+                && not (answered pages (ActBreak(act.Number - 1))))
+            |> Option.map (fun act -> ActBreak(act.Number - 1))
+        | _ -> None
+
     /// The revision code calls for after the last of `pages` (§8), if any: a lost beat first, then the current
     /// front stopped, then the other lost beats. At most one that is not an act break in `revisionGap` turn pages; a trigger answered before is not asked
     /// again (a lost turning point is, until it is replaced). An event that only waits is as good as it was (#592).

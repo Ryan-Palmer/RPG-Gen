@@ -941,25 +941,21 @@ let goodsQuestion (held: QuestTerms.Held) (last: string) (input: string) (order:
 
 /// Is a quest met only once its giver has the thing (#602)? Asked when somebody else has it.
 let wantedRule =
-    "You help run a D&D storybook game. A quest asks the heroes for a thing that they do not have. You read the quest, the last page and what the player wrote, and say whether its giver is still to get the thing."
+    "You help run a D&D storybook game. You read a quest's goal and say what it asks the heroes to do with a thing."
 
-let wantedQuestion (astray: QuestTerms.Astray) (last: string) (input: string) (order: string list) =
-    let item, holder, giver = astray.Item.Name, astray.Holder.Name, astray.Giver.Name
+let wantedQuestion (astray: QuestTerms.Astray) (order: string list) =
+    let item, giver = astray.Item.Name, astray.Giver.Name
 
     let options =
         Map
-            [ "YES",
-              $"the quest asks the heroes to bring, return or give the {item} to {giver}, and {giver} is still without it"
+            [ "YES", $"to bring, return or give the {item} to {giver}"
               "NO",
-              $"the quest asks for something else (to find it or learn who has it, to sell it, to use it, to be rid of it, to give it to somebody other than {giver}), or the heroes have done as it asks: they gave it to {holder} for {giver}, or {giver} had it and passed it on" ]
+              $"anything else: to find it or learn who has it, to sell it, to use it, to be rid of it, or to give it to somebody other than {giver}" ]
 
     String.Join(
         "\n",
         [ yield $"Quest: {astray.Quest.Goal}"
-          yield $"Last page: {last}"
-          yield $"{holder} has the {item} now."
-          yield $"The player wrote: {input}"
-          yield $"Is {giver} still to get the {item} from the heroes?"
+          yield $"Does the quest ask the heroes to get the {item} into {giver}'s hands?"
           yield! optionLines options order
           yield oneWord order ]
     )
@@ -1069,6 +1065,31 @@ let dealQuestion (deals: (string * string) list) (input: string) (order: string 
 
     [ for trader, deal in deals do
           $"Settled before this, with {trader}: {deal}"
+      $"The player now wrote: {input}"
+      "What do the player's words tell of?"
+      yield! optionLines options order
+      oneWord order ]
+    |> String.concat "\n"
+
+// ---------- A reward that is paid (#430, docs/design/paid-twice.md) ----------
+
+/// Asked when somebody here has paid the heroes and the answer brings them coin again, from the player's words alone.
+let paidRule =
+    "You help run a D&D storybook game. The heroes have already been paid a reward: the coin is in their purses. The player may not know that, and may ask for it, or act it out as if it happens now. You read what the player wrote next and say whether it is about that same reward or about something else."
+
+let paidOrders = [ PaidAgain.answers; List.rev PaidAgain.answers ]
+
+/// `payments`: who paid, how much, and what for.
+let paidQuestion (payments: (string * int * string) list) (input: string) (order: string list) =
+    let options =
+        Map
+            [ "NEW",
+              "anything else: another reward or debt, one that somebody else owes, a higher reward, a gift, a loan, a price for something sold, other work, coin that is found, or got by a trick or by force, coin that the heroes spend, give away or give back, or no coin at all"
+              "ENDED",
+              "only that same reward: asking for it, claiming it, asking where it is, taking, counting, sharing or thanking for it" ]
+
+    [ for name, gold, reason in payments do
+          $"Already paid by {name}: {gold} gold, for: {reason}"
       $"The player now wrote: {input}"
       "What do the player's words tell of?"
       yield! optionLines options order

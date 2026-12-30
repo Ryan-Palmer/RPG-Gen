@@ -103,8 +103,16 @@ module SideQuests =
                     && not (world.Sides |> List.exists (fun side -> side.Hook = hook.Key))
                 | None -> false)
 
+    /// The one who has this job travels with the party: they joined it before it said yes.
+    let private isCompanions (world: World) (hook: Hook) =
+        match hook.Holder with
+        | ContactPerson who ->
+            List.contains who world.Party
+            && World.tryCharacter who world |> Option.exists (fun who -> who.Life = Alive)
+        | ContactPlace _ -> false
+
     /// The hooks in the note of the next page (`world`: before it), and so the ones asked about after it: held by the
-    /// party's place or someone with them. None while a job is open or being drafted (slice 5 of #272 lifts this), in a
+    /// party's place, someone there or a companion. None while a job is open or being drafted (slice 5 of #272 lifts this), in a
     /// fight, or when the book is closing.
     let offered (world: World) (page: int) : Hook list =
         if
@@ -116,7 +124,10 @@ module SideQuests =
             []
         else
             world.Hooks
-            |> List.filter (fun hook -> hook.Taken.IsNone && List.contains hook.Holder (holders world))
+            |> List.filter (fun hook ->
+                hook.Taken.IsNone && (List.contains hook.Holder (holders world) || isCompanions world hook))
+            // A companion's goes everywhere, so it takes no place from one that is only here.
+            |> List.sortBy (isCompanions world)
             |> List.truncate maxOffered
 
     /// Those of them that the party has been told of. A job with no place of its own has nobody to tell it for certain.
@@ -133,7 +144,8 @@ module SideQuests =
         && world.Hubs.TryFind world.PartyLocation = Some true
         && (openSides world).IsEmpty
         && (undrafted world page).IsNone
-        && (offered world (page + 1)).IsEmpty
+        // A companion's job comes along, and is not this place's own.
+        && offered world (page + 1) |> List.forall (isCompanions world)
         && world.Seeded.TryFind world.PartyLocation |> Option.forall (fun seeded -> seeded < began)
 
     /// The shapes the next side quest may have: not those of the last `shapesKept`.
