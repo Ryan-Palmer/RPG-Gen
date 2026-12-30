@@ -54,3 +54,11 @@ If 1 or 4 fails, that mend does not go in. If only a cure fails, it goes in only
 | 5 | body blows that became attacks and are struck with the body | at least 3 in 4 | **7 of 8** |
 
 Only 8 of the 22 body blows became attacks at all.
+
+## What two readers changed, and the replay
+
+Both read the code only. An order stays as it is when it is not sure whose blow the body makes: with an "I", only the speaker is asked about; not a hero with two blows, nor one with a Flurry; not a threat in quotes; and both answers must be at the same foe. With several armed orders the line is asked once whether it tells of any blow with the body, so "We keep fighting" costs one call. A hero whom the next line leaves out goes on with the weapon in hand, not the fist; a Monk's fists go on.
+
+Left: "kicks the stool aside and lunges at Cob" may still be a kick at Cob.
+
+**The replay, marks set before it:** all 130 lines, read before, on this code. The lines from the blind set must still pass marks 4 and 5. Of all the lines that tell of a blow with the body, the question for the line may miss at most 1 in 10.

@@ -41,6 +41,14 @@ let offeredWeapons (world: World) (actor: Character) =
     |> Seq.sortBy (fun item -> Id.item item.Id)
     |> Seq.toList
 
+/// The weapon a hero strikes with when nobody says which: one in hand, else one they carry. An animal bites, whatever it carries.
+let weaponInHand (world: World) (actor: Character) =
+    let weapons = if World.isAnimal actor then [] else offeredWeapons world actor
+
+    weapons
+    |> List.tryFind (fun weapon -> actor.Equipped.Contains weapon.Id)
+    |> Option.orElse (List.tryHead weapons)
+
 /// The question is asked for an attack by a party member who is in the world. Everything else is left as it is.
 let asks (world: World) (action: PlannedAction) =
     action.Kind.IsAttack
@@ -257,6 +265,55 @@ let bodyThreshold = 0.9
 /// The fist question says `answer`, by every order's odds. In doubt, and when an order has no odds, it does not.
 let fistIs (answer: string) (odds: Map<string, float> option list) =
     Odds.allAtLeast (if answer = Body then bodyThreshold else fistThreshold) fistWords answer odds
+
+/// One order of the question for the whole line leaves a blow with the body possible, so each hero is asked. It only saves
+/// calls: the hero's own question decides.
+let mayBeBody (odds: Map<string, float> option) = Odds.allAtLeast 0.5 fistWords Body [ odds ]
+
+/// The hero whom "I" is in these words: the one who says their name ("I, Hilde"), or else the only one with an order whom the
+/// words do not name. None when that is not clear.
+let private speaker (world: World) (voice: string) (actions: PlannedAction list) =
+    let actors =
+        actions |> List.map _.Actor |> List.distinct |> List.filter (fun id -> List.contains id world.Party)
+
+    let isNamedIn text id =
+        world.Characters.TryFind id
+        |> Option.exists (fun hero -> Cues.namesSomeone hero.Name (Id.character id) text)
+
+    let introduced =
+        actors
+        |> List.filter (fun id -> Cues.introductions voice |> List.exists (fun words -> isNamedIn words id))
+
+    match introduced, actors |> List.filter (isNamedIn voice >> not) with
+    | [ hero ], _
+    | [], [ hero ] -> Some hero
+    | _ -> None
+
+/// The orders of a later round to strike with a thing that the player's words may make with the body (#558). With an "I", only
+/// the speaker's: the question takes "I" for the hero it asks about. Not a hero's with two blows, nor beside a Flurry, whose
+/// fists are its own: the words do not say which blow the body makes. `voice`: the player's words outside quotes.
+let mayBeBare (world: World) (voice: string) (actions: PlannedAction list) : PlannedAction list =
+    let isBlow (action: PlannedAction) =
+        match action.Kind with
+        | Attack _
+        | UseFeature(FeatureId "flurry-of-blows", _) -> true
+        | _ -> false
+
+    let speaks =
+        if Cues.firstPerson.IsMatch voice then
+            let speaker = speaker world voice actions
+            fun actor -> Some actor = speaker
+        else
+            fun _ -> true
+
+    actions
+    |> List.filter (fun action ->
+        match action.Kind with
+        | Attack(_, Some _) ->
+            asks world action
+            && speaks action.Actor
+            && (actions |> List.filter (fun other -> other.Actor = action.Actor && isBlow other)).Length = 1
+        | _ -> false)
 
 /// The weapon that an UNARMED answer would take from the Interpreter's attack: one the hero holds.
 let weaponTaken (world: World) (action: PlannedAction) (answer: string) =

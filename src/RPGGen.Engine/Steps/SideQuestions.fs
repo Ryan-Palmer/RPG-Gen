@@ -5,6 +5,7 @@ open System
 open System.Diagnostics
 open System.Net.Http
 open System.Threading
+open System.Threading.Tasks
 open FsToolkit.ErrorHandling
 open FSharp.Control
 open RPGGen.Core
@@ -915,49 +916,82 @@ let private askAttacker (engine: Engine) (world: World) (input: string) (action:
 /// A later round's order to strike with a thing, made a blow with the body when the player's words say so (#558,
 /// docs/design/fight-lines.md): the fist question must say BODY and then the attack question UNARMED, at the same foe. That
 /// one reads a plain intent, since the order's own may name a weapon that the player did not write. In any doubt the order
-/// stands. Not asked of a hero whom the player names beside an "I": the fist question would take the player's kick for theirs.
-let askBody (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
+/// stands.
+let private askBody
+    (engine: Engine)
+    (world: World)
+    (voice: string)
+    target
+    (action: PlannedAction)
+    (ct: CancellationToken)
+    =
+    task {
+        let nameOf id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
+        let hero = nameOf action.Actor
+        let! isBody, answers = askFist engine voice hero AttackChoice.Body ct
+        let fistCalls = answers |> List.map snd
+
+        if not isBody then
+            return action, fistCalls
+        else
+            let bare =
+                { action with
+                    Kind = Attack(target, None) }
+
+            let plain =
+                { bare with
+                    Intent = $"{hero} attacks {nameOf target}" }
+
+            let! reply, call = askAttacker engine world voice plain ct
+
+            let isUnarmed =
+                match reply with
+                | Ok { Target = AttackTargetId at
+                       Weapon = WieldId weapon } -> weapon = AttackChoice.Unarmed && at = Id.character target
+                | Error _ -> false
+
+            return
+                (if isUnarmed then bare else action),
+                fistCalls @ [ call ] @ markers "bodymade" (if isUnarmed then 1 else 0)
+    }
+
+/// The orders of a later round, each blow that the words make with the body made so (`askBody`). With several to ask about, the
+/// line is asked first whether it tells of any such blow, so most rounds cost one call.
+let askBodies (engine: Engine) (world: World) (input: string) (actions: PlannedAction list) (ct: CancellationToken) =
     task {
         // A threat that a hero shouts is no blow.
         let voice = Cues.outsideQuotes input
 
-        let isBesideTheSpeaker =
-            Cues.firstPerson.IsMatch voice
-            && world.Characters.TryFind action.Actor
-               |> Option.exists (fun hero ->
-                   Mechanics.names hero voice && not (Cues.introductions voice |> List.exists (Mechanics.names hero)))
+        match AttackChoice.mayBeBare world voice actions with
+        | [] -> return actions, []
+        | armed ->
+            let! lineTells, lineCalls =
+                task {
+                    match armed with
+                    | [ _ ] -> return true, []
+                    | _ ->
+                        let! odds, call =
+                            askOdds
+                                engine
+                                "fistcheck"
+                                QuestionPrompts.fistRule
+                                (QuestionPrompts.anyFistQuestion voice AttackChoice.fistWords)
+                                AttackChoice.fistWords
+                                ct
 
-        match action.Kind with
-        | Attack(target, Some _) when AttackChoice.asks world action && not isBesideTheSpeaker ->
-            let nameOf id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
-            let hero = nameOf action.Actor
-            let! isBody, answers = askFist engine voice hero AttackChoice.Body ct
-            let fistCalls = (answers |> List.map snd) @ [ marker "bodyasked" ]
+                        return AttackChoice.mayBeBody odds, [ call ]
+                }
 
-            if not isBody then
-                return action, fistCalls
-            else
-                let bare =
-                    { action with
-                        Kind = Attack(target, None) }
+            let! asked =
+                actions
+                |> inOrder (fun action ->
+                    match action.Kind with
+                    | Attack(target, Some _) when lineTells && List.contains action armed ->
+                        askBody engine world voice target action ct
+                    | _ -> Task.FromResult(action, []))
 
-                let plain =
-                    { bare with
-                        Intent = $"{hero} attacks {nameOf target}" }
-
-                let! reply, call = askAttacker engine world voice plain ct
-
-                let isUnarmed =
-                    match reply with
-                    | Ok { Target = AttackTargetId at
-                           Weapon = WieldId weapon } -> weapon = AttackChoice.Unarmed && at = Id.character target
-                    | Error _ -> false
-
-                // Counted in the page timings (#259): asked, and the blow made with the body.
-                return
-                    (if isUnarmed then bare else action),
-                    fistCalls @ [ call ] @ markers "bodymade" (if isUnarmed then 1 else 0)
-        | _ -> return action, []
+            // Counted in the page timings (#259): a page on which it was asked, and each blow made with the body.
+            return List.map fst asked, lineCalls @ List.collect snd asked @ [ marker "bodyasked" ]
     }
 
 /// The attack question (#180, docs/design/attack-questions.md) for one action: for a party member's attack

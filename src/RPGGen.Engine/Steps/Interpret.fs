@@ -4,7 +4,6 @@ module RPGGen.Engine.Interpret
 open System
 open System.Net.Http
 open System.Threading
-open System.Threading.Tasks
 open FsToolkit.ErrorHandling
 open FSharp.Control
 open RPGGen.Core
@@ -374,22 +373,8 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 let! actions, powerCalls = askPowers engine view.Seen.World view.Slice input raw actions ct
                 let castCalls = castCalls @ powerCalls
 
-                // A blow that the words make with the body (#558). The fists of a Flurry are the Flurry's.
-                let isFlurry (action: PlannedAction) =
-                    match action.Kind with
-                    | UseFeature(FeatureId "flurry-of-blows", _) -> true
-                    | _ -> false
-
-                let! struck =
-                    actions
-                    |> inOrder (fun action ->
-                        if actions |> List.exists (fun other -> other.Actor = action.Actor && isFlurry other) then
-                            Task.FromResult(action, [])
-                        else
-                            askBody engine view.Seen.World input action ct)
-
-                let actions = struck |> List.map fst
-                let bodyCalls = struck |> List.collect snd
+                // A blow that the words make with the body (#558).
+                let! actions, bodyCalls = askBodies engine view.Seen.World input actions ct
 
                 let! checkedActions, objectCalls =
                     checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct

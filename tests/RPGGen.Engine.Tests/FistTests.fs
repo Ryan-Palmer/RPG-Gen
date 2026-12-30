@@ -95,9 +95,9 @@ let private orderOf (input: string) replies =
             { blow (Some longsword) with
                 Intent = "Bram strikes Mira with his longsword" }
 
-        let! struck, calls = SideQuestions.askBody engine world input written CancellationToken.None
+        let! struck, calls = SideQuestions.askBodies engine world input [ written ] CancellationToken.None
 
-        return struck, calls, server.Asked
+        return List.exactlyOne struck, calls, server.Asked
     }
 
 let private order replies = orderOf "Bram punches Mira." replies
@@ -158,6 +158,40 @@ let tests =
                   orderOf "Bram shouts \"I will break you with my bare hands!\" and charges Mira." [ "OPEN" ]
 
               Expect.isFalse (asked[0].Contains "bare hands") "the threat"
+          }
+
+          testTask "several armed orders: the line is asked once, and each hero only when it says so (#558)" {
+              let miras: PlannedAction =
+                  { Actor = mira
+                    Intent = "Mira attacks Bram"
+                    Kind = Attack(CharacterId "bram", Some(ItemId "mira-shortsword")) }
+
+              let ask (input: string) replies =
+                  task {
+                      let server = new Server(replies)
+                      let engine = Shared.create (new HttpClient(server)) Llm.defaults
+
+                      let! struck, _ =
+                          SideQuestions.askBodies
+                              engine
+                              world
+                              input
+                              [ blow (Some longsword); miras ]
+                              CancellationToken.None
+
+                      return struck |> List.map _.Kind, server.Asked.Length
+                  }
+
+              let asWritten = [ Attack(mira, Some longsword); miras.Kind ]
+              let! (kinds: ActionKind list), (asked: int) = ask "We keep fighting." [ "OPEN" ]
+              Expect.equal (kinds, asked) (asWritten, 1) "one call"
+              let! (kinds: ActionKind list), (asked: int) = ask "We keep fighting." [ "" ]
+              Expect.equal (kinds, asked) (asWritten, 1) "no odds"
+
+              let! (kinds: ActionKind list), (asked: int) =
+                  ask "Bram kicks, Mira stabs." [ "BODY"; "BODY"; "BODY"; answered "UNARMED"; "OPEN" ]
+
+              Expect.equal (kinds, asked) ([ Attack(mira, None); miras.Kind ], 5) "Bram alone"
           }
 
           testTask "in any doubt a later round's order stands (#558)" {
