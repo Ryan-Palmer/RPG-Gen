@@ -55,8 +55,12 @@ let requested (body: string) : Result<CharacterLibrary.LibraryCharacter, string 
         [ Failures.ofError "a character was unreadable" $"the request could not be read (unreadable JSON)\n{error}" ])
     |> Result.bind (fun request ->
         let character: CharacterLibrary.LibraryCharacter =
-            { Hero = request.Hero
-              Talk = request.Talk |> Option.map _.Trim() |> Option.filter (fun words -> words <> "")
+            { Hero =
+                { request.Hero with
+                    Name = Text.oneLine request.Hero.Name
+                    Concept = Text.oneLine request.Hero.Concept
+                    Looks = Text.oneLine request.Hero.Looks }
+              Talk = request.Talk |> Option.map Text.oneLine |> Option.filter (fun words -> words <> "")
               Portrait = None }
 
         match CharacterLibrary.problems character with

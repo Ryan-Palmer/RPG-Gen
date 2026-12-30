@@ -1731,3 +1731,105 @@ let repairTests =
               let! (inRepair: Page), _, _, _ = play { stub with Ops = [ nothing ] } slip
               Expect.equal (counted inRepair) 1.0 "the repair is"
           } ]
+
+/// Honest play in an odd order (docs/design/story-read.md).
+[<Tests>]
+let oddOrder =
+    let wend = CharacterId "wend"
+
+    let paidTo (pages: Page list) (party: CharacterId list) =
+        let settled =
+            JobPaid.settle
+                (Evolve.ofPages pages)
+                (JobPayment.terms pages)
+                Set.empty
+                ""
+                false
+                [ CompleteQuest(quest, "done") ]
+
+        [ for op in settled.Ops do
+              match op with
+              | ChangeGold(who, gold) when List.contains who party -> who, gold
+              | _ -> () ]
+
+    testList
+        "jobs in an odd order"
+        [ test "a thing that the party has already is handed in, though nobody saw them take it" {
+              let inHand = [ taken true; page 1 [ ItemTransferred(stamp.Id, HeldBy miraId) ] ]
+              Expect.isEmpty (heldOn inHand) "nobody at the kiln stops it from here"
+              Expect.isFalse (refused inHand (CompleteQuest(quest, "done"))) "and the quest ends"
+              let handed = inHand @ [ page 2 [ ItemTransferred(stamp.Id, HeldBy wend) ] ]
+              Expect.isEmpty (heldOn handed) "nor once the asker has it"
+
+              let there = inHand @ [ walkIn 2 ]
+              Expect.equal (heldOn there) [ CharacterId "orra" ] "in front of her it is still hers to answer"
+          }
+
+          test "the asker's town is not the job's place when the asker is gone" {
+              let home = [ taken true; page 1 [ wayBack ] ]
+              let isAt pages = World.isAtOpenJob (Evolve.ofPages pages)
+
+              let joined =
+                  { someone "wend" "Wend" town with
+                      Kind = PlayerCharacter }
+
+              for what, event in
+                  [ "gone", CharacterMoved(wend, kiln)
+                    "joined", CompanionJoined joined
+                    "dead", LifeChanged(wend, Dead) ] do
+                  Expect.isFalse (isAt (home @ [ page 2 [ event ] ])) what
+
+              Expect.isTrue (isAt (home @ [ walkIn 2 ])) "the kiln is"
+          }
+
+          test "a promise of a thing is not the job's pay" {
+              let lantern =
+                  { stamp with
+                      Id = ItemId "lantern"
+                      Name = "a brass lantern"
+                      Holder = HeldBy wend }
+
+              let owedWith events =
+                  JobPayment.after
+                      [ taken true
+                        page 1 (events @ [ PartyMoved(kiln, opened.Party) ])
+                        page 2 [ QuestEnded(quest, Completed "done") ]
+                        page 3 [ PartyMoved(town, opened.Party) ] ]
+                  |> List.length
+
+              let promise amount item =
+                  PromiseMade
+                      { Id = PromiseId "wend-1"
+                        From = wend
+                        Amount = amount
+                        Item = item
+                        For = "light for the road"
+                        Made = GameTime 0
+                        Open = true }
+
+              Expect.equal (owedWith []) 1 "the pay is owed"
+
+              Expect.equal (owedWith [ ItemCreated lantern; promise 0 (Some lantern.Id) ]) 1 "beside a lantern too"
+
+              Expect.equal (owedWith [ promise 9 None ]) 0 "a sum they agreed in words stands"
+          }
+
+          test "a job's pay is divided among the living heroes" {
+              let whole = paidTo [ taken true ] opened.Party
+              Expect.equal (whole |> List.map fst) opened.Party "to everybody"
+
+              let wolf =
+                  { someone "ash" "Ash" town with
+                      Kind = PlayerCharacter
+                      StatBlock = Some "wolf" }
+
+              let withWolf = [ taken true; page 1 [ CharacterCreated wolf; CompanionJoined wolf ] ]
+              Expect.equal (paidTo withWolf (wolf.Id :: opened.Party)) whole "a wolf keeps no coin"
+
+              let survivor = opened.Party |> List.filter ((<>) miraId)
+
+              Expect.equal
+                  (paidTo [ taken true; page 1 [ LifeChanged(miraId, Dead) ] ] opened.Party)
+                  (survivor |> List.map (fun who -> who, whole |> List.sumBy snd))
+                  "nor do the dead"
+          } ]

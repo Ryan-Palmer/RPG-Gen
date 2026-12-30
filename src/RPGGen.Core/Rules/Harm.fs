@@ -74,6 +74,13 @@ let hurt (critical: bool) (character: Character) (amount: int) (damageType: Dama
 let damage (character: Character) (amount: int) (damageType: DamageType) (reason: string) =
     hurt false character amount damageType reason
 
+/// The harm these events did to `target`: what Resistance, Vulnerability and Immunity left of the dice.
+let dealtTo (target: CharacterId) (events: Event list) =
+    events
+    |> List.sumBy (function
+        | Damaged(who, dealt, _, _, _) when who = target -> dealt
+        | _ -> 0)
+
 /// Gentle's mercy (#402): when these wounds of one blow would fell a hero (not an animal, #319) and the fight still has its mercy, the
 /// wound that did it leaves them at 1 hit point instead, however big it was.
 let private spared (world: World) (character: Character) (wounds: Event list) =

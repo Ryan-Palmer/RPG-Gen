@@ -182,7 +182,7 @@ let private sheets (world: World) (input: string) (actions: PlannedAction list) 
     | None when says "hard-won lesson" ->
         heroes
         |> List.filter (fun hero -> hero.Level < 20)
-        |> List.collect (fun hero -> Xp.gain hero (Srd.xpForLevel[hero.Level] - hero.Xp))
+        |> List.collect (fun hero -> Xp.gained world hero (Srd.xpForLevel[hero.Level] - hero.Xp))
     | None when says "spend all we have" ->
         [ for hero in heroes do
               for name in hero.Resources.Keys do

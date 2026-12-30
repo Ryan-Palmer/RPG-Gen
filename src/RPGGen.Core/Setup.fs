@@ -148,7 +148,8 @@ let pcAs (id: CharacterId) (world: World) (spec: PcSpec) (location: LocationId) 
               Joined = None
               Brought = None
               Pronouns = spec.Pronouns
-              FightsWith = None }
+              FightsWith = None
+              Improved = None }
 
         let withCharacter = Evolve.evolve world (CharacterCreated character)
 
