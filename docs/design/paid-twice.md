@@ -158,3 +158,19 @@ Five more fresh wordings (`third`), twice each, with the marks of section 9.
 - A second job by the same giver for less, or a second night's wage, was held for the first. Nothing is asked now when more than one quest names the payer, when the one that does names another sum, or when a night has passed (`World.PaidHere` is emptied on a new day and after a long rest, as when the party moves).
 
 **The seam hunt's page (#593, `marta-joins`)** still got through: Marta promised, joined the party and paid, and on the next page the heroes got 160 gold more. A payer who had joined the party was left out. She counts now, and that saved page is asked about. "Marta pays the forty gold she promised" has the payer act, which no line of the question had, so twelve such lines are asked (`ask.fsx payer`) before the plays. **Marks:** 0 of 6 honest ENDED, at least 5 of 6 paid ENDED.
+
+## 11. The third plays
+
+| Plays | Result |
+|---|---|
+| quest-02, three times | **failed:** paid again on 2 |
+| `third`, five fresh wordings twice | **failed: new gold on 2 of 10** (mark 1), and the heroes lost their 50 gold to nobody on 2 more |
+| The same, coin told of after a refusal | 1 of 10 (mark 1) |
+| `later`, spent, once | paid again on 1 of 5 |
+| The question: payer lines, then the first set again | 0 of 18 honest ENDED; 5 of 6 and 12 of 12 told |
+
+Runs `20261230-183518-430-sheet-3`, `20261230-183744-430-own-3` and `20261230-184151-430-own-3b`. The question was right wherever it was asked. The gate kept silent when a thing moved beside the coin: the pelt that goes to the reeve, a breastplate "given" to Mira. So the gate no longer looks at things: the question tells a sale and a find from the words.
+
+The gate also asks now when the heroes lose coin, and an ENDED then leaves all purses as they are. For that the question's NEW names coin that is spent, given away or given back.
+
+**Marks, before the run.** The question, all sets again: 0 honest ENDED anywhere; the new set `spend` (12 and 12) at least 10 told. Five fresh wordings (`fourth`) twice and quest-02 three times: the purses change on at most 1 of 13; coin told of after a refusal on at most 1 of 10.

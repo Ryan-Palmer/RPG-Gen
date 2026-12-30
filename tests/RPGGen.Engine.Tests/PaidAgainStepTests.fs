@@ -107,7 +107,9 @@ let tests =
                   Expect.equal (why, count "paidasked" calls) (None, 1) $"{word}, sure: {isSure}"
           }
 
-          testTask "an answer that brings no coin is not asked about" {
-              let! (why: string option), (calls: Llm.CallRecord list) = finished "ENDED" true [ ChangeGold(bram, -2) ]
+          testTask "an answer that moves no coin is not asked about" {
+              let! (why: string option), (calls: Llm.CallRecord list) =
+                  finished "ENDED" true [ SetFact("tide", "rising") ]
+
               Expect.equal (why, calls) (None, []) "nothing asked"
           } ]

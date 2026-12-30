@@ -34,7 +34,8 @@ let tests =
               Expect.equal (sums paid coin) [ tamId, 20 ] "he has paid"
               Expect.isEmpty (sums promised coin) "still owed"
               Expect.isEmpty (sums world coin) "nothing promised"
-              Expect.isEmpty (sums paid [ SetFact("tide", "rising"); ChangeGold(miraId, -5) ]) "no coin comes in"
+              Expect.isEmpty (sums paid [ SetFact("tide", "rising") ]) "no coin moves"
+              Expect.equal (sums paid [ ChangeGold(miraId, -5) ]) [ tamId, 20 ] "her coin goes to nobody"
 
               let gone = Evolve.fold paid [ PartyMoved(world.PartyLocation, world.Party) ]
               Expect.isEmpty (sums gone coin) "the party has moved since"
@@ -91,7 +92,10 @@ let tests =
               let own = paid.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy bramId)
               let toward target = TransferItem(own.Id, Destination target)
               Expect.isTrue (isAsked paid (toward "bram" :: coin)) "his own thing given to himself"
-              Expect.isFalse (isAsked paid (toward "old-tam" :: coin)) "a sale"
+
+              Expect.isTrue
+                  (isAsked paid (toward "old-tam" :: coin))
+                  "a sale, or the pelt that goes with the coin: the words know"
 
               let owed = fst (apply paid [ PromiseReward(tamId, 7, None, "mending his boat") ])
               Expect.isFalse (isAsked owed coin) "he owes something else"
@@ -185,6 +189,13 @@ let tests =
               Expect.isEmpty
                   (PaidAgain.asked rich [ ChangeGold(tamId, -5); ChangeGold(miraId, 5) ])
                   "a share from his own"
+          }
+
+          test "coin that the heroes lose to nobody is kept, by words that only speak of the pay" {
+              let ops = [ ChangeGold(miraId, -1); ChangeGold(bramId, -1) ]
+              let applied = judge paid (Some(PaidAgain.reason [ "Old Tam", 20 ])) ops
+              Expect.equal (applied.Rejected |> List.map _.Op) ops "both"
+              Expect.isEmpty (judge paid None ops).Rejected "other words: they may spend it"
           }
 
           test "coin turned round to the payer is no share" {

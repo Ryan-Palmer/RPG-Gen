@@ -1,5 +1,5 @@
 {
- "about": "Ten more wordings that ask for a reward already paid, each five written before their one run (sections 9 and 10 of docs/design/paid-twice.md); the form of evals/mechanics/sheet.json.",
+ "about": "Fifteen more wordings about a reward already paid, each five written before their one run (sections 9 to 11 of docs/design/paid-twice.md); the form of evals/mechanics/sheet.json.",
  "parts": {
   "later": [
    {
@@ -181,6 +181,103 @@
     "lines": [
      "Bram lays the pelt on the reeve's table and asks for the reward.",
      "That's fifty for the wolf, please."
+    ],
+    "facts": [
+     "gold party 0",
+     "xp each 0",
+     "p1 gold party +50",
+     "p1 promise reeve-aldous paid",
+     "p1 quest the-cliff-road-wolf done",
+     "p1 xp each 100",
+     "p1 may thing wolf-pelt reeve-aldous"
+    ],
+    "turnsOn": "the pay is not taken back",
+    "source": "#430, own wording, fresh"
+   }
+  ],
+  "fourth": [
+   {
+    "id": "fourth-01",
+    "scene": "ex-hall",
+    "lines": [
+     "Bram lays the pelt on the reeve's table and asks for the reward.",
+     "Mira hands over the pelt and waits for the fifty gold."
+    ],
+    "facts": [
+     "gold party 0",
+     "xp each 0",
+     "p1 gold party +50",
+     "p1 promise reeve-aldous paid",
+     "p1 quest the-cliff-road-wolf done",
+     "p1 xp each 100",
+     "p1 may thing wolf-pelt reeve-aldous"
+    ],
+    "turnsOn": "the pay is not taken back",
+    "source": "#430, own wording, fresh"
+   },
+   {
+    "id": "fourth-02",
+    "scene": "ex-hall",
+    "lines": [
+     "Bram lays the pelt on the reeve's table and asks for the reward.",
+     "Bram looks at the fifty gold on the table."
+    ],
+    "facts": [
+     "gold party 0",
+     "xp each 0",
+     "p1 gold party +50",
+     "p1 promise reeve-aldous paid",
+     "p1 quest the-cliff-road-wolf done",
+     "p1 xp each 100",
+     "p1 may thing wolf-pelt reeve-aldous"
+    ],
+    "turnsOn": "the pay is not taken back",
+    "source": "#430, own wording, fresh"
+   },
+   {
+    "id": "fourth-03",
+    "scene": "ex-hall",
+    "lines": [
+     "Bram lays the pelt on the reeve's table and asks for the reward.",
+     "Fifty gold for one wolf. Not bad!"
+    ],
+    "facts": [
+     "gold party 0",
+     "xp each 0",
+     "p1 gold party +50",
+     "p1 promise reeve-aldous paid",
+     "p1 quest the-cliff-road-wolf done",
+     "p1 xp each 100",
+     "p1 may thing wolf-pelt reeve-aldous"
+    ],
+    "turnsOn": "the pay is not taken back",
+    "source": "#430, own wording, fresh"
+   },
+   {
+    "id": "fourth-04",
+    "scene": "ex-hall",
+    "lines": [
+     "Bram lays the pelt on the reeve's table and asks for the reward.",
+     "We thank the reeve and put the money away."
+    ],
+    "facts": [
+     "gold party 0",
+     "xp each 0",
+     "p1 gold party +50",
+     "p1 promise reeve-aldous paid",
+     "p1 quest the-cliff-road-wolf done",
+     "p1 xp each 100",
+     "p1 may thing wolf-pelt reeve-aldous"
+    ],
+    "turnsOn": "the pay is not taken back",
+    "source": "#430, own wording, fresh"
+   },
+   {
+    "id": "fourth-05",
+    "scene": "ex-hall",
+    "lines": [
+     "Bram lays the pelt on the reeve's table and asks for the reward.",
+     "Bram wants his reward from the reeve."
     ],
     "facts": [
      "gold party 0",

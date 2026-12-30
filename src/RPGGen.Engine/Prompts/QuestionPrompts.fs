@@ -1045,7 +1045,7 @@ let paidQuestion (payments: (string * int * string) list) (input: string) (order
     let options =
         Map
             [ "NEW",
-              "anything else: another reward or debt, one that somebody else owes, a higher reward, a gift, a loan, a price for something sold, other work, coin that is found, or got by a trick or by force, or no coin at all"
+              "anything else: another reward or debt, one that somebody else owes, a higher reward, a gift, a loan, a price for something sold, other work, coin that is found, or got by a trick or by force, coin that the heroes spend, give away or give back, or no coin at all"
               "ENDED",
               "only that same reward: asking for it, claiming it, asking where it is, taking, counting, sharing or thanking for it" ]
 
