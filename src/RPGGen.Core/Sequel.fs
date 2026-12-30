@@ -329,13 +329,14 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                     && promise.Item |> Option.forall (fun item -> not (unmet.Contains(Item item)))
                     && tells promise.For)
             Factions = world.Factions
-            // As they were left: a shop never fills up again (#328). Nobody who was not met tells of one.
+            // As they were left, but a week's trade has put a new shop's least in the till. Nobody who was not met tells of one.
             Shops =
                 world.Shops
                 |> Map.filter (fun trader _ ->
                     kept.Contains(Character trader) && not (unmet.Contains(Character trader)))
                 |> Map.map (fun _ shop ->
                     { shop with
+                        Till = max shop.Till (fst (Trade.tills world))
                         Goods = shop.Goods |> List.filter (fun id -> kept.Contains(Item id)) })
             // Each foe pays XP once (#360), in the next book too.
             PaidFoes = world.PaidFoes |> Set.filter (fun id -> kept.Contains(Character id))

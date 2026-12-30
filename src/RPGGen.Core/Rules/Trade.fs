@@ -766,16 +766,19 @@ let private draw (rng: Rng) (count: int) (choices: 'a list) =
     |> List.truncate count
     |> List.map snd
 
+/// The least and the most a new shop has in its till, for the party's level.
+let tills (world: World) =
+    let level = party world |> List.map _.Level |> List.fold max 1
+
+    if level <= 4 then 50, 100
+    elif level <= 10 then 250, 500
+    elif level <= 16 then 2500, 5000
+    else 10000, 20000
+
 /// A shop of these wares, with a till for the party's level. Someone who is already a friend starts warm.
 let openShop (rng: Rng) (world: World) (wares: Wares) (trader: Character) : Shop =
     let range = range wares
-    let level = party world |> List.map _.Level |> List.fold max 1
-
-    let least, most =
-        if level <= 4 then 50, 100
-        elif level <= 10 then 250, 500
-        elif level <= 16 then 2500, 5000
-        else 10000, 20000
+    let least, most = tills world
 
     { Stock =
         range.Always

@@ -23,8 +23,8 @@ A fresh reader found that the first mend for bags made a like thing in the hand 
 |---|---|---|
 | Buy A, buy B with a won bargain, take B back: A could not be taken back any more | B's roll stayed as the last entry at the counter | what stays of a deal taken back is no longer in the way (`CounterEntry.lastDeal`). The next entry holds the shop as it was before both deals, with the day's bargaining spent, so no coin is made; the property tests of random deals and undos cover it |
 | `bram: /dodge` alone, in a fight, was read as prose, and a wrong one turned a page | only a line that starts with "/" was a command | in a fight a line that starts with a party member's name, a colon and a slash is one, and the quill checks it. Old pages are read as before |
-| A trader kept no shop in the next book | the shop was not carried; and a trader's role may be out of their description by then, so the question could say NOTHING | the shop goes on as it was left: stock, gold and mood (a shop never fills up, as `trade-1b.md` has it) |
-| A rest beside a foe who threatens the party was not asked about when the page calls the foe by another word | only a foe named on the page counted | the danger in play counts too (`RestBeside`). The question and its bar are the same |
+| A trader kept no shop in the next book | the shop was not carried; and a trader's role may be out of their description by then, so the question could say NOTHING | the shop goes on with its stock, goods and mood, and a week's trade in the till: at least what a new shop has. Sold-out stock stays sold out, as `trade-1b.md` has it |
+| A rest beside a foe who threatens the party was not asked about when the page calls the foe by another word | only a foe named on the page counted | the danger in play is asked about when the page names no foe (`RestBeside`). The question and its bar are the same |
 
 The harm in a roll is also what the Resolver and the Narrator's facts are given. No prompt's words changed.
 

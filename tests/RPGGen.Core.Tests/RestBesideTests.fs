@@ -54,6 +54,26 @@ let tests =
 
               Expect.isTrue (stands unnamed withWolf) "no danger: the page alone tells"
               Expect.isFalse (stands unnamed threatened) "a danger"
+
+              // One whom the page names is asked about first.
+              let another = CharacterId "a-rat"
+
+              let two =
+                  { threatened with
+                      Characters =
+                          threatened.Characters.Add(
+                              another,
+                              { threatened.Characters[wolfId] with
+                                  Id = another
+                                  Name = "Rat" }
+                          )
+                      Notebook.Danger =
+                          Some
+                              { Foe = another
+                                Stage = DangerStage.Warned 1 } }
+
+              let asked = RestBeside.asked near two [ sleep ] |> Option.map (fst >> _.Id)
+              Expect.equal asked (Some wolfId) "the one on the page"
           }
 
           test "nothing is asked: no foe, one not on the page, one who cannot attack, and a roll that may deal with it" {

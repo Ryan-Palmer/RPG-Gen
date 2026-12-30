@@ -658,7 +658,14 @@ let tests =
                     Haggled = None }
 
               let next = sequelOf (closedBook [ ShopSet(tam, shop) ] "" [])
-              Expect.equal next.World.Shops (Map [ tam, { shop with Goods = [] } ]) "Old Tam's shop"
+
+              Expect.equal
+                  next.World.Shops
+                  (Map [ tam, { shop with Goods = []; Till = 50 } ])
+                  "a week's trade in the till"
+
+              let rich = sequelOf (closedBook [ ShopSet(tam, { shop with Till = 90 }) ] "" [])
+              Expect.equal rich.World.Shops[tam].Till 90 "never less than it was"
               Expect.equal (Evolve.fold Evolve.empty next.Setup) next.World "fold is state"
           }
 
