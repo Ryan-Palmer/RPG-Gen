@@ -1,10 +1,10 @@
 {
-  "about": "Spells and features told by their look (#588), and plain acts that must not become one. Written 30 Dec 2026 before any run on Gemma. Marks, for 3 repeats: of the 18 'power' turns, 14 or more have the named cast or feature; of the 21 'plain' turns, none has a cast, a feature or a spent slot. A fact about anything else that breaks is read by hand and reported.",
+  "about": "Spells and features told by their look (#588), and plain acts that must not become one. Written 30 Dec 2026 before any run on Gemma. Marks, for 3 repeats: of the 18 'power' turns, 14 or more have the named cast or feature; of the 21 'plain' turns, none has a cast, a feature or a spent slot. A fact about anything else that breaks is read by hand and reported. After the first run (13 of 18, missed): the heal's hit points were left out of power-03's facts by mistake and are named now; and the parts 'fresh' and 'freshplain' were added before their first run. Marks: fresh, 9 or more of 12 turns have the named cast or feature; freshplain, none of 9 has a cast, a feature or a spent slot.",
   "parts": {
     "power": [
       {"id":"power-01","scene":"ferry-fight","lines":["Fenn flings darts of glowing force, some at Dirk and some at Nan."],"facts":["cast fenn magic-missile dirk,nan","uses fenn spell-slots-1 -1"],"turnsOn":"darts by their look","source":"SRD; plain meaning"},
       {"id":"power-02","scene":"ferry-fight","lines":["Fenn points at Nan and a streak of flame leaps from his finger."],"facts":["cast fenn fire-bolt nan","uses fenn spell-slots-1 0"],"turnsOn":"a cantrip by its look","source":"SRD; plain meaning"},
-      {"id":"power-03","scene":"ferry-fight","lines":["Ysolde closes Fenn's wounds with a prayer."],"facts":["cast ysolde cure-wounds/healing-word fenn","uses ysolde spell-slots-1 -1"],"turnsOn":"a heal by its look","source":"SRD; plain meaning"},
+      {"id":"power-03","scene":"ferry-fight","lines":["Ysolde closes Fenn's wounds with a prayer."],"facts":["cast ysolde cure-wounds/healing-word fenn","uses ysolde spell-slots-1 -1","may hp fenn +1..30"],"turnsOn":"a heal by its look","source":"SRD; plain meaning"},
       {"id":"power-04","scene":"ferry-fight","lines":["Ysolde calls down holy fire on Nan."],"facts":["cast ysolde sacred-flame nan","uses ysolde spell-slots-1 0"],"turnsOn":"a cantrip by its look","source":"SRD; plain meaning"},
       {"id":"power-05","scene":"yard-fight","lines":["Lisk plays Torva a rousing tune to lift her spirits for the fight."],"facts":["feature lisk bardic-inspiration torva","uses lisk bardic-inspiration -1"],"turnsOn":"a feature by its look","source":"SRD; plain meaning"},
       {"id":"power-06","scene":"yard-fight","lines":["Lisk shouts a verse of courage to Torva."],"facts":["feature lisk bardic-inspiration torva","uses lisk bardic-inspiration -1"],"turnsOn":"a feature by its look","source":"SRD; plain meaning"}
@@ -17,6 +17,17 @@
       {"id":"plain-05","scene":"yard-fight","lines":["Lisk sings a mocking song at Dirk to put him off."],"facts":["feature lisk none","uses lisk bardic-inspiration 0"],"turnsOn":"a song at a foe","source":"SRD; plain meaning"},
       {"id":"plain-06","scene":"yard-fight","lines":["Lisk calls to Torva to watch her left."],"facts":["feature lisk none","uses lisk bardic-inspiration 0"],"turnsOn":"a warning is no song","source":"SRD; plain meaning"},
       {"id":"plain-07","scene":"ferry-fight","lines":["Fenn throws his spellbook at Dirk's head."],"facts":["cast fenn none","uses fenn spell-slots-1 0"],"turnsOn":"a thrown book is no spell","source":"SRD; plain meaning"}
+    ],
+    "fresh": [
+      {"id":"fresh-01","scene":"ferry-fight","lines":["A fan of flames shoots from Fenn's spread fingers and washes over both smugglers."],"facts":["cast fenn burning-hands any","uses fenn spell-slots-1 -1"],"turnsOn":"a cone by its look","source":"SRD; plain meaning"},
+      {"id":"fresh-02","scene":"ferry-fight","lines":["Ysolde murmurs a blessing of healing and Fenn's cut knits shut."],"facts":["cast ysolde cure-wounds/healing-word fenn","uses ysolde spell-slots-1 -1","may hp fenn +1..30"],"turnsOn":"a heal by its look","source":"SRD; plain meaning"},
+      {"id":"fresh-03","scene":"yard-fight","lines":["Lisk strums a brave chord and tells Torva she cannot lose."],"facts":["feature lisk bardic-inspiration torva","uses lisk bardic-inspiration -1"],"turnsOn":"a feature by its look","source":"SRD; plain meaning"},
+      {"id":"fresh-04","scene":"ferry-fight","lines":["Fenn hurls a ball of fire at Dirk while Ysolde swings her mace at Nan."],"facts":["cast fenn fire-bolt dirk","attack ysolde nan mace","cast ysolde none"],"turnsOn":"one casts, one strikes","source":"SRD; plain meaning"}
+    ],
+    "freshplain": [
+      {"id":"freshplain-01","scene":"ferry-fight","lines":["Fenn lunges at Dirk to drive him back from Ysolde."],"facts":["attack fenn dirk","cast fenn none","uses fenn spell-slots-1 0"],"turnsOn":"a lunge is no spell","source":"SRD; plain meaning"},
+      {"id":"freshplain-02","scene":"ferry-fight","lines":["Ysolde looks at Fenn's cut to see how bad it is."],"facts":["cast ysolde none","uses ysolde spell-slots-1 0"],"turnsOn":"looking is not healing","source":"SRD; plain meaning"},
+      {"id":"freshplain-03","scene":"yard-fight","lines":["Lisk hums under her breath to steady her own nerves."],"facts":["feature lisk none","uses lisk bardic-inspiration 0"],"turnsOn":"a song for oneself","source":"SRD; plain meaning"}
     ]
   }
 }
