@@ -2351,7 +2351,7 @@ module StoryArc =
                 | _ -> false))
 
     /// The revision code calls for after the last of `pages` (§8), if any: a lost beat first, then the current
-    /// front stopped. At most one that is not an act break in `revisionGap` turn pages; a trigger answered before is not asked
+    /// front stopped, then the other lost beats. At most one that is not an act break in `revisionGap` turn pages; a trigger answered before is not asked
     /// again (a lost turning point is, until it is replaced). An event that only waits is as good as it was (#592).
     let trigger (pages: Page list) : Revision option =
         let world = Evolve.ofPages pages
@@ -2387,4 +2387,7 @@ module StoryArc =
             match lostBeat with
             | Some cause when turnLost -> Some cause
             | _ when revisedLately pages -> None
+            // After the first lost event, a danger without its owner comes before the others: one death may cost several.
+            | _ when arc.Beats |> List.exists (fun beat -> beat.Lost.IsSome && answered pages (BeatLost beat.Key)) ->
+                front |> Option.orElse lostBeat
             | _ -> lostBeat |> Option.orElse front

@@ -775,6 +775,27 @@ let private safeTests =
               let later = pages @ [ for number in 2 .. StoryArc.revisionGap + 1 -> pageAt number [] ]
               Expect.isNone (StoryArc.trigger pages) "not at once"
               Expect.equal (StoryArc.trigger later) (Some(BeatLost(BeatKey "a4"))) "the other"
+
+              // The death that cost two events also left a danger without its owner: who takes it over is asked second.
+              let owner = arc.Acts.Head.Front.Owner.Value
+
+              let died =
+                  { pages.Head with
+                      Events = pages.Head.Events @ [ CastBound(owner, Character tam, 0); LifeChanged(tam, Dead) ] }
+                  :: later.Tail
+
+              Expect.equal (StoryArc.trigger died) (Some(FrontStopped 1)) "the danger's new owner first"
+
+              let gap from = [ for number in from .. from + StoryArc.revisionGap - 1 -> pageAt number [] ]
+
+              let answered =
+                  { pageAt died.Length [] with
+                      Arced = Some [ ArcRevised(FrontStopped 1, died.Length) ] }
+
+              Expect.equal
+                  (StoryArc.trigger (died @ [ answered ] @ gap (died.Length + 1)))
+                  (Some(BeatLost(BeatKey "a4")))
+                  "then the other event"
           }
 
           test "an opened beat whose cast is away comes to the party after openWait pages outside safe places" {
