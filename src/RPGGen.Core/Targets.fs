@@ -306,6 +306,11 @@ let absent (world: World) (story: string) (input: string) =
         && (known |> List.exists (fun character -> answers character mention)
             || not (told.Contains(" " + mention.Phrase + " "))))
 
+let private nobodyHere = "here to attack"
+
+/// A refusal of this module's: the words strike at somebody who is not here.
+let isNobodyHere (reason: string) = reason.EndsWith nobodyHere
+
 /// Why an attack or contest on `target` is Impossible, if it is: the words name a creature who is not here and do
 /// not name the target (outside that creature's words: "the goblin chief" does not name the Goblin Lookout).
 let refusal (world: World) (story: string) (input: string) (target: CharacterId) =
@@ -329,7 +334,7 @@ let refusal (world: World) (story: string) (input: string) (target: CharacterId)
             mentions world blanked |> List.exists (answers chosen)
             || Cues.namesSomeone chosen.Name (Id.character chosen.Id) blanked
 
-        if named then None else Some $"there is no {missing.Head.Phrase} here to attack"
+        if named then None else Some $"there is no {missing.Head.Phrase} {nobodyHere}"
 
 /// The acts the check reads: an attack, or a shove or grapple (a contest of strength). Not a talking contest: "bribe
 /// the guard" (Deception against a Hooded Watchman) loosely names the one it is aimed at.

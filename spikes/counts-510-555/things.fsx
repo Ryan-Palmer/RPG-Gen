@@ -19,6 +19,12 @@ for name, turns in [ "stories", stories; "sheets", sheets ] do
         | Some astray -> show (if QuestTerms.isUndelivered turn.Earlier astray then "ASTRAY" else "GIVEN") $"{astray.Item.Name}, {astray.Giver.Name} | GOAL {astray.Quest.Goal}"
         | None -> ()
 
+        match QuestTerms.paidOnce turn.Earlier world page.Requested with
+        | Some(left, line) ->
+            let gone = one $"%A{page.Requested |> List.except left}"
+            show "PAIDONCE" $"{line} | {gone}"
+        | None -> ()
+
         if world.Combat.IsNone then
             let refused = page.Rejected |> List.map _.Op
             let accepted = page.Requested |> List.except refused |> List.mapi (fun index op -> index, op, world)
