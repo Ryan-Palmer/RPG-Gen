@@ -126,8 +126,8 @@ let again (said: string) (dropped: Op list) (accepted: (int * Op * World) list) 
 
 /// The positions of the accepted ops that make a thing of the place again (#584): one live thing of just that name and as many pieces is in reach, and
 /// it lies in the very place where the answer makes one more (on the ground here, or in that same chest), or this answer moves it there. None when two
-/// could be meant, when `said` asks for more, when the party moves, or when an op speaks of the made one; nor for arms while somebody here is dead or
-/// down, for those may be a second one's. `dropped`, `accepted`: as `again` takes them.
+/// could be meant, when `said` asks for more, when the party moves, or when an op speaks of the made one; and never for weapons
+/// and armour, for those may be a second one's. `dropped`, `accepted`: as `again` takes them.
 let standing (said: string) (dropped: Op list) (accepted: (int * Op * World) list) : int list =
     match accepted with
     | [] -> []
@@ -173,16 +173,14 @@ let standing (said: string) (dropped: Op list) (accepted: (int * Op * World) lis
                 | Equip(_, item) -> not (start.Items.ContainsKey item)
                 | _ -> false)
 
+        let isArms (spec: NewItem) = spec.Category = ItemCategory.Weapon || spec.Category = ItemCategory.Armor
+
         let makes name =
             ops @ dropped
             |> List.filter (function
                 | CreateItem spec -> sameName spec.Name name
                 | _ -> false)
             |> List.length
-
-        let hasFallen =
-            start.Characters.Values
-            |> Seq.exists (fun person -> person.Location = start.PartyLocation && person.Life <> Alive)
 
         accepted
         |> List.choose (fun (index, op, world) ->
@@ -203,7 +201,7 @@ let standing (said: string) (dropped: Op list) (accepted: (int * Op * World) lis
                     item.Quantity = spec.Quantity
                     && not (item.Tags.Contains "hidden")
                     && ends item = Some place
-                    && not (hasFallen && (item.Kind.IsWeapon || item.Kind.IsArmor))
+                    && not (item.Kind.IsWeapon || item.Kind.IsArmor || isArms spec)
                     ->
                     Some index
                 | _ -> None
