@@ -250,6 +250,7 @@ let words (world: World) (event: Event) : string =
     | PlaceJudged _
     | HubJudged _
     | KindJudged _
+    | PartJudged _
     | RegionOpened _
     | ResidentsKnown _
     | BookClosed _

@@ -370,6 +370,98 @@ let placedPages () =
     beat,
     other
 
+/// `ArcStep.before` after a page that made an alcove out of the place where the event waits, and took the party in (#560).
+/// With the questions asked of that place, and the beat. `isPart`: the answer; `name`: the new place's.
+let private wentInto (isPart: bool) (name: string) =
+    let opening, beat, _ = placedPages ()
+    let world = Evolve.ofPages [ opening ]
+    let start = world.Locations[world.PartyLocation]
+
+    let alcove =
+        { start with
+            Id = LocationId "alcove"
+            Name = name
+            Exits =
+                [ { To = start.Id
+                    Label = "back"
+                    Tags = Set.empty } ] }
+
+    let page =
+        { blank 1 with
+            Events = [ LocationCreated alcove; PartyMoved(alcove.Id, world.Party) ] }
+
+    let asked = ConcurrentQueue<string>()
+
+    let calls: ArcStep.Calls =
+        { Ask = fun _ _ _ -> Task.FromResult false
+          Sure =
+            fun agent rule question ->
+                asked.Enqueue(agent + ": " + question [ "YES"; "NO" ])
+
+                Task.FromResult(if agent = "withincheck" then isPart else rule <> ArrivalPrompts.shownRule)
+          Writer = (fakeWriter [ spine ]).Writer }
+
+    let events, _ = run (ArcStep.before calls [ opening; page ] CancellationToken.None)
+    let within = asked |> Seq.filter _.StartsWith("withincheck") |> Seq.toList
+    start, beat, [ opening; { page with Arced = Some events } ], events, within
+
+[<Tests>]
+let withinTests =
+    testList
+        "an event that waits outside a part of its place (#560)"
+        [ test "a part: the event is due there, and the page's note names the place where the party is" {
+              let start, beat, pages, events, asked = wentInto true "The Dry Alcove"
+              Expect.equal asked.Length 1 "asked once"
+              Expect.contains events (PartJudged(LocationId "alcove", start.Id, true)) "kept"
+              Expect.contains events (BeatDue(beat.Key, 1)) "due"
+
+              let world = Evolve.ofPages pages
+              Expect.equal world.PartyLocation (LocationId "alcove") "nobody is moved"
+              Expect.isNone (StoryArc.mayHoldParty world pages) "not asked again"
+
+              let outcome: Mechanics.Outcome =
+                  { World = world
+                    Events = []
+                    Rolls = []
+                    Attacked = Set.empty
+                    Rested = false
+                    Played = [] }
+
+              let nothing: Arrival.Moment =
+                  { Answered = false
+                    Joining = false
+                    InTheWay = false
+                    SpokenTo = []
+                    Offered = []
+                    Asked = false }
+
+              let stays _ =
+                  let odds = Some(Map [ "YES", 0.0; "NO", 1.0 ])
+                  Task.FromResult [ odds; odds ]
+
+              match run (Resolve.arriving stays world outcome pages "We look around." [] nothing) with
+              | Some(given, note, _) ->
+                  Expect.equal given.Key beat.Key "the beat"
+                  Expect.stringContains note "The Dry Alcove" "in front of them where they are"
+              | None -> failtest "expected the event"
+          }
+
+          test "another place: the event waits, as before, and nothing is asked again" {
+              let start, _, pages, events, asked = wentInto false "The Old Mill"
+              Expect.equal asked.Length 1 "asked"
+              Expect.contains events (PartJudged(LocationId "alcove", start.Id, false)) "kept"
+              Expect.isFalse (events |> List.exists _.IsBeatDue) "not due"
+              Expect.isNone (StoryArc.mayHoldParty (Evolve.ofPages pages) pages) "not asked again"
+          }
+
+          test "a copy by the very same name is a part, and nothing is asked" {
+              let opening, _, _ = placedPages ()
+              let world = Evolve.ofPages [ opening ]
+              let _, _, _, events, asked = wentInto false world.Locations[world.PartyLocation].Name
+              Expect.isEmpty asked "no question"
+              Expect.isTrue (events |> List.exists _.IsBeatDue) "due"
+          } ]
+
 [<Tests>]
 let arrivalTests =
     testList

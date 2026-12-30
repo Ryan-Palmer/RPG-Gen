@@ -461,7 +461,7 @@ module StoryArc =
         | Some(Character id) ->
             World.tryCharacter id world
             |> Option.exists (fun character -> character.Life <> Dead && character.Location = world.PartyLocation)
-        | Some(Location id) -> id = world.PartyLocation
+        | Some(Location id) -> World.isAt world id
         | Some(Item id) ->
             World.tryItem id world |> Option.exists (fun item -> not (item.Tags.Contains "destroyed"))
             && siteOf world entry |> Option.exists (Notebook.reachable world)
@@ -1407,8 +1407,50 @@ module StoryArc =
                 |> List.forall (fun key -> tryCast key arc |> Option.exists (present world))
 
             comingBeats world arc
-            |> List.filter (fun beat -> placeOf arc beat = Some world.PartyLocation && brought beat)
+            |> List.filter (fun beat -> placeOf arc beat |> Option.exists (World.isAt world) && brought beat)
         | _ -> []
+
+    /// The places where an event waits and of which the party's place may be a part (#560), not asked about yet, with the
+    /// page that made the party's place: made out of that place or out of a part of it, or with its name in its own.
+    let mayHoldParty (world: World) (pages: Page list) : (LocationId list * Page) option =
+        let here = world.PartyLocation
+
+        let maker =
+            pages
+            |> List.tryFind (fun page ->
+                page.Number > 0
+                && page.Events
+                   |> List.exists (function
+                       | LocationCreated made -> made.Id = here
+                       | _ -> false))
+
+        match world.Arc, maker, world.Locations.TryFind here with
+        | Some arc, Some page, Some location when
+            world.Combat.IsNone
+            && world.Serving.IsNone
+            && not (World.isRoadside world here)
+            && not (arc.Cast |> List.exists (fun entry -> entityOf entry = Some(Location here)))
+            ->
+            // A page joins a new place to one that is there, by its first way out.
+            let joint = location.Exits |> List.tryHead |> Option.map _.To
+
+            let mayHold (place: LocationId) =
+                joint = Some place
+                || joint |> Option.exists (fun joint -> world.Parts.TryFind(joint, place) = Some true)
+                || repeats (bareName (World.placeName world place)) location.Name
+
+            comingBeats world arc
+            |> List.choose (placeOf arc)
+            |> List.distinct
+            |> List.filter (fun place ->
+                place <> here
+                && world.Locations.ContainsKey place
+                && not (world.Parts.ContainsKey(here, place))
+                && mayHold place)
+            |> function
+                | [] -> None
+                | places -> Some(places, page)
+        | _ -> None
 
     /// The event of the current act that the party can be told of next (#469), with its place: one whose lead it has
     /// earned and has no way to, then the one the story leans toward, then any other that waits, and the turning point
@@ -1435,7 +1477,7 @@ module StoryArc =
                 match placeNeed arc.Cast beat with
                 | Some own when
                     not (List.contains own.Key toldOf)
-                    && placeOf arc beat <> Some world.PartyLocation
+                    && not (placeOf arc beat |> Option.exists (World.isAt world))
                     && not (isCutOff world arc beat)
                     && mayName own
                     ->

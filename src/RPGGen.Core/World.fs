@@ -1102,6 +1102,8 @@ type World =
         Hubs: Map<LocationId, bool>
         /// What each place is (#349, `KindJudged`). A place not here has the plain mark.
         Kinds: Map<LocationId, PlaceKind>
+        /// Is the first place a part of the second, its inside or its edge (#560, `PartJudged`)? Asked only where an event waits.
+        Parts: Map<LocationId * LocationId, bool>
         /// The regions opened so far, in order (#365). None: the whole world is on one map.
         Regions: Region list
         /// Who lives in the known world that the story is set in (#516). Empty in every other story.
@@ -1335,6 +1337,10 @@ module World =
 
             not (isHere asker) && (leadsOff || place.Wants |> List.exists (fst >> isHere))
         | _ -> false
+
+    /// The party stands at this place, or in a part of it (#560): what waits at the place can come to them.
+    let isAt (world: World) (place: LocationId) =
+        place = world.PartyLocation || world.Parts.TryFind(world.PartyLocation, place) = Some true
 
     /// The party is at an open job (#334).
     let isAtOpenJob (world: World) = world.Hooks |> List.exists (fun hook -> isOpenJob world hook && isAtJob world hook)
