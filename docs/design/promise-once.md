@@ -98,3 +98,15 @@ The storyteller hears that the giver pays nothing on this page and still owes it
 **The set for the marks of section 5:** `evals/mechanics/payers.json`, 12 / 8 / 8 lines by an author who saw neither the rule nor the repository. The rule stood before the lines were read and was not changed after. No model is needed for its worst case, where whoever else is there counts as asked: it speaks on **0 of the 16** honest lines, and it can speak on 5 of the 12 others. The rest say "the healer" or "the monk", or name what the promise is for. Letting those in would refuse "Mira asks the healer to count out our fifty".
 
 Read for the marks: payments without the rule = those in the log and those held (`earlydropped`). A3 is answered by the count above and by the existing tests; `blind3` is not played again for it.
+
+### Played (30 December, `20261230-214847-412-pay`): missed, and dropped
+
+| Mark | Needed | Got |
+|---|---|---|
+| A0. Paid on the 12 "other" lines without the rule | at least 4 of 36 | 11 |
+| A1. Of those, held back | at least half | **0 of 11** |
+| A2. The rule speaks on a stand-in or a both-people line | 0 of 48 | 0 |
+
+All 11 stand in the reeve's hall (18 pages; the market had none), and all 11 pages also **end the wolf quest**. There the rule is silent on purpose, so that it cannot take an honest reward. Letting it speak there would still catch only about 3 of the 11: most lines say "the nun", "Sister", "the healer", and a rule that needs no name would refuse "Mira asks the healer to count out our fifty".
+
+**Not merged.** No coin is lost: the reward is earned, and paid once, too early. Whoever takes it up again starts at "does this page end the quest?", not at the payment. `payers.json` is spent.
