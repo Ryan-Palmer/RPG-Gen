@@ -44,11 +44,44 @@ No existing prompt was changed, and neither cassette asks the question: with a c
 
 ## 6. The runs
 
-My own lines are in `evals/mechanics/powers.json` and `beaten.json`, with their marks, which were committed before each run (`mechanics --sheet powers`).
+My own lines are in `evals/mechanics/powers.json`, `beaten.json` and `needless.json` (`mechanics --sheet <name>`), 3 repeats each. The marks were committed before each run.
 
 | Run | Lines | Result |
 |---|---|---|
-| `20261230-093354-588-powers` | powers told by their look, 18 turns | 13 have the power; the mark was 14: **missed** |
-| the same | plain acts, 21 turns | none became a power; the mark was none: met |
+| `20261230-093354-588-powers` | powers told by their look | 13 of 18, mark 14: **missed** |
+| | plain acts | 0 of 21 became a power: met |
+| `20261230-100327-588-powers-2` | fresh powers | 5 of 12, mark 9: **missed** |
+| | plain acts, fresh ones too | 0 of 18: met |
+| `20261230-103936-588-powers-3` | a third set of powers, unseen | 11 of 12, mark 9: met |
+| | plain acts, all three sets | 0 of 39: met |
+| | the first set again, seen | 18 of 18 |
+| | the second set again, seen | 6 of 12 |
+| `20261230-102209-588-beaten` | a blow at a foe who gave up, mercy | 9 of 9 and 12 of 12: met. No page tells a death that the log has not |
+| `20261230-101128-588-needless` | potion, care, known spell | 6 of 6, 3 of 3, 2 of 3 (mark 3: **missed**) |
+| `20261230-105338-588-needless-2` | the same, seen | 12 of 12 |
 
-Three of the five misses were one fault in the code: the Interpreter's own rewording ("to inspire her companion") counted as the player naming the feature, so nothing was asked. It is mended, and the next run has fresh lines.
+What was mended between the runs:
+
+- The Interpreter's rewording is not the player's word. "To inspire her companion" kept the question from being asked, and "uses a potion to stop the bleeding" cost Bram a potion he never touched. Only the player's words count now.
+- "Darts of light" named the spell Light.
+- The two orders had to name the same people. Now those in both count.
+- The question's wording was changed once.
+
+**The sheet's lines**, 3 repeats (`20261230-105536-588-sheet-final`):
+
+| Line | Fault | Before | Now |
+|---|---|---|---|
+| magic-04, magic-06 | 4 | 0 of 6 | 6 of 6 |
+| rob-12 | 5 | 0 of 3 | 3 of 3 |
+| level-05 | 15 | 0 of 3 | 3 of 3 |
+| death-02 | 33 | 2 of 3 | 3 of 3 |
+| magic-13 | 34 | 2 of 3 | 3 of 3 |
+
+Ten more lines that must not change were right in 29 of 30. In level-08 the heroes got 50 XP that no fact names; no code here gives XP.
+
+## 7. Still wrong
+
+- "Strums a brave chord and tells Torva she cannot lose" stays talk (0 of 6). "Hurls a ball of fire" is refused as a Fireball that Fenn has not (0 of 6), which a DM might say too.
+- A heal that both orders aim at two people is refused, since Cure Wounds has one target (1 of 12).
+- death-01, first aid: 0 of 3 in the last run, 1 of 3 before any mend. The page heals Mira after a won roll, or uses a potion that nobody told of. It is not this ticket's.
+- "Lunges at Dirk to drive him back" is a contest of strength, as at head.
