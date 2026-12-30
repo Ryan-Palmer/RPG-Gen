@@ -800,6 +800,42 @@ let private keepWeapon engine (world: World) (input: string) (action: PlannedAct
                 (answers |> List.map snd) @ [ marker "fistasked" ] @ markers "fistarmed" (if isOpen then 1 else 0)
     }
 
+/// The blow and the attack question's target; or both at the foe who gave up, when the player's words mean them (#588,
+/// `AttackChoice.yieldedTarget`). With nobody like that, they are returned as they are, with no call.
+let private aimAtYielded engine (world: World) (input: string) (action: PlannedAction) (answer: string) ct =
+    task {
+        match AttackChoice.yieldedTarget world input action answer with
+        | None -> return action, answer, []
+        | Some foe ->
+            let actor = world.Characters[action.Actor]
+
+            let others =
+                AttackChoice.offeredTargets world actor
+                |> List.filter (fun other -> other.Id <> foe.Id)
+                |> List.map _.Name
+
+            let! answers =
+                askClosed
+                    engine
+                    "yieldedcheck"
+                    QuestionPrompts.yieldedRule
+                    AttackChoice.yieldedWords
+                    AttackChoice.isAtYielded
+                    (QuestionPrompts.yieldedQuestion input actor.Name foe.Name others)
+                    QuestionPrompts.yieldedOrders
+                    ct
+
+            let isAtThem = AttackChoice.isAtYielded (answers |> List.map fst)
+
+            // Counted in the page timings (#259): asked, and the blow that is at them.
+            return
+                (if isAtThem then AttackChoice.atYielded action foe else action),
+                (if isAtThem then Id.character foe.Id else answer),
+                (answers |> List.map snd)
+                @ [ marker "yieldedasked" ]
+                @ markers "yieldedstruck" (if isAtThem then 1 else 0)
+    }
+
 /// The attack question (#180, docs/design/attack-questions.md) for one action: for a party member's attack
 /// (`AttackChoice.asks`), whom it is aimed at (the people and creatures here, or NOBODY) and what it is made with (the
 /// attacker's own weapons, IMPROVISED or UNARMED), as one small structured call; `AttackChoice.settle` applies the
@@ -825,7 +861,8 @@ let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAc
 
             match result with
             | Ok reply ->
-                let (AttackTargetId target) = reply.Target
+                let (AttackTargetId answered) = reply.Target
+                let! action, target, yieldedCalls = aimAtYielded engine world input action answered ct
                 let (WieldId weapon) = reply.Weapon
                 span.Tag("rpggen.attack.target", target)
                 span.Tag("rpggen.attack.weapon", weapon)
@@ -840,7 +877,7 @@ let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAc
                 let settled = AttackChoice.settle world input action target weapon
 
                 if target <> AttackChoice.Nobody then
-                    return settled, call :: fistCalls
+                    return settled, call :: yieldedCalls @ fistCalls
                 else
                     let! answers =
                         askClosed
@@ -858,7 +895,8 @@ let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAc
                     // Counted in the page timings (#259): asked, and the act the answer changed.
                     return
                         final,
-                        call :: fistCalls
+                        call :: yieldedCalls
+                        @ fistCalls
                         @ (answers |> List.map snd)
                         @ [ marker "blowasked" ]
                         @ markers "blowplayed" (if final <> settled then 1 else 0)
@@ -915,6 +953,102 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
 
         span.Tag("rpggen.cast", $"{Id.character action.Actor} {spell.Key} %A{targets}")
         return targets |> Option.map (List.map CharacterId), answers |> List.map snd
+    }
+
+/// The power question (#588) for one act: which of the hero's spells and features it is, told by its look, and on whom. None
+/// unless both orders name the same power and have a person in common, or name nobody; the second is asked only when the first names one.
+let private askPower (engine: Engine) (world: World) (input: string) (action: PlannedAction) offered ct =
+    task {
+        use span = Telemetry.span "powers"
+        let actor = world.Characters[action.Actor]
+
+        let schema =
+            Schema.forType<PowerReply>
+                { Schema.Ids.Empty with
+                    Powers = offered |> List.map PlainPowers.keyOf
+                    AttackTargets = actor :: AttackChoice.offeredTargets world actor |> List.map (_.Id >> Id.character) }
+
+        let ask flipped =
+            task {
+                let prompt = Prompts.powersUser world input action offered flipped
+                let! reply, call = tryJson<PowerReply> engine.Powers "PowerReply" schema prompt ct
+
+                let answer =
+                    match reply with
+                    | Ok { Power = PowerId key; People = people } ->
+                        offered
+                        |> List.tryFind (PlainPowers.keyOf >> (=) key)
+                        |> Option.map (fun power ->
+                            power,
+                            people
+                            |> List.map (fun (AttackTargetId id) -> id)
+                            |> List.filter ((<>) AttackChoice.Nobody)
+                            |> List.distinct
+                            |> List.sort)
+                    | Error _ -> None
+
+                return answer, call
+            }
+
+        let! answers = [ false; true ] |> untilShort (List.forall Option.isSome) ask
+
+        let agreed =
+            match answers |> List.map fst with
+            // The people both orders name: "at Dirk and Nan" and "at Dirk" are the spell cast at Dirk.
+            | [ Some(power, first); Some(again, second) ] when power = again ->
+                match first |> List.filter (fun one -> List.contains one second) with
+                | [] when first <> second -> None
+                | both -> Some(power, both)
+            | _ -> None
+
+        span.Tag("rpggen.power", $"{Id.character action.Actor} %A{agreed |> Option.map (fst >> PlainPowers.keyOf)}")
+
+        return
+            agreed |> Option.map (fun (power, people) -> power, people |> List.map CharacterId),
+            (answers |> List.map snd) @ [ marker "powerasked" ]
+    }
+
+/// The spells and features told by their look (#588): each act that could be one (`PlainPowers.offered`) is asked about, and
+/// becomes it when both orders agree and `PlainPowers.settle` has no doubt. `answer`: as in `askCasts`, whose turn comes first.
+let askPowers
+    (engine: Engine)
+    (world: World)
+    (story: string)
+    (input: string)
+    (answer: PlannedAction list)
+    (actions: PlannedAction list)
+    (ct: CancellationToken)
+    =
+    task {
+        let isOpen (action: PlannedAction) =
+            not action.Kind.IsImpossible
+            || answer |> List.exists (fun given -> given.Actor = action.Actor && given.Kind = action.Kind)
+
+        // One act after another, each judged with the acts before it as they are by then: a hero has one power a turn.
+        return!
+            TaskSeq.ofList [ 0 .. actions.Length - 1 ]
+            |> TaskSeq.foldAsync
+                (fun (current: PlannedAction list, calls) index ->
+                    task {
+                        let action = current[index]
+
+                        match (if isOpen action then PlainPowers.offered world input current action else []) with
+                        | [] -> return current, calls
+                        | offered ->
+                            let! power, asked = askPower engine world input action offered ct
+
+                            let settled =
+                                power
+                                |> Option.map (fun (power, people) ->
+                                    PlainPowers.settle world story input power people action)
+                                |> Option.defaultValue action
+
+                            // Counted in the page timings (#259): asked, and the powers made.
+                            let made = markers "powermade" (if settled <> action then 1 else 0)
+                            let kept = if PlainPowers.keepsCheck action settled then [ action ] else []
+                            return List.updateAt index settled current @ kept, calls @ asked @ made
+                    })
+                (actions, [])
     }
 
 /// The casts the Interpreter missed (#333), for each member and spell of `CastChoice.missedCasts`: every act of theirs that

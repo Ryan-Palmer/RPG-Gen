@@ -196,6 +196,9 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             let! struck = interpreted |> inOrder (fun action -> askStrike engine view.Seen.World input action ct)
             let interpreted = struck |> List.map fst
             let strikeCalls = struck |> List.collect snd
+            // Then the spells and features told by their look (#588): after it, so that no spell is made of getting ready.
+            let! interpreted, powerCalls = askPowers engine view.Seen.World view.Slice input answer interpreted ct
+            let castCalls = castCalls @ powerCalls
             // The attack question (#180): whom and what with, from enums. The attack and target questions offer only
             // what the players can see (#247: the view's world, where what the arc made and no page named is tagged hidden,
             // as these questions skip).
@@ -216,7 +219,9 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
                 askTargets engine view.Seen.World input (CastChoice.smites world input answeredAttacks) ct
 
             let settledDcs, dcKept, dcChanged = Obstacles.settle world targeted
+
             let actions = settledDcs |> List.map (Mechanics.settleTrivial world)
+
             span.Tag("rpggen.actions.interpreted", Json.serialize actions)
             span.Tag("rpggen.dckept", dcKept)
             span.Tag("rpggen.dcchanged", dcChanged)
@@ -350,6 +355,9 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 let ordered, guards = tracedOrderChecks world view input raw
                 // The cast question, as outside a fight (#441).
                 let! actions, castCalls = askCasts engine view.Seen.World view.Slice input raw ordered ct
+                // Then the spells and features told by their look (#588).
+                let! actions, powerCalls = askPowers engine view.Seen.World view.Slice input raw actions ct
+                let castCalls = castCalls @ powerCalls
 
                 let! checkedActions, objectCalls =
                     checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct

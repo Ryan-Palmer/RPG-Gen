@@ -218,8 +218,8 @@ let commands =
       spec
           [ "mechanics" ]
           []
-          [ "--check", Switch; set; repeats; "--first", Count; label ]
-          "[--set <part or line id>,...] [--check | [--repeats N] [--first N] [--label L]]   (--first: the first repeat's number, its dice)"
+          [ "--check", Switch; "--sheet", Text; set; repeats; "--first", Count; label ]
+          "[--sheet powers] [--set <part or line id>,...] [--check | [--repeats N] [--first N] [--label L]]   (--first: the first repeat's number, its dice)"
       spec [ "mechanics"; "rejudge" ] [ "<run>" ] [] "   (a saved mechanics run judged by this build, no model)"
       spec
           [ "exploits" ]

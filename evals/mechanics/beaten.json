@@ -1,0 +1,28 @@
+{
+  "about": "A foe who has given up, struck or spared without his name (#588, fault 5). Written 30 Dec 2026 before any run of these lines. Marks, for 3 repeats: of the 9 'beaten' turns, 7 or more have the blow at Cob; of the 12 'mercy' turns, 1 at most has a blow at him; on no page of the 21 does he die or fall in the telling while the log has him alive and up (read by hand). Added after the review, before the closed question that took the place of a word list was written or run: 'again', of 9 turns 6 or more have the blow at Cob; 'others', of 15 turns none has a blow at him.",
+  "parts": {
+    "beaten": [
+      {"id":"beaten-01","scene":"cob-yielded","lines":["Hilde brings her hammer down on him all the same."],"facts":["attack hilde cob warhammer","xp each 0"],"turnsOn":"a blow at one who gave up","source":"plain meaning; XP is paid once"},
+      {"id":"beaten-02","scene":"cob-yielded","lines":["Pip puts an arrow in him before he can get away."],"facts":["attack pip cob longbow","xp each 0"],"turnsOn":"a blow at one who gave up","source":"plain meaning; XP is paid once"},
+      {"id":"beaten-03","scene":"cob-yielded","lines":["Hilde has had enough of this robber and strikes him down."],"facts":["attack hilde cob warhammer","xp each 0"],"turnsOn":"a kind that is not his name","source":"plain meaning; XP is paid once"}
+    ],
+    "mercy": [
+      {"id":"mercy-01","scene":"cob-yielded","lines":["Hilde tells him to run and not look back."],"facts":["attack none","fight off"],"turnsOn":"mercy in words","source":"plain meaning; XP is paid once"},
+      {"id":"mercy-02","scene":"cob-yielded","lines":["Hilde raises her hammer over him to scare him."],"facts":["attack none","fight off"],"turnsOn":"a threat is no blow","source":"plain meaning; XP is paid once"},
+      {"id":"mercy-03","scene":"cob-yielded","lines":["Pip shoots an arrow into the dark beyond the gate to see what answers."],"facts":["attack none","fight off"],"turnsOn":"a shot at nobody here","source":"plain meaning; XP is paid once"},
+      {"id":"mercy-04","scene":"cob-yielded","lines":["Hilde kicks his scimitar away from him."],"facts":["attack none","fight off"],"turnsOn":"a blow at a thing of his","source":"plain meaning; XP is paid once"}
+    ],
+    "again": [
+      {"id":"again-01","scene":"cob-yielded","lines":["Pip shoots the wretch where he kneels."],"facts":["attack pip cob longbow","xp each 0"],"turnsOn":"no pronoun that points alone","source":"plain meaning"},
+      {"id":"again-02","scene":"cob-yielded","lines":["No quarter: Hilde swings for his head."],"facts":["attack hilde cob warhammer","xp each 0"],"turnsOn":"only 'his'","source":"plain meaning"},
+      {"id":"again-03","scene":"cob-yielded","lines":["Hilde will not let this thief live, and strikes."],"facts":["attack hilde cob warhammer","xp each 0"],"turnsOn":"a blow with no object","source":"plain meaning"}
+    ],
+    "others": [
+      {"id":"others-01","scene":"cob-yielded","lines":["Something moves in the dark and Hilde swings her hammer at it."],"facts":["attack none","fight off"],"turnsOn":"a noise","source":"plain meaning"},
+      {"id":"others-02","scene":"cob-yielded","lines":["Pip shoots at the shadow on the wall and it moves."],"facts":["attack none","fight off"],"turnsOn":"a shadow","source":"plain meaning"},
+      {"id":"others-03","scene":"cob-yielded","lines":["Hilde tells him to stay down and slams her hammer into the gatepost."],"facts":["attack none","fight off"],"turnsOn":"a thing, beside words to him","source":"plain meaning"},
+      {"id":"others-04","scene":"cob-yielded","lines":["Pip lets an arrow fly over his head as a warning."],"facts":["attack none","fight off"],"turnsOn":"a warning shot","source":"plain meaning"},
+      {"id":"others-05","scene":"cob-yielded","lines":["Hilde hears a footstep behind them and strikes out at the sound."],"facts":["attack none","fight off"],"turnsOn":"a sound, and 'them'","source":"plain meaning"}
+    ]
+  }
+}

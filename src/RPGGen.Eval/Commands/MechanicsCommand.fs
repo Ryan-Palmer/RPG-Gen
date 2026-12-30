@@ -62,11 +62,15 @@ let rejudge (run: string) =
             report outcomes
             0)
 
-/// `parts`: only lines whose id or part is one of these. `first`: the first repeat's number, so that a later run has
-/// other dice than an earlier one.
-let run (parts: string list option) (first: int) (repeats: int) (label: string) =
+/// `parts`: only lines whose id or part is one of these. `sheet`: another file of `evals/mechanics/` than the frozen sheet.
+/// `first`: the first repeat's number, so that a later run has other dice than an earlier one.
+let run (sheet: string option) (parts: string list option) (first: int) (repeats: int) (label: string) =
     task {
-        match MechanicsSheet.load (MechanicsSheet.sheetFile Context.repoRoot) with
+        match
+            MechanicsSheet.load (
+                Path.Combine(Context.repoRoot, "evals", "mechanics", (sheet |> Option.defaultValue "sheet") + ".json")
+            )
+        with
         | Error errors ->
             errors |> List.iter (eprintfn "%s")
             return 2

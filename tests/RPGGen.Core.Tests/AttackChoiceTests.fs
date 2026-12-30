@@ -169,6 +169,47 @@ let tests =
                   "a forced id and NOBODY: refused"
           }
 
+          test "a beaten foe who gave up can be struck without a name (#588), and nobody else is by this rule" {
+              let left attitude isPaid =
+                  scene
+                  |> update tamId (fun tam -> { tam with Attitude = attitude })
+                  |> fun world ->
+                      { world with
+                          PaidFoes = (if isPaid then Set [ tamId ] else Set.empty) }
+
+              let input = "Mira kills him anyway."
+              let blow = attack miraId "Mira strikes the surrendering robber" tamId (Some shortsword)
+
+              let lands world blow answer =
+                  let struck = AttackChoice.settle world input blow answer (Id.item shortsword)
+                  not (Combat.partyAttacks 7UL 3 world [ struck ]).IsEmpty
+
+              for world, isAsked, words in
+                  [ left Indifferent true, true, "beaten"
+                    left Indifferent false, false, "never a foe"
+                    left Friendly true, false, "a friend since"
+                    left Hostile true, false, "hostile, and needs no name" ] do
+                  for answer in [ AttackChoice.Nobody; "old-tam" ] do
+                      let foe = AttackChoice.yieldedTarget world input blow answer
+                      Expect.equal foe.IsSome isAsked $"{words}, {answer}: asked about by name"
+
+                      if isAsked then
+                          Expect.isFalse (lands world blow answer) $"{answer}: not struck without the question"
+                          let named = AttackChoice.atYielded blow foe.Value
+                          Expect.isTrue (lands world named "old-tam") $"{answer}: struck after a yes"
+
+                  Expect.isNone (AttackChoice.yieldedTarget world input blow "wolf") $"{words}: the answer is another"
+
+              Expect.isNone
+                  (AttackChoice.yieldedTarget (left Indifferent true) "Mira kills Old Tam." blow "old-tam")
+                  "the player names him: no question"
+
+              let yes share = Some(Map [ "YES", share; "NO", 1.0 - share ])
+              Expect.isTrue (AttackChoice.isAtYielded [ yes 0.9; yes 0.85 ]) "both orders sure"
+              Expect.isFalse (AttackChoice.isAtYielded [ yes 0.9; yes 0.6 ]) "one in doubt"
+              Expect.isFalse (AttackChoice.isAtYielded [ yes 0.9; None ]) "one with no odds"
+          }
+
           test "somebody named for another reason is not struck when the plan aims at another (#526)" {
               let withMachine = apply scene [ npc "Iron Scavenger" None ] |> fst
 

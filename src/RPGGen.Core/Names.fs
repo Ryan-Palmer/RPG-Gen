@@ -26,7 +26,9 @@ let private deathWords =
 /// The `nameKey` of whose body a name tells: "Dead Grey Wolf" and "Body of the Grey Wolf" -> "grey wolf". A name of such
 /// words alone ("The Corpse") keeps them.
 let bodyKey (name: string) =
-    match Text.words name |> Seq.filter (deathWords.Contains >> not) |> String.concat " " |> nameKey with
+    let whole = Regex.Replace(name, @"['’]s\b", "") // "Cob's Body"
+
+    match Text.words whole |> Seq.filter (deathWords.Contains >> not) |> String.concat " " |> nameKey with
     | "" -> nameKey name
     | key -> key
 
