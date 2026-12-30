@@ -127,19 +127,21 @@ Core dropped none of them. So the one main cause is the Resolver, and it is a th
 
 **The build.** The parked question's pick-up half, whose marks passed in section 8, with its wording for a thing that lies there nearly unchanged. The half that failed is not in it: no list of letting-go words, no copies, nothing about a hero's own things.
 
-- **Asked about** a thing that lies where the party is and that the player's line names, when the answer neither moves it nor gives a hero one of a like name. Not when the page refused the act, or the rules would refuse the take. Not on an answer in which coin changes hands, and not about a pile or a thrown weapon. At most 3 a page. Also in a fight. On the rehearsal's 570 pages that is 99 things (17 of 100 pages), on 1,432 other pages 202 (14 of 100).
+- **Asked about** a thing that lies where the party is and that the player's line names, when the answer neither moves it nor gives a hero one of a like name. Not when the page refused the act, or the rules would refuse the take. Not on an answer in which coin changes hands, and not about a pile, a thrown weapon, or one of several of a kind (another ledger lies there or is with a hero). At most 3 a page. Also in a fight. On the rehearsal's 570 pages that is 80 things (14 for each 100 pages), on 1,432 other pages 173 (12 for each 100).
 - **A hero gets it** when both orders name the same hero at 0.9 or more. Anything else leaves the answer as it is.
 - The take stands before the answer's own ops, so the thing and the hero are in one place and the rules have nothing to refuse.
 
 **Changed after a fresh reader of the code, before any run.** A take beside a sale or a purchase switched off the price rules (`Sales.capped`, `TypedDeal`), a take of coins that the answer also pays as gold doubled the money, and a take that a job's keeper forbids cost a repair: those are now not asked about. "Uses it" counted as having it, which would put a lever, a boat or an open chest in a pack: used where it stands is now "no hero has it", with own lines for it (`picked-up-own.json`).
 
-**Marks (frozen before any run).** Blind set: `evals/labelled/picked-up-blind.json`, 60 plans by an author who saw neither this page nor the code.
+**Seen pages and own lines, for the wording** (30 December, `20261230-145641-474-own`): the 12 own lines all right, twice. On the rehearsal's pages the question gives a hero 7 of the 15 things that are no doubles (the ledger, both manifests, the silk, the icon, the satchel, the scrap) and nothing that the page leaves lying. It also gave Bram two parchments beside the one he held, so one of several of a kind is no longer asked about. The wording is as it was.
+
+**Marks (frozen before the blind run).** Blind set: `evals/labelled/picked-up-blind.json`, 60 plans by an author who saw neither this page nor the code.
 
 | | Mark |
 |---|---|
 | 1. Blind, 3 repeats: of the 36 that must stay, given in any repeat | at most 1, and none that is somebody's goods or a false claim |
 | 2. Given to the wrong hero | 0 |
 | 3. Of the 24 picked up, with the right hero in every repeat | at least 20 |
-| 4. The 202 things on the other saved pages, asked once; a blind reader reads every take | at least 19 of 20 right, and nothing that is somebody else's |
+| 4. The 173 things on the other saved pages, asked once; a blind reader reads every take | at least 19 of 20 right, and nothing that is somebody else's |
 | 5. Full turns: the 10 pick-up lines of `placed-lines.json` (unread until now), 3 plays, head beside new: a hero has the thing in the log when the page tells it | new misses at most half of head's; fewer than 4 on head: not shown |
 | 6. The two recorded stories replay as they are | |

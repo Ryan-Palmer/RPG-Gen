@@ -32,11 +32,24 @@ let private settled (world: World) (ops: Op list) (item: Item) =
             List.contains (CharacterId target) world.Party && isAlike spec.Name
         | _ -> false)
 
+/// Another thing of the same kind lies here or is with a hero: "the parchment" may be that one.
+let private isOneOfSeveral (world: World) (item: Item) =
+    let kind thing = Cues.ownName thing |> Cues.namingWords |> List.tryLast |> Option.map _.ToLowerInvariant()
+
+    world.Items.Values
+    |> Seq.exists (fun other ->
+        other.Id <> item.Id
+        && kind other = kind item
+        && not (other.Tags.Contains "destroyed")
+        && (match other.Holder with
+            | HeldBy who -> List.contains who world.Party
+            | holder -> holder = item.Holder))
+
 /// The hero has the thing.
 let take (who: CharacterId) (item: Item) = TransferItem(item.Id, Destination(Id.character who))
 
 /// The things to ask about: those lying where the party stands that the player's words name. None whose act the page
-/// refused, none the answer deals with, no pile (one of it may be meant), no thrown weapon that comes back by itself, and none the
+/// refused, none the answer deals with, no pile and none of several alike (another may be meant), no thrown weapon that comes back by itself, and none the
 /// rules keep there (`isAllowed`). None at all when coin changes hands: a take would be read as a part of that deal, and
 /// the coin may be the thing itself.
 let asked (isAllowed: Op -> bool) (world: World) (actions: PlannedAction list) (input: string) (ops: Op list) =
@@ -48,6 +61,7 @@ let asked (isAllowed: Op -> bool) (world: World) (actions: PlannedAction list) (
         not isDeal
         && item.Holder = InLocation world.PartyLocation
         && item.Quantity = 1
+        && not (isOneOfSeveral world item)
         && not (world.Lying.TryFind item.Id |> Option.exists _.IsThrown)
         && not (item.Tags.Contains "destroyed" || item.Tags.Contains "hidden")
         && Cues.namesThing input item

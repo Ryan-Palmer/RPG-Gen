@@ -98,6 +98,17 @@ let tests =
               Expect.equal (askedOf (left false) [ reads ] said []) [ "ledger" ] "laid down"
           }
 
+          test "not when another of its kind lies there or is with a hero: that one may be meant" {
+              let beside holder =
+                  { strewn with
+                      Items = strewn.Items.Add(ItemId "old", item "old" "Old Ledger" holder []) }
+
+              Expect.isEmpty (askedOf (beside here) [ reads ] said []) "two lie there"
+              Expect.isEmpty (askedOf (beside (HeldBy other)) [ reads ] said []) "a hero has one"
+              let elsewhere = beside (InLocation(LocationId "far-away"))
+              Expect.equal (askedOf elsewhere [ reads ] said []) [ "ledger" ] "one far away is not meant"
+          }
+
           test "not when the page refused the act on it" {
               let refused =
                   { reads with
