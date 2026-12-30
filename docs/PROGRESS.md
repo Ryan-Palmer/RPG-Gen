@@ -55,7 +55,7 @@ Folded on 29 December (closed; the kept ticket has their counts and next steps):
 | #435, #384, #391, #410, #552 page and log disagree on the place | `page-place.md` § 8, `walk-stays.md` § 11, `who-moved.md` § 7, 8, `on-the-way.md` § 7 | A design that carries what earlier pages said, or has the page name its place |
 | #435 one hero goes and all are moved | `one-goes.md` | Ryan minds it in play |
 | #436 small acts no page tells | `lost-acts.md` § 9 | A count that head loses enough of them now; the unseen set is unread |
-| #450, #455 what a hero picks up or puts down | `picked-up-put-down.md` § 8 | Finds go missing in play; then a yes/no question and a wider trigger |
+| #450, #455 what a hero picks up or puts down | `picked-up-put-down.md` § 9 | Finds go missing in play. Branch `claude/things-474` finds half of them and gives nothing wrongly |
 | #453 a journey by typed words | `typed-journeys.md` | Ryan types a journey and the page does not go |
 | #471 who paid at the counter | `trade-1b.md` § 11 | The page told that the sold thing is the trader's for good, on a new set |
 | #474, #454 a gift told and never made | `never-made-gift.md` | Such a gift lost in real play |
