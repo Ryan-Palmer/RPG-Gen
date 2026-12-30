@@ -34,9 +34,23 @@ let private spells (hero: Character) =
         && not spell.Effect.IsNarrated
         && not (hero.Concentration |> Option.exists (fun held -> held.Spell = spell.Key)))
 
-let private features (hero: Character) =
+/// The showing features this hero can use now: one with no use left, or a rage already on (or in Heavy armour), would be
+/// refused, and the honest roll lost.
+let private features (world: World) (hero: Character) =
+    let hasUse (entry: Features.Usable) =
+        Features.poolName entry.Feature
+        |> Option.forall (fun pool -> hero.Resources.TryFind pool |> Option.exists (fun uses -> uses.Current > 0))
+
+    let canRage () =
+        not (Sheet.raging hero)
+        && Sheet.bodyArmor world hero |> Option.forall (fun armor -> armor.Category <> Srd.ArmorCategory.Heavy)
+
     Features.usable
-    |> List.filter (fun entry -> showing.Contains entry.Key && Features.canUse hero.Class hero.Level entry)
+    |> List.filter (fun entry ->
+        showing.Contains entry.Key
+        && Features.canUse hero.Class hero.Level entry
+        && hasUse entry
+        && (entry.Key <> "rage" || canRage ()))
 
 let private heals power =
     match power with
@@ -76,7 +90,7 @@ let private isNamed (input: string) (actions: PlannedAction list) (action: Plann
 /// The powers that this act of a party member could be, sorted by key:
 /// - an attack: one that harms, unless the words name its weapon;
 /// - a refusal: any (Core then judges whether it can be done, and says why not);
-/// - Medicine: one that heals;
+/// - Medicine: one that heals and that something is left to pay for, since a refused cast would lose the check;
 /// - in a fight, any other check and an act with no roll: a feature that does no harm and heals nobody (a song, a fury).
 ///   Outside a fight such acts are most of play.
 /// Empty for anything else, a hero who only stands on guard or has fallen included; when the words name a spell or a feature; and when
@@ -93,14 +107,19 @@ let offered (world: World) (input: string) (actions: PlannedAction list) (action
         && not isSpent
         && not (isNamed input actions action)
         ->
-        let powers = (spells hero |> List.map Spell) @ (features hero |> List.map Feature)
+        let powers = (spells hero |> List.map Spell) @ (features world hero |> List.map Feature)
         let isFight = world.Combat.IsSome
 
         let fits =
             match action.Kind with
             | Attack(_, weapon) when not (namesWeapon world input weapon) -> harms
             | Impossible _ -> fun _ -> true
-            | Check(_, SkillCheck Medicine, _, _, _) -> heals
+            | Check(_, SkillCheck Medicine, _, _, _) ->
+                fun power ->
+                    heals power
+                    && match power with
+                       | Spell spell -> CastChoice.hasPay hero spell
+                       | Feature _ -> true
             | Check(_, (SkillCheck _ | AbilityCheck _), _, _, _)
             | NoRoll _ when isFight -> fun power -> power.IsFeature && not (heals power || harms power)
             | _ -> fun _ -> false
@@ -109,7 +128,9 @@ let offered (world: World) (input: string) (actions: PlannedAction list) (action
     | _ -> []
 
 /// The act as this power, used on these people. It stays as it was for the doubts of `CastChoice.settle`; and for a feature
-/// that needs another creature and has not exactly one, or helps somebody who is no friend.
+/// that needs another creature and has not exactly one, helps somebody who is no friend, or inspires somebody who is inspired
+/// already or hears nothing. Healing goes only to those who lack hit points (Lay on Hands to the Poisoned too): with nobody
+/// like that among `targets`, the act stays.
 let settle
     (world: World)
     (story: string)
@@ -118,25 +139,43 @@ let settle
     (targets: CharacterId list)
     (action: PlannedAction)
     =
+    let isHurt id =
+        world.Characters.TryFind id
+        |> Option.exists (fun person ->
+            person.Hp.Current < person.Hp.Max
+            || (keyOf power = "lay-on-hands" && person.Conditions.ContainsKey Poisoned))
+
+    let targets = if heals power && not (harms power) then targets |> List.filter isHurt else targets
+
     match power with
     | Spell spell -> CastChoice.settle world story input spell targets action
     | Feature entry ->
-        let hero = world.Characters[action.Actor].Name
+        let hero = world.Characters[action.Actor]
 
         let used target =
             let aimed =
                 target |> Option.map (fun id -> $" on {world.Characters[id].Name}") |> Option.defaultValue ""
 
             { action with
-                Intent = $"{hero} uses {entry.Name}{aimed}: {action.Intent}"
+                Intent = $"{hero.Name} uses {entry.Name}{aimed}: {action.Intent}"
                 Kind = UseFeature(FeatureId entry.Key, target) }
 
         let isFriend id =
             List.contains id world.Party
             || world.Characters.TryFind id |> Option.exists (fun person -> person.Attitude = Friendly)
 
+        // A Divine Spark heals a friend and harms a foe.
+        let isWasted id =
+            match entry.Key with
+            | "bardic-inspiration" ->
+                let friend = world.Characters[id]
+                Active.has (Inspired(0, hero.Id)) friend || friend.Conditions.ContainsKey Unconscious
+            | "divine-spark" -> isFriend id && not (isHurt id)
+            | _ -> false
+
         match entry.Aim, targets with
         | Features.Self, _ -> used None
+        | _, [ target ] when isWasted target -> action
         | Features.Another, [ target ] when target <> action.Actor && (entry.Key = "divine-spark" || isFriend target) ->
             used (Some target)
         | Features.Anyone, [ target ] when isFriend target -> used (Some target)

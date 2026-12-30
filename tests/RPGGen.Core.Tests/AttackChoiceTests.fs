@@ -194,11 +194,20 @@ let tests =
                     "Mira runs her blade along the wall.", false
                     "Mira cuts her down.", true
                     "Mira swings her sword at the rising shadow.", false
+                    "Mira swings at the shadow and it moves.", false
                     "Mira strikes at the source of the noise.", false ] do
                   let struck =
                       AttackChoice.settle (left Indifferent true) words blow AttackChoice.Nobody (Id.item shortsword)
 
                   Expect.equal struck.Kind.IsAttack lands $"the question says nobody: {words}"
+
+              // The question picks somebody who may not be struck: the blow does not move to the beaten foe.
+              let atAnother =
+                  let world = apply (left Indifferent true) [ npc "Innkeeper" None ] |> fst
+                  AttackChoice.settle world "Mira strikes out." blow "innkeeper" (Id.item shortsword)
+
+              Expect.isFalse (atAnother.Intent.Contains "Old Tam") "his name is not given"
+              Expect.notEqual atAnother.Kind (Attack(tamId, Some shortsword)) "the blow is not at him"
 
               let atWolf = AttackChoice.settle (left Indifferent true) input blow "wolf" (Id.item shortsword)
               Expect.isFalse (atWolf.Intent.Contains "Old Tam") "a blow moved to the wolf does not name him"

@@ -108,11 +108,12 @@ let private withName (action: PlannedAction) (other: Character) =
 let private isBeaten (world: World) (target: Character) =
     world.PaidFoes.Contains target.Id && target.Attitude <> Friendly && target.Life <> Dead
 
-/// Do the words point back at somebody without a name: "kills him anyway"? Not the "her" of "her warhammer".
+/// Do the words point back at somebody without a name: "kills him anyway"? Not the "her" of "her warhammer", nor "it", which
+/// may be a noise or a thing.
 let private pointsBack (input: string) =
     Regex.IsMatch(
         Cues.outsideQuotes input,
-        @"\b(?:him|them|it|her(?=\s*(?:[.,;:!?]|$|(?:anyway|and|with|where|before|while|as|for|in|on|now|too|dead|down)\b)))\b",
+        @"\b(?:him|them|her(?=\s*(?:[.,;:!?]|$|(?:anyway|and|with|where|before|while|as|for|in|on|now|too|dead|down)\b)))\b",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
@@ -128,8 +129,8 @@ let private pointsBack (input: string) =
 ///   `nobodyReason`), and the blow question is asked next (`settleBlow`). Otherwise the Interpreter's target stays, and
 ///   code's guards decide (someone elsewhere or dead is refused; a lawful target is struck).
 /// - Any other answer keeps the Interpreter's target.
-/// A beaten foe that the Interpreter aims at (`isBeaten`) counts as named, and its name goes into the intent; but with NOBODY
-/// only when the words point back at somebody (`pointsBack`), not when they tell of a shadow or a noise.
+/// A beaten foe that the Interpreter aims at (`isBeaten`) counts as named, and its name goes into the intent, when the answer is
+/// that foe too, or is NOBODY and the words point back at somebody (`pointsBack`), not at a shadow or a noise.
 /// The weapon answer is applied in every case that stays an attack (`weaponOf`).
 let settle (world: World) (input: string) (action: PlannedAction) (target: string) (weapon: string) =
     match action.Kind, world.Characters.TryFind action.Actor with
@@ -140,7 +141,7 @@ let settle (world: World) (input: string) (action: PlannedAction) (target: strin
             match interpreters with
             | Some other when
                 isBeaten world other
-                && (target <> Nobody || pointsBack input)
+                && (target = Id.character asked || (target = Nobody && pointsBack input))
                 && not (lawful world actor action.Intent other)
                 ->
                 withName action other

@@ -104,6 +104,32 @@ let private worldOf (heroClass: string) (spells: string list) (isFight: bool) =
     else
         ready
 
+/// The world with these uses left of a pool of the hero's.
+let private withPool pool left (world: World) =
+    let mira = world.Characters[hero]
+
+    { world with
+        Characters =
+            world.Characters.Add(
+                hero,
+                { mira with
+                    Resources =
+                        mira.Resources.Add(
+                            pool,
+                            { Current = left
+                              Max = 3
+                              Recharge = OnLongRest }
+                        ) }
+            ) }
+
+let private withFriend (change: Character -> Character) (world: World) =
+    { world with
+        Characters = world.Characters.Add(friend, change world.Characters[friend]) }
+
+let private wounded (person: Character) =
+    { person with
+        Hp = { person.Hp with Current = 1 } }
+
 let private wizard = worldOf "wizard" [ "fire-bolt"; "magic-missile"; "light"; "sleep" ]
 
 let private does kind intent : PlannedAction =
@@ -209,7 +235,7 @@ let tests =
           }
 
           testTask "a song that puts heart into a friend is Bardic Inspiration, never for a foe or oneself" {
-              let bard = worldOf "bard" [] true
+              let bard = worldOf "bard" [] true |> withPool "bardic-inspiration" 2
               let song = Check("a stirring song", SkillCheck Performance, Easy, Normal, None)
 
               for target, expected in
@@ -225,7 +251,7 @@ let tests =
           }
 
           test "a name counts when the player gives it, not when the Interpreter's rewording does" {
-              let bard = worldOf "bard" [] true
+              let bard = worldOf "bard" [] true |> withPool "bardic-inspiration" 2
               let song intent = does (Check("music", SkillCheck Performance, Easy, Normal, None)) intent
 
               let guard =
@@ -239,6 +265,72 @@ let tests =
                   let act = song intent
 
                   Expect.equal (PlainPowers.offered bard input [ act; guard ] act |> List.isEmpty |> not) isAsked input
+          }
+
+          test "a power in effect, or with nothing left to pay for it, is not offered" {
+              let shout = does (Check("a bellow", SkillCheck Intimidation, Easy, Normal, None)) "Mira bellows"
+              let bellows world = offered world "Mira bellows at the goblin." shout
+              let fury = worldOf "barbarian" [] true |> withPool "rage" 2
+              Expect.equal (bellows fury) [ "rage" ] "a rage to begin"
+              Expect.isEmpty (bellows (fury |> withPool "rage" 0)) "no rage left"
+
+              let raging = Evolve.fold fury [ FeatureStarted(hero, ClassFeatures.lasting fury Raging 10) ]
+
+              Expect.isEmpty (bellows raging) "raging already"
+
+              let tend = does (Check("care", SkillCheck Medicine, Easy, Normal, None)) "Mira tends Bram"
+              let cleric = worldOf "cleric" [ "cure-wounds" ] false
+              let tends world = offered world "Mira lays a glowing hand on Bram." tend
+              Expect.equal (tends (cleric |> withPool "spell-slots-1" 1)) [ "cure-wounds" ] "a slot to spend"
+              Expect.isEmpty (tends (cleric |> withPool "spell-slots-1" 0)) "no slot: the check is all there is"
+          }
+
+          testTask "a friend who is inspired already, or hears nothing, leaves the song a check" {
+              let bard = worldOf "bard" [] true |> withPool "bardic-inspiration" 2
+              let song = Check("a song", SkillCheck Performance, Easy, Normal, None)
+
+              let inspired =
+                  Evolve.fold bard [ FeatureStarted(friend, ClassFeatures.lasting bard (Inspired(6, hero)) 60) ]
+
+              let asleep =
+                  bard
+                  |> withFriend (fun bram ->
+                      { bram with
+                          Conditions = bram.Conditions.Add(Unconscious, None) })
+
+              for world in [ inspired; asleep ] do
+                  let answer = says "bardic-inspiration" [ "bram" ]
+
+                  let! (kinds: ActionKind list), _ =
+                      ask world "Mira keeps up her song for Bram." [ does song "Mira sings on" ] [ answer; answer ]
+
+                  Expect.equal kinds [ song ] "the roll stays"
+          }
+
+          testTask "healing goes only to those who are hurt" {
+              let care = Check("care", SkillCheck Medicine, Easy, Normal, None)
+              let cleric = worldOf "cleric" [ "cure-wounds" ] false |> withPool "spell-slots-1" 2
+              let paladin = worldOf "paladin" [] false |> withPool "lay-on-hands" 5
+              let heals ids = Cast(SpellId "cure-wounds", ids)
+              let lays = UseFeature(FeatureId "lay-on-hands", Some friend)
+
+              let poisoned (bram: Character) =
+                  { bram with
+                      Conditions = bram.Conditions.Add(Poisoned, None) }
+
+              for world, power, people, expected in
+                  [ cleric, "cure-wounds", [ "bram" ], care
+                    withFriend wounded cleric, "cure-wounds", [ "bram" ], heals [ friend ]
+                    withFriend wounded cleric, "cure-wounds", [ "bram"; "mira" ], heals [ friend ]
+                    paladin, "lay-on-hands", [ "bram" ], care
+                    withFriend wounded paladin, "lay-on-hands", [ "bram" ], lays
+                    withFriend poisoned paladin, "lay-on-hands", [ "bram" ], lays ] do
+                  let answer = says power people
+
+                  let! (kinds: ActionKind list), _ =
+                      ask world "Mira touches Bram's brow." [ does care "Mira feels for a fever" ] [ answer; answer ]
+
+                  Expect.equal kinds [ expected ] $"{power} %A{people}"
           }
 
           test "which powers are offered" {

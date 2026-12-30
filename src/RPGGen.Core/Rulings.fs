@@ -179,21 +179,10 @@ let drunkReason = "drunk"
 
 /// A word for a potion or a drink in the act (the drink question's pre-filter, #181).
 let private potionCue =
-    Cues.wholeWords
-        [ @"potions?"
-          @"vials?"
-          @"flasks?"
-          @"draughts?"
-          @"elixirs?"
-          @"tonics?"
-          @"drinks?"
-          "drank"
-          "drinking"
-          @"quaff\w*"
-          @"swig\w*"
-          @"gulp\w*"
-          "downs"
-          @"sips?" ]
+    Cues.wholeWords (
+        Potions.words
+        @ [ @"drinks?"; "drank"; "drinking"; @"quaff\w*"; @"swig\w*"; @"gulp\w*"; "downs"; @"sips?" ]
+    )
 
 /// Whether the drink question is asked for this action (#181): a no-roll act by someone who holds an SRD healing
 /// potion code can use up, whose words name a potion or a drink. The actor and the potion it would be.

@@ -723,15 +723,14 @@ let stabilising (world: World) (action: PlannedAction) =
     | _ -> false
 
 /// A hero gives a healing potion they hold to somebody here who has lost hit points: no roll in the SRD, so nothing to lose
-/// (#588: a lost Wisdom check broke the potion). Only a check of Medicine or Wisdom whose act tells of the potion, and by the
-/// player's own words too: the Interpreter adds one of itself to "stops the bleeding". A throw or a trick keeps its roll.
+/// (#588: a lost Wisdom check broke the potion). Only a check of Medicine or Wisdom whose act tells of the potion, and which the
+/// player's own words give (`Potions.isGiven`): the Interpreter adds one of itself to "stops the bleeding". A throw or a trick
+/// keeps its roll.
 let private givesPotion (world: World) (input: string) (action: PlannedAction) =
     match action.Kind, world.Characters.TryFind action.Actor with
     | Check(_, (SkillCheck Medicine | AbilityCheck Wisdom), _, _, _), Some actor ->
-        let tellsOfPotion (text: string) = (Cues.words text).Contains "potion"
-
-        tellsOfPotion (Cues.outsideQuotes input)
-        && tellsOfPotion action.Intent
+        Potions.isGiven (Cues.outsideQuotes input)
+        && Potions.isTold action.Intent
         && not (Potions.heldBy world actor.Id |> Seq.isEmpty)
         && world.Characters.Values
            |> Seq.exists (fun other ->

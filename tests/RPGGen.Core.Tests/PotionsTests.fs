@@ -65,6 +65,30 @@ let tests =
                   (settled (hurt 1) miraId "Mira throws the potion to Bram" (AbilityCheck Dexterity))
                   "a throw"
 
+              for input, gives in
+                  [ "Mira tips a draught of healing down Bram's throat.", true
+                    "Mira gives Bram the vial.", true
+                    "Mira feeds Bram her elixir.", true
+                    "Mira holds the flask to Bram's lips.", true
+                    "Mira tends Bram with a potion.", true
+                    "Mira takes out her potion and gives it to Bram.", true
+                    "Mira wastes no time, and pours the potion into Bram.", true
+                    "Mira saves Bram with her last potion.", true
+                    "Mira saves her last potion and binds Bram's wounds.", false
+                    "Mira keeps the potion and gives Bram a bandage.", false
+                    "Mira uses a bandage, not the potion, on Bram.", false
+                    "Mira doesn't use her potion on Bram, and binds the wound.", false
+                    "Mira leaves the potion in her pack and uses a bandage on Bram.", false
+                    "Mira looks at her potion, then binds Bram's wounds.", false
+                    "Mira pours a vial of holy water over Bram's wound.", false
+                    "Mira gives Bram a flask of brandy.", false ] do
+                  let act =
+                      { Actor = miraId
+                        Intent = input
+                        Kind = Check("care", SkillCheck Medicine, Easy, Normal, None) }
+
+                  Expect.equal (Mechanics.settlePotion (hurt 1) input act).Kind.IsNoRoll gives input
+
               let bleeding =
                   { Actor = miraId
                     Intent = "Mira uses a potion to stop Bram's bleeding"
