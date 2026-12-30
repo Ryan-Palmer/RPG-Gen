@@ -228,8 +228,10 @@ let increase (ability: Ability) (amount: int) (abilities: AbilityScores) =
     scores (on Strength) (on Dexterity) (on Constitution) (on Intelligence) (on Wisdom) (on Charisma)
 
 let private text (label: string) (limit: int) (value: string) =
-    [ value.Trim() <> "", $"{label} is empty"
-      value.Length <= limit, $"{label} is longer than {limit} characters" ]
+    let verb = if label.EndsWith "looks" then "are" else "is"
+
+    [ value.Trim() <> "", $"{label} {verb} empty"
+      value.Length <= limit, $"{label} {verb} longer than {limit} characters" ]
 
 let private optionalText (label: string) (limit: int) (value: string) =
     [ value.Length <= limit, $"{label} is longer than {limit} characters" ]

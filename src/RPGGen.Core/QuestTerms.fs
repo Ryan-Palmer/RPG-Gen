@@ -131,64 +131,6 @@ let unended (world: World) (first: Op list) (repair: Op list) : Op list =
     repair
     |> List.map (fun op -> if kept |> List.exists (fun held -> ends held op) then Completion.keepOpen op else op)
 
-/// Coin that runs the wrong way (#555): a hero hands the giver the quest's thing, and the answer charges the heroes just the reward for
-/// it. Nothing else is bought or tended, so the charge has no other meaning than the reward, or a debt that the goal says they bring.
-type Turned =
-    {
-        Held: Held
-        Gold: int
-        /// Core holds the giver's promise of this sum: the giver pays, and nobody need be asked.
-        IsPromised: bool
-    }
-
-let turned (world: World) (ops: Op list) : Turned option =
-    let charged =
-        ops
-        |> List.sumBy (function
-            | ChangeGold(who, gold) when inParty world who && gold < 0 -> -gold
-            | _ -> 0)
-
-    let isOther (held: Held) op =
-        match op with
-        | CreateItem _
-        | TendWound _
-        | StartQuest _ -> true
-        | TransferItem _ -> not (hands held op)
-        | ChangeGold(who, _) -> not (inParty world who) && who <> held.Giver.Id
-        | _ -> false
-
-    held world
-    |> List.tryFind (fun held -> ops |> List.exists (hands held) && not (ops |> List.exists (isOther held)))
-    |> Option.bind (fun held ->
-        let isPromised = held.Promise |> Option.exists (fun promise -> promise.Amount = charged)
-
-        if charged > 0 && (isPromised || isGoalSum world held charged) then
-            Some
-                { Held = held
-                  Gold = charged
-                  IsPromised = isPromised }
-        else
-            None)
-
-/// YES: by the goal, the gold is the heroes' reward.
-let isTheirs (odds: Map<string, float> option list) = Odds.allAtLeast 0.9 [ "YES"; "NO" ] "YES" odds
-
-/// The coin the right way round: where the answer also pays the heroes, only the charge goes; else the charge is the pay.
-let paid (world: World) (turned: Turned) (ops: Op list) : Op list =
-    let isWrong op =
-        match op with
-        | ChangeGold(who, gold) -> (inParty world who && gold < 0) || (who = turned.Held.Giver.Id && gold > 0)
-        | _ -> false
-
-    if ops |> List.exists (pays world turned.Held) then
-        ops |> List.filter (isWrong >> not)
-    else
-        ops
-        |> List.map (fun op ->
-            match op with
-            | ChangeGold(who, gold) when isWrong op -> ChangeGold(who, -gold)
-            | _ -> op)
-
 /// The answer hands a quest's thing to one whom its goal names: the words are asked whether they do hand it over. Coin alone, or
 /// the quest's end, says nothing of the thing: the deed may be done with it.
 let asked (world: World) (ops: Op list) : Held option =

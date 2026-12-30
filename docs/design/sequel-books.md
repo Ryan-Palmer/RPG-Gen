@@ -44,7 +44,7 @@ had used is no longer hidden, so no place they found is lost from the Places rib
 ## 3. Between the books
 
 The new book opens about a week later, at 08:00, at a new place about a week's travel away (§9), with a road back to where the first one ended. Everyone alive has full hit points, Hit
-Dice and pools, and no condition, Exhaustion, Concentration or running feature. The long-rest clock starts there. A
+Dice and pools, and no condition, Exhaustion, Concentration or running feature. The last long rest ended at 04:00, so they may go to bed at 20:00 (it was 08:00, which refused every bed of the first evening). A
 week makes this fair: a long rest removes one level of Exhaustion.
 
 What a page said of someone during the first book ("prone and bleeding in the mud") was that moment's, so everyone is

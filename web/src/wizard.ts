@@ -444,7 +444,7 @@ export function createWizard(offer: CreationView, actions: WizardActions, kept?:
     return el("li", {}, el("label", { class: "choice" }, box, `${one.Hero.Name}, ${one.ClassName}`));
   });
 
-  const { root: errors, show: showReasons } = reasonsBox("Not yet: the tale needs");
+  const { root: errors, show: showReasons } = reasonsBox("Not yet. First:");
   const party = createParty(offer, actions.library, showReasons);
   const currentWorld = (): WorldChoice => ({
     Title: world.Title.value,
@@ -481,6 +481,7 @@ export function createWizard(offer: CreationView, actions: WizardActions, kept?:
     if (surpriseButton.disabled) return void (surpriseStatus.textContent = "Still rolling the last world: ask again when it is here.");
     surpriseButton.disabled = true;
     surpriseStatus.textContent = "Rolling a world…";
+    surpriseStatus.scrollIntoView({ block: "center" }); // the news of it, and the title it fills, are in view
     try {
       const rolled = await actions.roll(from);
       fill(rolled.World);

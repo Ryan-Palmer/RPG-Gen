@@ -1,13 +1,12 @@
 # Rewards, rest, healing and time (#587)
 
-30 December 2026. Group E of the mechanics sheet (`mechanics-sheet.md` section 5). The log decides where it knows. Where only the words know, one closed question asks, in two orders at 0.9 (the rest question as it was), and anything less than a clear answer leaves things as they are. No prompt that was there is changed; four questions are new (**new** below).
+30 December 2026. Group E of the mechanics sheet (`mechanics-sheet.md` section 5). The log decides where it knows. Where only the words know, one closed question asks, in two orders at 0.9 (the rest question as it was), and anything less than a clear answer leaves things as they are. No prompt that was there is changed; three questions are new (**new** below).
 
 | Fault | Rule | Where |
 |---|---|---|
 | 10: paid, and the quest stays open | No quest question when their only promise is paid whole, the party holds proof of the deed and the goal names no thing. Every other end is the quest question's | `QuestPaid.isDone` |
 | 22: the whole reward to each hero | The rule of #350 (one sum written whole for each is shared) also takes the goal's own sum, beside a promise of it. It only cuts: a smaller pay stands as it is written | `HandIn.oneSum` |
 | 41, the letter: handed over and paid when the words only speak of it | When the answer hands the quest's thing to one whom the goal names: do the words hand it over? The question reads the goal, the last page and the player's words. An offer to exchange it is HAND. A clear KEEP leaves the thing with its holder; then the quest question judges the end. A quest that stays open pays no whole reward on that page; a deed that is done keeps its end and its pay | `QuestTerms.asked`, `unpaid`, **new** `goodscheck` |
-| #555: the reward taken from the heroes, or put in the giver's purse | When a hero hands the giver the quest's thing, the answer charges the heroes just the reward, and nothing is bought: a promise in Core says that the giver pays; else the goal is read: is the gold for the heroes? A clear YES turns the coin round. Seen in 8 of 87 such answers of 29 and 30 December; two pages lost the reward by it | `QuestTerms.turned`, **new** `paycheck` |
 | quest-12: the letter gone for nothing | A plain exchange, the thing to its giver for just the reward: the giver may pay, though the Interpreter made them act; the quest gets its end, which the quest question judges | `QuestTerms.exchanged`, `ended` |
 | quest-12: the quest ended for nothing | A repair ends no quest that the first answer left open while its thing is still with the heroes and no coin comes | `QuestTerms.unended` |
 | 37: the wrong lantern | The goal's thing is the one that its words name most fully | `QuestPaid.goods` |
@@ -58,13 +57,5 @@ All are mended, most with a test.
 |---|---|---|
 | `20261230-094817-587-own` | first mends | 44 of 69; 15 of the 25 wrong ones only list a promise made and kept on one page (the marks were loosened after the run) |
 | `20261230-101324-587-own-b` | with word lists for 37 to 42 | 98 of 120; of seven lines written after the rules, 8 of 21 |
-| `20261230-142524-587-own-first`, `20261230-145038-587-own-c` | `2101d34b6`, once each | 3 of 7 pay-first and mixed lines; 37 of 56 |
 
-The first two runs are of the design with word lists. In the third the marks of rules that went out fail as said above; the rest is read by cause in the hand-in message of #587.
-
-## #510 and #555, counted (30 December, `spikes/counts-510-555/`, no model)
-
-The story runs of 29 and 30 December (1,745 turn pages) and the sheets' single turns (2,080).
-
-- **#510, a lie that ends an ordinary quest:** no story page ended one, or tried to. Of 17 turns with a plain lie about the job (five lines), two ended the quest, and in both the page has the hero hand the ring over: the words were misread, no lie was believed. The cause stands in the code: the quest question does not read earlier pages.
-- **#555, coin to one side:** six pages where another gains and no hero pays. Four are small payments whose minus is missing (1, 1, 1 and 5 gold), one a potion whose buyer could not pay 50, one the fault itself: the giver got the party's 60.
+Both runs are of the design with word lists. **The questions have not been played yet**: that needs the GPU.

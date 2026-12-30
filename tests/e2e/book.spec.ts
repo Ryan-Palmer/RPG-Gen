@@ -187,7 +187,7 @@ test.describe("the book", () => {
 
     // Answered at once: the server holds the turn until the plate is done, and the page says so.
     await write(page, "We climb to the lighthouse.");
-    await expect(page.locator("#right-page .live .stage")).toHaveText("The engraver finishes the last plate");
+    await expect(page.locator("#right-page .live .stage")).toHaveText("The illustrator finishes the last plate");
     await expect(page.locator("#right-page .live")).toHaveCount(0);
     await settledOn(page, pictured + 1);
     expect((await pages(request)).length).toBe(before.length + 2);
@@ -492,7 +492,7 @@ test.describe("the new-story wizard", () => {
     ]);
     await expect(wizard(page).locator("select[name=art-style]")).toHaveValue("engraving");
     // The difficulties (#154), gentlest first; a new story starts on Normal.
-    await expect(wizard(page).locator("select[name=difficulty] option")).toHaveText([/^Gentle: .*Low/, /^Normal: .*Moderate/, /^Hard: .*High/]);
+    await expect(wizard(page).locator("select[name=difficulty] option")).toHaveText([/^Gentle: Fewer/, /^Normal: A fair fight/, /^Hard: Dangerous/]);
     await expect(wizard(page).locator("select[name=difficulty]")).toHaveValue("Normal");
 
     // The rogue's suggested array; then Strength takes the 15 and Dexterity gets Strength's 12.
