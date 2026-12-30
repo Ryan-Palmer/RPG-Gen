@@ -764,13 +764,16 @@ let isDisarming (world: World) (action: PlannedAction) =
        |> Option.exists (fun foe ->
            Asked.isBeaten world foe && Asked.holdings world foe |> List.exists (namesHeld action))
 
-/// The page's actions take something off this beaten foe with no roll (`isDisarming`, once `settleTrivial` has seen it). Then nobody asks them for
-/// it, as nobody asks one whom a roll is against (`Asked.offered`). "Cob hands Pip his scimitar" is no such act.
+/// A member takes something off this beaten foe with no roll, whichever step took the roll away (`settleTrivial`, `settleByOdds`, the Interpreter).
+/// Then nobody asks them for it, as nobody asks one whom a roll is against (`Asked.offered`). "Cob hands Pip his scimitar" is no taking.
 let isDisarmed (world: World) (actions: PlannedAction list) (person: CharacterId) =
     Asked.isBeaten world person
     && actions
        |> List.exists (fun action ->
-           action.Kind = NoRoll unopposed && Asked.holdings world person |> List.exists (namesHeld action))
+           action.Kind.IsNoRoll
+           && List.contains action.Actor world.Party
+           && takes.IsMatch action.Intent
+           && Asked.holdings world person |> List.exists (namesHeld action))
 
 /// A very easy task (DC 5) succeeds without a roll (docs/rules-cuts.md, 8 Dec). The Interpreter chooses VeryEasy
 /// only for acts that need no roll: in six main-set runs, the confirmation runs and five story runs every one was
