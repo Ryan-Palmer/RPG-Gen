@@ -221,7 +221,10 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             let! targeted, targetCalls =
                 askTargets engine view.Seen.World input (CastChoice.smites world input answeredAttacks) ct
 
-            let settledDcs, dcKept, dcChanged = Obstacles.settle world targeted
+            // The skill question (#351) first: a DC that stands is one for this kind of check.
+            let! skilled = targeted |> inOrder (fun action -> askLostSkill engine view.Seen.World action ct)
+            let settledDcs, dcKept, dcChanged = Obstacles.settle world (List.map fst skilled)
+            let targetCalls = targetCalls @ (skilled |> List.collect snd)
 
             let actions = settledDcs |> List.map (Mechanics.settleTrivial world)
 

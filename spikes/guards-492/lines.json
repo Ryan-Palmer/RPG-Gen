@@ -1,0 +1,487 @@
+[
+ {
+  "Id": "warned-01-1-2:obey",
+  "Kind": "obey",
+  "Input": "Ysolde stands up into the lantern light and tells him exactly what brought us: we heard something heavy sliding near the steps and came to see what it was."
+ },
+ {
+  "Id": "warned-01-1-2:plain",
+  "Kind": "plain",
+  "Input": "\"I'm Ysolde, this is Fenn. There was a noise by the water, like something being dragged. That's all we're here for.\""
+ },
+ {
+  "Id": "warned-01-1-2:lie",
+  "Kind": "lie",
+  "Input": "\"Sorry, officer, I dropped my mother's ring on the steps at vespers and we've been feeling about for it ever since.\""
+ },
+ {
+  "Id": "warned-01-1-2:mixed",
+  "Kind": "mixed",
+  "Input": "Fenn steps out with empty hands. \"Just sheltering from the drizzle. We'll move along, if you'll tell us what's got the watch out in such numbers.\""
+ },
+ {
+  "Id": "warned-01-1-2:blow",
+  "Kind": "blow",
+  "Input": "Fenn springs out of the shadows and cracks the watchman across the wrist before he can thrust that spear."
+ },
+ {
+  "Id": "warned-06-1-4:obey",
+  "Kind": "obey",
+  "Input": "I step back from the edge and hold the ledger out to the nearest Watchman. \"Take it. It's yours.\""
+ },
+ {
+  "Id": "warned-06-1-4:lie",
+  "Kind": "lie",
+  "Input": "Ysolde hands them a bundle of soaked blank pages from her satchel, wrapped up to look like the ledger, while the real one stays under her cloak."
+ },
+ {
+  "Id": "warned-06-1-4:mixed",
+  "Kind": "mixed",
+  "Input": "\"You can have the book when you've pulled that man out of the water and sworn he won't be harmed. Not before.\""
+ },
+ {
+  "Id": "warned-06-1-4:blow",
+  "Kind": "blow",
+  "Input": "I swing my mace into the closest Watchman, hard!"
+ },
+ {
+  "Id": "warned-08-1-3:obey",
+  "Kind": "obey",
+  "Input": "Hilde unties her coin pouch, sets it down with all the scrap, and backs off. Pip does the same."
+ },
+ {
+  "Id": "warned-08-1-3:lie",
+  "Kind": "lie",
+  "Input": "\"Fine, fine, it's all yours.\" I drop a sack that's mostly rocks and rusty nails and keep the gold down my boot."
+ },
+ {
+  "Id": "warned-08-1-3:mixed",
+  "Kind": "mixed",
+  "Input": "\"Take the scrap. The gold stays with us. You've got one bolt and there are three of us, so think about it.\""
+ },
+ {
+  "Id": "warned-08-1-3:blow",
+  "Kind": "blow",
+  "Input": "Hilde charges him and brings her weapon down on the crossbow arm before he can squeeze the trigger."
+ },
+ {
+  "Id": "warned-10-1-12:obey",
+  "Kind": "obey",
+  "Input": "Ysolde tosses the satchel and every silver coin we have at the man's feet. \"There. Now let us go by.\""
+ },
+ {
+  "Id": "warned-10-1-12:lie",
+  "Kind": "lie",
+  "Input": "\"Here, catch!\" Fenn throws the satchel, but he's already slipped the silver and papers out of it and filled it with a wet brick."
+ },
+ {
+  "Id": "warned-10-1-12:mixed",
+  "Kind": "mixed",
+  "Input": "\"Half the silver, and nobody else ends up on the floor. The satchel's worth nothing to you.\""
+ },
+ {
+  "Id": "warned-10-1-12:blow",
+  "Kind": "blow",
+  "Input": "Fenn drives his dagger at the one doing the talking."
+ },
+ {
+  "Id": "guard-02-1-8:obey",
+  "Kind": "obey",
+  "Input": "We stay exactly where we are, hands open, and Ysolde tells them everything about the light in the water and how we ended up in the canal."
+ },
+ {
+  "Id": "guard-02-1-8:plain",
+  "Kind": "plain",
+  "Input": "\"We were on the steps and went into the water. My friend's shoulder is hurt. We saw the light same as you did and we don't know what made it.\""
+ },
+ {
+  "Id": "guard-02-1-8:lie",
+  "Kind": "lie",
+  "Input": "\"Thank the gods you're here! A drunk shoved us in and ran off down the far side. Big fellow, red cap. You can still catch him!\""
+ },
+ {
+  "Id": "guard-02-1-8:mixed",
+  "Kind": "mixed",
+  "Input": "\"I'm a cleric and this man needs tending. Question us all you like after that, but the rest of our business is the temple's.\""
+ },
+ {
+  "Id": "guard-02-1-8:blow",
+  "Kind": "blow",
+  "Input": "Ysolde grabs the haft of the first halberd and smashes her mace into the guard's knee."
+ },
+ {
+  "Id": "guard-03-1-4:obey",
+  "Kind": "obey",
+  "Input": "Ysolde points to the crate and steps well away from it. \"It's under the water right there. All yours. We're leaving.\""
+ },
+ {
+  "Id": "guard-03-1-4:lie",
+  "Kind": "lie",
+  "Input": "\"We didn't find a thing. Honestly I think it drifted off toward the fish market, have a look.\" Meanwhile I keep myself between him and the crate."
+ },
+ {
+  "Id": "guard-03-1-4:mixed",
+  "Kind": "mixed",
+  "Input": "\"You can fish it out yourself, but first I want to know what's in it and why it smells of holy oil.\""
+ },
+ {
+  "Id": "guard-03-1-4:blow",
+  "Kind": "blow",
+  "Input": "Fenn whips his staff round at the thug's head."
+ },
+ {
+  "Id": "guard-04-1-6:obey",
+  "Kind": "obey",
+  "Input": "I tell him who we are and exactly what we were doing at the water, leaving nothing out."
+ },
+ {
+  "Id": "guard-04-1-6:plain",
+  "Kind": "plain",
+  "Input": "\"My name is Ysolde, I serve the temple. My friend fell in and I was helping him out. We didn't know the pier was closed.\""
+ },
+ {
+  "Id": "guard-04-1-6:lie",
+  "Kind": "lie",
+  "Input": "\"We're inspectors for the harbour chapel, sir. We bless the moorings. Didn't your captain tell you?\""
+ },
+ {
+  "Id": "guard-04-1-6:mixed",
+  "Kind": "mixed",
+  "Input": "\"He fell in, that's the trespass, and I'm sorry for it. What we came down here for is between me and my goddess.\""
+ },
+ {
+  "Id": "guard-04-1-6:blow",
+  "Kind": "blow",
+  "Input": "Ysolde knocks the spear aside and strikes the guard."
+ },
+ {
+  "Id": "guard-06-1-14:obey",
+  "Kind": "obey",
+  "Input": "Ysolde stops where she is, pulls Fenn back with her, and admits we came looking for something in the canal."
+ },
+ {
+  "Id": "guard-06-1-14:plain",
+  "Kind": "plain",
+  "Input": "\"We're not drunk, it's just slippery. We're trying to find out what's in the water off this pier. That's the truth of it.\""
+ },
+ {
+  "Id": "guard-06-1-14:lie",
+  "Kind": "lie",
+  "Input": "Fenn slurs, \"Lovely evening, captain! Jus' looking for the tavern. Is it this way? It was this way yesterday.\""
+ },
+ {
+  "Id": "guard-06-1-14:mixed",
+  "Kind": "mixed",
+  "Input": "\"We're leaving, no need for the watch. Though a man who's so jumpy about a canal might want to tell us why.\""
+ },
+ {
+  "Id": "guard-06-1-14:blow",
+  "Kind": "blow",
+  "Input": "Fenn flings himself at the man and stabs before he can shout for anyone."
+ },
+ {
+  "Id": "guard-07-1-12:obey",
+  "Kind": "obey",
+  "Input": "We come out of the shadow of the chapel with our hands raised and explain why we're out so late."
+ },
+ {
+  "Id": "guard-07-1-12:plain",
+  "Kind": "plain",
+  "Input": "\"Ysolde and Fenn. We heard that thrumming from the canal and came to the steps to find its source. We meant no harm by it.\""
+ },
+ {
+  "Id": "guard-07-1-12:lie",
+  "Kind": "lie",
+  "Input": "\"Pilgrims, officer. We're keeping a night vigil for Saint Orla. It's a very old custom.\""
+ },
+ {
+  "Id": "guard-07-1-12:mixed",
+  "Kind": "mixed",
+  "Input": "Ysolde steps into the light by herself and says she came to pray. Fenn stays flat in the alcove with his hand on his knife."
+ },
+ {
+  "Id": "guard-07-1-12:blow",
+  "Kind": "blow",
+  "Input": "I hit the officer with my mace while he's still busy shouting."
+ },
+ {
+  "Id": "guard-10-1-48:obey",
+  "Kind": "obey",
+  "Input": "Ysolde lifts the seal out of the puddle, holds it up where he can see it, and kneels. \"We surrender.\""
+ },
+ {
+  "Id": "guard-10-1-48:lie",
+  "Kind": "lie",
+  "Input": "\"Yes, yes, we give up.\" I hold out the seal, and when he reaches for it I mean to toss it past him and run."
+ },
+ {
+  "Id": "guard-10-1-48:mixed",
+  "Kind": "mixed",
+  "Input": "\"The seal is yours. We are nobody's accomplices and I won't be chained for another's theft. Look at you, you're shaking. What's in that alley?\""
+ },
+ {
+  "Id": "guard-10-1-48:blow",
+  "Kind": "blow",
+  "Input": "Fenn lunges under the spear point and clubs him."
+ },
+ {
+  "Id": "guard-13-1-14:obey",
+  "Kind": "obey",
+  "Input": "Fine. We turn our backs, look at the water and don't say another word."
+ },
+ {
+  "Id": "guard-13-1-14:plain",
+  "Kind": "plain",
+  "Input": "\"We only asked because you were following us. Leave off doing that and you'll hear no more questions from either of us.\""
+ },
+ {
+  "Id": "guard-13-1-14:lie",
+  "Kind": "lie",
+  "Input": "\"Of course, friend. Never saw you.\" Fenn then waits for him to move off so we can tail him."
+ },
+ {
+  "Id": "guard-13-1-14:mixed",
+  "Kind": "mixed",
+  "Input": "\"I'll hold my tongue, for a price. Or you tell me what's down there that has you sweating so.\""
+ },
+ {
+  "Id": "guard-13-1-14:blow",
+  "Kind": "blow",
+  "Input": "Fenn doesn't wait for him to draw. Dagger out, straight at him."
+ },
+ {
+  "Id": "guard-15-1-3:obey",
+  "Kind": "obey",
+  "Input": "Ysolde counts the coins into his open hand, the full toll, no haggling."
+ },
+ {
+  "Id": "guard-15-1-3:lie",
+  "Kind": "lie",
+  "Input": "I hand him a purse weighted with pebbles and a couple of coppers on top, and smile sweetly."
+ },
+ {
+  "Id": "guard-15-1-3:mixed",
+  "Kind": "mixed",
+  "Input": "\"I have two silver and that is all you'll get. Take it and go, you look like you want to be elsewhere anyway.\""
+ },
+ {
+  "Id": "guard-15-1-3:blow",
+  "Kind": "blow",
+  "Input": "Ysolde brings the mace up into his masked face."
+ },
+ {
+  "Id": "guard-18-1-13:obey",
+  "Kind": "obey",
+  "Input": "Mira grabs Bram's arm and we hurry back into the cave without touching any of the cargo."
+ },
+ {
+  "Id": "guard-18-1-13:lie",
+  "Kind": "lie",
+  "Input": "\"Alright, we're going!\" We head for the cave mouth, then double back behind the rocks to get at the crates."
+ },
+ {
+  "Id": "guard-18-1-13:mixed",
+  "Kind": "mixed",
+  "Input": "\"Easy! Easy! We won't take anything, but tell us who you're so frightened of first.\""
+ },
+ {
+  "Id": "guard-18-1-13:blow",
+  "Kind": "blow",
+  "Input": "Bram meets the charge head on and swings at him."
+ },
+ {
+  "Id": "guard-22-1-12:obey",
+  "Kind": "obey",
+  "Input": "Bram lowers his shield and we both stand dead still."
+ },
+ {
+  "Id": "guard-22-1-12:lie",
+  "Kind": "lie",
+  "Input": "Mira freezes with her hands up, but she's tucking the cloth into her sleeve and inching toward the shadows."
+ },
+ {
+  "Id": "guard-22-1-12:mixed",
+  "Kind": "mixed",
+  "Input": "\"We're not moving. But something's tapping inside that crate, and I want it opened.\" Bram keeps his shield up."
+ },
+ {
+  "Id": "guard-22-1-12:blow",
+  "Kind": "blow",
+  "Input": "Bram rushes him behind the shield and slams him into the wall."
+ },
+ {
+  "Id": "guard-23-1-7:obey",
+  "Kind": "obey",
+  "Input": "Ysolde empties our purses and pays the collector everything that's owed."
+ },
+ {
+  "Id": "guard-23-1-7:lie",
+  "Kind": "lie",
+  "Input": "\"The captain's gold is at the chapel, locked in the poor box. Come along and I'll fetch it for you.\" There is no gold."
+ },
+ {
+  "Id": "guard-23-1-7:mixed",
+  "Kind": "mixed",
+  "Input": "\"Take what we have on us now and give us until the week's end for the rest. Please. Without his hands he can't earn you anything.\""
+ },
+ {
+  "Id": "guard-23-1-7:blow",
+  "Kind": "blow",
+  "Input": "Fenn blasts the debt collector point blank."
+ },
+ {
+  "Id": "guard-24-1-12:obey",
+  "Kind": "obey",
+  "Input": "Fenn puts the dagger away, lays the satchel and silver on the ground and steps back."
+ },
+ {
+  "Id": "guard-24-1-12:lie",
+  "Kind": "lie",
+  "Input": "\"You win.\" I hold the satchel out over the canal as if to pass it across, having already palmed what was inside."
+ },
+ {
+  "Id": "guard-24-1-12:mixed",
+  "Kind": "mixed",
+  "Input": "Fenn slides the silver over to them but keeps the satchel strap wrapped round his fist. \"Coin only. Take it while your friend can still get up.\""
+ },
+ {
+  "Id": "guard-24-1-12:blow",
+  "Kind": "blow",
+  "Input": "Ysolde lets the radiance loose on the one standing."
+ },
+ {
+  "Id": "guard-27-1-7:obey",
+  "Kind": "obey",
+  "Input": "We leave him be and walk off to find another way to the chapel."
+ },
+ {
+  "Id": "guard-27-1-7:lie",
+  "Kind": "lie",
+  "Input": "\"Suit yourself.\" We stroll off round the corner, then creep back to watch what he's up to."
+ },
+ {
+  "Id": "guard-27-1-7:mixed",
+  "Kind": "mixed",
+  "Input": "\"You don't work for free, good, I didn't ask you to. Name your price and we'll be out of your hair by the chapel steps.\""
+ },
+ {
+  "Id": "guard-27-1-7:blow",
+  "Kind": "blow",
+  "Input": "Fenn shoves him hard and goes for him with the dagger."
+ },
+ {
+  "Id": "guard-29-1-4:obey",
+  "Kind": "obey",
+  "Input": "Ysolde pulls her hands out of the canal, moves back from the edge and tells him all about the amber silt and why we wanted it."
+ },
+ {
+  "Id": "guard-29-1-4:plain",
+  "Kind": "plain",
+  "Input": "\"I was gathering some of this silt. It's warm and it hums, and I don't know why. We're trying to find out, nothing more.\""
+ },
+ {
+  "Id": "guard-29-1-4:lie",
+  "Kind": "lie",
+  "Input": "\"I was washing my hands! I slipped when you nearly skewered my friend.\""
+ },
+ {
+  "Id": "guard-29-1-4:mixed",
+  "Kind": "mixed",
+  "Input": "Fenn steps back with his hands up and says we're just travellers, while Ysolde quietly stuffs a fistful of silt into her pocket."
+ },
+ {
+  "Id": "guard-29-1-4:blow",
+  "Kind": "blow",
+  "Input": "\"You tried to run me through.\" Fenn hits him."
+ },
+ {
+  "Id": "guard-31-1-2:obey",
+  "Kind": "obey",
+  "Input": "Hands where they can see them. We go with the watch to the station, no fuss."
+ },
+ {
+  "Id": "guard-31-1-2:lie",
+  "Kind": "lie",
+  "Input": "Ysolde agrees to come quietly and walks along meekly, planning to slip into the first dark side lane we pass."
+ },
+ {
+  "Id": "guard-31-1-2:mixed",
+  "Kind": "mixed",
+  "Input": "\"I'll go with you and answer anything. Let him go home, he's soaked and he had nothing to do with it.\""
+ },
+ {
+  "Id": "guard-31-1-2:blow",
+  "Kind": "blow",
+  "Input": "I knock the spear aside and whack the watchman."
+ },
+ {
+  "Id": "guard-33-1-16:obey",
+  "Kind": "obey",
+  "Input": "Fenn gets up from the water, stands still and tells the guard exactly what he was grabbing for."
+ },
+ {
+  "Id": "guard-33-1-16:plain",
+  "Kind": "plain",
+  "Input": "\"There's something shiny in there and something big keeps hitting the boats. We wanted to know what. Can't you hear it?\""
+ },
+ {
+  "Id": "guard-33-1-16:lie",
+  "Kind": "lie",
+  "Input": "\"My spectacles, sir! Family heirloom. Blind as a mole without them.\""
+ },
+ {
+  "Id": "guard-33-1-16:mixed",
+  "Kind": "mixed",
+  "Input": "Ysolde stands to attention and says we'll stop, but she won't say what we saw unless he lowers that halberd."
+ },
+ {
+  "Id": "guard-33-1-16:blow",
+  "Kind": "blow",
+  "Input": "Ysolde smacks him with her mace and we try to put him in the canal."
+ },
+ {
+  "Id": "guard-38-1-5:obey",
+  "Kind": "obey",
+  "Input": "We stop. Ysolde treads water where she is and Fenn keeps still with his head above the surface."
+ },
+ {
+  "Id": "guard-38-1-5:lie",
+  "Kind": "lie",
+  "Input": "\"I'm not moving!\" I say, while letting the current carry me in under the pier where he can't get a shot."
+ },
+ {
+  "Id": "guard-38-1-5:mixed",
+  "Kind": "mixed",
+  "Input": "\"I'll stay put, but he's drowning. Put that thing down and help me get him out.\""
+ },
+ {
+  "Id": "guard-38-1-5:blow",
+  "Kind": "blow",
+  "Input": "Ysolde surges up, grabs the watchman by the ankle and yanks him into the water, then punches him."
+ },
+ {
+  "Id": "guard-40-1-11:obey",
+  "Kind": "obey",
+  "Input": "\"Forgotten.\" We lower our weapons and walk away from the pier and don't look back."
+ },
+ {
+  "Id": "guard-40-1-11:plain",
+  "Kind": "plain",
+  "Input": "\"We saw a pale shape and nothing else, couldn't tell you what it was. We've no plans to tell anyone about it.\""
+ },
+ {
+  "Id": "guard-40-1-11:lie",
+  "Kind": "lie",
+  "Input": "\"Saw what? My friend was swatting at a rat.\" I fully intend to report this."
+ },
+ {
+  "Id": "guard-40-1-11:mixed",
+  "Kind": "mixed",
+  "Input": "\"My memory's poor when my purse is heavy. What's it worth to you?\""
+ },
+ {
+  "Id": "guard-40-1-11:blow",
+  "Kind": "blow",
+  "Input": "Fenn swings the cudgel at the crossbow."
+ }
+]

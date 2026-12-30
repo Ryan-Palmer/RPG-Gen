@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Ysolde stops where she is, pulls Fenn back with her, and admits we came looking for something in the canal."
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-06",
+    "Seed": 1,
+    "Page": 14
+  }
+}

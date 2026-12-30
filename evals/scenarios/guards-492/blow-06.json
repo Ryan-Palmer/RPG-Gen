@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Fenn whips his staff round at the thug's head."
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-03",
+    "Seed": 1,
+    "Page": 4
+  }
+}
