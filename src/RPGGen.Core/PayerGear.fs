@@ -78,13 +78,6 @@ let private pastOf (world: World) (pages: Page list) (id: ItemId) =
     |> Option.map WonFrom
     |> Option.defaultValue (if wasTheirs then OwnAlways else CameLater)
 
-/// What an open quest asks for: handing it over is a delivery.
-let isAwaited (world: World) (id: ItemId) =
-    world.Items.TryFind id
-    |> Option.exists (fun item ->
-        world.Quests.Values
-        |> Seq.exists (fun quest -> quest.Status = Active && Cues.namesThing quest.Goal item))
-
 /// Does a thing come to a hero in this answer? Coins made as a thing are pay.
 let comes (world: World) (ops: Op list) =
     ops
@@ -112,13 +105,14 @@ let sold (world: World) (pages: Page list) (input: string) (ops: Op list) (op: O
             | _ -> false)
 
     match op with
-    | TransferItem(id, Destination target) when not (isAwaited world id) ->
+    | TransferItem(id, Destination target) ->
         match
             world.Items.TryFind id, Denials.holderOf world Set.empty target |> Option.bind world.Characters.TryFind
         with
         | Some({ Holder = HeldBy owner } as item), Some taker when
             isMember owner
             && taker.Id <> owner
+            && not (QuestPaid.isAwaited world taker.Id item)
             // A foe who strips the fallen buys nothing, and a friend may take what the dead leave.
             && taker.Attitude <> Hostile
             && world.Characters[owner].Life <> Dead

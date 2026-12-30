@@ -42,12 +42,14 @@ let isSwap (world: World) (ops: Op list) =
 /// (`PayerGear`, #280).
 let stray (world: World) (input: string) (ops: Op list) (op: Op) : PayerGear.Handover option =
     match op with
-    | TransferItem(id, Destination target) when not (PayerGear.isAwaited world id) ->
+    | TransferItem(id, Destination target) ->
         let shelf = onShelf world input
         let taker = receiver world input target |> Option.bind world.Characters.TryFind
 
         match world.Items.TryFind id, taker with
-        | Some({ Holder = HeldBy owner } as item), Some taker when isMember world owner && owner <> taker.Id ->
+        | Some({ Holder = HeldBy owner } as item), Some taker when
+            isMember world owner && owner <> taker.Id && not (QuestPaid.isAwaited world taker.Id item)
+            ->
             let giver = world.Characters[owner]
             let isNamed = Cues.namesThing input item
 

@@ -395,7 +395,10 @@ let private judgeUnpaid (engine: Engine) (world: World) (input: string) (resolut
 
             if isSold then
                 let told =
-                    $"{sale.Buyer.Name} takes the {sale.Item.Name} and pays {sale.Seller.Name} {Gold.words price} for it."
+                    if price = 0 then
+                        $"{sale.Buyer.Name} does not buy it: {sale.Seller.Name} still has the {sale.Item.Name}, and no gold is paid."
+                    else
+                        $"{sale.Buyer.Name} takes the {sale.Item.Name} and pays {sale.Seller.Name} {Gold.words price} for it."
 
                 return
                     { telling told resolution with

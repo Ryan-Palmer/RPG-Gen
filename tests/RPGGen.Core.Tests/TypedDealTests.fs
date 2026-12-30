@@ -805,9 +805,20 @@ let private slips =
               Expect.isNone (PayerGear.sold world [] "Mira hands over the delivery." [ coin mira 5; op ] op) "due"
               let toShop = move "handaxe" hesper
 
-              Expect.isNone
-                  (ShopSlip.stray world "Mira hands it over and looks at the mace." [ toShop ] toShop)
-                  "at a shop"
+              let stray world = ShopSlip.stray world "Mira hands it over and looks at the mace." [ toShop ] toShop
+              Expect.isSome (stray world) "a shopkeeper whom the goal does not name buys it, and Jorn is still waiting"
+
+              let forHesper =
+                  Evolve.fold
+                      market
+                      [ QuestStarted
+                            { Id = QuestId "axe"
+                              Title = "The Axe"
+                              Goal = "Bring Hesper the handaxe."
+                              Notes = []
+                              Status = Active } ]
+
+              Expect.isNone (stray forHesper) "at a shop"
           }
 
           test "a thing in use stays unless the question leans to HAND in both orders (#601)" {

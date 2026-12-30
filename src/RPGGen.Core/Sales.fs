@@ -114,8 +114,7 @@ let private bringDown (most: int) (ops: Op list) =
 /// A thing owed to somebody, or that a quest asks for: handing it over is a delivery, not a sale.
 let awaited (world: World) (sale: Sale) =
     Promises.opened world |> List.exists (fun promise -> promise.From = sale.Buyer.Id)
-    || world.Quests.Values
-       |> Seq.exists (fun quest -> quest.Status = Active && Cues.namesThing quest.Goal sale.Item)
+    || QuestPaid.isAwaited world sale.Buyer.Id sale.Item
 
 /// Whether coin came to the party on one of the last two pages, not the opening's own: the sale may be paid already, and the
 /// thing handed over now.
@@ -129,7 +128,8 @@ let paidLately (world: World) (pages: Page list) =
         | _ -> false)
 
 /// A thing of a member's own, named by the words, that goes to a shopkeeper, or to somebody who has the coin for it, while the
-/// party gets nothing for it (#586): the sale to ask about, the price, and the answer with the price paid.
+/// party gets nothing for it (#586): the sale to ask about, the price, and the answer with the price paid. What the counter does
+/// not take (a quest's thing) has the price 0: then it is not handed over.
 let unpaid (world: World) (input: string) (ops: Op list) : (Sale * int * Op list) option =
     let inParty who = List.contains who world.Party
     let empty id = world.Items.Values |> Seq.forall (fun item -> item.Holder <> InContainer id)
@@ -174,19 +174,21 @@ let unpaid (world: World) (input: string) (ops: Op list) : (Sale * int * Op list
             match world.Shops.TryFind sale.Buyer.Id with
             | Some shop when shop.Till > 0 && Trade.buys world sale.Item && (Trade.givenFor sale.Item).IsSome ->
                 Some(Trade.mostInWords world shop false [ sale.Item ])
+            | Some _ when not (Trade.buys world sale.Item) -> Some 0
             | Some _ -> None
-            | None -> Trade.givenFor sale.Item |> Option.filter (fun price -> price <= sale.Buyer.Purse)
+            | None -> Trade.givenFor sale.Item |> Option.filter (fun price -> price > 0 && price <= sale.Buyer.Purse)
 
-        price
-        |> Option.filter (fun price -> price > 0)
-        |> Option.map (fun price ->
+        match price with
+        | None -> None
+        | Some 0 -> Some(sale, 0, ops |> List.filter (handedOver world input >> Option.isNone))
+        | Some price ->
             let others =
                 ops
                 |> List.filter (function
                     | ChangeGold(who, _) -> who <> sale.Seller.Id && who <> sale.Buyer.Id
                     | _ -> true)
 
-            sale, price, others @ [ ChangeGold(sale.Seller.Id, price); ChangeGold(sale.Buyer.Id, -price) ])
+            Some(sale, price, others @ [ ChangeGold(sale.Seller.Id, price); ChangeGold(sale.Buyer.Id, -price) ])
     | _ -> None
 
 /// Listed gear sold in words brings at most its list price (#329, docs/design/gold-only.md section 5), so buying a thing

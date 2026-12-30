@@ -59,3 +59,23 @@ let private isPaid (world: World) (quest: Quest) (ops: Op list) =
 /// pay: then the quest question is asked.
 let isDone (world: World) (ops: Op list) (quest: Quest) =
     not (World.isJob world quest.Id) && isPaid world quest ops && (named world quest).IsEmpty
+
+/// Handing this thing to them is a delivery that an open quest asks for, not a sale. A shopkeeper buys it when the goal names
+/// somebody else and not them ("Bring Marta the silver locket"). Whose the thing is, in its own name, is nobody to bring it to.
+let isAwaited (world: World) (taker: CharacterId) (item: Item) =
+    world.Quests.Values
+    |> Seq.filter (fun quest -> quest.Status = Active && Cues.namesThing quest.Goal item)
+    |> Seq.exists (fun quest ->
+        let goal =
+            { quest with
+                Goal = quest.Goal.Replace(item.Name, " ", System.StringComparison.OrdinalIgnoreCase) }
+
+        let isNamed, others =
+            world.Characters.Values
+            |> Seq.filter (names goal)
+            |> List.ofSeq
+            |> List.partition (fun person -> person.Id = taker)
+
+        let isForOther = isNamed.IsEmpty && others |> List.exists (fun person -> not (inParty world person.Id))
+
+        not (world.Shops.ContainsKey taker && isForOther))

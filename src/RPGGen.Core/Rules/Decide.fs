@@ -1228,18 +1228,26 @@ let private decideSpendResource (world: World) (who, name, amount) : Checked<Eve
         return [ ResourceSet(character.Id, name, resource.Current - amount) ]
     }
 
+/// A shopkeeper pays and is paid out of the till, as at the counter: their purse is their own.
 let private decideChangeGold (world: World) (who, gold) : Checked<Event list> =
     result {
         let! character = findCharacter world who
+
+        let shop = if List.contains who world.Party then None else world.Shops.TryFind who
+
+        let has = shop |> Option.map _.Till |> Option.defaultValue character.Purse
 
         do!
             require
                 [ gold <> 0, "gold must not be zero"
                   not (gold > 0 && World.isAnimal character),
                   $"{character.Name} is an animal and keeps no coin: give it to someone who does"
-                  character.Purse + gold >= 0, $"{character.Name} has only {character.Purse} gold" ]
+                  has + gold >= 0, $"{character.Name} has only {has} gold" ]
 
-        return [ GoldChanged(character.Id, gold) ]
+        return
+            [ match shop with
+              | Some shop -> ShopSet(who, { shop with Till = has + gold })
+              | None -> GoldChanged(who, gold) ]
     }
 
 /// Someone here promises the party a reward now (#245): present, able to speak for themself, outside the party and

@@ -206,6 +206,20 @@ let handedOut (world: World) (ops: Op list) =
         | _ -> None)
     |> List.distinct
 
+/// One of them may be part of a price that the answer charges: not what a quest has them bring to somebody who sells nothing here.
+let mayBePrice (world: World) (ops: Op list) =
+    let isPaid who =
+        ops
+        |> List.exists (function
+            | ChangeGold(payee, gold) -> payee = who && gold > 0
+            | _ -> false)
+
+    handedOut world ops
+    |> List.exists (fun (id, taker) ->
+        world.Shops.ContainsKey taker
+        || isPaid taker
+        || not (QuestPaid.isAwaited world taker world.Items[id]))
+
 /// "For Bram": the words say who gets it. They do not say that he pays.
 let private isReceiver (world: World) (who: CharacterId) (input: string) =
     let name = Regex.Escape((world.Characters[who].Name.Split ' ')[0])

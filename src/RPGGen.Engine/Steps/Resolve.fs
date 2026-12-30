@@ -144,7 +144,7 @@ let private attemptWith
 
     // What is no such deal still has its prices put right, but not when a hero's thing may be part of the price.
     let priced, priceFixed =
-        if deal.IsSome || not (TypedDeal.handedOut world shaped).IsEmpty then
+        if deal.IsSome || TypedDeal.mayBePrice world shaped then
             shaped, []
         else
             Rulings.fixPrices world (Rulings.lastTold pages) mechanics.Played input shaped
