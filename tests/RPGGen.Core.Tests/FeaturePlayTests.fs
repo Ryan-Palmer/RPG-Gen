@@ -566,6 +566,8 @@ let named =
               Expect.isEmpty (powers una "Una uses stunning strike on the wolf") "not hers"
               Expect.equal (powers una "Una rages and swings at the wolf") [ "rage" ] "Rage"
               Expect.isEmpty (powers una "The wolf rages and Una hews at it") "its rage"
+              Expect.isEmpty (powers una "Una hews at the wolf, deaf to its rage, and laughs") "deaf to it"
+              Expect.equal (powers una "Una gives in to her rage and hews at the wolf") [ "rage" ] "gives in"
           }
 
           test "a power the Interpreter gave is not given twice" {

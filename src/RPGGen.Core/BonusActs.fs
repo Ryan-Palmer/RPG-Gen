@@ -442,7 +442,7 @@ let private namings =
           @"\brecklessly\b|(?<!['’]s\s+|\bthe\s+)\breckless\s+(?:attack|swing|blow|strike|abandon)s?\b|\b(?:goes|going|go)\s+reckless\b"
       "rage",
       pattern
-          @"\brages\b|\b(?:into|to|enters?|starts?|flies\s+in)\s+(?:(?:an?|her|his|their|my)\s+)?(?:\w+\s+)?rage\b|\brage\b(?=\s*(?:[,:!+]|and\b))"
+          @"\brages\b|\b(?:into|enters?|starts?|giv(?:es?|ing)\s+in\s+to|flies\s+in)\s+(?:(?:an?|her|his|their|my)\s+)?(?:(?!its\b)\w+\s+)?rage\b|(?:^\W*(?:(?!(?:her|his|their|my|the|its|in|with)\b)[\w-]+\W+)?|\b(?:I|and|then)\s+)rage\b(?=\s*(?:[,:!+]|and\b))"
       "steady-aim", pattern @"\bstead(?:y|ies|ying)\s+(?:\w+\s+){0,2}aim\b" ]
 
 /// Before a power's name: not done, or somebody else's. Shorter than `notNow`: to stand still, or "if it lands", is part of it.
