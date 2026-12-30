@@ -39,7 +39,8 @@ let private wolfFight: Combat =
       Fled = None
       Edges = None }
 
-let private levelled = Evolve.fold world (Xp.gained world (mira' world) 2700 @ Xp.gained world (bram' world) 2700)
+let private levelled =
+    Evolve.fold world (Xp.gained world (mira' world) 2700 @ Xp.gained world (bram' world) 2700)
 
 [<Tests>]
 let tests =

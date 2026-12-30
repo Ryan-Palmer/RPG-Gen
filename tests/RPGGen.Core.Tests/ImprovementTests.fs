@@ -57,10 +57,7 @@ let tests =
               Expect.equal raised.ArmorClass (before.ArmorClass + 1) "Armour Class"
               Expect.isEmpty (Xp.overdue after) "nothing is owed"
 
-              Expect.stringContains
-                  (Powers.brought before raised |> Option.get)
-                  "+1 Dexterity; +1 Constitution;"
-                  "told"
+              Expect.stringContains (Powers.brought before raised |> Option.get) "+1 Dexterity; +1 Constitution;" "told"
 
               Expect.equal
                   (CharacterLibrary.fromStory raised |> Option.map _.Hero)

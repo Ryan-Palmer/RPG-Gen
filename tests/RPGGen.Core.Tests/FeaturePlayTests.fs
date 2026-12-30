@@ -673,7 +673,13 @@ let rounds =
           }
 
           test "Extra Attack: two blows from level 5, the second at another foe in reach when the first fell (#600)" {
-              let two = Evolve.fold level5 [ CharacterCreated { (who wolfId level5) with Id = id "boar"; Name = "Boar" } ]
+              let two =
+                  Evolve.fold
+                      level5
+                      [ CharacterCreated
+                            { (who wolfId level5) with
+                                Id = id "boar"
+                                Name = "Boar" } ]
 
               let strikes zone (wolfHp: int) (current: World) (order: PlannedAction) =
                   let current =
@@ -685,8 +691,7 @@ let rounds =
                                       Hp = { Current = wolfHp; Max = 40; Temp = 0 } }
                               ) }
 
-                  let arena =
-                      fighting [ member' order.Actor 18; foe wolfId 10 zone; foe (id "boar") 9 Near ] current
+                  let arena = fighting [ member' order.Actor 18; foe wolfId 10 zone; foe (id "boar") 9 Near ] current
 
                   let outcome =
                       Round.round
@@ -712,8 +717,7 @@ let rounds =
 
           test "Extra Attack outside a round: two blows, once a page for each hero (#600)" {
               let blows orders =
-                  let outcome =
-                      Mechanics.run (Rng.fixedRolls [ 15; 1 ]) level5 orders
+                  let outcome = Mechanics.run (Rng.fixedRolls [ 15; 1 ]) level5 orders
 
                   attacks outcome.Rolls |> List.length
 
@@ -725,10 +729,7 @@ let rounds =
           test "a smite that the first blow did not spend goes with the second (#600)" {
               let arena =
                   fighting [ member' pell 18; foe wolfId 10 Close ] level5
-                  |> fun world ->
-                      Evolve.fold
-                          world
-                          [ SpellsSet(pell, set [ "divine-smite" ]) ]
+                  |> fun world -> Evolve.fold world [ SpellsSet(pell, set [ "divine-smite" ]) ]
 
               let smite = act pell "Pell smites the wolf" (Cast(SpellId "divine-smite", [ wolfId ]))
 
@@ -765,10 +766,16 @@ let rounds =
               Expect.equal (attacks again.Rolls).Length 2 "the same blow again"
               Expect.equal (left again) 0 "spent"
 
-              let shove = act bramId "Bram shoves the wolf" (Check("a shove", SkillCheck Athletics, Medium, Normal, None))
+              let shove =
+                  act bramId "Bram shoves the wolf" (Check("a shove", SkillCheck Athletics, Medium, Normal, None))
+
               let both = round arena [ blow; shove; surge ]
               Expect.isEmpty (refusals both.Rolls) "the second order is the second act"
-              Expect.equal ((attacks both.Rolls).Length, both.Rolls |> List.filter _.IsChecked |> List.length) (1, 1) "each once"
+
+              Expect.equal
+                  ((attacks both.Rolls).Length, both.Rolls |> List.filter _.IsChecked |> List.length)
+                  (1, 1)
+                  "each once"
 
               Expect.equal
                   (refusals (round again.World [ blow; surge ]).Rolls)
@@ -779,7 +786,9 @@ let rounds =
               Expect.equal (left onGuard) 1 "nothing to do twice, so nothing spent"
 
               let felled =
-                  Evolve.fold arena (Harm.damage (who wolfId arena) ((who wolfId arena).Hp.Current - 1) Piercing "a test")
+                  Evolve.fold
+                      arena
+                      (Harm.damage (who wolfId arena) ((who wolfId arena).Hp.Current - 1) Piercing "a test")
 
               let won = round felled [ blow; surge ]
               Expect.equal ((attacks won.Rolls).Length, left won) (1, 1) "no foe is left, so it is kept"
@@ -795,15 +804,20 @@ let rounds =
 
               Expect.isError (Commands.parse arena una "/surge wolf") "a barbarian has none"
               Expect.isError (Commands.parse level2 bramId "/surge wolf") "no fight"
-              Expect.isOk (Commands.ofInput arena "/surge wolf; una: /attack wolf" |> Option.get) "in a fight line"
+              Expect.isOk (Commands.ofInput arena "/attack wolf; bram: /surge wolf" |> Option.get) "in a fight line"
           }
 
           test "Spare the Dying makes the dying stable, and nobody else (#600)" {
               let knows = Evolve.fold level2 [ SpellsSet(cora, set [ "spare-the-dying" ]) ]
-              let down = Evolve.fold knows (Harm.damage (who bramId knows) (who bramId knows).Hp.Current Piercing "a test")
+
+              let down =
+                  Evolve.fold knows (Harm.damage (who bramId knows) (who bramId knows).Hp.Current Piercing "a test")
+
               let cast targets = act cora "Cora spares the dying" (Cast(SpellId "spare-the-dying", targets))
               let after current targets = Mechanics.run (Rng.fixedRolls [ 1 ]) current [ cast targets ]
-              let isStable (outcome: Mechanics.Outcome) = DeathSaves.isStable (DeathSaves.ofCharacter (who bramId outcome.World))
+
+              let isStable (outcome: Mechanics.Outcome) =
+                  DeathSaves.isStable (DeathSaves.ofCharacter (who bramId outcome.World))
 
               Expect.isTrue (isStable (after down [ bramId ])) "stable"
               Expect.equal (who bramId (after down [ bramId ]).World).Life Down "but down"
