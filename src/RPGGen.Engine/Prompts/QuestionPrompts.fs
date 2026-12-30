@@ -924,21 +924,47 @@ let goodsQuestion (held: QuestTerms.Held) (last: string) (input: string) (order:
 
 /// Is a quest met only once its giver has the thing (#602)? Asked when somebody else has it.
 let wantedRule =
-    "You help run a D&D storybook game. You read a quest's goal and say what it asks the heroes to do with a thing."
+    "You help run a D&D storybook game. A quest asks the heroes for a thing that they do not have. You read the quest, the last page and what the player wrote, and say whether its giver is still to get the thing."
 
-let wantedQuestion (astray: QuestTerms.Astray) (order: string list) =
-    let item, giver = astray.Item.Name, astray.Giver.Name
+let wantedQuestion (astray: QuestTerms.Astray) (last: string) (input: string) (order: string list) =
+    let item, holder, giver = astray.Item.Name, astray.Holder.Name, astray.Giver.Name
 
     let options =
         Map
-            [ "YES", $"to bring, return or give the {item} to {giver}"
+            [ "YES",
+              $"the quest asks the heroes to bring, return or give the {item} to {giver}, and {giver} is still without it"
               "NO",
-              $"anything else: to find it or learn who has it, to sell it, to use it, to be rid of it, or to give it to somebody other than {giver}" ]
+              $"the quest asks for something else (to find it or learn who has it, to sell it, to use it, to be rid of it, to give it to somebody other than {giver}), or the heroes have done as it asks: they gave it to {holder} for {giver}, or {giver} had it and passed it on" ]
 
     String.Join(
         "\n",
         [ yield $"Quest: {astray.Quest.Goal}"
-          yield $"Does the quest ask the heroes to get the {item} into {giver}'s hands?"
+          yield $"Last page: {last}"
+          yield $"{holder} has the {item} now."
+          yield $"The player wrote: {input}"
+          yield $"Is {giver} still to get the {item} from the heroes?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
+/// Do the words part with the gold that the heroes have just been given (#603, Core/Rules/TakenBack.fs)? `sums`: each hero's charge.
+let spentRule =
+    "You help run a D&D storybook game. The heroes have just been paid. You read the last page and what the player wrote, and say whether they part with gold now."
+
+let spentQuestion (sums: string) (last: string) (input: string) (order: string list) =
+    let options =
+        Map
+            [ "YES",
+              "they pay for anything (a thing, a bed, a meal, a service, a debt, a fee, a bet), or give gold away, share it out, refuse it or hand it back"
+              "NO",
+              "they ask for their pay, take it, hand over what they are paid for, or do something that costs no gold" ]
+
+    String.Join(
+        "\n",
+        [ yield $"Last page: {last}"
+          yield $"Paid to the heroes: {sums}."
+          yield $"The player wrote: {input}"
+          yield "Do the heroes part with any gold here?"
           yield! optionLines options order
           yield oneWord order ]
     )

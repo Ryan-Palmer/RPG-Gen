@@ -41,8 +41,9 @@ let private thing name category worth =
           Destination = Destination "mira"
           Quantity = 1 }
 
-/// What the two of them have less after the answer, and what the rules refused, dropped or not.
-let private play pages said ops =
+/// What the two of them have less after the answer, and what the rules refused, dropped or not. `unspent`: the words clearly part with no
+/// gold (`TermsStep.unspent` asks; spikes/mend-587/spent.fsx holds the lines).
+let private playAs unspent pages said ops =
     let world = Evolve.ofPages pages
 
     let context: Decide.Context =
@@ -52,6 +53,7 @@ let private play pages said ops =
             Some
                 { Denials.ofPage world [] with
                     Said = said
+                    Unspent = unspent
                     Recent = TakenBack.recent pages }
           MayStopFighting = Set.empty
           RoundPage = false
@@ -60,6 +62,8 @@ let private play pages said ops =
     let applied = Decide.applyInOrder context world ops
     let purses (world: World) = [ miraId; bramId ] |> List.sumBy (fun who -> world.Characters[who].Purse)
     purses world - purses applied.World, applied
+
+let private play pages said ops = playAs true pages said ops
 
 let private isDropped pages said ops =
     let lost, applied = play pages said ops
@@ -125,36 +129,10 @@ let tests =
               Expect.isEmpty applied.Rejected "no repair"
           }
 
-          test "words that ask for pay part with nothing" {
-              for said in
-                  [ "Give us our pay."
-                    "Pay us what you owe."
-                    "\"Pay up, Vance!\""
-                    "We would like our pay now, please."
-                    "Mira thanks him for the pay and leaves." ] do
-                  isDropped (given 10 10 0) said (minus 10 10)
-          }
-
-          test "a price in the same shares is paid" {
-              for said in
-                  [ "Mira and Bram buy everyone a round of drinks."
-                    "We order the best supper in the house."
-                    "We pay the toll, each for themselves."
-                    "We pay the ferryman."
-                    "Each of us pays two gold to cross."
-                    "They give all their gold to the widow."
-                    "We hand our shares to the beggar."
-                    "Mira and Bram give Vance all the gold back."
-                    "They return their shares."
-                    "Mira and Bram put their coins in the poor box."
-                    "We leave our reward on the grave."
-                    "Let's pool our money and get the cart."
-                    "We chip in for the boat together."
-                    "Mira and Bram split the cost of the boat."
-                    "We hire a gondola to the customs house."
-                    "We spend it on the masks."
-                    "\"Keep your gold,\" says Mira." ] do
-                  isPaid (given 10 10 0) said (minus 10 10) 20
+          test "a price in the same shares is paid, and so it is where nobody can tell" {
+              let lost, applied = playAs false (given 10 10 0) "We pay the toll, each for themselves." (minus 10 10)
+              Expect.equal lost 20 "it is paid"
+              Expect.isEmpty applied.Idle "nothing is dropped"
           }
 
           test "a thing that comes to them may be what it buys, whatever the words" {
@@ -222,18 +200,14 @@ let tests =
                       40
                       $"a share of {share}"
 
-              for said in
-                  [ "\"Keep the gold,\" says Mira."
-                    "Mira gives him the locket and gives the forty gold to the beggar."
-                    "Mira donates it to the poor."
-                    "Mira hands him the locket and give it all to the orphans."
-                    "Mira hands him the locket and puts it all in the poor box."
-                    "Mira hands him the locket but refuses the reward."
-                    "\"Keep it,\" says Mira."
-                    "Mira hands him the locket and tells him to keep his gold."
-                    "Mira waves the coins away."
-                    "Mira hands him the locket and treats the whole tavern with it." ] do
-                  Expect.equal (gain said [ pay miraId 40; ChangeGold(miraId, -40) ]) 0 said
+              let lost, _ =
+                  playAs
+                      false
+                      pages
+                      "Mira hands him the locket and settles her debt."
+                      [ pay miraId 40; ChangeGold(miraId, -40) ]
+
+              Expect.equal lost 0 "a debt is paid"
 
               Expect.equal
                   (gain "Mira hands him the locket." [ pay miraId 40; ChangeGold(miraId, -40); ChangeGold(vance, 40) ])
@@ -268,33 +242,4 @@ let tests =
               Expect.hasLength applied.Rejected 2 "both are refused"
               Expect.isTrue (applied.Rejected |> List.forall JobClosed.isRefusal) "by the job's rule"
               Expect.isEmpty applied.Idle "none is dropped in silence"
-          }
-
-          test "a silver thing handed over is not silver paid (#603)" {
-              let locket =
-                  { Seq.head world.Items.Values with
-                      Id = ItemId "locket"
-                      Name = "Vance's Silver Locket"
-                      Holder = HeldBy miraId }
-
-              let owed =
-                  PromiseMade
-                      { Id = PromiseId "vance-1"
-                        From = vance
-                        Amount = 40
-                        Item = None
-                        For = "the locket"
-                        Made = GameTime 0
-                        Open = true }
-
-              let lost, applied =
-                  play
-                      [ setup; page 1 [ ItemCreated locket; owed ] ]
-                      "Mira gives Vance the silver locket."
-                      [ TransferItem(locket.Id, Destination "vance")
-                        PayPromise(PromiseId "vance-1", miraId, 40, [])
-                        ChangeGold(miraId, -40) ]
-
-              Expect.equal (-lost) 40 "the reward stays"
-              Expect.isEmpty applied.Rejected "no repair"
           } ]

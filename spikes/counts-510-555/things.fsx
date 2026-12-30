@@ -24,7 +24,7 @@ for name, turns in [ "stories", stories; "sheets", sheets ] do
             let accepted = page.Requested |> List.except refused |> List.mapi (fun index op -> index, op, world)
             let denials = { Denials.ofPage world [] with Said = page.Input; Recent = TakenBack.recent turn.Earlier }
 
-            match TakenBack.payments denials accepted with
+            match TakenBack.suspected denials accepted with
             | [] -> ()
             | dropped ->
                 let ops = accepted |> List.choose (fun (index, op, _) -> if List.contains index dropped then Some op else None)

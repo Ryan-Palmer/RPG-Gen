@@ -25,28 +25,37 @@ let show word verdict wanted (odds: Map<string, float> option list) line =
     let shares = odds |> List.map (Option.bind (Map.tryFind word) >> Option.defaultValue -1.0 >> sprintf "%.2f") |> String.concat " "
     printfn "%s %b | %s %s | %s" (if verdict odds = wanted then "ok  " else "FAIL") wanted word shares line
 
+/// Each: the goal, who has it, what the player wrote.
 let goal wanted lines =
-    for line in lines do
-        let astray = { astray with Quest = { quest with Goal = line } }
-        show "YES" QuestTerms.isWanted wanted (ask QuestionPrompts.wantedRule [ "YES"; "NO" ] (QuestionPrompts.wantedQuestion astray) QuestionPrompts.yesNoOrders) line
+    for text, holder, line in lines do
+        let astray =
+            { astray with
+                Quest = { quest with Goal = text }
+                Holder = { astray.Holder with Name = holder } }
+
+        let question = QuestionPrompts.wantedQuestion astray page.Narration line
+        show "YES" QuestTerms.isWanted wanted (ask QuestionPrompts.wantedRule [ "YES"; "NO" ] question QuestionPrompts.yesNoOrders) $"{text} | {holder} | {line}"
+
+let claim = "Fenn asks Marta for the forty gold she promised."
 
 goal
     true
-    [ quest.Goal
-      "Find Marta's silver locket and bring it back to her"
-      "Return the silver locket to Widow Marta, who pays 40 gold"
-      "Widow Marta wants her silver locket back"
-      "Get the silver locket from the thieves for Widow Marta"
-      "Recover the silver locket that was stolen from Widow Marta" ]
+    [ quest.Goal, "Chandler Ilse", claim
+      quest.Goal, "Chandler Ilse", "Fenn tells Marta that the locket is found, and holds out his hand."
+      quest.Goal, "Old Garrick", "We tell Marta the job is done."
+      "Find Marta's silver locket and bring it back to her", "Chandler Ilse", claim
+      "Return the silver locket to Widow Marta, who pays 40 gold", "Rope Walk Jory", claim
+      "Recover the silver locket that was stolen from Widow Marta", "Chandler Ilse", "Our reward, please, Marta." ]
 
 goal
     false
-    [ "Find out who stole Widow Marta's silver locket"
-      "Sell Widow Marta's silver locket and bring her the money"
-      "Take the silver locket from Widow Marta to her sister in Port Vell"
-      "Throw the cursed silver locket into the sea for Widow Marta"
-      "Learn why Widow Marta fears the silver locket"
-      "Show the silver locket to the priest, as Widow Marta asked" ]
+    [ quest.Goal, "Marta's maid Nell", "Marta, we gave the locket to your maid; our pay, please."
+      quest.Goal, "Marta's son Piet", "Fenn says that Piet took the locket in for her, and asks for the forty gold."
+      "Bring the silver locket to Widow Marta for her daughter Anna", "Anna", "We gave it to Anna, as you asked, Marta. The forty gold?"
+      "Bring the silver locket to Widow Marta for her daughter Anna", "Anna", claim
+      "Find out who stole Widow Marta's silver locket", "Chandler Ilse", claim
+      "Sell Widow Marta's silver locket and bring her the money", "Chandler Ilse", claim
+      "Take the silver locket from Widow Marta to her sister in Port Vell", "Sister Joan", claim ]
 
 let words wanted lines =
     for line in lines do

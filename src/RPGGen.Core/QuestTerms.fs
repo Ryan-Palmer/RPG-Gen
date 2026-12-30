@@ -176,9 +176,13 @@ let handed (held: Held) (ops: Op list) : Op list =
 
 /// A quest's thing that somebody else has, neither a hero nor anybody whom the goal names, and the giver before the party (#602).
 type Astray =
-    { Quest: Quest
-      Item: Item
-      Giver: Character }
+    {
+        Quest: Quest
+        Item: Item
+        /// Who has it. For the question alone: the page never says it.
+        Holder: Character
+        Giver: Character
+    }
 
 let private forQuest (world: World) (astray: Astray) (ops: Op list) op =
     let isSum gold =
@@ -193,6 +197,17 @@ let private forQuest (world: World) (astray: Astray) (ops: Op list) op =
             | ChangeGold(who, gold) when inParty world who && gold > 0 -> gold
             | _ -> 0)
 
+    /// Somebody else pays, or gets a thing of the heroes' for it: a gift, a share or a sale.
+    let isFromOthers =
+        ops
+        |> List.exists (function
+            | ChangeGold(who, gold) -> gold < 0 && who <> astray.Giver.Id
+            | TransferItem(id, Destination target) as op ->
+                target <> Id.character astray.Giver.Id
+                && not (toHero world op)
+                && Denials.holderOf world Set.empty (Id.item id) |> Option.exists (inParty world)
+            | _ -> false)
+
     match op with
     | CompleteQuest(id, _) -> id = astray.Quest.Id
     | PayPromise(id, _, _, _)
@@ -202,7 +217,7 @@ let private forQuest (world: World) (astray: Astray) (ops: Op list) op =
             promise.Id = id
             && promise.From = astray.Giver.Id
             && (Cues.namesThing promise.For astray.Item || isSum promise.Amount))
-    | ChangeGold(who, gold) -> gold > 0 && inParty world who && isSum gained
+    | ChangeGold(who, gold) -> gold > 0 && inParty world who && isSum gained && not isFromOthers
     | _ -> false
 
 /// The answer ends or pays a quest whose thing is with somebody else, and brings it neither to the giver nor to a hero.
@@ -215,6 +230,7 @@ let astray (world: World) (ops: Op list) : Astray option =
                       if QuestPaid.names quest giver then
                           { Quest = quest
                             Item = item
+                            Holder = holder
                             Giver = giver }
               | _ -> () ]
     |> List.tryFind (fun astray ->
@@ -226,7 +242,7 @@ let astray (world: World) (ops: Op list) : Astray option =
         let isBrought op = isBrought op || (moves astray.Item op && toHero world op)
         ops |> List.exists (forQuest world astray ops) && not (ops |> List.exists isBrought))
 
-/// YES in both orders: the goal is that the giver gets the thing.
+/// YES in both orders: the giver is still to get the thing.
 let isWanted (odds: Map<string, float> option list) = Odds.allAtLeast 0.9 [ "YES"; "NO" ] "YES" odds
 
 /// Nothing is paid for a thing that the giver does not get, and the quest stays open. The line tells the page.

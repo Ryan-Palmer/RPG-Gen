@@ -224,6 +224,22 @@ let tests =
 
               Expect.isNone (QuestTerms.astray sold [ ChangeGold(market.Party.Head, 3) ]) "other coin"
 
+              // Coin that somebody else pays is not for the locket: Bram's share, a smith's price, a thing sold.
+              let bram = market.Party[1]
+
+              let forty =
+                  { sold with
+                      Quests =
+                          sold.Quests
+                          |> Map.map (fun _ quest ->
+                              { quest with
+                                  Goal = $"{quest.Goal}, for 40 gold" }) }
+
+              let share = ChangeGold(market.Party.Head, 40)
+              Expect.isSome (QuestTerms.astray forty [ share ]) "the sum of the goal or promise"
+              Expect.isNone (QuestTerms.astray forty [ share; ChangeGold(bram, -40) ]) "from the other hero"
+              Expect.isNone (QuestTerms.astray forty [ share; ChangeGold(ilse, -40) ]) "from Ilse"
+
               // A hero gets it on this page: the words are asked whether it goes on to Marta, and nothing is held back.
               let hero = market.Party.Head
               let back = [ TransferItem(locket, Destination(Id.character hero)); pay; ending ]

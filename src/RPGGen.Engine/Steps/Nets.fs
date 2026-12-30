@@ -159,6 +159,8 @@ let all: Net list =
       // the way (#587, `TermsStep`).
       acts "goods" (count "goodsasked") (seconds "goodscheck") (kept "goodskept")
       acts "handOver" None None (kept "goodshanded")
+      // Do the words part with gold that a charge takes back (#538, #603)?
+      acts "spent" (count "spentasked") (seconds "spentcheck") (kept "spentnone")
       acts "wanted" (count "wantedasked") (seconds "wantedcheck") (kept "wantedheld")
       acts "heal" (count "healasked") (seconds "healcheck") (kept "healdropped")
       net "restFoe" (count "restfoeasked") (seconds "restfoecheck") (count "restrefused") None

@@ -6,11 +6,11 @@ module RPGGen.Engine.TermsStep
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
+let private lastOf (pages: Page list) = List.tryLast pages |> Option.map _.Narration |> Option.defaultValue ""
+
 /// Do the words hand this thing over? `verdict`: the answer that counts, under `changed`.
 let private goodsAsked (engine: Engine) (pages: Page list) (input: string) held verdict changed ct =
     task {
-        let last = List.tryLast pages |> Option.map _.Narration |> Option.defaultValue ""
-
         let! _, isSo, calls =
             Settle.put
                 engine
@@ -18,7 +18,7 @@ let private goodsAsked (engine: Engine) (pages: Page list) (input: string) held 
                 QuestionPrompts.goodsRule
                 QuestTerms.answers
                 verdict
-                (QuestionPrompts.goodsQuestion held last input)
+                (QuestionPrompts.goodsQuestion held (lastOf pages) input)
                 QuestionPrompts.goodsOrders
                 "goodsasked"
                 changed
@@ -62,7 +62,7 @@ let private goods (engine: Engine) (pages: Page list) (world: World) (input: str
                     QuestionPrompts.wantedRule
                     [ "YES"; "NO" ]
                     QuestTerms.isWanted
-                    (QuestionPrompts.wantedQuestion astray)
+                    (QuestionPrompts.wantedQuestion astray (lastOf pages) input)
                     QuestionPrompts.yesNoOrders
                     "wantedasked"
                     "wantedheld"
@@ -160,6 +160,40 @@ let unpaid (world: World) (won: bool) (kept: QuestTerms.Held option) (written: O
         let ops, line = QuestTerms.unpaid world won held written answer.Ops
         let answer = { answer with Ops = ops }
         line |> Option.fold (fun answer line -> Settle.telling line answer) answer
+
+/// Where charges only take back what the heroes were just given (#538, #603): do the words clearly part with no gold? The answer as it
+/// goes to the rules, which judge the charges again.
+let unspent (engine: Engine) (pages: Page list) (world: World) (denials: Denials.Denials option) (ops: Op list) ct =
+    task {
+        let charges =
+            denials
+            |> Option.map (fun denials ->
+                TakenBack.suspected denials (ops |> List.mapi (fun index op -> index, op, world)))
+            |> Option.defaultValue []
+            |> List.choose (fun index ->
+                match ops[index] with
+                | ChangeGold(who, gold) -> Some $"{world.Characters[who].Name} {-gold} gold"
+                | _ -> None)
+
+        match denials with
+        | Some denials when not charges.IsEmpty ->
+            let! _, isUnspent, calls =
+                Settle.put
+                    engine
+                    "spentcheck"
+                    QuestionPrompts.spentRule
+                    [ "YES"; "NO" ]
+                    TakenBack.isUnspent
+                    (QuestionPrompts.spentQuestion (String.concat ", " charges) (lastOf pages) denials.Said)
+                    QuestionPrompts.yesNoOrders
+                    "spentasked"
+                    "spentnone"
+                    1
+                    ct
+
+            return isUnspent, calls
+        | _ -> return false, []
+    }
 
 /// Before the dice: the rest that a foe stands in the way of.
 let actions (engine: Engine) (pages: Page list) (world: World) (input: string) (actions: PlannedAction list) ct =
