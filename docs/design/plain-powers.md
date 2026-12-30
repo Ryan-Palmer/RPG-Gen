@@ -59,6 +59,9 @@ My own lines are in `evals/mechanics/powers.json`, `beaten.json` and `needless.j
 | `20261230-102209-588-beaten` | a blow at a foe who gave up, mercy | 9 of 9 and 12 of 12: met. No page tells a death that the log has not |
 | `20261230-101128-588-needless` | potion, care, known spell | 6 of 6, 3 of 3, 2 of 3 (mark 3: **missed**) |
 | `20261230-105338-588-needless-2` | the same, seen | 12 of 12 |
+| `20261230-110729-588-group` | orders for the whole party ("We keep fighting") | 0 of 12 became a power, mark none: met |
+
+**What the bard lines prove.** The words for Bardic Inspiration in the question share "song" and "put heart into" with level-05, and "verse" with power-06, so those two prove little. Lines that share none of it: power-05, third-01 and third-02, 9 of 9 on the last build, against fresh-03, 0 of 3.
 
 What was mended between the runs:
 
@@ -83,5 +86,5 @@ Ten more lines that must not change were right in 29 of 30. In level-08 the hero
 
 - "Strums a brave chord and tells Torva she cannot lose" stays talk (0 of 6). "Hurls a ball of fire" is refused as a Fireball that Fenn has not (0 of 6), which a DM might say too.
 - A heal that both orders aim at two people is refused, since Cure Wounds has one target (1 of 12).
-- death-01, first aid: 0 of 3 in the last run, 1 of 3 before any mend. The page heals Mira after a won roll, or uses a potion that nobody told of. It is not this ticket's.
+- **death-01, first aid: 0 of 3 in the last run, 1 of 3 before any mend. This is fault 33 still.** In two of the three turns the Interpreter wrote "uses a potion to stop Mira's bleeding", and the potion was used up, once after a lost roll, though the player told of none. In the other a won roll healed her instead of making her stable. The potion goes by the reason on the answer's `Heal` (#530), which leaves out the player's words on purpose, so it was not changed here. The potion rule of section 4 does not touch these turns, but no run of v2 beside this branch proves that nothing else here does.
 - "Lunges at Dirk to drive him back" is a contest of strength, as at head.
