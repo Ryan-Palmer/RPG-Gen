@@ -25,6 +25,18 @@ let answers = [ "YES"; "NO" ]
 /// (docs/design/unasked.md). Missing odds are no answer, and the care stands.
 let isUnasked (odds: Map<string, float> option list) = Odds.allAtLeast 0.6 answers "NO" odds
 
+/// This person tended this patient for coin on one of the last two pages (#617). The page may still tell of it.
+let isRecent (pages: Page list) healer patient =
+    pages
+    |> List.skip (max 0 (pages.Length - 2))
+    |> List.exists (fun page ->
+        page.Requested
+        |> List.exists (fun op ->
+            match op with
+            | TendWound(who, whose, _, _) when who = healer && whose = patient ->
+                not (page.Rejected |> List.exists (fun refused -> refused.Op = op))
+            | _ -> false))
+
 /// The answer without coin that writes the care's price a second time, exactly: the payer's charge and the healer's gain.
 /// The op moves the coin, or moves none when the care is refused.
 let once (ops: Op list) : Op list =

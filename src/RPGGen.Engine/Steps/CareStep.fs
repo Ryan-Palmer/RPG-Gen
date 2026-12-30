@@ -7,10 +7,12 @@ open RPGGen.Engine.Shared
 /// The last page, whole: the offer may stand anywhere on it.
 let private lastPage (pages: Page list) = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
 
-/// Do the player's words ask for this care? The odds in each order, and the calls. `before`: the last page.
-let askAfter (engine: Engine) (world: World) (before: string) (input: string) healer patient ct =
+/// Do the player's words ask for this care? The odds in each order, and the calls. `before`: the last page. `isAgain`: this
+/// healer tended this wound on one of the last two pages (#617).
+let askAfter (engine: Engine) (world: World) (isAgain: bool) (before: string) (input: string) healer patient ct =
     task {
         let name = World.characterName world
+        let question = if isAgain then QuestionPrompts.careAgainQuestion else QuestionPrompts.careQuestion
 
         let! answers =
             askClosed
@@ -19,7 +21,7 @@ let askAfter (engine: Engine) (world: World) (before: string) (input: string) he
                 QuestionPrompts.careRule
                 Care.answers
                 Care.isUnasked
-                (QuestionPrompts.careQuestion (name (Id.ofHealer healer)) (name patient) before input)
+                (question (name (Id.ofHealer healer)) (name patient) before input)
                 QuestionPrompts.yesNoOrders
                 ct
 
@@ -54,7 +56,17 @@ let judge (engine: Engine) (world: World) pages (answer: Asked.Answer option) in
                     task {
                         match op with
                         | TendWound(healer, patient, _, _) when isAsked op ->
-                            let! odds, calls = askAfter engine world (lastPage pages) input healer patient ct
+                            let! odds, calls =
+                                askAfter
+                                    engine
+                                    world
+                                    (Care.isRecent pages healer patient)
+                                    (lastPage pages)
+                                    input
+                                    healer
+                                    patient
+                                    ct
+
                             let isUnasked = Care.isUnasked odds
 
                             return
