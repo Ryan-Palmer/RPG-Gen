@@ -282,7 +282,9 @@ let private notTheirs (world: World) (input: string) (ops: Op list) =
             | Some item, Some buyer when
                 Rulings.isHeldByParty world item && not (inParty world buyer.Id) && not (Cues.namesThing input item)
                 ->
-                wares world buyer |> List.tryFind (Cues.namesThing input) |> Option.map (fun own -> op, buyer, own)
+                wares world buyer @ stockOf world buyer
+                |> List.tryFind (Cues.namesThing input)
+                |> Option.map (fun own -> op, buyer, own)
             | _ -> None
         | _ -> None
 
@@ -326,7 +328,7 @@ let private toldFor (world: World) (seller: Character) (bought: Bought list) (to
 
 let private wants =
     Regex(
-        @"\b(?:buy|buys|buying|purchas(?:e|es|ing)|pays? for|takes?|taking|wants?|have|swaps?|trades?|(?:walks?|leaves?) (?:out|off|away)? ?with)\b",
+        @"\b(?:buy|buys|buying|purchas(?:e|es|ing)|pays? for|takes?|taking|wants?|(?:i.d|we.d|would) like (?:the|a|an|that|this|one)|have|swaps?|trades?|(?:walks?|leaves?) (?:out|off|away)? ?with)\b",
         RegexOptions.IgnoreCase
     )
 
@@ -405,6 +407,37 @@ let private meant (world: World) (input: string) (ops: Op list) =
             ->
             ops @ [ thing item (Destination(Id.character payer)) ]
         | _ -> ops
+
+/// Paid for and put down "here", with nothing else coming to them: it is the first payer's.
+let private putDown (world: World) (ops: Op list) =
+    let payer =
+        ops
+        |> List.tryPick (function
+            | ChangeGold(who, gold) when gold < 0 && inParty world who -> Some who
+            | _ -> None)
+
+    let isGiven op =
+        match op with
+        | CreateItem spec -> (memberAt world spec.Destination).IsSome
+        | TransferItem(_, toward) -> (memberAt world toward).IsSome
+        | _ -> false
+
+    let isForSale (item: Item) =
+        Asked.company world |> List.exists (fun seller -> item.Holder = HeldBy seller.Id)
+        && not item.Kind.IsTreasure
+
+    let isHere (Destination target) =
+        target.Trim().ToLowerInvariant() = "here" || world.Locations.ContainsKey(LocationId target)
+
+    match payer with
+    | Some payer when not (ops |> List.exists isGiven) ->
+        ops
+        |> List.map (fun op ->
+            match op with
+            | TransferItem(id, toward) when isHere toward && world.Items.TryFind id |> Option.exists isForSale ->
+                TransferItem(id, Destination(Id.character payer))
+            | _ -> op)
+    | _ -> ops
 
 let private passesOn =
     Regex(@"\b(?:hands?|gives?|pass(?:es)?|toss(?:es)?)\s+(?:it|them)\s+(?:over\s+)?to\b", RegexOptions.IgnoreCase)
@@ -728,7 +761,12 @@ let private settleRead (world: World) (told: string list) (won: bool) (input: st
 
 /// `told`: the words of the last pages, where a price may have been agreed. `won`: a bargaining roll was won on this page.
 let settle (world: World) (told: string list) (won: bool) (input: string) (ops: Op list) : Settled option =
-    settleRead world told won input (ops |> meant world input |> handedOn world input |> righted world input)
+    settleRead
+        world
+        told
+        won
+        input
+        (ops |> putDown world |> meant world input |> handedOn world input |> righted world input)
     |> Option.map (fun deal ->
         { deal with
             Changed = ops |> List.filter (fun op -> not (List.contains op deal.Ops)) })

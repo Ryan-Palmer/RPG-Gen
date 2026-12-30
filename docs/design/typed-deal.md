@@ -61,3 +61,22 @@ The first turns on own lines (`spikes/deals-586/own.json`) showed slips that no 
 - "Sells Osric the longsword off his own wall" hands over her shortsword: no deal (fault 40).
 - Coin alone for a thing in the shop that costs more than the purse: not taken (fault 8, second line).
 - A purse is short and the words name nobody who pays: the party pays together, as at the counter.
+- Its very price is paid and no thing is written: the thing that the words ask for comes.
+- What is paid for is put down "here": it is the first payer's.
+- "Buys the potion and hands it to Bram" hands over the hero's tools: the potion goes on, and the tools stay.
+
+## 6. Played (30 December, eval mode)
+
+| Run | Lines | Right |
+|---|---|---|
+| Before (`sheet-0` to `-4`, `sheet-floor`) | faults 6, 7, 8, 11, 21, 28 | wrong in nearly every pass |
+| `20261230-102714-586-last` | 15 lines of the sheet, three times | 40 of 45 |
+
+The five misses were five lines in one pass each. Three of them (gold-10, trade-05, trade-14) had causes in code and got the last
+rules above; then gold-10 and trade-14 were right in 6 of 6 (`586-final-2`) and trade-05 in 3 of 3 (`586-final`). The coin question: 19 of 19 own lines. The refused pages read well: the purse is short, and the goods stay on the counter.
+
+**What it does not do.**
+- A thing told only by its look ("that red bottle"), when the Resolver writes the coin alone: the coin is gone and no thing comes.
+- "One of everything she has": the Resolver reads a theft, or people who sell nothing.
+- An asked price that becomes a promise or a sale (faults 27 and 12, #490), and a debt on the slate that becomes a quest (trade-08).
+- The sale question says SELL to "asks what it would fetch". It is asked only when the thing has left the hero's hands for nothing.

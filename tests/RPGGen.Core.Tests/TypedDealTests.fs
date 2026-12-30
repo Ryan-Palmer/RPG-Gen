@@ -277,6 +277,7 @@ let private sellersOwn =
                 "Hesper, want to buy this fine battleaxe?", "handaxe", true
                 "Mira offers Hesper that battleaxe for nine gold.", "plate-armor", true
                 "Mira sells Hesper the battleaxe that hangs behind her.", "handaxe", true
+                "Mira sells Hesper one of the maces from her own stock.", "handaxe", true
                 "Mira sells Hesper the handaxe.", "handaxe", false
                 "Mira sells her old weapon.", "handaxe", false
                 "Mira sells the handaxe, and says the battleaxe is a beauty.", "handaxe", false ] do
@@ -311,6 +312,8 @@ let private slips =
               [ "Mira takes the battleaxe and pays.", 10, true
                 "Mira buys the battleaxe.", 10, true
                 "I'll have that battleaxe.", 10, true
+                "I'd like the battleaxe, please.", 10, true
+                "Mira would like to hear about the battleaxe.", 10, false
                 "Mira wants the battleaxe, and here is the gold.", 10, true
                 "Mira walks out with the battleaxe, paid for.", 10, true
                 "Mira buys the battleaxe.", 3, false
@@ -341,6 +344,24 @@ let private slips =
                   Expect.equal ((holds after bram).ContainsKey "Mace") isPassed "the mace"
                   Expect.equal ((holds after mira).ContainsKey "Handaxe") isPassed "her handaxe"
               }
+
+          test "paid for by two and put down here, it is the first payer's" {
+              let put = TransferItem(ItemId "battleaxe", Destination "here")
+
+              let _, after =
+                  played "They share the cost of the axe." [ ChangeGold(mira, -7); ChangeGold(bram, -3); put ]
+
+              Expect.equal (gained mira after) [ "Battleaxe", 1 ] "not on the floor"
+              Expect.equal (purse after mira, purse after bram) (53, 1) "7 and 3"
+              let rope = [ gear "Rope" mira; ChangeGold(mira, -1); put ]
+
+              Expect.contains
+                  (settle [] false "Mira buys a rope." rope |> Option.get).Ops
+                  put
+                  "shown beside what she buys"
+
+              Expect.isNone (settle [] false "Hesper shows them the axe." [ put ]) "nobody pays"
+          }
 
           test "a thing handed over and made twice more is one" {
               let _, after =
