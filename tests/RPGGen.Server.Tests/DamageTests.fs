@@ -404,6 +404,101 @@ let tests =
                       Expect.isNonEmpty (StoryView.ofStory story).Pages "the book opens")
               }
 
+          test "a lost place of the arc's that only a later arc speaks of stays a secret" {
+              withStory (fun stories ->
+                  let mill = LocationId "old-mill"
+
+                  let place: Location =
+                      { Id = mill
+                        Name = "The Old Mill"
+                        Description = "A mill."
+                        Visual = "a mill"
+                        Exits = []
+                        Tags = Set.empty }
+
+                  let miller =
+                      { Fixture.story.World.Characters[Fixture.story.World.Party.Head] with
+                          Id = CharacterId "corwen"
+                          Name = "Corwen"
+                          Kind = NonPlayer
+                          Location = mill }
+
+                  let written number =
+                      { Blank.page number with
+                          Narration = "They walk on." }
+
+                  let notebook = fst (Fixture.hiddenNotebook "the mill")
+                  Expect.isOk (Store.append stories id (written count)) "a page"
+                  Expect.isOk (Store.appendPlot stories id count notebook [ LocationCreated place ]) "the arc's land"
+                  Expect.isOk (Store.append stories id (written (count + 1))) "another"
+
+                  Expect.isOk
+                      (Store.appendPlot stories id (count + 1) notebook [ CharacterCreated miller ])
+                      "somebody is there"
+
+                  harm
+                      (pathOf stories "notebook.jsonl")
+                      (List.mapi (fun at line -> if at = count - 1 then nuls line else line) >> ended)
+
+                  let story = fst (opened stories)
+                  let seen = PlayersView.seen story.Pages "" story.World
+                  Expect.isTrue (story.World.Locations.ContainsKey mill) "the place has a stand-in"
+                  Expect.isTrue (seen.Unknown.Contains mill) "which the players do not know"
+
+                  Expect.isFalse
+                      ((Slice.playersState seen story.Pages).Contains "Old Mill")
+                      "and the Narrator is told nothing of it"
+
+                  Expect.isFalse
+                      ((Json.serialize (StoryView.ofStory story)).Contains "Old Mill")
+                      "nor is the page, or its map")
+          }
+
+          test "a damaged picture or voice line is told of only while a page is without" {
+              withStory (fun stories ->
+                  let picture number : Store.Picture =
+                      { Number = number
+                        Image = $"pages/{number}.png"
+                        ImagePrompt = "a cove"
+                        Timings = Map.empty }
+
+                  let voice number : Store.Voice =
+                      { Number = number
+                        Audio = Store.voicePath number
+                        Sentences = 3
+                        Seconds = 9.0
+                        Timings = Map.empty }
+
+                  Expect.isOk (Store.appendPicture stories id (picture 0)) "the opening's"
+                  Expect.isOk (Store.appendVoice stories id (voice 0)) "read"
+
+                  harm
+                      (pathOf stories "pictures.jsonl")
+                      (List.mapi (fun at line -> if at = 1 then nuls line else line) >> ended)
+
+                  harm
+                      (pathOf stories "voice.jsonl")
+                      (List.mapi (fun at line -> if at = 1 then nuls line else line) >> ended)
+
+                  Expect.hasLength (snd (opened stories)) 2 "told of both"
+                  Expect.isOk (Store.appendPicture stories id (picture 2)) "drawn again"
+                  Expect.isOk (Store.appendVoice stories id (voice 2)) "read again"
+                  Expect.isEmpty (snd (opened stories)) "nothing is missing now")
+          }
+
+          test "a lost page's picture and reading are kept when a page takes its number" {
+              withStory (fun stories ->
+                  let files = [ pathOf stories "pages/4.png"; pathOf stories "voice/4.wav" ]
+                  files |> List.iter (fun path -> Store.writeWhole path [| 4uy |])
+                  harm (pathOf stories "pages.jsonl") (fun lines -> ended (List.take 4 lines) + half lines[4])
+                  Expect.isOk (Store.append stories id { next with Number = 4 }) "written again"
+
+                  for path in files do
+                      Expect.isFalse (File.Exists path) "the new page has none yet"
+                      let folder, name = string (Path.GetDirectoryName path), string (Path.GetFileName path)
+                      Expect.hasLength (Directory.GetFiles(folder, name + ".damaged-*")) 1 "the old one is beside it")
+          }
+
           test "a fight that ended on a lost page is over" {
               withStory (fun stories ->
                   let party = Fixture.story.World.Party

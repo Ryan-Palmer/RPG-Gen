@@ -83,17 +83,17 @@ let private standIn (pages: Page list) =
             | _ -> [])
         |> set
 
-    let way (toward: Location) : Exit =
+    let way (tags: Set<string>) (toward: Location) : Exit =
         { To = toward.Id
           Label = $"the way to {toward.Name}"
-          Tags = Set.empty }
+          Tags = tags }
 
     let isUnmade (world: World) (id: LocationId) = not (made.Locations.ContainsKey id || world.Locations.ContainsKey id)
 
     let isUnknown (world: World) (id: CharacterId) =
         not (made.Characters.ContainsKey id || world.Characters.ContainsKey id)
 
-    let standInsFor (world: World) (page: Page) =
+    let standInsFor (tags: Set<string>) (world: World) (page: Page) =
         let home = world.Locations.TryFind world.PartyLocation
 
         [ for id in Evolve.pageEvents page |> List.collect placesOf |> List.distinct |> List.filter (isUnmade world) do
@@ -102,22 +102,40 @@ let private standIn (pages: Page list) =
                     Name = named (Id.location id)
                     Description = ""
                     Visual = ""
-                    Exits = home |> Option.map way |> Option.toList
+                    Exits = home |> Option.map (way tags) |> Option.toList
                     Tags = Set.empty }
 
               yield LocationCreated place
 
               if home.IsSome then
-                  yield ExitAdded(world.PartyLocation, way place)
+                  yield ExitAdded(world.PartyLocation, way tags place)
           for id in peopleOf page |> List.distinct |> List.filter (isUnknown world) do
               yield! somebody world foes id ]
 
     pages
     |> List.mapFold
         (fun world page ->
+            let told = { page with Arced = None }
+
+            let told =
+                { told with
+                    Events = standInsFor Set.empty world told @ told.Events }
+
+            // What only the arc speaks of is its secret still (PlayersView.arcMadeOn). The way there is made up, so it is hidden:
+            // the map shows the arc's place at the end of an open one (PlayersView.seenOnMap).
+            let secret =
+                standInsFor
+                    (Set.singleton "hidden")
+                    (Evolve.fold world told.Events)
+                    { page with
+                        Events = page.Arced |> Option.defaultValue []
+                        Arced = None
+                        Counter = None
+                        Asides = None }
+
             let whole =
-                { page with
-                    Events = standInsFor world page @ page.Events }
+                { told with
+                    Arced = page.Arced |> Option.map (fun arced -> secret @ arced) }
 
             whole, Evolve.pageEvents whole |> List.fold Evolve.evolve world)
         Evolve.empty

@@ -58,6 +58,9 @@ type Voice =
 /// Where page `number`'s audio is kept, relative to the story folder.
 let voicePath (number: int) = $"voice/{number}.wav"
 
+/// The page's picture, relative to the story folder.
+let picturePath (number: int) = $"pages/{number}.png"
+
 /// The page with its audio, and the voice's timings beside the page's own.
 let private withVoice (voice: Voice) (page: Page) =
     { page with
@@ -363,13 +366,17 @@ let discard root (id: string) : Result<unit, string> =
 
 let private newline = byte '\n'
 
+/// The name that what a damaged story had at `path` is kept under (#599).
+let private damagedName (path: string) =
+    let stamp = DateTime.UtcNow.ToString "yyyyMMdd-HHmmss-fff"
+    $"{path}.damaged-{stamp}"
+
 /// Keep a copy of the damaged file at `path` beside it, flushed to disk, before what does not read is cut off it (#599).
 /// `source`: the file, open. Throws on failure, so that nothing is cut off without one.
 let private keepDamaged (path: string) (source: FileStream) =
-    let stamp = DateTime.UtcNow.ToString "yyyyMMdd-HHmmss-fff"
     source.Seek(0L, SeekOrigin.Begin) |> ignore
 
-    use copy = new FileStream($"{path}.damaged-{stamp}", FileMode.CreateNew, FileAccess.Write)
+    use copy = new FileStream(damagedName path, FileMode.CreateNew, FileAccess.Write)
 
     source.CopyTo copy
     copy.Flush true
@@ -621,7 +628,14 @@ let appendWith (log: Log.Note -> unit) root (id: string) (page: Page) =
             return! Error $"no new page is written while {line.Place} (the story's world) cannot be read; {wayOut line}"
         | [] -> ()
 
-        return! tryRead (appendPage page) (pagesPath root id) |> Result.requireSome "the page could not be stored"
+        do! tryRead (appendPage page) (pagesPath root id) |> Result.requireSome "the page could not be stored"
+
+        // A picture or a reading that has the number already is a lost page's (#599): its own would be written over it.
+        for relative in [ picturePath page.Number; voicePath page.Number ] do
+            let path = Path.Combine(folder root id, relative)
+
+            if File.Exists path && (tryRead (fun path -> File.Move(path, damagedName path)) path).IsNone then
+                log (Log.fault $"story '{id}': the lost page's {relative} could not be kept")
     }
 
 /// Add a page to a story (`appendWith`), logging to stderr.
@@ -849,10 +863,14 @@ let loadTold (report: Log.Note -> unit) root (id: string) : Result<Story * strin
         let voices = readSide<Voice>(voicesPath root id)
         let chronicles = readSide<ChronicleLine>(chroniclePath root id)
 
-        let lostSides =
+        // A page drawn or read again has a new line: the damaged one is told of only while a page is without.
+        let lostSides (told: Page list) =
+            let isWithout (part: Page -> string option) =
+                told |> List.exists (fun page -> not (isLost page) && (part page).IsNone)
+
             lostRecords
-                (hasDamage pictures)
-                (hasDamage voices)
+                (hasDamage pictures && isWithout _.Image)
+                (hasDamage voices && isWithout _.Audio)
                 (hasDamage asides)
                 (hasDamage deals)
                 (hasDamage chronicles)
@@ -890,7 +908,7 @@ let loadTold (report: Log.Note -> unit) root (id: string) : Result<Story * strin
             |> putOn notebooks _.Number plotted
             |> LostPages.fill isLost
 
-        return { Header = header; Pages = told }, lost @ lostSides
+        return { Header = header; Pages = told }, lost @ lostSides told
     }
 
 /// The story (loadTold).
