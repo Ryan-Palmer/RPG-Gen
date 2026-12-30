@@ -489,6 +489,50 @@ let private playTests =
                   Expect.isFalse (ties kind "The Iron Sentry" "Sentry") "the other words count"
           }
 
+          test "bind: nor in a thing's name: the plan's The Salt Cask is the Salt Cask that is there (#510)" {
+              let start = arcWorld ()
+              let oriel = arcOf start |> _.Cast |> List.find (fun entry -> entry.Name = "Oriel")
+
+              let isTied (planned: string) (made: string) =
+                  let entry =
+                      { oriel with
+                          Name = planned
+                          Kind = CastThing }
+
+                  let spec =
+                      CreateItem
+                          { Name = made
+                            Description = "a thing"
+                            Category = ItemCategory.Gear
+                            SrdKey = None
+                            Worth = None
+                            Destination = Destination "mira"
+                            Quantity = 1 }
+
+                  let cast =
+                      arcOf start |> _.Cast |> List.map (fun held -> if held.Key = oriel.Key then entry else held)
+
+                  let after, events =
+                      apply
+                          { start with
+                              Arc = Some { arcOf start with Cast = cast } }
+                          [ spec ]
+
+                  let isBound =
+                      StoryArc.bind after 3 events
+                      |> List.exists (function
+                          | CastBound(key, Item _, 3) -> key = oriel.Key
+                          | _ -> false)
+
+                  Expect.equal (StoryArc.namesake after entry).IsSome isBound $"{made} already there"
+                  isBound
+
+              Expect.isTrue (isTied "The Salt Cask" "Salt Cask") "the plan's the"
+              Expect.isTrue (isTied "Salt Cask" "A Salt Cask") "the page's a"
+              Expect.isFalse (isTied "Salt Cask 1" "Salt Cask 2") "numbers count"
+              Expect.isFalse (isTied "The Salt Cask" "Cask") "the other words count"
+          }
+
           test "the aim: the node beat with the most found routes, then the turning point once two nodes are reached" {
               let start = arcWorld ()
               Expect.equal (StoryArc.aim start |> Option.map _.Key) (Some(BeatKey "a2")) "first of equals"

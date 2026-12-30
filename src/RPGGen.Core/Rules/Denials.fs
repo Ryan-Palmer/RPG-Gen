@@ -428,7 +428,7 @@ let private refusedByPerson (denials: Denials) (world: World) (op: Op) =
         let itemName item = world.Items.TryFind item |> Option.map _.Name |> Option.defaultValue (Id.item item)
 
         let stays item = $"the {itemName item} stays with them"
-        let sameName item (name: string) = Slug.ofName name = Slug.ofName (itemName item)
+        let sameName item (name: string) = Names.isSameThing name (itemName item)
 
         let isRefused thing item = item = thing || (not (denials.Known.Contains item) && sameName thing (itemName item))
 

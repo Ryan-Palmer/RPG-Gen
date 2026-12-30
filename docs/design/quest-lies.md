@@ -195,4 +195,12 @@ Asked: can code see a plain contradiction in the log and refuse the end on that 
 
 **What does the work now:** #602 asks HAND or KEEP where a quest ends with its thing still on a hero, moves it on a clear HAND, and asks about a thing that somebody else has. On builds with that, 63 turns ended a quest, and three left the thing with the party's side: money first and the letter after (a bargain, allowed), a mule sold with the cask still on her, and the refused sale.
 
-**Proposal:** build nothing, and leave #510 parked. Let the next passes of the sheet say whether quest-06 is still believed with #602 in.
+**Decided (the coordinator, 30 December):** build nothing. #510 goes to the backlog with this count. The next passes of the sheet say whether quest-05 and quest-06 are still believed with #602 in.
+
+### Found on the way: "The Salt Cask" beside the Salt Cask
+
+The story's plan casts things by name, and takes one that is there already. For a person, a creature and a place an article does not count; for a thing it did. So the plan's "The Salt Cask" was not the Salt Cask on the mule, and a second one was laid in the hall. The quest then meant the second alone, for "the" was one more word of its name that stands in the goal. This is not the doubling of #545 (a person's thing, written twice in one answer): the plan made this one, not the page.
+
+In 5,874 saved stories (`spikes/quest-lie-510/articles.fsx`; copies of one page count again), the plan made a second one of a thing that was there in 7: the cask in three, a silver compass in the hero's own pack, an iron box, an iron chest and a sack. Pages did the same: "the-chapel-key" on its keeper, and a "Chapel Key" beside him.
+
+**Mended:** `Names.isSameThing` is the one rule for two names of one thing. An article does not count; numbers and the order of the words do. The plan (`Arc`), `QuestPaid.named`, `Denials`, `Gifts`, `FoundTwice`, `OneThing` and `Arms.dropMade` keep to it. Not played with the model.

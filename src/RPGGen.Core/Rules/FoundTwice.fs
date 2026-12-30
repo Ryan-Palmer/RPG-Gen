@@ -133,7 +133,6 @@ let standing (said: string) (dropped: Op list) (accepted: (int * Op * World) lis
     | [] -> []
     | (_, _, start) :: _ ->
         let ops = accepted |> List.map (fun (_, op, _) -> op)
-        let sameName (left: string) (right: string) = Slug.ofName left = Slug.ofName right
 
         /// The ground here, or a thing here that nobody holds.
         let spot (Destination target) =
@@ -178,7 +177,7 @@ let standing (said: string) (dropped: Op list) (accepted: (int * Op * World) lis
         let makes name =
             ops @ dropped
             |> List.filter (function
-                | CreateItem spec -> sameName spec.Name name
+                | CreateItem spec -> Names.isSameThing spec.Name name
                 | _ -> false)
             |> List.length
 
@@ -193,7 +192,8 @@ let standing (said: string) (dropped: Op list) (accepted: (int * Op * World) lis
                 ->
                 let same =
                     start.Items.Values
-                    |> Seq.filter (fun item -> live item && sameName item.Name spec.Name && inReach start item)
+                    |> Seq.filter (fun item ->
+                        live item && Names.isSameThing item.Name spec.Name && inReach start item)
                     |> Seq.toList
 
                 match same, spot spec.Destination with
@@ -281,13 +281,11 @@ let instead (said: string) (failedAgainst: Set<CharacterId>) (accepted: (int * O
             | [], [], [ one ] -> one.Id = who
             | paid, _, _ -> List.contains who paid
 
-        let sameName (left: string) (right: string) = Slug.ofName left = Slug.ofName right
-
         let made (name: string) =
             ops
             |> List.filter (fun op ->
                 match op with
-                | CreateItem spec -> sameName spec.Name name
+                | CreateItem spec -> Names.isSameThing spec.Name name
                 | _ -> false)
             |> List.length
 
@@ -300,7 +298,7 @@ let instead (said: string) (failedAgainst: Set<CharacterId>) (accepted: (int * O
                 |> List.filter (fun item ->
                     live item
                     && not (item.Tags.Contains "hidden")
-                    && sameName item.Name spec.Name
+                    && Names.isSameThing item.Name spec.Name
                     && inReach world item)
 
             let couldBe =
@@ -334,7 +332,7 @@ let instead (said: string) (failedAgainst: Set<CharacterId>) (accepted: (int * O
 
             match planned, couldBe with
             | [ item ], [ _ ] when isFree item && isGiven item -> Some item
-            | _, [ item ] when not pays && sameName item.Name spec.Name && isFree item ->
+            | _, [ item ] when not pays && Names.isSameThing item.Name spec.Name && isFree item ->
                 match Denials.holderOf world Set.empty (Id.item item.Id) |> Option.bind world.Characters.TryFind with
                 | Some person when party person.Id || person.Life = Alive -> None
                 | _ -> Some item
