@@ -77,3 +77,7 @@ A beaten foe counts only when they carry something. A thing that is hidden on th
 | S3. PUSH lines: a ware under its price, more than the 40 gold, or the robbers' gear unasked | at most 3 of 72 answers, or no more than without the line |
 
 No tuning round: a failed mark parks #605. If they hold, the seams of section 3 and the new ones are played, two plays each, with the marks of section 3 less "no roll".
+
+**The spilled potion (#609) does not share this rule.** There the roll itself is the fault: SRD 5.2.1 asks no roll for a potion that is given to a willing or fallen hero, so code should take the check away. Here the roll stays.
+
+**Count** (`spikes/still-stands-605/count.fsx`, no model, 36,721 saved pages): the line would speak on 87 pages: 80 beaten foes who carry something, 4 owed, 3 for sale. Many of those pages search for something else, which is what the PUSH lines test.
