@@ -159,3 +159,17 @@ Core dropped none of them. So the one main cause is the Resolver, and it is a th
 Mark 5 by cause: all 6 of the base's misses are a pick-up with no op, the fault that this mends; the new build has 1 of those. Its other 3 are answers with an op, so the question was not asked: twice a second feather was made beside the first (a double, #584's kind), once the cord went into the hero's own map case, which the count takes for a miss.
 
 The set is spent. What it showed: no option said that the owner took the thing back; the thing's description was not in the question; and a page that finds another paper gave the hero the ledger (on the saved pages). **Second wording:** a fourth kind of answer, "somebody who is no hero has it"; "the text does not say" now also covers a page about another thing; the description stands beside the name. The marks stay as they are, on a second blind set (`picked-up-blind-2.json`, a new author who has seen neither the first set nor the wording).
+
+**Second blind run, second wording: failed on two marks** (30 December, build `e7e340678`, `20261230-165016-474-blind-2`, 60 new plans x 3).
+
+| Mark | Needed | Found |
+|---|---|---|
+| 3. Pick-ups given in every repeat | at least 20 of 24 | **failed**: 19. Four of the 5 misses are "picks it up and looks at it" |
+| 5. Full turns, new misses at most half of the base's | at most 3 | **failed**: 5 of 30, the base 6 (`20261230-164426-474-turns-new-2`). Four are the fault itself: three times asked and answered "it lies there" or in doubt (a shell held to the ear, twice; a logbook leafed through), once not asked because a reward was paid on the page. The fifth is the cord in the hero's own map case |
+| 4. Takes on other saved pages, by a blind reader | at least 19 of 20 | **not shown**: 4 different takes in 173 questions |
+| 1. Things that stay, given to a hero | at most 1 of 36, none somebody else's | 0 of 36 |
+| 2. Wrong hero | 0 | 0 |
+
+On seen material the same wording (`20261230-162709-474-own-2`, `20261230-162720-474-seen-2`): the own lines 6 of 7 taken and 0 of 11 given that stay; the first blind set 21 of 24 taken and 0 of 36 given; on the rehearsal's pages the same 7 of 15 as before, and no wrong one.
+
+**What it comes to.** The second wording gives nothing away wrongly: 0 of the 72 things that stay in the two blind sets, three times each. It finds about half of the real cases, and in whole turns no gain over the base is shown. Both blind sets are spent and the wording is not touched again. By its marks it is not for play.
