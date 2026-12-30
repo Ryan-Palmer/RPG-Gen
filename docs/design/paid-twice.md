@@ -197,3 +197,5 @@ The reader (code only) read section 11's gate and found honest play that rests o
 **Left:** a sale for half the reward or more whose answer writes the coin and forgets the thing. The hero then keeps the thing and may miss the coin.
 
 **Marks, before the run.** Five fresh wordings (`fifth`) twice and quest-02 three times: the purses change wrongly on at most 1 of 13; coin told of after a refusal on at most 1 of 10.
+
+**The fifth plays** (runs `20261230-211347-430-sheet-5`, `20261230-211502-430-own-5`): both marks held, each at its limit. The purses changed wrongly on 1 of 13: "And our fifty gold?" brought 20 more, less than half of the 50, beside a promise that Sister Maud made. Coin was told of after a refusal on 1 of 10, where the answer also made a thing. On 4 of the 10 `fifth` plays the reeve had not paid on the first page.
