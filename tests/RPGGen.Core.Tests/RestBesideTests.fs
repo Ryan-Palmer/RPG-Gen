@@ -59,6 +59,12 @@ let tests =
                     Kind = Check("drive it off", SkillCheck Intimidation, Medium, Normal, None) }
 
               Expect.isNone (RestBeside.asked near withWolf [ drives; sleep ]) "a roll first"
+
+              let obeys =
+                  { drives with
+                      Kind = NoRoll Dangers.ObeyedReason }
+
+              Expect.isNone (RestBeside.asked near withWolf [ obeys; sleep ]) "they did what it asked (#492)"
           }
 
           test "a watch or a look for a dry spot deals with no foe: the rest is asked about" {

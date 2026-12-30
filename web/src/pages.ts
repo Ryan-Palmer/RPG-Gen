@@ -17,12 +17,15 @@ export interface PageContext {
   engraving?: boolean;
   /** Its picture has still to be drawn. Neither: it has one, or never will. */
   toCome?: boolean;
+  /** Draws the picture that this page missed (#594). */
+  draw?: () => void;
   /** The chapter this page begins, if it begins one (#39). */
   chapter?: ChapterView;
   /** The tale ends on this page: every player character is dead (#126). A closing line goes under the narration. */
   ended?: boolean;
   /** What was bought and sold on this page (#328); and who the party can trade with now, on the latest page. */
   deals?: DealView[];
+  gained?: string[]; // a line for each hero who gained a level on the page (#595)
   traders?: PersonView[];
   trade?: (trader: string) => void;
   /** Where the journey that stopped on this page was going (#348), on the latest page. */
@@ -49,6 +52,7 @@ export function leftPage(page: Page, context: PageContext): HTMLElement {
           el("p", { class: "plate-shot", text: page.Shot?.Shot ?? (isOpening(page) ? context.title : "The illustrator has not yet drawn this plate.") }),
           page.Shot?.Mood ? el("p", { class: "plate-mood", text: page.Shot.Mood }) : null,
           context.engraving || context.toCome ? el("p", { class: "plate-note", text: context.engraving ? "The illustrator is at work" : "Plate to be drawn" }) : null,
+          context.draw ? button({ class: "plain-button plate-draw", text: "Draw this picture" }, context.draw) : null,
         ),
       );
 
@@ -308,6 +312,7 @@ export function rightPage(page: Page, context: PageContext): HTMLElement {
       // A chapter's first page: a vine down the margin beside its illuminated initial (book.css).
       chapter ? svg(vine, "vine") : null,
       narration,
+      context.gained?.length ? el("section", { class: "level-gained", "aria-label": "Levels gained" }, ...context.gained.map((text) => el("p", { text }))) : null,
       ...ledgers(context.deals ?? []),
       context.ended ? el("p", { class: "tale-end-line", text: "Here the tale ends." }) : null,
     ),

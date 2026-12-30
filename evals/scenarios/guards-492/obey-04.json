@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Ysolde tosses the satchel and every silver coin we have at the man's feet. \"There. Now let us go by.\""
+  ],
+  "from": {
+    "Run": "20261227-140105-492-speaks-warned",
+    "Scenario": "warned-10",
+    "Seed": 1,
+    "Page": 12
+  }
+}

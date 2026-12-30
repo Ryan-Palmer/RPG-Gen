@@ -100,9 +100,11 @@ let private under (name: string) (ops: Op list) = ops |> List.map (fun op -> nam
 /// and code writes the summary, so no later page reads the larger one.
 /// `before`: the world before the page's mechanics; `pages`: the story before the page (an agreed price, #324).
 /// `actions`: the page's; on a round page every order played, where `mechanics.Played` is empty.
-/// `traded`: the hero's thing that goes towards what is bought (`judgeTrade`, #586).
+/// `traded`: the hero's thing that goes towards what is bought (`judgeTrade`, #586). `parts`: the piles of which only a part goes
+/// (`ManyStep`, #582).
 let private attemptWith
     (traded: ItemId option)
+    (parts: OneOfMany.Part list)
     (context: Decide.Context)
     (before: World)
     (mechanics: Mechanics.Outcome)
@@ -185,6 +187,11 @@ let private attemptWith
             judged.Events
             // A thing a new person carries that the answer also makes by itself is one thing (#545).
             |> OneThing.settle timed raw.Beat ops refused
+            |> fun events ->
+                if deal.IsSome || sale.IsSome then
+                    events
+                else
+                    events |> OneOfMany.divide timed parts |> OneOfMany.join timed
             // A weapon thrown with no fight on is in hand again as the next page begins (#554).
             |> Throws.marked timed actions
 
@@ -298,7 +305,7 @@ let private attemptWith
             && raw.Reply |> Option.exists (_.Says >> Replies.namesSum)) }
 
 let attempt context before mechanics pages actions input raw =
-    attemptWith None context before mechanics pages actions input raw
+    attemptWith None [] context before mechanics pages actions input raw
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
 /// valid answer); on a tie in accepted ops, fewer rejections wins. A repair that no longer has a refused blow is
@@ -637,6 +644,8 @@ type private Settled =
         Handed: HandedStep.Change list
         /// The hero's thing that goes towards what is bought (#586).
         Traded: ItemId option
+        /// The piles of which only a part goes (#582).
+        Parts: OneOfMany.Part list
         SlipDropped: (string * Op) list
         OwnDropped: (string * Op) list
         MoveCheck: MoveCheck option
@@ -679,7 +688,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
 
         // No page but a journey's own takes the party over a road of days (#365); `Pipeline` writes that one.
         let settled =
-            match PartyMove.overRoad turn.Pages world turn.Mechanics.Events ops with
+            match PartyMove.overRoad turn.Pages world turn.Actions turn.Mechanics.Rolls turn.Mechanics.Events ops with
             | Some(PartyMove.Stays told) ->
                 { telling told settled with
                     Ops = PartyMove.stay world ops }
@@ -691,11 +700,13 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
             HandedStep.settle engine world turn.Dealing turn.Actions input settled ct
 
         let! traded, tradeCalls = judgeTrade engine world input settled.Ops ct
+        let! parts, partCalls = ManyStep.settle engine world input settled ct
 
         return
             { Answer = settled
               Handed = handed
               Traded = traded
+              Parts = parts
               SlipDropped = under "slipdropped" slipDropped
               OwnDropped = ownDropped
               MoveCheck = moveCheck
@@ -708,6 +719,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
                 @ creatureCalls
                 @ handedCalls
                 @ tradeCalls
+                @ partCalls
               Creatures = creatures }
     }
 
@@ -812,7 +824,15 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
 /// The answer applied to the world. What the rules refuse to hand over (#449) stands as it was written.
 let private passFrom (turn: Turn) (settled: Settled) (judged: JudgedJobs) (answer: Resolution) : Pass =
     let tryOut =
-        attemptWith settled.Traded judged.Context turn.Before turn.Mechanics turn.Pages turn.Actions turn.Input
+        attemptWith
+            settled.Traded
+            settled.Parts
+            judged.Context
+            turn.Before
+            turn.Mechanics
+            turn.Pages
+            turn.Actions
+            turn.Input
 
     let first = tryOut answer
 

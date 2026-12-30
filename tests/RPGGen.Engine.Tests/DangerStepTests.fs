@@ -253,6 +253,27 @@ let tests =
               Expect.isEmpty (page.Events |> List.filter _.IsDamaged) "no blow has landed"
           }
 
+          test
+              "somebody who can speak says what they want, and doing it is an answer; a beast's note is as it was (#492)" {
+              let noteFor block strikes =
+                  let pages = pagesWith setup (withDanger (DangerStage.Warned 1)) @ [ turnPage 1 ]
+
+                  let world = Evolve.ofPages pages
+
+                  let world =
+                      { world with
+                          Characters =
+                              world.Characters
+                              |> Map.map (fun id one -> if id = foeId then { one with StatBlock = Some block } else one) }
+
+                  NotebookPrompts.notebookNote world pages strikes false false
+
+              Expect.stringContains (noteFor "guard" false) "say aloud what they want" "a guard"
+              Expect.stringContains (noteFor "guard" true) "or did what it asked" "on the strike page"
+              Expect.isFalse ((noteFor "wolf" false).Contains "say aloud") "a wolf"
+              Expect.isFalse ((noteFor "wolf" true).Contains "asked") "nor there"
+          }
+
           testTask "a danger that ends: the page tells that the foe gives way, and it does (#570)" {
               let! (page: Page), (asked: string) = turn (withDanger (DangerStage.GivingWay 1)) []
               let told = "hangs back and comes no closer."

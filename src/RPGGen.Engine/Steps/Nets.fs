@@ -102,6 +102,10 @@ let all: Net list =
       // A blow at a thing (#314).
       acts "blow" (count "blowasked") (seconds "blowcheck") (count "blowplayed")
       net "target" (countOf "targetasked" "targets") (seconds "targets") None None
+      // An answer to somebody who threatens the party (#492).
+      acts "obey" (count "obeyasked") (seconds "obeycheck") (count "obeyed")
+      // A plain check that lost its skill (#351).
+      acts "skill" (count "skillasked") (seconds "skillcheck") (count "skillfound")
       net "stickyDc" None None (count "dckept") (count "dcchanged")
       acts "objects" None (seconds "objects") (count "objectrefused")
       net "owner" (count "ownerasked") (seconds "ownercheck") (count "ownerother") None
@@ -189,6 +193,8 @@ let all: Net list =
       // Who has a new thing the answer left on the ground (#449); "handedback": the rules refused it to the member.
       acts "handed" (count "handedasked") (seconds "handedcheck") (kept "handedset")
       acts "handedBack" None None (drops "handedback")
+      // How many of a hero's pile go (#582).
+      acts "many" (count "manyasked") (seconds "manycheck") (kept "manyset")
       // Coins that repeat a seller's gain (#282), and coin that repeats paid care's price (#250).
       acts "coinsTwice" None None (kept "coinsdropped")
       acts "careTwice" None None (kept "caredropped")

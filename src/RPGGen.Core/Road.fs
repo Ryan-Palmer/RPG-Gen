@@ -651,13 +651,17 @@ let longMarch (pages: Page list) (world: World) (goal: LocationId) : int option 
     |> Option.map (marching world)
 
 /// What keeps the party from setting out on a journey, in words: somebody dying, nobody on their feet, whoever holds them
-/// prisoner, or a danger that they were warned of and must answer.
-let barred (pages: Page list) (world: World) : string option =
+/// prisoner, or a danger that they were warned of and must answer, unless this page answers it (`isAnswered`, #492).
+let barred (isAnswered: bool) (pages: Page list) (world: World) : string option =
     let names (people: Character list) = people |> List.map _.Name |> String.concat " and "
 
     let dying = world.Party |> List.choose world.Characters.TryFind |> List.filter DeathSaves.rolling
 
-    let foe = Dangers.live pages world |> Option.bind (fun danger -> world.Characters.TryFind danger.Foe)
+    let foe =
+        if isAnswered then
+            None
+        else
+            Dangers.live pages world |> Option.bind (fun danger -> world.Characters.TryFind danger.Foe)
 
     match dying, captors pages, foe with
     | _ :: _, _, _ -> Some $"{names dying} cannot be moved, near death"
@@ -698,7 +702,7 @@ let holdsAtStop (pages: Page list) (world: World) : Character option =
 /// place does not bar a road of days (#365), which has no other page; one who stopped them by the road does.
 let alone (pages: Page list) (world: World) (goal: LocationId) : Journey option =
     if
-        (barred pages world).IsSome
+        (barred false pages world).IsSome
         || (holdsAtStop pages world).IsSome
         || (not (enemiesAt world world.PartyLocation).IsEmpty && (longMarch pages world goal).IsNone)
     then

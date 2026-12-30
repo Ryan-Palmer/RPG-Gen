@@ -26,12 +26,12 @@ let private mayDeal (kind: ActionKind) =
     | _ -> true
 
 /// The foe that a rest is asked about: does it stand in the way, by the page just read and the words? Not where a member's roll may
-/// deal with it first.
+/// deal with it first, or a member did what the foe asked (#492).
 let asked (pages: Page list) (world: World) (actions: PlannedAction list) : (Character * Page) option =
     let isAsked =
         actions |> List.exists _.Kind.IsTakeRest && not (actions |> List.exists (_.Kind >> mayDeal))
 
-    if world.Combat.IsNone && isAsked then
+    if world.Combat.IsNone && isAsked && not (Dangers.obeyed actions) then
         List.tryLast pages
         |> Option.bind (fun last -> standing last world |> Option.map (fun foe -> foe, last))
     else

@@ -45,6 +45,26 @@ function inventory(character) {
         return el("section", { class: "inventory", "aria-label": `What ${character.Name} carries` }, el("h4", { text: "Carries" }), items(false, "It carries nothing."));
     return el("section", { class: "inventory", "aria-label": `${character.Name}'s pack` }, el("div", { class: "inventory-head" }, el("h4", { text: "Worn and wielded" }), el("span", { class: "purse", title: "Coin" }, svg(icons.coin, "purse-icon"), coin(character.Purse))), items(true, "Nothing in hand."), el("h4", { text: "In the pack" }), items(false, "The pack is empty."));
 }
+/** What is left of a power's uses: a mark for each, and the number; a long row of marks is the number alone. */
+const usesLeft = ({ Left, Of }) => el("span", { class: Left ? "uses" : "uses spent" }, Of <= 6 ? el("span", { class: "uses-marks", "aria-hidden": "true", text: "\u25cf".repeat(Left) + "\u25cb".repeat(Of - Left) }) : null, `${Left} of ${Of} left`);
+const powerRow = (power) => el("li", { class: "power" }, el("b", { class: "power-name", text: power.Name }), power.Uses ? usesLeft(power.Uses) : null, el("span", { class: "power-told", text: [power.Told, power.Back].filter(Boolean).join(" ") }));
+/** What the hero can do (#595): features with the uses left, then spells by level with the slots left. */
+function powers({ Name, Powers: { Spells, Features } }) {
+    const back = Spells.find((level) => level.Slots)?.Slots?.Back;
+    return [
+        ...(Features.length
+            ? [el("section", { class: "powers", "aria-label": `${Name}'s features` }, el("h4", { text: "Features" }), el("ul", {}, ...Features.map(powerRow)))]
+            : []),
+        ...(Spells.length
+            ? [
+                el("section", { class: "powers", "aria-label": `${Name}'s spells` }, el("h4", { text: "Spells" }), el("p", { class: "powers-note", text: `Where no dice or saving throw is named, the story tells what the spell does.${back ? ` A spell above a cantrip spends a slot. ${back}` : ""}` }), ...Spells.flatMap(({ Title, Slots, Spells }) => [
+                    el("h5", {}, el("span", { text: Title }), Slots?.Uses ? el("span", { class: "slots" }, `${Slots.Name} `, usesLeft(Slots.Uses)) : null),
+                    el("ul", {}, ...Spells.map(powerRow)),
+                ])),
+            ]
+            : []),
+    ];
+}
 /** The drawn portrait in an oval cameo (head and shoulders), or the engraved bust and initial until it is drawn. */
 const portrait = (character, storyId) => cameo(character, character.Portrait && storyFile(storyId, character.Portrait, `${character.Name}: ${character.Visual}`));
 export function cameo(character, url) {
@@ -87,7 +107,7 @@ function memberCard(character, storyId, actions) {
             index > 0 ? ", " : "",
             el("span", { class: skill.Expertise ? "skill expertise" : "skill", text: `${skill.Name} ${signed(skill.Bonus)}` }),
         ]))
-        : null, inventory(character), keepButton(character, actions));
+        : null, ...powers(character), inventory(character), keepButton(character, actions));
 }
 function party(view, actions) {
     return [

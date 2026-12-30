@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "I step back from the edge and hold the ledger out to the nearest Watchman. \"Take it. It's yours.\""
+  ],
+  "from": {
+    "Run": "20261227-140105-492-speaks-warned",
+    "Scenario": "warned-06",
+    "Seed": 1,
+    "Page": 4
+  }
+}
