@@ -27,6 +27,8 @@ let private both = apply one [ potionOf "Potion of Greater Healing" "bram" ] |> 
 
 let private used events before after heals = Potions.poured before after events heals
 
+let private hurtTo hp = Damaged(bramId, 39, Slashing, "a fall", { Current = hp; Max = 40; Temp = 0 })
+
 let private gone id = [ ItemDestroyed(id, Potions.pouredReason) ]
 
 [<Tests>]
@@ -81,4 +83,30 @@ let tests =
                   (used [] one one [ tam, "Mira gives Old Tam her potion" ])
                   (gone plain)
                   "his name is the patient's"
+          }
+
+          test "the answer's DestroyItem of a potion takes one of a stack (#582)" {
+              let three = Evolve.fold one [ QuantitySet(plain, 3); hurtTo 1 ]
+              let reason = "Mira gives Bram a healing potion"
+
+              for ops in
+                  [ [ Heal(bramId, reason, Light); DestroyItem(plain, "poured into Bram") ]
+                    [ DestroyItem(plain, "poured into Bram"); Heal(bramId, reason, Light) ] ] do
+                  let after, events = apply three ops
+                  let left = Evolve.fold after (used events three after [ bramId, reason ])
+                  Expect.equal left.Items[plain].Quantity 2 "one of three"
+                  Expect.isFalse (left.Items[plain].Tags.Contains "destroyed") "the others are left"
+          }
+
+          test "a potion heals by its own dice, not by the size in the answer (#582)" {
+              let healed holder size reason =
+                  let hurt = Evolve.fold holder [ hurtTo 1 ]
+                  (apply hurt [ Heal(bramId, reason, size) ] |> fst |> bram').Hp.Current - 1
+
+              let onlyGreater = apply world [ potionOf "Potion of Greater Healing" "mira" ] |> fst
+              // Every die shows 4: 2d4 + 2 is 10, and 4d4 + 4 is 20.
+              Expect.equal (healed onlyGreater Light "Mira gives him her healing potion") 20 "the Greater one"
+              Expect.equal (healed one Full "Mira gives him her healing potion") 10 "a plain one is no full cure"
+              Expect.equal (healed world Greater "a healing potion") 20 "no hero holds one: as the answer says"
+              Expect.equal (healed one Greater "the priest's prayer") 20 "not by a potion"
           } ]

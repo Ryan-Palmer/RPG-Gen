@@ -28,8 +28,8 @@ type private State =
         Answers: RulingAnswers
         /// Whether foes play Multiattack, Pack Tactics and Undead Fortitude (#346: `StoryDifficulty.foesPressHome`).
         PressHome: bool
-        /// The DC to hide with nobody to contest it, by the story's difficulty (#479).
-        HideDc: Difficulty
+        /// The story's difficulty, for the DCs that a round sets itself.
+        Difficulty: StoryDifficulty option
     }
 
 /// The state after these events, with no roll.
@@ -409,7 +409,8 @@ let private letGo (orders: PlannedAction list) (order: PlannedAction) (before: S
         && orders
            |> List.exists (fun other ->
                match other.Kind with
-               | Attack(_, weapon) -> other.Actor = order.Actor && weapon = Some id
+               // With no weapon given, the blow is made with the one its words throw (`Throws.blowOf`), so that is still in hand (#582).
+               | Attack(_, weapon) -> other.Actor = order.Actor && (weapon = Some id || weapon = None)
                | _ -> false)
 
     match Throws.letGo state.Outcome.World order (rollsSince before state) with
@@ -462,7 +463,14 @@ let private takeTurn (plan: Plan) (state: State) (attacker: Combatant) (order: P
     | NoRoll _ -> add state (Unrolled actor.Id) []
     | Impossible reason -> refuse reason
     | TakeRest _ -> refuse "there is no resting in a fight"
-    | Check(reason, check, difficulty, advantage, _) ->
+    | Check(reason, check, asked, advantage, against) ->
+        // `Mechanics.biasDc` leaves a check against a thing to the roll, and in a fight's first round that is here (#582).
+        let difficulty =
+            if Obstacles.sticks world check against then
+                StoryDifficulty.biasDc state.Difficulty asked
+            else
+                asked
+
         let roll, inspired = Mechanics.rollCheck rng world actor check difficulty advantage
         // A Medicine check can stabilise a dying companion (#26).
         // A Strength or Dexterity check frees a Grappled or Restrained actor (#138): the turn's action.
@@ -500,7 +508,8 @@ let private takeTurn (plan: Plan) (state: State) (attacker: Combatant) (order: P
             | Close -> contest []
         // Hiding needs no opponent who is here (#456): with the one they hid from gone, a DC 15 check (#479).
         | _ when check = SkillCheck Stealth ->
-            let roll, inspired = Mechanics.rollCheck rng world actor check state.HideDc Normal
+            let dc = StoryDifficulty.biasDc state.Difficulty Medium
+            let roll, inspired = Mechanics.rollCheck rng world actor check dc Normal
             add state roll inspired
         | _ -> refuse "the opponent is not here"
     | Attack(targetId, weapon) -> attackTurn rng plan state attacker actor order targetId weapon None
@@ -511,21 +520,28 @@ let private takeTurn (plan: Plan) (state: State) (attacker: Combatant) (order: P
         | _ ->
             let ally = allyOf (currentCombat state start) attacker
 
-            match Mechanics.useFeature rng world actor order.Intent ally feature target with
-            | Error reason -> refuse reason
-            | Ok played ->
-                // The events with the first roll; a use always has one (`Mechanics.useFeature`).
-                let state =
-                    played.Rolls
-                    |> List.mapi (fun index roll -> roll, (if index = 0 then played.Events else []))
-                    |> List.fold (fun state (roll, events) -> add state roll events) state
+            let played (state: State) target =
+                match Mechanics.useFeature rng world actor order.Intent ally feature target with
+                | Error reason -> add state (Refused(actor.Id, reason)) []
+                | Ok played ->
+                    // The events with the first roll; a use always has one (`Mechanics.useFeature`).
+                    let state =
+                        played.Rolls
+                        |> List.mapi (fun index roll -> roll, (if index = 0 then played.Events else []))
+                        |> List.fold (fun state (roll, events) -> add state roll events) state
 
-                // Patient Defense is a Dodge from now on (`Dodging` carries it to the next page).
-                if Active.has Dodging state.Outcome.World.Characters[actor.Id] then
-                    { state with
-                        Dodgers = state.Dodgers.Add actor.Id }
-                else
-                    state
+                    // Patient Defense is a Dodge from now on (`Dodging` carries it to the next page).
+                    if Active.has Dodging state.Outcome.World.Characters[actor.Id] then
+                        { state with
+                            Dodgers = state.Dodgers.Add actor.Id }
+                    else
+                        state
+
+            match target with
+            // Divine Spark at a foe who fell earlier this round goes to the next, as an attack and a spell do (#582).
+            | Some foe when feature = FeatureId "divine-spark" && isFoeFelledThisRound plan state foe ->
+                atNextFoe plan state attacker (fun state other -> played state (Some other))
+            | _ -> played state target
     // A spell that lands with a weapon's hit (#405) is an attack that carries it, with an attack's guards and zones.
     | Cast(SpellId(Spells.Carried carried), target :: _) when attacker.Side = PartySide ->
         match Mechanics.readySwing world actor order.Intent carried [] (Some target) with
@@ -695,7 +711,7 @@ let private emptyState (answers: RulingAnswers) (difficulty: StoryDifficulty opt
       Stood = Set.empty
       Answers = answers
       PressHome = StoryDifficulty.foesPressHome difficulty
-      HideDc = StoryDifficulty.biasDc difficulty Medium }
+      Difficulty = difficulty }
 
 /// The Bonus Action played beside a combatant's action.
 let private bonusOf (orders: PlannedAction list) id =
@@ -787,8 +803,10 @@ let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
     let action, state =
         let first = plan.First |> List.tryFind (fun order -> order.Actor = combatant.Id)
 
-        // A smite is a Bonus Action too (#405): a feature has taken it, so the blow is a plain one.
-        match bonus |> Option.bind (fun _ -> first |> Option.bind (Mechanics.plainBlow plan.World)) with
+        // A smite is a Bonus Action too (#405): a feature that can be used now has taken it, so the blow is a plain one.
+        let taken = bonus |> Option.filter (Mechanics.isUsable state.Outcome.World)
+
+        match taken |> Option.bind (fun _ -> first |> Option.bind (Mechanics.plainBlow plan.World)) with
         | Some(spell, blow) when spell.CastingTime = Spells.BonusAction ->
             Some blow, add state (Refused(combatant.Id, $"no {spell.Name} is cast: one bonus action per round")) []
         | _ -> first, state

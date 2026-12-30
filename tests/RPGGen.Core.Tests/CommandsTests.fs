@@ -254,11 +254,18 @@ let tests =
                   "by label"
           }
 
-          test "/attack a target, with a held weapon or none" {
+          test "/attack a target, with a held weapon, else the one in hand (#582)" {
               let armed = only "/attack wolf with shortsword"
               Expect.equal armed.Kind (Attack(CharacterId "wolf", Some(ItemId "mira-shortsword"))) "with the shortsword"
               Expect.equal armed.Actor mira "Mira attacks"
-              Expect.equal (only "/attack the Wolf").Kind (Attack(CharacterId "wolf", None)) "unarmed"
+              Expect.equal (only "/attack the Wolf").Kind armed.Kind "her sword, for she named none"
+
+              let bare = Evolve.evolve world (ItemDestroyed(ItemId "mira-shortsword", "broken"))
+
+              Expect.equal
+                  (Commands.parse bare mira "/attack wolf" |> Result.map (List.map _.Kind))
+                  (Ok [ Attack(CharacterId "wolf", None) ])
+                  "unarmed only when she holds no weapon"
           }
 
           test "/attack refuses the absent, the dead, companions and weapons not held" {
@@ -452,17 +459,17 @@ let tests =
 
               Expect.equal
                   (Commands.parse oneDead mira "/attack wolf" |> Result.map (List.map _.Kind))
-                  (Ok [ Attack(second, None) ])
+                  (Ok [ Attack(second, Some(ItemId "mira-shortsword")) ])
                   "the live wolf"
 
               Expect.equal
                   (Commands.parse packed mira "/attack wolf" |> Result.map (List.map _.Kind))
-                  (Ok [ Attack(CharacterId "wolf", None) ])
+                  (Ok [ Attack(CharacterId "wolf", Some(ItemId "mira-shortsword")) ])
                   "the id"
 
               Expect.equal
                   (Commands.parse packed mira "/attack wolf-2" |> Result.map (List.map _.Kind))
-                  (Ok [ Attack(second, None) ])
+                  (Ok [ Attack(second, Some(ItemId "mira-shortsword")) ])
                   "the other id"
 
               Expect.equal

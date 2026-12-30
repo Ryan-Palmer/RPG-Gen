@@ -129,6 +129,13 @@ let startTests =
               Expect.isEmpty (Combat.startingFoes arena []) "attitude alone starts no fight"
           }
 
+          test "a foe who is tied up or asleep joins no fight, unless they are struck (#582)" {
+              for tag in [ "bound"; "tied-to-a-post"; "asleep" ] do
+                  let tied = Evolve.evolve arena (TagSet(EntityRef.Character greyId, tag))
+                  Expect.equal (Combat.startingFoes tied [ wolfId, Close ] |> List.map fst) [ wolfId ] tag
+                  Expect.contains (Combat.startingFoes tied [ greyId, Close ] |> List.map fst) greyId $"{tag}, struck"
+          }
+
           test "a named bystander can be attacked, and joins alone with the hostiles" {
               Expect.equal
                   (Combat.partyAttacks 7UL 3 arena [ act miraId "Mira strikes Old Tam" (Attack(tamId, None)) ])

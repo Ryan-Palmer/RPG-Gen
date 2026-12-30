@@ -849,6 +849,9 @@ let private decideDestroyItem (ctx: Context) (world: World) (id, reason) : Check
     result {
         let! item = findItem world id
 
+        // The answer pours or drinks one potion of a stack, and the op cannot say how many (#582).
+        let isOneOfStack = item.Quantity > 1 && (Potions.healing item).IsSome
+
         // On a round page code settles the fight: the party's held or worn gear (a pack's contents too) is not
         // destroyed, because a foe died or the round ended (#221). Someone's gear is lost only off a round page.
         let owner =
@@ -865,15 +868,22 @@ let private decideDestroyItem (ctx: Context) (world: World) (id, reason) : Check
                     [ $"{item.Name} is {wearer.Name}'s gear and a round does not destroy it: leave it with them, do not use DestroyItem here" ]
             | _ -> Ok()
 
-        let wearers = world.Characters.Values |> Seq.filter _.Equipped.Contains(item.Id) |> Seq.toList
+        let wearers =
+            if isOneOfStack then
+                []
+            else
+                world.Characters.Values |> Seq.filter _.Equipped.Contains(item.Id) |> Seq.toList
+
+        let gone =
+            if isOneOfStack then
+                Potions.useUp world item reason
+            else
+                spilled world item @ [ ItemDestroyed(item.Id, reason) ]
+
         let unequip = wearers |> List.map (fun character -> Unequipped(character.Id, item.Id))
 
         // Whoever wore it (a shield, armour) may have a new AC.
-        return
-            wearers
-            |> List.fold
-                (fun events wearer -> acAfter world wearer events)
-                (unequip @ spilled world item @ [ ItemDestroyed(item.Id, reason) ])
+        return wearers |> List.fold (fun events wearer -> acAfter world wearer events) (unequip @ gone)
     }
 
 /// Whether this `Damage` is a blow that lands on nobody, since no fight is on (#578). Not a hurt that is applied already or a
@@ -965,10 +975,13 @@ let private decideFall (ctx: Context) (world: World) (who, feet, reason) : Check
                     hurt @ [ ConditionAdded(character.Id, Prone, None) ]
     }
 
-let private decideHeal (ctx: Context) (world: World) (who, size) : Checked<Event list> =
+let private decideHeal (ctx: Context) (world: World) (who, reason, size) : Checked<Event list> =
     result {
         let! character = findCharacter world who
         do! require [ alive character; character.Hp.Current < character.Hp.Max, $"{character.Name} is not hurt" ]
+
+        // A hero's potion heals by its own dice, whatever size the answer gives (#582).
+        let size = Potions.pouredFrom world world who reason |> Option.map snd |> Option.defaultValue size
 
         let amount =
             match Srd.healDice size with
@@ -1425,7 +1438,7 @@ let private decideOp (ctx: Context) (start: World) (world: World) (op: Op) : Che
     | DestroyItem(id, reason) -> decideDestroyItem ctx world (id, reason)
     | Damage(who, reason, severity, damageType) -> decideDamage ctx world (who, reason, severity, damageType)
     | Fall(who, feet, reason) -> decideFall ctx world (who, feet, reason)
-    | Heal(who, _, size) -> decideHeal ctx world (who, size)
+    | Heal(who, reason, size) -> decideHeal ctx world (who, reason, size)
     | TendWound(healer, patient, payer, price) -> decideTendWound ctx world (healer, patient, payer, price)
     | AddCondition(who, condition, minutes) -> decideAddCondition world (who, condition, minutes)
     | RemoveCondition(who, condition) -> decideRemoveCondition world (who, condition)

@@ -148,7 +148,7 @@ module Combat =
             |> List.map snd
 
     /// The foes a party attack brings into the fight (§3.1): the attacked first, where `partyAttacks` puts them, then
-    /// every other present, living, Hostile NonPlayer, Near; cut to `maxCombatants` with the party. Nobody attacked:
+    /// every other present, living, Hostile NonPlayer who is not tied up or asleep, Near; cut to `maxCombatants` with the party. Nobody attacked:
     /// no foes (attitude alone never starts a fight).
     let startingFoes (world: World) (attacked: (CharacterId * Zone) list) =
         let others =
@@ -157,6 +157,7 @@ module Combat =
                 character.Kind = NonPlayer
                 && character.Life = Alive
                 && character.Attitude = Hostile
+                && not (Dangers.isHelpless character)
                 && not (attacked |> List.exists (fun (id, _) -> id = character.Id)))
             |> List.sortBy (fun character -> Id.character character.Id)
             |> List.map (fun character -> character.Id, Near)

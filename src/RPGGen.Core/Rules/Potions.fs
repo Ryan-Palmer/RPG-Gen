@@ -77,6 +77,12 @@ let poured (before: World) (after: World) (events: Event list) (heals: (Characte
         events
         |> List.sumBy (function
             | ItemDestroyed(id, _) when after.Items.TryFind id |> Option.bind healing |> Option.isSome -> 1
+            // One of a stack (`Decide`'s DestroyItem).
+            | QuantitySet(id, count) when
+                before.Items.TryFind id
+                |> Option.exists (fun item -> (healing item).IsSome && count < item.Quantity)
+                ->
+                1
             | _ -> 0)
 
     heals
