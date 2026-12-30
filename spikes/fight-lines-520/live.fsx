@@ -103,7 +103,14 @@ let fists index (label, hero: string, input) =
         | _ -> "failed", "failed"
 
     let odds = (Shared.askClosed engine "fistcheck" QuestionPrompts.fistRule AttackChoice.fistWords Shared.everyOrder (QuestionPrompts.fistQuestion input world.Characters[actor].Name) QuestionPrompts.fistOrders ct).Result |> List.map fst
-    write index label [ hero; yield! odds |> List.map (share AttackChoice.Body); written; played ]
+
+    // What the hero's order is when it is no attack.
+    let kinds =
+        match result with
+        | Ok(actions, _) -> actions |> List.filter (fun action -> action.Actor = actor) |> List.map (fun action -> $"%A{action.Kind}".Replace("\n", " "))
+        | Error error -> [ $"%A{error}".Replace("\n", " ") ]
+
+    write index label [ hero; yield! odds |> List.map (share AttackChoice.Body); written; played; String.Join(" + ", kinds) ]
 
 File.Delete out
 rows |> List.iteri (if part = "ready" then ready else fists)

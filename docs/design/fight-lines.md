@@ -41,3 +41,16 @@ Fresh lines by a writer who saw nothing of the project; I have not read them. A 
 | 5 | #558 cure: fresh body blows that became attacks and are struck with the body | at least 3 in 4 |
 
 If 1 or 4 fails, that mend does not go in. If only a cure fails, it goes in only if the coordinator says so.
+
+## Results
+
+**#520 failed before its fresh lines, and nothing goes in.** Wording 4 lost no blow and caught 38 of 59 waits; wording 5 lost 1 and caught 47. Neither reached the 50 that the rule asks, and wording 3 loses blows. So the marks 1 to 3 were never tried, and the fresh lines are still unread. "Draws her hammer to strike" stays an attack, about 1 getting-ready line in 15. The model reads "to strike" as the strike in every wording that keeps "attempts to strike" a blow.
+
+**#558 passed, on 22 body blows and 28 weapon blows, read once:**
+
+| | Mark | Needed | Found |
+|---|---|---|---|
+| 4 | weapon blows that lose the weapon | at most 1 | **1** (a line that says she "headbutts nothing" and whacks him) |
+| 5 | body blows that became attacks and are struck with the body | at least 3 in 4 | **7 of 8** |
+
+Only 8 of the 22 body blows became attacks at all.
