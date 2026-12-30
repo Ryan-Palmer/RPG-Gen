@@ -82,7 +82,7 @@ let fleesTo (order: PlannedAction) =
     | _ -> None
 
 /// A cleric turned this foe, and a blow would free it (#610).
-let private isTurned (world: World) id = world.Characters.TryFind id |> Option.exists (Active.has Turned)
+let isTurned (world: World) id = world.Characters.TryFind id |> Option.exists (Active.has Turned)
 
 /// The standing foes, Close ones first, then in initiative order; those turned come last.
 let nearestFoes (world: World) (combat: Combat) =

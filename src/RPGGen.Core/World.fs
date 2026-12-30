@@ -1129,8 +1129,8 @@ type World =
         Residents: Resident list
         /// Rewards promised to the party (#245), oldest first, open or kept.
         Promises: Promise list
-        /// Coin paid on each promise (0 for an item) since the party last moved, or on one still open (#332): the same
-        /// reward is not promised again at once.
+        /// Coin paid on each promise (0 for an item) since the party last moved or slept, that day, or on one still open
+        /// (#332): the same reward is not promised again at once.
         PaidHere: Map<PromiseId, int>
         /// The foes the party has had XP for (#360, `FoesPaid`): each pays once, however often it is beaten.
         PaidFoes: Set<CharacterId>
@@ -1330,6 +1330,22 @@ module World =
         let living = heroes world |> List.filter (fun hero -> hero.Life <> Dead)
         not living.IsEmpty && living |> List.forall (fun hero -> hero.Life = Down)
 
+    /// The things that the story's plan or a job speaks of. Another of the same name opens nothing.
+    let plannedThings (world: World) : Item list =
+        let ofCast =
+            (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
+            |> List.choose (fun entry ->
+                match entry.Bound with
+                | Some(EntityRef.Item id, _) -> Some id
+                | _ -> None)
+
+        let ofJobs =
+            world.Hooks
+            |> List.choose _.Place
+            |> List.collect (fun place -> Option.toList place.Thing @ Option.toList place.Carried)
+
+        ofCast @ ofJobs |> List.distinct |> List.choose world.Items.TryFind
+
     /// The party took this job, and its quest is not over.
     let isOpenJob (world: World) (hook: Hook) =
         hook.Taken
@@ -1434,6 +1450,18 @@ module World =
                   beat.Lead ]
         |> Set.ofList
 
+    /// The leads of the main story's ended acts: with the spent ones, those that will never be offered again.
+    let private endedLeads (world: World) =
+        match world.Arc with
+        | Some arc ->
+            let ended = arc.Acts |> List.filter _.Ended.IsSome |> List.map _.Number |> Set.ofList
+
+            arc.Beats |> List.filter (_.Act >> ended.Contains) |> List.map _.Lead |> Set.ofList
+        | None -> Set.empty
+
+    /// The leads that will never be offered again.
+    let overLeads (world: World) = spentLeads world + endedLeads world
+
     /// The truths of notebook secrets that wait (#272 §3): those of every story the last page did not serve, and the main
     /// one's while its act is in another land (#365). Also, for good, those that lead to an event that is over, or to one of
     /// an act that is: the party often walks in on an event before it has found the clues to it. A parked secret keeps its
@@ -1453,15 +1481,7 @@ module World =
             |> List.filter (fun beat -> Some beat.Key <> aim)
             |> List.map _.Lead
 
-        let ofEndedActs =
-            match world.Arc with
-            | Some arc ->
-                let ended = arc.Acts |> List.filter _.Ended.IsSome |> List.map _.Number |> Set.ofList
-
-                arc.Beats |> List.filter (_.Act >> ended.Contains) |> List.map _.Lead
-            | None -> []
-
-        Set.ofList (ofMain @ ofSides @ ofEndedActs) + spentLeads world
+        Set.ofList (ofMain @ ofSides) + overLeads world
 
     /// The tag of a place made by a stop (#348): a spot beside a road, not a place on the map.
     let roadside = "roadside"

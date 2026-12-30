@@ -4,7 +4,7 @@
 /// story's pen and the next turn waits for it (Pictures.settled), so the Resolver's note never depends on a race.
 /// Nothing is sent to the page: the notebook is the DM's. A step that fails never costs the page: the reason goes to
 /// the log, the notebook stays as it was, and the step is tried once more before the next turn, as is one the server
-/// stopped before (#324, Pictures.finishLastPage). A plotter that fails or runs out of time is not a failed step (#191):
+/// stopped before (#324, Pictures.finishLastPage). If that fails too, code does what it can alone (`lastResort`). A plotter that fails or runs out of time is not a failed step (#191):
 /// the notebook as code moved it is still recorded.
 module RPGGen.Server.Plots
 
@@ -22,8 +22,11 @@ type Plotter = StoryHeader -> Page list -> Task<unit>
 /// the moved notebook; this one passing during the questions, before anything moved, fails the step.
 let deadline = TimeSpan.FromMinutes 3.0
 
-/// A plotter asking `calls` (the model, or a fake) and recording in `root`; `log` hears what went wrong.
-let recorder (calls: PlotStep.Plotter) (root: Store.StoriesRoot) (log: Log.Note -> unit) : Plotter =
+let private recording
+    (plotStep: Page list -> CancellationToken -> Task<PlotStep.PlotStep>)
+    (root: Store.StoriesRoot)
+    (log: Log.Note -> unit)
+    : Plotter =
     fun header pages ->
         task {
             let number = pages |> List.tryLast |> Option.map _.Number |> Option.defaultValue 0
@@ -33,7 +36,7 @@ let recorder (calls: PlotStep.Plotter) (root: Store.StoriesRoot) (log: Log.Note 
                 use limit = new CancellationTokenSource(deadline)
                 // No WaitAsync here: the step keeps to the deadline itself and, once code has moved the notebook,
                 // returns it (#191) rather than throwing it away.
-                let! step = PlotStep.plotStep calls pages limit.Token
+                let! step = plotStep pages limit.Token
                 step.Problem |> Option.iter (fun problem -> trouble "the plotter wrote nothing" problem)
                 step.LookProblems |> List.iter (fun problem -> trouble "the look writer" problem)
 
@@ -47,3 +50,9 @@ let recorder (calls: PlotStep.Plotter) (root: Store.StoriesRoot) (log: Log.Note 
             with error ->
                 trouble "no plot step" error.Message
         }
+
+/// A plotter asking `calls` (the model, or a fake) and recording in `root`; `log` hears what went wrong.
+let recorder (calls: PlotStep.Plotter) = recording (PlotStep.plotStep calls)
+
+/// The plotter for a page whose step has failed twice: code does what it can with no model.
+let lastResort (calls: PlotStep.Plotter) = recording (PlotStep.stepAlone calls)

@@ -36,7 +36,7 @@ let private isBought (world: World) (op: Op) =
 
 let reason = "the heroes were given this just now, and nobody takes it back"
 
-/// The heroes' payments of an answer that only take back what they were given on an earlier page, by position: two heroes or more each
+/// The heroes' payments of an answer that only take back what they were given on an earlier page, by position: two heroes or more (or one, who hands something over) each
 /// pay just what each gained on one of the last pages (another small payment beside it stands), nobody gains anything, nothing
 /// comes to them that this could buy. One gold each is left alone: so much a drink or
 /// a bridge costs.
@@ -61,12 +61,26 @@ let private ofEarlier (denials: Denials.Denials) (accepted: (int * Op * World) l
             else
                 own |> List.tryFind (fun (_, _, gold) -> -gold = sum) |> Option.map List.singleton
 
+        /// Something goes to somebody else: what a hero was paid for before (#602).
+        let handsOver =
+            accepted
+            |> List.exists (function
+                | _, TransferItem(item, Destination target), world ->
+                    let isHeld place = Denials.holderOf world Set.empty place |> Option.map isHero
+
+                    isHeld (Id.item item) = Some true && isHeld target = Some false
+                | _ -> false)
+
         /// What takes back the gains of that page, each hero's whole.
         let takes (page: Map<CharacterId, int64>) =
             let gains = page |> Map.toList |> List.filter (fst >> isHero)
             let found = gains |> List.choose (fun (who, sum) -> making who sum)
 
-            if gains.Length >= 2 && found.Length = gains.Length && gains |> List.forall (fun (_, sum) -> sum > 1L) then
+            if
+                (gains.Length >= 2 || handsOver)
+                && found.Length = gains.Length
+                && gains |> List.forall (fun (_, sum) -> sum > 1L)
+            then
                 Some(List.concat found)
             else
                 None

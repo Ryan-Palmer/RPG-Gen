@@ -148,6 +148,24 @@ let tests =
               Expect.equal asked 0 "not asked"
           }
 
+          testTask "the number written as gold too is no payment, and the pile is asked about (#611)" {
+              let ops = [ give; ChangeGold(giver, -1) ]
+              let! (piles: (Holder * int) list), (page: Page), asked = playing "1 of the 2" ops
+              Expect.equal piles (List.sort [ HeldBy giver, 1; HeldBy taker, 1 ]) "one each"
+              Expect.equal asked 2 "asked"
+              let lost = Evolve.pageEvents page |> List.exists _.IsGoldChanged
+              Expect.isFalse lost "no gold moves"
+              Expect.equal page.Timings["countdropped"] 1.0 "counted"
+
+              Expect.equal
+                  page.Rejected
+                  [ { Op = ChangeGold(giver, -1)
+                      Errors = [ CountAsGold.reason ] } ]
+                  "kept in the log"
+
+              Expect.isFalse page.Repaired "and nothing is repaired"
+          }
+
           test "the page is told what goes and what stays" {
               let told parts ops =
                   let applied = Decide.applyInOrder (Decide.unchecked (Rng.seeded 1UL)) start ops

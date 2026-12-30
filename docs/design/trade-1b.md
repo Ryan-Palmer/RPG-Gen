@@ -66,7 +66,7 @@ About **25 minutes** in play mode: 3 to tune A on a set of its own, 2 for its ma
 The coordinator took both proposals as defaults (23 December). Ryan may change them after trying the screen.
 
 1. **Ask what a person sells behind the page (proposed), or at the first press of a button beside everybody?**
-2. A shop's till and stock never refill in 1b. Is that right until step 2? (Proposed: yes.)
+2. A shop's till and stock never refill in 1b. Is that right until step 2? (Proposed: yes.) Since 30 Dec a till starts the next book with at least what a new shop has (#582); stock stays as it was.
 
 ## 7. What is built
 

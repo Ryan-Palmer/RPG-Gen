@@ -1699,6 +1699,7 @@ let rec private settled
           fun () -> refuse (Rewards.unfinished accepted applied.Rejected applied.World)
           fun () -> onPage (fun denials -> refuse (JobAdvance.refused denials accepted applied.World))
           fun () -> onPage (fun denials -> refuse (JobClosed.refused denials accepted applied.World))
+          fun () -> onPage (fun denials -> refuse (PaidAgain.refused denials accepted))
           fun () -> onPage (fun denials -> TakenBack.payments denials accepted |> repeats TakenBack.reason)
           fun () -> onPage (fun _ -> refuse (Promises.duplicates accepted))
           fun () -> onPage (fun denials -> refuse (Gifts.unearned denials accepted (applied.Rejected |> List.map _.Op)))
@@ -1814,7 +1815,9 @@ let private takingThings (ctx: Context) (world: World) (judged: (Op * Verdict) l
             FoundTwice.letGo denials.Said accepted
             |> List.choose (fun (index, take) -> take |> Option.map (fun take -> index, take))
 
-        FoundTwice.instead denials.Said accepted @ letGo |> List.fold swap (judged, written) |> snd
+        FoundTwice.instead denials.Said denials.FailedAgainst accepted @ letGo
+        |> List.fold swap (judged, written)
+        |> snd
     | _ -> written
 
 /// Apply ops in order, each against the world left by the ones before. Rejected ops change nothing. On a Resolver's
