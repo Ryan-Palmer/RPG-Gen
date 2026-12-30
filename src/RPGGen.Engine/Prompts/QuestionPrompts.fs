@@ -843,9 +843,9 @@ let goodsQuestion (held: QuestTerms.Held) (last: string) (input: string) (order:
     let options =
         Map
             [ "HAND",
-              $"they hand the {item} to {taker}, by whatever name they call it, or bring it out and claim the reward, or say yes to {taker} who asks for it"
+              $"they hand the {item} to {taker}, by whatever name they call it, or bring it out and claim the reward, or offer it for the reward, even if they want to see the gold first, or say yes to {taker} who asks for it"
               "KEEP",
-              $"they keep the {item} for now: they only speak of it, ask something about it, want the reward first, say that it is lost or not here, or do something else" ]
+              $"they keep the {item} for now: they only speak of it, ask something about it, ask for a part of the reward ahead, put it off, say that it is lost or not here, or do something else" ]
 
     String.Join(
         "\n",
@@ -854,30 +854,6 @@ let goodsQuestion (held: QuestTerms.Held) (last: string) (input: string) (order:
           yield $"{holder} is in the party and holds the {item}. {taker} is not in the party, and is here."
           yield $"The player wrote: {input}"
           yield $"What do they do with the {item}?"
-          yield! optionLines options order
-          yield oneWord order ]
-    )
-
-/// Is the roll only the handing in of a quest's thing for what was promised (#587, Core/QuestTerms.fs)?
-let dueRule =
-    "You help run a D&D storybook game. You read what the player wrote and say whether the heroes only hand in what they were sent for."
-
-let dueOrders = [ QuestTerms.dueAnswers; List.rev QuestTerms.dueAnswers ]
-
-let dueQuestion (due: QuestTerms.Due) (input: string) (order: string list) =
-    let item, holder, payer = due.Item.Name, due.Holder.Name, due.Payer.Name
-
-    let options =
-        Map
-            [ "HAND", $"they hand in or show the {item}, openly, for the reward that was promised and no more"
-              "OTHER",
-              $"anything else: they want more or want it before {payer} has the {item}, they threaten, lie, cheat or steal, they do not bring out the {item}, or it is about something else" ]
-
-    String.Join(
-        "\n",
-        [ yield $"The player wrote: {input}"
-          yield $"{holder} is in the party and holds the {item}. {payer} is not in the party, and is here."
-          yield "What do they do?"
           yield! optionLines options order
           yield oneWord order ]
     )

@@ -473,11 +473,6 @@ let settle
         let oneSum = HandIn.oneSum world input beat afterQuests
         let afterReward = oneSum |> Option.fold (fun ops one -> HandIn.share one ops) afterQuests
 
-        // The sum that the quest's own goal names is paid once (#587).
-        let paidOnce = if oneSum.IsSome then None else QuestPaid.reward world input beat afterReward
-
-        let afterReward = paidOnce |> Option.map fst |> Option.defaultValue afterReward
-
         let! afterSlips, slips, slipCalls =
             settleOps engine (slipCheck world input beat afterReward) afterReward ct
         // Before the sale check: a stray beside a plain sale would hide its shape.
@@ -504,10 +499,9 @@ let settle
 
         // The beat and the summary were written of the whole sum for each (#350).
         let settled =
-            match paidOnce, oneSum with
-            | Some(_, told), _ -> telling told afterMove
-            | None, Some _ -> telling HandIn.told afterMove
-            | None, None -> afterMove
+            match oneSum with
+            | Some _ -> telling HandIn.told afterMove
+            | None -> afterMove
 
         return
             settled,
@@ -519,7 +513,6 @@ let settle
             @ hostileCalls
             @ questCalls
             @ markers "rewardshared" (if oneSum.IsSome then 1 else 0)
-            @ markers "rewardpaid" (if paidOnce.IsSome then 1 else 0)
             @ slipCalls
             @ gearCalls
             @ coinCalls

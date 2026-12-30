@@ -653,9 +653,8 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let engine, world, input = turn.Engine, turn.Mechanics.World, turn.Input
 
         // A quest's own thing that the words may keep, and a hero healed by nothing (#587).
-        let! raw, termCalls =
-            let won = (Denials.ofPage turn.Before turn.Mechanics.Played).Won
-            TermsStep.settle engine turn.Pages world turn.Fight.IsNone turn.Mechanics.Events won input raw ct
+        let! raw, kept, termCalls =
+            TermsStep.settle engine turn.Pages world turn.Fight.IsNone turn.Mechanics.Events input raw ct
 
         let undropped, ownDropped = dropOwn turn.Fight turn.Before turn.Actions turn.Mechanics raw
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
@@ -668,6 +667,12 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
 
         let! settled, slipDropped, moveCheck, calls =
             settle engine world turn.Pages press isAway turn.Actions input owed ct
+
+        // What was paid for a quest's thing that the words keep, now that the quest question is answered (#587).
+        let settled =
+            let won = (Denials.ofPage turn.Before turn.Mechanics.Played).Won
+            TermsStep.unpaid world won kept owed.Ops settled
+
         // After the move question, which would ask about a place the party is kept out of (#334).
         let ops, stayed = JobVisit.stay world turn.Pages input settled.Ops
         let settled = { settled with Ops = ops }
