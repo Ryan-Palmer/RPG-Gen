@@ -34,11 +34,13 @@ let isWith (answers: (Where list * Map<string, float> option) list) =
 /// The most people asked about after one page.
 let private mostAsked = 3
 
-/// The people to ask about after the last of `pages`: its words name them outside speech, and the log has them elsewhere.
+/// The people to ask about after the last of `pages`, each with the words that the question reads. The log has them
+/// elsewhere, and outside speech the page names them, whole or by the part that means them alone ("Silas" for Silas the
+/// Sullen); or only the plan does ("the trembling man" on the page), and then the plan is read before the page (#493).
 /// Not in a fight; not the dead or the held; not a foe, who comes only through the fight's budget; not somebody whom this
 /// page itself moved or made; and nobody whose name another living person has too, or has in theirs ("Silt-Eye" and
 /// "Silt-Eye's Creditor"): code cannot tell whom the page means, and would set a second Kaelen beside the first.
-let asked (pages: Page list) : Character list =
+let asked (pages: Page list) : (Character * string) list =
     match List.rev pages with
     | last :: earlier when last.Number > 0 && last.Round.IsNone ->
         let before = Evolve.ofPages (List.rev earlier)
@@ -48,6 +50,7 @@ let asked (pages: Page list) : Character list =
             []
         else
             let told = Cues.outsideQuotes last.Narration
+            let planned = Cues.outsideQuotes last.Beat
 
             let isInAnother (person: Character) =
                 after.Characters.Values
@@ -55,6 +58,20 @@ let asked (pages: Page list) : Character list =
                     other.Id <> person.Id
                     && other.Life <> Dead
                     && other.Name.Contains(person.Name, StringComparison.OrdinalIgnoreCase))
+
+            // By a part of the name only when nobody else, dead or alive, has that word at all: with a Captain Silas beside them,
+            // "Silas" is not Silas the Sullen far away.
+            let isNamed (person: Character) (text: string) =
+                let others = after.Characters.Values |> Seq.filter (fun other -> other.Id <> person.Id) |> Seq.toList
+                let own = PlayersView.ownNames person.Name
+
+                let names =
+                    (others |> List.map (fun other -> EntityRef.Character other.Id, other.Name))
+                    @ [ for place in after.Locations.Values -> EntityRef.Location place.Id, place.Name ]
+
+                text.Contains(person.Name, StringComparison.OrdinalIgnoreCase)
+                || (others |> List.forall (fun other -> (Set.intersect own (Cues.words other.Name)).IsEmpty)
+                    && PlayersView.opens names (EntityRef.Character person.Id, person.Name) text)
 
             after.Characters.Values
             |> Seq.filter (fun person ->
@@ -64,8 +81,14 @@ let asked (pages: Page list) : Character list =
                 && not (Sheet.held person)
                 && person.Location <> after.PartyLocation
                 && (before.Characters.TryFind person.Id |> Option.map _.Location) = Some person.Location
-                && told.Contains(person.Name, StringComparison.OrdinalIgnoreCase)
                 && not (isInAnother person))
+            |> Seq.choose (fun person ->
+                if isNamed person told then Some(false, (person, last.Narration))
+                elif isNamed person planned then Some(true, (person, last.Beat + "\n\n" + last.Narration))
+                else None)
+            // Those whom the page names come before those of the plan.
+            |> Seq.sortBy fst
+            |> Seq.map snd
             |> Seq.truncate mostAsked
             |> Seq.toList
     | _ -> []

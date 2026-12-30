@@ -225,3 +225,61 @@ Counted on pages (two of three readers; 360 turn pages a side):
 - **A slip of the machine:** a creature with no voice says aloud "It says nothing, for it has no voice to speak." (compass-36 3, pages 10 and 12).
 - **Limits:** the three readers are one model and often give the same page numbers, so three readings are less than three opinions. The unseen six had one reader each. The known six were tuned on and still missed their mark; the unseen six did better, so 2 against 4 is within luck.
 - **My guess before play** was wrong on mark 1 and right on marks 2 and 3.
+
+### 5. The same rehearsal on v2 of 29 December (`14f4940e5`; written 29 December, before any story)
+
+**An act that ends is no longer a mark.** Ryan decided on 29 December that no act has a target of pages, so an open act is no fault by itself. Mark 1 of reading 4 goes, and nothing takes its place. The acts that end are told as a plain figure. Reading 4 stands as it was judged; without mark 1 it would still be "no", by marks 2 and 5.
+
+- **New:** `14f4940e5` (the game of `e9072ad3f`), label `play-29`. **Old:** `play-28b` (`e2a874ad1`). The same 18 stories: six short ones, the event stories of seeds 1 to 3, and those of seeds 5 to 7. Event seeds 8 to 10 are left alone, for #288.
+- **New since then in the game:** a told way once more (#288), #573, the sound filter (#383), #569, #575, #576, #577.
+- **No story here is unseen any more.** #383 was designed from the hung pages of `play-28b`, and #288's records count its long stories. So a fall in hung danger on these seeds proves less than one on new seeds.
+- **The readers wait** until the coordinator says so. Script figures come first, and no script figure decides a mark below that asks for readers.
+
+**"Ready for a full playthrough" needs all four.** The numbers of the marks are those of reading 4, and their words have not changed:
+
+| | Mark |
+|---|---|
+| 2 | "A danger that never comes" **FELL** on the sheet, and neither of the other two faults ROSE |
+| 3 | No failed turn, no broken state, no page told twice, in all 18 stories; no hero dies without a fight or a warning on the page |
+| 4 | No other code higher by 0.75 or more with its 90% interval clear of 0; no hero dead or out of the story in more than 1 of 18 |
+| 5 | Two of three readers give "would read on" 3 or more in at least 8 of the 12 stories |
+
+One missed mark makes the answer "no", and the answer names it. If only mark 2 misses, by a fall too small for this test, the answer is "not shown".
+
+**The count by code (`spikes/rehearsal/hung.fsx`), frozen before any new story was opened.** The 187 hung pages of reading 4 are the readers' own judgement, and no script can count that again. The script counts pages whose words hold a sign (a sound, a shape, armed people) that at least 4 of the 6 pages round them hold too, outside fights. Its setting comes from the 24 stories of reading 2.
+
+| Against the readers of reading 4 (360 pages a side) | Code | Readers | Both | Agreement beyond chance (kappa) |
+|---|---|---|---|---|
+| `play-28b` | 176 | 187 | 133 | 0.46 |
+| `play-28` | 106 | 209 | 72 | 0.11 |
+
+**It cannot decide mark 2.** Between those two builds it rose by 70 pages where the readers' count fell by 22. It is told as a first look only.
+
+**First look by code (29 December; no reader yet, so no verdict).** Played 11:09 to 12:32; the readers' files are drawn (`spikes/rehearsal/readers/reading-5/`) and wait.
+
+| | `play-29` | `play-28b` |
+|---|---|---|
+| Hung pages by `hung.fsx`, the 12 stories that readers get | **121 of 360** | 176 of 360 |
+| - of these, nobody but the party at the place | 54 | 104 |
+| - of these, no living enemy anywhere in the log | 93 | 121 |
+| Hung pages, all 18 stories | 182 of 570 | 254 of 576 |
+| New signs a story | 5.4 | 5.3 |
+| - of these, sounds | 1.7 | 1.7 |
+| Pages with a look lost and none won; the log gains nothing | 86 of 123 | 70 of 109 |
+| Pages with a look won; the log gains nothing | 34 of 190 | 49 of 205 |
+| Pages with a fight | 48 | 14 |
+| Failed turns, broken states, pages told twice | 0 | 0 |
+| Heroes dead | 2, in one story | 0 |
+| Acts ended, a plain figure | 9, in 6 of 12 long stories | 7, in 6 of 12 |
+
+- **The fall in hung pages may be real and is not shown.** The script failed as a judge between the last two builds. Some of the fall is fights: a fight page is never counted as hung, and there are 34 more. Off fights it is 182 of 522 pages (35%) against 254 of 562 (45%).
+- **The sound filter does not show in the number of new signs.** The script counts words, not what they stand for.
+- **Marks 3 and 4 so far:** both heroes die in compass-36 6, the only story of 18 where a hero dies; mark 4 allows one. Both deaths are warned of on the page, so mark 3 stands. The readers may still find more.
+
+**The two deaths, opened** (compass-36 6, played to page 30 of 36, as nobody was left):
+1. **Mira, page 20:** by the rules, but against a foe far too strong: a captain of 52 hit points against heroes of 9 and 12. She falls to the bandit captain in a fight that lasts from page 13 to 22, and is struck while she lies there.
+2. **Bram, pages 29 and 30: struck down by an enemy with no fight and no attack roll.** The fight ended when both were down, and he woke at 6 hit points beside the same captain. From page 23 the log has no fight. On page 29 he loses a check to reach a weapon, and the Resolver takes 10 hit points for "Leader's scimitar strike". On page 30 five death saves are rolled at once and he dies.
+
+**A hero down with no fight:** greyhollow-long 1, page 20. Hilde loses a check of Strength against the falling stone, it takes her last 3 hit points, and the log has her down to the end; on page 24 the text has her eyes open.
+
+**Changed on 30 December:** reading 5 is not read for scores. Ryan judges quality by play, so nothing here is a gate. The same 18 stories were read once each for bugs: `rehearsal-bugs.md`.
