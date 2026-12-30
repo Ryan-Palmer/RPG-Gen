@@ -359,6 +359,30 @@ let tests =
                   (Commands.parse dog mira "/attack wolf" |> Result.map (List.map _.Kind))
                   (Ok [ Attack(CharacterId "wolf", None) ])
                   "its own bite"
+
+              let asMonk weapon =
+                  let monk =
+                      world
+                      |> withCharacter
+                          (fun who ->
+                              { who with
+                                  Class = Some "monk"
+                                  Equipped = Set.empty
+                                  Level = 2 })
+                          mira
+
+                  { monk with
+                      Items =
+                          monk.Items.Change(
+                              ItemId "mira-shortsword",
+                              Option.map (fun item -> { item with Kind = Weapon weapon })
+                          ) }
+
+              for weapon, expected in [ "longsword", None; "shortsword", Some(ItemId "mira-shortsword") ] do
+                  Expect.equal
+                      (Commands.parse (asMonk weapon) mira "/attack wolf" |> Result.map (List.map _.Kind))
+                      (Ok [ Attack(CharacterId "wolf", expected) ])
+                      $"a Monk with a {weapon}"
           }
 
           test "/attack refuses the absent, the dead, companions and weapons not held" {

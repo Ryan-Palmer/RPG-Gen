@@ -6,7 +6,6 @@
 
 | Find | Before | Now |
 |---|---|---|
-| A Potion of Greater Healing poured into somebody else | healed by the size in the answer: 2d4+2 for a 4d4+4 potion | a hero's potion heals by its own dice |
 | `/attack wolf`, no weapon named | an armed hero struck with a bare fist, every round | the weapon in hand, else one they hold, else the fist. **Three tests had pinned the fist**; no decision said why |
 | Divine Spark at a foe whom a friend felled earlier in the round | the cleric's turn was lost | it goes to the next foe, as attacks and spells do |
 | Gentle: a check against a door or a wall in a fight's first round | DC 15, not 10 | the bias is applied at the roll, as outside a fight |
@@ -15,7 +14,9 @@
 
 A second reader, who had not seen the work, looked for honest play that these mends break and found five cases. All were mended, one of them in a mend that is out again (below): a tag "fled" that left robbers out of their own band's fight (that whole rule is out, below); a Greater potion that healed as a plain one when the party holds both; an animal that swung the sword it carries; a thrown dagger that stayed in hand beside a refused kick.
 
-One more find, a `DestroyItem` of one potion that took the whole stack, was mended here too. `one-of-many.md` mends it better (the page is asked how many go), so the mend here went out when the two met.
+Two mends for a poured potion went out again. That a `DestroyItem` of one potion took the whole stack is mended better by `one-of-many.md` (the page is asked how many go). That a poured potion healed by the answer's size and not by its own dice was mended by a rule that two readers in turn found harmful (a potion that the answer had already used up or handed over). The saved runs since 20 December hold one such `Heal`, and that potion was drunk, not poured.
+
+A third reader, after the merge with Extra Attack and Action Surge, found nothing wrong where they meet, and one more case: `/attack` gave a Monk the longsword they carry, which is worse than their fists. Mended.
 
 ## Not mended, worst for a player first
 
@@ -23,5 +24,6 @@ One more find, a `DestroyItem` of one potion that took the whole stack, was mend
 2. **A feature's healing given twice:** the dice of Lay on Hands or Second Wind, then a `Heal` that the answer writes as well (`Rulings.dropApplied` knows spells and potions only). 3 of 178 saved pages with such a feature have both. In one the `Heal` is for the feature, and it gave nothing; the two others belong to the rest beside a claimed cure (`mechanics-sheet.md`, fault 25).
 3. **"Casts Cure Wounds on herself" with no target is refused**, though the prompt says "none for a spell on the caster alone". Not seen: 10 of 10 saved casts of the healing spells name a target. The cure is a word in the prompt.
 4. **A tied-up or sleeping foe, by a tag alone, joins a fight and strikes.** Never seen: no such foe in the 1,274 fights saved since 20 December. A rule was written and taken out again.
-5. **No command strikes with a bare fist** while the hero holds a weapon. Typed words do.
-6. **Vampiric Touch heals by the damage rolled, not dealt.** In the player's favour, from level 6 on.
+5. **A poured Potion of Greater Healing may heal by another size**, the answer's. See above.
+6. **No command strikes with a bare fist** while the hero holds a weapon. Typed words do.
+7. **Vampiric Touch heals by the damage rolled, not dealt.** In the player's favour, from level 6 on.

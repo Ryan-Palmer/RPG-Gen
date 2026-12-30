@@ -966,20 +966,10 @@ let private decideFall (ctx: Context) (world: World) (who, feet, reason) : Check
                     hurt @ [ ConditionAdded(character.Id, Prone, None) ]
     }
 
-let private decideHeal (ctx: Context) (world: World) (who, reason, size) : Checked<Event list> =
+let private decideHeal (ctx: Context) (world: World) (who, size) : Checked<Event list> =
     result {
         let! character = findCharacter world who
         do! require [ alive character; character.Hp.Current < character.Hp.Max, $"{character.Name} is not hurt" ]
-
-        // A hero's potion heals by its own dice (#582). The answer's size stands when a hero holds a potion of that size:
-        // it may be that one.
-        let size =
-            let isHeld =
-                world.Party |> List.collect (Potions.heldBy world) |> List.exists (fun (_, held) -> held = size)
-
-            match Potions.pouredFrom world world who reason with
-            | Some(_, own) when not isHeld -> own
-            | _ -> size
 
         let amount =
             match Srd.healDice size with
@@ -1436,7 +1426,7 @@ let private decideOp (ctx: Context) (start: World) (world: World) (op: Op) : Che
     | DestroyItem(id, reason) -> decideDestroyItem ctx world (id, reason)
     | Damage(who, reason, severity, damageType) -> decideDamage ctx world (who, reason, severity, damageType)
     | Fall(who, feet, reason) -> decideFall ctx world (who, feet, reason)
-    | Heal(who, reason, size) -> decideHeal ctx world (who, reason, size)
+    | Heal(who, _, size) -> decideHeal ctx world (who, size)
     | TendWound(healer, patient, payer, price) -> decideTendWound ctx world (healer, patient, payer, price)
     | AddCondition(who, condition, minutes) -> decideAddCondition world (who, condition, minutes)
     | RemoveCondition(who, condition) -> decideRemoveCondition world (who, condition)

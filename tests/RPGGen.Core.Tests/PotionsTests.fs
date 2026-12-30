@@ -27,8 +27,6 @@ let private both = apply one [ potionOf "Potion of Greater Healing" "bram" ] |> 
 
 let private used events before after heals = Potions.poured before after events heals
 
-let private hurtTo hp = Damaged(bramId, 39, Slashing, "a fall", { Current = hp; Max = 40; Temp = 0 })
-
 let private gone id = [ ItemDestroyed(id, Potions.pouredReason) ]
 
 [<Tests>]
@@ -102,24 +100,4 @@ let tests =
                   (used [] one one [ tam, "Mira gives Old Tam her potion" ])
                   (gone plain)
                   "his name is the patient's"
-          }
-
-          test "a potion heals by its own dice, not by the size in the answer (#582)" {
-              let healed holder size reason =
-                  let hurt = Evolve.fold holder [ hurtTo 1 ]
-                  (apply hurt [ Heal(bramId, reason, size) ] |> fst |> bram').Hp.Current - 1
-
-              let onlyGreater = apply world [ potionOf "Potion of Greater Healing" "mira" ] |> fst
-              // Every die shows 4: 2d4 + 2 is 10, and 4d4 + 4 is 20.
-              Expect.equal (healed onlyGreater Light "Mira gives him her healing potion") 20 "the Greater one"
-              Expect.equal (healed one Full "Mira gives him her healing potion") 10 "a plain one is no full cure"
-
-              Expect.equal
-                  (healed both Greater "Mira gives him a healing potion")
-                  20
-                  "of two sizes, the answer says which"
-
-              Expect.equal (healed one Full "a potion of superior healing") 39 "a stronger one is none of theirs"
-              Expect.equal (healed world Greater "a healing potion") 20 "no hero holds one: as the answer says"
-              Expect.equal (healed one Greater "the priest's prayer") 20 "not by a potion"
           } ]
