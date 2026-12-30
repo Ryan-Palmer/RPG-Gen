@@ -439,20 +439,31 @@ async function loadLibrary() {
     if (state.panel === "library")
         renderPanel();
 }
-/** What the reader is told of a page that did not come, whose words are back in the quill. */
-const notWritten = (error) => `The page was not written: ${error.replace(/[.\s]+$/, "")}. Your words are kept: send them again, or say it another way.`;
+/** What the reader is told of a page that did not come, whose words are back in the quill. Only what the storyteller's model did
+ *  (each such reason of the server's begins so: Failures.fs, Llm.fs) may go better a second time. */
+const notWritten = (error) => `The page was not written: ${error.replace(/[.\s]+$/, "")}. Your words are kept${error.startsWith("the storyteller") ? ": send them again, or say it another way" : ""}.`;
 /** Tell the reader when nothing has come for much longer than a page ever takes (#594): the server waits for its model far longer
- *  than anybody would. `heard` is for each event that comes; `stop` when the page is there or the stream is over. Longer before
- *  the first event and while the server waits: the last page's picture, reading and notes come first. */
-function longWait(seconds, words) {
+ *  than anybody would. `heard` is for each event that comes, and takes the alarm back; `stop` when the page is there or the stream
+ *  is over. Longer before the first event and while the server waits: the last page's picture, reading and notes come first. */
+function longWait(words) {
+    const alarm = `${words} See that LM Studio is running with its model loaded.`;
     let timer;
+    let before = ""; // what the quill line said when the alarm took its place
     const stop = () => window.clearTimeout(timer);
-    const within = (limit) => {
+    const within = (seconds) => {
         stop();
-        timer = window.setTimeout(() => say(`${words} See that LM Studio is running with its model loaded.`, true), limit * 1000);
+        timer = window.setTimeout(() => {
+            before = statusLine.textContent ?? "";
+            say(alarm, true);
+        }, seconds * 1000);
     };
     within(180);
-    return { heard: (event) => within(event.kind === "Stage" && event.name === "waiting" ? 180 : seconds), stop };
+    const heard = (event) => {
+        if (statusLine.textContent === alarm)
+            say(before);
+        within(event.kind === "Stage" && event.name === "waiting" ? 180 : 90);
+    };
+    return { heard, stop };
 }
 /** Feed a turn's events into the live page. */
 function feed(live, event) {
@@ -784,7 +795,7 @@ async function play(typed, answer, toward) {
     let dropped = false;
     // The DM screen's events only while it is open (they carry what the players never see).
     const watched = state.panel === "screen";
-    const quiet = longWait(30, "This page takes much longer than usual. To stop waiting, reload: your words are kept.");
+    const quiet = longWait("This page takes much longer than usual. To stop waiting, reload: your words are kept.");
     try {
         await book.turn("forward", spreadAt(state.index));
         const asks = questioned === `${storyId}/${page.Number}` ? {} : undefined;
@@ -913,7 +924,7 @@ own = false) {
     const heard = {};
     let storyId;
     let dropped = false;
-    const quiet = longWait(90, "This opening takes much longer than usual.");
+    const quiet = longWait("This opening takes much longer than usual.");
     try {
         await ask((event) => {
             if (heard.shown || event.kind === "PageReady")
