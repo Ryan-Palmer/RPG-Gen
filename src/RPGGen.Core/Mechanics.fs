@@ -798,6 +798,33 @@ let stabilising (world: World) (action: PlannedAction) =
         |> Option.exists (fun actor -> not (Harm.dyingNear world actor).IsEmpty)
     | _ -> false
 
+/// The plan's words give the potion to somebody. Guards only: without these words the act rolls as it always did, so "puts the potion
+/// away and binds her wounds" and "brews a healing potion" do.
+let private givesPotion =
+    Cues.wholeWords
+        [ @"(?:administer|pour|giv|feed|offer|tip|trickl)\w*\b(?:(?!\band\b)[^.,;])*\bpotions?"
+          @"(?:us(?:e|es|ing)|with|by) (?:\S+ ){1,3}potions?"
+          @"potions?\b[^.;]*\b(?:administer|pour|giv|feed|tip|trickl)\w* (?:it|some)" ]
+
+let private leavesShut =
+    Cues.wholeWords [ "not"; @"\w+n['’]t"; "never"; "without"; "instead"; "rather" ]
+
+/// A hero gives a healing potion that the heroes hold to somebody who is hurt (#609, docs/design/spilled-potion.md): by the rules
+/// that never fails, whatever the plan says. Only for the check that the plan gives to such care. Not in a fight, where the healing
+/// comes after the round, and a check that stabilises may save the fallen before their own turn.
+let private isPouring (world: World) (action: PlannedAction) =
+    match action.Kind with
+    | Check(_, (SkillCheck Medicine | AbilityCheck Wisdom), _, _, _) ->
+        world.Combat.IsNone
+        && List.contains action.Actor world.Party
+        && givesPotion.IsMatch action.Intent
+        && not (leavesShut.IsMatch action.Intent)
+        && world.Party |> List.exists (fun hero -> not (Potions.heldBy world hero).IsEmpty)
+        && world.Characters.Values
+           |> Seq.exists (fun person ->
+               person.Location = world.PartyLocation && person.Life <> Dead && person.Hp.Current < person.Hp.Max)
+    | _ -> false
+
 /// Why a member needs no roll to disarm a beaten foe.
 let private unopposed = "beaten, they do not fight for it"
 
@@ -856,6 +883,23 @@ let settleTrivial (world: World) (action: PlannedAction) =
         { action with
             Kind = NoRoll $"very easy, no roll needed ({reason})" }
     | _ -> action
+
+/// The acts that pour a potion lose their roll (`isPouring`). Not beside an attack, a spell or a feature: that may begin a fight,
+/// and its first round is played from these acts.
+let settlePouring (world: World) (actions: PlannedAction list) =
+    if
+        actions
+        |> List.exists (fun action -> action.Kind.IsAttack || action.Kind.IsCast || action.Kind.IsUseFeature)
+    then
+        actions
+    else
+        actions
+        |> List.map (fun action ->
+            if isPouring world action then
+                { action with
+                    Kind = NoRoll "a potion needs no roll" }
+            else
+                action)
 
 /// Nobody is their own opponent (#542, docs/design/self-roll.md): with nobody in the state to name, the Interpreter names the
 /// hero. The same check at Medium, with no opponent.

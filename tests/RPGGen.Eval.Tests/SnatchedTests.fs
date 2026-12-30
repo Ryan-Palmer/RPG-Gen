@@ -32,6 +32,16 @@ let tests =
 
               let slash = "Pip grabs a longsword off the trader's cart and slashes at Reed."
               Expect.equal (blowOf "pip" slash None) (Some "Shortsword") "a blade for a blade, not his bow"
+
+              let bow = Some(ItemId "pip-longbow")
+              let asPlayed = "Pip slashes at Reed with a stolen longsword."
+              Expect.equal (blowOf "pip" asPlayed bow) (Some "Shortsword") "as the Interpreter wrote it in the plays"
+              Expect.equal (blowOf "pip" "Pip shoots at Reed." bow) (Some "Longbow") "no shop's weapon named"
+
+              Expect.equal
+                  (blowOf "pip" "Pip shoots his longbow at Reed, who grabs a longsword." bow)
+                  (Some "Longbow")
+                  "his bow is named"
           }
 
           test "a foe who still fights keeps his weapon, unless a hero wins it (#607)" {

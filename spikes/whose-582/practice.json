@@ -1,0 +1,211 @@
+[
+ {
+  "id": "p01",
+  "holder": "bram",
+  "thing": "Torch",
+  "about": "",
+  "to": "mira",
+  "made": "",
+  "said": "Bram passes the torch to Mira.",
+  "beat": "Bram passes the torch to Mira.",
+  "own": true
+ },
+ {
+  "id": "p02",
+  "holder": "bram",
+  "thing": "Torch",
+  "about": "",
+  "to": "mira",
+  "made": "",
+  "said": "Bram passes his torch on to Mira.",
+  "beat": "Bram passes his torch on to Mira.",
+  "own": true
+ },
+ {
+  "id": "p03",
+  "holder": "bram",
+  "thing": "Torch",
+  "about": "",
+  "to": "mira",
+  "made": "",
+  "said": "Bram hands Mira the torch back.",
+  "beat": "Bram hands Mira the torch back.",
+  "own": true
+ },
+ {
+  "id": "p04",
+  "holder": "bram",
+  "thing": "Torch",
+  "about": "",
+  "to": "mira",
+  "made": "",
+  "said": "Bram puts the torch in her hand.",
+  "beat": "Bram puts the torch in her hand.",
+  "own": true
+ },
+ {
+  "id": "p05",
+  "holder": "bram",
+  "thing": "Torch",
+  "about": "",
+  "to": "here",
+  "made": "",
+  "said": "Bram leaves the torch on the table and goes to the door.",
+  "beat": "Bram leaves the torch on the table and goes to the door.",
+  "own": true
+ },
+ {
+  "id": "p06",
+  "holder": "bram",
+  "thing": "Torch",
+  "about": "",
+  "to": "here",
+  "made": "",
+  "said": "Bram puts down his torch.",
+  "beat": "Bram puts down his torch.",
+  "own": true
+ },
+ {
+  "id": "p07",
+  "holder": "bram",
+  "thing": "Torch",
+  "about": "",
+  "to": "here",
+  "made": "",
+  "said": "Bram sets his torch down and looks about.",
+  "beat": "Bram sets his torch down and looks about.",
+  "own": true
+ },
+ {
+  "id": "p08",
+  "holder": "bram",
+  "thing": "Torch",
+  "about": "",
+  "to": "mira",
+  "made": "",
+  "said": "I hand Mira my torch.",
+  "beat": "I hand Mira my torch.",
+  "own": true
+ },
+ {
+  "id": "p09",
+  "holder": "bram",
+  "thing": "Torch",
+  "about": "",
+  "to": "here",
+  "made": "",
+  "said": "We leave the torch here.",
+  "beat": "We leave the torch here.",
+  "own": true
+ },
+ {
+  "id": "p10",
+  "holder": "bram",
+  "thing": "Torch",
+  "about": "",
+  "to": "here",
+  "made": "",
+  "said": "Bram puts away his torch and searches the desk.",
+  "beat": "Bram tucks his torch into his belt and goes through the desk. In the lowest drawer lies a torch, wrapped in oilcloth.",
+  "own": false
+ },
+ {
+  "id": "p11",
+  "holder": "bram",
+  "thing": "Torch",
+  "about": "",
+  "to": "here",
+  "made": "",
+  "said": "Bram puts out his torch.",
+  "beat": "Bram stubs out his torch and waits for his eyes to get used to the dark. An old torch hangs in a bracket by the stairs.",
+  "own": false
+ },
+ {
+  "id": "p12",
+  "holder": "bram",
+  "thing": "Torch",
+  "about": "",
+  "to": "here",
+  "made": "",
+  "said": "Bram puts his torch back in his belt.",
+  "beat": "Bram puts his torch back in his belt.",
+  "own": false
+ },
+ {
+  "id": "p13",
+  "holder": "bram",
+  "thing": "Torch",
+  "about": "",
+  "to": "here",
+  "made": "",
+  "said": "Bram puts his torch in his pack and looks about.",
+  "beat": "Bram stows his torch and looks about. Somebody has left a torch by the hearth.",
+  "own": false
+ },
+ {
+  "id": "p14",
+  "holder": "bram",
+  "thing": "Torch",
+  "about": "",
+  "to": "here",
+  "made": "",
+  "said": "Bram passes the torch on the wall and climbs the stairs.",
+  "beat": "Bram passes the torch on the wall and climbs the stairs.",
+  "own": false
+ },
+ {
+  "id": "p15",
+  "holder": "bram",
+  "thing": "Torch",
+  "about": "",
+  "to": "here",
+  "made": "",
+  "said": "Bram leaves the torch in its sconce.",
+  "beat": "Bram leaves the torch in its sconce.",
+  "own": false
+ },
+ {
+  "id": "p16",
+  "holder": "bram",
+  "thing": "Torch",
+  "about": "",
+  "to": "here",
+  "made": "",
+  "said": "Bram leaves the torch on the wall.",
+  "beat": "Bram leaves the torch on the wall.",
+  "own": false
+ },
+ {
+  "id": "p17",
+  "holder": "bram",
+  "thing": "Torch",
+  "about": "",
+  "to": "here",
+  "made": "",
+  "said": "Bram asks the smith to lend him a torch.",
+  "beat": "The smith nods at a torch on the bench. \"That one, if you bring it back.\"",
+  "own": false
+ },
+ {
+  "id": "p18",
+  "holder": "bram",
+  "thing": "Torch",
+  "about": "",
+  "to": "here",
+  "made": "",
+  "said": "Bram sets off with the torch.",
+  "beat": "Bram walks ahead with his torch held high. A burnt-out torch lies on the path.",
+  "own": false
+ },
+ {
+  "id": "p19",
+  "holder": "bram",
+  "thing": "Dagger",
+  "about": "",
+  "to": "mira",
+  "made": "",
+  "said": "Bram puts his dagger away and searches the desk.",
+  "beat": "Bram sheathes his dagger and goes through the desk. Mira finds a dagger under the papers and takes it.",
+  "own": false
+ }
+]

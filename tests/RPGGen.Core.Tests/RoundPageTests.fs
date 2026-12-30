@@ -687,7 +687,7 @@ let fleeTests =
                         |> Option.get
 
                     let bram = play.Orders |> List.filter (fun order -> order.Actor = bramId) |> List.map _.Kind
-                    Expect.equal bram [ Attack(wolfId, Some(ItemId "bram-longsword")) ] "Bram fights on"
+                    Expect.equal bram [ Attack(wolfId, None) ] "Bram fights on"
 
                     Expect.isFalse
                         (play.Outcome.Rolls
