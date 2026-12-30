@@ -153,6 +153,32 @@ let tests =
                   "one fact"
           }
 
+          test "an hour is one hour, and a new level says once what it brings" {
+              let told events = Slice.facts world (Evolve.fold world events) events
+              Expect.equal (told [ TimeAdvanced 60 ]) [ "1 hour passes" ] "a short rest"
+              Expect.equal (told [ TimeAdvanced 90 ]) [ "1 hour passes" ] "and a half"
+              Expect.equal (told [ TimeAdvanced 120 ]) [ "2 hours pass" ] "two"
+
+              let bram =
+                  { world.Characters[bramId] with
+                      Level = 2
+                      Xp = Srd.xpForLevel[1] }
+
+              let levels = Xp.gained world bram (Srd.xpForLevel[3] - bram.Xp)
+              Expect.hasLength (levels |> List.filter _.IsLevelGained) 2 "two levels at once"
+
+              match told levels |> List.filter (fun line -> line.Contains "Bram") with
+              | [ line ] ->
+                  Expect.stringStarts line "Bram grows stronger (level 4): " "the last level, once"
+                  Expect.isFalse (line.Contains "+") "no numbers"
+              | lines -> failtest $"%A{lines}"
+
+              // An older story's hero is given what they missed with no new level (#600).
+              match told (levels |> List.filter _.IsAbilitiesImproved) with
+              | [ line ] -> Expect.stringStarts line "Bram has grown: " "told too"
+              | lines -> failtest $"%A{lines}"
+          }
+
           test "a turn's check turned by Tactical Mind is told; one that still fails is not" {
               // d20 5 fails DC 15; the d10's 10 turns it and spends a Second Wind use.
               Expect.contains (turn [ 5; 10 ] world [ act bramId "Bram climbs" climb ]) quickThinking "turned"
