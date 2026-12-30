@@ -609,6 +609,12 @@ let private playTests =
               Expect.isEmpty (withBeat (fun beat -> { beat with Reached = Some 3 })) "they have been there"
               Expect.isEmpty (withBeat (fun beat -> { beat with Lost = Some 3 })) "it cannot happen"
               Expect.isEmpty (withArc (fun arc -> { arc with Closed = Some 9 })) "the book is closed"
+
+              let ended (arc: Arc) =
+                  { arc with
+                      Acts = arc.Acts |> List.map (fun act -> { act with Ended = Some 9 }) }
+
+              Expect.isEmpty (withArc ended) "its act is over: the event will not happen"
           }
 
           test "feed waits when the notebook's slots are full" {
@@ -1385,29 +1391,15 @@ let private arrivalTests =
 
               let plain = "It points to The Gull Inn."
 
-              let whole =
-                  "It has to do with Kaelen (a dying courier clutching a sealed case; wants to deliver his case)."
-
-              Expect.equal (told [ inn; courier ] id []) $"{plain} {whole}" "somebody no page has made yet"
-              Expect.equal (told [ inn ] id []) plain "nobody"
-              Expect.equal (told [ courier ] id []) whole "an event with no place"
-
-              // A role or an aim that is hidden never comes along.
-              let owned (arc: Arc) =
-                  { arc with
-                      Acts =
-                          arc.Acts
-                          |> List.map (fun act ->
-                              if act.Number = 2 then
-                                  { act with
-                                      Front = { act.Front with Owner = Some courier } }
-                              else
-                                  act) }
+              let whole = "It has to do with Kaelen."
 
               Expect.equal
-                  (told [ inn; courier ] owned [])
-                  $"{plain} It has to do with Kaelen."
-                  "whoever is behind an act"
+                  (told [ inn; courier ] id [])
+                  $"{plain} {whole}"
+                  "his name, and no word of his role or aim, which may be hidden"
+
+              Expect.equal (told [ inn ] id []) plain "nobody"
+              Expect.equal (told [ courier ] id []) whole "an event with no place"
 
               let file (arc: Arc) =
                   { arc with
@@ -1420,7 +1412,7 @@ let private arrivalTests =
               let old = keyOf "Old Tam" world
               let atInn = CharacterMoved(tam, LocationId "gull-inn")
               let known = $"{plain} It has to do with Old Tam."
-              Expect.equal (told [ inn; old ] id []) known "elsewhere: not said to be at the inn, no word of his role"
+              Expect.equal (told [ inn; old ] id []) known "elsewhere: not said to be at the inn"
               Expect.equal (told [ inn; old ] id [ atInn ]) known "at the inn"
               Expect.equal (told [ inn; old ] id [ LifeChanged(tam, Dead) ]) plain "dead"
           }

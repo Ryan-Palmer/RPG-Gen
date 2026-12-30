@@ -159,13 +159,13 @@ module Notebook =
     /// story's beat waits while another story is served, and no longer than its beat is ahead. `isInLore`: what the lore
     /// holds was told: stories from before #507 have no `ToldOn`. Read it by `StoryArc.untold`.
     let waitingBut (isInLore: string -> bool) (world: World) =
-        let spent = World.spentLeads world
+        let over = World.overLeads world
 
         world.Notebook.Secrets
         |> List.filter (fun secret ->
             earned secret
             && secret.ToldOn.IsNone
-            && not (spent.Contains secret.Truth)
+            && not (over.Contains secret.Truth)
             // Learned over there, not days off (#365).
             && not (World.isAbroad world && World.storyOf world secret.Truth = Some None)
             && (world.Sides.IsEmpty || World.storyOf world secret.Truth |> Option.forall ((=) world.Serving))

@@ -1642,45 +1642,26 @@ module StoryArc =
         let own = contentWords beat.What - contentWords place - contentWords before
         own.IsEmpty || 5 * (Set.intersect own (contentWords told)).Count >= own.Count
 
-    /// Whom an event has to do with (#380, docs/design/first-secret.md): the living beings that it needs, by name, and each as
-    /// a text. Of those whom no page has made yet, also their role and aim. Somebody the party may know has only their name,
-    /// since they may hide the rest, and so has whoever is behind an act. Not one who has died. Not in a campaign file, whose
-    /// roles may hold the heart of its secret. The plan does not say whether they do it, suffer it or are only named by it.
-    let private concerns (world: World) (arc: Arc) (beat: Beat) : (string * string) list =
-        let owners = arc.Acts |> List.choose _.Front.Owner
-
-        // Inside a sentence: "A dying courier." is "a dying courier".
-        let within (text: string) =
-            let text = (tidy text).TrimEnd '.'
-
-            if List.contains (text.Split(' ', 2)[0]) [ "A"; "An"; "The"; "To"; "One"; "Someone" ] then
-                string (System.Char.ToLowerInvariant text[0]) + text[1..]
-            else
-                text
-
-        let told (entry: CastEntry) =
+    /// The names of those an event has to do with (#380, docs/design/first-secret.md): the living beings that it needs. No role
+    /// and no aim, which may tell the event or what they hide. Not one who has died, nor one of a campaign file, whose cast may
+    /// hold the heart of its secret. The plan does not say whether they do it, suffer it or are only named by it.
+    let private concerns (world: World) (arc: Arc) (beat: Beat) : string list =
+        let isTold (entry: CastEntry) =
             match entityOf entry |> Option.orElse (namesake world entry) with
             | Some(Character id) ->
-                World.tryCharacter id world
-                |> Option.filter (fun character -> character.Life <> Dead)
-                |> Option.map (fun _ -> entry.Name)
-            | Some _ -> None
-            | None when List.contains entry.Key owners -> Some entry.Name
-            | None ->
-                [ Some(within entry.Role); entry.Wants |> Option.map (fun wants -> $"wants {within wants}") ]
-                |> List.choose id
-                |> String.concat "; "
-                |> fun known -> Some $"{entry.Name} ({known})"
+                not (List.contains id world.Party)
+                && World.tryCharacter id world |> Option.exists (fun character -> character.Life <> Dead)
+            | Some _ -> false
+            | None -> not (partyMember world entry.Name)
 
         if fromFile arc then
             []
         else
             entriesOf arc.Cast beat.Needs
-            |> List.filter (fun entry -> canAct entry.Kind && not (partyMember world entry.Name))
-            |> List.choose (fun entry -> told entry |> Option.map (fun text -> entry.Name, text))
+            |> List.filter (fun entry -> canAct entry.Kind && isTold entry)
+            |> List.map _.Name
             // A name that the lead has already tells nothing more.
-            |> List.filter (fun (name, text) ->
-                text <> name || not (beat.Lead.Contains(name, System.StringComparison.OrdinalIgnoreCase)))
+            |> List.filter (fun name -> not (beat.Lead.Contains(name, System.StringComparison.OrdinalIgnoreCase)))
 
     let private leadsTo (world: World) (truth: string) =
         world.Arc
@@ -1701,7 +1682,7 @@ module StoryArc =
                 |> Option.defaultValue ""
 
             let people =
-                match concerns world arc beat |> List.map snd with
+                match concerns world arc beat with
                 | [] -> ""
                 | people -> $""" It has to do with {String.concat " and " people}."""
 
@@ -1713,7 +1694,7 @@ module StoryArc =
         let isInLore (truth: string) =
             let names =
                 leadsTo world truth
-                |> Option.map (fun (arc, beat) -> concerns world arc beat |> List.map fst)
+                |> Option.map (fun (arc, beat) -> concerns world arc beat)
                 |> Option.defaultValue []
 
             let givesAway = Copies.givesAway world truth

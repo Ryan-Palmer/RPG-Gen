@@ -75,4 +75,24 @@ Limits: all readers are one model; 27 stories are few; a mystery may be answered
 
 Reported: S1 for v2's texts, S1 for names alone and for names with a role apart, and December's stricter label. My guess: S1 above 50, and few causes.
 
-If S1 fails, #380 closes. **Step 2** (about 15 GPU minutes) waits for a yes: about 40 saved stories that earned such a secret, each going on with a line that asks about it, old and new build.
+If S1 fails, #380 closes.
+
+### First reading (30 December): S2 failed
+
+| | Mark | Result |
+|---|---|---|
+| S1 | at least 45 of 60 | **58** (v2's texts: 1 of 60) |
+| S2 | at most 1 of 60 | **2: failed** |
+| S3 | none | 0 |
+
+By December's label the 60 are 33 WHAT, 6 CAUSE, 14 SIGN, 7 where the readers differ; v2's are 59 SIGN and 1 WHAT. Both faults, and all 6 causes, are among the 11 texts that had a role and an aim: the plan writes some roles as a picture of the event ("hiding in the reeds"). A name alone gave nothing away in 49 of 49, and was clear in 47.
+
+A fresh reader of the code found the role at fault three times more: it can say what somebody hides, since only a front's owner was held back; `Replies.check` threw away a spoken reply that repeated the role, as the note had asked; and `Truths.withoutLore` dropped a true fact about somebody on the page that brought them in.
+
+### The mend: a name, for everybody
+
+No role and no aim. The Resolver has the roles of those the story may bring in already, in its own note. Two more from that reading: `Truths.withoutLore` looks at the lead alone again, so the fourth place needs no change; and a lead of an act that is over waits no longer (`World.overLeads`), which it did before #380 too.
+
+**Second reading, the same marks**, set down before it: the 60 texts of the reach (120 of 227 now) that no reader has seen, 60 of v2's, two new readers, the same sheet. There is no third set: if a mark fails here, #380 is not joined.
+
+**Step 2** (about 15 GPU minutes) waits for a yes: about 40 saved stories that earned such a secret, each going on with a line that asks about it, old and new build. To look at there too: does a page that told only the sound now tell it again and again, as the told check asks for the name?

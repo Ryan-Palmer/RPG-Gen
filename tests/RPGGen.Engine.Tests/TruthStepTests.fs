@@ -427,7 +427,7 @@ let tests =
                           ActDetailed(act, List.map needing beats, cast @ [ courier ])
                       | event -> event)
 
-              let who = "It has to do with Kaelen (a dying courier with a sealed case)."
+              let who = "It has to do with Kaelen."
 
               let after earnedOn =
                   [ { opening with
@@ -478,13 +478,10 @@ let tests =
                   | _ -> false)
                   "the lore"
 
-              // And the lore that may not give it away unread.
-              let resolution =
-                  { ReplyTests.resolutionWith None with
-                      Ops = [ AddLore "They say a dying courier with a sealed case is hiding." ] }
-
-              let mechanics = Mechanics.run (Rng.seeded 1UL) world []
-              Expect.isEmpty (Resolve.dropOwn None world [] mechanics resolution |> fst).Ops "no early lore"
+              // A sound in the lore does not end the wait; the whole of it does.
+              let holding lore = { world with Lore = [ lore ] }
+              Expect.isNonEmpty (StoryArc.untold (holding other.Lead)) "the lead alone"
+              Expect.isEmpty (StoryArc.untold (holding (StoryArc.earnedTruth world other.Lead))) "told"
           }
 
           test "lore written in a fight stands, for no told check runs behind its page" {

@@ -622,9 +622,7 @@ let dropOwn
     if fight.IsSome then
         dropFight fight before actions mechanics resolution
     else
-        let world = mechanics.World
-        let waiting = StoryArc.untold world |> List.map (StoryArc.earnedTruth world)
-        let ops, untold = Truths.withoutLore world waiting resolution.Ops
+        let ops, untold = Truths.withoutLore mechanics.World (StoryArc.untold mechanics.World) resolution.Ops
 
         { resolution with Ops = ops }, under "loredropped" untold
 
