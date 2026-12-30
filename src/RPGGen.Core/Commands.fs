@@ -197,6 +197,16 @@ let private payVerb =
       Usage = "/pay"
       Help = "the party gives the robbers the gold they ask for, and they leave" }
 
+/// Offered only in a fight, to a party with a fighter who has it (#600).
+let private surgeVerb =
+    { Verb = "surge"
+      Usage = "/surge <target> [with <weapon>]"
+      Help = "Action Surge: attack twice in one turn, once until the next rest" }
+
+let private surgeEntry = Features.tryUsable "action-surge" |> Option.get
+
+let private hasSurge (character: Character) = Features.canUse character.Class character.Level surgeEntry
+
 /// Commands that make no sense while a fight is on: the round has no time for them (leaving is `/flee`).
 let private notInFight = [ "rest"; "go"; "recruit" ]
 
@@ -205,6 +215,7 @@ let verbsFor (world: World) =
     if world.Combat.IsSome then
         (if (Ransom.stands world).IsSome then [ payVerb ] else [])
         @ fightVerbs
+        @ (if World.heroes world |> List.exists hasSurge then [ surgeVerb ] else [])
         @ (verbs |> List.filter (fun verb -> not (List.contains verb.Verb notInFight)))
     else
         verbs
@@ -512,7 +523,7 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
     let known = available |> List.map (fun verb -> $"/{verb.Verb}") |> String.concat ", "
 
     let usage verb =
-        payVerb :: fightVerbs @ verbs
+        payVerb :: surgeVerb :: fightVerbs @ verbs
         |> List.tryFind (fun candidate -> candidate.Verb = verb)
         |> Option.map _.Usage
         |> Option.defaultValue ""
@@ -557,6 +568,15 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
         | "go" -> go world character argument
         | "flee" -> flee world character argument
         | "attack" -> attack world character argument
+        | "surge" ->
+            Mechanics.featureReady character surgeEntry
+            |> Result.bind (fun () -> attack world character argument)
+            |> Result.map (fun blow ->
+                blow
+                @ action
+                    character.Id
+                    $"{character.Name} surges and strikes again"
+                    (UseFeature(FeatureId surgeEntry.Key, None)))
         | "use" -> useItem world character argument
         | "give" -> give world character argument
         | _ -> say world character argument
@@ -623,7 +643,12 @@ let private fightLine (world: World) (defaultActor: CharacterId) (input: string)
             | Some _, _ :: _ :: _ -> Error "fleeing or yielding is the whole party's order; give it alone"
             | Some order, _ -> Ok(wholeParty world order)
             | None, _ ->
-                match actions |> List.countBy _.Actor |> List.tryFind (fun (_, count) -> count > 1) with
+                match
+                    actions
+                    |> List.filter (fun action -> not (isBonusFeature action.Kind))
+                    |> List.countBy _.Actor
+                    |> List.tryFind (fun (_, count) -> count > 1)
+                with
                 | Some(character, _) -> Error $"{name world character} has two orders; one for each member"
                 | None -> Ok actions
     }
@@ -808,7 +833,8 @@ let private forActor (world: World) (actor: Character) =
         | "pay"
         | "dodge" -> []
         | "yield" -> [ argument "words" None true [] ]
-        | "attack" ->
+        | "attack"
+        | "surge" ->
             [ argument
                   "target"
                   None
@@ -840,7 +866,9 @@ let private forActor (world: World) (actor: Character) =
       Name = actor.Name
       Verbs =
         verbsFor world
-        |> List.filter (fun verb -> not (World.isAnimal actor && List.contains verb.Verb [ "say"; "recruit" ]))
+        |> List.filter (fun verb ->
+            not (World.isAnimal actor && List.contains verb.Verb [ "say"; "recruit" ])
+            && (verb.Verb <> surgeVerb.Verb || hasSurge actor))
         |> List.map (fun verb ->
             { Verb = verb.Verb
               Usage = verb.Usage

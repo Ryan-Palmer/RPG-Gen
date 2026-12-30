@@ -275,7 +275,7 @@ let useFeature
                 | "divine-spark", None, _ -> return! Error "nobody is named for the spark"
                 | "turn-undead", _, _ -> return! run UseFeature.FeatureUse.TurnUndead []
                 | "divine-sense", _, _ -> return! run UseFeature.FeatureUse.DivineSense []
-                | ("patient-defense" | "step-of-the-wind"), _, _ when world.Combat.IsNone ->
+                | ("patient-defense" | "step-of-the-wind" | "action-surge"), _, _ when world.Combat.IsNone ->
                     return! Error "there is no fight"
                 | "patient-defense", _, _ -> return! run UseFeature.FeatureUse.PatientDefense []
                 | "step-of-the-wind", _, _ -> return! run UseFeature.FeatureUse.StepOfTheWind []
@@ -395,6 +395,24 @@ let strikeFor (carried: (Spells.SpellData * Spells.HitSpell) option) rng world (
         | _ -> None
 
     strikeBy ability true rng world actor target blow sources
+
+/// Extra Attack (SRD 5.2.1, level 5): "You can attack twice instead of once whenever you take the Attack action". The one
+/// weapon that a hero threw is gone after the first blow; of a stack there is another. A crossbow or a firearm (Loading) shoots
+/// once in an action. No spell but a smite, a Bonus Action
+/// beside the attack, is part of that action.
+let hasSecondBlow carried (world: World) (actor: Character) (blow: Throws.Blow) =
+    let isAttackAction =
+        carried
+        |> Option.forall (fun (spell: Spells.SpellData, _: Spells.HitSpell) -> spell.CastingTime = Spells.BonusAction)
+
+    let canRepeat =
+        match blow.Weapon |> Option.bind world.Items.TryFind with
+        | Some item when blow.IsThrown -> item.Quantity > 1
+        | Some { Kind = Weapon key } ->
+            not (Srd.tryWeapon key |> Option.exists (fun weapon -> weapon.Properties |> List.contains "loading"))
+        | _ -> true
+
+    Sheet.hasFeature actor Features.ExtraAttack && isAttackAction && canRepeat
 
 /// The spell carried by a blow, once the blow is rolled (#405). A hit that left the target standing casts it: the slot
 /// goes and the spell lands. The attack's roll names both, with the damage of both; then the spell's own rolls. A miss, or
@@ -654,7 +672,11 @@ let private act
                     | Damaged(_, _, _, reason, _) -> reason.StartsWith $"{actor.Name}'s " && reason.Contains sneakMark
                     | _ -> false)
 
-            match strikeWith (not sneaked) rng world actor target (Throws.blowOf world action weapon) [] with
+            let blow = Throws.blowOf world action weapon
+
+            // One blow, also with Extra Attack: a hero's blow that lands here starts a fight (`Combat.partyAttacks`), whose
+            // round plays both.
+            match strikeWith (not sneaked) rng world actor target blow [] with
             | Error reason -> refuse outcome actor.Id reason
             | Ok(roll, events) ->
                 { commit outcome roll events with

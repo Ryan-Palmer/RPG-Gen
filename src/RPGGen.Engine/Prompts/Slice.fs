@@ -777,6 +777,8 @@ let facts (before: World) (after: World) (events: Event list) =
           // Uncanny Metabolism (#197): its use refills Focus; its heal, if any, is a Healed line of its own.
           | ResourceSet(who, pool, current) when pool = Features.Pools.uncannyMetabolism && spent who pool current ->
               $"{characterName who}'s breath steadies and focus returns"
+          | ResourceSet(who, pool, current) when pool = Features.Pools.actionSurge && spent who pool current ->
+              $"{characterName who} finds the strength to act twice in the same moment"
           | _ -> () ]
     // A repeated fact is told where it last came true: knocked down, up again, down again ends on "is now Prone" (#346).
     |> List.rev
@@ -818,6 +820,7 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | ExhaustionSet(who, _)
     | AttitudeChanged(who, _)
     | LevelGained(who, _, _)
+    | AbilitiesImproved(who, _, _, _)
     | Equipped(who, _)
     | TookUp(who, _)
     | GoldChanged(who, _)
