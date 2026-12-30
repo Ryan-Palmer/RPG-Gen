@@ -92,6 +92,9 @@ type Character =
         /// What a commoner fights with (#442, Arms.fs): settled as they first come into a fight, or as they are made when their
         /// look names it (#467), and kept for life. None for everyone else, and in logs written before #442.
         FightsWith: OwnThing option
+        /// The points that this hero's levels added to their scores (#600), one ability for each; None is none yet, as in logs
+        /// written before #600.
+        Improved: Ability list option
     }
 
 /// Somebody's own thing to fight with, or their bare hands (#442).
@@ -1120,6 +1123,8 @@ type World =
         PaidFoes: Set<CharacterId>
         /// The latest no of each person who would not join the party, or left it (#224).
         Refusals: Map<CharacterId, Refusal>
+        /// When each companion who left did so: who comes back after a night has rested (#582).
+        Parted: Map<CharacterId, GameTime>
         /// What the player asked for in the quest builder (#222). None: the story was begun without it.
         Brief: QuestBrief option
         /// The kind of trouble code picked for a later story in the same world (#482), for the arc's writer. None: the

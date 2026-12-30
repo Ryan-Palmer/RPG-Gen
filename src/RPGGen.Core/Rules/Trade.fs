@@ -131,11 +131,26 @@ let private owner (world: World) (item: ItemId) =
     |> List.choose world.Characters.TryFind
     |> List.tryFind (fun one -> one.Life <> Dead && one.Brought |> Option.exists (Set.contains item))
 
+let private ofSomebody =
+    Regex(
+        @"^(?:the\s+)?(?:[\w-]+\s+){0,2}[\w-]+(?:['’]s|s['’])\s+",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// The names a quest may call the thing by: its own, and that without whose it is ("Marta's Silver Locket" is "the silver
+/// locket"), unless any shop has that.
+let private calledBy (item: Item) =
+    let short = ofSomebody.Replace(item.Name, "").Trim()
+
+    [ item.Name
+      if short <> "" && short <> item.Name && (Srd.listed short).IsNone then
+          short ]
+
 /// What a member of the party carries, packs and pouches included.
 let pack (world: World) (member': Character) =
     /// An open quest names it, and it is no plain thing that any shop has.
     let wanted (item: Item) =
-        let named = Cues.wholeWords [ Regex.Escape item.Name ]
+        let named = Cues.wholeWords (calledBy item |> List.map Regex.Escape)
 
         (Srd.listed item.Name).IsNone
         && world.Quests.Values

@@ -1326,7 +1326,7 @@ let told: Map<string, string> =
           "light", "Makes a thing shine like a torch."
           "mage-hand", "A ghostly hand that fetches, opens or moves a light thing from afar."
           "minor-illusion", "A sound or a still image that is not really there."
-          "spare-the-dying", "Eases the dying, but does not save them here: heal them, or try Medicine."
+          "spare-the-dying", "Keeps one who is dying alive: they are stable, and still unconscious."
           "thaumaturgy", "A small wonder: a booming voice, a trembling floor, flames that change colour."
           "prestidigitation", "A small trick: light a candle, clean a coat, chill a drink."
           "mending", "Joins a break or a tear in one thing."

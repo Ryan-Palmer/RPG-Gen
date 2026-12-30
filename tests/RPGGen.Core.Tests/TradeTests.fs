@@ -370,6 +370,8 @@ let private barred =
                       market
                       [ QuestStarted quest
                         make mira "Few Candles" Gear 1
+                        make mira "Old Hesper's Harbour Letter" Gear 1
+                        make mira "Osric's Dagger" Gear 1
                         make mira "Torches" Gear 7
                         make mira "Chest" Gear 1
                         make mira "Ring" Gear 1
@@ -386,6 +388,8 @@ let private barred =
                   Trade.pack world world.Characters[mira] |> List.find (fun good -> good.Item.Name = name) |> _.Barred
 
               Expect.equal (why "Harbour Letter") (Some "a quest needs it") "a quest's thing"
+              Expect.equal (why "Old Hesper's Harbour Letter") (Some "a quest needs it") "whose it is may be left out"
+              Expect.equal (why "Osric's Dagger") None "a plain thing is nobody's quest, whoever had it"
               Expect.equal (why "Torches") (Some "sells by 10") "less than a lot"
               Expect.equal (why "Chest") (Some "empty it first") "a full chest"
               Expect.equal (why "Coin Mould") None "and what is in it"

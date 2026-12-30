@@ -88,3 +88,27 @@ test("the campaign begins with the player's own heroes, from the library or made
   await expect(form.getByRole("radio", { name: /^Ottoline .* and Linnet / })).toBeChecked();
   await expect(difficulty).toHaveValue("Normal");
 });
+
+test("what is chosen for one tale stays when another tale's form is opened (#582)", async ({ page }) => {
+  const form = page.locator("form.tale-heroes");
+  const difficulty = form.locator("[name=difficulty]");
+  const choose = async (tale: string) => {
+    await page.getByRole("button", { name: "New story" }).click();
+    await page.locator(tale).first().click();
+    await expect(form).toBeVisible();
+  };
+  const ours = '[data-tale="campaign-the-quiet-part"]';
+  const another = '[data-tale]:not([data-tale=""]):not([data-tale="campaign-the-quiet-part"])';
+  await open(page);
+  await choose(ours);
+  await difficulty.selectOption("Gentle");
+  await choose(another);
+  await expect(difficulty).toHaveValue("Normal");
+  await difficulty.selectOption("Hard");
+  await choose(ours);
+  await expect(difficulty).toHaveValue("Gentle");
+  await page.reload();
+  await still(page);
+  await choose(another);
+  await expect(difficulty).toHaveValue("Hard");
+});

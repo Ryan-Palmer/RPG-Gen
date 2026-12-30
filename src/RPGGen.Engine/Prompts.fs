@@ -121,6 +121,7 @@ let private featureWords (entry: Features.Usable) =
     match entry.Key with
     | "rage" -> "a battle rage"
     | "second-wind" -> "regains some hit points"
+    | "action-surge" -> "one more action this round"
     | "bardic-inspiration" -> "gives another creature a die to add to a failed roll"
     | "lay-on-hands" -> "heals a creature by touch, or ends its poison"
     | "divine-spark" -> "heals a friend or sears a foe"
@@ -145,6 +146,7 @@ let featureNote (inFight: bool) (offers: (Character * Features.Usable list) list
                 |> List.map (fun entry ->
                     let time =
                         match entry.Timing with
+                        | Features.NoAction
                         | Features.BonusAction -> "no action"
                         | Features.FullAction -> "an action"
 

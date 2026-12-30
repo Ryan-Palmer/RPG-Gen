@@ -616,9 +616,34 @@ let facts (before: World) (after: World) (events: Event list) =
         |> Option.filter (fun rest -> World.minutes (Evolve.fold before rest).Clock % 1440 = 6 * 60)
         |> Option.bind (List.tryFindIndexBack _.IsTimeAdvanced)
 
+    // A pile that was divided (#582): its number is set, and what stays is made right after, where the pile was. A sale over the
+    // counter makes what goes.
+    let stays =
+        events
+        |> List.pairwise
+        |> List.choose (function
+            | QuantitySet(id, _), ItemCreated rest when
+                itemName id = rest.Name
+                && before.Items.TryFind id |> Option.forall (fun pile -> pile.Holder = rest.Holder)
+                ->
+                Some(id, rest.Id)
+            | _ -> None)
+
+    let isPiece id = stays |> List.exists (fst >> (=) id)
+    let isRest id = stays |> List.exists (snd >> (=) id)
+
+    let itemName id = if isPiece id then $"{after.Items[id].Quantity} of the {itemName id}" else itemName id
+
     [ for index, (change, next) in List.indexed withNext do
           match change with
           | CharacterCreated character -> $"{character.Name} appears: {character.Description}"
+          | ItemCreated rest when isRest rest.Id ->
+              // Some of it, or all, may have gone to somebody else after.
+              match rest.Holder with
+              | HeldBy who when after.Items[rest.Id].Holder = rest.Holder ->
+                  $"{characterName who} keeps {after.Items[rest.Id].Quantity} of the {rest.Name}"
+              | _ -> ()
+          | Equipped(_, item) when isRest item -> ()
           | ItemCreated item -> $"there is {item.Name}: {item.Description}"
           | LocationCreated location -> $"a place: {location.Name}, {location.Description}"
           | ExitAdded(from, way) -> $"from {locationName from}, {way.Label} leads to {locationName way.To}"
@@ -632,8 +657,16 @@ let facts (before: World) (after: World) (events: Event list) =
           | ItemTransferred(item, InLocation _) when (isFight || List.contains (WeaponThrown item) events) && letGo item ->
               $"{itemName item}: now on the ground here, out of their hand"
           | ItemTransferred(item, toward) -> $"{itemName item}: {holder toward}"
-          | ItemDestroyed(_, why) when why = Promises.paidOut -> ()
+          | ItemDestroyed(_, why) when why = Promises.paidOut || why = Lookup.joined -> ()
           | ItemDestroyed(item, why) -> $"{itemName item} is destroyed ({why})"
+          | QuantitySet(item, _) when
+              isPiece item
+              || next
+                 |> Option.exists (function
+                     | ItemDestroyed(_, why) -> why = Lookup.joined
+                     | _ -> false)
+              ->
+              ()
           | QuantitySet(item, count) -> $"{itemName item}: one is used up, {count} left"
           | Damaged(who, 0, _, why, _) -> $"{characterName who} is not hurt by {why}"
           | Damaged(who, amount, damageType, why, hp) ->
@@ -744,6 +777,8 @@ let facts (before: World) (after: World) (events: Event list) =
           // Uncanny Metabolism (#197): its use refills Focus; its heal, if any, is a Healed line of its own.
           | ResourceSet(who, pool, current) when pool = Features.Pools.uncannyMetabolism && spent who pool current ->
               $"{characterName who}'s breath steadies and focus returns"
+          | ResourceSet(who, pool, current) when pool = Features.Pools.actionSurge && spent who pool current ->
+              $"{characterName who} finds the strength to act twice in the same moment"
           | _ -> () ]
     // A repeated fact is told where it last came true: knocked down, up again, down again ends on "is now Prone" (#346).
     |> List.rev
@@ -785,6 +820,7 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | ExhaustionSet(who, _)
     | AttitudeChanged(who, _)
     | LevelGained(who, _, _)
+    | AbilitiesImproved(who, _, _, _)
     | Equipped(who, _)
     | TookUp(who, _)
     | GoldChanged(who, _)
