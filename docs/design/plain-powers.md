@@ -23,7 +23,7 @@
 
 No existing prompt was changed, and neither cassette asks the question: with a crash put into it, only its own tests failed.
 
-**Cost** (`spikes/plain-powers-588/count.fsx`): over 21,721 saved pages it is asked on 1,002, one short call when the answer is no.
+**Cost** (`spikes/plain-powers-588/count.fsx`): over 21,721 saved pages it is asked on 1,130, one short call when the answer is no.
 
 ## 3. A foe who gave up (fault 5)
 
