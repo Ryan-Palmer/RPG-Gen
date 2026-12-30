@@ -13,7 +13,8 @@ let paid (world: World) : (Promise * Character * int) list =
         match world.PaidHere.TryFind promise.Id with
         | Some gold when gold > 0 && not promise.Open && not (List.contains promise.From jobs) ->
             World.present world
-            |> List.tryFind (fun person -> person.Id = promise.From && Sheet.canAct person)
+            |> List.tryFind (fun person ->
+                person.Id = promise.From && not (List.contains person.Id world.Party) && Sheet.canAct person)
             |> Option.map (fun person -> promise, person, gold)
         | _ -> None)
 

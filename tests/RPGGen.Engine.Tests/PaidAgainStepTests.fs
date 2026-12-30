@@ -53,7 +53,8 @@ let private start =
     |> Evolve.fold Evolve.empty
 
 /// Somebody who stands there and can speak.
-let private payer = World.present start |> List.find Sheet.canAct
+let private payer =
+    World.present start |> List.find (fun person -> person.Kind = NonPlayer && Sheet.canAct person)
 
 /// They have paid the party 20 gold.
 let private world =
