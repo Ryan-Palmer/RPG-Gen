@@ -260,7 +260,8 @@ let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list
         /// they are alone with the party.
         let isPaid (who: CharacterId) =
             let others =
-                World.present start |> List.filter (fun person -> not (party person.Id || World.isAnimal person) && person.Life = Alive)
+                World.present start
+                |> List.filter (fun person -> not (party person.Id || World.isAnimal person) && person.Life = Alive)
 
             let named =
                 others |> List.filter (fun person -> Cues.namesSomeone person.Name (Id.character person.Id) said)
