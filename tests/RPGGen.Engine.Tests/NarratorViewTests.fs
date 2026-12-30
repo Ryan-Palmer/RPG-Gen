@@ -67,6 +67,36 @@ let tests =
                   Expect.stringContains slice "- Mira [mira]: " "nothing after the name"
           }
 
+          test
+              "who waits where they were told to is a line of every slice, and nobody the players may not know of (#604)" {
+              let away = LocationId "far-barn"
+
+              let waiting place who =
+                  Evolve.fold
+                      hidden
+                      [ LocationCreated
+                            { world.Locations[here] with
+                                Id = away
+                                Name = "Far Barn"
+                                Exits = [] }
+                        CharacterMoved(who, place)
+                        WaitSet(who, Some place) ]
+
+              let slices world =
+                  Slice.stateSlice world pages, Slice.playersSlice (PlayersView.seen pages "" world) pages
+
+              let line = "- Old Tam [old-tam] waits at "
+              let resolver, narrator = slices (waiting here tam)
+              Expect.stringContains resolver $"{line}{world.Locations[here].Name} and stays here" "here"
+              Expect.stringContains narrator line "the Narrator too"
+              let resolver, _ = slices (waiting away tam)
+              Expect.stringContains resolver $"{line}Far Barn and stays there" "left behind"
+              let resolver, narrator = slices (waiting here lurker.Id)
+              Expect.stringContains resolver "Grey Lurker [grey-lurker] waits at" "the Resolver knows"
+              Expect.isFalse (narrator.Contains "Grey Lurker") "the players do not"
+              Expect.isFalse ((fst (slices hidden)).Contains "WAITING") "and no line when nobody waits"
+          }
+
           test "the steps that write prose are told the pronouns in a line of its own, with no brackets or ids (#311)" {
               let withPronouns (choose: Character -> Pronouns option) =
                   { hidden with

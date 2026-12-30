@@ -816,6 +816,11 @@ let tests =
               | Some(PartyMove.SetsOut journey) -> Expect.equal journey.Path [ road.Gate ] "the journey"
               | other -> failtest $"{other}"
 
+              // "The weaver waits here. We set out" (#604).
+              match over [ WaitSet(CharacterId "weaver", Some place.Id) ] [ MoveParty road.Gate ] with
+              | Some(PartyMove.SetsOut _) -> ()
+              | other -> failtest $"{other}"
+
               match over [] [ MoveParty road.Gate; ChangeGold(hero, -5) ] with
               | Some(PartyMove.Stays told) ->
                   Expect.stringContains told "have not set out" "the page keeps what it did"

@@ -303,6 +303,22 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
                         $"- {promiser} [{Id.character promise.From}]: {what}, for {promise.For} (promise {Id.promise promise.Id})" ]
       yield!
           section
+              "WAITING, as the party told them to:"
+              [ for KeyValue(who, place) in world.Waiting do
+                    match world.Characters.TryFind who, world.Locations.TryFind place with
+                    | Some person, Some at when
+                        Escorted.isWaiting world person && person.Life <> Dead && showsCharacter who && showsPlace place
+                        ->
+                        let until =
+                            if place = here.Id then
+                                "stays here if the party goes on"
+                            else
+                                "stays there until the party is back"
+
+                        $"- {person.Name} [{Id.character who}] waits at {at.Name} and {until}"
+                    | _ -> () ]
+      yield!
+          section
               "FACTS:"
               [ for KeyValue(key, value) in world.Facts do
                     if tells $"{key} {value}" then

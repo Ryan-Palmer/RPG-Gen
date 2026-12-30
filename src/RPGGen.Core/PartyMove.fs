@@ -468,6 +468,7 @@ let overRoad
                event.IsTimeAdvanced
                || event.IsSecondsPassed
                || event.IsDcSet
+               || event.IsWaitSet
                || event.IsWayFound
                || event.IsExitAdded)
 

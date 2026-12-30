@@ -877,7 +877,7 @@ let private beginStage
         let returning = if before.Combat.IsSome then [] else Throws.returned before @ Xp.overdue before
 
         // Whom the words tell to wait here does not go along, whatever kind of page this is (#604).
-        let returning = returning @ Escorted.toldToWait before sent.Input
+        let returning = returning @ Escorted.waiting pages before sent.Input
         let before = Evolve.fold before returning
         // The Interpreter reads the players' view (#247), as the Narrator does (#239); `players` is its world.
         let ready = Evolve.fold before (Throws.returned before)

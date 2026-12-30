@@ -46,11 +46,17 @@ A miss costs little (as today). A wrong parting costs a companion, so mark 2 is 
 **Two answers of the coordinator's (30 Dec), built by code in `Escorted.fs`:**
 
 - **Whom the party escorts comes along**, on a short walk and in a flight as on a journey: one function for every move. Not who is held, down or senseless, whom the answer moves itself, or who was told to wait.
-- **Whoever is told to wait, waits**, at a roadside too, until the party is back or something on a page moves them. Code reads a plain order from the player's words: "the weaver waits here", "Tobin, stay behind", "wait for us, Hilde", "we leave him here". It is recorded (`WaitSet`), so it holds on the pages after. "Come along", or going on "with" them, ends it.
+- **Whoever is told to wait, waits**, at a roadside too, until the party is back or something on a page moves them. Code reads a plain order from the player's words: "the weaver waits here", "Tobin, stay behind", "wait for us, Hilde", "we leave him here". It is recorded (`WaitSet`), so it holds on the pages after. "Come along", "we escort / take / bring the weaver to Kiln", or setting out "with" them, ends it. The Resolver and the Narrator have a line for each one who waits, and where; the Narrator none for somebody the players may not know of.
 
 A fresh reader found the first reading much too free: "Tobin, stay close to us" and "we won't leave the weaver here" left them behind. Now it asks for "here", "behind", "until" or "for us" straight after the waiting, and any "not" in the sentence stops it. Their lines are tests.
 
-Limits: a miss is likelier than a wrong yes. "Tell her to stay at the inn", "wait there" and "guard the cart" are not read, and somebody escorted comes along. "She" is read only when no other woman, a hero neither, is there. A flight's own page is not read. A companion told to wait is still of the party and goes with it, as before: that is no parting. No model has played these.
+An outside reader then found (30 December) that a wait beside a party which never left had no end, that questions and "if" were read as orders, that "Mira talks with the weaver" fetched her, and that "The weaver waits here. We set out for the far land" was refused. Mended:
+
+- **Beside the party, a wait holds for the line after the one that told it, and is then over.** Not at once when the party goes on, as was asked: "Weaver, wait here", and on the next line "we go into the barn", is the likeliest way to say it, and she would have come along. What lasts "while Mira looks into the barn" is over with its page. Saying it again renews it.
+- A sentence with a question mark, "if" or "should" is no order. So "the weaver should wait here" is missed too.
+- A wait no longer stops a journey from beginning.
+
+Limits: "wait here", then two pages or more at the same place, then "we go on": she comes along. A miss is likelier than a wrong yes. "Tell her to stay at the inn", "wait there" and "guard the cart" are not read, and somebody escorted comes along. "She" is read only when no other woman, a hero neither, is there. A flight's own page is not read. A companion told to wait is still of the party and goes with it, as before: that is no parting. No model has played these.
 
 **Sent away on a page where the party walks on** ("we leave Hilde here and walk to the mill"): she is left where the party stood before the page, unless the answer says where she goes. With "there", or "we walk Hilde home", she stays where the party arrives. Code reads these words too, so another way to say it can leave her in the wrong one of two neighbouring places.
 
