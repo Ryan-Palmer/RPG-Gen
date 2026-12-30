@@ -31,7 +31,7 @@ let private tryLand (known: StoryLand list) (name: string) = ours @ known |> Lis
 let private maxYears = 5
 
 /// Days on foot: the draw takes a longer road only where it has none so short. A journey tells its nights in one line, however
-/// many (`Journeys.quiet`), but something stops a march about every four days, each time on a page of its own.
+/// many (`Journeys.quiet`), and something stops it once at most on each road, on a page of its own (`Road.stopped`).
 let private shortRoads = [ 16; Int32.MaxValue ]
 
 /// Where the land's road comes in, and where the road out of it begins: its first place.

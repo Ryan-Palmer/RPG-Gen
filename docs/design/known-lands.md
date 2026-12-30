@@ -213,7 +213,7 @@ As section 3 has it. `StoryLand` is a land as a value, `NextLand.ours` has our s
 - **A land that is gone** (`NextLand.settled`): the saved plan is not changed. As an act is written, a land counts only if it is made, or its file is there and has the road from the act before. Else the act stays on the map of the act before. The writer is then asked for a turning point that leads on in the same land. Put the file back before the act begins, and its land counts again.
 - **The names** (`ArcStep.unnamed`): around the calls for the plan, an act, its routes, the reviser and the nights. A land that the party has left is "a land behind them". The closed questions keep the names: their answer is one word. The notebook's request has only the story's title hidden, as before: it has the names inside the pages, and from act 2 the other land's name beside each place there. Not measured.
 - **Published people in a later act:** the act is written again, once, as the plan is.
-- **Long roads.** A journey does not tell each day: its nights are one line, however many ("slept 24 nights on the way"), with one thing seen. Two things were wrong for long ones. After the tenth day it said "the latest day", so the days now have their words up to the thirtieth. And something stops a march about every four days, on a page of its own: 25 days is about six such pages. So the draw takes a road over 16 days only where there is no other. At 10 days most lands had one chain only, the same in each story.
+- **Long roads.** A journey does not tell each day: its nights are one line, however many ("slept 24 nights on the way"), with one thing seen. Two things were wrong for long ones. After the tenth day it said "the latest day", so the days now have their words up to the thirtieth. And something may stop a march, on a page of its own: once at most on each road, so 25 days is one page or two (this said "about six" before 30 December, and was wrong: the way on from a stop has no spot for a second). The draw takes a road over 16 days only where there is no other. At 10 days most lands had one chain only, the same in each story.
 - **What the draw gives:** marches of 3 to 16 days, and one land whose only way on is 25 days.
 
 Our own lands draw the same and send the same requests: the frozen tests and both cassettes pass unchanged.
@@ -261,4 +261,25 @@ One reader, who built it. No blind readers before 30 December.
 - **The same twelve stories**, after a change made from reading them: it shows that the fix works, not that other lands do as well. Seven lands have not been a start here.
 - A1 is about the plan, the acts and their routes. The reviser's and the nights' requests go the same way and have a unit test only.
 - The commit with the change also has the marks A6 and A7, which breaks our rule that the two are apart. Both were written before the run.
-- **Not tried:** a whole story played in known lands, the pages of a road of 16 or 25 days, and a blind reader.
+- **Not tried then:** a whole story played in known lands and the pages of a long road (both below), and a blind reader.
+
+### Two long stories, played to act 3 and read (30 December, private)
+
+The player-bot and a few typed lines, 205 and 103 pages, build `f40756f6b`. Roads of 25 and 15 days. One reader, who built it: the road's pages, the pages where acts turn, the notebook from act 2 on and the plot steps, not every page. Two stories show what can go wrong, not how often.
+
+**Faults**
+
+- **The first land's weather goes with the party.** Code changes it only at some stops on the road (`Road.fs`); the Resolver may, and never did here. One story had the same drizzle for 122 days and two lands. In the other, a town under the ground had bright sun and snow, and then fog from the road. Each land's file has a weather of its own, which only an opening uses.
+- **Act 1 took 161 pages in one story: #560.** Its turning point waited at a place from page 25. The Resolver had made the inside and the doors of that place as places of their own, and the heroes were mostly in them for some 120 pages. The act ended on the page that went back to the outer place. The other story's act 1 took 14 pages.
+- **The reviser spoils a turning point that waits.** It ran every 8 pages while the act stood still, and wrote the same event again and again, in 6 of 18 rewrites with the request's own mark in front ("A route to [a1]:"). In both stories it wrote over the words that lead on to the next land. The way was still told, because code tells it (a map found on the page after).
+- **No night was told**, of 12 written; 5 were ready. The bot never took a rest, and a march tells none, by design (`night-events.md`). So a story of long roads may never tell one.
+
+**What holds**
+
+- Both stories came to act 2's land by its road, played the act there to its end, and began act 3 with the third land on the map. Neither party had come to that third land when the pages ended.
+- No published person or group in the plans, acts, notebook, reviser's edits or nights, by code against the 227 names of people in the player's files; groups by reading only. On the pages: one resident of the land, as meant.
+- No stand-in ("Farland", "this land", "a land behind them") is left on a page or in the log.
+- The notebook uses the other land's name as a place only. One secret of act 1 already has the name of act 2's land, from the plan's own words; it does no harm.
+- The road's pages are short and count the days right, also after a stop and on the way back. Each crossing was one page or two, and what the party did at the stop.
+
+The bot crossed the 25 days five times. It picks places from the map, so this says nothing of a player.
