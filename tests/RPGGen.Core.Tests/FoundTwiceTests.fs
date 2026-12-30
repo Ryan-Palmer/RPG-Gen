@@ -581,6 +581,16 @@ let letGo =
                   "all"
           }
 
+          test "handed over in other words" {
+              for said in
+                  [ "Bram passes the torch to Mira."
+                    "Bram passes his torch on to Mira."
+                    "Bram passes Mira the torch."
+                    "Bram hands Mira the torch back."
+                    "Bram puts the torch in her hand." ] do
+                  Expect.equal (takenOn beach said [ made "Torch" "mira" ]) [ 0, take "torch" "mira" ] said
+          }
+
           test "another's, or one the words do not let go of, stays made" {
               let stays (world: World) said ops =
                   Expect.isEmpty (takenOn world said ops) said
@@ -596,6 +606,19 @@ let letGo =
                     "Bram drops his torch and lights another torch."
                     "Drop the torch!"
                     "Bram lays his hand on the torch."
+                    "Bram puts away his torch and searches the desk."
+                    "Bram puts his torch away and searches the desk."
+                    "Bram puts out his torch."
+                    "Bram puts his torch out."
+                    "Bram puts his torch back in his belt."
+                    "Bram puts his torch in his pack and looks about."
+                    "Bram puts his torch on."
+                    "Bram passes over the torch."
+                    "Bram passes the torch on the wall and climbs the stairs."
+                    "Bram leaves the torch in its sconce."
+                    "Bram leaves the torch on the wall."
+                    "Bram throws back the torch."
+                    "Bram sets off with the torch."
                     "Bram leans in to look at the torch."
                     "Bram waits. Old Tam laughs and drops his torch." ] do
                   stays beach said torch
@@ -607,6 +630,10 @@ let letGo =
                   [ "I leave my torch here."
                     "I nod to Old Tam and leave my torch here."
                     "Bram takes off his pack and carefully sets down the torch."
+                    "Bram puts his torch on the table."
+                    "Bram puts down his torch."
+                    "Bram leaves the torch on the table."
+                    "Bram sets his torch down and looks about."
                     "We leave the torch here." ] do
                   Expect.equal (takenOn beach said torch) [ 0, take "torch" "here" ] said
 

@@ -27,7 +27,7 @@ spot. B would refuse a bounty paid per goblin ear for ever; E lets it stand once
 
 It needs one new fact in Core: a paid promise is "just paid" until the party moves.
 
-**Built:** `World.PaidHere` holds the coin paid on each promise since the party last moved. `Promises.justPaid` reads it, and `PromiseReward` is refused when it says yes. The whole sum counts, whether it was
+**Built:** `World.PaidHere` holds the coin paid on each promise since the party last moved or slept, that day (#430: a second wage is not the same reward). `Promises.justPaid` reads it, and `PromiseReward` is refused when it says yes. The whole sum counts, whether it was
 paid to one member, as equal sums to two, in parts or as a purse. Paying is never judged by this rule, only promising. Part payments on a promise still open are kept when the party moves. A promise
 that lapsed does not count as paid.
 
