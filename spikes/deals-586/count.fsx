@@ -78,7 +78,15 @@ let trading (op: Op) =
 let judgeOps (case: Case) (ops: Op list) =
     let mine = ops |> List.filter trading
 
-    match TypedDeal.settle case.Before case.Told (won case) case.Page.Input ops with
+    match
+        TypedDeal.settle
+            case.Before
+            case.Told
+            (won case)
+            (TypedDeal.tradeToAsk case.Before case.Page.Input ops |> Option.map _.Item.Id)
+            case.Page.Input
+            ops
+    with
     | Some deal when not deal.Changed.IsEmpty ->
         Some(
             (if deal.IsRefused then "refused"

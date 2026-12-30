@@ -100,7 +100,9 @@ let private under (name: string) (ops: Op list) = ops |> List.map (fun op -> nam
 /// and code writes the summary, so no later page reads the larger one.
 /// `before`: the world before the page's mechanics; `pages`: the story before the page (an agreed price, #324).
 /// `actions`: the page's; on a round page every order played, where `mechanics.Played` is empty.
-let attempt
+/// `traded`: the hero's thing that goes towards what is bought (`judgeTrade`, #586).
+let private attemptWith
+    (traded: ItemId option)
     (context: Decide.Context)
     (before: World)
     (mechanics: Mechanics.Outcome)
@@ -132,11 +134,17 @@ let attempt
     let unstarted, startsDropped = SideQuests.dropStarts world told
     let afterFall, fallDropped = Mechanics.fallDamage unstarted
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
-    let priced, priceFixed = Rulings.fixPrices world (Rulings.lastTold pages) mechanics.Played input shaped
     let won = Rulings.haggled world mechanics.Played
     // A purchase, with what is traded in, is settled whole (#586); else a sale is brought down to its price.
-    let priced = TypedDeal.once world input priced
-    let deal = TypedDeal.settle world (Rulings.lastTold pages) won input priced
+    let shaped = TypedDeal.once world input shaped
+    let deal = TypedDeal.settle world (Rulings.lastTold pages) won traded input shaped
+
+    // What is no such deal still has its prices put right.
+    let priced, priceFixed =
+        if deal.IsSome then
+            shaped, []
+        else
+            Rulings.fixPrices world (Rulings.lastTold pages) mechanics.Played input shaped
 
     let sale = if deal.IsSome then None else Sales.capped world won input priced
 
@@ -274,6 +282,9 @@ let attempt
         || (deal.IsNone && resold |> List.exists _.IsTransferItem)
         || (not (priceFixed.IsEmpty && resold.IsEmpty)
             && raw.Reply |> Option.exists (_.Says >> Replies.namesSum)) }
+
+let attempt context before mechanics pages actions input raw =
+    attemptWith None context before mechanics pages actions input raw
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
 /// valid answer); on a tie in accepted ops, fewer rejections wins. A repair that no longer has a refused blow is
@@ -599,6 +610,8 @@ type private Settled =
     {
         Answer: Resolution
         Handed: HandedStep.Change list
+        /// The hero's thing that goes towards what is bought (#586).
+        Traded: ItemId option
         SlipDropped: (string * Op) list
         OwnDropped: (string * Op) list
         MoveCheck: MoveCheck option
@@ -635,13 +648,16 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let! settled, handed, handedCalls =
             HandedStep.settle engine world turn.Dealing turn.Actions input settled ct
 
+        let! traded, tradeCalls = judgeTrade engine world input settled.Ops ct
+
         return
             { Answer = settled
               Handed = handed
+              Traded = traded
               SlipDropped = under "slipdropped" slipDropped
               OwnDropped = ownDropped
               MoveCheck = moveCheck
-              Calls = whoCalls @ calls @ markers "jobstayed" stayed @ creatureCalls @ handedCalls
+              Calls = whoCalls @ calls @ markers "jobstayed" stayed @ creatureCalls @ handedCalls @ tradeCalls
               Creatures = creatures }
     }
 
@@ -739,7 +755,8 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
 
 /// The answer applied to the world. What the rules refuse to hand over (#449) stands as it was written.
 let private passFrom (turn: Turn) (settled: Settled) (judged: JudgedJobs) (answer: Resolution) : Pass =
-    let tryOut = attempt judged.Context turn.Before turn.Mechanics turn.Pages turn.Actions turn.Input
+    let tryOut =
+        attemptWith settled.Traded judged.Context turn.Before turn.Mechanics turn.Pages turn.Actions turn.Input
 
     let first = tryOut answer
 

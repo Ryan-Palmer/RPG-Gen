@@ -173,6 +173,7 @@ let all: Net list =
       // Coin that a hero only counted out and kept, and a thing sold for nothing (#586).
       acts "coinKept" (count "coinasked") (seconds "coincheck") (kept "coinkept")
       acts "unpaidSale" (count "unpaidasked") None (kept "unpaidpaid")
+      acts "tradeIn" (count "tradeasked") None (kept "tradecounted")
       // Who has a new thing the answer left on the ground (#449); "handedback": the rules refused it to the member.
       acts "handed" (count "handedasked") (seconds "handedcheck") (kept "handedset")
       acts "handedBack" None None (drops "handedback")

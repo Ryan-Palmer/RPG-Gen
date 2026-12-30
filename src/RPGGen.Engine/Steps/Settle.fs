@@ -204,6 +204,30 @@ let telling (words: string) (resolution: Resolution) =
         Beat = $"{resolution.Beat} {words}"
         Summary = $"{resolution.Summary} {words}" }
 
+/// The trade-in check (Core/TypedDeal.fs, #586): a hero's own thing goes to the one who sells goods on this page. The sale
+/// question's clear TRADE has code count it towards them. The thing, and the calls.
+let judgeTrade (engine: Engine) (world: World) (input: string) (ops: Op list) ct =
+    task {
+        match TypedDeal.tradeToAsk world input ops with
+        | None -> return None, []
+        | Some sale ->
+            let! _, isTrade, calls =
+                put
+                    engine
+                    "salecheck"
+                    QuestionPrompts.saleRule
+                    Sales.answers
+                    TypedDeal.isTrade
+                    (QuestionPrompts.saleQuestion sale input)
+                    QuestionPrompts.saleOrders
+                    "tradeasked"
+                    "tradecounted"
+                    1
+                    ct
+
+            return (if isTrade then Some sale.Item.Id else None), calls
+    }
+
 /// The unpaid sale (Core/Sales.fs `unpaid`, #586): a thing handed to a trader for nothing is asked about with the sale question, and a
 /// clear SELL has code pay the counter's price. The reply goes: it was written of no sale, or of a refusal.
 let private judgeUnpaid (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
