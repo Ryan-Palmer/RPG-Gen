@@ -397,7 +397,7 @@ let settle
                 Some []
             // The things traded in are worth more: the rest comes back.
             else
-                given |> List.tryHead |> Option.map (fun sale -> [ sale.Seller.Id, max -funds due ])
+                given |> List.tryHead |> Option.map (fun sale -> [ Sales.payee world sale.Seller, max -funds due ])
 
         paid
         |> Option.map (pooled world input)

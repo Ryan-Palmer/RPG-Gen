@@ -58,6 +58,13 @@ let threshold = 0.9
 /// SELL in every order, by at least the threshold. Missing odds are no answer.
 let isSale (odds: Map<string, float> option list) = Odds.allAtLeast threshold answers "SELL" odds
 
+/// Whose purse the coin for a thing goes to: whoever had the thing, or a hero when an animal of the party's carried it.
+let payee (world: World) (seller: Character) : CharacterId =
+    if World.isAnimal seller then
+        World.heroes world |> List.tryFind Sheet.canAct |> Option.map _.Id |> Option.defaultValue seller.Id
+    else
+        seller.Id
+
 /// Coin for an animal of the party's goes to a hero (#319): what a mule carried is sold, and the mule has no purse.
 let toHeroes (world: World) (ops: Op list) : Op list =
     let isMule who = List.contains who world.Party && world.Characters.TryFind who |> Option.exists World.isAnimal
@@ -180,13 +187,15 @@ let unpaid (world: World) (input: string) (ops: Op list) : (Sale * int * Op list
         price
         |> Option.filter (fun price -> price > 0)
         |> Option.map (fun price ->
+            let payee = payee world sale.Seller
+
             let others =
                 ops
                 |> List.filter (function
-                    | ChangeGold(who, _) -> who <> sale.Seller.Id && who <> sale.Buyer.Id
+                    | ChangeGold(who, _) -> not (List.contains who [ sale.Seller.Id; payee; sale.Buyer.Id ])
                     | _ -> true)
 
-            sale, price, others @ [ ChangeGold(sale.Seller.Id, price); ChangeGold(sale.Buyer.Id, -price) ])
+            sale, price, others @ [ ChangeGold(payee, price); ChangeGold(sale.Buyer.Id, -price) ])
     | _ -> None
 
 /// Listed gear sold in words brings at most its list price (#329, docs/design/gold-only.md section 5), so buying a thing

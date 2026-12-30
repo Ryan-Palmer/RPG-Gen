@@ -65,7 +65,11 @@ let private line input = Commands.ofInput fight input |> Option.get
 let fightTests =
     testList
         "commands in fights"
-        [ test "/dodge is a Dodge for the default actor" {
+        [ test "somebody who stands by is no companion" {
+              Expect.equal (line "/attack old tam") (Error "Old Tam is not in this fight") "the true reason"
+          }
+
+          test "/dodge is a Dodge for the default actor" {
               match line "/dodge" with
               | Ok [ action ] ->
                   Expect.equal action.Actor mira "default actor"
