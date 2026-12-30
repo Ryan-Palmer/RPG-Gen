@@ -6,7 +6,7 @@
 
 **Cause.** Code heals by the rules, and the storyteller writes a Heal for the same care. `Rulings.dropApplied` already took that Heal out after a potion and a healing spell, but not after a feature or a rest, nor beside a `TendWound` in the same answer. Saved pages with both: 3 beside a `TendWound`, 1 after a feature, 2 after a rest.
 
-**Rule.** The Heal goes when a feature or a rest of this page healed the same person, unless its reason names somebody else who did it, or when the same answer tends their wound.
+**Rule.** The Heal goes when a feature or a rest of this page healed the same person, unless its reason names somebody else who did it, or when the same answer tends their wound. A `TendWound` that the rules refuse heals nobody, so then the Heal stays.
 
 ## A snatched sword (#607)
 

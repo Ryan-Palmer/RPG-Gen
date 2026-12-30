@@ -130,10 +130,15 @@ let tests =
               Expect.isFalse (PlainDeal.isSame [ odds 0.9; odds 0.7 ]) "doubt"
               Expect.isFalse (PlainDeal.isSame [ odds 0.9; None ]) "a failed call"
               Expect.isFalse (PlainDeal.isSame []) "not asked"
-              let settled = PlainDeal.settle (roll Investigation None)
+              let settled = PlainDeal.settle (PlainDeal.Yielded [ "Rask" ]) (roll Investigation None)
               Expect.isTrue settled.Kind.IsNoRoll "no roll"
               Expect.isTrue (PlainDeal.isSearched beaten [ settled ] (CharacterId "rask")) "Rask is not asked"
               Expect.isFalse (PlainDeal.isSearched beaten [ settled ] (CharacterId "widow-marta")) "Marta is"
+
+              let bought =
+                  PlainDeal.settle (PlainDeal.Due("Widow Marta", [ 40, "the locket" ])) (roll Persuasion None)
+
+              Expect.isFalse (PlainDeal.isSearched beaten [ bought ] (CharacterId "rask")) "nobody searched him"
           }
 
           test "a weapon snatched from a shop is no fist, and its shop keeps it (#607)" {

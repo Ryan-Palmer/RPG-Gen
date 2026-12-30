@@ -186,7 +186,7 @@ let askPlainDeal (engine: Engine) (input: string) (actor: string) (intent: strin
         ct
 
 /// An act that only takes what stands loses its roll, and the person it meets may answer for themselves.
-let private settleDeal (engine: Engine) (world: World) (input: string) ct (action: PlannedAction) =
+let settleDeal (engine: Engine) (world: World) (input: string) ct (action: PlannedAction) =
     task {
         match PlainDeal.standing world input action with
         | None -> return action, []
@@ -195,7 +195,7 @@ let private settleDeal (engine: Engine) (world: World) (input: string) ct (actio
             let isPlain = answers |> List.map fst |> PlainDeal.isSame
 
             return
-                (if isPlain then PlainDeal.settle action else action),
+                (if isPlain then PlainDeal.settle standing action else action),
                 (answers |> List.map snd) @ [ marker "dealasked" ] @ markers "dealplain" (if isPlain then 1 else 0)
     }
 

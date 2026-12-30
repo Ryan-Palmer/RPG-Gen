@@ -75,10 +75,13 @@ let tests =
 
               let tend = TendWound(HealerId "old-tam", miraId, bramId, 1)
 
+              let once refused = Rulings.dropTended refused [ tend; heal "Old Tam's care" ] |> fst
+              Expect.equal (once Set.empty) [ tend ] "the healer's care once"
+
               Expect.equal
-                  (Rulings.dropApplied world [] [] [ tend; heal "Old Tam's care" ] |> fst)
-                  [ tend ]
-                  "the healer's care once"
+                  (once (Set.singleton miraId))
+                  [ tend; heal "Old Tam's care" ]
+                  "a refused care leaves the Heal"
           }
 
           test "a won shove knocks the loser Prone; a won grapple holds them for a minute" {

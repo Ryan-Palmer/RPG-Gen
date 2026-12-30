@@ -65,6 +65,7 @@
     <Compile Include="JoinStepTests.fs" />
     <Compile Include="SheetTalkTests.fs" />
     <Compile Include="EdgeStepTests.fs" />
+    <Compile Include="PlainDealStepTests.fs" />
     <Compile Include="TryLinesTests.fs" />
     <Compile Include="FallenWordsTests.fs" />
     <Compile Include="LastPageTests.fs" />

@@ -91,11 +91,19 @@ let words = [ "SAME"; "PUSH" ]
 /// SAME, clear in every order. Anything less keeps the roll.
 let isSame (odds: Map<string, float> option list) = Odds.allAtLeast 0.8 words "SAME" odds
 
-let private taken = "it already stands, no roll needed"
+let private searched = "beaten foes do not resist, no roll needed"
 
 /// The act without its roll.
-let settle (action: PlannedAction) = { action with Kind = NoRoll taken }
+let settle (standing: Standing) (action: PlannedAction) =
+    { action with
+        Kind =
+            NoRoll(
+                match standing with
+                | Yielded _ -> searched
+                | ForSale _
+                | Due _ -> "it already stands, no roll needed"
+            ) }
 
-/// Did a hero of the page take, with no roll, what stands? Then a beaten foe is not asked for it, as with `Mechanics.isDisarmed`.
+/// Does a hero of the page search the beaten with no roll? Then a beaten foe is not asked for it, as with `Mechanics.isDisarmed`.
 let isSearched (world: World) (actions: PlannedAction list) (person: CharacterId) =
-    Asked.isBeaten world person && actions |> List.exists (fun action -> action.Kind = NoRoll taken)
+    Asked.isBeaten world person && actions |> List.exists (fun action -> action.Kind = NoRoll searched)
