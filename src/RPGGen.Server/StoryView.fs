@@ -395,7 +395,7 @@ let memberView (portraitsOf: CharacterId -> string list) (world: World) (charact
       Hp = character.Hp.Current
       HpMax = character.Hp.Max
       HpTemp = character.Hp.Temp
-      ArmorClass = character.ArmorClass
+      ArmorClass = Checks.armorClass world character
       Proficiency = Sheet.proficiency character
       Abilities =
         abilityKeys

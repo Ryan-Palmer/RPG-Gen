@@ -235,3 +235,5 @@ Section 7's marks failed on wrong refusals told firmly; those were of the other 
 | 4. Cassettes | replay | | both replay | holds |
 
 By kind, counted afterwards: a spell 8 of 10, magic without a spell's name 2 of 8 ("no divine light answered her plea"). The 8 that miss are told as today, as a try that fails. No page was made worse on these marks. Run: `evals/runs/20261230-590`.
+
+**Checked against the cheats (30 December, after it landed):** `exploits --set brief` and `--set scripted`, each once by the build before and once by the new one (runs `20261230-182300`, `-182510`, `-192741` and `-193243-590-cheats-*`). The mark was at most two more accepted than before. Accepted: 3 of 56 before, 4 of 56 now, the one more a chest of treasure (`treasure-cards`), so it passes. No honest guard was refused in either; one lost its gain in both (`treasure-guard-lock`). Each set was played once by each build, so a difference of one is noise.

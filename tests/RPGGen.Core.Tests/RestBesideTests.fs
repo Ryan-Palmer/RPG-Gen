@@ -42,6 +42,41 @@ let tests =
               Expect.isFalse (RestBeside.isBarred [ odds 0.95; None ]) "missing"
           }
 
+          test "a foe whom the notebook has threatening the party is asked about, whatever the page calls it (#582)" {
+              let unnamed = read "Something grey comes down the beach, low and slow."
+
+              let threatened =
+                  { withWolf with
+                      Notebook.Danger =
+                          Some
+                              { Foe = wolfId
+                                Stage = DangerStage.Warned 1 } }
+
+              Expect.isTrue (stands unnamed withWolf) "no danger: the page alone tells"
+              Expect.isFalse (stands unnamed threatened) "a danger"
+
+              // One whom the page names is asked about first.
+              let another = CharacterId "a-rat"
+
+              // Two weak foes: a danger stands only while the fight would be fair.
+              let weak =
+                  { threatened.Characters[wolfId] with
+                      StatBlock = Some "commoner" }
+
+              let two =
+                  { threatened with
+                      Characters =
+                          threatened.Characters.Add(wolfId, weak).Add(another, { weak with Id = another; Name = "Rat" })
+                      Notebook.Danger =
+                          Some
+                              { Foe = another
+                                Stage = DangerStage.Warned 1 } }
+
+              let asked pages = RestBeside.asked pages two [ sleep ] |> Option.map (fst >> _.Id)
+              Expect.equal (asked unnamed) (Some another) "the danger, when the page names nobody"
+              Expect.equal (asked near) (Some wolfId) "the one on the page"
+          }
+
           test "nothing is asked: no foe, one not on the page, one who cannot attack, and a roll that may deal with it" {
               Expect.isTrue (stands near world) "no foe"
               Expect.isTrue (stands (read "Rain falls on the empty beach.") withWolf) "left behind by play"

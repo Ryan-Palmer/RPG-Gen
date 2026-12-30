@@ -234,7 +234,8 @@ let private trades (person: Character) =
         |> fun words -> Regex.Matches(words, "[a-z]+") |> Seq.tryLast |> Option.map _.Value)
     |> List.filter (fun word -> word.Length > 2 && not (Cues.describes word) && not (nobody.Contains word))
 
-let private isNamed (said: string) (person: Character) =
+/// By name or by trade.
+let isNamed (said: string) (person: Character) =
     Cues.namesSomeone person.Name (Id.character person.Id) said
     || trades person
        |> List.exists (fun trade ->
@@ -255,6 +256,78 @@ let isWonByHand (party: CharacterId list) (rolls: RollResult list) =
             List.contains actor party
             && List.contains skill [ Perception; Investigation; SleightOfHand; Stealth; Athletics ]
         | Contested(actor, _, _, _, true) -> List.contains actor party
+        | _ -> false)
+
+let private payWords =
+    Regex(
+        @"\b(?:pay|pays|paid|paying|payment|reward|wages?|fee|owes?|owed|(?<!\bas\s)promised|(?:an|in)\s+advance|up\s+front|upfront|(?:for\s+our|(?:hand|give)\s+us\s+(?:the|our|that))\s+(?:gold|coins?|money|share))\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// The party itself pays: "Mira pays the ferryman".
+let private partyPays =
+    Regex(
+        @"\bpay(?:s|ing)?\s+(?:for|the|an?|him|her|them)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// Somebody else pays: "the sexton pays Mira".
+let private anotherPays =
+    Regex(
+        @"\b(?:the|an?)\s+(?:\w+\s+)?(?<who>\w+)\s+(?:pay|owe|reward)s?\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// Coin that is found: "I hand Wend the torch and open the chest" gives nobody their thing back.
+let private finding =
+    Regex(
+        @"\b(?:chests?|coffers?|strongbox|caskets?|hoard|loot\w*|search\w*|bod(?:y|ies)|gold|coins?|treasure)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+let private handing =
+    Regex(
+        @"\b(?:(?:give|hand|bring|pass|present|deliver|return|show)s?|here(?:['’]s|\s+(?:is|are)))\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// May coin on a page with these words of the player be the pay of `asker`'s job, before or after the page that ends it? One who has
+/// joined the party is with it wherever it finds coin, so then something must show that it is theirs: the job's thing comes to them (`isShown`), the words speak of pay and of nobody else who pays, or something is handed to them.
+/// Coin out of their own purse is none of it: they have that much less, and the job still pays.
+let mayBeOf (world: World) (asker: CharacterId) (isShown: bool) (said: string) =
+    let speaksOfPay () =
+        let left = partyPays.Replace(said, " ")
+        let trades = trades world.Characters[asker]
+
+        payWords.IsMatch left
+        && anotherPays.Matches left
+           |> Seq.forall (fun found -> List.contains (found.Groups["who"].Value.ToLowerInvariant()) trades)
+
+    let isHanded () =
+        Cues.namesSomeone world.Characters[asker].Name (Id.character asker) said
+        && handing.IsMatch said
+        && not (finding.IsMatch said)
+
+    not (List.contains asker world.Party) || isShown || speaksOfPay () || isHanded ()
+
+/// The things of this person's own jobs.
+let private thingsOf (world: World) (asker: CharacterId) =
+    world.Hooks
+    |> List.filter (fun hook -> hook.Holder = ContactPerson asker)
+    |> List.choose (_.Place >> Option.bind _.Thing)
+
+/// `isShown` of a page that is written, and of an answer.
+let isShownBy (world: World) (asker: CharacterId) (events: Event list) =
+    events
+    |> List.exists (function
+        | ItemTransferred(item, HeldBy who) -> who = asker && List.contains item (thingsOf world asker)
+        | _ -> false)
+
+let isShownIn (world: World) (asker: CharacterId) (ops: Op list) =
+    ops
+    |> List.exists (function
+        | TransferItem(item, Destination target) ->
+            target = Id.character asker && List.contains item (thingsOf world asker)
         | _ -> false)
 
 /// The things that jobs are about: handing one over is no sale.

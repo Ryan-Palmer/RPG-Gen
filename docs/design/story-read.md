@@ -20,13 +20,28 @@ The first two change what the Resolver and the plotter read on many pages. Both 
 
 A fresh reader of the mends found one that broke something: when a villain's death also loses two events, the question who takes the villain's plan over waited behind both, eight pages each. It now comes after the first. The reader also counted that the plotter has room for a secret of its own more often (on 621 of 6,453 saved pages, 59 before), so expect some more plan calls.
 
+## Mended after the read (30 December, evening)
+
+| What a player met | Cause | Mend |
+|---|---|---|
+| Somebody gives or sells them the very thing the story waits for, and nothing opens | the answer made a new one of that name, and the plan waits for the first. #424 took the thing itself only from the dead or the ground | a thing of the plan or of a job is handed over itself (`FoundTwice.instead`, `World.plannedThings`): only by its exact name, by the one who gets the coin, or else the one whom the words name, or the only one there (somebody beside them may give one of their own); never where the player or the new thing's description speaks of a copy; and never by somebody against whom a roll was just lost. The rules judge it as if the answer had written it. Rare: 1 copy on 46,949 saved pages, few of them of a campaign file; and that one has a longer name, so the rule as it is now leaves it. |
+| The one with a job joins them, and then the job cannot be taken | only somebody outside the party could offer | a companion's job stays on offer wherever they go, and they pay the others the whole sum as it ends (`JobPaid`). They stand beside every chest the party opens, so coin is their job's only where something shows it (`JobCoin.mayBeOf`): the words speak of pay, something is handed to them, or the job's thing comes to them. Away from where it was told, a job turned down is asked about only when the words mean it (`JobOffer.mayBeTaken`). It does not keep the next town from having its own, nor from telling them (`SideQuests.toSeed`, `JobPayment.isWaitedFor`) |
+| A plot step fails twice, and who was met or which event came is never noted | the step was given up whole | the second time code does what it can with no model (`PlotStep.stepAlone`). What is written down for good after a question is left out, so the next page asks again: a town with no jobs, a place that is not safe, an act with no nights, a revision. The end of an act is put to the reviser after a later page (`StoryArc.missedBreak`). On 830 saved pages none of these is lost |
+| A job for signed papers, or a chest for somebody else, is over once they have the thing | having it counted for every job (the first mend of this page) | only where bringing it is the whole job (`JobVisit.isFetched`) |
+| The plotter may write a secret again that leads nowhere any more | such secrets left its text (the first mend of this page) | it reads the newest six in one line, as over (`Notebook.overSecrets`). Not measured with the model |
+
+**The state that grew** is limited since #594. Four long saved stories were grown to 300 pages, then to page 100 of a second and a third book, with no chronicler's answer ever kept (`spikes/account-size/blown.fsx`): the uncut state reaches 67,300 letters, with a story plan in each book, and no request passes 32,000 (the Resolver's and the Narrator's state 24,100, the plot step 25,600, the chronicler 15,300).
+
+- **The account is saved whole** (#608); only what is sent of it is cut (`Slice.within`, `Slice.withShortAccount`). So a sequel gets all of it.
+- **What goes first:** the notes of finished quests, the looks of places left behind, what earlier books told beyond 10,000 letters, this book's story down to its newest 1,600, the looks of the other places, old lore, the rest of the story, old facts. The third is there because a whole first book would push out the second one's own story.
+
+What is left is quality, the old story being cut and not condensed: #608.
+
 ## Not mended, worst for a player first
 
-1. **A long story's state grows without a ceiling, until a turn may fail for good.** When the chronicler's answer is too long, code writes the last account and every summary since (#269), and the next answer is longer still: 1,366 characters on page 39 of one saved story, 8,515 on page 95. A sequel takes the whole account with it, so book 3 begins with more. The request is the same when it is tried again. By estimate, not by a run, the Resolver's answer no longer fits near page 150 of such a story, or some 20 pages into a third book. `chronicle.md` has the open question and two designs; it did not see this end. **Its own ticket, before Ryan plays a second book.**
-2. **They go in by a back door, and the building is made a second time.** The turning point then waits at the first one: 130 pages in one saved story. #560 takes "X Interior" for X only next door to it. Two or three steps would do, counted on saved places first.
-3. **Campaign: a copy of a needed thing opens nothing.** A living person hands it over, and the Resolver makes a new one with the same name. The pack shows it, and the event waits for the real one. `found-twice.md` leaves living persons out on purpose, and did not see this. How often is not known.
-4. **An asker who joins before the party says yes takes the job off offer** until they part. Read in the code, not played.
-5. **A plot step that fails twice running** is given up, and with it what its page did for the plan (who was met, an event reached). Both the step and its second try must fail. Read, not played.
+1. **They go in by a back door, and the building is made a second time.** The turning point then waits at the first one: 130 pages in one saved story. With #560.
+2. **A long story's account is cut at its oldest end, not condensed:** #608.
+3. **A copy of a planned thing whose own one is hidden, or not there,** still opens nothing. Nor does one with a longer name ("Manifest Ledger" for "The Ledger", the one saved case), or one given or bought where two could be meant. Those get a second one, as before. A companion's pay asked for in words that say none of this ("We found the stamp!", for a job without a thing of its own) can still come twice, and so can a gift out of their own purse before the job's end: they have that much less, but the job pays in full. A companion's job turned down stays in the Resolver's note. The rules leave a hidden thing hidden; one that is elsewhere belongs to where its author put it.
 
 ## Traced and found right
 

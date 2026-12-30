@@ -325,7 +325,13 @@ let evolve (world: World) (event: Event) : World =
             PartyLocation = start }
     | CharacterCreated character ->
         { world with
-            Characters = world.Characters.Add(character.Id, character)
+            // A hero from an older story or file may hold a spell that nobody can cast (#610).
+            Characters =
+                world.Characters.Add(
+                    character.Id,
+                    { character with
+                        Spells = character.Spells |> Option.map Spells.castable }
+                )
             Party = if character.Kind = PlayerCharacter then world.Party @ [ character.Id ] else world.Party }
     | ItemCreated item ->
         { world with
@@ -540,7 +546,19 @@ let evolve (world: World) (event: Event) : World =
     | LongRestEnded at ->
         { world with
             LastLongRest = Some at
-            March = None }
+            March = None
+            // Temporary Hit Points last "until ... you finish a Long Rest" (#610).
+            Characters =
+                world.Party
+                |> List.fold
+                    (fun characters id ->
+                        characters
+                        |> Map.change
+                            id
+                            (Option.map (fun (character: Character) ->
+                                { character with
+                                    Hp = { character.Hp with Temp = 0 } })))
+                    world.Characters }
     | WeatherSet weather -> { world with Weather = weather }
     | XpGained(who, amount) ->
         world
@@ -560,6 +578,13 @@ let evolve (world: World) (event: Event) : World =
                     { character.HitDice with
                         Max = level
                         Current = character.HitDice.Current + 1 } })
+    | AbilitiesImproved(who, points, abilities, hp) ->
+        world
+        |> updateCharacter who (fun character ->
+            { character with
+                Abilities = abilities
+                Hp = hp
+                Improved = Some((character.Improved |> Option.defaultValue []) @ points) })
     | Equipped(who, id) ->
         world
         |> updateCharacter who (fun character ->
@@ -762,14 +787,28 @@ let evolve (world: World) (event: Event) : World =
         |> updateCharacter who (fun character ->
             { character with
                 Resources = character.Resources.Add(name, pool) })
-    | SpellsSet(who, spells) -> world |> updateCharacter who (fun character -> { character with Spells = Some spells })
+    | SpellsSet(who, spells) ->
+        world
+        |> updateCharacter who (fun character ->
+            { character with
+                Spells = Some(Spells.castable spells) })
     | ConcentrationStarted(who, concentration) ->
         world
         |> updateCharacter who (fun character ->
             { character with
                 Concentration = Some concentration })
-    | ConcentrationEnded(who, _, _) ->
-        world |> updateCharacter who (fun character -> { character with Concentration = None })
+    // With it goes what it did to anybody (#610).
+    | ConcentrationEnded(who, spell, _) ->
+        { world with
+            Characters =
+                world.Characters
+                |> Map.map (fun _ character ->
+                    if Active.has (Spelled(spell, who)) character then
+                        { character with
+                            Active = Some(Active.without (Spelled(spell, who)) character) }
+                    else
+                        character) }
+        |> updateCharacter who (fun character -> { character with Concentration = None })
     | FeatureStarted(who, feature) ->
         world
         |> updateCharacter who (fun character ->

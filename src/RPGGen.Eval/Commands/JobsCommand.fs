@@ -165,6 +165,7 @@ let linesRun (lines: JobSets.Line list) (repeats: int) (label: string) =
                         task {
                             let! taken =
                                 ArcStep.taking
+                                    (fun _ -> true)
                                     ask
                                     (fun words question ->
                                         ArcStep.jobChoice engine words question CancellationToken.None)

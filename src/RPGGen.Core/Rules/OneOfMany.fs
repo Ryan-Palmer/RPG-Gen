@@ -18,6 +18,7 @@ type Count =
 type Part = { Op: Op; Pieces: int }
 
 let private numbers = Regex($@"(?<![\w-]){Text.number}(?![\w-])", RegexOptions.IgnoreCase)
+let private others = Regex(@"\b(the rest|the others?|remaining)\b", RegexOptions.IgnoreCase)
 let private pair = Regex(@"\b(couple|pair|both)\b", RegexOptions.IgnoreCase)
 
 /// The answers the question lists: one, each other number that the words name below the pile's, the whole, a part with no
@@ -90,9 +91,17 @@ let private isOf (part: Part) event =
     | DestroyItem(id, _), ItemDestroyed(gone, _) -> id = gone
     | _ -> false
 
-/// The answer's events with only that many of each pile gone. What goes keeps the pile's id, for the answer's later ops mean it ("and she
-/// readies it"); what stays is a new thing beside where the pile was, in the same hand. A pile that goes to somebody and then to another
-/// is shared out: the second has it from what stayed. `start`: the world before the events. An op that the rules refused has no
+/// A pile that was divided on this page: its parts, what stays (None: nothing is left) and the part that moved last.
+type private Divided =
+    { Giver: CharacterId option
+      Parts: ItemId list
+      Rest: ItemId option
+      Last: ItemId }
+
+/// The answer's events with only that many of each pile gone. What goes first keeps the pile's id; what stays is a new thing where the
+/// pile was, in the same hand. The rules judged the later ops as if the whole pile had moved, so each is followed here by who has what: a
+/// person who has a part means that part ("and she readies it", "and puts it in her pack"), one handed back is the part that moved last,
+/// and somebody new has theirs from what stayed. `start`: the world before the events. An op that the rules refused has no
 /// event, so its part is left out.
 let divide (start: World) (parts: Part list) (events: Event list) : Event list =
     // Nor an id that a later event of the answer makes.
@@ -142,45 +151,159 @@ let divide (start: World) (parts: Part list) (events: Event list) : Event list =
                   BroughtToo(owner, rest.Id) ],
             Some rest.Id
 
-    let step (world: World, left: Part list, stayed: Map<ItemId, ItemId>, divided) event =
+    /// The part that a transfer of a divided pile means, None when it comes from what stayed.
+    let meant (world: World) (divided: Divided) toward =
+        let keeper = keeperAt world toward
+
+        if keeper.IsSome && keeper = divided.Giver then
+            // "And the rest in my own pack"; into the hand, it is handed back.
+            if toward.IsInContainer && divided.Rest.IsSome then None else Some divided.Last
+        else
+            keeper
+            |> Option.bind (fun who ->
+                divided.Parts |> List.tryFind (fun id -> World.keeperOf world world.Items[id] = Some who))
+
+    /// What a later op uses up is what stayed, when it says so or the giver is the one who uses it: "I give Bram a potion and drink one
+    /// myself". Else it is the part that moved last: "and she drinks it".
+    let isHealed who =
+        events
+        |> List.exists (function
+            | Healed(patient, _, _) -> patient = who
+            | _ -> false)
+
+    let isUser (world: World) (reason: string) who =
+        isHealed who || Cues.namesSomeone world.Characters[who].Name (Id.character who) reason
+
+    let isFromRest (world: World) (divided: Divided) (reason: string) =
+        let isUser = isUser world reason
+        let keeper = World.keeperOf world world.Items[divided.Last]
+
+        divided.Rest.IsSome
+        && (others.IsMatch reason
+            || (divided.Giver |> Option.exists isUser && not (keeper |> Option.exists isUser)))
+
+    /// How many of them are used up when no number was clear: of healing potions one for one who is healed, else all.
+    let used (world: World) id (reason: string) part =
+        let isDrunk =
+            (Potions.healing world.Items[id]).IsSome
+            && not (others.IsMatch reason)
+            && World.keeperOf world world.Items[id] |> Option.exists isHealed
+
+        part |> Option.orElse (if isDrunk then Some 1 else None)
+
+    let use' (world: World) id reason =
+        [ for who in holdersOf world id do
+              Unequipped(who, id)
+          ItemDestroyed(id, reason) ]
+
+    let move (world: World) id toward =
+        [ for who in holdersOf world id do
+              if keeperAt world toward <> Some who then
+                  Unequipped(who, id)
+          ItemTransferred(id, toward) ]
+
+    let step (world: World, left: Part list, piles: Map<ItemId, Divided>, told) event =
         let part, left =
             match left |> List.tryFindIndex (fun part -> isOf part event) with
             | Some index -> Some left[index].Pieces, List.removeAt index left
             | None -> None, left
 
-        let taken, stayed =
+        let taken, piles =
             match event with
-            // Whoever has it puts it in their own pack: the same piece.
-            | ItemTransferred(id, toward) when
-                stayed.ContainsKey id
-                && keeperAt world toward = World.keeperOf world world.Items[id]
-                && (keeperAt world toward).IsSome
-                ->
-                [ event ], stayed
-            | ItemTransferred(id, toward) when stayed.ContainsKey id && world.Items[id].Holder <> toward ->
-                let rest = stayed[id]
-                let before, again = part |> Option.map (cut world rest) |> Option.defaultValue ([], None)
+            | ItemTransferred(id, toward) when piles.ContainsKey id ->
+                let divided = piles[id]
 
-                before
-                @ [ for who in holdersOf world rest do
-                        Unequipped(who, rest)
-                    ItemTransferred(rest, toward) ],
-                (match again with
-                 | Some again -> stayed.Add(id, again)
-                 | None -> stayed.Remove id)
+                match meant world divided toward, divided.Rest with
+                | Some given, _ ->
+                    // "I give Bram three torches and he puts one in his pack."
+                    let before, stays = part |> Option.map (cut world given) |> Option.defaultValue ([], None)
+
+                    before @ move world given toward,
+                    piles.Add(
+                        id,
+                        { divided with
+                            Parts = divided.Parts @ Option.toList stays
+                            Last = given }
+                    )
+                | None, Some rest ->
+                    let before, again = part |> Option.map (cut world rest) |> Option.defaultValue ([], None)
+
+                    before @ move world rest toward,
+                    piles.Add(
+                        id,
+                        { divided with
+                            Parts = rest :: divided.Parts
+                            Rest = again
+                            Last = rest }
+                    )
+                | None, None -> move world divided.Last toward, piles
+            // It follows a move that went another way here.
+            | Unequipped(_, id) when piles.ContainsKey id -> [], piles
+            | Equipped(who, id) when piles.ContainsKey id ->
+                piles[id].Parts
+                |> List.tryFind (fun part -> world.Items[part].Holder = HeldBy who)
+                |> Option.map (fun part -> Equipped(who, part))
+                |> Option.toList,
+                piles
+            | ItemDestroyed(id, reason) when piles.ContainsKey id ->
+                let divided = piles[id]
+
+                match divided.Rest with
+                | Some rest when isFromRest world divided reason ->
+                    let before, again =
+                        used world rest reason part |> Option.map (cut world rest) |> Option.defaultValue ([], None)
+
+                    before @ use' world rest reason, piles.Add(id, { divided with Rest = again })
+                | _ ->
+                    // The part of the one who uses it, else the last that moved.
+                    let theirs =
+                        divided.Parts
+                        |> List.tryFind (fun id ->
+                            not (world.Items[id].Tags.Contains "destroyed")
+                            && World.keeperOf world world.Items[id] |> Option.exists (isUser world reason))
+                        |> Option.defaultValue divided.Last
+
+                    // "And he eats one": the others of his part stay his.
+                    let before, stays =
+                        used world theirs reason part |> Option.map (cut world theirs) |> Option.defaultValue ([], None)
+
+                    before @ use' world theirs reason,
+                    piles.Add(
+                        id,
+                        { divided with
+                            Parts = divided.Parts @ Option.toList stays
+                            Last = stays |> Option.defaultValue divided.Last }
+                    )
             | ItemTransferred(id, _)
             | ItemDestroyed(id, _) when part.IsSome ->
                 let before, rest = cut world id part.Value
-                before @ [ event ], rest |> Option.fold (fun stayed rest -> stayed.Add(id, rest)) stayed
-            | _ -> [ event ], stayed
 
-        (Evolve.fold world taken, left, stayed, divided @ taken)
+                before @ [ event ],
+                match rest with
+                | None -> piles
+                | Some _ ->
+                    piles.Add(
+                        id,
+                        { Giver = World.keeperOf world world.Items[id]
+                          Parts = [ id ]
+                          Rest = rest
+                          Last = id }
+                    )
+            | _ -> [ event ], piles
+
+        (Evolve.fold world taken, left, piles, told @ taken)
 
     if parts.IsEmpty then
         events
     else
-        let _, _, _, divided = events |> List.fold step (start, parts, Map.empty, [])
+        // In a fight a weapon is laid down before it leaves the hand, so that the log knows whether it was ready (#535).
+        let world, _, piles, divided = events |> List.fold step (start, parts, Map.empty, [])
+
         divided
+        @ [ for id in piles.Keys do
+                for who in holdersOf world id do
+                    if world.Items[id].Holder <> HeldBy who then
+                        Unequipped(who, id) ]
 
 /// The answer's events, and each thing that they put in a hero's hands back in the pile like it there, so that a lent piece does
 /// not lie beside the rest for good: a merchant buys arrows by the twenty. Not two single things (two daggers for two hands), one that is

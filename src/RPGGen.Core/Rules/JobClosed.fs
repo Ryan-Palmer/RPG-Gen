@@ -103,17 +103,20 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
 
             /// The coin that `JobCoin` gives to this job.
             let pay =
-                JobAnswer.moves
-                    (JobPayment.isPayOf job.Asker job.Job)
-                    [ job.Quest ]
-                    [ job.Asker ]
-                    people
-                    denials.Said
-                    denials.WonByHand
-                    accepted
-                    after
-                |> JobCoin.ofJob sum 0
-                |> List.map _.At
+                if not (JobCoin.mayBeOf after job.Asker (JobCoin.isShownIn after job.Asker ops) denials.Said) then
+                    []
+                else
+                    JobAnswer.moves
+                        (JobPayment.isPayOf job.Asker job.Job)
+                        [ job.Quest ]
+                        [ job.Asker ]
+                        people
+                        denials.Said
+                        denials.WonByHand
+                        accepted
+                        after
+                    |> JobCoin.ofJob sum 0
+                    |> List.map _.At
 
             let isHere (world: World) = World.present world |> List.exists (fun person -> person.Id = job.Asker)
 
@@ -127,6 +130,8 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
             let isTakenBack =
                 // Half the pay or more: a drink or a bed costs less.
                 gone > 0L
+                // Coin that the party spends is no coin to a companion.
+                && not (isMember after job.Asker)
                 && sum > 0
                 && gone * 2L >= int64 sum
                 && not (parting.IsMatch denials.Said)
