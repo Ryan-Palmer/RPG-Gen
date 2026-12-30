@@ -1102,14 +1102,13 @@ let creation: CreationView =
       Difficulties =
         [ { Key = StoryDifficulty.Gentle
             Name = "Gentle"
-            About =
-              "Fewer and weaker foes: the SRD's Low encounter budget. Once a fight, a blow that would fell a hero leaves them at 1 hit point." }
+            About = "Fewer and weaker foes. Once a fight, a blow that would fell a hero leaves them at 1 hit point." }
           { Key = StoryDifficulty.Normal
             Name = "Normal"
-            About = "A fair fight: the SRD's Moderate encounter budget." }
+            About = "A fair fight: foes about as strong as the party." }
           { Key = StoryDifficulty.Hard
             Name = "Hard"
-            About = "Dangerous foes: the SRD's High encounter budget." } ]
+            About = "Dangerous foes: more of them, or stronger." } ]
       Difficulty = StoryDifficulty.Normal
       Questions =
         Brief.topics
