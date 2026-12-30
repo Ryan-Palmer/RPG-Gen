@@ -69,6 +69,8 @@ type Denials =
         Jobs: JobPayment.Terms list
         /// What each purse gained or lost on each of the last pages (#538, `TakenBack.recent`).
         Recent: Map<CharacterId, int64> list
+        /// The player's words clearly part with no gold (`TakenBack`): asked only where the log suspects a charge.
+        Unspent: bool
     }
 
 /// The party members whose own roll on the page succeeded, or the check they helped with (#440): a passed check, a won
@@ -225,7 +227,8 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Unshown = Map.empty
       Claimed = None
       Jobs = []
-      Recent = [] }
+      Recent = []
+      Unspent = false }
 
 /// The same denials, judging these ops together.
 let withOps (ops: Op list) (denials: Denials) = { denials with Ops = ops }

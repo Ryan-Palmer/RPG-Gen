@@ -83,6 +83,12 @@ module ActionKinds =
     /// A fighter's Action Surge (#600): one more act in the same turn.
     let isSurge (kind: ActionKind) = usableOf kind |> Option.exists (fun entry -> entry.Feature = Features.ActionSurge)
 
+    /// A feature used with a blow (Stunning Strike, #610).
+    let isWithBlow (kind: ActionKind) = usableOf kind |> Option.exists Features.isWithBlow
+
+    /// Takes no Bonus Action either, so it is played beside one.
+    let isFree (kind: ActionKind) = usableOf kind |> Option.exists (fun entry -> entry.Timing = Features.NoAction)
+
     /// A spell aimed against its targets (`Spells.harms`): Some of its targets. Unknown spells harm
     /// nobody here (`CastSpell.cast` refuses them).
     let harmfulCast (kind: ActionKind) =

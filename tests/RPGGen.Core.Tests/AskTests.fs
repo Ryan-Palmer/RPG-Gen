@@ -178,7 +178,7 @@ let tests =
 
           test "a narrated spell has its own sentence, never a broken one (#146)" {
               let text = Expect.wantSome (ask "what does light do?") "answered"
-              Expect.stringContains text "The story tells what it does." "its sentence"
+              Expect.stringContains text "Makes a thing shine like a torch." "its sentence"
               Expect.isFalse (text.Contains "It is the story") "not the old broken sentence"
 
               for spell in Spells.spells do
