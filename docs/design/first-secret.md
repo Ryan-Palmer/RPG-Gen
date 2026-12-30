@@ -95,4 +95,6 @@ No role and no aim. The Resolver has the roles of those the story may bring in a
 
 **Second reading, the same marks**, set down before it: the 60 texts of the reach (120 of 227 now) that no reader has seen, 60 of v2's, two new readers, the same sheet. There is no third set: if a mark fails here, #380 is not joined.
 
+**Result (30 December): S1 60 of 60, S2 0, S3 0: all pass.** v2's texts: 2 of 60 clear. By December's stricter label the 60 are 7 WHAT, 16 SIGN and 37 where the readers differ, no cause. So a player learns who is bound up with the sign, and must still find out what they did and why. A text says a name, so S1 was nearly sure to pass; whether a page tells it, and whether that helps, only play shows.
+
 **Step 2** (about 15 GPU minutes) waits for a yes: about 40 saved stories that earned such a secret, each going on with a line that asks about it, old and new build. To look at there too: does a page that told only the sound now tell it again and again, as the told check asks for the name?
