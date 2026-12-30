@@ -162,8 +162,75 @@ let private pooled (world: World) (input: string) (paid: (CharacterId * int) lis
         |> List.filter (fun (_, part) -> part > 0)
     | _ -> paid
 
-/// `told`: the words of the last pages, where a price may have been agreed. `won`: a bargaining roll was won on this page.
-let settle (world: World) (told: string list) (won: bool) (input: string) (ops: Op list) : Settled option =
+let private buys =
+    Regex(@"\b(?:buy|buys|buying|bought|purchas(?:e|es|ing)|pays? for)\b", RegexOptions.IgnoreCase)
+
+/// The coin of a purchase as it must go, when the answer charges nobody: the buyer gets it ("Ysolde buys the rope", 2 gold to
+/// her), or only the seller's side is written. The one who pays is the first hero whom the words name, else who gets the goods.
+let private righted (world: World) (input: string) (ops: Op list) =
+    let takers =
+        ops
+        |> List.choose (function
+            | CreateItem spec -> memberAt world spec.Destination
+            | TransferItem(id, toward) when world.Items.TryFind id |> Option.exists (Rulings.isHeldByParty world >> not) ->
+                memberAt world toward
+            | _ -> None)
+
+    let handsOver = ops |> List.exists (Sales.handedOver world input >> Option.isSome)
+
+    match takers, ops |> List.filter _.IsChangeGold with
+    | taker :: _, [ ChangeGold(who, gold) as coin ] when gold > 0 && not handsOver ->
+        if not (inParty world who) then
+            let payer =
+                Trade.party world
+                |> List.choose (fun member' ->
+                    match input.IndexOf((member'.Name.Split ' ')[0], System.StringComparison.OrdinalIgnoreCase) with
+                    | -1 -> None
+                    | at -> Some(at, member'.Id))
+                |> List.sort
+                |> List.tryHead
+                |> Option.map snd
+                |> Option.defaultValue taker
+
+            ops @ [ ChangeGold(payer, -gold) ]
+        elif buys.IsMatch input then
+            ops |> List.map (fun op -> if op = coin then ChangeGold(who, -gold) else op)
+        else
+            ops
+    | _ -> ops
+
+/// Coin alone, for a thing here that the words name and that costs more than the payer has: nothing was bought with it.
+let private forNothing (world: World) (input: string) (ops: Op list) =
+    let costs (seller: Character) =
+        let stock =
+            world.Shops.TryFind seller.Id
+            |> Option.map (Trade.stock >> List.map (fun (_, good) -> good.Item))
+            |> Option.defaultValue []
+
+        wares world seller @ stock
+        |> List.filter (Cues.namesThing input)
+        |> List.choose (fun item -> Trade.priceOf { item with Quantity = 1 } |> Option.map (fun price -> seller, price))
+
+    match ops |> List.filter (fun op -> op.IsChangeGold || op.IsCreateItem || op.IsTransferItem) with
+    | [ ChangeGold(who, gold) as coin ] when gold < 0 && inParty world who && (Text.sums input).IsEmpty ->
+        let payer = world.Characters[who]
+
+        Asked.company world
+        |> List.collect costs
+        |> List.tryFind (fun (_, price) -> price > -gold && price > payer.Purse)
+        |> Option.map (fun (seller, price) ->
+            { Ops = ops |> List.filter ((<>) coin)
+              Changed = [ coin ]
+              Told = tooDear payer price
+              IsRefused = true
+              Seller = seller.Id
+              Left = []
+              Parts = []
+              Sold = []
+              Coin = 0 })
+    | _ -> None
+
+let private settleRead (world: World) (told: string list) (won: bool) (input: string) (ops: Op list) : Settled option =
     let isDone =
         ops
         |> List.exists (fun op ->
@@ -426,6 +493,14 @@ let settle (world: World) (told: string list) (won: bool) (input: string) (ops: 
                   Sold = []
                   Coin = 0 }
         | _ -> None
+
+/// `told`: the words of the last pages, where a price may have been agreed. `won`: a bargaining roll was won on this page.
+let settle (world: World) (told: string list) (won: bool) (input: string) (ops: Op list) : Settled option =
+    settleRead world told won input (righted world input ops)
+    |> Option.map (fun deal ->
+        { deal with
+            Changed = ops |> List.filter (fun op -> not (List.contains op deal.Ops)) })
+    |> Option.orElseWith (fun () -> if world.Combat.IsNone then forNothing world input ops else None)
 
 /// What the seller has less once the ops are applied, and the shop's till: nothing when the rules refused the coin.
 let after (world: World) (events: Event list) (deal: Settled) : Event list =

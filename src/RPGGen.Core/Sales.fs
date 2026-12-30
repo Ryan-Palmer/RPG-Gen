@@ -123,21 +123,28 @@ let unpaid (world: World) (input: string) (ops: Op list) : (Sale * int * Op list
     let inParty who = List.contains who world.Party
     let empty id = world.Items.Values |> Seq.forall (fun item -> item.Holder <> InContainer id)
 
-    let getsSomething =
+    // "-10" and "+10" for one hero is nothing.
+    let gold =
         ops
-        |> List.exists (fun op ->
-            match op with
-            | ChangeGold(who, gold) -> gold > 0 && inParty who
-            | CreateItem { Destination = Destination target } ->
-                holderOf world target |> Option.exists (_.Id >> inParty)
-            | TransferItem(id, Destination target) ->
-                holderOf world target |> Option.exists (_.Id >> inParty)
-                && (holderOf world (Id.item id) |> Option.forall (_.Id >> inParty >> not))
-            | PromiseReward _
-            | KeepPromise _
-            | PayPromise _
-            | CompleteQuest _ -> true
-            | _ -> false)
+        |> List.sumBy (function
+            | ChangeGold(who, gold) when inParty who -> gold
+            | _ -> 0)
+
+    let getsSomething =
+        gold > 0
+        || ops
+           |> List.exists (fun op ->
+               match op with
+               | CreateItem { Destination = Destination target } ->
+                   holderOf world target |> Option.exists (_.Id >> inParty)
+               | TransferItem(id, Destination target) ->
+                   holderOf world target |> Option.exists (_.Id >> inParty)
+                   && (holderOf world (Id.item id) |> Option.forall (_.Id >> inParty >> not))
+               | PromiseReward _
+               | KeepPromise _
+               | PayPromise _
+               | CompleteQuest _ -> true
+               | _ -> false)
 
     match ops |> List.choose (handedOver world input) |> List.distinctBy _.Item.Id with
     | [ sale ] when

@@ -235,6 +235,38 @@ let private shared =
             "nobody can say whose part is wrong"
     }
 
+let private wrongWay =
+    testList
+        "coin written the wrong way, or on one side"
+        [ for input, ops in
+              [ "Mira buys the battleaxe.", [ move "battleaxe" mira; ChangeGold(mira, 10) ]
+                "Mira is buying that axe.", [ ChangeGold(mira, 2); move "battleaxe" mira ]
+                "Mira pays for the axe.", [ move "battleaxe" mira; ChangeGold(hesper, 10) ]
+                "I'll have the axe.", [ move "battleaxe" mira; ChangeGold(hesper, 12) ]
+                "Mira wants the axe for Bram.", [ move "battleaxe" bram; ChangeGold(hesper, 10) ] ] do
+              test $"the buyer pays: {input}" {
+                  let _, after = played input ops
+                  Expect.equal (purse after mira, after.Shops[hesper].Till) (50, 50) "10 gold from her to the till"
+              }
+
+          test "a gift with coin stays a gift" {
+              Expect.isNone
+                  (settle [] false "Mira asks Hesper for help." [ gear "Rope" mira; ChangeGold(mira, 5) ])
+                  "nobody buys"
+          }
+
+          for input, coin, refused in
+              [ "Bram buys the healing potion.", ChangeGold(bram, -4), true
+                "Bram would like the battleaxe.", ChangeGold(bram, -2), true
+                "Bram wants the potion, please.", ChangeGold(bram, -4), true
+                "Bram tips Hesper two gold and looks at the battleaxe.", ChangeGold(bram, -2), false
+                "Bram pays the ferryman.", ChangeGold(bram, -2), false
+                "Mira buys the battleaxe.", ChangeGold(mira, -10), false ] do
+              test $"coin alone for a thing too dear is not taken: {input}" {
+                  let deal = settle [] false input [ coin ]
+                  Expect.equal (deal |> Option.map _.IsRefused) (if refused then Some true else None) "only then"
+              } ]
+
 let private pooled =
     testList
         "a purse that is short, with nobody named to pay"
@@ -342,6 +374,11 @@ let private unpaid =
                       "the counter's price, or no question"
               }
 
+          test "a charge and the same gain are no price" {
+              let ops = [ move "handaxe" hesper; ChangeGold(mira, -10); ChangeGold(mira, 10) ]
+              Expect.isSome (sale "Mira sells the handaxe." ops) "nothing was paid"
+          }
+
           test "the answer with the price paid has no other coin of theirs" {
               let _, _, ops =
                   sale "Mira sells the handaxe." [ move "handaxe" hesper; ChangeGold(mira, -12) ] |> Option.get
@@ -350,7 +387,8 @@ let private unpaid =
           }
 
           for name, ops in
-              [ "paid already", [ move "handaxe" hesper; ChangeGold(mira, 2) ]
+              [ "paid already, and charged", [ move "handaxe" hesper; ChangeGold(mira, -2); ChangeGold(mira, 5) ]
+                "paid already", [ move "handaxe" hesper; ChangeGold(mira, 2) ]
                 "swapped", [ move "handaxe" hesper; gear "Rope" mira ]
                 "for a promise", [ move "handaxe" hesper; PromiseReward(hesper, 5, None, "the axe") ]
                 "between heroes", [ move "handaxe" bram ] ] do
@@ -372,4 +410,4 @@ let private kept =
 
 [<Tests>]
 let tests =
-    testList "deals in words (#586)" [ bought; traded; refused; pooled; shared; stands; unpaid; kept ]
+    testList "deals in words (#586)" [ bought; traded; refused; wrongWay; pooled; shared; stands; unpaid; kept ]
