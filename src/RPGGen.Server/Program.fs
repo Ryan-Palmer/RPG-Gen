@@ -41,6 +41,11 @@ type UndoRequest = { LastPage: ShownPage option }
 /// A fork's body: the page the new telling branches from.
 type ForkRequest = { Page: int option }
 
+/// Make what a page missed (#594): its number, and "Picture" or "Reading".
+type MissedRequest =
+    { Page: int option
+      What: Pictures.Missed option }
+
 /// A new story: a world written in the wizard, a tale (Backend.Tales key), or a surprise; none of them: the first tale.
 type NewStoryRequest =
     {
@@ -53,8 +58,8 @@ type NewStoryRequest =
         /// With a written world: the art style preset (#10, an `Illustrate.styles` key). Its prompt replaces the world's
         /// ArtStyle text. Missing: the world's ArtStyle text as written.
         Style: string option
-        /// The story's difficulty (#154): "Gentle", "Normal" or "Hard", stored in its header. Missing: none stored, which
-        /// reads as Hard (the rule before #154); the wizard always sends one.
+        /// The story's difficulty (#154): "Gentle", "Normal" or "Hard", stored in its header. Missing: Normal,
+        /// as the forms offer. A header without one, from before #154, still reads as Hard.
         Difficulty: StoryDifficulty option
         /// With a written world: what the player asked for in the quest builder (#222). Missing: begun without it.
         Brief: QuestBrief option
@@ -92,7 +97,8 @@ let private storyView (services: Services) (id: string) (story: Store.Story) =
         File.Exists(Path.Combine(Store.folder services.Stories id, path.Replace('/', Path.DirectorySeparatorChar)))
 
     { StoryView.ofStoryDrawn onDisk story with
-        PlateToCome = Pictures.plateToCome services.Pictures story.Pages }
+        PlateToCome = Pictures.plateToCome services.Pictures story.Pages
+        Draws = Pictures.areOn services.Pictures }
 
 let getStory (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
@@ -291,7 +297,10 @@ let newStoryOf
                 |> Result.requireSome [ "there are no tales to begin" ]
                 |> Result.bind (fromTale request.Party)
 
-        begun |> Result.map (fun (title, beginning) -> title, beginning, request.Difficulty))
+        begun
+        |> Result.map (fun (title, beginning) ->
+            // Normal, as the form offers (#594). Only an older story has none (read as Hard).
+            title, beginning, Some(request.Difficulty |> Option.defaultValue StoryDifficulty.Normal)))
 
 /// What a new-story request body asks to begin from, and its title (`newStoryOf` without the difficulty).
 let beginningOf (tales: Tale list) (body: string) =
@@ -723,6 +732,43 @@ let fork (services: Services) (id: string) : HttpHandler =
                         Scribe.release scribe claim
         }
 
+/// Make the picture or the reading that a page missed because its program was down (#594), streamed as a turn's is. The pen
+/// is held meanwhile: a turn waits for it as for any picture.
+let makeMissed (services: Services) (id: string) : HttpHandler =
+    fun next ctx ->
+        task {
+            let! request = bodyOf<MissedRequest> ctx
+
+            match request with
+            | Some { Page = Some number
+                     What = Some missed } when Store.exists services.Stories id ->
+                let scribe = Scribe.forStory id
+
+                match! claimDrawn services ctx scribe with
+                | Error refusal -> return! refused refusal next ctx
+                | Ok claim ->
+                    try
+                        match loadOpened services id with
+                        | Error error -> return! problem 404 error next ctx
+                        | Ok story ->
+                            do!
+                                Sse.stream ctx (fun emit ->
+                                    Pictures.makeMissed
+                                        services.Pictures
+                                        services.Stories
+                                        story
+                                        number
+                                        missed
+                                        (fun () -> Scribe.release scribe claim)
+                                        (forPlayers emit))
+
+                            return Some ctx
+                    finally
+                        Scribe.release scribe claim
+            | Some { Page = Some _; What = Some _ } -> return! problem 404 $"no story '{id}'" next ctx
+            | _ -> return! problem 400 "say which page, and what it missed" next ctx
+        }
+
 let endpoints (services: Services) =
     // Ids from URLs pass Replies.storyId first: 404 before any scribe or path.
     [ GET
@@ -757,6 +803,7 @@ let endpoints (services: Services) =
             routef "/api/stories/%s/counter/undo" (Replies.storyId (Counter.undo services.Pictures services.Stories))
             routef "/api/stories/%s/turns" (Replies.storyId (takeTurn services))
             routef "/api/stories/%s/undo" (Replies.storyId (undo services))
+            routef "/api/stories/%s/missed" (Replies.storyId (makeMissed services))
             routef "/api/stories/%s/fork" (Replies.storyId (fork services))
             routef "/api/stories/%s/sequel" (Replies.storyId (beginSequel services)) ] ]
 
@@ -935,13 +982,13 @@ let main args =
     for file in unread do
         Log.started $"Known lands: {file.File} is left out: {file.Reason}"
 
-    let written, plotter, who =
+    let written, plotter, plotCalls, who =
         match settings.Fake with
         | None ->
             let backend, calls, who =
                 Backend.live settings.Model campaigns known (CampaignStore.published settings.RegionsFolder)
 
-            backend, plots calls, who
+            backend, plots calls, calls, who
         | Some folder ->
             match FakeEngine.load folder with
             | Ok canned ->
@@ -949,6 +996,7 @@ let main args =
 
                 FakeEngine.createWith campaigns known canned.Header.Title canned.Pages settings.FakePace,
                 FakeEngine.closing stories (plots FakeEngine.plotter),
+                FakeEngine.plotter,
                 Voice.fakeWho
             | Error error -> failwith $"fake engine: {error}"
 
@@ -976,7 +1024,10 @@ let main args =
         |> Pictures.withChronicler (Chronicles.recorder written.Chronicle stories (Log.write "Chronicle"))
 
     // The DM's notebook (#30): after each stored page, last of all.
-    let pictures = pictures |> Pictures.withPlotter plotter
+    let pictures =
+        pictures
+        |> Pictures.withPlotter plotter
+        |> Pictures.withLastResort (Plots.lastResort plotCalls stories (Log.write "Notebook"))
 
     let voice =
         match settings.Voice with

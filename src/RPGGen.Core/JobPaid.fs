@@ -10,11 +10,9 @@ type Settled =
         IsChanged: bool
     }
 
-/// In front of the party, or where the answer takes them.
+/// In front of the party or one of it, or where the answer takes them.
 let private canPay (world: World) (ops: Op list) (who: CharacterId) =
-    not (List.contains who world.Party)
-    && JobEnd.isMet world ops who
-    && World.tryCharacter who world |> Option.exists Sheet.canAct
+    JobEnd.isMet world ops who && World.tryCharacter who world |> Option.exists Sheet.canAct
 
 /// One op of the pay that the answer wrote itself (`payments`), or the same sum taken from the purse of one of `askers`.
 let private isWritten (askers: CharacterId list) (payments: JobCoin.Gain list list) (index: int, op: Op) =
@@ -86,7 +84,10 @@ let settle
         |> List.collect (fun terms ->
             Payments.divide
                 (max 0 (terms.Sum - terms.Given))
-                (world.Party |> List.map (fun who -> { Member = who; Amount = 0 })))
+                (World.heroes world
+                 // Who asked has joined the party: they pay the others.
+                 |> List.filter (fun hero -> hero.Life <> Dead && hero.Id <> terms.Asker)
+                 |> List.map (fun hero -> { Member = hero.Id; Amount = 0 })))
         |> List.map (fun share -> ChangeGold(share.Member, share.Amount))
 
     let written = written |> List.sumBy JobCoin.total

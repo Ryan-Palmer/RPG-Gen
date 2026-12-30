@@ -57,6 +57,8 @@ type MemberView =
         Proficiency: int
         Abilities: AbilityView list
         Skills: SkillView list
+        /// Spells, slots, features and uses left, in plain words (#595).
+        Powers: Powers.Sheet
         Conditions: string list // "Poisoned"
         Exhaustion: int
         /// alive | down | dead
@@ -174,6 +176,8 @@ type JournalEntry =
         Asides: AsideView list
         /// The deals made at traders' counters on it (#328), oldest first.
         Deals: DealView list
+        /// A line for each hero who gained a level on it (#595).
+        Gained: string list
         /// The chronicle entry written after this page (#29), if one was.
         Chronicle: ChronicleView option
     }
@@ -275,8 +279,10 @@ type StoryView =
         /// offers tear-out and fork in place of the quill; the server refuses new turns.
         Ended: bool
         /// The last page's picture has still to be drawn (#363; `Pictures.plateToCome`, set by the server). Any other plate
-        /// without a picture stays without.
+        /// without a picture stays without, unless the reader asks for it (`Draws`).
         PlateToCome: bool
+        /// Pictures are on (set by the server): a page that missed its picture can still have it drawn (#594).
+        Draws: bool
         Dice: PageDice list
         /// Each page's music mood, in page order (#47; MusicMoods.ofPages).
         Moods: string list
@@ -389,7 +395,7 @@ let memberView (portraitsOf: CharacterId -> string list) (world: World) (charact
       Hp = character.Hp.Current
       HpMax = character.Hp.Max
       HpTemp = character.Hp.Temp
-      ArmorClass = character.ArmorClass
+      ArmorClass = Checks.armorClass world character
       Proficiency = Sheet.proficiency character
       Abilities =
         abilityKeys
@@ -406,6 +412,7 @@ let memberView (portraitsOf: CharacterId -> string list) (world: World) (charact
               Bonus = Sheet.skillBonus character skill
               Expertise = character.Expertise.Contains skill })
         |> Seq.toList
+      Powers = Powers.sheet character
       Conditions = character.Conditions |> Map.keys |> Seq.map (string >> Text.spaced) |> Seq.toList
       Exhaustion = character.Exhaustion
       Life = life character.Life
@@ -871,6 +878,26 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
         Bestiary.people (portraitsOf >> List.tryLast) story.Pages
         |> List.filter (fun person -> not (unnamed.Contains person.Id))
 
+    // Each page's dice from the world before it (a round page's order of battle is that page's fight), and the levels
+    // gained on it (#595).
+    let dice, gained =
+        story.Pages
+        |> List.mapFold
+            (fun before page ->
+                let after = Evolve.fold before (Evolve.pageEvents page)
+
+                let gained =
+                    before.Party
+                    |> List.choose (fun id ->
+                        match before.Characters.TryFind id, after.Characters.TryFind id with
+                        | Some was, Some now -> Powers.brought was now
+                        | _ -> None)
+
+                (pageDice world before page, gained), after)
+            Evolve.empty
+        |> fst
+        |> List.unzip
+
     let party =
         world.Party
         |> List.choose (fun id -> World.tryCharacter id world)
@@ -919,8 +946,8 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
                 { By = robber.Name
                   Sum = Gold.words ransom.Sum }))
       Journal =
-        story.Pages
-        |> List.map (fun page ->
+        List.zip story.Pages gained
+        |> List.map (fun (page, gained) ->
             { Number = page.Number
               Input = page.Input
               Summary = page.Summary
@@ -939,6 +966,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
                     |> Option.map (fun line ->
                         { Trader = world.Characters[entry.Trader].Name
                           Line = line }))
+              Gained = gained
               Chronicle =
                 page.Chronicle
                 |> Option.map (fun chronicle ->
@@ -949,13 +977,8 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
       Recap = Recap.ofPages story.Pages chapters
       Ended = World.partyDead world || StoryArc.closed world
       PlateToCome = false
-      Dice =
-        // Each page's dice from the world before it (a round page's order of battle is that page's fight).
-        story.Pages
-        |> List.mapFold
-            (fun before page -> pageDice world before page, Evolve.fold before (Evolve.pageEvents page))
-            Evolve.empty
-        |> fst
+      Draws = false
+      Dice = dice
       Moods = MusicMoods.ofPages story.Pages |> List.map MusicMoods.key
       Names =
         (party |> List.map (fun character -> character.Id, character.Name))
@@ -993,6 +1016,8 @@ type ClassView =
     {
         Key: string
         Name: string
+        /// What it is like to play (#596).
+        Plays: string
         HitDie: int
         Saves: string list
         SkillCount: int
@@ -1064,6 +1089,7 @@ let classes: ClassView list =
             Some
                 { Key = data.Key
                   Name = data.Name
+                  Plays = Creation.playsLike data.Key
                   HitDie = data.HitDie
                   Saves = data.Saves |> List.map string
                   SkillCount = data.SkillCount
@@ -1102,14 +1128,13 @@ let creation: CreationView =
       Difficulties =
         [ { Key = StoryDifficulty.Gentle
             Name = "Gentle"
-            About =
-              "Fewer and weaker foes: the SRD's Low encounter budget. Once a fight, a blow that would fell a hero leaves them at 1 hit point." }
+            About = "Fewer and weaker foes. Once a fight, a blow that would fell a hero leaves them at 1 hit point." }
           { Key = StoryDifficulty.Normal
             Name = "Normal"
-            About = "A fair fight: the SRD's Moderate encounter budget." }
+            About = "A fair fight: foes about as strong as the party." }
           { Key = StoryDifficulty.Hard
             Name = "Hard"
-            About = "Dangerous foes: the SRD's High encounter budget." } ]
+            About = "Dangerous foes: more of them, or stronger." } ]
       Difficulty = StoryDifficulty.Normal
       Questions =
         Brief.topics

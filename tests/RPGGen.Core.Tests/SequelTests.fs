@@ -216,6 +216,9 @@ let tests =
               let days clock = World.minutes clock / 1440
               Expect.equal (days next.Clock - days before.Clock) 7 "a week"
               Expect.equal (World.minutes next.Clock % 1440) (8 * 60) "in the morning"
+              let evening = Evolve.fold next [ TimeAdvanced(12 * 60) ]
+              Expect.isNone (Rest.restRefusal evening LongRest) "and may go to bed at eight in the evening"
+              Expect.isSome (Rest.restRefusal next LongRest) "but not again at once"
           }
 
           test "a sequel to a book older than #311 opens, and still nobody's pronouns are guessed" {
@@ -644,6 +647,34 @@ let tests =
               let bram = next.Characters[CharacterId "bram"]
               Expect.equal (bram.Kind, bram.Life) (NonPlayer, Dead) "a body"
               Expect.equal (next.Quests.Keys |> Seq.toList) [ QuestId "the-ferry" ] "only the open quest"
+          }
+
+          test "a trader keeps the shop in the next book, without the things that stay behind (#582)" {
+              let shop: Shop =
+                  { Stock = Map [ "rope", 2 ]
+                    Goods = [ ItemId "gone-with-the-book" ]
+                    Till = 40
+                    Mood = Warm
+                    Haggled = None }
+
+              let next = sequelOf (closedBook [ ShopSet(tam, shop) ] "" [])
+
+              Expect.equal
+                  next.World.Shops
+                  (Map [ tam, { shop with Goods = []; Till = 50 } ])
+                  "a week's trade in the till"
+
+              let rich = sequelOf (closedBook [ ShopSet(tam, { shop with Till = 90 }) ] "" [])
+              Expect.equal rich.World.Shops[tam].Till 90 "never less than it was"
+              Expect.equal (Evolve.fold Evolve.empty next.Setup) next.World "fold is state"
+          }
+
+          test "a foe the party had XP for pays none in the next book (#582)" {
+              let next = sequelOf (closedBook [ FoesPaid [ tam ] ] "" [])
+              Expect.isTrue (next.World.Characters.ContainsKey tam) "Old Tam goes on"
+              Expect.equal next.World.PaidFoes (Set.singleton tam) "paid once"
+              Expect.isEmpty (Xp.awardFightXp next.World [ tam ]) "no XP again"
+              Expect.equal (Evolve.fold Evolve.empty next.Setup) next.World "fold is state"
           }
 
           test

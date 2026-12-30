@@ -50,12 +50,14 @@
     <Compile Include="NightStepTests.fs" />
     <Compile Include="BriefTests.fs" />
     <Compile Include="NarratorViewTests.fs" />
+    <Compile Include="LongStoryTests.fs" />
     <Compile Include="InterpreterViewTests.fs" />
     <Compile Include="StoreSharingTests.fs" />
     <Compile Include="NoMagicPromptTests.fs" />
     <Compile Include="AskPersonTests.fs" />
     <Compile Include="WayClueTests.fs" />
     <Compile Include="BlowTests.fs" />
+    <Compile Include="PaidAgainStepTests.fs" />
     <Compile Include="PartOfTests.fs" />
     <Compile Include="LackTests.fs" />
     <Compile Include="StrikeTests.fs" />
@@ -69,8 +71,10 @@
     <Compile Include="FallenWordsTests.fs" />
     <Compile Include="LastPageTests.fs" />
     <Compile Include="OutcomeTests.fs" />
+    <Compile Include="SettledTests.fs" />
     <Compile Include="DeathsTests.fs" />
     <Compile Include="ReplyTests.fs" />
+    <Compile Include="HandOverTests.fs" />
     <Compile Include="CareStepTests.fs" />
     <Compile Include="DrawnInTests.fs" />
     <Compile Include="ThrownOffFightTests.fs" />
@@ -96,6 +100,7 @@
     <Compile Include="MusicTests.fs" />
     <Compile Include="ClipsTests.fs" />
     <Compile Include="PitchTests.fs" />
+    <Compile Include="ManyStepTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

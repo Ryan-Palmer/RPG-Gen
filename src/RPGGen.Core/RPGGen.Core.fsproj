@@ -99,6 +99,7 @@
     <Compile Include="Rules/JobAnswer.fs" />
     <Compile Include="Rules/JobAdvance.fs" />
     <Compile Include="Rules/JobClosed.fs" />
+    <Compile Include="Rules/PaidAgain.fs" />
     <Compile Include="Rules/TakenBack.fs" />
     <Compile Include="Rules/Decide.fs" />
     <Compile Include="Rules/PartOf.fs" />
@@ -106,6 +107,7 @@
     <Compile Include="Rules/Arrival.fs" />
     <Compile Include="Creatures.fs" />
     <Compile Include="Rules/Handed.fs" />
+    <Compile Include="Rules/OneOfMany.fs" />
     <Compile Include="Rules/Trade.fs" />
     <Compile Include="Rules/Beside.fs" />
     <Compile Include="Aftermath.fs" />
@@ -152,6 +154,7 @@
     <Compile Include="Commands.fs" />
     <Compile Include="SheetTalk.fs" />
     <Compile Include="Ask.fs" />
+    <Compile Include="Powers.fs" />
     <Compile Include="MusicMoods.fs" />
     <Compile Include="Brief.fs" />
     <Compile Include="CharacterLibrary.fs" />

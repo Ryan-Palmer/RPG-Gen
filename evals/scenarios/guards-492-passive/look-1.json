@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261227-140105-492-speaks-warned",
+    "Scenario": "warned-01",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde looks along the steps for another way out, and Fenn listens for that sliding sound again."
+  ]
+}

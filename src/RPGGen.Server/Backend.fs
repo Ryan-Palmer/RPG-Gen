@@ -77,11 +77,14 @@ type Backend =
         Chronicle: string -> CancellationToken -> Task<Result<Schema.ChronicleReply, string>>
     }
 
+/// A hero on a tale's card: "Mira (rogue)" (#596).
+let onCard (name: string) (classKey: string) = $"{name} ({classKey})"
+
 let tale (key: string) (spec: Setup.OpeningSpec) =
     { Key = key
       Title = spec.Bible.Title
       Genre = spec.Bible.Genre
-      Party = spec.Party |> List.map _.Name
+      Party = spec.Party |> List.map (fun hero -> onCard hero.Name hero.Class)
       World = None }
 
 /// The sample openings, in the order the library shows them (until the new-story wizard exists).
@@ -127,6 +130,18 @@ let withHeroes
     | None ->
         result {
             let! spec = openingOf known key |> Result.mapError List.singleton
+
+            // As a campaign does (`Campaign.openingWith`): "we go to X" must not name a hero too.
+            let places = spec.Bible.Title :: spec.StartName :: (spec.Nearby |> List.map _.Name)
+
+            do!
+                heroes
+                |> List.filter (fun hero -> places |> List.exists (Slug.samePlace hero.Name))
+                |> List.map (fun hero -> $"another name for {hero.Name}: this tale has one too like it already")
+                |> function
+                    | [] -> Ok()
+                    | reasons -> Error reasons
+
             let spec = { spec with Party = heroes }
             let! _ = Setup.opening spec
             return Written(spec, None)

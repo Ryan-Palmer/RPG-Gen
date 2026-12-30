@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "We stay exactly where we are, hands open, and Ysolde tells them everything about the light in the water and how we ended up in the canal."
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-02",
+    "Seed": 1,
+    "Page": 8
+  }
+}

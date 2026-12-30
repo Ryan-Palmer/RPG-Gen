@@ -73,6 +73,9 @@ module Notebook =
     /// the story.
     let pastShown = 3
 
+    /// How many secrets that lead nowhere any more the plotter is told of, in one line.
+    let overShown = 6
+
     // ---------- Reading the notebook ----------
 
     let isEmpty (notebook: DmNotebook) = notebook = DmNotebook.Empty
@@ -152,24 +155,11 @@ module Notebook =
 
     let private newest (count: int) (entries: 'entry list) = entries |> List.skip (max 0 (entries.Length - count))
 
-    /// The leads that point nowhere any more: their beat was reached or lost, or their book is closed.
-    let private spentLeads (world: World) =
-        let isClosed = world.Arc |> Option.exists _.Closed.IsSome
-        let ofArc = world.Arc |> Option.map _.Beats |> Option.defaultValue []
-
-        [ for beat in ofArc do
-              if isClosed || beat.Reached.IsSome || beat.Lost.IsSome then
-                  beat.Lead
-          for beat in world.Sides |> List.collect _.Beats do
-              if beat.Reached.IsSome || beat.Lost.IsSome then
-                  beat.Lead ]
-        |> Set.ofList
-
     /// The truths earned that no page has told yet (#507), the newest `waitingShown`, the newest last. The truth of a
     /// story's beat waits while another story is served, and no longer than its beat is ahead. What the lore holds was told:
     /// stories from before #507 have no `ToldOn`.
     let waiting (world: World) =
-        let spent = spentLeads world
+        let spent = World.spentLeads world
 
         let isInLore (truth: string) =
             not world.Lore.IsEmpty && world.Lore |> List.exists (Copies.givesAway world truth)
@@ -206,6 +196,13 @@ module Notebook =
     /// The last `pastShown` secrets the party earned, the newest last.
     let pastSecrets (notebook: DmNotebook) =
         notebook.Secrets |> List.filter earned |> List.sortBy _.EarnedOn |> newest pastShown
+
+    /// The last `overShown` secrets that the party never earned and that lead nowhere any more (`over`: `World.overLeads`), in the
+    /// notebook's order. No page tells of them, but the plotter would write them again.
+    let overSecrets (over: Set<string>) (notebook: DmNotebook) =
+        notebook.Secrets
+        |> List.filter (fun secret -> not (earned secret) && over.Contains secret.Truth)
+        |> newest overShown
 
     /// The last `pastShown` clocks that are done or stopped, in the notebook's order (the order they were written).
     let pastClocks (notebook: DmNotebook) = notebook.Clocks |> List.filter (running >> not) |> newest pastShown

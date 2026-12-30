@@ -370,6 +370,8 @@ let private barred =
                       market
                       [ QuestStarted quest
                         make mira "Few Candles" Gear 1
+                        make mira "Old Hesper's Harbour Letter" Gear 1
+                        make mira "Osric's Dagger" Gear 1
                         make mira "Torches" Gear 7
                         make mira "Chest" Gear 1
                         make mira "Ring" Gear 1
@@ -386,6 +388,8 @@ let private barred =
                   Trade.pack world world.Characters[mira] |> List.find (fun good -> good.Item.Name = name) |> _.Barred
 
               Expect.equal (why "Harbour Letter") (Some "a quest needs it") "a quest's thing"
+              Expect.equal (why "Old Hesper's Harbour Letter") (Some "a quest needs it") "whose it is may be left out"
+              Expect.equal (why "Osric's Dagger") None "a plain thing is nobody's quest, whoever had it"
               Expect.equal (why "Torches") (Some "sells by 10") "less than a lot"
               Expect.equal (why "Chest") (Some "empty it first") "a full chest"
               Expect.equal (why "Coin Mould") None "and what is in it"
@@ -548,18 +552,13 @@ let private act (random: Random) (told: Told) =
         { Base = Evolve.fold world [ TimeAdvanced(random.Next 2000) ]
           Entries = [] }
     | 1 ->
-        match CounterEntry.standing told.Entries |> List.tryLast with
-        | Some last when last.Line.IsSome ->
-            let standing = CounterEntry.standing told.Entries
-
-            let before =
-                worldOf
-                    { told with
-                        Entries = List.take (standing.Length - 1) standing }
+        match CounterEntry.lastDeal told.Entries with
+        | Some last ->
+            let before = worldOf { told with Entries = last.Before }
 
             { told with
                 Entries = told.Entries @ [ Trade.takeBack before last ] }
-        | _ -> told
+        | None -> told
     | _ ->
         let deal =
             { Trade.Receiver = (if random.Next 2 = 0 then mira else bram)
@@ -612,32 +611,82 @@ let private series =
 
               let told = [ 1..6 ] |> List.fold (fun told _ -> act random told) { Base = market; Entries = [] }
 
-              match CounterEntry.standing told.Entries |> List.rev with
-              | last :: earlier when last.Line.IsSome ->
-                  let before = worldOf { told with Entries = List.rev earlier }
+              match CounterEntry.lastDeal told.Entries with
+              | Some taken ->
+                  let before = worldOf { told with Entries = taken.Before }
 
                   let after =
                       worldOf
                           { told with
-                              Entries = told.Entries @ [ Trade.takeBack before last ] }
+                              Entries = told.Entries @ [ Trade.takeBack before taken ] }
+
+                  // Every shop as it was, but for a bargaining roll of today: that stays made.
+                  let current = worldOf told
 
                   let shops =
-                      if last.Roll.IsNone then
-                          before.Shops
-                      else
-                          before.Shops.Add(
-                              last.Trader,
-                              { before.Shops[last.Trader] with
-                                  Haggled = after.Shops[last.Trader].Haggled }
-                          )
+                      before.Shops
+                      |> Map.map (fun trader shop ->
+                          { shop with
+                              Haggled = current.Shops[trader].Haggled })
 
                   Expect.equal after { before with Shops = shops } "as it was"
+              | None -> ())
+
+          test "a deal can be taken back after a later one was, and its bargaining roll stays made (#582)" {
+              let told entries = { Base = market; Entries = entries }
+
+              let takeLast entries =
+                  let last = Expect.wantSome (CounterEntry.lastDeal entries) "a deal to take back"
+                  entries @ [ Trade.takeBack (worldOf (told last.Before)) last ]
+
+              let buys world trader dice deal = offerWith dice world trader deal |> Result.map snd |> Result.toOption
+
+              let first =
+                  Expect.wantSome
+                      (buys
+                          market
+                          hesper
+                          []
+                          { empty with
+                              Stock = Map [ "torch", 1 ]
+                              Coin = 1 })
+                      "bought"
+
+              for trader in [ hesper; jorn ] do
+                  let world = worldOf (told [ first ])
+                  let fair = (terms world trader (lanterns 1)).Fair
+
+                  let second =
+                      Expect.wantSome (buys world trader [ 20 ] { lanterns 1 with Coin = fair - 1 }) "bargained for"
+
+                  Expect.isSome second.Roll "with a roll"
+                  let entries = [ first; second ] |> takeLast |> takeLast
+                  let after = worldOf (told entries)
+                  Expect.isSome after.Shops[trader].Haggled "the roll stays made"
 
                   Expect.equal
-                      after.Shops[last.Trader].Haggled.IsSome
-                      (last.Roll.IsSome || before.Shops[last.Trader].Haggled.IsSome)
-                      "a roll stays made"
-              | _ -> ())
+                      { after with
+                          Shops =
+                              after.Shops.Add(
+                                  trader,
+                                  { after.Shops[trader] with
+                                      Haggled = None }
+                              ) }
+                      market
+                      "and nothing else of either deal"
+
+                  Expect.isNone (CounterEntry.lastDeal entries) "no more to take back"
+
+              // A lost bargain, or an insult, is no deal taken back: what was before it stays.
+              let lost =
+                  Expect.wantSome
+                      (let world = worldOf (told [ first ])
+                       let fair = (terms world hesper (lanterns 1)).Fair
+                       buys world hesper [ 1 ] { lanterns 1 with Coin = fair - 1 })
+                      "answered"
+
+              Expect.isNone (CounterEntry.lastDeal [ first; lost ]) "blocked, as before"
+          }
 
           testProperty
               "a new shop has only priced goods, none dearer than twice what a till can hold"

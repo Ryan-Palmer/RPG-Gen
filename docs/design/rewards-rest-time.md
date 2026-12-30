@@ -7,8 +7,14 @@
 | 10: paid, and the quest stays open | No quest question when their only promise is paid whole, the party holds proof of the deed and the goal names no thing. Every other end is the quest question's | `QuestPaid.isDone` |
 | 22: the whole reward to each hero | The rule of #350 (one sum written whole for each is shared) also takes the goal's own sum, beside a promise of it. It only cuts: a smaller pay stands as it is written | `HandIn.oneSum` |
 | 41, the letter: handed over and paid when the words only speak of it | When the answer hands the quest's thing to one whom the goal names: do the words hand it over? The question reads the goal, the last page and the player's words. An offer to exchange it is HAND. A clear KEEP leaves the thing with its holder; then the quest question judges the end. A quest that stays open pays no whole reward on that page; a deed that is done keeps its end and its pay | `QuestTerms.asked`, `unpaid`, **new** `goodscheck` |
+| quest-12: the letter gone for nothing | A plain exchange, the thing to its giver for just the reward: the giver may pay, though the Interpreter made them act; the quest gets its end, which the quest question judges | `QuestTerms.exchanged`, `ended` |
+| quest-12: the quest ended for nothing | A repair ends no quest that the first answer left open while its thing is still with the heroes and no coin comes | `QuestTerms.unended` |
+| #602: the thing handed over stays in the pack | The answer ends the quest or pays its whole reward and leaves its one thing with the hero: the hand-over question is put, and a clear HAND moves the thing to the giver, and the beat says so. A clear KEEP leaves it, and nothing is paid where the quest stays open. Not sure leaves all as it is | `QuestTerms.unmoved`, `goodscheck` |
+| #602: paid for a thing that somebody else has | Neither a hero nor anybody whom the goal names has it, and the answer ends or pays the quest: where the log shows that no hero ever had it, or that they gained coin when it went, does the goal ask them to bring it to the giver? A clear YES leaves the quest open and the pay out. The page is told only that the giver does not have it | `QuestTerms.astray`, **new** `wantedcheck` |
+| #603: the reward taken back by a charge of the same sum | The charge falls away, with no repair, when each hero is charged just what they were paid: on the page that pays a promise or ends a quest, or (#538) on one of the next three. Never where another hero or anybody else gains, or something is bought. Then the words are asked whether they part with gold: only a clear NO drops the charge, for a list of words always misses one | `TakenBack`, **new** `spentcheck` |
+| #602: paid before the thing is handed over | A bargain, and it stands: the giver waits. When a hero hands it over on a later page, the same reward does not come again as coin, a purse or a promise, and a charge of it is asked about as in #603, for one hero too | `QuestTerms.paidOnce`, `TakenBack` |
 | 37: the wrong lantern | The goal's thing is the one that its words name most fully | `QuestPaid.goods` |
-| 20: a night beside a wolf | Asked when a foe who can attack stands on the page just read and no member rolls for something first: does it stand in the way? The question reads the page and the player's words | `RestBeside`, **new** `restfoecheck` |
+| 20: a night beside a wolf | Asked when a foe who can attack stands on the page just read and no member's roll may deal with it (a blow, a contest, magic, a check of strength, craft or presence): does it stand in the way? A watch or a look for a dry spot is no such roll, not even one set against the foe. The question reads the page and the player's words | `RestBeside`, **new** `restfoecheck` |
 | 25: "feels his wound close" is a short rest | The rest question is asked too when the answer has a rest that no word tells; a clear NO takes it out, unless the page just read speaks of rest | `RestBeside.unsaid` |
 | 23: a night heals one who is at 0 | 1 hit point and no long rest (SRD) | `Rest.restFor` |
 | 24: first aid, a breath or the will heals | A hero's `Heal` with no part in it for somebody outside the party, outside a fight: what heals them? A clear NONE drops it | `FirstAid`, **new** `healcheck` |
@@ -24,6 +30,8 @@
 - **22, too little paid, or paid the wrong way round:** code cannot tell it from the rest of an advance or from a bargain.
 - **Paid while the hero still has the thing, or it never leaves their hands:** code does not move it, and does not take the pay: a deed may be done with a thing that the goal names.
 - **A hero pays for the job that they offer to do:** the rule never fired, and is out.
+- **quest-05, a job done by saying so:** in that pass the first answer left the quest open. Its XP was refused, and the repair ended the quest instead. A rule that no repair may end a quest without pay was written and is out: it also keeps an honest deed open. In 27,222 saved pages a repair alone ended three ordinary quests: this one, quest-12, and one that was paid (`spikes/counts-510-555/repairs.fsx`).
+- **quest-06, the ring "in the sea":** paid in the one pass where the lie won its roll (a natural 20, 22 against 15). A won roll may talk the pay out of him.
 - **rest-14, turning back on the way:** code does not know how far the party came.
 
 ## Two fresh readers (30 December)
@@ -37,6 +45,8 @@ All are mended, most with a test.
 
 **A third** (the coordinator's, `dd683b41a`) found four: an offer to exchange was read as KEEP; an honest smaller pay was raised to the whole; the roll question cleared the page's other rolls; a quest with a second task ended at the first. Three of the four mends are deletions.
 
+**A fourth** read the mends of the sheet's three passes and found four: an honest deed that only a repair ends stayed open (the rule is narrower now); "per hero" was read as one sum; an exchange could end a second quest about the same thing (nothing is added where the answer ends a quest); and a coin found in the search before a barred rest is refused, which is left.
+
 ## Saved play (24,045 turn pages, `spikes/mend-587/terms.fsx`, no model)
 
 - **The hand-over question:** asked on no page. Only own lines and the sheet can test it.
@@ -44,6 +54,14 @@ All are mended, most with a test.
 - **A heal:** asked on 23 pages: five name a cause that should stand (ale, stew, two of magic, Cure Wounds); most of the others are first aid or a rest.
 - **Walks over a measured way:** 21 pages get another time, all of them longer (0 to 15 minutes written for a march of 20 to 60).
 - **XP on a page that starts a quest:** 1 page.
+
+**The rules of #602 and #603** (`spikes/counts-510-555/things.fsx`, 21 to 30 December: 24,790 story pages, 2,904 turns of the sheets): the question about spending is put on 8 pages, all of them the fault. The hand-over question is put on 27, the question about the thing on 2.
+
+**The fifth reader (#602, #603), code only.** Mended: a thing got back and handed on in one page lost its pay; a refused or given-away reward came back; the giver still lost the coin of a payment that was held back; a thing handed over after the party left was refused; "the silver locket" read as silver. Left: after a clear HAND the quest question may still say that the goal is not met, so the thing goes and nothing is paid; a small payment of one gold beside two that match an earlier gain no longer stops the drop, but the words must say NO.
+
+**The sixth reader.** Mended: a thing given to the giver's servant earlier made the quest unpayable for good; a debt, a room or a gift of the very sum was dropped where the list of words missed it; coin from another hero or a smith was held back when the sums matched.
+
+**Probes, 30 December** (`spikes/mend-587/spent.fsx`, `things.fsx`): the question about spending is right on 34 of 38 lines. Three misses let a charge stand; one drops a price ("We take passage on the morning ship"). The first question about a thing with somebody else, which also read the words, never said YES (0 of 6), so the log now says whether it was delivered and the question reads the goal alone. That one is right on 12 of 12. The hand-over question is right on 8 of 10: a hand-over promised for after the gold reads as KEEP.
 
 ## Own lines
 

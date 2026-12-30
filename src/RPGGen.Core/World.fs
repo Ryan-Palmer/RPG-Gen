@@ -92,6 +92,9 @@ type Character =
         /// What a commoner fights with (#442, Arms.fs): settled as they first come into a fight, or as they are made when their
         /// look names it (#467), and kept for life. None for everyone else, and in logs written before #442.
         FightsWith: OwnThing option
+        /// The points that this hero's levels added to their scores (#600), one ability for each; None is none yet, as in logs
+        /// written before #600.
+        Improved: Ability list option
     }
 
 /// Somebody's own thing to fight with, or their bare hands (#442).
@@ -111,6 +114,19 @@ and FeatureEffect =
     /// Monk Patient Defense: the Dodge action, from the monk's turn until the start of their next (which is on the
     /// next round page, so it is kept here and not in the round's own state).
     | Dodging
+    // Until their next turn too (#610). A hero has one Reaction a round, and code spends it.
+    /// Rogue Uncanny Dodge: the Reaction that halved a hit.
+    | HalvedBlow
+    /// Monk Deflect Attacks: the Reaction that turned a hit aside.
+    | TurnedBlow
+    /// Barbarian Reckless Attack: attacks on them have Advantage.
+    | Reckless
+    /// Monk Stunning Strike: this foe is Stunned by it.
+    | Stunning of foe: CharacterId
+    /// An undead creature that a cleric turned (#610): Frightened and Incapacitated until it is hurt.
+    | Turned
+    /// A spell that only changes numbers is at work on them (#610): its key, and who cast it.
+    | Spelled of spell: string * by: CharacterId
 
 /// A feature in effect and when it runs out (None: until something ends it). Started in a fight, it also ends after
 /// round `EndsAfterRound`, since the clock does not move during rounds (None outside a fight).
@@ -1113,13 +1129,15 @@ type World =
         Residents: Resident list
         /// Rewards promised to the party (#245), oldest first, open or kept.
         Promises: Promise list
-        /// Coin paid on each promise (0 for an item) since the party last moved, or on one still open (#332): the same
-        /// reward is not promised again at once.
+        /// Coin paid on each promise (0 for an item) since the party last moved or slept, that day, or on one still open
+        /// (#332): the same reward is not promised again at once.
         PaidHere: Map<PromiseId, int>
         /// The foes the party has had XP for (#360, `FoesPaid`): each pays once, however often it is beaten.
         PaidFoes: Set<CharacterId>
         /// The latest no of each person who would not join the party, or left it (#224).
         Refusals: Map<CharacterId, Refusal>
+        /// When each companion who left did so: who comes back after a night has rested (#582).
+        Parted: Map<CharacterId, GameTime>
         /// What the player asked for in the quest builder (#222). None: the story was begun without it.
         Brief: QuestBrief option
         /// The kind of trouble code picked for a later story in the same world (#482), for the arc's writer. None: the
@@ -1312,6 +1330,22 @@ module World =
         let living = heroes world |> List.filter (fun hero -> hero.Life <> Dead)
         not living.IsEmpty && living |> List.forall (fun hero -> hero.Life = Down)
 
+    /// The things that the story's plan or a job speaks of. Another of the same name opens nothing.
+    let plannedThings (world: World) : Item list =
+        let ofCast =
+            (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
+            |> List.choose (fun entry ->
+                match entry.Bound with
+                | Some(EntityRef.Item id, _) -> Some id
+                | _ -> None)
+
+        let ofJobs =
+            world.Hooks
+            |> List.choose _.Place
+            |> List.collect (fun place -> Option.toList place.Thing @ Option.toList place.Carried)
+
+        ofCast @ ofJobs |> List.distinct |> List.choose world.Items.TryFind
+
     /// The party took this job, and its quest is not over.
     let isOpenJob (world: World) (hook: Hook) =
         hook.Taken
@@ -1324,7 +1358,8 @@ module World =
         |> List.exists (fun hook -> hook.Place.IsSome && hook.Taken |> Option.exists (fst >> (=) quest))
 
     /// The party is at this job: at its place, or, without the one who asked, at a spot that leads off it or with one of its
-    /// people. The sands have a pickers' patch, and the page that makes it may leave the pickers behind.
+    /// people. The sands have a pickers' patch, and the page that makes it may leave the pickers behind. The town where the
+    /// jobs were dealt is no such spot, though the way home leads there: the asker may have joined the party, or died.
     let isAtJob (world: World) (hook: Hook) =
         let isHere who =
             tryCharacter who world
@@ -1335,8 +1370,9 @@ module World =
         | Some place, _ when place.At = world.PartyLocation -> true
         | Some place, ContactPerson asker ->
             let leadsOff =
-                world.Locations.TryFind place.At
-                |> Option.exists (_.Exits >> List.exists (fun exit -> exit.To = world.PartyLocation))
+                not (world.Seeded.ContainsKey world.PartyLocation)
+                && world.Locations.TryFind place.At
+                   |> Option.exists (_.Exits >> List.exists (fun exit -> exit.To = world.PartyLocation))
 
             not (isHere asker) && (leadsOff || place.Wants |> List.exists (fst >> isHere))
         | _ -> false
@@ -1401,9 +1437,35 @@ module World =
         |> Option.bind (fun land -> world.Regions |> List.tryFind (fun region -> region.Name = land))
         |> Option.exists (fun region -> not (region.Places.Contains world.PartyLocation))
 
+    /// The leads that point nowhere any more: their beat was reached or lost, or their book is closed.
+    let spentLeads (world: World) =
+        let isClosed = world.Arc |> Option.exists _.Closed.IsSome
+        let ofArc = world.Arc |> Option.map _.Beats |> Option.defaultValue []
+
+        [ for beat in ofArc do
+              if isClosed || beat.Reached.IsSome || beat.Lost.IsSome then
+                  beat.Lead
+          for beat in world.Sides |> List.collect _.Beats do
+              if beat.Reached.IsSome || beat.Lost.IsSome then
+                  beat.Lead ]
+        |> Set.ofList
+
+    /// The leads of the main story's ended acts: with the spent ones, those that will never be offered again.
+    let private endedLeads (world: World) =
+        match world.Arc with
+        | Some arc ->
+            let ended = arc.Acts |> List.filter _.Ended.IsSome |> List.map _.Number |> Set.ofList
+
+            arc.Beats |> List.filter (_.Act >> ended.Contains) |> List.map _.Lead |> Set.ofList
+        | None -> Set.empty
+
+    /// The leads that will never be offered again.
+    let overLeads (world: World) = spentLeads world + endedLeads world
+
     /// The truths of notebook secrets that wait (#272 §3): those of every story the last page did not serve, and the main
-    /// one's while its act is in another land (#365). A parked secret keeps its found clues, but offers none and takes none
-    /// of the notebook's places.
+    /// one's while its act is in another land (#365). Also, for good, those that lead to an event that is over, or to one of
+    /// an act that is: the party often walks in on an event before it has found the clues to it. A parked secret keeps its
+    /// found clues, but offers none and takes none of the notebook's places.
     let parked (world: World) : Set<string> =
         let served = servedSide world
         let aim = served |> Option.bind sideAim |> Option.map _.Key
@@ -1419,7 +1481,7 @@ module World =
             |> List.filter (fun beat -> Some beat.Key <> aim)
             |> List.map _.Lead
 
-        Set.ofList (ofMain @ ofSides)
+        Set.ofList (ofMain @ ofSides) + overLeads world
 
     /// The tag of a place made by a stop (#348): a spot beside a road, not a place on the map.
     let roadside = "roadside"
@@ -1477,7 +1539,13 @@ module Active =
         | Raging, Raging
         | InnateSorcery, InnateSorcery
         | Dodging, Dodging
+        | HalvedBlow, HalvedBlow
+        | TurnedBlow, TurnedBlow
+        | Reckless, Reckless
+        | Stunning _, Stunning _
+        | Turned, Turned
         | Inspired _, Inspired _ -> true
+        | Spelled _, Spelled _ -> first = second
         | _ -> false
 
     let all (character: Character) = character.Active |> Option.defaultValue []
@@ -1491,6 +1559,14 @@ module Active =
         all character |> List.tryFind (fun held -> sameKind held.Feature effect)
 
     let has (effect: FeatureEffect) (character: Character) = (tryFind effect character).IsSome
+
+    /// Whether this spell is at work on them, whoever cast it (#610).
+    let isUnder (spell: string) (character: Character) =
+        all character
+        |> List.exists (fun held ->
+            match held.Feature with
+            | Spelled(key, _) -> key = spell
+            | _ -> false)
 
 /// Death saving throws (SRD 5.2.1, #26): the tally rules, shared by the round runner, damage and the page's save.
 [<RequireQualifiedAccess; CompilationRepresentation(CompilationRepresentationFlags.ModuleSuffix)>]

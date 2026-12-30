@@ -65,10 +65,14 @@ type Denials =
         Unshown: Map<QuestId, JobStory.Told>
         /// The place of an open job that the party only says it goes to or has been to (#334): no answer takes it there.
         Claimed: LocationId option
+        /// Why the page brings no coin: a reward is paid, and the player's words only speak of that (#430, `PaidAgain`).
+        Finished: string option
         /// What the open jobs pay (#334, `JobAdvance`).
         Jobs: JobPayment.Terms list
         /// What each purse gained or lost on each of the last pages (#538, `TakenBack.recent`).
         Recent: Map<CharacterId, int64> list
+        /// The player's words clearly part with no gold (`TakenBack`): asked only where the log suspects a charge.
+        Unspent: bool
     }
 
 /// The party members whose own roll on the page succeeded, or the check they helped with (#440): a passed check, a won
@@ -102,7 +106,7 @@ let foundNothing (before: World) (rolls: RollResult list) =
 
 /// A check that would take from somebody or change their mind. Reading them (Insight, Perception) is not one: failing it
 /// closes no hand.
-let private takesOrSways (check: CheckKind) =
+let takesOrSways (check: CheckKind) =
     match check with
     | SkillCheck(SleightOfHand | Stealth | Athletics | Acrobatics | Persuasion | Deception | Intimidation | Performance)
     | AbilityCheck(Strength | Dexterity | Charisma) -> true
@@ -224,8 +228,10 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Held = []
       Unshown = Map.empty
       Claimed = None
+      Finished = None
       Jobs = []
-      Recent = [] }
+      Recent = []
+      Unspent = false }
 
 /// The same denials, judging these ops together.
 let withOps (ops: Op list) (denials: Denials) = { denials with Ops = ops }

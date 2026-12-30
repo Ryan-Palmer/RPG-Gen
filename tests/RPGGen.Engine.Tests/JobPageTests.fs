@@ -449,7 +449,7 @@ let tests =
               let world = Evolve.ofPages arrived
 
               let note face =
-                  OutcomePrompts.note world world (Mechanics.run (Rng.fixedRolls [ face ]) world [ look ]) arrived
+                  OutcomePrompts.note world world (Mechanics.run (Rng.fixedRolls [ face ]) world [ look ]) arrived ""
 
               Expect.stringContains (note 1) shown "it is in the note"
               Expect.equal (note 20) "" "no failed look, no note"
@@ -1730,4 +1730,249 @@ let repairTests =
               Expect.equal (counted inFirst) 0.0 "but that answer is not the page"
               let! (inRepair: Page), _, _, _ = play { stub with Ops = [ nothing ] } slip
               Expect.equal (counted inRepair) 1.0 "the repair is"
+          } ]
+
+/// Honest play in an odd order (docs/design/story-read.md).
+[<Tests>]
+let oddOrder =
+    let wend = CharacterId "wend"
+
+    let paidTo (pages: Page list) (party: CharacterId list) =
+        let settled =
+            JobPaid.settle
+                (Evolve.ofPages pages)
+                (JobPayment.terms pages)
+                Set.empty
+                ""
+                false
+                [ CompleteQuest(quest, "done") ]
+
+        [ for op in settled.Ops do
+              match op with
+              | ChangeGold(who, gold) when List.contains who party -> who, gold
+              | _ -> () ]
+
+    testList
+        "jobs in an odd order"
+        [ test "a thing that the party has already is handed in, though nobody saw them take it" {
+              let inHand = [ taken true; page 1 [ ItemTransferred(stamp.Id, HeldBy miraId) ] ]
+              Expect.isEmpty (heldOn inHand) "nobody at the kiln stops it from here"
+              Expect.isFalse (refused inHand (CompleteQuest(quest, "done"))) "and the quest ends"
+              let handed = inHand @ [ page 2 [ ItemTransferred(stamp.Id, HeldBy wend) ] ]
+              Expect.isEmpty (heldOn handed) "nor once the asker has it"
+
+              let there = inHand @ [ walkIn 2 ]
+              Expect.equal (heldOn there) [ CharacterId "orra" ] "in front of her it is still hers to answer"
+          }
+
+          test "the asker's town is not the job's place when the asker is gone" {
+              let home = [ taken true; page 1 [ wayBack ] ]
+              let isAt pages = World.isAtOpenJob (Evolve.ofPages pages)
+
+              let joined =
+                  { someone "wend" "Wend" town with
+                      Kind = PlayerCharacter }
+
+              for what, event in
+                  [ "gone", CharacterMoved(wend, kiln)
+                    "joined", CompanionJoined joined
+                    "dead", LifeChanged(wend, Dead) ] do
+                  Expect.isFalse (isAt (home @ [ page 2 [ event ] ])) what
+
+              Expect.isTrue (isAt (home @ [ walkIn 2 ])) "the kiln is"
+          }
+
+          test "a promise of a thing is not the job's pay" {
+              let lantern =
+                  { stamp with
+                      Id = ItemId "lantern"
+                      Name = "a brass lantern"
+                      Holder = HeldBy wend }
+
+              let owedWith events =
+                  JobPayment.after
+                      [ taken true
+                        page 1 (events @ [ PartyMoved(kiln, opened.Party) ])
+                        page 2 [ QuestEnded(quest, Completed "done") ]
+                        page 3 [ PartyMoved(town, opened.Party) ] ]
+                  |> List.length
+
+              let promise amount item =
+                  PromiseMade
+                      { Id = PromiseId "wend-1"
+                        From = wend
+                        Amount = amount
+                        Item = item
+                        For = "light for the road"
+                        Made = GameTime 0
+                        Open = true }
+
+              Expect.equal (owedWith []) 1 "the pay is owed"
+
+              Expect.equal (owedWith [ ItemCreated lantern; promise 0 (Some lantern.Id) ]) 1 "beside a lantern too"
+
+              Expect.equal (owedWith [ promise 9 None ]) 0 "a sum they agreed in words stands"
+          }
+
+          test "having the thing is no end of a job that asks for more than bringing it" {
+              let more =
+                  let hook = hook true
+
+                  { hook with
+                      Place = hook.Place |> Option.map (fun place -> { place with Fetch = Some BringMore }) }
+
+              let start = taken true
+
+              let start =
+                  { start with
+                      Events =
+                          start.Events
+                          |> List.map (function
+                              | HooksSeeded(place, number, _) -> HooksSeeded(place, number, [ more ])
+                              | event -> event) }
+
+              let inHand = [ start; page 1 [ ItemTransferred(stamp.Id, HeldBy miraId) ] ]
+              Expect.equal (heldOn inHand) [ CharacterId "orra" ] "whoever is against it has still to be heard"
+          }
+
+          test "a companion who asked pays the others as the job ends, and never again" {
+              let joined =
+                  { someone "wend" "Wend" town with
+                      Kind = PlayerCharacter }
+
+              let withWend = [ taken true; page 1 [ CompanionJoined joined ] ]
+              let whole = paidTo [ taken true ] opened.Party
+              Expect.equal (paidTo withWend (wend :: opened.Party)) whole "the whole sum, and none of it to Wend"
+
+              let ended =
+                  withWend @ [ page 2 (QuestEnded(quest, Completed "done") :: (whole |> List.map GoldChanged)) ]
+
+              let isPromised pages =
+                  JobPayment.after pages
+                  |> List.exists (function
+                      | PromiseMade _ -> true
+                      | _ -> false)
+
+              let leaves pages = pages @ [ page 3 [ CompanionLeft(wend, Friendly, []) ] ]
+              Expect.isFalse (isPromised (leaves ended)) "paid already"
+
+              let unpaid = withWend @ [ page 2 [ QuestEnded(quest, Completed "done") ] ]
+              Expect.isFalse (isPromised unpaid) "a companion promises nothing"
+              Expect.isTrue (isPromised (leaves unpaid)) "one who has not paid owes it when they go"
+          }
+
+          test "what the party finds is not the pay of a companion's job, before it, during it or after it" {
+              let joins =
+                  page
+                      1
+                      [ CompanionJoined
+                            { someone "wend" "Wend" town with
+                                Kind = PlayerCharacter } ]
+
+              let start = [ taken true; joins ]
+              let sum = (JobPayment.terms start).Head.Sum
+              let chest = "Mira opens the chest and takes the coins."
+
+              let refusedAs (pages: Page list) world said ops =
+                  let context =
+                      { context pages with
+                          Denials =
+                              Some
+                                  { Denials.ofPage world [] with
+                                      Said = said
+                                      Jobs = JobPayment.terms pages } }
+
+                  let _, _, rejected = Decide.applyOps context world ops
+                  rejected |> List.map _.Op
+
+              let world = Evolve.ofPages start
+              let coins = ChangeGold(miraId, sum)
+
+              let onOffer =
+                  { world with
+                      Hooks = world.Hooks |> List.map (fun hook -> { hook with Taken = None }) }
+
+              Expect.isEmpty (refusedAs [] onOffer chest [ coins ]) "on offer"
+              Expect.isEmpty (refusedAs start world chest [ coins ]) "open"
+
+              for said in
+                  [ "I ask Wend to pay us now."
+                    "Wend, hand us the gold now."
+                    "Wend gives us our pay."
+                    "I ask for our pay now."
+                    "I ask her for our reward."
+                    "I want Wend to pay us."
+                    "I ask the potter for the money she promised."
+                    "We give the stamp to Wend."
+                    "I hand Wend the stamp and ask for our gold."
+                    "\"Here is your stamp, Wend.\"" ] do
+                  Expect.equal (refusedAs start world said [ coins ]) [ coins ] $"but no pay before it: {said}"
+
+              let own = [ ChangeGold(CharacterId "wend", -sum); coins ]
+
+              let rich = start @ [ page 2 [ GoldChanged(CharacterId "wend", 100) ] ]
+
+              Expect.isEmpty (refusedAs rich (Evolve.ofPages rich) chest own) "their own coin, given to a friend"
+
+              let handed = [ TransferItem(stamp.Id, Destination "wend"); coins ]
+              let holding = start @ [ page 2 [ ItemTransferred(stamp.Id, HeldBy miraId) ] ]
+
+              Expect.contains
+                  (refusedAs holding (Evolve.ofPages holding) "We found it!" handed)
+                  coins
+                  "coin for the job's thing"
+
+              let found said =
+                  { page 2 [ GoldChanged(miraId, sum / 2) ] with
+                      Input = said
+                      Beat = "Wend and Mira look on." }
+
+              Expect.equal (JobPayment.terms (start @ [ found chest ])).Head.Given 0 "no part of the pay"
+
+              let over = start @ [ page 2 [ QuestEnded(quest, Completed "done"); GoldChanged(miraId, sum) ] ]
+
+              let world = Evolve.ofPages over
+
+              for said in
+                  [ chest
+                    "Wend opens the chest and takes the gold."
+                    "I tell Wend to open the chest and take the gold."
+                    "Wend, grab the gold!"
+                    "Mira pays the ferryman, and finds coins under the bench."
+                    "We advance into the vault and take the gold."
+                    "We return to the cave with Wend and take the coins."
+                    "I hand Wend the torch and open the chest."
+                    "Wend, give me a hand with this chest."
+                    "As promised, I show Wend the gold."
+                    "We bring Wend along and search the crypt."
+                    "The sexton pays Mira for digging the grave." ] do
+                  Expect.isEmpty (refusedAs over world said [ ChangeGold(miraId, 7) ]) $"after it: {said}"
+                  Expect.isEmpty (refusedAs start (Evolve.ofPages start) said [ coins ]) $"during it: {said}"
+
+              Expect.isEmpty (refusedAs over world "Mira settles the ferry fare." [ ChangeGold(miraId, -sum) ]) "a fare"
+
+              Expect.equal
+                  (refusedAs over world "I ask Wend for the pay again." [ coins ])
+                  [ coins ]
+                  "but the job is paid once"
+          }
+
+          test "a job's pay is divided among the living heroes" {
+              let whole = paidTo [ taken true ] opened.Party
+              Expect.equal (whole |> List.map fst) opened.Party "to everybody"
+
+              let wolf =
+                  { someone "ash" "Ash" town with
+                      Kind = PlayerCharacter
+                      StatBlock = Some "wolf" }
+
+              let withWolf = [ taken true; page 1 [ CharacterCreated wolf; CompanionJoined wolf ] ]
+              Expect.equal (paidTo withWolf (wolf.Id :: opened.Party)) whole "a wolf keeps no coin"
+
+              let survivor = opened.Party |> List.filter ((<>) miraId)
+
+              Expect.equal
+                  (paidTo [ taken true; page 1 [ LifeChanged(miraId, Dead) ] ] opened.Party)
+                  (survivor |> List.map (fun who -> who, whole |> List.sumBy snd))
+                  "nor do the dead"
           } ]

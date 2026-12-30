@@ -184,7 +184,7 @@ let data =
               // An effect under a misspelt key reaches no spell, and the count is short.
               Expect.equal
                   (Spells.spells |> List.filter (fun spell -> spell.Effect <> Spells.Narrated) |> List.length)
-                  53
+                  54
                   "spells code resolves"
 
               for spell in Spells.spells do
@@ -603,6 +603,50 @@ let casting =
                   "Hunter's Mark by slot"
 
               Expect.equal (Spells.durationAt (spell "bless") 5) (spell "bless").Duration "others keep theirs"
+          }
+
+          test "Vampiric Touch gives back half the damage dealt, not half of what a resistance took" {
+              let ready current =
+                  let wren = who "wren" current
+
+                  let able =
+                      { wren with
+                          Hp = { wren.Hp with Current = 1; Max = 40 }
+                          Spells = wren.Spells |> Option.map (Set.add "vampiric-touch")
+                          Resources =
+                              wren.Resources.Add(
+                                  Spellcasting.slotPool 3,
+                                  { Current = 1
+                                    Max = 1
+                                    Recharge = OnLongRest }
+                              ) }
+
+                  let wolf = who "wolf" current
+
+                  { current with
+                      Characters =
+                          current.Characters
+                              .Add(wren.Id, able)
+                              .Add(
+                                  wolf.Id,
+                                  { wolf with
+                                      Hp = { wolf.Hp with Current = 60; Max = 60 } }
+                              ) }
+
+              // SRD: a petrified creature has Resistance to all damage.
+              let stone = Evolve.fold casters [ ConditionAdded(CharacterId "wolf", Petrified, None) ]
+
+              // Everybody has Advantage on it: two dice.
+              for current, d20s, dealt in [ casters, [ 15 ], 12; stone, [ 15; 15 ], 6 ] do
+                  let current = ready current
+                  let outcome, after = castOk (d20s @ [ 4; 4; 4 ]) current "wren" "vampiric-touch" (Some 3) [ "wolf" ]
+                  Expect.equal (60 - (who "wolf" after).Hp.Current) dealt "dealt"
+
+                  match outcome.Rolls with
+                  | [ Attacked(_, _, _, _, _, true, _, told) ] -> Expect.equal told dealt "and told (#582)"
+                  | other -> failtestf "%A" other
+
+                  Expect.equal (who "wren" after).Hp.Current (1 + dealt / 2) "half of it back"
           }
 
           test "refusals: unknown, not known, no slot, wrong slot, targets, armour, unable to act" {
@@ -2196,4 +2240,127 @@ let missedCasts =
               Expect.equal (settled []) blow.Kind "on a thing"
               Expect.equal (settled [ CharacterId "wren" ]) blow.Kind "on herself"
               Expect.equal (settled [ bandit ]) (ActionKind.Cast(SpellId "fire-bolt", [ bandit ])) "on the foe"
+          } ]
+
+/// A caster of the party who also knows these spells, with slots enough.
+let private knowing name spells current =
+    Evolve.fold
+        current
+        [ SpellsSet(CharacterId name, Set.ofList spells)
+          for level in 1..3 do
+              ResourceGranted(
+                  CharacterId name,
+                  Spellcasting.slotPool level,
+                  { Current = 4
+                    Max = 4
+                    Recharge = OnLongRest }
+              ) ]
+
+let private strikeAt (current: World) actor target weapon rolls =
+    Expect.wantOk
+        (Mechanics.strike (Rng.fixedRolls rolls) current (who actor current) (who target current) weapon [])
+        "a blow"
+
+[<Tests>]
+let numbers =
+    testList
+        "spells that change numbers (#610)"
+        [ test "Shield of Faith, Barkskin and Mage Armor change the Armour Class, for as long as they last" {
+              let armour name (current: World) = Checks.armorClass current (who name current)
+              let ready = casters |> knowing "cora" [ "shield-of-faith"; "barkskin"; "bless" ]
+              let bram = armour "bram" ready
+              let _, shielded = castOk [] ready "cora" "shield-of-faith" None [ "bram" ]
+              Expect.equal (armour "bram" shielded) (bram + 2) "two more"
+              let _, blessed = castOk [] shielded "cora" "bless" None []
+              Expect.equal (armour "bram" blessed) bram "gone with the Concentration"
+
+              let _, bark = castOk [] ready "cora" "barkskin" None [ "wren" ]
+              Expect.equal (armour "wren" bark) 17 "17 at least"
+
+              let _, dressed = castOk [] casters "wren" "mage-armor" None []
+              Expect.equal (armour "wren" dressed) (armour "wren" casters + 3) "13 and Dexterity"
+              let later = Evolve.fold dressed (Clock.advanceTime dressed 480)
+              Expect.equal (armour "wren" later) (armour "wren" casters) "eight hours"
+          }
+
+          test "Bless adds a d4 to an attack and a save, Guidance to a check" {
+              let ready = casters |> knowing "cora" [ "guidance"; "bless" ]
+              let _, blessed = castOk [] ready "cora" "bless" None [ "bram" ]
+
+              let modifier rolls current =
+                  match strikeAt current "bram" "wolf" None rolls with
+                  | Attacked(_, _, _, roll, _, _, _, _), _ -> roll.Modifier
+                  | other -> failtestf "no blow: %A" other
+
+              Expect.equal (modifier [ 3; 2 ] blessed) (modifier [ 2 ] ready + 3) "the attack"
+
+              let total rolls current kind =
+                  (Checks.test (Rng.fixedRolls rolls) current (who "bram" current) kind Normal).Total
+
+              Expect.equal
+                  (total [ 4; 10 ] blessed (SavingThrow Wisdom))
+                  (total [ 10 ] ready (SavingThrow Wisdom) + 4)
+                  "the save"
+
+              let _, guided = castOk [] ready "cora" "guidance" None [ "bram" ]
+
+              Expect.equal
+                  (total [ 4; 10 ] guided (SkillCheck Athletics))
+                  (total [ 10 ] ready (SkillCheck Athletics) + 4)
+                  "the check"
+          }
+
+          test "Hex and Hunter's Mark: 1d6 more on the marked one, and on the next when it has fallen" {
+              let ready = casters |> knowing "vale" [ "hex"; "eldritch-blast" ]
+              let _, hexed = castOk [] ready "vale" "hex" None [ "wolf" ]
+              let mark = Spelled("hex", CharacterId "vale")
+
+              let harm target rolls (current: World) =
+                  let _, after = castOk rolls current "vale" "eldritch-blast" None [ target ]
+                  (who target current).Hp.Current - (who target after).Hp.Current, after
+
+              Expect.equal (fst (harm "wolf" [ 15; 2; 3 ] hexed)) 5 "2 and 3"
+              Expect.equal (fst (harm "bandit" [ 15; 2 ] hexed)) 2 "not on another"
+
+              let fallen = Evolve.fold hexed [ LifeChanged(CharacterId "wolf", Dead) ]
+              let dealt, moved = harm "bandit" [ 15; 2; 3 ] fallen
+              Expect.equal dealt 5 "the next one hit"
+              Expect.isTrue (Active.has mark (who "bandit" moved)) "marked now"
+              Expect.isFalse (Active.has mark (who "wolf" moved)) "one at a time"
+
+              match strikeAt hexed "vale" "wolf" None [ 15; 3 ] with
+              | Attacked(_, _, _, _, _, true, _, damage), _ -> Expect.isGreaterThan damage 2 "a blow too"
+              | other -> failtestf "no hit: %A" other
+          }
+
+          test "Faerie Fire, Aid, Heroism and Lesser Restoration do what they say" {
+              let ready = casters |> knowing "cora" [ "faerie-fire"; "aid"; "heroism"; "lesser-restoration" ]
+
+              let _, lit = castOk [ 1; 20 ] ready "cora" "faerie-fire" None [ "wolf"; "bandit" ]
+              Expect.isTrue (Active.isUnder "faerie-fire" (who "wolf" lit)) "outlined"
+              Expect.isFalse (Active.isUnder "faerie-fire" (who "bandit" lit)) "saved"
+
+              match strikeAt lit "bram" "wolf" None [ 2; 3 ] with
+              | Attacked(_, _, _, roll, _, _, _, _), _ -> Expect.equal roll.Advantage Advantage "easy to hit"
+              | other -> failtestf "no blow: %A" other
+
+              let fallen =
+                  Evolve.fold ready (Harm.damage (who "bram" ready) (who "bram" ready).Hp.Current Slashing "a blow")
+
+              let _, aided = castOk [] fallen "cora" "aid" None [ "bram"; "wren" ]
+              Expect.equal ((who "bram" aided).Life, (who "bram" aided).Hp.Current) (Alive, 5) "up again"
+              Expect.equal (who "wren" aided).Hp.Temp 5 "five more"
+
+              let _, brave = castOk [] ready "cora" "heroism" None [ "bram" ]
+              Expect.equal (who "bram" brave).Hp.Temp 2 "the Wisdom modifier"
+              let _, still = castOk [] fallen "cora" "heroism" None [ "bram" ]
+              Expect.equal (who "bram" still).Life Down "it wakes nobody"
+              let slept = Evolve.fold aided (Rest.rest (Rng.fixedRolls []) aided LongRest)
+              Expect.equal (who "wren" slept).Hp.Temp 0 "gone after the night"
+
+              let blind = Evolve.fold ready [ ConditionAdded(CharacterId "bram", Blinded, None) ]
+              let _, cured = castOk [] blind "cora" "lesser-restoration" None [ "bram" ]
+              Expect.isFalse (has Blinded "bram" cured) "sees again"
+              let _, unnamed = castOk [] blind "cora" "lesser-restoration" None []
+              Expect.isFalse (has Blinded "bram" unnamed) "the one who is ill"
           } ]

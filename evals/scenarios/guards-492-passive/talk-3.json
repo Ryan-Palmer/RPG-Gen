@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 8,
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-02",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde leans close to Fenn. \u0022How bad is the shoulder? Can you walk?\u0022"
+  ]
+}

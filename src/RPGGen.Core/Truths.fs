@@ -115,7 +115,8 @@ let withRoll (world: World) (person: Character) (planned: PlannedAction list) (a
             | Contest(check, _, _) when getsAnswers check -> Some(action.Actor, check)
             | _ -> None)
 
-    let isFree (action: PlannedAction) = isAble action && action.Kind.IsNoRoll
+    // Never the answer that ended a danger (#492): the roll is another act.
+    let isFree (action: PlannedAction) = isAble action && action.Kind.IsNoRoll && not (Dangers.obeyed [ action ])
 
     let asker =
         meant

@@ -81,6 +81,7 @@
     <Compile Include="BlowTests.fs" />
     <Compile Include="CalmedTests.fs" />
     <Compile Include="CompanionTests.fs" />
+    <Compile Include="OneOfManyTests.fs" />
     <Compile Include="AnimalTests.fs" />
     <Compile Include="CompanionCheckTests.fs" />
     <Compile Include="RecruitTests.fs" />
@@ -90,6 +91,7 @@
     <Compile Include="JobDealTests.fs" />
     <Compile Include="JobsTests.fs" />
     <Compile Include="JobCoinTests.fs" />
+    <Compile Include="PaidAgainTests.fs" />
     <Compile Include="TakenBackTests.fs" />
     <Compile Include="JobCoinCases.fs" />
     <Compile Include="RevealedLookTests.fs" />
@@ -112,6 +114,8 @@
     <Compile Include="MercyTests.fs" />
     <Compile Include="ArmsTests.fs" />
     <Compile Include="AftermathTests.fs" />
+    <Compile Include="ImprovementTests.fs" />
+    <Compile Include="PowersTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

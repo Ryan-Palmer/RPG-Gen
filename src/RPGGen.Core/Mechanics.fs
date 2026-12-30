@@ -54,7 +54,12 @@ let private land rng (world: World) (actor: Character) (target: Character) (line
             |> List.map (fun (dice, damageType) ->
                 snd (Rng.roll rng (if critical then { dice with Count = dice.Count * 2 } else dice)), damageType)
 
-        let hurt = Harm.woundsRolled rng world critical target ((amount + extra, damageType) :: added) reason
+        let more, moved = Spellcasting.marked rng world actor target critical
+
+        let wounds, reacted =
+            UseFeature.reaction rng world actor target ((amount + extra, damageType) :: added @ more)
+
+        let hurt = moved @ reacted @ Harm.woundsRolled rng world critical target wounds reason
 
         let after = (Evolve.fold world hurt).Characters[target.Id]
 
@@ -68,8 +73,9 @@ let private land rng (world: World) (actor: Character) (target: Character) (line
             else
                 []
 
-        let total = amount + extra + List.sumBy fst added
-        Attacked(attacker, struck, name, d20, armorClass, true, critical, total), hurt @ knocked @ angered
+        // The roll tells the harm done, not the dice: they differ for a target that resists it (#582).
+        Attacked(attacker, struck, name, d20, armorClass, true, critical, Harm.dealtTo target.Id hurt),
+        hurt @ knocked @ angered
     | _ -> roll, angered
 
 /// A foe's attack with a line of its stat block (`Sheet.turnAttacks`).
@@ -189,7 +195,7 @@ let featureReady (actor: Character) (entry: Features.Usable) =
 
     if not (Features.canUse actor.Class actor.Level entry) then
         Error $"{actor.Name} has no {entry.Name}"
-    elif left <= 0 then
+    elif left <= 0 && (Features.poolName entry.Feature).IsSome then
         Error $"{actor.Name} has none left"
     else
         Ok()
@@ -273,11 +279,28 @@ let useFeature
 
                     return! run (UseFeature.FeatureUse.DivineSpark(id, harm)) (if harm then [ id ] else [])
                 | "divine-spark", None, _ -> return! Error "nobody is named for the spark"
-                | "turn-undead", _, _ -> return! run UseFeature.FeatureUse.TurnUndead []
+                | "turn-undead", _, _ ->
+                    let isFar id =
+                        world.Combat
+                        |> Option.exists (fun combat ->
+                            combat.Order |> List.exists (fun other -> other.Id = id && other.Zone = Some Far))
+
+                    let undead =
+                        World.present world
+                        |> List.filter (fun creature ->
+                            Srd.isUndead creature.StatBlock
+                            && creature.Life = Alive
+                            && creature.Attitude = Hostile
+                            && not (isFar creature.Id))
+                        |> List.map _.Id
+
+                    return! run (UseFeature.FeatureUse.TurnUndead undead) undead
                 | "divine-sense", _, _ -> return! run UseFeature.FeatureUse.DivineSense []
-                | ("patient-defense" | "step-of-the-wind"), _, _ when world.Combat.IsNone ->
+                | ("patient-defense" | "step-of-the-wind" | "action-surge"), _, _ when world.Combat.IsNone ->
                     return! Error "there is no fight"
                 | "patient-defense", _, _ -> return! run UseFeature.FeatureUse.PatientDefense []
+                | "innate-sorcery", _, _ -> return! run UseFeature.FeatureUse.InnateSorcery []
+                | "magical-cunning", _, _ -> return! run UseFeature.FeatureUse.MagicalCunning []
                 | "step-of-the-wind", _, _ -> return! run UseFeature.FeatureUse.StepOfTheWind []
                 | "flurry-of-blows", _, None -> return! Error "no foe is named"
                 | "flurry-of-blows", _, Some foe ->
@@ -301,10 +324,32 @@ let useFeature
                         { spent with
                             Rolls = (if rolls.IsEmpty then spent.Rolls else rolls)
                             Events = events }
+                | _ when Features.isWithBlow entry -> return! Error "there is no blow for it"
                 | _ -> return! Error $"there is no feature '{key}'"
             }
 
         played |> Result.mapError (featureRefusal entry)
+
+/// A feature used with a blow, given with no act beside it, is that blow too (#610): "Kai strikes the wolf to stun it" may come
+/// as the feature alone. With the weapon in hand, or a monk's bare hands.
+let withBlow (world: World) (actions: PlannedAction list) =
+    actions
+    |> List.collect (fun action ->
+        let isAlone =
+            actions |> List.forall (fun other -> other.Actor <> action.Actor || isBonusFeature other.Kind)
+
+        match action.Kind, world.Characters.TryFind action.Actor with
+        | UseFeature(_, Some foe), Some actor when isWithBlow action.Kind && isAlone ->
+            let weapon =
+                World.itemsHeldBy actor.Id world
+                |> List.tryFind (fun item ->
+                    item.Kind.IsWeapon && actor.Equipped.Contains item.Id && not (item.Tags.Contains "destroyed"))
+                |> Option.map _.Id
+
+            [ action
+              { action with
+                  Kind = Attack(foe, weapon) } ]
+        | _ -> [ action ])
 
 /// The feature's pool that pays for this spell in place of a slot, while it has a use left: Favored Enemy and Paladin's
 /// Smite (#360).
@@ -396,6 +441,24 @@ let strikeFor (carried: (Spells.SpellData * Spells.HitSpell) option) rng world (
 
     strikeBy ability true rng world actor target blow sources
 
+/// Extra Attack (SRD 5.2.1, level 5): "You can attack twice instead of once whenever you take the Attack action". The one
+/// weapon that a hero threw is gone after the first blow; of a stack there is another. A crossbow or a firearm (Loading) shoots
+/// once in an action. No spell but a smite, a Bonus Action
+/// beside the attack, is part of that action.
+let hasSecondBlow carried (world: World) (actor: Character) (blow: Throws.Blow) =
+    let isAttackAction =
+        carried
+        |> Option.forall (fun (spell: Spells.SpellData, _: Spells.HitSpell) -> spell.CastingTime = Spells.BonusAction)
+
+    let canRepeat =
+        match blow.Weapon |> Option.bind world.Items.TryFind with
+        | Some item when blow.IsThrown -> item.Quantity > 1
+        | Some { Kind = Weapon key } ->
+            not (Srd.tryWeapon key |> Option.exists (fun weapon -> weapon.Properties |> List.contains "loading"))
+        | _ -> true
+
+    Sheet.hasFeature actor Features.ExtraAttack && isAttackAction && canRepeat
+
 /// The spell carried by a blow, once the blow is rolled (#405). A hit that left the target standing casts it: the slot
 /// goes and the spell lands. The attack's roll names both, with the damage of both; then the spell's own rolls. A miss, or
 /// a blow that felled the target by itself, spends nothing, and the roll says so. `world`: after the blow.
@@ -420,16 +483,10 @@ let landSpell (rng: Rng) (world: World) (spell: Spells.SpellData) (roll: RollRes
 
         match CastSpell.castLanding critical Set.empty false free rng world request with
         | Ok outcome ->
-            let more =
-                outcome.Events
-                |> List.sumBy (function
-                    | Damaged(who, dealt, _, _, _) when who = target -> dealt
-                    | _ -> 0)
-
             let told = $"{weapon} and {spell.Name}"
+            let total = amount + Harm.dealtTo target outcome.Events
 
-            Attacked(attacker, target, told, d20, armorClass, true, critical, amount + more) :: outcome.Rolls,
-            outcome.Events
+            Attacked(attacker, target, told, d20, armorClass, true, critical, total) :: outcome.Rolls, outcome.Events
         | Error _ -> [ kept ], []
     | _ -> [ kept ], []
 
@@ -654,7 +711,11 @@ let private act
                     | Damaged(_, _, _, reason, _) -> reason.StartsWith $"{actor.Name}'s " && reason.Contains sneakMark
                     | _ -> false)
 
-            match strikeWith (not sneaked) rng world actor target (Throws.blowOf world action weapon) [] with
+            let blow = Throws.blowOf world action weapon
+
+            // One blow, also with Extra Attack: a hero's blow that lands here starts a fight (`Combat.partyAttacks`), whose
+            // round plays both.
+            match strikeWith (not sneaked) rng world actor target blow [] with
             | Error reason -> refuse outcome actor.Id reason
             | Ok(roll, events) ->
                 { commit outcome roll events with
@@ -675,7 +736,9 @@ let private act
                 Attacked = Set.union outcome.Attacked harmed }
     | TakeRest kind ->
         match (if outcome.Rested then None else Rest.restRefusal world kind) with
-        | Some reason -> refuse outcome actor.Id reason
+        | Some reason ->
+            // Said plainly: the page told a whole night that gave nothing. They may still wait for the evening.
+            refuse outcome actor.Id $"{reason}: nobody falls asleep, and no rest is taken however long they lie there"
         | None ->
             // One rest per page covers the whole party, however many members asked for it.
             let events = if outcome.Rested then [] else Night.rest rng world kind
@@ -1044,10 +1107,16 @@ let restDenied (odds: Map<string, float> option list) =
 
 /// Apply the verdict. A rest the Interpreter gave takes the verdict's kind (every rest on the page, since only the
 /// first is applied); with no rest at all, one is added for the first party member able to act, or failing that
-/// the first not dead. Never removes a rest. Returns the actions and whether a rest was added.
+/// the first not dead. Never removes a rest. Returns the actions and whether a rest was added. With no verdict a night
+/// that may be had wins over an hour's rest on the same page, which has one rest.
 let settleRest (world: World) (verdict: RestKind option) (actions: PlannedAction list) =
     match verdict with
-    | None -> actions, false
+    | None ->
+        let isNight =
+            actions |> List.exists (fun action -> action.Kind = TakeRest LongRest)
+            && (Rest.restRefusal world LongRest).IsNone
+
+        actions |> List.filter (fun action -> not (isNight && action.Kind = TakeRest ShortRest)), false
     | Some kind ->
         if actions |> List.exists _.Kind.IsTakeRest then
             actions
@@ -1197,3 +1266,40 @@ let runWith (story: StoryDifficulty option) (rng: Rng) (world: World) (actions: 
 
 /// `runWith` with no story difficulty (the evals and the rules tests): the SRD's DCs as picked.
 let run (rng: Rng) (world: World) (actions: PlannedAction list) = runWith None rng world actions
+
+/// The skill that a member's plain Strength or Dexterity check may have lost (#351): Athletics or Acrobatics, only when it would
+/// change the hero's roll. The model names the skill in its reason and then writes the bare ability. A difficulty that stands
+/// (#135) for the bare ability keeps the check as it is; one that stands for the skill is not lost to a "very easy".
+let mayLoseSkill (world: World) (action: PlannedAction) : Skill option =
+    match action.Kind, world.Characters.TryFind action.Actor with
+    | _ when isDisarming world action -> None
+    | Check(reason, (AbilityCheck(Strength | Dexterity as ability) as plain), difficulty, advantage, against), Some hero when
+        List.contains action.Actor world.Party && not (Obstacles.holdsDc world action)
+        ->
+        let skill = if ability = Strength then Athletics else Acrobatics
+
+        let stands () =
+            Obstacles.holdsDc
+                world
+                { action with
+                    Kind = Check(reason, SkillCheck skill, difficulty, advantage, against) }
+
+        if
+            Sheet.checkBonus hero (SkillCheck skill) > Sheet.checkBonus hero plain
+            && (difficulty <> VeryEasy || stands ())
+        then
+            Some skill
+        else
+            None
+    | _ -> None
+
+/// The skill question's answer (#351): a clear yes in every order asked.
+let isSkill (odds: Map<string, float> option list) = Odds.allAtLeast 0.8 [ "YES"; "NO" ] "YES" odds
+
+/// A clear yes gives the check its skill. Anything less leaves it as it was written.
+let withSkill (skill: Skill) (odds: Map<string, float> option list) (action: PlannedAction) =
+    match action.Kind with
+    | Check(reason, AbilityCheck _, difficulty, advantage, against) when isSkill odds ->
+        { action with
+            Kind = Check(reason, SkillCheck skill, difficulty, advantage, against) }
+    | _ -> action

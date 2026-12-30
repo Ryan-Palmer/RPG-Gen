@@ -71,12 +71,18 @@ let notebookText (world: World) =
 
     let section title (lines: string list) = if lines.IsEmpty then [] else title :: lines
 
+    let overLine =
+        match Notebook.overSecrets (World.overLeads world) notebook |> List.map _.Truth with
+        | [] -> []
+        | over -> [ $"""- Over, never to be written again: {String.concat " | " over}""" ]
+
     let lines =
         [ yield!
               section
                   "SECRETS:"
                   ((Notebook.pastSecrets notebook |> List.map pastSecret)
-                   @ (Notebook.openSecrets (World.parked world) notebook |> List.collect openSecret))
+                   @ (Notebook.openSecrets (World.parked world) notebook |> List.collect openSecret)
+                   @ overLine)
           yield!
               section
                   "AIMS AND DANGERS:"
@@ -145,10 +151,10 @@ let plotUser (world: World) (pages: Page list) (wanted: Notebook.Needs) (lastSce
               if wanted.Clock then "- Aims: one new aim." else "- Aims: none now (an empty list)."
           $"- Scene: the scene the party is in now.{over}" ]
 
-    String.concat
+    Slice.planState world pages
+    <| String.concat
         "\n"
-        [ yield (Slice.planSlice world pages).TrimEnd()
-          yield ""
+        [ yield ""
           yield "YOUR NOTEBOOK:"
           yield notebookText world
           // The story arc's direction (#211 §7): nothing without an arc.
@@ -342,10 +348,26 @@ let private dangerLines (world: World) (pages: Page list) (strikes: bool) =
     | Some danger ->
         let foe = $"{Slice.name world danger.Foe} [{Id.character danger.Foe}]"
 
+        // Somebody who can speak says what they want (#492), so that the party can answer in words.
+        let speaks = world.Characters.TryFind danger.Foe |> Option.exists (fun foe -> Srd.talks foe.StatBlock)
+
         if strikes then
-            [ $"DANGER: {foe} attacks as this page ends. First let the party's action happen, then end the beat with {foe} coming at them. No blow lands and nobody is hurt on this page: the fight is played from the next page. If what the party did truly stops {foe} (they got away, or won it over), say so instead, with the op that shows it." ]
+            let ways, obeyed =
+                if speaks then
+                    "they got away, won it over, or did what it asked",
+                    " Doing what they asked stops them, even if a roll failed."
+                else
+                    "they got away, or won it over", ""
+
+            [ $"DANGER: {foe} attacks as this page ends. First let the party's action happen, then end the beat with {foe} coming at them. No blow lands and nobody is hurt on this page: the fight is played from the next page. If what the party did truly stops {foe} ({ways}), say so instead, with the op that shows it.{obeyed}" ]
         else
-            [ $"DANGER: {foe} is about to attack the party. Show it in the beat, close and ready. No blow lands on this page: this is the party's moment to answer. If what they do works against {foe}, let it work, and say so plainly." ]
+            let asks =
+                if speaks then
+                    " In the beat they say aloud what they want from the party, and the reason: something the party can do or refuse."
+                else
+                    ""
+
+            [ $"DANGER: {foe} is about to attack the party. Show it in the beat, close and ready.{asks} No blow lands on this page: this is the party's moment to answer. If what they do works against {foe}, let it work, and say so plainly." ]
 
 /// The Resolver's note from the DM's notebook, appended after its request on a turn page (never in a fight, never in
 /// the state slice, which the Interpreter and Narrator also read). `world` and `pages`: before the page being written.

@@ -4,32 +4,89 @@ module RPGGen.Core.Xp
 open FsToolkit.ErrorHandling
 open RPGGen.Core.Harm
 
-/// `amount` XP for one character, and any level-ups it brings.
+/// More hit points. Only a character who is up feels the new strength now; a downed one gains the maximum.
+let private grown (more: int) (character: Character) =
+    { character.Hp with
+        Max = character.Hp.Max + more
+        Current = character.Hp.Current + (if character.Life = Alive then more else 0) }
+
+/// One Ability Score Improvement (#600): the hero after it, and its event. More Constitution counts for every level so far.
+let private improve (character: Character) =
+    let points = ClassFeatures.improvement character
+
+    let stronger =
+        { character with
+            Abilities = points |> List.fold (fun scores ability -> Sheet.increase ability 1 scores) character.Abilities
+            Improved = Some((character.Improved |> Option.defaultValue []) @ points) }
+
+    let hp = grown (character.Level * (Sheet.hpPerLevel stronger - Sheet.hpPerLevel character)) character
+
+    { stronger with Hp = hp }, AbilitiesImproved(character.Id, points, stronger.Abilities, hp)
+
+/// `amount` XP for one character, and any level-ups it brings. Armour Class is `gained`'s.
 let gain (character: Character) (amount: int) =
     let newLevel = min 20 (Srd.levelForXp (character.Xp + amount))
-    let perLevel = Sheet.hpPerLevel character
 
-    // Only a character who is up feels the new strength now; a downed one gains the maximum.
-    let grow (hp: Hp) =
-        { hp with
-            Max = hp.Max + perLevel
-            Current = (if character.Life = Alive then hp.Current + perLevel else hp.Current) }
+    let raised, levels =
+        [ character.Level + 1 .. newLevel ]
+        |> List.fold
+            (fun (hero: Character, events) level ->
+                let hero =
+                    { hero with
+                        Level = level
+                        Hp = grown (Sheet.hpPerLevel hero) hero }
+
+                let events = events @ [ LevelGained(hero.Id, level, hero.Hp) ]
+
+                if Features.improvesAt hero.Class level then
+                    let hero, improved = improve hero
+                    hero, events @ [ improved ]
+                else
+                    hero, events)
+            (character, [])
 
     [ XpGained(character.Id, amount)
-
-      yield!
-          [ character.Level + 1 .. newLevel ]
-          |> List.scan (fun (_, hp) level -> level, grow hp) (character.Level, character.Hp)
-          |> List.tail
-          |> List.map (fun (level, hp) -> LevelGained(character.Id, level, hp))
+      yield! levels
 
       if newLevel > character.Level then
           yield! Spellcasting.levelUp character newLevel
-          yield! ClassFeatures.levelUp character newLevel ]
+          yield! ClassFeatures.levelUp raised newLevel ]
+
+/// These events of one hero's levels, and their Armour Class when the new scores change it.
+let private withArmor (world: World) (who: CharacterId) (events: Event list) =
+    let after = Evolve.fold world events
+    let hero = after.Characters[who]
+    let armorClass = Sheet.armorClass after hero
+
+    if armorClass = hero.ArmorClass then events else events @ [ ArmorClassSet(who, armorClass) ]
+
+/// `gain` for a hero of this world.
+let gained (world: World) (character: Character) (amount: int) = gain character amount |> withArmor world character.Id
+
+/// The improvements that a hero of an older story passed before the game had them (#600), given once.
+let overdue (world: World) : Event list =
+    livingHeroes world
+    |> List.collect (fun hero ->
+        let due = [ 1 .. hero.Level ] |> List.filter (Features.improvesAt hero.Class) |> List.length
+
+        let had = (hero.Improved |> Option.defaultValue []).Length / 2
+
+        let raised, events =
+            [ had + 1 .. due ]
+            |> List.fold
+                (fun (hero, events) _ ->
+                    let hero, improved = improve hero
+                    hero, events @ [ improved ])
+                (hero, [])
+
+        if events.IsEmpty then
+            []
+        else
+            events @ ClassFeatures.levelUp raised raised.Level |> withArmor world hero.Id)
 
 /// `amount` XP for every living hero, and any level-ups it brings (an animal has no levels, #319).
 let private grantXp (world: World) (amount: int) =
-    livingHeroes world |> List.collect (fun character -> gain character amount)
+    livingHeroes world |> List.collect (fun character -> gained world character amount)
 
 /// XP for every living party member, and any level-ups it brings.
 let awardXp (world: World) (size: XpAward) = grantXp world (Srd.xpAward size (partyLevel world))

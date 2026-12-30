@@ -58,18 +58,26 @@ let private askedFor (world: World) =
                   let safety = if place.Safe then "a safe place" else "a dangerous place"
                   yield $"  - {place.Name} ({safety}): {place.About}" ]
 
-/// What the arc writer knows before it writes: the world as it is, with the story so far. `about` stands in its place in
+/// What the arc writer knows, then what it is `asked`: the world as it is, with the story so far. `about` stands in its place in
 /// the calls before a sequel's opening page (`sequelAbout`).
-let private known (about: string option) (world: World) (pages: Page list) =
-    about |> Option.defaultWith (fun () -> (Slice.planSlice world pages).TrimEnd())
+let private known (about: string option) (world: World) (pages: Page list) (asked: string list) =
+    let asked = String.concat "\n" asked
+
+    match about with
+    | Some about -> $"{about}\n{asked}"
+    | None -> Slice.planState world pages asked
 
 /// `known`, then the party's lines, which `about` holds already.
-let private knownWithParty (about: string option) (world: World) (pages: Page list) =
-    [ yield known about world pages
-      if about.IsNone then
-          yield ""
-          yield "THE PARTY (never in the cast):"
-          yield! partyLines world ]
+let private knownWithParty (about: string option) (world: World) (pages: Page list) (asked: string list) =
+    known
+        about
+        world
+        pages
+        [ if about.IsNone then
+              yield ""
+              yield "THE PARTY (never in the cast):"
+              yield! partyLines world
+          yield! asked ]
 
 /// Call 1, the spine, before the opening page (or after the first turn page of a story with no arc): the story
 /// starts at `start`, in the world as it is. `pages`: the story so far (only the opening page, or none).
@@ -77,10 +85,11 @@ let spineUser (about: string option) (world: World) (pages: Page list) (start: L
     // A sequel's heroes may have done what they set out to do (#223).
     let tie = if about.IsNone then " Tie at least one act to a party member's concept." else ""
 
-    String.concat
-        "\n"
-        [ yield! knownWithParty about world pages
-          yield ""
+    knownWithParty
+        about
+        world
+        pages
+        [ yield ""
           yield "WRITE NOW: the whole story's shape, in three acts."
           yield "- Throughline: one sentence saying what the story is about."
           yield "- Ending: one yes-or-no question that the whole story answers."
@@ -248,10 +257,11 @@ let private beatWords =
 let detailUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (act: Act) =
     let turn = StoryArc.turnOf act.Number arc |> Option.map _.What |> Option.defaultValue "(none yet)"
 
-    String.concat
-        "\n"
-        [ yield! knownWithParty about world pages
-          yield ""
+    knownWithParty
+        about
+        world
+        pages
+        [ yield ""
           yield "THE STORY'S SHAPE:"
           yield arcText arc
           yield ""
@@ -368,7 +378,7 @@ let private before (world: World) (pages: Page list) (arc: Arc) (act: Act) (cast
     let section (title: string) (lines: string list) = if lines.IsEmpty then [] else "" :: title :: lines
 
     [ yield $"WHAT CAME BEFORE. All of it is past, and its places lie behind the party:"
-      yield! Slice.storySoFar pages |> List.filter ((<>) "")
+      yield! Slice.storySoFar (Slice.withShortAccount pages) |> List.filter ((<>) "")
       yield! section "THE STORY'S EVENTS SO FAR, and where each happened:" told
       yield! section "WHAT THE PARTY HAS FOUND OUT:" (newest found)
       yield! section "WHAT THEY HAVE NOT FOUND OUT:" (newest hidden)
@@ -531,14 +541,11 @@ let whereQuestion
 
 /// Call 3, routes: three for each of these beats, each sited on a cast name or anywhere.
 let routesUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (beats: Beat list) =
-    String.concat
-        "\n"
-        [ yield known about world pages
-          yield ""
-          yield "THE STORY'S SHAPE:"
-          yield arcText arc
-          yield ""
-          yield! routesAsked beats ]
+    known
+        about
+        world
+        pages
+        [ yield ""; yield "THE STORY'S SHAPE:"; yield arcText arc; yield ""; yield! routesAsked beats ]
 
 let private causeText (cause: Revision) (arc: Arc) =
     match cause with
@@ -571,10 +578,10 @@ let reviseUser (world: World) (pages: Page list) (arc: Arc) (cause: Revision) =
 
     let keyed = arc.Cast |> List.map (fun entry -> $"- [{StoryArc.castKey entry.Key}] {entry.Name}")
 
-    String.concat
+    Slice.planState world pages
+    <| String.concat
         "\n"
-        [ yield (Slice.planSlice world pages).TrimEnd()
-          yield ""
+        [ yield ""
           yield "THE STORY'S SHAPE:"
           yield arcText arc
           yield "CAST KEYS:"

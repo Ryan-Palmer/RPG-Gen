@@ -1226,6 +1226,8 @@ let private effects: (string * Targets * SpellEffect * Scaling) list =
       "divine-smite", Creatures 1, onHit MeleeOrUnarmed (Some(hurt 2 8 Radiant)) 1 None, more 1 8
       "ensnaring-strike", Creatures 1, onHit AnyWeapon None 0 (Some(Strength, [ Restrained ])), NoScaling
       "entangle", Area, saveOr Strength [ Restrained ], NoScaling
+      // Each that fails is outlined (`CastSpell.laid`, #610).
+      "faerie-fire", Area, saveOr Dexterity [], NoScaling
       "guiding-bolt", Creatures 1, ranged 4 6 Radiant, more 1 6
       "healing-word", Creatures 1, Healing(Dice.d 2 4, true), more 2 4
       "hideous-laughter", Creatures 1, saveOr Wisdom [ Prone; Incapacitated ], ExtraTarget
@@ -1316,6 +1318,59 @@ let spells: SpellData list =
         | None -> row)
 
 let tryFind (key: string) = spells |> List.tryFind (fun spell -> spell.Key = key)
+
+/// Without the one spell that code refuses, so that no hero is offered it (#360, #610).
+let castable (known: Set<string>) = known.Remove "revivify"
+
+/// What a `Narrated` spell does, in one plain line for the hero's sheet (#595): each that code can prepare. Numbers only
+/// where code plays them (`CastSpell.laid`, #610). The Resolver and the power question are not sent these.
+let told: Map<string, string> =
+    Map.ofList
+        [ "druidcraft", "A small sign of nature: a flower opens, a breeze stirs, the sky hints at tomorrow."
+          "guidance", "Adds 1d4 to one friend's ability checks for a minute."
+          "light", "Makes a thing shine like a torch."
+          "mage-hand", "A ghostly hand that fetches, opens or moves a light thing from afar."
+          "minor-illusion", "A sound or a still image that is not really there."
+          "spare-the-dying", "Keeps one who is dying alive: they are stable, and still unconscious."
+          "thaumaturgy", "A small wonder: a booming voice, a trembling floor, flames that change colour."
+          "prestidigitation", "A small trick: light a candle, clean a coat, chill a drink."
+          "mending", "Joins a break or a tear in one thing."
+          "resistance", "A touch that helps a friend to shrug off harm."
+          "bless", "For a minute, three friends add 1d4 to their attacks and saving throws."
+          "command", "One word that a creature must obey."
+          "detect-magic", "Shows where there is magic close by."
+          "faerie-fire", "Outlines in light all who fail a Dexterity saving throw: attacks on them have Advantage."
+          "fog-cloud", "A bank of thick fog that hides all inside it."
+          "goodberry", "A handful of berries, each a day's food."
+          "heroism",
+          "Fills a friend with courage: for a minute, each of their turns in a fight begins with a few temporary hit points."
+          "hex",
+          "A curse on one creature: each hit by the caster does 1d6 more harm. When it falls, the next one hit is cursed."
+          "hunters-mark",
+          "Marks one quarry: each hit by the ranger does 1d6 more harm. When it falls, the next one hit is marked."
+          "identify", "Tells what a magic thing is and how to use it."
+          "mage-armor", "For eight hours, adds 3 to the Armour Class of somebody who wears no armour."
+          "sanctuary", "A ward that makes attackers turn aside from one creature."
+          "shield-of-faith", "For ten minutes, adds 2 to one creature's Armour Class."
+          "speak-with-animals", "Talk with beasts, and understand them."
+          "aid", "Gives three friends 5 temporary hit points; one who has fallen gets up."
+          "barkskin", "For an hour, one creature's Armour Class is at least 17."
+          "darkness", "Magical darkness that no common light can pierce."
+          "find-steed", "Calls a loyal spirit in the shape of a steed."
+          "invisibility", "Makes a creature unseen, until it attacks or casts a spell."
+          "knock", "Opens what is locked, barred or stuck, with a loud knock."
+          "lesser-restoration", "Ends one ill effect: blinded, paralysed, poisoned or deafened."
+          "levitate", "Lifts a creature or a thing slowly into the air."
+          "magic-weapon", "Makes a plain weapon magical for a time."
+          "misty-step", "A step through silver mist to a place in sight."
+          "pass-without-trace", "For an hour, adds 10 to the party's Stealth checks."
+          "spike-growth", "Turns the ground into hidden thorns."
+          "suggestion", "A reasonable-sounding idea that a creature feels it must follow."
+          "conjure-animals", "Calls a pack of spirit animals to help."
+          "dispel-magic", "Ends a spell that is at work on a creature or a thing."
+          "fly", "Gives a creature flight."
+          "haste", "Makes a creature quick."
+          "tiny-hut", "A dome of force that shelters the party for the night." ]
 
 /// The spell is aimed against its targets (#119): a spell attack, a forced save, darts or a blow. Healing and narrated spells
 /// are not (a narrated spell's harm, if any, is the story's).
@@ -1528,7 +1583,6 @@ let picks: Map<string, string list * string list> =
              "shield-of-faith"
              "spirit-guardians"
              "mass-healing-word"
-             "revivify"
              "prayer-of-healing"
              "lesser-restoration"
              "aid"
@@ -1551,21 +1605,19 @@ let picks: Map<string, string list * string list> =
              "lesser-restoration"
              "dispel-magic"
              "pass-without-trace"
-             "fog-cloud"
-             "revivify" ])
+             "fog-cloud" ])
           "paladin",
           ([],
            [ "cure-wounds"
              "bless"
              "shield-of-faith"
              "heroism"
-             "command"
+             "searing-smite"
              "aid"
              "magic-weapon"
              "lesser-restoration"
-             "revivify"
              "dispel-magic"
-             "searing-smite" ])
+             "command" ])
           "ranger",
           ([],
            [ "cure-wounds"
@@ -1577,7 +1629,6 @@ let picks: Map<string, string list * string list> =
              "spike-growth"
              "lesser-restoration"
              "conjure-animals"
-             "revivify"
              "dispel-magic"
              "speak-with-animals" ])
           "sorcerer",
@@ -1597,7 +1648,6 @@ let picks: Map<string, string list * string list> =
              "thunderwave"
              "web"
              "haste"
-             "counterspell"
              "mage-armor" ])
           "warlock",
           ([ "eldritch-blast"; "chill-touch"; "mage-hand"; "minor-illusion"; "prestidigitation" ],
@@ -1612,7 +1662,6 @@ let picks: Map<string, string list * string list> =
              "fear"
              "darkness"
              "invisibility"
-             "counterspell"
              "dispel-magic"
              "suggestion"
              "fly" ])
@@ -1632,7 +1681,6 @@ let picks: Map<string, string list * string list> =
              "detect-magic"
              "shatter"
              "hypnotic-pattern"
-             "counterspell"
              "fly"
              "identify"
              "invisibility"

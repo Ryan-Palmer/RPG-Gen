@@ -43,6 +43,7 @@ let empty: World =
       PaidHere = Map.empty
       PaidFoes = Set.empty
       Refusals = Map.empty
+      Parted = Map.empty
       Brief = None
       Trouble = None
       Given = []
@@ -316,6 +317,11 @@ let private closed (id: PromiseId) (world: World) =
 let private paidMore (id: PromiseId) (gold: int) (paid: Map<PromiseId, int>) =
     paid.Add(id, gold + (paid.TryFind id |> Option.defaultValue 0))
 
+/// `World.PaidHere` once the party moves on, or a night passes: only what is paid on a promise still open.
+let private stillOwed (world: World) =
+    world.PaidHere
+    |> Map.filter (fun id _ -> world.Promises |> List.exists (fun promise -> promise.Id = id && promise.Open))
+
 let evolve (world: World) (event: Event) : World =
     match event with
     | StoryBegan(bible, start) ->
@@ -324,7 +330,13 @@ let evolve (world: World) (event: Event) : World =
             PartyLocation = start }
     | CharacterCreated character ->
         { world with
-            Characters = world.Characters.Add(character.Id, character)
+            // A hero from an older story or file may hold a spell that nobody can cast (#610).
+            Characters =
+                world.Characters.Add(
+                    character.Id,
+                    { character with
+                        Spells = character.Spells |> Option.map Spells.castable }
+                )
             Party = if character.Kind = PlayerCharacter then world.Party @ [ character.Id ] else world.Party }
     | ItemCreated item ->
         { world with
@@ -348,6 +360,7 @@ let evolve (world: World) (event: Event) : World =
     | CompanionLeft(who, attitude, attacks) ->
         { world with
             Party = world.Party |> List.filter ((<>) who)
+            Parted = world.Parted.Add(who, world.Clock)
             Refusals =
                 world.Refusals.Add(
                     who,
@@ -397,10 +410,12 @@ let evolve (world: World) (event: Event) : World =
             Weather = come |> Option.bind _.Weather |> Option.defaultValue world.Weather
             Ride = None
             Going = None
-            PaidHere =
-                world.PaidHere
-                |> Map.filter (fun id _ ->
-                    world.Promises |> List.exists (fun promise -> promise.Id = id && promise.Open)) }
+            PaidHere = stillOwed world }
+    | BroughtToo(id, item) ->
+        world
+        |> updateCharacter id (fun character ->
+            { character with
+                Brought = character.Brought |> Option.map (Set.add item) })
     | BroughtGiven(id, items) ->
         world
         |> updateCharacter id (fun character ->
@@ -522,8 +537,12 @@ let evolve (world: World) (event: Event) : World =
         { closed id world with
             PaidHere = world.PaidHere.Remove id }
     | TimeAdvanced minutes ->
+        let now = World.minutes world.Clock + minutes
+        let isNextDay = now / 1440 > World.minutes world.Clock / 1440
+
         { world with
-            Clock = GameTime(World.minutes world.Clock + minutes) }
+            Clock = GameTime now
+            PaidHere = if isNextDay then stillOwed world else world.PaidHere }
     | SecondsPassed seconds ->
         let total = world.Seconds + seconds
 
@@ -533,7 +552,20 @@ let evolve (world: World) (event: Event) : World =
     | LongRestEnded at ->
         { world with
             LastLongRest = Some at
-            March = None }
+            PaidHere = stillOwed world
+            March = None
+            // Temporary Hit Points last "until ... you finish a Long Rest" (#610).
+            Characters =
+                world.Party
+                |> List.fold
+                    (fun characters id ->
+                        characters
+                        |> Map.change
+                            id
+                            (Option.map (fun (character: Character) ->
+                                { character with
+                                    Hp = { character.Hp with Temp = 0 } })))
+                    world.Characters }
     | WeatherSet weather -> { world with Weather = weather }
     | XpGained(who, amount) ->
         world
@@ -553,6 +585,13 @@ let evolve (world: World) (event: Event) : World =
                     { character.HitDice with
                         Max = level
                         Current = character.HitDice.Current + 1 } })
+    | AbilitiesImproved(who, points, abilities, hp) ->
+        world
+        |> updateCharacter who (fun character ->
+            { character with
+                Abilities = abilities
+                Hp = hp
+                Improved = Some((character.Improved |> Option.defaultValue []) @ points) })
     | Equipped(who, id) ->
         world
         |> updateCharacter who (fun character ->
@@ -755,14 +794,28 @@ let evolve (world: World) (event: Event) : World =
         |> updateCharacter who (fun character ->
             { character with
                 Resources = character.Resources.Add(name, pool) })
-    | SpellsSet(who, spells) -> world |> updateCharacter who (fun character -> { character with Spells = Some spells })
+    | SpellsSet(who, spells) ->
+        world
+        |> updateCharacter who (fun character ->
+            { character with
+                Spells = Some(Spells.castable spells) })
     | ConcentrationStarted(who, concentration) ->
         world
         |> updateCharacter who (fun character ->
             { character with
                 Concentration = Some concentration })
-    | ConcentrationEnded(who, _, _) ->
-        world |> updateCharacter who (fun character -> { character with Concentration = None })
+    // With it goes what it did to anybody (#610).
+    | ConcentrationEnded(who, spell, _) ->
+        { world with
+            Characters =
+                world.Characters
+                |> Map.map (fun _ character ->
+                    if Active.has (Spelled(spell, who)) character then
+                        { character with
+                            Active = Some(Active.without (Spelled(spell, who)) character) }
+                    else
+                        character) }
+        |> updateCharacter who (fun character -> { character with Concentration = None })
     | FeatureStarted(who, feature) ->
         world
         |> updateCharacter who (fun character ->

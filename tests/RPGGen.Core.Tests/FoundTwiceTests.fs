@@ -271,6 +271,152 @@ let onlyMade =
               Expect.isEmpty (takenOn beach "I take it." [ made "Torch" "mira" ]) "Bram's torch"
           }
 
+          test "a thing of the story's plan is handed over itself, by the living too and for coin (story-read.md)" {
+              let planned =
+                  let place = beach.Locations[beach.PartyLocation]
+
+                  let hook: Hook =
+                      { Key = HookKey "h1"
+                        Title = "The Knife"
+                        Goal = "Bring the fishing knife."
+                        Holder = ContactPlace place.Id
+                        Pay = Small
+                        Taken = None
+                        Place =
+                          Some
+                              { At = place.Id
+                                Why = "why"
+                                Done = "it is brought"
+                                Wants = []
+                                Really = "so"
+                                Against = CharacterId "nobody"
+                                Stood = false
+                                Doubted = false
+                                Told = true
+                                Thing = Some(ItemId "fishing-knife")
+                                Carried = None
+                                Fetch = Some JustBring
+                                Shown = "a knife"
+                                InView = true } }
+
+                  let osric =
+                      { beach.Characters[CharacterId "old-tam"] with
+                          Id = CharacterId "osric"
+                          Name = "Osric" }
+
+                  Evolve.fold { beach with Hooks = [ hook ] } [ CharacterCreated osric ]
+
+              let handed = [ 0, take "fishing-knife" "mira" ]
+
+              Expect.equal
+                  (takenOn planned "I ask Old Tam for it." [ made "Fishing Knife" "mira" ])
+                  handed
+                  "he gives it"
+
+              // Osric, beside him, gives her his own.
+              for said in [ "I ask Osric for his knife."; "I ask for a knife." ] do
+                  Expect.isEmpty (takenOn planned said [ made "Fishing Knife" "mira" ]) $"Old Tam gave nothing: {said}"
+
+              let two = fst (apply planned [ made "Small Fishing Knife" "osric" ])
+
+              Expect.isEmpty
+                  (takenOn two "I ask Old Tam for it." [ made "Fishing Knife" "mira" ])
+                  "either could be meant"
+
+              let forged =
+                  CreateItem
+                      { Name = "Fishing Knife"
+                        Description = "A forged copy, badly made."
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination "mira"
+                        Quantity = 1 }
+
+              Expect.isEmpty (takenOn planned "I ask Old Tam for it." [ forged ]) "told as a copy"
+
+              let fake =
+                  { planned with
+                      Items =
+                          planned.Items
+                          |> Map.change
+                              (ItemId "fishing-knife")
+                              (Option.map (fun knife ->
+                                  { knife with
+                                      Description = "A forged copy, badly made." })) }
+
+              Expect.equal (takenOn fake "I ask Old Tam for it." [ forged ]) handed "the thing itself is a copy"
+
+              Expect.isEmpty
+                  (takenOn planned "I ask Osric to make me one like Old Tam's knife." [ made "Fishing Knife" "mira" ])
+                  "like his, not his"
+
+              for other in
+                  [ "Knife"
+                    "Wooden Copy of the Fishing Knife"
+                    "Sketch of the Fishing Knife"
+                    "Decoy Fishing Knife"
+                    "Sheath for the Fishing Knife" ] do
+                  Expect.isEmpty (takenOn planned "I ask Old Tam for it." [ made other "mira" ]) other
+
+              for said in
+                  [ "I carve a wooden knife like his."
+                    "I make a copy of his fishing knife."
+                    "I sketch the knife in my book." ] do
+                  Expect.isEmpty (takenOn planned said [ made "Fishing Knife" "mira" ]) said
+
+              let paid (to': string) =
+                  [ ChangeGold(CharacterId "mira", -1); ChangeGold(CharacterId to', 1); made "Fishing Knife" "mira" ]
+
+              Expect.equal
+                  (takenOn planned "I buy it." (paid "old-tam"))
+                  [ 2, take "fishing-knife" "mira" ]
+                  "bought of him"
+
+              Expect.isEmpty (takenOn planned "I buy a knife." (paid "osric")) "bought of somebody else"
+
+              // Most answers leave out who gets the coin.
+              let unsaid = [ ChangeGold(CharacterId "mira", -1); made "Fishing Knife" "mira" ]
+              let bought = [ 1, take "fishing-knife" "mira" ]
+              Expect.isEmpty (takenOn planned "I buy it." unsaid) "of one of two"
+              Expect.isEmpty (takenOn planned "I buy a knife from Osric." unsaid) "of Osric"
+              Expect.isEmpty (takenOn planned "I ask Old Tam where Osric sells knives, and buy one." unsaid) "of either"
+              Expect.equal (takenOn planned "I buy it from Old Tam." unsaid) bought "of him, by the words"
+
+              let lost =
+                  settledOn
+                      (fun denials ->
+                          { denials with
+                              FailedAgainst = Set [ CharacterId "old-tam" ] })
+                      planned
+                      "I buy it from Old Tam."
+
+              Expect.isEmpty (lost unsaid).Taken "after a lost roll against him, coin or no coin"
+              Expect.isEmpty (lost (paid "old-tam")).Taken "to him or not"
+
+              let alone = Evolve.fold planned [ CharacterMoved(CharacterId "osric", LocationId "elsewhere") ]
+
+              Expect.equal (takenOn alone "I buy it." unsaid) bought "nobody else is here"
+
+              Expect.equal
+                  (takenOn planned "I ask Tam for the knife in his sketchbook." [ made "Fishing Knife" "mira" ])
+                  handed
+                  "no copy"
+
+              Expect.isEmpty (takenOn planned "I ask for another knife." [ made "Fishing Knife" "mira" ]) "one more"
+
+              let hers = Evolve.fold planned [ ItemTransferred(ItemId "fishing-knife", HeldBy(CharacterId "bram")) ]
+              Expect.isEmpty (takenOn hers "I take one." [ made "Fishing Knife" "mira" ]) "the party has it already"
+
+              let away =
+                  planned
+                  |> withTam (fun tam ->
+                      { tam with
+                          Location = LocationId "elsewhere" })
+
+              Expect.isEmpty (takenOn away "I take one." [ made "Fishing Knife" "mira" ]) "he is not here"
+          }
+
           test "a thing out of reach or hidden is not the one" {
               let away = LocationId "elsewhere"
               let gone = fallen |> withTam (fun tam -> { tam with Location = away })
@@ -374,4 +520,130 @@ let onlyMade =
 
               Expect.isEmpty snapped.Rejected "the made knife snaps"
               Expect.isEmpty snapped.Taken "taken, there would be no second knife to snap"
+          } ]
+
+[<Tests>]
+let letGo =
+    testList
+        "a hero's own thing that is put down is not made anew (#582)"
+        [ let javelins name destination =
+              CreateItem
+                  { Name = name
+                    Description = "five of them"
+                    Category = ItemCategory.Weapon
+                    SrdKey = Some "javelin"
+                    Worth = None
+                    Destination = Destination destination
+                    Quantity = 5 }
+
+          let armed = fst (apply beach [ javelins "Javelins" "bram" ])
+          let leaves = "Bram leaves his javelins by the door."
+          let toGround = take "javelins" "here"
+
+          test "it goes there itself, or the second is dropped" {
+              for name in [ "Javelins"; "Bram's Javelins" ] do
+                  let applied = settledOn id armed leaves [ javelins name "here" ]
+                  Expect.equal applied.Taken [ 0, toGround ] name
+                  Expect.isEmpty applied.Rejected "nothing to repair"
+
+                  Expect.equal
+                      (named "Javelins" applied.World |> List.map _.Holder)
+                      [ InLocation armed.PartyLocation ]
+                      "they lie there"
+
+                  Expect.isEmpty (named "Bram's Javelins" applied.World) "and there are no more"
+
+                  for ops in [ [ javelins name "here"; toGround ]; [ toGround; javelins name "here" ] ] do
+                      Expect.equal (droppedOn armed leaves ops) [ javelins name "here" ] "both were written"
+          }
+
+          test "handed to another hero, all or some of them" {
+              let hands = "Bram hands two of his javelins to Mira."
+              let two = lot 2 "Javelins" "mira"
+
+              Expect.equal
+                  (droppedOn armed hands [ take "javelins" "mira"; two ])
+                  [ two ]
+                  "the two are among those that go"
+
+              Expect.isEmpty (takenOn armed hands [ two ]) "not all five for two"
+              let lit = fst (apply beach [ DestroyItem(ItemId "torch", "burnt"); lot 5 "Lantern" "bram" ])
+              let two = lot 2 "Lantern" "mira"
+
+              Expect.equal
+                  (droppedOn lit "Bram hands Mira two of his lanterns." [ take "lantern" "mira"; two ])
+                  [ two ]
+                  "a pile with a name for one"
+
+              Expect.equal
+                  (takenOn armed "Bram gives Mira his javelins." [ javelins "Javelins" "mira" ])
+                  [ 0, take "javelins" "mira" ]
+                  "all"
+          }
+
+          test "handed over in other words" {
+              for said in
+                  [ "Bram passes the torch to Mira."
+                    "Bram passes his torch on to Mira."
+                    "Bram passes Mira the torch."
+                    "Bram hands Mira the torch back."
+                    "Bram puts the torch in her hand." ] do
+                  Expect.equal (takenOn beach said [ made "Torch" "mira" ]) [ 0, take "torch" "mira" ] said
+          }
+
+          test "another's, or one the words do not let go of, stays made" {
+              let stays (world: World) said ops =
+                  Expect.isEmpty (takenOn world said ops) said
+                  Expect.isEmpty (droppedOn world said ops) said
+
+              let torch = [ made "Torch" "here" ]
+
+              for said in
+                  [ "Bram holds up his torch."
+                    "Bram leaves with his torch held high."
+                    "Bram asks who left the torch here."
+                    "Bram drops the lamp."
+                    "Bram drops his torch and lights another torch."
+                    "Drop the torch!"
+                    "Bram lays his hand on the torch."
+                    "Bram puts away his torch and searches the desk."
+                    "Bram puts his torch away and searches the desk."
+                    "Bram puts out his torch."
+                    "Bram puts his torch out."
+                    "Bram puts his torch back in his belt."
+                    "Bram puts his torch in his pack and looks about."
+                    "Bram puts his torch on."
+                    "Bram passes over the torch."
+                    "Bram passes the torch on the wall and climbs the stairs."
+                    "Bram leaves the torch in its sconce."
+                    "Bram leaves the torch on the wall."
+                    "Bram throws back the torch."
+                    "Bram sets off with the torch."
+                    "Bram leans in to look at the torch."
+                    "Bram waits. Old Tam laughs and drops his torch." ] do
+                  stays beach said torch
+
+              for said in [ "I ask the smith to lend me a torch."; "Bram asks Old Tam to give Mira a torch." ] do
+                  stays beach said [ made "Torch" "mira" ]
+
+              for said in
+                  [ "I leave my torch here."
+                    "I nod to Old Tam and leave my torch here."
+                    "Bram takes off his pack and carefully sets down the torch."
+                    "Bram puts his torch on the table."
+                    "Bram puts down his torch."
+                    "Bram leaves the torch on the table."
+                    "Bram sets his torch down and looks about."
+                    "We leave the torch here." ] do
+                  Expect.equal (takenOn beach said torch) [ 0, take "torch" "here" ] said
+
+              Expect.equal
+                  (takenOn beach "Bram drops his torch." torch)
+                  [ 0, take "torch" "here" ]
+                  "with the words it goes"
+
+              stays beach "Bram drops his torch." [ made "Guard's Torch" "here" ]
+              stays beach "Bram drops his torch." [ made "Torch" "bram" ]
+              stays (fst (apply beach [ made "Torch" "mira" ])) "Bram drops his torch." torch
+              stays beach "Bram drops his torch." [ made "Torch" "here"; ChangeGold(CharacterId "bram", -1) ]
           } ]

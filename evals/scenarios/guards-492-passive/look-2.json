@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 6,
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-04",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "I look round the pier. Who else is about, and what is that in the water?"
+  ]
+}
