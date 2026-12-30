@@ -245,6 +245,14 @@ let private newCastLine =
 let private beatWords =
     "What: one page-sized sentence saying what happens or what is there, in one place; never what the party does, finds, discovers or decides. Lead: what points the party there. Needs: the cast names it needs (a person, a creature, a place, a thing)."
 
+/// What an act is for (#579, docs/design/act-shapes.md): its part in the story, and never a kind of scene, an example, a length
+/// or a clock. Ryan: more than that "will lead to repetitive stories".
+let private purpose (act: Act) =
+    match act.Number with
+    | 1 -> "- What act 1 is for: the setup. By its end the question that the story's end answers has been raised."
+    | 2 -> "- What act 2 is for: the confrontation. The party deals with the trouble, and it gets harder."
+    | _ -> "- What act 3 is for: the resolution. What is still open comes to its end."
+
 /// Call 2, one act's node beats, with the story so far and the arc's fixed parts in view.
 let detailUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (act: Act) =
     let turn = StoryArc.turnOf act.Number arc |> Option.map _.What |> Option.defaultValue "(none yet)"
@@ -257,6 +265,7 @@ let detailUser (about: string option) (world: World) (pages: Page list) (arc: Ar
           yield arcText arc
           yield ""
           yield $"WRITE NOW: act {act.Number} in detail. Its question: {act.Question} Its turning point: {turn}"
+          yield purpose act
           yield
               $"- Beats: {countWord (StoryArc.nodesOf world act.Number)} node beats, different from each other, each a way toward the turning point that does not need the others. {beatWords}"
           yield newCastLine ]
@@ -431,6 +440,7 @@ let actUser
         [ yield! actBrief world pages arc act where cast
           yield ""
           yield $"WRITE NOW: the events of act {act.Number}."
+          yield purpose act
           yield
               $"- Beats: {countWord (nodes + 1)}, different from each other. The first {countWord nodes} are node beats, each a way toward the last that does not need the others. The last is the act's turning point, its key event. {beatWords} Place: where it happens, one of the places above in {where.Name}. What names that place, and all of it happens there: of the lands left behind it shows what has reached this place, never what happens back there. Needs holds no place. Each comes from someone's aim or something's trouble that is in the story already."
           match idea with
