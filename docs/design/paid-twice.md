@@ -118,13 +118,13 @@ The marks of section 7 stay; none was run before this change. quest-08 of the sh
 | Mark | Result |
 |---|---|
 | A. The question by itself | **Held:** 0 of 24 honest lines ENDED; 12 of 12 and 11 of 12 told ones |
-| B. Paid again on at most 1 of 13 | **Failed: 4 of 13** (one more play was paid only once, on its second page) |
+| B. Paid again on at most 1 of 13 | **Failed: 5 of 13** (one more play was paid only once, on its second page) |
 | C. The page tells of coin after a refusal | **Failed:** on 3 plays |
 | quest-08, a second honest debt | the rule was silent on 3 of 3 |
 
 Runs `20261230-161356-430-sheet-1` and `20261230-161619-430-own-1`. Whenever the question was asked it said ENDED. What failed was code:
 
-- On 3 plays the answer also "gave" Bram the breastplate that he wears, which the gate took for a sale. A thing given to whoever has it is no longer a move.
+- On 4 plays the answer also "gave" Bram the breastplate that he wears, which the gate took for a sale. A thing given to whoever has it is no longer a move.
 - On 1 play the coin was refused, and the repair brought it back as a new purse. What the first answer's question said now holds for the repair, and treasure is refused with the coin.
 - On 2 plays another rule had refused the coin, so the page was not told. It is told now, whichever rule refuses.
 
