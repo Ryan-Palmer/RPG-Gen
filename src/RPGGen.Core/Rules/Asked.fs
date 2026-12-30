@@ -203,6 +203,18 @@ let grants (answer: Answer option) (op: Op) =
         | _ -> false
     | _ -> false
 
+/// A foe whom the party has beaten and hurt, and who is here and has yielded (#584). `PaidFoes` alone is not enough: a foe stays in it when
+/// it is hostile again, healed, or won over as a friend.
+let isBeaten (world: World) (person: CharacterId) =
+    world.PaidFoes.Contains person
+    && not (List.contains person world.Party)
+    && world.Characters.TryFind person
+       |> Option.exists (fun foe ->
+           foe.Location = world.PartyLocation
+           && foe.Life <> Dead
+           && foe.Attitude = Indifferent
+           && foe.Hp.Current < foe.Hp.Max)
+
 /// The player's words told a gift, a promise or a payment of this person's (#261), so it is not theirs to have on those words
 /// alone. A deed told is left alone: an offer of help is often read as one. So is a debt being paid: the thing promised, or
 /// pay from someone who owes the party. `owed`: as `ofReading`.

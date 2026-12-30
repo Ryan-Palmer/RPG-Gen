@@ -734,6 +734,44 @@ let stabilising (world: World) (action: PlannedAction) =
         |> Option.exists (fun actor -> not (Harm.dyingNear world actor).IsEmpty)
     | _ -> false
 
+/// Why a member needs no roll to disarm a beaten foe.
+let private unopposed = "beaten, they do not fight for it"
+
+/// The act names this thing by its last word: "the scimitar", not "the curved one" of a Curved Scimitar.
+let private namesHeld (action: PlannedAction) (item: Item) =
+    Cues.hasWord (((Slug.ofName item.Name).Split '-' |> Array.last)) (action.Intent.ToLowerInvariant())
+
+/// Words of a taking. A guard only: without one the act rolls as it always did, so "slips poison into his cup" does.
+let private takes =
+    System.Text.RegularExpressions.Regex(
+        @"\b(tak(e|es|ing)|disarm|snatch|reliev|grab|seiz|pull|pry|pri(es|se)|lift|remov|collect|strip|wrest|wrench|twist|confiscat)",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+    )
+
+/// A member's nimble hands take a thing that a beaten foe holds (#584, `Asked.isBeaten`): the foe is whom the act is against. The dice had Cob, on his
+/// knees with 2 hit points, keep his scimitar from Hilde's open hand. An act by strength may be a hold or a shove, so it rolls.
+let isDisarming (world: World) (action: PlannedAction) =
+    let foe =
+        match action.Kind with
+        | Contest((SkillCheck SleightOfHand | AbilityCheck Dexterity), opponent, _) -> Some opponent
+        | Check(_, (SkillCheck SleightOfHand | AbilityCheck Dexterity), _, _, Some against) ->
+            Some(CharacterId(Id.obstacle against))
+        | _ -> None
+
+    List.contains action.Actor world.Party
+    && takes.IsMatch action.Intent
+    && foe
+       |> Option.exists (fun foe ->
+           Asked.isBeaten world foe && Asked.holdings world foe |> List.exists (namesHeld action))
+
+/// The page's actions take something off this beaten foe with no roll (`isDisarming`, once `settleTrivial` has seen it). Then nobody asks them for
+/// it, as nobody asks one whom a roll is against (`Asked.offered`). "Cob hands Pip his scimitar" is no such act.
+let isDisarmed (world: World) (actions: PlannedAction list) (person: CharacterId) =
+    Asked.isBeaten world person
+    && actions
+       |> List.exists (fun action ->
+           action.Kind = NoRoll unopposed && Asked.holdings world person |> List.exists (namesHeld action))
+
 /// A very easy task (DC 5) succeeds without a roll (docs/rules-cuts.md, 8 Dec). The Interpreter chooses VeryEasy
 /// only for acts that need no roll: in six main-set runs, the confirmation runs and five story runs every one was
 /// lighting a torch or lantern, the straps of one's own armour, and the like. Saving throws keep their roll: a save
@@ -743,6 +781,7 @@ let stabilising (world: World) (action: PlannedAction) =
 /// DC 10 (Easy) whatever the model chose, and keeps the roll (`Harm.stabiliseWith` needs a rolled success).
 let settleTrivial (world: World) (action: PlannedAction) =
     match action.Kind with
+    | _ when isDisarming world action -> { action with Kind = NoRoll unopposed }
     | Check(reason, SkillCheck Medicine, _, advantage, _) when stabilising world action ->
         { action with
             Kind = Check(reason, SkillCheck Medicine, Easy, advantage, None) }
