@@ -358,6 +358,23 @@ module StoryArc =
             | Some(EntityRef.Location place, _) -> Some place
             | _ -> None)
 
+    /// Can what waits for this beat come to the party where it stands: at the beat's place, or in a part of it (#560)? Not in a
+    /// part while a living person or a thing that the beat needs is at the whole place: the party must go to them.
+    let isMetHere (world: World) (arc: Arc) (beat: Beat) =
+        let staysAt (place: LocationId) (key: CastKey) =
+            match tryCast key arc |> Option.bind _.Bound with
+            | Some(EntityRef.Character id, _) ->
+                World.tryCharacter id world
+                |> Option.exists (fun person -> person.Life <> Dead && person.Location = place)
+            | Some(EntityRef.Item id, _) ->
+                World.tryItem id world |> Option.exists (fun item -> item.Holder = InLocation place)
+            | _ -> false
+
+        match placeOf arc beat with
+        | Some place when place = world.PartyLocation -> true
+        | Some place -> World.isAt world place && not (beat.Needs |> List.exists (staysAt place))
+        | None -> false
+
     /// Whether a beat waits behind a way that is still shut (#567).
     let private isCutOff (world: World) (arc: Arc) (beat: Beat) =
         not world.Shut.IsEmpty
@@ -461,7 +478,7 @@ module StoryArc =
         | Some(Character id) ->
             World.tryCharacter id world
             |> Option.exists (fun character -> character.Life <> Dead && character.Location = world.PartyLocation)
-        | Some(Location id) -> World.isAt world id
+        | Some(Location id) -> id = world.PartyLocation
         | Some(Item id) ->
             World.tryItem id world |> Option.exists (fun item -> not (item.Tags.Contains "destroyed"))
             && siteOf world entry |> Option.exists (Notebook.reachable world)
@@ -1406,8 +1423,7 @@ module StoryArc =
                 |> Option.defaultValue []
                 |> List.forall (fun key -> tryCast key arc |> Option.exists (present world))
 
-            comingBeats world arc
-            |> List.filter (fun beat -> placeOf arc beat |> Option.exists (World.isAt world) && brought beat)
+            comingBeats world arc |> List.filter (fun beat -> isMetHere world arc beat && brought beat)
         | _ -> []
 
     /// The places where an event waits and of which the party's place may be a part (#560), not asked about yet, with the
@@ -1477,7 +1493,7 @@ module StoryArc =
                 match placeNeed arc.Cast beat with
                 | Some own when
                     not (List.contains own.Key toldOf)
-                    && not (placeOf arc beat |> Option.exists (World.isAt world))
+                    && not (isMetHere world arc beat)
                     && not (isCutOff world arc beat)
                     && mayName own
                     ->
@@ -1505,7 +1521,11 @@ module StoryArc =
 
             beatsOf number arc
             |> List.sortBy _.Turn
-            |> List.filter (fun other -> other.Key <> beat.Key && waiting other && not (isCutOff world arc other))
+            |> List.filter (fun other ->
+                other.Key <> beat.Key
+                && waiting other
+                && not (isCutOff world arc other)
+                && not (isMetHere world arc other))
             |> List.tryFind (fun other -> placeName arc other |> Option.exists (fun name -> Some name <> here))
 
     /// What a page that is given an event records (#469): it has happened.

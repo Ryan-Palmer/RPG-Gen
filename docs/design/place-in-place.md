@@ -333,10 +333,10 @@ So the share of pages in copies did not fall in these stories: what is left is t
 
 **The design.** Nothing is dropped, and nobody is moved. The place is made and entered as now. Behind the picture, where the plot step already asks two things about each new place, it asks one more: is this place a part of the one where the event waits? The answer is kept (`PartJudged`). When it is yes, an event that waits at the whole place can come to the party in its part.
 
-- It is asked only when an event of the act waits there, and once for two places. The party's place must be made out of that place or out of a part of it, or have its name in its own name. A copy by the very same name is a part without a question.
+- It is asked only when an event of the act waits there, and once for two places. The party's place must be made out of that place or out of a part of it, or have its name in its own name. A copy by the very same name is asked about too: two bridges may have one name.
 - Not sure (under 0.9 in one of the two orders) is no, as today.
 - A wrong yes lets an event come one door too early. A wrong no is what happens now. So a miss costs nothing new, and this can do what the question of section 11 could not.
-- A person whom the event needs, and who stands at the whole place, still holds it back (40 of the 199). Clues at a place are not changed: nobody has counted them.
+- While a living person or a thing that the event needs is at the whole place, it does not come to the part, and the party can be told the way there as before (a person: 40 of the 199). Clues at a place are not changed: nobody has counted them.
 
 **Marks, written before any answer.** The 144 places of 27 to 29 December are for the wording (`labels-tune.tsv`, by me, from the texts: 83 in, 9 not sure, 52 away). For the test, 80 places of 20 to 26 December are drawn by chance, and a reader who has not seen this design labels them. They are asked once.
 

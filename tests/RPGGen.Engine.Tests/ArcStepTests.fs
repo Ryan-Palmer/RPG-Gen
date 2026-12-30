@@ -442,7 +442,7 @@ let withinTests =
               match run (Resolve.arriving stays world outcome pages "We look around." [] nothing) with
               | Some(given, note, _) ->
                   Expect.equal given.Key beat.Key "the beat"
-                  Expect.stringContains note "The Dry Alcove" "in front of them where they are"
+                  Expect.stringContains note $"The Dry Alcove, a part of {start.Name}" "in front of them where they are"
               | None -> failtest "expected the event"
           }
 
@@ -454,12 +454,41 @@ let withinTests =
               Expect.isNone (StoryArc.mayHoldParty (Evolve.ofPages pages) pages) "not asked again"
           }
 
-          test "a copy by the very same name is a part, and nothing is asked" {
-              let opening, _, _ = placedPages ()
-              let world = Evolve.ofPages [ opening ]
-              let _, _, _, events, asked = wentInto false world.Locations[world.PartyLocation].Name
-              Expect.isEmpty asked "no question"
-              Expect.isTrue (events |> List.exists _.IsBeatDue) "due"
+          test
+              "a person the event needs who stands at the whole place: it does not come to the part, and the way is told" {
+              let start, beat, pages, _, _ = wentInto true "The Dry Alcove"
+              let world = Evolve.ofPages pages
+              let arc = world.Arc.Value
+              let person = arc.Cast |> List.find (fun entry -> entry.Kind = CastPerson && entry.Bound.IsSome)
+
+              let id =
+                  match person.Bound with
+                  | Some(EntityRef.Character id, _) -> id
+                  | _ -> failwith "bound"
+
+              let needing =
+                  { world with
+                      Arc =
+                          Some
+                              { arc with
+                                  Beats =
+                                      arc.Beats
+                                      |> List.map (fun other ->
+                                          if other.Key = beat.Key then
+                                              { other with
+                                                  Needs = person.Key :: other.Needs }
+                                          else
+                                              other) } }
+
+              let standing place = Evolve.fold needing [ CharacterMoved(id, place) ]
+              let comes world = StoryArc.atParty world |> List.exists (fun other -> other.Key = beat.Key)
+              Expect.isFalse (comes (standing start.Id)) "they are at the whole place"
+              Expect.isTrue (comes (standing world.PartyLocation)) "they are with the party"
+
+              Expect.equal
+                  (StoryArc.wayToTell (fun _ -> true) (standing start.Id) |> Option.map (fun (found, _) -> found.Key))
+                  (Some beat.Key)
+                  "the way to them"
           } ]
 
 [<Tests>]

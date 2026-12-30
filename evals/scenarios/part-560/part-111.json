@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261228-074550-signs-1-head",
+    "Scenario": "sign-27",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "persona": "cooperative",
+  "turns": 5
+}

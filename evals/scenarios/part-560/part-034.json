@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 6,
+    "Run": "20261227-203531-campaign-file-3",
+    "Scenario": "slate-36",
+    "Seed": 3
+  },
+  "opening": "slate-mountain-cartway",
+  "persona": "cooperative",
+  "turns": 5
+}

@@ -1300,15 +1300,11 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                             let place = world.Locations[world.PartyLocation]
                             let whole = world.Locations[whole]
 
-                            // A copy by the very same name needs no question.
                             let! isPart =
-                                if StoryArc.sameName place.Name whole.Name then
-                                    Task.FromResult true
-                                else
-                                    calls.Sure
-                                        "withincheck"
-                                        ArrivalPrompts.withinRule
-                                        (ArrivalPrompts.withinQuestion whole place made.Beat)
+                                calls.Sure
+                                    "withincheck"
+                                    ArrivalPrompts.withinRule
+                                    (ArrivalPrompts.withinQuestion whole place made.Beat)
 
                             return PartJudged(place.Id, whole.Id, isPart)
                         })

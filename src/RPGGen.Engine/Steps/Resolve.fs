@@ -909,6 +909,14 @@ let private repairStage
               IsKept = isKept }
     }
 
+/// The party's place as the note of an event names it: in a part of the event's place, with that place (#560).
+let private whereMet (world: World) (beat: Beat) =
+    let here = World.placeName world world.PartyLocation
+
+    match world.Arc |> Option.bind (fun arc -> StoryArc.placeOf arc beat) with
+    | Some whole when whole <> world.PartyLocation -> $"{here}, a part of {World.placeName world whole}"
+    | _ -> here
+
 /// The event that waits here (#469), when this page may tell it: found due after the last page, nothing bigger going on
 /// (`Arrival.waits`), and the players' words leave it room. With the note for the Resolver and the path's name. `ask`:
 /// the odds of one closed question, in each order.
@@ -931,7 +939,7 @@ let arriving
 
             // Doubt waits.
             if Odds.allAtLeast 0.8 [ "YES"; "NO" ] "NO" odds then
-                return Some(beat, ArrivalPrompts.resolverNote place beat.What, "eventdue")
+                return Some(beat, ArrivalPrompts.resolverNote (whereMet before beat) beat.What, "eventdue")
             else
                 return None
         | _ -> return None
@@ -960,7 +968,7 @@ let coming (world: World) (pages: Page list) (press: PartyMove.Press) (inTheWay:
                 |> Seq.map _.Name
                 |> List.ofSeq
 
-            beat, ArrivalPrompts.comingNote (World.placeName there toward) beat.What others, "eventpress")
+            beat, ArrivalPrompts.comingNote (whereMet there beat) beat.What others, "eventpress")
 
 /// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops. `round`: the
 /// round a round page plays (#99), which tells the turns (#210: one line each, joined into the beat), adds the combat
@@ -1264,7 +1272,7 @@ let resolveWith
                 | Some(beat, _, path), Some arc when
                     StoryArc.takenUp arc beat (List.last pages).Narration written.Resolution.Beat
                     && (path <> "eventpress"
-                        || (StoryArc.placeOf arc beat = Some written.World.PartyLocation && written.World.Combat.IsNone))
+                        || (StoryArc.isMetHere written.World arc beat && written.World.Combat.IsNone))
                     ->
                     Some(StoryArc.givenTo arc pages.Length beat, path)
                 | _ -> None
