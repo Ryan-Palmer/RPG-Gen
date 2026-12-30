@@ -100,7 +100,7 @@ let tests =
               let held = QuestTerms.asked quay answer |> Option.get
               let ops, line = QuestTerms.kept held answer
               Expect.equal ops (AddLore "It rains." :: finish quay :: coin) "the quest question comes next"
-              Expect.stringContains line "stays with" "told"
+              Expect.stringContains line "keeps the" "told"
 
               let ops, line = QuestTerms.unpaid quay false held ops ops
 
