@@ -1272,6 +1272,21 @@ let tests =
               Expect.equal (weather world [ went mill; went foot ]) "sun" "and back"
               Expect.equal (weather (Evolve.ofPages (begun None)) [ went mill ]) "gulls" "a story from before"
 
+              // A story begun before a land had weather, whose next land has it: home is as they left it.
+              let older =
+                  Evolve.ofPages
+                      [ page
+                            0
+                            (setupEvents
+                             @ map
+                             @ [ land "Shore" None [ foot ]
+                                 land "Hills" (Some "snow") [ mill; quarry; kiln; den; vault ]
+                                 WeatherSet "gulls" ]) ]
+
+              Expect.equal (weather older [ went mill ]) "snow" "there"
+              Expect.equal (weather older [ went mill; WeatherSet "fog"; went foot ]) "gulls" "and home"
+              Expect.equal (weather older [ went mill; went foot; went mill ]) "snow" "and there again"
+
               // By the road, with whatever stops them there: the weather changes at a roadside only by a stop for it.
               let stopped =
                   [ 1UL .. 200UL ]

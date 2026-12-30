@@ -370,6 +370,19 @@ let evolve (world: World) (event: Event) : World =
             World.regionOf toward world
             |> Option.filter (fun region -> not (World.isRoadside world toward) && world.Land <> Some region.Name)
 
+        // The land they leave may be of a story from before #592, with no weather of its own: it keeps what it has now.
+        let regions =
+            if come |> Option.exists _.Weather.IsSome then
+                world.Regions
+                |> List.map (fun region ->
+                    if Some region.Name = world.Land && region.Weather.IsNone then
+                        { region with
+                            Weather = Some world.Weather }
+                    else
+                        region)
+            else
+                world.Regions
+
         let moved =
             members
             |> List.fold
@@ -379,6 +392,7 @@ let evolve (world: World) (event: Event) : World =
 
         { moved with
             PartyLocation = toward
+            Regions = regions
             Land = come |> Option.map _.Name |> Option.orElse world.Land
             Weather = come |> Option.bind _.Weather |> Option.defaultValue world.Weather
             Ride = None
