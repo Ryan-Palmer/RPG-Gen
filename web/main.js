@@ -202,7 +202,7 @@ function pageGets(storyId, number, news) {
     state.pages = state.pages.map(changed);
     return true;
 }
-voice.onSilent = () => goesWithout(noReading);
+voice.onSilent = (number) => goesWithout(noReading(number));
 voice.onSaved = (storyId, number, audio) => void pageGets(storyId, number, { Audio: audio });
 function writeHash() {
     const id = state.view?.Header.Id;
@@ -350,6 +350,8 @@ async function openStory(id, page, recap = false) {
     // The plate being drawn may be another story's.
     if (statusLine.textContent === stageText("illustrating") && state.engraving?.storyId !== id)
         say("");
+    if (without && statusLine.textContent === without && state.view?.Header.Id !== id)
+        say("");
     showStory(view, page !== undefined && page >= 0 && page < view.Pages.length ? page : view.Pages.length - 1);
     byId("story-title").textContent = view.Header.Title;
     document.title = `${view.Header.Title} — RPGGen`;
@@ -436,15 +438,17 @@ async function loadLibrary() {
 /** What the reader is told of a page that did not come, whose words are back in the quill. */
 const notWritten = (error) => `The page was not written: ${error.replace(/[.\s]+$/, "")}. Your words are kept: send them again, or say it another way.`;
 /** Tell the reader when nothing has come for much longer than a page ever takes (#594): the server waits for its model far longer
- *  than anybody would. `heard` is for each thing that comes; `stop` when the stream is over. */
+ *  than anybody would. `heard` is for each event that comes; `stop` when the page is there or the stream is over. Longer before
+ *  the first event and while the server waits: the last page's picture, reading and notes come first. */
 function longWait(seconds, words) {
     let timer;
     const stop = () => window.clearTimeout(timer);
-    const heard = (limit = seconds) => {
+    const within = (limit) => {
         stop();
         timer = window.setTimeout(() => say(`${words} See that LM Studio is running with its model loaded.`, true), limit * 1000);
     };
-    return { heard, stop };
+    within(180);
+    return { heard: (event) => within(event.kind === "Stage" && event.name === "waiting" ? 180 : seconds), stop };
 }
 /** Feed a turn's events into the live page. */
 function feed(live, event) {
@@ -466,7 +470,8 @@ function feed(live, event) {
             break;
         case "Failed":
             live.fail(event.error);
-            say(notWritten(event.error), true);
+            // An opening has no words to give back; `begin` says what became of it.
+            say(live.root.dataset.number === "0" ? `Something went wrong: ${event.error}` : notWritten(event.error), true);
             break;
         default:
             break;
@@ -481,13 +486,18 @@ function showPlate(storyId, number) {
     if (page)
         redrawPlate(byId("book"), page, context(page));
 }
-const noPicture = "No picture came for this page (is ComfyUI running?). The story goes on without it.";
-const noReading = "This page could not be read aloud (is the voice program running?).";
-/** Say what the page on view goes without (#594), unless the quill line has something else to say. */
+const noPicture = (number) => `No picture came for page ${number}: ComfyUI is not running, or could not draw it. The story goes on without it.`;
+const noReading = (number) => `Page ${number} could not be read aloud: see that the voice program is running.`;
+const pageWritten = "The page is written.";
+/** What was last said that a page goes without. */
+let without = "";
+/** Say what a page goes without (#594), unless the quill line has something else to say. */
 function goesWithout(words) {
-    const told = statusLine.textContent;
-    if (!state.writing && (!told || told === noPicture))
-        say(told ? `${told} ${words}` : words);
+    const told = statusLine.textContent ?? "";
+    if (state.writing || (told && told !== pageWritten && told !== without))
+        return;
+    without = told && told === without ? `${told} ${words}` : words;
+    say(without);
 }
 /** The engraver's events for page `number`, after the page itself was shown. */
 function onPicture(storyId, number, event) {
@@ -501,7 +511,7 @@ function onPicture(storyId, number, event) {
     else if (event.kind === "Stage" && event.name === "undrawn") {
         pictureDone(storyId, number);
         if (state.view?.Header.Id === storyId)
-            goesWithout(noPicture);
+            goesWithout(noPicture(number));
     }
     else if (event.kind === "Stage" && event.name === "noted") {
         void refreshAfter(storyId); // the voices made after this take a while (#479)
@@ -565,7 +575,7 @@ async function turnShown(storyId, typed) {
         input.value = ""; // words written while the DM asked (#224) are kept
     sessionStorage.removeItem(sentKey);
     givenBack = undefined;
-    say("The page is written."); // said once, by the one status region (the engraver's stage may follow it)
+    say(pageWritten); // said once, by the one status region (the engraver's stage may follow it)
     state.writing = false;
     const read = await refresh(storyId).then(() => true, (error) => {
         say(error.message, true);
@@ -770,9 +780,7 @@ async function play(typed, answer, toward) {
     let dropped = false;
     // The DM screen's events only while it is open (they carry what the players never see).
     const watched = state.panel === "screen";
-    // The last page's picture and notes come before the first event, and get longer.
     const quiet = longWait(30, "This page takes much longer than usual. To stop waiting, reload: your words are kept.");
-    quiet.heard(stage === "waiting" ? 120 : 30);
     try {
         await book.turn("forward", spreadAt(state.index));
         const asks = questioned === `${storyId}/${page.Number}` ? {} : undefined;
@@ -781,7 +789,7 @@ async function play(typed, answer, toward) {
             if (heard.shown || event.kind === "PageReady")
                 quiet.stop();
             else
-                quiet.heard();
+                quiet.heard(event);
             if (event.kind === "Screen")
                 onScreen(storyId, page.Number, event.screen);
             else if (event.kind === "Questioned")
@@ -902,13 +910,12 @@ own = false) {
     let storyId;
     let dropped = false;
     const quiet = longWait(90, "This opening takes much longer than usual.");
-    quiet.heard();
     try {
         await ask((event) => {
             if (heard.shown || event.kind === "PageReady")
                 quiet.stop();
             else
-                quiet.heard();
+                quiet.heard(event);
             hear(heard, live, storyId, 0, event, showBegun);
         }, (opened) => {
             storyId = opened.headers.get("X-Story-Id") ?? undefined;

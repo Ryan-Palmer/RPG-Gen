@@ -5,7 +5,7 @@ What was tried, against the real server code with a stand-in for LM Studio (`spi
 | Broken | What happens now |
 |---|---|
 | Model down, cut off in the middle of a page, or answers 500 | Told at once (500: after 6 s): it did not answer or answered with an error, see LM Studio. The words are back in the quill. |
-| Model silent, or not loaded | After 30 s without news the page says so and that a reload keeps the words. The server gives a long answer up after 100 s, a model that is loaded again 5 minutes, and a side question 60 s (it was 10 minutes each). |
+| Model silent, or not loaded | After 30 s without news (3 minutes while the last page may still be finished) the page says so and that a reload keeps the words. The server gives a long answer up after 100 s, a model that is loaded again 5 minutes, and a side question 60 s (it was 10 minutes each). |
 | An answer that does not read, twice | "The storyteller's answer could not be read", the words kept. Anything else can be typed. |
 | Pictures or voice down | The page comes first and the story goes on; the quill line says what the page goes without. |
 | Reload in a page or a fight round, at seven moments | Written before the reload: it is there. Not yet: the words are back, and sent again they make one page. |

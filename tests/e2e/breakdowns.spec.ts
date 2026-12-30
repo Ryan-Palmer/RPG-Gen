@@ -26,9 +26,10 @@ test("a storyteller who says nothing for long is told of, and a reload gives the
   await write(page, "We climb down to the shingle");
   await expect(page.locator("#where")).toHaveText("Writing the next page…");
   const told = page.locator("#status");
-  await page.clock.runFor(20_000);
+  // The last page's picture and reading may still be finished first: no alarm for that.
+  await page.clock.runFor(120_000);
   await expect(told).not.toContainText("longer than usual");
-  await page.clock.runFor(15_000);
+  await page.clock.runFor(70_000);
   await expect(told).toContainText("This page takes much longer than usual. To stop waiting, reload: your words are kept.");
   await expect(told).toContainText("LM Studio");
   await page.reload();
@@ -54,6 +55,6 @@ test("a page whose picture never comes says so", async ({ page, request }) => {
     await route.fulfill({ response, body: events.join("\n\n") });
   });
   await write(page, "We climb down to the shingle");
-  await expect(page.locator("#status")).toContainText("No picture came for this page");
+  await expect(page.locator("#status")).toContainText("No picture came for page 1");
   await expect(quill(page)).toBeEnabled();
 });

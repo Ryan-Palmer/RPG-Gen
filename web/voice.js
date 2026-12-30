@@ -217,7 +217,7 @@ export class Voice {
                     break;
                 this.finishLive();
                 if (said.page !== undefined && !this.muted)
-                    this.onSilent?.();
+                    this.onSilent?.(said.page);
                 break;
         }
     }

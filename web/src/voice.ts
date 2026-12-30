@@ -53,7 +53,7 @@ export class Voice {
   onSaved?: (storyId: string, number: number, audio: string) => void;
 
   /** The page on view could not be read aloud, and the reader wanted to hear it. */
-  onSilent?: () => void;
+  onSilent?: (number: number) => void;
 
   constructor(
     private readonly root: HTMLElement,
@@ -226,7 +226,7 @@ export class Voice {
       default:
         if (!this.onView(said.story, said.page)) break;
         this.finishLive();
-        if (said.page !== undefined && !this.muted) this.onSilent?.();
+        if (said.page !== undefined && !this.muted) this.onSilent?.(said.page);
         break;
     }
   }
