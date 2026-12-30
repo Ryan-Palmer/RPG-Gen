@@ -617,10 +617,18 @@ let private parts (line: string) =
     |> List.map _.Trim()
     |> List.filter (fun part -> part <> "")
 
+/// The name and the command of a part that begins with the member it is for: `mira: /dodge`.
+let private addressed (part: string) =
+    match part.Split(':', 2) with
+    | [| who; command |] when who.Trim() <> "" && not (who.Contains '/') && isCommand command -> Some(who, command)
+    | _ -> None
+
 /// Whether a turn's input is the command that pays the robbers (#531).
 let pays (input: string) =
     match parts (input.Trim()) with
-    | [ part ] -> isCommand part && fst (verbAndArgument part) = "pay"
+    | [ part ] ->
+        let command = addressed part |> Option.map snd |> Option.defaultValue part
+        isCommand command && fst (verbAndArgument command) = "pay"
     | _ -> false
 
 /// One order of a fight line: `mira: /dodge` is for Mira, `/dodge` for the default actor.
@@ -677,7 +685,11 @@ let private fightLine (world: World) (defaultActor: CharacterId) (input: string)
 /// A turn's input as actions, when it is a command: None for free text (the Interpreter reads it); Some Error when
 /// the command does not fit the world or nobody can act. The actor is `defaultActor` (part B may let the quill pick).
 let ofInput (world: World) (input: string) : Result<PlannedAction list, string> option =
-    if not (isCommand input) then
+    // The first order of a fight line may name its member as the others do (#582).
+    let isAddressed =
+        world.Combat.IsSome && (addressed input |> Option.exists (fst >> memberNamed world >> Result.isOk))
+
+    if not (isCommand input || isAddressed) then
         None
     else
         let run (actor: CharacterId) =
