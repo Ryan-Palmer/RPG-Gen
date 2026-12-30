@@ -436,7 +436,7 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         if has "--check" then
             Ok(fun () -> MechanicsCommand.check ())
         else
-            Ok(fun () -> Context.wait (MechanicsCommand.run parts (count "--repeats" 1) label))
+            Ok(fun () -> Context.wait (MechanicsCommand.run parts (count "--first" 1) (count "--repeats" 1) label))
     | [ "mechanics"; "rejudge" ], [ run ] -> Ok(fun () -> MechanicsCommand.rejudge run)
     | [ "exploits" ], [] ->
         // The exploit set (#228): `--check` the set's checks and the Core backstop sweep (no model).
