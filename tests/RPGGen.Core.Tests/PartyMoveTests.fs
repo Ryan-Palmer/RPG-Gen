@@ -431,6 +431,21 @@ let tests =
                   (Some [ fact; MoveParty cave; seen "Old Ferry" false; fact ])
                   "elsewhere: the place is made, and they are not in it"
 
+              // What the answer makes "here" is where the page has them: with no move written, the move comes first.
+              let ledger =
+                  CreateItem
+                      { Name = "Wet Ledger"
+                        Description = "A ledger in a puddle."
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination "here"
+                        Quantity = 1 }
+
+              Expect.equal (goTo [ fact; ledger ]) (Some [ MoveParty cave; fact; ledger ]) "a thing that lies there"
+              let found, _ = apply world (goTo [ fact; ledger ] |> Option.defaultValue [])
+              Expect.equal found.Items[ItemId "wet-ledger"].Holder (InLocation cave) "and lies where they come to"
+
               for ops in
                   [ []
                     [ MoveParty beach ]

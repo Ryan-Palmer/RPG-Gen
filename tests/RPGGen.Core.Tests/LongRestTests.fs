@@ -64,11 +64,50 @@ let tests =
 
               Expect.equal
                   (refusals outcome)
-                  [ "the party cannot take another long rest yet (11 hours 40 minutes left)" ]
+                  [ "the party cannot take another long rest yet (11 hours 40 minutes left): nobody falls asleep, no rest is taken and only minutes pass" ]
                   "refused"
 
               Expect.equal outcome.World.Characters[mira].Hp.Current 2 "no healing"
               Expect.equal outcome.World.Clock hurtAgain.Clock "no time passes"
+          }
+
+          test "a bed an evening or two after a late one is a night's rest: it begins as soon as it may" {
+              // To bed at 00:40, up at 08:40; the next long rest may start at 00:40.
+              let late = (rest LongRest (later (7 * 60) hurt)).World
+              Expect.equal (World.minutes late.Clock % 1440) (8 * 60 + 40) "up late"
+
+              let evening =
+                  Evolve.fold
+                      (later (12 * 60) late)
+                      [ Damaged(
+                            mira,
+                            1,
+                            Piercing,
+                            "a test",
+                            { late.Characters[mira].Hp with
+                                Current = 1 }
+                        ) ]
+
+              let night = rest LongRest evening
+              Expect.isEmpty (refusals night) "to bed at 20:40"
+              Expect.equal night.World.Characters[mira].Hp.Current late.Characters[mira].Hp.Max "healed"
+              Expect.equal (World.minutes night.World.Clock % 1440) (8 * 60 + 40) "eight hours from 00:40"
+              Expect.equal night.World.LastLongRest (Some night.World.Clock) "and counted from there"
+
+              Expect.isNonEmpty (refusals (rest LongRest (later (9 * 60) late))) "not at 17:40, seven hours early"
+          }
+
+          test "an hour's rest and then the night on one page is the night" {
+              let hour: PlannedAction =
+                  { Actor = mira
+                    Intent = "they rest an hour"
+                    Kind = TakeRest ShortRest }
+
+              let both = [ hour; { hour with Kind = TakeRest LongRest } ]
+              let settled, _ = Mechanics.settleRest hurt None both
+              let after = Mechanics.run (Rng.fixedRolls [ 5; 5; 5; 5 ]) hurt settled
+              Expect.isTrue (after.Events |> List.exists _.IsLongRestEnded) "a long rest"
+              Expect.equal (fst (Mechanics.settleRest hurt None [ hour ])) [ hour ] "an hour alone stays one"
           }
 
           test "a night nobody could rest through is not the last long rest (#341)" {
@@ -95,14 +134,24 @@ let tests =
               Expect.equal outcome.World.LastLongRest night.LastLongRest "nobody had a long rest"
           }
 
-          test "the time left counts down; at 16 hours it is allowed" {
+          test "the time left counts down; with six hours to go they may go to bed" {
               // From the eight hours, over at 01:40; the party got up at 06:00.
               let reason minutes = refusals (rest LongRest (later (minutes - 260) rested)) |> List.tryHead
 
               Expect.stringContains (reason (5 * 60)).Value "(11 hours left)" "after 5 hours"
-              Expect.stringContains (reason (15 * 60 + 30)).Value "(30 minutes left)" "after 15.5 hours"
-              Expect.stringContains (reason (15 * 60 + 59)).Value "(1 minute left)" "one minute short"
-              Expect.isNone (reason (16 * 60)) "16 hours exactly"
+              Expect.stringContains (reason (9 * 60 + 30)).Value "(6 hours 30 minutes left)" "after 9.5 hours"
+              Expect.stringContains (reason (9 * 60 + 59)).Value "(6 hours 1 minute left)" "one minute short"
+              Expect.isNone (reason (10 * 60)) "10 hours exactly"
+
+              // The rest itself still begins 16 hours after the last one.
+              for hours in [ 10; 13; 16 ] do
+                  let night = (rest LongRest (later (hours * 60 - 260) rested)).World
+
+                  Expect.equal
+                      night.LastLongRest
+                      (Some(GameTime(World.minutes rested.LastLongRest.Value + 24 * 60)))
+                      $"to bed after {hours} hours"
+
               Expect.isNone (reason (30 * 60)) "later"
           }
 

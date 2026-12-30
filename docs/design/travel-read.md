@@ -1,0 +1,38 @@
+# A bug read of travel, camp and searching (30 December)
+
+Travel, camps, the night, searching and what waits at a place, read as a slow player would press them. No model was used. Three readers read the code (one of them this session), and one of them read the saved pages. A script pressed the map's button at random on 89 saved stories: 511 journeys, 94 stops on the road, 699 short walks (`spikes/read-travel/roads.fsx`, 40 seconds). In all of them the map and the button agreed, no journey ended short, and no place that the party had been to was out of reach afterwards.
+
+## Mended
+
+Each has a test that failed before the mend.
+
+| What a player met | Cause | Mend |
+|---|---|---|
+| After a late night, "we go up and sleep until morning" the next evening was told as a whole night, and nobody was healed | a long rest may start 16 hours after the last one ended, and the bed was refused though only an hour or two was missing | a bed up to six hours early is taken: its eight hours begin as soon as they may, as in a camp on the road (`Rest.restedAt`) |
+| A second bed straight after waking was told as ten hours of sleep, with no healing (both saved refusals) | the Resolver read only that the party "cannot take another long rest yet" | it is told that nobody falls asleep, no rest is taken and only minutes pass, as beside a foe (`Mechanics`) |
+| "We go back to the inn and sleep": somebody comes in the night, the page has them at the bed, and the next page has nobody there | the dice come before the answer moves the party, so the visitor was put where the party had stood, and was then sent home | they go to the bed with the party (`Night.follow`), and home once the party has gone on |
+| "We eat and rest an hour, then bed down for the night" could give the hour alone | one page has one rest, and the first won | the night wins (`Mechanics.settleRest`) |
+| A thing found on arrival by the map's button lay in the place they had left, and was made a second time when picked up | an answer without a move had the button's move put last, after what it found "here" | the move comes first (`PartyMove.goTo`) |
+| A thing that a page showed in somebody's bag was not in what the storytellers read | a person's line named what they hold, not what is in it | the line names what is in it, with its id (`Slice.npcLine`) |
+
+How often: the bed after a late night was traced in code and has not been seen on a saved page, nor has the visitor: there are only 23 saved rests, and none with an event of the night. The button's thing was 3 of 819 presses that arrived; the mend puts right one of them for certain. A bag held by a person was on about 44 of 59,500 saved pages.
+
+Not measured: whether the storyteller obeys the new words about a refused bed. That needs the model.
+
+## Not mended, worst for a player first
+
+1. **Nobody outside the party heals by sleep.** Somebody the party brings home at 1 hit point has 1 hit point a week later, and one blow kills them. A foe who fled is as weak when they come back. To decide: a wounded person may be what a story is about, so a night must not heal everybody. Healing only those whom an open quest takes along would be safe.
+2. **A ride is written and never offered.** `Road.ride` and `Road.board` have tests, and no code of play calls them (`travel.md`, section 6). To decide: finish it or take it out.
+3. **A party that sets out at 22:00 walks until morning.** The camp comes after eight hours on the road, whatever the hour: 62 of 511 random journeys set out between 20:00 and 05:00. To decide: camp first when it is dark.
+4. **A thing or a body left at a stop on the road has no button back**, for a stop is no place on the map (`road-places.md`). Whether typed words get there was not traced to the end.
+5. **A gift is lost when its giver runs off in the same answer** (2 saved pages). A test holds that somebody who left took their things along, so this was a choice.
+6. **A treasure that a hero has already may be found again** by the same name (6 to 10 of 1,955 things made for heroes, most from before 26 December). A mend could take away a real second one.
+7. **The weather may "change" to what it is**: "cold rain off the sea" to "heavy rain", as only the very same words are left out.
+8. The list of other known places does not say who there is dead. No harm was seen.
+
+## Traced and found right
+
+- The hours of rests by day, in the evening, after midnight and before dawn; a night broken off, taken up again or walked away from; companions, animals, and the fallen on a rest; conditions, Concentration and features over a night.
+- Events that wait at a place: after a flight, a danger or a journey; when they leave at once and come back; two at one place, one a page.
+- Clues on the dead, on the absent, on things carried off or destroyed, and those out of reach for six pages. Secrets earned and untold.
+- Shut ways open once and stay open. Things left behind stay, in a container and at a roadside too, and are named on return.

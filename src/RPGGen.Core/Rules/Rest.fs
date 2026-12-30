@@ -42,12 +42,22 @@ let arcaneRecovery (character: Character) =
         | slots -> slots @ [ ResourceSet(character.Id, pool, recovery.Current - 1) ]
     | _ -> []
 
+/// Minutes that must pass after a long rest ends before another may start (SRD 5.2.1: 16 hours).
+let longRestGap = 16 * 60
+
+/// The minutes until another long rest may start.
+let private untilNext (world: World) =
+    match world.LastLongRest with
+    | Some ended -> max 0 (World.minutes ended + longRestGap - World.minutes world.Clock)
+    | None -> 0
+
 /// When a long rest that starts now has had its eight hours; a night broken off and taken up again keeps its own (#338). The
-/// next long rest counts from here, however long the party sleeps on.
+/// next long rest counts from here, however long the party sleeps on. In a bed taken before another may start, the eight hours
+/// begin as soon as they may, as in a camp on the road.
 let restedAt (world: World) =
     match world.LastLongRest with
     | Some rested when World.nightLeft world > 0 -> rested
-    | _ -> GameTime(World.minutes world.Clock + 8 * 60)
+    | _ -> GameTime(World.minutes world.Clock + untilNext world + 8 * 60)
 
 /// The minutes the party sleeps when nothing wakes it: until the morning.
 let sleepOf (world: World) = World.minutes (World.morningAfter (restedAt world)) - World.minutes world.Clock
@@ -142,8 +152,8 @@ let restFor (sleep: int) (rng: Rng) (world: World) (kind: RestKind) =
 
 let rest (rng: Rng) (world: World) (kind: RestKind) = restFor (sleepOf world) rng world kind
 
-/// Minutes that must pass after a long rest ends before another may start (SRD 5.2.1: 16 hours).
-let longRestGap = 16 * 60
+/// How long before another long rest may start the party can go to bed all the same: an evening's bed, not a second one in the morning.
+let private earlyBed = 6 * 60
 
 /// "11 hours", "1 hour 30 minutes", "1 minute".
 let private duration (minutes: int) =
@@ -155,16 +165,12 @@ let private duration (minutes: int) =
           part (minutes % 60) "minute" ]
     |> String.concat " "
 
-/// Why a rest of this kind cannot start now: a long rest less than 16 hours after the last one ended (#158, SRD).
+/// Why a rest of this kind cannot start now: a long rest too long before 16 hours have passed since the last one ended (#158, SRD).
 /// A short rest is always allowed.
 let restRefusal (world: World) (kind: RestKind) =
-    match kind, world.LastLongRest with
-    | LongRest, Some _ when World.nightLeft world > 0 -> None
-    | LongRest, Some(GameTime ended) ->
-        let left = ended + longRestGap - World.minutes world.Clock
+    let left = untilNext world
 
-        if left > 0 then
-            Some $"the party cannot take another long rest yet ({duration left} left)"
-        else
-            None
-    | _ -> None
+    if kind = LongRest && World.nightLeft world = 0 && left > earlyBed then
+        Some $"the party cannot take another long rest yet ({duration left} left)"
+    else
+        None

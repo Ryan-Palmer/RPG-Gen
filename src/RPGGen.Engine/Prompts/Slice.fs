@@ -37,6 +37,13 @@ let bracket (pronouns: Pronouns option) =
 
 let private live (item: Item) = not (item.Tags.Contains "destroyed")
 
+/// What is in a thing, by name and id.
+let private inside (shows: ItemId -> bool) (world: World) (container: Item) =
+    world.Items.Values
+    |> Seq.filter (fun content -> live content && content.Holder = InContainer container.Id && shows content.Id)
+    |> Seq.map (fun content -> $"{content.Name} [{Id.item content.Id}]")
+    |> Seq.toList
+
 /// `shows`: which things a line may name (every thing, or the players' view's, #239).
 let private itemLine (shows: ItemId -> bool) (world: World) (owner: Character option) (item: Item) =
     let equipped = owner |> Option.exists (fun character -> character.Equipped.Contains item.Id)
@@ -49,13 +56,11 @@ let private itemLine (shows: ItemId -> bool) (world: World) (owner: Character op
         | Treasure worth -> $" (worth {Gold.words worth})"
         | Gear -> ""
 
-    let inside =
-        world.Items.Values
-        |> Seq.filter (fun content -> live content && content.Holder = InContainer item.Id && shows content.Id)
-        |> Seq.map (fun content -> $"{content.Name} [{Id.item content.Id}]")
-        |> Seq.toList
+    let contents =
+        match inside shows world item with
+        | [] -> ""
+        | things -> $"""; contains {String.Join(", ", things)}"""
 
-    let contents = if inside.IsEmpty then "" else $"""; contains {String.Join(", ", inside)}"""
     let tags = if item.Tags.IsEmpty then "" else $""" <{String.Join(", ", item.Tags)}>"""
     $"""{item.Name} [{Id.item item.Id}]{quantity}{kind}{(if equipped then " equipped" else "")}{tags}{contents}"""
 
@@ -111,7 +116,10 @@ let private npcLine (shows: ItemId -> bool) (concept: bool) (world: World) (char
     let held =
         World.itemsHeldBy character.Id world
         |> List.filter (fun item -> live item && shows item.Id)
-        |> List.map _.Name
+        |> List.map (fun item ->
+            match inside shows world item with
+            | [] -> item.Name
+            | things -> $"""{item.Name} (in it: {String.Join(", ", things)})""")
 
     let carrying = if held.IsEmpty then "" else $"""; carrying {String.Join(", ", held)}"""
     let concept = if concept then $"{character.Concept}; " else ""

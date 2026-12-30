@@ -143,8 +143,15 @@ let private restTests =
 
           test "an early camp costs nothing: the next long rest may start when it always could" {
               let morning = (sleep (having [])).World
-              Expect.isSome (Rest.restRefusal (later 11 morning) LongRest) "17:00 is too soon"
-              Expect.isNone (Rest.restRefusal (later 12 morning) LongRest) "18:00, a day after the last"
+              let bed hours = Rest.restedAt (later hours morning)
+
+              Expect.equal
+                  (bed 11)
+                  (GameTime(World.minutes morning.LastLongRest.Value + 24 * 60))
+                  "17:00: from when it may"
+
+              Expect.equal (bed 12) (GameTime(World.minutes (later 12 morning).Clock + 8 * 60)) "18:00: at once"
+              Expect.isSome (Rest.restRefusal (later 5 morning) LongRest) "11:00 is too soon"
           }
 
           test "staying up needs nothing: the next long rest is 16 hours after that morning" {
@@ -477,6 +484,34 @@ let private dueTests =
 
               let after = gone [] @ [ page 3 "" (home (gone [])) ]
               Expect.isEmpty (home after) "once"
+          }
+
+          test "goes with the party to the bed that the same page takes them to, and home from there" {
+              let before =
+                  page
+                      0
+                      ""
+                      (setupEvents
+                       @ [ ArcDrafted arc
+                           CastBound(keyOf "Old Tam", Character tam, 0)
+                           NightsWritten(1, [ night (Comes(keyOf "Old Tam")) (Met(keyOf "Old Tam")) InTheNight ])
+                           CharacterMoved(tam, LocationId "elsewhere") ])
+
+              let slept = sleep (Evolve.ofPages [ before ])
+              let walk = [ PartyMoved(cave, world.Party) ]
+              let follow = Night.follow slept.World slept.Events (Evolve.fold slept.World walk)
+              Expect.equal follow [ CharacterMoved(tam, cave) ] "to the cave"
+              Expect.isEmpty (Night.follow slept.World slept.Events slept.World) "nobody went anywhere"
+
+              let parted = Evolve.fold slept.World (CharacterMoved(tam, LocationId "elsewhere") :: walk)
+              Expect.isEmpty (Night.follow slept.World slept.Events parted) "the answer sent him away"
+
+              let told = page 1 "Old Tam is at the fire." (slept.Events @ walk @ follow)
+              let home pages = Night.home pages (Evolve.ofPages pages)
+              Expect.isEmpty (home [ before; told ]) "still by the bed"
+
+              let gone = [ before; told; page 2 "On." [ PartyMoved(here, world.Party) ] ]
+              Expect.equal (home gone) [ CharacterMoved(tam, LocationId "elsewhere") ] "home once they have gone on"
           }
 
           test "somebody who walks away on the page of an event that did not bring them stays away" {

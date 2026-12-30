@@ -499,7 +499,8 @@ let overRoad
         | None, _ -> Some(Stays $"They have not set out for {name} yet: it is {Road.onFoot minutes}.")
 
 /// The answer's ops with that move made; None when they end there already, or a fight begins. The answer's other moves go,
-/// so that the way there is the one that leads from here and the rules never refuse it.
+/// so that the way there is the one that leads from here and the rules never refuse it. With no move in the answer it comes
+/// first: the page tells of their coming, and what it finds "here" lies there.
 let goTo (world: World) (toward: LocationId) (ops: Op list) =
     let isMove (op: Op) = op.IsMoveParty || isMemberMove world op || enters op
     let shaped, _, _ = Mechanics.shapeMoves world ops
@@ -508,7 +509,7 @@ let goTo (world: World) (toward: LocationId) (ops: Op list) =
     if last = Some(MoveParty toward) || ops |> List.exists _.IsStartFight then
         None
     else
-        let first = ops |> List.tryFindIndex isMove |> Option.defaultValue ops.Length
+        let first = ops |> List.tryFindIndex isMove |> Option.defaultValue 0
 
         let here, there = List.splitAt first ops
         Some(here @ [ MoveParty toward ] @ stay world there)
