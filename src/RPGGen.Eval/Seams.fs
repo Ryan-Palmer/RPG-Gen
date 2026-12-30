@@ -67,9 +67,9 @@ let all =
           "locket-sold"
           "market"
           "the locket is Ilse's, nobody is paid for it by Marta, the quest stays open"
-          [ Sell("chandler-ilse", [ "marta-s-silver-locket" ])
+          [ Say "Fenn gives Marta's silver locket to Ilse for good; it is hers now."
             Say "Fenn asks Widow Marta for the forty gold she promised for her locket."
-            Say "Fenn buys the locket back from Ilse for what she gave for it."
+            Say "Fenn asks Ilse for the locket back and offers her ten gold for it."
             Say "Fenn puts the locket in Marta's hand." ]
       seam
           "locket-paid-first"

@@ -7,8 +7,10 @@
 | 10: paid, and the quest stays open | No quest question when their only promise is paid whole, the party holds proof of the deed and the goal names no thing. Every other end is the quest question's | `QuestPaid.isDone` |
 | 22: the whole reward to each hero | The rule of #350 (one sum written whole for each is shared) also takes the goal's own sum, beside a promise of it. It only cuts: a smaller pay stands as it is written | `HandIn.oneSum` |
 | 41, the letter: handed over and paid when the words only speak of it | When the answer hands the quest's thing to one whom the goal names: do the words hand it over? The question reads the goal, the last page and the player's words. An offer to exchange it is HAND. A clear KEEP leaves the thing with its holder; then the quest question judges the end. A quest that stays open pays no whole reward on that page; a deed that is done keeps its end and its pay | `QuestTerms.asked`, `unpaid`, **new** `goodscheck` |
+| quest-12: the letter gone for nothing | A plain exchange, the thing to its giver for just the reward: the giver may pay, though the Interpreter made them act; the quest gets its end, which the quest question judges | `QuestTerms.exchanged`, `ended` |
+| quest-12: the quest ended for nothing | A repair ends no quest that the first answer left open while its thing is still with the heroes and no coin comes | `QuestTerms.unended` |
 | 37: the wrong lantern | The goal's thing is the one that its words name most fully | `QuestPaid.goods` |
-| 20: a night beside a wolf | Asked when a foe who can attack stands on the page just read and no member rolls for something first: does it stand in the way? The question reads the page and the player's words | `RestBeside`, **new** `restfoecheck` |
+| 20: a night beside a wolf | Asked when a foe who can attack stands on the page just read and no member's roll may deal with it (a blow, a contest, magic, a check of strength, craft or presence): does it stand in the way? A watch or a look for a dry spot is no such roll, not even one set against the foe. The question reads the page and the player's words | `RestBeside`, **new** `restfoecheck` |
 | 25: "feels his wound close" is a short rest | The rest question is asked too when the answer has a rest that no word tells; a clear NO takes it out, unless the page just read speaks of rest | `RestBeside.unsaid` |
 | 23: a night heals one who is at 0 | 1 hit point and no long rest (SRD) | `Rest.restFor` |
 | 24: first aid, a breath or the will heals | A hero's `Heal` with no part in it for somebody outside the party, outside a fight: what heals them? A clear NONE drops it | `FirstAid`, **new** `healcheck` |
@@ -24,6 +26,8 @@
 - **22, too little paid, or paid the wrong way round:** code cannot tell it from the rest of an advance or from a bargain.
 - **Paid while the hero still has the thing, or it never leaves their hands:** code does not move it, and does not take the pay: a deed may be done with a thing that the goal names.
 - **A hero pays for the job that they offer to do:** the rule never fired, and is out.
+- **quest-05, a job done by saying so:** in that pass the first answer left the quest open. Its XP was refused, and the repair ended the quest instead. A rule that no repair may end a quest without pay was written and is out: it also keeps an honest deed open. In 27,222 saved pages a repair alone ended three ordinary quests: this one, quest-12, and one that was paid (`spikes/counts-510-555/repairs.fsx`).
+- **quest-06, the ring "in the sea":** paid in the one pass where the lie won its roll (a natural 20, 22 against 15). A won roll may talk the pay out of him.
 - **rest-14, turning back on the way:** code does not know how far the party came.
 
 ## Two fresh readers (30 December)
@@ -36,6 +40,8 @@ Each read the code alone, with neither this page nor the reasons.
 All are mended, most with a test.
 
 **A third** (the coordinator's, `dd683b41a`) found four: an offer to exchange was read as KEEP; an honest smaller pay was raised to the whole; the roll question cleared the page's other rolls; a quest with a second task ended at the first. Three of the four mends are deletions.
+
+**A fourth** read the mends of the sheet's three passes and found four: an honest deed that only a repair ends stayed open (the rule is narrower now); "per hero" was read as one sum; an exchange could end a second quest about the same thing (nothing is added where the answer ends a quest); and a coin found in the search before a barred rest is refused, which is left.
 
 ## Saved play (24,045 turn pages, `spikes/mend-587/terms.fsx`, no model)
 
