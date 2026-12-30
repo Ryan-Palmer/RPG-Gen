@@ -18,7 +18,8 @@ test("our campaign begins from its card, which tells nothing of the plot", async
   await settledOn(page, 0);
 
   const id = new URL(page.url()).hash.split("/")[1];
-  const view = await viewOf<{ Party: { Name: string }[]; Map: { Places: { Name: string }[] } }>(request, id);
+  const view = await viewOf<{ Header: { Difficulty?: string }; Party: { Name: string }[]; Map: { Places: { Name: string }[] } }>(request, id);
+  expect(view.Header.Difficulty).toBe("Normal"); // as the page offers it (#594)
   expect(view.Party.map((hero) => hero.Name)).toEqual(["Ottoline", "Linnet"]);
   // Only the start and what is next door to it: the places farther off are in the story, and not on the map.
   expect(view.Map.Places.map((place) => place.Name).sort()).toEqual(["Bess's Incline", "Four Hundred Hall", "Railfoot", "The Splitting Sheds"]);
@@ -38,7 +39,17 @@ test("the campaign begins with the player's own heroes, from the library or made
   await choose();
   await expect(form.getByRole("radio", { name: "Ottoline and Linnet" })).toBeChecked();
   await expect(names).toBeHidden();
+  // How hard, in the words of the new-story form (#594); kept over a reload with no hero of the player's own.
+  const difficulty = form.locator("[name=difficulty]");
+  await expect(difficulty).toHaveValue("Normal");
+  await expect(difficulty.locator("option")).toHaveCount(3);
   await shot(page, "heroes-ready", 600);
+  await difficulty.selectOption("Gentle");
+  await page.reload();
+  await still(page);
+  await choose();
+  await expect(difficulty).toHaveValue("Gentle");
+  await expect(form.getByRole("radio", { name: "Ottoline and Linnet" })).toBeChecked();
 
   await form.getByRole("radio", { name: "Heroes of my own" }).check();
   await form.getByRole("button", { name: "Bring one from the library" }).click();
@@ -55,6 +66,7 @@ test("the campaign begins with the player's own heroes, from the library or made
   await still(page);
   await choose();
   await expect(names).toHaveValue("Tamsin Reed");
+  await expect(difficulty).toHaveValue("Gentle");
 
   // A name that the tale has already is refused beside the form, and the reason tells no more than that.
   await names.fill("The Splitting Sheds");
@@ -66,11 +78,13 @@ test("the campaign begins with the player's own heroes, from the library or made
   await expect(page.locator("#right-page .live")).toHaveCount(0);
   await expect(page).toHaveURL(/the-quiet-part(-\d+)?\/0$/);
   await settledOn(page, 0);
-  const view = await viewOf<{ Party: { Name: string }[]; Map: { Places: unknown[] } }>(request, new URL(page.url()).hash.split("/")[1]);
+  const view = await viewOf<{ Header: { Difficulty?: string }; Party: { Name: string }[]; Map: { Places: unknown[] } }>(request, new URL(page.url()).hash.split("/")[1]);
   expect(view.Party.map((hero) => hero.Name)).toEqual(["Tamsin Reed"]);
+  expect(view.Header.Difficulty).toBe("Gentle");
   expect(view.Map.Places).toHaveLength(4);
 
   // The tale has begun: its heroes are not brought to the next one.
   await choose();
   await expect(form.getByRole("radio", { name: "Ottoline and Linnet" })).toBeChecked();
+  await expect(difficulty).toHaveValue("Normal");
 });

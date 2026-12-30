@@ -53,8 +53,8 @@ type NewStoryRequest =
         /// With a written world: the art style preset (#10, an `Illustrate.styles` key). Its prompt replaces the world's
         /// ArtStyle text. Missing: the world's ArtStyle text as written.
         Style: string option
-        /// The story's difficulty (#154): "Gentle", "Normal" or "Hard", stored in its header. Missing: none stored, which
-        /// reads as Hard (the rule before #154); the wizard always sends one.
+        /// The story's difficulty (#154): "Gentle", "Normal" or "Hard", stored in its header. Missing: Normal,
+        /// as the forms offer. A header without one, from before #154, still reads as Hard.
         Difficulty: StoryDifficulty option
         /// With a written world: what the player asked for in the quest builder (#222). Missing: begun without it.
         Brief: QuestBrief option
@@ -291,7 +291,10 @@ let newStoryOf
                 |> Result.requireSome [ "there are no tales to begin" ]
                 |> Result.bind (fromTale request.Party)
 
-        begun |> Result.map (fun (title, beginning) -> title, beginning, request.Difficulty))
+        begun
+        |> Result.map (fun (title, beginning) ->
+            // Normal, as the form offers (#594). Only an older story has none (read as Hard).
+            title, beginning, Some(request.Difficulty |> Option.defaultValue StoryDifficulty.Normal)))
 
 /// What a new-story request body asks to begin from, and its title (`newStoryOf` without the difficulty).
 let beginningOf (tales: Tale list) (body: string) =

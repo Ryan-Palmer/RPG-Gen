@@ -1,0 +1,180 @@
+/// A story far longer than any played so far: every request that holds its state fits the model's window (#594).
+module RPGGen.Engine.Tests.LongStoryTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Engine.Tests.NotebookPromptTests
+
+let private words count word = String.replicate count $"{word} " |> _.Trim()
+let private here = world.PartyLocation
+let private placeId number = LocationId $"far-place-{number}"
+
+let private farPlaces =
+    [ for number in 1..100 ->
+          { world.Locations[here] with
+              Id = placeId number
+              Name = $"Far Place {number}"
+              Exits = []
+              Description = $"look-of-{number}. " + words 30 "stone" } ]
+
+let private people =
+    [ for number in 1..100 ->
+          { world.Characters[tam] with
+              Id = CharacterId $"far-person-{number}"
+              Name = $"Far Person {number}"
+              Location = placeId number } ]
+
+/// Page 0 makes the places; the party is at the first two on pages 1 and 2; each page after sets a fact and a line of lore.
+let private events number =
+    match number with
+    | 0 -> setupEvents @ List.map LocationCreated farPlaces @ List.map CharacterCreated people
+    | 1 -> [ PartyMoved(placeId 1, world.Party) ]
+    | 2 -> [ PartyMoved(placeId 2, world.Party) ]
+    | 3 -> [ PartyMoved(here, world.Party) ]
+    | _ -> [ FactSet($"fact-{1000 - number}", words 10 "so"); LoreAdded($"lore-{number}. " + words 15 "old") ]
+
+let private told =
+    [ for number in 0..399 ->
+          { blank number with
+              Events = events number
+              Chronicle =
+                  if number = 395 then
+                      Some
+                          { From = 0
+                            ThesePages = "these"
+                            WholeStory = String.concat " " [ for page in 0..395 -> $"On page {page} it rained." ] }
+                  else
+                      None } ]
+
+let private late =
+    let world = Evolve.ofPages told
+
+    { world with
+        Characters =
+            world.Characters
+            |> Map.map (fun id who ->
+                if List.contains id world.Party then
+                    { who with
+                        Visual = words 50 "tall"
+                        Description = words 50 "tired" }
+                else
+                    who) }
+
+let private arc: Arc =
+    { Throughline = words 20 "line"
+      Ending = "Will it end?"
+      Opening =
+        { Place = CastKey "place"
+          Situation = ""
+          Present = [] }
+      Cast = []
+      Acts = []
+      Beats =
+        [ for number in 1..30 ->
+              { Key = BeatKey $"beat-{number}"
+                Act = 1
+                What = words 60 "deed"
+                Lead = words 20 "lead"
+                Turn = false
+                Needs = []
+                Routes = []
+                Opened = None
+                Pushed = None
+                Reached = None
+                Lost = None
+                Waits = None } ]
+      Closed = None
+      Truth = None }
+
+[<Tests>]
+let tests =
+    testList
+        "a very long story (#594)"
+        [ test "every request fits, and keeps the party, each name and each id" {
+              let seen = PlayersView.seen told "" late
+
+              let wanted: Notebook.Needs =
+                  { Secret = true
+                    Clock = true
+                    Scene = true }
+
+              Expect.isGreaterThan (Slice.stateSlice late told).Length 60000 "nothing cut"
+
+              for name, request in
+                  [ "resolver", Slice.resolversState false late told
+                    "narrator", Slice.narratorsState false seen told
+                    "interpreter", (Interpret.view late told).Slice
+                    "plot step", NotebookPrompts.plotUser late told wanted None
+                    "routes", ArcPrompts.routesUser None late told arc []
+                    "reviser", ArcPrompts.reviseUser late told arc (ActBreak 1) ] do
+                  Expect.isLessThanOrEqual request.Length Slice.longestRequest name
+
+                  for id in late.Party do
+                      Expect.stringContains request late.Characters[id].Visual $"{name}: a hero's looks"
+
+              let resolver = Slice.resolversState false late told
+
+              for place in farPlaces do
+                  Expect.stringContains resolver $"- {place.Name} [{Id.location place.Id}]" "a place far from here"
+
+              for person in people do
+                  Expect.stringContains resolver $"{person.Name} [{Id.character person.Id}]" "who is there"
+
+              Expect.equal
+                  (Interpret.view late told).Whole
+                  (Slice.playersSlice (Interpret.view late told).Seen told)
+                  "the check reads all"
+          }
+
+          test "what is oldest goes first, and no more than must" {
+              // Places alone are too many here: with fewer of them the story is cut and all else stays.
+              let some =
+                  { late with
+                      Lore = List.truncate 5 late.Lore
+                      Facts = Map.empty
+                      Locations =
+                          late.Locations
+                          |> Map.filter (fun id _ ->
+                              not (farPlaces |> List.skip 50 |> List.exists (fun place -> place.Id = id)))
+                      Characters =
+                          late.Characters
+                          |> Map.filter (fun id _ -> not (people |> List.exists (fun who -> who.Id = id))) }
+
+              let whole = Slice.stateSlice some told
+              Expect.isGreaterThan whole.Length Slice.longestState "too long as it stands"
+              let state = Slice.resolversState false some told
+              Expect.stringContains state "On page 395 it rained." "the newest of the story"
+              Expect.isFalse (state.Contains "On page 0 it rained.") "the oldest of the story"
+              Expect.stringContains state "look-of-50" "a place where the party has not been"
+              Expect.stringContains state "lore-4." "lore"
+              Expect.isGreaterThan state.Length (Slice.longestState - 100) "a line at a time"
+
+              let more =
+                  { some with
+                      Lore = late.Lore |> List.truncate 130 }
+
+              let state = Slice.resolversState false more told
+              Expect.isFalse (state.Contains "look-of-1.") "the place left longest ago"
+              Expect.stringContains state "look-of-50" "a place still to come"
+              Expect.stringContains state "lore-4." "lore, while a place can still give"
+          }
+
+          test "a state that fits is sent as it is" {
+              let few = List.truncate 5 told |> List.map (fun page -> { page with Chronicle = None })
+              let state = Slice.resolversState false world few
+              Expect.stringStarts state (Slice.stateSlice world few) "whole"
+          }
+
+          test "the account that code writes stays short enough to read" {
+              let pages =
+                  [ for number in 0..2000 ->
+                        { blank number with
+                            Summary = $"On page {number} it rained" } ]
+
+              match TablePrompts.foldedChronicle pages None with
+              | Some chronicle ->
+                  Expect.isLessThanOrEqual chronicle.WholeStory.Length 10000 "short enough"
+                  Expect.stringEnds chronicle.WholeStory "On page 2000 it rained." "the newest"
+              | None -> failtest "no account"
+          } ]

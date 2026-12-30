@@ -394,29 +394,39 @@ let private withoutOldestFact (pages: Page list) (world: World) =
         { world with
             Facts = world.Facts.Remove key })
 
-/// `render` over the world and the pages, in `room` letters. One that is too long gives up what is oldest and least needed,
-/// a line at a time: the old story down to its newest sentences, the looks of places far from here, old lore, more of the
-/// old story, old facts. The party, who and what is here, quests, promises, every name and every id always stay.
-[<TailCall>]
-let rec private within (room: int) (render: World -> Page list -> string) (world: World) (pages: Page list) : string =
-    let text = render world pages
+/// The world and the pages without the line that is oldest and least needed: the old story down to its newest sentences,
+/// the looks of places far from here, old lore, more of the old story, old facts. None when nothing is left to give: the
+/// party, who and what is here, quests, promises, every name and every id always stay.
+let private shorter (world: World, pages: Page list) =
+    let ofStory least = shorterStory least pages |> Option.map (fun pages -> world, pages)
+    let ofWorld = Option.map (fun world -> world, pages)
 
-    if text.Length <= room then
-        text
+    ofStory storyKept
+    |> Option.orElseWith (fun () -> plainerPlace pages world |> ofWorld)
+    |> Option.orElseWith (fun () -> withoutOldestLore world |> ofWorld)
+    |> Option.orElseWith (fun () -> ofStory 0)
+    |> Option.orElseWith (fun () -> withoutOldestFact pages world |> ofWorld)
+
+/// `render` over the world and the pages, in `room` letters: the whole when it fits, else with as few lines taken out
+/// (`shorter`) as will do.
+let private within (room: int) (render: World -> Page list -> string) (world: World) (pages: Page list) : string =
+    let whole = render world pages
+
+    if whole.Length <= room then
+        whole
     else
-        let ofStory least = shorterStory least pages |> Option.map (fun pages -> world, pages)
-        let ofWorld = Option.map (fun world -> world, pages)
+        let cuts = (world, pages) |> List.unfold (shorter >> Option.map (fun cut -> cut, cut)) |> Array.ofList
 
-        let shorter =
-            ofStory storyKept
-            |> Option.orElseWith (fun () -> plainerPlace pages world |> ofWorld)
-            |> Option.orElseWith (fun () -> withoutOldestLore world |> ofWorld)
-            |> Option.orElseWith (fun () -> ofStory 0)
-            |> Option.orElseWith (fun () -> withoutOldestFact pages world |> ofWorld)
+        // Each cut is shorter than the one before it, so the first that fits is found by halves.
+        let rec firstFit low high =
+            if low >= high then
+                low
+            else
+                let middle = (low + high) / 2
 
-        match shorter with
-        | Some(world, pages) -> within room render world pages
-        | None -> text
+                if (cuts[middle] ||> render).Length <= room then firstFit low middle else firstFit (middle + 1) high
+
+        if cuts.Length = 0 then whole else cuts[firstFit 0 (cuts.Length - 1)] ||> render
 
 /// The state slice: everything the models may rely on, with ids in [brackets], ending with the story so far
 /// (storySoFar) over `pages`, the pages before the one being written.

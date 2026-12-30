@@ -744,7 +744,7 @@ export type Written = { World: WorldChoice; Style: string; Difficulty: Difficult
 
 /** What a new story begins from: one of the tales or a land that the server draws, with the player's own `Party` or the heroes
  *  who come with it (#577); or a world written in the wizard. */
-export type Beginning = { Tale: string; Party?: PcChoice[] } | { Surprise: true; Party?: PcChoice[] } | Written;
+export type Beginning = (({ Tale: string } | { Surprise: true }) & { Party?: PcChoice[]; Difficulty: Difficulty }) | Written;
 
 export const getCreation = () => getJson<CreationView>("/api/creation");
 

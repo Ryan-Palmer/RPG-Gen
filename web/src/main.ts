@@ -13,7 +13,7 @@ import { bookAddress } from "./bind.js";
 import { Quill } from "./quill.js";
 import { nextBookForm } from "./nextbook.js";
 import { createHeroes } from "./heroes.js";
-import type { Card, HeroesForm, OwnHeroes } from "./heroes.js";
+import type { Card, HeroesForm, TaleChoices } from "./heroes.js";
 import { createWizard } from "./wizard.js";
 import type { Wizard } from "./wizard.js";
 import { createCharacters } from "./characters.js";
@@ -1114,12 +1114,12 @@ async function askHeroes(card: Card): Promise<void> {
   if (state.writing) return say(wait, true);
   const offer = await api.getCreation().catch(sayError);
   if (!offer) return;
-  const written = state.heroes ? state.heroes.written() : kept<OwnHeroes>(heroesKey);
+  const written = state.heroes ? state.heroes.written() : kept<TaleChoices>(heroesKey);
   const form = createHeroes(card, offer, {
     back: () => openPanel("library"),
     library: () => api.getCharacters().then((library) => library.Characters),
-    begin: async (party) => {
-      const beginning: api.Beginning = { ...(card.Tale === undefined ? { Surprise: true } : { Tale: card.Tale }), Party: party };
+    begin: async (difficulty, party) => {
+      const beginning: api.Beginning = { ...(card.Tale === undefined ? { Surprise: true } : { Tale: card.Tale }), Party: party, Difficulty: difficulty };
       if (state.writing) return [wait];
       const reasons = party ? await api.checkBeginning(beginning).catch((error: Error) => [error.message]) : [];
       if (reasons.length) return reasons;
@@ -1146,7 +1146,7 @@ const beginningKey = "rpggen.beginning";
 /** Whoever was being written in the character library, kept likewise. */
 const characterKey = "rpggen.character";
 
-/** The player's own heroes for a ready-made tale, kept likewise. */
+/** The heroes and the difficulty chosen for a ready-made tale, kept likewise. */
 const heroesKey = "rpggen.heroes";
 
 /** The heroes' lines before a next book, kept likewise. */
