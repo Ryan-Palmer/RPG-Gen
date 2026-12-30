@@ -316,6 +316,29 @@ let endTests =
                   "party fell"
           }
 
+          test "a fight that only their animal still stands to win saves the dying heroes" {
+              let play = roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
+
+              let wonBy (bram: Character -> Character) =
+                  let world = play.Outcome.World |> kill wolfId |> kill greyId |> down miraId |> fresh bramId
+
+                  Combat.close
+                      { world with
+                          Characters = world.Characters.Change(bramId, Option.map bram) }
+
+              let saved = DeathSaveRolled(miraId, DeathSaves.stable)
+
+              let byDog =
+                  wonBy (fun who ->
+                      { who with
+                          Class = None
+                          StatBlock = Some "wolf" })
+
+              Expect.contains byDog (FightEnded FightEnd.Won) "won"
+              Expect.contains byDog saved "nobody is left to tend her"
+              Expect.isFalse (wonBy id |> List.contains saved) "Bram stands, and may tend her"
+          }
+
           test "a foe who is no longer hostile is out of the fight" {
               let play = roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
 
@@ -664,7 +687,7 @@ let fleeTests =
                         |> Option.get
 
                     let bram = play.Orders |> List.filter (fun order -> order.Actor = bramId) |> List.map _.Kind
-                    Expect.equal bram [ Attack(wolfId, None) ] "Bram fights on"
+                    Expect.equal bram [ Attack(wolfId, Some(ItemId "bram-longsword")) ] "Bram fights on"
 
                     Expect.isFalse
                         (play.Outcome.Rolls

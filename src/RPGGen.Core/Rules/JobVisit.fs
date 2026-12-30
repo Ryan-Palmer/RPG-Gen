@@ -66,12 +66,14 @@ let private canStand (world: World) (visit: Visit) =
     && World.tryCharacter visit.Place.Against world
        |> Option.exists (fun person -> isNear person && Sheet.canAct person)
 
-/// The job's thing is with the party or with the asker: they may have fetched it before they took the job.
+/// The job's thing is with the party or with the asker: they may have fetched it before they took the job. Only where bringing it
+/// is the whole job: papers still to sign or a chest for somebody else are not done by having them.
 let private isFetched (world: World) (visit: Visit) =
-    visit.Place.Thing
-    |> Option.bind world.Items.TryFind
-    |> Option.bind (World.keeperOf world)
-    |> Option.exists (fun keeper -> List.contains keeper world.Party || visit.Hook.Holder = ContactPerson keeper)
+    visit.Place.Fetch = Some JustBring
+    && visit.Place.Thing
+       |> Option.bind world.Items.TryFind
+       |> Option.bind (World.keeperOf world)
+       |> Option.exists (fun keeper -> List.contains keeper world.Party || visit.Hook.Holder = ContactPerson keeper)
 
 /// The open jobs whose goal the next page cannot meet: they have not stopped the party yet, and it is either in front of
 /// them, or has never been there and has not got the thing. Once it has been there and left, the goal can be met without
