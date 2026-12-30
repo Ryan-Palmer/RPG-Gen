@@ -60,13 +60,17 @@ let draw first out =
                                                 for place in after.Locations.Values do
                                                     EntityRef.Location place.Id, place.Name ]
 
-                                          let opens = PlayersView.opens others (EntityRef.Character person.Id, person.Name)
+                                          let opens =
+                                              PlayersView.opens others (EntityRef.Character person.Id, person.Name)
+
                                           let whole (text: string) = says text person.Name
 
                                           let inAnother =
                                               after.Characters.Values
                                               |> Seq.exists (fun other ->
-                                                  other.Id <> person.Id && other.Life <> Dead && says other.Name person.Name)
+                                                  other.Id <> person.Id
+                                                  && other.Life <> Dead
+                                                  && says other.Name person.Name)
 
                                           match before.Characters.TryFind person.Id with
                                           | Some was when
@@ -80,10 +84,16 @@ let draw first out =
                                               ->
                                               let kind =
                                                   if person.Location = after.PartyLocation then
-                                                      if before.PartyLocation = after.PartyLocation then "HERE" else "MET"
-                                                  elif whole told then "ASKED"
-                                                  elif opens told then "SHORT"
-                                                  else "BEAT"
+                                                      if before.PartyLocation = after.PartyLocation then
+                                                          "HERE"
+                                                      else
+                                                          "MET"
+                                                  elif whole told then
+                                                      "ASKED"
+                                                  elif opens told then
+                                                      "SHORT"
+                                                  else
+                                                      "BEAT"
 
                                               { Id = ""
                                                 Kind = kind
@@ -92,7 +102,10 @@ let draw first out =
                                                 Page = number
                                                 Who = person.Name
                                                 Heroes =
-                                                  after.Party |> List.choose after.Characters.TryFind |> List.map _.Name |> Names.joinAnd
+                                                  after.Party
+                                                  |> List.choose after.Characters.TryFind
+                                                  |> List.map _.Name
+                                                  |> Names.joinAnd
                                                 Input = page.Input
                                                 Before = pages[number - 1].Narration
                                                 Beat = page.Beat
@@ -109,7 +122,12 @@ let run (set: string) (out: string) =
     let engine = Shared.create (Cassette.httpClient Cassette.Live) Llm.defaults
     let mode = (ModelGuard.detect "the person question").Result
     let clock = Diagnostics.Stopwatch.StartNew()
-    let done' = if File.Exists out then File.ReadAllLines out |> Set.ofArray |> Set.map (fun line -> line.Substring(7, 5)) else Set.empty
+
+    let done' =
+        if File.Exists out then
+            File.ReadAllLines out |> Set.ofArray |> Set.map (fun line -> line.Substring(7, 5))
+        else
+            Set.empty
 
     let items =
         File.ReadAllLines set
@@ -122,11 +140,22 @@ let run (set: string) (out: string) =
 
         let odds order =
             let question = BesidePrompts.question item.Heroes item.Who item.Before page order
-            let found, _ = (Shared.askSecretOdds engine "besidecheck" BesidePrompts.rule question Beside.letters CancellationToken.None).Result
+
+            let found, _ =
+                (Shared.askSecretOdds
+                    engine
+                    "besidecheck"
+                    BesidePrompts.rule
+                    question
+                    Beside.letters
+                    CancellationToken.None)
+                    .Result
 
             found
             |> Option.map (fun map ->
-                List.zip Beside.letters order |> List.map (fun (letter, where) -> string where, Map.tryFind letter map |> Option.defaultValue 0.0) |> Map.ofList)
+                List.zip Beside.letters order
+                |> List.map (fun (letter, where) -> string where, Map.tryFind letter map |> Option.defaultValue 0.0)
+                |> Map.ofList)
 
         let first = odds Beside.orders[0]
         // The other order only when the first is not surely "with": most are.

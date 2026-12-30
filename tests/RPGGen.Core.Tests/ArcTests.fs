@@ -1639,7 +1639,7 @@ let private wayTests =
                               Number = 2
                               Narration = "Oriel watches from the door." }
 
-                  Beside.asked [ earlier; last ] |> List.map _.Name
+                  Beside.asked [ earlier; last ] |> List.map (fst >> _.Name)
 
               Expect.equal (names person id) [ "Oriel" ] "asked about"
 
@@ -1658,7 +1658,7 @@ let private wayTests =
                     person,
                     (fun (page: Page) ->
                         { page with
-                            Narration = "\"Where is Oriel?\" asks Tam." })
+                            Narration = "\"Where is Oriel?\" asks Bram." })
                     "a round", person, (fun page -> { page with Round = Some 1 })
                     "moved by this page",
                     person,
@@ -1678,6 +1678,63 @@ let private wayTests =
               Expect.isEmpty (names person (another "Oriel")) "two of one name: which of them?"
               Expect.isEmpty (names person (another "Oriel's Creditor")) "the page may name the other"
               Expect.equal (names person (another "Netta")) [ "Oriel" ] "somebody else does not matter"
+          }
+
+          test "who is asked about: called by a part of their name, or named by the plan alone (#493)" {
+              let start = placed ()
+
+              let someone id name place =
+                  CharacterCreated
+                      { (start.Characters[tam]) with
+                          Id = CharacterId id
+                          Name = name
+                          Attitude = Indifferent
+                          Location = place }
+
+              let far = LocationId "gull-inn"
+              let silas = someone "silas" "Silas the Sullen" far
+              let voss = someone "voss" "Captain Mirelle Voss" far
+              let ferryman = someone "ferryman" "The Old Ferryman" far
+
+              let asked people beat narration =
+                  let earlier =
+                      { blank with
+                          Number = 1
+                          Events = [ for who in start.Characters.Values -> CharacterCreated who ] @ people }
+
+                  Beside.asked
+                      [ earlier
+                        { blank with
+                            Number = 2
+                            Beat = beat
+                            Narration = narration } ]
+                  |> List.map (fun (person, words) -> person.Name, words)
+
+              for people, narration, name in
+                  [ [ silas ], "Silas recoils from the tide.", "Silas the Sullen"
+                    [ silas ], "They shout at the hut until Silas opens.", "Silas the Sullen"
+                    [ voss ], "Mirelle keeps pace with them.", "Captain Mirelle Voss"
+                    [ voss ], "Beside them, Voss lowers the lamp.", "Captain Mirelle Voss"
+                    [ ferryman ], "Bram helps the ferryman over the stones.", "The Old Ferryman"
+                    [ silas; voss ], "Voss says nothing.", "Captain Mirelle Voss" ] do
+                  Expect.equal (asked people "They go on." narration) [ name, narration ] narration
+
+              for people, narration, why in
+                  [ [ silas ], "The sullen sky hangs low.", "a plain word"
+                    [ silas ], "\"Where is Silas?\" asks Bram.", "only in speech"
+                    [ voss ], "A captain shouts at the crew.", "a title"
+                    [ silas; someone "other" "Silas Marr" start.PartyLocation ], "Silas nods.", "two of that name"
+                    [ ferryman ], "The old jetty groans.", "a word that describes" ] do
+                  Expect.isEmpty (asked people "They go on." narration) why
+
+              let page = "They hurry through the alleys, a firm grip on the trembling man."
+
+              Expect.equal
+                  (asked [ silas ] "They lead Silas to the inn." page)
+                  [ "Silas the Sullen", "They lead Silas to the inn.\n\n" + page ]
+                  "the plan alone names him: it is read too"
+
+              Expect.isEmpty (asked [ silas ] "Bram asks: “Where is Silas?”" page) "only in the plan's speech"
           }
 
           test "only a sure 'with the heroes' in both orders moves somebody (#573)" {
