@@ -40,6 +40,7 @@ let textOf (ctx: HttpContext) =
 /// The story `id` with its opening page written. One without (its opening failed) cannot be shown or played.
 let opened (stories: Store.StoriesRoot) (id: string) =
     Store.load stories id
+    |> Result.mapError (Failures.ofError "a story was not opened")
     |> Result.bind (fun story ->
         if story.Pages.IsEmpty then
             Error $"story '{id}' has no opening page (its opening failed)"

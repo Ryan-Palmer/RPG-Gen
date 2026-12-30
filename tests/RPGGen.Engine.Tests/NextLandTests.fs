@@ -704,6 +704,37 @@ let tests =
               Expect.isEmpty (NextLand.withoutStrays [] world [ MoveBeat(first, 2) ]) "nor by a move to act 2"
           }
 
+          test "the reviser takes the way to the next land out of no turning point of a written act (#592)" {
+              let pages, _ = opened bog
+              let world = Evolve.ofPages pages
+              let arc = world.Arc.Value
+              let turn = (StoryArc.turnOf 1 arc).Value
+              let land = (actOf world 2).Land.Value
+
+              let written what =
+                  { world with
+                      Arc =
+                          Some
+                              { arc with
+                                  Beats =
+                                      arc.Beats
+                                      |> List.map (fun beat ->
+                                          if beat.Key = turn.Key then { beat with What = what } else beat) } }
+
+              let silent = RewordBeat(turn.Key, "The bell falls and breaks.")
+              let still = RewordBeat(turn.Key, $"The bell breaks. The trouble leads on to {land}.")
+              let kept what = NextLand.withoutStrays [] (written what) [ silent; still ]
+              Expect.equal (kept $"The bell falls. The trouble leads on to {land}.") [ still ] "the one that keeps it"
+              Expect.equal (kept "The bell falls.") [ silent; still ] "none was there to lose"
+          }
+
+          test "each land has its own weather, for the day they come (#592)" {
+              let _, events = opened bog
+              let region = regionOf events
+              Expect.equal region.Weather (Some Lands.openings[idOf region].Weather) "act 2's"
+              Expect.equal (regionOf (setup bog)).Weather (Some Lands.openings[bog].Weather) "the first"
+          }
+
           test "nobody sees the land before it is told of: not the map, nor the storyteller" {
               let pages, events = opened bog
               let world = Evolve.ofPages pages

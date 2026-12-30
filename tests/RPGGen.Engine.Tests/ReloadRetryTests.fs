@@ -388,4 +388,32 @@ let tests =
 
               Expect.isSome odds "answered after the retry"
               Expect.equal record.Retried (Some "transport") "recorded"
+          }
+
+          testTask "a side question that is never answered is a failure after its limit, and is asked once (#594)" {
+              let asked = ref 0
+
+              let hung =
+                  { new HttpMessageHandler() with
+                      member _.SendAsync(_, ct) =
+                          task {
+                              incr asked
+                              do! Task.Delay(Timeout.Infinite, ct)
+                              return new HttpResponseMessage(HttpStatusCode.OK)
+                          } }
+
+              let! (odds: Map<string, float> option), (record: Llm.CallRecord) =
+                  Llm.firstWordOddsWithin
+                      (TimeSpan.FromMilliseconds 50.0)
+                      (new HttpClient(hung))
+                      settings
+                      "t"
+                      "sys"
+                      "q"
+                      [ "YES"; "NO" ]
+                      CancellationToken.None
+
+              Expect.isNone odds "nothing was read, so the caller keeps its default"
+              Expect.equal record.Retried None "a silent model is not asked again"
+              Expect.equal asked.Value 1 "one call"
           } ]

@@ -651,12 +651,6 @@ let private safeTests =
               Expect.equal (StoryArc.drift judged) 5 "safe pages skipped"
               let unsafe = judged @ [ pageAt 8 [ PlaceJudged(here, false) ] ]
               Expect.equal (StoryArc.drift unsafe) 6 "counted again"
-              // No drift revision on a safe page, even when the count of the pages before it calls for one.
-              let eight = opening :: [ for number in 1..8 -> pageAt number [] ]
-              Expect.equal (StoryArc.trigger eight) (Some(Drift 8)) "drift outside"
-              let safeNinth = eight @ [ pageAt 9 [ PlaceJudged(here, true) ] ]
-              Expect.equal (StoryArc.drift safeNinth) 8 "still eight"
-              Expect.isNone (StoryArc.trigger safeNinth) "none in a safe place"
               let progress = unsafe @ [ pageAt 9 [ CastBound(CastKey "k9", Character tam, 9) ] ]
               Expect.equal (StoryArc.drift progress) 0 "a bind is progress"
           }
@@ -664,13 +658,17 @@ let private safeTests =
           test "a trigger fires only after a turn page, and once asked it is not asked again" {
               let arc, detailed = drafted ()
               let opening = pageAt 0 (setupEvents @ [ ArcDrafted arc; detailed ])
-              let eight = opening :: [ for number in 1..8 -> pageAt number [] ]
-              Expect.equal (StoryArc.trigger eight) (Some(Drift 8)) "drift on a turn page"
-              let round = eight @ [ { pageAt 9 [] with Round = Some 1 } ]
-              Expect.isNone (StoryArc.trigger round) "none after a fight round"
+              // An event that waits because nobody has come is as good as it was (#592).
+              let long = opening :: [ for number in 1..32 -> pageAt number [] ]
+
+              Expect.isTrue
+                  ([ 1..33 ] |> List.forall (fun count -> (StoryArc.trigger (List.truncate count long)).IsNone))
+                  "nothing is wrong"
               // A lost beat stays lost. The reviser was asked on page 2 and Core kept nothing: it is not asked again.
               let lost = [ opening; pageAt 1 []; pageAt 2 [ BeatGone(BeatKey "a2", 2) ] ]
               Expect.equal (StoryArc.trigger lost) (Some(BeatLost(BeatKey "a2"))) "asked for"
+              let round = lost @ [ { pageAt 3 [] with Round = Some 1 } ]
+              Expect.isNone (StoryArc.trigger round) "none after a fight round"
 
               let asked =
                   [ opening
@@ -718,6 +716,16 @@ let private editTests =
               Expect.isTrue (refused (AddBeat(beat "a3" bound)) (Drift 8)) "AddBeat mid-act"
               Expect.isFalse (refused (RewordBeat(BeatKey "a3", "The ledger burns.")) (Drift 8)) "a waiting beat"
               Expect.isFalse (refused (MoveBeat(BeatKey "a3", 2)) (Drift 8)) "to a later act"
+
+              // A key of the request that has no name is left in the words (#592).
+              for words in [ "A route to [a1]: a trail of frost."; "Smoke over [k99]."; "[A1] burns." ] do
+                  Expect.isTrue (refused (RewordBeat(BeatKey "a3", words)) (Drift 8)) words
+                  Expect.isTrue (refused (AddRoute(BeatKey "a3", { Text = words; Via = None })) (Drift 8)) words
+                  Expect.isTrue (refused (RewordThroughline(words, "Who?")) (ActBreak 1)) words
+
+              for words in [ "The sign says [closed]."; "Room 12 burns."; "He counts (a1) and smiles." ] do
+                  Expect.isFalse (refused (RewordBeat(BeatKey "a3", words)) (Drift 8)) words
+
               Expect.isFalse (refused (NewFrontOwner(1, Some oriel)) (Drift 8)) "a person may take a front on"
 
               let joined =
@@ -1658,7 +1666,7 @@ let private wayTests =
                     person,
                     (fun (page: Page) ->
                         { page with
-                            Narration = "\"Where is Oriel?\" asks Tam." })
+                            Narration = "\"Where is Oriel?\" asks Bram." })
                     "a round", person, (fun page -> { page with Round = Some 1 })
                     "moved by this page",
                     person,
@@ -1678,6 +1686,87 @@ let private wayTests =
               Expect.isEmpty (names person (another "Oriel")) "two of one name: which of them?"
               Expect.isEmpty (names person (another "Oriel's Creditor")) "the page may name the other"
               Expect.equal (names person (another "Netta")) [ "Oriel" ] "somebody else does not matter"
+          }
+
+          test "who is asked about: called by a part of their name (#493)" {
+              let start = placed ()
+
+              let someone id name place =
+                  CharacterCreated
+                      { (start.Characters[tam]) with
+                          Id = CharacterId id
+                          Name = name
+                          Attitude = Indifferent
+                          Location = place }
+
+              let far = LocationId "gull-inn"
+              let silas = someone "silas" "Silas the Sullen" far
+              let voss = someone "voss" "Captain Mirelle Voss" far
+              let warden = someone "warden" "The Iron Warden" far
+              let captain = someone "captain" "The Captain" far
+              let sister = someone "sister" "Silent Sister" far
+              let ferryman = someone "ferryman" "The Old Ferryman" far
+
+              let dead name =
+                  CharacterCreated
+                      { (start.Characters[tam]) with
+                          Id = CharacterId "dead"
+                          Name = name
+                          Life = Dead
+                          Location = start.PartyLocation }
+
+              let asked people beat narration =
+                  let earlier =
+                      { blank with
+                          Number = 1
+                          Events = [ for who in start.Characters.Values -> CharacterCreated who ] @ people }
+
+                  Beside.asked
+                      [ earlier
+                        { blank with
+                            Number = 2
+                            Beat = beat
+                            Narration = narration } ]
+                  |> List.map _.Name
+
+              for people, narration, name in
+                  [ [ silas ], "Silas recoils from the tide.", "Silas the Sullen"
+                    [ silas ], "They shout at the hut until Silas opens.", "Silas the Sullen"
+                    [ voss ], "Mirelle keeps pace with them.", "Captain Mirelle Voss"
+                    [ voss ], "Beside them, Voss lowers the lamp.", "Captain Mirelle Voss"
+                    [ ferryman ], "The Ferryman comes after them over the stones.", "The Old Ferryman"
+                    [ silas; voss ], "Voss says nothing.", "Captain Mirelle Voss"
+                    [ warden ], "The Warden bars the door.", "The Iron Warden"
+                    [ warden ], "Bram bows to the Warden. Mira does not.", "The Iron Warden"
+                    [ captain ], "The Captain raises her glass.", "The Captain"
+                    [ sister ], "Silent Sister kneels beside them.", "Silent Sister" ] do
+                  Expect.equal (asked people "They go on." narration) [ name ] narration
+
+              for people, narration, why in
+                  [ [ silas ], "The sullen sky hangs low.", "a plain word"
+                    [ silas ], "\"Where is Silas?\" asks Bram.", "only in speech"
+                    [ voss ], "A captain shouts at the crew.", "a title"
+                    [ silas; someone "other" "Silas Marr" start.PartyLocation ], "Silas nods.", "two of that name"
+                    [ silas; someone "other" "Captain Silas" start.PartyLocation ],
+                    "Silas nods.",
+                    "the other's last name"
+                    [ silas; dead "Silas Marr" ], "They carry Silas to the grave.", "a dead one of that name"
+                    [ ferryman ], "They pass a ferryman at work.", "it may be any ferryman"
+                    [ ferryman ], "The old jetty groans.", "a word that describes"
+                    [ warden ], "Warden Brannoch nods.", "a title before another's name"
+                    [ warden ], "The Iron Warden Brannoch nods.", "the whole of it before another's name"
+                    [ captain ], "They follow Captain Hale aboard.", "another captain"
+                    [ sister ], "Sister Odile lights the lamp.", "another sister"
+                    [ captain; someone "other" "Captain Hale" start.PartyLocation ],
+                    "The Captain raises her glass.",
+                    "the captain beside them" ] do
+                  Expect.isEmpty (asked people "They go on." narration) why
+
+              let page = "They hurry through the alleys, a firm grip on the trembling man."
+
+              Expect.isEmpty
+                  (asked [ silas ] "They lead Silas to the inn." page)
+                  "the plan alone names him: the page may keep him unknown"
           }
 
           test "only a sure 'with the heroes' in both orders moves somebody (#573)" {

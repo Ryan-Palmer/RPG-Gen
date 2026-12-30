@@ -83,6 +83,9 @@ let private shelved (services: Services) (header: StoryHeader) =
 let listStories (services: Services) : HttpHandler =
     fun next ctx -> json (Store.list services.Stories |> List.map (shelved services)) next ctx
 
+/// The stories that the library cannot show, and why (#594).
+let unlistedStories (services: Services) : HttpHandler = fun next ctx -> json (Store.unlisted services.Stories) next ctx
+
 /// The story as the book shows it, with the portraits drawn in its folder (every look's, #44).
 let private storyView (services: Services) (id: string) (story: Store.Story) =
     let onDisk (path: string) =
@@ -726,6 +729,7 @@ let endpoints (services: Services) =
           [ route "/api/tales" (listTales services)
             route "/api/creation" creation
             route "/api/stories" (listStories services)
+            route "/api/unlisted-stories" (unlistedStories services)
             routef "/api/stories/%s/commands" (Replies.storyId (Quill.commands services.Stories))
             routef
                 "/api/stories/%s/suggestions"
@@ -807,6 +811,8 @@ type Settings =
         /// The canned story folder, when the fake engine writes the pages.
         Fake: string option
         FakePace: float
+        /// Where the real engine's model answers: LM Studio (127.0.0.1:1234), unless an address is given (a test's stub).
+        Model: Llm.Settings
         /// Where new pages' pictures come from: ComfyUI for the real engine (127.0.0.1:8188), the fake plate for the
         /// fake one, unless an address is given; `off` turns them off.
         Pictures: PictureSource
@@ -819,6 +825,12 @@ let private environment (name: string) =
     Environment.GetEnvironmentVariable name
     |> Option.ofObj
     |> Option.filter (String.IsNullOrWhiteSpace >> not)
+
+/// The http address in a setting's words; `example` helps whoever wrote it wrong.
+let private addressIn (name: string) (example: string) (text: string) =
+    match Uri.TryCreate(text.Trim(), UriKind.Absolute) with
+    | true, NonNull address when address.Scheme = Uri.UriSchemeHttp || address.Scheme = Uri.UriSchemeHttps -> address
+    | _ -> failwith $"{name}: '{text}' is not an http address (give one like {example})"
 
 let settings (args: string array) (configuration: IConfiguration) =
     let setting (key: string) (variable: string) =
@@ -866,23 +878,21 @@ let settings (args: string array) (configuration: IConfiguration) =
             | true, pace -> Some pace
             | _ -> None)
         |> Option.defaultValue 1.0
+      Model =
+        match setting "model" "RPGGEN_MODEL" with
+        | Some text ->
+            { Llm.defaults with
+                Endpoint = string (addressIn "model" "http://127.0.0.1:1234/v1" text) }
+        | None -> Llm.defaults
       Pictures =
         match setting "comfy" "RPGGEN_COMFY" with
         | Some text when text.Trim().ToLowerInvariant() = "off" -> NoPictures
-        | Some text ->
-            match Uri.TryCreate(text.Trim(), UriKind.Absolute) with
-            | true, NonNull address when address.Scheme = Uri.UriSchemeHttp || address.Scheme = Uri.UriSchemeHttps ->
-                ComfyAt address
-            | _ -> failwith $"comfy: '{text}' is not an http address (give one like http://127.0.0.1:8188, or off)"
+        | Some text -> ComfyAt(addressIn "comfy" "http://127.0.0.1:8188, or off" text)
         | None -> if fake then FakePlates else ComfyAt Comfy.defaults.Address
       Voice =
         match setting "voice" "RPGGEN_VOICE" with
         | Some text when text.Trim().ToLowerInvariant() = "off" -> NoVoice
-        | Some text ->
-            match Uri.TryCreate(text.Trim(), UriKind.Absolute) with
-            | true, NonNull address when address.Scheme = Uri.UriSchemeHttp || address.Scheme = Uri.UriSchemeHttps ->
-                SidecarAt address
-            | _ -> failwith $"voice: '{text}' is not an http address (give one like http://127.0.0.1:8766, or off)"
+        | Some text -> SidecarAt(addressIn "voice" "http://127.0.0.1:8766, or off" text)
         | None -> if fake then FakeVoice else SidecarAt Speech.defaultAddress }
 
 [<EntryPoint>]
@@ -928,7 +938,8 @@ let main args =
     let written, plotter, who =
         match settings.Fake with
         | None ->
-            let backend, calls, who = Backend.live campaigns known (CampaignStore.published settings.RegionsFolder)
+            let backend, calls, who =
+                Backend.live settings.Model campaigns known (CampaignStore.published settings.RegionsFolder)
 
             backend, plots calls, who
         | Some folder ->

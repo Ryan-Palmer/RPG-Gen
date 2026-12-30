@@ -5,6 +5,7 @@
 module RPGGen.Server.Failures
 
 open System
+open System.ClientModel
 open System.Net.Http
 open Microsoft.Extensions.Logging
 open RPGGen.Engine
@@ -37,12 +38,33 @@ let private chain (error: exn) =
     Some error
     |> List.unfold (Option.map (fun (current: exn) -> current, Option.ofObj current.InnerException))
 
+/// What helps when the model is at fault. The player has it on their own machine.
+let private seeModel = "see that LM Studio is running with its model loaded"
+
 /// An exception: kept whole (message and stack), and a fixed sentence for the reader.
 let ofException (what: string) (error: exn) =
     keep what $": {error.GetType().Name}" (string error)
 
     match chain error with
-    | errors when errors |> List.exists (fun inner -> inner :? HttpRequestException) ->
-        "the model server did not answer"
-    | errors when errors |> List.exists (fun inner -> inner :? OperationCanceledException) -> "it was cancelled"
+    // Also a stream that broke off in the middle of a page (#594). Not every IOException: a full disk is one too.
+    | errors when
+        errors
+        |> List.exists (function
+            | :? HttpRequestException
+            | :? HttpIOException
+            | :? Net.Sockets.SocketException -> true
+            | :? ClientResultException as failed -> failed.Status = 0
+            | _ -> false)
+        ->
+        $"the storyteller's model did not answer: {seeModel}"
+    | errors when
+        errors
+        |> List.exists (function
+            | :? ClientResultException as failed -> failed.Status >= 400
+            | _ -> false)
+        ->
+        $"the storyteller's model answered with an error: {seeModel}"
+    // Nobody reads this of a page that its reader left; the rest are calls that ran out of time.
+    | errors when errors |> List.exists (fun inner -> inner :? OperationCanceledException) ->
+        $"the storyteller's model took too long to answer: {seeModel}"
     | _ -> "the server hit an unexpected error (the details are in its log)"
