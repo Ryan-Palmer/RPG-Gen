@@ -409,8 +409,9 @@ let private letGo (orders: PlannedAction list) (order: PlannedAction) (before: S
         && orders
            |> List.exists (fun other ->
                match other.Kind with
-               // With no weapon given, the blow is made with the one its words throw (`Throws.blowOf`), so that is still in hand (#582).
-               | Attack(_, weapon) -> other.Actor = order.Actor && (weapon = Some id || weapon = None)
+               // A blow planned with no weapon may still throw this one (#582).
+               | Attack(_, weapon) ->
+                   other.Actor = order.Actor && (Throws.blowOf state.Outcome.World other weapon).Weapon = Some id
                | _ -> false)
 
     match Throws.letGo state.Outcome.World order (rollsSince before state) with

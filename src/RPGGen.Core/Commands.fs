@@ -337,8 +337,9 @@ let private attack (world: World) (actor: Character) (phrase: string) =
             Result.map2 attackWith (target targetSaid) (heldItem world actor weaponSaid |> Result.map Some))
         (target
          >> Result.map (fun target ->
-             // With no weapon named, the one in hand (#582): a bare fist only for a hero who holds none.
-             let weapons = AttackChoice.offeredWeapons world actor
+             // With no weapon named, the one in hand (#582): a bare fist only for a hero who holds none. An animal bites,
+             // whatever it carries.
+             let weapons = if World.isAnimal actor then [] else AttackChoice.offeredWeapons world actor
              let inHand = weapons |> List.tryFind (fun weapon -> actor.Equipped.Contains weapon.Id)
              attackWith target (inHand |> Option.orElse (List.tryHead weapons))))
 

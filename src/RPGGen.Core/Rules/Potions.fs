@@ -31,6 +31,7 @@ let useUp (world: World) (item: Item) reason =
 let pouredReason = "poured"
 
 let private potionWord = Cues.wholeWords [ @"potions?" ]
+let private strongerWord = Cues.wholeWords [ "superior"; "supreme" ]
 
 /// The hero's potion that a `Heal` for `patient` was poured from, by the `Heal`'s own reason ("Mira gives a healing
 /// potion"). Never by the player's words, which may leave the potion in the pack. None when the reason names a healing
@@ -46,7 +47,10 @@ let pouredFrom (before: World) (world: World) (patient: CharacterId) (reason: st
             && Some person.Location = place
             && Cues.namesSomeone person.Name (Id.character person.Id) reason)
 
-    if not (potionWord.IsMatch reason) || Spellcasting.namesHealing reason || isAnothers then
+    // No hero's potion here is a stronger one than Greater (`healing`).
+    let isStronger = strongerWord.IsMatch reason
+
+    if not (potionWord.IsMatch reason) || isStronger || Spellcasting.namesHealing reason || isAnothers then
         None
     else
         let wantsGreater = reason.ToLowerInvariant().Contains "greater"

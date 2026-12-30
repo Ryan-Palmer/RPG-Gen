@@ -47,7 +47,8 @@ let private isFoe (character: Character) =
 /// only a net behind the conditions, and a word it wrongly catches costs no more than a strike.
 let private helpless =
     set
-        [ "captured"
+        [ "hidden"
+          "captured"
           "captive"
           "prisoner"
           "bound"
@@ -59,19 +60,13 @@ let private helpless =
           "dead"
           "fled" ]
 
-let private hasTagOf words (character: Character) =
-    character.Tags |> Seq.collect (_.Split('-', ' ')) |> Seq.exists words
-
-/// Tied up, asleep, caught or gone, by their tags: they join no fight that others begin (#582).
-let isHelpless (character: Character) = hasTagOf helpless.Contains character
-
 /// A foe a danger may be about, and that may join its fight: able to attack, and not hidden, since the players could
 /// not answer that one.
 let mayThreaten (character: Character) =
     isFoe character
     && Sheet.canAct character
     && not (character.Conditions.ContainsKey Restrained || character.Conditions.ContainsKey Charmed)
-    && not (isHelpless character || hasTagOf ((=) "hidden") character)
+    && character.Tags |> Seq.collect (_.Split('-', ' ')) |> Seq.forall (helpless.Contains >> not)
 
 /// A fight was played on one of the last `restPages` pages. No danger begins that soon after one, so a danger in play
 /// that sees one ends with it.

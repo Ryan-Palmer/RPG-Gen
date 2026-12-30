@@ -96,6 +96,9 @@ let tests =
                   let left = Evolve.fold after (used events three after [ bramId, reason ])
                   Expect.equal left.Items[plain].Quantity 2 "one of three"
                   Expect.isFalse (left.Items[plain].Tags.Contains "destroyed") "the others are left"
+
+              let smashed = apply three [ DestroyItem(plain, "all three smashed") ] |> fst
+              Expect.isTrue (smashed.Items[plain].Tags.Contains "destroyed") "the whole stack when the reason says so"
           }
 
           test "a potion heals by its own dice, not by the size in the answer (#582)" {
@@ -107,6 +110,13 @@ let tests =
               // Every die shows 4: 2d4 + 2 is 10, and 4d4 + 4 is 20.
               Expect.equal (healed onlyGreater Light "Mira gives him her healing potion") 20 "the Greater one"
               Expect.equal (healed one Full "Mira gives him her healing potion") 10 "a plain one is no full cure"
+
+              Expect.equal
+                  (healed both Greater "Mira gives him a healing potion")
+                  20
+                  "of two sizes, the answer says which"
+
+              Expect.equal (healed one Full "a potion of superior healing") 39 "a stronger one is none of theirs"
               Expect.equal (healed world Greater "a healing potion") 20 "no hero holds one: as the answer says"
               Expect.equal (healed one Greater "the priest's prayer") 20 "not by a potion"
           } ]

@@ -845,12 +845,19 @@ let private decideTransferItem (start: World) (world: World) (id, toward) : Chec
             |> Option.defaultValue events
     }
 
-let private decideDestroyItem (ctx: Context) (world: World) (id, reason) : Checked<Event list> =
+/// A reason that ends a whole stack ("all three smashed").
+let private wholeStack = Cues.wholeWords [ "all"; "both"; "every"; "each" ]
+
+let private decideDestroyItem (ctx: Context) (world: World) (id, reason: string) : Checked<Event list> =
     result {
         let! item = findItem world id
 
-        // The answer pours or drinks one potion of a stack, and the op cannot say how many (#582).
-        let isOneOfStack = item.Quantity > 1 && (Potions.healing item).IsSome
+        // The answer pours or drinks one potion of a hero's stack, and the op cannot say how many (#582).
+        let isOneOfStack =
+            item.Quantity > 1
+            && (Potions.healing item).IsSome
+            && world.Party |> List.exists (fun hero -> item.Holder = HeldBy hero)
+            && not (wholeStack.IsMatch reason)
 
         // On a round page code settles the fight: the party's held or worn gear (a pack's contents too) is not
         // destroyed, because a foe died or the round ended (#221). Someone's gear is lost only off a round page.
@@ -980,8 +987,15 @@ let private decideHeal (ctx: Context) (world: World) (who, reason, size) : Check
         let! character = findCharacter world who
         do! require [ alive character; character.Hp.Current < character.Hp.Max, $"{character.Name} is not hurt" ]
 
-        // A hero's potion heals by its own dice, whatever size the answer gives (#582).
-        let size = Potions.pouredFrom world world who reason |> Option.map snd |> Option.defaultValue size
+        // A hero's potion heals by its own dice (#582). The answer's size stands when a hero holds a potion of that size:
+        // it may be that one.
+        let size =
+            let isHeld =
+                world.Party |> List.collect (Potions.heldBy world) |> List.exists (fun (_, held) -> held = size)
+
+            match Potions.pouredFrom world world who reason with
+            | Some(_, own) when not isHeld -> own
+            | _ -> size
 
         let amount =
             match Srd.healDice size with

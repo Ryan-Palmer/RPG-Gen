@@ -266,6 +266,14 @@ let tests =
                   (Commands.parse bare mira "/attack wolf" |> Result.map (List.map _.Kind))
                   (Ok [ Attack(CharacterId "wolf", None) ])
                   "unarmed only when she holds no weapon"
+
+              let dog = world |> withCharacter (fun who -> { who with StatBlock = Some "mastiff" }) mira
+              Expect.isTrue (World.isAnimal dog.Characters[mira]) "an animal, with the sword to carry"
+
+              Expect.equal
+                  (Commands.parse dog mira "/attack wolf" |> Result.map (List.map _.Kind))
+                  (Ok [ Attack(CharacterId "wolf", None) ])
+                  "its own bite"
           }
 
           test "/attack refuses the absent, the dead, companions and weapons not held" {
