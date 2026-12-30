@@ -72,6 +72,7 @@ Folded on 29 December (closed; the kept ticket has their counts and next steps):
 | #561 the story plan without steps | `plan-steps.md` | A set of plans large enough to tell a small harm |
 | #568 a line after a lost look | `lost-look.md`, `lost-look-reacts.md` | Ryan misses it in play; then "somebody who is there reacts", judged by which page players choose |
 | #574 a roll swallows a walk (91 of 266 going lines) | `swallowed-walk.md` | A question that tells one hero from all; it failed its harm mark twice |
+| #579, #580 each act its own words, and its own number of events | `act-shapes.md` | #580: an event short of routes asked for alone, an act 3 that loses an event asks for another; then new worlds. #579: another form of words |
 
 ## Next step
 
