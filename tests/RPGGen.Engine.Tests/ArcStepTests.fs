@@ -498,8 +498,22 @@ let withinTests =
                       (StoryArc.atParty near).Head)
                   "so nobody is waited for, though a page has named them"
 
-              let told = Evolve.fold near (StoryArc.givenTo near near.Arc.Value 2 (StoryArc.atParty near).Head)
+              let told = Evolve.fold near (StoryArc.givenTo near near near.Arc.Value 2 (StoryArc.atParty near).Head)
               Expect.equal told.Characters[id].Location near.PartyLocation "the log has them with the party then"
+
+              // The page may do more to them after they come: the log still has them there, and seen.
+              let struck = Evolve.fold near [ TagSet(EntityRef.Character id, "hidden"); LifeChanged(id, Dead) ]
+
+              let after =
+                  Evolve.fold struck (StoryArc.givenTo near struck near.Arc.Value 2 (StoryArc.atParty near).Head)
+
+              Expect.equal after.Characters[id].Location near.PartyLocation "moved though the page killed them"
+              Expect.isFalse (after.Characters[id].Tags.Contains "hidden") "and seen"
+
+              for events, why in
+                  [ [ TagSet(EntityRef.Character id, "tied-up") ], "a captive by the Resolver's own tag"
+                    [ AttitudeChanged(id, Hostile) ], "a foe" ] do
+                  Expect.isFalse (comes (Evolve.fold near events)) why
 
               let held = Evolve.fold near [ ConditionAdded(id, Restrained, None) ]
               Expect.isFalse (comes held) "held fast at the whole place"
@@ -644,7 +658,7 @@ let arrivalTests =
 
               let given =
                   { blank 1 with
-                      Events = StoryArc.givenTo world arc 1 beat }
+                      Events = StoryArc.givenTo world world arc 1 beat }
 
               let world = Evolve.ofPages [ opening; given ]
               Expect.isEmpty (StoryArc.atParty world) "nothing more waits here"

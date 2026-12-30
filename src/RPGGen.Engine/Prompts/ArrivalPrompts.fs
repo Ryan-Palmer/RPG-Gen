@@ -73,10 +73,11 @@ let resolverNote (place: string) (what: string) =
           what
           $"In the beat, first what the party did; then this, plainly, in front of them at {place}. Do not bring in anew a person or thing that is here already, and move nobody who is held or elsewhere. Stop there. The party answers on the next page: do not say what they think, say, do or decide about it." ]
 
-/// After either note, when somebody the event needs is one door away (#560).
-let comesInNote (people: string list) (whole: string) =
-    let verb = if people.Length = 1 then "comes" else "come"
-    $"\n{Names.joinAnd people} {verb} in from {whole} for it: the Beat shows that. They are in the story already, so make nobody new for them."
+/// After either note, when somebody the event needs is one door away (#560): each with the place they come from.
+let comesInNote (people: (string * string) list) =
+    let near = people |> List.map (fun (name, place) -> $"{name}, now at {place}") |> Names.joinAnd
+
+    $"\nA few steps away: {near}. The Beat shows them come in for this, or the party come upon them, whichever fits it. MoveCharacter to \"here\" comes before any other op of theirs. They are in the story already, so make nobody new for them."
 
 /// The Resolver's note on a page on which a press brings the party to the event (#288), after the note that says they go.
 /// `others`: who is there already, outside the party.

@@ -955,11 +955,13 @@ let private whereMet (world: World) (beat: Beat) =
 let private whoComes (world: World) (beat: Beat) =
     world.Arc
     |> Option.bind (fun arc ->
-        match StoryArc.comesIn world arc beat, StoryArc.placeOf arc beat with
-        | [], _
-        | _, None -> None
-        | people, Some whole ->
-            Some(ArrivalPrompts.comesInNote (people |> List.map _.Name) (World.placeName world whole)))
+        match StoryArc.comesIn world arc beat with
+        | [] -> None
+        | people ->
+            people
+            |> List.map (fun person -> person.Name, World.placeName world person.Location)
+            |> ArrivalPrompts.comesInNote
+            |> Some)
     |> Option.defaultValue ""
 
 /// The event that waits here (#469), when this page may tell it: found due after the last page, nothing bigger going on
@@ -1318,20 +1320,27 @@ let resolveWith
             // Given once: it has happened (#469), unless the page's beat left it out, or a press did not bring the party
             // there after all, or brought them into a fight. With which path gave it (#288).
             let given =
+                // Who comes in was said from the world before the page, with the party where the page has it (#560).
+                let noted =
+                    { before with
+                        PartyLocation = written.World.PartyLocation }
+
                 match event, before.Arc with
                 | Some(beat, _, path), Some arc when
                     StoryArc.takenUp arc beat (List.last pages).Narration written.Resolution.Beat
-                    && (path <> "eventpress"
-                        || (StoryArc.isMetHere written.World arc beat && written.World.Combat.IsNone))
+                    && (path <> "eventpress" || (StoryArc.isMetHere noted arc beat && written.World.Combat.IsNone))
                     ->
-                    Some(StoryArc.givenTo written.World arc pages.Length beat, path)
+                    Some(StoryArc.givenTo noted written.World arc pages.Length beat, path)
                 | _ -> None
 
             let told = given |> Option.map fst |> Option.defaultValue []
 
             { written with
                 // Who came in with the event is there for the Narrator too (#560).
-                World = Evolve.fold written.World (told |> List.filter _.IsCharacterMoved)
+                World =
+                    Evolve.fold
+                        written.World
+                        (told |> List.filter (fun event -> event.IsCharacterMoved || event.IsTagRemoved))
                 Events = written.Events @ told
                 SettleCalls =
                     written.SettleCalls

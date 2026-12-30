@@ -1353,10 +1353,30 @@ module World =
 
     let incapacitating = [ Unconscious; Petrified; Paralyzed; Stunned; Incapacitated ]
 
+    /// Words in a tag that say its bearer can do nothing. Tags are the Resolver's own words ("trapped-in-rubble"), so this
+    /// is only a net behind the conditions.
+    let private helpless =
+        set
+            [ "captured"
+              "captive"
+              "prisoner"
+              "bound"
+              "tied"
+              "trapped"
+              "asleep"
+              "sleeping"
+              "unconscious"
+              "dead"
+              "fled" ]
+
+    let isTaggedHelpless (character: Character) =
+        character.Tags |> Seq.collect (_.Split('-', ' ')) |> Seq.exists helpless.Contains
+
     /// Alive, able to act, and held by nothing.
     let canWalk (character: Character) =
         character.Life = Alive
         && not (Grappled :: Restrained :: incapacitating |> List.exists character.Conditions.ContainsKey)
+        && not (isTaggedHelpless character)
 
     /// The party is at an open job (#334).
     let isAtOpenJob (world: World) = world.Hooks |> List.exists (fun hook -> isOpenJob world hook && isAtJob world hook)

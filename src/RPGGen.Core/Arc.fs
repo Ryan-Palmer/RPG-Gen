@@ -358,24 +358,33 @@ module StoryArc =
             | Some(EntityRef.Location place, _) -> Some place
             | _ -> None)
 
-    /// The living people whom a beat needs, at its place while the party is in a part of it (#560).
+    /// The living people whom a beat needs, at its place or in a part of it, while the party is in another of these (#560).
     let private nextDoor (world: World) (arc: Arc) (beat: Beat) : Character list =
         match placeOf arc beat with
-        | Some place when place <> world.PartyLocation && World.isAt world place ->
+        | Some place when World.isAt world place ->
             beat.Needs
             |> List.choose (fun key ->
                 match tryCast key arc |> Option.bind _.Bound with
                 | Some(EntityRef.Character id, _) -> World.tryCharacter id world
                 | _ -> None)
-            |> List.filter (fun person -> person.Life <> Dead && person.Location = place)
+            |> List.filter (fun person ->
+                person.Life <> Dead
+                && person.Location <> world.PartyLocation
+                && World.isAt
+                    { world with
+                        PartyLocation = person.Location }
+                    place)
         | _ -> []
+
+    /// A foe does not walk in on the party: what such a one may do is the encounter budget's and the dangers' to say.
+    let private mayComeIn (person: Character) = World.canWalk person && person.Attitude <> Hostile
 
     /// Those of them who come in to the party with the event (#560).
     let comesIn (world: World) (arc: Arc) (beat: Beat) : Character list =
-        nextDoor world arc beat |> List.filter World.canWalk
+        nextDoor world arc beat |> List.filter mayComeIn
 
     /// Can what waits for this beat come to the party where it stands: at the beat's place, or in a part of it (#560)? Not in a
-    /// part while a thing that the beat needs, or a person who cannot walk, is at the whole place: the party must go there.
+    /// part while a thing that the beat needs, or a person who does not come in, is at the whole place: the party must go there.
     let isMetHere (world: World) (arc: Arc) (beat: Beat) =
         let liesAt (place: LocationId) (key: CastKey) =
             match tryCast key arc |> Option.bind _.Bound with
@@ -387,7 +396,7 @@ module StoryArc =
         | Some place when place = world.PartyLocation -> true
         | Some place ->
             World.isAt world place
-            && nextDoor world arc beat |> List.forall World.canWalk
+            && nextDoor world arc beat |> List.forall mayComeIn
             && not (beat.Needs |> List.exists (liesAt place))
         | None -> false
 
@@ -1544,9 +1553,17 @@ module StoryArc =
                 && not (isMetHere world arc other))
             |> List.tryFind (fun other -> placeName arc other |> Option.exists (fun name -> Some name <> here))
 
-    /// What a page that is given an event records (#469): it has happened, and who came in with it is there (#560).
-    let givenTo (world: World) (arc: Arc) (page: int) (beat: Beat) : Event list =
-        [ for person in comesIn world arc beat -> CharacterMoved(person.Id, world.PartyLocation) ]
+    /// What a page that is given an event records (#469): it has happened, and who came in with it is there and seen (#560),
+    /// whatever became of them on the page. `noted`: the world that the page's note was written from; `world`: after its ops.
+    let givenTo (noted: World) (world: World) (arc: Arc) (page: int) (beat: Beat) : Event list =
+        [ for person in comesIn noted arc beat do
+              let now = world.Characters[person.Id]
+
+              if now.Location = person.Location then
+                  CharacterMoved(person.Id, world.PartyLocation)
+
+              if now.Tags.Contains "hidden" then
+                  TagRemoved(EntityRef.Character person.Id, "hidden") ]
         @ BeatGiven(beat.Key, page) :: reached arc page beat
 
     /// A beat of the main arc that waits at a place: a page there is given it, and it happens no other way (#469).
