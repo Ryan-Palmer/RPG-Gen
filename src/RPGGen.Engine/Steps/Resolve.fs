@@ -115,6 +115,17 @@ let private attemptWith
     (raw: Resolution)
     =
     let world, rested = mechanics.World, mechanics.Rested
+
+    // First aid gives no hit points (#582), and the page says so: the answer may have them wake.
+    let cared, careless, patients =
+        Rulings.dropStable world mechanics.Events mechanics.Played mechanics.Rolls input raw.Ops
+
+    let raw =
+        patients
+        |> List.fold
+            (fun raw who -> Settle.telling $"{world.Characters[who].Name} is out of danger, but still unconscious." raw)
+            { raw with Ops = cared }
+
     let intents = mechanics.Played |> List.map (fst >> _.Intent)
     let plan = raw.Beat :: Replies.named world raw @ intents
     let told, taken = LetGo.dropUntold world input plan raw.Ops
@@ -164,10 +175,7 @@ let private attemptWith
         deal |> Option.map _.Told |> Option.orElse (sale |> Option.map _.Told) |> Option.defaultValue ""
 
     let sourced, conditionsDropped = Rulings.dropHeroConditions world sold
-
-    let unapplied, appliedDropped =
-        Rulings.dropApplied world mechanics.Events mechanics.Played mechanics.Rolls sourced
-
+    let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events mechanics.Played sourced
     let earned, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
 
     let timeFor ops = TimeTold.pageTime world input rested ops raw.Time
@@ -365,7 +373,7 @@ let private attemptWith
             "ruledropped"
             (startsDropped
              @ doneAlready
-             @ (conditionsDropped @ appliedDropped @ careDropped @ xpDropped |> List.map _.Op))
+             @ (careless @ conditionsDropped @ appliedDropped @ careDropped @ xpDropped |> List.map _.Op))
         @ under "pricefixed" (priceFixed @ resold)
         @ under "idledropped" idle
         @ under "moneydropped" twice

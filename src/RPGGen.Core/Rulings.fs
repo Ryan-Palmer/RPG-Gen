@@ -553,16 +553,8 @@ let private dropped reason op = { Op = op; Errors = [ reason ] }
 /// after them: an AddCondition the mechanics already added (a won shove's Prone, a grapple, the Prone of going down), a
 /// Heal for someone who drank a potion or a Heal naming the spell that healed them (#333), a DestroyItem of a potion drunk.
 /// One act of care heals once (#606): a Heal for somebody whom a feature or a rest healed goes too
-/// (`dropTended` has the healer's care). So does a Heal for the dying whom a won Medicine check made stable (#582): by the rules that
-/// gives no hit points. Not when its reason names a thing, a healing spell or somebody else.
-/// Returns the ops to apply and the dropped ones, each with the reason. `rolls`: the page's, also of a round.
-let dropApplied
-    (world: World)
-    (mechanics: Event list)
-    (played: (PlannedAction * RollResult list) list)
-    (rolls: RollResult list)
-    (ops: Op list)
-    =
+/// (`dropTended` has the healer's care). Returns the ops to apply and the dropped ones, each with the reason.
+let dropApplied (world: World) (mechanics: Event list) (played: (PlannedAction * RollResult list) list) (ops: Op list) =
     let added =
         mechanics
         |> List.choose (function
@@ -598,37 +590,21 @@ let dropApplied
             | _ -> None)
         |> Set.ofList
 
-    // The reason names somebody else than the one healed and those who did it.
-    let isAnothers (healers: CharacterId list) who (why: string) =
-        world.Characters.Values
-        |> Seq.exists (fun other ->
-            other.Id <> who
-            && not (List.contains other.Id healers)
-            && Cues.namesSomeone other.Name (Id.character other.Id) why)
-
     // Healed by an act of this kind, by its own dice, unless the reason names somebody else who did it (#606).
     let healedBy isAct who (why: string) =
         let healers = played |> List.map fst |> List.filter (_.Kind >> isAct) |> List.map _.Actor
+
+        let isAnothers (other: Character) =
+            other.Id <> who
+            && not (List.contains other.Id healers)
+            && Cues.namesSomeone other.Name (Id.character other.Id) why
 
         not healers.IsEmpty
         && mechanics
            |> List.exists (function
                | Healed(one, _, _) -> one = who
                | _ -> false)
-        && not (isAnothers healers who why)
-
-    let tenders =
-        rolls
-        |> List.choose (function
-            | Checked(actor, SkillCheck Medicine, _, _, true) -> Some actor
-            | _ -> None)
-
-    let isOnlyStable who (why: string) =
-        not tenders.IsEmpty
-        && mechanics |> List.contains (DeathSaveRolled(who, DeathSaves.stable))
-        && not (isAnothers tenders who why)
-        && not (Spellcasting.namesHealing why)
-        && not (world.Items.Values |> Seq.exists (Cues.namesThing why))
+        && not (world.Characters.Values |> Seq.exists isAnothers)
 
     let reason op =
         match op with
@@ -638,7 +614,6 @@ let dropApplied
             Some "the spell already healed them"
         | Heal(who, why, _) when healedBy _.IsUseFeature who why -> Some "the feature already healed them"
         | Heal(who, why, _) when healedBy _.IsTakeRest who why -> Some "the rest already healed them"
-        | Heal(who, why, _) when isOnlyStable who why -> Some "first aid makes them stable and gives no hit points"
         | DestroyItem(item, _) when drunk.Contains item -> Some "the potion is already used up"
         | _ -> None
 
@@ -662,6 +637,62 @@ let dropTended (refused: Set<CharacterId>) (ops: Op list) =
             | _ -> false)
 
     keep, drop |> List.map (dropped "their wound is tended already")
+
+/// The ops without a Heal for the dying whom a won Medicine check of this page made stable (#582, docs/design/heal-and-goods-source.md):
+/// by the rules that gives no hit points. Those left out, and whom they were for. Where something else may heal them the Heal stays: an act
+/// of another kind on the page, a healer in the words, or a spell or a thing in the Heal's reason.
+let dropStable
+    (world: World)
+    (mechanics: Event list)
+    (played: (PlannedAction * RollResult list) list)
+    (rolls: RollResult list)
+    (input: string)
+    (ops: Op list)
+    =
+    let tenders =
+        rolls
+        |> List.choose (function
+            | Checked(actor, SkillCheck Medicine, _, _, true) -> Some actor
+            | _ -> None)
+
+    let isOnlyCare who =
+        played
+        |> List.forall (fun (action, _) -> action.Actor = who || action.Kind.IsCheck || action.Kind.IsAttack)
+
+    let isAnothers who (why: string) =
+        world.Characters.Values
+        |> Seq.exists (fun other ->
+            other.Id <> who
+            && not (List.contains other.Id tenders)
+            && Cues.namesSomeone other.Name (Id.character other.Id) why)
+
+    let isThings (why: string) =
+        world.Items.Values |> Seq.exists (Cues.namesThing why)
+        || ops
+           |> List.exists (function
+               | CreateItem spec -> Cues.namesSomeone spec.Name (Slug.ofName spec.Name) why
+               | _ -> false)
+
+    let isStable op =
+        match op with
+        | Heal(who, why, _) ->
+            not tenders.IsEmpty
+            && mechanics |> List.contains (DeathSaveRolled(who, DeathSaves.stable))
+            && isOnlyCare who
+            && not (FirstAid.byHealer world [ input; why ] ops who)
+            && not (isAnothers who why || Spellcasting.namesHealing why || isThings why)
+        | _ -> false
+
+    let drop, keep = ops |> List.partition isStable
+
+    let patients =
+        drop
+        |> List.choose (function
+            | Heal(who, _, _) -> Some who
+            | _ -> None)
+        |> List.distinct
+
+    keep, drop |> List.map (dropped "first aid makes them stable and gives no hit points"), patients
 
 /// The Resolver's conditions on heroes (#281, #293, docs/design/condition-sources.md): a hero's condition comes only from
 /// what code plays (a fall that hurts, 0 hp, a spell, a won shove or grapple). Asked for the state a failure leaves, the

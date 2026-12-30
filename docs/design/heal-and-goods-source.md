@@ -4,11 +4,11 @@
 
 ## First aid that gives hit points
 
-**Count, 71,038 saved pages.** The storyteller's own `Heal` stood on 575. On 15 of these a hero's won Medicine check had just made the dying one stable, and the Heal gave hit points and woke them. All 15 are wrong by the rules: 8 give first aid as the reason, and in most the beat itself says that the hero lies still. A Medicine check on somebody awake gave hit points on 57 older pages, but on none of the 19 pages with a won check that hold #587's counters.
+**Count, 71,038 saved pages.** The storyteller's own `Heal` stood on 575. On 15 of these a hero's won Medicine check had just made the dying one stable, and the Heal gave hit points and woke them. All 15 are wrong by the rules: 12 give first aid as the reason and 3 a prayer with no spell cast. A Medicine check on somebody awake stood beside hit points on 57 older pages (on 13 of them there was a rest as well), but on none of the 19 pages with a won check that hold #587's counters.
 
 **Cause.** The rules make the patient stable, and the storyteller writes a `Heal` for the same act. #587 asks one question about such a heal, but the answer is not always clear: it let both of the two that it was asked about through.
 
-**Rule** (`Rulings.dropApplied`, beside #606's). The Heal goes when a won Medicine check of this page made that hero stable. They stay stable. It holds in a fight too. The Heal stays, and is asked about as before, when its reason names a thing, a healing spell or somebody else. Paid care, a healer, a potion, a feature and a rest are not touched.
+**Rule** (`Rulings.dropStable`, beside #606's `dropTended`). The Heal goes when a won Medicine check of this page made that hero stable. They stay stable, and the page is told that they are out of danger but still unconscious. It holds in a fight too. The Heal stays, and is judged as before, when anything else may be the cause: an act of another kind on the page, a healer whom the words name, or a thing, a spell or somebody else in the Heal's reason. Paid care, a potion, a feature and a rest are not touched.
 
 **Not touched, because code cannot be sure:** first aid on somebody awake, a prayer, moss, broth. #587's question has those.
 
@@ -18,7 +18,7 @@
 
 **Cause.** `Gifts.unearned` already keeps back a person's own thing when the payment for it was refused. A thing that the answer makes under a new name belongs to nobody, so it passed.
 
-**Rule.** A thing made for a hero in an answer that has the same hero pay more than their purse holds is refused, unless somebody else pays or something is sold.
+**Rule.** A thing made for a hero in an answer that has the same hero pay more than their purse holds is refused, unless somebody else pays or something is sold. Coin that the same answer gives them counts. The reason asks the storyteller to keep what costs nothing, or to let the others pay a part.
 
 ## A reward paid when the player only asked something: left
 
@@ -29,6 +29,12 @@ Of 91 pages of this evening's runs whose line only asks something, 6 paid a prom
 - The deed is done and the reward comes one page early: #412 tried a rule tonight, and it held back 0 of 11. No coin is lost, for the reward is earned and is paid once.
 
 So nothing is left here that is both wrong and common.
+
+## A fresh reader, code only, before any run
+
+Nothing that blocks. Mended: a healer in the player's words and a second act on the page (a healing spring) were not looked at; a salve that the same answer makes was not known; the page was told nothing, so she might wake in the story and not in the log; coin that comes later in the answer did not count; and the reason pushed the storyteller to drop a purchase that the party can pay together.
+
+**Left:** everything made for that hero is refused at first, a whittled stick too; the repair may keep it. A healer named only by their role ("the priest's blessing") is not known. When one hero is short and the thing is made for another, it still passes.
 
 ## Marks, before any run
 

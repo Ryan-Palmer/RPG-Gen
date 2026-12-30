@@ -69,10 +69,17 @@ let unearned (denials: Denials.Denials) (accepted: (int * Op * World) list) (rej
 
         let unpaid = rejected |> List.choose payer
 
+        /// More than the hero's purse holds, also with what the answer gives them.
         let isShort who =
+            let gained =
+                accepted
+                |> List.sumBy (function
+                    | _, ChangeGold(taker, gold), _ when taker = who && gold > 0 -> int64 gold
+                    | _ -> 0L)
+
             rejected
             |> List.exists (function
-                | ChangeGold(payer, gold) -> payer = who && start.Characters[who].Purse + gold < 0
+                | ChangeGold(payer, gold) -> payer = who && int64 start.Characters[who].Purse + gained + int64 gold < 0L
                 | _ -> false)
 
         /// The member the op puts something in the hands or pack of.
@@ -120,7 +127,7 @@ let unearned (denials: Denials.Denials) (accepted: (int * Op * World) list) (rej
                     | Some who, _ -> reason world who op
                     | None, Some taker when op.IsCreateItem && party start taker && isShort taker ->
                         Some
-                            $"{name taker} does not have the coin for this, so it is not handed over; leave the {Denials.opName op} out"
+                            $"{name taker} does not have the coin that they pay here, so what it was for is not handed over: leave out both the coin and what it buys, or let the others pay a part. Keep only what costs nothing"
                     | _ -> None
 
                 why |> Option.map (fun why -> index, why))

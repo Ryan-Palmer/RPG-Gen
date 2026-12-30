@@ -76,6 +76,11 @@ let tests =
               Expect.equal (refused id [ dear; gear "Shell" "bram" ]) [ dear ] "what another hero gets"
               Expect.equal (refused id [ dear; gear "Shell" "here" ]) [ dear ] "a thing that lies here"
               Expect.isEmpty (refused id [ kit ]) "no coin is spoken of"
+
+              Expect.equal
+                  (refused id [ dear; kit; ChangeGold(mira, 20); ChangeGold(tam, -20) ] |> List.filter _.IsCreateItem)
+                  []
+                  "the coin comes later in the answer"
           }
 
           test "a gift or a promise the player's words told is refused, with why" {
