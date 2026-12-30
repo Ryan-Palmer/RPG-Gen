@@ -52,9 +52,13 @@ let private start =
     |> Result.defaultWith (failwithf "opening: %A")
     |> Evolve.fold Evolve.empty
 
-/// Somebody who stands there and can speak.
+/// Somebody who is no hero, at the party's side.
 let private payer =
-    World.present start |> List.find (fun person -> person.Kind = NonPlayer && Sheet.canAct person)
+    { start.Characters[bram] with
+        Id = CharacterId "miller"
+        Name = "Miller Hanne"
+        Kind = NonPlayer
+        Location = start.PartyLocation }
 
 /// They have paid the party 20 gold.
 let private world =
@@ -62,7 +66,8 @@ let private world =
 
     Evolve.fold
         start
-        [ PromiseMade
+        [ CharacterCreated payer
+          PromiseMade
               { Id = id
                 From = payer.Id
                 Amount = 20
