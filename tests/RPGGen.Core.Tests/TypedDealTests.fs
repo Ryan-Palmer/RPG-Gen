@@ -815,6 +815,8 @@ let private slips =
               let own told = ShopSlip.theirOwn market told ops
               Expect.equal (own "Jorn hands it over.") [ move "crowbar" bram; coin bram -2 ] "his own"
               Expect.equal (own "The pedlar hands it over.") ops "nobody the log knows"
+              let both = move "crowbar" bram :: ops
+              Expect.equal (ShopSlip.theirOwn market "Jorn hands it over." both) both "it goes over already"
               Expect.equal (own "Hesper looks on while Jorn hands it over.") ops "two are named"
 
               Expect.equal

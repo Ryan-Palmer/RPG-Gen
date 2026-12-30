@@ -99,6 +99,7 @@ let dropShown (world: World) (input: string) (ops: Op list) =
         | _ -> true)
 
 /// A thing that the answer makes for a hero who pays, and that the one person whom the telling names holds: it is theirs that goes over.
+/// Not when the answer moves a thing of that name already.
 let theirOwn (world: World) (told: string) (ops: Op list) =
     let sellers =
         Asked.company world
@@ -108,9 +109,18 @@ let theirOwn (world: World) (told: string) (ops: Op list) =
 
     match sellers with
     | [ seller ] when isPaid ->
+        let moved =
+            ops
+            |> List.choose (function
+                | TransferItem(id, _) -> world.Items.TryFind id |> Option.map (_.Name >> Names.nameKey)
+                | _ -> None)
+
         let held =
             World.itemsHeldBy seller.Id world
-            |> List.filter (fun item -> Lookup.inSight item && not item.Kind.IsTreasure)
+            |> List.filter (fun item ->
+                Lookup.inSight item
+                && not item.Kind.IsTreasure
+                && not (List.contains (Names.nameKey item.Name) moved))
 
         ops
         |> List.map (function
