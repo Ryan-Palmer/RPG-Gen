@@ -398,9 +398,11 @@ async function openStory(id: string, page?: number, recap = false): Promise<bool
   previously.hide();
   if (recap && view.Recap && state.index === latest()) previously.show(view.Recap);
   // The library is done with, and so is another story's form for its next book (what is written there is kept).
-  if (state.panel === "library" || (state.panel === "next-book" && state.nextBook?.id !== id)) closePanel();
+  const othersForm = state.panel === "next-book" && state.nextBook?.id !== id;
+  if (state.panel === "library" || othersForm) closePanel();
   else renderPanel();
   updateControls();
+  if (othersForm) focusQuill(); // the button that opened the form went with the other story
   void awaitPlate(id);
   return true;
 }

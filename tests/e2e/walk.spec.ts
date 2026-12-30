@@ -297,9 +297,13 @@ test.describe("in a low window", () => {
   test("a rolled world says so in view, and what is written is upright", async ({ page }) => {
     await open(page);
     await writeOwn(page);
-    await page.locator("form.wizard").getByRole("button", { name: "Surprise me" }).click();
+    // Pressed where the line under it is out of view.
+    await page.locator("form.wizard").getByRole("button", { name: "Surprise me" }).evaluate((button) => {
+      button.scrollIntoView({ block: "end" });
+      button.click();
+    });
     await expect(page.locator(".surprise-status")).toContainText("Change anything");
-    await expect(page.locator(".surprise-status")).toBeInViewport();
+    await expect(page.locator(".surprise-status")).toBeInViewport({ ratio: 0.9 });
     await expect(page.locator("form.wizard textarea").last()).toHaveCSS("font-style", "normal");
   });
 });
@@ -314,4 +318,5 @@ test("the form for the next book goes when another story is opened", async ({ pa
   await page.evaluate((other) => (location.hash = `#/${other}`), other);
   await expect(page).toHaveURL(new RegExp(`${other}/\\d+$`));
   await expect(page.locator("#panel")).toBeHidden();
+  await expect(quill(page)).toBeFocused();
 });

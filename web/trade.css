@@ -216,9 +216,8 @@
   .keeper { min-height: 0; }
   .keeper .cameo { width: 3.4rem; height: 4.2rem; }
   .hero .cameo { width: 2.7rem; height: 3.4rem; margin-bottom: 0.1rem; }
-  .trade .speech { min-height: 0; margin-top: 0.5rem; padding-block: 0.2rem; font-size: 0.98rem; line-height: 1.2; }
-  .about { min-height: 0; }
-  .tray { height: 3.8rem; }
+  .trade .speech { min-height: 2.9rem; margin-top: 0.5rem; padding-block: 0.2rem; font-size: 0.98rem; line-height: 1.2; }
+  .scales { height: 4.4rem; }
 }
 
 @media (max-width: 62rem) {
