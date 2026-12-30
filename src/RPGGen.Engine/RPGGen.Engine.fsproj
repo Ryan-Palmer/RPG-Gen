@@ -34,6 +34,7 @@
     <Compile Include="Prompts\NotebookPrompts.fs" />
     <Compile Include="Prompts\OutcomePrompts.fs" />
     <Compile Include="Prompts\TablePrompts.fs" />
+    <Compile Include="Prompts\EpiloguePrompts.fs" />
     <Compile Include="Prompts.fs" />
     <Compile Include="Portraits.fs" />
     <Compile Include="Clips.fs" />
@@ -51,6 +52,7 @@
     <Compile Include="Steps\SideQuestions.fs" />
     <Compile Include="Steps\RoadStep.fs" />
     <Compile Include="Steps\JourneyStep.fs" />
+    <Compile Include="Steps\EpilogueStep.fs" />
     <Compile Include="Steps\Interpret.fs" />
     <Compile Include="Steps\AskPerson.fs" />
     <Compile Include="Steps\Settle.fs" />

@@ -823,6 +823,7 @@ let evolve (world: World) (event: Event) : World =
     | ScaleKept scale -> { world with Scale = Some scale }
     | ArcRevised _
     | MapDrawn _
+    | EpilogueTold _
     | SecretsCarried _
     | SequelBegan _ -> world
     | HooksSeeded(place, page, hooks) ->

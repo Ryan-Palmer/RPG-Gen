@@ -40,7 +40,7 @@ let howLong (minutes: int) =
     | halves -> $"{howMany (halves / 2)} and a half hours"
 
 /// "The Salt Pans" inside a sentence.
-let private inside (name: string) = if name.StartsWith "The " then $"the {name[4..]}" else name
+let inside (name: string) = if name.StartsWith "The " then $"the {name[4..]}" else name
 
 /// What the road table says of a stop, with its place put in; None for weather and threats.
 let private rowOf (world: World) (stop: RoadStop) =

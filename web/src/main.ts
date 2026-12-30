@@ -35,6 +35,7 @@ const taleEnd = byId("tale-end");
 const quillRow = byId("quill-row");
 const endNote = byId("tale-end-note");
 const endNext = byId<HTMLButtonElement>("end-next");
+const endEpilogue = byId<HTMLButtonElement>("end-epilogue");
 const endFork = byId<HTMLButtonElement>("end-fork");
 const endUndo = byId<HTMLButtonElement>("end-undo");
 const statusLine = byId("status");
@@ -155,7 +156,7 @@ function context(page: Page): PageContext {
     toCome: view?.PlateToCome === true && last,
     chapter: view?.Chapters?.find((chapter) => chapter.First === page.Number),
     // The tale's last page, once the whole party is dead (#126) or the book has closed; not a page being written.
-    ended: view?.Ended === true && !state.writing && last,
+    ended: view?.Ended === true && view.Epilogue === undefined && !state.writing && last,
     deals: view?.Journal.find((entry) => entry.Number === page.Number)?.Deals,
     traders: open?.People.filter((person) => person.Trades),
     trade: (trader) => void openTrade(trader),
@@ -200,7 +201,14 @@ function updateControls(): void {
   taleEnd.hidden = !ended;
   const mayFollow = state.view?.Header.MayFollow === true;
   endNext.hidden = !mayFollow;
-  endNote.textContent = mayFollow
+  // One page more, some months later, while the book has people to tell of (#581).
+  const epilogue = state.view?.Epilogue;
+  endEpilogue.hidden = epilogue === undefined;
+  endEpilogue.textContent = epilogue ?? "";
+  endNext.className = epilogue === undefined ? "seal-button" : "plain-button";
+  endNote.textContent = epilogue !== undefined
+    ? "The book has come to its end. There is news still of the people you met."
+    : mayFollow
     ? "The book has come to its end. Begin the next one with the same party, or go back to tell this one another way."
     : "Every one of the party is dead, and the tale is closed. Go back to tell it another way.";
   quillRow.hidden = ended;
@@ -1000,6 +1008,10 @@ tearOutButton.addEventListener("click", async () => {
 });
 
 // The tale's end offers the same tear-out, and a fork from the page before the last (the last page may be the fall).
+endEpilogue.addEventListener("click", () => {
+  const words = state.view?.Epilogue;
+  if (words !== undefined) void play(words);
+});
 endNext.addEventListener("click", () => {
   if (state.view) void askNextBook(state.view.Header.Id);
 });

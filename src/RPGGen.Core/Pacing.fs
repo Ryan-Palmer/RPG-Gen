@@ -151,6 +151,7 @@ let substantive (event: Event) =
     | RegionOpened _
     | ResidentsKnown _
     | MapDrawn _
+    | EpilogueTold _
     | BookClosed _
     | BeatOpened _
     | BeatPushed _

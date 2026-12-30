@@ -165,6 +165,8 @@ type Event =
     | MapDrawn of spots: (LocationId * int * Layout.Spot) list * roads: (LocationId * LocationId * float) list
     /// After the last act's turning point and the closing page (§6).
     | BookClosed of page: int
+    /// This page is the book's epilogue (#581), and of whom it tells. It changes nothing in the world.
+    | EpilogueTold of people: CharacterId list
     /// A beat's lead was earned, or it was pushed to the party: its "next turn" line may now be offered.
     | BeatOpened of beat: BeatKey * page: int
     /// The push brought the aim to the party (§7): its line no longer waits for its cast.

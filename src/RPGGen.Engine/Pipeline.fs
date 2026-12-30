@@ -1804,6 +1804,46 @@ let private journeyPage
         return page
     }
 
+/// The page after a closed book's last one (#581): code picks who is on it and what is so, the Narrator tells it.
+let private epiloguePage
+    (engine: Engine)
+    (header: StoryHeader)
+    (pages: Page list)
+    (epilogue: Epilogue.Epilogue)
+    (emit: TurnEvent -> unit)
+    (ct: CancellationToken)
+    =
+    taskResult {
+        let total = Stopwatch.StartNew()
+        use span = Telemetry.span "turn"
+        span.Tag("rpggen.story", header.Id)
+        span.Tag("rpggen.page", pages.Length)
+        span.Tag("rpggen.input", Epilogue.asked)
+        let page, request = EpilogueStep.draft pages epilogue
+        emit (Resolved(page.Beat, page.Summary, 0, page.Shot))
+        emit (Stage "narrating")
+        let above = page.Narration + "\n\n"
+        show emit above
+        let! narration, call = narrate engine request emit ct
+        let after = Evolve.fold (Evolve.ofPages pages) page.Events
+        let seen = PlayersView.worldWith pages page.Events (above + narration) after
+        let shot = page.Shot |> Option.map _.Shot |> Option.defaultValue ""
+        let! setting = askSetting (settingOdds engine) seen shot ct
+
+        let page =
+            { page with
+                Narration = above + narration
+                Setting = setting
+                Timings =
+                    Map
+                        [ "narrate", call |> Option.map _.Seconds |> Option.defaultValue 0.0
+                          "narrate_first", call |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0
+                          "total", seconds total ] }
+
+        emit (PageReady page)
+        return page
+    }
+
 /// The journey that this turn is by itself (#348): the map's button was pressed for a place that the party may set out
 /// for, and a road leads there. Error: it may not. None: words like any others; to a
 /// place a few steps away `PartyMove.press` takes them (#435).
@@ -1822,7 +1862,7 @@ let journeyOf (pages: Page list) (sent: PlayerTurn) : Result<Road.Journey option
 
 /// Take a turn on a story: the finished page (not yet stored), or the DM's question to the player, with nothing rolled
 /// (#224: whether they mean to ask someone into the party; #297: what the heroes do in a fight).
-let turnOrAsk
+let private playedOn
     (engine: Engine)
     (header: StoryHeader)
     (pages: Page list)
@@ -1871,6 +1911,20 @@ let turnOrAsk
             | Error(SetsOut journey) ->
                 return! journeyPage engine header pages sent.Input journey emit ct |> TaskResult.map Written
     }
+
+/// `playedOn`, or the epilogue of a closed book when its button was pressed (#581).
+let turnOrAsk
+    (engine: Engine)
+    (header: StoryHeader)
+    (pages: Page list)
+    (sent: PlayerTurn)
+    (emit: TurnEvent -> unit)
+    ct
+    =
+    match Epilogue.due pages with
+    | Some epilogue when sent.Input = Epilogue.asked ->
+        epiloguePage engine header pages epilogue emit ct |> TaskResult.map Written
+    | _ -> playedOn engine header pages sent emit ct
 
 /// A turn by a player who means what they type (the evals and tests): always a page, or an error.
 let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: string) (emit: TurnEvent -> unit) ct =

@@ -381,9 +381,11 @@ let private pickedOn (opening: Page) =
         | SequelBegan(threat, earlier, _) -> Some(threat, earlier)
         | _ -> None)
 
-/// The next book after the closed book `title`, or why there is none.
+/// The next book after the closed book `title`, or why there is none. It begins a week after the book, so before what the
+/// book's epilogue tells (#581): that page is no part of it.
 let ofBook (title: string) (pages: Page list) : Result<Sequel, string> =
     result {
+        let pages = Epilogue.without pages
         let finished = Evolve.ofPages pages
         do! StoryArc.closed finished |> Result.requireTrue "the book has not closed yet"
         do! mayFollow finished |> Result.requireTrue "nobody in the party is alive to go on"

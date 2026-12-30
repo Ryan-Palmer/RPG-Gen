@@ -94,13 +94,16 @@ let takesPrisoners = temper [ Disciplined; Cruel; Cowardly ]
 /// Whether an aftermath comes next: no fight is on, and every living hero is Down.
 let owed (world: World) = world.Combat.IsNone && World.allDown world
 
-/// Whether the last of `pages` is outside the plot: a fight's round, or the aftermath of a fall. Nobody chose anything on it,
+/// Whether the last of `pages` is outside the plot: a fight's round, the aftermath of a fall, or a book's epilogue (#581). Nobody chose anything on it,
 /// so the DM's plot step asks nothing about it, moves no clock, keeps the pending notes for the next page and does not close
 /// the book on it.
 let outsidePlot (pages: Page list) =
     match List.tryLast pages with
     | None -> false
-    | Some last -> last.Round.IsSome || owed (Evolve.ofPages (List.truncate (pages.Length - 1) pages))
+    | Some last ->
+        last.Round.IsSome
+        || last.Events |> List.exists _.IsEpilogueTold
+        || owed (Evolve.ofPages (List.truncate (pages.Length - 1) pages))
 
 /// What became of a party with nobody standing, no fight on: every living member is Down. `before`: the state as the page
 /// begins; `shows`: whether the players know of a way out. None on every other page.

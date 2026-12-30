@@ -548,10 +548,10 @@ let private turnInput (ctx: HttpContext) =
 
 /// The story when it can take a turn, or why not. The tale is over when every player character is dead (#126): no new
 /// page, no model call; tear-out and fork are not refused, so the reader can go back. The book closed after the story's
-/// ending (#211 §6): no more turns.
-let private playable (story: Store.Story) =
+/// ending (#211 §6): no more turns but the epilogue's, for the words of its button (#581).
+let private playable (input: string) (story: Store.Story) =
     if World.partyDead story.World then Error tellEnded
-    elif StoryArc.closed story.World then Error tellClosed
+    elif StoryArc.closed story.World && not (input = Epilogue.asked && (Epilogue.due story.Pages).IsSome) then Error tellClosed
     else Ok story
 
 /// Take the pen once no picture is being drawn. Not for a reader who left meanwhile (a reload): the words they send again
@@ -588,7 +588,7 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                         | Error error -> return! problem 404 error next ctx
                         | Ok story when isBehind story.Pages lastPage -> return! problem 409 tellMovedOn next ctx
                         | Ok story ->
-                            match playable story with
+                            match playable sent.Input story with
                             | Error ended -> return! problem 409 ended next ctx
                             | Ok story ->
                                 let watched = screenWanted ctx
@@ -619,7 +619,7 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                                             // Its plot step may have moved the world, or closed the book.
                                             let! story =
                                                 if finished then
-                                                    loadOpened services id |> Result.bind playable
+                                                    loadOpened services id |> Result.bind (playable sent.Input)
                                                 else
                                                     Ok story
 

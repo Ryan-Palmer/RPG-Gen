@@ -274,6 +274,8 @@ type StoryView =
         /// Every player character is dead (#126): the tale ends here. The page closes the book under the last page and
         /// offers tear-out and fork in place of the quill; the server refuses new turns.
         Ended: bool
+        /// The words of the button that asks for the closed book's epilogue, while there is one to tell (#581).
+        Epilogue: string option
         /// The last page's picture has still to be drawn (#363; `Pictures.plateToCome`, set by the server). Any other plate
         /// without a picture stays without.
         PlateToCome: bool
@@ -948,6 +950,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
       Chapters = chapters
       Recap = Recap.ofPages story.Pages chapters
       Ended = World.partyDead world || StoryArc.closed world
+      Epilogue = Epilogue.due story.Pages |> Option.map (fun _ -> Epilogue.asked)
       PlateToCome = false
       Dice =
         // Each page's dice from the world before it (a round page's order of battle is that page's fight).
