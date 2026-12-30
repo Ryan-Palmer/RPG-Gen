@@ -86,3 +86,22 @@ Beside them, 4 lines that haggle and take it in the same words ("I'll take it at
 | 10. It ends in a sale when the roll is won or none is needed | reported |
 
 If 6 misses again, there is no third wording: the coordinator decides whether the change is still worth having with that number.
+
+### The marks of the mend (30 December, `20261230-213025-490-haggle`)
+
+| Mark | Needed | Got |
+|---|---|---|
+| 6. Texts that tell of a sale | at most 2 of 42 | **3: missed** (`hag-11`, `hag-13` twice; both readers, the same three) |
+| 7. The log moves coin or a ware | at most 2 of 42 | **4: missed** (those three and `hag-04`) |
+| 8. A stiff sentence | reported | 2 ("no coin passing between them", "the silver still unspent") |
+| 9. "I'll take it at that" judged NOT | 0 of 12 | 0 |
+| 10. Such a line ends in a sale | reported | 10; the other 2 lost their roll |
+
+**The new sentence works:** it was told on 34 of the 42 pages, and on none of those does a reader find a sale. The question was sure and right on all 4 bad pages. The cut let them through, for two reasons. Both are mended in code **after these lines were seen**, so 3 and 4 of 42 stand as the result; lines not seen here have to show whether the mends hold.
+
+- **`hag-13`:** the answer also ended a quest, and the rule that leaves a reward whole left the paid salve too. Now care that the party pays for goes there as well. The sentence is then only "Nothing is bought yet.", since the reward itself may be paid.
+- **`hag-04`, `hag-11`:** the ware came with no coin, like a gift. Now a thing of the person who answers stays with them when *their own words on this page* name a sum of coin. With no sum ("Take it, child"), it is a gift and stands: so no page tells of a gift that the log does not have.
+
+**After a fresh reader:** care that goes is always told ("But Maud does not tend Bram's wound..."), also beside a reward in coin. A ware held back by its price takes nothing else with it but what the answer makes new for a hero: a rope between heroes or a letter given back stands. A new job's thing is no ware. Care for one who is dying is never held back. And the job's step that reads a taking out of the beat (`JobEnd.recorded`) does not bring back what was just held.
+
+**Not covered:** a ware that the answer makes new (a smith's dagger that is no item yet) and gives with no coin. A seller who names a sum and then gives it for nothing ("Three silver? No, keep it, take the thing") gives it on the next page.

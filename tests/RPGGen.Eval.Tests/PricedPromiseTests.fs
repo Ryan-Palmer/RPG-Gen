@@ -124,7 +124,7 @@ let tests =
                         Destination = toFenn
                         Quantity = 1 }
 
-              let kept ops = OnlyAsks.withoutDeal market ops |> fst
+              let kept ops = OnlyAsks.withoutDeal market None ops |> fst
 
               Expect.equal
                   (kept [ TransferItem(lantern, toFenn); made; ChangeGold(fenn, -2); ChangeGold(ilse, 2); lore ])
@@ -161,6 +161,59 @@ let tests =
                       (kept whole)
                       whole
                       "a gift, a reward collected, a promise, a quest's end, coin between heroes"
+          }
+
+          test "care that is paid for goes, also where a quest ends (#490)" {
+              let anselm = CharacterId "brother-anselm"
+              let quest = CompleteQuest(QuestId "the-bell", "It is home.")
+              let care payer = TendWound(HealerId(Id.character anselm), fenn, payer, 1)
+              let kept ops = OnlyAsks.withoutDeal market None ops |> fst
+
+              Expect.equal
+                  (kept [ care fenn; quest; ChangeGold(fenn, 5) ])
+                  [ quest; ChangeGold(fenn, 5) ]
+                  "the reward stands"
+
+              Expect.equal (kept [ care fenn; lore ]) [ lore ] "alone"
+
+              let dying = Evolve.fold market [ LifeChanged(fenn, Down) ]
+
+              Expect.equal
+                  (OnlyAsks.withoutDeal dying None [ care fenn ] |> fst)
+                  [ care fenn ]
+                  "one who is dying is not haggled over"
+
+              Expect.equal
+                  (OnlyAsks.nothingYet market [ quest ])
+                  (Some "Nothing is bought yet.")
+                  "no word of the reward's coin"
+          }
+
+          test "a ware goes back to the one who names its price; a gift stays (#490)" {
+              let lantern = TransferItem(ItemId "hooded-lantern", Destination(Id.character fenn))
+              let says who words = Some { Who = ReplierId who; Says = words }
+              let kept reply = OnlyAsks.withoutDeal market reply [ lantern; lore ] |> fst
+
+              Expect.equal
+                  (kept (says (Id.character ilse) "Two gold for the rust and the memory of it."))
+                  [ lore ]
+                  "priced"
+
+              Expect.equal
+                  (kept (says (Id.character ilse) "Take it, child. I have another one."))
+                  [ lantern; lore ]
+                  "given"
+
+              Expect.equal (kept (says "widow-marta" "She paid two gold for that.")) [ lantern; lore ] "another's word"
+
+              let own = World.itemsHeldBy fenn market |> List.head |> _.Id
+              let beside = TransferItem(own, Destination "ysolde")
+              let priced = says (Id.character ilse) "Two gold."
+
+              Expect.equal
+                  (OnlyAsks.withoutDeal market priced [ lantern; beside; ChangeGold(fenn, 5) ] |> fst)
+                  [ beside; ChangeGold(fenn, 5) ]
+                  "what else changes hands stands"
           }
 
           test "only a promise of coin is asked about" {

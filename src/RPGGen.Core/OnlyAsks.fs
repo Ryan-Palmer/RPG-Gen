@@ -37,11 +37,14 @@ let mayAsk (world: World) (want: Asked.Want option) (person: CharacterId option)
 
     (wants || not swayed.IsEmpty) && not isOwed && not (Asked.company world).IsEmpty
 
+let private endsOrPays (op: Op) = op.IsCompleteQuest || op.IsKeepPromise || op.IsPayPromise
+
 /// The answer without a deal that its page only asked about, and what went: the coin, and what is handed over for it (whatever a hero is given: the
 /// answer may name another hero's sword for the one on the counter). A deal: the party's
-/// coin goes out, somebody outside the party gains coin, or a member's thing goes out and coin comes in. Any other answer stays whole: a gift,
-/// coin between heroes, and one that ends a quest or pays a promise.
-let withoutDeal (world: World) (ops: Op list) : Op list * Op list =
+/// coin goes out, somebody outside the party gains coin, a member's thing goes out and coin comes in, or the person who names a sum in `reply` hands
+/// a hero a thing of theirs. Any other answer stays whole: a thing given with no price in the talk, coin between heroes, and one that ends a quest or
+/// pays a promise, but for care that the party pays for.
+let withoutDeal (world: World) (reply: Reply option) (ops: Op list) : Op list * Op list =
     let inParty who = List.contains who world.Party
     let holder target = Denials.holderOf world Set.empty target
     let toMember (Destination target) = holder target |> Option.exists inParty
@@ -51,6 +54,19 @@ let withoutDeal (world: World) (ops: Op list) : Op list * Op list =
     let isHandedOver op =
         match op with
         | TransferItem(item, toward) -> ofMember item && toOutsider toward
+        | _ -> false
+
+    let isPaidCare =
+        function
+        // One who is dying is not haggled over (`CareStep`).
+        | TendWound(_, patient, payer, _) ->
+            inParty payer && (World.tryCharacter patient world |> Option.forall (fun hero -> hero.Life = Alive))
+        | _ -> false
+
+    let isPriced op =
+        match op, reply with
+        | TransferItem(item, toward), Some { Who = ReplierId who; Says = says } ->
+            toMember toward && holder (Id.item item) = Some(CharacterId who) && not (Text.sums says).IsEmpty
         | _ -> false
 
     let coin =
@@ -65,12 +81,13 @@ let withoutDeal (world: World) (ops: Op list) : Op list * Op list =
         || ops
            |> List.exists (function
                | ChangeGold(who, gold) -> gold > 0 && not (inParty who)
-               | TendWound(_, _, payer, _) -> inParty payer
-               | _ -> false)
+               | op -> isPaidCare op)
 
-    let isOwed = ops |> List.exists (fun op -> op.IsCompleteQuest || op.IsKeepPromise || op.IsPayPromise)
+    let isOwed = ops |> List.exists endsOrPays
 
-    if isDeal && not isOwed then
+    if isOwed then
+        ops |> List.partition (isPaidCare >> not)
+    elif isDeal then
         ops
         |> List.partition (fun op ->
             match op with
@@ -79,6 +96,13 @@ let withoutDeal (world: World) (ops: Op list) : Op list * Op list =
             | CreateItem item -> not (toMember item.Destination)
             | TransferItem(_, toward) -> not (isHandedOver op || toMember toward)
             | _ -> true)
+    // The ware alone, with what is made for a hero: another thing that changes hands is no part of it. A new job's thing is no ware.
+    elif ops |> List.exists isPriced && not (ops |> List.exists _.IsStartQuest) then
+        ops
+        |> List.partition (fun op ->
+            match op with
+            | CreateItem item -> not (toMember item.Destination)
+            | _ -> not (isPriced op))
     else
         ops, []
 
@@ -97,4 +121,9 @@ let nothingYet (world: World) (ops: Op list) =
             | TransferItem(item, Destination toward) -> ofParty (Id.item item) || ofParty toward
             | _ -> false)
 
-    if isMoved then None else Some "Nothing is bought yet: no coin is paid, and nothing changes hands."
+    let isOwed = ops |> List.exists endsOrPays
+
+    if isMoved then None
+    // The reward itself may still be paid on this page.
+    elif isOwed then Some "Nothing is bought yet."
+    else Some "Nothing is bought yet: no coin is paid, and nothing changes hands."

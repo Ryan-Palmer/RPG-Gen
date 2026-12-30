@@ -702,12 +702,21 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let engine, world, input = turn.Engine, turn.Mechanics.World, turn.Input
 
         // Before anything reads a purchase in it (#490, #586).
-        let ops, undealt = if turn.Price.IsSome then OnlyAsks.withoutDeal world raw.Ops else raw.Ops, []
+        let ops, undealt =
+            if turn.Price.IsSome then OnlyAsks.withoutDeal world raw.Reply raw.Ops else raw.Ops, []
 
         let raw =
             turn.Price
             |> Option.bind (fun _ -> OnlyAsks.nothingYet world ops)
             |> Option.fold (fun raw words -> telling words raw) { raw with Ops = ops }
+
+        let raw =
+            undealt
+            |> List.choose (function
+                | TendWound(healer, patient, _, _) -> Some(Id.ofHealer healer, patient)
+                | _ -> None)
+            |> List.distinct
+            |> List.fold (fun answer care -> CareStep.tellUntended world care answer) raw
 
         // A quest's own thing that the words may keep, and a hero healed by nothing (#587).
         let! raw, kept, termCalls =
@@ -821,7 +830,11 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
             if context.Denials.IsSome then
                 raw.Ops
                 |> JobEnd.itself now heldQuests isAllowed
-                |> JobEnd.recorded now heldQuests isAllowed rolls $"{raw.Beat} {raw.Summary}"
+                // Not what `withoutDeal` has just held back (#490).
+                |> (if turn.Price.IsSome then
+                        id
+                    else
+                        JobEnd.recorded now heldQuests isAllowed rolls $"{raw.Beat} {raw.Summary}")
                 |> JobEnd.finish now heldQuests (lastBeat pages) input raw.Beat
             else
                 raw.Ops, Set.empty
