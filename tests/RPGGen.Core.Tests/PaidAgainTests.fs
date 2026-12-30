@@ -150,11 +150,46 @@ let tests =
               let poor = [ ChangeGold(miraId, -9000); ChangeGold(bramId, 9000) ]
               Expect.equal (judge paid (Some why) poor).Rejected.Length 2 "both halves"
 
-              Expect.equal (JobClosed.withoutTurnedBack [ ChangeGold(miraId, 5) ] share) share "a share put right"
+              Expect.equal
+                  (JobClosed.withoutTurnedBack paid.Party [ ChangeGold(miraId, 5) ] share)
+                  share
+                  "a share put right"
 
               Expect.isEmpty
-                  (JobClosed.withoutTurnedBack [ ChangeGold(miraId, 5) ] [ ChangeGold(miraId, -5) ])
+                  (JobClosed.withoutTurnedBack paid.Party [ ChangeGold(miraId, 5) ] [ ChangeGold(miraId, -5) ])
                   "a refusal turned back"
+          }
+
+          test "coin turned round to the payer is no share" {
+              let refused = [ ChangeGold(tamId, -20); ChangeGold(miraId, 20) ]
+
+              Expect.isEmpty
+                  (JobClosed.withoutTurnedBack paid.Party refused [ ChangeGold(miraId, -20); ChangeGold(tamId, 20) ])
+                  "she does not pay it back"
+          }
+
+          test "the reason says how a share is written" {
+              Expect.stringContains (PaidAgain.reason [ "Old Tam", 20 ]) "between the heroes" "both sides"
+          }
+
+          test "another job for the same giver, or another day, is not asked about" {
+              let quest id goal =
+                  QuestStarted
+                      { Id = QuestId id
+                        Title = id
+                        Goal = goal
+                        Notes = []
+                        Status = QuestStatus.Active }
+
+              let isAsked events = not (PaidAgain.asked (Evolve.fold paid events) coin).IsEmpty
+              let nets = quest "nets" "Carry the nets for Old Tam for twenty gold"
+              Expect.isTrue (isAsked [ nets ]) "the one job, paid"
+              Expect.isTrue (isAsked [ quest "nets" "Carry the nets for Old Tam" ]) "the one job, no sum"
+              Expect.isFalse (isAsked [ nets; quest "boat" "Find Old Tam's boat for ten gold" ]) "a second job, smaller"
+              Expect.isFalse (isAsked [ quest "boat" "Find Old Tam's boat for ten gold" ]) "a job for another sum"
+              Expect.isTrue (isAsked [ TimeAdvanced 1 ]) "a minute later"
+              Expect.isFalse (isAsked [ TimeAdvanced 1440 ]) "the next day"
+              Expect.isFalse (isAsked [ LongRestEnded paid.Clock ]) "a night's sleep"
           }
 
           test "words that ask for more, or for something else, leave the coin" {

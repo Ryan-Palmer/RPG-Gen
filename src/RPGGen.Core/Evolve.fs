@@ -316,6 +316,11 @@ let private closed (id: PromiseId) (world: World) =
 let private paidMore (id: PromiseId) (gold: int) (paid: Map<PromiseId, int>) =
     paid.Add(id, gold + (paid.TryFind id |> Option.defaultValue 0))
 
+/// `World.PaidHere` once the party moves on, or a night passes: only what is paid on a promise still open.
+let private stillOwed (world: World) =
+    world.PaidHere
+    |> Map.filter (fun id _ -> world.Promises |> List.exists (fun promise -> promise.Id = id && promise.Open))
+
 let evolve (world: World) (event: Event) : World =
     match event with
     | StoryBegan(bible, start) ->
@@ -397,10 +402,7 @@ let evolve (world: World) (event: Event) : World =
             Weather = come |> Option.bind _.Weather |> Option.defaultValue world.Weather
             Ride = None
             Going = None
-            PaidHere =
-                world.PaidHere
-                |> Map.filter (fun id _ ->
-                    world.Promises |> List.exists (fun promise -> promise.Id = id && promise.Open)) }
+            PaidHere = stillOwed world }
     | BroughtGiven(id, items) ->
         world
         |> updateCharacter id (fun character ->
@@ -522,8 +524,12 @@ let evolve (world: World) (event: Event) : World =
         { closed id world with
             PaidHere = world.PaidHere.Remove id }
     | TimeAdvanced minutes ->
+        let now = World.minutes world.Clock + minutes
+        let isNextDay = now / 1440 > World.minutes world.Clock / 1440
+
         { world with
-            Clock = GameTime(World.minutes world.Clock + minutes) }
+            Clock = GameTime now
+            PaidHere = if isNextDay then stillOwed world else world.PaidHere }
     | SecondsPassed seconds ->
         let total = world.Seconds + seconds
 
@@ -533,6 +539,7 @@ let evolve (world: World) (event: Event) : World =
     | LongRestEnded at ->
         { world with
             LastLongRest = Some at
+            PaidHere = stillOwed world
             March = None }
     | WeatherSet weather -> { world with Weather = weather }
     | XpGained(who, amount) ->

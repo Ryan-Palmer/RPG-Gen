@@ -1,19 +1,27 @@
 /// A reward that was paid is not paid again on a later page (#430, docs/design/paid-twice.md). The promise is closed then, but
-/// new coin needs none behind it. Code finds the answer: somebody here has paid the party since it last moved, nobody here owes
+/// new coin needs none behind it. Code finds the answer: somebody here has paid the party since it last moved or slept, nobody here owes
 /// them anything more, and the answer does nothing with worth but bring the heroes coin. A closed question on the player's words
 /// then says whether they only speak of that payment. A job is not asked about: once it is over it pays nothing more (`JobClosed`).
 module RPGGen.Core.PaidAgain
 
-/// A quest's goal names more than its giver has paid, for all of them if it says "each": the rest is still to come.
-let private isShort (world: World) (person: Character) gold =
-    world.Quests.Values
-    |> Seq.filter (fun quest -> Cues.namesSomeone person.Name (Id.character person.Id) quest.Goal)
-    |> Seq.exists (fun quest ->
-        let heroes = if (Cues.words quest.Goal).Contains "each" then world.Party.Length else 1
+/// The quests may hold more of this giver's coin than they have paid: another job of theirs, or a goal that names another
+/// sum than this one, for all of the heroes if it says "each".
+let private isMoreToCome (world: World) (person: Character) gold =
+    let goals =
+        world.Quests.Values
+        |> Seq.map _.Goal
+        |> Seq.filter (Cues.namesSomeone person.Name (Id.character person.Id))
+        |> Seq.toList
 
-        Text.sums quest.Goal |> Set.exists (fun sum -> sum * heroes > gold))
+    match goals with
+    | [] -> false
+    | [ goal ] ->
+        let heroes = if (Cues.words goal).Contains "each" then world.Party.Length else 1
+        let sums = Text.sums goal
+        not sums.IsEmpty && not (sums |> Set.exists (fun sum -> sum * heroes = gold))
+    | _ -> true
 
-/// The rewards in coin that the people here have paid since the party last moved. `gold`: all of each.
+/// The rewards in coin that the people here have paid since the party last moved, that day. `gold`: all of each.
 let paid (world: World) : (Promise * Character * int) list =
     let jobs = JobClosed.settledWith world (World.present world) |> List.map _.Asker
 
@@ -70,7 +78,7 @@ let asked (world: World) (ops: Op list) =
         List.exists isGain ops
         && List.forall isOnlyPaid ops
         && not isOwed
-        && not (paid |> List.exists (fun (_, person, gold) -> isShort world person gold))
+        && not (paid |> List.exists (fun (_, person, gold) -> isMoreToCome world person gold))
     then
         paid
     else
@@ -86,7 +94,7 @@ let isEnded (odds: Map<string, float> option list) = Odds.allAtLeast 0.8 answers
 let reason (payers: (string * int) list) =
     let by = payers |> List.map (fun (name, gold) -> $"{gold} gold by {name}") |> String.concat " and "
 
-    $"the heroes have already been paid this reward on an earlier page ({by}), and the player's words only speak of that payment: nobody gives them coin or treasure for it again. Leave this out, and write the Beat, the Reply and the Summary anew, so that they are answered in words only and no coin changes hands"
+    $"the heroes have already been paid this reward on an earlier page ({by}), and the player's words only speak of that payment: nobody gives them coin or treasure for it again. Leave this out, and write the Beat, the Reply and the Summary anew, so that they are answered in words only and no new coin comes in. Only if the words share it between the heroes, write both sides: a minus for the hero who gives, a plus for the hero who gets"
 
 /// What the page is told when the answer pays again all the same.
 let told =

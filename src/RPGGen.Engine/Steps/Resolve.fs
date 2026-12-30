@@ -935,7 +935,7 @@ let private repairStage
                     // Coin refused in the first answer does not come back with a minus.
                     let answer =
                         { answer with
-                            Ops = JobClosed.withoutTurnedBack (refused |> List.map _.Op) answer.Ops }
+                            Ops = JobClosed.withoutTurnedBack turn.Before.Party (refused |> List.map _.Op) answer.Ops }
 
                     let! judged = judgedJobs turn press.IsSome answer ct
                     return Some(passFrom turn settled judged judged.Answer)

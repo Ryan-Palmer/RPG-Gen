@@ -150,3 +150,9 @@ And the Resolver often writes the same payment again when it is asked to leave i
 Five more fresh wordings (`third`), twice each, with the marks of section 9.
 
 **A second fresh reader (code only)** found that section 10 went too far: after "Mira divides the fifty gold", written from the wrong purse, a repair that put it right (Bram gives 25, Mira gets 25) was refused as well. Now, whatever the question said, coin is refused only when the heroes together come out richer. A repair may also put a share right after a refusal (`JobClosed.withoutTurnedBack`). And code writes the whole beat only when the answer does nothing else; beside a move or a new person it adds its line, as before.
+
+**An outside reader (code only)** found three more; each was tested first, and each was there:
+
+- The mend for a share let a repair turn the payment round: Fenn pays the reeve his 60. Only another hero may get the coin now.
+- "I give Mira her half", written with Mira's coin alone, was refused without a word on how to put it right. The reason now says that a share is written with both sides.
+- A second job by the same giver for less, or a second night's wage, was held for the first. Nothing is asked now when more than one quest names the payer, when the one that does names another sum, or when a night has passed (`World.PaidHere` is emptied on a new day and after a long rest, as when the party moves).
