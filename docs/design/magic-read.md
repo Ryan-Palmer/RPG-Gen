@@ -19,15 +19,17 @@ Each has a test in `MagicTests` that failed first. Whom a spell lands on is now 
 | 1 | Charm Person on a peaceful person made them Hostile and began a fight, also when it worked | No fight, and nobody is angered |
 | 2 | Hold Person, Charm Person, Sleep and five more with nobody named cost the slot and did nothing | Refused, slot kept. Fire at a crate is cast as before |
 | 3 | "Cass speaks with the stag" was refused: "affects only its caster". So was Misty Step past somebody | Cast |
-| 4 | A burst from the caster that the answer aimed at the caster was refused as "a spell on a companion" (5 saved pages, one line) | It strikes the foes here. A single bolt strikes the one foe, or is refused if there is none or there are several |
-| 5 | Guiding Bolt with two foes named was refused (3 saved pages) | It strikes the first |
+| 4 | A burst from the caster that the answer aimed at the caster was refused as "a spell on a companion" (5 saved pages, one line) | It strikes the foes whom the words name, or all here when the words say "them" or name no aim at all. Else refused, slot kept |
+| 5 | Guiding Bolt with two foes named was refused (3 saved pages) | It strikes the foe the words name, else the first foe. With no foe among them it is refused. Eldritch Blast and other spells that gain rays are refused as before |
 | 6 | Light "on" somebody who is not here was refused (3 saved pages) | Cast |
-| 7 | Cure Wounds with nobody named was refused, also "on herself" and with one person hurt | It heals the one the words name, the caster ("herself"), or the only one hurt. Two hurt and nobody named: refused, slot kept |
-| 8 | Hex and Hunter's Mark could be laid on a companion, on the caster, or on a bystander whom nobody named | Refused, slot kept |
+| 7 | Cure Wounds with nobody named was refused, also "on herself" and with one person hurt | It heals the caster ("on herself"), the hurt companion it is cast "on", or the only one hurt when the words name nobody. In doubt refused, slot kept |
+| 8 | Hex and Hunter's Mark could be laid on a companion, on the caster, on nobody, or on a bystander whom nobody named | Refused, slot kept. With nobody in the answer, the foe the words mean |
 | 9 | Mage Armor on somebody in armour cost the slot and did nothing | Refused with the reason |
 | 10 | "Burns the guard with holy light" healed the guard, if the guard was no foe yet | It burns, and the fight begins |
-| 11 | Guidance written after the check it was cast for did nothing | The boon comes first |
+| 11 | Guidance written after the check it was cast for did nothing. With the caster listed beside a friend it went to the caster | The boon comes first, and is the friend's |
 | 12 | A long Hex stood through a night's sleep, and the slot came back too | Sleep ends Concentration, also a broken night |
+
+**The fresh reader** ran 11 finds against the first version. The worst were faults of these mends: "Divine Spark on the hurt guard" burned the guard to death, two casters who held one person and then slept left that person paralysed for good, and a spell "at the crate" struck the wolf. The code had guessed from loose words. Now only clear words change the answer, and any doubt keeps the old act or the slot. Seven more tests, each seen to fail.
 
 ## 3. Right already
 

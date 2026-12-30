@@ -303,4 +303,107 @@ let tests =
               Expect.isNone rested.Characters[cass].Concentration "asleep, they hold no spell"
               let short = Evolve.fold hexed (Rest.rest (Rng.fixedRolls [ 3 ]) hexed ShortRest)
               Expect.isSome short.Characters[cass].Concentration "an hour by the fire is no sleep"
+          }
+
+          test "a Divine Spark heals unless the words plainly burn the one it is on" {
+              let world = worldOf "cleric" 2 |> hurt "guard" 3
+
+              for words in
+                  [ "to close the guard's wounds"
+                    "on the hurt guard"
+                    "on the guard, who was hurt in the wolf's attack"
+                    "to save the guard from the burning poison"
+                    "to soothe the burns on the guard" ] do
+                  let spark =
+                      { Actor = cass
+                        Intent = $"Cass uses Divine Spark {words}"
+                        Kind = UseFeature(FeatureId "divine-spark", Some(CharacterId "guard")) }
+
+                  Expect.equal (healed (play [ 3 ] world spark)) [ "guard" ] words
+          }
+
+          test "two casters who hold one person both let go in their sleep" {
+              let world = worldOf "bard" 3
+              let guard = CharacterId "guard"
+
+              let hold who =
+                  ConcentrationStarted(
+                      CharacterId who,
+                      { Spell = "hold-person"
+                        Until = None
+                        EndsAfterRound = None
+                        Holds = [ { Bearer = guard; Effect = Paralyzed } ] }
+                  )
+
+              let held = Evolve.fold world [ ConditionAdded(guard, Paralyzed, None); hold "cass"; hold "bram" ]
+
+              let rested = Evolve.fold held (Rest.rest (Rng.fixedRolls [ 3 ]) held LongRest)
+              Expect.isFalse (rested.Characters[guard].Conditions.ContainsKey Paralyzed) "the guard is free"
+          }
+
+          test "a spell given to the caster alone goes to a foe only when the words mean that foe" {
+              for key, level, spell, words in
+                  [ "wizard", 1, "burning-hands", "Cass casts Burning Hands at the crate"
+                    "wizard", 1, "magic-missile", "Cass casts Magic Missile at the lantern"
+                    "bard", 3, "hold-person", "Cass casts Hold Person on the merchant"
+                    "warlock", 1, "hex", "Cass casts Hex on the bandit chief" ] do
+                  keepsSlot (worldOf key level) (cast words spell [ "cass" ]) "to aim at"
+
+              keepsSlot (worldOf "warlock" 1) (cast "Cass casts Hex on the bandit" "hex" []) "to aim at"
+              let hexed = spendsOne (worldOf "warlock" 1) (cast "Cass casts Hex" "hex" [])
+              Expect.isTrue (Active.isUnder "hex" hexed.World.Characters[CharacterId "wolf"]) "the only foe"
+          }
+
+          test "a spell at one creature with a foe and somebody else named strikes the foe" {
+              let world = worldOf "cleric" 1
+
+              for others in [ [ "guard"; "wolf" ]; [ "bram"; "wolf" ] ] do
+                  let outcome =
+                      spendsOne world (cast "Cass casts Guiding Bolt at the wolf to save them" "guiding-bolt" others)
+
+                  Expect.equal outcome.Attacked (Set.ofList (ids [ "wolf" ])) "the wolf"
+
+              keepsSlot
+                  world
+                  (cast "Cass casts Guiding Bolt at the guard and Nan" "guiding-bolt" [ "guard"; "nan" ])
+                  "at most 1"
+          }
+
+          test "healing with nobody named is for one whom the words plainly mean, and who is hurt" {
+              let world = worldOf "cleric" 1 |> hurt "cass" 2
+              let on words = cast words "cure-wounds" []
+              let healedBy action = healed (spendsOne world action)
+
+              Expect.equal
+                  (healedBy (on "Cass casts Cure Wounds on herself while Bram keeps watch"))
+                  [ "cass" ]
+                  "herself"
+
+              keepsSlot world (on "Cass turns from the wolf and casts Cure Wounds") "needs a target"
+              keepsSlot world (on "Cass casts Cure Wounds on the old man who cut himself") "needs a target"
+              keepsSlot world (on "Cass casts Cure Wounds on Bram") "needs a target"
+              let other = worldOf "cleric" 1 |> hurt "bram" 2
+              keepsSlot other (on "Cass stands guard and casts Cure Wounds") "needs a target"
+          }
+
+          test "a spell for the caster alone is refused for a companion" {
+              keepsSlot
+                  (worldOf "wizard" 5)
+                  (cast "Cass casts Misty Step to send Bram over the wall" "misty-step" [ "bram" ])
+                  "only its caster"
+          }
+
+          test
+              "a boon with the caster listed beside a friend is the friend's, and one's own comes before one's own roll" {
+              let world = worldOf "cleric" 1
+              let guided = play [ 4 ] world (cast "Cass casts Guidance on Bram" "guidance" [ "cass"; "bram" ])
+              Expect.isTrue (Active.isUnder "guidance" guided.World.Characters[CharacterId "bram"]) "on Bram"
+
+              let own =
+                  { Actor = cass
+                    Intent = "Cass picks the lock"
+                    Kind = Check("the lock", SkillCheck SleightOfHand, Medium, Normal, None) }
+
+              let guidance = cast "Cass casts Guidance on herself" "guidance" [ "cass" ]
+              Expect.equal (SpellAim.boonsFirst world [ own; guidance ]) [ guidance; own ] "before the lock"
           } ]

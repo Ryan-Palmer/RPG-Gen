@@ -214,13 +214,22 @@ let private harmGuard (actor: Character) (intent: string) (ally: Character -> bo
     else
         Ok()
 
-let private searing =
-    Cues.wholeWords [ "(?:burn|sear|scorch|harm|hurt|blast|strik|wound|attack|smit)(?:e?s|e|ing)?" ]
+let private mending =
+    Cues.wholeWords [ "(?:heal|mend|cur|tend|restor|sooth|eas|clos|sav|help|treat|stop)(?:e?s|e|ing)?" ]
 
-let private mending = Cues.wholeWords [ "(?:heal|mend|cur|tend|restor|sooth|eas)(?:e?s|e|ing)?" ]
+/// The words send holy light to burn this one: "burns the guard", "to sear Nan". Not "on the hurt guard" and not "soothes the
+/// guard's burns": in doubt it heals.
+let private isSearing (target: Character) (intent: string) =
+    let name =
+        System.Text.RegularExpressions.Regex.Escape target.Name :: List.ofSeq (Cues.namingWords target.Name)
+        |> String.concat "|"
 
-/// The words send holy light to burn: "burns the guard", not "heals the burned guard".
-let private isSearing (intent: string) = searing.IsMatch intent && not (mending.IsMatch intent)
+    let verbs = "burn|sear|scorch|smite|blast|strike|harm|hurt|attack"
+
+    (Cues.wholeWords [ $@"(?:(?:{verbs})e?s|to\s+(?:{verbs}))\s+(?:(?:the|an?|this|that)\s+)?(?:{name})(?!['’])" ])
+        .IsMatch
+        intent
+    && not (mending.IsMatch intent)
 
 /// A class feature used (#27, docs/design/class-features.md), shared by the party's turn and a round page's turns
 /// (Flurry of Blows in a fight goes through the round's zone rules instead: `Combat`). Code picks what the SRD leaves
@@ -286,7 +295,7 @@ let useFeature
                         |> Option.exists (fun aimed ->
                             aimed.Kind = NonPlayer
                             && not (ally aimed)
-                            && (aimed.Attitude = Hostile || names aimed intent && isSearing intent))
+                            && (aimed.Attitude = Hostile || isSearing aimed intent))
 
                     return! run (UseFeature.FeatureUse.DivineSpark(id, harm)) (if harm then [ id ] else [])
                 | "divine-spark", None, _ -> return! Error "nobody is named for the spark"
