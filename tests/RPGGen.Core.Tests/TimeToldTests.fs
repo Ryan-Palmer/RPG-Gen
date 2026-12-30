@@ -92,7 +92,13 @@ let tests =
                     "Quickly, to the cave!", 90 ] do
                   Expect.equal (walk input [ MoveParty cave ] (Minutes 15)) expected input
 
-              Expect.equal (walk "We go to the cave" [ MoveParty cave ] (Hours 3)) 180 "the page says more"
+              Expect.equal (walk "We go to the cave" [ MoveParty cave ] (Hours 4)) 120 "a guess too long"
+
+              for input in
+                  [ "We walk to the cave and wait there a while"; "To the cave, searching the ditch on the way" ] do
+                  Expect.equal (walk input [ MoveParty cave ] (Hours 3)) 180 input
+                  Expect.equal (walk input [ MoveParty cave ] (Minutes 15)) 120 input
+
 
               Expect.equal
                   (walk "We hurry" [ MoveParty cave; MoveParty world.PartyLocation ] (Minutes 15))

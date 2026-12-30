@@ -80,15 +80,9 @@ let tests =
                   "the watch"
           }
 
-          test "a rest that no word tells goes only on a clear no" {
+          test "a rest that no word tells stays only on a clear yes" {
               let told = "Bram stands in the last light of the sun and feels his wound close."
               Expect.isFalse (RestBeside.unsaid true told [ sleep ] |> rests) "told"
               Expect.isTrue (RestBeside.unsaid false told [ sleep ] |> rests) "not sure"
               Expect.isTrue (RestBeside.unsaid true "We sleep a while." [ sleep ] |> rests) "a word of rest"
-
-              let odds no = Some(Map [ "LONG", 0.0; "SHORT", 1.0 - no; "NO", no ])
-
-              Expect.isTrue (Mechanics.restDenied [ odds 0.9; odds 0.95; odds 1.0 ]) "every order"
-              Expect.isFalse (Mechanics.restDenied [ odds 0.9; odds 0.5; odds 1.0 ]) "one is unsure"
-              Expect.isFalse (Mechanics.restDenied [ odds 0.9; None ]) "missing"
           } ]

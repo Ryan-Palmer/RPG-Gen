@@ -43,7 +43,7 @@ let refuse (pages: Page list) (world: World) (input: string) (actions: PlannedAc
             else
                 action)
 
-/// A rest the Interpreter read into words that hold no word of rest, where the rest question clearly says that nobody rests:
+/// A rest the Interpreter read into words that hold no word of rest, where the rest question does not clearly say that somebody rests:
 /// it is only told ("feels his wound close"). With a word of rest it stays: a lost night costs more than one too many.
 let unsaid (isNo: bool) (input: string) (actions: PlannedAction list) : PlannedAction list =
     if isNo && not (Cues.rest.IsMatch input) then

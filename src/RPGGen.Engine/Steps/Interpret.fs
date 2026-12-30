@@ -280,18 +280,18 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
                                 "restcheck"
                                 QuestionPrompts.restRule
                                 [ "LONG"; "SHORT"; "NO" ]
-                                (fun odds ->
-                                    (Mechanics.restVerdict odds).IsSome
-                                    || (not (Mechanics.mayRest input) && Mechanics.restDenied odds))
+                                (Mechanics.restVerdict >> _.IsSome)
                                 (QuestionPrompts.restQuestion input)
                                 QuestionPrompts.restOrders
                                 ct
 
-                        let actions, added =
-                            Mechanics.settleRest world (Mechanics.restVerdict (answers |> List.map fst)) settled
+                        let odds = answers |> List.map fst
+                        let verdict = Mechanics.restVerdict odds
+                        let actions, added = Mechanics.settleRest world verdict settled
 
-                        // Asked too when the words hold no word of rest but the answer has one (#587).
-                        let actions = RestBeside.unsaid (Mechanics.restDenied (answers |> List.map fst)) input actions
+                        // Asked too when the words hold no word of rest but the answer has one (#587): it stays only on a clear yes.
+                        let isNo = verdict.IsNone && odds |> List.forall _.IsSome
+                        let actions = RestBeside.unsaid isNo input actions
 
                         // Recorded in the page timings as "restasked" and "restadded" (markers, like "resampled").
                         return

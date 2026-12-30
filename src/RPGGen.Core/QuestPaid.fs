@@ -7,22 +7,35 @@ open System.Text.RegularExpressions
 
 let private inParty (world: World) who = List.contains who world.Party
 
-let private names (quest: Quest) (person: Character) = Cues.namesSomeone person.Name (Id.character person.Id) quest.Goal
+let names (quest: Quest) (person: Character) = Cues.namesSomeone person.Name (Id.character person.Id) quest.Goal
 
-/// Every word of the thing's name stands in the goal: a wolf's pelt is not "the wolf".
-let private isGoods (quest: Quest) (item: Item) =
+/// The party's things that the goal means: every word of the thing's name stands in it (a wolf's pelt is not "the wolf"), and
+/// of two such things the one that it names more fully (the stolen Brass Lantern, not Bram's own Lantern).
+let goods (world: World) (quest: Quest) : Item list =
     let goal = Cues.words quest.Goal
-    let own = Cues.words item.Name
-    not own.IsEmpty && Set.isSubset own goal
+
+    let named =
+        world.Items.Values
+        |> Seq.map (fun item -> item, Cues.words item.Name)
+        |> Seq.filter (fun (item, own) ->
+            not own.IsEmpty
+            && Set.isSubset own goal
+            && (Denials.holderOf world Set.empty (Id.item item.Id) |> Option.exists (inParty world)))
+        |> Seq.toList
+
+    let fullest = named |> List.map (fun (_, own) -> own.Count) |> List.fold max 0
+
+    named |> List.filter (fun (_, own) -> own.Count = fullest) |> List.map fst
 
 /// The one whom the answer hands the quest's own thing, if the goal names them.
 let private taker (world: World) (quest: Quest) (ops: Op list) =
+    let goods = goods world quest |> List.map _.Id
+
     ops
     |> List.choose (Rewards.handedIn world)
     |> List.tryPick (fun (item, who) ->
-        match world.Items.TryFind item, world.Characters.TryFind who with
-        | Some item, Some person when isGoods quest item && names quest person -> Some person
-        | _ -> None)
+        world.Characters.TryFind who
+        |> Option.filter (fun person -> List.contains item goods && names quest person))
 
 /// The answer pays a promise whole, of somebody whom the goal names.
 let private isPaid (world: World) (quest: Quest) (ops: Op list) =
@@ -41,11 +54,8 @@ let private isPaid (world: World) (quest: Quest) (ops: Op list) =
 /// Code knows that this quest ends in the answer, whatever the beat says of it. A payment ahead of the goods is no end:
 /// then the party still holds what the goal names.
 let isDone (world: World) (ops: Op list) (quest: Quest) =
-    let isKept =
-        lazy (world.Party |> List.exists (fun who -> World.itemsHeldBy who world |> List.exists (isGoods quest)))
-
     not (World.isJob world quest.Id)
-    && ((taker world quest ops).IsSome || (isPaid world quest ops && not (isKept.Force())))
+    && ((taker world quest ops).IsSome || (isPaid world quest ops && (goods world quest).IsEmpty))
 
 /// The player turns the reward down, or asks for a part of it.
 let private otherTerms =

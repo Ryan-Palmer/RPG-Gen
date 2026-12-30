@@ -8,7 +8,7 @@ open System.Text.RegularExpressions
 /// many here only lets a heal stand.
 let private source =
     Regex(
-        @"\b(potions?|elixirs?|draughts?|tonics?|vials?|flasks?|salves?|balms?|ointments?|poultices?|herbs?|herbal|magic\w*|spells?|enchant\w*|divin\w*|holy|sacred|bless\w*|prayers?|prays?|miracles?|lay\w* on hands|goodberr\w+)\b",
+        @"\b(potions?|elixirs?|draughts?|tonics?|vials?|flasks?|salves?|balms?|ointments?|poultices?|herbs?|herbal|magic\w*|spells?|enchant\w*|divin\w*|holy|sacred|bless\w*|prayers?|prays?|miracles?|lay\w* on hands|goodberr\w+|healers?|priests?|priestess\w*|clerics?|druids?)\b",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
@@ -22,10 +22,18 @@ let isTended (party: CharacterId list) (played: (PlannedAction * RollResult list
                | Checked(actor, SkillCheck Medicine, _, _, true) -> List.contains actor party
                | _ -> false))
 
-/// Why a `Heal` with this reason is refused on a page whose wounds were only tended.
-let refusal (tended: bool) (said: string) (reason: string) =
+/// A wound that a hero only dresses, or a body that mends of itself, by the `Heal`'s own reason.
+let private dressing =
+    Regex(
+        @"\b(cloths?|bandag\w*|bind(s|ing)?|bound|wrap\w*|dress(ed|es|ing)|stitch\w*|sew\w*|tourniquet|self-tend\w*|tend(s|ed|ing)?|first aid|field medicine|natural\w*|breath\w*|focus\w*)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// Why a `Heal` with this reason is refused where the wound was only tended. `byHealer`: the reason names somebody outside the
+/// party, whose care may heal (paid care, #250).
+let refusal (tended: bool) (byHealer: bool) (said: string) (reason: string) =
     if
-        tended
+        (tended || (dressing.IsMatch reason && not byHealer))
         && not (source.IsMatch reason || source.IsMatch said || Spellcasting.namesHealing $"{reason} {said}")
     then
         Some

@@ -152,6 +152,19 @@ let tests =
               |> ignore
 
               accepted hurtBram [ noRoll miraId ] [ Heal(bramId, "Tam's hot broth", Light) ]
+
+              // With no roll at all.
+              for reason in
+                  [ "Self-tending wound with cloth"
+                    "a bandage round his ribs"
+                    "Mira binds the cut"
+                    "his wounds are dressed"
+                    "the natural healing of his body"
+                    "steadies his breathing" ] do
+                  rejected hurtBram [ noRoll miraId ] (Heal(bramId, reason, Light)) |> ignore
+
+              accepted hurtBram [ noRoll miraId ] [ Heal(bramId, "the priest tends him with a prayer", Light) ]
+              accepted hurtBram [ noRoll miraId ] [ Heal(bramId, "Tam binds the cut", Light) ]
           }
 
           test "a refusal belongs to the act that drew it: a refused attack does not refuse a working Second Wind" {

@@ -72,8 +72,15 @@ let marchOf (world: World) (input: string) (ops: Op list) =
         |> Option.map (fun way -> way.Miles * Srd.minutesPerMile pace way.Terrain)
     | _ -> None
 
+/// Words of more on the page than the walk.
+let private andMore =
+    Regex(
+        @"\b(waits?|waiting|stays?|spends?|hours?|days?|until|till|night|evening|morning|noon|search\w*|looks? for|works?|on the way|stops?|stopping|then|camps?|rests?|hunts?|detour)\b",
+        options
+    )
+
 /// The page's time with what the words say of it. `rested`: what the party took on the page. A longer short rest adds the
-/// hours over its first; a walk over a measured way takes no less than its march; an act until the morning takes at least that
+/// hours over its first; a walk over a measured way takes its march, or more where the words tell of more; an act until the morning takes at least that
 /// long, with no foe in the way and no fight.
 let pageTime
     (world: World)
@@ -92,5 +99,8 @@ let pageTime
     | Some ShortRest -> restHoursIn input |> Option.map (fun hours -> Clock.advanceTime world ((hours - 1) * 60))
     | Some LongRest -> None
     | None when world.Combat.IsSome -> None
-    | None -> marchOf world input ops |> Option.defaultValue 0 |> max untilThen |> atLeast
+    | None ->
+        match marchOf world input ops with
+        | Some march when untilThen = 0 && not (andMore.IsMatch input) -> Some(Clock.advanceTime world march)
+        | march -> march |> Option.defaultValue 0 |> max untilThen |> atLeast
     |> Option.defaultWith (fun () -> Clock.pageTime world rested.IsSome time)

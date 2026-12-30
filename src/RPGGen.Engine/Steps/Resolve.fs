@@ -605,6 +605,14 @@ type private Settled =
 let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: Resolution) ct =
     task {
         let engine, world, input = turn.Engine, turn.Mechanics.World, turn.Input
+
+        // The player's own terms for a quest's thing and its reward (#587).
+        let raw =
+            let page = Denials.ofPage turn.Before turn.Mechanics.Played
+
+            { raw with
+                Ops = QuestTerms.apply world input page.Won (page.Failed && not page.Won) raw.Ops }
+
         let undropped, ownDropped = dropOwn turn.Fight turn.Before turn.Actions turn.Mechanics raw
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
 

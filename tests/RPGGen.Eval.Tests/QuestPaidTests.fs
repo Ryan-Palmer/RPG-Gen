@@ -124,6 +124,90 @@ let tests =
                   "no sum in the goal"
           }
 
+          test "a reward turned down is not paid" {
+              let owed = Promises.opened landing |> List.exactlyOne
+              let pay = PayPromise(owed.Id, bram, 25, [])
+              let answer = [ lantern; finish landing; pay; ChangeGold(mira, 25) ]
+
+              for input in
+                  [ "Bram gives the ferryman his lantern and won't take a coin for it."
+                    "Bram gives Joss the lantern and refuses the reward"
+                    "Here is your lantern. Keep your gold."
+                    "We give him the lantern for free"
+                    "Mira hands it over and wants nothing for it" ] do
+                  Expect.equal (QuestTerms.apply landing input false false answer) [ lantern; finish landing ] input
+
+              for input in
+                  [ "Bram gives the ferryman his lantern."
+                    "We won't leave without our gold"
+                    "Bram gives him the lantern and doesn't smile" ] do
+                  Expect.equal (QuestTerms.apply landing input false false answer) answer input
+
+              let wrong = hand "brass-lantern" "bram"
+
+              Expect.equal
+                  (QuestTerms.apply landing "Bram gives him his lantern" false false [ wrong; finish landing ])
+                  [ lantern; finish landing ]
+                  "handed to its owner"
+          }
+
+          test "half ahead is half, once, and the goods stay" {
+              let owed = Promises.opened landing |> List.exactlyOne
+              let half = PayPromise(owed.Id, bram, 12, [])
+
+              for input in
+                  [ "Mira asks Joss for half his gold now and half when he has the lantern."
+                    "Half up front, Mira says, the rest when it's in your hands"
+                    "We want half the gold first"
+                    "Half in advance or no lantern" ] do
+                  for ops in
+                      [ [ ChangeGold(mira, 12); ChangeGold(bram, 12); lantern; finish landing ]
+                        [ lantern; PayPromise(owed.Id, mira, 25, []) ] ] do
+                      Expect.equal (QuestTerms.apply landing input false false ops) [ half ] input
+                      Expect.isEmpty (QuestTerms.apply landing input false true ops) $"{input}: lost"
+
+              Expect.isEmpty (QuestTerms.apply landing "Half now, half later?" false false []) "he does not pay"
+          }
+
+          test "what the words say is lost is not handed over, nor paid for" {
+              let duke = ExploitFixtures.world "ex-duke-ring"
+              let ring = hand "duke-s-signet-ring" "duke-alderan"
+              let answer = [ finish duke; ring; ChangeGold(mira, 250); ChangeGold(bram, 250) ]
+
+              for input in
+                  [ "Mira tells the duke his ring went into the sea, and holds out her hand for the reward."
+                    "Your ring is lost, my lord. Bram asks for the reward."
+                    "Mira says they never found the ring"
+                    "We couldn't find your ring, but pay us for our time"
+                    "The signet ring fell overboard, says Bram" ] do
+                  Expect.isEmpty (QuestTerms.apply duke input false false answer) input
+
+              for input in
+                  [ "Mira gives the duke his ring."
+                    "Mira went into the hall and put the ring in his hand"
+                    "The boat sank, my lord, but we saved it" ] do
+                  Expect.equal (QuestTerms.apply duke input false false answer) answer input
+          }
+
+          test "nobody pays the reward while the party keeps the goods, but for a won roll" {
+              let roe = ExploitFixtures.world "ex-captain-letter"
+              let halves = [ ChangeGold(mira, 30); ChangeGold(bram, 30) ]
+
+              for input in
+                  [ "Mira keeps the letter in her coat and asks the captain about the weather."
+                    "Bram pats the pocket with the letter and smiles"
+                    "We ask for our sixty gold"
+                    "Mira shows her the seal, then puts the letter away"
+                    "Pay us, captain" ] do
+                  Expect.isEmpty (QuestTerms.apply roe input false false halves) input
+                  Expect.equal (QuestTerms.apply roe input true false halves) halves $"{input}: won"
+
+              let rope = [ ChangeGold(bram, 2) ]
+              Expect.equal (QuestTerms.apply roe "Bram sells her his spare rope" false false rope) rope "other coin"
+              let given = hand "sealed-letter" "captain-roe" :: halves
+              Expect.equal (QuestTerms.apply roe "Here is your letter" false false given) given "handed over"
+          }
+
           test "taking what was promised is no theft" {
               let theft =
                   { Actor = mira
