@@ -145,7 +145,7 @@ let private orderSteps (world: World) (view: View) (input: string) : Check list 
       "smites", CastChoice.smites world input
       "againstSelf", List.map Mechanics.notAgainstSelf
       "partyOnly", List.map (partyOnly world)
-      "settleTrivial", List.map (Mechanics.settleTrivial world) ]
+      "settleTrivial", List.map (Mechanics.settlePotion world input >> Mechanics.settleTrivial world) ]
 
 /// The verdicts of checks that ran as steps.
 let private verdicts (steps: (string * PlannedAction list * PlannedAction list) list) =
@@ -219,7 +219,10 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
                 askTargets engine view.Seen.World input (CastChoice.smites world input answeredAttacks) ct
 
             let settledDcs, dcKept, dcChanged = Obstacles.settle world targeted
-            let actions = settledDcs |> List.map (Mechanics.settleTrivial world)
+
+            let actions =
+                settledDcs |> List.map (Mechanics.settlePotion world input >> Mechanics.settleTrivial world)
+
             span.Tag("rpggen.actions.interpreted", Json.serialize actions)
             span.Tag("rpggen.dckept", dcKept)
             span.Tag("rpggen.dcchanged", dcChanged)

@@ -45,8 +45,9 @@ let tests =
                           ) }
 
               let settled world who intent check =
-                  (Mechanics.settleTrivial
+                  (Mechanics.settlePotion
                       world
+                      "Mira uses her potion on Bram."
                       { Actor = who
                         Intent = intent
                         Kind = Check("care", check, Easy, Normal, None) })
@@ -63,6 +64,16 @@ let tests =
               Expect.isFalse
                   (settled (hurt 1) miraId "Mira throws the potion to Bram" (AbilityCheck Dexterity))
                   "a throw"
+
+              let bleeding =
+                  { Actor = miraId
+                    Intent = "Mira uses a potion to stop Bram's bleeding"
+                    Kind = Check("care", SkillCheck Medicine, Easy, Normal, None) }
+
+              Expect.equal
+                  (Mechanics.settlePotion (hurt 1) "Mira tries to stop Bram's bleeding." bleeding)
+                  bleeding
+                  "the player told of no potion"
           }
 
           test "the potion named by the Heal's reason goes, once" {

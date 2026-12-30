@@ -736,7 +736,7 @@ thing or a place, and with NONE."""
 let private featureLook (entry: Features.Usable) =
     match entry.Key with
     | "rage" -> "a battle fury comes over the character"
-    | "bardic-inspiration" -> "music, a song or stirring words that put heart into another"
+    | "bardic-inspiration" -> "music, a song, a verse or stirring words that put heart into another, however short"
     | "lay-on-hands" -> "a healing touch, by holy power"
     | "divine-spark" -> "holy power that heals another or burns them"
     | "turn-undead" -> "a holy symbol is raised to drive the undead away"
@@ -763,7 +763,7 @@ let powersUser
               match power with
               | PlainPowers.Spell spell -> $"- {spell.Key}: the spell {spell.Name}. {Ask.effectText spell.Effect}"
               | PlainPowers.Feature entry -> $"- {entry.Key}: {entry.Name}, {featureLook entry}"
-          $"- {PlainPowers.NoPower}: {actor.Name} uses a weapon, bare hands, a skill, plain words or a thing they carry; or the act may be any of these; or it is magic that is not in this list; or somebody else does it; or it is not done now" ]
+          $"- {PlainPowers.NoPower}: {actor.Name} uses a weapon, bare hands, a skill or a thing they carry, or only speaks, warns or gives an order; or the act may be any of these; or it is magic that is not in this list; or somebody else does it; or it is not done now" ]
         |> turned
 
     String.Join(

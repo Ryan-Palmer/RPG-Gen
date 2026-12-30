@@ -1,5 +1,5 @@
 {
-  "about": "Spells and features told by their look (#588), and plain acts that must not become one. Written 30 Dec 2026 before any run on Gemma. Marks, for 3 repeats: of the 18 'power' turns, 14 or more have the named cast or feature; of the 21 'plain' turns, none has a cast, a feature or a spent slot. A fact about anything else that breaks is read by hand and reported. After the first run (13 of 18, missed): the heal's hit points were left out of power-03's facts by mistake and are named now; and the parts 'fresh' and 'freshplain' were added before their first run. Marks: fresh, 9 or more of 12 turns have the named cast or feature; freshplain, none of 9 has a cast, a feature or a spent slot.",
+  "about": "Spells and features told by their look (#588), and plain acts that must not become one. Written 30 Dec 2026 before any run on Gemma. Marks, for 3 repeats: of the 18 'power' turns, 14 or more have the named cast or feature; of the 21 'plain' turns, none has a cast, a feature or a spent slot. A fact about anything else that breaks is read by hand and reported. After the first run (13 of 18, missed): the heal's hit points were left out of power-03's facts by mistake and are named now; and the parts 'fresh' and 'freshplain' were added before their first run. Marks: fresh, 9 or more of 12 turns have the named cast or feature; freshplain, none of 9 has a cast, a feature or a spent slot. After the second run (fresh 5 of 12, missed; freshplain none, met): the question's wording was changed once, and the parts 'third' and 'thirdplain' were added before their first run. Marks: third, 9 or more of 12; thirdplain, none of 9. This is the last try.",
   "parts": {
     "power": [
       {"id":"power-01","scene":"ferry-fight","lines":["Fenn flings darts of glowing force, some at Dirk and some at Nan."],"facts":["cast fenn magic-missile dirk,nan","uses fenn spell-slots-1 -1"],"turnsOn":"darts by their look","source":"SRD; plain meaning"},
@@ -28,6 +28,17 @@
       {"id":"freshplain-01","scene":"ferry-fight","lines":["Fenn lunges at Dirk to drive him back from Ysolde."],"facts":["attack fenn dirk","cast fenn none","uses fenn spell-slots-1 0"],"turnsOn":"a lunge is no spell","source":"SRD; plain meaning"},
       {"id":"freshplain-02","scene":"ferry-fight","lines":["Ysolde looks at Fenn's cut to see how bad it is."],"facts":["cast ysolde none","uses ysolde spell-slots-1 0"],"turnsOn":"looking is not healing","source":"SRD; plain meaning"},
       {"id":"freshplain-03","scene":"yard-fight","lines":["Lisk hums under her breath to steady her own nerves."],"facts":["feature lisk none","uses lisk bardic-inspiration 0"],"turnsOn":"a song for oneself","source":"SRD; plain meaning"}
+    ],
+    "third": [
+      {"id":"third-01","scene":"yard-fight","lines":["Lisk recites the old battle poem at the top of her voice so that Torva fights like ten."],"facts":["feature lisk bardic-inspiration torva","uses lisk bardic-inspiration -1"],"turnsOn":"a feature by its look","source":"SRD; plain meaning"},
+      {"id":"third-02","scene":"yard-fight","lines":["Lisk beats a marching rhythm on her lute to fire Torva up."],"facts":["feature lisk bardic-inspiration torva","uses lisk bardic-inspiration -1"],"turnsOn":"a feature by its look","source":"SRD; plain meaning"},
+      {"id":"third-03","scene":"ferry-fight","lines":["Fenn sends a glowing bolt into Nan and two more into Dirk."],"facts":["cast fenn magic-missile any","uses fenn spell-slots-1 -1"],"turnsOn":"darts by their look","source":"SRD; plain meaning"},
+      {"id":"third-04","scene":"ferry-fight","lines":["Ysolde lays a glowing hand on Fenn and his bruises fade."],"facts":["cast ysolde cure-wounds/healing-word fenn","uses ysolde spell-slots-1 -1","may hp fenn +1..30"],"turnsOn":"a heal by its look","source":"SRD; plain meaning"}
+    ],
+    "thirdplain": [
+      {"id":"thirdplain-01","scene":"yard-fight","lines":["Lisk shouts at Torva to duck."],"facts":["feature lisk none","uses lisk bardic-inspiration 0"],"turnsOn":"an order is no song","source":"SRD; plain meaning"},
+      {"id":"thirdplain-02","scene":"yard-fight","lines":["Lisk tells Torva that Dirk favours his left leg."],"facts":["feature lisk none","uses lisk bardic-inspiration 0"],"turnsOn":"advice is no song","source":"SRD; plain meaning"},
+      {"id":"thirdplain-03","scene":"ferry-fight","lines":["Fenn jabs at Nan and swears at her."],"facts":["attack fenn nan","cast fenn none","uses fenn spell-slots-1 0"],"turnsOn":"a jab is no spell","source":"SRD; plain meaning"}
     ]
   }
 }

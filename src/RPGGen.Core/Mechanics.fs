@@ -723,14 +723,15 @@ let stabilising (world: World) (action: PlannedAction) =
     | _ -> false
 
 /// A hero gives a healing potion they hold to somebody here who has lost hit points: no roll in the SRD, so nothing to lose
-/// (#588: a lost Wisdom check broke the potion). Only a check of Medicine or Wisdom whose act names the potion and them, or
-/// tells of it beside one who is dying; a throw or a trick keeps its roll.
-let givesPotion (world: World) (action: PlannedAction) =
+/// (#588: a lost Wisdom check broke the potion). Only a check of Medicine or Wisdom whose act tells of the potion, and by the
+/// player's own words too: the Interpreter adds one of itself to "stops the bleeding". A throw or a trick keeps its roll.
+let private givesPotion (world: World) (input: string) (action: PlannedAction) =
     match action.Kind, world.Characters.TryFind action.Actor with
     | Check(_, (SkillCheck Medicine | AbilityCheck Wisdom), _, _, _), Some actor ->
-        let words = Cues.words action.Intent
+        let tellsOfPotion (text: string) = (Cues.words text).Contains "potion"
 
-        words.Contains "potion"
+        tellsOfPotion (Cues.outsideQuotes input)
+        && tellsOfPotion action.Intent
         && not (Potions.heldBy world actor.Id |> Seq.isEmpty)
         && world.Characters.Values
            |> Seq.exists (fun other ->
@@ -741,6 +742,14 @@ let givesPotion (world: World) (action: PlannedAction) =
                && (names other action.Intent || other.Life <> Alive))
     | _ -> false
 
+/// `givesPotion` as an act with no roll. Before `settleTrivial`, which would make it a check to stabilise.
+let settlePotion (world: World) (input: string) (action: PlannedAction) =
+    match action.Kind with
+    | Check(reason, _, _, _, _) when givesPotion world input action ->
+        { action with
+            Kind = NoRoll $"giving a potion needs no roll ({reason})" }
+    | _ -> action
+
 /// A very easy task (DC 5) succeeds without a roll (docs/rules-cuts.md, 8 Dec). The Interpreter chooses VeryEasy
 /// only for acts that need no roll: in six main-set runs, the confirmation runs and five story runs every one was
 /// lighting a torch or lantern, the straps of one's own armour, and the like. Saving throws keep their roll: a save
@@ -750,9 +759,6 @@ let givesPotion (world: World) (action: PlannedAction) =
 /// DC 10 (Easy) whatever the model chose, and keeps the roll (`Harm.stabiliseWith` needs a rolled success).
 let settleTrivial (world: World) (action: PlannedAction) =
     match action.Kind with
-    | Check(reason, _, _, _, _) when givesPotion world action ->
-        { action with
-            Kind = NoRoll $"giving a potion needs no roll ({reason})" }
     | Check(reason, SkillCheck Medicine, _, advantage, _) when stabilising world action ->
         { action with
             Kind = Check(reason, SkillCheck Medicine, Easy, advantage, None) }

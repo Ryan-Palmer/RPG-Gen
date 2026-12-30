@@ -167,6 +167,17 @@ let tests =
                   Expect.equal counts (replies.Length, 0) "asked, nothing changed"
           }
 
+          testTask "orders that name some of the same people: the spell is cast at those" {
+              let! (kinds: ActionKind list), _ =
+                  ask
+                      (worldOf "wizard" [ "magic-missile" ] true)
+                      "Mira flings darts of light."
+                      [ does staffBlow "Mira flings darts" ]
+                      [ says "magic-missile" [ "goblin-lookout"; "bram" ]; says "magic-missile" [ "goblin-lookout" ] ]
+
+              Expect.equal kinds [ Cast(SpellId "magic-missile", [ foe ]) ] "at the goblin"
+          }
+
           testTask "a hero has one power a turn: the second act is not asked about and stays" {
               let! (kinds: ActionKind list), counts =
                   ask
@@ -234,7 +245,8 @@ let tests =
               let blow words = offered (wizard true) words (does staffBlow "Mira attacks the Goblin Lookout")
               Expect.equal (blow "Mira hurls fire at it.") [ "fire-bolt"; "magic-missile"; "sleep" ] "those that harm"
 
-              for words in [ "Mira hits it with her staff."; "Mira swings the quarterstaff."; "Mira casts sleep." ] do
+              for words in
+                  [ "Mira hits it with her staff."; "Mira swings the quarterstaff."; "Mira casts magic missile." ] do
                   Expect.isEmpty (blow words) $"named already: {words}"
 
               Expect.isEmpty

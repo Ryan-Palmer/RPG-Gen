@@ -309,7 +309,7 @@ let private beforeCast =
     set [ "i"; "he"; "she"; "they"; "we"; "you"; "and"; "then"; "to"; "also"; "now" ]
 
 /// SRD spells whose names are plain words: "casts light", "casts fear" can be a figure of speech (#144).
-let private plainWordSpells = set [ "light"; "fear"; "darkness"; "silence"; "sleep"; "daylight" ]
+let plainWordSpells = set [ "light"; "fear"; "darkness"; "silence"; "sleep"; "daylight" ]
 
 /// Prepositions of place that turn a plain-word spell into a figure of speech: "casts light across the cave",
 /// "casts fear into the wolf". Not "on", "at" or "upon": "casts Sleep on the goblins" is the spell.

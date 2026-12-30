@@ -918,7 +918,7 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
     }
 
 /// The power question (#588) for one act: which of the hero's spells and features it is, told by its look, and on whom. None
-/// unless both orders name the same power and the same people; the second is asked only when the first names one.
+/// unless both orders name the same power and have a person in common, or name nobody; the second is asked only when the first names one.
 let private askPower (engine: Engine) (world: World) (input: string) (action: PlannedAction) offered ct =
     task {
         use span = Telemetry.span "powers"
@@ -956,7 +956,11 @@ let private askPower (engine: Engine) (world: World) (input: string) (action: Pl
 
         let agreed =
             match answers |> List.map fst with
-            | [ Some first; Some second ] when first = second -> Some first
+            // The people both orders name: "at Dirk and Nan" and "at Dirk" are the spell cast at Dirk.
+            | [ Some(power, first); Some(again, second) ] when power = again ->
+                match first |> List.filter (fun one -> List.contains one second) with
+                | [] when first <> second -> None
+                | both -> Some(power, both)
             | _ -> None
 
         span.Tag("rpggen.power", $"{Id.character action.Actor} %A{agreed |> Option.map (fst >> PlainPowers.keyOf)}")

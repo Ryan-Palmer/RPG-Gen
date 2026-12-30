@@ -60,7 +60,8 @@ let private namesWeapon (world: World) (input: string) (weapon: ItemId option) =
 
 /// The player's words name a spell or a feature for this act: then the Interpreter was offered it by name, and the cast
 /// question and Core's refusals have the say. When other heroes act too, only a name that the act's own words hold as well
-/// counts. A name in the act's words alone is the Interpreter's rewording ("to inspire her companion"), and names nothing.
+/// counts. A name in the act's words alone is the Interpreter's rewording ("to inspire her companion"), and names nothing; nor does a plain word (
+/// "darts of light", `Spellcasting.plainWordSpells`).
 let private isNamed (input: string) (actions: PlannedAction list) (action: PlannedAction) =
     let isAlone = actions |> List.forall (fun other -> other.Actor = action.Actor)
 
@@ -68,7 +69,9 @@ let private isNamed (input: string) (actions: PlannedAction list) (action: Plann
         let byPlayer = inText input
         not (if isAlone then byPlayer else Set.intersect byPlayer (inText action.Intent)).IsEmpty
 
-    named (Cues.outsideQuotes >> Spellcasting.namedSpells) || named ClassFeatures.namedFeatures
+    let spells (text: string) = Spellcasting.namedSpells (Cues.outsideQuotes text) - Spellcasting.plainWordSpells
+
+    named spells || named ClassFeatures.namedFeatures
 
 /// The powers that this act of a party member could be, sorted by key:
 /// - an attack: one that harms, unless the words name its weapon;
