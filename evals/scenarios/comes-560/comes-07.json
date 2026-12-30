@@ -1,0 +1,6 @@
+{
+  "from": { "Page": 7, "Run": "20261221-192147-253-dev-head-a", "Scenario": "bell-canals", "Seed": 2 },
+  "opening": "bell",
+  "persona": "cooperative",
+  "turns": 3
+}
