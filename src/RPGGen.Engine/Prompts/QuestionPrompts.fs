@@ -697,6 +697,38 @@ let strikeQuestion (input: string) (hero: string) (order: string list) =
           yield oneWord order ]
     )
 
+// ---------- The skill question (#351, docs/design/lost-skill.md) ----------
+
+/// Is a check that was written as bare Strength or Dexterity one of Athletics or Acrobatics? The act's intent and the check's reason,
+/// which are the Interpreter's own words.
+let skillRule =
+    "You help run a D&D 5e storybook game. A hero rolls dice for one act. You read the act and say whether it calls on a trained skill or on a bare ability. The act may also tell what others do: judge only the named hero's part."
+
+let skillQuestion (skill: Skill) (hero: string) (intent: string) (reason: string) (order: string list) =
+    let options =
+        match skill with
+        | Athletics ->
+            Map
+                [ "YES",
+                  $"Athletics. {hero} climbs, scrambles, jumps, swims, stays afloat or pulls their own body up or out of something, or grabs, holds, drags or shoves somebody who struggles"
+                  "NO",
+                  $"bare Strength. {hero} lifts, carries, pushes, breaks, pries, hauls or holds a thing or a dead weight, stands firm or blocks a blow, or does something else" ]
+        | _ ->
+            Map
+                [ "YES",
+                  $"Acrobatics. {hero} keeps or finds their balance or footing, tumbles, rolls, dives aside, weaves or squeezes through, or slips free"
+                  "NO",
+                  $"bare Dexterity. {hero} does something with their hands, draws, aims, lights or catches a thing, hurries, looks, hides, or does something else" ]
+
+    String.Join(
+        "\n",
+        [ yield $"Act: {intent}"
+          yield $"The roll is for: {reason}"
+          yield $"Does {hero}'s own part call on {skill}?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 // ---------- The fist question (#543, docs/design/fist-for-weapon.md) ----------
 // Asked when the attack question answers UNARMED against a held weapon that the Interpreter wrote: do the player's words tell
 // of a blow with the hero's own body? Asked in both orders; verdict in Core (AttackChoice.leavesOpen).

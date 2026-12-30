@@ -95,6 +95,46 @@ let tests =
               Expect.equal (asked, count "strikeasked" calls, count "strikenone" calls) (2, 1, 1) "counted"
           }
 
+          testTask
+              "a plain check gets its skill back on a yes in both orders, and only where it changes the roll (#351)" {
+              let heave check difficulty : PlannedAction =
+                  { Actor = bram
+                    Intent = "Bram climbs the cliff."
+                    Kind = Check("Athletics to climb", check, difficulty, Normal, None) }
+
+              let trained skills =
+                  { world with
+                      Characters =
+                          world.Characters
+                          |> Map.map (fun _ hero ->
+                              { hero with
+                                  SkillProficiencies = Set.ofList skills
+                                  Expertise = Set.empty }) }
+
+              let askFor (world: World) action first later =
+                  task {
+                      let server = new Server(first, later)
+                      let engine = Shared.create (new HttpClient(server)) Llm.defaults
+                      let! settled, _ = SideQuestions.askLostSkill engine world action CancellationToken.None
+                      return settled, server.Asked.Length
+                  }
+
+              let plain = heave (AbilityCheck Strength) Medium
+              let athlete = trained [ Athletics ]
+              let! yes = askFor athlete plain "YES" "YES"
+              Expect.equal yes (heave (SkillCheck Athletics) Medium, 2) "the skill, at the same difficulty"
+              let! no = askFor athlete plain "NO" "YES"
+              Expect.equal no (plain, 1) "raw force stays plain"
+              let! differ = askFor athlete plain "YES" "NO"
+              Expect.equal differ (plain, 2) "not sure: as it was"
+              let! untrained = askFor (trained [ Acrobatics ]) plain "YES" "YES"
+              Expect.equal untrained (plain, 0) "nothing to gain: no question"
+              let! easy = askFor athlete (heave (AbilityCheck Strength) VeryEasy) "YES" "YES"
+              Expect.equal (snd easy) 0 "a check that never rolls"
+              let! save = askFor athlete (heave (SavingThrow Strength) Medium) "YES" "YES"
+              Expect.equal (snd save) 0 "a save is no lost skill"
+          }
+
           testTask "a blow is settled by the first order" {
               let! (settled: PlannedAction), (calls: Llm.CallRecord list), (asked: int) = ask attack "STRIKE" "NOT"
               Expect.equal settled attack "kept"

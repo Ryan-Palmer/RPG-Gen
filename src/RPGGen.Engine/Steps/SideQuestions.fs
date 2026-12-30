@@ -767,6 +767,36 @@ let askStrike (engine: Engine) (world: World) (input: string) (action: PlannedAc
                 @ markers "strikefailed" (answers |> List.filter (fst >> Option.isNone) |> List.length)
     }
 
+/// The skill question (#351, docs/design/lost-skill.md): does this act call on that skill? Asked again in the other order only when
+/// the first says so. With each order's odds and call.
+let askSkill (engine: Engine) (skill: Skill) (hero: string) (intent: string) (reason: string) (ct: CancellationToken) =
+    askClosed
+        engine
+        "skillcheck"
+        QuestionPrompts.skillRule
+        [ "YES"; "NO" ]
+        Mechanics.isSkill
+        (QuestionPrompts.skillQuestion skill hero intent reason)
+        QuestionPrompts.yesNoOrders
+        ct
+
+/// A plain check that may have lost its skill (`Mechanics.mayLoseSkill`) gets it back on a clear yes. Any other action is
+/// returned as it is, with no call.
+let askLostSkill (engine: Engine) (world: World) (action: PlannedAction) (ct: CancellationToken) =
+    task {
+        match Mechanics.mayLoseSkill world action, action.Kind with
+        | Some skill, Check(reason, _, _, _, _) ->
+            let! answers = askSkill engine skill world.Characters[action.Actor].Name action.Intent reason ct
+            let settled = Mechanics.withSkill skill (List.map fst answers) action
+
+            return
+                settled,
+                List.map snd answers
+                @ markers "skillasked" 1
+                @ markers "skillfound" (if settled <> action then 1 else 0)
+        | _ -> return action, []
+    }
+
 /// The fist question (#543, docs/design/fist-for-weapon.md): do the player's words leave open what this hero strikes with?
 /// Asked again in the other order only when the first says so. With each order's odds and call.
 let askFist (engine: Engine) (input: string) (hero: string) (ct: CancellationToken) =

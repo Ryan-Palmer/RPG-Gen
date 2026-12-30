@@ -1194,3 +1194,27 @@ let runWith (story: StoryDifficulty option) (rng: Rng) (world: World) (actions: 
 
 /// `runWith` with no story difficulty (the evals and the rules tests): the SRD's DCs as picked.
 let run (rng: Rng) (world: World) (actions: PlannedAction list) = runWith None rng world actions
+
+/// The skill that a member's plain Strength or Dexterity check may have lost (#351): Athletics or Acrobatics, only when it would
+/// change the hero's roll. The model names the skill in its reason and then writes the bare ability.
+let mayLoseSkill (world: World) (action: PlannedAction) : Skill option =
+    match action.Kind, world.Characters.TryFind action.Actor with
+    | _ when isDisarming world action -> None
+    | Check(_, (AbilityCheck(Strength | Dexterity as ability) as plain), difficulty, _, _), Some hero when
+        difficulty <> VeryEasy && List.contains action.Actor world.Party
+        ->
+        let skill = if ability = Strength then Athletics else Acrobatics
+
+        if Sheet.checkBonus hero (SkillCheck skill) > Sheet.checkBonus hero plain then Some skill else None
+    | _ -> None
+
+/// The skill question's answer (#351): a clear yes in every order asked.
+let isSkill (odds: Map<string, float> option list) = Odds.allAtLeast 0.8 [ "YES"; "NO" ] "YES" odds
+
+/// A clear yes gives the check its skill. Anything less leaves it as it was written.
+let withSkill (skill: Skill) (odds: Map<string, float> option list) (action: PlannedAction) =
+    match action.Kind with
+    | Check(reason, AbilityCheck _, difficulty, advantage, against) when isSkill odds ->
+        { action with
+            Kind = Check(reason, SkillCheck skill, difficulty, advantage, against) }
+    | _ -> action

@@ -102,6 +102,8 @@ let all: Net list =
       // A blow at a thing (#314).
       acts "blow" (count "blowasked") (seconds "blowcheck") (count "blowplayed")
       net "target" (countOf "targetasked" "targets") (seconds "targets") None None
+      // A plain check that lost its skill (#351).
+      acts "skill" (count "skillasked") (seconds "skillcheck") (count "skillfound")
       net "stickyDc" None None (count "dckept") (count "dcchanged")
       acts "objects" None (seconds "objects") (count "objectrefused")
       net "owner" (count "ownerasked") (seconds "ownercheck") (count "ownerother") None
