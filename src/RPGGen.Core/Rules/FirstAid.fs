@@ -3,7 +3,7 @@
 module RPGGen.Core.FirstAid
 
 /// Somebody outside the party who is here is named in one of these texts, or the answer has them tend this member.
-let private byHealer (world: World) (texts: string list) (ops: Op list) (who: CharacterId) =
+let byHealer (world: World) (texts: string list) (ops: Op list) (who: CharacterId) =
     ops
     |> List.exists (function
         | TendWound(_, patient, _, _) -> patient = who

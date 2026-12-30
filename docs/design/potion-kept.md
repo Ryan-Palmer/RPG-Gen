@@ -6,13 +6,15 @@
 
 **What happens now**, off a fight only:
 
-1. Code finds the answers that heal a hero with a potion that the heroes hold (`PotionKept.asked`: the `Heal`'s own reason, and the potion in a hero's hands). Nothing else is asked about: not a spell, not a healer's potion, not a potion that is only handed over.
+1. Code finds the answers that heal a hero with a potion that the heroes hold (`PotionKept.asked`: the `Heal`'s own reason, and the potion in a hero's hands). Not when a healer or anybody else outside the party is named in it, for they may bring their own. Nothing else is asked about: not a spell, not a healer's potion, not a potion that is only handed over.
 2. One closed question, in both orders, with the last page: does the player want the potion used on this hero now? It takes the place of #587's question for these heals, so nobody waits longer.
-3. NO by 0.8 in both orders refuses the heal and every order that hands over or uses up the potion, with the reason, and the page is written anew. What the question said holds for the repair too. Any doubt lets the potion be used.
+3. NO by 0.8 in both orders refuses the heal, and beside it the order that hands over or uses up the potion, with the reason, and the page is written anew. A repair that pours again is asked about again, for it may heal the hero whom the words mean. When the answer does nothing else, code writes the page's beat. Any doubt lets the potion be used.
 
 **A dying hero's plea** ("Bram... help me") is a yes only when the words have somebody answer it (the coordinator's ruling).
 
 **Count:** on 53,573 saved pages one answer, off a fight, heals a hero with a potion of the heroes' own. A potion that the words drink is played by code before the Resolver answers.
+
+**A fresh reader (code only), before any run**, found four ways to refuse honest play, all mended: a NO about one hero held for the repair that healed the right one; a potion that was only handed over was refused; a healer who was called for was refused when a hero held a potion too; and the page told both of the cure and of no cure.
 
 ## Marks, before any run
 

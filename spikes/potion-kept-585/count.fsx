@@ -26,7 +26,7 @@ for run, story in stories do
         let page, world = turn.Page, turn.Before
 
         if seen.Add(string page.Number + page.Narration) && page.Round.IsNone then
-            match PotionKept.asked world page.Requested with
+            match PotionKept.asked world page.Input page.Requested with
             | [] -> ()
             | hurt ->
                 let names = hurt |> List.map (fun hero -> $"{hero.Name} ({hero.Life})") |> String.concat ", "

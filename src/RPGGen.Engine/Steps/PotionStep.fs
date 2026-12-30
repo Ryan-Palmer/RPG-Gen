@@ -26,7 +26,7 @@ let ask (engine: Engine) (before: string) (input: string) (hurt: string) ct =
 /// clear, or when the answer uses none, and then nothing is asked. With two heroes healed, one that is wanted lets both be.
 let unwanted (engine: Engine) (world: World) (pages: Page list) (input: string) (ops: Op list) ct =
     task {
-        match PotionKept.asked world ops with
+        match PotionKept.asked world input ops with
         | [] -> return None, []
         | hurt ->
             let before = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""

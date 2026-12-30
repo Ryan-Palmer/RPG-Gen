@@ -52,7 +52,7 @@ let tests =
     testList
         "a potion nobody asked for (#585)"
         [ test "asked about only when a potion of the heroes' own heals one of them" {
-              let asked world ops = PotionKept.asked world ops |> List.map _.Id
+              let asked world ops = PotionKept.asked world "Bram waits." ops |> List.map _.Id
 
               Expect.equal (asked fallen [ poured ]) [ miraId ] "poured"
               Expect.equal (asked fallen [ handed; poured; emptied ]) [ miraId ] "handed over first, once"
@@ -81,6 +81,18 @@ let tests =
                   ((judge (Some why) [ Heal(bramId, "Second Wind", Light) ]).Rejected
                    |> List.exists (_.Errors >> List.contains why))
                   "another cure is not this rule's"
+          }
+
+          test "a healer who is there, by the words, is not asked about" {
+              Expect.isEmpty (PotionKept.asked fallen "Tam, help her!" [ poured ]) "Old Tam is named"
+          }
+
+          test "a potion that is only handed over stands, whatever the question said" {
+              let applied = judge (Some(PotionKept.reason "Mira")) [ handed ]
+
+              Expect.isFalse
+                  (applied.Rejected |> List.exists (_.Errors >> List.contains (PotionKept.reason "Mira")))
+                  "nothing is lost by it"
           }
 
           test "a potion that is wanted heals" {

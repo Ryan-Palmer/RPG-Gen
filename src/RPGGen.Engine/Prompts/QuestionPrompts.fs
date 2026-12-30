@@ -949,7 +949,8 @@ let dealQuestion (deals: (string * string) list) (input: string) (order: string 
 
 // ---------- A reward that is paid (#430, docs/design/paid-twice.md) ----------
 
-/// Asked when somebody here has paid the heroes and the answer brings them coin again, from the player's words alone.
+// ---------- Is a potion wanted (#585, docs/design/potion-kept.md) ----------
+
 let potionRule =
     "You help run a D&D storybook game. The heroes hold a healing potion. It works only once, so it is used only when the player wants that. You read what the player wrote and say whether they want it used now."
 
@@ -970,6 +971,7 @@ let potionQuestion (hurt: string) (before: string) (input: string) (order: strin
       oneWord order ]
     |> String.concat "\n"
 
+/// Asked when somebody here has paid the heroes and the answer brings them coin again, from the player's words alone.
 let paidRule =
     "You help run a D&D storybook game. The heroes have already been paid a reward: the coin is in their purses. The player may not know that, and may ask for it, or act it out as if it happens now. You read what the player wrote next and say whether it is about that same reward or about something else."
 

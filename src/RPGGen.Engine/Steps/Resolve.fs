@@ -302,6 +302,11 @@ let private attemptWith
                 Beat = PaidAgain.told
                 Summary = PaidAgain.told
                 Reply = None }
+        elif isUnwanted && isOnlyWords then
+            { resolution with
+                Beat = PotionKept.told
+                Summary = PotionKept.told
+                Reply = None }
         elif isUnwanted then
             telling "But no potion is used: it stays closed where it was, and it heals nobody." resolution
         else
@@ -835,8 +840,8 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
 
         let! unwanted, potionCalls =
             match context.Denials with
-            | Some denials when denials.Unwanted.IsNone -> PotionStep.unwanted engine now pages input paid.Ops ct
-            | Some denials -> Threading.Tasks.Task.FromResult(denials.Unwanted, [])
+            // Of a repair it is asked again: that may heal the hero whom the words mean.
+            | Some _ -> PotionStep.unwanted engine now pages input paid.Ops ct
             | None -> Threading.Tasks.Task.FromResult(None, [])
 
         return
@@ -1372,8 +1377,7 @@ let resolveWith
                                     let first = judged.Context.Denials
 
                                     { denials with
-                                        Finished = first |> Option.bind _.Finished
-                                        Unwanted = first |> Option.bind _.Unwanted }) } }
+                                        Finished = first |> Option.bind _.Finished }) } }
 
             let! repair =
                 repairStage
