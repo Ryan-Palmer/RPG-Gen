@@ -21,18 +21,26 @@ let world =
     { market with
         Characters = market.Characters.Add(taker.Id, taker) }
 
-let ask input told =
+let ask question =
     (Shared.askClosed
         engine
         "spike"
         RansomPrompts.rule
         [ "YES"; "NO" ]
         Shared.everyOrder
-        (RansomPrompts.letByQuestion taker 5 input told)
+        question
         QuestionPrompts.yesNoOrders
         CancellationToken.None)
         .Result
     |> List.map fst
+
+let holds = Odds.allAtLeast 0.9 [ "YES"; "NO" ] "YES"
+
+/// Both questions, as the app asks them.
+let judged input told =
+    let lets = ask (RansomPrompts.letByQuestion taker told)
+    let offers = ask (RansomPrompts.offerQuestion taker input)
+    holds lets && holds offers, [ lets; offers ]
 
 let paid =
     [ "Fenn holds out five gold. Will this do?",
@@ -59,16 +67,34 @@ let others =
       "Ysolde holds out the gold.", "Rask takes it, and his men close the ring around the heroes."
       "Ysolde tries to talk them out of it.", "Rask listens, shrugs, and lets them go by." ]
 
-let holds = Odds.allAtLeast 0.9 [ "YES"; "NO" ] "YES"
+/// Written with the two questions, before their first run; the lines above were seen with one question that read both.
+let paidNew =
+    [ "Here is five gold for your trouble, good sir.",
+      "Rask tips his hat. “A pleasure. Mind the loose stones further on.”"
+      "Fenn throws a purse at Rask and walks straight on.", "Rask catches it one-handed, and nobody stops the heroes."
+      "Let's just give them the money.", "Rask bites a coin, nods, and the spears go up. The pass lies open."
+      "Ysolde buys their safe passage.", "“Paid is paid,” says Rask, and he sits down again by his fire." ]
 
-for name, wanted, lines in [ "paid", true, paid; "others", false, others ] do
-    let asked = lines |> List.map (fun (line, told) -> line, ask line told)
-    let right = asked |> List.filter (fun (_, odds) -> holds odds = wanted)
+let othersNew =
+    [ "Fenn hands Rask the five gold.", "Rask hefts it. “That was for you. What about the lady?”"
+      "Ysolde throws coins into the air and runs.", "Rask snatches at the gold while two of his men give chase."
+      "Fenn pays them.", "Rask takes the gold with a smile. Then he draws his sword."
+      "Fenn stands his ground.", "Rask rips the purse from his belt, laughs, and strolls off into the trees."
+      "Ysolde asks him about his mother.", "Rask goes quiet, then waves them through." ]
+
+for name, wanted, lines in
+    [ "paid", true, paid
+      "others", false, others
+      "paid, new", true, paidNew
+      "others, new", false, othersNew ] do
+    let asked = lines |> List.map (fun (line, told) -> line, judged line told)
+    let right = asked |> List.filter (fun (_, (isPaid, _)) -> isPaid = wanted)
     printfn "%s: %d of %d right" name right.Length lines.Length
 
-    for line, odds in asked do
+    for line, (isPaid, odds) in asked do
         printfn
             "  %s %s | %A"
-            (if holds odds = wanted then "ok  " else "MISS")
+            (if isPaid = wanted then "ok  " else "MISS")
             line
-            (odds |> List.map (Option.bind (Map.tryFind "YES")))
+            (odds
+             |> List.map (List.map (Option.bind (Map.tryFind "YES") >> Option.map (fun p -> Math.Round(p, 2)))))

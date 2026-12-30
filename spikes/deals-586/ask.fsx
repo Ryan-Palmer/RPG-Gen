@@ -29,6 +29,14 @@ let ask rule words (question: string list -> string) orders =
 let coin input (payer: Character) gold =
     ask QuestionPrompts.coinRule CoinKept.answers (QuestionPrompts.coinQuestion payer gold input) CoinKept.orders
 
+/// What a coin that is gone pays for.
+let coinFor input (payer: Character) gold =
+    ask
+        QuestionPrompts.coinForRule
+        CoinKept.forAnswers
+        (QuestionPrompts.coinForQuestion payer gold input)
+        CoinKept.forOrders
+
 let keeps =
     [ "Fenn lays three gold on the counter, then changes his mind and pockets it again."
       "Fenn jingles his purse so that she can hear there are four gold in it."
@@ -75,8 +83,28 @@ let services =
       "Fenn buys flowers and lays them on the grave."
       "Fenn buys the crying child a wooden doll." ]
 
-for name, wanted, lines in [ "THING", true, things; "not a thing", false, services @ keeps @ goes ] do
-    let asked = lines |> List.map (fun line -> line, coin line fenn 2)
+/// Written before their first run; the lines above were seen with THING as an answer of the coin question.
+let thingsNew =
+    [ "Fenn wants the green jar next to the scales. He pays and tucks it under his arm."
+      "I'll have the third one from the left, says Fenn, and he puts his coin down."
+      "Fenn buys himself a decent pair of boots."
+      "Fenn buys the sharp-looking one off the rack." ]
+
+let othersNew =
+    [ "Fenn pays for a bath and a shave."
+      "Fenn buys a pie and eats it on the spot."
+      "Fenn puts two gold on the grey horse."
+      "Fenn pays the scribe to write a letter home."
+      "Fenn gives her two gold to keep quiet."
+      "Fenn pays for the window he broke."
+      "Fenn buys the whole tavern a drink." ]
+
+for name, wanted, lines in
+    [ "THING", true, things
+      "not a thing", false, services @ goes
+      "THING, new", true, thingsNew
+      "not a thing, new", false, othersNew ] do
+    let asked = lines |> List.map (fun line -> line, coinFor line fenn 2)
 
     printfn
         "coin, %s: %d of %d right"
@@ -87,7 +115,7 @@ for name, wanted, lines in [ "THING", true, things; "not a thing", false, servic
     for line, odds in asked do
         printfn "  %s %s\n       %s" (if CoinKept.isForThing odds = wanted then "ok  " else "MISS") line (show odds)
 
-for name, wanted, lines in [ "KEEP", true, keeps; "GONE", false, goes @ services @ things ] do
+for name, wanted, lines in [ "KEEP", true, keeps; "GONE", false, goes ] do
     let asked = lines |> List.map (fun line -> line, coin line fenn 2)
 
     printfn
@@ -98,6 +126,9 @@ for name, wanted, lines in [ "KEEP", true, keeps; "GONE", false, goes @ services
 
     for line, odds in asked do
         printfn "  %s %s\n       %s" (if CoinKept.isKept odds = wanted then "ok  " else "MISS") line (show odds)
+
+if fsi.CommandLineArgs |> Array.contains "coin" then
+    exit 0
 
 let staff = market.Items[ItemId "fenn-quarterstaff"]
 

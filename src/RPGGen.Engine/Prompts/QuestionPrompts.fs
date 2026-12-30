@@ -816,11 +816,9 @@ let coinQuestion (payer: Character) (gold: int) (input: string) (order: string l
     let options =
         Map
             [ "GONE",
-              $"{payer.Name} parts with it: gives, lends, bets, drops, throws or leaves it, or pays for food, drink, a room, a ride, work, news, a debt, a thing still to be made, or a small thing that they use up or give away at once"
+              $"{payer.Name} parts with it: pays, gives, lends, bets, drops, throws or leaves it, or buys or orders something that costs coin"
               "KEEP",
               $"{payer.Name} still has it at the end: only counts it, shows it, holds it out and takes it back, thinks of paying, or puts it away"
-              "THING",
-              $"{payer.Name} buys goods with it, to take away and keep: a bottle, a weapon, a tool, clothes, anything from a shelf or a stall"
               "UNCLEAR", "the words do not say" ]
 
     String.Join(
@@ -829,6 +827,28 @@ let coinQuestion (payer: Character) (gold: int) (input: string) (order: string l
           yield
               $"{payer.Name} is in the party and had {Gold.words payer.Purse}. The question is about {Gold.words gold} of it."
           yield "Where is that coin at the end of the player's words?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
+/// Coin that leaves a hero, and nothing comes for it (#586): is it for a thing?
+let coinForRule =
+    "You help run a D&D storybook game. You read what the player wrote and say what somebody's coin pays for."
+
+let coinForQuestion (payer: Character) (gold: int) (input: string) (order: string list) =
+    let options =
+        Map
+            [ "THING",
+              $"a thing that {payer.Name} takes away and keeps: a bottle, a weapon, a tool, clothes, a book, goods from a shelf or a stall"
+              "OTHER",
+              "anything else: a meal or a drink, a room, a ride, a fee, work or a repair, news, help, a debt, a gift, a bet, a thing still to be made, or one that is used up or given away at once"
+              "UNCLEAR", "the words do not say" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player wrote: {input}"
+          yield $"{payer.Name} is in the party and pays {Gold.words gold}."
+          yield "What does that coin pay for?"
           yield! optionLines options order
           yield oneWord order ]
     )

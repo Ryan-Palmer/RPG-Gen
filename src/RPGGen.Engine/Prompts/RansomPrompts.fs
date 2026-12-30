@@ -28,20 +28,31 @@ let question (world: World) (ransom: RansomDemand) (input: string) (order: strin
 
     $"{who} asks the heroes for {sum}, and will leave with it.\nThe player writes: {input}\nDo the heroes give the robbers the {sum} now?\n{lines}\nAnswer with one word: {words}."
 
-/// Gold that hostile people took before a fight (#566): did a hero offer it, and is it settled with that? YES and NO in this
-/// order. `told`: what the answer tells of the page.
-let letByQuestion (taker: Character) (sum: int) (input: string) (told: string) (order: string list) =
-    let options =
-        Map
-            [ "YES",
-              $"a hero offers or gives gold, and {taker.Name} takes it and leaves the heroes alone for it, even with a threat or an insult"
-              "NO",
-              $"anything else: no hero offers gold; {taker.Name} refuses it, wants more, stays in the way, attacks, or takes it by force or by stealth; the gold is only a trick or a lure; or it is not plain" ]
-
+let private yesNo (yes: string) (no: string) (order: string list) =
+    let options = Map [ "YES", yes; "NO", no ]
     let lines = order |> List.map (fun word -> $"{word}: {options[word]}") |> String.concat "\n"
     let words = String.concat " or " order
+    $"{lines}\nAnswer with one word: {words}."
 
-    $"{taker.Name} stands in the heroes' way.\nThe player writes: {input}\nWhat happens: {told}\nDo the heroes buy their way past {taker.Name} with {Gold.words sum}?\n{lines}\nAnswer with one word: {words}."
+/// A hostile person has gold in an answer before a fight (#566): does what the answer tells end with the way open?
+let letByQuestion (taker: Character) (told: string) (order: string list) =
+    let choices =
+        yesNo
+            $"{taker.Name} steps aside, waves them on, walks away or tells them to go, even with a threat or an insult"
+            $"anything else: {taker.Name} wants more, stays in the way, closes in, fights, or is only busy or distracted for a moment; or it is not told"
+            order
+
+    $"{taker.Name} stands in the heroes' way.\nWhat happens: {told}\nMay the heroes go on now, as far as {taker.Name} is concerned?\n{choices}"
+
+/// And did the player's words offer the gold?
+let offerQuestion (taker: Character) (input: string) (order: string list) =
+    let choices =
+        yesNo
+            "a hero offers, gives, pays, throws or hands over gold or coins, also with an insult beside it"
+            "anything else: they fight, get ready, threaten, refuse, talk, ask what it costs, or offer another thing; or the words speak of no gold"
+            order
+
+    $"{taker.Name} stands in the heroes' way.\nThe player writes: {input}\nDo the heroes offer or give gold?\n{choices}"
 
 /// How it was paid. `Short`: the hero whom the player had pay, who has too little for it alone.
 type Payment =

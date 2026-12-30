@@ -186,13 +186,9 @@ let judgeSale (engine: Engine) (world: World) (input: string) (ops: Op list) ct 
             return Sales.toHeroes world (if sold then settled else ops), Some odds, calls
     }
 
-/// Coin for a thing that does not come, and that the party does not have already.
-let private isUnspent (world: World) (pages: Page list) (input: string) odds =
-    CoinKept.isForThing odds && not (CoinKept.mayHaveIt world pages input)
-
 /// The kept-coin check (Core/CoinKept.fs, #586): a charge that nothing on the page was bought with. It is dropped when the hero
-/// keeps the coin, and when it is for a thing that does not come.
-let private coinCheck (world: World) (pages: Page list) (input: string) (ops: Op list) (op: Op) =
+/// keeps the coin.
+let private coinCheck (world: World) (input: string) (ops: Op list) (op: Op) =
     CoinKept.asked world ops op
     |> Option.map (fun (payer, gold) ->
         { Name = "coin"
@@ -201,7 +197,7 @@ let private coinCheck (world: World) (pages: Page list) (input: string) (ops: Op
           Words = CoinKept.answers
           Orders = CoinKept.orders
           Wording = QuestionPrompts.coinQuestion payer gold input
-          Changes = fun odds -> CoinKept.isKept odds || isUnspent world pages input odds
+          Changes = CoinKept.isKept
           Becomes = None })
 
 /// The answer with these words after its beat and its summary, for this page and the later ones.
@@ -209,6 +205,44 @@ let telling (words: string) (resolution: Resolution) =
     { resolution with
         Beat = $"{resolution.Beat} {words}"
         Summary = $"{resolution.Summary} {words}" }
+
+/// Coin that a hero does spend, and nothing comes for it (#586): for a clear THING it stays in the purse, and the page says so. Not
+/// asked when the party may have the thing already. The reply goes: it was written of a sale.
+let private judgeCoinFor
+    (engine: Engine)
+    (world: World)
+    (pages: Page list)
+    (input: string)
+    (resolution: Resolution)
+    ct
+    =
+    task {
+        match resolution.Ops |> List.tryPick (CoinKept.asked world resolution.Ops) with
+        | Some(payer, gold) when not (CoinKept.mayHaveIt world pages input) ->
+            let! _, isForThing, calls =
+                put
+                    engine
+                    "coincheck"
+                    QuestionPrompts.coinForRule
+                    CoinKept.forAnswers
+                    CoinKept.isForThing
+                    (QuestionPrompts.coinForQuestion payer gold input)
+                    CoinKept.forOrders
+                    "coinforasked"
+                    "coinunspent"
+                    1
+                    ct
+
+            return
+                (if isForThing then
+                     { telling (CoinKept.told payer) resolution with
+                         Ops = resolution.Ops |> List.except [ ChangeGold(payer.Id, -gold) ]
+                         Reply = None }
+                 else
+                     resolution),
+                calls
+        | _ -> return resolution, []
+    }
 
 /// The trade-in check (Core/TypedDeal.fs, #586): a hero's own thing goes to the one who sells goods on this page. A
 /// clear TRADE has code count it towards them. The thing, and the calls.
@@ -245,22 +279,35 @@ let judgeToll (engine: Engine) (before: World) (world: World) answer (input: str
                 resolution.Beat
                 + (resolution.Reply |> Option.map (fun reply -> $" “{reply.Says}”") |> Option.defaultValue "")
 
-            let! _, isLetBy, calls =
+            let ask question asked changed =
                 put
                     engine
                     "ransomcheck"
                     RansomPrompts.rule
                     [ "YES"; "NO" ]
                     (Odds.allAtLeast 0.9 [ "YES"; "NO" ] "YES")
-                    (RansomPrompts.letByQuestion toll.Taker toll.Sum input told)
+                    question
                     QuestionPrompts.yesNoOrders
-                    "tollasked"
-                    "tollsettled"
+                    asked
+                    changed
                     1
                     ct
 
+            let! _, isLetBy, calls = ask (RansomPrompts.letByQuestion toll.Taker told) "tollasked" "tolllet"
+
+            let! isSettled, calls =
+                task {
+                    if isLetBy then
+                        let! _, isOffered, more =
+                            ask (RansomPrompts.offerQuestion toll.Taker input) "tolloffer" "tollsettled"
+
+                        return isOffered, calls @ more
+                    else
+                        return false, calls
+                }
+
             return
-                (if isLetBy then
+                (if isSettled then
                      { telling toll.Told resolution with
                          Ops = toll.Ops }
                  else
@@ -516,20 +563,9 @@ let settle
             settleOps engine (slipCheck world input beat afterReward) afterReward ct
         // Before the sale check: a stray beside a plain sale would hide its shape.
         let! afterGear, _, gearCalls = judgeGear engine world input afterSlips ct
-        let! afterCoin, coins, coinCalls = settleOps engine (coinCheck world pages input afterGear) afterGear ct
-
-        // The reply was written of a thing that is sold.
-        let resolution, unspent =
-            coins
-            |> List.tryPick (fun (op, odds, _) ->
-                match op with
-                | ChangeGold(who, _) when isUnspent world pages input odds -> world.Characters.TryFind who
-                | _ -> None)
-            |> Option.map (fun payer ->
-                { telling (CoinKept.told payer) resolution with
-                    Reply = None },
-                1)
-            |> Option.defaultValue (resolution, 0)
+        let! afterCoin, _, coinCalls = settleOps engine (coinCheck world input afterGear) afterGear ct
+        let! resolution, forCalls = judgeCoinFor engine world pages input { resolution with Ops = afterCoin } ct
+        let afterCoin = resolution.Ops
 
         let! afterSales, _, saleCalls = judgeSale engine world input afterCoin ct
 
@@ -569,7 +605,7 @@ let settle
             @ slipCalls
             @ gearCalls
             @ coinCalls
-            @ markers "coinunspent" unspent
+            @ forCalls
             @ saleCalls
             @ payCalls
             @ moveCalls
