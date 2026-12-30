@@ -1,0 +1,10 @@
+[{"Id":"t1","Kind":"sent","Name":"Tobin the fighter","IsAnimal":false,"Party":["Ysolde the cleric","Fenn the rogue","Burr the mastiff"],"Input":"Ysolde thanks Tobin and tells him that his road ends here; he should go home."},
+{"Id":"t2","Kind":"sent","Name":"Oda the ranger","IsAnimal":false,"Party":["Mira the fighter","Bram the wizard"],"Input":"Mira tells Oda it is time for her to go home now."},
+{"Id":"t3","Kind":"sent","Name":"Wat the fighter","IsAnimal":false,"Party":["Mira the fighter","Bram the wizard"],"Input":"\"This is where our ways part, Wat,\" says Bram, and he shakes his hand."},
+{"Id":"t4","Kind":"sent","Name":"Pim the bard","IsAnimal":false,"Party":["Lena the cleric"],"Input":"Lena tells Pim that they will manage without him from here."},
+{"Id":"t5","Kind":"sent","Name":"Moss the mule","IsAnimal":true,"Party":["Lena the cleric","Joss the rogue"],"Input":"Joss takes the halter off Moss and lets her go where she likes."},
+{"Id":"t6","Kind":"stays","Name":"Oda the ranger","IsAnimal":false,"Party":["Mira the fighter","Bram the wizard"],"Input":"Mira tells Oda to go home, tell her father what they found, and then come back to them."},
+{"Id":"t7","Kind":"stays","Name":"Wat the fighter","IsAnimal":false,"Party":["Mira the fighter","Bram the wizard"],"Input":"Bram laughs and says Wat should go home to his mother if a rat scares him."},
+{"Id":"t8","Kind":"stays","Name":"Pim the bard","IsAnimal":false,"Party":["Lena the cleric"],"Input":"Lena tells Pim that he should go home when this is over."},
+{"Id":"t9","Kind":"stays","Name":"Tobin the fighter","IsAnimal":false,"Party":["Ysolde the cleric","Fenn the rogue"],"Input":"Ysolde tells Tobin that he should go to the inn and wait for them there."},
+{"Id":"t10","Kind":"stays","Name":"Oda the ranger","IsAnimal":false,"Party":["Mira the fighter","Bram the wizard"],"Input":"Mira asks Oda whether she would rather go home."}]
