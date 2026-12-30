@@ -68,7 +68,23 @@ let private withFight (foes: string list) (current: World) =
 let tests =
     testList
         "animals in the party (#319)"
-        [ test "every animal has a stat block, and only the old ones are the Resolver's to write" {
+        [ test "a stray that fought before it joined has its own bite, not Bare Hands" {
+              let bite = Sheet.attackWith joinedStray joinedStray.Characters[stray] None
+
+              let fought =
+                  change
+                      stray
+                      (fun person ->
+                          { person with
+                              FightsWith = Some OwnThing.BareHands })
+                      world
+
+              let joined, _ = apply fought [ JoinParty(stray, "mastiff") ]
+              Expect.equal (Sheet.attackWith joined joined.Characters[stray] None) bite "as one that never fought"
+              Expect.equal bite.Name "Bite" "a bite"
+          }
+
+          test "every animal has a stat block, and only the old ones are the Resolver's to write" {
               for key in World.animals do
                   let block = Expect.wantSome (Srd.tryStatBlock key) key
 

@@ -1,5 +1,5 @@
 // The ribbon panels: Party (sheets and packs), Quests, Places, Journal, Bestiary, Gallery, and the Library.
-import type { ChapterView, ItemView, MemberView, Page, PersonView, QuestView, StoryHeader, StoryView, Tale } from "./api.js";
+import type { ChapterView, ItemView, MemberView, Page, PersonView, QuestView, StoryHeader, StoryView, Tale, UnlistedStory } from "./api.js";
 import { storyFile } from "./api.js";
 import { button, coin, el, roman, signed, svg } from "./dom.js";
 import type { Card } from "./heroes.js";
@@ -566,7 +566,13 @@ function tome(story: StoryHeader): HTMLElement {
   );
 }
 
-function library(stories: StoryHeader[], tales: Tale[], currentId: string | undefined, actions: PanelActions): HTMLElement[] {
+/** What the library shows of the saved stories. */
+export interface Shelves {
+  stories: StoryHeader[];
+  unlisted: UnlistedStory[];
+}
+
+function library({ stories, unlisted }: Shelves, tales: Tale[], currentId: string | undefined, actions: PanelActions): HTMLElement[] {
   const quill = () => svg(icons.quill, "begin-icon");
   const shelf = cards(
     "ul",
@@ -638,6 +644,16 @@ function library(stories: StoryHeader[], tales: Tale[], currentId: string | unde
     el("p", { class: "library-characters" }, button({ class: "plain-button", "data-characters": "", text: "Open the character library" }, () => actions.characters())),
     el("h3", { class: "library-heading", text: "On the shelves" }),
     shelf,
+    ...(unlisted.length
+      ? [
+          el(
+            "div",
+            { class: "library-unread", "data-unlisted": "" },
+            el("p", { class: "wizard-errors-title", text: "Stories that cannot be opened" }),
+            el("ul", {}, ...unlisted.map((story) => el("li", {}, el("strong", { text: story.Folder }), `: ${story.Reason}.`))),
+          ),
+        ]
+      : []),
   ];
 }
 
@@ -645,12 +661,12 @@ function library(stories: StoryHeader[], tales: Tale[], currentId: string | unde
 export function panelContent(
   name: Exclude<PanelName, "heroes" | "characters" | "wizard" | "next-book" | "screen">,
   view: StoryView | undefined,
-  stories: StoryHeader[],
+  shelves: Shelves,
   tales: Tale[],
   current: number,
   actions: PanelActions,
 ): HTMLElement[] {
-  if (name === "library") return library(stories, tales, view?.Header.Id, actions);
+  if (name === "library") return library(shelves, tales, view?.Header.Id, actions);
   if (!view) return [empty("Open a story from the library first.")];
   switch (name) {
     case "party":

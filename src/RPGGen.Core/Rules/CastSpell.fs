@@ -209,7 +209,14 @@ let private resolveSpellAttack (cast: Casting) (attack: Spells.AttackSpell) (sta
                     let conditions, holds =
                         if bearer.Life = Dead then [], [] else impose afterHit cast.Spell bearer attack.OnHit
 
-                    let drained = if attack.Drain then heal afterHit.Characters[cast.Caster.Id] (amount / 2) else []
+                    // Half the damage dealt: what Resistance or Immunity took gives nothing back.
+                    let dealt =
+                        damaged
+                        |> List.sumBy (function
+                            | Damaged(who, dealt, _, _, _) when who = targetId -> dealt
+                            | _ -> 0)
+
+                    let drained = if attack.Drain then heal afterHit.Characters[cast.Caster.Id] (dealt / 2) else []
 
                     push state [ roll ] (damaged @ conditions @ drained @ provoked bearer) holds |> unedged
                 | _ -> push state [ roll ] (provoked target) [] |> unedged)

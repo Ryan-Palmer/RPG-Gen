@@ -223,7 +223,7 @@ let unreadable =
 
               let error = Expect.wantError result "does not parse"
               let lines = error.Split '\n'
-              Expect.equal lines[0] "the resolver's answer could not be read" "a short first line"
+              Expect.equal lines[0] "the storyteller's answer could not be read" "a short first line"
               Expect.stringContains error raw "the raw reply is kept after it (for the logs)"
               Expect.isTrue call.Resampled "resampled once"
           }
