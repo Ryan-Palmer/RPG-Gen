@@ -198,6 +198,8 @@ let private attackSources (world: World) (attacker: Character) (target: Characte
           Disadvantage
       if [ Blinded; Paralyzed; Restrained; Stunned; Unconscious; Petrified ] |> List.exists (has target) then
           Advantage
+      if Active.has Reckless target then
+          Advantage
       if has target Prone then
           (if near world attacker target ranged then Advantage else Disadvantage)
       if ranged && crowded world attacker then

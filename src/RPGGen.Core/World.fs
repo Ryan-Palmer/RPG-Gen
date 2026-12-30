@@ -114,6 +114,17 @@ and FeatureEffect =
     /// Monk Patient Defense: the Dodge action, from the monk's turn until the start of their next (which is on the
     /// next round page, so it is kept here and not in the round's own state).
     | Dodging
+    // Until their next turn too (#610). A hero has one Reaction a round, and code spends it.
+    /// Rogue Uncanny Dodge: the Reaction that halved a hit.
+    | HalvedBlow
+    /// Monk Deflect Attacks: the Reaction that turned a hit aside.
+    | TurnedBlow
+    /// Barbarian Reckless Attack: attacks on them have Advantage.
+    | Reckless
+    /// Monk Stunning Strike: this foe is Stunned by it.
+    | Stunning of foe: CharacterId
+    /// An undead creature that a cleric turned (#610): Frightened and Incapacitated until it is hurt.
+    | Turned
 
 /// A feature in effect and when it runs out (None: until something ends it). Started in a fight, it also ends after
 /// round `EndsAfterRound`, since the clock does not move during rounds (None outside a fight).
@@ -1506,6 +1517,11 @@ module Active =
         | Raging, Raging
         | InnateSorcery, InnateSorcery
         | Dodging, Dodging
+        | HalvedBlow, HalvedBlow
+        | TurnedBlow, TurnedBlow
+        | Reckless, Reckless
+        | Stunning _, Stunning _
+        | Turned, Turned
         | Inspired _, Inspired _ -> true
         | _ -> false
 

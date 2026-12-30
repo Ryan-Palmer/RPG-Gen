@@ -24,8 +24,8 @@ type FeatureUse =
     | LayOnHandsCure of target: CharacterId
     /// Cleric 2, Channel Divinity: Divine Spark heals, or harms (a Constitution save against the spell save DC).
     | DivineSpark of target: CharacterId * harm: bool
-    /// Cleric 2, Channel Divinity: Turn Undead, told by the story (creature types are not on the sheet).
-    | TurnUndead
+    /// Cleric 2, Channel Divinity: Turn Undead. The undead here that are hostile, each by a Wisdom save.
+    | TurnUndead of undead: CharacterId list
     /// Paladin 3, Channel Divinity: Divine Sense, told by the story.
     | DivineSense
     /// Monk 2, a Focus Point: two Unarmed Strikes (the round runner plays them).
@@ -34,6 +34,10 @@ type FeatureUse =
     | PatientDefense
     /// Monk 2, a Focus Point: Disengage and Dash, told by the story (no grid).
     | StepOfTheWind
+    /// Sorcerer 1: +1 spell save DC and Advantage on spell attacks, for a minute.
+    | InnateSorcery
+    /// Warlock 2: half the pact slots back, after a minute's rite.
+    | MagicalCunning
 
 type UseFeature = { User: CharacterId; Use: FeatureUse }
 
@@ -51,30 +55,62 @@ let private featureOf (use': FeatureUse) =
     | FeatureUse.LayOnHands(_, amount) -> Features.LayOnHands, amount
     | FeatureUse.LayOnHandsCure _ -> Features.LayOnHands, 5
     | FeatureUse.DivineSpark _
-    | FeatureUse.TurnUndead
+    | FeatureUse.TurnUndead _
     | FeatureUse.DivineSense -> Features.ChannelDivinity, 1
     | FeatureUse.FlurryOfBlows
     | FeatureUse.PatientDefense
     | FeatureUse.StepOfTheWind -> Features.MonksFocus, 1
+    | FeatureUse.InnateSorcery -> Features.InnateSorcery, 1
+    | FeatureUse.MagicalCunning -> Features.MagicalCunning, 1
 
 /// The Channel Divinity effects each class has at levels 1 to 3 (SRD 5.2.1).
 let private channelFor (classKey: string option) (use': FeatureUse) =
     match use', classKey with
-    | (FeatureUse.DivineSpark _ | FeatureUse.TurnUndead), Some "cleric"
+    | (FeatureUse.DivineSpark _ | FeatureUse.TurnUndead _), Some "cleric"
     | FeatureUse.DivineSense, Some "paladin" -> true
-    | (FeatureUse.DivineSpark _ | FeatureUse.TurnUndead | FeatureUse.DivineSense), _ -> false
+    | (FeatureUse.DivineSpark _ | FeatureUse.TurnUndead _ | FeatureUse.DivineSense), _ -> false
     | _ -> true
 
 /// A Dodge that is more than an order: a monk's Patient Defense, or a won try to get out of the way (#547). It lasts until
 /// their next turn, which is on the next round page: kept as a feature in effect (the round ends it when that turn begins;
 /// the round after next and a minute are backstops).
-let dodging (world: World) (combat: Combat) (who: CharacterId) =
+let untilNextTurn (world: World) (combat: Combat) (effect: FeatureEffect) (who: CharacterId) =
     FeatureStarted(
         who,
-        { Feature = Dodging
+        { Feature = effect
           Ends = Some(GameTime(World.minutes world.Clock + 1))
           EndsAfterRound = Some(combat.Round + 1) }
     )
+
+let dodging (world: World) (combat: Combat) (who: CharacterId) = untilNextTurn world combat Dodging who
+
+/// The Reaction of a hero who was hit by an attack roll in a fight (#610), one a round: Uncanny Dodge (Rogue 5, "an attacker
+/// that you can see ... halve the attack's damage"), Deflect Attacks (Monk 3, "1d10 plus your Dexterity modifier and Monk
+/// level" less Bludgeoning, Piercing or Slashing damage). The wounds that are left, and its event.
+let reaction (rng: Rng) (world: World) (attacker: Character) (target: Character) (wounds: (int * DamageType) list) =
+    let isPhysical damageType = List.contains damageType [ Bludgeoning; Piercing; Slashing ]
+
+    let isReady feature =
+        Sheet.hasFeature target feature
+        && Sheet.canAct target
+        && not (Active.has HalvedBlow target || Active.has TurnedBlow target)
+
+    match world.Combat with
+    | Some combat when isReady Features.UncannyDodge && Checks.seesAttacker target attacker && List.sumBy fst wounds > 1 ->
+        wounds |> List.map (fun (amount, damageType) -> amount / 2, damageType),
+        [ untilNextTurn world combat HalvedBlow target.Id ]
+    | Some combat when isReady Features.DeflectAttacks && wounds |> List.exists (snd >> isPhysical) ->
+        let _, less = Rng.roll rng (Dice.d 1 10 |> Dice.plus (Sheet.modifier target Dexterity + target.Level))
+
+        wounds
+        |> List.mapFold
+            (fun less (amount, damageType) ->
+                let taken = min less amount
+                (amount - taken, damageType), less - taken)
+            (max 0 less)
+        |> fst,
+        [ untilNextTurn world combat TurnedBlow target.Id ]
+    | _ -> wounds, []
 
 /// Use a class feature (SRD 5.2.1, levels 1 to 3). Refused unless the user can act, their class has the feature at
 /// their level, its pool has the uses (or Hit Points, for Lay on Hands) left, and the target suits it (present, not
@@ -204,13 +240,65 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : Checked<Feature
                           Events = spend :: hurt @ provoked found }
                 else
                     Ok(only (heal found amount))
+            // "each Undead of your choice within 30 feet of you makes a Wisdom saving throw. If the creature fails its save, it has
+            // the Frightened and Incapacitated conditions for 1 minute." Sear Undead (Cleric 5): a d8 for each point of the
+            // Wisdom modifier, one at least, to each that failed; that harm does not end the turning.
+            | FeatureUse.TurnUndead(_ :: _ as undead), _ ->
+                let dc = Sheet.spellSaveDc user |> Option.defaultValue 10
+
+                let seared =
+                    if user.Level >= 5 then snd (Rng.roll rng (Dice.d (max 1 (Sheet.modifier user Wisdom)) 8)) else 0
+
+                let turn (rolls, events) id =
+                    let now = Evolve.fold world events
+                    let creature = now.Characters[id]
+                    let save = Checks.checkDc rng now creature (SavingThrow Wisdom) dc Normal
+
+                    let done' =
+                        match save with
+                        | Checked(_, _, _, _, false) ->
+                            let hurt =
+                                if seared > 0 then
+                                    damageRolled rng now false creature seared Radiant $"{user.Name}'s holy light"
+                                else
+                                    []
+
+                            let after = Evolve.fold now hurt
+
+                            hurt
+                            @ if after.Characters[id].Life <> Alive then
+                                  []
+                              else
+                                  [ for condition in [ Frightened; Incapacitated ] do
+                                        yield! addCondition after after.Characters[id] condition (Some 1)
+                                    FeatureStarted(id, ClassFeatures.lasting after Turned 1) ]
+                        | _ -> []
+
+                    rolls @ [ save ], events @ done'
+
+                let rolls, events = undead |> List.fold turn ([], [ spend ])
+
+                Ok
+                    { FeatureOutcome.Rolls = rolls
+                      Events = events }
+            | FeatureUse.InnateSorcery, _ ->
+                Ok(only [ FeatureStarted(user.Id, ClassFeatures.lasting world InnateSorcery 1) ])
+            // "you regain expended Pact Magic spell slots but no more than a number equal to half your maximum (round up)"
+            | FeatureUse.MagicalCunning, _ ->
+                match user.Resources.TryFind Spellcasting.pactPool with
+                | Some slots when world.Combat.IsNone && slots.Current < slots.Max ->
+                    let back = min slots.Max (slots.Current + (slots.Max + 1) / 2)
+                    Ok(unrolled [ ResourceSet(user.Id, Spellcasting.pactPool, back) ])
+                | Some _ when world.Combat.IsSome -> Error [ "it takes a quiet minute" ]
+                | _ -> Error [ "every pact slot is there already" ]
             // Outside a fight there is nobody to dodge.
             | FeatureUse.PatientDefense, _ ->
                 match world.Combat with
                 | Some combat -> Ok(unrolled [ dodging world combat user.Id ])
                 | None -> Ok(unrolled [])
-            | (FeatureUse.TurnUndead | FeatureUse.DivineSense | FeatureUse.FlurryOfBlows | FeatureUse.StepOfTheWind), _ ->
-                Ok(unrolled [])
+            // Nobody that the sheets know as undead: the story tells what it does.
+            | (FeatureUse.TurnUndead [] | FeatureUse.DivineSense | FeatureUse.FlurryOfBlows | FeatureUse.StepOfTheWind),
+              _ -> Ok(unrolled [])
             | _, None -> Error [ $"{request.Use} needs a target" ]
 
         return outcome

@@ -170,6 +170,11 @@ let words (world: World) (event: Event) : string =
         | Inspired(sides, from) -> $"Bardic Inspiration d{sides} from {character from}"
         | Dodging -> "Dodge"
         | InnateSorcery -> "Innate Sorcery"
+        | HalvedBlow -> "Uncanny Dodge"
+        | TurnedBlow -> "Deflect Attacks"
+        | Reckless -> "Reckless Attack"
+        | Turned -> "turned"
+        | Stunning foe -> $"Stunning Strike on {character foe}"
 
     match event with
     | StoryBegan(bible, start) -> $"the story begins: {bible.Title} ({bible.Genre}), at {place start}"

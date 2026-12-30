@@ -102,7 +102,7 @@ let tests =
               Expect.equal (ending (told "fighter" 1 2)) "Action Surge; Tactical Mind." "new features"
               Expect.isFalse ((told "druid" 1 2).Contains "Wild Shape") "not what the game does not play"
               Expect.stringContains (told "fighter" 4 5) "Extra Attack" "the second blow"
-              Expect.equal (ending (told "rogue" 2 3)) "a stronger Sneak Attack." "bigger dice"
+              Expect.equal (ending (told "rogue" 2 3)) "Steady Aim; a stronger Sneak Attack." "bigger dice"
               Expect.stringContains (told "wizard" 4 5) "stronger cantrips" "cantrips grow at 5"
               Expect.isFalse ((told "cleric" 5 9).Contains "Revivify") "no spell that nobody can cast"
               Expect.stringContains (told "warlock" 2 3) "spell slots of the 2nd level" "stronger pact slots"
