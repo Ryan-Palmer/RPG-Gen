@@ -27,6 +27,15 @@ Says: only what the person named under WHO ANSWERS says aloud, one or two short 
 nobody is named.
 Summary: one sentence, past tense, for the table of contents."""
 
+/// The spoken words alone: the call often begins them with the speaker's name, as in a play.
+let spoken (speaker: string) (says: string) =
+    let says = says.Trim()
+
+    if says.StartsWith(speaker + ":", System.StringComparison.OrdinalIgnoreCase) then
+        says.Substring(speaker.Length + 1).Trim().Trim('"')
+    else
+        says
+
 /// What the first answer wrote, before anything was settled.
 type First =
     { Beat: string

@@ -1444,9 +1444,11 @@ let private retellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (en
                 span.Tag("rpggen.beat", retold.Beat)
 
                 let says =
-                    answered.Reply
-                    |> Option.map (fun first ->
-                        if reply.IsSome && retold.Says.Trim() <> "" then { first with Says = retold.Says } else first)
+                    match answered.Reply, reply with
+                    | Some first, Some(speaker, _) ->
+                        let words = RetoldPrompts.spoken speaker.Name retold.Says
+                        Some(if words = "" then first else { first with Says = words })
+                    | first, _ -> first
 
                 return
                     Ok(
