@@ -138,6 +138,15 @@ let tests =
                   [ wage ]
                   "a hero's thing sold"
 
+              let toYsolde = TransferItem(own, Destination(Id.character (CharacterId "ysolde")))
+              Expect.equal (kept [ toYsolde; ChangeGold(fenn, -2) ]) [] "another hero's thing named for the one on sale"
+
+              let told = OnlyAsks.nothingYet market
+              Expect.isSome (told [ lore ]) "nothing moved"
+              Expect.isNone (told [ toYsolde ]) "heroes hand things over"
+              Expect.isNone (told [ TransferItem(lantern, toFenn) ]) "a gift"
+              Expect.isNone (told [ ChangeGold(fenn, 5) ]) "coin"
+
               let given = TransferItem(own, Destination(Id.character ilse))
               let quest = CompleteQuest(QuestId "the-bell", "It is home.")
 

@@ -657,7 +657,10 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         // Before anything reads a purchase in it (#490, #586).
         let ops, undealt = if turn.Price.IsSome then OnlyAsks.withoutDeal world raw.Ops else raw.Ops, []
 
-        let raw = { raw with Ops = ops }
+        let raw =
+            turn.Price
+            |> Option.bind (fun _ -> OnlyAsks.nothingYet world ops)
+            |> Option.fold (fun raw words -> telling words raw) { raw with Ops = ops }
 
         // A quest's own thing that the words may keep, and a hero healed by nothing (#587).
         let! raw, kept, termCalls =

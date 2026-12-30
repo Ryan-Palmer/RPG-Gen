@@ -37,7 +37,8 @@ let mayAsk (world: World) (want: Asked.Want option) (person: CharacterId option)
 
     (wants || not swayed.IsEmpty) && not isOwed && not (Asked.company world).IsEmpty
 
-/// The answer without a deal that its page only asked about, and what went: the coin, and what is handed over for it. A deal: the party's
+/// The answer without a deal that its page only asked about, and what went: the coin, and what is handed over for it (whatever a hero is given: the
+/// answer may name another hero's sword for the one on the counter). A deal: the party's
 /// coin goes out, somebody outside the party gains coin, or a member's thing goes out and coin comes in. Any other answer stays whole: a gift,
 /// coin between heroes, and one that ends a quest or pays a promise.
 let withoutDeal (world: World) (ops: Op list) : Op list * Op list =
@@ -76,7 +77,24 @@ let withoutDeal (world: World) (ops: Op list) : Op list * Op list =
             | ChangeGold _
             | TendWound _ -> false
             | CreateItem item -> not (toMember item.Destination)
-            | TransferItem(item, toward) -> not (isHandedOver op || not (ofMember item) && toMember toward)
+            | TransferItem(_, toward) -> not (isHandedOver op || toMember toward)
             | _ -> true)
     else
         ops, []
+
+/// For the storyteller, who else closes the deal after a won roll. None when the answer still moves coin or things to or from the party, which the
+/// page may tell.
+let nothingYet (world: World) (ops: Op list) =
+    let inParty who = List.contains who world.Party
+    let ofParty target = Denials.holderOf world Set.empty target |> Option.exists inParty
+
+    let isMoved =
+        ops
+        |> List.exists (function
+            | ChangeGold _
+            | TendWound _ -> true
+            | CreateItem item -> (let (Destination toward) = item.Destination in ofParty toward)
+            | TransferItem(item, Destination toward) -> ofParty (Id.item item) || ofParty toward
+            | _ -> false)
+
+    if isMoved then None else Some "Nothing is bought yet: no coin is paid, and nothing changes hands."

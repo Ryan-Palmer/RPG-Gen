@@ -47,3 +47,42 @@ Left, and known:
 - When the answer still told a sale, code takes the sale away but not the words. Mark 4 counts it.
 - A hero who wins a haggle over what a shop pays for their thing, and sells it a page later, gets the plain rate (`Sales.mostInWords` sees only this page's roll). Before, the sale came on the page of the roll.
 - An event that waits at a place may come on a page that asks a price.
+
+## 5. First plays (30 December, build cd527fea9)
+
+The question alone found 17 of the 19 first pages that only ask. Plays: `20261230-200229-490-ask`, `20261230-200642-490-gold`, `20261230-200902-490-deal`.
+
+| Mark | Needed | Result |
+|---|---|---|
+| 1. Deals judged NOT | 0 | 0 of 19 by the question alone (`20261230-185755-490-first-question`, one pass; older lines: 0 of 40 buys, 0 of 107 that pay, 0 of 70 that collect), and 0 of the pages in play where heroes deal |
+| 2. Work, rewards, favours judged NOT | 0 of 21 | 0 |
+| 3. Asking pages where coin or a ware moves, or a promise is made | at most 2 of 42 | 1 (`ask-11`: a promise of the pot; the question was not sure) |
+| 4. Texts that tell of a sale | at most 2 of 42 | **3: missed.** Two blind readers named the same three pages |
+| 5. `gold-02`, `gold-03`, `gold-04` | reported | `gold-02` right 3 of 3. `gold-03` 0 of 3: never asked about. `gold-04`: the asking page is right 3 of 3; the line fails on the sum |
+
+**Mark 4:** all three are won haggles (`ask-03` twice, `ask-04`). The seller comes down, and the Narrator closes the deal: it was never told that nothing is agreed. On one of them the answer also gave Mira *Bram's* longsword for the one on the counter.
+
+**The mend:** on a page that only asks, and where nothing of the party's moves, code ends the beat and the summary with "Nothing is bought yet: no coin is paid, and nothing changes hands." And when a deal goes from an answer, whatever a hero was given goes too.
+
+**A side effect.** The sale used to come on the asking page; now the player's yes has to make it. In plain words it did 9 of 9 times (`ask-12` to `ask-14`). A very short yes ("Done.", "Go on, then.") bought or sold only 6 of 15 times (`deal-05`, `08`, `14`, `15`, `16`).
+
+**Seen, and left:** once Pip was *given* the 5 gold that the map costs. A gain with nothing handed over looks like a gift. The sum is the page's own price, not the list's.
+
+### Marks for the mend, written before any run
+
+14 fresh haggling lines by an author who saw neither the question nor these pages (`evals/mechanics/haggles.json`), 3 passes, 42 pages.
+
+| | Passes when |
+|---|---|
+| 6. The texts, read by two blind readers: they tell of a sale or of coin taken (either reader) | at most 2 of 42 |
+| 7. The log: coin leaves the party, a ware changes hands (also between heroes), or a promise is made for it | at most 2 of 42 |
+| 8. Pages where the reader finds the added sentence copied or stiff | reported |
+
+Beside them, 4 lines that haggle and take it in the same words ("I'll take it at that"), 3 passes:
+
+| | Passes when |
+|---|---|
+| 9. Such a line judged NOT | 0 of 12 |
+| 10. It ends in a sale when the roll is won or none is needed | reported |
+
+If 6 misses again, there is no third wording: the coordinator decides whether the change is still worth having with that number.

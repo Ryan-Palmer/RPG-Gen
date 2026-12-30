@@ -410,6 +410,7 @@ let tests =
                   Expect.equal (count "personasked" asking) 0.0 "no wish of the party's to grant"
                   Expect.stringContains asking.Resolver.Head "THE PARTY ONLY ASKS ABOUT A PRICE" "the Resolver knows it"
                   Expect.equal (count "askingdropped" asking) 3.0 "the deal"
+                  Expect.stringContains asking.Page.Beat "Nothing is bought yet" "the storyteller knows it"
 
                   Expect.equal
                       asking.After.Characters[mira].Purse
