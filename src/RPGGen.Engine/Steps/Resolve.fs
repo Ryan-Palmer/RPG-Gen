@@ -622,7 +622,9 @@ let dropOwn
     if fight.IsSome then
         dropFight fight before actions mechanics resolution
     else
-        let ops, untold = Truths.withoutLore mechanics.World (Notebook.waiting mechanics.World) resolution.Ops
+        let world = mechanics.World
+        let waiting = StoryArc.untold world |> List.map (StoryArc.earnedTruth world)
+        let ops, untold = Truths.withoutLore world waiting resolution.Ops
 
         { resolution with Ops = ops }, under "loredropped" untold
 
@@ -1378,7 +1380,7 @@ let resolveWith
             truth
             |> Option.map (fun asked ->
                 { asked with
-                    Truth = StoryArc.withPlace before asked.Truth })
+                    Truth = StoryArc.earnedTruth before asked.Truth })
             |> NotebookPrompts.askedForNote
 
         let requestWith =

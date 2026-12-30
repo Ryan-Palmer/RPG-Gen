@@ -344,7 +344,7 @@ let tests =
 
               Expect.equal later.Secrets[0].EarnedOn (Some 2) "earned with the second clue"
               Expect.equal later.Secrets[0].Clues[1].FoundOn (Some 1) "the first find keeps its page"
-              let waiting notebook = Notebook.waiting { world with Notebook = notebook }
+              let waiting notebook = StoryArc.untold { world with Notebook = notebook }
 
               Expect.equal (waiting later) [ secret.Truth ] "it waits, however long, for a page that tells it (#507)"
               let told = Notebook.told 7 [ secret.Truth ] later
@@ -363,7 +363,7 @@ let tests =
               Expect.equal (waiting many) [ "truth 3"; "truth 4"; "truth 5" ] "the three newest"
 
               let old lore =
-                  Notebook.waiting
+                  StoryArc.untold
                       { world with
                           Notebook = later
                           Lore = lore }

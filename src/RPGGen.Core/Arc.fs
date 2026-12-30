@@ -1642,15 +1642,88 @@ module StoryArc =
         let own = contentWords beat.What - contentWords place - contentWords before
         own.IsEmpty || 5 * (Set.intersect own (contentWords told)).Count >= own.Count
 
-    /// An earned truth as the writers and the questions read it: a placed beat's lead with the name of its place, which
-    /// few leads say themselves (#469).
-    let withPlace (world: World) (truth: string) : string =
+    /// Whom an event has to do with (#380, docs/design/first-secret.md): the living beings that it needs, by name, and each as
+    /// a text. Of those whom no page has made yet, also their role and aim. Somebody the party may know has only their name,
+    /// since they may hide the rest, and so has whoever is behind an act. Not one who has died. Not in a campaign file, whose
+    /// roles may hold the heart of its secret. The plan does not say whether they do it, suffer it or are only named by it.
+    let private concerns (world: World) (arc: Arc) (beat: Beat) : (string * string) list =
+        let owners = arc.Acts |> List.choose _.Front.Owner
+
+        // Inside a sentence: "A dying courier." is "a dying courier".
+        let within (text: string) =
+            let text = (tidy text).TrimEnd '.'
+
+            if List.contains (text.Split(' ', 2)[0]) [ "A"; "An"; "The"; "To"; "One"; "Someone" ] then
+                string (System.Char.ToLowerInvariant text[0]) + text[1..]
+            else
+                text
+
+        let told (entry: CastEntry) =
+            match entityOf entry |> Option.orElse (namesake world entry) with
+            | Some(Character id) ->
+                World.tryCharacter id world
+                |> Option.filter (fun character -> character.Life <> Dead)
+                |> Option.map (fun _ -> entry.Name)
+            | Some _ -> None
+            | None when List.contains entry.Key owners -> Some entry.Name
+            | None ->
+                [ Some(within entry.Role); entry.Wants |> Option.map (fun wants -> $"wants {within wants}") ]
+                |> List.choose id
+                |> String.concat "; "
+                |> fun known -> Some $"{entry.Name} ({known})"
+
+        if fromFile arc then
+            []
+        else
+            entriesOf arc.Cast beat.Needs
+            |> List.filter (fun entry -> canAct entry.Kind && not (partyMember world entry.Name))
+            |> List.choose (fun entry -> told entry |> Option.map (fun text -> entry.Name, text))
+            // A name that the lead has already tells nothing more.
+            |> List.filter (fun (name, text) ->
+                text <> name || not (beat.Lead.Contains(name, System.StringComparison.OrdinalIgnoreCase)))
+
+    let private leadsTo (world: World) (truth: string) =
         world.Arc
         |> Option.bind (fun arc ->
-            arc.Beats |> List.tryFind (fun beat -> beat.Lead = truth) |> Option.bind (placeName arc))
-        |> Option.filter (fun name -> not (truth.Contains(name, System.StringComparison.OrdinalIgnoreCase)))
-        |> Option.map (fun name -> $"{truth} It points to {name}.")
-        |> Option.defaultValue truth
+            arc.Beats |> List.tryFind (fun beat -> beat.Lead = truth) |> Option.map (fun beat -> arc, beat))
+
+    /// An earned truth as the writers and the questions read it: a placed beat's lead with the name of its place, which
+    /// few leads say themselves (#469), and whom it has to do with (#380): the lead alone is most often only a sound or a
+    /// trace.
+    let earnedTruth (world: World) (truth: string) : string =
+        match leadsTo world truth with
+        | None -> truth
+        | Some(arc, beat) ->
+            let place =
+                placeName arc beat
+                |> Option.filter (fun name -> not (truth.Contains(name, System.StringComparison.OrdinalIgnoreCase)))
+                |> Option.map (fun name -> $" It points to {name}.")
+                |> Option.defaultValue ""
+
+            let people =
+                match concerns world arc beat |> List.map snd with
+                | [] -> ""
+                | people -> $""" It has to do with {String.concat " and " people}."""
+
+            truth + place + people
+
+    /// The earned truths that no page has told yet (`Notebook.waitingBut`), by their leads. A sound in the lore is not yet the
+    /// whole of it (#380): the lore must also name whom it has to do with.
+    let untold (world: World) : string list =
+        let isInLore (truth: string) =
+            let names =
+                leadsTo world truth
+                |> Option.map (fun (arc, beat) -> concerns world arc beat |> List.map fst)
+                |> Option.defaultValue []
+
+            let givesAway = Copies.givesAway world truth
+
+            world.Lore
+            |> List.exists (fun lore ->
+                givesAway lore
+                && names |> List.forall (fun name -> lore.Contains(name, System.StringComparison.OrdinalIgnoreCase)))
+
+        Notebook.waitingBut isInLore world
 
     /// The beat that the page after `page` may tell: it was found due after that page, still waits, and the party has
     /// not moved.

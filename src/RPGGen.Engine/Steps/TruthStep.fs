@@ -39,7 +39,7 @@ let ask
         let people = spokenTo world players company answer actions said
 
         let page = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
-        let truths = if people.IsEmpty then [] else Notebook.waiting world
+        let truths = if people.IsEmpty then [] else StoryArc.untold world
 
         let! answers =
             truths
@@ -47,7 +47,7 @@ let ask
                 task {
                     let question =
                         NotebookPrompts.askedForQuestion
-                            (StoryArc.withPlace world truth)
+                            (StoryArc.earnedTruth world truth)
                             (people |> List.map _.Name)
                             page
                             said

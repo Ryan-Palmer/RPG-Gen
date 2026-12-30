@@ -596,7 +596,7 @@ let private playTests =
                               Secrets = fed.Secrets |> List.map (fun secret -> { secret with EarnedOn = Some 1 }) } }
 
               let withArc change =
-                  Notebook.waiting
+                  StoryArc.untold
                       { earned with
                           Arc = earned.Arc |> Option.map change }
 
@@ -605,7 +605,7 @@ let private playTests =
                       { arc with
                           Beats = arc.Beats |> List.map (fun beat -> if beat.Lead = lead then change beat else beat) })
 
-              Expect.equal (Notebook.waiting earned) [ lead ] "ahead"
+              Expect.equal (StoryArc.untold earned) [ lead ] "ahead"
               Expect.isEmpty (withBeat (fun beat -> { beat with Reached = Some 3 })) "they have been there"
               Expect.isEmpty (withBeat (fun beat -> { beat with Lost = Some 3 })) "it cannot happen"
               Expect.isEmpty (withArc (fun arc -> { arc with Closed = Some 9 })) "the book is closed"
@@ -1344,11 +1344,110 @@ let private arrivalTests =
               let next = (StoryArc.nextFrom world first).Value
 
               Expect.equal
-                  (StoryArc.withPlace world next.Lead)
+                  (StoryArc.earnedTruth world next.Lead)
                   $"{next.Lead} It points to The Gull Inn."
                   "its lead names its place"
 
-              Expect.equal (StoryArc.withPlace world "Another truth.") "Another truth." "other truths stay"
+              Expect.equal (StoryArc.earnedTruth world "Another truth.") "Another truth." "other truths stay"
+          }
+
+          test "an earned lead says whom it has to do with, and never more than the party may know of them (#380)" {
+              let world = placed ()
+              let arc = arcOf world
+              let courier = CastKey "courier"
+              let inn = keyOf "The Gull Inn" world
+
+              let kaelen =
+                  { (arc.Cast |> List.find (fun entry -> entry.Name = "Oriel")) with
+                      Key = courier
+                      Name = "Kaelen"
+                      Role = "A dying courier clutching a sealed case."
+                      Wants = Some "To deliver his case." }
+
+              /// The lead of the event at the inn, in a story whose event needs these.
+              let told needs (change: Arc -> Arc) (happened: Event list) =
+                  let world =
+                      { world with
+                          Arc =
+                              Some(
+                                  change
+                                      { arc with
+                                          Cast = arc.Cast @ [ kaelen ]
+                                          Beats =
+                                              arc.Beats
+                                              |> List.map (fun beat ->
+                                                  if beat.Key = BeatKey "a3" then { beat with Needs = needs } else beat) }
+                              ) }
+
+                  let world = Evolve.fold world happened
+                  let lead = (beat "a3" world).Lead
+                  (StoryArc.earnedTruth world lead).Replace(lead, "").Trim()
+
+              let plain = "It points to The Gull Inn."
+
+              let whole =
+                  "It has to do with Kaelen (a dying courier clutching a sealed case; wants to deliver his case)."
+
+              Expect.equal (told [ inn; courier ] id []) $"{plain} {whole}" "somebody no page has made yet"
+              Expect.equal (told [ inn ] id []) plain "nobody"
+              Expect.equal (told [ courier ] id []) whole "an event with no place"
+
+              // A role or an aim that is hidden never comes along.
+              let owned (arc: Arc) =
+                  { arc with
+                      Acts =
+                          arc.Acts
+                          |> List.map (fun act ->
+                              if act.Number = 2 then
+                                  { act with
+                                      Front = { act.Front with Owner = Some courier } }
+                              else
+                                  act) }
+
+              Expect.equal
+                  (told [ inn; courier ] owned [])
+                  $"{plain} It has to do with Kaelen."
+                  "whoever is behind an act"
+
+              let file (arc: Arc) =
+                  { arc with
+                      Truth = Some "Kaelen sank the ship himself."
+                      Acts = arc.Acts |> List.map (fun act -> { act with Before = Some 1 }) }
+
+              Expect.equal (told [ inn; courier ] file []) plain "a campaign file's roles hold its secret"
+
+              // Old Tam is in the world, at Cliff Foot: known, elsewhere, dead.
+              let old = keyOf "Old Tam" world
+              let atInn = CharacterMoved(tam, LocationId "gull-inn")
+              let known = $"{plain} It has to do with Old Tam."
+              Expect.equal (told [ inn; old ] id []) known "elsewhere: not said to be at the inn, no word of his role"
+              Expect.equal (told [ inn; old ] id [ atInn ]) known "at the inn"
+              Expect.equal (told [ inn; old ] id [ LifeChanged(tam, Dead) ]) plain "dead"
+          }
+
+          test "a sound in the lore does not end the wait for who makes it (#380)" {
+              let world = placed ()
+              let arc = arcOf world
+              let lead = (beat "a3" world).Lead
+              let needs = [ keyOf "The Gull Inn" world; keyOf "Oriel" world ]
+
+              let earned lore =
+                  { world with
+                      Lore = lore
+                      Notebook = world.Notebook |> Notebook.earn 1 lead
+                      Arc =
+                          Some
+                              { arc with
+                                  Beats =
+                                      arc.Beats
+                                      |> List.map (fun beat ->
+                                          if beat.Lead = lead then { beat with Needs = needs } else beat) } }
+
+              Expect.equal (StoryArc.untold (earned [])) [ lead ] "it waits"
+              Expect.equal (StoryArc.untold (earned [ lead ])) [ lead ] "the lead alone"
+              let whole = StoryArc.earnedTruth (earned []) lead
+              Expect.stringContains whole "Oriel" "who"
+              Expect.isEmpty (StoryArc.untold (earned [ whole ])) "told"
           }
 
           test "an earned lead waits as a truth, whether or not a clue was found" {

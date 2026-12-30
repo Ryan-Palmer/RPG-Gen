@@ -400,6 +400,93 @@ let tests =
               Expect.equal (Truths.withoutLore world [] [ copy ]) ([ copy ], []) "nothing waits"
           }
 
+          test "whom it has to do with comes with an earned lead in all four places, and with no other (#380)" {
+              let opening, _, other = ArcStepTests.placedPages ()
+
+              // The second event, at the far tower, needs a courier.
+              let events =
+                  opening.Events
+                  |> List.map (function
+                      | ActDetailed(act, beats, cast) ->
+                          let courier =
+                              { cast.Head with
+                                  Key = CastKey "courier"
+                                  Kind = CastPerson
+                                  Name = "Kaelen"
+                                  Role = "a dying courier with a sealed case"
+                                  Wants = None
+                                  Bound = None }
+
+                          let needing (beat: Beat) =
+                              if beat.Key = other.Key then
+                                  { beat with
+                                      Needs = beat.Needs @ [ courier.Key ] }
+                              else
+                                  beat
+
+                          ActDetailed(act, List.map needing beats, cast @ [ courier ])
+                      | event -> event)
+
+              let who = "It has to do with Kaelen (a dying courier with a sealed case)."
+
+              let after earnedOn =
+                  [ { opening with
+                        Events = events
+                        Plotted =
+                            Some
+                                { notebook with
+                                    Secrets = [ secret other.Lead earnedOn None ] } }
+                    { blank 1 with
+                        Input = "We ask."
+                        Narration = "A dying courier named Kaelen lies in the far tower." } ]
+
+              let earned, open' = after (Some 0), after None
+              let world = Evolve.ofPages earned
+
+              // The Resolver's note.
+              let note pages = NotebookPrompts.notebookNote (Evolve.ofPages pages) pages false false false
+              Expect.stringContains (note earned) who "the note"
+              Expect.isFalse ((note open').Contains "Kaelen") "not before it is earned"
+
+              // The question to a person.
+              let questions = System.Collections.Concurrent.ConcurrentQueue<string>()
+
+              let odds _ _ (question: string) _ (_: CancellationToken) =
+                  questions.Enqueue question
+                  Task.FromResult(Some(Map [ "YES", 1.0; "NO", 0.0 ]), Shared.marker "askedforcheck")
+
+              (TruthStep.ask odds world earned None [] "I ask Old Tam who is there." CancellationToken.None)
+                  .GetAwaiter()
+                  .GetResult()
+              |> ignore
+
+              Expect.isTrue (questions |> Seq.exists _.Contains(who)) "the question"
+
+              // The told check behind the page, and the lore that code writes.
+              let model = ArcStepTests.fakeWriter [ ArcStepTests.spine ]
+              let plotter = ArcStepTests.plotter ((=) "toldcheck") model
+              let result = (PlotStep.plotStep plotter earned CancellationToken.None).GetAwaiter().GetResult()
+
+              Expect.isTrue
+                  (model.Asked |> Seq.exists (fun (agent, question) -> agent = "toldcheck" && question.Contains who))
+                  "the told check"
+
+              Expect.exists
+                  result.Arc
+                  (function
+                  | LoreAdded lore -> lore.Contains who
+                  | _ -> false)
+                  "the lore"
+
+              // And the lore that may not give it away unread.
+              let resolution =
+                  { ReplyTests.resolutionWith None with
+                      Ops = [ AddLore "They say a dying courier with a sealed case is hiding." ] }
+
+              let mechanics = Mechanics.run (Rng.seeded 1UL) world []
+              Expect.isEmpty (Resolve.dropOwn None world [] mechanics resolution |> fst).Ops "no early lore"
+          }
+
           test "lore written in a fight stands, for no told check runs behind its page" {
               let truth = "The ferryman sank his own boat to hide the stolen bell."
               let here = holding [ secret truth (Some 1) None ]

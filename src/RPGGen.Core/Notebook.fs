@@ -156,13 +156,10 @@ module Notebook =
     let private newest (count: int) (entries: 'entry list) = entries |> List.skip (max 0 (entries.Length - count))
 
     /// The truths earned that no page has told yet (#507), the newest `waitingShown`, the newest last. The truth of a
-    /// story's beat waits while another story is served, and no longer than its beat is ahead. What the lore holds was told:
-    /// stories from before #507 have no `ToldOn`.
-    let waiting (world: World) =
+    /// story's beat waits while another story is served, and no longer than its beat is ahead. `isInLore`: what the lore
+    /// holds was told: stories from before #507 have no `ToldOn`. Read it by `StoryArc.untold`.
+    let waitingBut (isInLore: string -> bool) (world: World) =
         let spent = World.spentLeads world
-
-        let isInLore (truth: string) =
-            not world.Lore.IsEmpty && world.Lore |> List.exists (Copies.givesAway world truth)
 
         world.Notebook.Secrets
         |> List.filter (fun secret ->

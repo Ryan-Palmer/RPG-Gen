@@ -1,6 +1,6 @@
 # The first secret: the plan knows the cause, and code sends only the sign (#380)
 
-30 December 2026. Counts and a design on paper: nothing is built and no GPU was used. It follows `first-mystery.md` (a cause written by one more call: good plans, failed in play) and `first-mystery-next.md` (somebody who knows it: stopped).
+30 December 2026. Counts, a design, and the build with its first step. No GPU was used. It follows `first-mystery.md` (a cause written by one more call: good plans, failed in play) and `first-mystery-next.md` (somebody who knows it: stopped).
 
 ## The count
 
@@ -54,8 +54,25 @@ Limits: all readers are one model; 27 stories are few; a mystery may be answered
 9. **Risks:** the one named is a bystander, and the page makes them the cause; a role gives away more than this secret (#444); in a campaign file a role may hold the heart of its secret, so files stay out until that is read.
 10. **It can be judged on saved stories,** since no plan changes: the same page, old and new.
 
-## How it would be judged (marks to be fixed before anything is read)
+## As built (the coordinator's yes to points 1 to 10, 30 December)
 
-- **Step 1, no GPU:** the new text for 60 of the 131, mixed with 60 leads, two blind readers. It says who in 9 of 10; it says why in half; it goes against its event in at most 1 of 20.
-- **Step 2, about 15 GPU minutes, after a yes:** about 40 saved stories that earned such a secret, each going on with a line that asks about it, old and new build. Pages that tell who or what; pages that go against the plan; hidden plot told that was not earned (none).
-- **My guess:** step 1 passes on who, and why is open. In play the gain is real only when the player asks. C told 10 of 24 against 8 with better causes, but before #507. If step 2 fails, #380 closes.
+`StoryArc.earnedTruth` writes the text; `StoryArc.untold` says which truths wait. Two changes to the points above, both made before any reader saw a text:
+
+- **Point 2, "There: ..." became "It has to do with Kaelen (a dying courier clutching a sealed case; wants to deliver it)."** My own look at the texts showed that an event may need somebody who is only named by it: "There is The Silversmith" stood for a ledger with a payment to them. The new words are true of a doer, a victim and a name in a ledger, and say nothing of where anybody is. So somebody who has left is not said to be there either, and an event without a place gets the words too.
+- **What may be hidden never comes along.** The arc writer writes every role in secret, and no field says which role hides something. So code goes by whom the party can know: somebody whom a page has made has only their name, for they may hide the rest; so has whoever is behind an act. Role and aim come only for somebody no page has made yet. Nobody of a campaign file, nobody dead, and no name that the lead says already.
+
+**Real reach:** of 227 plans whose first secret was earned (forks of older stories too), 121 get the words (53%). In many of them the party has met the person by then, so it is a name and no more.
+
+## Step 1: marks, set before any reader saw a text
+
+60 of the 121 as this build writes them, mixed with 60 texts of v2 from other plans. Two new blind readers, `spikes/first-secret-380/step1-sheet.md`. A yes counts when both say it; a fault counts when either says it.
+
+| | Mark | Passes when |
+|---|---|---|
+| S1 | who or what is clear, by both | at least 45 of 60 |
+| S2 | gives the event away before its time, by either | at most 1 of 60 |
+| S3 | tells something false, by either | none |
+
+Reported: S1 for v2's texts, S1 for names alone and for names with a role apart, and December's stricter label. My guess: S1 above 50, and few causes.
+
+If S1 fails, #380 closes. **Step 2** (about 15 GPU minutes) waits for a yes: about 40 saved stories that earned such a secret, each going on with a line that asks about it, old and new build.
