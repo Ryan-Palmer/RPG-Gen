@@ -207,13 +207,39 @@ let standing (said: string) (dropped: Op list) (accepted: (int * Op * World) lis
                 | _ -> None
             | _ -> None)
 
+/// The player makes a likeness of a thing, or asks for one: it is not the thing.
+let private copies =
+    Regex(
+        @"\b(?:cop(?:y|ies|ied|ying)|replicas?|decoys?|fakes?|forger(?:y|ies)|forg(?:e|es|ing)\s+an?|counterfeits?|imitations?|duplicates?|likeness|sketch(?:es|ed|ing)?|draw(?:s|ing)?\s+an?\s+(?:picture|sketch|map|portrait)|carv(?:e|es|ing)|whittl\w+|rubbing|(?:model|cast|mould|mold)\s+of)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// "One like Tam's idol" is not of Tam.
+let private likeTheirs =
+    Regex(@"\blike\s+(?:\w+\s+){0,2}\w+['’]s?\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
+/// What is made is told as no more than a likeness. "Forged" is left out, for a smith forges too.
+let private isLikeness =
+    Regex(
+        @"\b(?:copy|copies|replica|decoy|fake|forgery|counterfeit|imitation|duplicate|likeness)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// The words speak of a copy, and not only by the thing's own name: "The Counterfeit Seal".
+let private wantsCopy (said: string) (name: string) =
+    (said, words name)
+    ||> List.fold (fun said word -> Regex.Replace(said, $@"\b{Regex.Escape word}\b", " ", RegexOptions.IgnoreCase))
+    |> copies.IsMatch
+
 /// The accepted ops that only make a thing that is there to be taken (#424), each with the handing over that takes its
 /// place: the answer gives a member a new one, and the first stays with the dead or on the ground. One live thing of just that name is in
 /// reach, on somebody dead or down outside the party or lying there, and the answer leaves it alone. None when two could be meant: another
 /// thing in reach has that name or a longer one (a member's own too), the answer makes two, the pieces differ or `said`, the player's words,
-/// asks for more. None when a member pays coin: a thing bought is the seller's. A living person who is up never loses anything by this.
+/// asks for more. None when a member pays coin: a thing bought is the seller's. A living person who is up never loses anything by this,
+/// but for a thing of the story's plan or of a job (`World.plannedThings`, docs/design/story-read.md): there is one of it, given or bought of its
+/// holder, and the story waits for that one. Not from somebody against whom the party has just lost a roll (`failedAgainst`). The rules judge the handing over as if the answer had written it.
 /// `accepted`: as `again` takes them, once the whole answer is settled.
-let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list =
+let instead (said: string) (failedAgainst: Set<CharacterId>) (accepted: (int * Op * World) list) : (int * Op) list =
     match accepted with
     | [] -> []
     | (_, _, start) :: _ ->
@@ -235,6 +261,26 @@ let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list
                 | DestroyItem(moved, _) -> moved = item.Id
                 | _ -> false)
 
+        let paid =
+            ops
+            |> List.choose (function
+                | ChangeGold(paid, gold) when gold > 0 && not (party paid) -> Some paid
+                | _ -> None)
+
+        /// The answer says that the coin is theirs. Most say nothing of who gives a thing or gets the coin: then the player's words name them and
+        /// nobody else who is here, or they are alone with the party.
+        let isMeant (who: CharacterId) =
+            let others =
+                World.present start
+                |> List.filter (fun person -> not (party person.Id || World.isAnimal person) && person.Life = Alive)
+
+            let named = others |> List.filter (JobCoin.isNamed (likeTheirs.Replace(said, " ")))
+
+            match paid, named, others with
+            | [], [ one ], _
+            | [], [], [ one ] -> one.Id = who
+            | paid, _, _ -> List.contains who paid
+
         let sameName (left: string) (right: string) = Slug.ofName left = Slug.ofName right
 
         let made (name: string) =
@@ -249,6 +295,14 @@ let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list
         let itself (world: World) (spec: NewItem) =
             let wanted = words spec.Name
 
+            let planned =
+                World.plannedThings world
+                |> List.filter (fun item ->
+                    live item
+                    && not (item.Tags.Contains "hidden")
+                    && sameName item.Name spec.Name
+                    && inReach world item)
+
             let couldBe =
                 world.Items.Values
                 |> Seq.filter (fun item ->
@@ -262,32 +316,41 @@ let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list
                     && inReach world item)
                 |> Seq.toList
 
-            match couldBe with
-            | [ item ] when
-                sameName item.Name spec.Name
+            let isFree (item: Item) =
+                // Told as a copy, unless the thing itself is one ("the counterfeit seal").
+                (not (isLikeness.IsMatch spec.Description) || isLikeness.IsMatch $"{item.Name} {item.Description}")
                 && item.Quantity = spec.Quantity
                 && start.Items.ContainsKey item.Id
                 && not (touched item)
-                ->
+
+            /// By somebody outside the party who is up, and whom the words or the coin mean: another may give one of their own.
+            let isGiven (item: Item) =
+                match Denials.holderOf world Set.empty (Id.item item.Id) |> Option.bind world.Characters.TryFind with
+                | Some person ->
+                    not (party person.Id || failedAgainst.Contains person.Id)
+                    && person.Life = Alive
+                    && isMeant person.Id
+                | None -> false
+
+            match planned, couldBe with
+            | [ item ], [ _ ] when isFree item && isGiven item -> Some item
+            | _, [ item ] when not pays && sameName item.Name spec.Name && isFree item ->
                 match Denials.holderOf world Set.empty (Id.item item.Id) |> Option.bind world.Characters.TryFind with
                 | Some person when party person.Id || person.Life = Alive -> None
                 | _ -> Some item
             | _ -> None
 
-        if pays then
-            []
-        else
-            accepted
-            |> List.choose (fun (index, op, world) ->
-                match op with
-                | CreateItem spec when made spec.Name = 1 && not (wantsMore said spec.Name) ->
-                    let (Destination target) = spec.Destination
+        accepted
+        |> List.choose (fun (index, op, world) ->
+            match op with
+            | CreateItem spec when made spec.Name = 1 && not (wantsMore said spec.Name || wantsCopy said spec.Name) ->
+                let (Destination target) = spec.Destination
 
-                    match Denials.holderOf world Set.empty target with
-                    | Some who when party who ->
-                        itself world spec |> Option.map (fun item -> index, TransferItem(item.Id, spec.Destination))
-                    | _ -> None
-                | _ -> None)
+                match Denials.holderOf world Set.empty target with
+                | Some who when party who ->
+                    itself world spec |> Option.map (fun item -> index, TransferItem(item.Id, spec.Destination))
+                | _ -> None
+            | _ -> None)
 
 /// Somebody lets go of a thing, and it comes after: "Bram leaves his javelins by the door", "I hand Mira the rope". Not "leaves with his dagger
 /// drawn", "lays his hand on the rope", "asks the smith to lend me a torch", "Drop the dagger!", nor what was done before ("who left the lantern here").
