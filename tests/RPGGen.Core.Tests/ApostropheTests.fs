@@ -46,6 +46,17 @@ let tests =
               Expect.isTrue (Cues.hasWord "pip" "pip’s blade") "pip in pip’s"
           }
 
+          test "a master's name does not name the servant, and a short or accented name names its own (#582)" {
+              let names name text = Cues.namesSomeone name (Slug.ofName name) text
+              Expect.isFalse (names "Vane's Clerk" "I ask Vane what he wants") "Vane is somebody else"
+              Expect.isTrue (names "Vane's Clerk" "I ask the clerk what Vane wants") "the clerk"
+              Expect.isFalse (PlayersView.named "Vane’s Clerk" "Vane is here") "as written, too"
+              Expect.isTrue (PlayersView.named "Bo" "Bo and Mira cross the bridge") "two letters"
+              Expect.isFalse (PlayersView.named "Bo" "Bob crosses it") "a whole word"
+              Expect.isTrue (PlayersView.named "Zoë" "Zoë and Mira cross the bridge") "an accent"
+              Expect.isTrue (names "Zoë" "I follow zoë") "typed small"
+          }
+
           test "namesSomeone sees O’Hara however it is typed" {
               Expect.isTrue (Cues.namesSomeone "Sean O'Hara" "sean-o-hara" "I wave at sean o’hara") "curly in text"
               Expect.isTrue (Cues.namesSomeone "Sean O’Hara" "sean-o-hara" "I wave at Hara's friend") "curly in name"
