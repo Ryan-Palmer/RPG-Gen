@@ -276,7 +276,11 @@ let palmed =
 
               Expect.equal (settled Stealth true "Bram hides behind the lamp." [ own ]) [ own ] "only hiding"
               let both = [ own; made "Coin" "bram" ]
-              Expect.equal (settled SleightOfHand true "Bram takes the knife." both) both "the answer gave him something"
+
+              Expect.equal
+                  (settled SleightOfHand true "Bram takes the knife." both)
+                  both
+                  "the answer gave him something"
           } ]
 
 [<Tests>]

@@ -178,7 +178,11 @@ let tests =
               Expect.isNone taken.Ask "nor asked"
               let other = read false Asked.Way.Told Asked.Want.Thing (Id.item knife.Id)
               Expect.equal other.Told (Some tamId) "not beaten"
-              Expect.isTrue (read true Asked.Way.Asked Asked.Want.Thing (Id.item knife.Id)).Ask.IsSome "asked for in words"
+
+              Expect.isTrue
+                  (read true Asked.Way.Asked Asked.Want.Thing (Id.item knife.Id)).Ask.IsSome
+                  "asked for in words"
+
               Expect.equal (read true Asked.Way.Told Asked.Want.Reward "none").Told (Some tamId) "a reward told"
               Expect.equal (read true Asked.Way.Told Asked.Want.Thing "none").Told (Some tamId) "a thing he has not"
           }

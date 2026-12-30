@@ -74,9 +74,7 @@ let settle (world: World) (played: (PlannedAction * RollResult list) list) (said
     let meant who byHand =
         let isOutside (item: Item) =
             match Denials.holderOf world Set.empty (Id.item item.Id) with
-            | Some holder ->
-                not (List.contains holder world.Party)
-                && (byHand || world.Characters[holder].Life <> Dead)
+            | Some holder -> not (List.contains holder world.Party) && (byHand || world.Characters[holder].Life <> Dead)
             | None -> byHand
 
         world.Items.Values

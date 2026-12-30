@@ -288,7 +288,8 @@ let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list
         let only isIt (spec: NewItem) =
             match
                 start.Items.Values
-                |> Seq.filter (fun item -> live item && not (item.Tags.Contains "hidden") && inReach start item && isIt item)
+                |> Seq.filter (fun item ->
+                    live item && not (item.Tags.Contains "hidden") && inReach start item && isIt item)
                 |> Seq.toList
             with
             | [ item ] when item.Quantity = spec.Quantity && not (touched item) -> Some item
