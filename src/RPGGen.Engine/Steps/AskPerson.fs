@@ -29,6 +29,8 @@ type Outcome =
         Told: CharacterId option
         /// The offer question's odds in each order asked (#261).
         Offered: Map<string, float> option list
+        /// The words only ask about a price (#490, `OnlyAsksStep`).
+        Price: OnlyAsks.Price option
         /// The calls and the counts as markers (what is wanted: `askedthing` and so on; `giftasked`, `gifttold`; `personasked`, `persontold`, `personyes`, `personno`, `personunclear`).
         Calls: Llm.CallRecord list
     }
@@ -42,6 +44,7 @@ let nothing =
       Answer = None
       Told = None
       Offered = []
+      Price = None
       Calls = [] }
 
 /// Did the reader find that the party wants something of a person outside the party (#449)?

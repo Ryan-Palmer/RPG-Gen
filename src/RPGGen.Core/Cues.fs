@@ -27,6 +27,10 @@ let ownership =
 /// Words for the speaker: the player speaking as one party member ("I climb while Bram holds the rope").
 let firstPerson = wholeWords [ "I"; "me"; "my"; "myself" ] // not "mine": a mine cart
 
+/// .NET keeps only 15 patterns of the static `Regex` methods, and the rules build one for each name and word: past that,
+/// every call reads its pattern anew. Each program calls this once as it starts.
+let keepPatterns () = Regex.CacheSize <- 2000
+
 /// Words in double quotes (straight or curly) are someone's spoken line, not the player's own voice.
 let private quoted = Regex("\"[^\"]*\"|“[^”]*”", RegexOptions.CultureInvariant)
 
