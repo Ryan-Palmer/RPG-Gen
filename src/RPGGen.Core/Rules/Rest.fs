@@ -135,6 +135,9 @@ let restFor (sleep: int) (rng: Rng) (world: World) (kind: RestKind) =
               yield! standUp character
 
           for character in resting do
+              // Asleep they are Unconscious, and Concentration ends (SRD 5.2.1), also when the night is broken.
+              yield! Spellcasting.endConcentration world character "fell asleep"
+
               if character.Hp.Current < character.Hp.Max then
                   yield! heal character (character.Hp.Max - character.Hp.Current)
 

@@ -54,6 +54,7 @@
     <Compile Include="SrdAuditTests.fs" />
     <Compile Include="FeaturePlayTests.fs" />
     <Compile Include="SmiteTests.fs" />
+    <Compile Include="MagicTests.fs" />
     <Compile Include="RoundPageTests.fs" />
     <Compile Include="DeathSaveTests.fs" />
     <Compile Include="DifficultyTests.fs" />
