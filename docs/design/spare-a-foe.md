@@ -94,3 +94,5 @@ About 6 minutes of GPU, and the recording. One wording is tuned on other lines f
 `evals/spare/lines.json` was written blind (24 to spare, 8 of them said only on an earlier page; 40 to kill: 12 plain, 12 near misses, 8 with mercy for somebody else, 8 where the player changed their mind). The wording of the question was finished before the lines were read, and is not tuned on them.
 
 S1, S2, S3, S4 and S6 stand as above. S5 is counted on the pages of `evals/mechanics/spares.json` that go on after the blow. If S1 or S2 fails, #546 is dropped.
+
+The pages: six lines with a page after each, twice, on ids whose dice always fell Cob (`spikes/spare-546/landing.fsx`). S1 and S2: `spikes/spare-546/lines.fsx`, the question alone.
