@@ -98,6 +98,7 @@
     <Compile Include="PersonLookTests.fs" />
     <Compile Include="SpeakersTests.fs" />
     <Compile Include="ResidentsTests.fs" />
+    <Compile Include="ToldPlaceTests.fs" />
     <Compile Include="SequelTests.fs" />
     <Compile Include="SetPieceTests.fs" />
     <Compile Include="MusicMoodsTests.fs" />

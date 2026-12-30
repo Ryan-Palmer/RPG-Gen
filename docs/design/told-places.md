@@ -207,3 +207,18 @@ What the misses show, for whoever tries again:
 - **A fault in the collector:** `ToldPlace.says` reads "Name says:" back to the last full stop, over line ends, so in a beat with attack lines the name was the whole fight. Seen in one of the eight misses (the others were not searched for it); whether it cost the point is not known, and the set is spent.
 
 The code is at commit `3095f0ec5` on `claude/told-there-498` (Core/ToldPlace.fs, Steps/ToldPlaceStep.fs, the note in ArrivalPrompts, the hook in Resolve.fs, tests); it was taken off the branch's head. The unseen set is spent. A new try needs new arrivals: 568 saved arrivals had a telling, and 88 are used.
+
+## 7. The last try (30 December, marks written before any label or run)
+
+The coordinator: one last try, the same question frozen, the same marks, more arrivals. If it fails, #498 goes to Backlog and this stops.
+
+- **The collector is mended:** a speaker is a name of the log that stands before "says". It was a rare fault: 2 of 568 arrivals. So it does not explain the miss of section 6, and this is in truth a second, larger measurement of the same question.
+- **The set** (`sets-2.fsx`): 120 arrivals: all that fit from stories not used before, filled with others that were never asked. None from a story of the tuning set. Nothing was changed because of section 6's unseen set but the collector.
+- **Labels:** two fresh readers, the same brief.
+
+| # | Mark | Needed |
+|---|---|---|
+| Q1 | of the first 48 arrivals where both readers share a line, a line that either names | 34 (17 of 24) |
+| Q2 | of the first 48 where both say none, any line | at most 4 (2 of 24) |
+
+Fewer than 48 of a kind: the same shares of what there is, against us when it does not divide. Section 6's result is not added in. Then T1, T2, T4, T5, T6 as in section 6, on the first 24 spots of this set where both readers share a line, whether the question finds it or not.

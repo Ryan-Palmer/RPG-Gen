@@ -133,3 +133,34 @@ let orderNote (line: Replies.Line option) (events: Event list) =
     | Some line when events |> List.exists _.IsBeatGiven ->
         $"\n\nWhat {line.Speaker.Name} says comes before the new thing that happens: first the answer, then the event, at the end."
     | _ -> ""
+
+let private saidOnce (telling: ToldPlace.Telling) =
+    match telling.By with
+    | Some who -> $"{who} said: “{telling.Says}”"
+    | None -> telling.Says
+
+let toldRule =
+    "You help run a D&D storybook game. You read one thing that the heroes were told and say where its words put it. You go by the words alone and never guess."
+
+/// Where do a telling's words put it, as the party comes to the place (#498)? Asked to choose among all of them, the model took
+/// the one that fits the mood of the place. `order`: the options as listed.
+let toldQuestion (place: Location) (telling: ToldPlace.Telling) (order: ToldPlace.Where list) =
+    let letters = Creatures.letters order.Length
+
+    let words =
+        function
+        | ToldPlace.Here -> $"at {place.Name}, by its name or by plain words for it"
+        | ToldPlace.Elsewhere -> "at some other place"
+        | ToldPlace.NotSaid -> "they do not say where"
+
+    String.concat
+        "\n"
+        [ yield $"The place: {place.Name}. {place.Description}"
+          yield $"What the heroes were told: {saidOnce telling}"
+          yield "Where do these words put what they tell of?"
+          yield! List.zip letters order |> List.map (fun (letter, option) -> $"{letter}: {words option}")
+          yield $"""Answer with one letter: {String.concat ", " letters}.""" ]
+
+/// The Resolver's note on a page that comes to a place the party was told of (#498), after the note that says they go.
+let toldNote (place: string) (telling: ToldPlace.Telling) =
+    $"\n\nTOLD OF {place} BEFORE, and the players remember it. {saidOnce telling}\nIn the beat, as they come to {place}, one plain thing that they see or hear there and that belongs to this: the thing itself, or a clear trace of it. If the state says that it is not so, or no longer so, they see that plainly instead. Do not repeat these words, and explain nothing."
