@@ -77,7 +77,7 @@ let private good (item: Item) =
     | _, None -> whole 1
 
 /// `lots` of a plain thing as the item it becomes when bought.
-let private stocked (name: string) (lots: int) =
+let stocked (name: string) (lots: int) =
     let titled =
         name.Split ' '
         |> Array.map (fun word ->

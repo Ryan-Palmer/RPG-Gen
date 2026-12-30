@@ -274,6 +274,38 @@ let palmed =
                     "Bram takes a knife and a dagger." ] do
                   Expect.equal (settled SleightOfHand true said [ own ]) [ own ] said
 
+              let shop =
+                  { Stock = Map [ "Dagger", 2; "Bell", 0 ]
+                    Goods = []
+                    Till = 10
+                    Mood = TradeMood.Plain
+                    Haggled = None }
+
+              let kept = { beach with Shops = Map [ tam, shop ] }
+
+              let off =
+                  Checked(
+                      CharacterId "bram",
+                      SkillCheck SleightOfHand,
+                      10,
+                      { Faces = [ 12 ]
+                        Kept = 12
+                        Modifier = 0
+                        Total = 12
+                        Advantage = Normal },
+                      true
+                  )
+
+              let act =
+                  { Actor = CharacterId "bram"
+                    Intent = "takes it"
+                    Kind = Check("", SkillCheck SleightOfHand, Easy, Normal, None) }
+
+              match Palmed.settle kept [ act, [ off ] ] "Bram palms a dagger." [ own ] with
+              | [ CreateItem spec ] -> Expect.equal (spec.Name, spec.Quantity) ("Dagger", 1) "off the shelf"
+              | other -> failtestf "%A" other
+
+              Expect.equal (Palmed.settle kept [ act, [ off ] ] "Bram palms a bell." [ own ]) [ own ] "sold out"
               Expect.equal (settled Stealth true "Bram hides behind the lamp." [ own ]) [ own ] "only hiding"
               let both = [ own; made "Coin" "bram" ]
 
@@ -349,6 +381,8 @@ let onlyMade =
               Expect.equal (takenOn beach "I buy it." [ pays; knife ]) [ 1, take "fishing-knife" "mira" ] "Tam's knife"
               Expect.isEmpty (takenOn beach "I buy it." [ pays; lot 2 "Fishing Knife" "mira" ]) "two for one"
               Expect.isEmpty (takenOn beach "I buy it." [ pays; made "Bread Knife" "mira" ]) "another name"
+              let hers = [ 1, take "fishing-knife" "mira" ]
+              Expect.equal (takenOn beach "I buy it." [ pays; made "Mira's Knife" "mira" ]) hers "named for her"
               Expect.isEmpty (takenOn fallen "I buy it." [ pays; knife ]) "the dead sell nothing"
           }
 
@@ -360,7 +394,8 @@ let onlyMade =
                     "I leave my torch by the door."
                     "Bram wedges his burning torch in a crack."
                     "Bram sets the torch on the shingle and steps back."
-                    "Bram hangs Bram's torch from a post." ] do
+                    "Bram hangs Bram's torch from a post."
+                    "I blow on my torch and lay it on the shingle, Bram says." ] do
                   Expect.equal (takenOn beach words [ made "Torch" "here" ]) moved words
 
               Expect.equal
@@ -368,10 +403,16 @@ let onlyMade =
                   moved
                   "called something else"
 
+              Expect.equal
+                  (takenOn beach "Bram hangs his torch from a post." [ made "Torch on Post" "here" ])
+                  moved
+                  "called by where it is"
+
               for words in
                   [ "Bram searches the ledge for a torch."
                     "Bram reads the wall by the light of his torch."
                     "Bram puts his torch out."
+                    "Bram takes his torch and puts it out."
                     "Bram looks at the torch on the wall."
                     "Bram leaves his pack; the torch on the wall burns low."
                     "Bram leaves his torch and lights another torch." ] do

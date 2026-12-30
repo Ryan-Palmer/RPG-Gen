@@ -36,27 +36,50 @@ let private speaksOf (said: string) (name: string) =
         Regex.IsMatch(said, $@"\b(her|my|their|your|our)\s+(own\s+)?([\w'’-]+\s+)?{thing}\b", RegexOptions.IgnoreCase)
     )
 
-/// One of a stack is made anew, for an answer can only hand over the whole: known for weapons, whose key says what one is.
-let private oneOf (item: Item) (who: CharacterId) =
-    let toward = Destination(Id.character who)
+let private made (item: Item) (toward: Destination) =
+    let category, key =
+        match item.Kind with
+        | Weapon key -> ItemCategory.Weapon, Some key
+        | Armor key -> ItemCategory.Armor, Some key
+        | _ -> ItemCategory.Gear, None
 
+    CreateItem
+        { Name = item.Name
+          Description = item.Description
+          Category = category
+          SrdKey = key
+          Worth = None
+          Destination = toward
+          Quantity = item.Quantity }
+
+/// One of a stack is made anew, for an answer can only hand over the whole: known for weapons, whose key says what one is.
+let private oneOf (item: Item) (toward: Destination) =
     match item.Kind with
     | _ when item.Quantity = 1 -> Some(TransferItem(item.Id, toward))
     | Weapon key ->
         Srd.tryWeapon key
         |> Option.map (fun weapon ->
-            CreateItem
-                { Name = weapon.Name
-                  Description = item.Description
-                  Category = ItemCategory.Weapon
-                  SrdKey = Some key
-                  Worth = None
-                  Destination = toward
-                  Quantity = 1 })
+            made
+                { item with
+                    Name = weapon.Name
+                    Quantity = 1 }
+                toward)
     | _ -> None
 
+/// The goods on the shelves of the shops here: they are no things of the world until somebody has one (`Shop.Stock`).
+let private stock (world: World) =
+    world.Shops
+    |> Map.toList
+    |> List.filter (fun (keeper, _) ->
+        world.Characters.TryFind keeper
+        |> Option.exists (fun person ->
+            person.Location = world.PartyLocation && not (List.contains keeper world.Party)))
+    |> List.collect (fun (_, shop) -> shop.Stock |> Map.toList)
+    |> List.choose (fun (name, lots) -> if lots > 0 then Some(Trade.stocked name 1) else None)
+    |> List.distinctBy _.Name
+
 /// The answer's ops with the thing that was meant in the place of the hero's own. Only when the hero won, the answer gives them nothing
-/// else, and the player's words name just one thing in reach that is no member's: after a won Stealth, one that somebody living has.
+/// else, and the player's words name just one thing in reach that is no member's, a shop's stock too: after a won Stealth, one that somebody living has.
 let settle (world: World) (played: (PlannedAction * RollResult list) list) (said: string) (ops: Op list) : Op list =
     let isOwn who op =
         match op with
@@ -71,7 +94,10 @@ let settle (world: World) (played: (PlannedAction * RollResult list) list) (said
         | CreateItem { Destination = Destination target } -> CharacterId target = who && not (isOwn who op)
         | _ -> false
 
+    /// The op that hands over each thing the words may mean.
     let meant who byHand =
+        let toward = Destination(Id.character who)
+
         let isOutside (item: Item) =
             match Denials.holderOf world Set.empty (Id.item item.Id) with
             | Some holder -> not (List.contains holder world.Party) && (byHand || world.Characters[holder].Life <> Dead)
@@ -84,7 +110,13 @@ let settle (world: World) (played: (PlannedAction * RollResult list) list) (said
             && isOutside item
             && speaksOf said item.Name
             && FoundTwice.inReach world item)
+        |> Seq.map (fun item -> oneOf item toward)
         |> Seq.toList
+        |> List.append (
+            stock world
+            |> List.filter (fun good -> speaksOf said good.Name)
+            |> List.map (fun good -> Some(made good toward))
+        )
 
     winners played
     |> List.distinctBy fst
@@ -94,16 +126,13 @@ let settle (world: World) (played: (PlannedAction * RollResult list) list) (said
             match List.tryFindIndex (isOwn who) ops with
             | Some first when not (List.exists (gives who) ops) ->
                 match meant who byHand with
-                | [ item ] ->
-                    match oneOf item who with
-                    | Some op ->
-                        ops
-                        |> List.indexed
-                        |> List.choose (fun (index, old) ->
-                            if index = first then Some op
-                            elif isOwn who old then None
-                            else Some old)
-                    | None -> ops
+                | [ Some op ] ->
+                    ops
+                    |> List.indexed
+                    |> List.choose (fun (index, old) ->
+                        if index = first then Some op
+                        elif isOwn who old then None
+                        else Some old)
                 | _ -> ops
             | _ -> ops)
         ops

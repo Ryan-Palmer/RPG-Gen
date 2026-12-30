@@ -723,6 +723,34 @@ let stabilising (world: World) (action: PlannedAction) =
         |> Option.exists (fun actor -> not (Harm.dyingNear world actor).IsEmpty)
     | _ -> false
 
+let private takes =
+    System.Text.RegularExpressions.Regex(
+        @"\b(tak(e|es|ing)|disarm|snatch|reliev|grab|seiz|pull|pry|pri(es|se)|lift|remov|collect|strip|wrest|wrench|confiscat)",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+    )
+
+/// A member takes a thing off a foe whom the party has beaten and hurt, and who fights no more (#584): the act names the thing. The dice had Cob, on his
+/// knees with 2 hit points, keep his scimitar from Hilde's open hand.
+let isDisarming (world: World) (kind: CheckKind) (action: PlannedAction) =
+    let byHand =
+        match kind with
+        | SkillCheck(SleightOfHand | Athletics)
+        | AbilityCheck(Strength | Dexterity) -> true
+        | _ -> false
+
+    byHand
+    && List.contains action.Actor world.Party
+    && takes.IsMatch action.Intent
+    && world.PaidFoes
+       |> Seq.choose world.Characters.TryFind
+       |> Seq.exists (fun foe ->
+           foe.Location = world.PartyLocation
+           && foe.Life <> Dead
+           && foe.Attitude <> Hostile
+           && not (List.contains foe.Id world.Party)
+           && foe.Hp.Current < foe.Hp.Max
+           && Asked.holdings world foe.Id |> List.exists (Cues.namesThing action.Intent))
+
 /// A very easy task (DC 5) succeeds without a roll (docs/rules-cuts.md, 8 Dec). The Interpreter chooses VeryEasy
 /// only for acts that need no roll: in six main-set runs, the confirmation runs and five story runs every one was
 /// lighting a torch or lantern, the straps of one's own armour, and the like. Saving throws keep their roll: a save
@@ -732,6 +760,10 @@ let stabilising (world: World) (action: PlannedAction) =
 /// DC 10 (Easy) whatever the model chose, and keeps the roll (`Harm.stabiliseWith` needs a rolled success).
 let settleTrivial (world: World) (action: PlannedAction) =
     match action.Kind with
+    | Check(_, kind, _, _, _)
+    | Contest(kind, _, _) when isDisarming world kind action ->
+        { action with
+            Kind = NoRoll "beaten, they do not fight for it" }
     | Check(reason, SkillCheck Medicine, _, advantage, _) when stabilising world action ->
         { action with
             Kind = Check(reason, SkillCheck Medicine, Easy, advantage, None) }

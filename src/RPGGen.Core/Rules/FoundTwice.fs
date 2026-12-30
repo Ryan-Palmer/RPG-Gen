@@ -210,9 +210,13 @@ let private partsWith (said: string) (exact: bool) (name: string) =
 
         let owner = @"his|her|their|my|our|its|your|\w+['’]s" + (if exact then "|the" else "")
 
+        let own = $@"\b({owner})\s+([\w'’-]+\s+){{0,2}}{Regex.Escape thing}\b"
+        let kept = @"(?!\s+(out|alight|away|back)\b)"
+
+        // "Puts his torch down", or "coils her rope and lays it on the shingle".
         Regex.IsMatch(
             said,
-            $@"\b({verb})\b[^,.;:!?]{{0,20}}?\b({owner})\s+([\w'’-]+\s+){{0,2}}{Regex.Escape thing}\b(?!\s+(out|alight|away)\b)",
+            $@"\b({verb})\b[^,.;:!?]{{0,20}}?{own}{kept}|{own}[^.;:!?]{{0,60}}?\b({verb})\s+(it|them)\b{kept}",
             RegexOptions.IgnoreCase
         )
 
@@ -220,7 +224,7 @@ let private partsWith (said: string) (exact: bool) (name: string) =
 /// place: the answer gives a member a new one, and the first stays with the dead or on the ground. One live thing of just that name is in
 /// reach, on somebody dead or down outside the party or lying there, and the answer leaves it alone. None when two could be meant: another
 /// thing in reach has that name or a longer one (a member's own too), the answer makes two, the pieces differ or `said`, the player's words,
-/// asks for more. A living person who is up never loses anything by this, but when a member pays coin (#584): then the one thing of just that name that somebody living has here
+/// asks for more. A living person who is up never loses anything by this, but when a member pays coin (#584): then the one thing of a like name that somebody living has here
 /// is what was bought, and nothing else is taken. So too a thing made at a place when the player's words have a hero part with their own (`partsWith`, #584): theirs goes there.
 /// `accepted`: as `again` takes them, once the whole answer is settled.
 let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list =
@@ -297,10 +301,13 @@ let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list
 
         let holder (item: Item) = Denials.holderOf start Set.empty (Id.item item.Id)
 
+        /// The name with no owner in it: "Fenn's Lantern" is a lantern.
+        let plain (name: string) = Regex.Replace(name, @"\b\w+['’]s\b", " ")
+
         /// What somebody living here sold.
         let bought (spec: NewItem) =
             spec
-            |> only (fun item -> sameName item.Name spec.Name && not (holder item |> Option.exists party))
+            |> only (fun item -> alike (plain item.Name) (plain spec.Name) && not (holder item |> Option.exists party))
             |> Option.filter (fun item ->
                 holder item
                 |> Option.bind start.Characters.TryFind
@@ -309,7 +316,12 @@ let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list
         /// The hero's own thing, put where the made one is.
         let putDown (spec: NewItem) =
             spec
-            |> only (fun item -> alike item.Name spec.Name)
+            // "Rope on Post" is the rope too.
+            |> only (fun item ->
+                alike item.Name spec.Name
+                || holder item |> Option.exists party
+                   && not (words item.Name).IsEmpty
+                   && words item.Name |> List.forall (fun word -> List.contains word (words spec.Name)))
             |> Option.filter (fun item ->
                 holder item |> Option.exists party && partsWith said (sameName item.Name spec.Name) item.Name)
 

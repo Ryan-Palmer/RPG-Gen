@@ -230,6 +230,49 @@ let tests =
               Expect.equal (keptSame, changedSame) (1, 0) "kept, the same"
           }
 
+          test "nobody rolls to take a thing off a foe who is beaten and hurt (#584)" {
+              let hurt =
+                  { Evolve.fold scene [ FoesPaid [ tamId ] ] with
+                      Characters =
+                          scene.Characters
+                          |> Map.change
+                              tamId
+                              (Option.map (fun tam ->
+                                  { tam with
+                                      Hp = { tam.Hp with Current = 1; Max = 4 } })) }
+
+              let armed =
+                  fst (
+                      apply
+                          hurt
+                          [ CreateItem
+                                { Name = "Scimitar"
+                                  Description = "a blade"
+                                  Category = ItemCategory.Weapon
+                                  SrdKey = Some "scimitar"
+                                  Worth = None
+                                  Destination = Destination "old-tam"
+                                  Quantity = 1 } ]
+                  )
+
+              let rolls (world: World) intent kind =
+                  (Mechanics.settleTrivial world (check miraId intent kind Medium None)).Kind.IsNoRoll |> not
+
+              for words in
+                  [ "Mira takes the scimitar off him"
+                    "disarms the robber of his scimitar"
+                    "reaches out and pulls the scimitar from his hand"
+                    "relieves him of the scimitar"
+                    "snatches the scimitar" ] do
+                  Expect.isFalse (rolls armed words (SkillCheck SleightOfHand)) words
+
+              Expect.isTrue (rolls armed "Mira hides the scimitar" (SkillCheck SleightOfHand)) "not taken"
+              Expect.isTrue (rolls armed "Mira takes the crown" (SkillCheck SleightOfHand)) "he has none"
+              Expect.isTrue (rolls armed "Mira takes a look at the scimitar" (SkillCheck Perception)) "a look"
+              let unbeaten = { armed with PaidFoes = Set.empty }
+              Expect.isTrue (rolls unbeaten "Mira takes the scimitar" (SkillCheck SleightOfHand)) "not beaten"
+          }
+
           test "a won roll opens the lock it was against (#584)" {
               let locked = fst (apply scene [ SetTag(EntityRef.Item chestId, "locked") ])
 
@@ -254,6 +297,31 @@ let tests =
               Expect.equal (opened (AbilityCheck Dexterity) true "with her tools") unlocked "nimble hands"
               Expect.equal (opened (SkillCheck Athletics) true "smashes it") unlocked "smashed"
               Expect.equal (opened (AbilityCheck Strength) true "pries up the lid") unlocked "forced"
+
+              let untied words =
+                  match opened (SkillCheck SleightOfHand) true "" with
+                  | [ _ ] ->
+                      Obstacles.opened
+                          locked
+                          (SkillCheck SleightOfHand)
+                          None
+                          words
+                          (Checked(
+                              miraId,
+                              SkillCheck SleightOfHand,
+                              15,
+                              { Faces = [ 12 ]
+                                Kept = 12
+                                Modifier = 3
+                                Total = 15
+                                Advantage = Normal },
+                              true
+                          ))
+                  | _ -> failtest "the tied one opens"
+
+              Expect.equal (untied "Mira picks the lock on the iron chest") unlocked "the words name it"
+              Expect.isEmpty (untied "Mira picks his pocket") "another act"
+              Expect.isEmpty (untied "Mira hides behind the chest") "no opening"
               Expect.isEmpty (opened (SkillCheck SleightOfHand) false "works the lock") "lost"
               Expect.isEmpty (opened (SkillCheck Athletics) true "drags it up the beach") "carried"
               Expect.isEmpty (opened (SkillCheck Perception) true "looks at the lock") "looked at"

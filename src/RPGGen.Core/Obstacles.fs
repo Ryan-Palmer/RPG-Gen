@@ -212,7 +212,7 @@ let private opens =
     )
 
 /// The lock that a won roll opened (#584): a check against a locked thing that is here, with nimble hands, or by strength when `words`, the act and its
-/// reason, tell of opening it. The answer often forgot it, so the chest whose purse was out stayed locked. Never a way: a shut one is the story's (#567).
+/// reason, tell of opening it. With no word of what it is against, the one locked thing here that the words name and tell of opening. The answer often forgot it, so the chest whose purse was out stayed locked. Never a way: a shut one is the story's (#567).
 let opened (world: World) (check: CheckKind) (against: ObstacleId option) (words: string) (roll: RollResult) =
     let isOpening =
         match check with
@@ -222,11 +222,25 @@ let opened (world: World) (check: CheckKind) (against: ObstacleId option) (words
         | AbilityCheck Strength -> opens.IsMatch words
         | _ -> false
 
-    match roll, target world check against with
-    | Checked(_, _, _, _, true), Some { Obstacle = Thing item } when
-        isOpening && world.Items[item].Tags.Contains "locked"
-        ->
-        [ TagRemoved(EntityRef.Item item, "locked") ]
+    let isLocked item = world.Items[item].Tags.Contains "locked"
+
+    let meant =
+        match target world check against with
+        | Some { Obstacle = Thing item } when isLocked item -> Some item
+        | Some _ -> None
+        | None when opens.IsMatch words ->
+            here world
+            |> List.choose (fun candidate ->
+                match candidate.Obstacle with
+                | Thing item when isLocked item && Cues.namesThing words world.Items[item] -> Some item
+                | _ -> None)
+            |> function
+                | [ item ] -> Some item
+                | _ -> None
+        | None -> None
+
+    match roll, meant with
+    | Checked(_, _, _, _, true), Some item when isOpening -> [ TagRemoved(EntityRef.Item item, "locked") ]
     | _ -> []
 
 /// The `DcsForgotten` events a page ends with: one for each obstacle with a DC in `world` (the world after the
