@@ -29,6 +29,20 @@ let thereQuestion (place: string) (input: string) (told: string) =
 let shownRule =
     "You read one page of a D&D storybook and what its players wrote. You know only what they say. A planned event has happened on a page when the page shows it take place, begin, or be so, in the page's own words and details. A person or thing in it may go by another description. Only a sign that it may come is not it."
 
+let withinRule =
+    "You help keep the map of a D&D storybook. You say whether one place is a part of another."
+
+/// Is the place that a page made a part of the one where an event waits (#560, docs/design/place-in-place.md section 16)? `beat`: of the
+/// page that made it. The whole place's own text stays out: it tells of its neighbours, and with it they got a yes too (20 of 52, not 2).
+let withinQuestion (whole: string) (place: Location) (beat: string) =
+    asked
+        [ $"{place.Name}: {place.Description}"
+          $"How the heroes came there: {beat}"
+          ""
+          $"The heroes were at {whole}. Now they stand at {place.Name}. Are they still at {whole}?" ]
+        $"they are still at {whole}: in a room, a corner, a stretch or a landing of it, at its edge, or beside a thing that stands there"
+        $"they have gone on to another place, though it is close by or the text of {whole} tells of it: a building or a cave beside it, an alley, a wood, a path that leads away, a boat, the water"
+
 /// Does the page show the event already? Judged on pages it was not chosen on: 55 of 55 that told their event, 1 of 23
 /// that did not (docs/design/event-one-thing.md).
 let shownQuestion (what: string) (input: string) (told: string) =
@@ -58,6 +72,12 @@ let resolverNote (place: string) (what: string) =
         [ "\n\nWHAT HAPPENS HERE NOW (your own plan, hidden from the players until this page tells it):"
           what
           $"In the beat, first what the party did; then this, plainly, in front of them at {place}. Do not bring in anew a person or thing that is here already, and move nobody who is held or elsewhere. Stop there. The party answers on the next page: do not say what they think, say, do or decide about it." ]
+
+/// After either note, when somebody the event needs is one door away (#560): each with the place they come from.
+let comesInNote (people: (string * string) list) =
+    let near = people |> List.map (fun (name, place) -> $"{name}, now at {place}") |> Names.joinAnd
+
+    $"\nA few steps away: {near}. The Beat shows them come in for this, or the party come upon them, whichever fits it. MoveCharacter to \"here\" comes before any other op of theirs. They are in the story already, so make nobody new for them."
 
 /// The Resolver's note on a page on which a press brings the party to the event (#288), after the note that says they go.
 /// `others`: who is there already, outside the party.
