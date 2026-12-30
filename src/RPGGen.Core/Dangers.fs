@@ -241,9 +241,19 @@ let mayObey (world: World) (foe: CharacterId) (action: PlannedAction) =
         | NoRoll _ -> true
         | _ -> false)
 
-/// Whether to ask at all: somebody can answer, and nobody strikes on the page.
-let mayBeObeyed (world: World) (actions: PlannedAction list) =
+/// An act behind the foe's back or against it: its dice decide, not the words.
+let private isWorkedOn (foe: CharacterId) (action: PlannedAction) =
+    match action.Kind with
+    | Contest(_, opponent, _) when opponent = foe -> true
+    | Check(_, SkillCheck(Stealth | SleightOfHand | Deception), _, _, _)
+    | Contest(SkillCheck(Stealth | SleightOfHand | Deception), _, _) -> true
+    | _ -> false
+
+/// Whether to ask at all: somebody can answer, and nobody strikes on the page. With no act that may be the answer, also not
+/// when somebody sneaks, tricks or works against the foe: a line of only that is none.
+let mayBeObeyed (world: World) (foe: CharacterId) (actions: PlannedAction list) =
     not (able world actions).IsEmpty
+    && (List.exists (mayObey world foe) actions || not (List.exists (isWorkedOn foe) actions))
     && not (
         actions
         |> List.exists (fun action -> action.Kind.IsAttack || (ActionKinds.harmfulCast action.Kind).IsSome)
@@ -278,7 +288,7 @@ let settleObeyed (world: World) (foe: CharacterId) (actions: PlannedAction list)
             actions
             @ [ for actor in able world actions |> List.truncate 1 do
                     { Actor = actor
-                      Intent = "answers whoever threatens them"
+                      Intent = "does as told, or answers"
                       Kind = NoRoll ObeyedReason } ]
 
 /// How a won roll answered the foe.

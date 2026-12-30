@@ -775,7 +775,7 @@ let askObeyed (engine: Engine) (pages: Page list) (world: World) (input: string)
         let waiting =
             Dangers.live pages world
             |> Option.bind (fun danger -> world.Characters.TryFind danger.Foe)
-            |> Option.filter (fun foe -> Srd.talks foe.StatBlock && Dangers.mayBeObeyed world actions)
+            |> Option.filter (fun foe -> Srd.talks foe.StatBlock && Dangers.mayBeObeyed world foe.Id actions)
 
         match waiting, List.tryLast pages with
         | Some foe, Some page ->

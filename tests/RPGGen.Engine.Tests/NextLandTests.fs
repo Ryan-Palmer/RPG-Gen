@@ -869,6 +869,19 @@ let tests =
               Expect.stringContains (leaves "walks") "must be answered first" "unanswered, it bars the way"
               Expect.stringContains (leaves Dangers.ObeyedReason) "have not set out" "doing as told is no bar"
 
+              let givingWay =
+                  { warned with
+                      Notebook.Danger =
+                          Some
+                              { Foe = captain.Id
+                                Stage = DangerStage.GivingWay (List.last pages).Number } }
+
+              Expect.isTrue
+                  (match PartyMove.overRoad pages givingWay [] [] [] [ MoveParty road.Gate ] with
+                   | Some(PartyMove.SetsOut _) -> true
+                   | _ -> false)
+                  "one who gave way before holds nobody"
+
               for words, isThere in
                   [ $"We go to {region.Name}.", true
                     $"{world.Characters[hero].Name} heads back to {region.Name} at once.", true

@@ -308,10 +308,18 @@ let tests =
                   [ NoRoll Dangers.ObeyedReason ]
                   "and the answer that the Interpreter left out is an act of its own"
 
-              Expect.isTrue (Dangers.mayBeObeyed world [ theft ]) "so it is asked about beside any act"
+              let looks = act (Check("", SkillCheck Perception, Medium, Normal, None))
+              let sneaks = act (Check("", SkillCheck Stealth, Medium, Normal, None))
+              let shoves = act (Contest(SkillCheck Athletics, wolfId, SkillCheck Athletics))
+              Expect.isTrue (Dangers.mayBeObeyed world wolfId [ looks ]) "so it is asked about beside a look"
+
+              for name, sly in [ "a theft", theft; "a sneak", sneaks; "a shove", shoves ] do
+                  Expect.isFalse (Dangers.mayBeObeyed world wolfId [ looks; sly ]) $"but {name} alone is no answer"
+                  Expect.isTrue (Dangers.mayBeObeyed world wolfId [ words None; sly ]) $"{name} beside words: asked"
+
 
               Expect.isFalse
-                  (Dangers.mayBeObeyed world [ act (Impossible "no such thing") ])
+                  (Dangers.mayBeObeyed world wolfId [ act (Impossible "no such thing") ])
                   "but not of an act that cannot be"
 
               let drink = act (NoRoll "drinks")
@@ -334,10 +342,10 @@ let tests =
               Expect.equal (Helping.joined world both) both "two who answer are not one roll and a help"
 
               let attack = act (Attack(wolfId, None))
-              Expect.isTrue (Dangers.mayBeObeyed world [ words None ]) "asked about words"
-              Expect.isFalse (Dangers.mayBeObeyed world [ words None; attack ]) "never when a hero strikes"
+              Expect.isTrue (Dangers.mayBeObeyed world wolfId [ words None ]) "asked about words"
+              Expect.isFalse (Dangers.mayBeObeyed world wolfId [ words None; attack ]) "never when a hero strikes"
               let asleep = Evolve.fold world [ ConditionAdded(mira, Unconscious, None) ]
-              Expect.isFalse (Dangers.mayBeObeyed asleep [ words None ]) "nor for one who cannot act"
+              Expect.isFalse (Dangers.mayBeObeyed asleep wolfId [ words None ]) "nor for one who cannot act"
 
               let ends (pages: Page list) =
                   let now = Evolve.ofPages pages

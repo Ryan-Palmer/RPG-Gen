@@ -543,3 +543,13 @@ A miss of the question leaves the page as it is today, with a roll. A lie that i
 
 17 of the 22 ended the danger. The two that were struck are plain answers ("We were on the steps and went into the water...") for which the Interpreter wrote only what the heroes look at or think of, so the question was never asked; a third such page was not struck. **Mended after the run, not played:** the question is asked whenever somebody can answer and nobody strikes, and the answer is then an act of its own. The question itself was measured on all kinds of lines (mark 1), whatever acts were written.
 
+
+**An outside reader's three points (30 Dec).** (1) A page with only a sneak, a theft, a trick or a contest with the foe is not asked about: its dice decide. (2) A foe who gave way on the page before holds nobody back from a road. (3) The question now meets lines that do nothing about the foe, and the first set had none. So 15 are written (`passive.json`: five looks, five talks between heroes, five walks past or on; by the author, who knows the rule).
+
+Marks, written before the run:
+
+| | Mark | Needed |
+|---|---|---|
+| 6 | The question on the 15 passive lines: taken as an answer in most of 3 repeats | at most 1 |
+| 7 | Full pages, six of them (`guards-492-passive`): the danger ended by the question | 0 |
+| 8 | Full pages, the three plain answers that were not asked about (seen lines): taken as an answer, none struck | at least 2 of 3 |

@@ -429,7 +429,12 @@ let overRoad
     (events: Event list)
     (ops: Op list)
     : Far option =
-    let isAnswered = (Dangers.givesWay pages world actions rolls).IsSome
+    // One who already gave way before this page holds nobody.
+    let isAnswered =
+        match Dangers.givesWay pages world actions rolls with
+        | Some(Dangers.Reason.Won | Dangers.Reason.Hidden) -> true
+        | _ -> false
+
     let shaped, _, _ = Mechanics.shapeMoves world ops
 
     let toward =

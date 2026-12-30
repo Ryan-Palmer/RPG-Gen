@@ -1,5 +1,5 @@
 // The answer question (#492) on the writer's lines, as play asks it. Prints ids and counts, never a line. GPU, 1 to 2 minutes.
-// Usage: dotnet fsi spikes/guards-492/obeys.fsx <repeats>
+// Usage: dotnet fsi spikes/guards-492/obeys.fsx <repeats> [<lines file>]
 #load "../refs.fsx"
 
 open System.IO
@@ -30,7 +30,7 @@ let engine = Shared.create (new HttpClient()) Llm.defaults
 
 let rows =
     [ for repeat in 1 .. int fsi.CommandLineArgs[1] do
-          for line in read<Line list> "lines.json" do
+          for line in read<Line list> (if fsi.CommandLineArgs.Length > 2 then fsi.CommandLineArgs[2] else "lines.json") do
               let pages = saved[line.Id.Split(':')[0]]
               let world = Evolve.ofPages pages
 
