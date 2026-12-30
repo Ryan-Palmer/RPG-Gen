@@ -205,6 +205,42 @@ let personQuestion (world: World) (view: View) (input: string) (favour: Asked.Fa
           yield QuestionPrompts.oneWord order ]
     )
 
+// ---------- Only asking about a price (#490, docs/design/ask-first.md) ----------
+
+let priceRule =
+    "You help run a D&D storybook game. You read the last page of the story and what the player wrote next for the heroes, and say whether the heroes now make a deal, or only ask about a price."
+
+let priceOrders = [ OnlyAsks.words; List.rev OnlyAsks.words ]
+
+let priceQuestion (page: string) (input: string) (order: string list) =
+    let options =
+        Map
+            [ "PAY",
+              "the heroes deal: they buy, pay, sell, hire, order, tip or give coin, or they agree to a price, a trade or an offer, however short the words. So is asking for goods or a service as a customer who orders them. Asking the price and then taking it is PAY too, and so is a yes to a price named on the last page"
+              "NOT",
+              "the heroes only ask about a price or haggle: what something of the other person's costs, what terms they want, whether they would sell it or take less, or what they would give for a thing of the heroes'. Nothing is agreed yet"
+              "OTHER",
+              "neither: the heroes ask for work, for what a job pays, for a reward, a debt, a favour, a gift or a loan, or the words are about something else" ]
+
+    [ "THE LAST PAGE:"
+      page
+      ""
+      $"THE PLAYER WRITES: {input}"
+      ""
+      "What do the heroes do in these words?"
+      yield! QuestionPrompts.optionLines options order
+      QuestionPrompts.oneWord order ]
+    |> String.concat "\n"
+
+/// The Resolver's note when the words only ask.
+let onlyAsksNote (world: World) (price: OnlyAsks.Price option) =
+    match price with
+    | None -> ""
+    | Some price ->
+        let who = price.Of |> Option.map (Slice.name world) |> Option.defaultValue "The person asked"
+
+        $"\n\nTHE PARTY ONLY ASKS ABOUT A PRICE (a fact; the beat follows it):\n{who} names a price in gold, keeps to it, or comes down after a won roll, and then waits for the party's answer. The party has agreed to nothing yet: no coin is paid, and what the price is for stays where it is. A price named is no promise of a reward."
+
 // ---------- The Resolver's note (section 6) ----------
 
 /// The answer as a fact at the end of the Resolver's request; empty when there is none, or when the player never named
