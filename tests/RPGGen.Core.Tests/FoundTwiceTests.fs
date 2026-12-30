@@ -581,6 +581,16 @@ let letGo =
                   "all"
           }
 
+          test "handed over in other words" {
+              for said in
+                  [ "Bram passes the torch to Mira."
+                    "Bram passes his torch on to Mira."
+                    "Bram passes Mira the torch."
+                    "Bram hands Mira the torch back."
+                    "Bram puts the torch in her hand." ] do
+                  Expect.equal (takenOn beach said [ made "Torch" "mira" ]) [ 0, take "torch" "mira" ] said
+          }
+
           test "another's, or one the words do not let go of, stays made" {
               let stays (world: World) said ops =
                   Expect.isEmpty (takenOn world said ops) said
@@ -622,6 +632,7 @@ let letGo =
                     "Bram takes off his pack and carefully sets down the torch."
                     "Bram puts his torch on the table."
                     "Bram puts down his torch."
+                    "Bram leaves the torch on the table."
                     "Bram sets his torch down and looks about."
                     "We leave the torch here." ] do
                   Expect.equal (takenOn beach said torch) [ 0, take "torch" "here" ] said
