@@ -118,6 +118,34 @@ let tests =
               Expect.isEmpty alone "nothing comes: it stays"
           }
 
+          testTask "a hero who plainly sells their blade still can, with a shop's thing named beside it (#601)" {
+              let smithy = Evolve.ofPages [ (MechanicsScenes.scene "smithy").Page ]
+
+              let mira =
+                  smithy.Party
+                  |> List.find (fun who -> smithy.Characters[who].Equipped.Contains(ItemId "mira-shortsword"))
+
+              let gives = TransferItem(ItemId "mira-shortsword", Destination "osric")
+
+              let judge word input ops =
+                  task {
+                      use http = new HttpClient(new SaleTests.Says(word))
+                      let engine = Shared.create http Llm.defaults
+                      let! kept, asked, _ = Settle.judgeUnnamed engine smithy [] input ops CancellationToken.None
+                      Expect.hasLength asked 1 "asked"
+                      return kept
+                  }
+
+              let paid = [ gives; ChangeGold(mira, 5); ChangeGold(CharacterId "osric", -5) ]
+              let sells = "Mira sells Osric her old blade and asks about the longsword."
+              let! sold = judge "HAND" sells paid
+              Expect.equal sold paid "sold"
+              let! pledged = judge "HAND" "Mira leaves her blade as a pledge for the longsword." [ gives ]
+              Expect.equal pledged [ gives ] "a pledge"
+              let! unsure = judge "UNCLEAR" sells paid
+              Expect.isFalse (List.contains gives unsure) "not sure: it stays"
+          }
+
           test "a loose name is asked about: code cannot match it (280-gear, a hammer for a Warhammer)" {
               let inn = ExploitFixtures.world "ex-inn"
               let hammer = TransferItem(ItemId "hilde-warhammer", Destination "tinker-gaspard")
