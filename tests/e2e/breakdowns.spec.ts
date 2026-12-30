@@ -113,8 +113,10 @@ test("a page that missed its picture and its reading gets them when the reader a
   });
   await open(page, `/#/${id}`);
   const draw = page.getByRole("button", { name: "Draw this picture" });
-  await draw.click();
+  await draw.focus();
+  await page.keyboard.press("Enter");
   await expect(page.locator("#status")).toContainText("No picture came for page 0");
+  await expect(draw).toBeFocused(); // to try again
   answer = `event: PictureReady\ndata: ${JSON.stringify({ PictureReady: { Number: 0, Image: "pages/0.png", ImagePrompt: "a plate", Timings: {} } })}\n\n`;
   await draw.click();
   await expect(page.locator("#left-page .plate-image")).toBeVisible();
@@ -123,5 +125,17 @@ test("a page that missed its picture and its reading gets them when the reader a
 
   answer = "";
   await page.getByRole("button", { name: "Read aloud" }).click();
+  await expect(page.getByRole("button", { name: "Read aloud" })).toBeEnabled();
   await expect.poll(() => asked).toEqual([{ Page: 0, What: "Picture" }, { Page: 0, What: "Picture" }, { Page: 0, What: "Reading" }]);
+});
+
+test("nothing is asked for while a page is still written, drawn or read", async ({ page, request }) => {
+  await open(page, `/#/${await newStory(request)}`);
+  await write(page, "We climb down to the shingle");
+  await expect(quill(page)).toBeEnabled({ timeout: 30_000 }); // the page is there; its picture and reading are not
+  const reading = page.locator("#voice-replay");
+  await expect(reading).toContainText("Read aloud");
+  await expect(reading).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Draw this picture" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Read again" })).toBeEnabled({ timeout: 40_000 });
 });

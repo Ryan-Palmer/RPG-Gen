@@ -93,6 +93,9 @@ const quill = new Quill(form, input, {
         return undefined;
     },
 });
+/** The streams of pages that are written, drawn, read or noted: what a page missed can be asked for only when they are over (#594),
+ *  or the request would take the pen from the next turn. */
+let pagesInHand = 0;
 const state = { stories: [], unlisted: [], tales: [], pages: [], index: 0, writing: false, tearing: false };
 const latest = () => state.pages.length - 1;
 /** Counts the stories asked for (and the turns begun): a story's answer that arrives after a later one was asked for,
@@ -113,7 +116,7 @@ function context(page) {
         order: dice?.Order,
         engraving: state.engraving?.storyId === storyId && state.engraving.number === page.Number,
         toCome: view?.PlateToCome === true && last,
-        draw: view?.Draws && !page.Image && !state.writing && !state.engraving && !(view.PlateToCome && last) ? () => void drawMissed(storyId, page.Number) : undefined,
+        draw: view?.Draws && !page.Image && !state.writing && !pagesInHand && !state.engraving && !(view.PlateToCome && last) ? () => void drawMissed(storyId, page.Number) : undefined,
         chapter: view?.Chapters?.find((chapter) => chapter.First === page.Number),
         // The tale's last page, once the whole party is dead (#126) or the book has closed; not a page being written.
         ended: view?.Ended === true && !state.writing && last,
@@ -205,10 +208,14 @@ function pageGets(storyId, number, news) {
 }
 voice.onWanted = async (storyId, number) => {
     say(makingReady);
+    pagesInHand++;
     await api.makeMissed(storyId, number, "Reading", tellRefused).catch(sayError);
     if (statusLine.textContent === makingReady)
         say("");
+    await learnPage(storyId, number);
+    pageInHandDone();
 };
+voice.mayAsk = () => !state.writing && !pagesInHand && !state.engraving;
 voice.onSilent = (number) => goesWithout(noReading(number));
 voice.onSaved = (storyId, number, audio) => void pageGets(storyId, number, { Audio: audio });
 function writeHash() {
@@ -522,6 +529,16 @@ function goesWithout(words) {
     without = told && told === without ? `${told} ${words}` : words;
     say(without);
 }
+/** The plate on view offers its missed picture now, or no longer. A picture there is left alone: it would fade in again. */
+function showPlateOnView() {
+    if (!state.writing && !state.pages[state.index]?.Image)
+        showPlate(state.view?.Header.Id ?? "", state.index);
+}
+function pageInHandDone() {
+    pagesInHand--;
+    showPlateOnView();
+    voice.offerReading();
+}
 /** The engraver's events for page `number`, after the page itself was shown. */
 function onPicture(storyId, number, event) {
     if (event.kind === "Stage" && event.name === "illustrating") {
@@ -558,10 +575,25 @@ const tellRefused = (event) => {
     if (event.kind === "Failed")
         say(event.error, true);
 };
+/** What page `number` has by now: another tab may have had it made. */
+async function learnPage(storyId, number) {
+    const stored = await api.getStory(storyId).then(({ Pages }) => Pages.find((page) => page.Number === number), () => undefined);
+    const drawn = state.pages.find((page) => page.Number === number)?.Image;
+    if (!stored)
+        return;
+    const { Image, ImagePrompt, Audio } = stored;
+    if (!pageGets(storyId, number, { ...(Image ? { Image, ImagePrompt } : {}), ...(Audio ? { Audio } : {}) }))
+        return;
+    if (Image && !drawn)
+        showPlate(storyId, number);
+    voiceFollows();
+}
 /** Draw the picture that page `number` missed because ComfyUI was down (#594). A turn sent meanwhile waits for it. */
 async function drawMissed(storyId, number) {
     if (state.writing || state.engraving)
         return;
+    const focused = document.activeElement?.classList.contains("plate-draw"); // the button goes while the plate is drawn
+    pagesInHand++;
     onPicture(storyId, number, { kind: "Stage", name: "illustrating" }); // at once: the server may finish something else first
     try {
         await api.makeMissed(storyId, number, "Picture", (event) => (event.kind === "Failed" ? tellRefused(event) : onPicture(storyId, number, event)));
@@ -569,9 +601,11 @@ async function drawMissed(storyId, number) {
     catch (error) {
         sayError(error);
     }
-    finally {
-        pictureDone(storyId, number);
-    }
+    await learnPage(storyId, number);
+    pictureDone(storyId, number);
+    pageInHandDone();
+    if (focused && document.activeElement === document.body)
+        (byId("book").querySelector(".plate-draw") ?? (input.disabled ? latestButton : input)).focus({ preventScroll: true });
 }
 /** Read the story again and take what `news` picks of it, if the story is still open. The pages on show stay as they are. */
 async function reread(storyId, news) {
@@ -610,7 +644,7 @@ function pictureDone(storyId, number) {
         say("");
     showPlate(storyId, number);
     if (number !== state.index)
-        showPlate(storyId, state.index); // its own missed picture can be asked for now
+        showPlateOnView(); // its own missed picture can be asked for now
     updateControls();
 }
 /** A turn's page is stored: the quill is free at once, and the page is shown as stored (its plate still to come).
@@ -826,6 +860,7 @@ async function play(typed, answer, toward) {
     // The DM screen's events only while it is open (they carry what the players never see).
     const watched = state.panel === "screen";
     const quiet = longWait("This page takes much longer than usual. To stop waiting, reload: your words are kept.");
+    pagesInHand++;
     try {
         await book.turn("forward", spreadAt(state.index));
         const asks = questioned === `${storyId}/${page.Number}` ? {} : undefined;
@@ -866,6 +901,7 @@ async function play(typed, answer, toward) {
         }
     }
     quiet.stop();
+    pageInHandDone();
     if (watched || state.panel === "screen")
         void loadScreen();
     if (heard.shown) {
@@ -955,6 +991,7 @@ own = false) {
     let storyId;
     let dropped = false;
     const quiet = longWait("This opening takes much longer than usual.");
+    pagesInHand++;
     try {
         await ask((event) => {
             if (heard.shown || event.kind === "PageReady")
@@ -978,6 +1015,7 @@ own = false) {
         }
     }
     quiet.stop();
+    pageInHandDone();
     if (heard.shown && storyId) {
         await heard.shown;
         await pageDone(storyId, 0, dropped);

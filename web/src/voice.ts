@@ -56,6 +56,8 @@ export class Voice {
 
   /** The reader asks for the page on view to be read, which has no saved audio (#594). Done when it was read, or was not. */
   onWanted?: (storyId: string, number: number) => Promise<void>;
+  /** Whether a page can be asked for now: not while one is written, drawn or read. */
+  mayAsk = () => true;
 
   /** The page on view could not be read aloud, and the reader wanted to hear it. */
   onSilent?: (number: number) => void;
@@ -99,9 +101,9 @@ export class Voice {
   }
 
   /** The button reads the page on view again; or, when it was never read (the voice was down), for the first time. */
-  private offerReading(): void {
+  offerReading(): void {
     const first = this.view !== undefined && !this.view.audio && this.root.dataset.on === "true";
-    this.replayButton.disabled = first ? this.wanted || this.root.dataset.state === "live" : !this.view?.audio;
+    this.replayButton.disabled = first ? this.wanted || !this.mayAsk() || this.root.dataset.state === "live" : !this.view?.audio;
     this.replayButton.title = first ? "Read this page aloud" : "Read this page aloud again";
     this.replayButton.querySelector("span")!.textContent = first ? "Read aloud" : "Read again";
   }
@@ -111,11 +113,13 @@ export class Voice {
     const view = this.view;
     if (!view) return;
     if (!view.audio) {
+      const focused = document.activeElement === this.replayButton; // disabled meanwhile
       this.wanted = true;
       this.offerReading();
       void this.onWanted?.(view.storyId, view.number).finally(() => {
         this.wanted = false;
         this.offerReading();
+        if (focused && document.activeElement === document.body) this.replayButton.focus();
       });
       return;
     }
@@ -251,7 +255,7 @@ export class Voice {
       default:
         if (!this.onView(said.story, said.page)) break;
         this.finishLive();
-        if (said.page !== undefined && !this.muted) this.onSilent?.(said.page);
+        if (said.page !== undefined && (this.wanted || !this.muted)) this.onSilent?.(said.page);
         break;
     }
   }
