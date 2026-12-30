@@ -21,7 +21,7 @@ let asker (engine: Shared.Engine) : Ask =
 let step (ask: Ask) (pages: Page list) (ct: CancellationToken) : Task<Event list> =
     task {
         match Beside.asked pages, List.rev pages with
-        | (_ :: _ as people), _ :: earlier ->
+        | (_ :: _ as people), last :: earlier ->
             let world = Evolve.ofPages pages
 
             let heroes = world.Party |> List.choose world.Characters.TryFind |> List.map _.Name |> Names.joinAnd
@@ -30,13 +30,14 @@ let step (ask: Ask) (pages: Page list) (ct: CancellationToken) : Task<Event list
 
             let! moves =
                 people
-                |> Shared.inOrder (fun (person, words) ->
+                |> Shared.inOrder (fun person ->
                     task {
                         let! answers =
                             Beside.orders
                             |> Shared.untilShort Beside.isWith (fun order ->
                                 task {
-                                    let question = BesidePrompts.question heroes person.Name before words order
+                                    let question =
+                                        BesidePrompts.question heroes person.Name before last.Narration order
 
                                     let! odds = ask BesidePrompts.rule question Beside.letters ct
                                     return (order, odds), ()

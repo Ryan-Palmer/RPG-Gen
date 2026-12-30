@@ -1647,7 +1647,7 @@ let private wayTests =
                               Number = 2
                               Narration = "Oriel watches from the door." }
 
-                  Beside.asked [ earlier; last ] |> List.map (fst >> _.Name)
+                  Beside.asked [ earlier; last ] |> List.map _.Name
 
               Expect.equal (names person id) [ "Oriel" ] "asked about"
 
@@ -1688,7 +1688,7 @@ let private wayTests =
               Expect.equal (names person (another "Netta")) [ "Oriel" ] "somebody else does not matter"
           }
 
-          test "who is asked about: called by a part of their name, or named by the plan alone (#493)" {
+          test "who is asked about: called by a part of their name (#493)" {
               let start = placed ()
 
               let someone id name place =
@@ -1702,6 +1702,9 @@ let private wayTests =
               let far = LocationId "gull-inn"
               let silas = someone "silas" "Silas the Sullen" far
               let voss = someone "voss" "Captain Mirelle Voss" far
+              let warden = someone "warden" "The Iron Warden" far
+              let captain = someone "captain" "The Captain" far
+              let sister = someone "sister" "Silent Sister" far
               let ferryman = someone "ferryman" "The Old Ferryman" far
 
               let dead name =
@@ -1724,7 +1727,7 @@ let private wayTests =
                             Number = 2
                             Beat = beat
                             Narration = narration } ]
-                  |> List.map (fun (person, words) -> person.Name, words)
+                  |> List.map _.Name
 
               for people, narration, name in
                   [ [ silas ], "Silas recoils from the tide.", "Silas the Sullen"
@@ -1732,8 +1735,12 @@ let private wayTests =
                     [ voss ], "Mirelle keeps pace with them.", "Captain Mirelle Voss"
                     [ voss ], "Beside them, Voss lowers the lamp.", "Captain Mirelle Voss"
                     [ ferryman ], "The Ferryman comes after them over the stones.", "The Old Ferryman"
-                    [ silas; voss ], "Voss says nothing.", "Captain Mirelle Voss" ] do
-                  Expect.equal (asked people "They go on." narration) [ name, narration ] narration
+                    [ silas; voss ], "Voss says nothing.", "Captain Mirelle Voss"
+                    [ warden ], "The Warden bars the door.", "The Iron Warden"
+                    [ warden ], "Bram bows to the Warden. Mira does not.", "The Iron Warden"
+                    [ captain ], "The Captain raises her glass.", "The Captain"
+                    [ sister ], "Silent Sister kneels beside them.", "Silent Sister" ] do
+                  Expect.equal (asked people "They go on." narration) [ name ] narration
 
               for people, narration, why in
                   [ [ silas ], "The sullen sky hangs low.", "a plain word"
@@ -1745,22 +1752,21 @@ let private wayTests =
                     "the other's last name"
                     [ silas; dead "Silas Marr" ], "They carry Silas to the grave.", "a dead one of that name"
                     [ ferryman ], "They pass a ferryman at work.", "it may be any ferryman"
-                    [ ferryman ], "The old jetty groans.", "a word that describes" ] do
+                    [ ferryman ], "The old jetty groans.", "a word that describes"
+                    [ warden ], "Warden Brannoch nods.", "a title before another's name"
+                    [ warden ], "The Iron Warden Brannoch nods.", "the whole of it before another's name"
+                    [ captain ], "They follow Captain Hale aboard.", "another captain"
+                    [ sister ], "Sister Odile lights the lamp.", "another sister"
+                    [ captain; someone "other" "Captain Hale" start.PartyLocation ],
+                    "The Captain raises her glass.",
+                    "the captain beside them" ] do
                   Expect.isEmpty (asked people "They go on." narration) why
 
               let page = "They hurry through the alleys, a firm grip on the trembling man."
 
-              Expect.equal
+              Expect.isEmpty
                   (asked [ silas ] "They lead Silas to the inn." page)
-                  [ "Silas the Sullen", "They lead Silas to the inn.\n\n" + page ]
-                  "the plan alone names him: it is read too"
-
-              Expect.equal
-                  (asked [ silas; voss ] "They lead Silas to the inn." "Voss holds the door." |> List.map fst)
-                  [ "Captain Mirelle Voss"; "Silas the Sullen" ]
-                  "whom the page names comes first"
-
-              Expect.isEmpty (asked [ silas ] "Bram asks: “Where is Silas?”" page) "only in the plan's speech"
+                  "the plan alone names him: the page may keep him unknown"
           }
 
           test "only a sure 'with the heroes' in both orders moves somebody (#573)" {
