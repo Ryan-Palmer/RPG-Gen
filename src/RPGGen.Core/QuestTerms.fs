@@ -169,11 +169,10 @@ let unmoved (world: World) (ops: Op list) : Held option =
         | _ -> None)
 
 /// HAND in both orders: the thing goes to the giver, before the party may leave, and after a hero gets it.
-let handed (held: Held) (ops: Op list) : Op list * string =
+let handed (held: Held) (ops: Op list) : Op list =
     let at = ops |> List.tryFindIndexBack (moves held.Item) |> Option.map ((+) 1) |> Option.defaultValue 0
 
-    ops |> List.insertAt at (TransferItem(held.Item.Id, Destination(Id.character held.Giver.Id))),
-    $"{held.Holder.Name} hands the {held.Item.Name} to {held.Giver.Name}."
+    ops |> List.insertAt at (TransferItem(held.Item.Id, Destination(Id.character held.Giver.Id)))
 
 /// A quest's thing that somebody else has, neither a hero nor anybody whom the goal names, and the giver before the party (#602).
 type Astray =

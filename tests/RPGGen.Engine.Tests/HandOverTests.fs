@@ -115,6 +115,12 @@ let tests =
               // The beat says so, and the quest question reads it there.
               let! (page: Page), _, _, _ = play (Some "HAND") ops ops
               Expect.stringContains page.Beat "Mira hands the Sealed Letter to Tam." "told"
+              let! (page: Page), _, _, _ = play (Some "HAND") (hand :: ops) (hand :: ops)
+
+              Expect.stringContains
+                  page.Beat
+                  "Mira hands the Sealed Letter to Tam."
+                  "told where the answer moves it too"
           }
 
           testTask "a letter that clearly stays is not paid for, where the quest stays open" {

@@ -28,6 +28,13 @@ let private goodsAsked (engine: Engine) (pages: Page list) (input: string) held 
         return odds, calls
     }
 
+/// The hand-over in the beat, for the quest question and the page read it there. Not where the beat names the thing: it tells it its own way.
+let private toldHanded (held: QuestTerms.Held) (answer: Resolution) =
+    if Cues.namesThing answer.Beat held.Item then
+        answer
+    else
+        Settle.telling $"{held.Holder.Name} hands the {held.Item.Name} to {held.Giver.Name}." answer
+
 /// The quest's own thing: a clear KEEP leaves it though the answer hands it over, and a clear HAND moves it though the answer ends or
 /// pays the quest without that (#602). Where somebody else has it, a goal that clearly wants it brought is not met. The thing, if it is kept.
 let private goods (engine: Engine) (pages: Page list) (world: World) (input: string) (answer: Resolution) ct =
@@ -41,15 +48,21 @@ let private goods (engine: Engine) (pages: Page list) (world: World) (input: str
             if QuestTerms.isKept odds then
                 let ops, line = QuestTerms.kept held answer.Ops
                 return Settle.telling line { answer with Ops = ops }, Some held, calls
+            elif QuestTerms.isHanded odds then
+                return toldHanded held answer, None, calls
             else
                 return answer, None, calls
         | None, Some held, _ ->
             let! odds, calls = goodsAsked engine pages input held ct
 
             if QuestTerms.isHanded odds then
-                // The beat says it, for the quest question and the page read it there.
-                let ops, line = QuestTerms.handed held answer.Ops
-                return Settle.telling line { answer with Ops = ops }, None, calls @ [ marker "goodshanded" ]
+                return
+                    toldHanded
+                        held
+                        { answer with
+                            Ops = QuestTerms.handed held answer.Ops },
+                    None,
+                    calls @ [ marker "goodshanded" ]
             elif QuestTerms.isKept odds then
                 // Where the quest stays open, nothing is paid for it (`unpaid`).
                 let ops, line = QuestTerms.kept held answer.Ops
