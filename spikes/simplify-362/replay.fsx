@@ -3,6 +3,7 @@
 // with an AwardXp added to an answer that has none: saved pages leave out the awards code dropped (dropXp, applyPaying).
 // `--calm` plays only the pages that begin with a Hostile person here and no fight, with an answer that calms them all and
 // awards XP: no saved story answer holds a SetAttitude, so nothing else plays that rule.
+// `--toward` plays every page with the map's button pressed for a place next to the party.
 // `--jobs` plays 8,000 made-up pages round a job through `Resolve.resolveWith`; it reads no run.
 //   `run.sh <build folder> <out folder>` writes refs.fsx for the build and starts
 //   one process a shard; `diff -r` of two out folders is the answer.
@@ -43,6 +44,7 @@ let awards = fsi.CommandLineArgs |> Array.contains "--awards"
 let settles = fsi.CommandLineArgs |> Array.contains "--settle"
 let calm = fsi.CommandLineArgs |> Array.contains "--calm"
 let jobs = fsi.CommandLineArgs |> Array.contains "--jobs"
+let presses = fsi.CommandLineArgs |> Array.contains "--toward"
 let runs = File.ReadAllLines((argument "--runs").Value)
 
 let hash (text: string) = SHA256.HashData(Encoding.UTF8.GetBytes text)
@@ -307,7 +309,21 @@ let play (key: string) (mode: Mode) (before: Page list) (page: Page) =
 
     let result =
         try
-            let turned = (Pipeline.turn engine (header (uint64 (hash key).[0] + 7UL)) before page.Input events.Add CancellationToken.None).Result
+            let story = header (uint64 (hash key).[0] + 7UL)
+
+            let turned =
+                if presses then
+                    let world = Evolve.ofPages before
+                    let exits = world.Locations[world.PartyLocation].Exits |> List.map _.To |> Array.ofList
+                    let toward = if exits.Length = 0 then None else Some(pick (streamOf key) exits)
+                    let sent = { Shared.PlayerTurn.first page.Input with Toward = toward }
+
+                    match (Pipeline.turnOrAsk engine story before sent events.Add CancellationToken.None).Result with
+                    | Ok(Shared.Written page) -> Ok page
+                    | Ok(Shared.DmAsks(question, _)) -> Error("asks " + question)
+                    | Error error -> Error error
+                else
+                    (Pipeline.turn engine story before page.Input events.Add CancellationToken.None).Result
 
             match turned with
             | Error error -> "ERROR " + error

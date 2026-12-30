@@ -819,22 +819,57 @@ let private timingsStage
         |> Map.add "actcheck" (extraCalls |> List.filter (fun call -> call.Agent = "actcheck") |> List.sumBy _.Seconds)
         |> Map.add "actnone" (extraCalls |> List.filter (fun call -> call.Agent = "actnone") |> List.length |> float)
 
-let private writeTurn
+/// Shows words of code's own on the page, if there are any.
+let private show (emit: TurnEvent -> unit) (words: string) =
+    if words <> "" then
+        emit (NarrationDelta words)
+
+/// The page's text with code's words below it, shown as they are added.
+let private addBelow (emit: TurnEvent -> unit) (narration: string) (words: string) =
+    show emit words
+    narration + words
+
+/// What every stage of a turn works from.
+type private Turn =
+    {
+        Engine: Engine
+        Header: StoryHeader
+        Pages: Page list
+        Sent: PlayerTurn
+        Emit: TurnEvent -> unit
+        Rng: Rng
+        /// The world that the page is played from.
+        Before: World
+        /// The same as the player's words were read: weapons thrown in a fight in hand again, and nobody drawn in.
+        Ready: World
+        /// What the players see of `Ready`.
+        Players: World
+        /// The events that made `Before` of the last page's world.
+        Opened: Event list
+        /// The whole party has fallen (#389): code says what became of them, and nobody can act on the words.
+        Fallen: Aftermath.Aftermath option
+        /// The player's words as read, their acts put right by code.
+        Heard: Heard
+    }
+
+    member turn.Number = turn.Pages.Length
+    member turn.Input = turn.Sent.Input
+
+/// Neither a round page nor the page after the whole party's fall.
+let private isOrdinary (turn: Turn) (play: RoundPlay option) = play.IsNone && turn.Fallen.IsNone
+
+/// The world before the page, and the player's words as acts in it.
+let private beginStage
     (engine: Engine)
     (header: StoryHeader)
     (pages: Page list)
     (sent: PlayerTurn)
+    (span: Telemetry.Span)
     (emit: TurnEvent -> unit)
-    (ct: CancellationToken)
-    : Tasks.Task<Result<Page, Unwritten>> =
+    ct
+    =
     taskResult {
-        let input = sent.Input
-        let total = Stopwatch.StartNew()
         let number = pages.Length
-        use span = Telemetry.span "turn"
-        span.Tag("rpggen.story", header.Id)
-        span.Tag("rpggen.page", number)
-        span.Tag("rpggen.input", input)
         let rng = Rng.forPageMixed header.Seed number
         let before = Evolve.ofPages pages
         // What was thrown on the page before is in hand again before anybody plans. In a fight the round's own events say so
@@ -846,11 +881,9 @@ let private writeTurn
         let view = Interpret.view ready pages
         let players = view.Seen.World
 
-        // The whole party has fallen (#389): code says what became of them, and nobody can act on the words.
         let fallen =
             Aftermath.after (PlayersView.showsExit view.Seen before.PartyLocation) header.Seed number before
 
-        // 1. Interpret
         let! heard =
             match fallen with
             | Some _ ->
@@ -858,70 +891,121 @@ let private writeTurn
                     { Actions = []
                       Call = marker "aftermath"
                       Extra = []
-                      Said = input
+                      Said = sent.Input
                       Trace = None
                       Payment = NotPaid }
             | None -> interpretStage engine header ready players view sent span emit ct
 
-        let actions, interpretCall, extraCalls = heard.Actions, heard.Call, heard.Extra
-        let said, interpreted = heard.Said, heard.Trace
-
         let actions =
             match sent.Toward with
-            | Some toward -> PartyMove.withoutRolls pages before toward actions
-            | None -> actions
+            | Some toward -> PartyMove.withoutRolls pages before toward heard.Actions
+            | None -> heard.Actions
 
         // A blow at a creature that only the encounter budget made Indifferent is one at an enemy (#529).
         let struck = Combat.atCalmed header.Seed number pages before actions
-
-        let extraCalls =
-            extraCalls
-            @ markers
-                "calmedstruck"
-                (List.zip actions struck |> List.filter (fun (was, now) -> was <> now) |> List.length)
-
-        let actions = struck
+        let calmed = List.zip actions struck |> List.filter (fun (was, now) -> was <> now)
 
         // A foe that a page made next door, and that a hero strikes at, is here (#541): from now on the page is played so.
-        let drawnIn = Combat.drawnIn header.Seed number pages before actions
-        let before = Evolve.fold before drawnIn
-        let extraCalls = extraCalls @ markers "nextdoor" drawnIn.Length
+        let drawnIn = Combat.drawnIn header.Seed number pages before struck
 
-        let arriving = startingFoes header number before actions
-        let! answers, rulingCalls = rulingsStage engine arriving ready players input actions ct
-        let extraCalls = extraCalls @ rulingCalls
+        return
+            { Engine = engine
+              Header = header
+              Pages = pages
+              Sent = sent
+              Emit = emit
+              Rng = rng
+              Before = Evolve.fold before drawnIn
+              Ready = ready
+              Players = players
+              Opened = returning @ drawnIn
+              Fallen = fallen
+              Heard =
+                { heard with
+                    Actions = struck
+                    Extra = heard.Extra @ markers "calmedstruck" calmed.Length @ markers "nextdoor" drawnIn.Length } }
+    }
+
+/// The rulings on the acts, and the round if this is a round page.
+type private Ruled =
+    {
+        Answers: RulingAnswers
+        /// What each foe wants, on the page where it is chosen (#399).
+        Wants: (CharacterId * FoeAim) list
+        Play: RoundPlay option
+        Calls: Llm.CallRecord list
+    }
+
+/// The questions about the acts, and a fight's round played.
+let private ruleStage (turn: Turn) (span: Telemetry.Span) ct =
+    task {
+        let actions = turn.Heard.Actions
+        let arriving = startingFoes turn.Header turn.Number turn.Before actions
+
+        let! answers, rulingCalls =
+            rulingsStage turn.Engine arriving turn.Ready turn.Players turn.Input actions ct
+
         span.Tag("rpggen.rulings", Json.serialize (Map.toList answers))
 
         let! wants, aimCalls =
-            if fallen.IsSome then
+            if turn.Fallen.IsSome then
                 Threading.Tasks.Task.FromResult([], [])
             else
-                aimsStage engine arriving before pages ct
-
-        let extraCalls = extraCalls @ aimCalls
+                aimsStage turn.Engine arriving turn.Before turn.Pages ct
 
         let pays =
-            match heard.Payment with
+            match turn.Heard.Payment with
             | Pays payer -> Some payer
             | NotPaid
             | Struck -> None
 
-        let play = playStage pays header number before pages answers wants arriving actions
+        return
+            { Answers = answers
+              Wants = wants
+              Play = playStage pays turn.Header turn.Number turn.Before turn.Pages answers wants arriving actions
+              Calls = rulingCalls @ aimCalls }
+    }
 
-        // The person asked answers (#263), before the dice: on the model's reading of the player's words, never a
-        // command's or a round's. Someone asked to join the party (#224) is asked by the words or by the command.
-        let cannotAct (action: PlannedAction) =
-            before.Characters.TryFind action.Actor |> Option.exists (Sheet.canAct >> not)
+/// What the people here do about the player's words before any dice, and the acts that are left to play.
+type private Talked =
+    {
+        Actions: PlannedAction list
+        /// Who is asked to join the party (#224), or is asked for something else (#263).
+        Joining: JoinStep.Outcome
+        /// The earned truth that the words ask for (#507).
+        Truth: Truths.Asked option
+        /// Who will not tell what the words go for until tomorrow (#444).
+        Closed: Character option
+        /// The job that somebody here tells the party of (#334).
+        Telling: JobTelling.Outcome
+        /// Of the questions about truths alone: `diceStage` adds the others'.
+        Calls: Llm.CallRecord list
+    }
+
+/// The person asked answers (#263), before the dice: on the model's reading of the player's words, never a
+/// command's or a round's. Someone asked to join the party (#224) is asked by the words or by the command.
+let private talkStage (turn: Turn) (play: RoundPlay option) ct =
+    taskResult {
+        let engine, pages, before = turn.Engine, turn.Pages, turn.Before
+        let input, said, emit = turn.Input, turn.Heard.Said, turn.Emit
+        let isCommand = Commands.isCommand input
+        let isOrdinary = isOrdinary turn play
+
+        // Nobody answers those who cannot act (#385).
+        let isUnable (actions: PlannedAction list) =
+            let cannotAct (action: PlannedAction) =
+                before.Characters.TryFind action.Actor |> Option.exists (Sheet.canAct >> not)
+
+            not actions.IsEmpty && actions |> List.forall cannotAct
 
         let! joining =
-            match Commands.recruit players input with
-            | _ when play.IsSome || fallen.IsSome -> Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
+            let actions = turn.Heard.Actions
+
+            match Commands.recruit turn.Players input with
+            | _ when not isOrdinary -> Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
             | Some ask -> JoinStep.ofCommand engine before pages ask ct
-            // Nobody answers an ask by somebody who cannot act (#385).
-            | None when not actions.IsEmpty && actions |> List.forall cannotAct ->
-                Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
-            | None when Commands.isCommand input -> Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
-            | None -> JoinStep.ofWords engine before pages sent actions ct
+            | None when isCommand || isUnable actions -> Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
+            | None -> JoinStep.ofWords engine before pages turn.Sent actions ct
 
         // Nothing is rolled yet, so the page written once the player has answered has the same dice.
         do!
@@ -929,27 +1013,20 @@ let private writeTurn
             | JoinStep.Offers who -> Error(Asks(CompanionPrompts.offer (Slice.name before who), Some who))
             | _ -> Ok()
 
-        // An act two heroes share is rolled once (#440): on the model's reading of the player's words, never a command's, a
-        // round's, or an ask to join, whose own roll decides it.
-        let actions =
-            match joining.Asking with
-            | JoinStep.Nobody when play.IsNone && fallen.IsNone && not (Commands.isCommand input) ->
-                Helping.joined before joining.Actions
-            | _ -> joining.Actions
-
         let asked = joining.Asked
+        let isNobodyJoining = isOrdinary && joining.Asking.IsNobody
+        // The model's reading of the player's words, never a command's, a round's, or an ask to join.
+        let isRead = isNobodyJoining && not isCommand
+
+        // An act two heroes share is rolled once (#440). An ask to join has its own roll, which decides it.
+        let actions = if isRead then Helping.joined before joining.Actions else joining.Actions
 
         // A truth the party has earned, asked for (#507): it is told, and no roll can hide it.
         let! truth, truthCalls =
-            match joining.Asking with
-            | JoinStep.Nobody when
-                play.IsNone
-                && fallen.IsNone
-                && not (Commands.isCommand input)
-                && not (not actions.IsEmpty && actions |> List.forall cannotAct)
-                ->
+            if isRead && not (isUnable actions) then
                 TruthStep.ask (askSecretOdds engine) before pages asked.Answer actions said ct
-            | _ -> Threading.Tasks.Task.FromResult(None, [])
+            else
+                Threading.Tasks.Task.FromResult(None, [])
 
         let actions =
             truth
@@ -959,89 +1036,106 @@ let private writeTurn
         // What somebody here hides, asked for with no roll planned or left: the dice decide (#444). What the party has earned
         // goes first. After a lost roll today it stays closed until tomorrow: no roll at all.
         let! pressedFor, hidesCalls =
-            match joining.Asking, truth with
-            | JoinStep.Nobody, None when
-                play.IsNone
-                && fallen.IsNone
-                && sent.Toward.IsNone
-                && not (Commands.isCommand input)
-                && not (not actions.IsEmpty && actions |> List.forall cannotAct)
-                ->
+            if isRead && truth.IsNone && turn.Sent.Toward.IsNone && not (isUnable actions) then
                 TruthStep.goesFor (askSecretOdds engine) before pages asked.Answer actions said ct
-            | _ -> Threading.Tasks.Task.FromResult(None, [])
+            else
+                Threading.Tasks.Task.FromResult(None, [])
 
         let actions, closed =
             match pressedFor with
             | None -> actions, None
             | Some(TruthStep.Closed person) -> Truths.withClosed before person actions, Some person
             | Some(TruthStep.Rolls person) ->
-                let planned = interpreted |> Option.map _.Answer |> Option.defaultValue []
+                let planned = turn.Heard.Trace |> Option.map _.Answer |> Option.defaultValue []
 
                 Truths.withRoll before person planned actions
                 |> List.map (fun action ->
-                    if List.contains action actions then action else Mechanics.biasDc header.Difficulty before action),
+                    if List.contains action actions then
+                        action
+                    else
+                        Mechanics.biasDc turn.Header.Difficulty before action),
                 None
-
-        let extraCalls = extraCalls @ truthCalls @ hidesCalls
 
         // Somebody here tells the party of a job (#334): decided before the dice, since asking for work needs none. A truth
         // that the words ask for, or go for (#444), goes first (#507): the player asked something, and the job waits for a later page.
         let! telling =
-            // Nobody tells a job to those who cannot act.
-            let isSilent = not actions.IsEmpty && actions |> List.forall cannotAct
-
-            match joining.Asking with
-            | JoinStep.Nobody when truth.IsNone && pressedFor.IsNone && play.IsNone && fallen.IsNone && not isSilent ->
+            if isNobodyJoining && truth.IsNone && pressedFor.IsNone && not (isUnable actions) then
                 JobTelling.find engine before pages said actions asked.Answer ct
-            | _ -> Threading.Tasks.Task.FromResult JobTelling.nothing
+            else
+                Threading.Tasks.Task.FromResult JobTelling.nothing
 
         let actions = if telling.Offer.IsSome then JobOffer.settled input actions else actions
 
         emit (Interpreted actions)
 
-        // 2. Mechanics
-        emit (Stage "rolling")
-        let mechanics, rollText = mechanicsStage header answers rng before actions play fallen
+        return
+            { Actions = actions
+              Joining = joining
+              Truth = truth
+              Closed = closed
+              Telling = telling
+              Calls = truthCalls @ hidesCalls }
+    }
+
+/// The page once the dice have fallen.
+type private Diced =
+    {
+        Mechanics: Mechanics.Outcome
+        Play: RoundPlay option
+        /// A round page's are every order played, the defaults included, in initiative order.
+        Played: PlannedAction list
+        /// The words that the Resolver and the Narrator read.
+        Said: string
+        JoinAnswer: Recruit.Answer option
+        /// The way to an event that a won look or question tells (#469), with code's sentence for it.
+        Way: (Event list * string) option
+        Calls: Llm.CallRecord list
+    }
+
+/// The way to an event (#469), by code. What the party has earned (#507), and what a job's place shows, go first.
+let private wayTold (turn: Turn) (talked: Talked) (play: RoundPlay option) (mechanics: Mechanics.Outcome) =
+    let pages, before = turn.Pages, turn.Before
+    let company = Asked.company (PlayersView.world pages before)
+
+    if
+        not (isOrdinary turn play)
+        || talked.Truth.IsSome
+        // Whom the dice won over tells what they hide (#444), and that goes first.
+        || not (Truths.wonOver before pages company talked.Actions mechanics.Rolls).IsEmpty
+        || Commands.isCommand turn.Input
+        || not (JobVisit.told before pages mechanics.World mechanics.Rolls).IsEmpty
+    then
+        None
+    else
+        WayClue.tell
+            mechanics.World
+            pages
+            mechanics.Rolls
+            // Only who was pressed and whose own rolls were won says it; else it is seen.
+            (Truths.pressed before company talked.Actions
+             |> List.tryFind (Truths.wonFrom before talked.Actions mechanics.Rolls))
+
+/// The dice, and what code makes of them.
+let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
+    task {
+        let engine, before = turn.Engine, turn.Before
+        turn.Emit(Stage "rolling")
+
+        let mechanics, rollText =
+            mechanicsStage turn.Header ruled.Answers turn.Rng before talked.Actions ruled.Play turn.Fallen
 
         let mechanics =
             { mechanics with
-                Events = returning @ drawnIn @ mechanics.Events }
+                Events = turn.Opened @ mechanics.Events }
 
-        emit (Rolled rollText)
+        turn.Emit(Rolled rollText)
 
         // What a hero's try at something other than a blow came to, in code's own lines (#400).
-        let! play, mechanics, tryCalls = triesStage engine before answers play mechanics ct
-        let play = play |> Option.map (withSpeaker before pages mechanics)
-        let extraCalls = extraCalls @ tryCalls
-        let! mechanics, joinAnswer, joinCalls = JoinStep.settle engine rng joining.Asking mechanics ct
-        let extraCalls = extraCalls @ asked.Calls @ joining.Calls @ telling.Calls @ joinCalls
-
-        // A round page's actions are every order played, the defaults included, in initiative order.
-        let played = play |> Option.map _.Orders |> Option.defaultValue actions
-
-        // A won look or question tells the way to an event (#469), by code. What the party has earned (#507), and what a
-        // job's place shows, go first.
-        let company = Asked.company (PlayersView.world pages before)
-
-        let way =
-            if
-                play.IsSome
-                || fallen.IsSome
-                || truth.IsSome
-                // Whom the dice won over tells what they hide (#444), and that goes first.
-                || not (Truths.wonOver before pages company played mechanics.Rolls).IsEmpty
-                || Commands.isCommand input
-                || not (JobVisit.told before pages mechanics.World mechanics.Rolls).IsEmpty
-            then
-                None
-            else
-                WayClue.tell
-                    mechanics.World
-                    pages
-                    mechanics.Rolls
-                    // Only who was pressed and whose own rolls were won says it; else it is seen.
-                    (Truths.pressed before company actions
-                     |> List.tryFind (Truths.wonFrom before actions mechanics.Rolls))
+        let! play, mechanics, tryCalls = triesStage engine before ruled.Answers ruled.Play mechanics ct
+        let play = play |> Option.map (withSpeaker before turn.Pages mechanics)
+        let joining = talked.Joining
+        let! mechanics, joinAnswer, joinCalls = JoinStep.settle engine turn.Rng joining.Asking mechanics ct
+        let way = wayTold turn talked play mechanics
 
         let mechanics =
             match way with
@@ -1051,393 +1145,473 @@ let private writeTurn
                     World = Evolve.fold mechanics.World events }
             | None -> mechanics
 
-        // On a round page the Resolver and the Narrator read the party's orders as played, defaults included, not the
-        // player's words (#115): the orders name only members who can act, so words that give a downed member an act
-        // reach neither (all 10 acting pages of evals/labelled/downed.json came from the words).
-        let said =
-            match play with
-            | Some _ -> Commands.roundSaid before played
-            // Nor after the whole party's fall (#389): a writer who reads what they meant to do tells them trying it.
-            | None when fallen.IsSome -> Prompts.nobodyActed
-            | None -> said
+        let played = play |> Option.map _.Orders |> Option.defaultValue talked.Actions
 
-        let aftermathNote = Prompts.aftermathNote mechanics.World fallen
+        return
+            { Mechanics = mechanics
+              Play = play
+              Played = played
+              // On a round page the Resolver and the Narrator read the party's orders as played, defaults included, not the
+              // player's words (#115): the orders name only members who can act, so words that give a downed member an act
+              // reach neither (all 10 acting pages of evals/labelled/downed.json came from the words).
+              Said =
+                match play with
+                | Some _ -> Commands.roundSaid before played
+                // Nor after the whole party's fall (#389): a writer who reads what they meant to do tells them trying it.
+                | None when turn.Fallen.IsSome -> Prompts.nobodyActed
+                | None -> turn.Heard.Said
+              JoinAnswer = joinAnswer
+              Way = way
+              Calls = tryCalls @ joining.Asked.Calls @ joining.Calls @ talked.Telling.Calls @ joinCalls }
+    }
 
-        let press =
-            if play.IsSome then
-                None
-            else
-                sent.Toward |> Option.bind (PartyMove.press pages mechanics.World played mechanics.Rolls)
+/// The Resolver's answer, with one repair pass, and who joins the party or leaves it (#224).
+let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
+    taskResult {
+        let engine, pages, before, emit = turn.Engine, turn.Pages, turn.Before, turn.Emit
+        let mechanics, asked = diced.Mechanics, talked.Joining.Asked
 
-        // 3. Resolve, with one repair pass
         let! resolverStep =
-            match fallen with
-            | Some _ -> aftermath engine before mechanics pages said aftermathNote emit ct
-            | None ->
-                resolveWith
-                    play
-                    (JobTelling.answerBeside telling.Offer asked.Answer)
-                    asked.Told
-                    joinAnswer
-                    truth
-                    closed
-                    (AskPerson.dealing before asked)
-                    telling.Offer
-                    press
-                    header.Difficulty
+            match turn.Fallen with
+            | Some _ ->
+                aftermath
                     engine
                     before
                     mechanics
                     pages
-                    said
-                    played
-                    rng
+                    diced.Said
+                    (Prompts.aftermathNote mechanics.World turn.Fallen)
+                    emit
+                    ct
+            | None ->
+                let press =
+                    if diced.Play.IsSome then
+                        None
+                    else
+                        turn.Sent.Toward
+                        |> Option.bind (PartyMove.press pages mechanics.World diced.Played mechanics.Rolls)
+
+                resolveWith
+                    diced.Play
+                    (JobTelling.answerBeside talked.Telling.Offer asked.Answer)
+                    asked.Told
+                    diced.JoinAnswer
+                    talked.Truth
+                    talked.Closed
+                    (AskPerson.dealing before asked)
+                    talked.Telling.Offer
+                    press
+                    turn.Header.Difficulty
+                    engine
+                    before
+                    mechanics
+                    pages
+                    diced.Said
+                    diced.Played
+                    turn.Rng
                     emit
                     ct
             |> TaskResult.mapError Broke
 
         do!
             match PartyMove.overRoad pages mechanics.World mechanics.Events resolverStep.Resolution.Ops with
-            | Some(PartyMove.SetsOut journey) when fallen.IsNone && play.IsNone -> Error(SetsOut journey)
+            | Some(PartyMove.SetsOut journey) when isOrdinary turn diced.Play -> Error(SetsOut journey)
             | _ -> Ok()
 
-        // Who joins the party or leaves it on this page (#224); never during a fight.
-        let! resolverStep =
-            match play with
-            | _ when fallen.IsSome -> Threading.Tasks.Task.FromResult resolverStep
-            | Some _ -> Threading.Tasks.Task.FromResult resolverStep
-            | None ->
-                let joined =
-                    joinAnswer |> Option.filter (fun answer -> answer.Reply = Recruit.Joins) |> Option.map _.Who
+        // Never during a fight.
+        if isOrdinary turn diced.Play then
+            let joined =
+                diced.JoinAnswer |> Option.filter (fun answer -> answer.Reply = Recruit.Joins) |> Option.map _.Who
 
-                CompanionStep.settleCompanions engine mechanics.World joined said rng resolverStep ct
+            return!
+                CompanionStep.settleCompanions engine mechanics.World joined diced.Said turn.Rng resolverStep ct
+                |> Task.map Ok
+        else
+            return resolverStep
+    }
 
-        let resolved, rejected, repaired = resolverStep.World, resolverStep.Rejected, resolverStep.Repaired
+/// The page's events, all of them, and what they come to.
+type private Ended =
+    {
+        /// The Resolver's answer, with nobody through a shut way (#567).
+        Answered: Resolution
+        Mechanics: Mechanics.Outcome
+        /// The mechanics', the answer's and those that close the page.
+        Events: Event list
+        After: World
+        AmbushRolls: RollResult list
+        /// Code's sentence for foes that give way (#570), unless the answer has it.
+        GaveWay: string option
+        /// The jobs the page would have ended though they are not done (#334).
+        Doubts: JobStory.Told list
+        /// The job this page tells, unless whoever stands in the way had the page.
+        Offer: JobOffer.Offer option
+        /// Who died on the page (#290).
+        Died: Character list
+        /// The gold that robbers ask for (#531): what became of it on this page.
+        Ransom: RansomPrompts.Course option
+        /// Robbers who gave up or fell on the page where they asked: they ask for nothing.
+        IsTakenBack: bool
+    }
 
-        let answered =
-            if play.IsSome || fallen.IsSome then
-                resolverStep.Resolution
-            else
-                ShutWays.turnedBack resolved rejected resolverStep.Resolution
+/// The events that close the page, and the world after it.
+let private endStage (turn: Turn) (talked: Talked) (diced: Diced) (resolverStep: Resolved) =
+    let before, mechanics, play = turn.Before, diced.Mechanics, diced.Play
+    let resolved = resolverStep.World
+    let isOrdinary = isOrdinary turn play
 
-        // The first answer as applied (rest-dropped ops out of both, as on the final answer's Requested/Rejected).
-        let first, firstRejected = resolverStep.First.Resolution.Ops, resolverStep.First.Rejected
+    let answered =
+        if isOrdinary then
+            ShutWays.turnedBack resolved resolverStep.Rejected resolverStep.Resolution
+        else
+            resolverStep.Resolution
 
-        // Nothing strikes and nobody rolls to live on an aftermath: it is all in its events.
-        let closing, ambushRolls, gaveWay =
-            if fallen.IsSome then
-                [], [], None
-            else
-                closeStage header number pages before resolved resolverStep mechanics played play
+    // Nothing strikes and nobody rolls to live on an aftermath: it is all in its events.
+    let closed, ambushRolls, gaveWay =
+        if turn.Fallen.IsSome then
+            [], [], None
+        else
+            closeStage turn.Header turn.Number turn.Pages before resolved resolverStep mechanics diced.Played play
 
-        // The first page to walk a way as a journey gives it its length (#348).
-        let closing =
-            if play.IsSome || fallen.IsSome then
-                closing
-            else
-                closing @ Road.measured before answered.Time (mechanics.Events @ resolverStep.Events)
+    let doubts =
+        let isOpen (told: JobStory.Told) =
+            resolved.Hooks |> List.exists (fun hook -> hook.Key = told.Job && World.isOpenJob resolved hook)
 
-        // Whoever stopped the party from meeting a job's goal (#334) does so once.
-        let closing = closing @ (resolverStep.Stopped |> List.map GoalRefused)
+        resolverStep.Doubts |> List.filter isOpen
 
-        // A job that is not done though the page would have ended it (#334): the page says what is missing. A report is
-        // doubted once.
-        let doubts =
-            let isOpen (told: JobStory.Told) =
-                resolved.Hooks |> List.exists (fun hook -> hook.Key = told.Job && World.isOpenJob resolved hook)
+    // The page may have brought the party to the asker.
+    let isReport (told: JobStory.Told) =
+        told.IsReport
+        || told.HasBeen && World.present resolved |> List.exists (fun person -> person.Name = told.Asker)
 
-            resolverStep.Doubts |> List.filter isOpen
+    let offer = talked.Telling.Offer |> Option.filter (fun _ -> resolverStep.InTheWay.IsNone)
 
-        // The page may have brought the party to the asker.
-        let isReport (told: JobStory.Told) =
-            told.IsReport
-            || told.HasBeen && World.present resolved |> List.exists (fun person -> person.Name = told.Asker)
+    let closing =
+        [ yield! closed
+          // The first page to walk a way as a journey gives it its length (#348).
+          if isOrdinary then
+              yield! Road.measured before answered.Time (mechanics.Events @ resolverStep.Events)
+          // Whoever stopped the party from meeting a job's goal (#334) does so once.
+          yield! resolverStep.Stopped |> List.map GoalRefused
+          // A report is doubted once.
+          yield! doubts |> List.filter isReport |> List.map (_.Job >> JobDoubted)
+          yield! offer |> Option.map (_.Job >> JobTold) |> Option.toList ]
 
-        let closing = closing @ (doubts |> List.filter isReport |> List.map (_.Job >> JobDoubted))
+    // What the heroes find open where the page ends (#567).
+    let opened = ShutWays.opened (Evolve.fold resolved closing)
+    let after = Evolve.fold (Evolve.fold resolved closing) opened
 
-        // The job this page tells, unless whoever stands in the way had the page. Code adds what the page leaves out.
-        let offer = telling.Offer |> Option.filter (fun _ -> resolverStep.InTheWay.IsNone)
-        let closing = closing @ (offer |> Option.map (_.Job >> JobTold) |> Option.toList)
+    let isTakenBack = mechanics.Events |> List.exists _.IsRansomAsked && (Ransom.stands after).IsNone
 
-        let after = Evolve.fold resolved closing
+    let mechanics, after =
+        if isTakenBack then
+            { mechanics with
+                Events = mechanics.Events |> List.filter (_.IsRansomAsked >> not) },
+            { after with Ransom = None }
+        else
+            mechanics, after
 
-        // What the heroes find open where the page ends (#567).
-        let opened = ShutWays.opened after
-        let closing = closing @ opened
-        let after = Evolve.fold after opened
+    let events = mechanics.Events @ resolverStep.Events @ closing @ opened
 
-        // Robbers who gave up or fell to the Resolver's own words on the page where they asked: they ask for nothing (#531).
-        let isTakenBack = mechanics.Events |> List.exists _.IsRansomAsked && (Ransom.stands after).IsNone
+    { Answered = answered
+      Mechanics = mechanics
+      Events = events
+      After = after
+      AmbushRolls = ambushRolls
+      // The Resolver may have copied it from its note.
+      GaveWay = gaveWay |> Option.filter (answered.Beat.Contains >> not)
+      Doubts = doubts
+      Offer = offer
+      Died = Deaths.between before after
+      Ransom = if play.IsSome then RansomPrompts.course before after turn.Heard.Payment.IsStruck events else None
+      IsTakenBack = isTakenBack }
 
-        let mechanics, after =
-            if isTakenBack then
-                { mechanics with
-                    Events = mechanics.Events |> List.filter (_.IsRansomAsked >> not) },
-                { after with Ransom = None }
-            else
-                mechanics, after
+/// The words of the person spoken to (#379), checked against what the page tells without them.
+let private replyChecked (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ended: Ended) =
+    let pages, before, after = turn.Pages, turn.Before, ended.After
 
-        // A party member's death may come after the Resolver wrote (the page's death save, a fall's damage), so code adds
-        // it to the beat and the summary (#290): the Narrator, the plate's caption and every later page read them.
-        let died = Deaths.between before after
+    // What a job's asker tells of it is no secret, though no page has named its place yet.
+    // Nor is the place that code's way names on this page (#469).
+    let told =
+        String.concat
+            " "
+            (writing ended.Answered :: (ended.Offer |> Option.map JobOffer.words |> Option.toList)
+             @ (diced.Way |> Option.map snd |> Option.toList))
 
-        let allEvents = mechanics.Events @ resolverStep.Events @ closing
+    let won =
+        if diced.Play.IsSome then
+            []
+        else
+            Truths.wonOver before pages (Asked.company turn.Players) diced.Played diced.Mechanics.Rolls
 
-        // The gold that robbers ask for (#531): what became of it on this page.
-        let ransom =
-            if play.IsSome then RansomPrompts.course before after heard.Payment.IsStruck allEvents else None
+    Replies.check after (PlayersView.seenOn pages ended.Events told after) won told ended.Answered.Reply
+    |> Option.map (
+        Result.bind (fun line ->
+            match ended.Ransom with
+            | _ when resolverStep.SumChanged || ended.IsTakenBack -> Error Replies.SumChanged
+            | Some(RansomPrompts.Asked { Sum = gold })
+            | Some(RansomPrompts.Open({ Sum = gold }, _))
+            | Some(RansomPrompts.Paid { Gold = gold }) when Ransom.asksOther gold line.Says -> Error Replies.SumChanged
+            | _ -> Ok line)
+    )
 
-        // The words of the person spoken to (#379), checked against what the page tells without them.
-        let reply =
-            // What a job's asker tells of it is no secret, though no page has named its place yet.
-            // Nor is the place that code's way names on this page (#469).
-            let told =
-                String.concat
-                    " "
-                    (writing answered :: (offer |> Option.map JobOffer.words |> Option.toList)
-                     @ (way |> Option.map snd |> Option.toList))
+/// What code says for itself on the page: in the beat, and under the page where the storyteller leaves it out.
+type private CodeWords =
+    {
+        /// The way to an event (#469), unless the person who says it has named the place in their reply: once is enough.
+        Way: string option
+        WayPlace: CastEntry option
+        /// What is seen at a shut way (#567), and that nobody got through it if the answer still has them go.
+        ShutWays: string list
+        /// What gives the trouble away at a job's place (#334), and who stood in the way if the page has no words of theirs.
+        Sights: JobVisit.Told list
+        /// What a job that is not done still wants.
+        Undone: string list
+        /// What the foes still standing want, on the page where it is chosen (#399).
+        Wanting: string
+    }
 
-            let won =
-                if play.IsSome then
-                    []
-                else
-                    Truths.wonOver before pages (Asked.company players) played mechanics.Rolls
+let private codeWords (turn: Turn) (ruled: Ruled) (diced: Diced) (resolverStep: Resolved) (ended: Ended) line =
+    let pages, before, after = turn.Pages, turn.Before, ended.After
+    let isOrdinary = isOrdinary turn diced.Play
 
-            Replies.check after (PlayersView.seenOn pages allEvents told after) won told answered.Reply
-            |> Option.map (
-                Result.bind (fun line ->
-                    match ransom with
-                    | _ when resolverStep.SumChanged || isTakenBack -> Error Replies.SumChanged
-                    | Some(RansomPrompts.Asked { Sum = gold })
-                    | Some(RansomPrompts.Open({ Sum = gold }, _))
-                    | Some(RansomPrompts.Paid { Gold = gold }) when Ransom.asksOther gold line.Says ->
-                        Error Replies.SumChanged
-                    | _ -> Ok line)
-            )
+    let wayPlace =
+        diced.Way
+        |> Option.bind (fun (events, _) ->
+            events
+            |> List.tryPick (function
+                | WayFound(key, _, _) ->
+                    before.Arc
+                    |> Option.bind (fun arc ->
+                        StoryArc.tryBeat key arc |> Option.bind (fun beat -> StoryArc.placeNeed arc.Cast beat))
+                | _ -> None))
 
-        let line = reply |> Option.bind Result.toOption
+    { Way =
+        diced.Way
+        |> Option.map snd
+        |> Option.filter (fun words ->
+            match line, wayPlace with
+            | Some(line: Replies.Line), Some place when
+                words.Contains(line.Speaker.Name, StringComparison.OrdinalIgnoreCase)
+                ->
+                not (StoryArc.namesPlace place line.Says)
+            | _ -> true)
+      WayPlace = wayPlace
+      ShutWays =
+        if isOrdinary then
+            ShutWays.told pages ended.Events after @ ShutWays.notThrough after resolverStep.Rejected
+        else
+            []
+      Sights = if isOrdinary then JobVisit.told before pages after diced.Mechanics.Rolls else []
+      Undone =
+        ended.Doubts
+        |> List.map (fun told ->
+            let isHere = World.present after |> List.exists (fun person -> person.Name = told.Asker)
+            JobStory.missing isHere told)
+      Wanting =
+        (if diced.Play.IsSome then ruled.Wants else [])
+        |> List.filter (fun (foe, _) ->
+            diced.Mechanics.World.Characters.TryFind foe
+            |> Option.exists (fun foe ->
+                foe.Life = Alive && foe.Attitude = Hostile && foe.Location = before.PartyLocation))
+        |> AimPrompts.told before }
 
-        // What code tells at a job's place (#334): what gives the trouble away, and who stood in the way if the page has no
-        // words of theirs.
-        let sights =
-            if play.IsSome || fallen.IsSome then [] else JobVisit.told before pages after mechanics.Rolls
+/// Whom the party finds at a job's place and `text` leaves out, so that they can answer on the next page.
+let private met (turn: Turn) (diced: Diced) (ended: Ended) (text: string) =
+    if isOrdinary turn diced.Play then
+        JobVisit.unmet turn.Pages ended.After text |> List.map JobVisit.meets
+    else
+        []
 
-        // Whom the party finds at the place, so that they can answer on the next page.
-        let met text =
-            if play.IsSome || fallen.IsSome then
-                []
-            else
-                JobVisit.unmet pages after text |> List.map JobVisit.meets
+/// What `text` still leaves out of the job that the page tells.
+let private untold (ended: Ended) (text: string) = ended.Offer |> Option.bind (fun offer -> JobOffer.missing offer text)
 
-        let undone =
-            doubts
-            |> List.map (fun told ->
-                let isHere = World.present after |> List.exists (fun person -> person.Name = told.Asker)
-                JobStory.missing isHere told)
+/// The answer with code's words in its beat and summary: the Narrator, the picture's caption and every later page read them.
+let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ended: Ended) line (words: CodeWords) =
+    let answered, after = ended.Answered, ended.After
 
-        let wayPlace =
-            way
-            |> Option.bind (fun (events, _) ->
-                events
-                |> List.tryPick (function
-                    | WayFound(key, _, _) ->
-                        before.Arc
-                        |> Option.bind (fun arc ->
-                            StoryArc.tryBeat key arc |> Option.bind (fun beat -> StoryArc.placeNeed arc.Cast beat))
-                    | _ -> None))
+    let atJob =
+        [ yield! Option.toList words.Way
+          yield! words.ShutWays
 
-        // Code's sentence for the way (#469), unless the person who says it has named the place in their reply: once is
-        // enough.
-        let wayWords =
-            way
-            |> Option.map snd
-            |> Option.filter (fun words ->
-                match line, wayPlace with
-                | Some line, Some place when words.Contains(line.Speaker.Name, StringComparison.OrdinalIgnoreCase) ->
-                    not (StoryArc.namesPlace place line.Says)
-                | _ -> true)
+          match resolverStep.InTheWay |> Option.bind (fun who -> World.tryCharacter who after) with
+          | Some person when line |> Option.forall (fun (line: Replies.Line) -> line.Speaker.Id <> person.Id) ->
+              $"{person.Name} stands in the party's way, and will not have it."
+          | _ -> ()
+          yield! met turn diced ended (writing answered)
+          yield! words.Sights |> List.map _.Says
+          yield! words.Undone ]
 
-        // What is seen at a shut way (#567), and that nobody got through it if the answer still has them go.
-        let shutWays =
-            if play.IsSome || fallen.IsSome then
-                []
-            else
-                ShutWays.told pages allEvents after @ ShutWays.notThrough after rejected
+    let withJob text =
+        let text = String.concat " " (text :: atJob)
+        String.concat " " (text :: Option.toList (untold ended text))
 
-        let atJob =
-            [ yield! Option.toList wayWords
-              yield! shutWays
+    // Whoever fell, died, gave up or ran in the round, one sentence each (#400).
+    let lost =
+        diced.Play
+        |> Option.map (fun play -> TryLines.losses turn.Before after play.Fight ended.Events)
+        |> Option.defaultValue []
 
-              match resolverStep.InTheWay |> Option.bind (fun who -> World.tryCharacter who after) with
-              | Some person when line |> Option.forall (fun line -> line.Speaker.Id <> person.Id) ->
-                  $"{person.Name} stands in the party's way, and will not have it."
-              | _ -> ()
-              yield! met (writing answered)
-              yield! sights |> List.map _.Says
-              yield! undone ]
+    // The gold that robbers ask for or have: in the beat when it is news, and in the summary always.
+    let ransomTold = ended.Ransom |> Option.map (RansomPrompts.told after)
+    let ransomNews = if ended.Ransom |> Option.exists _.IsOpen then None else ransomTold
 
-        // What the page still leaves out of the job it tells.
-        let untold text = offer |> Option.bind (fun offer -> JobOffer.missing offer text)
+    { answered with
+        Beat =
+            (if words.Wanting = "" then answered.Beat else $"{words.Wanting} {answered.Beat}")
+            |> Replies.toldAfter line
+            |> withJob
+            |> fun beat -> String.concat " " (beat :: lost @ Option.toList ransomNews @ Option.toList ended.GaveWay)
+            |> Deaths.toldAfter ended.Died
+        Summary =
+            String.concat
+                " "
+                [ yield answered.Summary
+                  yield! atJob
+                  yield! Option.toList ransomTold
+                  yield! Option.toList ended.GaveWay
+                  match ended.Offer with
+                  | Some offer -> yield $"{offer.Asker.Name} told the party of a job: {offer.Goal}"
+                  | None -> () ]
+            |> Deaths.toldAfter ended.Died }
 
-        let withJob text =
-            let text = String.concat " " (text :: atJob)
-            String.concat " " (text :: Option.toList (untold text))
+/// The page's text, and which of code's words had to follow the storyteller's.
+type private Narrated =
+    { Text: string
+      Call: Llm.CallRecord option
+      IsReplyAdded: bool
+      IsJobAdded: bool
+      IsRansomAdded: bool }
 
-        // Whoever fell, died, gave up or ran in the round, one sentence each (#400).
-        let lost =
-            play
-            |> Option.map (fun play -> TryLines.losses before after play.Fight allEvents)
-            |> Option.defaultValue []
-
-        // What the foes still standing want, in code's own sentence, on the page where it is chosen (#399).
-        let wanting =
-            (if play.IsSome then wants else [])
-            |> List.filter (fun (foe, _) ->
-                mechanics.World.Characters.TryFind foe
-                |> Option.exists (fun foe ->
-                    foe.Life = Alive && foe.Attitude = Hostile && foe.Location = before.PartyLocation))
-            |> AimPrompts.told before
-
-        /// Code's sentence for the gold that robbers ask for or have: in the beat when it is news, and in the summary always.
-        let ransomTold = ransom |> Option.map (RansomPrompts.told after)
-
-        // The Resolver may have copied it from its note.
-        let gaveWay = gaveWay |> Option.filter (answered.Beat.Contains >> not)
-
-        let ransomNews = if ransom |> Option.exists _.IsOpen then None else ransomTold
-
-        match reply with
-        | Some(Error why) -> Nets.replyDropped (string why) answered.Reply
-        | _ -> ()
-
-        let resolution =
-            { answered with
-                Beat =
-                    (if wanting = "" then answered.Beat else $"{wanting} {answered.Beat}")
-                    |> Replies.toldAfter line
-                    |> withJob
-                    |> fun beat -> String.concat " " (beat :: lost @ Option.toList ransomNews @ Option.toList gaveWay)
-                    |> Deaths.toldAfter died
-                Summary =
-                    String.concat
-                        " "
-                        [ yield answered.Summary
-                          yield! atJob
-                          yield! Option.toList ransomTold
-                          yield! Option.toList gaveWay
-                          match offer with
-                          | Some offer -> yield $"{offer.Asker.Name} told the party of a job: {offer.Goal}"
-                          | None -> () ]
-                    |> Deaths.toldAfter died }
-
-        emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length, Some resolution.Illustration))
-
-        // 4. Narrate
-        emit (Stage "narrating")
+/// The storyteller's page, with what they left out below it.
+let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ended: Ended) line words resolution ct =
+    taskResult {
+        let pages, before, after, emit = turn.Pages, turn.Before, ended.After, turn.Emit
+        let play, mechanics = diced.Play, ended.Mechanics
+        let isOrdinary = isOrdinary turn play
 
         // On a turn page the words go only when they gave an act to somebody who could not act (#385), as `resolveWith`
         // has it for the Resolver.
-        let told =
+        let said =
             match play with
-            | Some _ -> said
-            | None -> Commands.turnSaid before mechanics actions said
+            | Some _ -> diced.Said
+            | None -> Commands.turnSaid before mechanics diced.Played diced.Said
 
         // A look that found nothing (#382), in the same words as the Resolver read. An aftermath has its own note.
         let outcomeNote =
-            if play.IsSome || fallen.IsSome then
-                ""
-            else
+            if isOrdinary then
                 OutcomePrompts.note before after mechanics pages
-                + ArrivalPrompts.landTold before answered.Beat resolverStep.Events
+                + ArrivalPrompts.landTold before ended.Answered.Beat resolverStep.Events
+            else
+                ""
 
         // Code's own words on what the player wrote (#389), above the storyteller's.
-        let above = if fallen.IsSome then Prompts.undone + "\n\n" else ""
+        let above = if turn.Fallen.IsSome then Prompts.undone + "\n\n" else ""
+        show emit above
 
-        if above <> "" then
-            emit (NarrationDelta above)
+        let request =
+            narrationRequest
+                Set.empty
+                before
+                after
+                pages
+                said
+                (diced.Played |> List.map _.Actor)
+                resolution
+                ended.Events
+                play
+            + outcomeNote
+            + CompanionPrompts.joinNote after diced.JoinAnswer
+            + Prompts.aftermathNote mechanics.World turn.Fallen
+            + Prompts.lineNote line
+            + ArrivalPrompts.orderNote line ended.Events
+            + (if line.IsNone then AimPrompts.shownNote words.Wanting else "")
+            + (if isOrdinary && StoryArc.mayClose before after then Prompts.lastPageNote else "")
 
-        let! narration, narrateCall =
-            narrate
-                engine
-                (narrationRequest
-                    Set.empty
-                    before
-                    after
-                    pages
-                    told
-                    (played |> List.map _.Actor)
-                    resolution
-                    allEvents
-                    play
-                 + outcomeNote
-                 + CompanionPrompts.joinNote after joinAnswer
-                 + aftermathNote
-                 + Prompts.lineNote line
-                 + ArrivalPrompts.orderNote line allEvents
-                 + (if line.IsNone then AimPrompts.shownNote wanting else "")
-                 + (if play.IsNone && fallen.IsNone && StoryArc.mayClose before after then Prompts.lastPageNote else ""))
-                emit
-                ct
-            |> TaskResult.map (fun (narration, call) -> above + narration, call)
-            |> TaskResult.mapError Broke
+        let! narration, call = narrate turn.Engine request emit ct |> TaskResult.mapError Broke
 
-        // A line the storyteller left out follows the page's text.
-        let missing = line |> Option.filter (Replies.isOnPage narration >> not) |> Option.map Replies.paragraph
+        let reply =
+            line |> Option.filter (Replies.isOnPage (above + narration) >> not) |> Option.map Replies.paragraph
 
-        missing |> Option.iter (NarrationDelta >> emit)
-        let narration = narration + Option.defaultValue "" missing
-        let narrated = narration
+        let withReply = addBelow emit (above + narration) (Option.defaultValue "" reply)
 
-        // So does what gives a job's trouble away (#334): later pages take it as told.
+        // What gives a job's trouble away (#334): later pages take it as told.
         // What a job still wants is there word for word: a page that repeats the party's claim has most of its words.
-        let unseen =
-            met narration
-            @ JobVisit.leftOut narration sights
-            @ ShutWays.leftOut narration shutWays
-            @ (undone |> List.filter (narration.Contains >> not))
-            @ Option.toList (untold narration)
+        let withJob =
+            met turn diced ended withReply
+            @ JobVisit.leftOut withReply words.Sights
+            @ ShutWays.leftOut withReply words.ShutWays
+            @ (words.Undone |> List.filter (withReply.Contains >> not))
+            @ Option.toList (untold ended withReply)
             |> List.map ((+) "\n\n")
             |> String.concat ""
+            |> addBelow emit withReply
 
-        if unseen <> "" then
-            emit (NarrationDelta unseen)
-
-        let narration = narration + unseen
-
-        // The way that code found (#469) follows the page's text when the storyteller did not name the place.
-        let untoldWay =
-            match wayWords, wayPlace with
-            | Some words, Some place when not (StoryArc.namesPlace place narration) -> "\n\n" + words
-            | _ -> ""
-
-        if untoldWay <> "" then
-            emit (NarrationDelta untoldWay)
-
-        let narration = narration + untoldWay
+        // The way that code found (#469), when the storyteller did not name the place.
+        let withWay =
+            match words.Way, words.WayPlace with
+            | Some way, Some place when not (StoryArc.namesPlace place withJob) -> addBelow emit withJob ("\n\n" + way)
+            | _ -> withJob
 
         // The storyteller tells a death as an image ("the light left her eyes"): code says it plainly under the page when
         // the page has not (#296), and the voice reads it with the rest.
-        let below =
-            Deaths.lastWord header.Seed pages died narration
-            |> Option.map (fun sentence -> "\n\n" + sentence)
-            |> Option.defaultValue ""
-
-        if below <> "" then
-            emit (NarrationDelta below)
-
-        let narration = narration + below
+        let withDeath =
+            Deaths.lastWord turn.Header.Seed pages ended.Died withWay
+            |> Option.map (fun sentence -> addBelow emit withWay ("\n\n" + sentence))
+            |> Option.defaultValue withWay
 
         // The robbers' sum, when the page does not name it, and that an unpaid demand is still open (#531).
-        let belowRansom =
-            ransom
-            |> Option.bind (fun course -> RansomPrompts.below after course narration)
+        let ransom =
+            ended.Ransom
+            |> Option.bind (fun course -> RansomPrompts.below after course withDeath)
             |> Option.map ((+) "\n\n")
-            |> Option.defaultValue ""
 
-        if belowRansom <> "" then
-            emit (NarrationDelta belowRansom)
+        return
+            { Text = addBelow emit withDeath (Option.defaultValue "" ransom)
+              Call = call
+              IsReplyAdded = reply.IsSome
+              IsJobAdded = (untold ended withReply).IsSome
+              IsRansomAdded = ransom.IsSome }
+    }
 
-        let narration = narration + belowRansom
+/// A turn page from the player's words to the finished page, a stage at a time. What a stage finds out is in its record, and
+/// no later stage changes it.
+let private writeTurn
+    (engine: Engine)
+    (header: StoryHeader)
+    (pages: Page list)
+    (sent: PlayerTurn)
+    (emit: TurnEvent -> unit)
+    (ct: CancellationToken)
+    : Tasks.Task<Result<Page, Unwritten>> =
+    taskResult {
+        let total = Stopwatch.StartNew()
+        use span = Telemetry.span "turn"
+        span.Tag("rpggen.story", header.Id)
+        span.Tag("rpggen.page", pages.Length)
+        span.Tag("rpggen.input", sent.Input)
+
+        let! turn = beginStage engine header pages sent span emit ct
+        let! ruled = ruleStage turn span ct
+        let! talked = talkStage turn ruled.Play ct
+        let! diced = diceStage turn ruled talked ct
+        let! resolverStep = answerStage turn talked diced ct
+        let ended = endStage turn talked diced resolverStep
+
+        let reply = replyChecked turn diced resolverStep ended
+        let line = reply |> Option.bind Result.toOption
+
+        match reply with
+        | Some(Error why) -> Nets.replyDropped (string why) ended.Answered.Reply
+        | _ -> ()
+
+        let words = codeWords turn ruled diced resolverStep ended line
+        let resolution = withCodeWords turn diced resolverStep ended line words
+        let rejected, repaired = resolverStep.Rejected, resolverStep.Repaired
+        emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length, Some resolution.Illustration))
+
+        emit (Stage "narrating")
+        let! narrated = tellStage turn diced resolverStep ended line words resolution ct
 
         // The picture cast (#183): who the picture's shot shows, kept on the page.
         // Asked of the people the players can see once this page is read (PlayersView.worldWith, #238): its narration,
@@ -1445,33 +1619,42 @@ let private writeTurn
         let seen =
             PlayersView.worldWith
                 pages
-                allEvents
-                (String.concat "\n" [ narration; resolution.Summary; resolution.Illustration.Shot ])
-                after
+                ended.Events
+                (String.concat "\n" [ narrated.Text; resolution.Summary; resolution.Illustration.Shot ])
+                ended.After
 
         let! chosen, castSeconds, castCounts =
             castChoiceCounted (castOdds engine) seen resolution.Illustration.Shot ct
 
         // Where the picture is set (#373, #374), for its weather and its walls.
-        let settingClock = Diagnostics.Stopwatch.StartNew()
+        let settingClock = Stopwatch.StartNew()
         let! setting = askSetting (settingOdds engine) seen resolution.Illustration.Shot ct
 
+        let count isSo = if isSo then 1.0 else 0.0
+
         let timings =
-            timingsStage interpretCall extraCalls resolverStep narrateCall (seconds total) castSeconds play
+            timingsStage
+                turn.Heard.Call
+                (turn.Heard.Extra @ ruled.Calls @ talked.Calls @ diced.Calls)
+                resolverStep
+                narrated.Call
+                (seconds total)
+                castSeconds
+                diced.Play
             |> Map.add "setting" (seconds settingClock)
             // The cast rule's counts (#259).
             |> Map.add "castasked" (float castCounts.Asked)
             |> Map.add "tiebreakasked" (float castCounts.Tiebreaks)
             |> Map.add "tiebreakoverturned" (float castCounts.Overturned)
             // The reply (#379): told, dropped by code's check, and added by code.
-            |> Map.add "replied" (if line.IsSome then 1.0 else 0.0)
-            |> Map.add "replydropped" (if reply |> Option.exists _.IsError then 1.0 else 0.0)
-            |> Map.add "replyadded" (if missing.IsSome then 1.0 else 0.0)
+            |> Map.add "replied" (count line.IsSome)
+            |> Map.add "replydropped" (count (reply |> Option.exists _.IsError))
+            |> Map.add "replyadded" (count narrated.IsReplyAdded)
             // A job told, and what code had to add of it (#334).
-            |> Map.add "jobtold" (if offer.IsSome then 1.0 else 0.0)
-            |> Map.add "jobadded" (if (untold narrated).IsSome then 1.0 else 0.0)
+            |> Map.add "jobtold" (count ended.Offer.IsSome)
+            |> Map.add "jobadded" (count narrated.IsJobAdded)
             |> fun timings ->
-                if ransom.IsNone then
+                if ended.Ransom.IsNone then
                     timings
                 else
                     // The gold robbers ask for (#531): orders for it that code dropped, and its sentence under the page.
@@ -1479,15 +1662,15 @@ let private writeTurn
                     |> Map.add
                         Nets.ransomDropped
                         (float (Nets.droppedAs Nets.ransomDropped resolverStep.Dropped).Length)
-                    |> Map.add "ransomadded" (if belowRansom <> "" then 1.0 else 0.0)
+                    |> Map.add "ransomadded" (count narrated.IsRansomAdded)
 
         let page =
-            { Number = number
-              Input = input
-              Actions = played
-              Rolls = mechanics.Rolls @ ambushRolls
-              Round = play |> Option.map _.Round
-              Defaulted = play |> Option.map _.Defaulted
+            { Number = pages.Length
+              Input = sent.Input
+              Actions = diced.Played
+              Rolls = ended.Mechanics.Rolls @ ended.AmbushRolls
+              Round = diced.Play |> Option.map _.Round
+              Defaulted = diced.Play |> Option.map _.Defaulted
               Requested = resolution.Ops
               Rejected = rejected
               Repaired = repaired
@@ -1497,15 +1680,16 @@ let private writeTurn
               Chronicle = None
               Plotted = None
               Arced = None
-              Interpreted = interpreted
+              Interpreted = turn.Heard.Trace
               Cast = chosen
               Setting = setting
-              FirstOps = if repaired then Some first else None
-              FirstRejected = if repaired then Some firstRejected else None
-              Events = allEvents
+              // The first answer as applied (rest-dropped ops out of both, as on the final answer's Requested/Rejected).
+              FirstOps = if repaired then Some resolverStep.First.Resolution.Ops else None
+              FirstRejected = if repaired then Some resolverStep.First.Rejected else None
+              Events = ended.Events
               Beat = resolution.Beat
               Summary = resolution.Summary
-              Narration = narration
+              Narration = narrated.Text
               Shot = Some resolution.Illustration
               ImagePrompt = None
               Image = None
@@ -1583,18 +1767,17 @@ let private journeyPage
                 // What code says of those who come along or stay (#483) is not the Narrator's to tell.
                 let above = JourneyStep.above page
 
-                if above <> "" then
-                    emit (NarrationDelta above)
+                show emit above
 
                 narrate engine (request + note) emit ct
                 |> TaskResult.map (fun (narration, call) -> above + narration, call)
 
-        let below = ShutWays.leftOut narration shutWays |> List.map ((+) "\n\n") |> String.concat ""
+        let narration =
+            ShutWays.leftOut narration shutWays
+            |> List.map ((+) "\n\n")
+            |> String.concat ""
+            |> addBelow emit narration
 
-        if below <> "" then
-            emit (NarrationDelta below)
-
-        let narration = narration + below
         let shot = page.Shot |> Option.map _.Shot |> Option.defaultValue ""
         let settingClock = Stopwatch.StartNew()
 
