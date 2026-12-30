@@ -382,6 +382,21 @@ let private hasSpot (world: World) (from: LocationId, next: LocationId) =
     measure world from next |> Option.exists (fun way -> way.Miles >= 2)
     && not (World.isRoadside world from || World.isRoadside world next)
 
+/// The measured ways of the shortest walk to a place, over any way that is open. A page may take the party over several.
+let measuredWays (world: World) (goal: LocationId) : Way list =
+    let anywhere =
+        { Been = Set.empty
+          Unknown = Set.empty
+          Used =
+            set
+                [ for location in world.Locations.Values do
+                      for exit in location.Exits -> location.Id, exit.To ] }
+
+    route world anywhere (fun _ -> true) goal
+    |> Option.defaultValue []
+    |> steps world.PartyLocation
+    |> List.choose (fun (one, other) -> measure world one other)
+
 /// How far a place is from the party, over places they have been to, when that is a journey, and whether something may stop
 /// them on the way. That is by the ways alone, never by whether the road is quiet now, so that the players learn nothing
 /// from it. None as well when the players do not know the place, or no such way leads there.
@@ -394,9 +409,10 @@ let farOff (known: Known) (world: World) (goal: LocationId) : (string * bool) op
         |> Option.map (fun path ->
             onFoot (march world path), steps world.PartyLocation path |> List.exists (hasSpot world))
 
-/// When a camp made at minute `now` ends, with the last long rest over at `rested`: in the morning, so that a day on the
+/// When the long rest of a camp made at minute `now` is over, and when they set out again, with the last long rest over at `rested`: in the morning, so that a day on the
 /// road never begins at dusk. The long rest is eight hours, after an hour at least and once the last one is far enough
-/// behind; they go on when it is over, but not before seven, and after noon they wait for the next seven.
+/// behind; they go on when it is over, but not before seven, and after noon they wait for the next seven. The next long rest
+/// counts from the end of the eight hours, as after any night (#338).
 let private campEnds (rested: int option) (now: int) =
     let evening =
         rested
@@ -407,6 +423,7 @@ let private campEnds (rested: int option) (now: int) =
     let slept = now + evening + 8 * 60
     let seven = slept - slept % (24 * 60) + 7 * 60
 
+    slept,
     if slept < seven then seven
     elif slept <= seven + 5 * 60 then slept
     else seven + 24 * 60
@@ -432,7 +449,8 @@ let private clockAt (world: World) (already: int) (marched: int) =
     else
         let first = campEnds (world.LastLongRest |> Option.map World.minutes) (start + day - already)
 
-        let last = [ 2..count ] |> List.fold (fun woke _ -> campEnds (Some woke) (woke + day)) first
+        let _, last =
+            [ 2..count ] |> List.fold (fun (slept, woke) _ -> campEnds (Some slept) (woke + day)) first
 
         last + already + marched - count * day
 
@@ -450,14 +468,15 @@ let private pass (rng: Rng) (world: World) (through: LocationId list) (marching:
 
     let night (world: World) =
         let now = World.minutes world.Clock
-        let ends = campEnds (world.LastLongRest |> Option.map World.minutes) now
-        let world, before = add (world, []) (minutes (ends - 8 * 60 - now))
+        let slept, ends = campEnds (world.LastLongRest |> Option.map World.minutes) now
+        let lyingDown = slept - 8 * 60
+        let world, before = add (world, []) (minutes (lyingDown - now))
 
         // Not `Night.rest`: a night on the road is quiet, and an event of the night (#338) waits for a rest that the player
         // takes, which has a page of its own.
         match Rest.restRefusal world LongRest with
-        | None -> before @ Rest.restFor (8 * 60) rng world LongRest
-        | Some _ -> before @ advanceTime world (8 * 60)
+        | None -> before @ Rest.restFor (ends - lyingDown) rng world LongRest
+        | Some _ -> before @ advanceTime world (ends - lyingDown)
 
     [ for index in 1..count do
           minutes (if index = 1 then day - already else day)
@@ -632,13 +651,17 @@ let longMarch (pages: Page list) (world: World) (goal: LocationId) : int option 
     |> Option.map (marching world)
 
 /// What keeps the party from setting out on a journey, in words: somebody dying, nobody on their feet, whoever holds them
-/// prisoner, or a danger that they were warned of and must answer.
-let barred (pages: Page list) (world: World) : string option =
+/// prisoner, or a danger that they were warned of and must answer, unless this page answers it (`isAnswered`, #492).
+let barred (isAnswered: bool) (pages: Page list) (world: World) : string option =
     let names (people: Character list) = people |> List.map _.Name |> String.concat " and "
 
     let dying = world.Party |> List.choose world.Characters.TryFind |> List.filter DeathSaves.rolling
 
-    let foe = Dangers.live pages world |> Option.bind (fun danger -> world.Characters.TryFind danger.Foe)
+    let foe =
+        if isAnswered then
+            None
+        else
+            Dangers.live pages world |> Option.bind (fun danger -> world.Characters.TryFind danger.Foe)
 
     match dying, captors pages, foe with
     | _ :: _, _, _ -> Some $"{names dying} cannot be moved, near death"
@@ -679,7 +702,7 @@ let holdsAtStop (pages: Page list) (world: World) : Character option =
 /// place does not bar a road of days (#365), which has no other page; one who stopped them by the road does.
 let alone (pages: Page list) (world: World) (goal: LocationId) : Journey option =
     if
-        (barred pages world).IsSome
+        (barred false pages world).IsSome
         || (holdsAtStop pages world).IsSome
         || (not (enemiesAt world world.PartyLocation).IsEmpty && (longMarch pages world goal).IsNone)
     then

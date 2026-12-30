@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Ysolde stands up into the lantern light and tells him exactly what brought us: we heard something heavy sliding near the steps and came to see what it was."
+  ],
+  "from": {
+    "Run": "20261227-140105-492-speaks-warned",
+    "Scenario": "warned-01",
+    "Seed": 1,
+    "Page": 2
+  }
+}

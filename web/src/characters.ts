@@ -122,7 +122,7 @@ export function createCharacters(offer: CreationView, back: () => void, kept?: W
     const sheet = new CharacterCard(offer, () => undefined);
     if (one) sheet.fill(one.Hero);
     const talk = lines("talk", offer.MaxLine, "short sentences; calls everyone 'passenger'", one?.Talk);
-    const refused = reasonsBox("Not yet: this character needs");
+    const refused = reasonsBox("Not yet. First:");
     const title = heading(one?.Id ? `Changing ${one.Name}` : "A New Character");
     let id = one?.Id;
     const now = (): WrittenCharacter => ({ Id: id, Name: one?.Name, Hero: sheet.choice(), Talk: talk.value });

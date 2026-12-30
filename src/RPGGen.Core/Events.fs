@@ -18,6 +18,8 @@ type Event =
     /// What a companion brought is the party's for good (#324): paid as a promised reward, or sold to a member. It no
     /// longer goes with them when they leave (`Character.Brought`).
     | BroughtGiven of who: CharacterId * items: ItemId list
+    /// What stays of a companion's pile when a part of it goes (#582) is theirs as well.
+    | BroughtToo of who: CharacterId * item: ItemId
     /// Someone asked to join the party would not (#224); a companion who leaves has said no as well.
     | JoinRefused of who: CharacterId * refusal: Refusal
     | PartyMoved of toward: LocationId * members: CharacterId list // everyone who goes (the fallen are carried)

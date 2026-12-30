@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Hilde unties her coin pouch, sets it down with all the scrap, and backs off. Pip does the same."
+  ],
+  "from": {
+    "Run": "20261227-140105-492-speaks-warned",
+    "Scenario": "warned-08",
+    "Seed": 1,
+    "Page": 3
+  }
+}

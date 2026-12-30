@@ -278,6 +278,93 @@ let tests =
               Expect.isTrue (Dangers.suits world (Some "skeleton")) "with a fighter there it is fair too"
           }
 
+          test "doing what the foe asked ends the danger with no roll, on the answer page and on the strike page (#492)" {
+              let mira = CharacterId "mira"
+
+              let act kind : PlannedAction =
+                  { Actor = mira
+                    Intent = "Mira tries to explain."
+                    Kind = kind }
+
+              let words against = act (Check("", SkillCheck Persuasion, Medium, Normal, against))
+
+              let warned = play [ hostile ] [ page 1 [], true ]
+              let world = Evolve.ofPages warned
+              let settle actions = Dangers.settleObeyed world wolfId actions
+              let settled = settle [ words None ] |> List.head
+              Expect.equal settled.Kind (NoRoll Dangers.ObeyedReason) "words to nobody named"
+              Expect.isTrue (Dangers.obeyed [ settled ]) "read back from the page's acts"
+
+              let toBram = words (Some(ObstacleId "bram"))
+              let theft = act (Check("", SkillCheck SleightOfHand, Medium, Normal, None))
+
+              Expect.equal
+                  (settle [ toBram; theft ] |> List.truncate 2)
+                  [ toBram; theft ]
+                  "words to somebody else and other acts keep their rolls"
+
+              Expect.equal
+                  (settle [ toBram; theft ] |> List.map _.Kind |> List.skip 2)
+                  [ NoRoll Dangers.ObeyedReason ]
+                  "and the answer that the Interpreter left out is an act of its own"
+
+              let looks = act (Check("", SkillCheck Perception, Medium, Normal, None))
+              let sneaks = act (Check("", SkillCheck Stealth, Medium, Normal, None))
+              let shoves = act (Contest(SkillCheck Athletics, wolfId, SkillCheck Athletics))
+              Expect.isTrue (Dangers.mayBeObeyed world wolfId [ looks ]) "so it is asked about beside a look"
+
+              for name, sly in [ "a theft", theft; "a sneak", sneaks; "a shove", shoves ] do
+                  Expect.isFalse (Dangers.mayBeObeyed world wolfId [ looks; sly ]) $"but {name} alone is no answer"
+                  Expect.isTrue (Dangers.mayBeObeyed world wolfId [ words None; sly ]) $"{name} beside words: asked"
+
+
+              Expect.isFalse
+                  (Dangers.mayBeObeyed world wolfId [ act (Impossible "no such thing") ])
+                  "but not of an act that cannot be"
+
+              let drink = act (NoRoll "drinks")
+
+              Expect.equal
+                  (settle [ drink; words None ])
+                  [ drink; settled ]
+                  "another act beside the words is left alone"
+
+              let handed = settle [ drink ] |> List.head
+              Expect.isTrue (Dangers.obeyed [ handed ]) "with no words, the act without a roll is the answer"
+              Expect.equal handed.Intent drink.Intent "known by the same intent"
+
+              let both =
+                  settle
+                      [ words None
+                        { words None with
+                            Actor = CharacterId "bram" } ]
+
+              Expect.equal (Helping.joined world both) both "two who answer are not one roll and a help"
+
+              let attack = act (Attack(wolfId, None))
+              Expect.isTrue (Dangers.mayBeObeyed world wolfId [ words None ]) "asked about words"
+              Expect.isFalse (Dangers.mayBeObeyed world wolfId [ words None; attack ]) "never when a hero strikes"
+              let asleep = Evolve.fold world [ ConditionAdded(mira, Unconscious, None) ]
+              Expect.isFalse (Dangers.mayBeObeyed asleep wolfId [ words None ]) "nor for one who cannot act"
+
+              let ends (pages: Page list) =
+                  let now = Evolve.ofPages pages
+
+                  let next =
+                      { page pages.Length [] with
+                          Actions = [ settled ] }
+
+                  Expect.equal (Dangers.givesWay pages now [ settled ] []) (Some Dangers.Reason.Won) "it gives way"
+                  Expect.isFalse (Dangers.strikes pages now [ settled ] []) "and does not strike"
+                  let after = playOn pages [ next, true ]
+                  Expect.equal (stageAfter after) (Some(DangerStage.Over next.Number)) "over"
+
+              ends warned
+              let ready = play [ hostile ] [ page 1 [], true; page 2 [], true ]
+              Expect.isTrue (Dangers.strikes ready (Evolve.ofPages ready) [ words None ] []) "the control: it strikes"
+              ends ready
+          }
+
           test "in a safe place a foe who is already there threatens and strikes, and nobody comes to (#575)" {
               let safe = [ hostile; PlaceJudged(here, true) ]
               let ready = play safe [ page 1 [], true; page 2 [], true ]

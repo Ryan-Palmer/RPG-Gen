@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "\"I'm Ysolde, this is Fenn. There was a noise by the water, like something being dragged. That's all we're here for.\""
+  ],
+  "from": {
+    "Run": "20261227-140105-492-speaks-warned",
+    "Scenario": "warned-01",
+    "Seed": 1,
+    "Page": 2
+  }
+}

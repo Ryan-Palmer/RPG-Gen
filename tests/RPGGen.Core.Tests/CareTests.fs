@@ -154,7 +154,7 @@ let tests =
           }
 
           test "a Heal that names the healer who refused is judged like any other" {
-              let heal = Heal(bramId, "Mira pours him a healing potion after Tam refuses", Light)
+              let heal = Heal(bramId, "Mira binds it herself after Tam refuses", Light)
               let _, events, rejected = hurtBram |> afterNo [ heal ]
               Expect.isEmpty rejected "accepted"
               Expect.isNonEmpty (healed events) "healed"

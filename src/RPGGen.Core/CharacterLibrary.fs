@@ -12,9 +12,10 @@ type Likeness =
         ArtStyle: string
     }
 
-/// Is a picture drawn from `drawn` still of someone with this look and these pronouns?
+/// Is a picture drawn from `drawn` still of someone with this look and these pronouns? White space makes no other look: a
+/// form saves a look on one line (#594), and a picture may be older than that.
 let still (look: string) (pronouns: Pronouns option) (drawn: Likeness) =
-    drawn.Look = look && (drawn.Pronouns.IsNone || drawn.Pronouns = pronouns)
+    Text.oneLine drawn.Look = Text.oneLine look && (drawn.Pronouns.IsNone || drawn.Pronouns = pronouns)
 
 type LibraryCharacter =
     {
@@ -122,16 +123,16 @@ let people (taken: string list) (picked: LibraryCharacter list) : Result<GivenPe
         let hero = character.Hero
 
         let concept =
-            match Brief.oneLine hero.Concept with
+            match Text.oneLine hero.Concept with
             | "" -> "an adventurer"
             | words -> words.TrimEnd '.'
 
-        { Name = Brief.oneLine hero.Name
+        { Name = Text.oneLine hero.Name
           Pronouns = hero.Pronouns
           // With the class: who joins the party takes up the class their words say (JoinStep).
           Role = $"{concept} (a {hero.Class})"
-          Look = Some(Brief.oneLine hero.Looks)
-          Talk = character.Talk |> Option.map Brief.oneLine |> Option.filter ((<>) "") }
+          Look = Some(Text.oneLine hero.Looks)
+          Talk = character.Talk |> Option.map Text.oneLine |> Option.filter ((<>) "") }
 
     let given = picked |> List.map person
 

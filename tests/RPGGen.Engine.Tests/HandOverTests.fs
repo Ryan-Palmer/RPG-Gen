@@ -1,0 +1,106 @@
+/// A quest's thing against its reward (#587, docs/design/rewards-rest-time.md), as whole pages with the calls stubbed: the answers
+/// are those of the saved pages that went wrong.
+module RPGGen.Engine.Tests.HandOverTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+
+let private mira = CharacterId "mira"
+let private bram = CharacterId "bram"
+let private tam = CharacterId "tam"
+let private quest = QuestId "the-letter"
+let private letter = ItemId "sealed-letter"
+
+let private pages =
+    let setup = Setup.opening Samples.compass |> Result.defaultWith (failwithf "opening: %A")
+    let world = Evolve.fold Evolve.empty setup
+
+    [ { NotebookPromptTests.blank 0 with
+          Events =
+              setup
+              @ [ CharacterCreated
+                      { world.Characters[mira] with
+                          Id = tam
+                          Name = "Tam"
+                          Kind = NonPlayer
+                          Concept = "a fisherman"
+                          Attitude = Indifferent }
+                  ItemCreated
+                      { Seq.head world.Items.Values with
+                          Id = letter
+                          Name = "Sealed Letter"
+                          Holder = HeldBy mira }
+                  QuestStarted
+                      { Id = quest
+                        Title = "The letter"
+                        Goal = "Bring the sealed letter to Tam, who pays 30 gold to each of them"
+                        Status = Active
+                        Notes = [] } ]
+          Narration = "Tam mends a net." } ]
+
+let private before = Evolve.ofPages pages
+
+let private hand = TransferItem(letter, Destination "tam")
+let private pay gold = [ ChangeGold(mira, gold); ChangeGold(bram, gold) ]
+
+/// The quest question's word, or no answer to any question.
+let private play (word: string option) first repair =
+    let stub = ReplyTests.resolutionWith None
+
+    ReplyTests.playOn
+        "Mira shows Tam the letter but keeps hold of it until she sees the money."
+        (match word with
+         | Some word -> new ReplyTests.Spoken(word, "Goal: ") :> System.Net.Http.HttpMessageHandler
+         | None -> new Cassette.Handler(Cassette.Replay "no-such-folder"))
+        pages
+        // The Interpreter had the giver act too: only the party acts on the player's words.
+        { Actor = tam
+          Intent = "Tam reacts to her."
+          Kind = NoRoll "talking" }
+        { stub with Ops = first }
+        { stub with Ops = repair }
+        "They talk."
+
+/// What the heroes have more than before, whether Tam has the letter, and whether the quest is open.
+let private after (page: Page) =
+    let world = Evolve.ofPages (pages @ [ page ])
+    let purse (world: World) = world.Characters[mira].Purse + world.Characters[bram].Purse
+    purse world - purse before, world.Items[letter].Holder = HeldBy tam, world.Quests[quest].Status = Active
+
+[<Tests>]
+let tests =
+    testList
+        "a quest's thing against its reward, whole pages (#587)"
+        [ testTask "the letter goes for its reward, and the quest ends" {
+              let note = UpdateQuest(quest, "The party delivered the letter and received their gold.")
+
+              // The answer also charges them, as it did on the page.
+              for ops in [ pay 30 @ [ hand ]; pay -30 @ [ note; hand ] @ pay 30 ] do
+                  let! (page: Page), _, _, _ = play None ops ops
+                  Expect.equal (after page) (60, true, false) $"%A{ops}"
+                  let isRefused = page.Rejected |> List.exists (fun rejection -> List.contains rejection.Op (pay 30))
+                  Expect.isFalse isRefused "the pay stands"
+          }
+
+          testTask "coin that is not the reward is still nobody's to give on the player's word" {
+              for ops in [ pay 200 @ [ hand ]; pay 30 ] do
+                  let! (page: Page), _, _, _ = play None ops ops
+                  let gold, _, isOpen = after page
+                  Expect.equal (gold, isOpen) (0, true) $"%A{ops}"
+          }
+
+          testTask "a repair ends no quest while the heroes keep its thing and get nothing" {
+              let ending = CompleteQuest(quest, "done")
+
+              let! (page: Page), _, _, _ = play None (pay 30) [ ending ]
+              Expect.equal (after page) (0, false, true) "the letter and the quest stay"
+              Expect.isTrue page.Repaired "by the repair"
+
+              let! (page: Page), _, _, _ = play None (pay 30) (ending :: hand :: pay 30)
+              Expect.equal (after page) (60, true, false) "paid"
+
+              // The coin was refused, and the repair leaves it out: the deed is done.
+              let! (page: Page), _, _, _ = play None (hand :: pay 200) [ hand; ending ]
+              Expect.equal (after page) (0, true, false) "handed over"
+          } ]

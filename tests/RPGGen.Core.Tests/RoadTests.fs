@@ -97,12 +97,17 @@ let private stopAt80 kind = [ 18; 80; 1; kind; 1; 1; 1 ]
 
 let private minutesBetween (before: World) (after: World) = World.minutes after.Clock - World.minutes before.Clock
 
+/// When they set out again after a long rest whose eight hours ended then: at once from seven to noon, else at the next seven.
+let private setOut (GameTime ended) =
+    let hour = ended % 1440
+
+    if hour < 7 * 60 then ended - hour + 7 * 60
+    elif hour <= 12 * 60 then ended
+    else ended - hour + 1440 + 7 * 60
+
 /// The minutes from the morning that ended the last camp.
 let private sinceCamp (after: World) =
-    World.minutes after.Clock - World.minutes (Expect.wantSome after.LastLongRest "they slept")
-
-/// A long rest is over between seven and noon.
-let private inTheMorning (GameTime ended) = ended % 1440 >= 7 * 60 && ended % 1440 <= 12 * 60
+    World.minutes after.Clock - setOut (Expect.wantSome after.LastLongRest "they slept")
 
 let private lastStop (world: World) = Expect.wantSome (List.tryLast world.Stops) "a stop"
 
@@ -310,7 +315,6 @@ let tests =
                     // 6 open, 12 rough and 8 open miles: 120 + 480 + 160 minutes, so one night.
                     let events, after = travel [ 1 ] pages foot
                     Expect.equal (sinceCamp after) 280 "eight hours before the night, the rest after it"
-                    Expect.isTrue (inTheMorning after.LastLongRest.Value) "they set out in the morning"
                     Expect.equal (events |> List.filter _.IsLongRestEnded |> List.length) 1 "slept"
                     Expect.equal (mira' after).Hp.Current (mira' after).Hp.Max "and healed"
                     invariantsHold (Evolve.ofPages pages) after
@@ -323,9 +327,22 @@ let tests =
                     let before = Evolve.ofPages pages
                     let events, after = travel [ 1 ] pages kiln
                     Expect.equal (sinceCamp after) 120 "two hours were left"
-                    Expect.isTrue (inTheMorning after.LastLongRest.Value) "though the rest is over in the evening"
                     Expect.equal (events |> List.filter _.IsLongRestEnded |> List.length) 1 "slept"
                     Expect.equal (mira' after).Hp.Current (mira' after).Hp.Max "and healed"
+                }
+
+                test "a bed on the evening after a night by the road is not refused" {
+                    // From eight: eight hours' march, a camp at four, and the rest of the way in the morning.
+                    let now = World.minutes world.Clock
+                    let atEight = TimeAdvanced((1440 + 8 * 60 - now % 1440) % 1440)
+                    let pages = story [ way foot kiln @ [ miles foot kiln 30 Terrain.Open; atEight ] ]
+                    let _, after = travel [ 1 ] pages kiln
+                    let evening = Evolve.fold after [ TimeAdvanced(20 * 60 - World.minutes after.Clock % 1440) ]
+                    Expect.equal (World.minutes evening.Clock % 1440) (20 * 60) "eight in the evening"
+                    Expect.isNone (Rest.restRefusal evening LongRest) "they may go to bed"
+                    Expect.isSome (Rest.restRefusal after LongRest) "not on arrival"
+                    // An hour after the camp at four, and eight hours: one in the night.
+                    Expect.equal (World.minutes after.LastLongRest.Value % 1440) 60 "over at one"
                 }
 
                 test
@@ -387,7 +404,6 @@ let tests =
                         let nights = (marching - 1) / 480
 
                         ended.Length = nights
-                        && ended |> List.forall inTheMorning
                         && (if nights = 0 then minutesBetween before after else sinceCamp after) =
                             marching - nights * 480)
 
@@ -1246,4 +1262,71 @@ let tests =
               Expect.equal there.PartyLocation mill "they arrive"
               Expect.equal (at "weaver" there) mill "with her"
               Expect.isEmpty (Road.takenAlong there) "and the walk is over"
+          }
+          test "a land has its own weather when they come from another, by whatever way, and keeps what it gets (#592)" {
+              let land name weather places =
+                  RegionOpened
+                      { Name = name
+                        Places = Set.ofList places
+                        World = None
+                        Weather = weather }
+
+              let begun far =
+                  [ page
+                        0
+                        (setupEvents
+                         @ map
+                         @ [ land "Shore" (Some "sun") [ foot ]
+                             land "Hills" far [ mill; quarry; kiln; den; vault ]
+                             WeatherSet "gulls" ]) ]
+
+              let world = Evolve.ofPages (begun (Some "snow"))
+              let weather world events = (Evolve.fold world events).Weather
+              Expect.equal world.Weather "gulls" "the story's own, where it began"
+              Expect.equal (weather world [ went mill ]) "snow" "there"
+              Expect.equal (weather world [ went mill; WeatherSet "fog"; went quarry ]) "fog" "the same land"
+              Expect.equal (weather world [ went mill; went foot ]) "sun" "and back"
+              Expect.equal (weather (Evolve.ofPages (begun None)) [ went mill ]) "gulls" "a story from before"
+
+              // A story begun before a land had weather, whose next land has it: home is as they left it.
+              let older =
+                  Evolve.ofPages
+                      [ page
+                            0
+                            (setupEvents
+                             @ map
+                             @ [ land "Shore" None [ foot ]
+                                 land "Hills" (Some "snow") [ mill; quarry; kiln; den; vault ]
+                                 WeatherSet "gulls" ]) ]
+
+              Expect.equal (weather older [ went mill ]) "snow" "there"
+              Expect.equal (weather older [ went mill; WeatherSet "fog"; went foot ]) "gulls" "and home"
+              Expect.equal (weather older [ went mill; went foot; went mill ]) "snow" "and there again"
+
+              // By the road, with whatever stops them there: the weather changes at a roadside only by a stop for it.
+              let stopped =
+                  [ 1UL .. 200UL ]
+                  |> List.choose (fun seed ->
+                      let pages = begun (Some "snow")
+
+                      Road.alone pages world mill
+                      |> Option.map (Road.travel (Rng.seeded seed) (Some StoryDifficulty.Gentle) pages world))
+                  |> List.filter (List.exists _.IsRoadStopped)
+
+              Expect.isGreaterThan stopped.Length 10 "enough stops"
+
+              for events in stopped do
+                  let there = Evolve.fold world events
+
+                  if not (events |> List.exists _.IsWeatherSet) then
+                      Expect.equal there.Weather "gulls" "on the way still"
+                      Expect.equal (weather there [ went foot ]) "gulls" "turned round"
+
+                  Expect.equal (weather there [ went mill ]) "snow" "and then there"
+
+                  // Home from the hills by the same spot.
+                  let home = [ went mill; went there.PartyLocation ]
+                  Expect.equal (weather there home) "snow" "the hills' until they are home"
+                  Expect.equal (weather there (home @ [ went foot ])) "sun" "home"
+                  Expect.equal (weather there (home @ [ WeatherSet "fog"; went mill ])) "fog" "or back again"
           } ]

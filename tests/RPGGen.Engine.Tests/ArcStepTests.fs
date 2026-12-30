@@ -776,7 +776,8 @@ let tests =
                       [ RegionOpened
                             { Name = world.Bible.Title
                               Places = Set.singleton world.PartyLocation
-                              World = Some "Tamsin's world" }
+                              World = Some "Tamsin's world"
+                              Weather = None }
                         ResidentsKnown residents ]
 
               let draws published world =
@@ -1635,7 +1636,8 @@ let tests =
               Expect.contains (step calls (after @ [ quiet ])).Arc (BookClosed 4) "the page after it does"
           }
 
-          test "a revision that falls due on an aftermath (#389) is asked for there, not lost" {
+          test
+              "a revision that falls due on an aftermath (#389) is asked for there, not lost; an event that waits needs none" {
               let fake = fakeWriter [ spine ]
               let calls = plotter (fun _ -> false) fake
               let opening = recorded (step calls [ openingPage () ]) [ openingPage () ]
@@ -1664,7 +1666,20 @@ let tests =
                           Events = made.Events } ]
 
               Expect.isTrue (Aftermath.outsidePlot pages) "outside the plot"
-              Expect.isSome (StoryArc.trigger pages) "drift falls due on it"
+              Expect.isNone (StoryArc.trigger pages) "eight pages without the story (#592)"
+
+              let beat = (Evolve.ofPages pages).Arc.Value.Beats |> List.find (_.Turn >> not)
+
+              let pages =
+                  pages
+                  |> List.map (fun page ->
+                      if page.Number = number + 1 then
+                          { page with
+                              Arced = Some [ BeatGone(beat.Key, page.Number) ] }
+                      else
+                          page)
+
+              Expect.equal (StoryArc.trigger pages) (Some(BeatLost beat.Key)) "a lost event falls due on it"
               fake.Asked.Clear()
               step calls pages |> ignore
               Expect.equal (agents fake) [ "revise" ] "the reviser is asked, and nothing else"
