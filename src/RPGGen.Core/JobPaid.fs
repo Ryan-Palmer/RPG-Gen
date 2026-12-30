@@ -8,6 +8,8 @@ type Settled =
         Ops: Op list
         /// The answer had written another sum than the one paid, so its words may name it.
         IsChanged: bool
+        /// The jobs that code pays here, and the coin it wrote for them.
+        Paid: QuestId list * Op list
     }
 
 /// In front of the party or one of it, or where the answer takes them.
@@ -24,13 +26,14 @@ let private isWritten (askers: CharacterId list) (payments: JobCoin.Gain list li
     | _ -> false
 
 /// The answer with the pay of the jobs it ends written by code. `terms`: of the jobs open before the page; `refused`: those
-/// whose ending the rules will not have; `said`: the player's words. All jobs that end here are paid at once, so no job's pay is
+/// whose ending the rules will not have; `said`: the player's words; `told`: the answer's own. All jobs that end here are paid at once, so no job's pay is
 /// taken for another's.
 let settle
     (world: World)
     (terms: JobPayment.Terms list)
     (refused: Set<QuestId>)
     (said: string)
+    (told: string)
     (byHand: bool)
     (ops: Op list)
     : Settled =
@@ -67,9 +70,11 @@ let settle
             (ended |> List.map _.Asker)
             (World.present world)
             said
-            byHand
+            (byHand || JobCoin.isSearching said)
             accepted
             world
+
+    let moves = JobCoin.searched said moves
 
     let written =
         if not payable.IsEmpty && moves.Sources.IsEmpty then
@@ -77,10 +82,24 @@ let settle
         else
             JobCoin.atEnd (ended |> List.map (fun terms -> terms.Sum, terms.Given)) moves
 
+    let owed = payable |> List.sumBy (fun terms -> max 0 (terms.Sum - terms.Given))
+
+    /// The answer wrote the pay and what else came as one sum, and tells the other: "40 gold in the chest", and 55 for the party.
+    let isWithin =
+        let others = JobCoin.total moves.Gains - int64 owed
+
+        written.IsEmpty
+        && not moves.Sources.IsEmpty
+        && owed > 0
+        && others > 0L
+        && Text.sums told |> Set.exists (fun sum -> int64 sum = others)
+        // "30 gold in the purse, and 15 from Wend" is 30 found, and not the pay in it.
+        && not (Text.sums told |> Set.exists (fun sum -> int64 sum = JobCoin.total moves.Gains))
+
     let isPay = isWritten (ended |> List.map _.Asker) written
 
     let shares =
-        payable
+        (if isWithin then [] else payable)
         |> List.collect (fun terms ->
             Payments.divide
                 (max 0 (terms.Sum - terms.Given))
@@ -93,6 +112,5 @@ let settle
     let written = written |> List.sumBy JobCoin.total
 
     { Ops = (ops |> List.indexed |> List.filter (fun op -> not (isPay op)) |> List.map snd) @ shares
-      IsChanged =
-        written <> 0L
-        && written <> (payable |> List.sumBy (fun terms -> int64 (max 0 (terms.Sum - terms.Given)))) }
+      Paid = (if isWithin then [] else payable |> List.map _.Quest), shares
+      IsChanged = written <> 0L && written <> int64 owed }

@@ -293,6 +293,36 @@ let private finding =
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
+/// Beside those: where the sum alone shows whose it is, any word of a find or an earning is a doubt.
+let private gaining =
+    Regex(
+        @"\b(?:purses?|pouch(?:es)?|pockets?|corpses?|finds?|bounty|prize|wins?|winnings|sells?|sarcophag\w*|tombs?|graves?|crypts?|drawers?|crowd|sings?|plays?)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// The words look for coin, and do more than speak of it: "I search the body, and give Wend the stamp". Not the chest that a job is about ("I
+/// put the coin chest down").
+let isSearching (said: string) =
+    Regex.IsMatch(
+        said,
+        // "The search is over", "we search for Wend", "I hand over the loot" find nothing.
+        @"(?<!\b(?:the|our|your|his|her|their|this|a|of)\s)\b(?:search|loot|rifle|ransack|frisk|strip)(?:s|es|d|ed|ing)?\b(?!\s+(?:for\s+(?!(?:\w+\s+)?(?:gold|coins?|money|loot|valuables|treasure)\b)|is|was))"
+        + @"|\b(?:go|goes|went|going|look(?:s|ed|ing)?|check(?:s|ed|ing)?)\s+(?:through|in|inside|into)?\s*(?:the|his|her|their|its)\b[^.?!]{0,30}\b(?:pockets?|purse|things|clothes)\b"
+        + @"|\b(?:open|unlock|force|break|empt|look\s+in|look\s+inside)(?:s|y|ies|ied|ed|ing)?\s+(?:open\s+)?(?:\w+\s+){1,3}(?:chest|coffer|strongbox|casket|lockbox)\b"
+        + @"|\b(?:take|took|grab|pocket|collect|scoop|gather)(?:s|ed|bed|ing)?\b[^.?!]{0,40}\b(?:gold|coins?|money|silver|purse|treasure|valuables)\b[^.?!]{0,20}\b(?:from|off|out\s+of)\b[^.?!]{0,30}\b(?:bod(?:y|ies)|corpses?|dead|floor|ground|grave|tomb|nest|hoard|(?:chest|coffer|strongbox|casket)(?!\s+\w+\s+(?:holds?|held|gives?|gave|offers?|offered)\b))\b"
+        + @"|\bpat(?:s|ted|ting)?\s+down\b|\blift(?:s|ed|ing)?\s+the\s+lid\b"
+        + @"|\bpick(?:s|ed|ing)?\s+up\s+(?:the|all|every|some|their|his|her)\b[^.?!]{0,20}\b(?:gold|coins?)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// The player looks for coin on this page, so what is not a job's very sum is what they find, beside any treasure (#612).
+let searched (said: string) (moves: Moves) =
+    if isSearching said && not (List.contains Found moves.Sources) then
+        { moves with
+            Sources = Found :: moves.Sources }
+    else
+        moves
+
 let private handing =
     Regex(
         @"\b(?:(?:give|hand|bring|pass|present|deliver|return|show)s?|here(?:['’]s|\s+(?:is|are)))\b",
@@ -300,23 +330,35 @@ let private handing =
     )
 
 /// May coin on a page with these words of the player be the pay of `asker`'s job, before or after the page that ends it? One who has
-/// joined the party is with it wherever it finds coin, so then something must show that it is theirs: the job's thing comes to them (`isShown`), the words speak of pay and of nobody else who pays, or something is handed to them.
+/// joined the party is with it wherever it finds coin, so then something must show that it is theirs: the job's thing comes to them (`isShown`), the words speak of pay and of nobody else who pays, something is handed to them, or it is the very sum of the job (`left`: what it pays, or still pays) and nothing on the page explains it.
 /// Coin out of their own purse is none of it: they have that much less, and the job still pays.
-let mayBeOf (world: World) (asker: CharacterId) (isShown: bool) (said: string) =
-    let speaksOfPay () =
-        let left = partyPays.Replace(said, " ")
+let mayBeOf (world: World) (asker: CharacterId) (isShown: bool) (left: int) (moves: Moves) (said: string) =
+    let words = partyPays.Replace(said, " ")
+
+    let isAnothers () =
         let trades = trades world.Characters[asker]
 
-        payWords.IsMatch left
-        && anotherPays.Matches left
-           |> Seq.forall (fun found -> List.contains (found.Groups["who"].Value.ToLowerInvariant()) trades)
+        anotherPays.Matches words
+        |> Seq.exists (fun found -> not (List.contains (found.Groups["who"].Value.ToLowerInvariant()) trades))
+
+    let speaksOfPay () = payWords.IsMatch words && not (isAnothers ())
+
+    let isVerySum () =
+        let gold = total moves.Gains
+
+        left > 0
+        && moves.Sources.IsEmpty
+        && (gold = int64 left
+            || moves.Gains.Length = moves.Party && moves.Gains |> List.forall (fun gain -> gain.Gold = int64 left))
+        && not (finding.IsMatch said || gaining.IsMatch said)
+        && not (isAnothers ())
 
     let isHanded () =
         Cues.namesSomeone world.Characters[asker].Name (Id.character asker) said
         && handing.IsMatch said
         && not (finding.IsMatch said)
 
-    not (List.contains asker world.Party) || isShown || speaksOfPay () || isHanded ()
+    not (List.contains asker world.Party) || isShown || speaksOfPay () || isHanded () || isVerySum ()
 
 /// The things of this person's own jobs.
 let private thingsOf (world: World) (asker: CharacterId) =

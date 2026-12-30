@@ -920,7 +920,14 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
         let refused = Set.ofSeq unshown.Keys + heldQuests
 
         let paid =
-            JobPaid.settle now (JobPayment.terms pages) refused input (JobCoin.isWonByHand now.Party rolls) ops
+            JobPaid.settle
+                now
+                (JobPayment.terms pages)
+                refused
+                input
+                $"{raw.Beat} {raw.Summary}"
+                (JobCoin.isWonByHand now.Party rolls)
+                ops
 
         let! finished, paidCalls =
             match context.Denials with
@@ -952,6 +959,7 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
                                         denials.Puppeted
                                 Unshown = unshown
                                 Claimed = claimed
+                                CodePaid = paid.Paid
                                 Finished = finished
                                 Unwanted = unwanted
                                 Unspent = isUnspent }) }
