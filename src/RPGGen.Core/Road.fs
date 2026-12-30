@@ -476,7 +476,7 @@ let private pass along (rng: Rng) (world: World) (through: LocationId list) (mar
         // Not `Night.rest`: a night on the road is quiet, and an event of the night (#338) waits for a rest that the player
         // takes, which has a page of its own.
         match Rest.restRefusal world LongRest with
-        | None -> before @ Rest.restFor (along world) (ends - lyingDown) rng world LongRest
+        | None -> before @ Rest.restFor (ends - lyingDown) rng world LongRest @ Rest.sleepBeside (along world)
         | Some _ -> before @ advanceTime world (ends - lyingDown)
 
     [ for index in 1..count do
@@ -552,6 +552,37 @@ let takenAlong (world: World) : Character list =
     |> List.filter (fun person ->
         let others = here |> List.filter (fun other -> other.Id <> person.Id)
         jobs |> List.exists (isToBring person others))
+
+/// Whoever is with the party and sleeps through its long rest heals too: somebody it escorts, a friend, a prisoner. Not a
+/// bystander, nor a foe who gave way or holds the party. Where the page ends, for "we go back to the inn and sleep" is
+/// rolled where they stood. Nobody who came in the night, and nobody hurt by the answer. `before`: the world before the
+/// page; `answer`: the events of the answer; `after`: the world after them.
+let sleepBeside (before: World) (rest: Event list) (answer: Event list) (after: World) : Event list =
+    if not (rest |> List.exists _.IsLongRestEnded) then
+        []
+    else
+        let along = takenAlong after |> List.map _.Id
+
+        let wasThere (person: Character) =
+            before.Characters.TryFind person.Id
+            |> Option.exists (fun was -> was.Location = person.Location || was.Location = before.PartyLocation)
+
+        let isHurt (person: Character) =
+            answer
+            |> List.exists (function
+                | Damaged(who, _, _, _, _) -> who = person.Id
+                | _ -> false)
+
+        after.Characters.Values
+        |> Seq.filter (fun person ->
+            person.Location = after.PartyLocation
+            && not (List.contains person.Id after.Party)
+            && not (person.Tags.Contains "hidden")
+            && (person.Attitude = Friendly || Dangers.isHeld person || List.contains person.Id along)
+            && wasThere person
+            && not (isHurt person))
+        |> Seq.toList
+        |> Rest.sleepBeside
 
 /// The party's move, with those who travel with it.
 let private moves (world: World) (place: LocationId) : Event list =

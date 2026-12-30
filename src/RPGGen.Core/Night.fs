@@ -258,7 +258,7 @@ let rest (rng: Rng) (world: World) (kind: RestKind) : Event list =
     match kind, due world with
     | LongRest, Some(night, slept) ->
         let sleep = slept |> Option.defaultValue (Rest.sleepOf world)
-        let events = Rest.restFor (Rest.besideParty world) sleep rng world LongRest
+        let events = Rest.restFor sleep rng world LongRest
 
         events @ NightTold(night.Key, Rest.restedAt world) :: arrival (Evolve.fold world events) night
     | _ -> Rest.rest rng world kind

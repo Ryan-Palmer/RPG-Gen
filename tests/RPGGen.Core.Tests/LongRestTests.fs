@@ -48,54 +48,63 @@ let tests =
               Expect.equal (World.minutes rested.Clock % 1440) (6 * 60) "and up in the morning"
           }
 
-          test "whoever sleeps beside the party heals too; not a free enemy, the dead or anybody elsewhere" {
-              let elsewhere = hurt.Locations.Keys |> Seq.find (fun place -> place <> hurt.PartyLocation)
+          test "whoever is with the party heals over its night, where the page ends" {
+              let inn = world.Locations.Keys |> Seq.find ((<>) world.PartyLocation)
+              let tam = world.Characters[CharacterId "old-tam"]
 
-              let tam = hurt.Characters[CharacterId "old-tam"]
-
-              let after kind change =
+              // Old Tam lies hurt at the inn, and the party walks there and sleeps.
+              let after rest answer (change: Character -> Character) =
                   let one =
                       change
                           { tam with
-                              Location = hurt.PartyLocation
+                              Location = inn
                               Attitude = Friendly
+                              Conditions = Map.ofList [ Prone, None ]
                               Hp = { tam.Hp with Current = 1; Max = 4 } }
 
-                  (rest
-                      kind
-                      { hurt with
-                          Characters = hurt.Characters.Add(tam.Id, one) })
-                      .World.Characters[tam.Id]
+                  let before =
+                      { world with
+                          Characters = world.Characters.Add(tam.Id, one) }
 
-              let held attitude (one: Character) =
+                  let answer = PartyMoved(inn, world.Party) :: answer
+                  let ended = Evolve.fold before (rest @ answer)
+                  (Evolve.fold ended (Road.sleepBeside before rest answer ended)).Characters[tam.Id]
+
+              let night = [ LongRestEnded world.Clock ]
+
+              let tied (one: Character) =
                   { one with
-                      Attitude = attitude
-                      Conditions = one.Conditions.Add(Restrained, None) }
+                      Attitude = Hostile
+                      Tags = one.Tags.Add "tied-up" }
 
               for change, hp, why in
                   [ id, 4, "a friend"
-                    (fun (one: Character) -> { one with Attitude = Indifferent }), 4, "an escort"
-                    held Hostile, 4, "a captive"
-                    (fun (one: Character) -> { one with Attitude = Hostile }), 1, "a free enemy"
-                    (fun (one: Character) -> { one with Life = Dead }), 1, "the dead"
+                    tied, 4, "a captive"
+                    (fun (one: Character) ->
+                        { one with
+                            Location = world.PartyLocation }),
+                    1,
+                    "one left where they set out"
+                    (fun one -> { one with Attitude = Hostile }), 1, "a free enemy"
+                    (fun one -> { one with Attitude = Indifferent }), 1, "a bystander, or a foe who gave way"
+                    (fun one -> { one with Life = Dead }), 1, "the dead"
                     (fun one ->
                         { one with
                             Tags = one.Tags.Add "hidden" }),
                     1,
-                    "one nobody has seen"
-                    (fun (one: Character) -> { one with Location = elsewhere }), 1, "one elsewhere" ] do
-                  Expect.equal (after LongRest change).Hp.Current hp why
+                    "one nobody has seen" ] do
+                  Expect.equal (after night [] change).Hp.Current hp why
 
-              Expect.equal (after ShortRest id).Hp.Current 1 "an hour heals none of them"
+              Expect.isFalse ((after night [] id).Conditions.ContainsKey Prone) "and on their feet"
+              Expect.equal (after [] [] id).Hp.Current 1 "no night, no healing"
 
-              let woken =
-                  after LongRest (fun (one: Character) ->
-                      { one with
-                          Life = Down
-                          Hp = { one.Hp with Current = 0 }
-                          Conditions = one.Conditions.Add(Unconscious, None) })
+              let stabbed = [ Damaged(tam.Id, 1, Cold, "the cold", { tam.Hp with Current = 2; Max = 4 }) ]
+              Expect.equal (after night stabbed id).Hp.Current 2 "hurt on this page"
 
-              Expect.equal (woken.Life, woken.Hp.Current) (Alive, 4) "a friend knocked out wakes"
+              let elsewhere = LocationId "far-away"
+
+              let came = [ CharacterMoved(tam.Id, inn) ]
+              Expect.equal (after night came (fun one -> { one with Location = elsewhere })).Hp.Current 1 "came at dawn"
           }
 
           test "a second one straight away is refused, with the time left, and heals nothing" {

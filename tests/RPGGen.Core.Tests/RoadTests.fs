@@ -416,7 +416,7 @@ let tests =
                               @ [ miles foot kiln 24 Terrain.Open; miles kiln den 6 Terrain.Open ] ]
 
                     let events, there = travel nothing pages kiln
-                    let night = Rest.restFor [] (3 * 60) (Rng.fixedRolls [ 4 ]) there LongRest
+                    let night = Rest.restFor (3 * 60) (Rng.fixedRolls [ 4 ]) there LongRest
                     let woken = Evolve.fold there night
                     let broken = pages @ [ page 2 events; page 3 night ]
                     let _, on = travel nothing broken den

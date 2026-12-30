@@ -60,13 +60,21 @@ let private helpless =
           "dead"
           "fled" ]
 
+let private hasTagWord (words: Set<string>) (character: Character) =
+    character.Tags |> Seq.collect (_.Split('-', ' ')) |> Seq.exists words.Contains
+
+/// Tied, or somebody's prisoner. A rope outlives the condition, which has a clock; the tag stays.
+let isHeld (character: Character) =
+    character.Conditions.ContainsKey Restrained
+    || hasTagWord (set [ "captured"; "captive"; "prisoner"; "bound"; "tied" ]) character
+
 /// A foe a danger may be about, and that may join its fight: able to attack, and not hidden, since the players could
 /// not answer that one.
 let mayThreaten (character: Character) =
     isFoe character
     && Sheet.canAct character
     && not (character.Conditions.ContainsKey Restrained || character.Conditions.ContainsKey Charmed)
-    && character.Tags |> Seq.collect (_.Split('-', ' ')) |> Seq.forall (helpless.Contains >> not)
+    && not (hasTagWord helpless character)
 
 /// A fight was played on one of the last `restPages` pages. No danger begins that soon after one, so a danger in play
 /// that sees one ends with it.

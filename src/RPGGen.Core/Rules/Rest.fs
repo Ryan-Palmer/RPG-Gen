@@ -62,18 +62,15 @@ let restedAt (world: World) =
 /// The minutes the party sleeps when nothing wakes it: until the morning.
 let sleepOf (world: World) = World.minutes (World.morningAfter (restedAt world)) - World.minutes world.Clock
 
-/// Who sleeps where the party does, and is not of it: an escort, a friend, a captive; one knocked out too. No enemy whom
-/// nothing holds, not the dead, and nobody whom the players have not seen: the page would tell of them.
-let besideParty (world: World) : Character list =
-    world.Characters.Values
-    |> Seq.filter (fun person ->
-        person.Location = world.PartyLocation
-        && not (List.contains person.Id world.Party)
-        && person.Life <> Dead
-        && not (DeathSaves.rolling person)
-        && not (person.Tags.Contains "hidden")
-        && (person.Attitude <> Hostile || person.Conditions.ContainsKey Restrained))
-    |> Seq.toList
+/// What a long rest gives people outside the party who sleep beside it: they wake unhurt and on their feet.
+let sleepBeside (people: Character list) : Event list =
+    [ for person in people do
+          if person.Life = Alive then
+              if person.Hp.Current < person.Hp.Max then
+                  yield! heal person (person.Hp.Max - person.Hp.Current)
+
+              if person.Conditions.ContainsKey Prone && not (person.Conditions.ContainsKey Unconscious) then
+                  ConditionRemoved(person.Id, Prone) ]
 
 /// Rests for the whole party (SRD). Short rest: one hour; spend Hit Dice (rolled, plus Con) while at least
 /// half a die's worth of HP is missing; short-rest pools refill. Long rest: eight hours; full HP, all Hit Dice,
@@ -83,13 +80,10 @@ let besideParty (world: World) : Character list =
 /// asks for 1 HP at its start (#587). One still making death saves gains nothing from it (#26); the page's death save still comes. The dead stay dead. A long rest
 /// nobody could take only passes the time: it does not count as the last one taken (#341).
 ///
-/// `beside`: the people outside the party who sleep through a long rest with it (`besideParty`; on the road, whoever travels
-/// with it) and heal as a person does. No short rest: they have no Hit Dice to spend that a player chose.
-///
 /// `sleep`: the minutes of a long rest that pass now (`sleepOf`); less when something wakes the party in the night (#338).
 /// The recovery is whole all the same, and the end of the eight hours is written ahead of the clock (`World.nightLeft`). A
 /// long rest while some of the night is left is the same one taken up again, and Exhaustion does not fall twice.
-let restFor (beside: Character list) (sleep: int) (rng: Rng) (world: World) (kind: RestKind) =
+let restFor (sleep: int) (rng: Rng) (world: World) (kind: RestKind) =
     let resumed = World.nightLeft world > 0
 
     let members =
@@ -162,18 +156,11 @@ let restFor (beside: Character list) (sleep: int) (rng: Rng) (world: World) (kin
               yield! standUp character
 
               if character.Exhaustion > 0 && not resumed then
-                  ExhaustionSet(character.Id, character.Exhaustion - 1)
-
-          for person in beside do
-              if person.Hp.Current < person.Hp.Max then
-                  yield! heal person (person.Hp.Max - person.Hp.Current)
-
-              if person.Exhaustion > 0 && not resumed then
-                  ExhaustionSet(person.Id, person.Exhaustion - 1) ]
+                  ExhaustionSet(character.Id, character.Exhaustion - 1) ]
         |> thenTime sleep
         |> fun events -> if resting.IsEmpty then events else events @ [ LongRestEnded(restedAt world) ]
 
-let rest (rng: Rng) (world: World) (kind: RestKind) = restFor (besideParty world) (sleepOf world) rng world kind
+let rest (rng: Rng) (world: World) (kind: RestKind) = restFor (sleepOf world) rng world kind
 
 /// How long before another long rest may start the party can go to bed all the same. Only in the evening or at night: by day it
 /// would be a second bed, and cost the whole day.
