@@ -280,9 +280,12 @@ let private attemptWith
             Ops = requested |> List.filter (fun op -> not (List.contains op lateDropped)) }
 
     { Resolution =
-        // For the page whose repair fails, or pays again too.
+        // For the page whose repair fails, or pays again too: its words tell of nothing but that payment.
         if isPaidAgain then
-            telling "But no coin changes hands: this reward was paid before." resolution
+            { resolution with
+                Beat = PaidAgain.told
+                Summary = PaidAgain.told
+                Reply = None }
         elif isUnwanted then
             telling "But no potion is used: it stays closed where it was, and it heals nobody." resolution
         else

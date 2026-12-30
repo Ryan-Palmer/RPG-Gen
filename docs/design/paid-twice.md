@@ -129,3 +129,22 @@ Runs `20261230-161356-430-sheet-1` and `20261230-161619-430-own-1`. Whenever the
 - On 2 plays another rule had refused the coin, so the page was not told. It is told now, whichever rule refuses.
 
 These lines are spent by that. They are played again as a check only. The test is five fresh wordings, written before their one run (`later`, `spikes/paid-again-430/lines.json`), two plays each: paid again on at most 1 of 10, and coin told of after a refusal on at most 1 of 10. A page that tells of coin and then says that none changed hands counts as telling of it.
+
+## 10. The second plays, and the last two mends
+
+| Plays | Result |
+|---|---|
+| quest-02, three times (0 to 1 of 3 before) | **held:** 3 of 3 paid once |
+| `again`, spent, a check only | paid again on 0 of 10; the reward was not paid on the first page at all on 3 |
+| `later`, five fresh wordings twice | **failed: new gold on 2 of 10** (mark 1) |
+| The same, coin told of after a refusal | **failed: 2 of 10** (mark 1) |
+| quest-08 | the rule refused nothing on 3 of 3 |
+
+Runs `20261230-164924-430-sheet-2` and `20261230-165209-430-own-2`. Two causes in the log:
+
+- The answer "completed" the quest that was over, which the gate took for another job. What is over, a quest or a promise, no longer counts.
+- "Mira divides the fifty gold": Bram held it and Mira had 8. Her 25 were refused and Bram's 25 stood. A hero's coin that is not in the purse is no share.
+
+And the Resolver often writes the same payment again when it is asked to leave it out. A line behind such a beat ("But no coin changes hands") left the page with both. The words speak of nothing but that payment, so then code writes the beat, and nobody says a line.
+
+Five more fresh wordings (`third`), twice each, with the marks of section 9.
