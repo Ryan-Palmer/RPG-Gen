@@ -35,6 +35,25 @@ The people of all saved turn pages since 27 December whom the new rule adds: 176
 | W2 never a wrong meeting | at most 1 in 20 of those moved is plainly elsewhere |
 | W3 worth its place | at least 10 are moved rightly; for each of the two parts at least 4, or that part goes out |
 
+## Result
+
+176 asked, 46 moved; one blind reader over 92 mixed scenes.
+
+| Mark | Result | |
+|---|---|---|
+| W1 right | 45 of 46 | passes |
+| W2 plainly elsewhere | 1 of 46: a merchant on the road, left behind as the heroes climb on | passes (2 allowed) |
+| W3 worth its place | 29 by a short name, 16 by the plan alone | passes |
+
+- The 46 come from about 20 stories: in a saved log nobody is moved, so the same person is asked about page after page (nine times for one group). In play the first move ends that.
+- Of the 46 that were not moved, the reader has 7 with the heroes: misses, which leave things as they are.
+- **A slip of the run:** the 29 short names were first asked in one order only. SECOND_ORDER
+
+## A fresh reader of the code
+
+Asked for honest play that the change breaks. Mended: "Captain Silas" beside the heroes no longer opens Silas the Sullen far away (a part of a name counts only when nobody else, dead or alive, has the word); whom the page names is asked before whom the plan names (three are asked at most).
+Left: "the ferryman" in small letters does not mean The Old Ferryman (it may be any); if the plan brings somebody whom the page leaves out, they may be moved untold (none seen in the 16).
+
 ## Left alone
 
 - **#493** (arrives again): both cures failed their marks (`arrives-again.md`), and it is rare on ordinary pages (1 of 135 read). What is left needs a changed prompt.

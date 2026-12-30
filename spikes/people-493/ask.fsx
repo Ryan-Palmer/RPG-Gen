@@ -158,9 +158,9 @@ let run (set: string) (out: string) =
                 |> Map.ofList)
 
         let first = odds Beside.orders[0]
-        // The other order only when the first is not surely "with": most are.
+        // For the list of #589 the other order only when the first is not surely "with": most are.
         let sure = first |> Option.exists (fun map -> map["With"] >= 0.95)
-        let all = if sure && item.Kind <> "BEAT" then [ first ] else [ first; odds Beside.orders[1] ]
+        let all = if sure && item.Kind = "HERE" then [ first ] else [ first; odds Beside.orders[1] ]
         File.AppendAllText(out, Json.serialize {| Id = item.Id; Odds = all |} + "\n")
 
     printfn "done %A, %d items in %.0f s" mode items.Length clock.Elapsed.TotalSeconds
