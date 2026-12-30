@@ -117,7 +117,7 @@ The code, the sets and the spikes are on the branch `claude/where-things-455-450
 
 | The page tells | Things | Cause |
 |---|---|---|
-| A hero has it, the log has it on the ground | 19 | 4 are doubles of a thing (#584's). **12: the Resolver's own plan has the hero lift, unfold or use it, and the answer has no op.** 3: only the Narrator |
+| A hero has it, the log has it on the ground | 19 | 4 are doubles of a thing (#584's). **11: the Resolver's own plan has the hero lift, unfold or use it, and the answer has no op.** 4: only the Narrator |
 | It lies there, the log gave it to a hero | 3 | 2: a transfer on a lost roll. 1: a find that the page leaves in its hole |
 | A new thing that no page tells of | 5 | 4: the answer makes a thing that its plan does not name; the fifth is not in its ops either |
 | A hero's own thing was given up, the log keeps it | 0 on purpose | 3 pages of one satchel that the plan gives back to a man; 1 tied rope made twice (#584's); 1 book |
@@ -129,7 +129,7 @@ Core dropped none of them. So the one main cause is the Resolver, and it is a th
 
 - **Asked about** a thing that lies where the party is and that the player's line names, when the answer neither moves it nor gives a hero one of a like name. Not when the page refused the act. At most 3 a page. Also in a fight. On the rehearsal's 570 pages that is 99 things (17 of 100 pages), on 1,432 other pages 208 (15 of 100).
 - **A hero gets it** when both orders name the same hero at 0.9 or more. Anything else leaves the answer as it is.
-- A take that the rules refuse goes without a repair.
+- The take stands before the answer's own ops, so the thing and the hero are in one place and the rules have nothing to refuse.
 
 **Marks (frozen before any run).** Blind set: `evals/labelled/picked-up-blind.json`, 60 plans by an author who saw neither this page nor the code.
 

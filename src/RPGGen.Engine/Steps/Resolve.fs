@@ -638,8 +638,6 @@ type private Settled =
     {
         Answer: Resolution
         Handed: HandedStep.Change list
-        /// What code itself put in a hero's hands (#450, #455).
-        Picked: Op list
         /// The hero's thing that goes towards what is bought (#586).
         Traded: ItemId option
         SlipDropped: (string * Op) list
@@ -687,13 +685,12 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let! settled, handed, handedCalls =
             HandedStep.settle engine world turn.Dealing turn.Actions input settled ct
 
-        let! settled, picked, pickedCalls = PickedUpStep.settle engine world turn.Actions input settled ct
+        let! settled, pickedCalls = PickedUpStep.settle engine world turn.Actions input settled ct
         let! traded, tradeCalls = judgeTrade engine world input settled.Ops ct
 
         return
             { Answer = settled
               Handed = handed
-              Picked = picked
               Traded = traded
               SlipDropped = under "slipdropped" slipDropped
               OwnDropped = ownDropped
@@ -803,34 +800,21 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
               Calls = goingCalls @ calls }
     }
 
-/// The answer applied to the world. What the rules refuse to hand over (#449) stands as it was written, and what they
-/// refuse of code's own takes (#450, #455) goes: neither costs a repair.
+/// The answer applied to the world. What the rules refuse to hand over (#449) stands as it was written.
 let private passFrom (turn: Turn) (settled: Settled) (judged: JudgedJobs) (answer: Resolution) : Pass =
     let tryOut =
         attemptWith settled.Traded judged.Context turn.Before turn.Mechanics turn.Pages turn.Actions turn.Input
 
     let first = tryOut answer
 
-    let refused = first.Rejected |> List.map _.Op
-    let untaken = settled.Picked |> List.filter (fun op -> List.contains op refused)
-    let handedBack = HandedStep.putBack settled.Handed refused answer
-
     let applied =
-        if handedBack.IsNone && untaken.IsEmpty then
-            first
-        else
-            let written = handedBack |> Option.defaultValue answer
-
-            let again =
-                tryOut
-                    { written with
-                        Ops = written.Ops |> List.except untaken }
+        match HandedStep.putBack settled.Handed (first.Rejected |> List.map _.Op) answer with
+        | None -> first
+        | Some written ->
+            let again = tryOut written
 
             { again with
-                Dropped =
-                    again.Dropped
-                    @ under "handedback" (written.Ops |> List.except answer.Ops)
-                    @ under "pickedback" untaken }
+                Dropped = again.Dropped @ under "handedback" (written.Ops |> List.except answer.Ops) }
 
     { Attempt =
         { applied with

@@ -47,8 +47,12 @@ let asked (world: World) (actions: PlannedAction list) (input: string) (ops: Op 
     |> Seq.truncate mostAsked
     |> List.ofSeq
 
-/// The question's answers.
-let spots (world: World) : Spot list = (Handed.members world |> List.map (_.Id >> With)) @ [ Lies; Unsaid ]
+/// The question's answers: each hero who is here, then nobody.
+let spots (world: World) : Spot list =
+    (Handed.members world
+     |> List.filter (fun hero -> hero.Location = world.PartyLocation)
+     |> List.map (_.Id >> With))
+    @ [ Lies; Unsaid ]
 
 /// The least share of the odds that gives a hero the thing, in every order.
 let private least = 0.9
