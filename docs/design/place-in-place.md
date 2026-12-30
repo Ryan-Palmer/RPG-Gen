@@ -329,14 +329,14 @@ So the share of pages in copies did not fall in these stories: what is left is t
 
 **The trouble.** A copy that the party goes into on the page that makes it is still made (section 15). The harm is not the second place on the map. It is the event of the plan: it waits at the first place, and the party stands one door away from it. In a story of 205 pages the last event of act 1 waited so for more than 130 pages.
 
-**The count** (`spikes/part-events-560/cards.fsx`, no model). Runs of 27 to 29 December: 714 stories, 14,507 pages. The party stood 949 pages in 148 places that a page had made out of one where an event of the act waited. 199 events waited there, and 25 of them came before the story's end. Runs of 20 to 26 December: 366 places, 1,773 pages; 24 of 571 events came.
+**The count** (`spikes/part-events-560/cards.fsx`, no model). Runs of 27 to 29 December: 714 stories, 14,507 pages. The party stood 946 pages in 148 places that a page had made out of one where an event of the act waited. 197 events waited there, and 25 of them came before the story's end. Runs of 20 to 26 December: 366 places, 1,773 pages; 24 of 571 events came.
 
-**The design.** Nothing is dropped, and nobody is moved. The place is made and entered as now. Behind the picture, where the plot step already asks two things about each new place, it asks one more: is this place a part of the one where the event waits? The answer is kept (`PartJudged`). When it is yes, an event that waits at the whole place can come to the party in its part.
+**The design.** Nothing is dropped. The place is made and entered as now. Behind the picture, where the plot step already asks two things about each new place, it asks one more: is this place a part of the one where the event waits? The answer is kept (`PartJudged`). When it is yes, an event that waits at the whole place can come to the party in its part.
 
 - It is asked only when an event of the act waits there, and once for two places. The party's place must be made out of that place or out of a part of it, or have its name in its own name. A copy by the very same name is asked about too: two bridges may have one name.
 - Not sure (under 0.9 in one of the two orders) is no, as today.
 - A wrong yes lets an event come one door too early. A wrong no is what happens now. So a miss costs nothing new, and this can do what the question of section 11 could not.
-- While a living person or a thing that the event needs is at the whole place, it does not come to the part, and the party can be told the way there as before (a person: 40 of the 199). Clues at a place are not changed: nobody has counted them.
+- A person whom the event needs, who is at the whole place and can walk, comes in with the event: the log moves them on the page that tells it. While a needed thing is at the whole place, or a needed person there who cannot walk, the event does not come to the part, and the party can be told the way there as before. (First every needed person held the event. That was wrong: the story of 205 pages would still have waited. With the rule as it is now, 28 of the 197 events of the count wait for a person who is somewhere else.) Clues at a place are not changed: nobody has counted them.
 
 **Marks, written before any answer.** The 144 places of 27 to 29 December are for the wording (`labels-tune.tsv`, by me, from the texts: 83 in, 9 not sure, 52 away). For the test, 80 places of 20 to 26 December are drawn by chance, and a reader who has not seen this design labels them. They are asked once.
 
@@ -368,3 +368,17 @@ The fourth is in the build, picked on these places. The 80 are the test.
 | Of the places called IN, a yes: 60% or more | 23 of 34 (68%) | met |
 
 The four: a side room of the next hall, a fissure at the foot of a cliff, a storage shed at the market, and an altar that belongs to the chapel by the steps. Each is one door or a few steps away. The places called not sure got no yes. No bar was changed: 0.95 gives the same four.
+
+**Played on.** Twelve saved stories with the party in such a place, five pages each, one run of each build.
+
+| | Without the change | With it |
+|---|---|---|
+| Events that came in a part | 0 | 8 |
+| All events that came | 3 | 11 |
+| Event pages, and head's page at the same place in the story, with a break for a blind reader | 4 of 13 (1 bad) | 2 of 16 (0 bad) |
+
+The run with the change was made twice: once before a needed person could come in (5 events, all in a part) and once after (the table). The reader had the event pages of both. The third mark is met. It is one run of each, so read it as a direction and not as a size.
+
+The story of 205 pages, played on from page 30 with the change: the last event of act 1 came on the next page. As it was played, it came after page 160. In a story saved before the change, a party that is already two places deep is not asked about, because nobody judged the first place.
+
+An event that can only happen in the open waits while the party is inside, as before.
