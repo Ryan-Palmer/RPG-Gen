@@ -276,6 +276,8 @@ let tests =
               Expect.isTrue (rolls armed "wrenches the scimitar from the second bandit" byHand None) "from nobody known"
               Expect.isTrue (rolls armed takes byHand (Some(ObstacleId "bram"))) "from somebody else"
               Expect.isTrue (rolls armed "Mira takes the curved bow" byHand tam) "only a word of its name"
+              Expect.isTrue (rolls armed "slips poison onto the scimitar" byHand tam) "no taking"
+              Expect.isTrue (rolls armed "pins him before he takes up the scimitar" (SkillCheck Athletics) tam) "a hold"
               Expect.isTrue (rolls armed "Mira takes the crown" byHand tam) "he has none"
               Expect.isTrue (rolls armed "Mira studies the scimitar" (SkillCheck Perception) tam) "a look"
               let later event = Evolve.fold armed [ event ]
@@ -308,7 +310,7 @@ let tests =
                             SetTag(EntityRef.Item chestId, "locked") ]
                   )
 
-              let opened (world: World) kind against won moved =
+              let openedWith later (world: World) kind against won moved =
                   let roll =
                       Checked(
                           miraId,
@@ -322,7 +324,7 @@ let tests =
                           won
                       )
 
-                  let events = moved |> List.map (fun item -> ItemTransferred(ItemId item, HeldBy miraId))
+                  let events = (moved |> List.map (fun item -> ItemTransferred(ItemId item, HeldBy miraId))) @ later
 
                   Obstacles.opened
                       world
@@ -330,7 +332,10 @@ let tests =
                       events
                       (Evolve.fold world events)
 
+              let opened = openedWith []
               let picks = SkillCheck SleightOfHand
+              let relocked = [ TagSet(EntityRef.Item chestId, "locked") ]
+              Expect.isEmpty (openedWith relocked locked picks (Some theChest) true [ "opal" ]) "and locked again"
               let unlocked = [ TagRemoved(EntityRef.Item chestId, "locked") ]
               Expect.equal (opened locked picks (Some theChest) true [ "opal" ]) unlocked "picked"
               Expect.equal (opened locked (AbilityCheck Strength) (Some theChest) true [ "opal" ]) unlocked "forced"

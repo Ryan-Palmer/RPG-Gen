@@ -729,30 +729,36 @@ let private unopposed = "beaten, they do not fight for it"
 let private namesHeld (action: PlannedAction) (item: Item) =
     Cues.hasWord (((Slug.ofName item.Name).Split '-' |> Array.last)) (action.Intent.ToLowerInvariant())
 
-/// A member's act by hand against a foe the party has beaten (#584, `Asked.isBeaten`), over a thing it holds. The dice had Cob, on his knees with 2
-/// hit points, keep his scimitar from Hilde's open hand.
+/// Words of a taking. A guard only: without one the act rolls as it always did, so "slips poison into his cup" does.
+let private takes =
+    System.Text.RegularExpressions.Regex(
+        @"\b(tak(e|es|ing)|disarm|snatch|reliev|grab|seiz|pull|pry|pri(es|se)|lift|remov|collect|strip|wrest|wrench|twist|confiscat)",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+    )
+
+/// A member's nimble hands take a thing that a beaten foe holds (#584, `Asked.isBeaten`): the foe is whom the act is against. The dice had Cob, on his
+/// knees with 2 hit points, keep his scimitar from Hilde's open hand. An act by strength may be a hold or a shove, so it rolls.
 let isDisarming (world: World) (action: PlannedAction) =
     let foe =
         match action.Kind with
-        | Contest((SkillCheck(SleightOfHand | Athletics) | AbilityCheck(Strength | Dexterity)), opponent, _) ->
-            Some opponent
-        | Check(_, (SkillCheck(SleightOfHand | Athletics) | AbilityCheck(Strength | Dexterity)), _, _, Some against) ->
+        | Contest((SkillCheck SleightOfHand | AbilityCheck Dexterity), opponent, _) -> Some opponent
+        | Check(_, (SkillCheck SleightOfHand | AbilityCheck Dexterity), _, _, Some against) ->
             Some(CharacterId(Id.obstacle against))
         | _ -> None
 
     List.contains action.Actor world.Party
+    && takes.IsMatch action.Intent
     && foe
        |> Option.exists (fun foe ->
            Asked.isBeaten world foe && Asked.holdings world foe |> List.exists (namesHeld action))
 
-/// The page has a member take just this thing off the beaten foe (`isDisarming`, once `settleTrivial` has seen it), so it is no gift that only the
-/// player's words told (#261). "Cob hands Pip his scimitar" is one.
-let isSpoil (world: World) (actions: PlannedAction list) (person: CharacterId) (thing: ItemId option) =
+/// The page's actions take something off this beaten foe with no roll (`isDisarming`, once `settleTrivial` has seen it). Then nobody asks them for
+/// it, as nobody asks one whom a roll is against (`Asked.offered`). "Cob hands Pip his scimitar" is no such act.
+let isDisarmed (world: World) (actions: PlannedAction list) (person: CharacterId) =
     Asked.isBeaten world person
-    && Asked.holdings world person
-       |> List.exists (fun held ->
-           Some held.Id = thing
-           && actions |> List.exists (fun action -> action.Kind = NoRoll unopposed && namesHeld action held))
+    && actions
+       |> List.exists (fun action ->
+           action.Kind = NoRoll unopposed && Asked.holdings world person |> List.exists (namesHeld action))
 
 /// A very easy task (DC 5) succeeds without a roll (docs/rules-cuts.md, 8 Dec). The Interpreter chooses VeryEasy
 /// only for acts that need no roll: in six main-set runs, the confirmation runs and five story runs every one was

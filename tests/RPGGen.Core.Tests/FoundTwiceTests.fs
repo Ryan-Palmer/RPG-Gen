@@ -197,6 +197,12 @@ let standing =
               Expect.isEmpty
                   (dropped "We look." [ made "Lamp" "here"; DestroyItem(ItemId "lamp-2", "It breaks.") ])
                   "the answer needs the second"
+
+              Expect.isEmpty
+                  (dropped
+                      "I break it and set a new one."
+                      [ DestroyItem(ItemId "lamp", "It breaks."); made "Lamp" "here" ])
+                  "a new one in its place"
           }
 
           test "only in the very place where the first is, or is put" {

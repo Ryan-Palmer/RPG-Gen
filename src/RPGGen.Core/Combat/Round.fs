@@ -632,7 +632,7 @@ let private leave (streamOf: CharacterId -> Rng) (start: Combat) orders (state: 
         )
 
 /// The foe a hero without an order holds their blow for (#584): another hero tells it to give up this round, so it may answer first (at the round's end,
-/// `FoeAi.moraleWith`). Not once that act has failed, nor for a foe that never gives up or has held already. The order stays as it is, so
+/// `FoeAi.moraleWith`). Not once that act has failed, nor for a foe that would not answer (`FoeAi.mayGiveUp`), nor when the player gave the hero a Bonus Action. The order stays as it is, so
 /// the blow is repeated in the next round.
 let private holdsFor (plan: Plan) (state: State) (attacker: Combatant) (order: PlannedAction) =
     let world = state.Outcome.World
@@ -647,13 +647,12 @@ let private holdsFor (plan: Plan) (state: State) (attacker: Combatant) (order: P
                    && world.Characters.TryFind other.Actor |> Option.exists Sheet.canAct
             | _ -> false)
 
-    if attacker.Side = PartySide && plan.Defaulted.Contains attacker.Id then
+    let isUnnamed = plan.Orders |> List.forall (fun other -> other.Actor <> attacker.Id || other = order)
+
+    if attacker.Side = PartySide && plan.Defaulted.Contains attacker.Id && isUnnamed then
         blowAt order.Kind
         |> Option.orElse (freeAttackAt world order)
-        |> Option.filter (fun foe ->
-            isTold foe
-            && FoeAi.temperamentOf world foe <> Srd.Mindless
-            && not (Edges.steeled (currentCombat state plan.Start) foe))
+        |> Option.filter (fun foe -> isTold foe && FoeAi.mayGiveUp plan.Start world foe)
     else
         None
 
@@ -817,7 +816,9 @@ let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
                 match holdsFor plan state combatant order with
                 | Some foe ->
                     let name = World.characterName state.Outcome.World foe
-                    add state (Skipped(combatant.Id, $"holds the blow, to let {name} give up")) []
+                    // A Prone hero gets up all the same, as for the blow.
+                    let up = Mechanics.standUp state.Outcome.World.Characters[combatant.Id] order.Kind
+                    add state (Skipped(combatant.Id, $"holds the blow, to let {name} give up")) up
                 | None -> turn plan state combatant order |> fortitude (plan.StreamOf combatant.Id) state)
             { state with
                 Outcome =

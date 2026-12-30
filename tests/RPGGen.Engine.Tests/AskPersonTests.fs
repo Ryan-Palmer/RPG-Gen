@@ -199,22 +199,14 @@ let tests =
               let taken = read beaten Asked.Way.Told Asked.Want.Thing (Id.item knife.Id)
               Expect.isNone taken.Told "beaten: not told"
               Expect.isNone taken.Ask "nor asked"
-              let other = read [] Asked.Way.Told Asked.Want.Thing (Id.item knife.Id)
-              Expect.equal other.Told (Some tamId) "not beaten"
 
-              for name, later in
-                  [ "healed", hp max
-                    "hostile again", AttitudeChanged(tamId, Hostile)
-                    "a friend", AttitudeChanged(tamId, Friendly) ] do
-                  let stood = read (beaten @ [ later ]) Asked.Way.Told Asked.Want.Thing (Id.item knife.Id)
-                  Expect.equal stood.Told (Some tamId) name
+              Expect.isNone
+                  (read beaten Asked.Way.Asked Asked.Want.Thing (Id.item knife.Id)).Ask
+                  "holding out a hand for it is no question"
 
-              Expect.isTrue
-                  (read beaten Asked.Way.Asked Asked.Want.Thing (Id.item knife.Id)).Ask.IsSome
-                  "asked for in words"
-
-              Expect.equal (read beaten Asked.Way.Told Asked.Want.Reward "none").Told (Some tamId) "a reward told"
-              Expect.equal (read beaten Asked.Way.Told Asked.Want.Thing "none").Told (Some tamId) "a thing he has not"
+              Expect.isNone
+                  (read beaten Asked.Way.Told Asked.Want.Reward "none").Told
+                  "nor is his coin beside it a gift"
           }
 
           test "a told gift stands unless the last page clearly made no such offer (#261)" {

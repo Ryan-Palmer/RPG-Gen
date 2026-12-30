@@ -545,6 +545,15 @@ let wonActs =
               let steeled = hurt |> give [ banditId, EdgeKind.Steeled ]
               Expect.isFalse (holds (bram GiveUp [ bramId ] [ 20 ] steeled orders)) "he has held already"
 
+              let hale = oneBandit
+              Expect.isFalse (holds (bram GiveUp [ bramId ] [ 20 ] hale orders)) "in good health he would not answer"
+
+              let strikes = order bramId "a second blow" (UseFeature(FeatureId "flurry-of-blows", Some banditId))
+
+              Expect.isFalse
+                  (holds (bram GiveUp [ bramId ] [ 20 ] hurt (strikes :: orders)))
+                  "the player had Bram do something"
+
               // Bram's turn comes before the threat.
               let later =
                   { hurt with

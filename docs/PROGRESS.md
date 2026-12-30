@@ -15,7 +15,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Open now
 
-- **#584** group D of the mechanics sheet: 13, 17 and 29 are mended in code on `claude/mech-584` (`won-and-made-twice.md`). **Left:** 26's extra coin; 35, a decision; 39 is #474, parked.
+- **#584** group D of the mechanics sheet: the lock, the disarming, doubles of the place and the held blow (13 in part, 17, 29 in part, 35) are mended in code on `claude/mech-584` (`won-and-made-twice.md`). **Left:** to be played with the model; the palmed dagger, 26 and 39 stay red.
 - **#288** stories that get stuck: events are told on arrival, and typed words that set out for a told place are the map's button (`typed-go.md`; missed its mark, 9 of 22 unseen wordings, and none moved wrongly). **Left:** the place is reached and nothing comes (`event-due.md`: that design was too weak), one hero goes and the other stays (#574).
 - **#560** a place made inside a place: live for places not entered at once. **Left:** copies that the party enters on the page that makes them (`place-in-place.md`).
 - **#486** another event becomes the turning point when its person dies: live. The dead one's part given to somebody else failed both wordings and is parked (`lost-part.md`).

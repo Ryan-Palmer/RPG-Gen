@@ -157,6 +157,7 @@ let standing (said: string) (dropped: Op list) (accepted: (int * Op * World) lis
                 (fun place op ->
                     match op with
                     | TransferItem(moved, toward) when moved = item.Id -> spot toward
+                    | DestroyItem(gone, _) when gone = item.Id -> None
                     | _ -> place)
                 (Some item.Holder)
 

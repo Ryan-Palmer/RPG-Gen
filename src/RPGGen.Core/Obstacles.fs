@@ -232,6 +232,8 @@ let opened (before: World) (played: (PlannedAction * RollResult list) list) (eve
         | Thing item when
             seen before candidate
             && isTakenFrom item
+            // Not when the page locks it again.
+            && not (List.contains (TagSet(EntityRef.Item item, "locked")) events)
             && after.Items.TryFind item |> Option.exists _.Tags.Contains("locked")
             ->
             Some(TagRemoved(EntityRef.Item item, "locked"))

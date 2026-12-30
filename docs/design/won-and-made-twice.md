@@ -1,47 +1,40 @@
 # A won roll gives nothing, and things are made twice (#584)
 
-30 December. Mends for faults 13, 17, 26 and 29 of the mechanics sheet (`mechanics-sheet.md` section 5). All are code: no prompt, schema or question changes, and both cassettes replay.
+30 December. Mends for faults 13, 17, 29 and 35 of the mechanics sheet (`mechanics-sheet.md` section 5). All are code: no prompt, schema or question changes.
 
-## What was wrong, and what code does now
+A first version read the player's words with lists of verbs. It passed my own lines (44 of 48) and was sent back by review, because the word lists broke ordinary play. This page tells of the second version, which reads the log. **It has not been played with the model yet.**
 
-| Fault | Cause in the logs | Mend |
+## What code does now
+
+| Fault | Mend | It misses |
 |---|---|---|
-| 13, the lock | Every won pick left the tag "locked": the answer forgot it | `Obstacles.opened`: a won roll opens the locked thing it was against, by nimble hands, or by strength when the words tell of opening. Never a way (#567) |
-| 13, the palmed dagger; the lantern once | The answer moves the hero's **own** dagger from Mira to Mira, for that is the id it has | `Palmed`: when the theft was won and the answer gives nothing else, code hands over the one thing here that the player's words name. A shop's stock counts too |
-| 17, the scimitar | The reader took "Pip takes the scimitar off him" for a gift that only the player tells (#261), so the rules refused it | `Asked.isSpoil`: a thing that a beaten foe holds is no gift. And `Mechanics.isDisarming`: no roll to take it. Beaten (`Asked.isBeaten`): the party has had XP for the foe, and it is here, alive, hurt and not hostile. One that is healed or hostile again keeps what it has |
-| 29, put down | The answer makes a new rope at the post, and hers stays with her | `FoundTwice.instead`: when the player's words have the hero part with their own thing, that thing goes there. Not "one end of her rope", nor "round her waist" |
-| 29, bought | The same with the seller's lantern | `FoundTwice.instead`: with coin paid, the seller's one thing of a like name is what was bought |
-| 29 and 13, the purse | The purse is moved out of the chest and made again | `FoundTwice.standing`: a thing of the place, or one this answer moves, is not made a second time there |
+| 13, a won pick left the chest "locked" | `Obstacles.opened`: a won roll was against a locked thing that the players see, and the page then took something out of it, so it is open. Not when the page locks it again | A lock that is picked and nothing taken out; a check whose target is not known |
+| 17, a beaten foe keeps his blade | `Mechanics.isDisarming`: no roll when nimble hands take a thing off a beaten foe who holds it, and the act is against that foe. He is then not asked for it, as nobody is whom a roll is against | A check whose target is not known, and an act by strength, for it may be a hold or a shove |
+| 29, a thing of the place made again | `FoundTwice.standing`: a made thing is dropped when the one thing of that name is in the very same place, or is put there by the same answer. Arms are kept while somebody here is dead or down | A thing bought or put down that is made again |
+| 35, "drop the blade", and a companion's repeated blow (D1) kills him | `Round.holdsFor`: a hero whom the player did not mention holds the blow at a foe who is being told to give up. The next round repeats it | A hero whom the player named strikes all the same |
 
-**This changes a mark of #424** ("nobody living and up loses a thing by this rule"): a seller now does, when a member pays for it.
+**Beaten** (`Asked.isBeaten`): the party has had XP for the foe, and it is here, alive, hurt, and has yielded (Indifferent). A friend, a healed one or one that is hostile again is not.
 
-## Checks
+**35, why the blow is held.** The other way was that the foe answers at once. In 3,145 different saved fight rounds, 29 acts told a foe to give up; answering at once changes all of them. In 5 a hero without an order struck at that same foe, and 2 of those foes died: only such rounds change by holding. #398's balance was played with an order for every hero, so it does not move. The blow is held only for a foe who would answer (`FoeAi.mayGiveUp`: half its HP or fewer, or the last of several), and not once the act has failed.
 
-**Saved stories, no model** (`spikes/mech-584/replay.fsx`, 35,584 pages since 20 December):
+## Count over saved stories, no model
 
-- 171 made things are dropped. The rule of #411 already drops 45 of them, so 126 are new here. I read the 84 different ones that are things of a place: one is doubtful, a second smuggler with a cudgel of his own.
-- Put down: 0. Bought: 0. Palmed: 1, and right. A check against a locked thing: 0. A thing refused that a beaten foe held: 0.
-- So in bots' stories only `standing` matters. The others are for a player who types such things, and nothing honest is lost by them there.
+`spikes/mech-584/replay.fsx`, 35,584 pages since 20 December: 165 made things are dropped. The rule of #411 already drops 45 of them, so 120 are new. I read the different ones of the first version (84 of things of a place; this version drops a part of the same): one is doubtful, a second smuggler's cudgel. The lock and the disarming never come up in those stories: the bots do not play so, and only tests cover them.
 
-**My own lines** (full turns, eval mode, 3 repeats, `spikes/mech-584/lines*.json`):
+## A reader who had not seen the work
 
-| Set | Right | |
-|---|---|---|
-| First, 20 lines (`20261230-093722-584-own`) | 38 of 60 | 9 of the 22 wrong are my own marks, which named the wrong skill. The rest gave the five wider rules: a pick that names nothing it is against, "lays it on the shingle", "Rope on Post", "Fenn's Lantern", a lost roll to disarm a beaten man |
-| Second, 16 new lines, written after that (`20261230-100546-584-own2`) | 44 of 48 | 3: the rope dropped "at Bram's feet" goes to Bram. 1: the map case holds a sketch, as it may |
+Found, and mended: the blow was held for a foe in good health, who would not answer; a Prone hero who held did not get up; without the roll, the beaten foe could be asked for his blade and refuse; "pins him before he reaches the scimitar" needed no roll; a snare torn up and set again was dropped; a chest locked again was opened.
 
-In the second set the theft gave code's own dagger 2 times (`theft2-b`), so `Palmed` was seen at work. Code itself did the work in 9 of 9 disarmings (no roll), 2 of 2 won picks and 9 of the 21 lines of putting down and buying; in the others the answer was right by itself.
+Found, and left:
 
-The second set's disarming and putting-down lines again on the final build, no longer unseen (`20261230-103649-584-own3`): 19 of 24, disarming 9 of 9. The 5 wrong are the answer's own, with no new rule at work: the rope at Bram's feet again (3), a map case set down and not moved (1, #450), and the whole rope handed to Bram where one end was thrown (1).
+- "Reaches through the bars of the locked cage and lifts out the key", won, opens the cage. Rare, and the tag binds no rule.
+- A hero who makes a second thing of the same name in the same place and does not say so ("sets a snare") loses it.
+- When the act comes later in the turn order and then fails, the blow was held for nothing.
 
-No line against a mend was broken by it: a thing looked at, kept or thrown by one end stays with the hero, a chest that is listened to or dragged stays locked, and a gift that only the player tells is still refused.
+## Not mended: these stay red
 
-## Left
-
-- **26, five gold beside the purse, is not mended.** It came again in my own lines (`lock-b`, 10 gold beside the purse of a chest smashed open). The sum is not the purse's worth, so the rule of #413 does not see it.
-- **thing-07 may still fail:** the answer sometimes puts the purse on the ground ("here") and not in the hero's hands (`lock-b`, 1 of 3).
-- **thing-08 of the sheet** ("opens the iron chest and looks inside") says the chest stays locked. A won pick now opens it, so the line needs a won side.
-- **Nothing made and nothing moved** ("leaves his map case by the wall", 1 of 3): that is #450, whose question failed.
-- **39, the honey told and never made:** #474, parked after a try.
-- **35, a won "drop the blade" and the next blow kills:** the foe is asked at the round's end (#398), after a hero's repeated blow. He could be asked at once. That moves #398's balance marks, so it is a decision, not a mend made here.
-- A shop's stock is not made smaller by a theft.
+- **13, the palmed dagger.** The answer gives the hero her own dagger. A rule on the player's words was taken out. If it is worth it later, it is one closed question: what did they take, and from whom.
+- **26, gold beside the purse.** The log cannot tell a few loose coins from some of the purse's own. A rule (less coin than the purse's worth goes) fired on none of 44,873 saved pages and was taken out.
+- **29, bought and put down.** Two rules fired on none of 35,584 pages and were taken out. Nothing moved at all is #450.
+- **39** is #474, parked.
+- **thing-08** says the chest stays locked. After a won pick with the purse out it is open, so the line needs a won side.
