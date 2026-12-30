@@ -134,9 +134,23 @@ let attempt
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
     let priced, priceFixed = Rulings.fixPrices world (Rulings.lastTold pages) mechanics.Played input shaped
     let won = Rulings.haggled world mechanics.Played
-    let sale = Sales.capped world won input priced
-    let sold = sale |> Option.map _.Ops |> Option.defaultValue priced
-    let resold = sale |> Option.map _.Changed |> Option.defaultValue []
+    // A purchase, with what is traded in, is settled whole (#586); else a sale is brought down to its price.
+    let deal = TypedDeal.settle world (Rulings.lastTold pages) won input priced
+
+    let sale = if deal.IsSome then None else Sales.capped world won input priced
+
+    let sold =
+        deal |> Option.map _.Ops |> Option.orElse (sale |> Option.map _.Ops) |> Option.defaultValue priced
+
+    let resold =
+        deal
+        |> Option.map _.Changed
+        |> Option.orElse (sale |> Option.map _.Changed)
+        |> Option.defaultValue []
+
+    let dealTold =
+        deal |> Option.map _.Told |> Option.orElse (sale |> Option.map _.Told) |> Option.defaultValue ""
+
     let sourced, conditionsDropped = Rulings.dropHeroConditions world sold
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events sourced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
@@ -178,7 +192,7 @@ let attempt
             let kept = tried |> List.map (fun (index, op) -> taken.TryFind index |> Option.defaultValue op)
 
             // The sum the Resolver told was brought down: the page and later ones read what was paid.
-            let told text = sale |> Option.map (fun sale -> $"{text} {sale.Told}".Trim()) |> Option.defaultValue text
+            let told text = if dealTold = "" then text else $"{text} {dealTold}".Trim()
 
             // The summary may tell of the op that was left out, and later pages read it (#468).
             let still =
@@ -199,7 +213,11 @@ let attempt
             kept, told raw.Beat, String.concat " " (told raw.Summary :: still)
 
     // What a shopkeeper bought in words is in their shop, and its gold out of the till (#328).
-    let shop = sale |> Option.map (Sales.shopAfter won paid.World paid.Events) |> Option.defaultValue []
+    let shop =
+        match deal, sale with
+        | Some deal, _ -> TypedDeal.after paid.World paid.Events deal
+        | None, Some sale -> Sales.shopAfter won paid.World paid.Events sale
+        | None, None -> []
 
     // A hero's potion that a `Heal` was poured from is used up (#530); the answer seldom says so itself.
     let poured =
@@ -251,7 +269,8 @@ let attempt
       Untold = untold
       SumChanged =
         paid.Lowered.IsSome
-        || resold |> List.exists _.IsTransferItem
+        || deal |> Option.exists _.IsRefused
+        || (deal.IsNone && resold |> List.exists _.IsTransferItem)
         || (not (priceFixed.IsEmpty && resold.IsEmpty)
             && raw.Reply |> Option.exists (_.Says >> Replies.namesSum)) }
 

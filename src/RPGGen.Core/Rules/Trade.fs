@@ -577,6 +577,45 @@ let buys (world: World) (item: Item) =
     |> List.collect (pack world)
     |> List.exists (fun good -> good.Item.Id = item.Id && good.Barred.IsNone)
 
+/// What all of the item costs the party, and what a trader gives for it: None when nobody knows what it is worth.
+let priceOf (item: Item) =
+    match item.Kind with
+    | Treasure worth -> Some(max 1 worth)
+    | _ -> listing item |> Option.map (Srd.buyPrice item.Quantity)
+
+let givenFor (item: Item) =
+    match item.Kind with
+    | Treasure worth -> Some(max 1 worth)
+    | _ -> listing item |> Option.map (Srd.salePrice item.Quantity)
+
+/// The shop after a purchase in words: `left`, pieces of the stock that went, `sold`, what it took in, and the gold.
+let afterDeal
+    (world: World)
+    (trader: CharacterId)
+    (shop: Shop)
+    (left: (string * int) list)
+    (sold: ItemId list)
+    (coin: int)
+    =
+    let stock =
+        left
+        |> List.fold
+            (fun (stock: Map<string, int>) (name, pieces) ->
+                let lot = Srd.listed name |> Option.map _.Lot |> Option.defaultValue 1
+
+                match stock.TryFind name with
+                | Some lots when lots * lot > pieces -> stock.Add(name, lots - (pieces + lot - 1) / lot)
+                | _ -> stock.Remove name)
+            shop.Stock
+
+    { shop with
+        Stock = stock |> Map.filter (fun _ lots -> lots > 0)
+        Goods =
+            shop.Goods @ sold
+            |> List.distinct
+            |> List.filter (fun id -> world.Items.TryFind id |> Option.exists (fun item -> item.Holder = HeldBy trader))
+        Till = max 0 (shop.Till + coin) }
+
 /// The most the trader gives for these things when they are sold in the player's words: what the counter gives, and at a
 /// `won` bargaining roll what the best offer there brings. A thing that no list prices brings what the story says, but
 /// never more than the till holds.
