@@ -49,7 +49,8 @@ let first (spec: Setup.OpeningSpec) (setup: Event list) : Event list =
         RegionOpened
             { Name = nameOf id
               Places = (Evolve.fold Evolve.empty setup).Locations |> Map.keys |> Set.ofSeq
-              World = None })
+              World = None
+              Weather = Some spec.Weather })
     |> Option.toList
 
 /// The maps of the acts, first to last: the one that the story began on, then those drawn for its later acts.
@@ -183,12 +184,12 @@ let opened (known: StoryLand list) (pages: Page list) (world: World) (act: Act) 
               yield!
                   { said with
                       Residents = now |> Option.map land.PeopleIn |> Option.defaultValue [] }
-                  |> Setup.ofLand (
-                      made
-                      |> List.choose (function
-                          | LocationCreated place -> Some(place.Id, place.Name)
-                          | _ -> None)
-                  )
+                  |> Setup.ofLand
+                      (made
+                       |> List.choose (function
+                           | LocationCreated place -> Some(place.Id, place.Name)
+                           | _ -> None))
+                      land.Spec.Weather
           | None ->
               RegionOpened
                   { Name = name
@@ -198,7 +199,8 @@ let opened (known: StoryLand list) (pages: Page list) (world: World) (act: Act) 
                           | LocationCreated place -> Some place.Id
                           | _ -> None)
                       |> Set.ofList
-                    World = None }
+                    World = None
+                    Weather = Some land.Spec.Weather }
           for home in Option.toList home do
               WayMeasured
                   { One = home
@@ -294,7 +296,18 @@ let private adrift (world: World) (arc: Arc) : BeatKey list =
     |> List.filter (fun beat -> StoryArc.waiting beat && (StoryArc.placeNeed arc.Cast beat).IsNone)
     |> List.map _.Key
 
-/// The reviser's edits without any that puts an event of act 2 or 3 in another act's land, or nowhere once its land is made.
+/// The turning points of written acts that do not tell of the next act's land (#592).
+let private wayless (arc: Arc) : BeatKey list =
+    [ for act in arc.Acts |> List.filter _.Detailed do
+          let next = StoryArc.tryAct (act.Number + 1) arc |> Option.bind _.Land
+
+          match next, StoryArc.turnOf act.Number arc with
+          | Some land, Some turn when Some land <> act.Land && withoutOnward arc act.Number turn.What = turn.What ->
+              turn.Key
+          | _ -> () ]
+
+/// The reviser's edits without any that puts an event of act 2 or 3 in another act's land, or nowhere once its land is made,
+/// or that takes the way to the next land out of a turning point.
 let withoutStrays (known: StoryLand list) (world: World) (edits: ArcEdit list) : ArcEdit list =
     match world.Arc |> Option.map (settled known world) with
     | None -> edits
@@ -303,7 +316,7 @@ let withoutStrays (known: StoryLand list) (world: World) (edits: ArcEdit list) :
         |> List.fold
             (fun (arc, kept) edit ->
                 let after = Evolve.applyEdit edit arc
-                let wrong arc = strays known world arc @ adrift world arc
+                let wrong arc = strays known world arc @ adrift world arc @ wayless arc
 
                 if List.except (wrong arc) (wrong after) |> List.isEmpty then after, kept @ [ edit ] else arc, kept)
             (arc, [])

@@ -1948,12 +1948,30 @@ module StoryArc =
             | AddBeat _
             | RewordThroughline _ -> true)
 
+    // A key that the reviser copied from its request and `unkey` knows no name for.
+    let private strayKey = Regex(@"\[[a-z]\d+\]", RegexOptions.IgnoreCase)
+
+    /// The reviser's own words in an edit.
+    let private wordsOf (edit: ArcEdit) =
+        match edit with
+        | AddRoute(_, route) -> [ route.Text ]
+        | RewordBeat(_, what) -> [ what ]
+        | AddBeat beat -> [ beat.What; beat.Lead ]
+        | ReplaceCast(_, name, role, wants) -> [ name; role; yield! Option.toList wants ]
+        | RewordThroughline(throughline, ending) -> [ throughline; ending ]
+        | RecastBeat _
+        | MoveBeat _
+        | NewFrontOwner _
+        | MakeTurn _
+        | AddCast _ -> []
+
     /// Why Core refuses an edit, or None when it is allowed. `world` holds the arc before the edit; `cause` decides
     /// which edits are allowed at all.
     let refusal (world: World) (cause: Revision) (edit: ArcEdit) : string option =
         match world.Arc with
         | None -> Some "there is no arc"
         | Some arc when againstFile world arc edit -> Some "the campaign file's own words stand"
+        | Some _ when wordsOf edit |> List.exists strayKey.IsMatch -> Some "a key of the request is in its words"
         | Some arc ->
             let currentNumber = current arc |> Option.map _.Number |> Option.defaultValue arc.Acts.Length
             let actBreak = cause.IsActBreak
@@ -2318,8 +2336,8 @@ module StoryArc =
                 | _ -> false))
 
     /// The revision code calls for after the last of `pages` (§8), if any: a lost beat first, then the current
-    /// front stopped, then drift. At most one that is not an act break in `revisionGap` turn pages; a
-    /// trigger answered before is not asked again (a lost turning point is, until it is replaced).
+    /// front stopped. At most one that is not an act break in `revisionGap` turn pages; a trigger answered before is not asked
+    /// again (a lost turning point is, until it is replaced). An event that only waits is as good as it was (#592).
     let trigger (pages: Page list) : Revision option =
         let world = Evolve.ofPages pages
 
@@ -2350,14 +2368,7 @@ module StoryArc =
                     else
                         None)
 
-            // Never in a safe place (§7: lingering there is the player's choice), nor while a side quest is served.
-            let drifted =
-                match drift pages with
-                | pages when pages >= driftAfter && pages % driftAfter = 0 && world.Serving.IsNone && not (waits world) ->
-                    Some(Drift pages)
-                | _ -> None
-
             match lostBeat with
             | Some cause when turnLost -> Some cause
             | _ when revisedLately pages -> None
-            | _ -> lostBeat |> Option.orElse front |> Option.orElse drifted
+            | _ -> lostBeat |> Option.orElse front
