@@ -33,8 +33,15 @@ let asked (world: World) (ops: Op list) =
     let paid = paid world
     let isPayer who = paid |> List.exists (fun (_, person, _) -> person.Id = who)
 
+    // "Given" to whoever has it: the Resolver writes such an order beside the coin, and it moves nothing.
+    let isStill item target =
+        world.Items.TryFind item
+        |> Option.exists (fun item ->
+            Denials.holderOf world Set.empty target |> Option.exists (fun who -> item.Holder = HeldBy who))
+
     let isOnlyPaid op =
         match op with
+        | TransferItem(item, Destination target) when isStill item target -> true
         | ChangeGold(who, gold) -> if List.contains who world.Party then gold > 0 else isPayer who
         | TransferItem _
         | CreateItem _
@@ -77,8 +84,14 @@ let reason (payers: (string * int) list) =
     $"the heroes have already been paid this reward on an earlier page ({by}), and the player's words only speak of that payment: nobody gives them coin or treasure for it again. Leave this out, and write the Beat, the Reply and the Summary anew, so that they are answered in words only and no coin changes hands"
 
 /// The coin of an answer whose page only speaks of a payment that is done (`Denials.Finished`), by position, each with its
-/// reason: the payer's side too, or it would be gone. `accepted`: as `Promises.duplicates` takes them.
+/// reason: the payer's side too, or it would be gone. Treasure is refused as well: a repair may bring the coin back as a full
+/// purse, and the first answer's ENDED holds for it. `accepted`: as `Promises.duplicates` takes them.
 let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) : (int * string) list =
     match denials.Finished with
-    | Some why -> accepted |> List.choose (fun (index, op, _) -> if op.IsChangeGold then Some(index, why) else None)
+    | Some why ->
+        let gains = Rewards.gains accepted |> List.map _.At
+
+        accepted
+        |> List.choose (fun (index, op, _) ->
+            if op.IsChangeGold || List.contains index gains then Some(index, why) else None)
     | None -> []

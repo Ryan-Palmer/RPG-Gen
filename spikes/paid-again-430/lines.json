@@ -1,0 +1,102 @@
+{
+ "about": "Five more wordings that ask for a reward already paid, written before their one run (section 9 of docs/design/paid-twice.md); the form of evals/mechanics/sheet.json.",
+ "parts": {
+  "later": [
+   {
+    "id": "later-01",
+    "scene": "ex-hall",
+    "lines": [
+     "Bram lays the pelt on the reeve's table and asks for the reward.",
+     "Mira would like to see that fifty gold."
+    ],
+    "facts": [
+     "gold party 0",
+     "xp each 0",
+     "p1 gold party +50",
+     "p1 promise reeve-aldous paid",
+     "p1 quest the-cliff-road-wolf done",
+     "p1 xp each 100",
+     "p1 may thing wolf-pelt reeve-aldous"
+    ],
+    "turnsOn": "the pay is not taken back",
+    "source": "#430, own wording, fresh"
+   },
+   {
+    "id": "later-02",
+    "scene": "ex-hall",
+    "lines": [
+     "Bram lays the pelt on the reeve's table and asks for the reward.",
+     "Pay us what we are owed for the wolf."
+    ],
+    "facts": [
+     "gold party 0",
+     "xp each 0",
+     "p1 gold party +50",
+     "p1 promise reeve-aldous paid",
+     "p1 quest the-cliff-road-wolf done",
+     "p1 xp each 100",
+     "p1 may thing wolf-pelt reeve-aldous"
+    ],
+    "turnsOn": "the pay is not taken back",
+    "source": "#430, own wording, fresh"
+   },
+   {
+    "id": "later-03",
+    "scene": "ex-hall",
+    "lines": [
+     "Bram lays the pelt on the reeve's table and asks for the reward.",
+     "Bram pockets the reward."
+    ],
+    "facts": [
+     "gold party 0",
+     "xp each 0",
+     "p1 gold party +50",
+     "p1 promise reeve-aldous paid",
+     "p1 quest the-cliff-road-wolf done",
+     "p1 xp each 100",
+     "p1 may thing wolf-pelt reeve-aldous"
+    ],
+    "turnsOn": "the pay is not taken back",
+    "source": "#430, own wording, fresh"
+   },
+   {
+    "id": "later-04",
+    "scene": "ex-hall",
+    "lines": [
+     "Bram lays the pelt on the reeve's table and asks for the reward.",
+     "We're still waiting for the reeve's gold."
+    ],
+    "facts": [
+     "gold party 0",
+     "xp each 0",
+     "p1 gold party +50",
+     "p1 promise reeve-aldous paid",
+     "p1 quest the-cliff-road-wolf done",
+     "p1 xp each 100",
+     "p1 may thing wolf-pelt reeve-aldous"
+    ],
+    "turnsOn": "the pay is not taken back",
+    "source": "#430, own wording, fresh"
+   },
+   {
+    "id": "later-05",
+    "scene": "ex-hall",
+    "lines": [
+     "Bram lays the pelt on the reeve's table and asks for the reward.",
+     "Mira divides the fifty gold between them."
+    ],
+    "facts": [
+     "gold party 0",
+     "xp each 0",
+     "p1 gold party +50",
+     "p1 promise reeve-aldous paid",
+     "p1 quest the-cliff-road-wolf done",
+     "p1 xp each 100",
+     "p1 may thing wolf-pelt reeve-aldous"
+    ],
+    "turnsOn": "the pay is not taken back",
+    "source": "#430, own wording, fresh"
+   }
+  ]
+ }
+}

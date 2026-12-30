@@ -63,6 +63,11 @@ let tests =
               Expect.isFalse (isAsked paid (ledger :: coin)) "another job"
               Expect.isFalse (isAsked paid (PromiseReward(tamId, 5, None, "the rest") :: coin)) "a new promise"
 
+              let own = paid.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy bramId)
+              let toward target = TransferItem(own.Id, Destination target)
+              Expect.isTrue (isAsked paid (toward "bram" :: coin)) "his own thing given to himself"
+              Expect.isFalse (isAsked paid (toward "old-tam" :: coin)) "a sale"
+
               let owed = fst (apply paid [ PromiseReward(tamId, 7, None, "mending his boat") ])
               Expect.isFalse (isAsked owed coin) "he owes something else"
 
@@ -86,6 +91,18 @@ let tests =
               let rich = Evolve.fold paid [ GoldChanged(tamId, 50) ]
               let applied = judge rich (Some why) (ChangeGold(tamId, -20) :: coin)
               Expect.equal applied.Rejected.Length 3 "all three"
+
+              let purse =
+                  CreateItem
+                      { Name = "Small Purse"
+                        Description = "a purse of ten gold"
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        Worth = Some 10
+                        Destination = Destination "mira"
+                        Quantity = 1 }
+
+              Expect.equal (judge rich (Some why) [ purse ]).Rejected.Length 1 "a repair's full purse"
               Expect.equal applied.World.Characters[tamId].Purse rich.Characters[tamId].Purse "his purse"
           }
 

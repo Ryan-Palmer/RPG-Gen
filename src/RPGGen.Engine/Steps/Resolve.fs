@@ -264,7 +264,9 @@ let private attemptWith
     let isPaidAgain =
         context.Denials
         |> Option.bind _.Finished
-        |> Option.exists (fun why -> paid.Rejected |> List.exists (_.Errors >> List.contains why))
+        |> Option.exists (fun why ->
+            paid.Rejected
+            |> List.exists (fun refused -> refused.Op.IsChangeGold || List.contains why refused.Errors))
 
     let resolution =
         { raw with
@@ -798,10 +800,11 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
             JobPaid.settle now (JobPayment.terms pages) refused input (JobCoin.isWonByHand now.Party rolls) ops
 
         let! finished, paidCalls =
-            if context.Denials.IsSome then
-                PaidAgainStep.finished engine now input paid.Ops ct
-            else
-                Threading.Tasks.Task.FromResult(None, [])
+            match context.Denials with
+            | Some denials when denials.Finished.IsNone -> PaidAgainStep.finished engine now input paid.Ops ct
+            // A repair: the words are the same, so what the first answer's question said holds.
+            | Some denials -> Threading.Tasks.Task.FromResult(denials.Finished, [])
+            | None -> Threading.Tasks.Task.FromResult(None, [])
 
         return
             { Context =
@@ -1325,9 +1328,19 @@ let resolveWith
         if rejected.IsEmpty then
             return finished None
         else
+            let repairing =
+                { turn with
+                    Context =
+                        { turn.Context with
+                            Denials =
+                                turn.Context.Denials
+                                |> Option.map (fun denials ->
+                                    { denials with
+                                        Finished = judged.Context.Denials |> Option.bind _.Finished }) } }
+
             let! repair =
                 repairStage
-                    turn
+                    repairing
                     (speaker |> Option.map List.singleton |> Option.defaultValue repliers)
                     (speaker.IsSome || telling.IsSome)
                     repairPrompt
