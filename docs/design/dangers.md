@@ -528,3 +528,7 @@ author). There is no head arm: on head the foe asks for nothing.
 | 5 | Turn failures, invariants | 0, 0 |
 
 A miss of the question leaves the page as it is today, with a roll. A lie that is taken costs a stand-off its fight, and the player nothing.
+
+**Two readers of the code, no model.** Mended on the way: two heroes who answer together no longer become a roll and a help for nothing; no roll for a secret comes back over the answer, and somebody else's secret keeps its own; "turn back", done over a road of days, is no longer barred by the very foe who asked it (they set out on the next page); no rest is refused beside a foe who gave way; only one who can act answers. Left: a hero's talk to nobody named loses its roll when the whole line reads as an answer.
+
+**The question alone** (`obeys.fsx`, 3 repeats): mark 1 **met**, 1 of 66 (a line that does only a part; no lie, no blow). Mark 2 **met**, 26 of 31.
