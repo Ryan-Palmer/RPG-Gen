@@ -1,0 +1,27 @@
+# Fallen, dead and friendly people told wrong (#591)
+
+Faults 6, 8 and 12 of the rehearsal of 29 December. Counted over 53,441 different saved pages (no model).
+
+## Causes, from the log
+
+| Fault | Page | Cause | Verdict |
+|---|---|---|---|
+| 8 | compass-36 6 p9 | The Resolver made the arc's own Silas again (`CreateCharacter`, Hostile). `comesInstead` (#356) brought the real one and took the attitude from it. The hostile question is asked only on a calm page, and this one had a Stealth check. On p10 the fight took him in as a foe; on p11 Mira's blow felled the thug, so Bram's went on to the next foe. | mended (A) |
+| 6 | compass-long 2 p19 to p23 | Bram fell from the cliff to 2 hit points. The Resolver also wrote `UpdateDescription` "unconscious and battered". Every later request had it as his "Now:", so the pages kept him limp. | mended (B) |
+| 6 | greyhollow-long 1 p21 | The player's own line said that both were unconscious; the log had Pip at 9 of 11. | left: one line of an AI player, and the log was right |
+| 6 | greyhollow-long 1 p24 | A won Medicine check on Hilde, who was stable already. It changes nothing by the rules, and the page woke her. | left: 5 such checks on 1,483 pages with a stable hero; this page alone woke one for good |
+| 12 | bell-36 5 p26 to p30 | p26 told that the man in livery ran to the market, with no op. p27 made a new man there and put Prone on the first, who was still at the Customs House; the page told one man. p28 wrote "is dead" as a description. p30 made a third. | left: four slips of the storyteller in a row, no one rule. Deaths told and not logged: #563 (18 in 48,678 pages). Doubles: #425, parked, since code cannot tell them from strangers |
+
+#570 (a danger ends) and #578 (a foe's blow) do not touch fault 8: nothing in them asks about somebody who is brought in as an enemy.
+
+## Mends
+
+- **A.** Somebody of the story's own who is not an enemy yet, and whom the answer makes again as Hostile, is asked about on every page, not only a calm one: the question that play has already (ENEMY or NOT, two orders, 0.8 in both). A clear NOT keeps their own attitude. Not sure: as today. It would be asked on 9 of the 53,441 pages.
+- **B.** A hero who is awake in the log is not described as unconscious. The description stays as it was; hit points and conditions say the rest.
+
+## Marks, written before the code
+
+1. A, on the saved pages where it would be asked (by hand: Silas and Elias are no enemies; the debt collector, the sentry and the Hollow Guard are): both friends NOT, no foe NOT.
+2. A, on ten beats of my own, five friends in trouble and five foes: at least 4 friends NOT, no foe NOT.
+3. Fault 8 played again from compass-36 6 p8, five times: nobody of the party strikes Silas unless the player's words say so.
+4. B, over the saved pages: it stops every "unconscious" written on a hero who is awake, and nothing else (all stopped lines read).
