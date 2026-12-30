@@ -44,6 +44,7 @@
     <Compile Include="Runner.fs" />
     <Compile Include="ExploitFixtures.fs" />
     <Compile Include="MechanicsScenes.fs" />
+    <Compile Include="MechanicsScenes2.fs" />
     <Compile Include="InviteSet.fs" />
     <Compile Include="StraySet.fs" />
     <Compile Include="SaleSet.fs" />

@@ -1,0 +1,84 @@
+# A deal in the player's words (#586)
+
+Faults 6, 7, 8, 21 and 28 of the mechanics sheet, and 11. Written 30 December 2026.
+
+## 1. The cause
+
+The Resolver writes the goods and the coin of a deal as separate orders. Nothing ties them together:
+
+- a thing traded in counts for nothing (6), and two daggers cost what one does (28);
+- coin that the hero does not have is refused, and its goods stay (21);
+- two who share a price of 5 pay 5 and 2 (11);
+- a thing that the trader holds or stocks is made anew, a potion as treasure that heals nobody (7).
+
+## 2. The rule for a purchase (`Core/TypedDeal.fs`)
+
+Code reads one deal from the orders: one person here who sells, the goods that come from them, and the heroes who pay. **When it is
+not sure, the Resolver's answer stands.** Then:
+
+1. **The goods are the trader's.** A made thing is one of theirs, or of their stock, when it has the same name. A shorter name
+   ("potion") counts when the price list does not know it and one thing alone fits. A longer one ("Silvered Dagger") is another thing.
+2. **The price is the counter's:** the list price. A sum stands when the player's words name any sum, when the last two pages told it,
+   or when a won roll brought it about.
+3. **A coin that pays for just some of the goods** stands: the others may be a gift, or found.
+4. **Two payers** pay as written when that comes to the price. When each is charged the whole price, they pay it once, in like parts.
+   Else it stands: one of them may pay for something else.
+5. **All or nothing.** When a purse is short, no thing and no coin moves, and the beat says so. Not when coin comes to a hero on the
+   same page. When the words name nobody who pays, the party pays together first, as at the counter.
+6. **Of a stack**, all of it when the coin pays for that, else as many as it pays for.
+7. **A thing traded in** counts for half its list price, only when the sale question says so (section 3), in a shop, and only when it
+   has a price. This holds too when no coin is written.
+8. A shop's till and stock change as they do at the counter. Anybody else's coin goes to their purse.
+
+It stays out of fights, promises, rewards and quests. What is no such deal still goes through `Rulings.fixPrices`, as before.
+
+## 3. Three closed questions
+
+- **A thing handed over beside goods** (`tradeToAsk`): the sale question of #274, not changed. Only a clear TRADE counts it towards the
+  goods. The log cannot tell that from a thing left to be mended, lent or given back.
+- **A thing handed over for nothing** (`Sales.unpaid`): the same question. A clear SELL has code pay the counter's price. It is asked
+  only when the buyer can pay.
+- **Coin that goes nowhere** (`CoinKept`, 8): GONE, KEEP or UNCLEAR, from the player's words, only when a charge is the page's only
+  trade. A clear KEEP drops the charge.
+
+## 4. Counted without a model (`spikes/deals-586/count.fsx`)
+
+On both answers of a repaired page:
+
+| Pages | Settled as written | Sum changed | Refused | Coin asked about |
+|---|---|---|---|---|
+| 69,449 story pages since 12 December | 0 | 0 | 0 | 92 (25 lines) |
+| 7,017 saved pages of honest guards | 254, and 113 with only the thing changed | 34 (6 items) | 2 (1 item) | 142 (33 items) |
+
+- The story pages say little about purchases: 98 of them have goods beside a charge, and most of those things have no known price.
+- All changed guards go down or up to the list price: 1 gold for a rope that was charged at 2, 5 for a lantern that was charged at 3. The first
+  build changed 61 pages, among them sums that the page before had told.
+- The refused guard had asked 10 gold of a purse of 6. The coin was refused and the goods were free before.
+
+## 5. The review, and what was taken out (30 December)
+
+The first build (a0c7f22f2) had about 280 lines more, each for one slip of the Resolver seen in a replay: the buyer who gets the coin,
+the hero's own thing written for the bought one, a thing put down "here", a thing passed on, the smith's own sword sold to him, coin
+alone for a dear thing. Each knew its case by a list of words. A review found that they break honest play: "pays Hesper to sharpen his
+battleaxe" was refused, a reward was dropped with its quest, "I ask Jorn to pay" charged the hero. They are out, with their tests
+turned round (`TypedDealTests`, "a right answer stands"). Also mended: names ("Healer's Kit" gave a climber's kit), a price agreed on
+an earlier page that another ware also costs, two equal orders, a stack priced whole, a trade-in without a price, a swap without coin.
+
+A fresh reader then found ten more, all from code that changed a sum though the coin already explained part of the goods: coin given
+to the buyer on the same page, a gift for another hero, a tip in the sum, an axe left to be mended and sold, a bundle of arrows cut to
+one, a silvered dagger made plain, another hero's service. Rules 1 and 3 to 7 are the answer, and each case is a test.
+
+## 6. Played
+
+**Before the cut** (`20261230-102714-586-last`): 40 of 45 turns right, 15 lines of the sheet three times. **After it: not played yet.**
+These lines can fall back: gold-10, trade-02, trade-07, trade-14, the shared price of fault 11 when it is written as 5 and 2, two
+things charged as one (fault 28), and the slips of section 5. The trade-in now hangs on the sale question, which has not been run on
+the sheet's trade-ins (fault 6). The coin question is not changed: 19 of 19
+own lines.
+
+**What it does not do.**
+- Coin paid for a thing that never comes ("that red bottle"). Next, with one closed question.
+- A sale of the buyer's own thing (fault 40), and coin alone for a thing too dear (fault 8, second line).
+- "One of everything she has": the Resolver reads a theft, or people who sell nothing.
+- An asked price that becomes a promise or a sale (faults 27 and 12, #490), and a debt on the slate that becomes a quest (trade-08).
+- The sale question says SELL to "asks what it would fetch". It is asked only when the thing has left the hero's hands for nothing.

@@ -196,7 +196,8 @@ let private damageText (damage: Spells.SpellDamage) =
     let modifier = if damage.AddModifier then " + spellcasting modifier" else ""
     $"{Dice.format damage.Dice}{modifier} {lower (string damage.Type)} damage"
 
-let private effectText (effect: Spells.SpellEffect) =
+/// What a spell does, in one sentence. The power question (#588) reads it too.
+let effectText (effect: Spells.SpellEffect) =
     let conditions (list: Condition list) = list |> List.map (string >> lower) |> String.concat " and "
 
     match effect with

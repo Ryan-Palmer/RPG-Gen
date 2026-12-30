@@ -103,6 +103,32 @@ let private givesName (input: string) (target: Character) =
 let private withName (action: PlannedAction) (other: Character) =
     $"{action.Intent.TrimEnd().TrimEnd('.')} (at {other.Name})"
 
+/// The foe who gave up that this blow may be meant for (#588): the Interpreter aims at somebody whom the party has beaten
+/// (`PaidFoes`) and who is no friend since, the attack question names them too or says NOBODY, and code would refuse the blow
+/// because no words name them ("Hilde kills him anyway"). They are asked about by name (`yieldedWords`).
+let yieldedTarget (world: World) (input: string) (action: PlannedAction) (answer: string) =
+    match action.Kind, world.Characters.TryFind action.Actor with
+    | Attack(target, _), Some actor when asks world action && (answer = Nobody || answer = Id.character target) ->
+        world.Characters.TryFind target
+        |> Option.filter (fun other ->
+            world.PaidFoes.Contains other.Id
+            && other.Attitude <> Friendly
+            && not (lawful world actor action.Intent other)
+            && lawful world actor (withName action other) other
+            && not (givesName input other))
+    | _ -> None
+
+/// The answers of the question whether a blow is meant for that foe.
+let yieldedWords = [ "YES"; "NO" ]
+
+/// The blow is meant for them: YES holds the blow question's share in both orders. In doubt nobody is struck.
+let isAtYielded (odds: Map<string, float> option list) = Odds.allAtLeast 0.8 yieldedWords "YES" odds
+
+/// The blow with that foe's name in it, which `settle` and every later guard read.
+let atYielded (action: PlannedAction) (foe: Character) =
+    { action with
+        Intent = withName action foe }
+
 /// The answer applied to one action (`asks` must hold; any other action is returned as it is).
 /// - A target offered: the attack is on them, unless code would refuse them (a companion, or someone not hostile and
 ///   not named) while the Interpreter's own target is lawful: then the Interpreter's stays. Code never turns a lawful

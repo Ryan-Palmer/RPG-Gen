@@ -150,7 +150,11 @@ let private putOffer (asker: Asker) (world: World) (pages: Page list) (input: st
 let readWith (asker: Asker) (world: World) (pages: Page list) (input: string) (actions: PlannedAction list) ct =
     task {
         // Whom the players can see (#247): someone the arc made and no page has named cannot be asked.
-        match Asked.offered (PlayersView.world pages world) actions with
+        match
+            Asked.offered (PlayersView.world pages world) actions
+            // Nor is a beaten foe asked for what is taken off them (#584).
+            |> List.filter (fun person -> not (Mechanics.isDisarmed world actions person.Id))
+        with
         | [] -> return nothing
         | people ->
             let schema =

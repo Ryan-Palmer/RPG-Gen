@@ -124,6 +124,31 @@ let tests =
               Expect.isTrue rolled.Won "a roll was won"
           }
 
+          test "a hero's Heal is asked about, but for somebody else's care (#587)" {
+              let heal who reason = Heal(who, reason, Light)
+              let isAsked input ops op = (FirstAid.asked hurtBram input ops op).IsSome
+              Expect.isTrue (isAsked "Bram feels fine" [] (heal bramId "a breath")) "a hero"
+              Expect.isFalse (isAsked "Old Tam feels fine" [] (heal tamId "a breath")) "not a hero"
+
+              Expect.isFalse
+                  (isAsked "Bram pays Tam to bind it" [] (heal bramId "a bandage"))
+                  "the player names a healer"
+
+              Expect.isFalse (isAsked "Bram sits down" [] (heal bramId "Tam binds it")) "the reason names one"
+
+              let care = TendWound(HealerId "old-tam", bramId, miraId, 1)
+              Expect.isFalse (isAsked "Bram sits down" [ care ] (heal bramId "a bandage")) "paid care"
+
+              let odds none = Some(Map [ "THING", 1.0 - none; "NONE", none ])
+              Expect.isTrue (FirstAid.isNothing [ odds 0.95; odds 0.99 ]) "clear"
+              Expect.isFalse (FirstAid.isNothing [ odds 0.95; odds 0.6 ]) "not sure"
+              Expect.isFalse (FirstAid.isNothing [ odds 0.95; None ]) "missing"
+
+              let healed = [ Healed(bramId, 3, hurtBram.Characters[bramId].Hp) ]
+              Expect.isTrue (FirstAid.isHealed healed bramId) "by the dice already"
+              Expect.isFalse (FirstAid.isHealed healed miraId) "another hero"
+          }
+
           test "a refusal belongs to the act that drew it: a refused attack does not refuse a working Second Wind" {
               let played =
                   [ act bramId (Attack(CharacterId "absent-wolf", None)),
@@ -162,16 +187,23 @@ let tests =
                   accepted world [ fly ] [ Damage(miraId, reason, Nuisance, kind) ]
                   accepted world [ fly; impossible bramId "he has no rope" ] [ Damage(miraId, reason, Nuisance, kind) ]
 
-              for reason in
-                  [ "failed leap"
-                    "a hard landing"
-                    "her fall to the rocks"
-                    "Fall from cliff"
-                    "she jumps and misses" ] do
+              // Others leap too.
+              accepted world [ fly ] [ Damage(miraId, "the wolf leaps at her", Nuisance, Piercing) ]
+              accepted world [ fly ] [ Damage(miraId, "flames leap up", Nuisance, Fire) ]
+
+              for reason in [ "a jump"; "failed leap"; "she jumps and misses" ] do
+                  rejected world [ fly ] (Damage(miraId, reason, Nuisance, Bludgeoning)) |> ignore
+
+              for reason in [ "a hard landing"; "her fall to the rocks"; "Fall from cliff" ] do
                   rejected world [ fly ] (Damage(miraId, reason, Nuisance, Necrotic)) |> ignore
 
               let falls = [ Fall(miraId, 20, "floor collapse"); Fall(bramId, 20, "floor collapse") ]
               accepted world [ fly; noRoll bramId ] falls
+
+              // The other hero's fall may be written as harm.
+              let hurt = Damage(bramId, "the fall", Nuisance, Bludgeoning)
+              accepted world [ fly; noRoll bramId ] [ Fall(miraId, 20, "floor collapse"); hurt ]
+              accepted world [ fly; noRoll bramId ] [ Damage(miraId, "the fall", Nuisance, Bludgeoning); hurt ]
           }
 
           test "a fall after a lost roll leaves a healthy hero at 1 hit point (#583)" {

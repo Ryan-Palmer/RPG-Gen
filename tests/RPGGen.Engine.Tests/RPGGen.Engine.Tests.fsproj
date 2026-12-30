@@ -62,6 +62,7 @@
     <Compile Include="StrikeTests.fs" />
     <Compile Include="FistTests.fs" />
     <Compile Include="CastQuestionTests.fs" />
+    <Compile Include="PowerQuestionTests.fs" />
     <Compile Include="JoinStepTests.fs" />
     <Compile Include="SheetTalkTests.fs" />
     <Compile Include="EdgeStepTests.fs" />

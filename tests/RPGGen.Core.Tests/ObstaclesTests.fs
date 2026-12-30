@@ -230,6 +230,125 @@ let tests =
               Expect.equal (keptSame, changedSame) (1, 0) "kept, the same"
           }
 
+          test "nobody rolls to take a thing off a foe who is beaten and hurt (#584)" {
+              let hurt =
+                  Evolve.fold
+                      scene
+                      [ FoesPaid [ tamId ]
+                        AttitudeChanged(tamId, Indifferent)
+                        Damaged(tamId, 3, Slashing, "a blow", { Current = 1; Max = 4; Temp = 0 }) ]
+
+              let armed =
+                  fst (
+                      apply
+                          hurt
+                          [ CreateItem
+                                { Name = "Curved Scimitar"
+                                  Description = "a blade"
+                                  Category = ItemCategory.Weapon
+                                  SrdKey = Some "scimitar"
+                                  Worth = None
+                                  Destination = Destination "old-tam"
+                                  Quantity = 1 } ]
+                  )
+
+              let tam = Some(ObstacleId "old-tam")
+
+              let rolls (world: World) intent kind against =
+                  (Mechanics.settleTrivial world (check miraId intent kind Medium against)).Kind.IsNoRoll |> not
+
+              let takes = "Mira takes the scimitar"
+              let byHand = SkillCheck SleightOfHand
+
+              for words in
+                  [ "Mira takes the scimitar off him"
+                    "disarms the robber of his scimitar"
+                    "twists his Scimitar free"
+                    "relieves him of the scimitar" ] do
+                  Expect.isFalse (rolls armed words byHand tam) words
+
+              let contest opponent =
+                  { check miraId takes byHand Medium None with
+                      Kind = Contest(byHand, opponent, SkillCheck Athletics) }
+
+              Expect.isTrue (Mechanics.settleTrivial armed (contest tamId)).Kind.IsNoRoll "a contest with him"
+              Expect.isTrue (Mechanics.settleTrivial armed (contest bramId)).Kind.IsContest "with somebody else"
+              Expect.isTrue (rolls armed "wrenches the scimitar from the second bandit" byHand None) "from nobody known"
+              Expect.isTrue (rolls armed takes byHand (Some(ObstacleId "bram"))) "from somebody else"
+              Expect.isTrue (rolls armed "Mira takes the curved bow" byHand tam) "only a word of its name"
+              Expect.isTrue (rolls armed "slips poison onto the scimitar" byHand tam) "no taking"
+              Expect.isTrue (rolls armed "pins him before he takes up the scimitar" (SkillCheck Athletics) tam) "a hold"
+              Expect.isTrue (rolls armed "Mira takes the crown" byHand tam) "he has none"
+              Expect.isTrue (rolls armed "Mira studies the scimitar" (SkillCheck Perception) tam) "a look"
+              let later event = Evolve.fold armed [ event ]
+
+              for name, world in
+                  [ "healed", later (Damaged(tamId, 0, Slashing, "", { Current = 4; Max = 4; Temp = 0 }))
+                    "hostile again", later (AttitudeChanged(tamId, Hostile))
+                    "won over", later (AttitudeChanged(tamId, Friendly))
+                    "not beaten", { armed with PaidFoes = Set.empty } ] do
+                  Expect.isTrue (rolls world takes byHand tam) name
+          }
+
+          test "a won roll against a locked thing leaves it open once something is out of it (#584)" {
+              let coin name destination =
+                  CreateItem
+                      { Name = name
+                        Description = name
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination destination
+                        Quantity = 1 }
+
+              let locked =
+                  fst (
+                      apply
+                          scene
+                          [ coin "Opal" (Id.item chestId)
+                            coin "Pebble" "here"
+                            SetTag(EntityRef.Item chestId, "locked") ]
+                  )
+
+              let openedWith later (world: World) kind against won moved =
+                  let roll =
+                      Checked(
+                          miraId,
+                          kind,
+                          15,
+                          { Faces = [ 12 ]
+                            Kept = 12
+                            Modifier = 3
+                            Total = 15
+                            Advantage = Normal },
+                          won
+                      )
+
+                  let events = (moved |> List.map (fun item -> ItemTransferred(ItemId item, HeldBy miraId))) @ later
+
+                  Obstacles.opened
+                      world
+                      [ check miraId "tries it" kind Medium against, [ roll ] ]
+                      events
+                      (Evolve.fold world events)
+
+              let opened = openedWith []
+              let picks = SkillCheck SleightOfHand
+              let relocked = [ TagSet(EntityRef.Item chestId, "locked") ]
+              Expect.isEmpty (openedWith relocked locked picks (Some theChest) true [ "opal" ]) "and locked again"
+              let unlocked = [ TagRemoved(EntityRef.Item chestId, "locked") ]
+              Expect.equal (opened locked picks (Some theChest) true [ "opal" ]) unlocked "picked"
+              Expect.equal (opened locked (AbilityCheck Strength) (Some theChest) true [ "opal" ]) unlocked "forced"
+              Expect.isEmpty (opened locked picks (Some theChest) true []) "a trap disarmed, a chest heaved onto a cart"
+              Expect.isEmpty (opened locked picks (Some theChest) true [ "pebble" ]) "something else"
+              Expect.isEmpty (opened locked picks (Some theChest) false [ "opal" ]) "lost"
+              Expect.isEmpty (opened locked picks None true [ "opal" ]) "against nothing known"
+              let hidden = Evolve.fold locked [ TagSet(EntityRef.Item chestId, "hidden") ]
+              Expect.isEmpty (opened hidden picks (Some theChest) true [ "opal" ]) "a hidden thing"
+              let already = Evolve.fold locked [ TagRemoved(EntityRef.Item chestId, "locked") ]
+              Expect.isEmpty (opened already picks (Some theChest) true [ "opal" ]) "not locked"
+          }
+
           test "a stored DC is not opened by a later very easy" {
               let first = run scene [ picks Medium ]
               let settled, _, _ = Obstacles.settle first.World [ picks VeryEasy ]

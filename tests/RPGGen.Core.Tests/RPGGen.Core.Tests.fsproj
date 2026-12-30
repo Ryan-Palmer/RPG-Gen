@@ -75,6 +75,7 @@
     <Compile Include="ApostropheTests.fs" />
     <Compile Include="ArcTests.fs" />
     <Compile Include="TradeTests.fs" />
+    <Compile Include="TypedDealTests.fs" />
     <Compile Include="DangersTests.fs" />
     <Compile Include="NextDoorTests.fs" />
     <Compile Include="BlowTests.fs" />
@@ -102,6 +103,8 @@
     <Compile Include="MusicMoodsTests.fs" />
     <Compile Include="GraphTests.fs" />
     <Compile Include="NightTests.fs" />
+    <Compile Include="RestBesideTests.fs" />
+    <Compile Include="TimeToldTests.fs" />
     <Compile Include="RoadTests.fs" />
     <Compile Include="MapTests.fs" />
     <Compile Include="ArcCopyTests.fs" />

@@ -486,6 +486,22 @@ let private decideCreateCharacter (ctx: Context) (world: World) (spec: NewCharac
                         [ $"{existing.Name} is already here, with the id '{Id.character existing.Id}': refer to that id, do not create them again" ]
                 | None -> Ok()
 
+        // Nor is the body of a named person who is here alive (#588): "Dead Cob", after a page that told a death the rules
+        // did not make.
+        do!
+            world.Characters.Values
+            |> Seq.tryFind (fun earlier ->
+                Names.isNamedPerson earlier.Name
+                && Names.bodyKey spec.Name <> Names.nameKey spec.Name
+                && Names.bodyKey spec.Name = Names.nameKey earlier.Name
+                && earlier.Life <> Dead
+                && (earlier.Location = world.PartyLocation || earlier.Location = locationId))
+            |> function
+                | Some living ->
+                    Error
+                        [ $"{living.Name} is here and alive, with the id '{Id.character living.Id}': there is no body to create" ]
+                | None -> Ok()
+
         match castNamesake world spec with
         | Some person -> return! comesInstead ctx world spec locationId person
         | None ->
@@ -1711,7 +1727,10 @@ let rec private settled
                       let copies =
                           idle |> List.filter (fun refused -> refused.Errors = [ FoundTwice.reason ]) |> List.map _.Op
 
-                      FoundTwice.again denials.Said copies accepted applied.World |> repeats FoundTwice.reason)
+                      FoundTwice.again denials.Said copies accepted applied.World
+                      @ FoundTwice.standing denials.Said copies accepted
+                      |> List.distinct
+                      |> repeats FoundTwice.reason)
 
               fun () ->
                   Rewards.repeated accepted

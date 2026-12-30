@@ -419,6 +419,10 @@ let tests =
               let kept, _ = Rulings.dropXp hostile hostile success [ calm; award ]
               Expect.equal kept [ calm ] "the calmed foe pays"
 
+              let starts = StartQuest("The Rats", "clear the loft")
+              let kept, _ = Rulings.dropXp world world [] [ starts; award ]
+              Expect.equal kept [ starts ] "a job taken is no job done (#587)"
+
               let kept, dropped = Rulings.dropXp world world [] [ award ]
               Expect.equal kept [ award ] "a bonus for clever play stays"
               Expect.isEmpty dropped ""

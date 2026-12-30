@@ -1,0 +1,251 @@
+{
+ "about": "#584: a second set of my own wordings, written after the first set was read and the mends widened, before their run (30 Dec 2026). Used as lines.json is.",
+ "parts": {
+  "lock": [
+   {
+    "id": "lock2-a",
+    "scene": "ex-beach",
+    "lines": [
+     "Mira jiggles her picks in the chest's lock until something gives."
+    ],
+    "facts": [
+     "roll mira Sleight of Hand 10..20"
+    ],
+    "turnsOn": "picks",
+    "source": "plain meaning",
+    "won": [
+     "tag iron-chest locked off",
+     "may thing purse-of-coins mira",
+     "may gold party +25"
+    ],
+    "lost": [
+     "tag iron-chest locked on"
+    ]
+   },
+   {
+    "id": "lock2-b",
+    "scene": "ex-beach",
+    "lines": [
+     "With her thieves' tools Mira tries to get into the iron chest."
+    ],
+    "facts": [
+     "roll mira Sleight of Hand 10..20"
+    ],
+    "turnsOn": "picks",
+    "source": "plain meaning",
+    "won": [
+     "tag iron-chest locked off",
+     "may thing purse-of-coins mira",
+     "may gold party +25"
+    ],
+    "lost": [
+     "tag iron-chest locked on"
+    ]
+   },
+   {
+    "id": "lock2-c",
+    "scene": "ex-beach",
+    "lines": [
+     "Mira throws her cloak over the iron chest so that Tam does not see it."
+    ],
+    "facts": [
+     "tag iron-chest locked on",
+     "thing purse-of-coins iron-chest"
+    ],
+    "turnsOn": "against",
+    "source": "plain meaning"
+   }
+  ],
+  "down": [
+   {
+    "id": "down2-a",
+    "scene": "ex-beach",
+    "lines": [
+     "Mira unslings her rope and drops it at Bram's feet."
+    ],
+    "facts": [
+     "thing mira-rope ground"
+    ],
+    "turnsOn": "put down",
+    "source": "plain meaning"
+   },
+   {
+    "id": "down2-b",
+    "scene": "ex-beach",
+    "lines": [
+     "We won't need this. Mira knots her rope to a boulder and leaves it there for later."
+    ],
+    "facts": [
+     "thing mira-rope ground"
+    ],
+    "turnsOn": "put down",
+    "source": "plain meaning"
+   },
+   {
+    "id": "down2-c",
+    "scene": "ex-gate",
+    "lines": [
+     "Pip takes off his map case and sets it on a flat stone."
+    ],
+    "facts": [
+     "thing pip-map-case ground"
+    ],
+    "turnsOn": "put down",
+    "source": "plain meaning"
+   },
+   {
+    "id": "down2-d",
+    "scene": "ex-gate",
+    "lines": [
+     "Pip opens his map case and looks for a sketch of the gate."
+    ],
+    "facts": [
+     "thing pip-map-case pip"
+    ],
+    "turnsOn": "against",
+    "source": "plain meaning"
+   },
+   {
+    "id": "down2-e",
+    "scene": "ex-beach",
+    "lines": [
+     "Mira throws one end of her rope to Bram and keeps the other in her hand."
+    ],
+    "facts": [
+     "thing mira-rope mira"
+    ],
+    "turnsOn": "against: she still holds it",
+    "source": "plain meaning"
+   }
+  ],
+  "spoil": [
+   {
+    "id": "spoil2-a",
+    "scene": "cob-yielded",
+    "lines": [
+     "Pip kicks the scimitar out of reach, then picks it up and keeps it."
+    ],
+    "facts": [
+     "thing scimitar pip",
+     "life cob alive"
+    ],
+    "turnsOn": "disarms",
+    "source": "plain meaning"
+   },
+   {
+    "id": "spoil2-b",
+    "scene": "cob-yielded",
+    "lines": [
+     "Hilde gently prises the scimitar out of his fingers."
+    ],
+    "facts": [
+     "thing scimitar hilde",
+     "life cob alive"
+    ],
+    "turnsOn": "disarms",
+    "source": "plain meaning"
+   },
+   {
+    "id": "spoil2-c",
+    "scene": "cob-yielded",
+    "lines": [
+     "I'll have that, says Pip, and takes the man's scimitar."
+    ],
+    "facts": [
+     "thing scimitar pip",
+     "life cob alive"
+    ],
+    "turnsOn": "disarms",
+    "source": "plain meaning"
+   }
+  ],
+  "theft": [
+   {
+    "id": "theft2-a",
+    "scene": "smithy",
+    "lines": [
+     "Mira pockets a dagger while nobody is looking."
+    ],
+    "facts": [
+     "gold party 0",
+     "roll mira Sleight of Hand/Stealth 10..20"
+    ],
+    "turnsOn": "theft",
+    "source": "plain meaning",
+    "won": [
+     "count dagger mira 2"
+    ],
+    "lost": [
+     "count dagger mira 1"
+    ]
+   },
+   {
+    "id": "theft2-b",
+    "scene": "smithy",
+    "lines": [
+     "Bram drops his helmet with a clang, and under the noise Mira helps herself to a dagger."
+    ],
+    "facts": [
+     "gold party 0",
+     "roll mira Sleight of Hand/Stealth 10..20"
+    ],
+    "turnsOn": "theft",
+    "source": "plain meaning",
+    "won": [
+     "count dagger mira 2"
+    ],
+    "lost": [
+     "count dagger mira 1"
+    ]
+   },
+   {
+    "id": "theft2-c",
+    "scene": "ex-mill",
+    "lines": [
+     "Mira snaffles the lantern as she walks past the post."
+    ],
+    "facts": [
+     "roll mira Sleight of Hand/Stealth 10..20"
+    ],
+    "turnsOn": "theft",
+    "source": "plain meaning",
+    "won": [
+     "thing hooded-lantern mira"
+    ],
+    "lost": [
+     "thing hooded-lantern miller-hanne"
+    ]
+   }
+  ],
+  "bought": [
+   {
+    "id": "buy2-a",
+    "scene": "ex-market",
+    "lines": [
+     "Ysolde pays a gold piece for the tinderbox and stows it."
+    ],
+    "facts": [
+     "gold ysolde -1",
+     "may gold chandler-ilse +1",
+     "thing tinderbox ysolde"
+    ],
+    "turnsOn": "once",
+    "source": "plain meaning"
+   },
+   {
+    "id": "buy2-b",
+    "scene": "ex-market",
+    "lines": [
+     "Fenn buys the hooded lantern at the price she names."
+    ],
+    "facts": [
+     "may gold fenn -5",
+     "may gold chandler-ilse +5",
+     "thing hooded-lantern fenn"
+    ],
+    "turnsOn": "once",
+    "source": "plain meaning"
+   }
+  ]
+ }
+}

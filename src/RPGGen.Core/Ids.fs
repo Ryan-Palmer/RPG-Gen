@@ -53,6 +53,9 @@ type ReplierId = ReplierId of string
 [<Struct>]
 type AttackTargetId = AttackTargetId of string
 
+/// The power question's answer (#588, `PlainPowers`): the key of a spell or feature of the hero's, or "NONE".
+type PowerId = PowerId of string
+
 /// What an attack is made with, in the attack question (#180): the id of one of the attacker's own held weapons, or
 /// "IMPROVISED" or "UNARMED".
 [<Struct>]
