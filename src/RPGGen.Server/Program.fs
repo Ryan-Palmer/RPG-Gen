@@ -98,13 +98,20 @@ let private storyView (services: Services) (id: string) (story: Store.Story) =
 
     { StoryView.ofStoryDrawn onDisk story with
         PlateToCome = Pictures.plateToCome services.Pictures story.Pages
-        Unfinished = Pictures.isUnfinished services.Pictures id
         Draws = Pictures.areOn services.Pictures }
 
 let getStory (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
+        // Asked before the story is read: a step that ends between the two is then in the story, or looked for again.
+        let unfinished = Pictures.isUnfinished services.Pictures id
+
         match loadOpened services id with
-        | Ok story -> json (storyView services id story) next ctx
+        | Ok story ->
+            json
+                { storyView services id story with
+                    Unfinished = unfinished }
+                next
+                ctx
         | Error error -> problem 404 error next ctx
 
 /// "Bind this book" (Bound.fs): the whole story as one printable page, its pictures from /story-files.

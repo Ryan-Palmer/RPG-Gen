@@ -2,7 +2,7 @@
 // quill left dead, and a page that never learned what its own last steps found.
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page as BrowserPage, WebSocketRoute } from "@playwright/test";
-import { book, fork, hold, open, quill, still, turn, viewOf, write } from "./helpers.js";
+import { asTheyAre, book, fork, hold, open, quill, still, viewOf, write } from "./helpers.js";
 
 const status = (page: BrowserPage) => page.locator("#status");
 
@@ -156,4 +156,68 @@ test("a telling set down while a page is written says where it is", async ({ pag
   turns.release();
   await written(page, 3);
   await expect(page).toHaveURL(new RegExp(`${id}/3$`));
+});
+
+test("a tale that has begun is opened by a reload that comes before it is shown", async ({ page, request }) => {
+  const id = await fork(request, 1);
+  await open(page, `/#/${id}`);
+  await page.locator("#new-story").click();
+  await page.locator('[data-tale="canned"]').click();
+  // Its opening is stored; the library, which is read before the tale is shown, does not come.
+  let held = 0;
+  let holding = true;
+  await page.route("**/api/stories", (route) => {
+    if (route.request().method() !== "GET" || !holding) return route.fallback();
+    held++;
+    return undefined;
+  });
+  await asTheyAre(page);
+  await expect.poll(() => held).toBe(1);
+  holding = false;
+  await page.reload();
+  await still(page, 0);
+  await expect(page).not.toHaveURL(new RegExp(id));
+  await expect(quill(page)).toBeEnabled();
+  expect(await page.evaluate(() => sessionStorage.getItem("rpggen.beginning"))).toBeNull();
+});
+
+test("a page reloaded while its picture is drawn offers to draw it when none came", async ({ page, request }) => {
+  const id = await fork(request, 1);
+  let looks = 0;
+  await page.route(`**/api/stories/${id}`, async (route) => {
+    const response = await route.fetch();
+    const view = await response.json();
+    delete view.Pages.at(-1).Image;
+    const going = looks++ === 0;
+    await route.fulfill({ response, json: { ...view, PlateToCome: going, Unfinished: going } });
+  });
+  await open(page, `/#/${id}`);
+  await expect(page.locator(".plate-draw")).toBeVisible();
+});
+
+test("words not sent yet are kept over a second reload that comes before the story is open", async ({ page, request }) => {
+  await open(page, `/#/${await fork(request, 1)}`);
+  await quill(page).fill("a long plan, half written");
+  const library = await hold(page, "**/api/stories");
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect.poll(() => library.asked).toBeGreaterThan(0);
+  await page.unroute("**/api/stories");
+  await page.reload();
+  library.release();
+  await still(page, 1);
+  await expect(quill(page)).toHaveValue("a long plan, half written");
+});
+
+test("words of a page that was not written are kept over a tear-out and a reload", async ({ page, request }) => {
+  await open(page, `/#/${await fork(request, 2)}`);
+  await page.route("**/turns", (route) => route.abort());
+  await write(page, "a long plan, sent once");
+  await expect(quill(page)).toBeEnabled();
+  page.on("dialog", (dialog) => void dialog.accept());
+  await page.locator("#undo").click();
+  await still(page, 1);
+  await expect(quill(page)).toBeEnabled();
+  await page.reload();
+  await still(page, 1);
+  await expect(quill(page)).toHaveValue("a long plan, sent once");
 });

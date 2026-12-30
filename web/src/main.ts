@@ -437,8 +437,8 @@ async function awaitLastSteps(id: string): Promise<void> {
   for (let look = 0; look < 100; look++) {
     await pause(3000);
     const view = await api.getStory(id).catch(() => undefined);
-    if (state.view?.Header.Id !== id || state.writing || state.engraving || latest() !== number) return;
-    if (!view) continue;
+    if (state.view?.Header.Id !== id || state.writing || latest() !== number) return;
+    if (!view || state.engraving) continue; // an earlier page's picture, which the reader asked for
     if (view.Pages[number]?.Image && !state.pages[number]?.Image) await refresh(id).catch(() => undefined);
     if (!view.Unfinished) return refreshAfter(id);
   }
@@ -664,10 +664,11 @@ async function refreshAfter(storyId: string): Promise<void> {
   const view = await api.getStory(storyId).catch(() => undefined);
   if (!view || state.writing || state.view?.Header.Id !== storyId) return;
   if (view.Ended && !state.view.Ended) return void (await refresh(storyId).then(focusQuill, sayError)); // the quill has gone
-  const { Party, People, Quests, Map } = view;
-  state.view = { ...state.view, Party, People, Quests, Map };
+  const { Party, People, Quests, Map, Journal, PlateToCome } = view;
+  state.view = { ...state.view, Party, People, Quests, Map, Journal, PlateToCome };
   const page = state.pages[latest()];
   if (page) redrawTraders(byId("book"), page, context(page));
+  showPlateOnView(); // no picture came: it can be asked for now
   renderPanel();
 }
 
@@ -797,9 +798,13 @@ interface Unsent { storyId: string; words: string }
 
 function keepUnsent(): void {
   const storyId = state.view?.Header.Id;
+  if (!storyId) return; // left before the story was open: what was kept before stays kept
   const words = input.value;
-  // The words sent are kept as such: once their page is written nobody wants them back.
-  if (storyId && words.trim() && words.trim() !== sentWords()?.typed) sessionStorage.setItem(unsentKey, JSON.stringify({ storyId, words } satisfies Unsent));
+  // The words sent for the next page are kept as such: once it is written nobody wants them back.
+  const sent = sentWords();
+  const next = state.pages.length - (state.writing ? 1 : 0);
+  const kept = sent?.storyId === storyId && sent.number === next && sent.typed === words.trim();
+  if (words.trim() && !kept) sessionStorage.setItem(unsentKey, JSON.stringify({ storyId, words } satisfies Unsent));
   else sessionStorage.removeItem(unsentKey);
 }
 
@@ -812,6 +817,7 @@ function giveBackUnsent(): void {
 function send(typed: string, toward?: string): void {
   if (state.writing) return say(wait, true);
   leavePanel();
+  if (state.tearing) return say(tearing, true);
   // The panel may have been opened from an earlier page: the turn is taken on the latest.
   void goToNamed(latest()).then(() => {
     focusQuill(); // if nothing is written after all, the reader is there
@@ -1033,10 +1039,10 @@ const showBegun = (id: string): Promise<void> => {
   state.writing = false;
   if (state.begunHeroes) keepOne(heroesKey, state.begunHeroes.id, undefined);
   state.begun = state.begunHeroes = undefined;
-  sessionStorage.removeItem(beginningKey);
   return loadLibrary()
     .then(() => openStory(id, 0))
     .then(() => {
+      sessionStorage.removeItem(beginningKey); // not before: a reload meanwhile opens it
       say("");
       focusQuill();
     })
@@ -1059,6 +1065,7 @@ async function begin(
   leavePanel();
   keepBeginning({ own });
   const previousId = state.view?.Header.Id;
+  keepUnsent(); // for that story: this one has none until it has begun
   const page = draft(0, "");
   state.view = undefined;
   voice.show(undefined, 0, undefined);
@@ -1327,20 +1334,21 @@ async function begunAnyway(id: string): Promise<boolean> {
 }
 
 /** Tell of a tale whose opening was left while it was written, with its world back in the form if it was the reader's
- *  own. One that was stored after all is opened instead. */
-async function tellLeftOpening(): Promise<void> {
+ *  own. One that was stored after all is opened instead: true then. */
+async function tellLeftOpening(): Promise<boolean> {
   const beginning = kept<Beginning>(beginningKey);
-  if (!beginning) return;
+  if (!beginning) return false;
   const { id, own } = beginning;
   if (id && (await begunAnyway(id))) {
     if (own) sessionStorage.removeItem(worldKey);
     await loadLibrary();
     if (await openStory(id, 0)) closePanel();
-    return;
+    return true;
   }
   if (own) await writeOwn();
   say(own ? "That tale's opening was not written. Your world is kept: begin it again." : "That tale's opening was not written. Begin it again from the library.");
   showQuill();
+  return false;
 }
 
 /** Open the character library (#330). */
@@ -1523,7 +1531,7 @@ async function start(): Promise<void> {
         asNamed = (await openStory(chosen.Id, chosen.Id === id ? page : undefined, true)) && chosen.Id === id;
         giveBackUnsent();
         giveBackSent();
-        await tellLeftOpening();
+        if (await tellLeftOpening()) asNamed = false; // words typed meanwhile were for the story named
         return;
       } catch (error) {
         sayError(error); // and offer the library, so another story can be chosen
