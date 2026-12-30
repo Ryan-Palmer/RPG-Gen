@@ -56,7 +56,7 @@ let private goods (engine: Engine) (pages: Page list) (world: World) (input: str
                 return Settle.telling line { answer with Ops = ops }, Some held, calls
             else
                 return answer, None, calls
-        | None, None, Some astray ->
+        | None, None, Some astray when QuestTerms.isUndelivered pages astray ->
             let! _, isWanted, calls =
                 Settle.put
                     engine
@@ -64,7 +64,7 @@ let private goods (engine: Engine) (pages: Page list) (world: World) (input: str
                     QuestionPrompts.wantedRule
                     [ "YES"; "NO" ]
                     QuestTerms.isWanted
-                    (QuestionPrompts.wantedQuestion astray (lastOf pages) input)
+                    (QuestionPrompts.wantedQuestion astray)
                     QuestionPrompts.yesNoOrders
                     "wantedasked"
                     "wantedheld"
@@ -76,7 +76,7 @@ let private goods (engine: Engine) (pages: Page list) (world: World) (input: str
                 return Settle.telling line { answer with Ops = ops }, None, calls
             else
                 return answer, None, calls
-        | None, None, None -> return answer, None, []
+        | None, None, _ -> return answer, None, []
     }
 
 /// Each heal of a hero that nothing in the log explains; a clear NONE drops it.
