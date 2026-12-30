@@ -76,6 +76,7 @@ let tests =
                     "We take the road back"
                     "Back the way we came"
                     "We find our way back"
+                    "We double back"
                     "We return" ] do
                   Expect.equal (walk beyond input false [ MoveParty village ] (Minutes 15)) 240 input
 
@@ -88,7 +89,9 @@ let tests =
                     "Mira goes to the back door"
                     "Bram walks on with his back to the wall"
                     "Mira walks back a step"
-                    "Mira looks back the way we came and goes on" ] do
+                    "Mira looks back the way we came and goes on"
+                    "Bram returns the lantern to Mira and we advance into the dark"
+                    "There's no way back, so we press on" ] do
                   Expect.equal (walk beyond input false [ MoveParty village ] (Minutes 2)) 2 input
 
               let gap = [ AddExit(beyond.PartyLocation, village, "a gap in the hedge"); MoveParty village ]

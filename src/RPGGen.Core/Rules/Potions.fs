@@ -13,12 +13,11 @@ let healing (item: Item) =
     elif name.Contains "greater" then Some Greater
     else Some Light
 
-/// The SRD healing potions the actor holds, each with its size. One of a stack can be used up (`QuantitySet`).
+/// The SRD healing potions the actor has, in the hand or in a bag, each with its size. One of a stack can be used up (`QuantitySet`).
 let heldBy (world: World) (actor: CharacterId) =
-    world.Items.Values
-    |> Seq.filter (fun item -> item.Holder = HeldBy actor && not (item.Tags.Contains "destroyed") && item.Quantity > 0)
-    |> Seq.choose (fun item -> healing item |> Option.map (fun size -> item, size))
-    |> Seq.toList
+    (World.itemsHeldBy actor world |> List.filter Lookup.toHand) @ Lookup.packed world actor
+    |> List.filter (fun item -> item.Quantity > 0)
+    |> List.choose (fun item -> healing item |> Option.map (fun size -> item, size))
 
 /// One potion gone: of a stack one, else the thing itself.
 let useUp (world: World) (item: Item) reason =
@@ -55,9 +54,11 @@ let pouredFrom (before: World) (world: World) (patient: CharacterId) (reason: st
             world.Characters.TryFind who
             |> Option.exists (fun hero -> who <> patient && Cues.namesSomeone hero.Name (Id.character who) reason)
 
-        // The answer often hands the potion over as well: that one first, then the giver's, then the patient's own.
+        // The answer often hands the potion over as well: that one first, then the giver's, then the patient's own. Not one that went to
+        // another while the patient has their own (#582): "I give Bram a potion and drink one myself".
         let changedHands (item: Item) =
             before.Items.TryFind item.Id |> Option.exists (fun was -> was.Holder <> item.Holder)
+            && (item.Holder = HeldBy patient || (heldBy world patient).IsEmpty)
 
         world.Party
         |> List.collect (fun who -> heldBy world who |> List.map (fun (item, size) -> who, item, size))

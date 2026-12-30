@@ -1,5 +1,5 @@
 // #357: the fight study's figures. Usage: dotnet fsi spikes/fight-study-357/sim.fsx <table> [seeds a cell]
-// Tables: solo, party, boss, foes, one, flee, health, same, crowd, budget. No model; the same seeds for every cell.
+// Tables: solo, party, boss, foes, one, levels, flee, health, same, crowd, budget. No model; the same seeds for every cell.
 #load "play.fsx"
 
 open RPGGen.Core
@@ -72,6 +72,17 @@ match table with
                 let decimal pick = cells |> List.map (pick >> sprintf "%.1f") |> String.concat " / "
                 let broke fights = 100.0 * float (fights |> List.sumBy _.Broke) / float (max 1 (fights |> List.sumBy (fun fight -> fight.Broke + fight.Felled)))
                 printfn $"| {size} | {level} | {line (percent won)} | {line (percent lost)} | {line (percent downed)} | {line (percent died)} | {decimal (average _.Rounds)} | {line (at 0.9 _.Rounds)} | {line (List.filter won >> average (fun fight -> 100.0 * fight.Left))} | {line broke} |"
+
+| "levels" ->
+    // #600: what the abilities of levels 4 and 5 do to fights that spend the budget.
+    printfn "| Player | Heroes | Level | Won | Lost | A hero down | Rounds, mean | Health left if won |\n|---|---|---|---|---|---|---|---|"
+    for player in [ Plain; Able ] do
+        for size in [ 2; 4 ] do
+            for level in [ 4; 5 ] do
+                let cells = [ for difficulty in difficulties -> mixesOf size |> List.collect (fun classes -> atBudget player classes level 1.0 (full size) difficulty |> List.map snd) |> run |> List.concat ]
+                let line pick = cells |> List.map pick |> three
+                let rounds = cells |> List.map (average _.Rounds >> sprintf "%.1f") |> String.concat " / "
+                printfn $"| {player} | {size} | {level} | {line (percent won)} | {line (percent lost)} | {line (percent downed)} | {rounds} | {line (List.filter won >> average (fun fight -> 100.0 * fight.Left))} |"
 
 | "boss" ->
     printfn "The chapter's one foe over the budget, against a hero alone and against two (level 1 to 5). Lost, in %%, Gentle / Normal / Hard\n"

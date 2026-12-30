@@ -39,7 +39,8 @@ let private wolfFight: Combat =
       Fled = None
       Edges = None }
 
-let private levelled = Evolve.fold world (Xp.gain (mira' world) 2700 @ Xp.gain (bram' world) 2700)
+let private levelled =
+    Evolve.fold world (Xp.gained world (mira' world) 2700 @ Xp.gained world (bram' world) 2700)
 
 [<Tests>]
 let tests =
@@ -81,7 +82,7 @@ let tests =
                 test "they level up beside the party from then on" {
                     let after, _ = joinTam "fighter" levelled
                     let later = Evolve.fold after (Xp.awardFightXp after [])
-                    let gained = Evolve.fold later (Xp.gain (tamIn later) 3800)
+                    let gained = Evolve.fold later (Xp.gained later (tamIn later) 3800)
                     Expect.equal (tamIn gained).Level 5 "6500 XP"
                 }
 
@@ -542,7 +543,7 @@ let tests =
                 test "who comes back keeps their class and gets no second kit, and catches the party up" {
                     let joined, _ = joinTam "fighter" world
                     let left, _ = leaveTam Friendly joined
-                    let later = Evolve.fold left (Xp.gain (mira' left) 2700 @ Xp.gain (bram' left) 2700)
+                    let later = Evolve.fold left (Xp.gained left (mira' left) 2700 @ Xp.gained left (bram' left) 2700)
                     let back, events = joinTam "wizard" later
                     let tam' = tamIn back
                     Expect.equal (tam'.Class, tam'.Level, tam'.Xp) (Some "fighter", 4, 2700) "a fighter still, level 4"

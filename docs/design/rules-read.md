@@ -24,7 +24,7 @@
 - **A walk and a rest on one page: the walk takes no time.** Stays so (coordinator, 30 December): nobody is hurt by it.
 - The small rest is #598: a hidden thing on the trade screen and in a bag that is sold, a few steps along one measured way ("start down the stair": 240 minutes, #587's rule), a crossing told by the landing's name, and `/give` with a number.
 
-A fresh reader of the mends found that a few steps ahead could cost hours when the map joins two places only through a third (5 of 119 saved moves): the line must now name the place or go back. That guard was shaped on the same saved moves, so the count is no proof of it on new lines.
+A fresh reader of the mends found that a few steps ahead could cost hours when the map joins two places only through a third (5 of 119 saved moves): the line must now name the place or go back. That guard was shaped on the same saved moves, so the count is no proof of it on new lines. Going back now needs a going verb, "back to" or "the road back" ("looks back" and "the back door" counted before); the saved moves that change are the same as before (109 of 3,260 on 30 December).
 
 ## Traced and found right
 
