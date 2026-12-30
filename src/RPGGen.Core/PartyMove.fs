@@ -229,6 +229,36 @@ let stay (world: World) (ops: Op list) =
         | op when op.IsMoveParty || isMemberMove world op -> None
         | op -> Some op)
 
+/// The answer to a round in which the party got away, as far as it makes up where they go on to from there (#585): they are where
+/// they ran to. A place it makes for them is made and not entered, and the people they ran from are not made a second time. A move to a
+/// place that is there already stands: the words may have run on to it. The ops kept, and those changed or dropped.
+let afterFlight (before: World) (world: World) (events: Event list) (ops: Op list) =
+    let left =
+        World.present before |> List.filter (fun person -> not (List.contains person.Id before.Party))
+
+    let isFled = events |> List.exists (fun event -> event.IsPartyMoved || event = FightEnded FightEnd.Fled)
+
+    let isMadeUp op =
+        match op with
+        | CreateLocation _ -> enters op
+        | CreateCharacter spec -> left |> List.exists (fun person -> Slug.samePlace person.Name spec.Name)
+        | MoveParty toward -> not (world.Locations.ContainsKey toward)
+        | op -> isMemberMove world op && ops |> List.exists enters
+
+    let dropped = if isFled then ops |> List.filter isMadeUp else []
+
+    let kept =
+        ops
+        |> List.choose (function
+            | op when not (List.contains op dropped) -> Some op
+            | CreateLocation place -> Some(CreateLocation { place with PartyEntersNow = false })
+            | _ -> None)
+
+    kept, dropped
+
+/// Did `afterFlight` take the way on from the answer? Then the party stops where it ran to, whatever the words tell.
+let isStopped (dropped: Op list) = dropped |> List.exists (fun op -> op.IsMoveParty || op.IsCreateLocation)
+
 /// Where the player's own words say that the party goes, as the map's button would (#365): on, from a stop by the road ("We walk
 /// on."), or to another land by its name, which means its first place ("We go back to Harrowslate."), or to a place there by the
 /// place's own. Only words that are the

@@ -347,6 +347,7 @@ let tests =
                               gate
                               []
                               None
+                              false
                               []
                               "Here is your bell."
                               resolution
@@ -359,7 +360,10 @@ let tests =
               Expect.contains shared.Ops (ChangeGold(mira, 20)) "shared"
               Expect.stringEnds shared.Beat HandIn.told "the beat"
               Expect.stringEnds shared.Summary HandIn.told "the summary"
-              let! (left: Resolution) = settle whole
+              // With no promise beside it, the goal's own sum decides (#587).
+              let! (paid: Resolution) = settle whole
+              Expect.stringEnds paid.Beat "one sum for the whole party, and they share it between them." "paid once"
+              let! (left: Resolution) = settle [ ChangeGold(mira, 3) ]
 
               Expect.equal (left.Beat, left.Summary) ("Oda gives them both forty gold.", "They got forty.") "as written"
           } ]

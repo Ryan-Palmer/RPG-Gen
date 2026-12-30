@@ -184,6 +184,64 @@ let tests =
           } ]
 
 [<Tests>]
+let standing =
+    testList
+        "a thing of the place is made again (#584)"
+        [ test "one that lies there is not made a second time" {
+              Expect.equal (dropped "We look about." [ made "Lamp" "here" ]) [ made "Lamp" "here" ] "the same lamp"
+              Expect.isEmpty (dropped "I look for another lamp." [ made "Lamp" "here" ]) "the words ask for more"
+              Expect.isEmpty (dropped "We look about." [ made "Brass Lamp" "here" ]) "another name"
+              Expect.isEmpty (dropped "We look about." [ made "Lamp" "here"; made "Lamp" "here" ]) "two more"
+              Expect.isEmpty (dropped "We look about." [ made "Fishing Knife" "here" ]) "Tam has his"
+
+              Expect.isEmpty
+                  (dropped "We look." [ made "Lamp" "here"; DestroyItem(ItemId "lamp-2", "It breaks.") ])
+                  "the answer needs the second"
+
+              Expect.isEmpty
+                  (dropped
+                      "I break it and set a new one."
+                      [ DestroyItem(ItemId "lamp", "It breaks."); made "Lamp" "here" ])
+                  "a new one in its place"
+          }
+
+          test "only in the very place where the first is, or is put" {
+              let chest = fst (apply beach [ made "Iron Chest" "here"; made "Purse" "iron-chest" ])
+              let again = made "Purse" "iron-chest"
+              Expect.equal (droppedOn chest "I look in it." [ again ]) [ again ] "the purse in the chest"
+
+              Expect.isEmpty
+                  (droppedOn chest "I look in it." [ made "Lamp" "iron-chest" ])
+                  "a second lamp, in the chest"
+
+              Expect.isEmpty (droppedOn chest "I look about." [ made "Purse" "here" ]) "a second purse, on the ground"
+              let out = [ made "Purse" "here"; take "purse" "here" ]
+              Expect.equal (droppedOn chest "I tip it out." out) [ made "Purse" "here" ] "put there by this answer"
+              Expect.isEmpty (droppedOn chest "I tip it out." [ again; take "purse" "here" ]) "one still in the chest"
+
+              Expect.equal
+                  (dropped "Bram puts it down." [ take "torch" "here"; made "Torch" "here" ])
+                  [ made "Torch" "here" ]
+                  "a hero's own"
+          }
+
+          test "weapons are never dropped, for they may be a second one's" {
+              let blade =
+                  CreateItem
+                      { Name = "Scimitar"
+                        Description = "a blade"
+                        Category = ItemCategory.Weapon
+                        SrdKey = Some "scimitar"
+                        Worth = None
+                        Destination = Destination "here"
+                        Quantity = 1 }
+
+              let lying world = fst (apply world [ blade ])
+              Expect.isEmpty (droppedOn (lying beach) "Drop it!" [ blade ]) "the second robber throws his down"
+              Expect.isEmpty (droppedOn (lying fallen) "We look about." [ blade ]) "a dead man's"
+          } ]
+
+[<Tests>]
 let onlyMade =
     testList
         "a thing taken is only made anew (#424)"

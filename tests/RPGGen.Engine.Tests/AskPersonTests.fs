@@ -161,6 +161,54 @@ let tests =
                   "his knife is no part of a debt in coin"
           }
 
+          test "what is taken off a foe that gave up is no gift, and nobody is asked for it (#584)" {
+              let max = (Evolve.ofPages [ page0 ]).Characters[tamId].Hp.Max
+
+              let hp current =
+                  Damaged(
+                      tamId,
+                      1,
+                      Slashing,
+                      "a blow",
+                      { Current = current
+                        Max = max
+                        Temp = 0 }
+                  )
+
+              let beaten = [ FoesPaid [ tamId ]; hp 1; AttitudeChanged(tamId, Indifferent) ]
+
+              let readActs acts after way want thing =
+                  let events = (page0.Events |> List.filter (_.IsPromiseMade >> not)) @ after
+
+                  let page = { page0 with Events = events }
+                  let asker, _ = fake (Ok(reading way want thing)) 0.9
+
+                  let world = Evolve.ofPages [ page ]
+                  let actions = acts |> List.map (Mechanics.settleTrivial world)
+                  (AskPerson.readWith asker world [ page ] "" actions CancellationToken.None).Result
+
+              let takes =
+                  { Actor = CharacterId "mira"
+                    Intent = "Mira takes the knife off him"
+                    Kind = Check("", SkillCheck SleightOfHand, Easy, Normal, Some(ObstacleId(Id.character tamId))) }
+
+              let read = readActs [ takes ]
+              let given = readActs [ talk ] beaten Asked.Way.Told Asked.Want.Thing (Id.item knife.Id)
+              Expect.equal given.Told (Some tamId) "Tam hands it over, say the words alone"
+
+              let taken = read beaten Asked.Way.Told Asked.Want.Thing (Id.item knife.Id)
+              Expect.isNone taken.Told "beaten: not told"
+              Expect.isNone taken.Ask "nor asked"
+
+              Expect.isNone
+                  (read beaten Asked.Way.Asked Asked.Want.Thing (Id.item knife.Id)).Ask
+                  "holding out a hand for it is no question"
+
+              Expect.isNone
+                  (read beaten Asked.Way.Told Asked.Want.Reward "none").Told
+                  "nor is his coin beside it a gift"
+          }
+
           test "a told gift stands unless the last page clearly made no such offer (#261)" {
               let page =
                   { page0 with

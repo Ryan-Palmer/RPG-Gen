@@ -124,6 +124,89 @@ let again (said: string) (dropped: Op list) (accepted: (int * Op * World) list) 
         |> fst
         |> List.choose id
 
+/// The positions of the accepted ops that make a thing of the place again (#584): one live thing of just that name and as many pieces is in reach, and
+/// it lies in the very place where the answer makes one more (on the ground here, or in that same chest), or this answer moves it there. None when two
+/// could be meant, when `said` asks for more, when the party moves, or when an op speaks of the made one; and never for weapons
+/// and armour, for those may be a second one's. `dropped`, `accepted`: as `again` takes them.
+let standing (said: string) (dropped: Op list) (accepted: (int * Op * World) list) : int list =
+    match accepted with
+    | [] -> []
+    | (_, _, start) :: _ ->
+        let ops = accepted |> List.map (fun (_, op, _) -> op)
+        let sameName (left: string) (right: string) = Slug.ofName left = Slug.ofName right
+
+        /// The ground here, or a thing here that nobody holds.
+        let spot (Destination target) =
+            let container = ItemId target
+
+            if target = "here" || LocationId target = start.PartyLocation then
+                Some(InLocation start.PartyLocation)
+            elif
+                start.Items.ContainsKey container
+                && (Denials.holderOf start Set.empty target).IsNone
+                && Denials.restsAt start Set.empty target = Some start.PartyLocation
+            then
+                Some(InContainer container)
+            else
+                None
+
+        /// Where the answer leaves a thing that was there before.
+        let ends (item: Item) =
+            ops
+            |> List.fold
+                (fun place op ->
+                    match op with
+                    | TransferItem(moved, toward) when moved = item.Id -> spot toward
+                    | DestroyItem(gone, _) when gone = item.Id -> None
+                    | _ -> place)
+                (Some item.Holder)
+
+        /// An op about a thing that was not there before the page: the made one is needed.
+        let isNeeded =
+            ops
+            |> List.exists (function
+                | TransferItem(item, _)
+                | DestroyItem(item, _)
+                | SetTag(EntityRef.Item item, _)
+                | RemoveTag(EntityRef.Item item, _)
+                | UpdateDescription(EntityRef.Item item, _)
+                | Equip(_, item) -> not (start.Items.ContainsKey item)
+                | _ -> false)
+
+        let isArms (spec: NewItem) = spec.Category = ItemCategory.Weapon || spec.Category = ItemCategory.Armor
+
+        let makes name =
+            ops @ dropped
+            |> List.filter (function
+                | CreateItem spec -> sameName spec.Name name
+                | _ -> false)
+            |> List.length
+
+        accepted
+        |> List.choose (fun (index, op, world) ->
+            match op with
+            | CreateItem spec when
+                world.PartyLocation = start.PartyLocation
+                && not isNeeded
+                && makes spec.Name = 1
+                && not (wantsMore said spec.Name)
+                ->
+                let same =
+                    start.Items.Values
+                    |> Seq.filter (fun item -> live item && sameName item.Name spec.Name && inReach start item)
+                    |> Seq.toList
+
+                match same, spot spec.Destination with
+                | [ item ], Some place when
+                    item.Quantity = spec.Quantity
+                    && not (item.Tags.Contains "hidden")
+                    && ends item = Some place
+                    && not (item.Kind.IsWeapon || item.Kind.IsArmor || isArms spec)
+                    ->
+                    Some index
+                | _ -> None
+            | _ -> None)
+
 /// The accepted ops that only make a thing that is there to be taken (#424), each with the handing over that takes its
 /// place: the answer gives a member a new one, and the first stays with the dead or on the ground. One live thing of just that name is in
 /// reach, on somebody dead or down outside the party or lying there, and the answer leaves it alone. None when two could be meant: another

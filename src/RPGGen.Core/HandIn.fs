@@ -16,6 +16,8 @@ let private toEach =
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
+let isToEach (text: string) = toEach.IsMatch text
+
 /// One reward written whole for every member (#350). The answer finishes one open quest and starts none; it gives two or more
 /// members the same coin, once each, and moves no other coin of theirs; and the one who takes the goods promises that very
 /// sum, in this answer or in Core. Not where that sum is said to be for each (the goal, the player's words, the beat, the promise), nor

@@ -330,6 +330,9 @@ let private namedSum =
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
+/// Whether the words name a sum, also one that `Text.sums` cannot read ("two crowns", "for nothing").
+let namesSum (input: string) = namedSum.IsMatch input
+
 let private bargaining = set [ Persuasion; Deception; Intimidation; Performance ]
 
 /// A party member won a social roll on the page: the price may be what they talked it down to (#324).
@@ -346,6 +349,11 @@ let haggled (world: World) (played: (PlannedAction * RollResult list) list) =
                | Checked(actor, _, _, _, true)
                | Contested(actor, _, _, _, true) -> actor = action.Actor
                | _ -> false))
+
+let isHeldByParty (world: World) (item: Item) =
+    match item.Holder with
+    | HeldBy who -> List.contains who world.Party
+    | _ -> false
 
 /// What the ops hand to whom: (member, how many, SRD price of the lot or None if it has none). A created thing given to the
 /// member, or one an NPC held passed to them (bought from a seller); a thing picked up elsewhere is not counted.
@@ -422,7 +430,7 @@ let private recharged (world: World) (charges: (CharacterId * int * int) list) (
 
 /// `asked` is a price agreed among the `named` sums: one of them for the lot or for each thing or bundle, or several of
 /// them together (one for each thing).
-let private agreed (named: Set<int>) (count: int) (asked: int) =
+let agreed (named: Set<int>) (count: int) (asked: int) =
     let within = named |> Set.filter (fun sum -> sum > 0 && sum <= asked)
 
     let totals =
@@ -453,7 +461,7 @@ let fixPrices
     (input: string)
     (ops: Op list)
     =
-    if namedSum.IsMatch input || haggled world played then
+    if namesSum input || haggled world played then
         ops, []
     else
         let lots = acquired world ops
@@ -622,6 +630,9 @@ let dropXp (before: World) (world: World) (rolls: RollResult list) (ops: Op list
     if not (overcome before calmed rolls).IsEmpty then
         let drop, keep = ops |> List.partition _.IsAwardXp
         keep, drop |> List.map (dropped "code pays this page's XP by rule")
+    elif ops |> List.exists _.IsStartQuest then
+        let drop, keep = ops |> List.partition _.IsAwardXp
+        keep, drop |> List.map (dropped "a job taken is no job done: it pays its XP when it ends (#587)")
     else
         ops, []
 

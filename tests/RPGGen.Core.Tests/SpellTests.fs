@@ -1977,6 +1977,20 @@ let missedCasts =
                   Expect.equal (asked input actor) expected input
           }
 
+          test "a refusal that says the hero has not a spell they know is asked about (#588)" {
+              let asked input reason =
+                  askedFor
+                      casters
+                      input
+                      { easy "cora" "Cora knits the flesh together" with
+                          Kind = Impossible reason }
+
+              let words = "Cora mends his knee with Cure Wounds."
+              Expect.equal (asked words "Cora does not have the Cure Wounds spell") [ "cure-wounds" ] "she has it"
+              Expect.isEmpty (asked words "she has already used her action") "another reason"
+              Expect.isEmpty (asked "Cora casts sanctuary." "Cora does not know Sanctuary") "she has it not"
+          }
+
           test "not asked for a cast, a feature or a rest, nor for a spell already cast on the page" {
               let input = "Cora casts cure wounds on Bram."
               let act kind = { easy "cora" "acts" with Kind = kind }

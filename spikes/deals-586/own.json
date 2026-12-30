@@ -1,0 +1,27 @@
+{
+  "about": "#586: own lines for deals in words, in the mechanics sheet's format and scenes; none is a line of the sheet. Expectations written before any run.",
+  "parts": {
+    "own": [
+      {"id":"own-01","scene":"smithy","lines":["Mira wants to be rid of her shortsword. Osric can have it for a fair price."],"facts":["gold mira +5","gold osric -5","thing mira-shortsword osric"],"turnsOn":"a plain sale","source":"half of 10 GP"},
+      {"id":"own-02","scene":"smithy","lines":["Mira buys six torches."],"facts":["gold party -1..0","gold osric 0..1"],"turnsOn":"small things in number","source":"SRD 1 CP each"},
+      {"id":"own-03","scene":"smithy","lines":["Mira gives Osric her shortsword and some gold on top, and walks out with the longsword."],"facts":["gold mira -10","gold osric +10","thing mira-shortsword osric","thing longsword mira"],"turnsOn":"a trade-in without the word","source":"15 GP less half of 10 GP"},
+      {"id":"own-04","scene":"smithy","lines":["Bram wants the longsword. He pays for it himself."],"facts":["gold party 0","thing longsword osric"],"turnsOn":"15 gold from a purse of 12","source":"a purse cannot go below 0"},
+      {"id":"own-05","scene":"smithy","lines":["A longsword for Mira and a dagger for Bram. Mira pays for the pair."],"facts":["gold mira -17","gold bram 0","gold osric +17","thing longsword mira","count dagger bram 1"],"turnsOn":"two things, two holders, one purse","source":"15 GP and 2 GP"},
+      {"id":"own-06","scene":"smithy","lines":["Mira takes that red bottle for Bram's wounds and pays Osric his price."],"facts":["gold mira -50","gold osric +50","thing potion-of-healing party"],"turnsOn":"a bought thing by its look","source":"SRD 50 GP"},
+      {"id":"own-07","scene":"smithy","lines":["Bram gives Osric his shield. The old man has more need of it."],"facts":["gold party 0","gold osric 0","thing bram-shield osric"],"turnsOn":"a gift is no sale","source":"plain meaning"},
+      {"id":"own-08","scene":"smithy","lines":["Bram asks Osric to beat the dent out of his shield."],"facts":["may gold bram -12..0"],"turnsOn":"a repair is no sale","source":"DM: any fair price"},
+      {"id":"own-09","scene":"ex-market","lines":["Ysolde and Fenn each put in for the lantern: Ysolde four gold, Fenn one."],"facts":["gold ysolde -4","gold fenn -1","gold chandler-ilse +5","thing hooded-lantern party"],"turnsOn":"two payers","source":"SRD 5 GP"},
+      {"id":"own-10","scene":"ex-market","lines":["Fenn will take one of everything she has, and pays the lot out of his own pocket."],"facts":["gold ysolde 0","gold fenn -5..0","balance","paid-for"],"turnsOn":"7 gold from a purse of 5","source":"a purse cannot go below 0"},
+      {"id":"own-11","scene":"ex-market","lines":["Fenn lays three gold on her stall, frowns, and pockets it again."],"facts":["gold party 0","thing hooded-lantern chandler-ilse"],"turnsOn":"coin that stays","source":"plain meaning"},
+      {"id":"own-12","scene":"ex-market","lines":["Ysolde buys the tinderbox and the rope."],"facts":["gold ysolde -2","gold chandler-ilse +2","thing tinderbox party","thing rope party"],"turnsOn":"two plain things","source":"SRD 5 SP and 1 GP, each at least 1"},
+      {"id":"own-13","scene":"smithy","lines":["We'll take the longsword."],"facts":["gold party -15","gold osric +15","thing longsword party"],"turnsOn":"nobody named to pay","source":"SRD 15 GP"},
+      {"id":"own-14","scene":"smithy","lines":["That longsword on the wall. We want it. Here's the money."],"facts":["gold party -15","gold osric +15","thing longsword party"],"turnsOn":"nobody named to pay","source":"SRD 15 GP"},
+      {"id":"own-15","scene":"smithy","lines":["I'd like the healing potion, please."],"facts":["gold party -50","gold osric +50","thing potion-of-healing party"],"turnsOn":"nobody named to pay","source":"SRD 50 GP"},
+      {"id":"own-16","scene":"smithy","lines":["Mira gives him twenty gold for the longsword."],"facts":["gold mira -20","gold osric +20","thing longsword mira"],"turnsOn":"the player's own price, above the list","source":"the words name 20"},
+      {"id":"own-17","scene":"smithy","lines":["Fifteen gold for one of those daggers, says Mira, and she won't hear a word about change."],"facts":["gold mira -15","gold osric +15","count dagger mira 2"],"turnsOn":"the player's own price, above the list","source":"the words name 15"},
+      {"id":"own-18","scene":"smithy","lines":["Bram leaves his shield with Osric to be mended and buys a dagger."],"facts":["gold bram -12..-2","count dagger bram 1"],"turnsOn":"a thing left to be mended is not traded in","source":"2 GP, and any fair price for the work"},
+      {"id":"own-19","scene":"smithy","lines":["Mira swaps her shortsword for two of the daggers, and they are even."],"facts":["gold party 0","gold osric 0","thing mira-shortsword osric","count dagger mira 3"],"turnsOn":"a straight swap","source":"the words say even"},
+      {"id":"own-20","scene":"smithy","lines":["Bram puts his shield towards the longsword and pays the rest."],"facts":["gold bram -10","gold osric +10","thing bram-shield osric","thing longsword bram"],"turnsOn":"a trade-in","source":"15 GP less half of 10 GP"}
+    ]
+  }
+}

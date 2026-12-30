@@ -54,10 +54,12 @@
     <Compile Include="Steps\Interpret.fs" />
     <Compile Include="Steps\AskPerson.fs" />
     <Compile Include="Steps\Settle.fs" />
+    <Compile Include="Steps\TermsStep.fs" />
     <Compile Include="Steps\JobDone.fs" />
     <Compile Include="Steps\JobWords.fs" />
     <Compile Include="Steps\JobTelling.fs" />
     <Compile Include="Steps\PricedPromiseStep.fs" />
+    <Compile Include="Steps\CareStep.fs" />
     <Compile Include="Steps\CreatureStep.fs" />
     <Compile Include="Steps\HandedStep.fs" />
     <Compile Include="Steps\Nets.fs" />

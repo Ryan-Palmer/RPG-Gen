@@ -71,6 +71,11 @@ type CastReply =
     { Answer: CastAnswer
       People: AttackTargetId list }
 
+/// The power question's reply (#588). `People` counts only with a power.
+type PowerReply =
+    { Power: PowerId
+      People: AttackTargetId list }
+
 /// The target question's answer (#135): one id of everything here, or "none" (the enum is
 /// `Obstacles.offered` plus `Obstacles.noTarget`).
 type TargetReply = { Target: ObstacleId }
@@ -85,6 +90,8 @@ type Engine =
         Attacker: Llm.Agent
         /// The cast question (#333): whether an act is a spell the player's words name, and whom it is cast on.
         Caster: Llm.Agent
+        /// The power question (#588): which of a hero's spells and features an act is, told by its look, and on whom.
+        Powers: Llm.Agent
         /// The target question (#135): what a check is made against, among the things and exits here.
         Targeter: Llm.Agent
         /// The reader (#263): whom the party asks for what, and whether the player's words tell the answer.
@@ -135,6 +142,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       ObjectCopier = Llm.agent client "objects" QuestionPrompts.objectCopier 0.0f
       Attacker = Llm.agent client "attacker" Prompts.attacker 0.0f
       Caster = Llm.agent client "caster" Prompts.caster 0.0f
+      Powers = Llm.agent client "powers" Prompts.powers 0.0f
       Targeter = Llm.agent client "targets" Prompts.targeter 0.0f
       Asked = Llm.agent client "asked" AskedPrompts.reader 0.0f
       Resolver = Llm.agent client "resolver" Prompts.resolver 0.4f

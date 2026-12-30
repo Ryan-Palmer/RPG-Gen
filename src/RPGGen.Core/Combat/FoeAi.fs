@@ -266,6 +266,21 @@ let overcome (streamOf: CharacterId -> Rng) (world: World) (fight: Combat) =
     |> Option.map List.concat
     |> Option.defaultValue []
 
+/// Would this foe answer when a hero's won act tells it to give up (#398)? It still stands against the party and can act, and it has half its HP or fewer, or is the last left of several. Not a
+/// mindless one, nor one that held before. `fight`: as the round began; `world`: now.
+let mayGiveUp (fight: Combat) (world: World) (foe: CharacterId) =
+    let current = world.Combat |> Option.defaultValue fight
+
+    let lastOfSeveral =
+        let gone = fight.Fled |> Option.defaultValue []
+        (allOn fight FoeSide).Length + gone.Length > 1 && (standingOn world current FoeSide).Length = 1
+
+    List.contains foe (actors world current FoeSide)
+    && temperamentOf world foe <> Srd.Mindless
+    && not (Edges.steeled current foe)
+    && world.Characters.TryFind foe
+       |> Option.exists (fun foe -> 2 * foe.Hp.Current <= foe.Hp.Max || lastOfSeveral)
+
 /// Morale at the round's end (#100), from the world the round began with (`before`) and ended with (`after`): each
 /// foe still standing, Hostile and able to act whose temperament says so (`Tactics.checksMorale`) makes a DC 10
 /// Wisdom save from its own stream when it dropped to half its HP or fewer this round, or when its leader (`leader`)
@@ -298,10 +313,6 @@ let moraleWith
                 standing before id
                 && after.Characters.TryFind id |> Option.exists (fun character -> character.Life <> Alive))
 
-        let lastOfSeveral =
-            let gone = fight.Fled |> Option.defaultValue []
-            (allOn fight FoeSide).Length + gone.Length > 1 && (standingOn after current FoeSide).Length = 1
-
         // The fallen leader is not standing, so it never checks.
         allOn fight FoeSide
         |> List.fold
@@ -329,10 +340,7 @@ let moraleWith
                     && foe.Attitude = Hostile
                     && Sheet.canAct foe
                     && (Tactics.checksMorale temperament bloodied leaderFell
-                        || List.contains foe.Id demanded
-                           && temperament <> Srd.Mindless
-                           && not (Edges.steeled current foe.Id)
-                           && (2 * foe.Hp.Current <= foe.Hp.Max || lastOfSeveral))
+                        || List.contains foe.Id demanded && mayGiveUp fight after foe.Id)
                     ->
                     let rng = streamOf foe.Id
                     let save = Checks.checkDc rng world foe (SavingThrow Wisdom) Tactics.moraleDc Normal

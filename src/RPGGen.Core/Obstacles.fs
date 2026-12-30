@@ -204,6 +204,42 @@ let changes (obstacle: Obstacle) (event: Event) =
     | _, DescriptionUpdated(target, _) -> entity target
     | _ -> false
 
+/// The locks that the page opened (#584): a won roll was against a locked thing here, and the page then took something out of it, so it is open. The
+/// answer often forgot to say so. A trap disarmed or a chest heaved onto a cart takes nothing out. `before`: the world before the page; `after`: with
+/// `events`, the page's.
+let opened (before: World) (played: (PlannedAction * RollResult list) list) (events: Event list) (after: World) =
+    let isTakenFrom container =
+        events
+        |> List.exists (function
+            | ItemTransferred(item, toward) ->
+                toward <> InContainer container
+                && before.Items.TryFind item |> Option.exists (fun inside -> inside.Holder = InContainer container)
+            | _ -> false)
+
+    played
+    |> List.choose (fun (action, rolls) ->
+        match action.Kind with
+        | Check(_, check, _, _, against) when
+            rolls
+            |> List.exists (function
+                | Checked(_, _, _, _, won) -> won
+                | _ -> false)
+            ->
+            target before check against
+        | _ -> None)
+    |> List.choose (fun candidate ->
+        match candidate.Obstacle with
+        | Thing item when
+            seen before candidate
+            && isTakenFrom item
+            // Not when the page locks it again.
+            && not (List.contains (TagSet(EntityRef.Item item, "locked")) events)
+            && after.Items.TryFind item |> Option.exists _.Tags.Contains("locked")
+            ->
+            Some(TagRemoved(EntityRef.Item item, "locked"))
+        | _ -> None)
+    |> List.distinct
+
 /// The `DcsForgotten` events a page ends with: one for each obstacle with a DC in `world` (the world after the
 /// page) that one of the page's events changes. A DC set on the page is forgotten too when the page changes the
 /// thing: the lock that was picked is not the lock it was.

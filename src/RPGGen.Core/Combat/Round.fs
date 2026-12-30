@@ -251,6 +251,8 @@ type private Plan =
         World: World
         Start: Combat
         Orders: PlannedAction list
+        /// Who acts by code's default, for want of an order.
+        Defaulted: Set<CharacterId>
         /// A combatant's action is their first order that is not a Bonus Action feature (#27).
         First: PlannedAction list
         StandingAtStart: Set<CharacterId>
@@ -629,6 +631,31 @@ let private leave (streamOf: CharacterId -> Rng) (start: Combat) orders (state: 
             @ Xp.endOfFight world (currentCombat attacked start)
         )
 
+/// The foe a hero without an order holds their blow for (#584): another hero tells it to give up this round, so it may answer first (at the round's end,
+/// `FoeAi.moraleWith`). Not once that act has failed, nor for a foe that would not answer (`FoeAi.mayGiveUp`), nor when the player gave the hero a Bonus Action. The order stays as it is, so
+/// the blow is repeated in the next round.
+let private holdsFor (plan: Plan) (state: State) (attacker: Combatant) (order: PlannedAction) =
+    let world = state.Outcome.World
+
+    let isTold foe =
+        plan.First
+        |> List.exists (fun other ->
+            match RulingAnswers.tryFind state.Answers other with
+            | Some(EdgeAnswer(told, GiveUp)) when told = foe && other.Actor <> attacker.Id ->
+                state.Outcome.Demanded |> List.contains foe
+                || not (state.Outcome.Turns |> List.exists (fun (who, _) -> who = other.Actor))
+                   && world.Characters.TryFind other.Actor |> Option.exists Sheet.canAct
+            | _ -> false)
+
+    let isUnnamed = plan.Orders |> List.forall (fun other -> other.Actor <> attacker.Id || other = order)
+
+    if attacker.Side = PartySide && plan.Defaulted.Contains attacker.Id && isUnnamed then
+        blowAt order.Kind
+        |> Option.orElse (freeAttackAt world order)
+        |> Option.filter (fun foe -> isTold foe && FoeAi.mayGiveUp plan.Start world foe)
+    else
+        None
+
 /// A Prone combatant who can act stands up first, as part of the turn (#87, `Mechanics.standUp`); standing costs
 /// half its movement (`attackTarget`). A refused turn leaves it lying where it was.
 let private turn (plan: Plan) (state: State) (attacker: Combatant) (order: PlannedAction) =
@@ -691,7 +718,7 @@ let private refuseNoFight (orders: PlannedAction list) (state: State) =
     |> List.fold (fun state order -> add state (Refused(order.Actor, "there is no fight")) []) state
     |> _.Outcome
 
-let private startPlan deathSaves streamOf (world: World) (start: Combat) (orders: PlannedAction list) =
+let private startPlan deathSaves streamOf (world: World) (start: Combat) defaulted (orders: PlannedAction list) =
     let leaving = fleeing world start orders
 
     // As the party leaves, a member's act comes before their leaving, whichever was written first (#397).
@@ -708,6 +735,7 @@ let private startPlan deathSaves streamOf (world: World) (start: Combat) (orders
       World = world
       Start = start
       Orders = orders
+      Defaulted = Set.ofList defaulted
       First = first
       StandingAtStart = start.Order |> List.map _.Id |> List.filter (standing world) |> Set.ofList
       Leaving = leaving
@@ -784,7 +812,14 @@ let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
 
         given @ added
         |> List.fold
-            (fun state order -> turn plan state combatant order |> fortitude (plan.StreamOf combatant.Id) state)
+            (fun state order ->
+                match holdsFor plan state combatant order with
+                | Some foe ->
+                    let name = World.characterName state.Outcome.World foe
+                    // A Prone hero gets up all the same, as for the blow.
+                    let up = Mechanics.standUp state.Outcome.World.Characters[combatant.Id] order.Kind
+                    add state (Skipped(combatant.Id, $"holds the blow, to let {name} give up")) up
+                | None -> turn plan state combatant order |> fortitude (plan.StreamOf combatant.Id) state)
             { state with
                 Outcome =
                     { state.Outcome with
@@ -907,7 +942,9 @@ let private refuseOutsiders (plan: Plan) (played: State) =
 /// The story's `difficulty` says whether foes play all their abilities (#346, `foesPressHome`), and whether there are
 /// death saves (#154): without them (Gentle), anyone dying is made Stable before each
 /// turn and at the round's end (`Harm.stabiliseDying`), so a downed party member's turn is Skipped "stable".
-let roundAnswered
+/// `defaulted`: those whose order is code's own (`holdsFor`).
+let roundDefaulted
+    (defaulted: CharacterId list)
     (answers: RulingAnswers)
     (difficulty: StoryDifficulty option)
     (streamOf: CharacterId -> Rng)
@@ -921,7 +958,7 @@ let roundAnswered
     match world.Combat with
     | None -> refuseNoFight orders empty
     | Some start ->
-        let plan = startPlan deathSaves streamOf world start orders
+        let plan = startPlan deathSaves streamOf world start defaulted orders
 
         start.Order
         |> List.fold
@@ -932,6 +969,10 @@ let roundAnswered
         |> refuseOutsiders plan
         |> stabilised deathSaves
         |> _.Outcome
+
+/// `roundDefaulted` when every order was given.
+let roundAnswered answers difficulty streamOf dodging world orders =
+    roundDefaulted [] answers difficulty streamOf dodging world orders
 
 /// `roundAnswered` with no answers.
 let roundWith difficulty streamOf dodging world orders =

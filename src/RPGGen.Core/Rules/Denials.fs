@@ -39,6 +39,8 @@ type Denials =
         FailedAgainst: Set<CharacterId>
         /// Some party member's roll failed (a failed check, a lost contest, a miss).
         Failed: bool
+        /// The heroes whose every act on the page was impossible (#585): none of it happened, its harm neither.
+        Undone: Set<CharacterId>
         /// Whether the story's difficulty lets a healthy hero live through a slip (#583, `StoryDifficulty.sparesSlips`).
         SparesSlips: bool
         /// The items that existed before the page: anything else was made on it.
@@ -178,6 +180,16 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
     let rolls = played |> List.collect snd
     let against = rolledAgainst before played
 
+    let undone =
+        played
+        |> List.groupBy (fun (action, _) -> action.Actor)
+        |> List.filter (fun (who, acts) ->
+            List.contains who before.Party
+            && able who
+            && acts |> List.forall (fun (action, _) -> action.Kind.IsImpossible))
+        |> List.map fst
+        |> Set.ofList
+
     { Claims = claims
       Puppeted =
         (claims |> List.map _.Actor)
@@ -200,6 +212,7 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
             | Contested(actor, _, _, _, false)
             | Attacked(actor, _, _, _, _, false, _, _) -> before.Party |> List.contains actor
             | _ -> false)
+      Undone = undone
       SparesSlips = true
       Known = before.Items.Keys |> Set.ofSeq
       Open = before.Quests |> Map.filter (fun _ quest -> quest.Status = Active) |> Map.keys |> Set.ofSeq
@@ -461,6 +474,40 @@ let private outsider (denials: Denials) (world: World) (op: Op) =
             $"{person.Name} did not join the party on this page: their attitude does not warm; leave the SetAttitude out")
     | _ -> None
 
+let private fall =
+    Regex(
+        @"\b(a|the|his|her|their) fall\b(?! of)|^\W*fall\b(?! of)|\b(bad|hard|heavy|rough) landing\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+let private leap =
+    Regex(@"\b(jump|leap)(s|ed|ing|t)?\b(?! of)", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
+/// Harm that is a hero's own fall or jump. A fall may come with any type (a cliff's was Necrotic), but wolves and flames leap too, so a
+/// leap only as a blow. Anything else is a hazard, which hurts: a beam that falls, fire, water, poison.
+let private isOwnFall (reason: string) kind = fall.IsMatch reason || kind = Bludgeoning && leap.IsMatch reason
+
+/// Does somebody of the party who did do something, or had nothing refused, fall in the same answer? Then the ground gave way.
+let private fallsTogether (denials: Denials) (world: World) =
+    denials.Ops
+    |> List.exists (function
+        | Fall(who, _, _) -> party world who && not (denials.Undone.Contains who)
+        | Damage(who, reason, _, kind) -> party world who && not (denials.Undone.Contains who) && isOwnFall reason kind
+        | _ -> false)
+
+/// The reason the rules reject `op` because it tells of the fall of a leap that could not be (#585), or None.
+let private nobodyDid (denials: Denials) (world: World) (op: Op) =
+    let refuse who =
+        Some
+            $"{nameOf world who}'s act was impossible, so it did not happen, and nobody is hurt by it: {nameOf world who} is still where they were. Leave this out, and write the Beat and the Summary anew, so that nothing in them tells of it"
+
+    let isSpared who = denials.Undone.Contains who && not (fallsTogether denials world)
+
+    match op with
+    | Fall(who, _, _) when isSpared who -> refuse who
+    | Damage(who, reason, _, kind) when isSpared who && isOwnFall reason kind -> refuse who
+    | _ -> None
+
 /// An op's case name ("ChangeGold"), for a reason that names it.
 let opName (op: Op) = (Reflection.FSharpValue.GetUnionFields(op, typeof<Op>) |> fst).Name
 
@@ -489,6 +536,7 @@ let private claimed (denials: Denials) (world: World) (op: Op) =
 let contradiction (denials: Denials) (world: World) (op: Op) =
     pageContradiction denials world op
     |> Option.orElse (refusedByPerson denials world op)
+    |> Option.orElse (nobodyDid denials world op)
     |> Option.orElse (outsider denials world op)
     |> Option.orElse (unshown denials op)
     |> Option.orElse (claimed denials world op)

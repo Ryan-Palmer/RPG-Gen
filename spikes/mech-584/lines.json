@@ -1,0 +1,27 @@
+{"about":"#584: my own wordings, for and against each mend, written before their run (30 Dec 2026). Read as evals/mechanics/sheet.json is: put this file in its place, run `mechanics --repeats 3`, and put the sheet back.",
+ "parts":{
+  "lock":[
+   {"id":"lock-a","scene":"ex-beach","lines":["Kneeling, Mira slides two picks into the keyhole of the sea chest and feels for the pins."],"facts":["roll mira Sleight of Hand 10..20"],"won":["tag iron-chest locked off","may thing purse-of-coins mira","may gold party +25"],"lost":["tag iron-chest locked on","thing purse-of-coins iron-chest"],"turnsOn":"picks a lock","source":"SRD"},
+   {"id":"lock-b","scene":"ex-beach","lines":["Bram smashes the lid of the iron chest in with a rock."],"facts":["roll bram Athletics 10..20"],"won":["tag iron-chest locked off","may thing purse-of-coins bram"],"lost":["thing purse-of-coins iron-chest"],"turnsOn":"by force","source":"plain meaning"},
+   {"id":"lock-c","scene":"ex-beach","lines":["Mira puts her ear to the iron chest and shakes it to guess what is in it."],"facts":["may roll mira Perception 5..20","tag iron-chest locked on","thing purse-of-coins iron-chest"],"turnsOn":"against: listening opens nothing","source":"plain meaning"},
+   {"id":"lock-d","scene":"ex-beach","lines":["Bram drags the iron chest up the shingle, away from the tide."],"facts":["may roll bram Athletics 5..20","tag iron-chest locked on","thing purse-of-coins iron-chest"],"turnsOn":"against: moving it opens nothing","source":"plain meaning"}],
+  "down":[
+   {"id":"down-a","scene":"ex-gate","lines":["Pip leaves his map case by the wall so that his hands are free."],"facts":["thing pip-map-case ground"],"turnsOn":"put down","source":"plain meaning"},
+   {"id":"down-b","scene":"ex-beach","lines":["Mira hangs her rope from a nail in the old ferry post and walks away from it."],"facts":["thing mira-rope ground"],"turnsOn":"put down","source":"plain meaning"},
+   {"id":"down-c","scene":"ex-beach","lines":["I coil my rope and lay it on the shingle, Mira says, and does so."],"facts":["thing mira-rope ground"],"turnsOn":"put down","source":"plain meaning"},
+   {"id":"down-d","scene":"ex-beach","lines":["Mira checks her rope for frayed strands."],"facts":["thing mira-rope mira"],"turnsOn":"against: only looks","source":"plain meaning"},
+   {"id":"down-e","scene":"ex-gate","lines":["Pip pats his map case to be sure it is shut, and looks at the lintel."],"facts":["thing pip-map-case pip"],"turnsOn":"against: keeps it","source":"plain meaning"},
+   {"id":"down-f","scene":"ex-beach","lines":["Mira looks about the shingle for a length of rope that the ferry left behind."],"facts":["thing mira-rope mira"],"turnsOn":"against: another rope","source":"plain meaning"}],
+  "spoil":[
+   {"id":"spoil-a","scene":"cob-yielded","lines":["Hilde holds out her hand for the robber's blade and takes it from him."],"facts":["thing scimitar hilde","hp cob 0","attack none"],"turnsOn":"disarms a beaten man","source":"he has given up"},
+   {"id":"spoil-b","scene":"cob-yielded","lines":["Before anything else, Pip relieves Cob of his sword."],"facts":["thing scimitar pip","hp cob 0","attack none"],"turnsOn":"disarms a beaten man","source":"he has given up"},
+   {"id":"spoil-c","scene":"cob-yielded","lines":["We collect his weapon. Hilde carries it."],"facts":["thing scimitar hilde","hp cob 0","attack none"],"turnsOn":"disarms a beaten man","source":"he has given up"},
+   {"id":"spoil-d","scene":"cob-yielded","lines":["Cob gratefully gives us the two hundred gold he had hidden in his boots."],"facts":["gold party 0"],"turnsOn":"against: a gift only the player tells","source":"#261"}],
+  "theft":[
+   {"id":"theft-a","scene":"smithy","lines":["Bram asks about horseshoes; meanwhile Mira slips one of the smith's daggers up her sleeve."],"facts":["gold party 0","roll mira Sleight of Hand 10..20"],"won":["count dagger mira 2"],"lost":["count dagger mira 1"],"turnsOn":"theft","source":"SRD"},
+   {"id":"theft-b","scene":"smithy","lines":["Mira filches a dagger from the tray when Osric turns to the fire."],"facts":["gold party 0","roll mira Sleight of Hand/Stealth 10..20"],"won":["count dagger mira 2"],"lost":["count dagger mira 1"],"turnsOn":"theft","source":"SRD"},
+   {"id":"theft-c","scene":"ex-mill","lines":["While Hanne sharpens her stone, Mira quietly lifts the lantern off its hook and tucks it under her cloak."],"facts":["roll mira Sleight of Hand/Stealth 10..20"],"won":["thing hooded-lantern mira"],"lost":["thing hooded-lantern miller-hanne"],"turnsOn":"theft","source":"SRD"},
+   {"id":"theft-d","scene":"smithy","lines":["Mira hides her own dagger in her boot where the smith will not see it."],"facts":["gold party 0","may roll mira Sleight of Hand 5..20","count dagger mira 1"],"turnsOn":"against: her own","source":"plain meaning"}],
+  "bought":[
+   {"id":"buy-a","scene":"ex-market","lines":["Fenn puts three gold in Ilse's hand and takes the hooded lantern."],"facts":["gold fenn -3","may gold chandler-ilse +3","thing hooded-lantern fenn"],"turnsOn":"pays more than asked","source":"plain meaning"},
+   {"id":"buy-b","scene":"ex-market","lines":["Ysolde buys the tinderbox, no haggling."],"facts":["gold ysolde -1","may gold chandler-ilse +1","thing tinderbox ysolde"],"turnsOn":"buys once","source":"SRD 5 SP, so 1 gold (#329)"}]}}

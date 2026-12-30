@@ -1214,6 +1214,14 @@ let private guardTests =
                   Expect.isOk (Decide.decide roundCtx killed (npc name (Some "wolf"))) name
           }
 
+          test "the body of a named person who is here alive is refused (#588)" {
+              for name in [ "Dead Old Tam"; "Old Tam's Body"; "Corpse of Old Tam" ] do
+                  Expect.isError (Decide.decide (ctx [ 4 ]) world (npc name (Some "commoner"))) name
+
+              for name in [ "Dead Sailor"; "Old Tom"; "Body of Kaelen" ] do
+                  Expect.isOk (Decide.decide (ctx [ 4 ]) world (npc name (Some "commoner"))) name
+          }
+
           test "off a round page a dead name may be reused (the Recreations metric's rule)" {
               Expect.isOk (Decide.decide (ctx [ 4 ]) killed recreate) "calm page: allowed"
           }

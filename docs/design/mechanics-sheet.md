@@ -236,6 +236,17 @@ Passes 2 and 3 were played in the night of 29 December (`20261229-225708-sheet-f
 | level-03 | after Hilde's miss the fight may still be won, with its XP and level | Pip repeats his last shot (D1) |
 | trade-12 | Osric may own something new | it is his own stock, and costs the player nothing |
 
+Corrected on 30 December, before any mend was played: thing-08 has a won and a lost side (Mira has tools and may pick the lock; with no won roll the chest stays shut), and in thing-07 and thing-08 the purse may count as her gold (25). No verdict of the three passes changes.
+
 ## 7. Limits
 
 One author wrote all lines, who knows the tickets; so the open faults are well covered, and unknown ones less. The openings have six classes, and a barbarian and a bard are added; the other four are not here. Levels 1 and 2 only. The comparer does not read the page's words: a page may still tell something else than the log.
+
+## The second sheet: frozen and blind
+
+`evals/mechanics/sheet-2.json` holds 121 more lines over the same eleven parts (30 December). **Nobody who mends the game may open it, `scenes-2.json` or `src/RPGGen.Eval/MechanicsScenes2.fs`.** It is played once, before Ryan plays, and is spent after that.
+
+- **Written apart:** its author had not read the first sheet's lines or section 5. What should happen comes from the SRD, `srd-audit.md` and `rules-cuts.md`. The judge is the same.
+- **Its own scenes:** 21 new ones, with the classes that the first sheet leaves out (druid, monk, sorcerer, warlock) and heroes of levels 1, 2, 3 and 5.
+- **Commands:** `mechanics --sheet 2 --check` needs no model. `mechanics --sheet 2 --repeats 1 --label <name>` is the one run. `mechanics rejudge <run>` reads either sheet. A run prints ids and facts, never a line, but its folder holds the lines and pages.
+- **Tests:** `MechanicsSheet2Tests` shows that the facts read, that every name in them is known, and that a right page can be made for 119 lines. The maker of pages cannot write the other two. A failure names ids alone.

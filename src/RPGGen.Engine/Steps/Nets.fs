@@ -81,6 +81,9 @@ let harmDropped, xpDropped, proneDropped = "harmdropped", "xpdropped", "pronedro
 /// Its orders for the gold that robbers ask for (#531). Only pages with such a demand carry the key.
 let ransomDropped = "ransomdropped"
 
+/// What takes a party on that has just got away from a fight (#585, `PartyMove.afterFlight`).
+let onwardDropped = "onwarddropped"
+
 /// The nets: the Interpreter's side first, then the Resolver's, then a fight's.
 let all: Net list =
     [ acts "attack" (countOf "attackasked" "attacker") (seconds "attacker") (count "attackchanged")
@@ -94,6 +97,8 @@ let all: Net list =
       acts "calmed" None None (count "calmedstruck")
       // A held weapon that the attack question took with no word of a hand or foot (#543).
       acts "fist" (count "fistasked") (seconds "fistcheck") (count "fistarmed")
+      // A blow at a foe who gave up (#588).
+      acts "yielded" (count "yieldedasked") (seconds "yieldedcheck") (count "yieldedstruck")
       // A blow at a thing (#314).
       acts "blow" (count "blowasked") (seconds "blowcheck") (count "blowplayed")
       net "target" (countOf "targetasked" "targets") (seconds "targets") None None
@@ -170,12 +175,18 @@ let all: Net list =
       // A finished deal charged again (#328).
       acts "dealTalk" (count "dealasked") (seconds "dealcheck") (kept "dealdropped")
       acts "payerGear" (count "gearasked") (seconds "gearcheck") (kept "geardropped")
+      // Coin that a hero only counted out and kept, and a thing sold for nothing (#586).
+      acts "coinKept" (count "coinasked") (seconds "coincheck") (kept "coinkept")
+      acts "unpaidSale" (count "unpaidasked") None (kept "unpaidpaid")
+      acts "tradeIn" (count "tradeasked") None (kept "tradecounted")
       // Who has a new thing the answer left on the ground (#449); "handedback": the rules refused it to the member.
       acts "handed" (count "handedasked") (seconds "handedcheck") (kept "handedset")
       acts "handedBack" None None (drops "handedback")
       // Coins that repeat a seller's gain (#282), and coin that repeats paid care's price (#250).
       acts "coinsTwice" None None (kept "coinsdropped")
       acts "careTwice" None None (kept "caredropped")
+      // Paid care that the player's words do not ask for (#585).
+      acts "careUnasked" (count "careasked") (seconds "carecheck") (kept "careunasked")
       // What a new creature is by its look, and so its stat block (#406).
       acts
           "creature"
