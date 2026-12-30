@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 22,
+    "Run": "20261228-025644-551-act2",
+    "Scenario": "bell-a",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "persona": "cooperative",
+  "turns": 5
+}
