@@ -693,7 +693,7 @@ let private unpaid =
 let private slips =
     let strays input ops = ops |> List.filter (ShopSlip.stray market input ops >> Option.isSome)
 
-    let owed input slips ops = ShopSlip.owed market [] input slips ops |> Option.map _.Whole
+    let owed input slips ops = ShopSlip.owed market [] input slips ops |> List.map _.Op
     let coin who gold = ChangeGold(who, gold)
 
     let named =
@@ -701,7 +701,7 @@ let private slips =
         | CreateItem spec -> Some(spec.Name.ToLowerInvariant(), spec.Destination)
         | _ -> None
 
-    let gets input slips ops = owed input slips ops |> Option.defaultValue [] |> List.choose named
+    let gets input slips ops = owed input slips ops |> List.choose named
     let potion who = [ "potion of healing", Destination(Id.character who) ]
 
     testList
@@ -734,6 +734,20 @@ let private slips =
                 [ move "handaxe" jorn ],
                 0 ] do
               test $"asked about: {name}" { Expect.equal (strays input ops).Length count input }
+
+          test "a hero's thing laid on the counter for the shop's is asked about (#601)" {
+              let laid = TransferItem(ItemId "handaxe", Destination "here")
+              let asked input = ShopSlip.stray market input [ laid ] laid |> Option.map _.Taker.Id
+              Expect.equal (asked "Mira tells Hesper to put the mace on the slate.") (Some hesper) "for the mace"
+              Expect.isNone (asked "Mira lays down what she has.") "nothing on the shelf is named"
+          }
+
+          test "a thing in use stays unless the question leans to HAND in both orders (#601)" {
+              let odds hand keep = Some(Map [ "HAND", hand; "KEEP", keep; "UNCLEAR", 1.0 - hand - keep ])
+              Expect.isTrue (PayerGear.isNotHanded [ odds 0.4 0.4; odds 0.6 0.4 ]) "not sure: it stays"
+              Expect.isFalse (PayerGear.isNotHanded [ odds 0.6 0.4; odds 0.7 0.1 ]) "handed over"
+              Expect.isFalse (PayerGear.isNotHanded [ None; odds 0.1 0.9 ]) "no answer: as written"
+          }
 
           for name, input, ops, count in
               [ "nobody named it", "Mira sells the robbers' weapons.", [ coin mira 5; move "handaxe" hesper ], 1
@@ -814,13 +828,29 @@ let private slips =
               Expect.equal names [ "rope"; "torch" ] "both"
           }
 
+          test "one of her own pile, not the pile" {
+              let pile =
+                  Evolve.fold
+                      market
+                      [ ItemCreated
+                            { market.Items[ItemId "battleaxe"] with
+                                Id = ItemId "axes"
+                                Quantity = 3 }
+                        ShopSet(
+                            hesper,
+                            { market.Shops[hesper] with
+                                Goods = [ ItemId "axes" ] }
+                        ) ]
+
+              match ShopSlip.owed pile [] "Mira pays for the battleaxe." [] [ coin mira -10 ] |> List.map _.Op with
+              | [ CreateItem spec ] -> Expect.equal spec.Quantity 1 "one"
+              | other -> failtest $"%A{other}"
+          }
+
           test "a thing of the shopkeeper's own is handed over" {
               let input = "Mira pays for the battleaxe."
 
-              Expect.equal
-                  (owed input [ move "handaxe" mira ] [ coin mira -10 ])
-                  (Some [ coin mira -10; move "battleaxe" mira ])
-                  "hers"
+              Expect.equal (owed input [ move "handaxe" mira ] [ coin mira -10 ]) [ move "battleaxe" mira ] "hers"
           }
 
           for name, input, slip, ops in
@@ -840,7 +870,7 @@ let private slips =
                 "Mira pays for a healing potion.",
                 [],
                 [ coin mira -50; StartQuest("Healing", "Rest.") ] ] do
-              test $"as written when {name}" { Expect.isNone (owed input slip ops) input }
+              test $"as written when {name}" { Expect.isEmpty (owed input slip ops) input }
 
           test "of names that share words, the one said in full is bought, and only that" {
               let smith =
@@ -861,17 +891,14 @@ let private slips =
                                 Goods = [ ItemId "leather-armor"; ItemId "studded-leather-armor"; ItemId "hide-armor" ] }
                         ) ]
 
-              let bought input =
-                  ShopSlip.owed smith [] input [] [ coin mira -10 ] |> Option.map (_.Goods >> List.map _.Name)
+              let bought input = ShopSlip.owed smith [] input [] [ coin mira -10 ] |> List.map _.Item.Name
 
-              Expect.equal (bought "Mira buys the leather armor.") (Some [ "Leather Armor" ]) "one"
+              Expect.equal (bought "Mira buys the leather armour.") [ "Leather Armor" ] "one"
 
-              Expect.equal
-                  (bought "Mira buys the studded leather armor.")
-                  (Some [ "Studded Leather Armor" ])
-                  "the longer"
+              Expect.equal (bought "Mira buys the studded leather armor.") [ "Studded Leather Armor" ] "the longer"
 
-              Expect.isNone (bought "Mira buys some armor.") "which?"
+              Expect.equal (bought "Mira buys the studded leather.") [ "Studded Leather Armor" ] "not all of it"
+              Expect.isEmpty (bought "Mira buys some armor.") "which?"
           }
 
           test "paid for a thing that came lately" {
@@ -880,7 +907,7 @@ let private slips =
                       Number = 3
                       Events = [ ItemTransferred(ItemId "crowbar", HeldBy mira) ] }
 
-              Expect.isNone
+              Expect.isEmpty
                   (ShopSlip.owed market [ page ] "Mira pays for the healing potion." [] [ coin mira -50 ])
                   "it may be for that"
           }

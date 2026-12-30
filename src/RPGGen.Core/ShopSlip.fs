@@ -16,18 +16,27 @@ let private onShelf (world: World) (input: string) : (CharacterId * Trade.Good *
 
 let private isMember (world: World) who = List.contains who world.Party
 
-/// A hero's own thing that goes to a shopkeeper, or from one who pays to another hero, while the words name a thing on the shelf: they
+/// A hero's own thing that goes to a shopkeeper or on their counter, or from one who pays to another hero, while the words name a thing on the shelf: they
 /// name nothing of the hero's, or both things have that name and the hero is not named. The gear question asks about it
 /// (`PayerGear`, #280).
 let stray (world: World) (input: string) (ops: Op list) (op: Op) : PayerGear.Handover option =
     match op with
     | TransferItem(id, Destination target) ->
-        match
-            world.Items.TryFind id, Denials.holderOf world Set.empty target |> Option.bind world.Characters.TryFind
-        with
+        let shelf = onShelf world input
+
+        // Laid down here: on the counter of the one whose shelf it is.
+        let taker =
+            Denials.holderOf world Set.empty target
+            |> Option.orElse (
+                match shelf |> List.map (fun (keeper, _, _) -> keeper) |> List.distinct with
+                | [ keeper ] -> Some keeper
+                | _ -> None
+            )
+            |> Option.bind world.Characters.TryFind
+
+        match world.Items.TryFind id, taker with
         | Some({ Holder = HeldBy owner } as item), Some taker when isMember world owner && owner <> taker.Id ->
             let giver = world.Characters[owner]
-            let shelf = onShelf world input
             let isNamed = Cues.namesThing input item
 
             let isLikeShelf =
@@ -86,6 +95,8 @@ let without (world: World) (strays: Op list) (ops: Op list) : Op list * bool =
            |> List.forall (function
                | ChangeGold(who, gold) -> gold > 0 && isMember world who || gold < 0 && who = buyer
                | CompleteQuest _
+               | StartQuest _
+               | PromiseReward _
                | PayPromise _
                | KeepPromise _ -> false
                | op -> (soldTo op).IsNone)
@@ -180,33 +191,48 @@ let private cameLately (world: World) (pages: Page list) =
         | ItemTransferred(_, holder) -> isOurs holder
         | _ -> false)
 
-/// Paid for and not received: one hero pays, the words name one thing or more on one shelf, and nothing comes. `Whole`: the answer with them.
+/// Paid for and not received: one hero pays, the words name a thing or more on one shelf, and nothing comes. One such thing, and the op
+/// that hands it over.
 type Owed =
     { Payer: Character
       Gold: int
       Keeper: Character
-      Goods: Item list
-      Whole: Op list }
+      Item: Item
+      Op: Op }
 
 /// The things on the shelf that the words name in full, the longest name of those that share words ("studded leather", not "leather"); else
-/// the only one that they name in part.
+/// the one that they name with the most words. One of each name, from the stock if it is there too.
 let private meant (world: World) (input: string) (shelf: (CharacterId * Trade.Good * bool) list) =
-    let said = TypedDeal.words world input
-    let wordsOf (_, good: Trade.Good, _) = TypedDeal.words world good.Item.Name
+    let wordsIn text = TypedDeal.words world text |> Set.map (fun word -> if word = "armour" then "armor" else word)
+
+    let said = wordsIn input
+    let wordsOf (_, good: Trade.Good, _) = wordsIn good.Item.Name
+
+    let shelf =
+        shelf
+        |> List.filter (fun (_, good, _) -> good.Barred.IsNone)
+        |> List.sortBy (fun (_, _, isOwn) -> isOwn)
+        |> List.distinctBy (fun (keeper, good, _) -> keeper, Names.nameKey good.Item.Name)
 
     // A name of one word is said in full ("torches").
     let isWhole one = (wordsOf one).Count = 1 || Set.isSubset (wordsOf one) said
 
     match shelf |> List.filter isWhole with
-    | [] when shelf.Length = 1 -> shelf
+    | [] ->
+        let shared one = (Set.intersect (wordsOf one) said).Count
+        let most = shelf |> List.map shared |> List.fold max 0
+
+        match shelf |> List.filter (fun one -> shared one = most) with
+        | [ one ] -> [ one ]
+        | _ -> []
     | full ->
         full
         |> List.filter (fun one ->
             full |> List.forall (fun other -> not (Set.isProperSubset (wordsOf one) (wordsOf other))))
 
-/// The hero of an unnamed slip (`slips`: the strays and the idle ones) gets the things, else the one who pays. None when the coin goes to
+/// The hero of an unnamed slip (`slips`: the strays and the idle ones) gets the things, else the one who pays. Nothing when the coin goes to
 /// somebody else, or may be for a thing that came lately.
-let owed (world: World) (pages: Page list) (input: string) (slips: Op list) (ops: Op list) : Owed option =
+let owed (world: World) (pages: Page list) (input: string) (slips: Op list) (ops: Op list) : Owed list =
     let comes op =
         match op with
         | TransferItem(id, _) ->
@@ -253,20 +279,18 @@ let owed (world: World) (pages: Page list) (input: string) (slips: Op list) (ops
             |> Id.character
             |> Destination
 
-        Some
+        goods
+        |> List.map (fun (_, good, isOwn) ->
             { Payer = world.Characters[payer]
               Gold = sum
               Keeper = world.Characters[keeper]
-              Goods = goods |> List.map (fun (_, good, _) -> good.Item)
-              Whole =
-                ops
-                @ (goods
-                   |> List.map (fun (_, good, isOwn) ->
-                       if isOwn then
-                           TransferItem(good.Item.Id, toward)
-                       else
-                           CreateItem(TypedDeal.asMade good.Lot toward good.Item))) }
-    | _ -> None
+              Item = good.Item
+              Op =
+                if isOwn && good.Item.Quantity = 1 then
+                    TransferItem(good.Item.Id, toward)
+                else
+                    CreateItem(TypedDeal.asMade good.Lot toward good.Item) })
+    | _ -> []
 
 /// The one person who may have a hero's coin when the answer says nobody does: the one whom the words name, else the one whom the telling names.
 let taker (world: World) (input: string) (told: string) : Character option =

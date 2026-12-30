@@ -112,3 +112,9 @@ let private threshold = Sales.threshold
 
 /// KEEP in every order, by at least the threshold. Missing odds are no answer.
 let isKept (odds: Map<string, float> option list) = Odds.allAtLeast threshold answers "KEEP" odds
+
+/// For a thing in use, or one that goes in the place of a thing on the shelf (#601): it stays unless each order has HAND as likely as
+/// not. To lose one's sword for good is worse than to say a trade again. Missing odds are no answer.
+let isNotHanded (odds: Map<string, float> option list) =
+    Odds.sharesInEveryOrder answers odds
+    |> Option.exists (List.exists (fun order -> order "HAND" < 0.5))

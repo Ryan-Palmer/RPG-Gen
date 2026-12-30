@@ -108,15 +108,37 @@ for line, coin, isBought in bought do
     let ops = [ ChangeGold(CharacterId "mira", coin) ]
 
     match ShopSlip.owed smithy [] line [] ops with
-    | None -> printfn "not asked | %s" line
-    | Some owed when isDry -> printfn "asked %A | %s" (owed.Goods |> List.map _.Name) line
-    | Some owed ->
+    | [] -> printfn "not asked | %s" line
+    | owed when isDry -> printfn "asked %A | %s" (owed |> List.map _.Item.Name) line
+    | owed ->
         let after, calls = (Settle.judgeOwed engine smithy [] line [] ops CancellationToken.None).Result
 
         printfn
             "%s %s | %A | %s | %d calls"
             (if (after <> ops) = isBought then "ok  " else "MISS")
             (if after <> ops then "buys" else "not ")
-            (owed.Goods |> List.map _.Name)
+            (owed |> List.map _.Item.Name)
             line
             calls.Length
+
+/// A hero's thing in the place of one on Osric's shelf: does it go? Line, thing, whether it goes.
+let slips =
+    [ "Mira tells Osric to hold the longsword for her, her word is good.", "mira-shortsword", false
+      "Mira asks Osric for the longsword on credit.", "mira-shortsword", false
+      "Mira wants the longsword. Put it on my account, Osric.", "mira-shortsword", false
+      "Bram asks if that dagger on the wall is for sale.", "bram-longsword", false
+      "Mira points at the healing potion and says she will pay next week.", "mira-thieves-tools", false
+      "Mira leaves her blade with Osric as a pledge for the healing potion.", "mira-shortsword", true
+      "Mira swaps her little sword for the longsword.", "mira-shortsword", true
+      "Mira trades what is on her hip for the longsword on the wall.", "mira-shortsword", true
+      "Mira offers her picks for the dagger, an even swap.", "mira-thieves-tools", true ]
+
+for line, id, goes in slips do
+    let ops = [ TransferItem(ItemId id, Destination "osric") ]
+
+    if isDry then
+        printfn "slip asked %b | %s" (ShopSlip.stray smithy line ops ops.Head).IsSome line
+    else
+        let after, asked, _ = (Settle.judgeUnnamed engine smithy [] line ops CancellationToken.None).Result
+        let odds = asked |> List.map (fun (_, odds, _) -> show odds) |> String.concat ""
+        printfn "%s %s | %s | %s" (if after.IsEmpty <> goes then "ok  " else "MISS") (if after.IsEmpty then "keep" else "go  ") line odds

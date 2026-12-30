@@ -87,14 +87,14 @@ let slipOf (case: Case) (ops: Op list) =
     let kept = kept |> List.filter (fun op -> not (List.contains op idle))
     let own = ShopSlip.dropShown world input kept |> ShopSlip.theirOwn world case.Page.Beat
     let owed = ShopSlip.owed world case.Earlier input (strays @ idle) own
-    let after = owed |> Option.map _.Whole |> Option.defaultValue own
+    let after = own @ List.map _.Op owed
     let sold = ops |> List.filter (PayerGear.sold world case.Earlier input ops >> Option.isSome)
 
     [ if not strays.IsEmpty then
           "stray asked"
       if not sold.IsEmpty then
           "sold asked"
-      if owed.IsSome then
+      if not owed.IsEmpty then
           "owed asked"
       if own.Length < kept.Length then
           "shown dropped"

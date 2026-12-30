@@ -936,7 +936,7 @@ let owedRule =
     "You help run a D&D storybook game. You read what the player wrote and say whether somebody buys a thing at a shop."
 
 let owedQuestion (owed: ShopSlip.Owed) (input: string) (order: string list) =
-    let goods = owed.Goods |> List.map _.Name |> String.concat " and "
+    let goods = owed.Item.Name
 
     let options =
         Map

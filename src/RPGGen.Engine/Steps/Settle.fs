@@ -131,8 +131,10 @@ let private partCheck (world: World) (beat: string) (ops: Op list) (op: Op) =
 /// outside the party, and the player's words do not name, is asked about from those words; a clear KEEP drops the
 /// handover.
 let private gearCheck (world: World) (input: string) (ops: Op list) (op: Op) =
-    PayerGear.asked world input ops op
-    |> Option.orElse (ShopSlip.stray world input ops op)
+    let stray = ShopSlip.stray world input ops op
+
+    stray
+    |> Option.orElse (PayerGear.asked world input ops op)
     |> Option.map (fun handover ->
         { Name = "gear"
           Changed = "geardropped"
@@ -145,7 +147,7 @@ let private gearCheck (world: World) (input: string) (ops: Op list) (op: Op) =
                 (List.contains handover.Taker.Id world.Party)
                 (World.itemsHeldBy handover.Giver.Id world |> List.map _.Name)
                 input
-          Changes = PayerGear.isKept
+          Changes = if stray.IsSome then PayerGear.isNotHanded else PayerGear.isKept
           Becomes = None })
 
 /// The same for a thing that goes in a sale (#601): the words do not name it, and a member is paid.
@@ -159,7 +161,7 @@ let private soldCheck (world: World) (pages: Page list) (input: string) (ops: Op
           Orders = QuestionPrompts.gearOrders
           Wording =
             QuestionPrompts.soldQuestion sold (World.itemsHeldBy sold.Handover.Giver.Id world |> List.map _.Name) input
-          Changes = PayerGear.isKept
+          Changes = if sold.IsWorn then PayerGear.isNotHanded else PayerGear.isKept
           Becomes = None })
 
 /// Every thing of a hero's that leaves them and the words do not name: the gear check's or a sale's.
@@ -175,27 +177,32 @@ let judgeUnnamed (engine: Engine) (world: World) (pages: Page list) (input: stri
 let judgeGear (engine: Engine) (world: World) (input: string) (ops: Op list) ct =
     settleOps engine (gearCheck world input ops) ops ct
 
-/// Paid for and not received (#586, Core/ShopSlip.fs): a clear YES that the words buy it, and they get it.
+/// Paid for and not received (#586, Core/ShopSlip.fs): a clear YES that the words buy a thing, and they get it. Each thing by itself: one
+/// may be bought and another only asked about.
 let judgeOwed (engine: Engine) (world: World) (pages: Page list) (input: string) (slips: Op list) (ops: Op list) ct =
     task {
-        match ShopSlip.owed world pages input slips ops with
-        | None -> return ops, []
-        | Some owed ->
-            let! _, isBought, calls =
-                put
-                    engine
-                    "owedcheck"
-                    QuestionPrompts.owedRule
-                    [ "YES"; "NO" ]
-                    (Odds.allAtLeast Sales.threshold [ "YES"; "NO" ] "YES")
-                    (QuestionPrompts.owedQuestion owed input)
-                    QuestionPrompts.yesNoOrders
-                    "shopowedasked"
-                    "shopowed"
-                    1
-                    ct
+        let! judged =
+            ShopSlip.owed world pages input slips ops
+            |> inOrder (fun owed ->
+                task {
+                    let! _, isBought, calls =
+                        put
+                            engine
+                            "owedcheck"
+                            QuestionPrompts.owedRule
+                            [ "YES"; "NO" ]
+                            (Odds.allAtLeast Sales.threshold [ "YES"; "NO" ] "YES")
+                            (QuestionPrompts.owedQuestion owed input)
+                            QuestionPrompts.yesNoOrders
+                            "shopowedasked"
+                            "shopowed"
+                            1
+                            ct
 
-            return (if isBought then owed.Whole else ops), calls
+                    return (if isBought then Some owed.Op else None), calls
+                })
+
+        return ops @ List.choose fst judged, List.collect snd judged
     }
 
 /// Coin that a hero gives and the answer has nobody get (#586): a clear YES that the person takes it, by what the page tells, and it is
