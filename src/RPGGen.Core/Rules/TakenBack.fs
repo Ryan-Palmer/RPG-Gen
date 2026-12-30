@@ -8,7 +8,8 @@ open System.Text.RegularExpressions
 /// How many pages back a gain may lie.
 let private pagesBack = 3
 
-/// What each person's purse gained or lost on each of the last pages, newest first.
+/// What each person was given on each of the last pages, newest first. What they spent on the same page is not taken off: the
+/// pay is told again as the sum that it was.
 let recent (pages: Page list) : Map<CharacterId, int64> list =
     pages
     |> List.rev
@@ -16,11 +17,10 @@ let recent (pages: Page list) : Map<CharacterId, int64> list =
     |> List.map (fun page ->
         Evolve.pageEvents page
         |> List.choose (function
-            | GoldChanged(who, gold) -> Some(who, int64 gold)
+            | GoldChanged(who, gold) when gold > 0 -> Some(who, int64 gold)
             | _ -> None)
         |> List.groupBy fst
         |> List.map (fun (who, moves) -> who, moves |> List.sumBy snd)
-        |> List.filter (snd >> (<>) 0L)
         |> Map.ofList)
 
 /// Words with which the party itself parts with something it pays for or gives away. "Give us our pay" and "take our share"
@@ -44,7 +44,8 @@ let private parting =
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
-/// The op gives a member something other than treasure, or care, so the coin that goes may be its price.
+/// The op gives a member something other than treasure, so the coin that goes may be its price. Paid care is none: it holds
+/// its own price (`Care.once`).
 let private isBought (world: World) (op: Op) =
     let toMember target =
         Denials.holderOf world Set.empty target |> Option.exists (fun who -> List.contains who world.Party)
@@ -54,7 +55,6 @@ let private isBought (world: World) (op: Op) =
                    Category = category } -> category <> ItemCategory.Treasure && toMember target
     | TransferItem(item, Destination target) ->
         toMember target && world.Items.TryFind item |> Option.forall (fun item -> not item.Kind.IsTreasure)
-    | TendWound _ -> true
     | _ -> false
 
 let reason = "the heroes were given this just now, and nobody takes it back"

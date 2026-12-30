@@ -39,6 +39,11 @@ type Denials =
         FailedAgainst: Set<CharacterId>
         /// Some party member's roll failed (a failed check, a lost contest, a miss).
         Failed: bool
+        /// The heroes whose every act on the page was impossible (#585): none of it happened, its harm neither.
+        Undone: Set<CharacterId>
+        /// Every act of the party was refused, though some hero could act, and the words were for nobody else (#585): no hero
+        /// did anything on this page.
+        Idle: bool
         /// Whether the story's difficulty lets a healthy hero live through a slip (#583, `StoryDifficulty.sparesSlips`).
         SparesSlips: bool
         /// The items that existed before the page: anything else was made on it.
@@ -178,12 +183,24 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
     let rolls = played |> List.collect snd
     let against = rolledAgainst before played
 
-    { Claims = claims
-      Puppeted =
+    let puppeted =
         (claims |> List.map _.Actor)
         @ (played |> List.map fst |> List.filter Asked.isSettled |> List.map _.Actor)
         |> List.filter (fun id -> not (before.Party |> List.contains id))
         |> Set.ofList
+
+    let ofParty = played |> List.filter (fun (action, _) -> List.contains action.Actor before.Party)
+
+    let undone =
+        ofParty
+        |> List.groupBy (fun (action, _) -> action.Actor)
+        |> List.filter (fun (who, acts) ->
+            able who && acts |> List.forall (fun (action, _) -> action.Kind.IsImpossible))
+        |> List.map fst
+        |> Set.ofList
+
+    { Claims = claims
+      Puppeted = puppeted
       Won = partyWon before rolls
       WonBy = partyWinners before rolls
       WonByHand = JobCoin.isWonByHand before.Party rolls
@@ -200,6 +217,12 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
             | Contested(actor, _, _, _, false)
             | Attacked(actor, _, _, _, _, false, _, _) -> before.Party |> List.contains actor
             | _ -> false)
+      Undone = undone
+      Idle =
+        not ofParty.IsEmpty
+        && puppeted.IsEmpty
+        && List.exists able before.Party
+        && ofParty |> List.forall (fun (action, rolls) -> (refusal action.Actor rolls).IsSome)
       SparesSlips = true
       Known = before.Items.Keys |> Set.ofSeq
       Open = before.Quests |> Map.filter (fun _ quest -> quest.Status = Active) |> Map.keys |> Set.ofSeq
@@ -461,6 +484,24 @@ let private outsider (denials: Denials) (world: World) (op: Op) =
             $"{person.Name} did not join the party on this page: their attitude does not warm; leave the SetAttitude out")
     | _ -> None
 
+let private potion = Cues.wholeWords [ @"potions?" ]
+
+/// The reason the rules reject `op` because it tells of an act that nobody did (#585), or None: the fall of a leap that could
+/// not be, or a cure on a page where every act of the heroes was refused. Not a cure whose potion the player's own words name.
+let private nobodyDid (denials: Denials) (world: World) (op: Op) =
+    let anew =
+        "Leave this out, and write the Beat and the Summary anew, so that nothing in them tells of it"
+
+    match op with
+    | Fall(who, _, _)
+    | Damage(who, _, _, _) when denials.Undone.Contains who ->
+        Some
+            $"{nameOf world who}'s act was impossible, so it did not happen, and nobody is hurt by it: {nameOf world who} is still where they were. {anew}"
+    | Heal(who, _, _) when denials.Idle && party world who && not (potion.IsMatch denials.Said) ->
+        Some
+            $"no hero did anything on this page that could be done, so nobody heals or tends {nameOf world who}, and no potion is used. {anew}"
+    | _ -> None
+
 /// An op's case name ("ChangeGold"), for a reason that names it.
 let opName (op: Op) = (Reflection.FSharpValue.GetUnionFields(op, typeof<Op>) |> fst).Name
 
@@ -489,6 +530,7 @@ let private claimed (denials: Denials) (world: World) (op: Op) =
 let contradiction (denials: Denials) (world: World) (op: Op) =
     pageContradiction denials world op
     |> Option.orElse (refusedByPerson denials world op)
+    |> Option.orElse (nobodyDid denials world op)
     |> Option.orElse (outsider denials world op)
     |> Option.orElse (unshown denials op)
     |> Option.orElse (claimed denials world op)

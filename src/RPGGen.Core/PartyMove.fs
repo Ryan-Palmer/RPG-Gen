@@ -229,6 +229,22 @@ let stay (world: World) (ops: Op list) =
         | op when op.IsMoveParty || isMemberMove world op -> None
         | op -> Some op)
 
+/// The answer to a round in which the party got away, without what goes on from there (#585): they are where they ran to, and
+/// no other place is entered on that page. Nor are the people of the fight made a second time. The ops kept, and the others.
+let afterFlight (before: World) (world: World) (events: Event list) (ops: Op list) =
+    let isFoe (name: string) =
+        before.Characters.Values
+        |> Seq.exists (fun person -> not (List.contains person.Id before.Party) && Slug.samePlace person.Name name)
+
+    if events |> List.exists (fun event -> event.IsPartyMoved || event = FightEnded FightEnd.Fled) then
+        ops
+        |> List.partition (fun op ->
+            match op with
+            | CreateCharacter spec -> not (isFoe spec.Name)
+            | op -> not (op.IsMoveParty || enters op || isMemberMove world op))
+    else
+        ops, []
+
 /// Where the player's own words say that the party goes, as the map's button would (#365): on, from a stop by the road ("We walk
 /// on."), or to another land by its name, which means its first place ("We go back to Harrowslate."), or to a place there by the
 /// place's own. Only words that are the

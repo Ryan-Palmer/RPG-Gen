@@ -820,6 +820,27 @@ let whoQuestion (name: string) (input: string) (beat: string) (reason: string) (
       oneWord order ]
     |> String.concat "\n"
 
+// ---------- Did they ask for paid care (#585, docs/design/unasked.md) ----------
+
+let careRule =
+    "You help run a D&D storybook game. You read what the player wrote and say whether it asks for something."
+
+/// `before`: how the last page ended, for a player who says yes to an offer.
+let careQuestion (healer: string) (patient: string) (before: string) (input: string) (order: string list) =
+    let options =
+        Map
+            [ "YES",
+              $"the words ask for help with a wound, for healing or for a healer, pay for it, or say yes to an offer of it"
+              "NO", "the words are about something else, or a hero looks after the wound without help" ]
+
+    [ if before <> "" then
+          $"How the page before ended: {before}"
+      $"The player wrote for the heroes: {input}"
+      $"{healer}, who is no hero, could now look after {patient}'s wound and take a gold piece for it. Do the player's words ask for that?"
+      yield! optionLines options order
+      oneWord order ]
+    |> String.concat "\n"
+
 // ---------- What a person sells (#328, docs/design/trade-1b.md) ----------
 // Asked once about each new person, in the plot step. Two orders, as ever; verdict in Core (Trade.wares).
 

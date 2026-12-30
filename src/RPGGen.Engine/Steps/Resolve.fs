@@ -467,11 +467,14 @@ let private dropFight
             let mayStop = Combat.stopCauses mechanics.World actions mechanics.Rolls
             Ransom.dropGold before mechanics.World mechanics.Events mayStop kept
 
+        let kept, onward = PartyMove.afterFlight before mechanics.World mechanics.Events kept
+
         { resolution with Ops = kept },
         under Nets.harmDropped harm
         @ under Nets.xpDropped xp
         @ under Nets.proneDropped prone
         @ under Nets.ransomDropped paid
+        @ under Nets.onwardDropped onward
 
 /// The answer without what code decides: a fight's harm (`dropFight`), or, outside a fight, the lore that gives away a
 /// truth no page has told (#507). No told check runs behind a round's page, so its lore stands. Public
@@ -595,6 +598,8 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let engine, world, input = turn.Engine, turn.Mechanics.World, turn.Input
         let undropped, ownDropped = dropOwn turn.Fight turn.Before turn.Actions turn.Mechanics raw
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
+        let! asked, careCalls = CareStep.judge engine world turn.Pages input owed.Ops ct
+        let owed = { owed with Ops = asked }
 
         let! settled, slipDropped, moveCheck, calls =
             settle engine world (Trade.settledSince turn.Pages) press turn.Actions input owed ct
@@ -621,7 +626,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
               SlipDropped = under "slipdropped" slipDropped
               OwnDropped = ownDropped
               MoveCheck = moveCheck
-              Calls = whoCalls @ calls @ markers "jobstayed" stayed @ creatureCalls @ handedCalls
+              Calls = whoCalls @ careCalls @ calls @ markers "jobstayed" stayed @ creatureCalls @ handedCalls
               Creatures = creatures }
     }
 

@@ -31,7 +31,40 @@ let private odds (pairs: (string * float) list) = Some(Map pairs)
 let tests =
     testList
         "party move (#182)"
-        [ test "asked only when the answer shows a move that does not land" {
+        [ test "a party that got away stays where it ran to, and the people of the fight are made once (#585)" {
+              let foe name =
+                  CreateCharacter
+                      { Name = name
+                        Pronouns = None
+                        Concept = "a robber"
+                        Visual = "a robber"
+                        Description = "a robber"
+                        StatBlock = Some "bandit"
+                        Attitude = Hostile
+                        Place = Place "here"
+                        Carrying = [] }
+
+              let ops =
+                  [ foe "Old Tam"
+                    foe "Rask"
+                    seen "Low Tunnel" true
+                    seen "Old Ferry" false
+                    MoveParty beach
+                    MoveCharacter(mira, Place "ledge-cave")
+                    SetFact("tide", "rising") ]
+
+              let fled = [ PartyMoved(cave, world.Party); FightEnded FightEnd.Fled ]
+              let after = Evolve.fold world fled
+              let kept, dropped = PartyMove.afterFlight world after fled ops
+              Expect.equal kept [ foe "Rask"; seen "Old Ferry" false; SetFact("tide", "rising") ] "what is left"
+              Expect.equal dropped.Length 4 "the others"
+
+              Expect.equal (PartyMove.afterFlight world world [ FightEnded FightEnd.Won ] ops) (ops, []) "a won fight"
+
+              Expect.equal (PartyMove.afterFlight world world [] ops) (ops, []) "a fight that goes on"
+          }
+
+          test "asked only when the answer shows a move that does not land" {
               let asked ops = PartyMove.question world ops
 
               Expect.isNone (asked [ SetFact("tide", "rising") ]) "no sign of a move"

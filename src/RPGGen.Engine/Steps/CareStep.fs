@@ -1,0 +1,55 @@
+/// Paid care that nobody asked for is not given (#585, docs/design/unasked.md).
+module RPGGen.Engine.CareStep
+
+open RPGGen.Core
+open RPGGen.Engine.Shared
+
+/// The end of the last page: enough to hold an offer made there.
+let private ending (pages: Page list) =
+    match List.tryLast pages with
+    | Some page when page.Narration.Length > 400 -> page.Narration.Substring(page.Narration.Length - 400)
+    | Some page -> page.Narration
+    | None -> ""
+
+/// Do the player's words ask for this care? The odds in each order, and the calls.
+let askCare (engine: Engine) (world: World) (pages: Page list) (input: string) healer patient ct =
+    task {
+        let name = World.characterName world
+
+        let! answers =
+            askClosed
+                engine
+                "carecheck"
+                QuestionPrompts.careRule
+                Care.answers
+                Care.isUnasked
+                (QuestionPrompts.careQuestion (name (Id.ofHealer healer)) (name patient) (ending pages) input)
+                QuestionPrompts.yesNoOrders
+                ct
+
+        return List.map fst answers, List.map snd answers
+    }
+
+/// The ops without the paid care that the player's words do not ask for, its price written a second time too.
+let judge (engine: Engine) (world: World) (pages: Page list) (input: string) (ops: Op list) ct =
+    task {
+        if not (ops |> List.exists _.IsTendWound) then
+            return ops, []
+        else
+            let! judged =
+                Care.once ops
+                |> inOrder (fun op ->
+                    task {
+                        match op with
+                        | TendWound(healer, patient, _, _) ->
+                            let! odds, calls = askCare engine world pages input healer patient ct
+                            let isUnasked = Care.isUnasked odds
+
+                            return
+                                (if isUnasked then None else Some op),
+                                calls @ [ marker "careasked" ] @ markers "careunasked" (if isUnasked then 1 else 0)
+                        | _ -> return Some op, []
+                    })
+
+            return List.choose fst judged, List.collect snd judged
+    }

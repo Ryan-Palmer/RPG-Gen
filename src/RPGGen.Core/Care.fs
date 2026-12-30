@@ -18,6 +18,12 @@ let healers (world: World) =
     else
         Asked.company world |> List.filter (fun person -> person.Attitude <> Hostile)
 
+/// Did the player's words ask for the care, or agree to it (#585)? The Resolver has a healer here take a gold for it unasked.
+let answers = [ "YES"; "NO" ]
+
+/// NO in every order, by at least this much. Missing odds are no answer, and the care stands.
+let isUnasked (odds: Map<string, float> option list) = Odds.allAtLeast 0.9 answers "NO" odds
+
 /// The answer without coin that writes the care's price a second time, exactly: the payer's charge and the healer's gain.
 /// The op moves the coin, or moves none when the care is refused.
 let once (ops: Op list) : Op list =

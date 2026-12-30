@@ -134,6 +134,72 @@ let tests =
               accepted hurtBram played [ Heal(bramId, "Second Wind", Light) ]
           }
 
+          test "what could not be done hurts nobody (#585)" {
+              let leap = impossible bramId "only magic could do that, and Bram has no spell for it"
+
+              for harm in [ Fall(bramId, 40, "failed jump"); Damage(bramId, "fall", Nuisance, Bludgeoning) ] do
+                  let errors = rejected world [ leap ] harm
+                  Expect.stringContains (List.last errors) "did not happen" "the reason"
+                  accepted world [ leap; noRoll miraId ] [ Fall(miraId, 40, "the ledge breaks") ]
+                  accepted world [ leap; check bramId false ] [ harm ]
+                  accepted world [ noRoll bramId ] [ harm ]
+                  accepted world [ feature bramId "second-wind" None "it is spent" ] [ harm ]
+          }
+
+          test "nobody is healed on a page where no hero did anything (#585)" {
+              let mira = world.Characters[miraId]
+
+              let down =
+                  { world with
+                      Characters =
+                          world.Characters.Add(
+                              miraId,
+                              { mira with
+                                  Life = Down
+                                  Hp = { mira.Hp with Current = 0 } }
+                          ) }
+
+              let wakes =
+                  act miraId (Check("waking", AbilityCheck Constitution, Medium, Normal, None)),
+                  [ Refused(miraId, "Mira cannot act right now") ]
+
+              let heal = Heal(miraId, "Bram uses a potion of healing on Mira", Full)
+              let errors = rejected down [ wakes ] heal
+              Expect.stringContains (List.last errors) "no potion is used" "the reason"
+              accepted down [ wakes; noRoll bramId ] [ heal ]
+              accepted down [] [ heal ]
+              // Tam was asked: he may help her.
+              accepted down [ wakes; impossible tamId "only the party acts on the player's word" ] [ heal ]
+
+              let said words =
+                  { Denials.ofPage down [ wakes ] with
+                      Said = words }
+
+              let refusals words =
+                  let _, _, refused =
+                      Decide.applyOps
+                          { ctx [ 4 ] with
+                              Denials = Some(said words) }
+                          down
+                          [ heal ]
+
+                  refused.Length
+
+              Expect.equal (refusals "Quick, the potion! Get it into her!") 0 "the player's words use it"
+              Expect.equal (refusals "It's only a scratch, Mira is fine.") 1 "these do not"
+
+              let bothDown =
+                  { down with
+                      Characters =
+                          down.Characters.Add(
+                              bramId,
+                              { down.Characters[bramId] with
+                                  Life = Down }
+                          ) }
+
+              Expect.isFalse (Denials.ofPage bothDown [ wakes ]).Idle "with nobody on their feet the story may help"
+          }
+
           test "a fall after a lost roll leaves a healthy hero at 1 hit point (#583)" {
               // Mira has 9 hit points: 60 feet of sixes is 36, which kills outright.
               let fall = Fall(miraId, 60, "slipped on wet rungs")
