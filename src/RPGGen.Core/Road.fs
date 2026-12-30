@@ -978,20 +978,6 @@ let private spot (known: Known) (world: World) (hit: Hit) : LocationId * Event l
           PlaceJudged(place, false)
           HubJudged(place, false) ]
 
-/// Where a thing of the story is now, in whatever hands or box.
-[<TailCall>]
-let rec private whereIs (world: World) (entity: EntityRef) =
-    match entity with
-    | Location place -> Some place
-    | Character who -> world.Characters.TryFind who |> Option.map _.Location
-    | Item id ->
-        match world.Items.TryFind id |> Option.map _.Holder with
-        | Some(InLocation place) -> Some place
-        | Some(HeldBy who) -> whereIs world (Character who)
-        | Some(InContainer container) -> whereIs world (Item container)
-        | None -> None
-    | Quest _ -> None
-
 /// Places that somebody on the road may speak of or drive to, each with the way there: not visited, at the end of a road
 /// (one with miles: not a room or a yard), over places the players know of. Not where the act's turning point happens:
 /// the party finds that by itself.
@@ -1004,7 +990,7 @@ let private unseen (known: Known) (world: World) =
             |> Option.map (fun beat ->
                 beat.Needs @ (beat.Routes |> List.choose _.Via) |> List.choose (fun key -> StoryArc.tryCast key arc)))
         |> Option.defaultValue []
-        |> List.choose (StoryArc.entityOf >> Option.bind (whereIs world))
+        |> List.choose (StoryArc.entityOf >> Option.bind (World.whereIs world))
 
     world.Locations.Keys
     |> Seq.filter (fun place ->

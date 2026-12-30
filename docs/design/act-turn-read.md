@@ -1,0 +1,37 @@
+# A bug read of the turn from one act to the next
+
+30 December 2026. Code only, no model. It follows `story-read.md`, `travel-read.md` and `act-journey.md`, and does not repeat them. Each mend has a test that failed without it (`NextLandTests`, "nothing of one land is in the other").
+
+The counts are over the saved stories of #365, #516 and #560 in which a second land was made: 83 stories, 54 of which went there. Many are replays of a few stories, so read them as "it happens", not as a rate. Only 5 have ten pages or more in the new land. Scripts: `spikes/act-turn/`.
+
+## Mended, worst first
+
+| What a player met | Cause | Mend | In saved stories |
+|---|---|---|---|
+| They reach the new land, and nobody there ever says where the act's event is | the road to the land was told in the event's name, and the way to an event is told once. So its own way was spent before they set out | the road to another land does not count as the way to the event (`Evolve`, `WayFound`) | 59 tellings of a road that was then taken. In 5 stories that event never came, though they went on for 16 to 40 pages after they arrived. In 3 of the 5 the act ended by its turning point without it. Whether the spent telling was the only reason in each was not checked |
+| No road to the next land, so no way on | the player gave the first place of a land another name in its file. The road starts from the place with that name | then it starts from where the party stands in that land, or any place there (`NextLand.gateOf`) | not seen |
+| Whoever knows of the next act's event stands in the land they leave, days from it | the people of its clues were made where the party was when the act began | nobody is made while the act is in another land; they are made once the party is there (`StoryArc.unsited`) | 38 of 244 people and things, in 38 of 56 stories |
+| In the new land the pages still turn on the scene of the old one | a scene ends only when its question is answered, and here it cannot be | a scene from another land is over, and the next page is told so (`Notebook.advance`) | 327 of 387 pages in a new land |
+| Secrets of the old land hold both places of the notebook, so the new land gets none. After six pages their clues turn up there, days from what they are about | a secret out of reach was moved to "anywhere" | it waits, and takes no place, while all that it needs is in the other land (`World.parked`). Back there, it goes on | on 316 of the 387 pages; 7 such clues found |
+| Somebody they left days ago is to be brought back into the story | the call-back asked only how long ago they were met | only somebody or somewhere in the land where the party is (`StoryArc.callback`) | 40 times, in 23 of 54 stories |
+| Somebody of one land walks into the camp in another, and the next act's night comes before they have set out | a night event asked nothing of the land | none while the act is in another land, and a visitor must live in the act's land or be with the party (`Night.due`, `Night.free`) | not seen: no night was told in these stories |
+
+What the plotter and the Resolver read changes in a new land, and nowhere else. No model has played a story with these mends.
+
+## Not mended, worst first
+
+1. **A sequel to a story with lands: its first place belongs to no land.** If the party goes back along the long road and is stopped on it, the new place joins the old land's sheet of the map. A wrong name on a map, no more.
+2. **The new land's first page is told the turning point's own words as what brought them there,** also when a page only told of that event and code read it there. The words may say a little more than the page did.
+3. **A foe at the far end of the long road counts as next door** (`Dangers.standing`). It strikes only after a page that shows it threatening the party, so nothing comes from nowhere.
+
+## Traced and found right
+
+- **The act's end:** by its event told, lost, or read off a page. A lost turning point gets a new one as the act is written. An act that fails to be written is asked for again after each page, and its road waits for it.
+- **The road:** told once without a won roll, and laid on the map; told again if a page only named it. Refused, it stays on the map. Walked back, the old land is as they left it. Act 3's road starts from act 1's land if they never went to act 2's.
+- **The land:** no page names it before it is told. It is made once, though the act's text fails. A land whose file is gone falls out of the plan. Its events always have a place in it.
+- **Who comes along:** companions do. A captor, a fight or a dying hero bars the road and says so. Somebody they escort comes by the quest's own words; the rest are told as staying.
+- **Side jobs:** one left open in the old land stays open there, takes nothing from the new land, and does not stop its towns from having their own.
+- **The end of the book:** never on a march or in a fight. A sequel's plan that fails fails its opening, which may be begun again.
+- **The plan is not shown:** the map has a land only once a place of it is seen or its road is told; the DM screen has the arc behind its spoiler switch only.
+
+Not read to the end: chapter titles and the picture of a page that arrives, as leaks of a name.
