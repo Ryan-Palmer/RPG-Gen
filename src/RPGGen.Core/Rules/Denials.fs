@@ -102,7 +102,7 @@ let foundNothing (before: World) (rolls: RollResult list) =
 
 /// A check that would take from somebody or change their mind. Reading them (Insight, Perception) is not one: failing it
 /// closes no hand.
-let private takesOrSways (check: CheckKind) =
+let takesOrSways (check: CheckKind) =
     match check with
     | SkillCheck(SleightOfHand | Stealth | Athletics | Acrobatics | Persuasion | Deception | Intimidation | Performance)
     | AbilityCheck(Strength | Dexterity | Charisma) -> true
@@ -474,19 +474,25 @@ let private outsider (denials: Denials) (world: World) (op: Op) =
             $"{person.Name} did not join the party on this page: their attitude does not warm; leave the SetAttitude out")
     | _ -> None
 
-/// A `Damage` reason that is a hero's own jump or fall. Anything it does not know is a hazard, which hurts: a beam that falls, fire,
-/// water, poison.
-let private ownFall =
+let private fall =
     Regex(
-        @"\b(jump|leap)(s|ed|ing|t)?\b(?! of)|\b(a|the|his|her|their) fall\b(?! of)|^\W*fall\b(?! of)|\b(bad|hard|heavy|rough) landing\b",
+        @"\b(a|the|his|her|their) fall\b(?! of)|^\W*fall\b(?! of)|\b(bad|hard|heavy|rough) landing\b",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
+
+let private leap =
+    Regex(@"\b(jump|leap)(s|ed|ing|t)?\b(?! of)", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
+/// Harm that is a hero's own fall or jump. A fall may come with any type (a cliff's was Necrotic), but wolves and flames leap too, so a
+/// leap only as a blow. Anything else is a hazard, which hurts: a beam that falls, fire, water, poison.
+let private isOwnFall (reason: string) kind = fall.IsMatch reason || kind = Bludgeoning && leap.IsMatch reason
 
 /// Does somebody of the party who did do something, or had nothing refused, fall in the same answer? Then the ground gave way.
 let private fallsTogether (denials: Denials) (world: World) =
     denials.Ops
     |> List.exists (function
         | Fall(who, _, _) -> party world who && not (denials.Undone.Contains who)
+        | Damage(who, reason, _, kind) -> party world who && not (denials.Undone.Contains who) && isOwnFall reason kind
         | _ -> false)
 
 /// The reason the rules reject `op` because it tells of the fall of a leap that could not be (#585), or None.
@@ -495,9 +501,11 @@ let private nobodyDid (denials: Denials) (world: World) (op: Op) =
         Some
             $"{nameOf world who}'s act was impossible, so it did not happen, and nobody is hurt by it: {nameOf world who} is still where they were. Leave this out, and write the Beat and the Summary anew, so that nothing in them tells of it"
 
+    let isSpared who = denials.Undone.Contains who && not (fallsTogether denials world)
+
     match op with
-    | Fall(who, _, _) when denials.Undone.Contains who && not (fallsTogether denials world) -> refuse who
-    | Damage(who, reason, _, _) when denials.Undone.Contains who && ownFall.IsMatch reason -> refuse who
+    | Fall(who, _, _) when isSpared who -> refuse who
+    | Damage(who, reason, _, kind) when isSpared who && isOwnFall reason kind -> refuse who
     | _ -> None
 
 /// An op's case name ("ChangeGold"), for a reason that names it.

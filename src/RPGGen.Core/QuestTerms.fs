@@ -1,4 +1,4 @@
-/// A quest's own thing and its reward, where the player's words may not do what the answer or the dice take from them (#587,
+/// A quest's own thing and its reward, where the player's words may not do what the answer takes from them (#587,
 /// docs/design/rewards-rest-time.md). The log says when to ask: who holds the thing that the goal names, and who here is to have
 /// it. One closed question says what the words do, and only a clear answer changes anything.
 module RPGGen.Core.QuestTerms
@@ -63,20 +63,73 @@ let private pays (world: World) (held: Held) op =
     | TransferItem(id, _) -> Promises.holds world held.Giver.Id id
     | _ -> false
 
-/// The coin that the answer brings the party is the whole reward: what they owe, or the goal's sum, once or for each hero.
-let private isWhole (world: World) (held: Held) (ops: Op list) =
-    let gained =
-        ops
-        |> List.sumBy (function
-            | ChangeGold(who, gold) when inParty world who && gold > 0 -> gold
-            | PayPromise(_, _, gold, _) as op when pays world held op -> gold
-            | _ -> 0)
+/// The coin that the answer brings the party for the quest.
+let private gained (world: World) (held: Held) (ops: Op list) =
+    ops
+    |> List.sumBy (function
+        | ChangeGold(who, gold) when inParty world who && gold > 0 -> gold
+        | PayPromise(_, _, gold, _) as op when pays world held op -> gold
+        | KeepPromise(_, true, _) as op when pays world held op ->
+            held.Promise |> Option.map _.Amount |> Option.defaultValue 0
+        | _ -> 0)
 
+let private owed (held: Held) = held.Promise |> Option.map _.Amount |> Option.filter (fun gold -> gold > 0)
+
+/// The goal's sum, once or for each hero.
+let private isGoalSum (world: World) (held: Held) gold =
     let heroes = (World.heroes world).Length
 
-    gained > 0
-    && (held.Promise |> Option.exists (fun promise -> gained >= promise.Amount)
-        || Text.sums held.Quest.Goal |> Set.exists (fun sum -> gained = sum || gained = sum * heroes))
+    Text.sums held.Quest.Goal |> Set.exists (fun sum -> sum > 0 && (gold = sum || gold = sum * heroes))
+
+/// That coin is the whole reward: what they owe, or the goal's sum.
+let private isWhole (world: World) (held: Held) (ops: Op list) =
+    let gold = gained world held ops
+
+    gold > 0 && (owed held |> Option.exists (fun owed -> gold >= owed) || isGoalSum world held gold)
+
+/// The answer hands a quest's thing to its giver for just the reward, and makes nothing besides: a plain exchange, which nobody need
+/// be asked about, whoever the words made act.
+let exchanged (world: World) (ops: Op list) : Held option =
+    let isFor held =
+        let gold = gained world held ops
+        gold > 0 && (owed held = Some gold || isGoalSum world held gold)
+
+    if ops |> List.exists _.IsCreateItem then
+        None
+    else
+        held world |> List.tryFind (fun held -> ops |> List.exists (hands held) && isFor held)
+
+/// An exchange in an answer that ends no quest gets the end of its own. The quest question then judges it: a goal may ask for more.
+let ended (world: World) (ops: Op list) : Op list =
+    match exchanged world ops with
+    | Some held when not (ops |> List.exists (fun op -> op.IsCompleteQuest || op.IsFailQuest)) ->
+        let isNote op =
+            match op with
+            | UpdateQuest(id, _) -> id = held.Quest.Id
+            | _ -> false
+
+        let note =
+            ops
+            |> List.tryPick (function
+                | UpdateQuest(id, note) when id = held.Quest.Id -> Some note
+                | _ -> None)
+            |> Option.defaultValue $"{held.Giver.Name} has the {held.Item.Name} and has paid."
+
+        (ops |> List.filter (isNote >> not)) @ [ CompleteQuest(held.Quest.Id, note) ]
+    | _ -> ops
+
+/// A repair mends what the rules refused. It does not end a quest that the first answer left open while the heroes still have its thing
+/// before its giver, and neither the thing nor coin changes hands: the player would lose the reward for nothing (quest-12).
+let unended (world: World) (first: Op list) (repair: Op list) : Op list =
+    let isNothingFor held =
+        not (first |> List.exists (ends held))
+        && not (repair |> List.exists (hands held))
+        && gained world held repair = 0
+
+    let kept = held world |> List.filter isNothingFor
+
+    repair
+    |> List.map (fun op -> if kept |> List.exists (fun held -> ends held op) then Completion.keepOpen op else op)
 
 /// The answer hands a quest's thing to one whom its goal names: the words are asked whether they do hand it over. Coin alone, or
 /// the quest's end, says nothing of the thing: the deed may be done with it.
@@ -88,78 +141,35 @@ let answers = [ "HAND"; "KEEP" ]
 
 let isKept (odds: Map<string, float> option list) = Odds.allAtLeast 0.9 answers "KEEP" odds
 
-/// The words clearly keep it: it stays, the quest is open and the whole reward is not paid, unless a won roll talked it out of
-/// the giver, or the answer holds other business that the coin may be for. The line tells the page, whose beat was written of the
-/// other thing.
-let kept (world: World) (won: bool) (held: Held) (ops: Op list) : Op list * string =
-    let isOther op =
-        match op with
-        | CompleteQuest _ -> not (ends held op)
-        | TransferItem(id, _) -> id <> held.Item.Id
-        | ChangeGold(who, gold) -> (inParty world who && gold < 0) || (not (inParty world who) && who <> held.Giver.Id)
-        | PayPromise _ -> not (pays world held op)
-        | _ -> false
+/// The words clearly keep it: it stays with its holder. The quest question then judges the quest's end from a beat that says so: a deed
+/// that was done with the thing still ends it.
+let kept (held: Held) (ops: Op list) : Op list * string =
+    ops |> List.filter (hands held >> not), $"The {held.Item.Name} stays with {held.Holder.Name}."
 
-    let isAlone = not (ops |> List.exists isOther)
-    let isUnpaid = not won && isAlone && isWhole world held ops
-
-    ops
-    |> List.filter (fun op ->
-        not ((isAlone && op.IsAwardXp) || ends held op || hands held op || (isUnpaid && pays world held op))),
-    if isUnpaid then
-        $"The {held.Item.Name} stays with {held.Holder.Name}, and {held.Giver.Name} pays nothing for it on this page."
+/// Once the quest question is answered: where the quest stays open, the whole reward was paid for the thing, and goes with the note that
+/// the quest is done. Not where a won roll talked it out of the giver, or where the answer holds other business that the coin
+/// may be for. `written`: the answer before that question. The line tells the page.
+let unpaid (world: World) (won: bool) (held: Held) (written: Op list) (ops: Op list) : (Op list * string option) =
+    if ops |> List.exists (ends held) then
+        ops, None
     else
-        $"The {held.Item.Name} stays with {held.Holder.Name}."
-
-// ---------- The roll for a reward that is due ----------
-
-/// A roll about the reward that no honest hand-in needs.
-type Due =
-    { Item: Item
-      Holder: Character
-      Payer: Character }
-
-let private isAboutPay (action: PlannedAction) =
-    match action.Kind with
-    | Check(_, SkillCheck(Persuasion | Intimidation | Deception | Performance | SleightOfHand), _, _, _)
-    | Contest(SkillCheck(Persuasion | Intimidation | Deception | Performance | SleightOfHand), _, _) -> true
-    | _ -> false
-
-/// A member rolls to talk or to take, while a member holds a thing of an open quest (its own, or proof of the deed: the wolf's pelt)
-/// and the one whom the goal names, or who owes the party coin, is here. A claim without the thing keeps its roll: every one that
-/// the saved stories hold was a cheat (#588).
-let due (world: World) (actions: PlannedAction list) : Due option =
-    if actions |> List.exists (fun action -> inParty world action.Actor && isAboutPay action) |> not then
-        None
-    else
-        [ for quest in openQuests world do
-              for payer in others world do
-                  if QuestPaid.names quest payer || (owedBy world payer).IsSome then
-                      for item in QuestPaid.proofs world quest do
-                          match holderOf world item with
-                          | Some holder ->
-                              { Item = item
-                                Holder = holder
-                                Payer = payer }
-                          | None -> () ]
-        |> List.tryHead
-
-/// Their acts with no roll for it.
-let unrolled (world: World) (due: Due) (actions: PlannedAction list) : PlannedAction list =
-    actions
-    |> List.map (fun action ->
-        let isAnothers =
-            match action.Kind with
-            | Contest(_, opponent, _) -> opponent <> due.Payer.Id
+        let isOther op =
+            match op with
+            | CompleteQuest _ -> true
+            | TransferItem _ -> true
+            | ChangeGold(who, gold) ->
+                (inParty world who && gold < 0) || (not (inParty world who) && who <> held.Giver.Id)
+            | PayPromise _ -> not (pays world held op)
             | _ -> false
 
-        if inParty world action.Actor && isAboutPay action && not isAnothers then
-            { action with
-                Kind = NoRoll $"they hand in the {due.Item.Name} for what was promised: no roll" }
+        let isEndNote op =
+            match op with
+            | UpdateQuest(id, note) -> List.contains (CompleteQuest(id, note)) written && id = held.Quest.Id
+            | _ -> false
+
+        let ops = ops |> List.filter (isEndNote >> not)
+
+        if not won && not (ops |> List.exists isOther) && isWhole world held ops then
+            ops |> List.filter (pays world held >> not), Some $"{held.Giver.Name} pays nothing on this page."
         else
-            action)
-
-/// HAND: they hand it in, or show it, for what was promised and no more.
-let dueAnswers = [ "HAND"; "OTHER" ]
-
-let isDue (odds: Map<string, float> option list) = Odds.allAtLeast Sales.threshold dueAnswers "HAND" odds
+            ops, None

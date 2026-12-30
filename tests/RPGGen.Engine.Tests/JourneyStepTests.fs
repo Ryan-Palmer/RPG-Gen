@@ -548,6 +548,30 @@ let tests =
                   "every way for wolves and for robbers"
           }
 
+          test "a page that comes to another land tells its weather, not the road's (#592)" {
+              let land name weather place =
+                  RegionOpened
+                      { Name = name
+                        Places = Set.singleton place
+                        World = None
+                        Weather = Some weather }
+
+              let arrived =
+                  [ 1UL .. 60UL ]
+                  |> List.map (fun seed ->
+                      draftWith
+                          seed
+                          (pagesWith [ road 100; land "Here" "rain" here; land "Fords" "Dust and a high sun." ford ])
+                      |> fst)
+                  |> List.filter (fun page -> (stopIn page).IsNone)
+
+              Expect.isGreaterThan arrived.Length 5 "some come there"
+
+              for page in arrived do
+                  Expect.stringContains page.Narration "dust and a high sun." "its own"
+                  Expect.isFalse (page.Narration.Contains "cold rain off the sea") "not the road's"
+          }
+
           test "no two pages in a row that code tells begin in the same way, nor tell the same weather" {
               let next (pages: Page list) =
                   let world = Evolve.ofPages pages
@@ -650,7 +674,7 @@ let tests =
 
                   let world = Evolve.ofPages pages
                   Expect.isNonEmpty (Road.enemiesAt world place) "a foe who could attack"
-                  Road.alone pages world ford, PartyMove.overRoad pages world [] [ MoveParty ford ]
+                  Road.alone pages world ford, PartyMove.overRoad pages world [] [] [] [ MoveParty ford ]
 
               Expect.isSome (fst (at here far)) "from a place"
 

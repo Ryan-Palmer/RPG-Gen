@@ -643,13 +643,21 @@ let appendCall root (id: string) (line: CallLine) = appendRecord callsPath root 
 /// The calls.jsonl lines that read as calls, in order. No file: none.
 let recordedCalls root (id: string) = readSide<CallLine>(callsPath root id) |> readable ignore
 
+// What a reader is told of a file that does not read: the first line. The parser's words after it are for the log.
+
+let private unreadHeader (error: string) =
+    $"the story cannot be opened: its story.json is damaged. Its pages are still in its folder.\nstory.json: {error}"
+
+let private unreadPage (line: int) (error: string) =
+    $"the story cannot be opened: line {line} of its pages.jsonl is damaged, or from a much older build. Nothing was deleted.\npage line {line}: {error}"
+
 /// The story. A torn last line of pages.jsonl (half a page from a write cut short; see pageLines) is left out and
 /// told to `report`; the next append or tear-out cuts it off. Any other line that is not a page is an Error.
 let loadWith (report: Log.Note -> unit) root (id: string) : Result<Story, string> =
     result {
         do! requireStory root id
         let! headerText = tryReadText (headerPath root id) |> Result.requireSome "story.json cannot be read"
-        let! header = Json.deserialize<StoryHeader> headerText |> Result.mapError (sprintf "story.json: %s")
+        let! header = Json.deserialize<StoryHeader> headerText |> Result.mapError unreadHeader
 
         do!
             header.LogVersion <= currentLogVersion
@@ -666,8 +674,7 @@ let loadWith (report: Log.Note -> unit) root (id: string) : Result<Story, string
 
         let! pages =
             lines
-            |> List.mapi (fun index line ->
-                Json.deserialize<Page> line |> Result.mapError (fun error -> $"page line {index + 1}: {error}"))
+            |> List.mapi (fun index line -> Json.deserialize<Page> line |> Result.mapError (unreadPage (index + 1)))
             |> List.sequenceResultM
 
         let side (note: Log.Note) =
@@ -726,24 +733,57 @@ let loadWith (report: Log.Note -> unit) root (id: string) : Result<Story, string
 /// The story (loadWith), a torn last line reported on stderr.
 let load root (id: string) = loadWith (Log.write "Store") root id
 
+/// A story on the shelves that cannot be: its folder, and why.
+type UnreadStory = { Folder: string; Reason: string }
+
+let private storyFolders (root: string) = if Directory.Exists root then Directory.GetDirectories root else [||]
+
+/// Whether the story in this folder has a page: Error says why one that had cannot show any. Ok false: no story, or one
+/// whose opening was interrupted, of which nobody needs to hear.
+let private hasPages (folder: string) : Result<bool, string> =
+    let inFolder (name: string) = Path.Combine(folder, name)
+
+    match tryReadText (inFolder "pages.jsonl") with
+    | Some text when not (fst (pageLines text)).IsEmpty -> Ok true
+    | None when File.Exists(inFolder "pages.jsonl") -> Error "its pages.jsonl cannot be read"
+    // NULs are what a crash of the machine leaves; a picture or a reading is of a page that was there.
+    | text when
+        text |> Option.exists _.Contains('\000')
+        || [ "pictures.jsonl"; "voice.jsonl" ] |> List.exists (inFolder >> File.Exists)
+        ->
+        Error "its pages.jsonl holds no whole page any more"
+    | _ -> Ok false
+
+let private headerIn (folder: string) =
+    tryReadText (Path.Combine(folder, "story.json"))
+    |> Result.requireSome "its story.json is missing or cannot be read (its pages are still in its folder)"
+    |> Result.bind (
+        Json.deserialize<StoryHeader>
+        >> Result.mapError (fun _ -> "its story.json is damaged (its pages are still in its folder)")
+    )
+
+/// The stories that `list` must leave out because their header or their pages do not read (#594): said on the library page,
+/// so that a story never disappears without a word.
+let unlisted (StoriesRoot root) : UnreadStory list =
+    [ for folder in storyFolders root do
+          match
+              hasPages folder
+              |> Result.bind (fun has -> if has then headerIn folder |> Result.map ignore else Ok())
+          with
+          | Ok() -> ()
+          | Error reason ->
+              { Folder = Path.GetFileName folder |> string
+                Reason = reason } ]
+
 /// Every readable story header of a story with at least one whole page, newest first. A story with no pages (its
 /// opening was interrupted, e.g. the server stopped mid-opening) cannot be shown or played, so it is left out; its
 /// folder stays on disk (only `discard`, for an opening that failed in this process, deletes a story).
 let list (StoriesRoot root) =
-    let hasPages (storyFolder: string) =
-        tryReadText (Path.Combine(storyFolder, "pages.jsonl"))
-        |> Option.exists (pageLines >> fst >> List.isEmpty >> not)
-
-    if not (Directory.Exists root) then
-        []
-    else
-        Directory.GetDirectories root
-        |> Array.filter hasPages
-        |> Array.choose (fun storyFolder ->
-            tryReadText (Path.Combine(storyFolder, "story.json"))
-            |> Option.bind (Json.deserialize<StoryHeader> >> Result.toOption))
-        |> Array.sortByDescending _.Created
-        |> Array.toList
+    storyFolders root
+    |> Array.filter (fun folder -> hasPages folder = Ok true)
+    |> Array.choose (headerIn >> Result.toOption)
+    |> Array.sortByDescending _.Created
+    |> Array.toList
 
 /// Tear out the last page (never the opening page). Its assets stay on disk. pages.jsonl is rewritten first, in one
 /// move: if that fails nothing has changed (an Error). Then the torn page's lines go from every side file (forgetFrom):

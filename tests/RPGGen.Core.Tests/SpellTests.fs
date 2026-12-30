@@ -605,6 +605,50 @@ let casting =
               Expect.equal (Spells.durationAt (spell "bless") 5) (spell "bless").Duration "others keep theirs"
           }
 
+          test "Vampiric Touch gives back half the damage dealt, not half of what a resistance took" {
+              let ready current =
+                  let wren = who "wren" current
+
+                  let able =
+                      { wren with
+                          Hp = { wren.Hp with Current = 1; Max = 40 }
+                          Spells = wren.Spells |> Option.map (Set.add "vampiric-touch")
+                          Resources =
+                              wren.Resources.Add(
+                                  Spellcasting.slotPool 3,
+                                  { Current = 1
+                                    Max = 1
+                                    Recharge = OnLongRest }
+                              ) }
+
+                  let wolf = who "wolf" current
+
+                  { current with
+                      Characters =
+                          current.Characters
+                              .Add(wren.Id, able)
+                              .Add(
+                                  wolf.Id,
+                                  { wolf with
+                                      Hp = { wolf.Hp with Current = 60; Max = 60 } }
+                              ) }
+
+              // SRD: a petrified creature has Resistance to all damage.
+              let stone = Evolve.fold casters [ ConditionAdded(CharacterId "wolf", Petrified, None) ]
+
+              // Everybody has Advantage on it: two dice.
+              for current, d20s, dealt in [ casters, [ 15 ], 12; stone, [ 15; 15 ], 6 ] do
+                  let current = ready current
+                  let outcome, after = castOk (d20s @ [ 4; 4; 4 ]) current "wren" "vampiric-touch" (Some 3) [ "wolf" ]
+                  Expect.equal (60 - (who "wolf" after).Hp.Current) dealt "dealt"
+
+                  match outcome.Rolls with
+                  | [ Attacked(_, _, _, _, _, true, _, told) ] -> Expect.equal told dealt "and told (#582)"
+                  | other -> failtestf "%A" other
+
+                  Expect.equal (who "wren" after).Hp.Current (1 + dealt / 2) "half of it back"
+          }
+
           test "refusals: unknown, not known, no slot, wrong slot, targets, armour, unable to act" {
               refused [ 1 ] casters "wren" "wish" None [] "not an SRD spell"
               refused [ 1 ] casters "bram" "fire-bolt" None [ "wolf" ] "casts no spells"

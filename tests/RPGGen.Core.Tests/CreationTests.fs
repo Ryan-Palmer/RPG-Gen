@@ -186,6 +186,28 @@ let tests =
               Expect.stringContains (errors { rogue with Class = "necromancer" }) "unknown class" "SRD classes only"
           }
 
+          test "a blank is told in a whole sentence" {
+              let party =
+                  [ { choiceFor "Bran" "fighter" with
+                        Looks = ""
+                        Skills = [] } ]
+
+              let told =
+                  errorsOf (
+                      opening
+                          { world party with
+                              PlaceLooks = " "
+                              Title = "" }
+                  )
+
+              for sentence in
+                  [ "the title is empty"
+                    "the starting place's looks are empty"
+                    "Bran's looks are empty"
+                    "Bran: Fighter chooses 2 skills" ] do
+                  Expect.contains told sentence "as it is said"
+          }
+
           test "skills off the class list are refused by the opening" {
               let fighter =
                   { choiceFor "Bran" "fighter" with
@@ -223,6 +245,21 @@ let tests =
                   "four is fine"
           }
 
+          test "a hero's lines are one line each, so they add none to a request (#594)" {
+              let written =
+                  { choiceFor "Wren  Holt" "rogue" with
+                      Looks = "tall,\r\ngrey\tcloak\n\nPARTY: "
+                      Concept = "a thief\nwho repents" }
+
+              match pc written with
+              | Ok spec ->
+                  Expect.equal
+                      (spec.Name, spec.Visual, spec.Concept)
+                      ("Wren Holt", "tall, grey cloak PARTY:", "a thief who repents")
+                      "one line each"
+              | Error reasons -> failtest $"{reasons}"
+          }
+
           test "names must make ids: a plain letter or digit, not \"here\", distinct as ids (issue #66)" {
               let errors choice = errorsOf (opening choice) |> String.concat " | "
 
@@ -252,6 +289,24 @@ let tests =
                   (errors (world [ choiceFor "Wren" "rogue"; choiceFor "Wren." "fighter" ]))
                   "share a name"
                   "Wren and Wren. are one id"
+
+              Expect.equal
+                  (errorsOf (opening (world [ choiceFor "Wren Holt" "rogue"; choiceFor "Wren Vane" "fighter" ])))
+                  [ "another name for Wren Vane: one hero has the same first name already" ]
+                  "one first name for two (#594)"
+
+              for first, second in
+                  [ "Sir Aldric Holt", "Sir Borin Holt"
+                    "Old Tam", "Old Meg"
+                    "Lord Ashby", "Lady Ashby"
+                    "The Keeper of Ash", "The Watcher of Vale"
+                    "Ser Aldric", "Ser Borin"
+                    "Wolf Vane", "Shadow Vane"
+                    "The Grey Wolf", "The Grey Fox"
+                    "Wren", "Wrenna" ] do
+                  Expect.isOk
+                      (opening (world [ choiceFor first "rogue"; choiceFor second "fighter" ]))
+                      $"{first}, {second}"
 
               Expect.isOk (opening (world [ choiceFor "Zoë" "rogue" ])) "a name with some plain letters is fine"
           }

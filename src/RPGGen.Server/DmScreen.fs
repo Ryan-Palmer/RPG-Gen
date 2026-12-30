@@ -187,6 +187,7 @@ let words (world: World) (event: Event) : string =
     | CompanionLeft(who, attitude, _) -> $"{character who} leaves the party, now {plain attitude}"
     | BroughtGiven(who, things) ->
         $"""{character who} gives up {String.Join(", ", things |> List.map item)} for good: sold, or a promised reward"""
+    | BroughtToo(who, thing) -> $"{item thing} is {character who}'s own"
     | JoinRefused(who, _) -> $"{character who} will not join the party"
     | ItemTransferred(thing, toward) -> $"{item thing} goes {holder toward}"
     | ItemDestroyed(thing, reason) -> $"{item thing} is destroyed ({reason})"
@@ -222,6 +223,9 @@ let words (world: World) (event: Event) : string =
     | WeatherSet weather -> $"the weather: {weather}"
     | XpGained(who, amount) -> $"{character who} gains {amount} XP"
     | FoesPaid foes -> foes |> List.map character |> String.concat ", " |> sprintf "XP paid for %s"
+    | AbilitiesImproved(who, points, _, after) ->
+        let raised = points |> List.countBy id |> List.map (fun (ability, count) -> $"+{count} {ability}")
+        $"""{character who} improves: {String.Join(", ", raised)}, {hp after}"""
     | LevelGained(who, level, after) -> $"{character who} reaches level {level}: {hp after}"
     | Equipped(who, thing) -> $"{character who} equips {item thing}"
     | TookUp(who, OwnThing.Thing thing) -> $"{character who} fights with {item thing} from now on"

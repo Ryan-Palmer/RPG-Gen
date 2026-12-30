@@ -191,6 +191,11 @@ let tests =
 
               Expect.equal (rolled [] [ act (check History None) ]).Length 2 "beside another roll"
               Expect.equal (rolled [] []) [] "nobody acts"
+
+              Expect.equal
+                  (rolled [] [ act (NoRoll Dangers.ObeyedReason) ])
+                  [ None; against Persuasion ]
+                  "the answer that ended a danger stays (#492)"
           }
 
           test "after a lost roll what they hide is closed until the next day, whoever asks (#444)" {

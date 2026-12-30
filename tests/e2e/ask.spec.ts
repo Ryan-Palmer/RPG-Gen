@@ -157,6 +157,7 @@ test.describe("ask the DM", () => {
     await quill(page).press("Enter");
     await expect(page.locator("#book")).toHaveAttribute("data-page", String(before.pages));
     await expect.poll(async () => (await stored(request)).pages).toBe(before.pages + 1);
+    await expect(offer).toHaveCount(0); // it was for the page before (#582)
 
     // Tear the page out again, so later specs open the story as it was (once its plate is drawn: the tear-out
     // waits for the engraver).

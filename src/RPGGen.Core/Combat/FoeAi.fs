@@ -266,7 +266,7 @@ let overcome (streamOf: CharacterId -> Rng) (world: World) (fight: Combat) =
     |> Option.map List.concat
     |> Option.defaultValue []
 
-/// Would this foe answer when a hero's won act tells it to give up (#398)? It has half its HP or fewer, or is the last left of several. Not a
+/// Would this foe answer when a hero's won act tells it to give up (#398)? It still stands against the party and can act, and it has half its HP or fewer, or is the last left of several. Not a
 /// mindless one, nor one that held before. `fight`: as the round began; `world`: now.
 let mayGiveUp (fight: Combat) (world: World) (foe: CharacterId) =
     let current = world.Combat |> Option.defaultValue fight
@@ -275,7 +275,8 @@ let mayGiveUp (fight: Combat) (world: World) (foe: CharacterId) =
         let gone = fight.Fled |> Option.defaultValue []
         (allOn fight FoeSide).Length + gone.Length > 1 && (standingOn world current FoeSide).Length = 1
 
-    temperamentOf world foe <> Srd.Mindless
+    List.contains foe (actors world current FoeSide)
+    && temperamentOf world foe <> Srd.Mindless
     && not (Edges.steeled current foe)
     && world.Characters.TryFind foe
        |> Option.exists (fun foe -> 2 * foe.Hp.Current <= foe.Hp.Max || lastOfSeveral)

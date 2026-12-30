@@ -337,7 +337,7 @@ function about(place: MapPlace, view: StoryView, actions: MapActions, look: (id:
     ? shut
     : place.State === "heard"
       ? "The way there is not known yet."
-      : place.State === "sight" && !from.some((other) => other.Here)
+      : place.State === "sight" && from.length && !from.some((other) => other.Here)
         ? `The way there leaves from ${listed(from.map((other) => other.Name))}.`
         : "We cannot set out for it now.";
   const go = button({ class: "map-go", "data-go": place.Id, text: place.State === "visited" ? "Go back there" : "Go there" }, () =>

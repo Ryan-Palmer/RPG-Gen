@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 16,
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-33",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "\u0022Did you hear that? Something hit the gondola again,\u0022 Ysolde says to Fenn."
+  ]
+}

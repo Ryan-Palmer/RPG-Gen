@@ -38,6 +38,7 @@ const seconds = {
   "surprise.spec.ts": 4,
   "famous.spec.ts": 4,
   "campaign.spec.ts": 4,
+  "breakdowns.spec.ts": 8,
   "bind.spec.ts": 3,
   "fork.spec.ts": 2,
   "origin.spec.ts": 1,

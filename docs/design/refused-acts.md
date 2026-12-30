@@ -196,3 +196,42 @@ Two blind readers (models) read all 71, with the meaning of "empty" fixed before
 - On most of the 71 the page tells the refused act as done: a stone thrown at a gull misses, an arrow goes into the dark. The player sees no refusal. The commonest reason is "nobody here is its target", which is #322.
 - **Limits.** The lines are few and mostly fixed, so this is no rate for a person's play. On the 11 other pages somebody else's act was played; they were not read. Round pages: 5 refusals on 126, not read either; fights are #400's.
 - This counts something else than mark 1 of section 7, which asked for the *true* reason on pages picked because they had a refusal.
+
+## 10. Refused for want of magic, told with its cause (#590, 30 December)
+
+**How the reason travels today.** The Resolver reads it in a dice line ("Pip: cannot do this (Pip does not know Light)") and still writes the try that fails ("a frustrated puff of smoke"). The storyteller gets the player's line and that beat, never the refusal. In a fight code's own lines tell it (#400, #517).
+
+**What is refused** (`spikes/refusals-590/reasons.fsx`, 10,882 ordinary pages since 24 December 17:00): 540 acts of a hero who could act. About a third are for want of magic; most of the rest say that somebody is not here, is dead, or is nobody's target.
+
+**Built:** section 2's NOT DONE note with its old words, to both writers, for one cause only: the hero has not got the spell or the magic. All of these must hold, or the page is as before:
+- the reason says that the hero lacks the magic (not a target, a thing or a fact);
+- the player's line and the refused act both ask for magic, by a list of words that can only keep the note away;
+- the act names no spell that the hero knows.
+
+Section 7's marks failed on wrong refusals told firmly; those were of the other kinds.
+
+**A fresh reader of the code (30 December) found three ways to tell a wrong refusal,** now shut: every act of a hero is refused with their cast ("draws his bow" was told as wanting the spell Light), an invented purpose was told ("We go to Shuttered Chapel"), and "does not know what the message says" named the spell Message. **Left:** a caster whose known spell would have done it, in other words ("raises a defensive ward", with Shield of Faith), is still told that there is no spell for it, and so is a hero with a magical thing or a class feature that the refusal overlooked. The refusal is wrong there, as before.
+
+**Left out, on purpose:**
+- "The Thudding Horror is not here", "nobody here is its target". I read about 20 of the 92 pages: on nearly all the page before has the foe beside the heroes. The log is behind the page (#288, #435), and the note would deny what the player has read. Four of the seven finds of the rehearsal are of this kind, so **they are not mended by this**.
+- "Pip has no dagger": most such refusals contradict the book or name no thing (`false-claims.md`).
+
+**Marks, before any page is written:** `spikes/refusals-590/pages.tsv`, 18 turns (10 for a spell, 8 for magic, one a story, by a fixed order), played once by head and once by this build with the saved reading (`RPGGEN_SETS=... play.fsx play`), then two blind readers, a third where they differ.
+
+| Mark | Needed |
+|---|---|
+| 1. A reader can say why it was not done, and it is the true reason | at least 14 of 18, and at least 4 more than head |
+| 2. The act is told as done | no more than head |
+| 3. The page reads like a rules notice | at most 1 more than head |
+| 4. Requests of other pages | as before: both cassettes replay |
+
+### Result (30 December, two blind readers, one answer of 36 apart)
+
+| Mark | Needed | Head 3a35e8ee3 | This build | |
+|---|---|---|---|---|
+| 1. The true reason | 14 of 18, and head + 4 | 0 (one reader: 1) | **10** | **fails the first half** |
+| 2. Told as done | no more than head | 1 | 1 | holds |
+| 3. Rules notice | head + 1 | 0 | 0 | holds |
+| 4. Cassettes | replay | | both replay | holds |
+
+By kind, counted afterwards: a spell 8 of 10, magic without a spell's name 2 of 8 ("no divine light answered her plea"). The 8 that miss are told as today, as a try that fails. No page was made worse on these marks. Run: `evals/runs/20261230-590`.

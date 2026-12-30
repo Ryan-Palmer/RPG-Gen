@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "\"There's something shiny in there and something big keeps hitting the boats. We wanted to know what. Can't you hear it?\""
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-33",
+    "Seed": 1,
+    "Page": 16
+  }
+}

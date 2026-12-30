@@ -74,6 +74,7 @@ let private atLevel level (current: World) =
 
 let private level2 = atLevel 2 party
 let private level3 = atLevel 3 party
+let private level5 = atLevel 5 party
 
 let private who (member': CharacterId) (current: World) = current.Characters[member']
 let private uses member' pool (current: World) = (who member' current).Resources[pool].Current
@@ -671,6 +672,221 @@ let rounds =
               Expect.isTrue (alone.Events |> List.contains (ZoneChanged(wolfId, Close))) "the wolf is Close now"
           }
 
+          test "Extra Attack: two blows from level 5, the second at another foe in reach when the first fell (#600)" {
+              let two =
+                  Evolve.fold
+                      level5
+                      [ CharacterCreated
+                            { (who wolfId level5) with
+                                Id = id "boar"
+                                Name = "Boar" } ]
+
+              let strikes zone (wolfHp: int) (current: World) (order: PlannedAction) =
+                  let current =
+                      { current with
+                          Characters =
+                              current.Characters.Add(
+                                  wolfId,
+                                  { (who wolfId current) with
+                                      Hp = { Current = wolfHp; Max = 40; Temp = 0 } }
+                              ) }
+
+                  let arena = fighting [ member' order.Actor 18; foe wolfId 10 zone; foe (id "boar") 9 Near ] current
+
+                  let outcome =
+                      Round.round
+                          (fun _ -> Rng.fixedRolls [ 15; 3 ])
+                          Set.empty
+                          arena
+                          [ order; act wolfId "waits" (Dodge "waits"); act (id "boar") "waits" (Dodge "waits") ]
+
+                  attacks outcome.Rolls |> List.map (fun (_, target, _, _) -> target)
+
+              let hews = act una "Una hews at the wolf" (Attack(wolfId, Some axe))
+              Expect.equal (strikes Close 40 two hews) [ wolfId; wolfId ] "both at the wolf"
+              Expect.equal (strikes Near 40 two hews) [ wolfId; wolfId ] "and after moving in"
+              Expect.equal (strikes Close 1 two hews) [ wolfId ] "the boar is not within reach of an axe"
+              Expect.isEmpty (strikes Far 40 two hews) "none after a turn spent closing in"
+              Expect.equal (strikes Close 40 (atLevel 4 two) hews) [ wolfId ] "one at level 4"
+
+              Expect.equal
+                  (strikes Close 40 two (act cora "Cora swings at the wolf" (Attack(wolfId, None))))
+                  [ wolfId ]
+                  "a cleric has one"
+          }
+
+          test "the dry run that starts a fight strikes only the foe the words name (#600)" {
+              let near =
+                  Evolve.fold
+                      level5
+                      [ CharacterCreated
+                            { (who wolfId level5) with
+                                Id = id "boar"
+                                Name = "Boar" } ]
+                  |> hurt ((who wolfId level5).Hp.Current - 1) wolfId
+
+              let hews = act una "Una hews at the wolf" (Attack(wolfId, Some axe))
+
+              for page in 1..10 do
+                  Expect.equal (Combat.partyAttacks 7UL page near [ hews ]) [ wolfId, Close ] "not the boar too"
+          }
+
+          test "a crossbow shoots once, a bow twice (#600)" {
+              let shots key =
+                  let held, _ =
+                      apply
+                          level5
+                          [ CreateItem
+                                { Name = "Test Bow"
+                                  Description = "a bow"
+                                  SrdKey = Some key
+                                  Category = ItemCategory.Weapon
+                                  Destination = Destination "bram"
+                                  Quantity = 1
+                                  Worth = None } ]
+
+                  let bow = World.itemsHeldBy bramId held |> List.find (fun item -> item.Name = "Test Bow")
+
+                  let outcome =
+                      Round.round
+                          (fun _ -> Rng.fixedRolls [ 15; 1 ])
+                          Set.empty
+                          (fighting [ member' bramId 18; foe wolfId 10 Near ] held)
+                          [ act bramId "Bram shoots at the wolf" (Attack(wolfId, Some bow.Id))
+                            act wolfId "waits" (Dodge "waits") ]
+
+                  (attacks outcome.Rolls).Length
+
+              Expect.equal (shots "light-crossbow", shots "shortbow") (1, 2) "Loading"
+          }
+
+          test "Action Surge does not throw one spear twice (#600)" {
+              let held, _ =
+                  apply
+                      level2
+                      [ CreateItem
+                            { Name = "Ash Spear"
+                              Description = "a spear"
+                              SrdKey = Some "spear"
+                              Category = ItemCategory.Weapon
+                              Destination = Destination "bram"
+                              Quantity = 1
+                              Worth = None } ]
+
+              let spear = World.itemsHeldBy bramId held |> List.find (fun item -> item.Name = "Ash Spear")
+
+              let outcome =
+                  Round.round
+                      (fun _ -> Rng.fixedRolls [ 15; 1 ])
+                      Set.empty
+                      (fighting [ member' bramId 18; foe wolfId 10 Near ] held)
+                      [ act bramId "Bram throws his ash spear at the wolf" (Attack(wolfId, Some spear.Id))
+                        act bramId "Bram surges" (feature "action-surge" None)
+                        act wolfId "waits" (Dodge "waits") ]
+
+              Expect.equal (attacks outcome.Rolls).Length 1 "one throw"
+              Expect.equal (uses bramId Features.Pools.actionSurge outcome.World) 1 "the surge is kept"
+          }
+
+          test "a smite that the first blow did not spend goes with the second (#600)" {
+              let arena =
+                  fighting [ member' pell 18; foe wolfId 10 Close ] level5
+                  |> fun world -> Evolve.fold world [ SpellsSet(pell, set [ "divine-smite" ]) ]
+
+              let smite = act pell "Pell smites the wolf" (Cast(SpellId "divine-smite", [ wolfId ]))
+
+              let outcome =
+                  Round.round
+                      (dice [ pell, [ 2; 15; 1; 1; 1; 1; 1 ]; wolfId, [ 2; 2 ] ])
+                      Set.empty
+                      arena
+                      [ smite; act wolfId "waits" (Dodge "waits") ]
+
+              match attacks outcome.Rolls with
+              | [ (_, _, false, _); (_, _, true, _) ] -> ()
+              | other -> failtestf "a miss, then a hit, got %A" other
+
+              Expect.equal (uses pell Features.Pools.paladinsSmite outcome.World) 0 "spent once"
+          }
+
+          test "Action Surge: one more act in the turn, once a rest, and never for nothing (#600)" {
+              let arena = fighting [ member' bramId 18; foe wolfId 10 Close ] level2
+              let blow = act bramId "Bram punches the wolf" (Attack(wolfId, None))
+              let surge = act bramId "Bram surges" (feature "action-surge" None)
+              let wind = act bramId "Bram catches his breath" (feature "second-wind" None)
+              let left (outcome: RoundOutcome) = uses bramId Features.Pools.actionSurge outcome.World
+
+              let round (current: World) orders =
+                  Round.round
+                      (fun _ -> Rng.fixedRolls [ 15; 1 ])
+                      Set.empty
+                      current
+                      (orders @ [ act wolfId "waits" (Dodge "waits") ])
+
+              let again = round arena [ surge; blow; wind ]
+              Expect.isEmpty (refusals again.Rolls) "beside a Bonus Action"
+              Expect.equal (attacks again.Rolls).Length 2 "the same blow again"
+              Expect.equal (left again) 0 "spent"
+
+              let shove =
+                  act bramId "Bram shoves the wolf" (Check("a shove", SkillCheck Athletics, Medium, Normal, None))
+
+              let both = round arena [ blow; shove; surge ]
+              Expect.isEmpty (refusals both.Rolls) "the second order is the second act"
+
+              Expect.equal
+                  ((attacks both.Rolls).Length, both.Rolls |> List.filter _.IsChecked |> List.length)
+                  (1, 1)
+                  "each once"
+
+              Expect.equal
+                  (refusals (round again.World [ blow; surge ]).Rolls)
+                  [ bramId, "no Action Surge is used: Bram has none left" ]
+                  "once a rest"
+
+              let onGuard = round arena [ act bramId "Bram guards" (Dodge "guards"); surge ]
+              Expect.equal (left onGuard) 1 "nothing to do twice, so nothing spent"
+
+              let felled =
+                  Evolve.fold
+                      arena
+                      (Harm.damage (who wolfId arena) ((who wolfId arena).Hp.Current - 1) Piercing "a test")
+
+              let won = round felled [ blow; surge ]
+              Expect.equal ((attacks won.Rolls).Length, left won) (1, 1) "no foe is left, so it is kept"
+          }
+
+          test "/surge: the blow and the Action Surge, for a fighter in a fight (#600)" {
+              let arena = fighting [ member' bramId 18; member' una 17; foe wolfId 10 Close ] level2
+
+              Expect.equal
+                  (Commands.parse arena bramId "/surge wolf" |> Result.map (List.map _.Kind))
+                  (Ok [ Attack(wolfId, None); feature "action-surge" None ])
+                  "both"
+
+              Expect.isError (Commands.parse arena una "/surge wolf") "a barbarian has none"
+              Expect.isError (Commands.parse level2 bramId "/surge wolf") "no fight"
+              Expect.isOk (Commands.ofInput arena "/attack wolf; bram: /surge wolf" |> Option.get) "in a fight line"
+          }
+
+          test "Spare the Dying makes the dying stable, and nobody else (#600)" {
+              let knows = Evolve.fold level2 [ SpellsSet(cora, set [ "spare-the-dying" ]) ]
+
+              let down =
+                  Evolve.fold knows (Harm.damage (who bramId knows) (who bramId knows).Hp.Current Piercing "a test")
+
+              let cast targets = act cora "Cora spares the dying" (Cast(SpellId "spare-the-dying", targets))
+              let after current targets = Mechanics.run (Rng.fixedRolls [ 1 ]) current [ cast targets ]
+
+              let isStable (outcome: Mechanics.Outcome) =
+                  DeathSaves.isStable (DeathSaves.ofCharacter (who bramId outcome.World))
+
+              Expect.isTrue (isStable (after down [ bramId ])) "stable"
+              Expect.equal (who bramId (after down [ bramId ]).World).Life Down "but down"
+              Expect.isTrue (isStable (after down [])) "with nobody named, the one who is dying"
+              Expect.isNonEmpty (refusals (after knows [ bramId ]).Rolls) "nobody is dying"
+          }
+
           test "Patient Defense is a Dodge until the monk's next turn, across the page" {
               // The wolf acts before Kai, so this round's bite is before the Dodge and next round's is under it.
               let arena = fighting [ foe wolfId 18 Close; member' kai 10 ] level2
@@ -844,7 +1060,7 @@ let sneakAttack =
 
               Expect.equal
                   (attacks outcome.Rolls |> List.map (fun (_, _, _, damage) -> damage))
-                  [ 6; 4 ]
+                  [ 12; 8 ]
                   "the first only"
           }
 

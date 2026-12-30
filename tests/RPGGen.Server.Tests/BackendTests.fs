@@ -12,17 +12,17 @@ let tests =
     testList
         "backend"
         [ test "the library lists the three sample tales, each with its title, genre and party" {
-              let backend, _, _ = Backend.live [] [] []
+              let backend, _, _ = Backend.live Llm.defaults [] [] []
               Expect.equal (backend.Tales |> List.map _.Key) [ "compass"; "bell"; "greyhollow" ] "in library order"
 
               let compass = backend.Tales.Head
               Expect.equal compass.Title Samples.compass.Bible.Title "title"
               Expect.equal compass.Genre Samples.compass.Bible.Genre "genre"
-              Expect.equal compass.Party (Samples.compass.Party |> List.map _.Name) "party"
+              Expect.equal compass.Party [ "Mira (rogue)"; "Bram (fighter)" ] "party, each with a class (#596)"
           }
 
           test "a surprise begins in the land that is drawn, and no list of the page's names a land" {
-              let backend, _, _ = Backend.live [] [] []
+              let backend, _, _ = Backend.live Llm.defaults [] [] []
               let land = backend.Lands.Head
               Expect.equal backend.Lands.Length Lands.openings.Count "every land"
 
@@ -33,7 +33,7 @@ let tests =
                       backend.WithHeroes
                       backend.Tales
                       "{\"Surprise\":true}")
-                  (Ok(land.Title, Backend.FromTale land.Key, None))
+                  (Ok(land.Title, Backend.FromTale land.Key, Some StoryDifficulty.Normal))
                   "the drawn land"
 
               let titles = backend.Tales |> List.map _.Title
@@ -41,7 +41,7 @@ let tests =
           }
 
           test "every tale and every land has its opening, by the key it is begun with" {
-              let backend, _, _ = Backend.live [] [] []
+              let backend, _, _ = Backend.live Llm.defaults [] [] []
 
               for tale in backend.Tales @ backend.Lands do
                   Expect.equal
@@ -78,7 +78,7 @@ let tests =
 
               let known = RegionStore.openings (System.IO.Path.Combine(Program.repoRoot, "tests", "worlds")) |> fst
 
-              let backend, _, _ = Backend.live [] known []
+              let backend, _, _ = Backend.live Llm.defaults [] known []
               let land = List.last backend.Tales
               Expect.equal (land.Title, land.World) ("The Vale of Tamsin", Some "Tamsin's world") "in the list"
               Expect.equal (backend.Tales |> List.filter _.World.IsSome) [ land ] "and it alone is a known one"
@@ -99,7 +99,7 @@ let tests =
           }
 
           testTask "a tale the library does not have is refused before any call" {
-              let backend, _, _ = Backend.live [] [] []
+              let backend, _, _ = Backend.live Llm.defaults [] [] []
 
               let! opened =
                   backend.Opening

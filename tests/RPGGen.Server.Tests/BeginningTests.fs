@@ -141,7 +141,7 @@ let tests =
                   "a hero is not met"
           }
 
-          test "a request's difficulty comes with its beginning; none asked for is None (read as hard) (#154)" {
+          test "a request's difficulty comes with its beginning; none asked for is Normal (#154, #594)" {
               let ask difficulty =
                   newStoryOf
                       tales
@@ -158,7 +158,12 @@ let tests =
 
               Expect.equal (ask (Some StoryDifficulty.Gentle)) (Ok(Some StoryDifficulty.Gentle)) "gentle"
               Expect.equal (ask (Some StoryDifficulty.Normal)) (Ok(Some StoryDifficulty.Normal)) "normal"
-              Expect.equal (ask None) (Ok None) "none"
+              Expect.equal (ask None) (Ok(Some StoryDifficulty.Normal)) "none asked for"
+
+              Expect.equal
+                  (newStoryOf tales "" |> Result.map (fun (_, _, difficulty) -> difficulty))
+                  (Ok(Some StoryDifficulty.Normal))
+                  "a ready-made tale"
 
               Expect.equal
                   (newStoryOf tales "{\"Tale\":\"bell\",\"Difficulty\":\"Hard\"}")

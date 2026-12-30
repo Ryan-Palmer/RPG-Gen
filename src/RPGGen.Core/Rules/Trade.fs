@@ -131,11 +131,26 @@ let private owner (world: World) (item: ItemId) =
     |> List.choose world.Characters.TryFind
     |> List.tryFind (fun one -> one.Life <> Dead && one.Brought |> Option.exists (Set.contains item))
 
+let private ofSomebody =
+    Regex(
+        @"^(?:the\s+)?(?:[\w-]+\s+){0,2}[\w-]+(?:['’]s|s['’])\s+",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// The names a quest may call the thing by: its own, and that without whose it is ("Marta's Silver Locket" is "the silver
+/// locket"), unless any shop has that.
+let private calledBy (item: Item) =
+    let short = ofSomebody.Replace(item.Name, "").Trim()
+
+    [ item.Name
+      if short <> "" && short <> item.Name && (Srd.listed short).IsNone then
+          short ]
+
 /// What a member of the party carries, packs and pouches included.
 let pack (world: World) (member': Character) =
     /// An open quest names it, and it is no plain thing that any shop has.
     let wanted (item: Item) =
-        let named = Cues.wholeWords [ Regex.Escape item.Name ]
+        let named = Cues.wholeWords (calledBy item |> List.map Regex.Escape)
 
         (Srd.listed item.Name).IsNone
         && world.Quests.Values
@@ -553,21 +568,30 @@ let offer (rng: Rng) (world: World) (trader: CharacterId) (deal: Deal) : Result<
 let lastDeal (trader: CharacterId) (page: Page) =
     page.Counter
     |> Option.defaultValue []
-    |> CounterEntry.standing
-    |> List.tryLast
-    |> Option.filter (fun entry -> entry.Line.IsSome && entry.Trader = trader)
+    |> CounterEntry.lastDeal
+    |> Option.filter (fun last -> last.Deal.Trader = trader)
 
 /// Takes the last deal back: goods, gold and mood are as they were before it, but a roll that was made stays made.
-/// `before`: the world without that deal.
-let takeBack (before: World) (deal: CounterEntry) : CounterEntry =
-    { Trader = deal.Trader
+/// `before`: the world without that deal and what stays of later ones.
+let takeBack (before: World) (last: LastDeal) : CounterEntry =
+    let bargained =
+        [ if last.Deal.Roll.IsSome then
+              last.Deal.Trader
+          for event in last.Remains |> List.collect _.Events do
+              match event with
+              | ShopSet(trader, _) -> trader
+              | _ -> () ]
+        |> List.distinct
+
+    { Trader = last.Deal.Trader
       Line = None
       Roll = None
       TakesBack = true
       Events =
-        [ match deal.Roll, before.Shops.TryFind deal.Trader with
-          | Some _, Some shop -> ShopSet(deal.Trader, { shop with Haggled = Some(day before) })
-          | _ -> () ] }
+        [ for trader in bargained do
+              match before.Shops.TryFind trader with
+              | Some shop -> ShopSet(trader, { shop with Haggled = Some(day before) })
+              | None -> () ] }
 
 // ---------- A sale in words ----------
 
@@ -742,16 +766,19 @@ let private draw (rng: Rng) (count: int) (choices: 'a list) =
     |> List.truncate count
     |> List.map snd
 
+/// The least and the most a new shop has in its till, for the party's level.
+let tills (world: World) =
+    let level = party world |> List.map _.Level |> List.fold max 1
+
+    if level <= 4 then 50, 100
+    elif level <= 10 then 250, 500
+    elif level <= 16 then 2500, 5000
+    else 10000, 20000
+
 /// A shop of these wares, with a till for the party's level. Someone who is already a friend starts warm.
 let openShop (rng: Rng) (world: World) (wares: Wares) (trader: Character) : Shop =
     let range = range wares
-    let level = party world |> List.map _.Level |> List.fold max 1
-
-    let least, most =
-        if level <= 4 then 50, 100
-        elif level <= 10 then 250, 500
-        elif level <= 16 then 2500, 5000
-        else 10000, 20000
+    let least, most = tills world
 
     { Stock =
         range.Always

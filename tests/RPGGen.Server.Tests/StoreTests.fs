@@ -130,6 +130,79 @@ let tests =
                   Expect.equal (Store.list stories) [ newest; middle; oldest ] "newest first, garbage skipped")
           }
 
+          test "a story with pages whose story.json does not read is told of, never only gone (#594)" {
+              withStories (fun stories ->
+                  let whole, damaged, missing =
+                      header "whole" (day 1), header "damaged" (day 2), header "missing" (day 3)
+
+                  for story in [ whole; damaged; missing ] do
+                      create stories story
+                      append stories story.Id (page 0)
+
+                  let headerOf (story: StoryHeader) = Path.Combine(Store.folder stories story.Id, "story.json")
+                  // As a blue screen leaves a file: its length, and nothing in it.
+                  File.WriteAllBytes(headerOf damaged, Array.zeroCreate 150)
+                  File.Delete(headerOf missing)
+                  Directory.CreateDirectory(Store.folder stories "not-a-story") |> ignore
+
+                  Expect.equal (Store.list stories) [ whole ] "the shelves"
+
+                  Expect.equal
+                      (Store.unlisted stories |> List.sortBy _.Folder)
+                      [ { Folder = "damaged"
+                          Reason = "its story.json is damaged (its pages are still in its folder)" }
+                        { Folder = "missing"
+                          Reason = "its story.json is missing or cannot be read (its pages are still in its folder)" } ]
+                      "the two others, and why"
+
+                  let why = Expect.wantError (Store.load stories damaged.Id) "it does not open"
+                  Expect.stringContains (why.Split('\n')[0]) "its story.json is damaged" "in plain words first")
+          }
+
+          test "a story whose pages are gone is told of; one whose opening was interrupted is not (#594)" {
+              withStories (fun stories ->
+                  let pagesOf (id: string) = Path.Combine(Store.folder stories id, "pages.jsonl")
+
+                  for id in [ "nuls"; "emptied"; "interrupted"; "half-an-opening" ] do
+                      create stories (header id (day 1))
+
+                  // As a blue screen leaves it.
+                  File.WriteAllBytes(pagesOf "nuls", Array.zeroCreate 400)
+                  File.WriteAllText(pagesOf "emptied", "")
+                  File.WriteAllText(Path.Combine(Store.folder stories "emptied", "voice.jsonl"), "")
+                  File.WriteAllText(pagesOf "half-an-opening", (Json.serialize (page 0)).Substring(0, 30))
+
+                  Expect.isEmpty (Store.list stories) "none can be opened"
+
+                  Expect.equal
+                      (Store.unlisted stories |> List.sortBy _.Folder)
+                      [ for folder in [ "emptied"; "nuls" ] ->
+                            { Folder = folder
+                              Reason = "its pages.jsonl holds no whole page any more" } ]
+                      "the two that had pages")
+          }
+
+          test "a damaged line among the pages is told in plain words, with its number (#594)" {
+              withStories (fun stories ->
+                  let story = header "broken" (day 1)
+                  create stories story
+                  let line = Json.serialize (page 0)
+
+                  File.WriteAllText(
+                      Path.Combine(Store.folder stories story.Id, "pages.jsonl"),
+                      $"{line}\n{line.Substring(0, 30)}\n{line}\n"
+                  )
+
+                  let why = Expect.wantError (Store.load stories story.Id) "it does not open"
+
+                  Expect.stringStarts
+                      why
+                      "the story cannot be opened: line 2 of its pages.jsonl is damaged"
+                      "first line"
+
+                  Expect.isFalse ((why.Split('\n')[0]).Contains "BytePosition") "the parser's words come after")
+          }
+
           test "list leaves out a story whose opening never got stored, and keeps its folder (#75)" {
               withStories (fun stories ->
                   let opened = header "opened" (day 1)

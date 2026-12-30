@@ -110,7 +110,7 @@ the Narrator is told "the party sleeps until morning", never how many hours, whe
 | Promises, jobs, quests, events, secrets | nothing: none has a time | nothing |
 | People met at a roadside, who go on after a day | they now wait 34 hours: a day and the ten hours at most slept on | nobody |
 | The road's quiet day after a stop | counts the hours | a stop may come sooner in waking hours; it is not a loss |
-| Nights on a long march | nothing: a march has its own camp, which ends between seven and noon (`Road.campEnds`, #348). It tells no event of the night: a ready one waits for the next rest that the player takes (test) | nothing |
+| Nights on a long march | nothing: a march has its own camp, which ends between seven and noon (`Road.campEnds`, #348). The next long rest counts from the end of its eight hours too (30 Dec; before, from the setting out, so that a bed before 23:00 was refused that day). It tells no event of the night: a ready one waits for the next rest that the player takes (test) | nothing |
 | A trader's cool mood, gone the next day | midnight is always passed | nothing |
 | Food, light, weather | the game counts none of them by the hour | nothing |
 

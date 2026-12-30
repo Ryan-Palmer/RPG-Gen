@@ -142,6 +142,8 @@ let private animalSheet (block: Srd.StatBlock) (person: Character) =
                     Current = block.Hp.Count
                     Max = block.Hp.Count }
         Attacks = block.Attacks
+        // It bites, also one that fought before as a commoner with bare hands.
+        FightsWith = None
         StatBlock = Some block.Key
         // An animal of a story older than #311 has none.
         Pronouns = person.Pronouns |> Option.orElse (Some Pronouns.It)
@@ -153,6 +155,14 @@ let rec private putInside (brought: Set<ItemId>) (world: World) (bag: ItemId) : 
     |> Seq.filter (fun item -> item.Holder = InContainer bag)
     |> Seq.toList
     |> List.collect (fun item -> if brought.Contains item.Id then putInside brought world item.Id else [ item.Id ])
+
+/// Whether a companion who left has slept since (#582): eight hours and more ago, with a morning (06:00) in between.
+let private hasSlept (world: World) (who: CharacterId) =
+    let day clock = (World.minutes clock - 6 * 60) / 1440
+
+    world.Parted.TryFind who
+    |> Option.exists (fun left ->
+        World.minutes world.Clock - World.minutes left >= 8 * 60 && day world.Clock > day left)
 
 /// The person joins the party (§2): their finished sheet at the party's level, and their kit if they never had a class.
 /// What they promised the party stays owed: they pay it as they would have (PayPromise). `key` is read only for someone
@@ -203,8 +213,19 @@ let join (world: World) (key: string) (person: Character) : Checked<Event list> 
         // Joining heals nobody: the wounds they came with, but never down.
         let wounds = person.Hp.Max - person.Hp.Current
 
+        // Nor does it give back what they have spent, but for a night of their own since they left.
+        let rested =
+            if hasSlept world person.Id then
+                { raised with
+                    HitDice =
+                        { raised.HitDice with
+                            Current = raised.HitDice.Max }
+                    Resources = raised.Resources |> Map.map (fun _ pool -> { pool with Current = pool.Max }) }
+            else
+                raised
+
         let joined =
-            { raised with
+            { rested with
                 Kind = PlayerCharacter
                 Hp =
                     { Max = raised.Hp.Max
