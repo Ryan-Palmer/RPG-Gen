@@ -193,8 +193,12 @@ let data =
               Expect.isTrue
                   (Features.gained
                    |> List.forall (fun (_, level, feature) ->
-                       level >= 1 && level <= 3 || feature = Features.ExtraAttack && level = 5))
-                  "levels 1 to 3, and Extra Attack at 5"
+                       level >= 1 && level <= 3
+                       || level = 5
+                          && List.contains
+                              feature
+                              [ Features.ExtraAttack; Features.StunningStrike; Features.UncannyDodge ]))
+                  "levels 1 to 3, and three at 5"
 
               for _, _, feature in Features.gained do
                   match Features.poolName feature with
@@ -674,7 +678,7 @@ let usesTests =
               let _, healed = useOk [ 1 ] hurtBram "cora" (UseFeature.FeatureUse.DivineSpark(id "bram", false))
               Expect.equal (who "bram" healed).Hp.Current ((who "bram" hurtBram).Hp.Current + 4) "1 + 3"
               refused level2 "cora" (UseFeature.FeatureUse.DivineSpark(id "cora", false)) "another creature"
-              let outcome, _ = useOk [] level2 "cora" UseFeature.FeatureUse.TurnUndead
+              let outcome, _ = useOk [] level2 "cora" (UseFeature.FeatureUse.TurnUndead [])
               Expect.equal outcome.Rolls [ Unrolled(id "cora") ] "told by the story"
               let _, _ = useOk [] level3 "pell" UseFeature.FeatureUse.DivineSense
               ()
@@ -935,7 +939,7 @@ let private genStep: Gen<Step> =
                       UseFeature.FeatureUse.LayOnHands(target, amount)
                       UseFeature.FeatureUse.LayOnHandsCure target
                       UseFeature.FeatureUse.DivineSpark(target, amount % 2 = 0)
-                      UseFeature.FeatureUse.TurnUndead
+                      UseFeature.FeatureUse.TurnUndead []
                       UseFeature.FeatureUse.DivineSense
                       UseFeature.FeatureUse.FlurryOfBlows ]
         }

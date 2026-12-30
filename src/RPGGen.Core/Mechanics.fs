@@ -54,7 +54,12 @@ let private land rng (world: World) (actor: Character) (target: Character) (line
             |> List.map (fun (dice, damageType) ->
                 snd (Rng.roll rng (if critical then { dice with Count = dice.Count * 2 } else dice)), damageType)
 
-        let hurt = Harm.woundsRolled rng world critical target ((amount + extra, damageType) :: added) reason
+        let more, moved = Spellcasting.marked rng world actor target critical
+
+        let wounds, reacted =
+            UseFeature.reaction rng world actor target ((amount + extra, damageType) :: added @ more)
+
+        let hurt = moved @ reacted @ Harm.woundsRolled rng world critical target wounds reason
 
         let after = (Evolve.fold world hurt).Characters[target.Id]
 
@@ -190,7 +195,7 @@ let featureReady (actor: Character) (entry: Features.Usable) =
 
     if not (Features.canUse actor.Class actor.Level entry) then
         Error $"{actor.Name} has no {entry.Name}"
-    elif left <= 0 then
+    elif left <= 0 && (Features.poolName entry.Feature).IsSome then
         Error $"{actor.Name} has none left"
     else
         Ok()
@@ -274,11 +279,28 @@ let useFeature
 
                     return! run (UseFeature.FeatureUse.DivineSpark(id, harm)) (if harm then [ id ] else [])
                 | "divine-spark", None, _ -> return! Error "nobody is named for the spark"
-                | "turn-undead", _, _ -> return! run UseFeature.FeatureUse.TurnUndead []
+                | "turn-undead", _, _ ->
+                    let isFar id =
+                        world.Combat
+                        |> Option.exists (fun combat ->
+                            combat.Order |> List.exists (fun other -> other.Id = id && other.Zone = Some Far))
+
+                    let undead =
+                        World.present world
+                        |> List.filter (fun creature ->
+                            Srd.isUndead creature.StatBlock
+                            && creature.Life = Alive
+                            && creature.Attitude = Hostile
+                            && not (isFar creature.Id))
+                        |> List.map _.Id
+
+                    return! run (UseFeature.FeatureUse.TurnUndead undead) undead
                 | "divine-sense", _, _ -> return! run UseFeature.FeatureUse.DivineSense []
                 | ("patient-defense" | "step-of-the-wind" | "action-surge"), _, _ when world.Combat.IsNone ->
                     return! Error "there is no fight"
                 | "patient-defense", _, _ -> return! run UseFeature.FeatureUse.PatientDefense []
+                | "innate-sorcery", _, _ -> return! run UseFeature.FeatureUse.InnateSorcery []
+                | "magical-cunning", _, _ -> return! run UseFeature.FeatureUse.MagicalCunning []
                 | "step-of-the-wind", _, _ -> return! run UseFeature.FeatureUse.StepOfTheWind []
                 | "flurry-of-blows", _, None -> return! Error "no foe is named"
                 | "flurry-of-blows", _, Some foe ->
@@ -302,10 +324,32 @@ let useFeature
                         { spent with
                             Rolls = (if rolls.IsEmpty then spent.Rolls else rolls)
                             Events = events }
+                | _ when Features.isWithBlow entry -> return! Error "there is no blow for it"
                 | _ -> return! Error $"there is no feature '{key}'"
             }
 
         played |> Result.mapError (featureRefusal entry)
+
+/// A feature used with a blow, given with no act beside it, is that blow too (#610): "Kai strikes the wolf to stun it" may come
+/// as the feature alone. With the weapon in hand, or a monk's bare hands.
+let withBlow (world: World) (actions: PlannedAction list) =
+    actions
+    |> List.collect (fun action ->
+        let isAlone =
+            actions |> List.forall (fun other -> other.Actor <> action.Actor || isBonusFeature other.Kind)
+
+        match action.Kind, world.Characters.TryFind action.Actor with
+        | UseFeature(_, Some foe), Some actor when isWithBlow action.Kind && isAlone ->
+            let weapon =
+                World.itemsHeldBy actor.Id world
+                |> List.tryFind (fun item ->
+                    item.Kind.IsWeapon && actor.Equipped.Contains item.Id && not (item.Tags.Contains "destroyed"))
+                |> Option.map _.Id
+
+            [ action
+              { action with
+                  Kind = Attack(foe, weapon) } ]
+        | _ -> [ action ])
 
 /// The feature's pool that pays for this spell in place of a slot, while it has a use left: Favored Enemy and Paladin's
 /// Smite (#360).

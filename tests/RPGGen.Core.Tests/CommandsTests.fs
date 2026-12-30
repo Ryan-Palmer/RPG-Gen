@@ -364,11 +364,50 @@ let tests =
                   "by label"
           }
 
-          test "/attack a target, with a held weapon or none" {
+          test "/attack a target, with a held weapon, else the one in hand (#582)" {
               let armed = only "/attack wolf with shortsword"
               Expect.equal armed.Kind (Attack(CharacterId "wolf", Some(ItemId "mira-shortsword"))) "with the shortsword"
               Expect.equal armed.Actor mira "Mira attacks"
-              Expect.equal (only "/attack the Wolf").Kind (Attack(CharacterId "wolf", None)) "unarmed"
+              Expect.equal (only "/attack the Wolf").Kind armed.Kind "her sword, for she named none"
+
+              let bare = Evolve.evolve world (ItemDestroyed(ItemId "mira-shortsword", "broken"))
+
+              Expect.equal
+                  (Commands.parse bare mira "/attack wolf" |> Result.map (List.map _.Kind))
+                  (Ok [ Attack(CharacterId "wolf", None) ])
+                  "unarmed only when she holds no weapon"
+
+              let dog = world |> withCharacter (fun who -> { who with StatBlock = Some "mastiff" }) mira
+              Expect.isTrue (World.isAnimal dog.Characters[mira]) "an animal, with the sword to carry"
+
+              Expect.equal
+                  (Commands.parse dog mira "/attack wolf" |> Result.map (List.map _.Kind))
+                  (Ok [ Attack(CharacterId "wolf", None) ])
+                  "its own bite"
+
+              let asMonk weapon =
+                  let monk =
+                      world
+                      |> withCharacter
+                          (fun who ->
+                              { who with
+                                  Class = Some "monk"
+                                  Equipped = Set.empty
+                                  Level = 2 })
+                          mira
+
+                  { monk with
+                      Items =
+                          monk.Items.Change(
+                              ItemId "mira-shortsword",
+                              Option.map (fun item -> { item with Kind = Weapon weapon })
+                          ) }
+
+              for weapon, expected in [ "longsword", None; "shortsword", Some(ItemId "mira-shortsword") ] do
+                  Expect.equal
+                      (Commands.parse (asMonk weapon) mira "/attack wolf" |> Result.map (List.map _.Kind))
+                      (Ok [ Attack(CharacterId "wolf", expected) ])
+                      $"a Monk with a {weapon}"
           }
 
           test "/attack refuses the absent, the dead, companions and weapons not held" {
@@ -463,9 +502,11 @@ let tests =
           test "an unknown verb names the commands" {
               refused
                   "/dance"
-                  "there is no /dance command; the commands are /rest, /go, /attack, /use, /give, /check, /say, /recruit, and /ask for a question to the DM"
+                  "there is no /dance command; the commands are /rest, /go, /attack, /use, /give, /check, /say, /recruit, /power, and /ask for a question to the DM"
 
-              refused "/" "type a command after the slash: /rest, /go, /attack, /use, /give, /check, /say, /recruit"
+              refused
+                  "/"
+                  "type a command after the slash: /rest, /go, /attack, /use, /give, /check, /say, /recruit, /power"
           }
 
           test "a party member who cannot act is refused; the turn's actor is the first who can" {
@@ -572,17 +613,17 @@ let tests =
 
               Expect.equal
                   (Commands.parse oneDead mira "/attack wolf" |> Result.map (List.map _.Kind))
-                  (Ok [ Attack(second, None) ])
+                  (Ok [ Attack(second, Some(ItemId "mira-shortsword")) ])
                   "the live wolf"
 
               Expect.equal
                   (Commands.parse packed mira "/attack wolf" |> Result.map (List.map _.Kind))
-                  (Ok [ Attack(CharacterId "wolf", None) ])
+                  (Ok [ Attack(CharacterId "wolf", Some(ItemId "mira-shortsword")) ])
                   "the id"
 
               Expect.equal
                   (Commands.parse packed mira "/attack wolf-2" |> Result.map (List.map _.Kind))
-                  (Ok [ Attack(second, None) ])
+                  (Ok [ Attack(second, Some(ItemId "mira-shortsword")) ])
                   "the other id"
 
               Expect.equal
