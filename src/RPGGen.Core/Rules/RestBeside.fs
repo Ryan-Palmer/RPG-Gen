@@ -15,15 +15,23 @@ let private standing (last: Page) (world: World) =
     |> List.filter Dangers.mayThreaten
     |> List.tryFind isShown
 
-/// The foe that a rest is asked about: does it stand in the way, by the page just read and the words? Not where a member rolls for
-/// something first: that may deal with it.
-let asked (pages: Page list) (world: World) (actions: PlannedAction list) : (Character * Page) option =
-    let isOnlyRest =
-        actions |> List.exists _.Kind.IsTakeRest
-        && actions
-           |> List.forall (fun action -> action.Kind.IsTakeRest || action.Kind.IsNoRoll || action.Kind.IsImpossible)
+/// A roll that may deal with a foe: a blow, a contest, magic, or a check of strength, craft or presence. A look round, a watch or a
+/// place to lie down does nothing to it, whomever the roll is set against.
+let private mayDeal (kind: ActionKind) =
+    match kind with
+    | TakeRest _
+    | NoRoll _
+    | Impossible _ -> false
+    | Check(_, check, _, _, _) -> check = SkillCheck AnimalHandling || Denials.takesOrSways check
+    | _ -> true
 
-    if world.Combat.IsNone && isOnlyRest then
+/// The foe that a rest is asked about: does it stand in the way, by the page just read and the words? Not where a member's roll may
+/// deal with it first.
+let asked (pages: Page list) (world: World) (actions: PlannedAction list) : (Character * Page) option =
+    let isAsked =
+        actions |> List.exists _.Kind.IsTakeRest && not (actions |> List.exists (_.Kind >> mayDeal))
+
+    if world.Combat.IsNone && isAsked then
         List.tryLast pages
         |> Option.bind (fun last -> standing last world |> Option.map (fun foe -> foe, last))
     else

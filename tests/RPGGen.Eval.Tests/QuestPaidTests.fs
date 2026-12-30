@@ -172,6 +172,39 @@ let tests =
                   Expect.isNone (turn quay ops) name
           }
 
+          test "a plain exchange ends the quest, for the quest question to judge" {
+              let ends world ops = QuestTerms.ended world ops |> List.exists _.IsCompleteQuest
+              let owed = Promises.opened landing |> List.exactlyOne
+              Expect.isTrue (ends quay [ letter; ChangeGold(mira, 30); ChangeGold(bram, 30) ]) "the goal's sum for each"
+              Expect.isTrue (ends landing [ lantern; PayPromise(owed.Id, mira, 25, []) ]) "the promise"
+              Expect.isTrue (ends landing [ lantern; KeepPromise(owed.Id, true, []) ]) "kept in full"
+
+              for name, ops in
+                  [ "a part", [ lantern; KeepPromise(owed.Id, false, []) ]
+                    "more than owed", [ lantern; ChangeGold(mira, 500) ]
+                    "no coin", [ lantern ]
+                    "paid ahead", [ ChangeGold(mira, 25) ] ] do
+                  Expect.isFalse (ends landing ops) name
+
+              let written = [ finish quay; letter; ChangeGold(mira, 60) ]
+              Expect.equal (QuestTerms.ended quay written) written "its own end stands"
+          }
+
+          test "what a repair may end" {
+              let still first repair = QuestTerms.unended quay first repair |> List.exists _.IsCompleteQuest
+              Expect.isFalse (still [] [ finish quay ]) "left open at first"
+              Expect.isTrue (still [ finish quay ] [ finish quay ]) "ended at first"
+              Expect.isTrue (still [] [ finish quay; ChangeGold(mira, 60) ]) "paid"
+
+              Expect.isFalse
+                  (still [] [ finish quay; TransferItem(ItemId "mira-rope", Destination "mira") ])
+                  "their own rope is no reward"
+
+              let deed = [ finish hall ]
+              let hallBare = Evolve.fold hall [ ItemDestroyed(ItemId "wolf-pelt", "burnt") ]
+              Expect.equal (QuestTerms.unended hallBare [] deed) deed "a deed with no thing in hand"
+          }
+
           test "only a clear KEEP keeps it" {
               let odds sure = Some(Map [ "KEEP", sure; "HAND", 1.0 - sure ])
               Expect.isTrue (QuestTerms.isKept [ odds 0.95; odds 0.92 ]) "clear"

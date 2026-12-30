@@ -790,6 +790,12 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
                         context.Denials
                         |> Option.map (fun denials ->
                             { denials with
+                                // The one who takes a quest's thing for its reward gives nothing away, whoever the words made act.
+                                Puppeted =
+                                    QuestTerms.exchanged now paid.Ops
+                                    |> Option.fold
+                                        (fun puppets held -> Set.remove held.Giver.Id puppets)
+                                        denials.Puppeted
                                 Unshown = unshown
                                 Claimed = claimed }) }
               Answer =
@@ -892,7 +898,10 @@ let private repairStage
                     // Coin refused in the first answer does not come back with a minus.
                     let answer =
                         { answer with
-                            Ops = JobClosed.withoutTurnedBack (refused |> List.map _.Op) answer.Ops }
+                            Ops =
+                                answer.Ops
+                                |> JobClosed.withoutTurnedBack (refused |> List.map _.Op)
+                                |> QuestTerms.unended turn.Mechanics.World first.Attempt.Resolution.Ops }
 
                     let! judged = judgedJobs turn press.IsSome answer ct
                     return Some(passFrom turn settled judged judged.Answer)

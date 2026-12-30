@@ -139,6 +139,13 @@ let settle
             else
                 System.Threading.Tasks.Task.FromResult(answer, [])
 
+        let answer =
+            if kept.IsSome then
+                answer
+            else
+                { answer with
+                    Ops = QuestTerms.ended world answer.Ops }
+
         return answer, kept, goodsCalls @ turnedCalls @ healCalls
     }
 
