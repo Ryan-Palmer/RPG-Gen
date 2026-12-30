@@ -133,15 +133,17 @@ sold Fenn's own dagger at 0.75, and the log shows that the party never got the r
 | | Right |
 |---|---|
 | Do the words buy it (14 lines, unseen, 7 of them no purchase) | 14 of 14 |
-| Things in a sale, 10 lines written after the rule | 26 of 29 |
+| Things in a sale, 10 lines written after the rule | 28 of 29 (26 while the first order alone could let a thing go) |
 | A hero's thing in place of the shop's, 6 lines written after the rule | 6 of 6 |
 
 **Played** (`20261230-194148-601-shop`, three times each, eval mode, before the last merge): trade 35 of 45 (29 on the joined build of the morning), gold 29
 of 48. trade-05, gold-07 and gold-16 3 of 3; trade-14 2 of 3 (the third is a wrong YES of the owed question: "sells ... off his own wall" was charged as a purchase, and she got the sword for her coin); trade-08 loses no weapon, and fails for its debt that becomes a quest (#490).
 
 **Not done.**
-- "Whatever the mule carries" still takes Bram's longsword and lantern (HAND 0.99), "the gear of her old trade" a dagger with the picks: two
-  of the ten new lines. The words of the ticket ("with everything on her back") keep them.
+- An honest sale in loose words is held back when the second order is not sure: "his stick and his knife" (0.98 and 0.60), "everything he
+  has" (the staff). Nothing is lost, and naming the thing sells it. No bar divides these from "all our weapons", which would take a
+  breastplate at 0.98 and 0.70.
+- "The gear of her old trade, picks and all" takes a dagger with the picks.
 - "Swaps her little sword", "offers her picks" with nothing written to come: the thing stays, and the trade must be said again.
 - Coin for bread from somebody without a shop is nobody's; coin in a poor box beside a widow is hers.
 - A thing kept back from a buyer who keeps no shop leaves their coin with the hero: it may be a reward.
