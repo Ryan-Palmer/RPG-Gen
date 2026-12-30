@@ -46,7 +46,8 @@ let private givenOn (who: CharacterId) (quest: QuestId) (sum: int) (older: Set<P
 
     if
         told = [ who ]
-        && JobCoin.mayBeOf after who (JobCoin.isShownBy after who (Evolve.pageEvents page)) sum moves page.Input
+        // The rules let no page give the very sum ahead (`JobAdvance`), so one that does shows nothing by it.
+        && JobCoin.mayBeOf after who (JobCoin.isShownBy after who (Evolve.pageEvents page)) 0 moves page.Input
     then
         JobCoin.given sum moves
     else

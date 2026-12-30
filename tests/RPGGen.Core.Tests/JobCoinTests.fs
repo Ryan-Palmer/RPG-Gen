@@ -222,6 +222,59 @@ let tests =
                   Expect.equal (total said "" [ gold 40 ]) sum $"no more than the pay: {said}"
           }
 
+          test "the pay in rounded shares is not kept beside code's when the words look for coin (#612)" {
+              let start = town [ jobOf "h1" wend Fair first ]
+              let sum = sumOf Fair
+              let said = "I search the body, then tell Wend that it is done."
+              // One less than the sum, in two like shares.
+              let near = [ gold ((sum - 1) / 2); ChangeGold(bramId, (sum - 1) / 2) ]
+              let paid, _ = play [ start ] said (ending first :: near)
+              Expect.equal (sum % 2) 1 "the sum is odd"
+              Expect.equal (coin paid) sum "the pay once"
+
+              let both, _ = play [ start ] said (ending first :: gold 40 :: near)
+              Expect.equal (coin both) (sum + 40) "and what they found"
+          }
+
+          test "a find of twice the pay, with only the pay told, leaves the pay owed (#612)" {
+              let start = town [ jobOf "h1" wend Fair first ]
+              let sum = sumOf Fair
+
+              let paid, _ =
+                  playTold
+                      $"Wend pays the {sum} gold."
+                      [ start ]
+                      "I search the body, then tell Wend that it is done."
+                      [ ending first; gold (2 * sum) ]
+
+              Expect.equal (coin paid + owed [ start; paid ]) (3 * sum) "the find and the pay"
+          }
+
+          test "words that look for coin, and words that do not (#612)" {
+              for said in
+                  [ "I check the bodies for coin."
+                    "Mira looks over the corpses for valuables."
+                    "I open the old iron-bound chest."
+                    "I open the dead man's chest."
+                    "We open the sarcophagus."
+                    "Bram forces open the heavy stone coffin."
+                    "I unlock the chest." ] do
+                  Expect.isTrue (JobCoin.isSearching said) said
+
+              for said in
+                  [ "I check the bodies for signs of life."
+                    "I check on Wend."
+                    "I open the door of the crypt."
+                    "We open the tomb gate and call for Wend."
+                    "I look at the sarcophagus."
+                    "I break the arrow in Bram's chest."
+                    "I force the splinter out of his chest."
+                    "I open the letter on the chest."
+                    "I put the iron-bound chest down in front of Wend."
+                    "I check the door for traps." ] do
+                  Expect.isFalse (JobCoin.isSearching said) said
+          }
+
           test "the pay that the answer writes is never beside code's, whatever else is on the page that ends the job" {
               let start = town [ jobOf "h1" wend Fair first ]
               let sum = sumOf Fair

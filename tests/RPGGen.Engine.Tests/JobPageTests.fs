@@ -1936,6 +1936,17 @@ let oddOrder =
 
               Expect.equal (JobPayment.terms (start @ [ found chest ])).Head.Given 0 "no part of the pay"
 
+              // A part given, and then the very sum of the job for something else, which the rules let through.
+              let story number said gold =
+                  { page number [ GoldChanged(miraId, gold) ] with
+                      Input = said
+                      Beat = "Wend and Mira look on." }
+
+              let part = story 2 "Wend, give us some of our pay now." 3
+              let tale = story 3 "Mira tells the room of the sea." sum
+              Expect.equal (JobPayment.terms (start @ [ part ])).Head.Given 3 "a part of the pay"
+              Expect.equal (JobPayment.terms (start @ [ part; tale ])).Head.Given 3 "the room's coin is none of it"
+
               let over = start @ [ page 2 [ QuestEnded(quest, Completed "done"); GoldChanged(miraId, sum) ] ]
 
               let world = Evolve.ofPages over
