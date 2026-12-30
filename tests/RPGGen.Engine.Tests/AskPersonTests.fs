@@ -200,6 +200,19 @@ let tests =
               Expect.isNone taken.Told "beaten: not told"
               Expect.isNone taken.Ask "nor asked"
 
+              // The roll check may have taken the roll away first, or the Interpreter gave none.
+              let noRoll intent =
+                  { takes with
+                      Intent = intent
+                      Kind = NoRoll "ordinary, no roll needed" }
+
+              let told act after = (readActs [ act ] after Asked.Way.Told Asked.Want.Thing (Id.item knife.Id)).Told
+
+              Expect.isNone (told (noRoll "Mira takes the knife off him") beaten) "an ordinary act"
+              Expect.equal (told (noRoll "Mira waits as Tam hands her the knife") beaten) (Some tamId) "a gift by words"
+              Expect.equal (told (noRoll "Mira takes the lantern") beaten) (Some tamId) "another thing"
+              Expect.equal (told (noRoll "Mira takes the knife off him") []) (Some tamId) "nobody beat him"
+
               Expect.isNone
                   (read beaten Asked.Way.Asked Asked.Want.Thing (Id.item knife.Id)).Ask
                   "holding out a hand for it is no question"

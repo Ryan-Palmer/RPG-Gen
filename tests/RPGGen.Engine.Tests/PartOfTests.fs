@@ -83,7 +83,7 @@ let private settle word ops =
               Summary = "summary" }
 
         let! settled, _, _, calls =
-            Settle.settle engine world [] None [] "They look about." answer CancellationToken.None
+            Settle.settle engine world [] None false [] "They look about." answer CancellationToken.None
 
         let count agent = calls |> List.filter (fun (call: Llm.CallRecord) -> call.Agent = agent) |> List.length
 

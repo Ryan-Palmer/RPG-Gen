@@ -124,6 +124,28 @@ let tests =
               Expect.equal (kept, calls) (answer' [ care ], []) "a gold is little for a life"
           }
 
+          testTask "a party that got away is not asked whether it went on" {
+              let tunnel =
+                  CreateLocation
+                      { Name = "Low Tunnel"
+                        Description = "a low tunnel"
+                        Visual = "a low tunnel"
+                        ConnectTo = None
+                        WayThere = "down the steps"
+                        WayBack = "up the steps"
+                        PartyEntersNow = false }
+
+              let settled isAway =
+                  let engine = Shared.create (new HttpClient(new Server("NO", true))) Llm.defaults
+                  Settle.settle engine world [] None isAway [] "We run." (answer' [ tunnel ]) CancellationToken.None
+
+              let! (stopped: Resolution), _, stoppedCheck, _ = settled true
+              Expect.equal stopped.Ops [ tunnel ] "the place is made"
+              Expect.isNone stoppedCheck "they stop"
+              let! _, _, asked, _ = settled false
+              Expect.isSome asked "on any other page it is asked"
+          }
+
           test "the page of a flight is told that they go no further, when the answer took them on" {
               let fight: Combat =
                   { Round = 1
