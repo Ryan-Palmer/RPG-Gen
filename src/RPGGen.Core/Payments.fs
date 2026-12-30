@@ -31,28 +31,33 @@ let divide (owed: int) (shares: PromiseShare list) : PromiseShare list =
           Amount = if index = 0 then gold + left else gold })
     |> List.filter (fun share -> share.Amount > 0)
 
+/// Of the party, but nobody to put coin into the hands of.
+let private isNoTaker (world: World) (who: CharacterId) =
+    let member' = world.Characters[who]
+    World.isAnimal member' || member'.Life = Dead
+
 /// The payment of one promise as Core's ops. One no longer owed, or with nobody of the party to take it, is left for the
 /// rules to refuse with their reason. A promiser who has joined the party (#224) takes no share: it goes to the others. Nor
-/// does an animal (#319): a hero takes it.
+/// does an animal (#319) or a dead hero: a living one takes it.
 let private pay (world: World) (id: PromiseId) (inFull: bool) (shares: PromiseShare list) : Op list =
     let promise = Promises.opened world |> List.tryFind (fun promise -> promise.Id = id)
     let inParty = shares |> List.filter (fun share -> List.contains share.Member world.Party)
 
     let takers =
-        World.heroes world
+        Harm.livingHeroes world
         |> List.map _.Id
         |> List.filter (fun who -> promise |> Option.forall (fun promise -> promise.From <> who))
 
-    let ofAnimals = inParty |> List.filter (fun share -> World.isAnimal world.Characters[share.Member])
+    let ofOthers = inParty |> List.filter (fun share -> isNoTaker world share.Member)
 
     let taking =
         match inParty |> List.filter (fun share -> List.contains share.Member takers) with
-        | [] when shares.IsEmpty || not ofAnimals.IsEmpty ->
+        | [] when shares.IsEmpty || not ofOthers.IsEmpty ->
             takers
             |> List.truncate 1
             |> List.map (fun who ->
                 { Member = who
-                  Amount = ofAnimals |> List.sumBy _.Amount })
+                  Amount = ofOthers |> List.sumBy _.Amount })
         | [] -> shares
         | members -> members
 
@@ -63,12 +68,12 @@ let private pay (world: World) (id: PromiseId) (inFull: bool) (shares: PromiseSh
     | Some promise, _ ->
         let whole = inFull || shares.IsEmpty || List.sumBy _.Amount inParty >= promise.Amount
 
-        // In part, what was meant for an animal is the first hero's.
+        // In part, what was meant for one who cannot take it is the first hero's.
         let inPart =
             match taking with
             | first :: others when List.contains first inParty ->
                 { first with
-                    Amount = first.Amount + List.sumBy _.Amount ofAnimals }
+                    Amount = first.Amount + List.sumBy _.Amount ofOthers }
                 :: others
             | _ -> taking
 
@@ -151,13 +156,13 @@ let private purses (world: World) (kept: Set<PromiseId>) (ops: Op list) : Op lis
 
                 let isOwing who = promise |> Option.exists (fun promise -> promise.From = who)
 
-                // A purse hung on an animal of the party's is a hero's (#319).
+                // A purse hung on an animal of the party's, or given to a dead hero, is a living one's (#319).
                 let taker =
                     world.Party
                     |> List.tryFind (fun who -> Id.character who = target && not (isOwing who))
                     |> Option.bind (fun who ->
-                        if World.isAnimal world.Characters[who] then
-                            World.heroes world |> List.map _.Id |> List.tryFind (isOwing >> not)
+                        if isNoTaker world who then
+                            Harm.livingHeroes world |> List.map _.Id |> List.tryFind (isOwing >> not)
                         else
                             Some who)
 
