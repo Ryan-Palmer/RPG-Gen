@@ -642,6 +642,7 @@ export interface SkillChoice {
 export interface ClassView {
   Key: string;
   Name: string;
+  Plays: string; // what it is like to play
   HitDie: number;
   Saves: string[];
   SkillCount: number;

@@ -204,7 +204,8 @@
 .trader-here { display: flex; align-items: center; justify-content: space-between; gap: 0.8em; margin-top: 0.5em; padding: 0.35em 0.5em 0.35em 0.9em; border: 1px solid rgba(43, 29, 20, 0.42); border-radius: 3px; background: rgba(255, 252, 240, 0.6); }
 .trader-here p { margin: 0; }
 .trader-here b { font: 400 1.15em var(--display); }
-.level-gained { margin: 1.1em 0 0; padding: 0.5em 1em; border-block: 1px solid var(--ochre); font-style: italic; line-height: 1.4; text-align: center; text-indent: 0; }
+.level-gained { margin-top: 1.1em; padding: 0.4em 0.6em; border-block: 1px solid var(--ochre); font-style: italic; }
+.level-gained p { margin: 0.3em 0; line-height: 1.35; text-align: left; text-indent: 0; }
 .ledger { margin-top: 1.1em; padding: 0.6em 1em 0.65em; border-block: 3px double var(--ochre); }
 .ledger h3 { margin: 0; font: 400 1.02em var(--display); font-variant: small-caps; letter-spacing: 0.1em; color: var(--vermilion); text-align: center; }
 .ledger p { margin: 0.25em 0 0; font-style: italic; line-height: 1.4; }

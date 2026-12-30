@@ -189,7 +189,8 @@ let tests =
           test "a blank is told in a whole sentence" {
               let party =
                   [ { choiceFor "Bran" "fighter" with
-                        Looks = "" } ]
+                        Looks = ""
+                        Skills = [] } ]
 
               let told =
                   errorsOf (
@@ -199,7 +200,11 @@ let tests =
                               Title = "" }
                   )
 
-              for sentence in [ "the title is empty"; "the starting place's looks are empty"; "Bran's looks are empty" ] do
+              for sentence in
+                  [ "the title is empty"
+                    "the starting place's looks are empty"
+                    "Bran's looks are empty"
+                    "Bran: Fighter chooses 2 skills" ] do
                   Expect.contains told sentence "as it is said"
           }
 

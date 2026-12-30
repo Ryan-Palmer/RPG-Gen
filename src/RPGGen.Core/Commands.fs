@@ -535,7 +535,7 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
                 else "there is no time to rest in a fight"
             )
         | _ when not (available |> List.exists (fun candidate -> candidate.Verb = verb)) ->
-            Error $"there is no /{verb} command; the commands are {known}"
+            Error $"there is no /{verb} command; the commands are {known}, and /ask for a question to the DM"
         | "rest" -> rest world argument
         | "yield"
         | "dodge" when not (Sheet.canAct character) -> Error $"{character.Name} cannot act right now"

@@ -5,7 +5,7 @@ import { newStory, open, turn } from "./helpers.js";
 test("the page tells what a level brought, and the Party page what is left before and after a rest", async ({ page, request }) => {
   await open(page, `/#/${await newStory(request)}`);
   await turn(page, "A hard-won lesson", 1);
-  const lines = page.locator('.text-page[data-number="1"] .level-gained');
+  const lines = page.locator('.text-page[data-number="1"] .level-gained p');
   await expect(lines).not.toHaveCount(0);
   await expect(lines.first()).toContainText(/reaches level \d+: \d+ more hit points/);
 

@@ -1013,6 +1013,8 @@ type ClassView =
     {
         Key: string
         Name: string
+        /// What it is like to play (#596).
+        Plays: string
         HitDie: int
         Saves: string list
         SkillCount: int
@@ -1084,6 +1086,7 @@ let classes: ClassView list =
             Some
                 { Key = data.Key
                   Name = data.Name
+                  Plays = Creation.playsLike data.Key
                   HitDie = data.HitDie
                   Saves = data.Saves |> List.map string
                   SkillCount = data.SkillCount

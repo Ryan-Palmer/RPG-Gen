@@ -77,11 +77,14 @@ type Backend =
         Chronicle: string -> CancellationToken -> Task<Result<Schema.ChronicleReply, string>>
     }
 
+/// A hero on a tale's card: "Mira (rogue)" (#596).
+let onCard (name: string) (classKey: string) = $"{name} ({classKey})"
+
 let tale (key: string) (spec: Setup.OpeningSpec) =
     { Key = key
       Title = spec.Bible.Title
       Genre = spec.Bible.Genre
-      Party = spec.Party |> List.map _.Name
+      Party = spec.Party |> List.map (fun hero -> onCard hero.Name hero.Class)
       World = None }
 
 /// The sample openings, in the order the library shows them (until the new-story wizard exists).

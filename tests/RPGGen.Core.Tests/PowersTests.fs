@@ -71,12 +71,12 @@ let tests =
               Expect.equal fireBolt.Told "A ranged spell attack: 2d10 fire damage on a hit." "two dice from level 5"
           }
 
-          test "a warlock's pact slots stand at each level of spells (#595)" {
-              let levels = (Powers.sheet (heroOf "warlock" 3)).Spells |> List.tail
-              Expect.equal (levels |> List.map _.Title) [ "1st level"; "2nd level" ] "two levels of spells"
-
-              for level in levels do
-                  Expect.equal (level.Slots |> Option.map _.Name) (Some "2nd-level pact slots") level.Title
+          test "a warlock's pact slots stand once, with the features (#595)" {
+              let sheet = Powers.sheet (heroOf "warlock" 3)
+              Expect.isTrue (sheet.Spells |> List.forall _.Slots.IsNone) "none at the levels"
+              let pact = sheet.Features |> List.find (fun power -> power.Name = "Pact Slots")
+              Expect.equal pact.Uses (Some { Left = 2; Of = 2 }) "two"
+              Expect.stringContains pact.Told "2nd level" "their level"
           }
 
           test "a feature with no rules here says so and shows no uses (#595)" {

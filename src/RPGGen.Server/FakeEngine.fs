@@ -457,7 +457,10 @@ let private plain
 
     let party =
         let world = Evolve.ofPages [ canned.Head ]
-        world.Party |> List.choose (fun id -> World.tryCharacter id world) |> List.map _.Name
+
+        world.Party
+        |> List.choose (fun id -> World.tryCharacter id world)
+        |> List.map (fun hero -> Backend.onCard hero.Name (defaultArg hero.Class "hero"))
 
     { Tales =
         [ { Key = "canned"

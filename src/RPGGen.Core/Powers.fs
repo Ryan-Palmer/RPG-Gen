@@ -11,8 +11,7 @@ type Power =
       Uses: Uses option
       Back: string option } // when its uses come back
 
-/// The spells of one level, and the slots that cast them. A warlock's slots are all of one level, so each of their
-/// levels names the same ones.
+/// The spells of one level, and the slots of that level. A warlock's slots, all of one level, stand with the features.
 type SpellLevel =
     { Title: string
       Slots: Power option
@@ -73,24 +72,20 @@ let sheet (character: Character) : Sheet =
     let slots = slots character
     let spells = known character
 
-    let slotsOf (level: int) =
-        slots
-        |> List.tryFind (fun (name, slotLevel, _) -> slotLevel = level || name = Spellcasting.pactPool)
-        |> Option.map (fun (name, slotLevel, pool) ->
-            let title =
-                if name = Spellcasting.pactPool then $"{Ask.ordinal slotLevel}-level pact slots" else "slots"
-
-            power title "" |> counted pool)
+    let own, pact = slots |> List.partition (fun (name, _, _) -> name <> Spellcasting.pactPool)
 
     let levels =
-        (spells |> List.map _.Level) @ (slots |> List.map (fun (_, level, _) -> level))
+        (spells |> List.map _.Level) @ (own |> List.map (fun (_, level, _) -> level))
         |> List.distinct
         |> List.sort
 
     { Spells =
         [ for level in levels do
               { Title = if level = 0 then "Cantrips" else $"{Ask.ordinal level} level"
-                Slots = if level = 0 then None else slotsOf level
+                Slots =
+                  own
+                  |> List.tryFind (fun (_, slotLevel, _) -> slotLevel = level)
+                  |> Option.map (fun (_, _, pool) -> power "slots" "" |> counted pool)
                 Spells =
                   spells
                   |> List.filter (fun spell -> spell.Level = level)
@@ -98,6 +93,9 @@ let sheet (character: Character) : Sheet =
                   |> List.map (fun spell -> power spell.Name (spellLine character.Level spell)) } ]
       Features =
         [ yield! features character
+          for _, level, pool in pact do
+              power "Pact Slots" $"Each casts one spell of any level below, as strong as the {Ask.ordinal level} level."
+              |> counted pool
           // An animal has no class and no rests of its own to tell of.
           if character.Class.IsSome then
               { power "Hit Dice" $"Each heals 1d{character.HitDie} on a short rest." with
@@ -153,8 +151,9 @@ let brought (before: Character) (after: Character) : string option =
 
         let gains =
             [ $"{after.Hp.Max - before.Hp.Max} more hit points"
-              if Rules.proficiencyBonus after.Level > Rules.proficiencyBonus before.Level then
-                  "a surer hand at all they are trained in"
+              match Rules.proficiencyBonus after.Level - Rules.proficiencyBonus before.Level with
+              | 0 -> ()
+              | surer -> $"+{surer} to all they are trained in"
               yield! fresh
               yield! more
               yield! newSlots

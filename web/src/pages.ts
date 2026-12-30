@@ -309,7 +309,7 @@ export function rightPage(page: Page, context: PageContext): HTMLElement {
       // A chapter's first page: a vine down the margin beside its illuminated initial (book.css).
       chapter ? svg(vine, "vine") : null,
       narration,
-      ...(context.gained ?? []).map((line) => el("p", { class: "level-gained", text: line })),
+      context.gained?.length ? el("section", { class: "level-gained", "aria-label": "Levels gained" }, ...context.gained.map((text) => el("p", { text }))) : null,
       ...ledgers(context.deals ?? []),
       context.ended ? el("p", { class: "tale-end-line", text: "Here the tale ends." }) : null,
     ),
