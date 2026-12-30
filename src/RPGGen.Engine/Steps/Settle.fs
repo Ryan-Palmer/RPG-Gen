@@ -204,6 +204,37 @@ let telling (words: string) (resolution: Resolution) =
         Beat = $"{resolution.Beat} {words}"
         Summary = $"{resolution.Summary} {words}" }
 
+/// Coin for a thing that never comes (Core/CoinForThing.fs, #586): a clear THING, and it is not spent. The reply goes: it was
+/// written of a purchase.
+let private judgeCoinForThing (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
+    task {
+        match CoinForThing.asked world input resolution.Ops with
+        | None -> return resolution, []
+        | Some(payer, gold, seller) ->
+            let! _, isThing, calls =
+                put
+                    engine
+                    "coinforcheck"
+                    QuestionPrompts.coinForRule
+                    CoinForThing.answers
+                    CoinForThing.isThing
+                    (QuestionPrompts.coinForQuestion payer gold input)
+                    CoinForThing.orders
+                    "coinforasked"
+                    "coinforkept"
+                    1
+                    ct
+
+            if isThing then
+                return
+                    { telling (CoinForThing.told payer seller) resolution with
+                        Ops = CoinForThing.unpaid resolution.Ops
+                        Reply = None },
+                    calls
+            else
+                return resolution, calls
+    }
+
 /// The unpaid sale (Core/Sales.fs `unpaid`, #586): a thing handed to a trader for nothing is asked about with the sale question, and a
 /// clear SELL has code pay the counter's price. The reply goes: it was written of no sale, or of a refusal.
 let private judgeUnpaid (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
@@ -450,6 +481,7 @@ let settle
         let! afterSales, _, saleCalls = judgeSale engine world input afterCoin ct
 
         let! afterPay, payCalls = judgeUnpaid engine world input { resolution with Ops = afterSales } ct
+        let! afterPay, forCalls = judgeCoinForThing engine world input afterPay ct
 
         let! afterMove, moveCheck, moveCalls = settleMove engine world press input afterPay ct
 
@@ -477,6 +509,7 @@ let settle
             @ coinCalls
             @ saleCalls
             @ payCalls
+            @ forCalls
             @ moveCalls
             @ partCalls
     }

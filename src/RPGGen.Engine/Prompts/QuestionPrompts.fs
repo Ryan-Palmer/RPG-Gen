@@ -777,6 +777,28 @@ let coinQuestion (payer: Character) (gold: int) (input: string) (order: string l
           yield oneWord order ]
     )
 
+/// What lone coin pays for (#586, Core/CoinForThing.fs): a thing that should then come, or something else.
+let coinForRule =
+    "You help run a D&D storybook game. You read what the player wrote and say what somebody's coin pays for."
+
+let coinForQuestion (payer: Character) (gold: int) (input: string) (order: string list) =
+    let options =
+        Map
+            [ "THING",
+              "a thing that they take away with them: a bottle, a weapon, a tool, clothes, a book, goods from a shelf or a stall"
+              "OTHER",
+              "anything else: a meal or a drink, a room, a ride, a fee, work or a repair, news, help, a debt, a gift, a bet"
+              "UNCLEAR", "the words do not say" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player wrote: {input}"
+          yield $"{payer.Name} is in the party and pays {Gold.words gold}."
+          yield "What does that coin pay for?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 /// The speaker question (#46, docs/design/npc-voices.md): who speaks one quoted line of a finished page, so the voice
 /// can read it as that person. Asked of each quote in both option orders.
 let speakerRule =

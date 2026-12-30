@@ -351,6 +351,47 @@ let private wanted (world: World) (input: string) (seller: Character) =
     | [ one ] when wants.IsMatch input && not (isTheirs one) -> Some one
     | _ -> None
 
+/// Another word for a thing on the shelf: "that red bottle" is a potion.
+let private looks (item: Item) =
+    let name = item.Name.ToLowerInvariant()
+
+    match item.Kind with
+    | Weapon key when Regex.IsMatch(key, "sword|dagger|scimitar|rapier") -> "blade|sword|steel|knife|weapon"
+    | Weapon key when key.Contains "bow" -> "bow|weapon"
+    | Weapon _ -> "weapon"
+    | Armor key when key <> "shield" -> "armou?r|mail|coat|suit"
+    | _ when name.Contains "potion" -> "bottle|vial|phial|flask|draught|brew"
+    | _ when name.Contains "rope" -> "coil|line"
+    | _ when name.Contains "lantern" -> "lamp|light"
+    | _ -> "(?!)"
+
+/// Work on a thing, not the thing.
+let private ofWork =
+    Regex(
+        @"\b(?:sharpen|mend|repair|fix|fill|polish|clean|hone|straighten|look(?:ed)? at|identif|rent|hire|borrow)\w*",
+        RegexOptions.IgnoreCase
+    )
+
+let private asksFor = Regex(@"\bfor (?:that|this|the)\b", RegexOptions.IgnoreCase)
+
+/// The one thing in a shop here that costs just what was paid and that the words tell by its look: "that red bottle", never
+/// "her blade" or "a bottle of wine".
+let private byLook (world: World) (input: string) (sum: int) =
+    let isTold (item: Item) =
+        Regex.IsMatch(
+            input,
+            $@"\b(?:that|this|the|an?|one)\s+(?:[\w-]+\s+){{0,3}}?(?:{looks item})s?\b(?!\s+of\b)",
+            RegexOptions.IgnoreCase
+        )
+
+    if (wants.IsMatch input || asksFor.IsMatch input) && not (ofWork.IsMatch input) then
+        Asked.company world
+        |> List.filter (fun seller -> world.Shops.ContainsKey seller.Id)
+        |> List.collect (fun seller -> wares world seller @ stockOf world seller |> List.distinctBy _.Name)
+        |> List.filter (fun item -> priceOfOne item = Some sum && isTold item)
+    else
+        []
+
 /// "The longsword goes to Mira", written with the id of her own shortsword, or its price paid and no thing at all: the thing
 /// that the words ask for is meant.
 let private meant (world: World) (input: string) (ops: Op list) =
@@ -394,7 +435,12 @@ let private meant (world: World) (input: string) (ops: Op list) =
     if ops |> List.exists comes then
         ops
     else
-        match own, paid, Asked.company world |> List.choose (wanted world input) with
+        let asked =
+            match Asked.company world |> List.choose (wanted world input), paid with
+            | [], [ _, sum ] -> byLook world input sum
+            | named, _ -> named
+
+        match own, paid, asked with
         | (first, toward) :: _, _, [ item ] when ops |> List.exists _.IsChangeGold ->
             ops
             |> List.filter (fun op -> op = first || not (own |> List.exists (fun (other, _) -> other = op)))

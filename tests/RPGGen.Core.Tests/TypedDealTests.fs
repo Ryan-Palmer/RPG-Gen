@@ -345,6 +345,49 @@ let private slips =
                   Expect.equal ((holds after mira).ContainsKey "Handaxe") isPassed "her handaxe"
               }
 
+          test "a thing told by its look comes when its price is paid" {
+              let coin = ChangeGold(mira, -50)
+
+              for line, comes in
+                  [ "Mira takes that red bottle for Bram's wounds and pays Hesper her price.", true
+                    "Mira buys the little vial on the top shelf.", true
+                    "We want one of those... no, the green flask.", true
+                    "I'll have that bottle, please.", true
+                    "Mira pays for the bottle with the red wax.", true
+                    "Mira takes a bottle of wine and pays.", false
+                    "Mira wants her bottle filled.", false
+                    "Mira pays Hesper what she owes her.", false
+                    "Mira takes Hesper's hand and pays her for her trouble.", false
+                    "Mira wants the dent in the bottle mended.", false ] do
+                  let got = settle [] false line [ coin ] |> Option.map _.Ops |> Option.defaultValue []
+                  Expect.equal (got |> List.exists _.IsCreateItem) comes line
+
+              Expect.isNone (settle [] false "Mira takes that red bottle." [ ChangeGold(mira, -3) ]) "another sum"
+              let _, after = played "Mira takes that red bottle and pays." [ coin; move "handaxe" mira ]
+              Expect.equal (gained mira after) [ "Potion of Healing", 1 ] "her own axe is not the thing"
+              Expect.equal (purse after mira) 10 "50 paid"
+          }
+
+          test "coin that buys a thing nobody knows is asked about, and other coin is not" {
+              let asked line ops = CoinForThing.asked market line ops |> Option.map (fun (_, gold, _) -> gold)
+              let coin = ChangeGold(mira, -3)
+              Expect.equal (asked "Mira buys the brass thing on the shelf." [ coin ]) (Some 3) "what thing?"
+
+              Expect.equal
+                  (asked "Mira takes that red bottle." [ coin; ChangeGold(hesper, 3) ])
+                  (Some 3)
+                  "with her side"
+
+              Expect.isNone (asked "Mira buys a rope." [ coin; gear "Rope" mira ]) "it comes"
+              Expect.isNone (asked "Mira gives Hesper three gold for luck." [ coin ]) "no word of taking"
+              Expect.isNone (asked "Mira takes that red bottle." [ ChangeGold(mira, -50) ]) "code finds the thing"
+
+              Expect.equal
+                  (CoinForThing.unpaid [ coin; ChangeGold(hesper, 3); SetTag(Character mira, "seen") ]).Length
+                  1
+                  "both halves go"
+          }
+
           test "paid for by two and put down here, it is the first payer's" {
               let put = TransferItem(ItemId "battleaxe", Destination "here")
 

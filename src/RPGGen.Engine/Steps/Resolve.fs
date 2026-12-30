@@ -136,6 +136,12 @@ let attempt
     let won = Rulings.haggled world mechanics.Played
     // A purchase, with what is traded in, is settled whole (#586); else a sale is brought down to its price.
     let priced = TypedDeal.once world input priced
+
+    // Hostile people who are paid before a fight let the party go; refused gold stays (#566).
+    let toll =
+        Toll.settle before world mechanics.Played (context.Denials |> Option.bind _.Answer) input priced
+
+    let priced = toll |> Option.map _.Ops |> Option.defaultValue priced
     let deal = TypedDeal.settle world (Rulings.lastTold pages) won input priced
 
     let sale = if deal.IsSome then None else Sales.capped world won input priced
@@ -150,7 +156,11 @@ let attempt
         |> Option.defaultValue []
 
     let dealTold =
-        deal |> Option.map _.Told |> Option.orElse (sale |> Option.map _.Told) |> Option.defaultValue ""
+        deal
+        |> Option.map _.Told
+        |> Option.orElse (sale |> Option.map _.Told)
+        |> Option.orElse (toll |> Option.map _.Told)
+        |> Option.defaultValue ""
 
     let sourced, conditionsDropped = Rulings.dropHeroConditions world sold
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events sourced
@@ -262,6 +272,7 @@ let attempt
             "ruledropped"
             (startsDropped @ doneAlready @ (conditionsDropped @ appliedDropped @ xpDropped |> List.map _.Op))
         @ under "pricefixed" (priceFixed @ resold)
+        @ under "tollsettled" (toll |> Option.map _.Changed |> Option.defaultValue [])
         @ under "idledropped" idle
         @ under "moneydropped" twice
         @ under "copydropped" (copies |> List.map _.Op)
@@ -271,6 +282,7 @@ let attempt
       SumChanged =
         paid.Lowered.IsSome
         || deal |> Option.exists _.IsRefused
+        || toll |> Option.exists _.IsReplyOld
         || (deal.IsNone && resold |> List.exists _.IsTransferItem)
         || (not (priceFixed.IsEmpty && resold.IsEmpty)
             && raw.Reply |> Option.exists (_.Says >> Replies.namesSum)) }

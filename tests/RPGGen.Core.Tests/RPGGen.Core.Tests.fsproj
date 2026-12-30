@@ -76,6 +76,7 @@
     <Compile Include="ArcTests.fs" />
     <Compile Include="TradeTests.fs" />
     <Compile Include="TypedDealTests.fs" />
+    <Compile Include="TollTests.fs" />
     <Compile Include="DangersTests.fs" />
     <Compile Include="NextDoorTests.fs" />
     <Compile Include="BlowTests.fs" />
