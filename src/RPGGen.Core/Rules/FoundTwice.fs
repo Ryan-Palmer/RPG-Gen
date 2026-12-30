@@ -291,8 +291,14 @@ let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list
 
 /// Somebody lets go of a thing, and it comes after: "Bram leaves his javelins by the door", "I hand Mira the rope". Not "leaves with his dagger
 /// drawn", "lays his hand on the rope", "asks the smith to lend me a torch", "Drop the dagger!", nor what was done before ("who left the lantern here").
+/// Nor "puts away his dagger", "passes the torch on the wall" (it takes "passes Mira the torch") or "leaves the torch in its sconce".
 let private lettingGo =
-    @"(\w+ly\s+)?(give|giving|hand|handing|pass|passing|lend|lending|leave|leaving|lay|laying|put|putting|set|setting|drop|dropping|place|placing|toss|tossing|throw|throwing|lean|leaning)(s|es)?\s+((?!(with|by|from|at|for|on|onto|in|into|to|under|and|or|that|who)\b)[\w'’-]+\s+){0,5}?"
+    @"(\w+ly\s+)?(give|giving|hand|handing|pass(?!(es)?\s+(the|an?|his|her|their|my|our|its)\b)|lend|lending"
+    + @"|leave(?!s?\s+the\s+[\w'’-]+\s+(on|in|from|alone|be|hanging|lying|burning|where)\b)|leaving|lay|laying|put|putting|set|setting|drop|dropping|place|placing|toss|tossing|throw|throwing|lean|leaning)(s|es)?\s+((?!(with|by|from|at|for|on|onto|in|into|to|under|and|or|that|who|away|out|back|off|up|over|aside)\b)[\w'’-]+\s+){0,5}?"
+
+/// After the thing, it stays with them: "puts his torch away", "puts his cloak on", "puts his dagger back in his belt", "in his pack".
+let private keptAfter =
+    @"(?!\s+(away|back|out|off|up)\b|\s+on\s*([.,;:!?]|$|(and|then|before)\b)|\s+(in|into|inside|through|under)\s+(his|her|their|my|our|its)\b)"
 
 /// Do the words have this hero let go of the thing? The one who does it is named just before, or is the player's "I" or "we"; or it is "and", "then" or "he"
 /// after the last one named.
@@ -322,7 +328,7 @@ let private letsGo (world: World) (said: string) (keeper: Character) (item: Item
 
         Regex.Matches(
             said,
-            $@"\b((?<self>{name}|I|we|I['’]m|I am|I['’]ll|I will)|and|then|he|she|they)\s+{lettingGo}{one}s?\b",
+            $@"\b((?<self>{name}|I|we|I['’]m|I am|I['’]ll|I will)|and|then|he|she|they)\s+{lettingGo}{one}s?\b{keptAfter}",
             RegexOptions.IgnoreCase
         )
         |> Seq.exists (fun found ->
