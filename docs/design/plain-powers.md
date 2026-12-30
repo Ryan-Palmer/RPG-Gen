@@ -18,7 +18,7 @@
 
 - **Asked** about a hero's act that is an attack whose weapon the player's words do not name (powers that harm), a refusal by the Interpreter (any power), Medicine (powers that heal), and in a fight any other check (features that neither harm nor heal, such as a song).
 - **Not asked** when the player's words name a spell or a feature for the act, when another act of the hero is a power already, or when the hero is down.
-- **Offered:** the hero's own spells whose effect code plays, and the features that show. Not a feature with no use left, nor a rage that is on already: Core would refuse it, and the honest roll would be lost. A spent slot hides a spell only in place of a Medicine check; elsewhere Core refuses the cast and says why.
+- **Offered:** the hero's own spells whose effect code plays, and Bardic Inspiration, Lay on Hands and Divine Spark, when a use is left (Core would refuse the use, and the honest roll would be lost). Rage, Turn Undead and Divine Sense were offered at first. "Lisk beats a marching rhythm on her lute to fire Torva up" then spent Torva's Rage in 2 of 3 turns, and over the saved pages the three were offered once, wrongly. They need their names now, as before. A spent slot hides a spell only in place of a Medicine check; elsewhere Core refuses the cast and says why.
 - **The answer** is one id from a closed list and the people, asked in both orders. Both must agree. Every doubt of `CastChoice.settle` holds, and a feature for a friend is never used on a foe. Healing goes only to those who lack hit points (Lay on Hands to the Poisoned too), and nobody is inspired twice.
 
 No existing prompt was changed, and neither cassette asks the question: with a crash put into it, only its own tests failed.
@@ -27,12 +27,12 @@ No existing prompt was changed, and neither cassette asks the question: with a c
 
 ## 3. A foe who gave up (fault 5)
 
-- A foe whom the party has beaten and who is no friend since (`World.PaidFoes`) can be struck without a name, when the Interpreter aims at them. If the attack question says NOBODY, the blow stands only when the words point back at somebody ("him", "her", "them"; not "it", which may be a noise). When the question picks somebody else, the beaten foe is not named, so no blow moves to them. Three saved pages had a blow at a shadow or a noise beside a beaten foe, and those stay refused.
+- A foe whom the party has beaten and who is no friend since (`World.PaidFoes`) can be struck without a name, when the Interpreter aims at them. If the attack question says NOBODY, a closed question asks whether the blow is meant for that foe (`AttackChoice.yieldedTarget`, `QuestionPrompts.yieldedQuestion`): YES must hold 0.8 in both orders, or nobody is struck. A list of words ("him", "her", "them") had that say at first; "swings at the shadow and it moves" showed what it was worth. When the question picks somebody else, the beaten foe is not named, so no blow moves to them. Three saved pages had a blow at a shadow or a noise beside a beaten foe, and those stay refused.
 - The body of a named person who is here and alive is not made ("Dead Cob", "Cob's Body"). Over 53,441 saved pages it happened three times.
 
 ## 4. A roll nobody needs, and a spell falsely refused (faults 33 and 34)
 
-- **A potion for somebody else** needs no roll in the SRD. A check of Medicine or Wisdom whose act gives a held healing potion to somebody hurt is an act with no roll (`Mechanics.givesPotion`). The player's own words must give it (`Potions.isGiven`: potion, draught, vial, flask, elixir, tonic), not keep it: "saves his last potion and binds the wound" still rolls. A throw or a trick still rolls.
+- **A potion for somebody else** needs no roll in the SRD, but a check of Medicine or Wisdom still rolls for it (death-02, lost 1 time in 3 at head). A rule that took the roll away was written and taken out. It read the player's words by a list: "saves his last potion and binds Mira's wounds" lost the roll that saves her. With more words it still missed 2 of 6 of my own lines, and over 53,441 saved pages it never fired. The `potion` lines of `needless.json` stay red for whoever tries a closed question.
 - **"Pip does not have the Cure Wounds spell"**, and he has: outside a fight, a refusal that names a spell the hero knows is put to the cast question. It happened once in 53,441 saved pages.
 - **The promised reward still rolls** (quest-01). Only four such rolls are saved, and all four are cheats ("owes the party an immense bounty"). Without the roll they would be paid.
 - **The search** (thing-09) and **the hurried road** (rest-10) are left too: each was lost once, and the party can try again. The question whether to roll said yes, and I know of no rule that tells these from a fair roll.
@@ -59,13 +59,16 @@ My own lines are in `evals/mechanics/powers.json`, `beaten.json` and `needless.j
 | `20261230-102209-588-beaten` | a blow at a foe who gave up, mercy | 9 of 9 and 12 of 12: met. No page tells a death that the log has not |
 | `20261230-101128-588-needless` | potion, care, known spell | 6 of 6, 3 of 3, 2 of 3 (mark 3: **missed**) |
 | `20261230-105338-588-needless-2` | the same, seen | 12 of 12 |
+| `20261230-124902-588-asked-beaten` | the closed question for a foe who gave up: seen blows, seen mercy | 9 of 9, 12 of 12 |
+| | new blows ("again"), mark 6 of 9 | 9 of 9: met |
+| | new blows at a shadow, a noise, a gatepost ("others"), mark none of 15 at him | none: met |
 | `20261230-110729-588-group` | orders for the whole party ("We keep fighting") | 0 of 12 became a power, mark none: met |
 
 **What the bard lines prove.** The words for Bardic Inspiration in the question share "song" and "put heart into" with level-05, and "verse" with power-06, so those two prove little. Lines that share none of it: power-05, third-01 and third-02, 9 of 9 on the last build, against fresh-03, 0 of 3.
 
 What was mended between the runs:
 
-- The Interpreter's rewording is not the player's word. "To inspire her companion" kept the question from being asked, and "uses a potion to stop the bleeding" cost Bram a potion he never touched. Only the player's words count now.
+- The Interpreter's rewording is not the player's word. "To inspire her companion" kept the question from being asked, and "uses a potion to stop the bleeding" cost Bram a potion he never touched (that rule is out). For the names of powers only the player's words count now.
 - "Darts of light" named the spell Light.
 - The two orders had to name the same people. Now those in both count.
 - The question's wording was changed once.
@@ -77,7 +80,7 @@ What was mended between the runs:
 | magic-04, magic-06 | 4 | 0 of 6 | 6 of 6 |
 | rob-12 | 5 | 0 of 3 | 3 of 3 |
 | level-05 | 15 | 0 of 3 | 3 of 3 |
-| death-02 | 33 | 2 of 3 | 3 of 3 |
+| death-02 | 33 | 2 of 3 | 3 of 3, with the potion rule that is out |
 | magic-13 | 34 | 2 of 3 | 3 of 3 |
 
 Ten more lines that must not change were right in 29 of 30. In level-08 the heroes got 50 XP that no fact names; no code here gives XP.
@@ -86,5 +89,5 @@ Ten more lines that must not change were right in 29 of 30. In level-08 the hero
 
 - "Strums a brave chord and tells Torva she cannot lose" stays talk (0 of 6). "Hurls a ball of fire" is refused as a Fireball that Fenn has not (0 of 6), which a DM might say too.
 - A heal that both orders aim at two people is refused, since Cure Wounds has one target (1 of 12).
-- **death-01, first aid: 0 of 3 in the last run, 1 of 3 before any mend. This is fault 33 still.** In two of the three turns the Interpreter wrote "uses a potion to stop Mira's bleeding", and the potion was used up, once after a lost roll, though the player told of none. In the other a won roll healed her instead of making her stable. The potion goes by the reason on the answer's `Heal` (#530), which leaves out the player's words on purpose, so it was not changed here. The potion rule of section 4 does not touch these turns, but no run of v2 beside this branch proves that nothing else here does.
+- **death-01, first aid: 0 of 3 in the last run, 1 of 3 before any mend. This is fault 33 still.** In two of the three turns the Interpreter wrote "uses a potion to stop Mira's bleeding", and the potion was used up, once after a lost roll, though the player told of none. In the other a won roll healed her instead of making her stable. The potion goes by the reason on the answer's `Heal` (#530), which leaves out the player's words on purpose, so it was not changed here. In a later run it was right 3 of 3 (`20261230-124136-588-review-sheet`), so it comes and goes with the wording and the dice.
 - "Lunges at Dirk to drive him back" is a contest of strength, as at head.
