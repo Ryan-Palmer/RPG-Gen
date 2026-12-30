@@ -1696,6 +1696,14 @@ let private wayTests =
               let voss = someone "voss" "Captain Mirelle Voss" far
               let ferryman = someone "ferryman" "The Old Ferryman" far
 
+              let dead name =
+                  CharacterCreated
+                      { (start.Characters[tam]) with
+                          Id = CharacterId "dead"
+                          Name = name
+                          Life = Dead
+                          Location = start.PartyLocation }
+
               let asked people beat narration =
                   let earlier =
                       { blank with
@@ -1715,7 +1723,7 @@ let private wayTests =
                     [ silas ], "They shout at the hut until Silas opens.", "Silas the Sullen"
                     [ voss ], "Mirelle keeps pace with them.", "Captain Mirelle Voss"
                     [ voss ], "Beside them, Voss lowers the lamp.", "Captain Mirelle Voss"
-                    [ ferryman ], "Bram helps the ferryman over the stones.", "The Old Ferryman"
+                    [ ferryman ], "The Ferryman comes after them over the stones.", "The Old Ferryman"
                     [ silas; voss ], "Voss says nothing.", "Captain Mirelle Voss" ] do
                   Expect.equal (asked people "They go on." narration) [ name, narration ] narration
 
@@ -1724,6 +1732,11 @@ let private wayTests =
                     [ silas ], "\"Where is Silas?\" asks Bram.", "only in speech"
                     [ voss ], "A captain shouts at the crew.", "a title"
                     [ silas; someone "other" "Silas Marr" start.PartyLocation ], "Silas nods.", "two of that name"
+                    [ silas; someone "other" "Captain Silas" start.PartyLocation ],
+                    "Silas nods.",
+                    "the other's last name"
+                    [ silas; dead "Silas Marr" ], "They carry Silas to the grave.", "a dead one of that name"
+                    [ ferryman ], "They pass a ferryman at work.", "it may be any ferryman"
                     [ ferryman ], "The old jetty groans.", "a word that describes" ] do
                   Expect.isEmpty (asked people "They go on." narration) why
 
@@ -1733,6 +1746,11 @@ let private wayTests =
                   (asked [ silas ] "They lead Silas to the inn." page)
                   [ "Silas the Sullen", "They lead Silas to the inn.\n\n" + page ]
                   "the plan alone names him: it is read too"
+
+              Expect.equal
+                  (asked [ silas; voss ] "They lead Silas to the inn." "Voss holds the door." |> List.map fst)
+                  [ "Captain Mirelle Voss"; "Silas the Sullen" ]
+                  "whom the page names comes first"
 
               Expect.isEmpty (asked [ silas ] "Bram asks: “Where is Silas?”" page) "only in the plan's speech"
           }

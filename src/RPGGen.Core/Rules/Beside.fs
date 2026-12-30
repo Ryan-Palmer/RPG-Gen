@@ -59,16 +59,19 @@ let asked (pages: Page list) : (Character * string) list =
                     && other.Life <> Dead
                     && other.Name.Contains(person.Name, StringComparison.OrdinalIgnoreCase))
 
+            // By a part of the name only when nobody else, dead or alive, has that word at all: with a Captain Silas beside them,
+            // "Silas" is not Silas the Sullen far away.
             let isNamed (person: Character) (text: string) =
-                let others =
-                    [ for other in after.Characters.Values do
-                          if other.Id <> person.Id && other.Life <> Dead then
-                              EntityRef.Character other.Id, other.Name
-                      for place in after.Locations.Values do
-                          EntityRef.Location place.Id, place.Name ]
+                let others = after.Characters.Values |> Seq.filter (fun other -> other.Id <> person.Id) |> Seq.toList
+                let own = PlayersView.ownNames person.Name
+
+                let names =
+                    (others |> List.map (fun other -> EntityRef.Character other.Id, other.Name))
+                    @ [ for place in after.Locations.Values -> EntityRef.Location place.Id, place.Name ]
 
                 text.Contains(person.Name, StringComparison.OrdinalIgnoreCase)
-                || PlayersView.opens others (EntityRef.Character person.Id, person.Name) text
+                || (others |> List.forall (fun other -> (Set.intersect own (Cues.words other.Name)).IsEmpty)
+                    && PlayersView.opens names (EntityRef.Character person.Id, person.Name) text)
 
             after.Characters.Values
             |> Seq.filter (fun person ->
@@ -80,9 +83,12 @@ let asked (pages: Page list) : (Character * string) list =
                 && (before.Characters.TryFind person.Id |> Option.map _.Location) = Some person.Location
                 && not (isInAnother person))
             |> Seq.choose (fun person ->
-                if isNamed person told then Some(person, last.Narration)
-                elif isNamed person planned then Some(person, last.Beat + "\n\n" + last.Narration)
+                if isNamed person told then Some(false, (person, last.Narration))
+                elif isNamed person planned then Some(true, (person, last.Beat + "\n\n" + last.Narration))
                 else None)
+            // Those whom the page names come before those of the plan.
+            |> Seq.sortBy fst
+            |> Seq.map snd
             |> Seq.truncate mostAsked
             |> Seq.toList
     | _ -> []
