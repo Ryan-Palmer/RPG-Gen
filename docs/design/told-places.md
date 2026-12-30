@@ -178,3 +178,5 @@ A person who lies or errs: the note lets the page show plainly that it is not so
 
 T3 is about failed looks, which this does not touch. Q1 or Q2 fails: it stops. T1 or T4 fails: nothing lands. T2, T5, T6: the coordinator decides. The bar of the question and the note's words are set on the tuning set alone.
 
+**First wording, on the tuning set: it does not separate** (both readers share a line in 9, none in 18, apart in 1). At a bar of 0.001 on "none", 2 of 9 right and 2 of 18 false; at 0.05, 6 of 9 and 9 of 18. Asked to choose among up to 12 lines, Gemma takes one that fits the mood of the place, though its words say no place.
+Second wording: each line by itself, "where do these words put it: here, elsewhere, not said?". Three phrasings are tried on the tuning set only (`ask-each.fsx`); the marks and the unseen set stay as they were. If no phrasing separates there, the unseen set is not spent and it stops.
