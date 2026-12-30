@@ -46,11 +46,16 @@ export class Voice {
   private generation = 0;
   private muted = localStorage.getItem(storageKey) === "muted";
   private heard = 0;
+  /** A page that was never read is being read now, because the reader asked. */
+  private wanted = false;
   /** The reader is speaking (#45): the storyteller is quiet meanwhile, so the microphone does not hear it. */
   private listening = false;
 
   /** The server saved a page's audio: the page can now be read again. */
   onSaved?: (storyId: string, number: number, audio: string) => void;
+
+  /** The reader asks for the page on view to be read, which has no saved audio (#594). Done when it was read, or was not. */
+  onWanted?: (storyId: string, number: number) => Promise<void>;
 
   /** The page on view could not be read aloud, and the reader wanted to hear it. */
   onSilent?: (number: number) => void;
@@ -90,12 +95,30 @@ export class Voice {
       this.view = { storyId, number, audio };
       if (play && audio && !this.muted) void this.playSaved();
     }
-    this.replayButton.disabled = !this.view?.audio;
+    this.offerReading();
   }
 
-  /** Read the page on view again from its saved audio. */
+  /** The button reads the page on view again; or, when it was never read (the voice was down), for the first time. */
+  private offerReading(): void {
+    const first = this.view !== undefined && !this.view.audio && this.root.dataset.on === "true";
+    this.replayButton.disabled = first ? this.wanted || this.root.dataset.state === "live" : !this.view?.audio;
+    this.replayButton.title = first ? "Read this page aloud" : "Read this page aloud again";
+    this.replayButton.querySelector("span")!.textContent = first ? "Read aloud" : "Read again";
+  }
+
+  /** Read the page on view from its saved audio, or ask for it to be read. */
   replay(): void {
-    if (!this.view?.audio) return;
+    const view = this.view;
+    if (!view) return;
+    if (!view.audio) {
+      this.wanted = true;
+      this.offerReading();
+      void this.onWanted?.(view.storyId, view.number).finally(() => {
+        this.wanted = false;
+        this.offerReading();
+      });
+      return;
+    }
     this.stop();
     void this.playSaved();
   }
@@ -120,6 +143,7 @@ export class Voice {
     if (page === undefined) delete this.root.dataset.page;
     else this.root.dataset.page = String(page);
     this.root.dataset.heard = String(this.heard);
+    this.offerReading();
   }
 
   private audio(): { context: AudioContext; gain: GainNode } {
@@ -207,6 +231,7 @@ export class Voice {
     switch (said.kind) {
       case "hello":
         this.root.dataset.on = String(said.on);
+        this.offerReading();
         break;
       case "sentence":
         // Live only for the page on view, and not over its saved audio being read.

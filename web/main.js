@@ -113,6 +113,7 @@ function context(page) {
         order: dice?.Order,
         engraving: state.engraving?.storyId === storyId && state.engraving.number === page.Number,
         toCome: view?.PlateToCome === true && last,
+        draw: view?.Draws && !page.Image && !state.writing && !state.engraving && !(view.PlateToCome && last) ? () => void drawMissed(storyId, page.Number) : undefined,
         chapter: view?.Chapters?.find((chapter) => chapter.First === page.Number),
         // The tale's last page, once the whole party is dead (#126) or the book has closed; not a page being written.
         ended: view?.Ended === true && !state.writing && last,
@@ -202,6 +203,12 @@ function pageGets(storyId, number, news) {
     state.pages = state.pages.map(changed);
     return true;
 }
+voice.onWanted = async (storyId, number) => {
+    say(makingReady);
+    await api.makeMissed(storyId, number, "Reading", tellRefused).catch(sayError);
+    if (statusLine.textContent === makingReady)
+        say("");
+};
 voice.onSilent = (number) => goesWithout(noReading(number));
 voice.onSaved = (storyId, number, audio) => void pageGets(storyId, number, { Audio: audio });
 function writeHash() {
@@ -501,15 +508,16 @@ function showPlate(storyId, number) {
     if (page)
         redrawPlate(byId("book"), page, context(page));
 }
-const noPicture = (number) => `No picture came for page ${number}: ComfyUI is not running, or could not draw it. The story goes on without it.`;
-const noReading = (number) => `Page ${number} could not be read aloud: see that the voice program is running.`;
+const noPicture = (number) => `No picture came for page ${number}: ComfyUI is not running, or could not draw it. The story goes on without it; the button under its plate tries again.`;
+const noReading = (number) => `Page ${number} could not be read aloud: see that the voice program is running, then press Read aloud.`;
+const makingReady = "The storyteller makes ready to read…";
 const pageWritten = "The page is written.";
 /** What was last said that a page goes without. */
 let without = "";
 /** Say what a page goes without (#594), unless the quill line has something else to say. */
 function goesWithout(words) {
     const told = statusLine.textContent ?? "";
-    if (state.writing || (told && told !== pageWritten && told !== without))
+    if (state.writing || (told && told !== pageWritten && told !== makingReady && told !== without))
         return;
     without = told && told === without ? `${told} ${words}` : words;
     say(without);
@@ -545,6 +553,26 @@ function onPicture(storyId, number, event) {
         void refreshJournal(storyId);
     }
 }
+/** What the server says when it does not make what a page missed. */
+const tellRefused = (event) => {
+    if (event.kind === "Failed")
+        say(event.error, true);
+};
+/** Draw the picture that page `number` missed because ComfyUI was down (#594). A turn sent meanwhile waits for it. */
+async function drawMissed(storyId, number) {
+    if (state.writing || state.engraving)
+        return;
+    onPicture(storyId, number, { kind: "Stage", name: "illustrating" }); // at once: the server may finish something else first
+    try {
+        await api.makeMissed(storyId, number, "Picture", (event) => (event.kind === "Failed" ? tellRefused(event) : onPicture(storyId, number, event)));
+    }
+    catch (error) {
+        sayError(error);
+    }
+    finally {
+        pictureDone(storyId, number);
+    }
+}
 /** Read the story again and take what `news` picks of it, if the story is still open. The pages on show stay as they are. */
 async function reread(storyId, news) {
     const view = await api.getStory(storyId).catch(() => undefined);
@@ -576,11 +604,13 @@ function pictureDone(storyId, number) {
     if (state.engraving?.storyId !== storyId || state.engraving.number !== number)
         return;
     state.engraving = undefined;
-    if (state.view?.Header.Id === storyId)
+    if (state.view?.Header.Id === storyId && number === state.view.Pages.length - 1)
         state.view = { ...state.view, PlateToCome: false }; // drawn, or never will be
     if (!state.writing && statusLine.textContent === stageText("illustrating"))
         say("");
     showPlate(storyId, number);
+    if (number !== state.index)
+        showPlate(storyId, state.index); // its own missed picture can be asked for now
     updateControls();
 }
 /** A turn's page is stored: the quill is free at once, and the page is shown as stored (its plate still to come).

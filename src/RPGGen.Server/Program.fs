@@ -41,6 +41,11 @@ type UndoRequest = { LastPage: ShownPage option }
 /// A fork's body: the page the new telling branches from.
 type ForkRequest = { Page: int option }
 
+/// Make what a page missed (#594): its number, and "Picture" or "Reading".
+type MissedRequest =
+    { Page: int option
+      What: Pictures.Missed option }
+
 /// A new story: a world written in the wizard, a tale (Backend.Tales key), or a surprise; none of them: the first tale.
 type NewStoryRequest =
     {
@@ -92,7 +97,8 @@ let private storyView (services: Services) (id: string) (story: Store.Story) =
         File.Exists(Path.Combine(Store.folder services.Stories id, path.Replace('/', Path.DirectorySeparatorChar)))
 
     { StoryView.ofStoryDrawn onDisk story with
-        PlateToCome = Pictures.plateToCome services.Pictures story.Pages }
+        PlateToCome = Pictures.plateToCome services.Pictures story.Pages
+        Draws = Pictures.areOn services.Pictures }
 
 let getStory (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
@@ -723,6 +729,43 @@ let fork (services: Services) (id: string) : HttpHandler =
                         Scribe.release scribe claim
         }
 
+/// Make the picture or the reading that a page missed because its program was down (#594), streamed as a turn's is. The pen
+/// is held meanwhile: a turn waits for it as for any picture.
+let makeMissed (services: Services) (id: string) : HttpHandler =
+    fun next ctx ->
+        task {
+            let! request = bodyOf<MissedRequest> ctx
+
+            match request with
+            | Some { Page = Some number
+                     What = Some missed } when Store.exists services.Stories id ->
+                let scribe = Scribe.forStory id
+
+                match! claimDrawn services ctx scribe with
+                | Error refusal -> return! refused refusal next ctx
+                | Ok claim ->
+                    try
+                        match loadOpened services id with
+                        | Error error -> return! problem 404 error next ctx
+                        | Ok story ->
+                            do!
+                                Sse.stream ctx (fun emit ->
+                                    Pictures.makeMissed
+                                        services.Pictures
+                                        services.Stories
+                                        story
+                                        number
+                                        missed
+                                        (fun () -> Scribe.release scribe claim)
+                                        (forPlayers emit))
+
+                            return Some ctx
+                    finally
+                        Scribe.release scribe claim
+            | Some { Page = Some _; What = Some _ } -> return! problem 404 $"no story '{id}'" next ctx
+            | _ -> return! problem 400 "say which page, and what it missed" next ctx
+        }
+
 let endpoints (services: Services) =
     // Ids from URLs pass Replies.storyId first: 404 before any scribe or path.
     [ GET
@@ -757,6 +800,7 @@ let endpoints (services: Services) =
             routef "/api/stories/%s/counter/undo" (Replies.storyId (Counter.undo services.Pictures services.Stories))
             routef "/api/stories/%s/turns" (Replies.storyId (takeTurn services))
             routef "/api/stories/%s/undo" (Replies.storyId (undo services))
+            routef "/api/stories/%s/missed" (Replies.storyId (makeMissed services))
             routef "/api/stories/%s/fork" (Replies.storyId (fork services))
             routef "/api/stories/%s/sequel" (Replies.storyId (beginSequel services)) ] ]
 

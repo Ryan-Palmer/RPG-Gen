@@ -288,6 +288,8 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
 .plate-vignette::after { margin: 0.9em auto 0; }
 .plate-shot { margin: 0; font-style: italic; font-size: 1.04em; line-height: 1.5; color: var(--ink-soft); }
 .plate-mood { margin: 0.6em 0 0; font-size: 0.82em; font-variant: small-caps; letter-spacing: 0.08em; color: var(--woad); }
+/* It lies on the plate's own light. */
+.plate-draw { margin-top: 0.9em; }
 .plate-note { margin: 0.9em 0 0; font-size: 0.76em; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faded); }
 
 .plate-caption {
