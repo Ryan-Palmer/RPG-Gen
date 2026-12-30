@@ -152,7 +152,8 @@ let restFor (sleep: int) (rng: Rng) (world: World) (kind: RestKind) =
 
 let rest (rng: Rng) (world: World) (kind: RestKind) = restFor (sleepOf world) rng world kind
 
-/// How long before another long rest may start the party can go to bed all the same: an evening's bed, not a second one in the morning.
+/// How long before another long rest may start the party can go to bed all the same. Only in the evening or at night: by day it
+/// would be a second bed, and cost the whole day.
 let private earlyBed = 6 * 60
 
 /// "11 hours", "1 hour 30 minutes", "1 minute".
@@ -170,7 +171,13 @@ let private duration (minutes: int) =
 let restRefusal (world: World) (kind: RestKind) =
     let left = untilNext world
 
-    if kind = LongRest && World.nightLeft world = 0 && left > earlyBed then
+    let isBedtime =
+        let hour = World.minutes world.Clock % 1440 / 60
+        hour >= 18 || hour < 5
+
+    let early = if isBedtime then earlyBed else 0
+
+    if kind = LongRest && World.nightLeft world = 0 && left > early then
         Some $"the party cannot take another long rest yet ({duration left} left)"
     else
         None

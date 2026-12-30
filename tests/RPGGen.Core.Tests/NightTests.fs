@@ -143,15 +143,8 @@ let private restTests =
 
           test "an early camp costs nothing: the next long rest may start when it always could" {
               let morning = (sleep (having [])).World
-              let bed hours = Rest.restedAt (later hours morning)
-
-              Expect.equal
-                  (bed 11)
-                  (GameTime(World.minutes morning.LastLongRest.Value + 24 * 60))
-                  "17:00: from when it may"
-
-              Expect.equal (bed 12) (GameTime(World.minutes (later 12 morning).Clock + 8 * 60)) "18:00: at once"
-              Expect.isSome (Rest.restRefusal (later 5 morning) LongRest) "11:00 is too soon"
+              Expect.isSome (Rest.restRefusal (later 11 morning) LongRest) "17:00 is too soon"
+              Expect.isNone (Rest.restRefusal (later 12 morning) LongRest) "18:00, a day after the last"
           }
 
           test "staying up needs nothing: the next long rest is 16 hours after that morning" {

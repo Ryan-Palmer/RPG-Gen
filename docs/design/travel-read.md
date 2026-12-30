@@ -8,16 +8,18 @@ Each has a test that failed before the mend.
 
 | What a player met | Cause | Mend |
 |---|---|---|
-| After a late night, "we go up and sleep until morning" the next evening was told as a whole night, and nobody was healed | a long rest may start 16 hours after the last one ended, and the bed was refused though only an hour or two was missing | a bed up to six hours early is taken: its eight hours begin as soon as they may, as in a camp on the road (`Rest.restedAt`) |
-| A second bed straight after waking was told as ten hours of sleep, with no healing (both saved refusals) | the Resolver read only that the party "cannot take another long rest yet" | it is told that nobody falls asleep, no rest is taken and only minutes pass, as beside a foe (`Mechanics`) |
+| After a late night, "we go up and sleep until morning" the next evening was told as a whole night, and nobody was healed | a long rest may start 16 hours after the last one ended, and the bed was refused though only an hour or two was missing | an evening's bed (from 18:00) up to six hours early is taken: its eight hours begin as soon as they may, as in a camp on the road (`Rest.restedAt`) |
+| A second bed straight after waking was told as ten hours of sleep, with no healing (both saved refusals) | the Resolver read only that the party "cannot take another long rest yet" | it is told that nobody falls asleep and that no rest is taken however long they lie there (`Mechanics`). They may still wait for the evening |
 | "We go back to the inn and sleep": somebody comes in the night, the page has them at the bed, and the next page has nobody there | the dice come before the answer moves the party, so the visitor was put where the party had stood, and was then sent home | they go to the bed with the party (`Night.follow`), and home once the party has gone on |
-| "We eat and rest an hour, then bed down for the night" could give the hour alone | one page has one rest, and the first won | the night wins (`Mechanics.settleRest`) |
+| "We eat and rest an hour, then bed down for the night" could give the hour alone | one page has one rest, and the first won | the night wins, unless it is refused (`Mechanics.settleRest`) |
 | A thing found on arrival by the map's button lay in the place they had left, and was made a second time when picked up | an answer without a move had the button's move put last, after what it found "here" | the move comes first (`PartyMove.goTo`) |
 | A thing that a page showed in somebody's bag was not in what the storytellers read | a person's line named what they hold, not what is in it | the line names what is in it, with its id (`Slice.npcLine`) |
 
 How often: the bed after a late night was traced in code and has not been seen on a saved page, nor has the visitor: there are only 23 saved rests, and none with an event of the night. The button's thing was 3 of 819 presses that arrived; the mend puts right one of them for certain. A bag held by a person was on about 44 of 59,500 saved pages.
 
 Not measured: whether the storyteller obeys the new words about a refused bed. That needs the model.
+
+A fresh reader of the mends found that the early bed was granted in the morning too, after a camp made at noon, and would have cost the whole day: now only from 18:00 to 05:00. It also found that the hour's rest was lost where the night was refused, and that a party told "only minutes pass" could not wait for dusk; both are put right. Left as they are, all very rare: a visitor goes along when the same page sleeps and then travels on, and one whom the answer itself led away is sent home later; a payment made on leaving, on a press whose answer has no move, needs a repair.
 
 ## Not mended, worst for a player first
 
