@@ -143,6 +143,7 @@ function context(page: Page): PageContext {
   const { view } = state;
   const storyId = view?.Header.Id ?? "";
   const dice = view?.Dice.find((dice) => dice.Number === page.Number);
+  const entry = view?.Journal.find((entry) => entry.Number === page.Number);
   const last = page.Number === latest();
   // The story, where it can go on from this page.
   const open = view && !view.Ended && !state.writing && last ? view : undefined;
@@ -157,7 +158,8 @@ function context(page: Page): PageContext {
     chapter: view?.Chapters?.find((chapter) => chapter.First === page.Number),
     // The tale's last page, once the whole party is dead (#126) or the book has closed; not a page being written.
     ended: view?.Ended === true && !state.writing && last,
-    deals: view?.Journal.find((entry) => entry.Number === page.Number)?.Deals,
+    deals: entry?.Deals,
+    gained: entry?.Gained,
     traders: open?.People.filter((person) => person.Trades),
     trade: (trader) => void openTrade(trader),
     going: open?.Going,

@@ -35,6 +35,24 @@ let suggested (classKey: string) : AbilityScores option =
     | "wizard" -> Some(scores 8 12 13 15 14 10)
     | _ -> None
 
+/// What a class is like to play, in one line for the form (#596).
+let playsLike (classKey: string) =
+    match classKey with
+    | "barbarian" -> "Wades in, hits hard, and takes blows that would fell the others."
+    | "bard" -> "Talks, sings and charms a way through, and lifts the others up."
+    | "cleric" -> "Heals and guards the party, and calls down holy light."
+    | "druid" -> "Speaks for the wild: heals, tangles foes in roots, and talks with beasts."
+    | "fighter" -> "Good with every weapon and hard to put down. The simplest to play."
+    | "monk" -> "Quick and unarmoured, and fights with bare hands."
+    | "paladin" -> "An armoured champion with a healing touch."
+    | "ranger" -> "A hunter and guide, deadly with a bow, with a little magic of the woods."
+    | "rogue" -> "Sneaks, picks locks, and strikes where it hurts most."
+    | "sorcerer" -> "Born with magic, and throws it with force."
+    | "warlock" ->
+        "Has a bargain with something strange: few spells, soon ready again, and a blast that never runs out."
+    | "wizard" -> "Frail and clever, with a spell for most troubles."
+    | _ -> ""
+
 /// Starting equipment, option A, and the gold that comes with it.
 type Kit =
     { Gear: Setup.GearSpec list
@@ -268,6 +286,13 @@ let pc (choice: PcChoice) : Validation<Setup.PcSpec, string> =
                     List.sort (values choice.Array) = List.sort standardArray,
                     $"""{label}: the scores must be the Standard Array ({standardArray |> List.map string |> String.concat ", "}), each used once"""
                     choice.Plus2 <> choice.Plus1, $"{label}: the +2 and the +1 go to different abilities"
+                    // Setup.newPc asks this too, but only once nothing else is wrong (#596).
+                    yield!
+                        Srd.classes
+                        |> List.filter (fun data -> data.Key = choice.Class)
+                        |> List.map (fun data ->
+                            choice.Skills.Length = data.SkillCount,
+                            $"{label}: {data.Name} chooses {data.SkillCount} skills")
                     choice.Expertise.Length = expertiseCount choice.Class,
                     $"{label}: a level-1 {choice.Class} has {expertiseCount choice.Class} Expertise skills" ]
             )

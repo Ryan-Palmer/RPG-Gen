@@ -73,6 +73,19 @@ export interface ItemView {
   Inside?: string;
 }
 
+export interface PowerView {
+  Name: string;
+  Told: string;
+  Uses?: { Left: number; Of: number };
+  Back?: string; // when its uses come back
+}
+
+export interface SpellLevelView {
+  Title: string;
+  Slots?: PowerView;
+  Spells: PowerView[];
+}
+
 export interface MemberView {
   Id: string;
   Name: string;
@@ -91,6 +104,8 @@ export interface MemberView {
   Proficiency: number;
   Abilities: AbilityView[];
   Skills: SkillView[];
+  /** Spells, slots, features and uses left, in plain words (#595). */
+  Powers: { Spells: SpellLevelView[]; Features: PowerView[] };
   Conditions: string[];
   Exhaustion: number;
   Life: "alive" | "down" | "dead";
@@ -206,6 +221,8 @@ export interface JournalEntry {
   Asides?: AsideView[];
   /** The deals made at traders' counters on it, oldest first. */
   Deals: DealView[];
+  /** A line for each hero who gained a level on it (#595). */
+  Gained: string[];
   /** The chronicle entry written after this page (#29), if one was. */
   Chronicle?: ChronicleView;
 }
@@ -625,6 +642,7 @@ export interface SkillChoice {
 export interface ClassView {
   Key: string;
   Name: string;
+  Plays: string; // what it is like to play
   HitDie: number;
   Saves: string[];
   SkillCount: number;

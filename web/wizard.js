@@ -107,7 +107,7 @@ export class CharacterCard {
         this.chosenSkills = [];
         this.chosenExpertise = [];
         const view = this.chosenClass;
-        this.about.replaceChildren(el("span", { text: `Hit die d${view.HitDie}. Saves: ${view.Saves.join(", ")}.` }), el("br"), el("span", { text: `Starts with ${view.Kit.join(", ")}, and ${view.GoldGp} gold.` }));
+        this.about.replaceChildren(el("span", { class: "class-plays", text: view.Plays }), el("br"), el("span", { text: `Hit die d${view.HitDie}. Saves: ${view.Saves.join(", ")}.` }), el("br"), el("span", { text: `Starts with ${view.Kit.join(", ")}, and ${view.GoldGp} gold.` }));
         this.renderAbilities();
         this.renderSkills();
     }
