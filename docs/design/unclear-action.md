@@ -379,3 +379,14 @@ other 10 round pages start a fight, where it is never asked. Median time 0.15 s.
 
 What it does not show: in this run every fight in the wolves story had ended before "We search the beach…", so the line that failed on 23 Dec was not asked
 about in a running fight. For that line the evidence is the tuning run (NONE at most 0.001).
+
+## A hero the line leaves out, checked again (#318, 30 December)
+
+393 saved later rounds since 27 December (runs, not Ryan's own play). In 25 of them (6%) a hero had no order: 34 hero turns, 17 repeated blows and 17 on guard.
+
+- **The page tells it:** all 34 are named on their page, and I read each one: they do there what code played.
+- **The order of battle says why:** "pressed the attack" or "kept on guard" beside the name, with "no order given, so ..." on hover.
+- **18 of the 34** followed "We keep fighting" and the like. In play the DM asks "What do Hilde and Pip do?" there first; a run sends the same line again as the answer.
+- **5 of the 34** were named in the line, with a small act that got no order ("holds the smuggler back"). They kept on guard.
+
+Left as it is: a hero who has struck nobody yet stays on guard when the player answers the DM's question with "We keep fighting" again. The words may as well mean fear as a blow, so code does not choose one.
