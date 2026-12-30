@@ -740,7 +740,10 @@ let private closeStage
         |> Option.map (fun reason -> DangerPrompts.told resolved pages.Length reason yielding)
         |> Option.filter ((<>) "")
 
-    let closing = closing @ Dangers.yielded yielding
+    let closing =
+        match givesWay with
+        | Some reason -> closing @ Rulings.sentOff (Evolve.fold resolved closing) reason yielding mechanics.Rolls
+        | None -> closing
 
     // Sticky DCs (#135): whatever the page changed forgets the DCs set on it (the guard is alerted, the door is
     // barred). Nothing on a page that changes nothing with a DC.

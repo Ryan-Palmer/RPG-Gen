@@ -135,12 +135,27 @@ test("a closed book offers another next book when one has been begun already", a
   expect(ids.slice(at + 1, at + 3).sort()).toEqual([second, third].sort());
 });
 
+test("a closed book says that what a dead hero held is buried", async ({ page, request }) => {
+  const id = await fork(request, 0);
+  await (await request.post(`/api/stories/${id}/turns`, { data: { Input: "Happily ever after" } })).body();
+  // Nobody dies in the canned story, so the view is given a dead hero.
+  await page.route(`**/api/stories/${id}`, async (route) => {
+    const response = await route.fetch();
+    const view = (await response.json()) as { Party: { Name: string; Life: string; Purse: number }[] };
+    Object.assign(view.Party[0]!, { Name: "Aldith", Life: "dead", Purse: 5 });
+    await route.fulfill({ response, json: view });
+  });
+  await page.goto(`/#/${id}`);
+  await expect(page.locator("#tale-end-note")).toContainText("What Aldith still held is buried with them");
+  await expect(page.locator("#end-next")).toBeVisible();
+});
+
 test("a dead party's tale offers no next book", async ({ page, request }) => {
   const id = await fork(request, 0);
   await (await request.post(`/api/stories/${id}/turns`, { data: { Input: "An avalanche thunders down the pass" } })).body();
   await page.goto(`/#/${id}`);
   await expect(page.locator("#tale-end")).toBeVisible();
-  await expect(page.locator("#tale-end-note")).toContainText("Every one of the party is dead");
+  await expect(page.locator("#tale-end-note")).toContainText("Tear out the last page to play it again");
   await expect(page.locator("#end-next")).toBeHidden();
   expect((await request.post(`/api/stories/${id}/sequel`, { data: {} })).status()).toBe(409);
 });
