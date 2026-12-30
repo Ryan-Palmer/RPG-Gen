@@ -65,7 +65,6 @@
     <Compile Include="Steps\HandedStep.fs" />
     <Compile Include="Steps\ManyStep.fs" />
     <Compile Include="Steps\Nets.fs" />
-    <Compile Include="Steps\ToldPlaceStep.fs" />
     <Compile Include="Steps\Resolve.fs" />
     <Compile Include="Steps\CompanionStep.fs" />
     <Compile Include="Steps\JoinStep.fs" />

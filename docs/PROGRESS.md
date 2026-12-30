@@ -64,7 +64,7 @@ Folded on 29 December (closed; the kept ticket has their counts and next steps):
 | #492 a foe who can speak says what they want | `dangers.md` § 15 to 17 | The next step at the end of § 16; "an answer needs no roll" was built and failed |
 | #493, #497 arrives twice; talk pages built alike | `arrives-again.md` | #493: a way to show the last page that cannot be copied |
 | #495, #527 a torch burns again; somebody who left is there | `state-forgets.md` | Seen in Ryan's own play |
-| #498 a thing told is missing on arrival | `told-places.md` § 4 | A different question, and new pages |
+| #498 a thing told is missing on arrival | `told-places.md` § 7 | Backlog: two unseen sets, each missed one mark; a new design would use where each line was told |
 | #502 the page goes to another place than the one named | `swapped-place.md` § 7 | A design that knows how the ways run, or play shows it often |
 | #506 people on the road hold one thing back | `travellers-tell.md` | Places that come with their kind and people (#327, #514) |
 | #440, #476, #487, #513 an act or an order nobody wrote | `talk-acts.md` § 4, `invented-acts.md` § 8, `stray-orders.md` | A player meets it; then the one question of `talk-acts.md`, marks fixed, not run. #476: 60 lines are unseen |

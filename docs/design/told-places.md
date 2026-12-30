@@ -222,3 +222,18 @@ The coordinator: one last try, the same question frozen, the same marks, more ar
 | Q2 | of the first 48 where both say none, any line | at most 4 (2 of 24) |
 
 Fewer than 48 of a kind: the same shares of what there is, against us when it does not divide. Section 6's result is not added in. Then T1, T2, T4, T5, T6 as in section 6, on the first 24 spots of this set where both readers share a line, whether the question finds it or not.
+
+**Asked once: Q2 FAILS, so this stops and nothing lands.** The readers share a line in 50, both say none in 65, differ in 5.
+
+| # | Mark | Needed | Got |
+|---|---|---|---|
+| Q1 | the right line | 34 of 48 | 38 (1 another line, 9 none) |
+| Q2 | a line where both readers say none | at most 4 of 48 | **9** |
+
+Over all of them: 40 of 50 right, 14 of 65 false. Median 0.6 s an arrival, 2.2 s at most. Section 6 passed Q2 and missed Q1, this passed Q1 and missed Q2: 24 of a kind was too few to tell. The page was never played.
+
+**What the false picks are** (14, read after the score): mostly lines that name no place at all (a pouch, a smell, a vial), which the question takes for this place when they fit it; some that say "here" or "right here"; and some about a neighbour (the chapel beside the steps). A higher bar was not tried on this set.
+
+**One thing for a new design, not tested:** code knows where the party stood when each line was told, and neither the question nor the readers were given it. It would settle "here", and it would let code leave out a line that names no place and was told somewhere else.
+
+The code is at commit `e27f1fdea`, taken off the branch's head. All sets are spent; 360 saved arrivals with a telling were never asked, 112 of them of the kind used here (no event, no road, "We go").
