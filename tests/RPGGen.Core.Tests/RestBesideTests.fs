@@ -25,13 +25,14 @@ let private sleep =
 
 let private rests (actions: PlannedAction list) = actions |> List.exists _.Kind.IsTakeRest
 
-let private after pages current input = RestBeside.refuse pages current input [ sleep ] |> rests
+/// The rest stands with no foe to ask about.
+let private after pages current input = (RestBeside.asked pages current input [ sleep ]).IsNone
 
 [<Tests>]
 let tests =
     testList
         "rests that do not happen (#587)"
-        [ test "nobody rests beside a foe who stands on the page just read" {
+        [ test "a rest beside a foe who stands on the page just read is asked about" {
               for input in
                   [ "We lie down right here and get some sleep."
                     "We make camp for the night."
@@ -75,14 +76,18 @@ let tests =
                     Kind = NoRoll "easy" }
 
               Expect.equal
-                  (RestBeside.refuse near withWolf "We sleep, Bram keeps watch" [ look; sleep ] |> List.head)
-                  look
+                  (RestBeside.refuse withWolf.Characters[wolfId] [ look; sleep ] |> List.map _.Kind.IsImpossible)
+                  [ false; true ]
                   "the watch"
           }
 
-          test "a rest that no word tells stays only on a clear yes" {
+          test "a rest that no word tells goes only on a clear no" {
               let told = "Bram stands in the last light of the sun and feels his wound close."
               Expect.isFalse (RestBeside.unsaid true told [ sleep ] |> rests) "told"
               Expect.isTrue (RestBeside.unsaid false told [ sleep ] |> rests) "not sure"
               Expect.isTrue (RestBeside.unsaid true "We sleep a while." [ sleep ] |> rests) "a word of rest"
+              let odds no = Some(Map [ "LONG", 0.0; "SHORT", 1.0 - no; "NO", no ])
+              Expect.isTrue (Mechanics.restDenied [ odds 0.9; odds 0.95; odds 1.0 ]) "every order"
+              Expect.isFalse (Mechanics.restDenied [ odds 0.9; odds 0.5; odds 1.0 ]) "one is unsure"
+              Expect.isFalse (Mechanics.restDenied [ odds 0.9; None ]) "missing"
           } ]

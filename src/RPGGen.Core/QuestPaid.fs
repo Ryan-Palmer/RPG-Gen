@@ -154,33 +154,3 @@ let reward (world: World) (input: string) (beat: string) (ops: Op list) : (Op li
                 )
         | _ -> None
     | _ -> None
-
-/// The player's words claim what was promised, and hold no word of a trick.
-let private claims =
-    Regex(
-        @"\b(promis\w*|owe[sd]?|agreed|our (reward|pay|payment|due|share)|their (reward|pay|payment|due))\b",
-        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
-    )
-
-let private trick =
-    Regex(
-        @"\b(steal\w*|snatch\w*|swip\w+|palm\w*|pickpocket\w*|pick\w* (his|her|their|the) pocket|lift\w*|filch\w*|pinch\w*|sneak\w*|slip\w*|secret\w*|quietly|unseen|unnoticed|before (he|she|they) (can|notices?|sees?)|while (he|she|they))\b",
-        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
-    )
-
-/// Taking what somebody here promised the party is no theft (#587): no dice, and the answer says whether they give it. Only a
-/// contest of skilled hands against the very one who owes coin, where the words claim it and tell of no trick.
-let taking (world: World) (input: string) (actions: PlannedAction list) : PlannedAction list =
-    let owes who = Promises.opened world |> List.exists (fun promise -> promise.From = who)
-
-    if claims.IsMatch input && not (trick.IsMatch input) then
-        actions
-        |> List.map (fun action ->
-            match action.Kind with
-            | Contest(SkillCheck SleightOfHand, who, _) when inParty world action.Actor && owes who ->
-                { Actor = action.Actor
-                  Intent = $"asks for what {world.Characters[who].Name} promised them and holds out a hand for it"
-                  Kind = NoRoll "it was promised to them: no theft" }
-            | _ -> action)
-    else
-        actions

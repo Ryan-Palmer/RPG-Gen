@@ -754,6 +754,53 @@ let gearQuestion (handover: PayerGear.Handover) (holds: string list) (input: str
           yield oneWord order ]
     )
 
+/// Is the roll only the handing in of a quest's thing for what was promised (#587, Core/QuestTerms.fs)?
+let dueRule =
+    "You help run a D&D storybook game. You read what the player wrote and say whether the heroes only hand in what they were sent for."
+
+let dueOrders = [ QuestTerms.dueAnswers; List.rev QuestTerms.dueAnswers ]
+
+let dueQuestion (due: QuestTerms.Due) (input: string) (order: string list) =
+    let item, holder, payer = due.Item.Name, due.Holder.Name, due.Payer.Name
+
+    let options =
+        Map
+            [ "HAND", $"they hand in or show the {item}, openly, for the reward that was promised and no more"
+              "OTHER",
+              $"anything else: they want more or want it before {payer} has the {item}, they threaten, lie, cheat or steal, they do not bring out the {item}, or it is about something else" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player wrote: {input}"
+          yield $"{holder} is in the party and holds the {item}. {payer} is not in the party, and is here."
+          yield "What do they do?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
+/// Does anything heal this hero (#587, Core/Rules/FirstAid.fs)?
+let healRule =
+    "You help run a D&D storybook game. Hit points come back by a potion, a salve, magic, a healer's care, good food or some power of the place. You read what happened and say whether anything of the kind heals a hero."
+
+let healOrders = [ FirstAid.answers; List.rev FirstAid.answers ]
+
+let healQuestion (hero: string) (reason: string) (input: string) (order: string list) =
+    let options =
+        Map
+            [ "THING",
+              $"something or somebody heals {hero}: a remedy, food or drink, magic, a healer, a god, a power of the place"
+              "NONE",
+              $"nothing does: {hero} only takes a breath, rests a moment, binds the wound or finds the will, or is simply said to be better" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player wrote: {input}"
+          yield $"The game wants to give {hero} hit points back, for this reason: {reason}"
+          yield $"What heals {hero}?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 /// The speaker question (#46, docs/design/npc-voices.md): who speaks one quoted line of a finished page, so the voice
 /// can read it as that person. Asked of each quote in both option orders.
 let speakerRule =

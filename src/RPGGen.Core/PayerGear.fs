@@ -39,5 +39,8 @@ let answers = [ "HAND"; "KEEP"; "UNCLEAR" ]
 /// The sale rule's: a lost gift costs more than a missed stray.
 let private threshold = Sales.threshold
 
+/// HAND in every order, by at least the threshold: the words themselves hand it over (#587).
+let isHanded (odds: Map<string, float> option list) = Odds.allAtLeast threshold answers "HAND" odds
+
 /// KEEP in every order, by at least the threshold. Missing odds are no answer.
 let isKept (odds: Map<string, float> option list) = Odds.allAtLeast threshold answers "KEEP" odds

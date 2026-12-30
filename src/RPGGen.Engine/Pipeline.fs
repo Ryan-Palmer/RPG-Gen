@@ -997,10 +997,8 @@ let private writeTurn
 
         let actions = if telling.Offer.IsSome then JobOffer.settled input actions else actions
 
-        let actions =
-            RestBeside.refuse pages before said actions
-            |> QuestPaid.taking before said
-            |> QuestTerms.handingIn before said
+        let! actions, termCalls = TermsStep.actions engine pages before said actions ct
+        let extraCalls = extraCalls @ termCalls
 
         emit (Interpreted actions)
 

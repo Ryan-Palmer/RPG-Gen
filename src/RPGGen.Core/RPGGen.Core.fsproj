@@ -137,7 +137,6 @@
     <Compile Include="Sales.fs" />
     <Compile Include="PayerGear.fs" />
     <Compile Include="QuestTerms.fs" />
-    <Compile Include="WorkForPay.fs" />
     <Compile Include="DealTalk.fs" />
     <Compile Include="PricedPromise.fs" />
     <Compile Include="LetGo.fs" />

@@ -141,17 +141,7 @@ let attempt
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events sourced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
 
-    let timeFor (ops: Op list) =
-        let rest =
-            if not rested then None
-            elif mechanics.Events |> List.exists _.IsLongRestEnded then Some LongRest
-            else Some ShortRest
-
-        // A foe in the way, or a roll that was lost, may stop an act that would last the night (#587).
-        let isStopped =
-            mechanics.Rolls |> List.exists _.IsRefused || not (Road.enemiesAt world world.PartyLocation).IsEmpty
-
-        TimeTold.pageTime world input rest isStopped ops raw.Time
+    let timeFor ops = TimeTold.pageTime world input rested ops raw.Time
 
     let judgedAt time =
         let timed = Evolve.fold world time
@@ -616,19 +606,10 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
     task {
         let engine, world, input = turn.Engine, turn.Mechanics.World, turn.Input
 
-        // The player's own terms for a quest's thing and its reward (#587).
-        let raw =
-            let page = Denials.ofPage turn.Before turn.Mechanics.Played
-
-            let ops, line =
-                QuestTerms.apply
-                    world
-                    input
-                    page.Won
-                    (page.Failed && not page.Won)
-                    (WorkForPay.unpaid world input raw.Ops)
-
-            line |> Option.fold (fun answer words -> Settle.telling words answer) { raw with Ops = ops }
+        // A quest's own thing that the words may keep, and a hero healed by nothing (#587).
+        let! raw, termCalls =
+            let won = (Denials.ofPage turn.Before turn.Mechanics.Played).Won
+            TermsStep.settle engine world turn.Fight.IsNone won input raw ct
 
         let undropped, ownDropped = dropOwn turn.Fight turn.Before turn.Actions turn.Mechanics raw
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
@@ -658,7 +639,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
               SlipDropped = under "slipdropped" slipDropped
               OwnDropped = ownDropped
               MoveCheck = moveCheck
-              Calls = whoCalls @ calls @ markers "jobstayed" stayed @ creatureCalls @ handedCalls
+              Calls = termCalls @ whoCalls @ calls @ markers "jobstayed" stayed @ creatureCalls @ handedCalls
               Creatures = creatures }
     }
 

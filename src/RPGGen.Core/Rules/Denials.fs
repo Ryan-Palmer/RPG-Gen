@@ -338,19 +338,9 @@ let private madeFor (denials: Denials) (world: World) (holder: CharacterId optio
 /// Whether a rejection's reason is the rules saying no to a gain, rather than an op's own slip: every such reason ends "leave the <op> out".
 let isDenial (reason: string) = Regex.IsMatch(reason, @"; leave the [A-Za-z]+ out$")
 
-/// Paid care (#250): the player's own words name the healer, or the answer has them tend this wound for coin. The `Heal`'s
-/// reason alone may name anybody who stands by.
 let private firstAid (denials: Denials) (world: World) (who: CharacterId) (reason: string) =
-    let byHealer =
-        denials.Ops
-        |> List.exists (function
-            | TendWound(_, patient, _, _) -> patient = who
-            | _ -> false)
-        || World.present world
-           |> List.exists (fun person ->
-               not (party world person.Id) && Cues.namesSomeone person.Name (Id.character person.Id) denials.Said)
-
-    FirstAid.refusal denials.Tended (party world who) byHealer denials.Said reason
+    let byHealer = FirstAid.byHealer world [ denials.Said; reason ] denials.Ops who
+    FirstAid.refusal denials.Tended byHealer denials.Said reason
 
 /// The reason the rules reject `op` because the page already said no, or None. Narrow on purpose (false refusals hurt
 /// play more than a missed cheat): each guard needs a refusal it contradicts, but XP above Low, which needs a won roll.

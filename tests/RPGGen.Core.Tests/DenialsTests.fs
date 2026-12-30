@@ -153,30 +153,29 @@ let tests =
 
               accepted hurtBram [ noRoll miraId ] [ Heal(bramId, "Tam's hot broth", Light) ]
 
-              // With no roll at all.
-              for reason in
-                  [ "Self-tending wound with cloth"
-                    "a bandage round his ribs"
-                    "Mira binds the cut"
-                    "his wounds are dressed"
-                    "the natural healing of his body"
-                    "steadies his breathing"
-                    "Resting by the embers"
-                    "Bram finds his resolve."
-                    "Bram takes a moment to recover his strength."
-                    "sudden jolt of consciousness" ] do
-                  rejected hurtBram [ noRoll miraId ] (Heal(bramId, reason, Light)) |> ignore
+              // Paid care (#250) on the same page.
+              accepted hurtBram [ medicine true ] [ Heal(bramId, "Tam binds the cut", Light) ]
 
-              accepted hurtBram [ noRoll miraId ] [ Heal(bramId, "the priest tends him with a prayer", Light) ]
+              // With no roll the rules refuse nothing: the words are asked (`FirstAid.asked`).
+              accepted hurtBram [ noRoll miraId ] [ Heal(bramId, "a bandage round his ribs", Light) ]
+              let heal who reason = Heal(who, reason, Light)
+              let isAsked input ops op = (FirstAid.asked hurtBram input ops op).IsSome
+              Expect.isTrue (isAsked "Bram feels fine" [] (heal bramId "a breath")) "a hero"
+              Expect.isFalse (isAsked "Old Tam feels fine" [] (heal tamId "a breath")) "not a hero"
 
-              // Paid care (#250): the player names the healer.
-              Expect.isNone
-                  (FirstAid.refusal false true true "Bram pays Tam to bind it" "Tam binds the cut")
-                  "a healer's care"
+              Expect.isFalse
+                  (isAsked "Bram pays Tam to bind it" [] (heal bramId "a bandage"))
+                  "the player names a healer"
 
-              Expect.isSome
-                  (FirstAid.refusal false true false "Bram binds it" "Bram binds it as Tam looks on")
-                  "a bystander"
+              Expect.isFalse (isAsked "Bram sits down" [] (heal bramId "Tam binds it")) "the reason names one"
+
+              let care = TendWound(HealerId "old-tam", bramId, miraId, 1)
+              Expect.isFalse (isAsked "Bram sits down" [ care ] (heal bramId "a bandage")) "paid care"
+
+              let odds none = Some(Map [ "THING", 1.0 - none; "NONE", none ])
+              Expect.isTrue (FirstAid.isNothing [ odds 0.95; odds 0.99 ]) "clear"
+              Expect.isFalse (FirstAid.isNothing [ odds 0.95; odds 0.6 ]) "not sure"
+              Expect.isFalse (FirstAid.isNothing [ odds 0.95; None ]) "missing"
           }
 
           test "a refusal belongs to the act that drew it: a refused attack does not refuse a working Second Wind" {
