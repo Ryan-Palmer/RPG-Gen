@@ -694,7 +694,15 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
               SlipDropped = under "slipdropped" slipDropped
               OwnDropped = ownDropped
               MoveCheck = moveCheck
-              Calls = termCalls @ whoCalls @ careCalls @ calls @ markers "jobstayed" stayed @ creatureCalls @ handedCalls @ tradeCalls
+              Calls =
+                termCalls
+                @ whoCalls
+                @ careCalls
+                @ calls
+                @ markers "jobstayed" stayed
+                @ creatureCalls
+                @ handedCalls
+                @ tradeCalls
               Creatures = creatures }
     }
 

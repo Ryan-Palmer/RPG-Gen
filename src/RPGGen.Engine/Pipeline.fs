@@ -1067,7 +1067,6 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
         let actions = if telling.Offer.IsSome then JobOffer.settled input actions else actions
 
         let! actions, termCalls = TermsStep.actions engine pages before said actions ct
-        let extraCalls = extraCalls @ termCalls
 
         emit (Interpreted actions)
 
@@ -1077,7 +1076,7 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
               Truth = truth
               Closed = closed
               Telling = telling
-              Calls = truthCalls @ hidesCalls }
+              Calls = truthCalls @ hidesCalls @ termCalls }
     }
 
 /// The page once the dice have fallen.
