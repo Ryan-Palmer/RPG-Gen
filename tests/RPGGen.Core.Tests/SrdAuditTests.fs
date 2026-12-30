@@ -1016,6 +1016,31 @@ let private besideTests =
                   "no spell"
           }
 
+          test "the refusal of another spell stands, two refusals make one cast, and to study a spell is not to cast it" {
+              let refusal reason = order "wren" (Impossible reason)
+              let hex = Cast(SpellId "hex", [ id "wolf" ])
+              let twice () = refusal "Wren cannot cast two spells in one round"
+              Expect.equal (kinds "Wren hexes the wolf and steps back" [ twice (); twice () ]) [ hex ] "once"
+              let higher = refusal "Wren cannot cast Disintegrate yet (a level 6 spell)"
+              Expect.equal (kinds "Wren casts Disintegrate, then hexes the wolf" [ higher ]) [ higher.Kind ] "true"
+              let study = order "wren" (Check("looking", SkillCheck Arcana, Easy, Normal, None))
+              Expect.equal (kinds "Wren examines the wolf for a hex" [ study ]) [ study.Kind ] "no cast"
+
+              Expect.equal
+                  (kinds "Wren hexes the scout beside the wolf and blasts it" [ twice () ])
+                  [ Cast(SpellId "hex", [ id "scout" ]); Cast(SpellId "eldritch-blast", [ id "scout" ]) ]
+                  "the foe named first"
+          }
+
+          test "my Hex, a spell the hero knows, is no thing to hold" {
+              let refused who =
+                  let cast = order who (Cast(SpellId "hex", [ id "wolf" ]))
+                  Objects.checkAction armed armed.Characters[id who] "I curse the wolf with my Hex" cast (Some "my Hex")
+
+              Expect.isNone (refused "wren") "known"
+              Expect.isSome (refused "mira") "not known"
+          }
+
           test "an added blow is struck with the weapon of the words" {
               let both = armed |> arm "shortsword" "rhea"
 

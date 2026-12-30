@@ -522,6 +522,15 @@ let private weaponMatch (world: World) (actor: Character) (input: string) =
 let checkAction (world: World) (actor: Character) (input: string) (action: PlannedAction) (objectWords: string option) =
     let mustHold (gear: string) = checkCued (fun _ -> true) world actor input (Some gear)
 
+    // "My Hex", a spell the hero knows, is no thing to hold (#614).
+    let isOwnSpell (words: string) =
+        actor.Spells
+        |> Option.defaultValue Set.empty
+        |> Seq.choose Spells.tryFind
+        |> Seq.exists _.Name.Equals(bare words, StringComparison.OrdinalIgnoreCase)
+
+    let objectWords = objectWords |> Option.filter (isOwnSpell >> not)
+
     match objectWords, action.Kind, gearNamed input, thrownIn input with
     | (None | Some ""), Attack _, Some gear, _ -> mustHold gear
     | (None | Some ""), Attack _, None, _ ->

@@ -511,11 +511,17 @@ let named =
         "powers named beside a blow (#614)"
         [ let arena = fighting [ member' kai 18; member' una 12; foe wolfId 10 Close ] party
 
-          let atLevel five =
+          let atLevel level =
+              let grown (hero: Character) =
+                  match hero.Class with
+                  | Some key ->
+                      { hero with
+                          Level = level
+                          Resources = Features.pools key level hero.Abilities }
+                  | None -> hero
+
               { arena with
-                  Characters =
-                      arena.Characters
-                      |> Map.map (fun _ hero -> if hero.Class.IsSome then { hero with Level = five } else hero) }
+                  Characters = arena.Characters |> Map.map (fun _ hero -> grown hero) }
 
           let powers who words =
               BonusActs.add (atLevel 5) words [ act who words (Attack(wolfId, None)) ]
@@ -528,10 +534,14 @@ let named =
               for words in
                   [ "Kai uses Stunning Strike on the wolf"
                     "Kai strikes to stun the wolf"
-                    "Kai hits the wolf, stunning strike if it lands" ] do
+                    "Kai hits the wolf and if it lands uses Stunning Strike"
+                    "Kai uses stunning strike to hold the wolf still" ] do
                   Expect.equal (powers kai words) [ "stunning-strike" ] words
 
-              for words in [ "Una: reckless attack on the wolf"; "Una hews recklessly at the wolf" ] do
+              for words in
+                  [ "Una: reckless attack on the wolf"
+                    "Una hews recklessly at the wolf"
+                    "Una goes reckless and cuts the wolf down" ] do
                   Expect.equal (powers una words) [ "reckless-attack" ] words
           }
 
@@ -539,15 +549,23 @@ let named =
               for words in
                   [ "The wolf's still stunned from that knock, so Kai hits it"
                     "Kai hits the wolf without a stunning strike"
+                    "The wolf tries to stun Kai, but Kai ducks and hits it"
+                    "Kai used his stunning strike last round, so he just hits the wolf"
+                    "Kai shakes off the stun and hits the wolf"
                     "Can Kai use stunning strike? Kai hits the wolf"
                     "\"Try a stunning strike!\" Kai just hits the wolf" ] do
                   Expect.isEmpty (powers kai words) words
 
               for words in
-                  [ "Una ducks the wolf's reckless swing and hews at it"; "Una hews at the wolf, not recklessly" ] do
+                  [ "Una ducks the wolf's reckless swing and hews at it"
+                    "Una hews at the wolf, not recklessly"
+                    "The wolf charges recklessly, and Una hews at it"
+                    "Una sees the wolf charging recklessly and hews it down" ] do
                   Expect.isEmpty (powers una words) words
 
               Expect.isEmpty (powers una "Una uses stunning strike on the wolf") "not hers"
+              Expect.equal (powers una "Una rages and swings at the wolf") [ "rage" ] "Rage"
+              Expect.isEmpty (powers una "The wolf rages and Una hews at it") "its rage"
           }
 
           test "a power the Interpreter gave is not given twice" {
@@ -557,6 +575,14 @@ let named =
                   [ act kai words (Attack(wolfId, None)); act kai words (feature "stunning-strike" (Some wolfId)) ]
 
               Expect.equal (BonusActs.add (atLevel 5) words given) given ""
+          }
+
+          test "a command for a power goes to the hero who has it" {
+              for line, who in [ "/stun wolf", kai; "/reckless wolf", una; "/power rage", una ] do
+                  match Commands.ofInput (atLevel 5) line with
+                  | Some(Ok orders) -> Expect.all orders (fun order -> order.Actor = who) line
+                  | Some(Error why) -> failtest $"{line}: {why}"
+                  | None -> failtest line
           }
 
           test "the Party page says what to type" {
