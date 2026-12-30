@@ -17,7 +17,7 @@ let words = [ "YES"; "NO" ]
 let clock = System.Diagnostics.Stopwatch.StartNew()
 
 for card in cards do
-    let question = ArrivalPrompts.withinQuestion card.whole card.part card.beat
+    let question = ArrivalPrompts.withinQuestion card.whole.Name card.part card.beat
     let odds = (askClosed engine "withincheck" ArrivalPrompts.withinRule words everyOrder question [ words; List.rev words ] CancellationToken.None).Result |> List.map fst
     let yes = Odds.sharesInEveryOrder words odds |> Option.map (List.map (fun share -> share "YES")) |> Option.defaultValue []
     let shown = yes |> List.map (sprintf "%.3f") |> String.concat "\t"

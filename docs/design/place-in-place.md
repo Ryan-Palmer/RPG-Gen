@@ -345,3 +345,17 @@ So the share of pages in copies did not fall in these stories: what is left is t
 | Of the places the reader calls AWAY, a yes | 10% or less |
 | Of the places the reader calls IN, a yes | 60% or more |
 | Then, played on from saved pages with the party in such a place: events that come, new build against the build without it | more, and a reader finds no page that the event breaks more often than in the other build |
+
+**The wording, on the 144** (`wordings.fsx`; a yes is 0.9 or more in both orders). The first wording failed: it gave both places' texts, and the text of the main place tells of its neighbours, so the model called the chapel by the steps a part of the steps. Without that text the question is right.
+
+| Wording | IN, yes | AWAY, yes |
+|---|---|---|
+| The first: "Is B a part of A?", both texts | 81 of 83 | 20 of 52 |
+| The same, with its neighbours named in the no | 80 of 83 | 14 of 52 |
+| "Are they still at A?", both texts | 80 of 83 | 18 of 52 |
+| **"Are they still at A?", without A's text** | **69 of 83** | **2 of 52** |
+| "Can they see a small thing held up at A?" | 26 of 83 | 1 of 52 |
+| "Have they left A?" | 36 of 83 | 0 of 52 |
+| "Does B need its own mark on the map?" | 9 of 83 | 1 of 52 |
+
+The fourth is in the build, picked on these places. The 80 are the test.

@@ -33,16 +33,15 @@ let withinRule =
     "You help keep the map of a D&D storybook. You say whether one place is a part of another."
 
 /// Is the place that a page made a part of the one where an event waits (#560, docs/design/place-in-place.md section 16)? `beat`: of the
-/// page that made it.
-let withinQuestion (whole: Location) (place: Location) (beat: string) =
+/// page that made it. The whole place's own text stays out: it tells of its neighbours, and with it they got a yes too (20 of 52, not 2).
+let withinQuestion (whole: string) (place: Location) (beat: string) =
     asked
-        [ $"{whole.Name}: {whole.Description}"
-          $"{place.Name}: {place.Description}"
-          $"How the heroes came to {place.Name}: {beat}"
+        [ $"{place.Name}: {place.Description}"
+          $"How the heroes came there: {beat}"
           ""
-          $"Is {place.Name} a part of {whole.Name}?" ]
-        $"it is in {whole.Name} or right at it: its inside, a room of it, a corner, its edge, a landing or a stretch of it, or a thing that stands there"
-        "it is another place: another building, a cave, an alley, a path that leads away, a boat, the open water"
+          $"The heroes were at {whole}. Now they stand at {place.Name}. Are they still at {whole}?" ]
+        $"they are still at {whole}: in a room, a corner, a stretch or a landing of it, at its edge, or beside a thing that stands there"
+        $"they have gone on to another place, though it is close by or the text of {whole} tells of it: a building or a cave beside it, an alley, a wood, a path that leads away, a boat, the water"
 
 /// Does the page show the event already? Judged on pages it was not chosen on: 55 of 55 that told their event, 1 of 23
 /// that did not (docs/design/event-one-thing.md).

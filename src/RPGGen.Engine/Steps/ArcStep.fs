@@ -1304,7 +1304,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                                 calls.Sure
                                     "withincheck"
                                     ArrivalPrompts.withinRule
-                                    (ArrivalPrompts.withinQuestion whole place made.Beat)
+                                    (ArrivalPrompts.withinQuestion whole.Name place made.Beat)
 
                             return PartJudged(place.Id, whole.Id, isPart)
                         })
