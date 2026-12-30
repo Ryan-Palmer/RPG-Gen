@@ -590,8 +590,7 @@ let private act
             (setting
              @ inspired
              @ Harm.stabiliseWith answer world actor (action.Intent + " " + reason) roll
-             @ Clock.breakFree actor roll
-             @ Obstacles.opened world kind against (action.Intent + " " + reason) roll)
+             @ Clock.breakFree actor roll)
     | Contest(kind, opponentId, opposing) ->
         match world.Characters.TryFind opponentId with
         | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
@@ -723,27 +722,37 @@ let stabilising (world: World) (action: PlannedAction) =
         |> Option.exists (fun actor -> not (Harm.dyingNear world actor).IsEmpty)
     | _ -> false
 
-let private takes =
-    System.Text.RegularExpressions.Regex(
-        @"\b(tak(e|es|ing)|disarm|snatch|reliev|grab|seiz|pull|pry|pri(es|se)|lift|remov|collect|strip|wrest|wrench|confiscat)",
-        System.Text.RegularExpressions.RegexOptions.IgnoreCase
-    )
+/// Why a member needs no roll to disarm a beaten foe.
+let private unopposed = "beaten, they do not fight for it"
 
-/// A member takes a thing off a foe whom the party has beaten and hurt, and who fights no more (#584): the act names the thing. The dice had Cob, on his
-/// knees with 2 hit points, keep his scimitar from Hilde's open hand.
-let isDisarming (world: World) (kind: CheckKind) (action: PlannedAction) =
-    let byHand =
-        match kind with
-        | SkillCheck(SleightOfHand | Athletics)
-        | AbilityCheck(Strength | Dexterity) -> true
-        | _ -> false
+/// The act names this thing by its last word: "the scimitar", not "the curved one" of a Curved Scimitar.
+let private namesHeld (action: PlannedAction) (item: Item) =
+    Cues.hasWord (((Slug.ofName item.Name).Split '-' |> Array.last)) (action.Intent.ToLowerInvariant())
 
-    byHand
-    && List.contains action.Actor world.Party
-    && takes.IsMatch action.Intent
-    && world.PaidFoes
-       |> Seq.exists (fun foe ->
-           Asked.isBeaten world foe && Asked.holdings world foe |> List.exists (Cues.namesThing action.Intent))
+/// A member's act by hand against a foe the party has beaten (#584, `Asked.isBeaten`), over a thing it holds. The dice had Cob, on his knees with 2
+/// hit points, keep his scimitar from Hilde's open hand.
+let isDisarming (world: World) (action: PlannedAction) =
+    let foe =
+        match action.Kind with
+        | Contest((SkillCheck(SleightOfHand | Athletics) | AbilityCheck(Strength | Dexterity)), opponent, _) ->
+            Some opponent
+        | Check(_, (SkillCheck(SleightOfHand | Athletics) | AbilityCheck(Strength | Dexterity)), _, _, Some against) ->
+            Some(CharacterId(Id.obstacle against))
+        | _ -> None
+
+    List.contains action.Actor world.Party
+    && foe
+       |> Option.exists (fun foe ->
+           Asked.isBeaten world foe && Asked.holdings world foe |> List.exists (namesHeld action))
+
+/// The page has a member take just this thing off the beaten foe (`isDisarming`, once `settleTrivial` has seen it), so it is no gift that only the
+/// player's words told (#261). "Cob hands Pip his scimitar" is one.
+let isSpoil (world: World) (actions: PlannedAction list) (person: CharacterId) (thing: ItemId option) =
+    Asked.isBeaten world person
+    && Asked.holdings world person
+       |> List.exists (fun held ->
+           Some held.Id = thing
+           && actions |> List.exists (fun action -> action.Kind = NoRoll unopposed && namesHeld action held))
 
 /// A very easy task (DC 5) succeeds without a roll (docs/rules-cuts.md, 8 Dec). The Interpreter chooses VeryEasy
 /// only for acts that need no roll: in six main-set runs, the confirmation runs and five story runs every one was
@@ -754,10 +763,7 @@ let isDisarming (world: World) (kind: CheckKind) (action: PlannedAction) =
 /// DC 10 (Easy) whatever the model chose, and keeps the roll (`Harm.stabiliseWith` needs a rolled success).
 let settleTrivial (world: World) (action: PlannedAction) =
     match action.Kind with
-    | Check(_, kind, _, _, _)
-    | Contest(kind, _, _) when isDisarming world kind action ->
-        { action with
-            Kind = NoRoll "beaten, they do not fight for it" }
+    | _ when isDisarming world action -> { action with Kind = NoRoll unopposed }
     | Check(reason, SkillCheck Medicine, _, advantage, _) when stabilising world action ->
         { action with
             Kind = Check(reason, SkillCheck Medicine, Easy, advantage, None) }

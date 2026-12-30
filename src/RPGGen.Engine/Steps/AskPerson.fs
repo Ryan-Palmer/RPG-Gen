@@ -177,7 +177,11 @@ let readWith (asker: Asker) (world: World) (pages: Page list) (input: string) (a
                 | Some reading, Some person ->
                     let thing = if reading.Thing = AskedPrompts.noThing then None else Some(ItemId reading.Thing)
 
-                    if Asked.isSpoil world person.Id reading.Way reading.Want thing then
+                    if
+                        reading.Way = Asked.Way.Told
+                        && reading.Want = Asked.Want.Thing
+                        && Mechanics.isSpoil world actions person.Id thing
+                    then
                         None, None
                     else
                         Asked.ofReading world owed input person.Id reading.Way reading.Want thing,

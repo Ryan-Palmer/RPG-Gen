@@ -144,8 +144,6 @@ let all: Net list =
       acts "foundTwice" None None (drops "copydropped")
       // A thing there to be taken that the answer only made, taken instead (#424, `FoundTwice.instead`).
       acts "madeTaken" None None (drops "madetaken")
-      // A won theft that gave the hero only their own thing (#584, `Palmed`): the ops that gave way to the thing meant.
-      acts "palmed" None None (drops "palmed")
       acts "hostile" (count "hostileasked") (seconds "hostilecheck") (kept "hostiledemoted")
       acts "quest" (count "questasked") (seconds "questcheck") (kept "questheld")
       // A job with a place, ended on the party's word alone (#334, `JobDone`).

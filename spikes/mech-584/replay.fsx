@@ -75,10 +75,6 @@ let rows =
                     | Contested(who, _, _, _, _) -> who = action.Actor
                     | _ -> false))
 
-        let palmed =
-            Palmed.settle before played page.Input page.Requested
-            |> List.filter (fun op -> not (List.contains op page.Requested))
-            |> List.map (name before >> row "palmed")
 
         let refused =
             page.Rejected
@@ -90,7 +86,7 @@ let rows =
                         row (if before.PaidFoes.Contains who then "spoil" else "told gift") (name before refused.Op))
                 | _ -> None)
 
-        copies @ taken @ palmed @ refused)
+        copies @ taken @ refused)
 
 File.WriteAllLines(fsi.CommandLineArgs[2], rows)
 

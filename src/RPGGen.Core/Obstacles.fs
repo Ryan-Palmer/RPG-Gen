@@ -204,44 +204,39 @@ let changes (obstacle: Obstacle) (event: Event) =
     | _, DescriptionUpdated(target, _) -> entity target
     | _ -> false
 
-/// Words of an opening, for a check by strength: heaving a chest up the beach opens nothing.
-let private opens =
-    System.Text.RegularExpressions.Regex(
-        @"\b(open|unlock|lock|lid|pry|pri(es|ed|se)|prying|forc(e|es|ed|ing)|break|broke|smash|burst|hinge|crowbar|kick|crack|bash|hack)",
-        System.Text.RegularExpressions.RegexOptions.IgnoreCase
-    )
+/// The locks that the page opened (#584): a won roll was against a locked thing here, and the page then took something out of it, so it is open. The
+/// answer often forgot to say so. A trap disarmed or a chest heaved onto a cart takes nothing out. `before`: the world before the page; `after`: with
+/// `events`, the page's.
+let opened (before: World) (played: (PlannedAction * RollResult list) list) (events: Event list) (after: World) =
+    let isTakenFrom container =
+        events
+        |> List.exists (function
+            | ItemTransferred(item, toward) ->
+                toward <> InContainer container
+                && before.Items.TryFind item |> Option.exists (fun inside -> inside.Holder = InContainer container)
+            | _ -> false)
 
-/// The lock that a won roll opened (#584): a check against a locked thing that is here, with nimble hands, or by strength when `words`, the act and its
-/// reason, tell of opening it. With no word of what it is against, the one locked thing here that the words name and tell of opening. The answer often forgot it, so the chest whose purse was out stayed locked. Never a way: a shut one is the story's (#567).
-let opened (world: World) (check: CheckKind) (against: ObstacleId option) (words: string) (roll: RollResult) =
-    let isOpening =
-        match check with
-        | SkillCheck SleightOfHand
-        | AbilityCheck Dexterity -> true
-        | SkillCheck Athletics
-        | AbilityCheck Strength -> opens.IsMatch words
-        | _ -> false
-
-    let isLocked item = world.Items[item].Tags.Contains "locked"
-
-    let meant =
-        match target world check against with
-        | Some { Obstacle = Thing item } when isLocked item -> Some item
-        | Some _ -> None
-        | None when opens.IsMatch words ->
-            here world
-            |> List.choose (fun candidate ->
-                match candidate.Obstacle with
-                | Thing item when isLocked item && Cues.namesThing words world.Items[item] -> Some item
-                | _ -> None)
-            |> function
-                | [ item ] -> Some item
-                | _ -> None
-        | None -> None
-
-    match roll, meant with
-    | Checked(_, _, _, _, true), Some item when isOpening -> [ TagRemoved(EntityRef.Item item, "locked") ]
-    | _ -> []
+    played
+    |> List.choose (fun (action, rolls) ->
+        match action.Kind with
+        | Check(_, check, _, _, against) when
+            rolls
+            |> List.exists (function
+                | Checked(_, _, _, _, won) -> won
+                | _ -> false)
+            ->
+            target before check against
+        | _ -> None)
+    |> List.choose (fun candidate ->
+        match candidate.Obstacle with
+        | Thing item when
+            seen before candidate
+            && isTakenFrom item
+            && after.Items.TryFind item |> Option.exists _.Tags.Contains("locked")
+            ->
+            Some(TagRemoved(EntityRef.Item item, "locked"))
+        | _ -> None)
+    |> List.distinct
 
 /// The `DcsForgotten` events a page ends with: one for each obstacle with a DC in `world` (the world after the
 /// page) that one of the page's events changes. A DC set on the page is forgotten too when the page changes the

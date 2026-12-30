@@ -153,7 +153,7 @@ let spreadTarget
 
 /// Whom a free attack spell was cast at (#423): a cantrip that harms and has one target. Not one with an area, which
 /// could catch a friend, nor one the caster does not know (its cast was refused, and would be again).
-let private freeAttackAt (world: World) (action: PlannedAction) =
+let freeAttackAt (world: World) (action: PlannedAction) =
     match action.Kind with
     | Cast(spell, [ target ]) ->
         Spells.tryFind (Id.spell spell)

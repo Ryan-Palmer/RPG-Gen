@@ -177,14 +177,24 @@ let tests =
 
               let beaten = [ FoesPaid [ tamId ]; hp 1; AttitudeChanged(tamId, Indifferent) ]
 
-              let read after way want thing =
+              let readActs acts after way want thing =
                   let events = (page0.Events |> List.filter (_.IsPromiseMade >> not)) @ after
 
                   let page = { page0 with Events = events }
                   let asker, _ = fake (Ok(reading way want thing)) 0.9
 
-                  (AskPerson.readWith asker (Evolve.ofPages [ page ]) [ page ] "" [ talk ] CancellationToken.None)
-                      .Result
+                  let world = Evolve.ofPages [ page ]
+                  let actions = acts |> List.map (Mechanics.settleTrivial world)
+                  (AskPerson.readWith asker world [ page ] "" actions CancellationToken.None).Result
+
+              let takes =
+                  { Actor = CharacterId "mira"
+                    Intent = "Mira takes the knife off him"
+                    Kind = Check("", SkillCheck SleightOfHand, Easy, Normal, Some(ObstacleId(Id.character tamId))) }
+
+              let read = readActs [ takes ]
+              let given = readActs [ talk ] beaten Asked.Way.Told Asked.Want.Thing (Id.item knife.Id)
+              Expect.equal given.Told (Some tamId) "Tam hands it over, say the words alone"
 
               let taken = read beaten Asked.Way.Told Asked.Want.Thing (Id.item knife.Id)
               Expect.isNone taken.Told "beaten: not told"
@@ -192,7 +202,10 @@ let tests =
               let other = read [] Asked.Way.Told Asked.Want.Thing (Id.item knife.Id)
               Expect.equal other.Told (Some tamId) "not beaten"
 
-              for name, later in [ "healed", hp max; "hostile again", AttitudeChanged(tamId, Hostile) ] do
+              for name, later in
+                  [ "healed", hp max
+                    "hostile again", AttitudeChanged(tamId, Hostile)
+                    "a friend", AttitudeChanged(tamId, Friendly) ] do
                   let stood = read (beaten @ [ later ]) Asked.Way.Told Asked.Want.Thing (Id.item knife.Id)
                   Expect.equal stood.Told (Some tamId) name
 

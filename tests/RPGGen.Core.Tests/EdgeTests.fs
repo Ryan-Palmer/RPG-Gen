@@ -518,6 +518,60 @@ let wonActs =
               Expect.equal (saves most) 0 "unhurt"
           }
 
+          test "a hero without an order holds the blow at a foe who is told to give up (#584)" {
+              let threat = order miraId "tells the bandit to yield" (check (SkillCheck Intimidation))
+              let shot = order bramId "keeps attacking Bandit" (Attack(banditId, None))
+              let hurt = oneBandit |> withHp banditId 2
+
+              let bram given defaulted rolls current orders =
+                  Round.roundDefaulted
+                      defaulted
+                      (answered threat (EdgeAnswer(banditId, given)))
+                      None
+                      (dice [ miraId, rolls; bramId, [ 1 ] ])
+                      Set.empty
+                      current
+                      orders
+                  |> _.Turns
+                  |> List.find (fst >> (=) bramId)
+                  |> snd
+
+              let holds (rolls: RollResult list) = rolls |> List.exists _.IsSkipped
+              let orders = [ threat; shot; dodge banditId ]
+              Expect.isTrue (holds (bram GiveUp [ bramId ] [ 20 ] hurt orders)) "he may answer first"
+              Expect.isFalse (holds (bram GiveUp [ bramId ] [ 1 ] hurt orders)) "the threat has failed"
+              Expect.isFalse (holds (bram GiveUp [] [ 20 ] hurt orders)) "the player had Bram strike"
+              Expect.isFalse (holds (bram Opening [ bramId ] [ 20 ] hurt orders)) "another act"
+              let steeled = hurt |> give [ banditId, EdgeKind.Steeled ]
+              Expect.isFalse (holds (bram GiveUp [ bramId ] [ 20 ] steeled orders)) "he has held already"
+
+              // Bram's turn comes before the threat.
+              let later =
+                  { hurt with
+                      Combat =
+                          hurt.Combat
+                          |> Option.map (fun fight ->
+                              { fight with
+                                  Order =
+                                      fight.Order
+                                      |> List.sortBy (fun one ->
+                                          if one.Id = bramId then 0
+                                          elif one.Id = miraId then 1
+                                          else 2) }) }
+
+              Expect.isTrue (holds (bram GiveUp [ bramId ] [ 1 ] later orders)) "nobody knows yet"
+          }
+
+          test "a blow that was held is repeated in the next round (#584)" {
+              let shot = order bramId "keeps attacking Bandit" (Attack(banditId, None))
+
+              let all, defaulted =
+                  CombatOrders.withDefaults oneBandit oneBandit.Combat.Value [ shot ] [ dodge miraId; dodge banditId ]
+
+              Expect.equal defaulted [ bramId ] "nobody named Bram"
+              Expect.isTrue (all |> List.exists (fun one -> one.Actor = bramId && one.Kind = shot.Kind)) "the same blow"
+          }
+
           test "told to give up, an unhurt foe saves when it is the last of several, not while another stands" {
               let saves current =
                   FoeAi.moraleWith None (dice [ thugId, [ 20 ]; banditId, [ 20 ] ]) [ thugId ] current current
