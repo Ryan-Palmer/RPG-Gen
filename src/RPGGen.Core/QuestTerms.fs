@@ -179,7 +179,7 @@ type Astray =
     {
         Quest: Quest
         Item: Item
-        /// Who has it. For the question alone: the page never says it.
+        /// Who has it. The page never says it.
         Holder: Character
         Giver: Character
     }
@@ -223,16 +223,23 @@ let private forQuest (world: World) (astray: Astray) (ops: Op list) op =
 /// The answer ends or pays a quest whose thing is with somebody else, and brings it neither to the giver nor to a hero.
 let astray (world: World) (ops: Op list) : Astray option =
     [ for quest in openQuests world do
-          for item in QuestPaid.named world quest do
-              match Denials.holderOf world Set.empty (Id.item item.Id) |> Option.bind world.Characters.TryFind with
-              | Some holder when not (inParty world holder.Id || QuestPaid.names quest holder) ->
+          let held =
+              QuestPaid.named world quest
+              |> List.ofSeq
+              |> List.choose (fun item ->
+                  Denials.holderOf world Set.empty (Id.item item.Id)
+                  |> Option.bind world.Characters.TryFind
+                  |> Option.map (fun holder -> item, holder))
+
+          // With a hero or one whom the goal names, one of them is where it should be, whoever has another of that name.
+          if not (held |> List.exists (fun (_, holder) -> inParty world holder.Id || QuestPaid.names quest holder)) then
+              for item, holder in held do
                   for giver in others world do
                       if QuestPaid.names quest giver then
                           { Quest = quest
                             Item = item
                             Holder = holder
-                            Giver = giver }
-              | _ -> () ]
+                            Giver = giver } ]
     |> List.tryFind (fun astray ->
         let isBrought op =
             match op with
@@ -242,7 +249,41 @@ let astray (world: World) (ops: Op list) : Astray option =
         let isBrought op = isBrought op || (moves astray.Item op && toHero world op)
         ops |> List.exists (forQuest world astray ops) && not (ops |> List.exists isBrought))
 
-/// YES in both orders: the giver is still to get the thing.
+/// The log shows that the heroes did not deliver it: none of them ever had it, or they gained coin on the page where it went to the
+/// one who has it. A thing that they gave for nothing may have gone to a servant for the giver, so nothing is said of that.
+let isUndelivered (pages: Page list) (astray: Astray) =
+    let events = pages |> List.map Evolve.pageEvents
+    let party = (Evolve.ofPages pages).Party
+    let isHero who = List.contains who party
+
+    let wasTheirs =
+        events
+        |> List.concat
+        |> List.exists (function
+            | ItemCreated { Id = id; Holder = holder }
+            | ItemTransferred(id, holder) when id = astray.Item.Id ->
+                match holder with
+                | HeldBy who -> isHero who
+                | InContainer _ -> true
+                | InLocation _ -> false
+            | _ -> false)
+
+    let isSale =
+        events
+        |> List.tryFindBack (
+            List.exists (function
+                | ItemTransferred(id, HeldBy who) -> id = astray.Item.Id && who = astray.Holder.Id
+                | _ -> false)
+        )
+        |> Option.exists (
+            List.exists (function
+                | GoldChanged(who, gold) -> gold > 0 && isHero who
+                | _ -> false)
+        )
+
+    not wasTheirs || isSale
+
+/// YES in both orders: the goal is that the giver gets the thing.
 let isWanted (odds: Map<string, float> option list) = Odds.allAtLeast 0.9 [ "YES"; "NO" ] "YES" odds
 
 /// Nothing is paid for a thing that the giver does not get, and the quest stays open. The line tells the page.
@@ -285,7 +326,7 @@ let unpaid (world: World) (won: bool) (held: Held) (written: Op list) (ops: Op l
         let isOther op =
             match op with
             | CompleteQuest _ -> true
-            | TransferItem _ -> true
+            | TransferItem(id, _) -> id <> held.Item.Id
             | ChangeGold(who, gold) ->
                 (inParty world who && gold < 0) || (not (inParty world who) && who <> held.Giver.Id)
             | PayPromise _ -> not (pays world held op)

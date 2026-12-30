@@ -1818,7 +1818,9 @@ let private takingThings (ctx: Context) (world: World) (judged: (Op * Verdict) l
             FoundTwice.letGo denials.Said accepted
             |> List.choose (fun (index, take) -> take |> Option.map (fun take -> index, take))
 
-        FoundTwice.instead denials.Said accepted @ letGo |> List.fold swap (judged, written) |> snd
+        FoundTwice.instead denials.Said denials.FailedAgainst accepted @ letGo
+        |> List.fold swap (judged, written)
+        |> snd
     | _ -> written
 
 /// Apply ops in order, each against the world left by the ones before. Rejected ops change nothing. On a Resolver's
