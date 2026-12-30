@@ -57,7 +57,7 @@ let pouredFrom (before: World) (world: World) (patient: CharacterId) (reason: st
 
         // The answer often hands the potion over as well: that one first, then the giver's, then the patient's own.
         let changedHands (item: Item) =
-            before.Items.TryFind item.Id |> Option.forall (fun was -> was.Holder <> item.Holder)
+            before.Items.TryFind item.Id |> Option.exists (fun was -> was.Holder <> item.Holder)
 
         world.Party
         |> List.collect (fun who -> heldBy world who |> List.map (fun (item, size) -> who, item, size))
@@ -73,19 +73,10 @@ let pouredFrom (before: World) (world: World) (patient: CharacterId) (reason: st
 /// The potions that the answer's `Heal`s were poured from and that its own ops did not use up: each is used up here.
 /// `heals`: whom each `Heal` that stood was for, with its reason; `events`: the answer's; `after`: the world after them.
 let poured (before: World) (after: World) (events: Event list) (heals: (CharacterId * string) list) =
-    let isPotion id = after.Items.TryFind id |> Option.bind healing |> Option.isSome
-
-    let withNext =
-        match events with
-        | [] -> []
-        | _ :: rest -> List.zip events (List.map Some rest @ [ None ])
-
     let usedUp =
-        withNext
+        events
         |> List.sumBy (function
-            // One of a pile that somebody else has now (`OneOfMany.divide`).
-            | QuantitySet _, Some(ItemCreated _) -> 0
-            | (ItemDestroyed(id, _) | QuantitySet(id, _)), _ when isPotion id -> 1
+            | ItemDestroyed(id, _) when after.Items.TryFind id |> Option.bind healing |> Option.isSome -> 1
             | _ -> 0)
 
     heals

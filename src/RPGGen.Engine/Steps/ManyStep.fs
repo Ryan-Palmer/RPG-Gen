@@ -41,6 +41,7 @@ let settle (engine: Engine) (world: World) (input: string) (resolution: Resoluti
                 []
             else
                 resolution.Ops
+                |> List.distinct
                 |> List.choose (fun op -> OneOfMany.asked world op |> Option.map (fun pile -> op, pile))
 
         let! answers =

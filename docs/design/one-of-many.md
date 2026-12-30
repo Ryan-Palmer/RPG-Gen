@@ -11,9 +11,9 @@ pile was moved whole on 26, about a dozen of them different, and one of those to
   moves in the same pages, all rightly whole.
 - **The question** (`ManyPrompts`): how many of the N go? One, each other number that the player's line or the plan names below N, all of
   them, or some with no number said. Asked in two orders. A number needs 0.9 in both. Anything else: the whole pile goes, as before.
-- **What code does** (`OneOfMany.divide`): once the rules have judged the answer, the pile's number goes down and the pieces are a new
-  thing where they went. What a hero held in the hand stays in the hand. The op itself and the model's schema are unchanged.
-- **The page is told** what is left and what went. "One is used up, N left" stays only for one that is used up.
+- **What code does** (`OneOfMany.divide`): once the rules have judged the answer, what goes keeps the pile's id,
+  because the answer's later ops mean it ("and she readies it"). What stays with the hero is a new thing, in the hand if the pile was. The op itself and the model's schema are unchanged.
+- **The page is told** both: "Fenn keeps 1 of the Daggers", "1 of the Daggers: now with Ysolde".
 
 ## Marks, frozen before the new build ran
 

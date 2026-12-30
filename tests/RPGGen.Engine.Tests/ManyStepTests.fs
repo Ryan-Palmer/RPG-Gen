@@ -156,14 +156,16 @@ let tests =
 
               Expect.equal
                   (told [ { Op = give; Pieces = 1 } ] [ give ])
-                  [ "Throwing Daggers: there are now 1"; $"1 of the Throwing Daggers: now with {nameOf taker}" ]
+                  [ $"{nameOf giver} keeps 1 of the Throwing Daggers"
+                    $"1 of the Throwing Daggers: now with {nameOf taker}" ]
                   "given"
 
               let used = DestroyItem(pile, "burnt")
 
               Expect.equal
                   (told [ { Op = used; Pieces = 1 } ] [ used ])
-                  [ "Throwing Daggers: one is used up, 1 left" ]
+                  [ $"{nameOf giver} keeps 1 of the Throwing Daggers"
+                    "1 of the Throwing Daggers is destroyed (burnt)" ]
                   "used"
 
               Expect.equal (told [] [ give ]) [ $"Throwing Daggers: now with {nameOf taker}" ] "whole"

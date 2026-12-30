@@ -469,19 +469,27 @@ let facts (before: World) (after: World) (events: Event list) =
         |> Option.filter (fun rest -> World.minutes (Evolve.fold before rest).Clock % 1440 = 6 * 60)
         |> Option.bind (List.tryFindIndexBack _.IsTimeAdvanced)
 
-    // A pile that was divided: the piece is made right after the pile's new number.
-    let isPieceOf pile (piece: Item) =
-        match pile with
-        | Some(QuantitySet(id, _)) ->
-            after.Items.TryFind id |> Option.exists (fun pile -> pile.Id <> piece.Id && pile.Name = piece.Name)
-        | _ -> false
+    // A pile that was divided (#582): its number is set, and what stays is made right after.
+    let stays =
+        events
+        |> List.pairwise
+        |> List.choose (function
+            | QuantitySet(id, _), ItemCreated rest when itemName id = rest.Name -> Some(id, rest.Id)
+            | _ -> None)
+
+    let isPiece id = stays |> List.exists (fst >> (=) id)
+    let isRest id = stays |> List.exists (snd >> (=) id)
+
+    let itemName id = if isPiece id then $"{after.Items[id].Quantity} of the {itemName id}" else itemName id
 
     [ for index, (change, next) in List.indexed withNext do
           match change with
           | CharacterCreated character -> $"{character.Name} appears: {character.Description}"
-          // Of a pile (#582): what goes, then what stays.
-          | ItemCreated item when isPieceOf (List.tryItem (index - 1) events) item ->
-              $"{item.Quantity} of the {item.Name}: {holder item.Holder}"
+          | ItemCreated rest when isRest rest.Id ->
+              match rest.Holder with
+              | HeldBy who -> $"{characterName who} keeps {rest.Quantity} of the {rest.Name}"
+              | _ -> ()
+          | Equipped(_, item) when isRest item -> ()
           | ItemCreated item -> $"there is {item.Name}: {item.Description}"
           | LocationCreated location -> $"a place: {location.Name}, {location.Description}"
           | ExitAdded(from, way) -> $"from {locationName from}, {way.Label} leads to {locationName way.To}"
@@ -497,19 +505,8 @@ let facts (before: World) (after: World) (events: Event list) =
           | ItemTransferred(item, toward) -> $"{itemName item}: {holder toward}"
           | ItemDestroyed(_, why) when why = Promises.paidOut -> ()
           | ItemDestroyed(item, why) -> $"{itemName item} is destroyed ({why})"
-          | QuantitySet(item, count) ->
-              let isGiven =
-                  next
-                  |> Option.exists (function
-                      | ItemCreated piece -> isPieceOf (Some change) piece
-                      | _ -> false)
-
-              let isOneFewer = before.Items.TryFind item |> Option.forall (fun pile -> pile.Quantity - count = 1)
-
-              if isOneFewer && not isGiven then
-                  $"{itemName item}: one is used up, {count} left"
-              else
-                  $"{itemName item}: there are now {count}"
+          | QuantitySet(item, _) when isPiece item -> ()
+          | QuantitySet(item, count) -> $"{itemName item}: one is used up, {count} left"
           | Damaged(who, 0, _, why, _) -> $"{characterName who} is not hurt by {why}"
           | Damaged(who, amount, damageType, why, hp) ->
               let state =

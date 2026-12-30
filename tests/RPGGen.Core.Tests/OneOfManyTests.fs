@@ -55,7 +55,24 @@ let tests =
               let op = give bram
               let left, events = after held [ { Op = op; Pieces = 1 } ] [ op ]
               Expect.equal (List.sort left) (List.sort [ HeldBy mira, 1; HeldBy bram, 1 ]) "one each"
-              Expect.isFalse (events |> List.exists _.IsUnequipped) "still in hand"
+              let world = Evolve.fold held events
+
+              let inHand who =
+                  world.Items.Values
+                  |> Seq.filter (fun item -> world.Characters[who].Equipped.Contains item.Id && item.Name = "Daggers")
+                  |> Seq.map _.Holder
+                  |> Seq.toList
+
+              Expect.equal (inHand mira) [ HeldBy mira ] "still in hand"
+
+              // "And he readies it": the one that he was given.
+              let ready = Equip(bram, pile)
+              let applied = Decide.applyInOrder (ctx [ 4 ]) held [ op; ready ]
+              Expect.isEmpty applied.Rejected "he may"
+              let world = Evolve.fold held (divide held [ { Op = op; Pieces = 1 } ] applied.Events)
+              Expect.isEmpty (Invariants.check held world) "no invariant broken"
+              Expect.isTrue (world.Characters[bram].Equipped.Contains pile) "ready"
+              Expect.equal world.Items[pile].Holder (HeldBy bram) "his"
           }
 
           test "with no part asked or found, the whole pile goes as today" {
@@ -93,6 +110,36 @@ let tests =
                   "the rest"
           }
 
+          test "one given and then used up is one" {
+              let op, eaten = give bram, DestroyItem(pile, "eaten")
+              let parts = [ { Op = op; Pieces = 1 }; { Op = eaten; Pieces = 1 } ]
+              Expect.equal (piles torches parts [ op; eaten ]) [ HeldBy mira, 5 ] "five left"
+
+              Expect.equal
+                  (piles torches [ { Op = op; Pieces = 1 } ] [ op; eaten ])
+                  [ HeldBy mira, 5 ]
+                  "asked of the first alone"
+          }
+
+          test "what stays never takes the id of a thing that the answer makes" {
+              let op = give bram
+
+              let another =
+                  CreateItem
+                      { Name = "Torches"
+                        Description = "Wet ones."
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination "here"
+                        Quantity = 1 }
+
+              Expect.equal
+                  (piles torches [ { Op = op; Pieces = 2 } ] [ op; another ] |> List.sort)
+                  (List.sort [ HeldBy mira, 4; HeldBy bram, 2; InLocation torches.PartyLocation, 1 ])
+                  "all three"
+          }
+
           test "a part whose op the rules refused divides nothing else" {
               let refused = give (CharacterId "nobody")
               let op = give bram
@@ -119,8 +166,15 @@ let tests =
               let drunk = Potions.poured potions world events [ bram, "the healing potion from Mira" ]
               let world = Evolve.fold world drunk
               Expect.isNonEmpty drunk "one is used up"
-              Expect.equal world.Items[pile].Quantity 1 "Mira keeps hers"
-              Expect.isFalse (world.Items[pile].Tags.Contains "destroyed") "and it is whole"
+
+              let left =
+                  world.Items.Values
+                  |> Seq.filter (fun item -> item.Name = "Potions of Healing" && not (item.Tags.Contains "destroyed"))
+
+              Expect.equal
+                  (left |> Seq.map (fun item -> item.Holder, item.Quantity) |> Seq.toList)
+                  [ HeldBy mira, 1 ]
+                  "Mira keeps hers"
           }
 
           test "asked only of a hero's pile that goes" {
@@ -133,6 +187,7 @@ let tests =
                   "a single thing"
 
               Expect.isFalse (isAsked (withPile "Shields" (Armor "shield") 2 PropertyTests.world) (give bram)) "armour"
+              Expect.isFalse (isAsked daggers (give mira)) "it is hers already"
               let lying = Evolve.fold torches [ ItemTransferred(pile, InLocation torches.PartyLocation) ]
               Expect.isFalse (isAsked lying (give bram)) "not a hero's"
 

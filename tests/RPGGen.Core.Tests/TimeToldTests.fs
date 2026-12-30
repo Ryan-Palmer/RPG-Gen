@@ -68,7 +68,23 @@ let tests =
               Expect.equal (walk beyond "We walk to the village" false [ MoveParty village ] (Hours 5)) 300 "longer"
               Expect.equal (walk beyond "We go back" false [ MoveParty village ] (Minutes 15)) 240 "back"
 
-              for input in [ "Mira slowly advances into the darkness ahead"; "Mira steps back from the edge" ] do
+              for input in
+                  [ "We walk back"
+                    "Let's head straight back"
+                    "Mira and Bram make their way back through the rain"
+                    "Back to the others, quickly"
+                    "We return" ] do
+                  Expect.equal (walk beyond input false [ MoveParty village ] (Minutes 15)) 240 input
+
+              for input in
+                  [ "Mira slowly advances into the darkness ahead"
+                    "Mira steps back from the edge"
+                    "Mira looks back once and goes on"
+                    "Bram glances back to the light and goes on"
+                    "We slip in by the back door"
+                    "Mira goes to the back door"
+                    "Bram walks on with his back to the wall"
+                    "Mira walks back a step" ] do
                   Expect.equal (walk beyond input false [ MoveParty village ] (Minutes 2)) 2 input
 
               let gap = [ AddExit(beyond.PartyLocation, village, "a gap in the hedge"); MoveParty village ]
@@ -87,6 +103,7 @@ let tests =
 
               let go input = walk named input false [ MoveParty cave ] (Minutes 15)
               Expect.equal (go "We walk to the Ferry House") 120 "on foot"
+              Expect.equal (go "We walk from the Ferry House to the mill") 120 "from it"
               Expect.equal (go "We take the ferry to the Ferry House") 15 "by boat"
               Expect.equal (go "We get into the ferry house's boat") 15 "not said to go to it"
           }

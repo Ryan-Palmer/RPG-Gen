@@ -35,7 +35,8 @@ let counts (item: Item) (words: string) : Count list =
       Count.All
       Count.NotSaid ]
 
-/// The hero's pile that the op takes whole. Not one with something in it, nor armour, whose Armour Class was settled for the whole.
+/// The hero's pile that the op takes whole. Not one that stays with them ("I draw one of my daggers"), not one with something
+/// in it, nor armour, whose Armour Class was settled for the whole.
 let asked (world: World) (op: Op) : Item option =
     match op with
     | TransferItem(id, _)
@@ -47,6 +48,9 @@ let asked (world: World) (op: Op) : Item option =
             && (match item.Holder with
                 | HeldBy who -> List.contains who world.Party
                 | _ -> false)
+            && (match op, item.Holder with
+                | TransferItem(_, Destination toward), HeldBy who -> toward <> Id.character who
+                | _ -> true)
             && world.Items.Values |> Seq.forall (fun other -> other.Holder <> InContainer id))
     | _ -> None
 
@@ -79,52 +83,79 @@ let private isOf (part: Part) event =
     | DestroyItem(id, _), ItemDestroyed(gone, _) -> id = gone
     | _ -> false
 
-/// The answer's events with only that many of each pile gone. The rest stays where the pile was, and in the hand that held it.
-/// `start`: the world before them. An op that the rules refused has no event, so its part is left out.
+/// The answer's events with only that many of each pile gone. What goes keeps the pile's id, for the answer's later ops mean it ("and she
+/// readies it"); what stays is a new thing beside where the pile was, in the same hand. A pile that goes to somebody and then to another
+/// is shared out: the second has it from what stayed. `start`: the world before the events. An op that the rules refused has no
+/// event, so its part is left out.
 let divide (start: World) (parts: Part list) (events: Event list) : Event list =
-    let step (world: World, left: Part list, divided) event =
-        let found =
-            left
-            |> List.tryFindIndex (fun part -> isOf part event)
-            |> Option.map (fun index -> left[index], List.removeAt index left)
+    // Nor an id that a later event of the answer makes.
+    let made =
+        events
+        |> List.choose (function
+            | ItemCreated item -> Some(Id.item item.Id)
+            | CharacterCreated person -> Some(Id.character person.Id)
+            | LocationCreated place -> Some(Id.location place.Id)
+            | _ -> None)
+        |> Set.ofList
 
-        let events, left =
-            match found, event with
-            | Some(part, left), (ItemTransferred(id, _) | ItemDestroyed(id, _)) when
-                part.Pieces < world.Items[id].Quantity
-                ->
-                let pile = world.Items[id]
+    let holdersOf (world: World) id =
+        world.Characters.Values |> Seq.filter _.Equipped.Contains(id) |> Seq.map _.Id |> Seq.toList
 
-                [ QuantitySet(id, pile.Quantity - part.Pieces)
-                  match event with
-                  | ItemTransferred(_, toward) ->
-                      ItemCreated
-                          { pile with
-                              Id = ItemId(Slug.unique (World.idTaken world) (Slug.ofName pile.Name))
-                              Holder = toward
-                              Quantity = part.Pieces }
-                  | _ -> () ],
-                left
-            | Some(_, left), _ -> [ event ], left
-            | None, _ -> [ event ], left
+    /// So many of the pile `id` for the event that takes it: the events before it, and what stays.
+    let cut (world: World) id pieces =
+        let pile = world.Items[id]
 
-        (Evolve.fold world events, left, divided @ events)
+        if pieces >= pile.Quantity then
+            [], None
+        else
+            let rest =
+                { pile with
+                    Id =
+                        ItemId(
+                            Slug.unique (fun id -> made.Contains id || World.idTaken world id) (Slug.ofName pile.Name)
+                        )
+                    Quantity = pile.Quantity - pieces }
+
+            let ready =
+                (holdersOf start id @ holdersOf world id)
+                |> List.distinct
+                |> List.filter (fun who -> pile.Holder = HeldBy who)
+
+            [ QuantitySet(id, pieces)
+              ItemCreated rest
+              for who in ready do
+                  Equipped(who, rest.Id) ],
+            Some rest.Id
+
+    let step (world: World, left: Part list, stayed: Map<ItemId, ItemId>, divided) event =
+        let part, left =
+            match left |> List.tryFindIndex (fun part -> isOf part event) with
+            | Some index -> Some left[index].Pieces, List.removeAt index left
+            | None -> None, left
+
+        let taken, stayed =
+            match event with
+            | ItemTransferred(id, toward) when stayed.ContainsKey id && world.Items[id].Holder <> toward ->
+                let rest = stayed[id]
+                let before, again = part |> Option.map (cut world rest) |> Option.defaultValue ([], None)
+
+                before
+                @ [ for who in holdersOf world rest do
+                        Unequipped(who, rest)
+                    ItemTransferred(rest, toward) ],
+                (match again with
+                 | Some again -> stayed.Add(id, again)
+                 | None -> stayed.Remove id)
+            | ItemTransferred(id, _)
+            | ItemDestroyed(id, _) when part.IsSome ->
+                let before, rest = cut world id part.Value
+                before @ [ event ], rest |> Option.fold (fun stayed rest -> stayed.Add(id, rest)) stayed
+            | _ -> [ event ], stayed
+
+        (Evolve.fold world taken, left, stayed, divided @ taken)
 
     if parts.IsEmpty then
         events
     else
-        let after, _, divided = events |> List.fold step (start, parts, [])
-
-        // Decide took the whole pile out of the hand.
-        let isStillHeld who id =
-            start.Items.TryFind id
-            |> Option.exists (fun pile -> pile.Holder = HeldBy who && after.Items[id].Holder = pile.Holder)
-            && divided
-               |> List.exists (function
-                   | QuantitySet(item, _) -> item = id
-                   | _ -> false)
-
+        let _, _, _, divided = events |> List.fold step (start, parts, Map.empty, [])
         divided
-        |> List.filter (function
-            | Unequipped(who, id) -> not (isStillHeld who id)
-            | _ -> true)
