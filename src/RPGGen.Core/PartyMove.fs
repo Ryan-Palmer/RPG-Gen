@@ -347,9 +347,10 @@ let private has (pattern: string) (text: string) =
 let private leadsTo (world: World) (input: string) (place: LocationId) : bool =
     let first = (input.Split([| '.'; '!' |], 2)[0]).Trim()
     let nameOf (hero: Character) = Regex.Escape(hero.Name.Split(' ')[0])
-    let any = World.heroes world |> List.map nameOf |> String.concat "|"
+    let living = Harm.livingHeroes world
+    let any = living |> List.map nameOf |> String.concat "|"
     // A companion goes where the heroes go, named or not, but takes nobody along.
-    let heroes = World.heroes world |> List.filter _.Joined.IsNone |> List.map nameOf
+    let heroes = living |> List.filter _.Joined.IsNone |> List.map nameOf
     let others = heroes.Length - 1
 
     // One hero of several who goes leaves the others here.
@@ -494,7 +495,7 @@ let walkFor (pages: Page list) (world: World) (input: string) : LocationId optio
 /// What the walk does as the page begins: the march over ways that code has measured, and the party there, with those whom a
 /// quest has them bring.
 let walk (world: World) (input: string) (toward: LocationId) : Event list =
-    TimeTold.marchTo world input toward @ Road.moves world toward
+    TimeTold.marchTo world input toward @ Escorted.moves [] world toward
 
 /// The place that a way was told to and that the player's words set out for (#288): the press of the map's button.
 let goingFor (pages: Page list) (world: World) (input: string) : LocationId option =

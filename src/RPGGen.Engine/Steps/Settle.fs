@@ -251,8 +251,9 @@ let private judgeUnpaid (engine: Engine) (world: World) (input: string) (resolut
                     ct
 
             if isSold then
-                let told =
-                    $"{sale.Buyer.Name} takes the {sale.Item.Name} and pays {sale.Seller.Name} {Gold.words price} for it."
+                let payee = world.Characters[Sales.payee world sale.Seller].Name
+
+                let told = $"{sale.Buyer.Name} takes the {sale.Item.Name} and pays {payee} {Gold.words price} for it."
 
                 return
                     { telling told resolution with

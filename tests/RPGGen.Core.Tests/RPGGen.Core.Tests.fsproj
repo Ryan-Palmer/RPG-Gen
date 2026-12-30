@@ -81,6 +81,7 @@
     <Compile Include="BlowTests.fs" />
     <Compile Include="CalmedTests.fs" />
     <Compile Include="CompanionTests.fs" />
+    <Compile Include="CompanionsReadTests.fs" />
     <Compile Include="OneOfManyTests.fs" />
     <Compile Include="AnimalTests.fs" />
     <Compile Include="CompanionCheckTests.fs" />

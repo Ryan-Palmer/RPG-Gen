@@ -112,6 +112,7 @@ let substantive (event: Event) =
     | SellsNothing _
     | BroughtGiven _
     | BroughtToo _
+    | WaitSet _
     | PromiseKept _
     | PromisePaid _
     | PromiseLapsed _

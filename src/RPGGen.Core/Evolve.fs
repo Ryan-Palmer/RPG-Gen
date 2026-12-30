@@ -44,6 +44,7 @@ let empty: World =
       PaidFoes = Set.empty
       Refusals = Map.empty
       Parted = Map.empty
+      Waiting = Map.empty
       Brief = None
       Trouble = None
       Given = []
@@ -347,7 +348,9 @@ let evolve (world: World) (event: Event) : World =
         |> joinRegion from exit.To
         |> joinRegion exit.To from
     | CharacterMoved(who, toward) ->
-        world |> updateCharacter who (fun character -> { character with Location = toward })
+        { world with
+            Waiting = world.Waiting.Remove who }
+        |> updateCharacter who (fun character -> { character with Location = toward })
     | CompanionJoined character ->
         { world with
             Characters = world.Characters.Add(character.Id, character)
@@ -369,6 +372,9 @@ let evolve (world: World) (event: Event) : World =
                 Brought = None
                 Attitude = attitude
                 Attacks = attacks })
+    | WaitSet(who, place) ->
+        { world with
+            Waiting = world.Waiting |> Map.change who (fun _ -> place) }
     | JoinRefused(who, refusal) ->
         { world with
             Refusals = world.Refusals.Add(who, refusal) }
@@ -400,6 +406,8 @@ let evolve (world: World) (event: Event) : World =
 
         { moved with
             PartyLocation = toward
+            // Who waited here has them back.
+            Waiting = world.Waiting |> Map.filter (fun who place -> place <> toward && not (List.contains who members))
             Regions = regions
             Land = come |> Option.map _.Name |> Option.orElse world.Land
             Weather = come |> Option.bind _.Weather |> Option.defaultValue world.Weather
