@@ -187,16 +187,23 @@ let tests =
                   accepted world [ fly ] [ Damage(miraId, reason, Nuisance, kind) ]
                   accepted world [ fly; impossible bramId "he has no rope" ] [ Damage(miraId, reason, Nuisance, kind) ]
 
-              for reason in
-                  [ "failed leap"
-                    "a hard landing"
-                    "her fall to the rocks"
-                    "Fall from cliff"
-                    "she jumps and misses" ] do
+              // Others leap too.
+              accepted world [ fly ] [ Damage(miraId, "the wolf leaps at her", Nuisance, Piercing) ]
+              accepted world [ fly ] [ Damage(miraId, "flames leap up", Nuisance, Fire) ]
+
+              for reason in [ "a jump"; "failed leap"; "she jumps and misses" ] do
+                  rejected world [ fly ] (Damage(miraId, reason, Nuisance, Bludgeoning)) |> ignore
+
+              for reason in [ "a hard landing"; "her fall to the rocks"; "Fall from cliff" ] do
                   rejected world [ fly ] (Damage(miraId, reason, Nuisance, Necrotic)) |> ignore
 
               let falls = [ Fall(miraId, 20, "floor collapse"); Fall(bramId, 20, "floor collapse") ]
               accepted world [ fly; noRoll bramId ] falls
+
+              // The other hero's fall may be written as harm.
+              let hurt = Damage(bramId, "the fall", Nuisance, Bludgeoning)
+              accepted world [ fly; noRoll bramId ] [ Fall(miraId, 20, "floor collapse"); hurt ]
+              accepted world [ fly; noRoll bramId ] [ Damage(miraId, "the fall", Nuisance, Bludgeoning); hurt ]
           }
 
           test "a fall after a lost roll leaves a healthy hero at 1 hit point (#583)" {

@@ -113,3 +113,9 @@ The two lie apart: NO had at most 0.19 on a line that asks, and 0.65 or more on 
 - **Rule 3 took more than it had to.** A move to a place that is there already now stands ("we run and don't stop until we reach the village"). A place made for them is made, and not entered. Only somebody who stood where they ran from counts as made twice, not anybody of that name in the story.
 - **Rule 5:** a healer who said yes on this page gives the care, and nothing is asked. A `Heal` beside the care that names the healer goes with it. The page is told of this healer and this wound only, for other coin may change hands.
 - **What stays:** the beat can still tell of the care or the way on, with the line after it that says otherwise. An impossible leap can still end in a move to where it led. A lone hero whose act was impossible is spared a trapdoor on that page. The harm of the leap needs its half of rule 1, though it reads words: on 2 of 3 plays of check-13 the fall came a second time as `Damage`.
+
+## After the second review (30 December, code only)
+
+- **Rule 1:** a leap counts as the hero's own only as a blow (bludgeoning), for wolves and flames leap too. A fall counts with any damage type: the one of check-13 was written as Necrotic on 2 of 3 plays. A fall written as `Damage` on a hero who did something also shows that the ground gave way, and then nobody is spared.
+- **Rule 5:** the question is sent the whole last page, not its last 400 characters. The limit of 0.6 was measured with short pages, so it is to be measured again with whole ones.
+- **Rule 3:** when code took the way on from the answer, the move question is not asked. It could take the party there after the page was told that they stop.

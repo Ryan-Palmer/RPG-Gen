@@ -63,6 +63,8 @@ let tests =
                   "what is left: the new place is made, and nobody is in it"
 
               Expect.equal dropped.Length 4 "the others"
+              Expect.isTrue (PartyMove.isStopped dropped) "they stop"
+              Expect.isFalse (PartyMove.isStopped [ foe "Old Tam" ]) "only a person made twice"
 
               Expect.equal (PartyMove.afterFlight world world [ FightEnded FightEnd.Won ] ops) (ops, []) "a won fight"
 

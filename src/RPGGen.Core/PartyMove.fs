@@ -256,6 +256,9 @@ let afterFlight (before: World) (world: World) (events: Event list) (ops: Op lis
 
     kept, dropped
 
+/// Did `afterFlight` take the way on from the answer? Then the party stops where it ran to, whatever the words tell.
+let isStopped (dropped: Op list) = dropped |> List.exists (fun op -> op.IsMoveParty || op.IsCreateLocation)
+
 /// Where the player's own words say that the party goes, as the map's button would (#365): on, from a stop by the road ("We walk
 /// on."), or to another land by its name, which means its first place ("We go back to Harrowslate."), or to a place there by the
 /// place's own. Only words that are the

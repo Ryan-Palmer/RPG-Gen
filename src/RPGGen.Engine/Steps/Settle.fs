@@ -385,9 +385,12 @@ let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (
 /// check as asked (None when not asked) and the calls. Any failure changes nothing.
 /// `press`: what the map's button comes to (#435). Then nothing is asked: code makes the move, or keeps them there, and says it in the words
 /// that the page and later pages are told from.
-let private settleMove (engine: Engine) (world: World) press (input: string) (resolution: Resolution) ct =
+/// `isStopped`: code took their way on out of the answer (#585), so nothing is asked.
+let private settleMove (engine: Engine) (world: World) press isStopped (input: string) (resolution: Resolution) ct =
     task {
-        match press, PartyMove.question world resolution.Ops with
+        let question = if isStopped then None else PartyMove.question world resolution.Ops
+
+        match press, question with
         | Some(PartyMove.Kept(toward, why)), _ ->
             let kept = $"They do not get to {World.placeName world toward}: {why}."
 
@@ -439,6 +442,7 @@ let settle
     (world: World)
     (deals: (CharacterId * string) list)
     (press: PartyMove.Press option)
+    (isStopped: bool)
     (actions: PlannedAction list)
     (input: string)
     (resolution: Resolution)
@@ -483,7 +487,7 @@ let settle
 
         let! afterPay, payCalls = judgeUnpaid engine world input { resolution with Ops = afterSales } ct
 
-        let! afterMove, moveCheck, moveCalls = settleMove engine world press input afterPay ct
+        let! afterMove, moveCheck, moveCalls = settleMove engine world press isStopped input afterPay ct
 
         // After the move check: a place that it sends them into is not asked about.
         let! afterParts, _, partCalls =
