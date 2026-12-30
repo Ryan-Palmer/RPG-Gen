@@ -64,6 +64,10 @@ let private saysCast (world: World) (input: string) (spell: Spells.SpellData) (a
     told world input
     |> List.exists (fun (who, words) -> (who = Speaker || who = Member actor) && cast.IsMatch words)
 
+/// A refusal whose reason is about this spell by its name: "Pip does not have the Cure Wounds spell" (#588). Asked only of a
+/// spell the hero knows (`missedCasts`), so such a reason is false or for Core to judge.
+let private isDenied (spell: Spells.SpellData) (reason: string) = (Spellcasting.namedSpells reason).Contains spell.Key
+
 /// The acts a missed cast is written as, and nothing else, since the cast takes the act's place and its roll goes:
 /// - an act with no roll, unless code would read it as drinking a potion;
 /// - an easy Religion or Arcana check, or Medicine when the spell heals (never a check to stabilise otherwise);
@@ -72,7 +76,8 @@ let private saysCast (world: World) (input: string) (spell: Spells.SpellData) (a
 /// - any other easy check of a skill or an ability, when the player's words say outright that the member casts it (#441);
 /// - an attack, when the spell harms ("casts hunter's mark and shoots" stays the shot);
 /// - when the words say outright that the member casts it, a refusal (Core then judges whether they can, and says why not)
-///   and, in a fight, standing on guard.
+///   and, in a fight, standing on guard;
+/// - a refusal outside a fight that says the hero has not the spell (`isDenied`).
 /// In a fight, every one of them only when the words say so outright.
 let canBeCast (world: World) (input: string) (spell: Spells.SpellData) (action: PlannedAction) =
     let isSaid = lazy (saysCast world input spell action.Actor)
@@ -87,7 +92,7 @@ let canBeCast (world: World) (input: string) (spell: Spells.SpellData) (action: 
            ->
            true
        | Check(_, (SkillCheck _ | AbilityCheck _), (VeryEasy | Easy), _, _) -> isSaid.Value
-       | Impossible _ -> isSaid.Value
+       | Impossible reason -> isSaid.Value || isDenied spell reason
        | Dodge _ -> world.Combat.IsSome
        | Attack _ -> Spells.harms spell
        | _ -> false

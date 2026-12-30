@@ -33,7 +33,39 @@ let private gone id = [ ItemDestroyed(id, Potions.pouredReason) ]
 let tests =
     testList
         "a poured potion is used up (#530)"
-        [ test "the potion named by the Heal's reason goes, once" {
+        [ test "giving a held potion to somebody hurt needs no roll (#588)" {
+              let hurt amount =
+                  { one with
+                      Characters =
+                          one.Characters.Change(
+                              bramId,
+                              Option.map (fun bram ->
+                                  { bram with
+                                      Hp = { bram.Hp with Current = amount } })
+                          ) }
+
+              let settled world who intent check =
+                  (Mechanics.settleTrivial
+                      world
+                      { Actor = who
+                        Intent = intent
+                        Kind = Check("care", check, Easy, Normal, None) })
+                      .Kind.IsNoRoll
+
+              let pours = "Mira pours a healing potion between Bram's lips"
+
+              for check in [ AbilityCheck Wisdom; SkillCheck Medicine ] do
+                  Expect.isTrue (settled (hurt 1) miraId pours check) $"%A{check}"
+                  Expect.isFalse (settled one miraId pours check) "he is whole"
+                  Expect.isFalse (settled (hurt 1) bramId "Bram gives Mira a potion" check) "he holds none"
+                  Expect.isFalse (settled (hurt 1) miraId "Mira binds Bram's wounds" check) "no potion in the act"
+
+              Expect.isFalse
+                  (settled (hurt 1) miraId "Mira throws the potion to Bram" (AbilityCheck Dexterity))
+                  "a throw"
+          }
+
+          test "the potion named by the Heal's reason goes, once" {
               let pour = bramId, "Mira gives Bram a healing potion"
               Expect.equal (used [] one one [ pour ]) (gone plain) "gone"
               Expect.equal (used [] one one [ pour; pour ]) (gone plain) "one potion, one loss"
