@@ -91,7 +91,8 @@ let tests =
               let stable = Evolve.fold night [ DeathSaveRolled(mira, DeathSaves.stable) ]
               let outcome = rest LongRest stable
               Expect.isEmpty (refusals outcome) "once stable, the rest is allowed"
-              Expect.equal outcome.World.Characters[mira].Hp.Current down.Hp.Max "and heals"
+              Expect.equal outcome.World.Characters[mira].Hp.Current 1 "and wakes her"
+              Expect.equal outcome.World.LastLongRest night.LastLongRest "nobody had a long rest"
           }
 
           test "the time left counts down; at 16 hours it is allowed" {

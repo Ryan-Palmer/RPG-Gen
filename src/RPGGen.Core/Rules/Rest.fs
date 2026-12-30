@@ -56,8 +56,8 @@ let sleepOf (world: World) = World.minutes (World.morningAfter (restedAt world))
 /// half a die's worth of HP is missing; short-rest pools refill. Long rest: eight hours; full HP, all Hit Dice,
 /// every pool, one level of Exhaustion removed, and any spell code prepares that the caster lacks (#404).
 /// A stable character who is Down wakes on a rest (docs/rules-cuts.md): on a short rest with 1 HP (the SRD's "a stable
-/// creature regains 1 HP after 1d4 hours") and may then spend Hit Dice; on a long rest, fully healed. One still
-/// making death saves gains nothing from it (#26); the page's death save still comes. The dead stay dead. A long rest
+/// creature regains 1 HP after 1d4 hours") and may then spend Hit Dice; on a long rest with 1 HP and nothing else, for the SRD
+/// asks for 1 HP at its start (#587). One still making death saves gains nothing from it (#26); the page's death save still comes. The dead stay dead. A long rest
 /// nobody could take only passes the time: it does not count as the last one taken (#341).
 ///
 /// `sleep`: the minutes of a long rest that pass now (`sleepOf`); less when something wakes the party in the night (#338).
@@ -117,7 +117,14 @@ let restFor (sleep: int) (rng: Rng) (world: World) (kind: RestKind) =
               yield! standUp character ]
         |> thenTime 60
     | LongRest ->
-        [ for character in members do
+        // SRD 5.2.1 Long Rest: "To start a Long Rest, you must have at least 1 Hit Point" (#587).
+        let fallen, resting = members |> List.partition (fun character -> character.Hp.Current < 1)
+
+        [ for character in fallen do
+              yield! heal character 1
+              yield! standUp character
+
+          for character in resting do
               if character.Hp.Current < character.Hp.Max then
                   yield! heal character (character.Hp.Max - character.Hp.Current)
 
@@ -131,7 +138,7 @@ let restFor (sleep: int) (rng: Rng) (world: World) (kind: RestKind) =
               if character.Exhaustion > 0 && not resumed then
                   ExhaustionSet(character.Id, character.Exhaustion - 1) ]
         |> thenTime sleep
-        |> fun events -> if members.IsEmpty then events else events @ [ LongRestEnded(restedAt world) ]
+        |> fun events -> if resting.IsEmpty then events else events @ [ LongRestEnded(restedAt world) ]
 
 let rest (rng: Rng) (world: World) (kind: RestKind) = restFor (sleepOf world) rng world kind
 

@@ -282,6 +282,15 @@ let tests =
               let stable = miraDown |> withTally miraId DeathSaves.stable
               let stableRest = Evolve.fold stable (Rest.rest (Rng.fixedRolls [ 3 ]) stable LongRest)
               Expect.equal (mira' stableRest).Life Alive "the stable wake"
+              Expect.equal (mira' stableRest).Hp.Current 1 "with 1 hit point, and no long rest (#587)"
+
+              for KeyValue(name, resource) in (mira' stable).Resources do
+                  Expect.equal (mira' stableRest).Resources[name] resource $"{name} is as it was"
+
+              Expect.equal
+                  stableRest.Characters[bramId].Hp.Current
+                  stable.Characters[bramId].Hp.Max
+                  "the others have their night"
           }
 
           test "outside a fight: one save a page for each member dying since the page began, from its own stream" {
