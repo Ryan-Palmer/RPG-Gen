@@ -1,0 +1,162 @@
+item	arm	repeat	from	to	beat-read-as
+bell-36:5:23	new	1	Customs House Pier	Customs House Pier	not-arrived
+bell-36:6:10	head	2	Saint Orla's Steps	The Black Sluice	not-arrived
+bell-curious:1:6	head	2	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+bell-36:2:6	new	2	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+bell-36:5:30	new	1	Fish Market	Fish Market	not-arrived
+compass-36:5:20	head	1	Pine Woods	Pine Woods	Old Ferry Landing
+greyhollow-long:1:24	new	2	The Shattered Sigil	The Shattered Sigil	not-arrived
+bell-curious:1:6	new	1	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+bell-curious:2:9	head	2	Customs House	Customs House	not-arrived
+greyhollow-long:2:4	head	1	The Stair Down	The Stair Down	on-the-way
+bell-36:3:13	new	1	The Canal Edge	Fish Market	on-the-way
+compass-36:1:9	head	2	The Shingle	Old Ferry Landing	on-the-way
+compass-long:2:9	new	2	Cliff Foot	Pine Woods	not-arrived
+compass-long:2:23	new	1	Cliff Foot	Cliff Ledge	not-arrived
+bell-36:5:30	new	2	Fish Market	Fish Market	not-arrived
+bell-36:6:10	new	2	Saint Orla's Steps	The Black Sluice	not-arrived
+bell-curious:1:5	new	1	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+bell-36:2:4	new	2	Fish Market	Fish Market	not-arrived
+bell-36:2:4	head	2	Fish Market	Fish Market	not-arrived
+compass-36:1:2	new	2	Old Ferry Landing	Old Ferry Landing	not-arrived
+compass-long:2:6	new	1	Pine Woods	Cliff Foot	not-arrived
+compass-36:5:36	head	1	Cliff Ledge	Cliff Ledge	not-arrived
+bell-36:1:24	head	2	Chapel Interior	Chapel Interior	not-arrived
+greyhollow-long:2:5	head	1	The Stair Down	The Stair Down	not-arrived
+compass-36:1:9	new	2	The Shingle	Old Ferry Landing	on-the-way
+bell-36:7:4	head	2	Shuttered Chapel	Saint Orla's Steps	not-arrived
+bell-curious:1:15	head	2	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+compass-36:6:3	new	2	Old Ferry Landing	Old Ferry Landing	not-arrived
+bell-36:5:30	head	2	Fish Market	Fish Market	not-arrived
+bell-36:6:16	new	2	Shuttered Chapel	Shuttered Chapel	not-arrived
+bell-36:5:1	head	2	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+compass-36:5:20	new	1	Pine Woods	Old Ferry Landing	Old Ferry Landing
+compass-36:2:17	new	2	Old Ferry Landing	Old Ferry Landing	not-arrived
+bell-curious:1:5	head	2	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+compass-36:5:36	new	1	Cliff Ledge	Cliff Ledge	not-arrived
+compass-36:5:36	new	2	Cliff Ledge	Cliff Ledge	not-arrived
+bell-36:5:6	new	2	The Gilded Fin	The Gilded Fin	not-arrived
+bell-36:3:9	head	2	Fish Market	Fish Market	not-arrived
+compass-36:7:4	head	1	Pine Woods	Pine Woods	not-arrived
+bell-36:5:23	head	2	Customs House Pier	Customs House Pier	not-arrived
+compass-long:2:23	head	2	Cliff Foot	Cliff Ledge	not-arrived
+bell-36:5:15	head	1	Customs House	Customs House	not-arrived
+compass-36:1:9	head	1	The Shingle	Old Ferry Landing	on-the-way
+compass-long:1:5	new	1	Cliff Foot	Cliff Foot	not-arrived
+compass-36:7:4	new	2	Pine Woods	Pine Woods	not-arrived
+bell-curious:2:9	new	2	Customs House	Customs House	not-arrived
+greyhollow-long:2:4	new	1	The Stair Down	The Echoing Hall	on-the-way
+greyhollow-long:1:24	head	2	The Shattered Sigil	The Shattered Sigil	not-arrived
+compass-36:3:10	new	1	Pine Woods	Cliff Foot	on-the-way
+greyhollow-long:1:24	head	1	The Shattered Sigil	The Stair Down	not-arrived
+compass-36:3:13	head	2	Cliff Ledge	Cave Mouth	not-arrived
+compass-36:1:2	new	1	Old Ferry Landing	Old Ferry Landing	not-arrived
+bell-curious:1:5	new	2	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+bell-curious:1:15	new	2	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+bell-36:3:9	head	1	Fish Market	Fish Market	not-arrived
+compass-36:3:3	head	1	Cliff Ledge	Cliff Ledge	not-arrived
+greyhollow-long:1:5	head	1	The Stair Down	The Stair Down	on-the-way
+bell-36:5:6	head	1	The Gilded Fin	The Gilded Fin	not-arrived
+greyhollow-long:1:5	new	2	The Stair Down	The Echoing Pit	on-the-way
+bell-curious:1:4	new	2	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+bell-36:5:23	new	2	Customs House Pier	Customs House Pier	not-arrived
+bell-36:6:3	new	1	Fish Market	Fish Market	not-arrived
+compass-36:5:20	head	2	Pine Woods	Old Ferry Landing	Old Ferry Landing
+bell-36:5:1	head	1	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+compass-36:5:20	new	2	Pine Woods	Old Ferry Landing	Old Ferry Landing
+greyhollow-long:1:5	new	1	The Stair Down	The Stair Down	on-the-way
+compass-36:7:4	head	2	Pine Woods	Pine Woods	not-arrived
+compass-36:2:17	head	1	Old Ferry Landing	Old Ferry Landing	not-arrived
+compass-36:3:3	new	1	Cliff Ledge	Cliff Ledge	not-arrived
+compass-36:3:13	head	1	Cliff Ledge	Cave Mouth	on-the-way
+greyhollow-long:2:4	new	2	The Stair Down	The Echoing Hall	on-the-way
+bell-36:6:16	head	2	Shuttered Chapel	Shuttered Chapel	not-arrived
+bell-curious:1:5	head	1	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+compass-long:1:5	head	2	Cliff Foot	Cliff Foot	not-arrived
+bell-36:3:13	new	2	The Canal Edge	Fish Market	on-the-way
+bell-36:2:6	new	1	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+compass-36:3:10	head	2	Pine Woods	Pine Woods	on-the-way
+bell-36:6:16	head	1	Shuttered Chapel	Shuttered Chapel	not-arrived
+bell-36:2:6	head	1	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+compass-long:2:23	new	2	Cliff Foot	Cliff Ledge	not-arrived
+bell-36:2:1	new	2	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+bell-36:2:1	head	1	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+compass-36:1:2	head	2	Old Ferry Landing	Old Ferry Landing	not-arrived
+compass-36:5:30	head	2	Pine Woods	Cliff Ledge	not-arrived
+bell-curious:1:18	head	2	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+compass-long:1:5	head	1	Cliff Foot	Cliff Foot	not-arrived
+bell-36:6:16	new	1	Shuttered Chapel	Shuttered Chapel	not-arrived
+bell-36:6:10	new	1	Saint Orla's Steps	The Black Sluice	not-arrived
+bell-36:2:1	head	2	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+compass-36:5:4	head	1	Cliff Foot	Cliff Foot	not-arrived
+compass-36:2:17	head	2	Old Ferry Landing	Old Ferry Landing	not-arrived
+bell-curious:1:6	head	1	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+greyhollow-long:1:7	new	1	The Stair Down	The Echoing Pit	The Echoing Pit
+compass-36:5:36	head	2	Cliff Ledge	Cliff Ledge	not-arrived
+compass-36:2:17	new	1	Old Ferry Landing	Old Ferry Landing	not-arrived
+compass-36:6:3	head	2	Old Ferry Landing	Old Ferry Landing	not-arrived
+compass-36:3:11	head	2	Pine Woods	Pine Woods	not-arrived
+bell-36:6:10	head	1	Saint Orla's Steps	The Black Sluice	not-arrived
+bell-36:5:23	head	1	Customs House Pier	Customs House Pier	not-arrived
+compass-36:5:30	new	2	Pine Woods	Cliff Ledge	not-arrived
+bell-curious:1:15	new	1	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+compass-36:6:3	new	1	Old Ferry Landing	Old Ferry Landing	not-arrived
+greyhollow-long:1:5	head	2	The Stair Down	The Stair Down	on-the-way
+bell-36:3:13	head	2	The Canal Edge	The Canal Edge	on-the-way
+bell-36:2:1	new	1	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+compass-36:3:10	new	2	Pine Woods	Cliff Foot	on-the-way
+bell-curious:1:4	head	2	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+greyhollow-long:1:6	new	1	The Stair Down	The Echoing Pit	The Echoing Pit
+greyhollow-long:1:6	head	1	The Stair Down	The Stair Down	The Echoing Pit
+bell-36:3:9	new	2	Fish Market	Fish Market	not-arrived
+bell-36:2:4	new	1	Fish Market	Fish Market	not-arrived
+bell-36:1:24	new	1	Chapel Interior	Saint Orla's Steps	not-arrived
+compass-36:6:3	head	1	Old Ferry Landing	Old Ferry Landing	not-arrived
+bell-36:2:4	head	1	Fish Market	Fish Market	not-arrived
+bell-curious:1:4	new	1	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+compass-long:2:6	head	2	Pine Woods	Pine Woods	not-arrived
+compass-36:7:4	new	1	Pine Woods	Pine Woods	not-arrived
+compass-long:2:6	new	2	Pine Woods	Cliff Foot	not-arrived
+greyhollow-long:1:7	new	2	The Stair Down	The Echoing Pit	The Echoing Pit
+bell-curious:2:9	new	1	Customs House	Customs House	not-arrived
+bell-curious:2:9	head	1	Customs House	Customs House	not-arrived
+bell-36:5:1	new	2	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+compass-long:1:5	new	2	Cliff Foot	Cliff Foot	not-arrived
+greyhollow-long:1:6	new	2	The Stair Down	The Echoing Pit	The Echoing Pit
+compass-36:7:5	head	1	Pine Woods	Pine Woods	not-arrived
+bell-curious:1:18	new	1	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+compass-36:5:30	head	1	Pine Woods	Cliff Ledge	not-arrived
+compass-36:1:9	new	1	The Shingle	Old Ferry Landing	on-the-way
+greyhollow-long:2:5	head	2	The Stair Down	The Stair Down	not-arrived
+bell-36:7:4	new	2	Shuttered Chapel	Saint Orla's Steps	not-arrived
+bell-36:3:9	new	1	Fish Market	Fish Market	not-arrived
+greyhollow-long:1:7	head	2	The Stair Down	The Stair Down	The Echoing Pit
+greyhollow-long:2:5	new	2	The Stair Down	The Stair Down	not-arrived
+compass-36:7:5	new	1	Pine Woods	Pine Woods	not-arrived
+greyhollow-long:1:6	head	2	The Stair Down	The Stair Down	The Echoing Pit
+compass-36:5:4	new	2	Cliff Foot	Cliff Foot	not-arrived
+bell-curious:1:4	head	1	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+bell-curious:1:18	head	1	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+bell-curious:1:15	head	1	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+compass-36:7:5	new	2	Pine Woods	Pine Woods	not-arrived
+bell-36:5:1	new	1	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+compass-36:3:10	head	1	Pine Woods	Pine Woods	on-the-way
+greyhollow-long:2:4	head	2	The Stair Down	The Stair Down	not-arrived
+compass-36:7:5	head	2	Pine Woods	Pine Woods	not-arrived
+bell-36:5:15	new	1	Customs House	Customs House	not-arrived
+bell-36:1:24	head	1	Chapel Interior	Chapel Interior	not-arrived
+compass-36:5:30	new	1	Pine Woods	Cliff Ledge	not-arrived
+greyhollow-long:2:5	new	1	The Stair Down	The Stair Down	not-arrived
+compass-36:1:2	head	1	Old Ferry Landing	Old Ferry Landing	not-arrived
+bell-curious:1:6	new	2	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+bell-36:3:13	head	1	The Canal Edge	Fish Market	on-the-way
+bell-36:2:6	head	2	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+greyhollow-long:1:24	new	1	The Shattered Sigil	The Shattered Sigil	not-arrived
+bell-36:1:24	new	2	Chapel Interior	Chapel Interior	not-arrived
+bell-36:7:4	new	1	Shuttered Chapel	Saint Orla's Steps	not-arrived
+bell-curious:1:18	new	2	Saint Orla's Steps	Saint Orla's Steps	not-arrived
+compass-long:2:6	head	1	Pine Woods	Cliff Foot	not-arrived
+compass-36:3:3	head	2	Cliff Ledge	Cliff Ledge	not-arrived
+greyhollow-long:1:7	head	1	The Stair Down	The Stair Down	The Echoing Pit
+compass-36:3:3	new	2	Cliff Ledge	Cliff Ledge	not-arrived
+bell-36:7:4	head	1	Shuttered Chapel	Saint Orla's Steps	not-arrived

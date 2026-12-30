@@ -42,6 +42,40 @@ let tests =
               Expect.isFalse (RestBeside.isBarred [ odds 0.95; None ]) "missing"
           }
 
+          test "a foe whom the notebook has threatening the party is asked about, whatever the page calls it (#582)" {
+              let unnamed = read "Something grey comes down the beach, low and slow."
+
+              let threatened =
+                  { withWolf with
+                      Notebook.Danger =
+                          Some
+                              { Foe = wolfId
+                                Stage = DangerStage.Warned 1 } }
+
+              Expect.isTrue (stands unnamed withWolf) "no danger: the page alone tells"
+              Expect.isFalse (stands unnamed threatened) "a danger"
+
+              // One whom the page names is asked about first.
+              let another = CharacterId "a-rat"
+
+              let two =
+                  { threatened with
+                      Characters =
+                          threatened.Characters.Add(
+                              another,
+                              { threatened.Characters[wolfId] with
+                                  Id = another
+                                  Name = "Rat" }
+                          )
+                      Notebook.Danger =
+                          Some
+                              { Foe = another
+                                Stage = DangerStage.Warned 1 } }
+
+              let asked = RestBeside.asked near two [ sleep ] |> Option.map (fst >> _.Id)
+              Expect.equal asked (Some wolfId) "the one on the page"
+          }
+
           test "nothing is asked: no foe, one not on the page, one who cannot attack, and a roll that may deal with it" {
               Expect.isTrue (stands near world) "no foe"
               Expect.isTrue (stands (read "Rain falls on the empty beach.") withWolf) "left behind by play"

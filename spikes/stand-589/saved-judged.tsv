@@ -1,0 +1,88 @@
+item	from	log	reader	kind	fact-goes-to
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:2:32	the roadside	railfoot	Railfoot	agree	yes
+20261229-111927-play-29-event-compass-1|compass-36:1:34	Echoing Chamber	cliff-ledge	Cliff Ledge	agree	yes
+20261229-191505-shut-ways-567|water:1:1	Sluice Green	the-pump-house	The Pump House	agree	yes
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:1:32	the roadside	stay	stay	agree	no
+20261229-112732-play-29-unseen-compass-5|compass-36:5:9	Old Ferry Landing	stay	stay	agree	no
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:48	Liftyard	stay	stay	agree	no
+20261229-114916-play-29-event-compass-2|compass-36:2:16	Old Ferry Landing	stay	stay	agree	no
+20261229-111927-play-29-event-compass-1|compass-36:1:28	Echoing Chamber	cliff-ledge	Cliff Ledge	agree	yes
+20261229-195437-365-mend-3|caves-cross:1:76	The fasting caves	stay	stay	agree	no
+20261229-175824-365-act-lands|valley-of-the-long-bones:1:6	The Left Eye	stay	stay	agree	no
+20261229-183330-365-act-lands-on-1|valley-of-the-long-bones:1:72	Skull Hall Stairs	stay	stay	agree	no
+20261229-122346-play-29-unseen-compass-7|compass-36:7:7	Pine Woods	stay	stay	agree	no
+20261229-192843-365-mend-1|painted-way:2:10	The Center of Ticket Square	ticket-square	stay	log moved, page kept them	yes
+20261229-195437-365-mend-3|caves-way:3:28	Liftyard	stay	stay	agree	no
+20261229-111017-play-29-event-bell-1|bell-36:1:5	Fish Market	saint-orla-s-steps	unsure	unsure	yes
+20261229-184909-365-act-lands-on-2|valley-of-the-long-bones:1:111	The Silver Fissure	stay	stay	agree	no
+20261229-112732-play-29-unseen-compass-5|compass-36:5:35	Cliff Ledge	stay	stay	agree	no
+20261229-183330-365-act-lands-on-1|cheese-caves-and-herd-lift:1:79	The wall of letters	stay	stay	agree	no
+20261229-115525-play-29-compass-1|compass-long:1:4	Cliff Foot	stay	stay	agree	no
+20261229-115525-play-29-compass-1|compass-long:1:1	Cliff Foot	stay	stay	agree	no
+20261229-183330-365-act-lands-on-1|cheese-caves-and-herd-lift:1:93	The castle for sale	stay	stay	agree	no
+20261229-192843-365-mend-1|caves-cross:1:75	The fasting caves	stay	stay	agree	no
+20261229-184909-365-act-lands-on-2|valley-of-the-long-bones:1:114	The Silver Fissure	stay	stay	agree	no
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:3:32	Railfoot	stay	stay	agree	no
+20261229-195437-365-mend-3|caves-cross:2:74	Mist-Puddled Square	cowbell-street	Cowbell Street	agree	yes
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:44	the dry alcove	liftyard	Liftyard	agree	yes
+20261229-195437-365-mend-3|caves-way:1:28	Liftyard	stay	stay	agree	no
+20261229-195437-365-mend-3|caves-way:2:27	Liftyard	stay	stay	agree	no
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:53	Liftyard	stay	stay	agree	no
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:2:36	Railfoot	stay	Liftyard	log stayed, page moved them	no
+20261229-112732-play-29-unseen-compass-5|compass-36:5:29	Pine Woods	stay	stay	agree	no
+20261229-183330-365-act-lands-on-1|valley-of-the-long-bones:1:74	Skull Hall Stairs	stay	stay	agree	no
+20261229-195437-365-mend-3|caves-cross:3:74	The coffin road	stay	stay	agree	no
+20261229-175824-365-act-lands|valley-of-the-long-bones:1:4	Rib Road	stay	stay	agree	no
+20261229-121220-play-29-unseen-bell-7|bell-36:7:7	Customs House	stay	stay	agree	no
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:31	The Tasting Strips	stay	stay	agree	no
+20261229-195437-365-mend-3|caves-cross:1:74	The fasting caves	stay	stay	agree	no
+20261229-192843-365-mend-1|caves-cross:3:70	the dry alcove	stay	stay	agree	no
+20261229-111815-play-29-bell-1|bell-curious:1:7	Saint Orla's Steps	stay	stay	agree	no
+20261229-195437-365-mend-3|painted-way:3:10	The Hollowed Set Piece	the-seven-doors	stay	log moved, page kept them	yes
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:3:34	Railfoot	stay	stay	agree	no
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:3:36	Liftyard	stay	stay	agree	no
+20261229-113640-play-29-greyhollow-1|greyhollow-long:2:22	The Echoing Hall	stay	stay	agree	no
+20261229-192843-365-mend-1|caves-way:2:28	Liftyard	stay	stay	agree	no
+20261229-175824-365-act-lands|city-of-painted-streets:1:11	Ticket Square	stay	stay	agree	no
+20261229-195437-365-mend-3|painted-cross:1:32	The flight of locks	stay	stay	agree	no
+20261229-195437-365-mend-3|painted-cross:3:32	The flight of locks	stay	stay	agree	no
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:40	the dry alcove	stay	stay	agree	no
+20261229-183330-365-act-lands-on-1|cheese-caves-and-herd-lift:1:66	Mist-Puddled Square Corner	stay	stay	agree	no
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:7	The Tasting Strips	stay	stay	agree	no
+20261229-122346-play-29-unseen-compass-7|compass-36:7:3	Pine Woods	stay	stay	agree	no
+20261229-111815-play-29-bell-1|bell-curious:2:2	Saint Orla's Steps	fish-market	stay	log moved, page kept them	yes
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:41	the dry alcove	stay	stay	agree	no
+20261229-195437-365-mend-3|caves-way:3:26	Liftyard	stay	stay	agree	no
+20261229-194316-365-mend-typed-1|city-of-painted-streets:3:13	the roadside	the-thicket-path	stay	log moved, page kept them	yes
+20261229-191505-shut-ways-567|water:1:4	The Pump House	stay	The Deep Cellar	log stayed, page moved them	no
+20261229-192843-365-mend-1|painted-cross:2:35	The flight of locks	stay	stay	agree	no
+20261229-120909-play-29-event-bell-3|bell-36:3:3	Customs House	stay	stay	agree	no
+20261229-195437-365-mend-3|caves-cross:3:70	the dry alcove	roadside-between-liftyard-and-railfoot	Railfoot	log moved, page to another place	yes
+20261229-193442-shut-ways-567-2|shaft:1:1	Middle Ledge	stay	The Winch House	log stayed, page moved them	no
+20261229-195437-365-mend-3|painted-way:1:11	Ticket Square	stay	stay	agree	no
+20261229-195437-365-mend-3|caves-way:2:28	Liftyard	stay	stay	agree	no
+20261229-192843-365-mend-1|painted-cross:1:30	the roadside	left-gate	Left Gate	agree	yes
+20261229-191505-shut-ways-567|water:1:3	The Pump House	stay	stay	agree	no
+20261229-111026-play-29-unseen-bell-5|bell-36:5:8	Fish Market	customs-house-pier	Customs House	log moved, page to another place	yes
+20261229-183330-365-act-lands-on-1|cheese-caves-and-herd-lift:1:65	Mist-Puddled Square Corner	stay	stay	agree	no
+20261229-195437-365-mend-3|caves-cross:1:73	The fasting caves	stay	stay	agree	no
+20261229-120909-play-29-event-bell-3|bell-36:3:7	Saint Orla's Steps	stay	stay	agree	no
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:30	The Tasting Strips	stay	stay	agree	no
+20261229-113640-play-29-greyhollow-1|greyhollow-long:1:23	The Shattered Sigil	stay	stay	agree	no
+20261229-183330-365-act-lands-on-1|cheese-caves-and-herd-lift:1:71	Bess's Incline	the-incline-platform	stay	log moved, page kept them	yes
+20261229-112732-play-29-unseen-compass-5|compass-36:5:19	Pine Woods	stay	stay	agree	no
+20261229-122346-play-29-unseen-compass-7|compass-36:7:11	Cliff Foot	stay	stay	agree	no
+20261229-113050-play-29-event-bell-2|bell-36:2:14	Fish Market	stay	stay	agree	no
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:14	Liftyard	stay	stay	agree	no
+20261229-192843-365-mend-1|painted-cross:3:33	The flight of locks	stay	stay	agree	no
+20261229-193442-shut-ways-567-2|rubble:1:4	The Old Gallery	stay	stay	agree	no
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:10	The Tasting Strips	stay	stay	agree	no
+20261229-175824-365-act-lands|city-of-painted-streets:1:53	The wall of letters	stay	stay	agree	no
+20261229-175824-365-act-lands|city-of-painted-streets:1:10	Ticket Square	stay	Left Gate	log stayed, page moved them	no
+20261229-195437-365-mend-3|painted-cross:1:35	The flight of locks	the-hoist	unsure	unsure	yes
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:47	Liftyard	stay	stay	agree	no
+20261229-175824-365-act-lands|city-of-painted-streets:1:43	Windmill Row	stay	stay	agree	no
+20261229-175824-365-act-lands|valley-of-the-long-bones:1:18	Finger Farms Movement	stay	stay	agree	no
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:2:33	Railfoot	stay	stay	agree	no
+20261229-121220-play-29-unseen-bell-7|bell-36:7:1	Saint Orla's Steps	stay	stay	agree	no
+20261229-111927-play-29-event-compass-1|compass-36:1:25	Cliff Ledge	echoing-chamber	stay	log moved, page kept them	yes

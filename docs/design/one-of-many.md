@@ -32,14 +32,19 @@ author's, 12 and 12), each line as a full turn three times.
 
 ## State
 
-The question has not been put to the model yet: marks 1 to 3 wait in its queue (30 December), with the base's own turns on the same lines.
-Mark 4 holds. On 86,868 saved pages, with 2,212 things that came into a hero's hands, no two piles would have joined.
+**Own lines (30 December): mark 1 failed.** `20261230-182737-582-stacks-new`: of the 16 turns with a part to give whose answer moves the pile, 13 are right (81%, at
+least 90% asked). In two of the three the pile was divided rightly and the answer made a second "Javelins x2" for the same person; `FoundTwice.letGo` now drops
+those. The third is a torch dropped down a crack: the move was refused, for the page did not say who let go of it. Mark 2 holds: 15 of 15 whole piles stay whole or are
+wrong for another reason, none divided. All turns: 25 of 45 right, the base 12 of 45 (`20261230-180305-582-stacks-head`; on the lines with a part to give, 13 of 30 against 0).
+The blind lines and the saved pages (marks 1 to 3) still wait in the queue. Mark 4 holds. On 86,868 saved pages, with 2,212 things that came into a hero's hands, no two piles would have joined.
 
 Changed on three outside reads of the code, before any run, each with its test: what goes keeps the pile's id ("and she readies it"); later
 orders are followed by who has which part ("and puts it in her pack", "and hands it back", "one each, and they ready them"); what stays takes no
 id that the answer makes; like piles join again; the giver "keeps" only what they have when the page is over.
 
-Known and left: "give her one and burn the rest" burns hers. A pile that is itself a key or a job's thing could lose its id when it is lent and comes
+What a second order uses up is the giver's when its reason says "the rest", or names or heals the giver alone; else it is the part that moved last.
+
+Known and left: a pile that is itself a key or a job's thing could lose its id when it is lent and comes
 back; none such is known, for those are single things.
 
 One label of the blind lines was changed before any run, on its author's own doubt: where hammered spikes are ("any", not "place").

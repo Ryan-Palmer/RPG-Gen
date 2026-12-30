@@ -147,6 +147,41 @@ let tests =
               Expect.equal (QuestTerms.ended quay written) written "its own end stands"
           }
 
+          test "a big reward is whole though the answer leaves the quest's end out (#347)" {
+              let sum = 400
+
+              let owing =
+                  Promises.opened landing
+                  |> List.fold (fun world promise -> Evolve.fold world [ PromiseKept promise.Id ]) landing
+
+              let setup =
+                  [ PromiseMade
+                        { (Promises.opened landing |> List.exactlyOne) with
+                            Id = PromiseId "big"
+                            Amount = sum }
+                    GoldChanged(CharacterId "ferryman-joss", 1000) ]
+
+              let world = Evolve.fold owing setup
+
+              let answer = [ lantern; ChangeGold(mira, sum); ChangeGold(CharacterId "ferryman-joss", -sum) ]
+
+              let gained ops =
+                  let context: Decide.Context =
+                      { Rng = Rng.seeded 7UL
+                        AttackedThisPage = Set.empty
+                        Denials = Some(Denials.ofPage world [])
+                        MayStopFighting = Set.empty
+                        RoundPage = false
+                        Budget = Decide.Budget.Unchecked }
+
+                  let applied = Decide.applyInOrder context world ops
+                  applied.World.Characters[mira].Purse - world.Characters[mira].Purse
+
+              Expect.isGreaterThan sum (PageLimit.limits world).Page "over a page's limit"
+              Expect.equal (gained answer) 0 "as it was"
+              Expect.equal (gained (QuestTerms.ended world answer)) sum "with the quest's end from code"
+          }
+
           test "what a repair may end" {
               let still first repair = QuestTerms.unended quay first repair |> List.exists _.IsCompleteQuest
               Expect.isFalse (still [] [ finish quay ]) "left open at first"
@@ -182,6 +217,80 @@ let tests =
                                   item) }
 
               Expect.isEmpty (names fenns) "a hero's own is not hers"
+          }
+
+          test "a quest's thing that the answer forgets, and one that is with somebody else (#602)" {
+              let market = Evolve.ofPages [ (SeamStarts.tryStart "market").Value.Page ]
+              let marta, ilse = CharacterId "widow-marta", CharacterId "chandler-ilse"
+              let locket = ItemId "marta-s-silver-locket"
+              let owed = Promises.opened market |> List.find (fun promise -> promise.From = marta)
+              let pay = PayPromise(owed.Id, market.Party.Head, owed.Amount, [])
+              let ending = finish market
+
+              for name, ops in [ "ended", [ ending ]; "paid", [ pay ] ] do
+                  let held = QuestTerms.unmoved market ops |> Option.get
+
+                  Expect.equal (QuestTerms.handed held ops) (hand "marta-s-silver-locket" "widow-marta" :: ops) name
+
+              Expect.isNone (QuestTerms.unmoved market [ UpdateQuest((questOf market).Id, "soon") ]) "neither"
+
+              Expect.isNone
+                  (QuestTerms.unmoved market [ ending; hand "marta-s-silver-locket" "chandler-ilse" ])
+                  "it goes elsewhere"
+
+              Expect.isNone (QuestTerms.astray market [ pay; ending ]) "a hero has it"
+
+              let sold = Evolve.fold market [ ItemTransferred(locket, HeldBy ilse) ]
+              Expect.isNone (QuestTerms.unmoved sold [ pay ]) "no hero has it"
+
+              let gone = QuestTerms.astray sold [ pay ] |> Option.get
+              Expect.equal (gone.Item.Id, gone.Giver.Id) (locket, marta) "Marta would pay for it"
+
+              let left, _ = QuestTerms.withheld sold gone [ pay; ending; ChangeGold(market.Party.Head, -2) ]
+
+              Expect.equal
+                  left
+                  [ Completion.keepOpen ending; ChangeGold(market.Party.Head, -2) ]
+                  "only what is for the locket"
+
+              Expect.isNone
+                  (QuestTerms.astray sold [ ending; hand "marta-s-silver-locket" "widow-marta" ])
+                  "brought to her"
+
+              Expect.isNone (QuestTerms.astray sold [ ChangeGold(market.Party.Head, 3) ]) "other coin"
+
+              // Coin that somebody else pays is not for the locket: Bram's share, a smith's price, a thing sold.
+              let bram = market.Party[1]
+
+              let forty =
+                  { sold with
+                      Quests =
+                          sold.Quests
+                          |> Map.map (fun _ quest ->
+                              { quest with
+                                  Goal = $"{quest.Goal}, for 40 gold" }) }
+
+              let share = ChangeGold(market.Party.Head, 40)
+              Expect.isSome (QuestTerms.astray forty [ share ]) "the sum of the goal or promise"
+              Expect.isNone (QuestTerms.astray forty [ share; ChangeGold(bram, -40) ]) "from the other hero"
+              Expect.isNone (QuestTerms.astray forty [ share; ChangeGold(ilse, -40) ]) "from Ilse"
+
+              // A hero gets it on this page: the words are asked whether it goes on to Marta, and nothing is held back.
+              let hero = market.Party.Head
+              let back = [ TransferItem(locket, Destination(Id.character hero)); pay; ending ]
+              Expect.isNone (QuestTerms.astray sold back) "a hero has it now"
+              let held = QuestTerms.unmoved sold back |> Option.get
+
+              Expect.equal
+                  (QuestTerms.handed held back)
+                  [ back[0]; hand "marta-s-silver-locket" "widow-marta"; pay; ending ]
+                  "handed on after it is got"
+
+              let left, _ = QuestTerms.withheld sold gone [ pay; ChangeGold(marta, -40); ending ]
+              Expect.equal left [ Completion.keepOpen ending ] "she loses no coin either"
+
+              let hers = Evolve.fold market [ ItemTransferred(locket, HeldBy marta) ]
+              Expect.isNone (QuestTerms.astray hers [ pay; ending ]) "she has it"
           }
 
           test "only a clear KEEP keeps it" {
