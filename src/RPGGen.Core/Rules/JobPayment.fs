@@ -42,11 +42,13 @@ let private givenOn (who: CharacterId) (quest: QuestId) (sum: int) (older: Set<P
                |> List.exists (fun hook -> hook.Holder = ContactPerson person.Id && World.isOpenJob after hook))
         |> List.map _.Id
 
+    let moves = JobCoin.ofPage quest who older page after
+
     if
         told = [ who ]
-        && JobCoin.mayBeOf after who (JobCoin.isShownBy after who (Evolve.pageEvents page)) page.Input
+        && JobCoin.mayBeOf after who (JobCoin.isShownBy after who (Evolve.pageEvents page)) sum moves page.Input
     then
-        JobCoin.ofPage quest who older page after |> JobCoin.given sum
+        JobCoin.given sum moves
     else
         0
 

@@ -793,7 +793,14 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
         let refused = Set.ofSeq unshown.Keys + heldQuests
 
         let paid =
-            JobPaid.settle now (JobPayment.terms pages) refused input (JobCoin.isWonByHand now.Party rolls) ops
+            JobPaid.settle
+                now
+                (JobPayment.terms pages)
+                refused
+                input
+                $"{raw.Beat} {raw.Summary}"
+                (JobCoin.isWonByHand now.Party rolls)
+                ops
 
         let! isUnspent, spentCalls = TermsStep.unspent engine pages now context.Denials paid.Ops ct
 
@@ -812,6 +819,7 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
                                         denials.Puppeted
                                 Unshown = unshown
                                 Claimed = claimed
+                                CodePaid = paid.Paid
                                 Unspent = isUnspent }) }
               Answer =
                 { raw with

@@ -67,6 +67,8 @@ type Denials =
         Claimed: LocationId option
         /// What the open jobs pay (#334, `JobAdvance`).
         Jobs: JobPayment.Terms list
+        /// The jobs that code pays on this page, and the coin it wrote for them (`JobPaid`).
+        CodePaid: QuestId list * Op list
         /// What each purse gained or lost on each of the last pages (#538, `TakenBack.recent`).
         Recent: Map<CharacterId, int64> list
         /// The player's words clearly part with no gold (`TakenBack`): asked only where the log suspects a charge.
@@ -227,6 +229,7 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Unshown = Map.empty
       Claimed = None
       Jobs = []
+      CodePaid = [], []
       Recent = []
       Unspent = false }
 
@@ -544,3 +547,20 @@ let contradiction (denials: Denials) (world: World) (op: Op) =
     |> Option.orElse (unshown denials op)
     |> Option.orElse (claimed denials world op)
     |> Option.orElse (JobVisit.refused (holderOf world Set.empty) world denials.Held op)
+
+/// An answer without what code wrote of a job's pay, and without the end of that job: none of it is another job's (#612). `accepted`: as
+/// `Promises.duplicates` takes them. Code writes its coin last.
+let withoutPay (denials: Denials) (accepted: (int * Op * World) list) =
+    let quests, coin = denials.CodePaid
+
+    List.foldBack
+        (fun (index, op, world) (kept, coin) ->
+            match List.tryFindIndex ((=) op) coin with
+            | Some found -> kept, List.removeAt found coin
+            | None ->
+                match op with
+                | CompleteQuest(quest, _) when List.contains quest quests -> kept, coin
+                | _ -> (index, op, world) :: kept, coin)
+        accepted
+        ([], coin)
+    |> fst

@@ -867,6 +867,16 @@ Sets 3 to 6 are not kept in the test. On the build of 27 Dec, with a tenth way t
 
 A source on every coin was weighed in `one-sided-gold.md` (#538): not now. If a real page shows the guess wrong, one closed question on just those pages comes first.
 
+### 4v. Coin found on a page of the job (#612, 30 December)
+
+A body searched and the job handed in on one page gave the pay alone: with nothing else to explain it, code took all coin of the answer for the pay. And once a job was over, nobody could find coin while its asker stood by.
+
+**The rule.** The player's words say that they look for coin (`JobCoin.isSearching`: "I search the body", "we open the chest"; not "we search for Wend"). Then only the very sum of the job is its pay, and the rest is found. When the answer writes both as one sum and its text names the found part, nothing is added. What code pays is told to the rules (`Denials.CodePaid`), so that it is never taken for the pay of another job of the same sum.
+
+**Evidence.** Tests and two readers' scripts only: of 78 saved pages that end a quest in the job runs, none has a player looking for coin, so none of them changes (`spikes/job-loot-612/survey.fsx`).
+
+**Left:** a find of just the job's sum is taken for the pay. One sum for both that the text does not split pays the job on top. Words that name no place ("we take the gold and tell Wend") still lose the find, for they may as well mean the pay.
+
 ### 4v. Where it meets #444: what somebody hides, or the job they have (27 Dec)
 
 Since the merge, words that go for what somebody hides get a roll, and then nobody tells of a job on that page. A plain "What's the trouble here?" to somebody who has a job on offer and hides something might get the roll in place of the job.

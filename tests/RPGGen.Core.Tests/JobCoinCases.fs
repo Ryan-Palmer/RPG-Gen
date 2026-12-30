@@ -207,11 +207,16 @@ let private answer (case: Case) pages ops =
     let world = Evolve.ofPages pages
     let said = saidOf case.Others
     let byHand = case.Others |> List.exists (fun other -> other.IsGarnet || other.IsWonLook)
-    let settled = JobPaid.settle world (JobPayment.terms pages) Set.empty said byHand ops
+    let settled = JobPaid.settle world (JobPayment.terms pages) Set.empty said "" byHand ops
 
     let context =
         { context pages said with
-            Denials = (context pages said).Denials |> Option.map (fun denials -> { denials with WonByHand = byHand }) }
+            Denials =
+                (context pages said).Denials
+                |> Option.map (fun denials ->
+                    { denials with
+                        WonByHand = byHand
+                        CodePaid = settled.Paid }) }
 
     let _, events, rejected = Decide.applyOps context world settled.Ops
 
