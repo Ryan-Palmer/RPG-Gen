@@ -33,9 +33,10 @@ It stays out of fights, promises, rewards and quests. What is no such deal still
 
 ## 3. Three closed questions
 
-- **A thing handed over beside goods** (`tradeToAsk`): the sale question of #274, not changed. Only a clear TRADE counts it towards the
-  goods. The log cannot tell that from a thing left to be mended, lent or given back.
-- **A thing handed over for nothing** (`Sales.unpaid`): the same question. A clear SELL has code pay the counter's price. It is asked
+- **A thing handed over beside goods** (`tradeToAsk`, `QuestionPrompts.tradeQuestion`): TRADE, OTHER or UNCLEAR. Only a clear TRADE
+  counts it towards the goods. The log cannot tell that from a thing left to be mended, lent or given back. A thing owed to the trader
+  is a delivery and not asked about.
+- **A thing handed over for nothing** (`Sales.unpaid`): the sale question of #274, not changed. A clear SELL has code pay the counter's price. It is asked
   only when the buyer can pay, and not when coin came to the party on one of the last two pages: that may be the price.
 - **Coin that goes nowhere** (`CoinKept`, 8): GONE, KEEP or UNCLEAR, from the player's words, only when a charge is the page's only
   trade. A clear KEEP drops the charge.

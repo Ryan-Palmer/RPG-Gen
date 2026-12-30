@@ -458,20 +458,17 @@ let settle
 let tradeToAsk (world: World) (input: string) (ops: Op list) : Sales.Sale option =
     match ops |> List.choose (Sales.handedOver world input) |> List.distinctBy _.Item.Id with
     | [ sale ] when
-        (settle world [] false (Some sale.Item.Id) input ops
-         |> Option.exists (fun deal -> List.contains sale.Item.Id deal.Sold || deal.IsRefused))
+        not (Sales.awaited world sale)
+        && (settle world [] false (Some sale.Item.Id) input ops
+            |> Option.exists (fun deal -> List.contains sale.Item.Id deal.Sold || deal.IsRefused))
         ->
         Some sale
     | _ -> None
 
-/// SELL or TRADE, together, in every order: beside goods from the same person both come to the same sum. PAY is a thing to be
-/// worked on or kept, or a gift.
-let isTrade (odds: Map<string, float> option list) =
-    let share word (one: Map<string, float>) = one.TryFind word |> Option.defaultValue 0.0
+let tradeAnswers = [ "TRADE"; "OTHER"; "UNCLEAR" ]
 
-    not odds.IsEmpty
-    && odds
-       |> List.forall (Option.exists (fun one -> share "SELL" one + share "TRADE" one >= Sales.threshold))
+/// TRADE in every order.
+let isTrade (odds: Map<string, float> option list) = Odds.allAtLeast Sales.threshold tradeAnswers "TRADE" odds
 
 /// What the seller has less once the ops are applied, and the shop's till: nothing when the rules refused the coin.
 let after (world: World) (events: Event list) (deal: Settled) : Event list =

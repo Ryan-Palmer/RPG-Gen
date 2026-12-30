@@ -474,6 +474,26 @@ let private honest =
                   Expect.isNone (TypedDeal.settle market [] false None input ops) "and without a clear TRADE it stands"
           }
 
+          test "a thing owed to the trader is a delivery, and not asked about" {
+              let ops = [ move "handaxe" hesper; gear "Rope" mira; ChangeGold(mira, -1) ]
+              let asked world = TypedDeal.tradeToAsk world "Mira brings Hesper the handaxe and buys a rope." ops
+
+              let owed =
+                  Evolve.fold
+                      market
+                      [ PromiseMade
+                            { Id = PromiseId "hesper-1"
+                              From = hesper
+                              Amount = 5
+                              Item = None
+                              For = "the handaxe"
+                              Made = market.Clock
+                              Open = true } ]
+
+              Expect.isSome (asked market) "nothing is owed"
+              Expect.isNone (asked owed) "she is to pay for it"
+          }
+
           test "a thing without a price is not traded in for nothing" {
               let odd = Evolve.fold market [ make mira "Carved Whistle" Gear 1 ]
               let ops = [ move "carved-whistle" hesper; move "battleaxe" mira; ChangeGold(mira, -3) ]

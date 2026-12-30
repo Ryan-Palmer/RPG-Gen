@@ -112,7 +112,7 @@ let private bringDown (most: int) (ops: Op list) =
     |> fst
 
 /// A thing owed to somebody, or that a quest asks for: handing it over is a delivery, not a sale.
-let private awaited (world: World) (sale: Sale) =
+let awaited (world: World) (sale: Sale) =
     Promises.opened world |> List.exists (fun promise -> promise.From = sale.Buyer.Id)
     || world.Quests.Values
        |> Seq.exists (fun quest -> quest.Status = Active && Cues.namesThing quest.Goal sale.Item)
