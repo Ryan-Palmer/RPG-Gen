@@ -1730,6 +1730,8 @@ let rec private settled
 
                       FoundTwice.again denials.Said copies accepted applied.World
                       @ FoundTwice.standing denials.Said copies accepted
+                      @ (FoundTwice.letGo denials.Said accepted
+                         |> List.choose (fun (index, take) -> if take.IsNone then Some index else None))
                       |> List.distinct
                       |> repeats FoundTwice.reason)
 
@@ -1809,7 +1811,11 @@ let private takingThings (ctx: Context) (world: World) (judged: (Op * Verdict) l
             else
                 ops, applied
 
-        FoundTwice.instead denials.Said accepted |> List.fold swap (judged, written) |> snd
+        let letGo =
+            FoundTwice.letGo denials.Said accepted
+            |> List.choose (fun (index, take) -> take |> Option.map (fun take -> index, take))
+
+        FoundTwice.instead denials.Said accepted @ letGo |> List.fold swap (judged, written) |> snd
     | _ -> written
 
 /// Apply ops in order, each against the world left by the ones before. Rejected ops change nothing. On a Resolver's

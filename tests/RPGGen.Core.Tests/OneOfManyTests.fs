@@ -208,6 +208,86 @@ let tests =
                   Expect.equal ready [ HeldBy who ] $"{Id.character who} has their own ready"
           }
 
+          test "one given, and the rest put in the giver's own pack" {
+              let pack: Item =
+                  { torches.Items[pile] with
+                      Id = ItemId "mira-pack"
+                      Name = "Pack"
+                      Quantity = 1 }
+
+              let start = Evolve.fold torches [ ItemCreated pack ]
+              let ops = [ give bram; TransferItem(pile, Destination "mira-pack") ]
+
+              Expect.equal
+                  (piles start [ { Op = ops[0]; Pieces = 1 } ] ops)
+                  [ InContainer pack.Id, 5; HeldBy bram, 1 ]
+                  "five in the pack"
+          }
+
+          test "one given and one used by the giver, or by the one who got it, or the rest burnt" {
+              let used reason second =
+                  let ops = [ give bram; DestroyItem(pile, reason) ]
+
+                  let parts =
+                      [ for op, pieces in List.zip ops [ Some 1; second ] do
+                            match pieces with
+                            | Some pieces -> { Op = op; Pieces = pieces }
+                            | None -> () ]
+
+                  piles torches parts ops
+
+              Expect.equal (used "eaten by Mira" (Some 1)) [ HeldBy mira, 4; HeldBy bram, 1 ] "she ate her own"
+              Expect.equal (used "Bram eats it" (Some 1)) [ HeldBy mira, 5 ] "he ate his"
+              Expect.equal (used "eaten" (Some 1)) [ HeldBy mira, 5 ] "nobody is named"
+              Expect.equal (used "the rest are burnt" None) [ HeldBy bram, 1 ] "the rest"
+          }
+
+          test "a potion given and one drunk by the giver are two potions" {
+              let potions = withPile "Potions of Healing" Gear 3 PropertyTests.world
+
+              let hurt =
+                  Evolve.fold
+                      potions
+                      [ Damaged(
+                            mira,
+                            3,
+                            Cold,
+                            "the sea",
+                            { potions.Characters[mira].Hp with
+                                Current = 2 }
+                        ) ]
+
+              let ops = [ give bram; DestroyItem(pile, "drunk") ]
+              let applied = Decide.applyInOrder (ctx [ 4 ]) hurt ops
+
+              let healed =
+                  Healed(
+                      mira,
+                      3,
+                      { hurt.Characters[mira].Hp with
+                          Current = 5 }
+                  )
+
+              let reason = "a healing potion"
+
+              let check events =
+                  let world = Evolve.fold hurt events
+                  let world = Evolve.fold world (Potions.poured hurt world events [ mira, reason ])
+
+                  let left =
+                      [ for item in world.Items.Values do
+                            if item.Name = "Potions of Healing" && not (item.Tags.Contains "destroyed") then
+                                item.Holder, item.Quantity ]
+
+                  Expect.equal (List.sort left) (List.sort [ HeldBy mira, 1; HeldBy bram, 1 ]) "one each is left"
+
+              check (divide hurt [ for op in ops -> { Op = op; Pieces = 1 } ] (applied.Events @ [ healed ]))
+
+              // The answer writes the healing alone.
+              let applied = Decide.applyInOrder (ctx [ 4 ]) hurt [ ops[0] ]
+              check (divide hurt [ { Op = ops[0]; Pieces = 1 } ] (applied.Events @ [ healed ]))
+          }
+
           test "a piece that comes back is part of the pile again, and nothing else is" {
               let handed (start: World) (id: ItemId) who =
                   let applied =
