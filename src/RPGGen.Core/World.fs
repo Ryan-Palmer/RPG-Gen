@@ -1125,6 +1125,8 @@ type World =
         Refusals: Map<CharacterId, Refusal>
         /// When each companion who left did so: who comes back after a night has rested (#582).
         Parted: Map<CharacterId, GameTime>
+        /// Who was told to wait, and where: until the party is back there (#604).
+        Waiting: Map<CharacterId, LocationId>
         /// What the player asked for in the quest builder (#222). None: the story was begun without it.
         Brief: QuestBrief option
         /// The kind of trouble code picked for a later story in the same world (#482), for the arc's writer. None: the

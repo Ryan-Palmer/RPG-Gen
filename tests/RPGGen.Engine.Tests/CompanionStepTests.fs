@@ -78,7 +78,16 @@ let private fake (word: string) (odds: float) (json: string) =
     Shared.create (new HttpClient(handler)) Llm.defaults, asked
 
 let private settled engine (before: World) (input: string) (resolved: Resolve.Resolved) =
-    (CompanionStep.settleCompanions engine before None [] input (Rng.fixedRolls [ 4 ]) resolved CancellationToken.None)
+    (CompanionStep.settleCompanions
+        engine
+        before.PartyLocation
+        before
+        None
+        []
+        input
+        (Rng.fixedRolls [ 4 ])
+        resolved
+        CancellationToken.None)
         .Result
 
 let private settle engine (start: World) (input: string) (beat: string) =

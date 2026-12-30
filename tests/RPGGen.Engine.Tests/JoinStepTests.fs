@@ -337,6 +337,33 @@ let tests =
 
               Expect.isFalse (isIn paid) "and he is gone"
 
+              // "We leave him here and walk on": he stays where the party stood, unless the answer says where he goes.
+              let start = Evolve.ofPages withTam
+              let onward = LocationId "mill"
+
+              let toTheMill =
+                  CreateLocation
+                      { Name = "Mill"
+                        Description = "A mill."
+                        Visual = "a mill"
+                        ConnectTo = Some(Place "here")
+                        WayThere = "a path"
+                        WayBack = "the path back"
+                        PartyEntersNow = true }
+
+              let! (left: Played) =
+                  playAfter
+                      withTam
+                      "They leave Old Tam here for good and walk on."
+                      talk
+                      Asked.Want.Nothing
+                      [ sentAway, "YES" ]
+                      [ toTheMill ]
+
+              Expect.equal left.After.PartyLocation onward "the party walks"
+              Expect.isFalse (isIn left) "without him"
+              Expect.equal left.After.Characters[tam].Location start.PartyLocation "he is where they left him"
+
               let! (joins: Played) = play "/recruit Old Tam" talk Asked.Want.Nothing ((sentAway, "YES") :: eager) []
 
               Expect.isTrue (isIn joins) "nobody who joins on the page is sent away by it"
@@ -553,6 +580,38 @@ let tests =
 
               Expect.stringContains doubted.Resolver.Head "Grey Wolf has not joined the party" "told"
               Expect.equal (count "personasked" doubted) 1.0 "Tam is still asked"
+          }
+
+          test "the page is told what a companion takes besides their own (#604)" {
+              let thing name =
+                  ItemCreated
+                      { Id = ItemId(Slug.ofName name)
+                        Name = name
+                        Kind = Gear
+                        Description = ""
+                        Holder = HeldBy tam
+                        Quantity = 1
+                        Tags = Set.empty }
+
+              let decided = Decide.unchecked (Rng.seeded 1UL)
+
+              let joined =
+                  Decide.applyInOrder
+                      decided
+                      (Evolve.fold (Evolve.ofPages pages) [ thing "Pole" ])
+                      [ JoinParty(tam, "fighter") ]
+
+              let told before =
+                  let left = Decide.applyInOrder decided before [ LeaveParty(tam, Friendly) ]
+                  Slice.facts before left.World left.Events |> List.filter _.Contains("parts from")
+
+              let parts = "Old Tam parts from the party and no longer goes with them"
+              Expect.equal (told joined.World) [ parts ] "only what is his"
+
+              Expect.equal
+                  (told (Evolve.fold joined.World [ thing "Silver Locket" ]))
+                  [ $"{parts}, and takes away Silver Locket" ]
+                  "and the locket"
           }
 
           testTask "any doubt whether someone is an animal is a person (#319)" {

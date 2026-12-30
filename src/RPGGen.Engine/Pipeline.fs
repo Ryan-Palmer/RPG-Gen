@@ -876,6 +876,8 @@ let private beginStage
         // (#535), else the page's first ones (#554).
         let returning = if before.Combat.IsSome then [] else Throws.returned before @ Xp.overdue before
 
+        // Whom the words tell to wait here does not go along, whatever kind of page this is (#604).
+        let returning = returning @ Escorted.toldToWait before sent.Input
         let before = Evolve.fold before returning
         // The Interpreter reads the players' view (#247), as the Narrator does (#239); `players` is its world.
         let ready = Evolve.fold before (Throws.returned before)
@@ -1265,6 +1267,8 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
             return!
                 CompanionStep.settleCompanions
                     engine
+                    // From the log: a walk may be this page's first event.
+                    (Evolve.ofPages turn.Pages).PartyLocation
                     mechanics.World
                     joined
                     diced.Leaving

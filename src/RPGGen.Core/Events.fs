@@ -20,6 +20,8 @@ type Event =
     | BroughtGiven of who: CharacterId * items: ItemId list
     /// What stays of a companion's pile when a part of it goes (#582) is theirs as well.
     | BroughtToo of who: CharacterId * item: ItemId
+    /// The player told somebody to wait at this place (#604, `Escorted`), or fetched them again.
+    | WaitSet of who: CharacterId * place: LocationId option
     /// Someone asked to join the party would not (#224); a companion who leaves has said no as well.
     | JoinRefused of who: CharacterId * refusal: Refusal
     | PartyMoved of toward: LocationId * members: CharacterId list // everyone who goes (the fallen are carried)

@@ -43,13 +43,24 @@ A miss costs little (as today). A wrong parting costs a companion, so mark 2 is 
 | `/say` or `/recruit` with the first hero down and a dog next | The dog was to speak, and refused | An animal only when no hero can act |
 | `/attack old tam`, who stands beside a fight | "a companion" | "is not in this fight" |
 
+**Two answers of the coordinator's (30 Dec), built by code in `Escorted.fs`:**
+
+- **Whom the party escorts comes along**, on a short walk and in a flight as on a journey: one function for every move. Not who is held, down or senseless, whom the answer moves itself, or who was told to wait.
+- **Whoever is told to wait, waits**, at a roadside too, until the party is back or something on a page moves them. Code reads it from the player's words ("the weaver waits here", "tell her to stay", "we leave Tobin behind"): a word for them, then the waiting close after it. It is recorded (`WaitSet`), so it holds on the pages after. "Tobin, come along" ends it.
+
+Limits: an order in other words ("guard the cart until we return") is not read, and she comes along. A companion told to wait is still of the party and goes with it, as before: that is no parting. No model has played these.
+
+**Sent away on a page where the party walks on** ("we leave Hilde here and walk to the mill"): she is left where the party stood before the page, unless the answer says where she goes. So "we walk to the mill and leave her there" puts her in the wrong one of two neighbouring places, if the answer does not move her.
+
+The page is told what a companion takes away besides their own ("and takes away Marta's Silver Locket"), so that the player can ask for it.
+
+A dog given to a shepherd to keep is still missed: the question's two orders disagree (0.94 and 0.16), so it needs new words and new blind lines, for one rare way of parting.
+
 ## 3. Not mended, worst first
 
-1. **Somebody whom a quest escorts stays behind on a short walk or a flight.** Only a journey takes them along (`Road.takenAlong`). The question after the page (`Beside`) brings them when the page names them. Rare; no such quest in 80 saved ones, but a campaign file may have one. Whether they run along in a flight is a choice.
-2. **A friend told to wait at a roadside is gone after 34 hours.** Everybody at a stop moves on (`Road.movedOn`), by design for those met on the road. Nobody thought of a companion left there. Ryan's or the coordinator's choice.
-3. **In the last act the greyed Ask button says "that may change when the story turns to its next part".** There is no next part. Words only.
-4. **A thing that the party sold to somebody who then joins** counts as the party's under the new rule, so it stays with a hero who borrows it. The older rule failed the other way; coin leaves no mark on a thing.
-5. **"Send them home" leaves them standing where the party is** unless the answer moves them: code does not know where home is. They are out of the party, and can be spoken to until the party goes on.
+1. **In the last act the greyed Ask button says "that may change when the story turns to its next part".** There is no next part. Words only.
+2. **A thing that the party sold to somebody who then joins** counts as the party's under the new rule, so it stays with a hero who borrows it. The older rule failed the other way; coin leaves no mark on a thing.
+3. **"Send them home" leaves them standing where the party is** unless the answer moves them: code does not know where home is. They are out of the party, and can be spoken to until the party goes on.
 
 ## 4. Traced and found right
 
