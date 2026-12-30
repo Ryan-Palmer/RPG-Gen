@@ -33,4 +33,10 @@ Act 1 is asked for in the same words in `head` and `count`. So the difference be
 
 **Readers** are blind to the arm and are asked for differences only, never a grade. Two for each question. They see two smaller events of an act and not how many it has, nor its turning point, since those tell its number today.
 
+They read two sheets (`plans.fsx sheets`, written before any gate plan was read):
+- *Which act.* 36 acts, every world once, half of the worlds from `count` and half from `both`; a second sheet has the other halves. The score is acts named right out of 36 for each arm and reader.
+- *Alike.* For each act, the twelve stories of every arm as a set. The reader lists the pairs that are the same story in other clothes. `head` against `count` in act 1 is the noise.
+
+The words were frozen on 30 December after one reading of the three tuning worlds; nothing in them was changed.
+
 **Not measured here:** how long an act takes in play. Plans cannot show it.

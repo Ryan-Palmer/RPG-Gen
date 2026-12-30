@@ -3,6 +3,7 @@
 //   plans.fsx spines tune|gate <spines.jsonl>             Gemma, through gpu.sh: the first call of a plan, once for each world
 //   plans.fsx write <spines.jsonl> <arm> <out.jsonl>      Gemma, through gpu.sh: the events of all three acts
 //   plans.fsx count <out.jsonl>                           no model: is all of it written, and how alike are the plans
+//   plans.fsx sheets <head> <count> <both> <folder>       no model: the blind sheets, and key.txt, which no reader sees
 #load "refs.fsx"
 
 open System
@@ -219,4 +220,60 @@ match args[1] with
             let has (what: string) = Regex.IsMatch(what, pattern, RegexOptions.IgnoreCase)
             let events = acts |> List.collect (fun act -> act.Turn :: act.Smaller)
             printfn $"   {name}: {events |> List.filter has |> List.length} of {events.Length} events, in {acts |> List.filter (fun act -> List.exists has (act.Turn :: act.Smaller)) |> List.length} stories"
+| "sheets" ->
+    let arms = [ for path in args[2..4] -> read<Written> path ]
+    let folder = args[5]
+    let rng = Random 579
+    let shuffled items = items |> List.sortBy (fun _ -> rng.Next())
+    // Two smaller events of an act, never how many it has.
+    let two (act: ActWritten) = act.Smaller |> shuffled |> List.truncate 2
+    let lines (texts: string list) = String.Join("\n", texts)
+    let bullets texts = texts |> List.map (fun text -> $"- {text}") |> lines
+
+    // Which act: each sheet has every world once, half of them from each of the two new arms.
+    let worlds = arms[1] |> List.map _.World |> shuffled
+
+    let whichAct name isFirst =
+        let items =
+            worlds
+            |> List.indexed
+            |> List.collect (fun (index, world) ->
+                let story = arms[if (index % 2 = 0) = isFirst then 1 else 2] |> List.find (fun story -> story.World = world)
+                story.Acts |> List.map (fun act -> story, act))
+            |> shuffled
+            |> List.indexed
+
+        File.WriteAllText(
+            Path.Combine(folder, $"which-act-{name}.md"),
+            items
+            |> List.map (fun (index, (story, act)) ->
+                $"## {index + 1}\nThe story: {story.Aim}\nWhat its end answers: {story.Ending}\n{bullets (two act)}\n")
+            |> lines
+        )
+
+        items |> List.map (fun (index, (story, act)) -> $"{name} {index + 1} {story.Arm} {act.Act} {story.World}")
+
+    // Alike: for each act, the twelve stories of each arm as one set, two events and the turning point of each.
+    let alike number =
+        let sets = shuffled arms |> List.zip [ "P"; "Q"; "R" ]
+
+        File.WriteAllText(
+            Path.Combine(folder, $"alike-{number}.md"),
+            sets
+            |> List.map (fun (label, stories) ->
+                let told =
+                    shuffled stories
+                    |> List.mapi (fun index story ->
+                        let act = story.Acts |> List.find (fun act -> act.Act = number)
+                        $"## {label}{index + 1}\n{bullets (two act @ [ act.Turn ])}\n")
+
+                $"# Set {label}\n\n{lines told}")
+            |> lines
+        )
+
+        sets |> List.map (fun (label, stories) -> $"alike {number} {label} {stories.Head.Arm}")
+
+    let key = whichAct "a" true @ whichAct "b" false @ List.collect alike [ 1; 2; 3 ]
+    File.WriteAllLines(Path.Combine(folder, "key.txt"), key)
+    printfn $"{key.Length} lines in the key"
 | other -> failwith $"no '{other}'"
