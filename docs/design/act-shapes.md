@@ -52,14 +52,17 @@ The words were frozen on 30 December after one reading of the three tuning world
 
 **One repeat, its rule fixed before it runs:** `head` and `count` are each written once more from the same twelve spines. Over both runs (24 stories each), `count` may have at most two fewer complete stories than `head`. The failed mark above stays reported, whatever the repeat says.
 
-**The words failed mark 2, so today's words stay (#579).** Two blind readers listed the pairs of stories that are the same story in other clothes:
+**The words failed mark 2, so today's words stay (#579).** They showed no clear gain, and possible harm in act 2. Two blind readers listed the pairs of stories that are the same story in other clothes:
 
 | Pairs, acts 1 / 2 / 3 | `head` | `count` | `both` |
 |---|---|---|---|
 | Reader 1 | 3 / 1 / 3 | 3 / 1 / 3 | 4 / 4 / 4 |
 | Reader 2 | 2 / 1 / 2 | 2 / 2 / 3 | 3 / 3 / 3 |
 
-`head` and `count` were the same in act 1 for both readers (the noise). `both` had the most pairs in each act, once level. Likeness by code showed no difference. One weakness: the draw put `both` first on every sheet, as set P; the second reader was told to read it last.
+- The mark is against `count`: 12 pairs to 7, and 9 to 7. `head` and `count` were level in act 1 for both readers (the noise).
+- One pair of `both` in act 1, for both readers, rests on an act that was never written. Without it act 1 is level with `count` (3 and 2), and the difference is nearly all in act 2, where two of reader 1's four pairs were marked weak.
+- Reader 1 said that the differences are about the size of their own close calls. `both` was also set P on every sheet by the draw; reader 2 was told to read it last.
+- By code: likeness showed no difference. Words of somebody unmasked are in 11 events of `both`, 4 of `count` and 5 of `head`.
 
 **Mark 3 was not clear either.** Acts named right: `both` 50 of 70, `count` 42 of 70. One reader of each sheet gave 22 against 22, the other 28 against 20. Act 3, the act that needed it, was 15 of 24 in both.
 
@@ -75,3 +78,5 @@ The words were frozen on 30 December after one reading of the three tuning world
 **To take it up again:** first let an event that is short of routes be asked for alone, and an act 3 that loses an event ask for another. Then the same marks on new worlds.
 
 **What the readers saw in all three arms:** a messenger or a dying person names the next town at the end of acts 1 and 2, and something central cracks or bursts in act 3. The first follows from the "way on" that #365 asks for. That sameness is there today, and neither change touched it.
+
+**Evidence:** the plans, sheets, key and the readers' answers are in `evals/runs/20261230-act-shapes-579/` of the main checkout (ignored).
