@@ -89,7 +89,8 @@ In the plays the question was needed only once, and dropped the care rightly. So
 
 The two lie apart: NO had at most 0.19 on a line that asks, and 0.65 or more on nine or ten of the others. So the limit is now 0.6. The set is spent by that. 24 fresh lines with the same marks, written before they were run, and run once:
 
-FRESHRESULT
+- **Asked for: 0 of 12 dropped** (mark 0). NO had at most 0.005.
+- **Not asked for: 10 of 12 dropped** (mark 10, so just held). Kept: a hero who uses his second wind, and one who drinks his own potion.
 
 ## Left alone, and why
 
