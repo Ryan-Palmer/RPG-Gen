@@ -1,0 +1,36 @@
+# What each act is for, and how many events it has (#579, #580)
+
+30 December 2026. Ryan: "I think your act instructions are too explicit and will lead to repetitive stories", and acts "tend to be paced differently in films … so it wouldn't be the same prompt for each writer".
+
+## What changes
+
+- **#580, the count.** A full story has 3, 4 and 2 smaller events in its acts, where each had 3. A short one has 2, 3 and 2, a campaign 5, 6 and 4. Act 1 keeps its count at every length, so it ends as it did.
+- **All but one** of an act's smaller events still come before its turning point, counted from the act as it was written. So a saved story keeps its own.
+- **#579, the words.** One line for each act says what it is for: setup, confrontation, resolution. It names no kind of scene, no example, no length and no clock.
+- The planner's own request (all three acts in one line each) does not change.
+
+## Marks, fixed before any plan is written
+
+Twelve worlds: ten of our lands and two of the tales. Each has one spine, written once, and every arm writes its three acts from that same spine. Three other worlds are for tuning the words.
+
+| Arm | Count | Words |
+|---|---|---|
+| `head` | 3, 3, 3 | today's |
+| `count` | 3, 4, 2 | today's |
+| `both` | 3, 4, 2 | new |
+
+Act 1 is asked for in the same words in `head` and `count`. So the difference between those two act 1s is noise, and no smaller difference counts.
+
+**The count lands if**
+1. Every act is written with a turning point and at least two smaller events, in as many stories as `head`, or one fewer.
+2. The events of act 2 do not repeat each other: likeness within the act no higher than `head`'s by more than the noise.
+3. Act 1 can still end: its count and its need are today's (a Core test), and `count` has no more act 1s left unwritten.
+
+**The words land if**, against `count`:
+1. All acts are written, as above.
+2. The plans are no more alike, by code (two events of each act, and the turning points) and by readers, beyond the noise.
+3. Readers do better at telling which act two of its smaller events are from. If they do no better, today's words stay (#579).
+
+**Readers** are blind to the arm and are asked for differences only, never a grade. Two for each question. They see two smaller events of an act and not how many it has, nor its turning point, since those tell its number today.
+
+**Not measured here:** how long an act takes in play. Plans cannot show it.
