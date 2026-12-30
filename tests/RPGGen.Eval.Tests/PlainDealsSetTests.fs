@@ -96,7 +96,8 @@ let tests =
                           beaten.Items
                           |> Map.map (fun _ item ->
                               if item.Holder = HeldBy(CharacterId "rask") then
-                                  { item with Tags = item.Tags.Add "hidden" }
+                                  { item with
+                                      Tags = item.Tags.Add "hidden" }
                               else
                                   item) }
 
