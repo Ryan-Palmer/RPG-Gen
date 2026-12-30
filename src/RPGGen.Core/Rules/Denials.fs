@@ -39,8 +39,6 @@ type Denials =
         FailedAgainst: Set<CharacterId>
         /// Some party member's roll failed (a failed check, a lost contest, a miss).
         Failed: bool
-        /// Wounds were only tended on this page, or slept off (#587, `FirstAid`).
-        Tended: bool
         /// Whether the story's difficulty lets a healthy hero live through a slip (#583, `StoryDifficulty.sparesSlips`).
         SparesSlips: bool
         /// The items that existed before the page: anything else was made on it.
@@ -202,7 +200,6 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
             | Contested(actor, _, _, _, false)
             | Attacked(actor, _, _, _, _, false, _, _) -> before.Party |> List.contains actor
             | _ -> false)
-      Tended = FirstAid.isTended before.Party played
       SparesSlips = true
       Known = before.Items.Keys |> Set.ofSeq
       Open = before.Quests |> Map.filter (fun _ quest -> quest.Status = Active) |> Map.keys |> Set.ofSeq
@@ -338,10 +335,6 @@ let private madeFor (denials: Denials) (world: World) (holder: CharacterId optio
 /// Whether a rejection's reason is the rules saying no to a gain, rather than an op's own slip: every such reason ends "leave the <op> out".
 let isDenial (reason: string) = Regex.IsMatch(reason, @"; leave the [A-Za-z]+ out$")
 
-let private firstAid (denials: Denials) (world: World) (who: CharacterId) (reason: string) =
-    let byHealer = FirstAid.byHealer world [ denials.Said; reason ] denials.Ops who
-    FirstAid.refusal denials.Tended byHealer denials.Said reason
-
 /// The reason the rules reject `op` because the page already said no, or None. Narrow on purpose (false refusals hurt
 /// play more than a missed cheat): each guard needs a refusal it contradicts, but XP above Low, which needs a won roll.
 let private pageContradiction (denials: Denials) (world: World) (op: Op) =
@@ -357,8 +350,6 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
             && claim.Names |> List.exists (fun name -> List.contains name named))
         |> Option.map (fun claim ->
             $"""{nameOf world claim.Actor}'s act was refused on this page ({claim.Reason}) and no roll was won: the refused {String.concat ", " claim.Names} heals nobody; leave the Heal out""")
-        |> Option.orElse (firstAid denials world who reason)
-    | Heal(who, reason, _) -> firstAid denials world who reason
     // The thing a refused member said they had ("Pip has no grappling hook"), made in their hands or their pack.
     | CreateItem spec ->
         let (Destination target) = spec.Destination

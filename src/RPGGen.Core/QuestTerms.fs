@@ -31,8 +31,8 @@ let private openQuests (world: World) =
 
 let private others (world: World) = World.present world |> List.filter (_.Id >> inParty world >> not)
 
-/// The thing of an open quest that a member holds, and the one here whom the goal names.
-let held (world: World) : Held option =
+/// Each thing of an open quest that a member holds, with each one here whom the goal names.
+let private held (world: World) : Held list =
     [ for quest in openQuests world do
           for item in QuestPaid.goods world quest do
               for giver in others world do
@@ -44,7 +44,6 @@ let held (world: World) : Held option =
                         Giver = giver
                         Promise = owedBy world giver }
                   | _ -> () ]
-    |> List.tryHead
 
 let private ends (held: Held) op =
     match op with
@@ -79,39 +78,34 @@ let private isWhole (world: World) (held: Held) (ops: Op list) =
     && (held.Promise |> Option.exists (fun promise -> gained >= promise.Amount)
         || Text.sums held.Quest.Goal |> Set.exists (fun sum -> gained = sum || gained = sum * heroes))
 
-/// The answer hands the quest's thing over, or pays the whole reward for it, or ends the quest and moves the thing to somebody else:
-/// the words are asked whether they do hand it over.
+/// The answer hands a quest's thing to one whom its goal names: the words are asked whether they do hand it over. Coin alone, or
+/// the quest's end, says nothing of the thing: the deed may be done with it.
 let asked (world: World) (ops: Op list) : Held option =
-    let isMoved (held: Held) =
-        ops
-        |> List.exists (function
-            | TransferItem(id, _) -> id = held.Item.Id
-            | _ -> false)
+    held world |> List.tryFind (fun held -> ops |> List.exists (hands held))
 
-    held world
-    |> Option.filter (fun held ->
-        ops |> List.exists (hands held)
-        || isWhole world held ops
-        || (isMoved held && ops |> List.exists (ends held)))
+/// KEEP: the words hold it back, or only speak of it.
+let answers = [ "HAND"; "KEEP" ]
 
-/// The words clearly hand it over: an answer that forgot to move the thing moves it.
-let given (held: Held) (ops: Op list) : Op list =
-    if ops |> List.exists (hands held) then
-        ops
-    else
-        (ops
-         |> List.filter (function
-             | TransferItem(id, _) -> id <> held.Item.Id
-             | _ -> true))
-        @ [ TransferItem(held.Item.Id, Destination(Id.character held.Giver.Id)) ]
+let isKept (odds: Map<string, float> option list) = Odds.allAtLeast 0.9 answers "KEEP" odds
 
 /// The words clearly keep it: it stays, the quest is open and the whole reward is not paid, unless a won roll talked it out of
-/// the giver. The line tells the page, whose beat was written of the other thing.
+/// the giver, or the answer holds other business that the coin may be for. The line tells the page, whose beat was written of the
+/// other thing.
 let kept (world: World) (won: bool) (held: Held) (ops: Op list) : Op list * string =
-    let isUnpaid = not won && isWhole world held ops
+    let isOther op =
+        match op with
+        | CompleteQuest _ -> not (ends held op)
+        | TransferItem(id, _) -> id <> held.Item.Id
+        | ChangeGold(who, gold) -> (inParty world who && gold < 0) || (not (inParty world who) && who <> held.Giver.Id)
+        | PayPromise _ -> not (pays world held op)
+        | _ -> false
+
+    let isAlone = not (ops |> List.exists isOther)
+    let isUnpaid = not won && isAlone && isWhole world held ops
 
     ops
-    |> List.filter (fun op -> not (op.IsAwardXp || ends held op || hands held op || (isUnpaid && pays world held op))),
+    |> List.filter (fun op ->
+        not ((isAlone && op.IsAwardXp) || ends held op || hands held op || (isUnpaid && pays world held op))),
     if isUnpaid then
         $"The {held.Item.Name} stays with {held.Holder.Name}, and {held.Giver.Name} pays nothing for it on this page."
     else
@@ -139,23 +133,27 @@ let due (world: World) (actions: PlannedAction list) : Due option =
         None
     else
         [ for quest in openQuests world do
-              let told = Cues.words $"{quest.Title} {quest.Goal}"
-
               for payer in others world do
                   if QuestPaid.names quest payer || (owedBy world payer).IsSome then
-                      for who in world.Party do
-                          for item in World.itemsHeldBy who world do
-                              if not (Set.intersect (Cues.words item.Name) told).IsEmpty then
-                                  { Item = item
-                                    Holder = world.Characters[who]
-                                    Payer = payer } ]
+                      for item in QuestPaid.proofs world quest do
+                          match holderOf world item with
+                          | Some holder ->
+                              { Item = item
+                                Holder = holder
+                                Payer = payer }
+                          | None -> () ]
         |> List.tryHead
 
 /// Their acts with no roll for it.
 let unrolled (world: World) (due: Due) (actions: PlannedAction list) : PlannedAction list =
     actions
     |> List.map (fun action ->
-        if inParty world action.Actor && isAboutPay action then
+        let isAnothers =
+            match action.Kind with
+            | Contest(_, opponent, _) -> opponent <> due.Payer.Id
+            | _ -> false
+
+        if inParty world action.Actor && isAboutPay action && not isAnothers then
             { action with
                 Kind = NoRoll $"they hand in the {due.Item.Name} for what was promised: no roll" }
         else

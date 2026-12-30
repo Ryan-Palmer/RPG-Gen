@@ -124,40 +124,7 @@ let tests =
               Expect.isTrue rolled.Won "a roll was won"
           }
 
-          test "first aid and a rest heal nobody by a Heal (#587)" {
-              let medicine success =
-                  act miraId (Check("tend", SkillCheck Medicine, Medium, Normal, None)),
-                  [ Checked(miraId, SkillCheck Medicine, 10, d20, success) ]
-
-              for reason in
-                  [ "Mira binds his ribs"
-                    "stabilized her wounds with medicine."
-                    "Medicine check success"
-                    "a tight bandage and clean water"
-                    "stitching the gash" ] do
-                  rejected hurtBram [ medicine true ] (Heal(bramId, reason, Light)) |> ignore
-
-              for reason in
-                  [ "a healing potion"
-                    "the salve from the abbey"
-                    "Cure Wounds"
-                    "the shrine's blessing"
-                    "herbs from the marsh" ] do
-                  accepted hurtBram [ medicine true ] [ Heal(bramId, reason, Light) ]
-
-              rejected
-                  hurtBram
-                  [ act bramId (TakeRest ShortRest), [ Unrolled bramId ] ]
-                  (Heal(bramId, "Brief respite", Full))
-              |> ignore
-
-              accepted hurtBram [ noRoll miraId ] [ Heal(bramId, "Tam's hot broth", Light) ]
-
-              // Paid care (#250) on the same page.
-              accepted hurtBram [ medicine true ] [ Heal(bramId, "Tam binds the cut", Light) ]
-
-              // With no roll the rules refuse nothing: the words are asked (`FirstAid.asked`).
-              accepted hurtBram [ noRoll miraId ] [ Heal(bramId, "a bandage round his ribs", Light) ]
+          test "a hero's Heal is asked about, but for somebody else's care (#587)" {
               let heal who reason = Heal(who, reason, Light)
               let isAsked input ops op = (FirstAid.asked hurtBram input ops op).IsSome
               Expect.isTrue (isAsked "Bram feels fine" [] (heal bramId "a breath")) "a hero"
@@ -176,6 +143,10 @@ let tests =
               Expect.isTrue (FirstAid.isNothing [ odds 0.95; odds 0.99 ]) "clear"
               Expect.isFalse (FirstAid.isNothing [ odds 0.95; odds 0.6 ]) "not sure"
               Expect.isFalse (FirstAid.isNothing [ odds 0.95; None ]) "missing"
+
+              let healed = [ Healed(bramId, 3, hurtBram.Characters[bramId].Hp) ]
+              Expect.isTrue (FirstAid.isHealed healed bramId) "by the dice already"
+              Expect.isFalse (FirstAid.isHealed healed miraId) "another hero"
           }
 
           test "a refusal belongs to the act that drew it: a refused attack does not refuse a working Second Wind" {

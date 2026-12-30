@@ -15,7 +15,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Open now
 
-- **#587** rewards, rest, healing and time follow rules in code (`rewards-rest-time.md`): 13 faults of the mechanics sheet. **Left:** the sheet played again by its keeper; the time of a walk that turns back on the way.
+- **#587** rewards, rest, healing and time are decided by the log, and by four new closed questions where only the words know (`rewards-rest-time.md`). **Left:** the questions played on the GPU, then the sheet again by its keeper; what stays red is in the design page.
 - **#288** stories that get stuck: events are told on arrival, and typed words that set out for a told place are the map's button (`typed-go.md`; missed its mark, 9 of 22 unseen wordings, and none moved wrongly). **Left:** the place is reached and nothing comes (`event-due.md`: that design was too weak), one hero goes and the other stays (#574).
 - **#560** a place made inside a place: live for places not entered at once. **Left:** copies that the party enters on the page that makes them (`place-in-place.md`).
 - **#486** another event becomes the turning point when its person dies: live. The dead one's part given to somebody else failed both wordings and is parked (`lost-part.md`).

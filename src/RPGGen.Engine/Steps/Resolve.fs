@@ -149,10 +149,10 @@ let attempt
 
     // A move that Core refuses takes no march (#587).
     let time, timed, judged =
-        let time, timed, judged = judgedAt (timeFor raw.Ops)
+        let time, timed, judged = judgedAt (timeFor ops)
 
         if judged.Rejected |> List.exists _.Op.IsMoveParty then
-            judgedAt (raw.Ops |> List.filter (_.IsMoveParty >> not) |> timeFor)
+            judgedAt (ops |> List.filter (_.IsMoveParty >> not) |> timeFor)
         else
             time, timed, judged
 
@@ -609,7 +609,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         // A quest's own thing that the words may keep, and a hero healed by nothing (#587).
         let! raw, termCalls =
             let won = (Denials.ofPage turn.Before turn.Mechanics.Played).Won
-            TermsStep.settle engine world turn.Fight.IsNone won input raw ct
+            TermsStep.settle engine turn.Pages world turn.Fight.IsNone turn.Mechanics.Events won input raw ct
 
         let undropped, ownDropped = dropOwn turn.Fight turn.Before turn.Actions turn.Mechanics raw
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct

@@ -9,58 +9,100 @@ let private inParty (world: World) who = List.contains who world.Party
 
 let names (quest: Quest) (person: Character) = Cues.namesSomeone person.Name (Id.character person.Id) quest.Goal
 
-/// The party's things that the goal means: every word of the thing's name stands in it (a wolf's pelt is not "the wolf"), and
-/// of two such things the one that it names more fully (the stolen Brass Lantern, not Bram's own Lantern).
-let goods (world: World) (quest: Quest) : Item list =
+/// The things there are: one that is destroyed is kept with a tag, and nobody has it.
+let private things (world: World) = world.Items.Values |> Seq.filter (fun item -> not (item.Tags.Contains "destroyed"))
+
+/// The things that the goal means: every word of the thing's name stands in it (a wolf's pelt is not "the wolf"), and the goal
+/// names no other thing more fully (the stolen Brass Lantern, not Bram's own Lantern).
+let private named (world: World) (quest: Quest) : Item list =
     let goal = Cues.words quest.Goal
 
     let named =
-        world.Items.Values
+        things world
         |> Seq.map (fun item -> item, Cues.words item.Name)
-        |> Seq.filter (fun (item, own) ->
-            not own.IsEmpty
-            && Set.isSubset own goal
-            && (Denials.holderOf world Set.empty (Id.item item.Id) |> Option.exists (inParty world)))
+        |> Seq.filter (fun (_, own) -> not own.IsEmpty && Set.isSubset own goal)
         |> Seq.toList
 
-    let fullest = named |> List.map (fun (_, own) -> own.Count) |> List.fold max 0
+    named
+    |> List.filter (fun (_, own) -> not (named |> List.exists (fun (_, other) -> Set.isProperSubset own other)))
+    |> List.map fst
 
-    named |> List.filter (fun (_, own) -> own.Count = fullest) |> List.map fst
+let private isHeld (world: World) (item: Item) =
+    Denials.holderOf world Set.empty (Id.item item.Id) |> Option.exists (inParty world)
 
-/// The one whom the answer hands the quest's own thing, if the goal names them.
+/// Those of them that the party holds.
+let goods (world: World) (quest: Quest) : Item list = named world quest |> List.filter (isHeld world)
+
+/// The party's things that have to do with the quest, its goods or proof of the deed (the wolf's pelt).
+let proofs (world: World) (quest: Quest) : Item list =
+    things world
+    |> Seq.filter (fun item -> isHeld world item && Cues.namesThing $"{quest.Title} {quest.Goal}" item)
+    |> Seq.toList
+
+/// The one whom the answer hands everything that the goal means, if the goal names them.
 let private taker (world: World) (quest: Quest) (ops: Op list) =
-    let goods = goods world quest |> List.map _.Id
+    let handed = ops |> List.choose (Rewards.handedIn world)
 
-    ops
-    |> List.choose (Rewards.handedIn world)
-    |> List.tryPick (fun (item, who) ->
-        world.Characters.TryFind who
-        |> Option.filter (fun person -> List.contains item goods && names quest person))
+    match named world quest with
+    | [] -> None
+    | things ->
+        World.present world
+        |> List.tryFind (fun person ->
+            names quest person && things |> List.forall (fun item -> List.contains (item.Id, person.Id) handed))
 
-/// The answer pays a promise whole, of somebody whom the goal names.
+/// The answer pays whole the one promise of somebody whom the goal names, and the party holds proof of the deed.
 let private isPaid (world: World) (quest: Quest) (ops: Op list) =
-    Promises.opened world
-    |> List.exists (fun promise ->
-        let paid =
-            ops
-            |> List.sumBy (function
-                | PayPromise(id, _, gold, _) when id = promise.Id -> int64 gold
-                | _ -> 0L)
+    let paid (promise: Promise) =
+        ops
+        |> List.sumBy (function
+            | PayPromise(id, _, gold, _) when id = promise.Id -> int64 gold
+            | _ -> 0L)
 
-        promise.Amount > 0
-        && paid >= int64 promise.Amount
-        && world.Characters.TryFind promise.From |> Option.exists (names quest))
+    not (proofs world quest).IsEmpty
+    && Promises.opened world
+       |> List.groupBy _.From
+       |> List.exists (function
+           | from, [ promise ] ->
+               promise.Amount > 0
+               && paid promise >= int64 promise.Amount
+               && world.Characters.TryFind from |> Option.exists (names quest)
+           | _ -> false)
+
+/// Everything goes to the one person whom the goal names, and the party is paid in the same answer. A goal that names two people,
+/// or a thing given with no pay, may ask for more: then the quest question is asked.
+let private isBought (world: World) (quest: Quest) (ops: Op list) =
+    let named =
+        world.Characters.Values
+        |> Seq.filter (fun person -> not (inParty world person.Id) && names quest person)
+        |> Seq.length
+
+    let isPaidFor =
+        ops
+        |> List.exists (function
+            | ChangeGold(who, gold) -> inParty world who && gold > 0
+            | PayPromise _ -> true
+            | _ -> false)
+
+    named = 1 && isPaidFor && (taker world quest ops).IsSome
 
 /// Code knows that this quest ends in the answer, whatever the beat says of it. A payment ahead of the goods is no end:
-/// then the party still holds what the goal names.
+/// then the party still holds what the goal names, or has nothing to show.
 let isDone (world: World) (ops: Op list) (quest: Quest) =
     not (World.isJob world quest.Id)
-    && ((taker world quest ops).IsSome || (isPaid world quest ops && (goods world quest).IsEmpty))
+    && (isBought world quest ops || (isPaid world quest ops && (named world quest).IsEmpty))
 
 /// The player turns the reward down, or asks for a part of it.
 let private otherTerms =
     Regex(
-        @"\b(won['’]t|will not|do(es)? not|don['’]t|doesn['’]t|refuses?|declines?|keep (your|his|her|their|the) (gold|coin|money|purse|reward)|no (gold|coin|reward|payment|money)|for free|nothing in return|half|instead)\b",
+        @"\b(won['’]t|will not|do(es)? not|don['’]t|doesn['’]t|refuses?|declines?|keep (your|his|her|their|the) (gold|coin|money|purse|reward)|no (gold|coin|reward|payment|money)|for free|nothing in return|half|instead|rest|remaining|remainder|balance)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// The goal says that its sum is paid to the party: only then is coin that goes the other way the answer's slip, and not a debt that
+/// they bring.
+let private isPay =
+    Regex(
+        @"\b(for|pays?|reward of|earns?)\s+(\w+\s+)?\d+\s*(gold|gp)\b",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
@@ -73,8 +115,8 @@ let private later =
 
 /// The answer with the goal's reward paid once, and the line that tells the page of it. None where nothing has to change or
 /// code cannot tell: another quest, a promise that Core holds, a thing of worth given for it, other terms, or coin of any
-/// other sum. The coin that the answer moves, or a promise in place of it, only shows that the giver pays: the Resolver
-/// gives the whole to each hero, or takes it from them, or only promises it.
+/// other sum, or to anybody else. The coin that the answer moves only shows that the giver pays: the Resolver gives the whole to
+/// each hero, or takes it from them. What is only promised stays a debt.
 let reward (world: World) (input: string) (beat: string) (ops: Op list) : (Op list * string) option =
     let quests =
         ops
@@ -123,7 +165,14 @@ let reward (world: World) (input: string) (beat: string) (ops: Op list) : (Op li
                     | _ -> false)
 
             let owes = Promises.opened world |> List.exists (fun promise -> promise.From = giver.Id)
-            let isGiven = not coins.IsEmpty
+
+            /// Coin to somebody else, or both to and from the party: more than the reward moves.
+            let isMore =
+                ops
+                |> List.exists (function
+                    | ChangeGold(who, gold) -> gold > 0 && who <> giver.Id && not (inParty world who)
+                    | _ -> false)
+                || (gained |> List.exists (fun gold -> gold > 0) && gained |> List.exists (fun gold -> gold < 0))
 
             let isOtherwise =
                 isRight
@@ -132,7 +181,12 @@ let reward (world: World) (input: string) (beat: string) (ops: Op list) : (Op li
                 || otherTerms.IsMatch input
                 || not (coins |> List.forall isOfReward)
                 || (not toEach && (HandIn.isToEach input || HandIn.isToEach beat))
-                || (not isGiven && (not (ops |> List.exists isPromise) || later.IsMatch beat))
+                || coins.IsEmpty
+                || isMore
+                || later.IsMatch beat
+                || (not (isPay.IsMatch quest.Goal)
+                    && coins |> List.exists (fun (who, gold) -> (who = giver.Id) = (gold > 0)))
+                || (List.sum gained < whole && ops |> List.exists _.IsPromiseReward)
 
             if isOtherwise then
                 None

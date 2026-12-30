@@ -1,4 +1,4 @@
-// What the player's own terms (`QuestTerms`) and the march (`TimeTold`) would change in saved play. No model.
+// How often the questions of #587 would be asked in saved play, and which walks get another time. No model.
 #load "../refs.fsx"
 open System.IO
 open RPGGen.Core
@@ -21,45 +21,42 @@ let turns =
             |> List.pairwise
             |> List.mapFold (fun world (before, page) ->
                 let world = match world with None -> Evolve.ofPages [ before ] | Some world -> world
-                (world, page), Some(Evolve.fold world (Evolve.pageEvents page))) None
+                (world, page, before), Some(Evolve.fold world (Evolve.pageEvents page))) None
             |> fst
             |> Array.ofList
         with _ -> [||])
 
 printfn "turn pages %d" turns.Length
 
-for world, (page: Page) in turns do
-    if page.Round.IsNone then
-        let won = page.Rolls |> List.exists (function Checked(who, _, _, _, true) -> List.contains who world.Party | _ -> false)
-        let after, _ = QuestTerms.apply world page.Input won false page.Requested
-        if after <> page.Requested then printfn "TERMS | %s | %A -> %A" page.Input (List.except after page.Requested) (List.except page.Requested after)
+let minutes events = events |> List.sumBy (function TimeAdvanced minutes -> minutes | _ -> 0)
 
-        if world.Combat.IsNone && page.Rolls |> List.forall (_.IsUnrolled >> not) then
-            let written = page.Events |> List.sumBy (function TimeAdvanced minutes -> minutes | _ -> 0)
-            match TimeTold.marchOf world page.Input page.Requested with
-            | Some march when march <> written -> printfn "MARCH | %d -> %d | %s" written march page.Input
-            | _ -> ()
+for world, (page: Page), before in turns do
+    if page.Round.IsNone then
+        match QuestTerms.asked world page.Requested with
+        | Some held -> printfn "GOODS | %s | %s | %s" held.Item.Name held.Quest.Goal page.Input
+        | None -> ()
+
+        match QuestTerms.due world page.Actions with
+        | Some due -> printfn "DUE | %s | %s | %s" due.Item.Name due.Payer.Name page.Input
+        | None -> ()
+
+        match RestBeside.asked [ before ] world page.Actions with
+        | Some(foe, _) -> printfn "REST | %s | %s" foe.Name page.Input
+        | None -> ()
+
+        let refused = page.Rejected |> List.map _.Op
+
+        for op in page.Requested do
+            if not (List.contains op refused) then
+                match FirstAid.asked world page.Input page.Requested op with
+                | Some(hero, reason) -> printfn "HEAL | %s | %s | %s" hero.Name reason page.Input
+                | None -> ()
+
+        if world.Combat.IsNone then
+            let rested = page.Rolls |> List.exists _.IsUnrolled
+            let was, now = minutes page.Events, minutes (TimeTold.pageTime world page.Input rested page.Requested (Minutes(minutes page.Events)))
+            let isMoved = page.Events |> List.exists _.IsPartyMoved
+            if now > 1 && was <> now && not rested then printfn "MARCH | moved %b | %d -> %d | %s" isMoved was now page.Input
 
         if page.Requested |> List.exists _.IsStartQuest && page.Requested |> List.exists _.IsAwardXp then
             printfn "JOBXP | %s" page.Input
-
-        let unpaid = WorkForPay.unpaid world page.Input page.Requested
-        if unpaid <> page.Requested then printfn "WORK | %s | %A" page.Input (List.except unpaid page.Requested)
-
-        let plain = QuestTerms.handingIn world page.Input page.Actions
-        if plain <> page.Actions then
-            printfn "HANDIN | won %b | %s | %A" won page.Input (List.except plain page.Actions |> List.map _.Intent)
-
-        let refused = page.Rejected |> List.map _.Op
-        for op in page.Requested do
-            match op with
-            | Heal(who, reason, _) when not (List.contains op refused) ->
-                let byHealer =
-                    World.present world
-                    |> List.exists (fun person ->
-                        not (List.contains person.Id world.Party)
-                        && Cues.namesSomeone person.Name (Id.character person.Id) page.Input)
-                let tended = FirstAid.isTended world.Party [ for action in page.Actions -> action, page.Rolls ]
-                let isRefused = (FirstAid.refusal tended (List.contains who world.Party) byHealer page.Input reason).IsSome
-                printfn "HEAL | refused %b | tended %b | %s | %s" isRefused tended reason page.Input
-            | _ -> ()

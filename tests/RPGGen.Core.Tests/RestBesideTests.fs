@@ -26,47 +26,39 @@ let private sleep =
 let private rests (actions: PlannedAction list) = actions |> List.exists _.Kind.IsTakeRest
 
 /// The rest stands with no foe to ask about.
-let private after pages current input = (RestBeside.asked pages current input [ sleep ]).IsNone
+let private stands pages current = (RestBeside.asked pages current [ sleep ]).IsNone
 
 [<Tests>]
 let tests =
     testList
         "rests that do not happen (#587)"
         [ test "a rest beside a foe who stands on the page just read is asked about" {
-              for input in
-                  [ "We lie down right here and get some sleep."
-                    "We make camp for the night."
-                    "Let's take an hour to catch our breath."
-                    "Mira dozes while Bram keeps watch"
-                    "/rest long" ] do
-                  Expect.isFalse (after near withWolf input) input
+              let asked = RestBeside.asked near withWolf [ sleep ] |> Option.map (fst >> _.Id)
+              Expect.equal asked (Some wolfId) "the wolf"
+
+              let odds yes = Some(Map [ "YES", yes; "NO", 1.0 - yes ])
+              Expect.isTrue (RestBeside.isBarred [ odds 0.95; odds 0.93 ]) "clear"
+              Expect.isFalse (RestBeside.isBarred [ odds 0.95; odds 0.7 ]) "not sure"
+              Expect.isFalse (RestBeside.isBarred [ odds 0.95; None ]) "missing"
           }
 
-          test "a rest stays: no foe, one not on the page, one who cannot attack, and a party that goes away first" {
-              Expect.isTrue (after near world "We sleep") "no foe"
-              Expect.isTrue (after (read "Rain falls on the empty beach.") withWolf "We sleep") "left behind by play"
+          test "nothing is asked: no foe, one not on the page, one who cannot attack, and a roll that may deal with it" {
+              Expect.isTrue (stands near world) "no foe"
+              Expect.isTrue (stands (read "Rain falls on the empty beach.") withWolf) "left behind by play"
 
-              Expect.isTrue
-                  (after near (Evolve.fold withWolf [ AttitudeChanged(wolfId, Friendly) ]) "We sleep")
-                  "a friend"
+              for name, change in
+                  [ "a friend", AttitudeChanged(wolfId, Friendly)
+                    "dead", LifeChanged(wolfId, Dead)
+                    "out cold", ConditionAdded(wolfId, Unconscious, None)
+                    "elsewhere", CharacterMoved(wolfId, LocationId "ledge-cave") ] do
+                  Expect.isTrue (stands near (Evolve.fold withWolf [ change ])) name
 
-              Expect.isTrue (after near (Evolve.fold withWolf [ LifeChanged(wolfId, Dead) ]) "We sleep") "dead"
+              let drives =
+                  { Actor = bramId
+                    Intent = "drives it off"
+                    Kind = Check("drive it off", SkillCheck Intimidation, Medium, Normal, None) }
 
-              Expect.isTrue
-                  (after near (Evolve.fold withWolf [ ConditionAdded(wolfId, Unconscious, None) ]) "We sleep")
-                  "out cold"
-
-              Expect.isTrue
-                  (after near (Evolve.fold withWolf [ CharacterMoved(wolfId, LocationId "ledge-cave") ]) "We sleep")
-                  "elsewhere"
-
-              for input in
-                  [ "We go back to the inn and sleep."
-                    "We find somewhere safe to rest until dawn."
-                    "Bram leads the way up the path, out of reach, and they camp"
-                    "They climb to the ledge and rest there"
-                    "We retreat to the cave for the night" ] do
-                  Expect.isTrue (after near withWolf input) input
+              Expect.isNone (RestBeside.asked near withWolf [ drives; sleep ]) "a roll first"
           }
 
           test "the other acts of the line stand" {

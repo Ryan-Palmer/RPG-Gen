@@ -38,15 +38,43 @@ let tests =
     testList
         "a quest paid by code (#587)"
         [ test "the thing in the giver's hands, or their promise paid whole, ends the quest" {
-              Expect.isTrue (QuestPaid.isDone gate [ bell ] (questOf gate)) "the bell"
-              Expect.isTrue (QuestPaid.isDone quay [ letter ] (questOf quay)) "the letter"
-              Expect.isTrue (QuestPaid.isDone landing [ lantern ] (questOf landing)) "the lantern"
+              let coin = ChangeGold(bram, 20)
+              Expect.isTrue (QuestPaid.isDone gate [ bell; coin ] (questOf gate)) "the bell"
+              Expect.isTrue (QuestPaid.isDone quay [ letter; coin ] (questOf quay)) "the letter"
+              Expect.isTrue (QuestPaid.isDone landing [ lantern; coin ] (questOf landing)) "the lantern"
+
+              Expect.isFalse
+                  (QuestPaid.isDone gate [ bell ] (questOf gate))
+                  "given with no pay: there may be more to do"
+
+              let goal text =
+                  { gate with
+                      Quests = gate.Quests |> Map.map (fun _ quest -> { quest with Goal = text }) }
+
+              let owing = goal "Bring the Abbey Hand Bell and the 40 gold we owe to Abbess Oda"
+              let line = "Bram gives her the bell and the money"
+
+              Expect.isNone
+                  (paid owing line "She nods." [ finish gate; bell; ChangeGold(bram, -40) ])
+                  "a debt that they bring is not turned round"
 
               let owed = Promises.opened hall |> List.exactlyOne
               let pay gold = PayPromise(owed.Id, bram, gold, [])
               Expect.isTrue (QuestPaid.isDone hall [ pay 50 ] (questOf hall)) "the reeve pays"
               Expect.isTrue (QuestPaid.isDone hall [ pay 25; pay 25 ] (questOf hall)) "in two shares"
               Expect.isFalse (QuestPaid.isDone hall [ pay 20 ] (questOf hall)) "a part"
+              let bare = Evolve.fold hall [ ItemDestroyed(ItemId "wolf-pelt", "burnt") ]
+              Expect.isFalse (QuestPaid.isDone bare [ pay 50 ] (questOf bare)) "paid with nothing to show"
+
+              let both =
+                  { gate with
+                      Quests =
+                          gate.Quests
+                          |> Map.map (fun _ quest ->
+                              { quest with
+                                  Goal = $"{quest.Goal}, with Mira's Thieves' Tools" }) }
+
+              Expect.isFalse (QuestPaid.isDone both [ bell; coin ] (questOf both)) "one of two things"
               Expect.isFalse (QuestPaid.isDone hall [] (questOf hall)) "nothing"
 
               let ahead = Promises.opened landing |> List.exactlyOne
@@ -70,7 +98,6 @@ let tests =
 
               for name, ops in
                   [ "the whole to each", [ ChangeGold(mira, 40); ChangeGold(bram, 40) ]
-                    "only promised", [ promise "abbess-oda" 40 ]
                     "both", [ ChangeGold(bram, 40); ChangeGold(mira, 40); promise "abbess-oda" 40 ]
                     "one share only", [ ChangeGold(bram, 20) ]
                     "taken from them",
@@ -87,7 +114,6 @@ let tests =
 
               for ops in
                   [ [ ChangeGold(mira, -30); ChangeGold(bram, -30); ChangeGold(CharacterId "captain-roe", 60) ]
-                    [ promise "captain-roe" 30 ]
                     [ ChangeGold(mira, 30) ] ] do
                   Expect.equal (paid quay line "She laughs." ([ finish quay; letter ] @ ops)) (shares 30) $"%A{ops}"
 
@@ -109,7 +135,25 @@ let tests =
 
               let line = "Bram gives the abbess her bell."
               Expect.isNone (paid gate line "“Forty gold for each of you,” she says." ops) "she gives more"
-              Expect.isNone (paid gate line "She nods." [ bell; promise "abbess-oda" 40 ]) "the quest stays open"
+              Expect.isNone (paid gate line "She nods." (bell :: twice)) "the quest stays open"
+              Expect.isNone (paid gate line "She nods." [ finish gate; bell; promise "abbess-oda" 40 ]) "only promised"
+
+              Expect.isNone
+                  (paid gate line "She nods." [ finish gate; bell; ChangeGold(bram, 20); promise "abbess-oda" 20 ])
+                  "a part now"
+
+              Expect.isNone
+                  (paid gate line "“The rest tomorrow.”" [ finish gate; bell; ChangeGold(bram, 20) ])
+                  "a part, by her words"
+
+              Expect.isNone
+                  (paid gate line "She nods." (ops @ [ ChangeGold(CharacterId "old-tam", 40) ]))
+                  "somebody else is paid"
+
+              Expect.isNone
+                  (paid gate line "She nods." [ finish gate; bell; ChangeGold(bram, 40); ChangeGold(mira, -40) ])
+                  "both ways"
+
               Expect.isNone (paid gate line "She nods." [ finish gate; promise "abbess-oda" 40 ]) "no goods"
 
               Expect.isNone
@@ -124,7 +168,7 @@ let tests =
                   "no sum in the goal"
           }
 
-          test "a quest's thing handed over, or paid for whole, is asked about" {
+          test "a quest's thing handed over is asked about" {
               let halves = [ ChangeGold(mira, 30); ChangeGold(bram, 30) ]
               let held = QuestTerms.asked quay (letter :: finish quay :: halves) |> Option.get
 
@@ -133,20 +177,12 @@ let tests =
                   ("Sealed Letter", mira, "Captain Roe")
                   "who and what"
 
-              Expect.isSome (QuestTerms.asked quay halves) "paid whole"
-
-              Expect.isSome
-                  (QuestTerms.asked landing [ finish landing; hand "brass-lantern" "bram" ])
-                  "moved to its own holder"
-
-              let owed = Promises.opened landing |> List.exactlyOne
-              Expect.isSome (QuestTerms.asked landing [ PayPromise(owed.Id, bram, 25, []) ]) "their promise whole"
-
               for name, ops in
-                  [ "other coin", [ ChangeGold(bram, 2) ]
+                  [ "coin of the same sum, for anything", halves
+                    "handed to somebody else", [ finish quay; hand "sealed-letter" "old-tam" ]
                     "a part ahead", [ ChangeGold(bram, 15); ChangeGold(mira, 15) ]
                     "another thing", [ hand "mira-dagger" "captain-roe" ]
-                    "the end alone", [ finish quay ] ] do
+                    "ended and paid, the thing not moved", finish quay :: halves ] do
                   Expect.isNone (QuestTerms.asked quay ops) name
 
               Expect.isNone
@@ -177,15 +213,12 @@ let tests =
 
               Expect.isFalse (line.Contains "nothing") "told"
 
+              let gem = hand "mira-dagger" "captain-roe"
+              let ops, _ = QuestTerms.kept quay false held (gem :: answer)
+              Expect.isTrue (ops |> List.exists _.IsChangeGold) "the coin may be for the other thing"
+
               let part = [ letter; ChangeGold(bram, 15) ]
               Expect.equal (QuestTerms.kept quay false held part |> fst) [ ChangeGold(bram, 15) ] "a part ahead"
-          }
-
-          test "words that hand it over move the thing that the answer forgot" {
-              let answer = [ finish landing; hand "brass-lantern" "bram" ]
-              let held = QuestTerms.asked landing answer |> Option.get
-              Expect.equal (QuestTerms.given held answer) [ finish landing; lantern ] "to its owner"
-              Expect.equal (QuestTerms.given held [ lantern; finish landing ]) [ lantern; finish landing ] "as written"
           }
 
           test "a roll about pay is asked about where the goods and the payer are here" {

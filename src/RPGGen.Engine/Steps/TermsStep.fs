@@ -6,47 +6,45 @@ module RPGGen.Engine.TermsStep
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
-/// The quest's own thing: a clear HAND moves it where the answer forgot to, a clear KEEP leaves it, the quest and the reward.
-let private goods (engine: Engine) (world: World) (won: bool) (input: string) (answer: Resolution) ct =
+/// The quest's own thing, which the answer hands over: a clear KEEP leaves it, the quest and the reward.
+let private goods
+    (engine: Engine)
+    (pages: Page list)
+    (world: World)
+    (won: bool)
+    (input: string)
+    (answer: Resolution)
+    ct
+    =
     task {
         match QuestTerms.asked world answer.Ops with
         | None -> return answer, []
         | Some held ->
-            let handover: PayerGear.Handover =
-                { Item = held.Item
-                  Giver = held.Holder
-                  Taker = held.Giver }
+            let last = List.tryLast pages |> Option.map _.Narration |> Option.defaultValue ""
 
-            let holds = World.itemsHeldBy held.Holder.Id world |> List.map _.Name
-
-            let! answers =
-                askClosed
+            let! _, isKept, calls =
+                Settle.put
                     engine
                     "goodscheck"
-                    QuestionPrompts.gearRule
-                    PayerGear.answers
-                    (fun odds -> PayerGear.isKept odds || PayerGear.isHanded odds)
-                    (QuestionPrompts.gearQuestion handover holds input)
-                    QuestionPrompts.gearOrders
+                    QuestionPrompts.goodsRule
+                    QuestTerms.answers
+                    QuestTerms.isKept
+                    (QuestionPrompts.goodsQuestion held last input)
+                    QuestionPrompts.goodsOrders
+                    "goodsasked"
+                    "goodskept"
+                    1
                     ct
 
-            let odds = answers |> List.map fst
-            let calls = (answers |> List.map snd) @ [ marker "goodsasked" ]
-
-            if PayerGear.isKept odds then
+            if isKept then
                 let ops, line = QuestTerms.kept world won held answer.Ops
-                return Settle.telling line { answer with Ops = ops }, calls @ [ marker "goodskept" ]
-            elif PayerGear.isHanded odds then
-                return
-                    { answer with
-                        Ops = QuestTerms.given held answer.Ops },
-                    calls
+                return Settle.telling line { answer with Ops = ops }, calls
             else
                 return answer, calls
     }
 
 /// Each heal of a hero that nothing in the log explains; a clear NONE drops it.
-let private heals (engine: Engine) (world: World) (input: string) (answer: Resolution) ct =
+let private heals (engine: Engine) (world: World) (events: Event list) (input: string) (answer: Resolution) ct =
     task {
         let! judged =
             answer.Ops
@@ -69,10 +67,15 @@ let private heals (engine: Engine) (world: World) (input: string) (answer: Resol
                                 1
                                 ct
 
-                        return (if isNothing then None, Some hero.Name, calls else Some op, None, calls)
+                        return (if isNothing then None, Some hero, calls else Some op, None, calls)
                 })
 
-        let unhealed = judged |> List.choose (fun (_, name, _) -> name) |> List.distinct
+        let unhealed =
+            judged
+            |> List.choose (fun (_, hero, _) -> hero)
+            |> List.filter (_.Id >> FirstAid.isHealed events >> not)
+            |> List.map _.Name
+            |> List.distinct
 
         let answer =
             { answer with
@@ -86,13 +89,23 @@ let private heals (engine: Engine) (world: World) (input: string) (answer: Resol
             judged |> List.collect (fun (_, _, calls) -> calls)
     }
 
-let settle (engine: Engine) (world: World) (isCalm: bool) (won: bool) (input: string) (answer: Resolution) ct =
+let settle
+    (engine: Engine)
+    (pages: Page list)
+    (world: World)
+    (isCalm: bool)
+    (events: Event list)
+    (won: bool)
+    (input: string)
+    (answer: Resolution)
+    ct
+    =
     task {
-        let! answer, goodsCalls = goods engine world won input answer ct
+        let! answer, goodsCalls = goods engine pages world won input answer ct
 
         let! answer, healCalls =
             if isCalm then
-                heals engine world input answer ct
+                heals engine world events input answer ct
             else
                 System.Threading.Tasks.Task.FromResult(answer, [])
 
@@ -124,22 +137,22 @@ let actions (engine: Engine) (pages: Page list) (world: World) (input: string) (
                     return (if isDue then QuestTerms.unrolled world due actions else actions), calls
                 }
 
-        match RestBeside.asked pages world input actions with
+        match RestBeside.asked pages world actions with
         | None -> return actions, dueCalls
         | Some(foe, last) ->
-            let! _, isThreat, calls =
+            let! _, isBarred, calls =
                 Settle.put
                     engine
                     "restfoecheck"
-                    NotebookPrompts.threatRule
+                    QuestionPrompts.restFoeRule
                     [ "YES"; "NO" ]
-                    Dangers.threatened
-                    (NotebookPrompts.threatQuestion foe.Name foe.Concept last.Narration)
+                    RestBeside.isBarred
+                    (QuestionPrompts.restFoeQuestion foe last.Narration input)
                     QuestionPrompts.yesNoOrders
                     "restfoeasked"
                     "restrefused"
                     1
                     ct
 
-            return (if isThreat then RestBeside.refuse foe actions else actions), dueCalls @ calls
+            return (if isBarred then RestBeside.refuse foe actions else actions), dueCalls @ calls
     }

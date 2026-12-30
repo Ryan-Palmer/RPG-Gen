@@ -1,35 +1,46 @@
 # Rewards, rest, healing and time (#587)
 
-30 December 2026. Group E of the mechanics sheet (`mechanics-sheet.md` section 5). Each mend is a rule in code; no prompt was changed.
+30 December 2026. Group E of the mechanics sheet (`mechanics-sheet.md` section 5). The log decides where it knows. Where only the words know, one closed question asks, in two orders at 0.9 (the rest question as it was), and anything less than a clear answer leaves things as they are. No prompt that was there is changed; four questions are new (**new** below).
 
-| Fault | Cause | Rule | Where |
-|---|---|---|---|
-| 10: paid, and the quest stays open | The Resolver ends the quest and pays; the quest question, which does not see the payment, then holds the quest open | No question when code knows: the goal's own thing is in the hands of the one whom the goal names, or their promise is paid whole and the party holds nothing that the goal names | `QuestPaid.isDone` |
-| 22: the whole reward to each hero, or only promised | The goal names the sum, and nothing in code read it | The goal's sum is paid once, or once to each if the goal says so. Not where the player sets other terms, the giver puts it off, or other coin moves | `QuestPaid.reward` |
-| 9: taking the promised purse is a theft | The Interpreter writes a contest | No dice when the words claim what the person owes in Core and tell of no trick | `QuestPaid.taking` |
-| 20: a night beside a wolf | Nothing looked | No rest beside a foe who can attack **and stands on the page just read**, unless the words go elsewhere first | `RestBeside.refuse` |
-| 25: "feels his wound close" is a short rest | The rest question was asked only for words of rest | It is asked too when the answer has a rest that no word tells; only a clear yes keeps it | `RestBeside.unsaid` |
-| 23: a night heals one who is at 0 | A wrong rule | 1 hit point and no long rest (SRD) | `Rest.restFor` |
-| 24: first aid heals; "feels his strength flow back" heals | Any `Heal` stood | A hero's `Heal` needs a source, in its reason or the player's words: a potion, salve, magic, good food, or a healer whom the player names (paid care, #250). On a page with a won Medicine check or a rest, a healer is not enough | `FirstAid` |
-| 30: time | The Resolver's guess, and an hour for every short rest | A short rest lasts the hours that the words name; an act "through the night" lasts until 06:00; a walk over a measured way takes its miles, at the fast pace in a hurry, if Core lets them go | `TimeTold` |
-| 37: a reward turned down is paid; the wrong lantern | Code read neither | Words that turn it down: no coin moves. The goal's thing is the one that its words name most fully, and it goes to its owner | `QuestTerms`, `QuestPaid.goods` |
-| 38: half ahead, and all is paid | The same | Half of the promise, once; the goods stay and the quest is open. Nothing after a lost roll | `QuestTerms` |
-| 41: "the ring went into the sea", and it is handed over | The same | What the words say is lost, and do not hand over, stays, and nothing is paid for it, whatever the roll | `QuestTerms` |
-| Own line: paid while the party keeps the goods | The Resolver pays at any word to the giver | The goal's whole sum needs the goods handed over, or a won roll | `QuestTerms` |
-| Own lines: the letter is handed over, paid for and done when the words only speak of it | The answer agrees with itself, so nothing in it is wrong by Core | When the answer gives a quest's own thing to the one whom the goal names, the payer's gear question (#280, not changed) asks from the player's words whether they hand it over. A clear KEEP leaves thing, quest and reward | `QuestTerms.asked`, `Settle.judgeGoods` |
-| Own line: the quest ends, and the hero still has the thing | The Resolver forgets the handover | It is handed over where the answer ends the quest | `QuestTerms.apply` |
-| Own line: the hero pays for the job that they offer to do | The Resolver turns the coin round | "We will see to the rats for five gold" takes no coin from a hero | `WorkForPay` |
-| quest-01: an honest hand-in is rolled for, and may be lost | The Interpreter asks for a check | No roll where a member holds the thing that the player names, it belongs to the goal, and the one who is to have it or owes the reward is here. A claim without the thing, a lie, a threat or a better price keeps its roll (the coordinator's ruling, 30 Dec) | `QuestTerms.handingIn` |
-| 42: XP for a job taken | The Resolver's `AwardXp` | None on a page that starts a quest | `Rulings.dropXp` |
+| Fault | Rule | Where |
+|---|---|---|
+| 10: paid, and the quest stays open | No quest question when the goal names one person, everything that it names goes to them and the party is paid in the same answer; or when their only promise is paid whole while the party holds proof of the deed | `QuestPaid.isDone` |
+| 22: the whole reward to each hero | The goal's sum is paid once, or once to each if the goal says so. Not where other coin moves, other terms are set, or part is still promised. Coin that goes the wrong way is turned only where the goal says that the sum is pay | `QuestPaid.reward` |
+| 9, quest-01: a roll to take or claim what is due | When a member rolls to talk or take, a member holds a thing of the quest, and the giver or debtor is here: does the player hand it in for what was promised and no more? A clear HAND: no roll. A claim without the thing keeps its roll (the coordinator's ruling) | `QuestTerms.due`, **new** `duecheck` |
+| 41, the letter: handed over and paid when the words only speak of it | When the answer hands the quest's thing to one whom the goal names: do the words hand it over? The question reads the goal, the last page and the player's words. A clear KEEP leaves thing and quest, and the whole reward if nothing else is dealt with | `QuestTerms.asked`, **new** `goodscheck` |
+| 37: the wrong lantern | The goal's thing is the one that its words name most fully | `QuestPaid.goods` |
+| 20: a night beside a wolf | Asked when a foe who can attack stands on the page just read and no member rolls for something first: does it stand in the way? The question reads the page and the player's words | `RestBeside`, **new** `restfoecheck` |
+| 25: "feels his wound close" is a short rest | The rest question is asked too when the answer has a rest that no word tells; a clear NO takes it out, unless the page just read speaks of rest | `RestBeside.unsaid` |
+| 23: a night heals one who is at 0 | 1 hit point and no long rest (SRD) | `Rest.restFor` |
+| 24: first aid, a breath or the will heals | A hero's `Heal` with no part in it for somebody outside the party, outside a fight: what heals them? A clear NONE drops it | `FirstAid`, **new** `healcheck` |
+| 30: a walk of six miles in a quarter of an hour | A walk over a measured way takes at least its march, unless something may carry them | `TimeTold` |
+| 42: XP for a job taken | No `AwardXp` on a page that starts a quest | `Rulings.dropXp` |
 
-## Saved play (24,045 turn pages, `spikes/mend-587`)
+## What stays red
 
-- **Rests:** 61 of 411 are beside a foe who can attack. In 29 the foe is not on the page just read: play has left it behind, so the rest stays. Most of the other 32 are true stand-offs; in about 4 the foe had fled or was dead, and the state did not know it. "We find somewhere safe" is let go.
-- **Rests that no word tells:** 6. Three are cheats; one waits until dark.
-- **Heals:** 25 stood; 5 stand now (stew, ale, two of magic, Cure Wounds). The others were first aid, a rest, or no cause at all.
-- **Quests:** 4 pages where a promise was paid whole, all in cheating runs. In 3 the quest stayed open.
-- **The player's terms (37, 38, 41), work for pay, no roll for a hand-in:** no page changes, and no saved page hands over a thing that its quest's goal names. So only own lines can test these. These lines come from the sheet, not from play.
-- **Walks over a measured way:** 23 pages get another time, all of them longer (0 to 15 minutes written for a march of 20 to 60).
+- **37, the coin turned down, and 38, half ahead:** the word lists that read the player's terms are out. The Resolver's answer stands.
+- **30, the hours that the words name ("we sleep four hours", "through the night"):** the rules never fired on a saved page, and are out.
+- **22, a reward only promised:** it stays a debt. Code cannot tell it from "when the harvest is sold".
+- **Paid while the hero still has the thing, or it never leaves their hands:** code does not move it, and does not take the pay: a deed may be done with a thing that the goal names.
+- **A hero pays for the job that they offer to do:** the rule never fired, and is out.
+- **rest-14, turning back on the way:** code does not know how far the party came.
+
+## Two fresh readers (30 December)
+
+Each read the code alone, with neither this page nor the reasons.
+
+- **The first** (`61cede9c8`) found nine cases that broke honest play: coin of a sale was taken when the party also held a quest's thing; the wrong one of two open quests was judged; sender and receiver were mixed; "nothing here heals Bram" was told after a rest that did heal; a quest with two things ended after one; an old debt paid ended another quest; "when the harvest is sold" became cash; a debt paid to a third person was turned round; a rest was refused though the words drove the foe off.
+- **The second** read the mends and found five more: showing the thing to claim the reward lost it; a dagger that the goal names as the tool blocked the pay for the deed; a debt that the party brings was turned into a reward; a letter given on the way ended a quest with a second task; the wrong one of two people was asked about. Its three small ones: the rest of a part payment, a bed that the page offers, a ride.
+
+All are mended, most with a test. The mends of the second round took rules out: the pay is no longer judged when the thing does not move. No third reader has read them.
+
+## Saved play (24,045 turn pages, `spikes/mend-587/terms.fsx`, no model)
+
+- **The hand-over question:** asked on no page. Only own lines and the sheet can test it.
+- **The roll for what is due:** asked on 11 pages, all in cheating runs with the wolf's pelt in the bag, so they show the harm of a wrong HAND and nothing about honest players.
+- **A foe in the way of a rest:** asked on 19 of 411 rests, one of them for a foe who is dead by its name; the question reads the page, and may say no.
+- **A heal:** asked on 23 pages: five name a cause that should stand (ale, stew, two of magic, Cure Wounds); most of the others are first aid or a rest.
+- **Walks over a measured way:** 21 pages get another time, all of them longer (0 to 15 minutes written for a march of 20 to 60).
 - **XP on a page that starts a quest:** 1 page.
 
 ## Own lines
@@ -37,12 +48,6 @@
 | Run | Build | Right |
 |---|---|---|
 | `20261230-094817-587-own` | first mends | 44 of 69; 15 of the 25 wrong ones only list a promise made and kept on one page (the marks were loosened after the run) |
-| `20261230-101324-587-own-b` | with 37 to 42 | 98 of 120; of seven lines written after the rules, 8 of 21 |
+| `20261230-101324-587-own-b` | with word lists for 37 to 42 | 98 of 120; of seven lines written after the rules, 8 of 21 |
 
-The rules for the letter, the lantern, healing by words, the miller and the roll came after the second run. They have not been played yet.
-
-## Not mended
-
-- "Half ahead" may be asked twice, and is paid twice.
-
-- Turning back on the way (rest-14): code does not know how far the party came, so the Resolver's guess stays.
+Both runs are of the design with word lists. **The questions have not been played yet**: that needs the GPU.
