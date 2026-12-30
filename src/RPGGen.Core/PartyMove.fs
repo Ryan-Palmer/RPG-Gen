@@ -349,14 +349,12 @@ let private leadsTo (world: World) (input: string) (place: LocationId) : bool =
     let nameOf (hero: Character) = Regex.Escape(hero.Name.Split(' ')[0])
     let living = Harm.livingHeroes world
     let any = living |> List.map nameOf |> String.concat "|"
-    // A companion goes where the heroes go, named or not, but takes nobody along.
-    let heroes = living |> List.filter _.Joined.IsNone |> List.map nameOf
-    let others = heroes.Length - 1
+    let others = living.Length - 1
 
     // One hero of several who goes leaves the others here.
     let subject =
-        let alone = if others = 0 then "I|" else ""
-        let each = $"(?<named>(?:{any})(?:(?:,| and|, and) (?:{any})){{{others},}})"
+        let alone = if (living |> List.filter _.Joined.IsNone).Length = 1 then "I|" else ""
+        let each = $"(?:{any})(?:(?:,| and|, and) (?:{any})){{{others}}}"
         $"(?:{alone}(?:we|they|the party|let us|let's|{each})(?: both| all)?|(?:both|all|the two) of us)"
 
     let name = StoryArc.bareName (World.placeName world place)
@@ -375,7 +373,7 @@ let private leadsTo (world: World) (input: string) (place: LocationId) : bool =
         @"(?:(?:decide|decides|begin|begins) to )?(?:\w+ly )?(?:(?:turn|turns) back and |(?:leave|climb|get)s?(?: out)?(?: of)? (?:here|this place) and )?"
 
     let verb =
-        @"(?:go|head|walk|return|follow|travel|set out|set off|run|rush|move|continue|hurry|hurrie|climb|scramble|descend|retreat|flee|march|race|dash|sprint|creep|sneak|trek|hike|wander|stroll|proceed|sail|row|ride)(?:s|es)?"
+        @"(?:go|head|walk|return|follow|travel|set out|set off|run|rush|move|continue|hurry|hurrie|climb|scramble|descend|retreat|flee|march|race|dash|sprint|creep|sneak|trek|hike|wander|stroll|proceed|sail|row|ride|trudge|take)(?:s|es)?"
 
     // Between the verb and "to" stand only words of how and by what way: with any other, the "to" may belong to a second act or
     // a thing ("run back and bar the door to the cellar").
@@ -393,7 +391,7 @@ let private leadsTo (world: World) (input: string) (place: LocationId) : bool =
 
         let here = Regex.Escape(StoryArc.bareName (World.placeName world world.PartyLocation))
 
-        $@"(?: (?:{how}|{along}|(?:from|out of) (?:here|(?:the )?{here})))* (?:to|toward|towards|into)"
+        $@"(?:(?: and)? (?:{how}|{along}|(?:from|out of) (?:here|(?:the )?{here})))* (?:to|toward|towards|into)"
 
     // Verbs that are a going only with the way right after them ("get over to", not "get the key to").
     let short =
@@ -416,12 +414,7 @@ let private leadsTo (world: World) (input: string) (place: LocationId) : bool =
     // What comes before the name must be the plain going; after it, only what puts the going off or leaves somebody here.
     let after = words.Substring found.Length + input.Substring first.Length
 
-    let isEverybody =
-        let who = found.Groups["named"]
-        not who.Success || heroes |> List.forall (fun hero -> has $@"\b{hero}\b" who.Value)
-
     found.Success
-    && isEverybody
     && not (input.Contains '?')
     && not (holding.IsMatch found.Value)
     && not (

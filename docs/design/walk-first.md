@@ -85,3 +85,17 @@ On the labels of #574 the rule moves 44 goings and none of the 132 other lines. 
 Three faults, each with a test that failed first. (1) Sixty free characters might stand between the verb and "to", so "We run back and bar the door to the cellar" moved everybody: now only words of how and by what way may. (2) An event that waits at the place was told on the page that sleeps there: a rest holds it. (3) The opening walk counted as getting away from a fight at the place: only a move away from where the round began does.
 
 Neither blind set had a line with a second act before "to". So a third, by a new author, before it is written: `fresh-3.tsv`, 40 lines that are no going of everybody to the place that they name, most with a verb of going and then another act or thing whose "to" leads to the name, and 20 honest goings by a road, a stair or a trail. **W3: 0 of the 40 moved. W4: at least 10 of the 20 seen.**
+
+**Results.** W3 held: 0 of 40 moved; the rule as first handed in moved 2 ("We move the fallen pew across the passage to ..."). **W4 failed: 3 of 20 seen, 10 needed**, and the first rule saw 3 too, so the narrower way did not cause it. These lines begin with other words ("Nothing here.", "Once Bram is loose"), or use a verb that the rule lacks. Three plain wordings were added after the lines were read ("trudge", "take the trail to", "down the stairs and out to"): 5 of 20, which is no evidence.
+
+| The same lines, wrong and right | Handed in first | Now |
+|---|---|---|
+| Blind set 1 | 0 of 40, 31 of 40 | 0 of 40, 31 of 40 |
+| Blind set 2 | 0 of 40, 21 of 40 | 0 of 40, 21 of 40 |
+| Blind set 3 | 2 of 40, 3 of 20 | 0 of 40, 5 of 20 |
+| #574's labels | 0 of 132, 44 of 154 | 0 of 132, 39 of 154 |
+| Saved lines, different ones moved | 67 | 60 |
+
+The seven saved lines that it lost follow somebody or something ("We follow the name we learned to the fish market"): four are goings that the page tells as before.
+
+Joined with #604: a living person of the party who is not named stays, so the line is the page's to tell; "I" is the whole party when the player has one hero of their own. Whom the words walk somewhere and send home there parts there.
