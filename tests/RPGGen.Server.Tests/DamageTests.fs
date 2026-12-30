@@ -436,7 +436,16 @@ let tests =
 
                   Expect.isSome (fst (opened stories)).World.Combat "nothing after it tells yet"
                   Expect.isOk (Store.append stories id (written (count + 2) [])) "a page that is no round of a fight"
-                  Expect.isNone (fst (opened stories)).World.Combat "so it was over before")
+                  let story = fst (opened stories)
+                  Expect.isNone story.World.Combat "so it was over before"
+                  Expect.isTrue (Store.isLost story.Pages[count + 1]) "and the page is still told of as lost"
+                  Expect.isOk (Store.append stories id (written (count + 3) [])) "one more"
+
+                  harm
+                      (pathOf stories "pages.jsonl")
+                      (List.mapi (fun at line -> if at = count + 2 then nuls line else line) >> ended)
+
+                  Expect.isNone (fst (opened stories)).World.Combat "nor with two lost pages in a row")
           }
 
           test "the records of a page that was damaged are kept in a copy when another page takes its number" {

@@ -1,6 +1,7 @@
 /// #599: one line of one file of a saved story damaged at random, then the story opened and its next turn begun; none may throw.
 /// The stories are written anew from the runs' pages.jsonl into <work folder>; nothing else is written.
-/// dotnet fsi -I <folder with the built Server DLLs> spikes/damaged-599/random.fsx <runs folder> <work folder> <stories> <seed>
+/// dotnet fsi -I <folder with the built Server DLLs> spikes/damaged-599/random.fsx <runs folder> <work folder> <stories> <seed> < /dev/null
+/// (without that, in the background, fsi may hang before "start").
 #r "RPGGen.Core.dll"
 #r "RPGGen.Engine.dll"
 #r "RPGGen.Server.dll"
@@ -19,6 +20,7 @@ type Line =
 let runs, work, most, seed =
     fsi.CommandLineArgs[1], fsi.CommandLineArgs[2], int fsi.CommandLineArgs[3], int fsi.CommandLineArgs[4]
 
+eprintfn "start"
 let rng = Random seed
 
 /// Every whole story of eight pages or more.
@@ -111,6 +113,9 @@ let write (root: Store.StoriesRoot) (id: string) (pages: Page list) =
 
         page.Chronicle |> Option.iter (Store.appendChronicle root id number >> must)
 
+        for aside in page.Asides |> Option.defaultValue [] do
+            Store.appendAside root id number aside |> must
+
         for entry in page.Counter |> Option.defaultValue [] do
             Store.appendCounter root id number entry |> must
 
@@ -164,7 +169,15 @@ let harms: (string * (string -> string option)) list =
       "gone", (fun _ -> None)
       "a bit turned", turned >> Some ]
 
-let files = [ "pages.jsonl"; "notebook.jsonl"; "chronicle.jsonl"; "pictures.jsonl"; "voice.jsonl"; "calls.jsonl" ]
+let files =
+    [ "counter.jsonl"
+      "asides.jsonl"
+      "pages.jsonl"
+      "notebook.jsonl"
+      "chronicle.jsonl"
+      "pictures.jsonl"
+      "voice.jsonl"
+      "calls.jsonl" ]
 
 printfn "%d whole stories" stories.Length
 let root = Store.StoriesRoot work
@@ -194,8 +207,7 @@ let outcomes =
                       |> String.concat ""
                       |> fun text -> File.WriteAllText(path, text)
 
-                      let outcome =
-                          stops (fun () -> Store.loadTold ignore root id |> Result.map (fst >> turnBegins))
+                      let outcome = stops (fun () -> Store.loadTold ignore root id |> Result.map (fst >> turnBegins))
 
                       yield (file, name), outcome
 
@@ -219,7 +231,15 @@ let arcsLost (mend: Page list -> Page list) =
                           turnBegins
                               { Header = headerOf "x"
                                 Pages =
-                                  mend (without page.Number (fun page -> { page with Arced = None; Plotted = None }) pages) }
+                                  mend (
+                                      without
+                                          page.Number
+                                          (fun page ->
+                                              { page with
+                                                  Arced = None
+                                                  Plotted = None })
+                                          pages
+                                  ) }
 
                           Ok()) ]
 
@@ -232,7 +252,10 @@ let fightsLost =
           for page in pages |> List.truncate (pages.Length - 1) do
               if page.Events |> List.exists _.IsFightEnded && page.Number > 0 then
                   let lost = without page.Number (fun page -> { page with Events = []; Round = None }) pages
-                  let isOn (pages: Page list) = (pages |> List.truncate (page.Number + 2) |> Evolve.ofPages).Combat.IsSome
+
+                  let isOn (pages: Page list) =
+                      (pages |> List.truncate (page.Number + 2) |> Evolve.ofPages).Combat.IsSome
+
                   yield isOn pages, isOn lost, isOn (LostPages.fill (fun other -> other.Number = page.Number) lost) ]
 
 printfn
