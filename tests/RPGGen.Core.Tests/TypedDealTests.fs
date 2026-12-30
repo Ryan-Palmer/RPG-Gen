@@ -235,6 +235,47 @@ let private shared =
             "nobody can say whose part is wrong"
     }
 
+let private splits =
+    testList
+        "two charged the whole price each"
+        [ for input, hers, his in
+              [ "Mira puts in seven, Bram three.", 7, 3
+                "Bram pays 2 and Mira 8.", 8, 2
+                "Six from Mira and four from Bram, for the axe.", 6, 4
+                "We split the price of the axe.", 5, 5
+                "Bram and Mira go halves on it.", 5, 5
+                "Mira and Bram buy the axe together, twelve silver be damned.", 5, 5 ] do
+              test $"pay it once between them: {input}" {
+                  let _, after =
+                      played
+                          input
+                          [ ChangeGold(mira, -10); ChangeGold(bram, -10); move "battleaxe" mira; move "battleaxe" bram ]
+
+                  if his <= 4 then
+                      Expect.equal (purse after mira, purse after bram) (60 - hers, 4 - his) "each their part"
+                  else
+                      Expect.equal after.Shops[hesper].Goods [ ItemId "battleaxe" ] "Bram has only 4: no deal"
+              } ]
+
+let private sellersOwn =
+    let answer item = [ move item hesper; ChangeGold(mira, 9) ]
+
+    testList
+        "selling the buyer their own thing"
+        [ for input, item, refused in
+              [ "Mira sells Hesper the battleaxe from her own rack.", "handaxe", true
+                "Hesper, want to buy this fine battleaxe?", "handaxe", true
+                "Mira offers Hesper that battleaxe for nine gold.", "plate-armor", true
+                "Mira sells Hesper the handaxe.", "handaxe", false
+                "Mira sells her old weapon.", "handaxe", false
+                "Mira sells the handaxe, and says the battleaxe is a beauty.", "handaxe", false ] do
+              test input {
+                  Expect.equal
+                      (settle [] true input (answer item) |> Option.map _.IsRefused)
+                      (if refused then Some true else None)
+                      "only when the words name hers and nothing of Mira's"
+              } ]
+
 let private wrongWay =
     testList
         "coin written the wrong way, or on one side"
@@ -411,4 +452,6 @@ let private kept =
 
 [<Tests>]
 let tests =
-    testList "deals in words (#586)" [ bought; traded; refused; wrongWay; pooled; shared; stands; unpaid; kept ]
+    testList
+        "deals in words (#586)"
+        [ bought; traded; refused; splits; sellersOwn; wrongWay; pooled; shared; stands; unpaid; kept ]
