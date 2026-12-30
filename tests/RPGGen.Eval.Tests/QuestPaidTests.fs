@@ -154,6 +154,10 @@ let tests =
                   (ends threeOnceNowTwo [ letter; ChangeGold(bram, 30); ChangeGold(third.Id, 30) ])
                   "the goal's sum for each who lives"
 
+              Expect.isTrue
+                  (ends threeOnceNowTwo [ letter; ChangeGold(mira, 30); ChangeGold(bram, 30); ChangeGold(third.Id, 30) ])
+                  "a share for the dead one too"
+
               let written = [ finish quay; letter; ChangeGold(mira, 60) ]
               Expect.equal (QuestTerms.ended quay written) written "its own end stands"
           }
