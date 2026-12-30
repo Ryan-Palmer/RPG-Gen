@@ -186,6 +186,23 @@ let tests =
               Expect.stringContains (errors { rogue with Class = "necromancer" }) "unknown class" "SRD classes only"
           }
 
+          test "a blank is told in a whole sentence" {
+              let party =
+                  [ { choiceFor "Bran" "fighter" with
+                        Looks = "" } ]
+
+              let told =
+                  errorsOf (
+                      opening
+                          { world party with
+                              PlaceLooks = " "
+                              Title = "" }
+                  )
+
+              for sentence in [ "the title is empty"; "the starting place's looks are empty"; "Bran's looks are empty" ] do
+                  Expect.contains told sentence "as it is said"
+          }
+
           test "skills off the class list are refused by the opening" {
               let fighter =
                   { choiceFor "Bran" "fighter" with
