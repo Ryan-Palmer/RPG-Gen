@@ -819,6 +819,14 @@ let private slips =
                 [ coin mira 5; move "handaxe" jorn; move "spear" jorn ],
                 2
                 "the words name it", "Mira sells her handaxe.", [ coin mira 5; move "handaxe" hesper ], 0
+                "the coin is written to the buyer",
+                "Mira sells the mule and her load.",
+                [ coin jorn 5; move "handaxe" jorn ],
+                1
+                "it is paid with a promise",
+                "Mira sells the mule and her load.",
+                [ PromiseReward(jorn, 5, None, "the load"); move "handaxe" jorn ],
+                1
                 "nobody is paid", "Mira gives her what she has.", [ move "handaxe" hesper ], 0
                 "it stays in the party", "Mira sells the rest.", [ coin mira 5; move "handaxe" bram ], 0
                 "it is not theirs", "Mira sells the rest.", [ coin mira 5; move "crowbar" hesper ], 0 ] do
@@ -826,6 +834,20 @@ let private slips =
                   let asked = ops |> List.choose (PayerGear.sold market [] input ops)
                   Expect.equal asked.Length count input
               }
+
+          test "a foe who strips the fallen buys nothing (#601)" {
+              let foes =
+                  { market with
+                      Characters =
+                          market.Characters
+                          |> Map.add
+                              jorn
+                              { market.Characters[jorn] with
+                                  Attitude = Hostile } }
+
+              let op = move "handaxe" jorn
+              Expect.isNone (PayerGear.sold foes [] "We rest." [ coin jorn 6; op ] op) "taken, not sold"
+          }
 
           test "the question knows who had it, and whether it is in use (#601)" {
               let page events =

@@ -33,7 +33,7 @@ let asked (world: World) (input: string) (ops: Op list) (op: Op) : Handover opti
         | _ -> None
     | _ -> None
 
-/// A hero's own thing that the words do not name, in an answer that has a member paid: it goes to somebody outside the party as if it
+/// A hero's own thing that the words do not name, in an answer that pays for it: it goes to somebody outside the party as if it
 /// were sold (#601). `Past`: where it is from, by the log. `IsWorn`: worn or in hand.
 type Past =
     /// Theirs as the story began.
@@ -84,19 +84,28 @@ let isAwaited (world: World) (id: ItemId) =
 let sold (world: World) (pages: Page list) (input: string) (ops: Op list) (op: Op) : Sold option =
     let isMember who = List.contains who world.Party
 
-    let isPaid =
+    // A member is paid or promised pay, or the taker's coin moves: a sale is sometimes written backwards (#601, the mule).
+    let isPaidBy (taker: CharacterId) =
         ops
         |> List.exists (function
-            | ChangeGold(who, gold) -> gold > 0 && isMember who
+            | ChangeGold(who, gold) -> gold > 0 && isMember who || gold <> 0 && who = taker
+            | PayPromise _
+            | KeepPromise _
+            | PromiseReward _ -> true
             | _ -> false)
 
     match op with
-    | TransferItem(id, Destination target) when isPaid && not (isAwaited world id) ->
+    | TransferItem(id, Destination target) when not (isAwaited world id) ->
         match
             world.Items.TryFind id, Denials.holderOf world Set.empty target |> Option.bind world.Characters.TryFind
         with
         | Some({ Holder = HeldBy owner } as item), Some taker when
-            isMember owner && not (isMember taker.Id) && not (Cues.namesThing input item)
+            isMember owner
+            && not (isMember taker.Id)
+            // A foe who strips the fallen buys nothing.
+            && taker.Attitude <> Hostile
+            && isPaidBy taker.Id
+            && not (Cues.namesThing input item)
             ->
             let giver = world.Characters[owner]
 

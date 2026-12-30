@@ -108,7 +108,7 @@ orders, bar 0.9. Not sure = as written, but not for a hero's own gear: see below
 | What | Asked when | What a clear answer does |
 |---|---|---|
 | The gear question (#280, wider) | a hero's unnamed thing goes to anybody beside their payment, or to the shop, its counter or another hero in place of what is named on the shelf | KEEP: it stays. In place of a shelf's thing it stays unless HAND has half in both orders |
-| The sold question (new) | a member is paid, and a thing that the words do not name leaves the party | It is told who had the thing before the party, by the log, and whether it is in use. A hero's own from the start, or a thing in use, stays unless HAND is clear; loot goes unless KEEP is clear |
+| The sold question (new) | a member is paid or promised pay, or the taker's coin moves, the taker is no foe, and a thing that the words do not name leaves the party | It is told who had the thing before the party, by the log, and whether it is in use. A hero's own from the start, or a thing in use, stays unless HAND is clear; loot goes unless KEEP is clear |
 | The owed question (new) | one hero pays, nothing comes, and the words name a thing on one person's shelf | YES: it is handed over, and the deal rules settle the price |
 | The coin question (new) | a hero's coin goes, and the answer has nobody get it | YES: the one person named has it |
 
