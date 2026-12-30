@@ -30,6 +30,7 @@ let documented =
       "play --skirmish --script lines.txt"
       "gifts --set blind --repeats 3 --label 261-gifts-a"
       "mechanics --set gold,trade-03 --repeats 1 --label sheet"
+      "mechanics --repeats 2 --first 2 --label sheet"
       "mechanics --check"
       "mechanics rejudge 20261229-mechanics"
       "exploits --set hand-in --repeats 3 --label 350-turns"
