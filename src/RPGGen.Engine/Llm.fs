@@ -519,7 +519,7 @@ let runJson<'T> (chatAgent: Agent) (schemaName: string) (schemaJson: string) (pr
                     read text
                     // The first line is for the reader (the server shows them only that); the rest for the logs.
                     |> Result.mapError (fun error ->
-                        $"the {chatAgent.Name}'s answer could not be read\n{error}\n{text}")
+                        $"the storyteller's answer could not be read\n{chatAgent.Name}: {error}\n{text}")
 
                 let retried =
                     match response.AdditionalProperties with
@@ -607,13 +607,19 @@ let parseOdds (answers: string list) (completion: string) =
     | _ -> None
 
 /// POSTs a chat completion body: whether it succeeded, the reply text, and whether the call was retried after the
-/// server went away (#231; `retryOnce`, the same wait as the chat client's).
-let private postChat (http: HttpClient) (settings: Settings) (body: string) (ct: CancellationToken) =
+/// server went away (#231; `retryOnce`, the same wait as the chat client's). Each try has `limit` to answer in; the wait
+/// for a model that is loaded again is not part of it.
+let private postChat (http: HttpClient) (settings: Settings) (limit: TimeSpan) (body: string) (ct: CancellationToken) =
     retryOnce http settings defaultReloadWait ct (fun () ->
         task {
+            use timed = CancellationTokenSource.CreateLinkedTokenSource ct
+            timed.CancelAfter limit
             use content = new StringContent(body, Text.Encoding.UTF8, "application/json")
-            use! response = http.PostAsync(settings.Endpoint.TrimEnd('/') + "/chat/completions", content, ct)
-            let! text = response.Content.ReadAsStringAsync(ct)
+
+            use! response =
+                http.PostAsync(settings.Endpoint.TrimEnd('/') + "/chat/completions", content, timed.Token)
+
+            let! text = response.Content.ReadAsStringAsync(timed.Token)
 
             if response.StatusCode = Net.HttpStatusCode.BadRequest then
                 return raise (BadRequestReply text)
@@ -625,10 +631,10 @@ let private postChat (http: HttpClient) (settings: Settings) (body: string) (ct:
 
 /// POSTs a chat completion body and reads the reply. Error says why there is nothing (the HTTP status and reply, or the
 /// exception). Beside it, why the call was retried, if it was (#231).
-let private askChat http settings (body: string) (read: string -> Result<'T, string>) (ct: CancellationToken) =
+let private askChat http settings limit (body: string) (read: string -> Result<'T, string>) (ct: CancellationToken) =
     task {
         try
-            let! (success, text), retried = postChat http settings body ct
+            let! (success, text), retried = postChat http settings limit body ct
             let shown = if text.Length > 400 then text.Substring(0, 400) + "..." else text
 
             return
@@ -649,6 +655,7 @@ let private askChat http settings (body: string) (read: string -> Result<'T, str
 let private oddsOfFirstWord
     (http: HttpClient)
     (settings: Settings)
+    (limit: TimeSpan)
     (agentName: string)
     (system: string)
     (user: obj)
@@ -673,7 +680,7 @@ let private oddsOfFirstWord
                        {| role = "user"; content = user |} |] |}
 
         let! odds, retried =
-            askChat http settings body (parseOdds answers >> Result.requireSome "no logprobs in the reply") ct
+            askChat http settings limit body (parseOdds answers >> Result.requireSome "no logprobs in the reply") ct
 
         return
             odds,
@@ -689,8 +696,9 @@ let private oddsLimit = TimeSpan.FromSeconds 60.0
 /// docs/holly-lessons.md). A direct HTTP call: the Agent Framework does not surface logprobs, and the cassette
 /// records at the HTTP layer anyway. None on any failure or when no logprobs come back; the caller must then keep
 /// its default. The odds are not normalised: the caller sees how much of the mass the answers hold. A model that has not
-/// answered within `oddsLimit` counts as a failure (#594): the client's own limit, ten minutes, is a turn's whole patience.
-let firstWordOdds
+/// answered within `limit` counts as a failure (#594): the client's own limit, ten minutes, is a turn's whole patience.
+let firstWordOddsWithin
+    (limit: TimeSpan)
     (http: HttpClient)
     (settings: Settings)
     (agentName: string)
@@ -700,16 +708,12 @@ let firstWordOdds
     (ct: CancellationToken)
     =
     task {
-        use limit = CancellationTokenSource.CreateLinkedTokenSource ct
-        limit.CancelAfter oddsLimit
-        let stopwatch = Stopwatch.StartNew()
-
-        try
-            let! odds, record = oddsOfFirstWord http settings agentName system (user :> obj) answers limit.Token
-            return Result.toOption odds, record
-        with :? OperationCanceledException when not ct.IsCancellationRequested ->
-            return None, callRecord agentName stopwatch.Elapsed.TotalSeconds
+        let! odds, record = oddsOfFirstWord http settings limit agentName system (user :> obj) answers ct
+        return Result.toOption odds, record
     }
+
+/// `firstWordOddsWithin` the time that a side question gets.
+let firstWordOdds (http: HttpClient) = firstWordOddsWithin oddsLimit http
 
 /// A structured reply with its tokens' odds (the story judge, docs/evals.md "Story-quality judge").
 type JsonReply =
@@ -805,7 +809,7 @@ let jsonWithLogprobs
                            schema = Nodes.JsonNode.Parse schemaJson |} |}
                    messages = [| {| role = "system"; content = system |}; {| role = "user"; content = user |} |] |}
 
-        let! reply, _ = askChat http settings body parseJsonReply ct
+        let! reply, _ = askChat http settings Timeout.InfiniteTimeSpan body parseJsonReply ct
         return reply, stopwatch.Elapsed.TotalSeconds
     }
 
@@ -833,7 +837,7 @@ let firstWordOddsSeeing
 
     let parts = Array.ofList (images @ [ {| ``type`` = "text"; text = user |} :> obj ])
 
-    oddsOfFirstWord http settings agentName system (parts :> obj) answers ct
+    oddsOfFirstWord http settings Timeout.InfiniteTimeSpan agentName system (parts :> obj) answers ct
 
 /// One item of streamed prose: a text delta with the seconds since the call started, `Capped` if the stream was
 /// stopped at the cap, then the total when it ends.

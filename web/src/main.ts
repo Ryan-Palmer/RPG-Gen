@@ -246,6 +246,7 @@ function pageGets(storyId: string, number: number, news: Partial<Page>): boolean
   return true;
 }
 
+voice.onSilent = () => goesWithout(noReading);
 voice.onSaved = (storyId, number, audio) => void pageGets(storyId, number, { Audio: audio });
 
 function writeHash(): void {
@@ -473,12 +474,12 @@ const notWritten = (error: string) => `The page was not written: ${error.replace
 
 /** Tell the reader when nothing has come for much longer than a page ever takes (#594): the server waits for its model far longer
  *  than anybody would. `heard` is for each thing that comes; `stop` when the stream is over. */
-function longWait(seconds: number, words: string): { heard: () => void; stop: () => void } {
+function longWait(seconds: number, words: string): { heard: (limit?: number) => void; stop: () => void } {
   let timer: number | undefined;
   const stop = () => window.clearTimeout(timer);
-  const heard = () => {
+  const heard = (limit = seconds) => {
     stop();
-    timer = window.setTimeout(() => say(`${words} See that LM Studio is running with its model loaded.`, true), seconds * 1000);
+    timer = window.setTimeout(() => say(`${words} See that LM Studio is running with its model loaded.`, true), limit * 1000);
   };
   return { heard, stop };
 }
@@ -518,6 +519,15 @@ function showPlate(storyId: string, number: number): void {
   if (page) redrawPlate(byId("book"), page, context(page));
 }
 
+const noPicture = "No picture came for this page (is ComfyUI running?). The story goes on without it.";
+const noReading = "This page could not be read aloud (is the voice program running?).";
+
+/** Say what the page on view goes without (#594), unless the quill line has something else to say. */
+function goesWithout(words: string): void {
+  const told = statusLine.textContent;
+  if (!state.writing && (!told || told === noPicture)) say(told ? `${told} ${words}` : words);
+}
+
 /** The engraver's events for page `number`, after the page itself was shown. */
 function onPicture(storyId: string, number: number, event: TurnEvent): void {
   if (event.kind === "Stage" && event.name === "illustrating") {
@@ -527,6 +537,7 @@ function onPicture(storyId: string, number: number, event: TurnEvent): void {
     updateControls();
   } else if (event.kind === "Stage" && event.name === "undrawn") {
     pictureDone(storyId, number);
+    if (state.view?.Header.Id === storyId) goesWithout(noPicture);
   } else if (event.kind === "Stage" && event.name === "noted") {
     void refreshAfter(storyId); // the voices made after this take a while (#479)
   } else if (event.kind === "PictureReady") {
@@ -795,9 +806,9 @@ async function play(typed: string, answer?: api.Answer, toward?: string): Promis
   let dropped = false;
   // The DM screen's events only while it is open (they carry what the players never see).
   const watched = state.panel === "screen";
-  // Not while the last page's picture and notes are waited for: the first event comes after them.
+  // The last page's picture and notes come before the first event, and get longer.
   const quiet = longWait(30, "This page takes much longer than usual. To stop waiting, reload: your words are kept.");
-  if (stage !== "waiting") quiet.heard();
+  quiet.heard(stage === "waiting" ? 120 : 30);
   try {
     await book.turn("forward", spreadAt(state.index));
     const asks = questioned === `${storyId}/${page.Number}` ? {} : undefined;

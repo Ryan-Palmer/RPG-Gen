@@ -41,3 +41,19 @@ test("the library names a story that cannot be opened", async ({ page }) => {
   await page.click("#library");
   await expect(page.locator("[data-unlisted]")).toContainText("20261209-the-lost-one: its story.json is damaged. Its pages are still in its folder.");
 });
+
+test("a page whose picture never comes says so", async ({ page, request }) => {
+  const id = await newStory(request);
+  await open(page, `/#/${id}`);
+  // The server's own stream, with the engraver giving up in place of the picture.
+  await page.route("**/turns", async (route) => {
+    const response = await route.fetch();
+    const events = (await response.text()).split("\n\n").filter((event) => !event.startsWith("event: PictureReady"));
+    const drawn = events.findIndex((event) => event.includes('"illustrating"'));
+    events.splice(drawn + 1, 0, 'event: Stage\ndata: {"Stage":{"name":"undrawn"}}');
+    await route.fulfill({ response, body: events.join("\n\n") });
+  });
+  await write(page, "We climb down to the shingle");
+  await expect(page.locator("#status")).toContainText("No picture came for this page");
+  await expect(quill(page)).toBeEnabled();
+});
