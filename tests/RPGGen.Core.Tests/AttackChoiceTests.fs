@@ -477,6 +477,37 @@ let ownWeaponTests =
 
               Expect.isEmpty (actors "Mira cuts the wolf, then a flurry of fists." [ flurry; sword ]) "a Flurry's fists"
               Expect.isEmpty (actors "Mira kicks the wolf." [ attack miraId "kicks" wolfId None ]) "a fist already"
+
+              // The orders call often writes a kick as a contest (#613).
+              let contest who skill opponent =
+                  { sword with
+                      Actor = who
+                      Kind = Contest(SkillCheck skill, opponent, SkillCheck Athletics) }
+
+              let kick = contest miraId Athletics wolfId
+              let kicks voice actions = AttackChoice.mayBeKick scene voice actions |> List.map _.Actor
+              Expect.equal (kicks "Mira kicks the wolf." [ kick; brams ]) [ miraId ] "a contest with a foe"
+
+              Expect.equal
+                  (kicks "I kick it while Bram trips it." [ kick; contest bramId Athletics wolfId ])
+                  [ miraId ]
+                  "the speaker's"
+
+              Expect.isEmpty (kicks "Mira cuts and kicks the wolf." [ sword; kick ]) "one blow already"
+
+              Expect.isEmpty
+                  (kicks "Mira trips and kicks the wolf." [ kick; contest miraId Acrobatics wolfId ])
+                  "which of the two?"
+
+              for skill in [ Stealth; Intimidation; SleightOfHand ] do
+                  Expect.isEmpty (kicks "Mira slaps it." [ contest miraId skill wolfId ]) $"{skill}"
+
+              let friendly = Evolve.fold scene [ AttitudeChanged(wolfId, Friendly) ]
+              Expect.isEmpty (AttackChoice.mayBeKick friendly "Mira kicks the wolf." [ kick ]) "a bout among friends"
+              Expect.isEmpty (kicks "Mira kicks Bram." [ contest miraId Athletics bramId ]) "a friend"
+
+              let held = Evolve.fold scene [ ConditionAdded(miraId, Grappled, None) ]
+              Expect.isEmpty (AttackChoice.mayBeKick held "Mira kicks free." [ kick ]) "she breaks free"
           }
 
           test "an attack with a thing the hero holds, an unarmed one and a foe's are left alone" {

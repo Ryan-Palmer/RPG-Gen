@@ -78,11 +78,14 @@ let private gained (world: World) (held: Held) (ops: Op list) =
 
 let private owed (held: Held) = held.Promise |> Option.map _.Amount |> Option.filter (fun gold -> gold > 0)
 
-/// The goal's sum, once or for each hero.
-let private isGoalSum (world: World) (held: Held) gold =
-    let heroes = (World.heroes world).Length
+/// The goal's sum, once or for each hero: those who live, or all of them when the answer has a share for a dead one too.
+let private isSumOf (world: World) (goal: string) gold =
+    let counts = [ 1; (Harm.livingHeroes world).Length; (World.heroes world).Length ]
 
-    Text.sums held.Quest.Goal |> Set.exists (fun sum -> sum > 0 && (gold = sum || gold = sum * heroes))
+    Text.sums goal
+    |> Set.exists (fun sum -> sum > 0 && counts |> List.exists (fun count -> gold = sum * count))
+
+let private isGoalSum (world: World) (held: Held) gold = isSumOf world held.Quest.Goal gold
 
 /// That coin is the whole reward: what they owe, or the goal's sum.
 let private isWhole (world: World) (held: Held) (ops: Op list) =
@@ -188,11 +191,7 @@ type Astray =
     }
 
 let private forQuest (world: World) (astray: Astray) (ops: Op list) op =
-    let isSum gold =
-        let heroes = (World.heroes world).Length
-
-        Text.sums astray.Quest.Goal
-        |> Set.exists (fun sum -> sum > 0 && (gold = sum || gold = sum * heroes))
+    let isSum = isSumOf world astray.Quest.Goal
 
     let gained =
         ops
@@ -335,12 +334,8 @@ let private paidBefore (pages: Page list) (world: World) (ops: Op list) =
                 | _ -> false)
 
         let sum = List.sum gains
-        let heroes = (World.heroes world).Length
 
-        let isGoalSum =
-            Text.sums quest.Goal |> Set.exists (fun goal -> goal > 0 && (sum = goal || sum = goal * heroes))
-
-        if isEnd && sum > 0 && (isKept || isGoalSum) then Some sum else None
+        if isEnd && sum > 0 && (isKept || isSumOf world quest.Goal sum) then Some sum else None
 
     /// Did it change hands since that page?
     let hasMoved (item: Item) (page: Page) =
