@@ -199,7 +199,7 @@ let press (pages: Page list) (now: World) (actions: PlannedAction list) (rolls: 
         | _ -> false
 
     let stuck = now.Party |> List.choose now.Characters.TryFind |> List.filter isStuck
-    let bar = Road.barred pages now
+    let bar = Road.barred (Dangers.givesWay pages now actions rolls).IsSome pages now
 
     if bar.IsSome && (Road.longMarch pages now toward).IsSome then
         bar |> Option.map (fun why -> Kept(toward, why))
@@ -420,7 +420,16 @@ type Far =
 /// Whether the answer takes the party more than a day's march, whatever brings it about: the player's words, somebody who
 /// leads them, or a new place made at the other end. They set out when nothing bars it and the page holds nothing else that the
 /// journey's page would lose. `events`: the page's dice.
-let overRoad (pages: Page list) (world: World) (events: Event list) (ops: Op list) : Far option =
+/// A foe that this page's acts answered lets them go, but not on this page: the journey's would lose the answer (#492).
+let overRoad
+    (pages: Page list)
+    (world: World)
+    (actions: PlannedAction list)
+    (rolls: RollResult list)
+    (events: Event list)
+    (ops: Op list)
+    : Far option =
+    let isAnswered = (Dangers.givesWay pages world actions rolls).IsSome
     let shaped, _, _ = Mechanics.shapeMoves world ops
 
     let toward =
@@ -472,11 +481,11 @@ let overRoad (pages: Page list) (world: World) (events: Event list) (ops: Op lis
         // The road has to be there before this page: the journey's page is written on the pages before it.
         let inTheWay = Road.holdsAtStop pages world
 
-        match Road.barred pages world, Road.alone pages (Evolve.ofPages pages) goal with
+        match Road.barred isAnswered pages world, Road.alone pages (Evolve.ofPages pages) goal with
         | Some why, _ -> Some(Stays $"They do not get to {name}: {why}.")
         | None, _ when inTheWay.IsSome -> Some(Stays $"They do not get to {name}: {inTheWay.Value.Name} is in the way.")
         // They set out for the place where this march ends: the map can take them on to that one after a stop.
-        | None, Some journey when isQuiet ->
+        | None, Some journey when isQuiet && not isAnswered ->
             Some(
                 SetsOut
                     { journey with

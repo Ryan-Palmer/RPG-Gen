@@ -1053,7 +1053,11 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
             match pressedFor with
             | None -> actions, None
             // The answer that ended a danger is not rolled for after all (#492).
-            | Some(TruthStep.Rolls _) when Dangers.obeyed actions -> actions, None
+            | Some(TruthStep.Rolls person) when
+                Dangers.obeyed actions
+                && Dangers.live pages before |> Option.exists (fun danger -> danger.Foe = person.Id)
+                ->
+                actions, None
             | Some(TruthStep.Closed person) -> Truths.withClosed before person actions, Some person
             | Some(TruthStep.Rolls person) ->
                 let planned = turn.Heard.Trace |> Option.map _.Answer |> Option.defaultValue []
@@ -1226,7 +1230,15 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
             |> TaskResult.mapError Broke
 
         do!
-            match PartyMove.overRoad pages mechanics.World mechanics.Events resolverStep.Resolution.Ops with
+            match
+                PartyMove.overRoad
+                    pages
+                    mechanics.World
+                    diced.Played
+                    mechanics.Rolls
+                    mechanics.Events
+                    resolverStep.Resolution.Ops
+            with
             | Some(PartyMove.SetsOut journey) when isOrdinary turn diced.Play -> Error(SetsOut journey)
             | _ -> Ok()
 

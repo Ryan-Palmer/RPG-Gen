@@ -779,7 +779,7 @@ let tests =
 
               let world = Evolve.ofPages pages
               let hero = world.Party.Head
-              let over events ops = PartyMove.overRoad pages world events ops
+              let over events ops = PartyMove.overRoad pages world [] [] events ops
 
               match over [] [ MoveParty road.Gate ] with
               | Some(PartyMove.SetsOut journey) -> Expect.equal journey.Path [ road.Gate ] "the journey"
@@ -798,7 +798,7 @@ let tests =
 
               let down = Evolve.ofPages fallen
 
-              match PartyMove.overRoad fallen down [] [ MoveParty road.Gate ] with
+              match PartyMove.overRoad fallen down [] [] [] [ MoveParty road.Gate ] with
               | Some(PartyMove.Stays told) ->
                   Expect.stringContains told $"do not get to {world.Locations[road.Gate].Name}" "barred"
                   Expect.stringContains told down.Characters[hero].Name "and why"
@@ -807,6 +807,36 @@ let tests =
               Expect.isTrue
                   (PartyMove.press fallen down [] [] road.Gate |> Option.exists _.IsKept)
                   "the button is told so too"
+
+              // A foe who told them to turn back (#492).
+              let captain =
+                  { world.Characters[hero] with
+                      Id = CharacterId "captain"
+                      Name = "the captain"
+                      Kind = NonPlayer
+                      StatBlock = Some "guard"
+                      Attitude = Hostile }
+
+              let warned =
+                  { world with
+                      Characters = world.Characters.Add(captain.Id, captain)
+                      Notebook.Danger =
+                          Some
+                              { Foe = captain.Id
+                                Stage = DangerStage.Warned (List.last pages).Number } }
+
+              let leaves kind =
+                  let act: PlannedAction =
+                      { Actor = hero
+                        Intent = "turns back"
+                        Kind = NoRoll kind }
+
+                  match PartyMove.overRoad pages warned [ act ] [] [] [ MoveParty road.Gate ] with
+                  | Some(PartyMove.Stays told) -> told
+                  | other -> failtest $"{other}"
+
+              Expect.stringContains (leaves "walks") "must be answered first" "unanswered, it bars the way"
+              Expect.stringContains (leaves Dangers.ObeyedReason) "have not set out" "doing as told is no bar"
 
               for words, isThere in
                   [ $"We go to {region.Name}.", true

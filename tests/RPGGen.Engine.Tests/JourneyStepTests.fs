@@ -650,7 +650,7 @@ let tests =
 
                   let world = Evolve.ofPages pages
                   Expect.isNonEmpty (Road.enemiesAt world place) "a foe who could attack"
-                  Road.alone pages world ford, PartyMove.overRoad pages world [] [ MoveParty ford ]
+                  Road.alone pages world ford, PartyMove.overRoad pages world [] [] [] [ MoveParty ford ]
 
               Expect.isSome (fst (at here far)) "from a place"
 

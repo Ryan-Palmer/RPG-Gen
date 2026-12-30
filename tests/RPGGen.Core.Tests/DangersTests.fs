@@ -325,6 +325,8 @@ let tests =
               let attack = act (Attack(wolfId, None))
               Expect.isTrue (Dangers.mayBeObeyed world wolfId [ words None ]) "asked about words"
               Expect.isFalse (Dangers.mayBeObeyed world wolfId [ words None; attack ]) "never when a hero strikes"
+              let asleep = Evolve.fold world [ ConditionAdded(mira, Unconscious, None) ]
+              Expect.isFalse (Dangers.mayBeObeyed asleep wolfId [ words None ]) "nor for one who cannot act"
 
               let ends (pages: Page list) =
                   let now = Evolve.ofPages pages

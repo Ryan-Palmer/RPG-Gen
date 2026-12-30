@@ -226,6 +226,7 @@ let obeyed (actions: PlannedAction list) = actions |> List.exists (fun action ->
 /// other roll is the hero's own, and stays.
 let mayObey (world: World) (foe: CharacterId) (action: PlannedAction) =
     List.contains action.Actor world.Party
+    && world.Characters.TryFind action.Actor |> Option.exists Sheet.canAct
     && (match action.Kind with
         | Check(_, check, _, _, against) ->
             isTalk check && against |> Option.forall ((=) (ObstacleId(Id.character foe)))
