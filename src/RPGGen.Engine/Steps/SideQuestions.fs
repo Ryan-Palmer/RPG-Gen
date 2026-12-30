@@ -767,6 +767,69 @@ let askStrike (engine: Engine) (world: World) (input: string) (action: PlannedAc
                 @ markers "strikefailed" (answers |> List.filter (fst >> Option.isNone) |> List.length)
     }
 
+/// The answer question (#492, docs/design/dangers.md): while somebody who can speak threatens the party, whether the player's
+/// line does what was asked or answers it plainly. Those acts then need no roll, and the danger ends (`Dangers.obeyed`). In
+/// doubt, or on a failed call, the acts stay as they are. `pages`: before the page being written.
+let askObeyed (engine: Engine) (pages: Page list) (world: World) (input: string) (actions: PlannedAction list) ct =
+    task {
+        let waiting =
+            Dangers.live pages world
+            |> Option.bind (fun danger -> world.Characters.TryFind danger.Foe)
+            |> Option.filter (fun foe -> Srd.talks foe.StatBlock && Dangers.mayBeObeyed world foe.Id actions)
+
+        match waiting, List.tryLast pages with
+        | Some foe, Some page ->
+            let party = World.heroes world |> List.map _.Name
+
+            let! answers =
+                askClosed
+                    engine
+                    "obeycheck"
+                    QuestionPrompts.obeyRule
+                    Dangers.obeyWords
+                    Dangers.obeys
+                    (QuestionPrompts.obeyQuestion page.Narration foe.Name input party)
+                    QuestionPrompts.obeyOrders
+                    ct
+
+            let isAnswer = answers |> List.map fst |> Dangers.obeys
+
+            return
+                (if isAnswer then Dangers.settleObeyed world foe.Id actions else actions),
+                List.map snd answers @ markers "obeyasked" 1 @ markers "obeyed" (if isAnswer then 1 else 0)
+        | _ -> return actions, []
+    }
+
+/// The skill question (#351, docs/design/lost-skill.md): does this act call on that skill? Asked again in the other order only when
+/// the first says so. With each order's odds and call.
+let askSkill (engine: Engine) (skill: Skill) (hero: string) (intent: string) (reason: string) (ct: CancellationToken) =
+    askClosed
+        engine
+        "skillcheck"
+        QuestionPrompts.skillRule
+        [ "YES"; "NO" ]
+        Mechanics.isSkill
+        (QuestionPrompts.skillQuestion skill hero intent reason)
+        QuestionPrompts.yesNoOrders
+        ct
+
+/// A plain check that may have lost its skill (`Mechanics.mayLoseSkill`) gets it back on a clear yes. Any other action is
+/// returned as it is, with no call.
+let askLostSkill (engine: Engine) (world: World) (action: PlannedAction) (ct: CancellationToken) =
+    task {
+        match Mechanics.mayLoseSkill world action, action.Kind with
+        | Some skill, Check(reason, _, _, _, _) ->
+            let! answers = askSkill engine skill world.Characters[action.Actor].Name action.Intent reason ct
+            let settled = Mechanics.withSkill skill (List.map fst answers) action
+
+            return
+                settled,
+                List.map snd answers
+                @ markers "skillasked" 1
+                @ markers "skillfound" (if settled <> action then 1 else 0)
+        | _ -> return action, []
+    }
+
 /// The fist question (#543, docs/design/fist-for-weapon.md): do the player's words leave open what this hero strikes with?
 /// Asked again in the other order only when the first says so. With each order's odds and call.
 let askFist (engine: Engine) (input: string) (hero: string) (ct: CancellationToken) =

@@ -205,8 +205,8 @@ let telling (words: string) (resolution: Resolution) =
         Beat = $"{resolution.Beat} {words}"
         Summary = $"{resolution.Summary} {words}" }
 
-/// The trade-in check (Core/TypedDeal.fs, #586): a hero's own thing goes to the one who sells goods on this page. The sale
-/// question's clear TRADE has code count it towards them. The thing, and the calls.
+/// The trade-in check (Core/TypedDeal.fs, #586): a hero's own thing goes to the one who sells goods on this page. A
+/// clear TRADE has code count it towards them. The thing, and the calls.
 let judgeTrade (engine: Engine) (world: World) (input: string) (ops: Op list) ct =
     task {
         match TypedDeal.tradeToAsk world input ops with
@@ -216,11 +216,11 @@ let judgeTrade (engine: Engine) (world: World) (input: string) (ops: Op list) ct
                 put
                     engine
                     "salecheck"
-                    QuestionPrompts.saleRule
-                    Sales.answers
+                    QuestionPrompts.tradeRule
+                    TypedDeal.tradeAnswers
                     TypedDeal.isTrade
-                    (QuestionPrompts.saleQuestion sale input)
-                    QuestionPrompts.saleOrders
+                    (QuestionPrompts.tradeQuestion sale input)
+                    QuestionPrompts.tradeOrders
                     "tradeasked"
                     "tradecounted"
                     1
@@ -385,9 +385,12 @@ let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (
 /// check as asked (None when not asked) and the calls. Any failure changes nothing.
 /// `press`: what the map's button comes to (#435). Then nothing is asked: code makes the move, or keeps them there, and says it in the words
 /// that the page and later pages are told from.
-let private settleMove (engine: Engine) (world: World) press (input: string) (resolution: Resolution) ct =
+/// `isAway`: the round has moved them already (#585), so nothing is asked.
+let private settleMove (engine: Engine) (world: World) press isAway (input: string) (resolution: Resolution) ct =
     task {
-        match press, PartyMove.question world resolution.Ops with
+        let question = if isAway then None else PartyMove.question world resolution.Ops
+
+        match press, question with
         | Some(PartyMove.Kept(toward, why)), _ ->
             let kept = $"They do not get to {World.placeName world toward}: {why}."
 
@@ -432,20 +435,21 @@ let private settleMove (engine: Engine) (world: World) press (input: string) (re
 /// #270; a promise the answer pays only in part is counted as "promisepart") and a price written twice beside paid care is dropped (`Care.once`,
 /// #250; counted in the page timings as "caredropped"): the hostile check, the quest check, the finish and reward checks (#347, #350), the slip check, the payer's
 /// gear check (#280), the sale check (#274), then the party-move check (#182) and the part check (#560). The deal check (#328) goes first: what it drops
-/// needs no other question. `deals`: those settled at a counter since the last page. Returns the settled answer, the ops the slip check dropped, the move question as asked,
+/// needs no other question. `pages`: the story before this one. Returns the settled answer, the ops the slip check dropped, the move question as asked,
 /// and the side questions' calls.
 let settle
     (engine: Engine)
     (world: World)
-    (deals: (CharacterId * string) list)
+    (pages: Page list)
     (press: PartyMove.Press option)
+    (isAway: bool)
     (actions: PlannedAction list)
     (input: string)
     (resolution: Resolution)
     ct
     =
     task {
-        let! undealt, _, dealCalls = judgeDeal engine world deals input resolution.Ops ct
+        let! undealt, _, dealCalls = judgeDeal engine world (Trade.settledSince pages) input resolution.Ops ct
         let written = Payments.fill world undealt
 
         let parts =
@@ -469,11 +473,6 @@ let settle
         let oneSum = HandIn.oneSum world input beat afterQuests
         let afterReward = oneSum |> Option.fold (fun ops one -> HandIn.share one ops) afterQuests
 
-        // The sum that the quest's own goal names is paid once (#587).
-        let paidOnce = if oneSum.IsSome then None else QuestPaid.reward world input beat afterReward
-
-        let afterReward = paidOnce |> Option.map fst |> Option.defaultValue afterReward
-
         let! afterSlips, slips, slipCalls =
             settleOps engine (slipCheck world input beat afterReward) afterReward ct
         // Before the sale check: a stray beside a plain sale would hide its shape.
@@ -481,9 +480,16 @@ let settle
         let! afterCoin, _, coinCalls = settleOps engine (coinCheck world input afterGear) afterGear ct
         let! afterSales, _, saleCalls = judgeSale engine world input afterCoin ct
 
-        let! afterPay, payCalls = judgeUnpaid engine world input { resolution with Ops = afterSales } ct
+        let unpaid = { resolution with Ops = afterSales }
 
-        let! afterMove, moveCheck, moveCalls = settleMove engine world press input afterPay ct
+        let! afterPay, payCalls =
+            if Sales.paidLately world pages then
+                Threading.Tasks.Task.FromResult(unpaid, [])
+            else
+                judgeUnpaid engine world input unpaid ct
+
+
+        let! afterMove, moveCheck, moveCalls = settleMove engine world press isAway input afterPay ct
 
         // After the move check: a place that it sends them into is not asked about.
         let! afterParts, _, partCalls =
@@ -493,10 +499,9 @@ let settle
 
         // The beat and the summary were written of the whole sum for each (#350).
         let settled =
-            match paidOnce, oneSum with
-            | Some(_, told), _ -> telling told afterMove
-            | None, Some _ -> telling HandIn.told afterMove
-            | None, None -> afterMove
+            match oneSum with
+            | Some _ -> telling HandIn.told afterMove
+            | None -> afterMove
 
         return
             settled,
@@ -508,7 +513,6 @@ let settle
             @ hostileCalls
             @ questCalls
             @ markers "rewardshared" (if oneSum.IsSome then 1 else 0)
-            @ markers "rewardpaid" (if paidOnce.IsSome then 1 else 0)
             @ slipCalls
             @ gearCalls
             @ coinCalls

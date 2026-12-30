@@ -35,7 +35,8 @@ joining writes a class sheet, by code:
 - **Gear:** the class's starting kit, worn, on the first joining only, and no coin. Their own things stay with them,
   carried.
 - **Their stat block goes**, for good.
-- **Wounds and conditions** are kept: joining heals nobody.
+- **Wounds and conditions** are kept: joining heals nobody. Who left and comes back after a night (eight hours, with a
+  morning in between) has their spell slots, uses and Hit Dice again (#582): they slept.
 - **Name and looks** are kept, so their portrait does not change.
 
 `CompanionJoined` carries the finished sheet, as `CharacterCreated` does. `Evolve` copies it in. No XP or level event is

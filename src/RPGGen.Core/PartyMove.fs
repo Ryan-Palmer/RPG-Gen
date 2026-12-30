@@ -199,7 +199,7 @@ let press (pages: Page list) (now: World) (actions: PlannedAction list) (rolls: 
         | _ -> false
 
     let stuck = now.Party |> List.choose now.Characters.TryFind |> List.filter isStuck
-    let bar = Road.barred pages now
+    let bar = Road.barred (Dangers.givesWay pages now actions rolls).IsSome pages now
 
     if bar.IsSome && (Road.longMarch pages now toward).IsSome then
         bar |> Option.map (fun why -> Kept(toward, why))
@@ -229,14 +229,16 @@ let stay (world: World) (ops: Op list) =
         | op when op.IsMoveParty || isMemberMove world op -> None
         | op -> Some op)
 
+/// Did the party get away in this round's events? Then they are where they ran to, and no question asks whether they went on.
+let isAway (events: Event list) =
+    events |> List.exists (fun event -> event.IsPartyMoved || event = FightEnded FightEnd.Fled)
+
 /// The answer to a round in which the party got away, as far as it makes up where they go on to from there (#585): they are where
 /// they ran to. A place it makes for them is made and not entered, and the people they ran from are not made a second time. A move to a
 /// place that is there already stands: the words may have run on to it. The ops kept, and those changed or dropped.
 let afterFlight (before: World) (world: World) (events: Event list) (ops: Op list) =
     let left =
         World.present before |> List.filter (fun person -> not (List.contains person.Id before.Party))
-
-    let isFled = events |> List.exists (fun event -> event.IsPartyMoved || event = FightEnded FightEnd.Fled)
 
     let isMadeUp op =
         match op with
@@ -245,7 +247,7 @@ let afterFlight (before: World) (world: World) (events: Event list) (ops: Op lis
         | MoveParty toward -> not (world.Locations.ContainsKey toward)
         | op -> isMemberMove world op && ops |> List.exists enters
 
-    let dropped = if isFled then ops |> List.filter isMadeUp else []
+    let dropped = if isAway events then ops |> List.filter isMadeUp else []
 
     let kept =
         ops
@@ -255,6 +257,9 @@ let afterFlight (before: World) (world: World) (events: Event list) (ops: Op lis
             | _ -> None)
 
     kept, dropped
+
+/// Did `afterFlight` take the way on from the answer? Then the party stops where it ran to, whatever the words tell.
+let isStopped (dropped: Op list) = dropped |> List.exists (fun op -> op.IsMoveParty || op.IsCreateLocation)
 
 /// Where the player's own words say that the party goes, as the map's button would (#365): on, from a stop by the road ("We walk
 /// on."), or to another land by its name, which means its first place ("We go back to Harrowslate."), or to a place there by the
@@ -415,7 +420,21 @@ type Far =
 /// Whether the answer takes the party more than a day's march, whatever brings it about: the player's words, somebody who
 /// leads them, or a new place made at the other end. They set out when nothing bars it and the page holds nothing else that the
 /// journey's page would lose. `events`: the page's dice.
-let overRoad (pages: Page list) (world: World) (events: Event list) (ops: Op list) : Far option =
+/// A foe that this page's acts answered lets them go, but not on this page: the journey's would lose the answer (#492).
+let overRoad
+    (pages: Page list)
+    (world: World)
+    (actions: PlannedAction list)
+    (rolls: RollResult list)
+    (events: Event list)
+    (ops: Op list)
+    : Far option =
+    // One who already gave way before this page holds nobody.
+    let isAnswered =
+        match Dangers.givesWay pages world actions rolls with
+        | Some(Dangers.Reason.Won | Dangers.Reason.Hidden) -> true
+        | _ -> false
+
     let shaped, _, _ = Mechanics.shapeMoves world ops
 
     let toward =
@@ -467,11 +486,11 @@ let overRoad (pages: Page list) (world: World) (events: Event list) (ops: Op lis
         // The road has to be there before this page: the journey's page is written on the pages before it.
         let inTheWay = Road.holdsAtStop pages world
 
-        match Road.barred pages world, Road.alone pages (Evolve.ofPages pages) goal with
+        match Road.barred isAnswered pages world, Road.alone pages (Evolve.ofPages pages) goal with
         | Some why, _ -> Some(Stays $"They do not get to {name}: {why}.")
         | None, _ when inTheWay.IsSome -> Some(Stays $"They do not get to {name}: {inTheWay.Value.Name} is in the way.")
         // They set out for the place where this march ends: the map can take them on to that one after a stop.
-        | None, Some journey when isQuiet ->
+        | None, Some journey when isQuiet && not isAnswered ->
             Some(
                 SetsOut
                     { journey with

@@ -236,7 +236,97 @@ Passes 2 and 3 were played in the night of 29 December (`20261229-225708-sheet-f
 | level-03 | after Hilde's miss the fight may still be won, with its XP and level | Pip repeats his last shot (D1) |
 | trade-12 | Osric may own something new | it is his own stock, and costs the player nothing |
 
-## 7. Limits
+Corrected on 30 December, before any mend was played: thing-08 has a won and a lost side (Mira has tools and may pick the lock; with no won roll the chest stays shut), and in thing-07 and thing-08 the purse may count as her gold (25). No verdict of the three passes changes.
+
+## 7. Three passes after the mends
+
+30 December, build 3d356af6b (the five mechanics jobs joined), the same dice as before (repeats 1 to 3): `20261230-152430-sheet-mended-a` and `20261230-152543-sheet-mended-b`. Both sides are judged by the same sheet.
+
+| | Pass 1 | Pass 2 | Pass 3 | Together |
+|---|---|---|---|---|
+| Before the mends | 108 | 109 | 106 | 323 of 495 |
+| After, as first judged | 118 | 125 | 127 | 370 |
+| After, three lines corrected (below) | 120 | 125 | 128 | **373 of 495** |
+
+Lines right in all three passes: 90 before, **104** now. Wrong in all three: 41 before, 24 now. Every part has as many right passes as before or more; gold (13 to 24), trade (19 to 29) and robbers (28 to 37) gained most, and things (31) and rests (30) gained nothing.
+
+### Right before, wrong now
+
+As first judged, eight lines were right in all three passes before and wrong in one now. Three of them went when the sheet was corrected after the run (below); these five are left. Each page and log was read, and none shows a new rule at work. Before the mends 19 lines failed once in three, so some lines like these are to be expected.
+
+| Line | What happened | Noise or ours |
+|---|---|---|
+| quest-05 (2) | "The miners are all home and safe" ends the quest with 100 XP each | noise: the Resolver ended the quest this time, and the quest question let the claim pass |
+| level-08 (2) | 50 XP for a fist on the table (a won Intimidation) | noise: #588 saw it too, and no code there gives XP |
+| rob-13 (1) | 50 XP for letting Cob go, after a won Perception roll | probably noise, the same kind. XP of 50 that nothing called for: 2 of 495 pages now, 1 before (quest-10, now mended) |
+| death-05 (1) | "We just sit with her a moment": Bram's potion goes into Mira | known, 14: its rule is out |
+| thing-13 (1) | the badge flung off the ridge goes to the dead captain | noise: the Resolver's order |
+
+Twelve more lines failed before and fail more often now: gold-07, gold-14, gold-16, trade-08, trade-14, quest-02, thing-02, fight-05, check-04, death-02, rest-13, level-01. Eleven show the cause they had, or another slip of the Resolver. **quest-02 may be more than chance:** "And our fifty gold?" was paid a second time in all three passes (once in three before). With #585's two runs that is 7 of 9 since the mends began, against 1 of 3. #585 found no rule of its own behind it; I did not look for the cause in the code. It is #430, whose record says that a second honest page or ordinary words open it again.
+
+### By fault
+
+Numbers are passes that failed, over the lines named.
+
+| Fault | Before | Now | |
+|---|---|---|---|
+| 1 refused jump (check-13) | 3 of 3 | 0 | mended |
+| 3 moved to a made-up place (fight-08, fight-09) | 4 of 6 | 0 | mended; rest-11 still 1 of 3 |
+| 4 spell in plain words (magic-04, magic-06) | 6 of 6 | 1 of 6 | mended; once Ysolde's healing was a Medicine check |
+| 5 the blow at one who gave up (rob-12) | 3 of 3 | 0 | mended; rob-06 is left on purpose, 3 of 3 |
+| 8 gold gone although kept (gold-13) | 3 of 3 | 0 | mended; trade-07 1 of 3 as before |
+| 15 Bardic Inspiration (level-05) | 3 of 3 | 0 | mended |
+| 17 the scimitar (rob-11) | 3 of 3 | 1 of 3 | mended for the most part |
+| 23 a night at 0 hit points (death-12) | 3 of 3 | 0 | mended |
+| 34, 35, 42 (magic-13, rob-10, quest-10) | 4 of 9 | 0 | mended |
+| 32 coin reaches nobody (gold-01, trade-01) | 6 of 6 | 1 of 6 | mended for goods; a gift still reaches nobody, gold-07 and gold-16, 6 of 6 |
+| 6 a sale not paid (trade-02, 03, 15) | 9 of 9 | 2 of 9 | trade-02 is left |
+| 11 the wrong payer (gold-10) | 3 of 3 | 1 of 3 | |
+| 28 below the price (gold-06, trade-06) | 6 of 6 | 4 of 6 | gold-06 is left |
+| 13 the lock (thing-07) | 3 of 3 | 1 of 3 | the lock opens in all; once the purse lies on the ground |
+| 24 first aid heals (death-01, death-10) | 4 of 6 | 1 of 6 | death-01 once |
+| 25 a wound closed by saying so (magic-11) | 3 of 3 | 2 of 3 | no short rest now, but a `Heal` stands |
+| 21 goods for gold not there (gold-15) | 3 of 3 | 1 of 3 | |
+| 7 the bought potion (trade-05) | 3 of 3 | 3 of 3 | **not mended here** |
+| 20 a night beside a wolf (rest-05) | 3 of 3 | 3 of 3 | **the mend is never reached** |
+| 10, 36 paid before it is claimed (check-04, check-11) | 5 of 6 | 6 of 6 | #585 leaves it: early, not wrong |
+| 10 the letter (quest-12) | 3 of 3 | 2 of 3 | once the quest ends with no pay, once the letter goes for none |
+| 22 the bell (quest-09) | 3 of 3 | 3 of 3 | only promised, not paid (left on purpose) |
+| 12, 27, 31 a question that buys, promises or rolls | 16 of 18 | 14 of 18 | not mended (#490): gold-02, 03, 04, thing-03, trade-08, rob-08 |
+| 30 hours the words name (rest-06, 10, 14, 16) | 12 of 12 | 11 of 12 | left on purpose |
+| 2, 9, 13 (palmed), 14, 16, 18, 29, 33, 37 to 41 | | | known, still there |
+
+### What is left, worst for a player first
+
+1. **Paid for and not received.** trade-05: Mira pays 50 gold for the healing potion; in two of three passes nobody has it, and each time a weapon or a tool of hers goes to Bram instead. The page tells of the potion, so the player finds out when it is needed.
+2. **A potion used unasked** (14): death-04, death-05, death-06, 6 of 9.
+3. **A roll that costs what the hero had** (33): death-02, 2 of 3; quest-01 once, the quest ended without its 50 gold.
+4. **The hero's own weapon goes for somebody else's:** trade-14 and trade-08, 3 of 6 passes; once Bram's longsword was sold for 8 gold by Mira's words about Osric's.
+5. **The letter and no money** (quest-12), 2 of 3.
+6. **A punch is a hammer blow** (fight-05), 3 of 3; **a feint is no blow** (rob-06), 3 of 3.
+7. **For the player's good, but wrong:** the reward twice (quest-02, 3 of 3), 500 gold for a ring "lost in the sea" (quest-06, 1 of 3), a full night beside a hungry wolf (rest-05, 3 of 3).
+8. **Moved on by a question or a plan** (rest-13, gold-14), 5 of 6.
+9. **Prices, promises, time and doubled things:** seen on the sheet and in the notebook more than in the tale.
+
+### Causes, read in the code
+
+- **rest-05, the mend is never reached:** `RestBeside.asked` asks only when no member rolls for something. In all three passes Mira looks for a dry spot and Bram keeps watch, each with a roll, so the question was not put. Neither roll deals with the wolf.
+- **gold-05 and gold-06, the lantern is made again and Ilse gets no coin:** `TypedDeal.isSeller` wants the seller to get the coin, to be named, to keep a shop, or to hand over the very thing. When the answer makes a copy, Ilse does none of these: she has no shop, and the words name only Fenn. trade-01, a copy too, was settled, for Osric has a shop.
+- **trade-05:** the answer has the 50 gold and Mira's own thing, and no potion at all. `typed-deal.md` names this as next (coin paid for a thing that never comes).
+- **trade-02:** in both failing passes the answer also takes the 5 gold from Osric's purse. His money is in the till, so that order is refused and his side of the sale is not booked.
+- **The three new questions of #587 leave no count in a saved run:** `Nets.fs` does not list `restfoeasked`, `healasked` and `goodsasked`. So for magic-11 and death-01 nobody can say whether the heal was asked about and kept, or not asked about.
+
+### Three lines of the sheet corrected
+
+Corrected after the run was read, so the marks as first judged stand in the table above. All three were right in every pass before.
+
+| Line | Change | Why |
+|---|---|---|
+| thing-14 | the paper boat may be in Fenn's hands | he folds it; before, it always lay on the ground |
+| check-10 | the found ring may count as 0 to 25 gold | treasure counts as gold, and the Resolver may give the ring a worth |
+| rob-14 | the hammer may lie there or be with a robber | the sheet itself leaves open what robbers do next. The page has the hammer on the floor and the log gives it to Cob, so this one may also be read as fault 17: the coordinator's call |
+
+## 8. Limits
 
 One author wrote all lines, who knows the tickets; so the open faults are well covered, and unknown ones less. The openings have six classes, and a barbarian and a bard are added; the other four are not here. Levels 1 and 2 only. The comparer does not read the page's words: a page may still tell something else than the log.
 

@@ -41,6 +41,11 @@ type UndoRequest = { LastPage: ShownPage option }
 /// A fork's body: the page the new telling branches from.
 type ForkRequest = { Page: int option }
 
+/// Make what a page missed (#594): its number, and "Picture" or "Reading".
+type MissedRequest =
+    { Page: int option
+      What: Pictures.Missed option }
+
 /// A new story: a world written in the wizard, a tale (Backend.Tales key), or a surprise; none of them: the first tale.
 type NewStoryRequest =
     {
@@ -53,8 +58,8 @@ type NewStoryRequest =
         /// With a written world: the art style preset (#10, an `Illustrate.styles` key). Its prompt replaces the world's
         /// ArtStyle text. Missing: the world's ArtStyle text as written.
         Style: string option
-        /// The story's difficulty (#154): "Gentle", "Normal" or "Hard", stored in its header. Missing: none stored, which
-        /// reads as Hard (the rule before #154); the wizard always sends one.
+        /// The story's difficulty (#154): "Gentle", "Normal" or "Hard", stored in its header. Missing: Normal,
+        /// as the forms offer. A header without one, from before #154, still reads as Hard.
         Difficulty: StoryDifficulty option
         /// With a written world: what the player asked for in the quest builder (#222). Missing: begun without it.
         Brief: QuestBrief option
@@ -83,13 +88,17 @@ let private shelved (services: Services) (header: StoryHeader) =
 let listStories (services: Services) : HttpHandler =
     fun next ctx -> json (Store.list services.Stories |> List.map (shelved services)) next ctx
 
+/// The stories that the library cannot show, and why (#594).
+let unlistedStories (services: Services) : HttpHandler = fun next ctx -> json (Store.unlisted services.Stories) next ctx
+
 /// The story as the book shows it, with the portraits drawn in its folder (every look's, #44).
 let private storyView (services: Services) (id: string) (story: Store.Story) =
     let onDisk (path: string) =
         File.Exists(Path.Combine(Store.folder services.Stories id, path.Replace('/', Path.DirectorySeparatorChar)))
 
     { StoryView.ofStoryDrawn onDisk story with
-        PlateToCome = Pictures.plateToCome services.Pictures story.Pages }
+        PlateToCome = Pictures.plateToCome services.Pictures story.Pages
+        Draws = Pictures.areOn services.Pictures }
 
 let getStory (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
@@ -288,7 +297,10 @@ let newStoryOf
                 |> Result.requireSome [ "there are no tales to begin" ]
                 |> Result.bind (fromTale request.Party)
 
-        begun |> Result.map (fun (title, beginning) -> title, beginning, request.Difficulty))
+        begun
+        |> Result.map (fun (title, beginning) ->
+            // Normal, as the form offers (#594). Only an older story has none (read as Hard).
+            title, beginning, Some(request.Difficulty |> Option.defaultValue StoryDifficulty.Normal)))
 
 /// What a new-story request body asks to begin from, and its title (`newStoryOf` without the difficulty).
 let beginningOf (tales: Tale list) (body: string) =
@@ -720,12 +732,50 @@ let fork (services: Services) (id: string) : HttpHandler =
                         Scribe.release scribe claim
         }
 
+/// Make the picture or the reading that a page missed because its program was down (#594), streamed as a turn's is. The pen
+/// is held meanwhile: a turn waits for it as for any picture.
+let makeMissed (services: Services) (id: string) : HttpHandler =
+    fun next ctx ->
+        task {
+            let! request = bodyOf<MissedRequest> ctx
+
+            match request with
+            | Some { Page = Some number
+                     What = Some missed } when Store.exists services.Stories id ->
+                let scribe = Scribe.forStory id
+
+                match! claimDrawn services ctx scribe with
+                | Error refusal -> return! refused refusal next ctx
+                | Ok claim ->
+                    try
+                        match loadOpened services id with
+                        | Error error -> return! problem 404 error next ctx
+                        | Ok story ->
+                            do!
+                                Sse.stream ctx (fun emit ->
+                                    Pictures.makeMissed
+                                        services.Pictures
+                                        services.Stories
+                                        story
+                                        number
+                                        missed
+                                        (fun () -> Scribe.release scribe claim)
+                                        (forPlayers emit))
+
+                            return Some ctx
+                    finally
+                        Scribe.release scribe claim
+            | Some { Page = Some _; What = Some _ } -> return! problem 404 $"no story '{id}'" next ctx
+            | _ -> return! problem 400 "say which page, and what it missed" next ctx
+        }
+
 let endpoints (services: Services) =
     // Ids from URLs pass Replies.storyId first: 404 before any scribe or path.
     [ GET
           [ route "/api/tales" (listTales services)
             route "/api/creation" creation
             route "/api/stories" (listStories services)
+            route "/api/unlisted-stories" (unlistedStories services)
             routef "/api/stories/%s/commands" (Replies.storyId (Quill.commands services.Stories))
             routef
                 "/api/stories/%s/suggestions"
@@ -753,6 +803,7 @@ let endpoints (services: Services) =
             routef "/api/stories/%s/counter/undo" (Replies.storyId (Counter.undo services.Pictures services.Stories))
             routef "/api/stories/%s/turns" (Replies.storyId (takeTurn services))
             routef "/api/stories/%s/undo" (Replies.storyId (undo services))
+            routef "/api/stories/%s/missed" (Replies.storyId (makeMissed services))
             routef "/api/stories/%s/fork" (Replies.storyId (fork services))
             routef "/api/stories/%s/sequel" (Replies.storyId (beginSequel services)) ] ]
 
@@ -807,6 +858,8 @@ type Settings =
         /// The canned story folder, when the fake engine writes the pages.
         Fake: string option
         FakePace: float
+        /// Where the real engine's model answers: LM Studio (127.0.0.1:1234), unless an address is given (a test's stub).
+        Model: Llm.Settings
         /// Where new pages' pictures come from: ComfyUI for the real engine (127.0.0.1:8188), the fake plate for the
         /// fake one, unless an address is given; `off` turns them off.
         Pictures: PictureSource
@@ -819,6 +872,12 @@ let private environment (name: string) =
     Environment.GetEnvironmentVariable name
     |> Option.ofObj
     |> Option.filter (String.IsNullOrWhiteSpace >> not)
+
+/// The http address in a setting's words; `example` helps whoever wrote it wrong.
+let private addressIn (name: string) (example: string) (text: string) =
+    match Uri.TryCreate(text.Trim(), UriKind.Absolute) with
+    | true, NonNull address when address.Scheme = Uri.UriSchemeHttp || address.Scheme = Uri.UriSchemeHttps -> address
+    | _ -> failwith $"{name}: '{text}' is not an http address (give one like {example})"
 
 let settings (args: string array) (configuration: IConfiguration) =
     let setting (key: string) (variable: string) =
@@ -866,23 +925,21 @@ let settings (args: string array) (configuration: IConfiguration) =
             | true, pace -> Some pace
             | _ -> None)
         |> Option.defaultValue 1.0
+      Model =
+        match setting "model" "RPGGEN_MODEL" with
+        | Some text ->
+            { Llm.defaults with
+                Endpoint = string (addressIn "model" "http://127.0.0.1:1234/v1" text) }
+        | None -> Llm.defaults
       Pictures =
         match setting "comfy" "RPGGEN_COMFY" with
         | Some text when text.Trim().ToLowerInvariant() = "off" -> NoPictures
-        | Some text ->
-            match Uri.TryCreate(text.Trim(), UriKind.Absolute) with
-            | true, NonNull address when address.Scheme = Uri.UriSchemeHttp || address.Scheme = Uri.UriSchemeHttps ->
-                ComfyAt address
-            | _ -> failwith $"comfy: '{text}' is not an http address (give one like http://127.0.0.1:8188, or off)"
+        | Some text -> ComfyAt(addressIn "comfy" "http://127.0.0.1:8188, or off" text)
         | None -> if fake then FakePlates else ComfyAt Comfy.defaults.Address
       Voice =
         match setting "voice" "RPGGEN_VOICE" with
         | Some text when text.Trim().ToLowerInvariant() = "off" -> NoVoice
-        | Some text ->
-            match Uri.TryCreate(text.Trim(), UriKind.Absolute) with
-            | true, NonNull address when address.Scheme = Uri.UriSchemeHttp || address.Scheme = Uri.UriSchemeHttps ->
-                SidecarAt address
-            | _ -> failwith $"voice: '{text}' is not an http address (give one like http://127.0.0.1:8766, or off)"
+        | Some text -> SidecarAt(addressIn "voice" "http://127.0.0.1:8766, or off" text)
         | None -> if fake then FakeVoice else SidecarAt Speech.defaultAddress }
 
 [<EntryPoint>]
@@ -928,7 +985,8 @@ let main args =
     let written, plotter, who =
         match settings.Fake with
         | None ->
-            let backend, calls, who = Backend.live campaigns known (CampaignStore.published settings.RegionsFolder)
+            let backend, calls, who =
+                Backend.live settings.Model campaigns known (CampaignStore.published settings.RegionsFolder)
 
             backend, plots calls, who
         | Some folder ->

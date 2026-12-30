@@ -59,6 +59,29 @@ let tests =
                     Kind = Check("drive it off", SkillCheck Intimidation, Medium, Normal, None) }
 
               Expect.isNone (RestBeside.asked near withWolf [ drives; sleep ]) "a roll first"
+
+              let obeys =
+                  { drives with
+                      Kind = NoRoll Dangers.ObeyedReason }
+
+              Expect.isNone (RestBeside.asked near withWolf [ obeys; sleep ]) "they did what it asked (#492)"
+          }
+
+          test "a watch or a look for a dry spot deals with no foe: the rest is asked about" {
+              let looks skill against =
+                  { Actor = bramId
+                    Intent = "looks"
+                    Kind = Check("look", SkillCheck skill, Medium, Normal, against) }
+
+              for name, look in
+                  [ "a dry spot", looks Perception None
+                    "a watch for the wolf itself", looks Perception (Some(ObstacleId "wolf"))
+                    "a camp", looks Survival None ] do
+                  Expect.isSome (RestBeside.asked near withWolf [ look; sleep ]) name
+
+              for name, act in
+                  [ "calms it", looks AnimalHandling (Some(ObstacleId "wolf")); "slips away", looks Stealth None ] do
+                  Expect.isNone (RestBeside.asked near withWolf [ act; sleep ]) name
           }
 
           test "the other acts of the line stand" {

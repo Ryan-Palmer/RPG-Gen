@@ -12,15 +12,13 @@ type OneSum =
 /// that was right, and one too many leaves a reward paid twice, which costs less than an honest one cut.
 let private toEach =
     System.Text.RegularExpressions.Regex(
-        @"\b(each|apiece|a head|per head)\b",
+        @"\b(each|apiece|a head|per (head|hero|person|member))\b",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
-let isToEach (text: string) = toEach.IsMatch text
-
 /// One reward written whole for every member (#350). The answer finishes one open quest and starts none; it gives two or more
 /// members the same coin, once each, and moves no other coin of theirs; and the one who takes the goods promises that very
-/// sum, in this answer or in Core. Not where that sum is said to be for each (the goal, the player's words, the beat, the promise), nor
+/// sum, in this answer or in Core, or is the one whom the goal names beside that sum (#587). Not where that sum is said to be for each (the goal, the player's words, the beat, the promise), nor
 /// where all the parts together are promised: then it is divided already. A promise the answer pays is divided by code (`Payments`).
 let oneSum (world: World) (input: string) (beat: string) (ops: Op list) : OneSum option =
     let quests =
@@ -58,11 +56,23 @@ let oneSum (world: World) (input: string) (beat: string) (ops: Op list) : OneSum
         ->
         let whole = promises |> List.filter (fun (from, sum, _) -> from = taker && sum = gold)
 
+        /// The goal's one sum. Not where somebody else owes the same, nor where the page's words name what the parts make together:
+        /// then they agreed on more.
+        let isGoalSum =
+            Text.sums quest.Goal = Set.singleton gold
+            && world.Characters.TryFind taker |> Option.exists (QuestPaid.names quest)
+            && not (promises |> List.exists (fun (from, sum, _) -> from <> taker && sum = gold))
+            && not (Text.sums $"{input}\n{beat}" |> Set.contains (gold * members.Length))
+
         let divided = promises |> List.exists (fun (_, sum, _) -> int64 sum = int64 gold * int64 members.Length)
 
         let said = [ quest.Goal; input; beat ] @ (whole |> List.map (fun (_, _, reason) -> reason))
 
-        if whole.IsEmpty || divided || said |> List.exists (fun (text: string) -> toEach.IsMatch text) then
+        if
+            (whole.IsEmpty && not isGoalSum)
+            || divided
+            || said |> List.exists (fun (text: string) -> toEach.IsMatch text)
+        then
             None
         else
             Some { Gold = gold; Members = members }

@@ -73,6 +73,19 @@ export interface ItemView {
   Inside?: string;
 }
 
+export interface PowerView {
+  Name: string;
+  Told: string;
+  Uses?: { Left: number; Of: number };
+  Back?: string; // when its uses come back
+}
+
+export interface SpellLevelView {
+  Title: string;
+  Slots?: PowerView;
+  Spells: PowerView[];
+}
+
 export interface MemberView {
   Id: string;
   Name: string;
@@ -91,6 +104,8 @@ export interface MemberView {
   Proficiency: number;
   Abilities: AbilityView[];
   Skills: SkillView[];
+  /** Spells, slots, features and uses left, in plain words (#595). */
+  Powers: { Spells: SpellLevelView[]; Features: PowerView[] };
   Conditions: string[];
   Exhaustion: number;
   Life: "alive" | "down" | "dead";
@@ -206,6 +221,8 @@ export interface JournalEntry {
   Asides?: AsideView[];
   /** The deals made at traders' counters on it, oldest first. */
   Deals: DealView[];
+  /** A line for each hero who gained a level on it (#595). */
+  Gained: string[];
   /** The chronicle entry written after this page (#29), if one was. */
   Chronicle?: ChronicleView;
 }
@@ -276,8 +293,10 @@ export interface StoryView {
   Recap?: Recap;
   /** Every player character is dead (#126), or the book has closed (#211): the server refuses new turns. */
   Ended: boolean;
-  /** The last page's picture has still to be drawn (#363); any other plate without one stays without. */
+  /** The last page's picture has still to be drawn (#363); any other plate without one stays without, unless it is asked for. */
   PlateToCome: boolean;
+  /** Pictures are on: a page that missed its picture can still have it drawn (#594). */
+  Draws: boolean;
   Dice: PageDice[];
   /** Each page's music mood, in page order (#47). */
   Moods: string[];
@@ -503,6 +522,14 @@ async function refusals(path: string, body: unknown): Promise<string[]> {
 
 export const listStories = () => getJson<StoryHeader[]>("/api/stories");
 
+/** A story whose files are there but do not read (#594): its folder, and why. */
+export interface UnlistedStory {
+  Folder: string;
+  Reason: string;
+}
+
+export const listUnlisted = () => getJson<UnlistedStory[]>("/api/unlisted-stories");
+
 /** A tale a new story can begin from. */
 export interface Tale {
   Key: string;
@@ -607,6 +634,10 @@ export const takeTurn = (
     onEvent,
   );
 
+/** Make what a page missed because the program for it was down (#594). The reading is heard over the voice's socket. */
+export const makeMissed = (id: string, page: number, what: "Picture" | "Reading", onEvent: (event: TurnEvent) => void) =>
+  streamPost(`${storyAddress(id)}/missed`, { Page: page, What: what }, onEvent);
+
 // ---------- The new-story wizard (GET /api/creation; Core.Creation holds the rules) ----------
 
 export interface SkillChoice {
@@ -617,6 +648,7 @@ export interface SkillChoice {
 export interface ClassView {
   Key: string;
   Name: string;
+  Plays: string; // what it is like to play
   HitDie: number;
   Saves: string[];
   SkillCount: number;
@@ -736,7 +768,7 @@ export type Written = { World: WorldChoice; Style: string; Difficulty: Difficult
 
 /** What a new story begins from: one of the tales or a land that the server draws, with the player's own `Party` or the heroes
  *  who come with it (#577); or a world written in the wizard. */
-export type Beginning = { Tale: string; Party?: PcChoice[] } | { Surprise: true; Party?: PcChoice[] } | Written;
+export type Beginning = (({ Tale: string } | { Surprise: true }) & { Party?: PcChoice[]; Difficulty: Difficulty }) | Written;
 
 export const getCreation = () => getJson<CreationView>("/api/creation");
 
