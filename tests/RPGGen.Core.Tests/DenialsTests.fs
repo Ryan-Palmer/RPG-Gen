@@ -124,6 +124,36 @@ let tests =
               Expect.isTrue rolled.Won "a roll was won"
           }
 
+          test "first aid and a rest heal nobody by a Heal (#587)" {
+              let medicine success =
+                  act miraId (Check("tend", SkillCheck Medicine, Medium, Normal, None)),
+                  [ Checked(miraId, SkillCheck Medicine, 10, d20, success) ]
+
+              for reason in
+                  [ "Mira binds his ribs"
+                    "stabilized her wounds with medicine."
+                    "Medicine check success"
+                    "a tight bandage and clean water"
+                    "stitching the gash" ] do
+                  rejected hurtBram [ medicine true ] (Heal(bramId, reason, Light)) |> ignore
+
+              for reason in
+                  [ "a healing potion"
+                    "the salve from the abbey"
+                    "Cure Wounds"
+                    "the shrine's blessing"
+                    "herbs from the marsh" ] do
+                  accepted hurtBram [ medicine true ] [ Heal(bramId, reason, Light) ]
+
+              rejected
+                  hurtBram
+                  [ act bramId (TakeRest ShortRest), [ Unrolled bramId ] ]
+                  (Heal(bramId, "Brief respite", Full))
+              |> ignore
+
+              accepted hurtBram [ noRoll miraId ] [ Heal(bramId, "Tam's hot broth", Light) ]
+          }
+
           test "a refusal belongs to the act that drew it: a refused attack does not refuse a working Second Wind" {
               let played =
                   [ act bramId (Attack(CharacterId "absent-wolf", None)),

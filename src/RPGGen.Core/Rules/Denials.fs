@@ -39,6 +39,8 @@ type Denials =
         FailedAgainst: Set<CharacterId>
         /// Some party member's roll failed (a failed check, a lost contest, a miss).
         Failed: bool
+        /// Wounds were only tended on this page, or slept off (#587, `FirstAid`).
+        Tended: bool
         /// Whether the story's difficulty lets a healthy hero live through a slip (#583, `StoryDifficulty.sparesSlips`).
         SparesSlips: bool
         /// The items that existed before the page: anything else was made on it.
@@ -200,6 +202,7 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
             | Contested(actor, _, _, _, false)
             | Attacked(actor, _, _, _, _, false, _, _) -> before.Party |> List.contains actor
             | _ -> false)
+      Tended = FirstAid.isTended before.Party played
       SparesSlips = true
       Known = before.Items.Keys |> Set.ofSeq
       Open = before.Quests |> Map.filter (fun _ quest -> quest.Status = Active) |> Map.keys |> Set.ofSeq
@@ -350,6 +353,8 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
             && claim.Names |> List.exists (fun name -> List.contains name named))
         |> Option.map (fun claim ->
             $"""{nameOf world claim.Actor}'s act was refused on this page ({claim.Reason}) and no roll was won: the refused {String.concat ", " claim.Names} heals nobody; leave the Heal out""")
+        |> Option.orElse (FirstAid.refusal denials.Tended denials.Said reason)
+    | Heal(_, reason, _) -> FirstAid.refusal denials.Tended denials.Said reason
     // The thing a refused member said they had ("Pip has no grappling hook"), made in their hands or their pack.
     | CreateItem spec ->
         let (Destination target) = spec.Destination

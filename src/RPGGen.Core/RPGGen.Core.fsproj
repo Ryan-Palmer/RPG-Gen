@@ -81,6 +81,7 @@
     <Compile Include="Rules/JobCoin.fs" />
     <Compile Include="Rules/JobPayment.fs" />
     <Compile Include="Care.fs" />
+    <Compile Include="Rules/FirstAid.fs" />
     <Compile Include="Rules/Denials.fs" />
     <Compile Include="Rules/JobEnd.fs" />
     <Compile Include="Rules/Promises.fs" />

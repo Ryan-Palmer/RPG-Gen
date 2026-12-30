@@ -54,3 +54,21 @@ for run, key, world, (page: Page), _ in Array.empty<string * string * World * Pa
 let unsaid = rests |> Array.filter (fun (_, _, _, page, _) -> not (Mechanics.mayRest page.Input))
 printfn "\nrests whose words hold no word of rest: %d" unsaid.Length
 for run, key, _, (page: Page), _ in unsaid do printfn "%s %s p%d | %s" run key page.Number page.Input
+
+// Fault 24: each `Heal` that stood outside a fight, by what the page has for it.
+let heals =
+    [ for run, key, world, (page: Page), _ in turns do
+          if page.Round.IsNone then
+              let refused = page.Rejected |> List.map _.Op
+              for op in page.Requested do
+                  match op with
+                  | Heal(who, reason, size) when not (List.contains op refused) ->
+                      let medicine = page.Rolls |> List.exists (function Checked(_, SkillCheck Medicine, _, _, won) -> won | _ -> false)
+                      let cast = page.Actions |> List.exists (fun action -> action.Kind.IsCast || action.Kind.IsUseFeature)
+                      let rest = page.Actions |> List.exists _.Kind.IsTakeRest
+                      let life = world.Characters.TryFind who |> Option.map (fun one -> $"{one.Life} {one.Hp.Current}/{one.Hp.Max}") |> Option.defaultValue "new"
+                      let kind = if medicine then "MEDICINE" elif rest then "REST" elif cast then "CAST" else "OTHER"
+                      kind, $"{life} | {size} | {reason} | {page.Input}"
+                  | _ -> () ]
+printfn "\nheals %d %A" heals.Length (heals |> List.countBy fst)
+for kind, line in heals |> List.sort do printfn "%s | %s" kind line
