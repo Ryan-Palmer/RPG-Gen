@@ -967,7 +967,8 @@ let contestTests =
                   let kept, _ = Combat.dropResolverProne play.Fight play.Outcome.Rolls play.Outcome.Events [ prone ]
                   Expect.equal kept [ prone ] "kept for a contest loser"
 
-                  let unapplied, dropped = Rulings.dropApplied play.Outcome.World play.Outcome.Events kept
+                  let unapplied, dropped = Rulings.dropApplied play.Outcome.World play.Outcome.Events [] kept
+
                   Expect.isEmpty unapplied "then dropped: code applied it"
                   Expect.equal (dropped |> List.map _.Op) [ prone ] ""
           }

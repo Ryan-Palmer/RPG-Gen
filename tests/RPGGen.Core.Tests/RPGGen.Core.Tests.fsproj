@@ -82,6 +82,7 @@
     <Compile Include="CalmedTests.fs" />
     <Compile Include="CompanionTests.fs" />
     <Compile Include="OneOfManyTests.fs" />
+    <Compile Include="CountAsGoldTests.fs" />
     <Compile Include="AnimalTests.fs" />
     <Compile Include="CompanionCheckTests.fs" />
     <Compile Include="RecruitTests.fs" />

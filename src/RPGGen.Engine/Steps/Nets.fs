@@ -149,6 +149,8 @@ let all: Net list =
       // hero's weapon in a fight (#399, `LetGo.dropWeapons`; #535, `Throws.dropMoved`).
       acts "untoldTaking" None None (drops "untolddropped")
       acts "untoldLore" None None (drops "loredropped")
+      // The number of things given or used, written as gold too (#611, `CountAsGold`).
+      acts "countAsGold" None None (drops "countdropped")
       // Coin that repeats a treasure's worth (#413, `TreasureCoin`), or a purse its paid coin (#354, `Promises.paidFrom`).
       acts "moneyTwice" None None (drops "moneydropped")
       // A thing the answer hands to the party and makes anew too (#411, `FoundTwice`).
@@ -160,6 +162,7 @@ let all: Net list =
       // A quest's thing that the words keep or hand over, or that somebody else has (#602); a heal by nothing, a rest with a foe in
       // the way (#587, `TermsStep`).
       acts "goods" (count "goodsasked") (seconds "goodscheck") (kept "goodskept")
+      acts "paidOnce" None None (kept "paidonce")
       acts "handOver" None None (kept "goodshanded")
       // Do the words part with gold that a charge takes back (#538, #603)?
       acts "spent" (count "spentasked") (seconds "spentcheck") (kept "spentnone")

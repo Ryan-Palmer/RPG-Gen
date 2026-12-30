@@ -64,11 +64,63 @@ let tests =
 
               Expect.equal
                   (refusals outcome)
-                  [ "the party cannot take another long rest yet (11 hours 40 minutes left)" ]
+                  [ "the party cannot take another long rest yet (11 hours 40 minutes left): nobody falls asleep, and no rest is taken however long they lie there" ]
                   "refused"
 
               Expect.equal outcome.World.Characters[mira].Hp.Current 2 "no healing"
               Expect.equal outcome.World.Clock hurtAgain.Clock "no time passes"
+          }
+
+          test "a bed an evening or two after a late one is a night's rest: it begins as soon as it may" {
+              // To bed at 00:40, up at 08:40; the next long rest may start at 00:40.
+              let late = (rest LongRest (later (7 * 60) hurt)).World
+              Expect.equal (World.minutes late.Clock % 1440) (8 * 60 + 40) "up late"
+
+              let evening =
+                  Evolve.fold
+                      (later (12 * 60) late)
+                      [ Damaged(
+                            mira,
+                            1,
+                            Piercing,
+                            "a test",
+                            { late.Characters[mira].Hp with
+                                Current = 1 }
+                        ) ]
+
+              let night = rest LongRest evening
+              Expect.isEmpty (refusals night) "to bed at 20:40"
+              Expect.equal night.World.Characters[mira].Hp.Current late.Characters[mira].Hp.Max "healed"
+              Expect.equal (World.minutes night.World.Clock % 1440) (8 * 60 + 40) "eight hours from 00:40"
+              Expect.equal night.World.LastLongRest (Some night.World.Clock) "and counted from there"
+
+              Expect.isNonEmpty (refusals (rest LongRest (later (9 * 60) late))) "not at 17:40, seven hours early"
+          }
+
+          test "an hour's rest and then the night on one page is the night" {
+              let hour: PlannedAction =
+                  { Actor = mira
+                    Intent = "they rest an hour"
+                    Kind = TakeRest ShortRest }
+
+              let both = [ hour; { hour with Kind = TakeRest LongRest } ]
+              let settled, _ = Mechanics.settleRest hurt None both
+              let after = Mechanics.run (Rng.fixedRolls [ 5; 5; 5; 5 ]) hurt settled
+              Expect.isTrue (after.Events |> List.exists _.IsLongRestEnded) "a long rest"
+              Expect.equal (fst (Mechanics.settleRest hurt None [ hour ])) [ hour ] "an hour alone stays one"
+
+              let refused = later (3 * 60) rested
+              Expect.equal (fst (Mechanics.settleRest refused None both)) both "an hour is had where no night is"
+          }
+
+          test "no second bed by day after an afternoon camp" {
+              // Camped at noon, the eight hours over at 20:00, up at 06:00.
+              let noon = later (18 * 60 + 20) hurt
+              Expect.equal (World.minutes noon.Clock % 1440) (12 * 60) "noon"
+              let morning = (rest LongRest noon).World
+              Expect.equal (World.minutes morning.Clock % 1440) (6 * 60) "up at six"
+              Expect.isNonEmpty (refusals (rest LongRest (later 60 morning))) "at seven"
+              Expect.isEmpty (refusals (rest LongRest (later (12 * 60) morning))) "at six in the evening"
           }
 
           test "a night nobody could rest through is not the last long rest (#341)" {

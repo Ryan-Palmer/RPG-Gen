@@ -72,6 +72,7 @@
     <Compile Include="FallenWordsTests.fs" />
     <Compile Include="LastPageTests.fs" />
     <Compile Include="OutcomeTests.fs" />
+    <Compile Include="SettledTests.fs" />
     <Compile Include="DeathsTests.fs" />
     <Compile Include="ReplyTests.fs" />
     <Compile Include="HandOverTests.fs" />
