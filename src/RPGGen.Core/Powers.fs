@@ -94,11 +94,11 @@ let sheet (character: Character) : Sheet =
       Features =
         [ yield! features character
           for _, level, pool in pact do
-              power "Pact Slots" $"Each casts one spell of any level below, as strong as the {Ask.ordinal level} level."
+              power "Pact Slots" $"Each casts one spell, as strong as the {Ask.ordinal level} level."
               |> counted pool
           // An animal has no class and no rests of its own to tell of.
           if character.Class.IsSome then
-              { power "Hit Dice" $"Each heals 1d{character.HitDie} on a short rest." with
+              { power "Hit Dice" $"Each heals 1d{character.HitDie} and the Constitution modifier on a short rest." with
                   Uses =
                       Some
                           { Left = character.HitDice.Current
@@ -118,15 +118,22 @@ let brought (before: Character) (after: Character) : string option =
                 owner = key && from > before.Level && from <= after.Level && not (Features.unplayed feature))
             |> List.map (fun (_, _, feature) -> fst (Features.told key after.Level feature))
 
-        // More uses of what they had.
+        // More uses of what they had, or bigger dice.
         let more =
             features after
-            |> List.choose (fun now ->
-                let had = features before |> List.tryFind (fun power -> power.Name = now.Name) |> Option.bind _.Uses
+            |> List.collect (fun now ->
+                match features before |> List.tryFind (fun power -> power.Name = now.Name) with
+                | None -> []
+                | Some had ->
+                    [ match had.Uses, now.Uses with
+                      | Some had, Some uses when uses.Of > had.Of -> $"{now.Name} up to {uses.Of}"
+                      | _ -> ()
+                      if had.Told <> now.Told then
+                          $"a stronger {now.Name}" ])
 
-                match had, now.Uses with
-                | Some had, Some uses when uses.Of > had.Of -> Some $"{now.Name} up to {uses.Of}"
-                | _ -> None)
+        let strongerCantrips =
+            known before
+            |> List.exists (fun spell -> spell.Level = 0 && spellLine before.Level spell <> spellLine after.Level spell)
 
         let newSlots =
             let had = slots before |> List.map (fun (name, level, pool) -> name, (level, pool.Max)) |> Map.ofList
@@ -145,7 +152,7 @@ let brought (before: Character) (after: Character) : string option =
             let had = before.Spells |> Option.defaultValue Set.empty
 
             known after
-            |> List.filter (fun spell -> not (had.Contains spell.Key))
+            |> List.filter (fun spell -> not (had.Contains spell.Key || spell.Key = "revivify")) // nobody can cast it
             |> List.sortBy (fun spell -> spell.Level, spell.Name)
             |> List.map _.Name
 
@@ -156,6 +163,8 @@ let brought (before: Character) (after: Character) : string option =
               | surer -> $"+{surer} to all they are trained in"
               yield! fresh
               yield! more
+              if strongerCantrips then
+                  "stronger cantrips"
               yield! newSlots
               match learned with
               | [] -> ()

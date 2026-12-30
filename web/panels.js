@@ -57,7 +57,7 @@ function powers({ Name, Powers: { Spells, Features } }) {
             : []),
         ...(Spells.length
             ? [
-                el("section", { class: "powers", "aria-label": `${Name}'s spells` }, el("h4", { text: "Spells" }), el("p", { class: "powers-note", text: `Where no dice are named, the story tells what the spell does.${back ? ` A spell above a cantrip spends a slot. ${back}` : ""}` }), ...Spells.flatMap(({ Title, Slots, Spells }) => [
+                el("section", { class: "powers", "aria-label": `${Name}'s spells` }, el("h4", { text: "Spells" }), el("p", { class: "powers-note", text: `Where no dice or saving throw is named, the story tells what the spell does.${back ? ` A spell above a cantrip spends a slot. ${back}` : ""}` }), ...Spells.flatMap(({ Title, Slots, Spells }) => [
                     el("h5", {}, el("span", { text: Title }), Slots?.Uses ? el("span", { class: "slots" }, `${Slots.Name} `, usesLeft(Slots.Uses)) : null),
                     el("ul", {}, ...Spells.map(powerRow)),
                 ])),

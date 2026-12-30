@@ -47,10 +47,10 @@ let playsLike (classKey: string) =
     | "paladin" -> "An armoured champion with a healing touch."
     | "ranger" -> "A hunter and guide, deadly with a bow, with a little magic of the woods."
     | "rogue" -> "Sneaks, picks locks, and strikes where it hurts most."
-    | "sorcerer" -> "Born with magic: few spells, thrown with force."
+    | "sorcerer" -> "Born with magic, and throws it with force."
     | "warlock" ->
         "Has a bargain with something strange: few spells, soon ready again, and a blast that never runs out."
-    | "wizard" -> "Frail and clever, with more spells than anyone."
+    | "wizard" -> "Frail and clever, with a spell for most troubles."
     | _ -> ""
 
 /// Starting equipment, option A, and the gold that comes with it.

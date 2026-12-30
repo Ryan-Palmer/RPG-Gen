@@ -215,14 +215,14 @@ let told (classKey: string) (level: int) (feature: Feature) : string * string =
     | DangerSense -> "Danger Sense", "Advantage on Dexterity saving throws."
     | BardicInspiration ->
         "Bardic Inspiration",
-        $"Gives a friend a d{bardicDieAt level}, which adds to the next check or save that they fail."
+        $"Gives a friend a d{bardicDieAt level}, which adds to the next check that they fail, or to a save against a danger that is no spell."
     | JackOfAllTrades -> "Jack of All Trades", "A little skill in everything: half proficiency where there is none."
     | ChannelDivinity when classKey = "paladin" ->
         "Channel Divinity", "Divine Sense: feel what is holy or unholy near by."
     | ChannelDivinity ->
         "Channel Divinity", "Divine Spark heals a friend or burns a foe. Turn Undead drives back the undead."
     | WildShape -> "Wild Shape", noRules
-    | SecondWind -> "Second Wind", $"Regains 1d10 + {level} hit points, and still leaves time to act."
+    | SecondWind -> "Second Wind", "Regains 1d10 hit points and one more for each level, and still leaves time to act."
     | ActionSurge -> "Action Surge", noRules
     | TacticalMind ->
         "Tactical Mind", "A use of Second Wind adds 1d10 to a failed check. It is spent only when that turns the check."

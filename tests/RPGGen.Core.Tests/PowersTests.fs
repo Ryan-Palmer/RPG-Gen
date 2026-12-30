@@ -97,6 +97,9 @@ let tests =
 
               Expect.equal (ending (told "barbarian" 2 3)) "Rage up to 3." "another use"
               Expect.equal (ending (told "fighter" 1 2)) "Tactical Mind." "not what the game does not play"
+              Expect.equal (ending (told "rogue" 2 3)) "a stronger Sneak Attack." "bigger dice"
+              Expect.stringContains (told "wizard" 4 5) "stronger cantrips" "cantrips grow at 5"
+              Expect.isFalse ((told "cleric" 5 9).Contains "Revivify") "no spell that nobody can cast"
               Expect.stringContains (told "warlock" 2 3) "spell slots of the 2nd level" "stronger pact slots"
               Expect.isNone (Powers.brought (heroOf "wizard" 3) (heroOf "wizard" 3)) "no level gained"
           } ]
