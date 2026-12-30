@@ -49,13 +49,11 @@ let private opening =
                      Name = "Far Mill"
                      Exits = [] } ])
 
-let private told pages =
-    ToldPlace.since pages (Evolve.ofPages pages) mill
+let private told pages = ToldPlace.since pages (Evolve.ofPages pages) mill
 
 let private hero = world.Characters[world.Party.Head].Name
 
-let private odds none first =
-    Some(Map [ "A", first; "B", 1.0 - none - first; "C", none ])
+let private odds none first = Some(Map [ "A", first; "B", 1.0 - none - first; "C", none ])
 
 [<Tests>]
 let tests =
@@ -66,7 +64,10 @@ let tests =
                   [ opening
                     page 1 "Old Tam points inland. Old Tam says: “A light burns in the mill.”" []
                     page 2 $"{hero} frowns. {hero} says: “We will go to the mill.”" []
-                    page 3 "They look about." [ LoreAdded "The mill wheel is broken."; FactSet("mill-door", "It is barred.") ] ]
+                    page
+                        3
+                        "They look about."
+                        [ LoreAdded "The mill wheel is broken."; FactSet("mill-door", "It is barred.") ] ]
 
               Expect.equal
                   (told pages)
@@ -94,7 +95,11 @@ let tests =
                   :: [ for number in 1..14 -> page number "They wait." [ LoreAdded $"Sign number {number}." ] ]
 
               let says = told pages |> List.map _.Says
-              Expect.equal (List.length says, List.head says, List.last says) (12, "Sign number 3.", "Sign number 14.") "the last ones"
+
+              Expect.equal
+                  (List.length says, List.head says, List.last says)
+                  (12, "Sign number 3.", "Sign number 14.")
+                  "the last ones"
           }
 
           test "a telling is chosen only when none is unlikely in both orders" {
