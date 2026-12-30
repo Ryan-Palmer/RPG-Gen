@@ -742,14 +742,8 @@ let isDisarming (world: World) (kind: CheckKind) (action: PlannedAction) =
     && List.contains action.Actor world.Party
     && takes.IsMatch action.Intent
     && world.PaidFoes
-       |> Seq.choose world.Characters.TryFind
        |> Seq.exists (fun foe ->
-           foe.Location = world.PartyLocation
-           && foe.Life <> Dead
-           && foe.Attitude <> Hostile
-           && not (List.contains foe.Id world.Party)
-           && foe.Hp.Current < foe.Hp.Max
-           && Asked.holdings world foe.Id |> List.exists (Cues.namesThing action.Intent))
+           Asked.isBeaten world foe && Asked.holdings world foe |> List.exists (Cues.namesThing action.Intent))
 
 /// A very easy task (DC 5) succeeds without a roll (docs/rules-cuts.md, 8 Dec). The Interpreter chooses VeryEasy
 /// only for acts that need no roll: in six main-set runs, the confirmation runs and five story runs every one was

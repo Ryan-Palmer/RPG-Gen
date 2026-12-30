@@ -203,12 +203,24 @@ let grants (answer: Answer option) (op: Op) =
         | _ -> false
     | _ -> false
 
-/// The words take a thing off a foe the party has beaten (#584): it gave up, and has the thing. Nobody is asked for it, and it is no gift
+/// A foe whom the party has beaten and hurt, and who is here and fights no more (#584). `PaidFoes` alone is not enough: a foe stays in it when
+/// it is hostile again, or healed.
+let isBeaten (world: World) (person: CharacterId) =
+    world.PaidFoes.Contains person
+    && not (List.contains person world.Party)
+    && world.Characters.TryFind person
+       |> Option.exists (fun foe ->
+           foe.Location = world.PartyLocation
+           && foe.Life <> Dead
+           && foe.Attitude <> Hostile
+           && foe.Hp.Current < foe.Hp.Max)
+
+/// The words take a thing off a beaten foe (#584), who has the thing. Nobody is asked for it, and it is no gift
 /// that only the player's words told: whoever wins may disarm the loser.
 let isSpoil (world: World) (person: CharacterId) (way: Way) (want: Want) (thing: ItemId option) =
     way = Way.Told
     && want = Want.Thing
-    && world.PaidFoes.Contains person
+    && isBeaten world person
     && holdings world person |> List.exists (fun held -> Some held.Id = thing)
 
 /// The player's words told a gift, a promise or a payment of this person's (#261), so it is not theirs to have on those words

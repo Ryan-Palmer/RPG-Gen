@@ -382,6 +382,16 @@ let onlyMade =
               Expect.isEmpty (takenOn beach "I buy it." [ pays; lot 2 "Fishing Knife" "mira" ]) "two for one"
               Expect.isEmpty (takenOn beach "I buy it." [ pays; made "Bread Knife" "mira" ]) "another name"
               let hers = [ 1, take "fishing-knife" "mira" ]
+
+              let shop =
+                  { Stock = Map.empty
+                    Goods = [ ItemId "fishing-knife" ]
+                    Till = 10
+                    Mood = TradeMood.Plain
+                    Haggled = None }
+
+              let kept = { beach with Shops = Map [ tam, shop ] }
+              Expect.equal (takenOn kept "I buy it." [ pays; made "Fishing Knife" "mira" ]) hers "a shopkeeper's too"
               Expect.equal (takenOn beach "I buy it." [ pays; made "Mira's Knife" "mira" ]) hers "named for her"
               Expect.isEmpty (takenOn fallen "I buy it." [ pays; knife ]) "the dead sell nothing"
           }
@@ -413,6 +423,9 @@ let onlyMade =
                     "Bram reads the wall by the light of his torch."
                     "Bram puts his torch out."
                     "Bram takes his torch and puts it out."
+                    "Bram throws one end of his torch to Mira."
+                    "Bram ties his torch to his belt."
+                    "Bram takes his torch and hangs it on his back."
                     "Bram looks at the torch on the wall."
                     "Bram leaves his pack; the torch on the wall burns low."
                     "Bram leaves his torch and lights another torch." ] do

@@ -162,10 +162,23 @@ let tests =
           }
 
           test "what is taken off a foe that gave up is no gift, and nobody is asked for it (#584)" {
-              let read beaten way want thing =
-                  let events =
-                      (page0.Events |> List.filter (_.IsPromiseMade >> not))
-                      @ (if beaten then [ FoesPaid [ tamId ] ] else [])
+              let max = (Evolve.ofPages [ page0 ]).Characters[tamId].Hp.Max
+
+              let hp current =
+                  Damaged(
+                      tamId,
+                      1,
+                      Slashing,
+                      "a blow",
+                      { Current = current
+                        Max = max
+                        Temp = 0 }
+                  )
+
+              let beaten = [ FoesPaid [ tamId ]; hp 1; AttitudeChanged(tamId, Indifferent) ]
+
+              let read after way want thing =
+                  let events = (page0.Events |> List.filter (_.IsPromiseMade >> not)) @ after
 
                   let page = { page0 with Events = events }
                   let asker, _ = fake (Ok(reading way want thing)) 0.9
@@ -173,18 +186,22 @@ let tests =
                   (AskPerson.readWith asker (Evolve.ofPages [ page ]) [ page ] "" [ talk ] CancellationToken.None)
                       .Result
 
-              let taken = read true Asked.Way.Told Asked.Want.Thing (Id.item knife.Id)
+              let taken = read beaten Asked.Way.Told Asked.Want.Thing (Id.item knife.Id)
               Expect.isNone taken.Told "beaten: not told"
               Expect.isNone taken.Ask "nor asked"
-              let other = read false Asked.Way.Told Asked.Want.Thing (Id.item knife.Id)
+              let other = read [] Asked.Way.Told Asked.Want.Thing (Id.item knife.Id)
               Expect.equal other.Told (Some tamId) "not beaten"
 
+              for name, later in [ "healed", hp max; "hostile again", AttitudeChanged(tamId, Hostile) ] do
+                  let stood = read (beaten @ [ later ]) Asked.Way.Told Asked.Want.Thing (Id.item knife.Id)
+                  Expect.equal stood.Told (Some tamId) name
+
               Expect.isTrue
-                  (read true Asked.Way.Asked Asked.Want.Thing (Id.item knife.Id)).Ask.IsSome
+                  (read beaten Asked.Way.Asked Asked.Want.Thing (Id.item knife.Id)).Ask.IsSome
                   "asked for in words"
 
-              Expect.equal (read true Asked.Way.Told Asked.Want.Reward "none").Told (Some tamId) "a reward told"
-              Expect.equal (read true Asked.Way.Told Asked.Want.Thing "none").Told (Some tamId) "a thing he has not"
+              Expect.equal (read beaten Asked.Way.Told Asked.Want.Reward "none").Told (Some tamId) "a reward told"
+              Expect.equal (read beaten Asked.Way.Told Asked.Want.Thing "none").Told (Some tamId) "a thing he has not"
           }
 
           test "a told gift stands unless the last page clearly made no such offer (#261)" {

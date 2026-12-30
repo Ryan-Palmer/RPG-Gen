@@ -269,6 +269,19 @@ let tests =
               Expect.isTrue (rolls armed "Mira hides the scimitar" (SkillCheck SleightOfHand)) "not taken"
               Expect.isTrue (rolls armed "Mira takes the crown" (SkillCheck SleightOfHand)) "he has none"
               Expect.isTrue (rolls armed "Mira takes a look at the scimitar" (SkillCheck Perception)) "a look"
+
+              let changed change =
+                  { armed with
+                      Characters = armed.Characters |> Map.change tamId (Option.map change) }
+
+              let healed =
+                  changed (fun tam ->
+                      { tam with
+                          Hp = { tam.Hp with Current = tam.Hp.Max } })
+
+              Expect.isTrue (rolls healed "Mira takes the scimitar" (SkillCheck SleightOfHand)) "healed"
+              let again = changed (fun tam -> { tam with Attitude = Hostile })
+              Expect.isTrue (rolls again "Mira takes the scimitar" (SkillCheck SleightOfHand)) "hostile again"
               let unbeaten = { armed with PaidFoes = Set.empty }
               Expect.isTrue (rolls unbeaten "Mira takes the scimitar" (SkillCheck SleightOfHand)) "not beaten"
           }

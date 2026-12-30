@@ -210,8 +210,12 @@ let private partsWith (said: string) (exact: bool) (name: string) =
 
         let owner = @"his|her|their|my|our|its|your|\w+['’]s" + (if exact then "|the" else "")
 
-        let own = $@"\b({owner})\s+([\w'’-]+\s+){{0,2}}{Regex.Escape thing}\b"
-        let kept = @"(?!\s+(out|alight|away|back)\b)"
+        // Not "one end of her rope".
+        let own =
+            $@"(?<!\b(end|ends|part|piece|length|half) of\s+)\b({owner})\s+([\w'’-]+\s+){{0,2}}{Regex.Escape thing}\b"
+        // Nor on the hero: "ties her rope round her waist".
+        let kept =
+            @"(?!\s+(out|alight|away|back)\b|\s+(a?round|about|to|on|onto|over|across|in|into|inside|through|at|under)\s+(his|her|their|my|our|your)\s+(own\s+)?(waist|middle|belt|shoulders?|back|neck|arms?|wrists?|hips?|chest|packs?|backpacks?|bags?|satchels?|pockets?|pouch|cloak|sleeve|boots?|hands?|legs?)\b)"
 
         // "Puts his torch down", or "coils her rope and lays it on the shingle".
         Regex.IsMatch(

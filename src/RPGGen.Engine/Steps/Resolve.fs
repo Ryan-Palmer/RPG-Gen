@@ -249,6 +249,7 @@ let attempt
         @ under "moneydropped" twice
         @ under "copydropped" (copies |> List.map _.Op)
         @ under "madetaken" (paid.Taken |> List.map (fun (index, _) -> ops[index]))
+        @ under "palmed" (raw.Ops |> List.except meant)
         @ under "untolddropped" (untold |> List.map _.Op)
       Untold = untold
       SumChanged =
