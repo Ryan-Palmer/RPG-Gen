@@ -3,17 +3,28 @@ module RPGGen.Core.TimeTold
 
 open System.Text.RegularExpressions
 
-/// The one measured way that the answer takes the party along. None for a way that nobody has measured, or a move there and back.
-let private wayOf (world: World) (ops: Op list) =
+/// The measured ways that the answer takes the party along: the one that joins the two places, else those of the shortest walk.
+/// None for ways that nobody has measured, a move there and back, or a new way that the answer itself makes between the two.
+let private waysOf (world: World) (ops: Op list) =
     let moves =
         ops
         |> List.choose (function
             | MoveParty place -> Some place
             | _ -> None)
 
+    let isNew place =
+        ops
+        |> List.exists (function
+            | AddExit(from, toward, _) -> Set.ofList [ from; toward ] = Set.ofList [ world.PartyLocation; place ]
+            | _ -> false)
+
     match moves with
-    | [ place ] -> world.Ways |> List.tryFind (fun way -> way.Joins world.PartyLocation place)
-    | _ -> None
+    | [ place ] ->
+        match world.Ways |> List.tryFind (fun way -> way.Joins world.PartyLocation place) with
+        | Some way -> [ way ]
+        | None when isNew place -> []
+        | None -> Road.measuredWays world place
+    | _ -> []
 
 /// Something may carry them: then the time stands as it is written.
 let private carried =
@@ -22,15 +33,34 @@ let private carried =
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
+/// The line without the places it goes to by name: nobody is carried by "the Ferry House". A name of one word stays, for "the
+/// Ferry" may be the boat.
+let private withoutPlaces (world: World) (input: string) =
+    world.Locations.Values
+    |> Seq.map _.Name
+    |> Seq.filter (fun name -> Regex.IsMatch(Regex.Replace(name, @"^the\s+", "", RegexOptions.IgnoreCase), @"\S\s+\S"))
+    |> Seq.fold
+        (fun (line: string) name ->
+            let bare = Regex.Replace(name, @"^the\s+", "", RegexOptions.IgnoreCase)
+
+            Regex.Replace(
+                line,
+                $@"\b(to|towards?|for|at|from|into|reach)\s+(the\s+)?{Regex.Escape bare}\b",
+                "$1 there",
+                RegexOptions.IgnoreCase
+            ))
+        input
+
 /// The page's time. `rested`: the party rested on the page. A walk over a measured way takes its march: a time shorter than the
 /// SRD's fast pace is brought up to the normal one. A longer time stands: more may happen on the way.
 let pageTime (world: World) (input: string) (rested: bool) (ops: Op list) (time: TimePassed) =
     let march =
-        if rested || world.Combat.IsSome || carried.IsMatch input then
+        if rested || world.Combat.IsSome || carried.IsMatch(withoutPlaces world input) then
             None
         else
-            wayOf world ops
-            |> Option.map (fun way pace -> way.Miles * Srd.minutesPerMile pace way.Terrain)
+            let march pace = waysOf world ops |> List.sumBy (fun way -> way.Miles * Srd.minutesPerMile pace way.Terrain)
+
+            Some march
             |> Option.filter (fun at -> Clock.secondsOf time < at Pace.Fast * 60)
             |> Option.map (fun at -> at Pace.Normal)
 

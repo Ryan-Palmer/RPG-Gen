@@ -142,7 +142,7 @@ let pack (world: World) (member': Character) =
            |> Seq.exists (fun quest -> quest.Status = Active && named.IsMatch $"{quest.Title} {quest.Goal}")
 
     world.Items.Values
-    |> Seq.filter (fun item -> Lookup.inSight item && World.keeperOf world item = Some member'.Id)
+    |> Seq.filter (fun item -> Lookup.toHand item && World.keeperOf world item = Some member'.Id)
     |> Seq.map (fun item ->
         let good = good item |> emptyFirst world
 

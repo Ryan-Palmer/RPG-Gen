@@ -216,6 +216,9 @@ let tests =
               let days clock = World.minutes clock / 1440
               Expect.equal (days next.Clock - days before.Clock) 7 "a week"
               Expect.equal (World.minutes next.Clock % 1440) (8 * 60) "in the morning"
+              let evening = Evolve.fold next [ TimeAdvanced(12 * 60) ]
+              Expect.isNone (Rest.restRefusal evening LongRest) "and may go to bed at eight in the evening"
+              Expect.isSome (Rest.restRefusal next LongRest) "but not again at once"
           }
 
           test "a sequel to a book older than #311 opens, and still nobody's pronouns are guessed" {

@@ -36,6 +36,55 @@ let tests =
                   Expect.equal (walk far input false [ MoveParty cave ] (Minutes 30)) 30 input
           }
 
+          test "a walk over two measured ways takes both" {
+              let village = LocationId "village"
+
+              let beyond =
+                  { far with
+                      Locations =
+                          far.Locations
+                              .Add(
+                                  village,
+                                  { far.Locations[cave] with
+                                      Id = village
+                                      Name = "Village"
+                                      Exits = [] }
+                              )
+                              .Add(
+                                  cave,
+                                  { far.Locations[cave] with
+                                      Exits =
+                                          [ { To = village
+                                              Label = "road"
+                                              Tags = Set.empty } ] }
+                              )
+                      Ways =
+                          { far.Ways.Head with
+                              One = cave
+                              Other = village }
+                          :: far.Ways }
+
+              Expect.equal (walk beyond "We walk to the village" false [ MoveParty village ] (Minutes 15)) 240 "both"
+              Expect.equal (walk beyond "We walk to the village" false [ MoveParty village ] (Hours 5)) 300 "longer"
+              let gap = [ AddExit(beyond.PartyLocation, village, "a gap in the hedge"); MoveParty village ]
+              Expect.equal (walk beyond "We slip through the hedge" false gap (Minutes 15)) 15 "a new way of its own"
+          }
+
+          test "the name of the place they walk to is nothing that carries them" {
+              let named =
+                  { far with
+                      Locations =
+                          far.Locations.Add(
+                              cave,
+                              { far.Locations[cave] with
+                                  Name = "Ferry House" }
+                          ) }
+
+              let go input = walk named input false [ MoveParty cave ] (Minutes 15)
+              Expect.equal (go "We walk to the Ferry House") 120 "on foot"
+              Expect.equal (go "We take the ferry to the Ferry House") 15 "by boat"
+          }
+
           test "nothing else is changed" {
               let go = [ MoveParty cave ]
               Expect.equal (walk far "We wait" false [] (Minutes 15)) 15 "nobody goes"

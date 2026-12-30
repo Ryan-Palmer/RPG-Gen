@@ -305,7 +305,8 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                 |> Map.filter (fun key value -> written.Facts.TryFind key = Some value && tells $"{key} {value}")
             Lore = lore |> List.filter tells
             Clock = clock
-            LastLongRest = Some clock
+            // Up at eight, their eight hours were over at four, as after any night (#338): they may go to bed at eight.
+            LastLongRest = Some(GameTime(World.minutes clock - 4 * 60))
             Weather = world.Weather
             Judged = world.Judged |> Map.filter (fun id _ -> kept.Contains(Location id))
             Hubs = world.Hubs |> Map.filter (fun id _ -> kept.Contains(Location id))
