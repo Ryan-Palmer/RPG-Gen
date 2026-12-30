@@ -428,20 +428,24 @@ module Combat =
                 let isSpared = finished |> List.exists (Spare.wanted answers).Contains
                 let last = if finish.IsEmpty || isSpared then coming else finish
 
+                let asked =
+                    if isSpared then
+                        []
+                    else
+                        all
+                        |> List.choose (fun order ->
+                            match order.Kind with
+                            | Attack(foe, _) when
+                                List.contains foe finished
+                                && List.contains order.Actor world.Party
+                                && Spare.isMelee begun order
+                                ->
+                                Some(order, foe)
+                            | _ -> None)
+
                 let played =
                     { played with
-                        Felled =
-                            played.Felled
-                            @ [ if not isSpared then
-                                for order in all do
-                                    match order.Kind with
-                                    | Attack(foe, _) when
-                                        List.contains foe finished
-                                        && List.contains order.Actor world.Party
-                                        && Spare.isMelee begun order
-                                        ->
-                                        order, foe
-                                    | _ -> () ] }
+                        Felled = played.Felled @ asked }
 
                 let last =
                     let ended = Evolve.fold played.World last

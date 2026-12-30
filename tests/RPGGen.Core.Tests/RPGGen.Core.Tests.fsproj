@@ -119,6 +119,8 @@
     <Compile Include="AftermathTests.fs" />
     <Compile Include="ImprovementTests.fs" />
     <Compile Include="PowersTests.fs" />
+    <Compile Include="FallenTests.fs" />
+    <Compile Include="GrowthTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

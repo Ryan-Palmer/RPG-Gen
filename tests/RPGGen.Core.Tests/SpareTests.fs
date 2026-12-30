@@ -132,6 +132,15 @@ let tests =
               Expect.isEmpty (Invariants.check field left.World) "a lawful world"
           }
 
+          test "a blow with the fist spares as one with a sword does (#613)" {
+              let punch =
+                  { bramsBlow with
+                      Kind = Attack(wolfId, None) }
+
+              Expect.equal (play RulingAnswers.none field [ punch ]).Felled [ punch, wolfId ] "asked about"
+              Expect.isTrue (Spare.isKnockedOut (play spare field [ punch ]).World wolfId) "and spared"
+          }
+
           test "a second hero whose act names him goes for the next foe, as if he had died" {
               let orders = [ bramsBlow; miraStrikes ]
               let killed, left = play RulingAnswers.none field orders, play spare field orders

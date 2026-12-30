@@ -597,7 +597,13 @@ let private playStage
     =
     let lastRound =
         match before.Combat, List.tryLast pages with
-        | Some _, Some last when last.Round.IsSome -> last.Actions
+        | Some fight, Some last when last.Round.IsSome ->
+            let rounds =
+                pages
+                |> List.filter (fun page -> page.Round.IsSome && page.Number >= fight.StartedOnPage)
+                |> List.map _.Actions
+
+            CombatOrders.toRepeat (Evolve.fold before (Throws.returned before)) rounds actions
         | _ -> []
 
     Combat.playRoundAnswered pays wants answers header.Difficulty header.Seed number before arriving lastRound actions
@@ -735,7 +741,10 @@ let private closeStage
         |> Option.map (fun reason -> DangerPrompts.told resolved pages.Length reason yielding)
         |> Option.filter ((<>) "")
 
-    let closing = closing @ Dangers.yielded yielding
+    let closing =
+        match givesWay with
+        | Some reason -> closing @ Rulings.sentOff (Evolve.fold resolved closing) reason yielding mechanics.Rolls
+        | None -> closing
 
     // Sticky DCs (#135): whatever the page changed forgets the DCs set on it (the guard is alerted, the door is
     // barred). Nothing on a page that changes nothing with a DC.
@@ -1105,7 +1114,7 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
         // that the words ask for, or go for (#444), goes first (#507): the player asked something, and the job waits for a later page.
         let! telling =
             if isNobodyJoining && truth.IsNone && pressedFor.IsNone && not (isUnable actions) then
-                JobTelling.find engine before pages said actions asked.Answer ct
+                JobTelling.find engine before pages said actions asked ct
             else
                 Threading.Tasks.Task.FromResult JobTelling.nothing
 
@@ -1246,6 +1255,7 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
                     talked.Truth
                     talked.Closed
                     (AskPerson.dealing before asked)
+                    asked.Price
                     talked.Telling.Offer
                     press
                     turn.Header.Difficulty

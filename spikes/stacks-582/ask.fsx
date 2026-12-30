@@ -14,7 +14,7 @@ type Outcome = { Id: string; Repeat: int; Page: Page option }
 let read text = Json.deserialize text |> Result.defaultWith (failwithf "%A")
 let lines: Line list = read (File.ReadAllText fsi.CommandLineArgs[1])
 
-let work =
+let work () =
     task {
         let! run = SetRun.start "stack-ask" "blind answers without the gold" "saved" 1 "611-ask"
 
@@ -48,4 +48,4 @@ let work =
     }
 
 if Array.contains "--check" fsi.CommandLineArgs then printfn "%d lines" lines.Length
-else work.GetAwaiter().GetResult()
+else (work ()).GetAwaiter().GetResult()

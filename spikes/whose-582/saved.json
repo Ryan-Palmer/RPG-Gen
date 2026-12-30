@@ -1,0 +1,26 @@
+{
+ "own": [
+  "v2head-dev greyhollow-trouble s1 p3",
+  "182c-dev-head greyhollow-trouble s1 p3",
+  "154-gentle-combat greyhollow-goblins s3 p4",
+  "arc-soak-head bell-cooperative s1 p13",
+  "232-dev-head-b compass-shore s1 p6",
+  "286-b-head foe-33 s1 p14",
+  "286-b-new-s2 foe-05 s2 p7",
+  "286-b-new-s3 foe-24 s3 p15",
+  "400-head2 fight-05 s1 p10",
+  "115-orders bell-bandits s1 p3",
+  "535-throws throw-07 s1 p12",
+  "535-throws throw-08 s1 p10",
+  "535-throws-4 throw4-06 s1 p12",
+  "hunt3-1 javelin s1 p3",
+  "531-pay pay-5 s1 p1",
+  "signs-2-new sign-03 s1 p14"
+ ],
+ "unclear": [
+  "arc-smoke3 greyhollow-long s1 p4",
+  "arc-smoke4 bell-long s1 p20",
+  "arc-long-new compass-long s2 p3",
+  "535-throws throw-06 s1 p22"
+ ]
+}
