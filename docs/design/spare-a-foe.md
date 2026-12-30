@@ -152,3 +152,16 @@ Typed like `/attack`, it needs no question: code marks the order, and the blow l
 Mended, each with a test: a repeated shot that would only wound was held, so that the blow after it no longer felled him; a yes about a second foe wiped out the first one's `/spare`; `/attack bandit` struck the man on the floor and not the other bandit; the last blows of a won fight killed without a question; and one who lay knocked out already was asked about again when the player struck him.
 
 Left as they are: a wish from an earlier page may spare a second foe of the same name; a foe asleep by a spell wakes when that spell ends; a wish holds for the whole page, so another hero's blow spares him too.
+
+### Third wording, frozen before any run (30 December)
+
+An outside reader: YES listed "stunned", so a monk's Stunning Strike could spare a foe who was meant to die, also on later pages of the fight. "Stunned" is out, and NO now names "a blow that stuns, such as a monk's Stunning Strike". A foe whom several heroes strike down together is asked about once.
+
+To be played once, when the graphics card is free: `dotnet fsi spikes/spare-546/lines.fsx <set> <label>`.
+
+| Set | Marks |
+|---|---|
+| `lines`, `lines-2` (both spent; 24 to spare and 40 to kill each) | at least 23 of 24; 0 of 40 |
+| `stuns` (8 blind lines with Stunning Strike, 4 of them truly to spare; not read by the builder; sha256 `91283b07050c…`) | at least 7 of 8 |
+
+The page runs are not repeated: only 7 of the 12 plays had a killing blow, so S3 tells little.

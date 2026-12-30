@@ -70,6 +70,12 @@ let tests =
               Expect.stringContains asked.Head "Knock it out!" "what was written before"
           }
 
+          test "a foe whom two heroes strike down together is asked about once" {
+              let other = { blow with Actor = CharacterId "bram" }
+              let kept, asked, count = ask [ "YES"; "YES" ] [ blow, wolf; other, wolf ]
+              Expect.equal (kept, asked.Length, count) (Some(SpareAnswer [ wolf ]), 2, 1) "once, in both orders"
+          }
+
           test "a yes about a second foe keeps the first who was spared by the same order" {
               let odds = new Answers([ "YES"; "YES" ])
               let engine = Shared.create (new HttpClient(odds)) Llm.defaults

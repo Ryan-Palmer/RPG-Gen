@@ -903,7 +903,7 @@ let private aimAtYielded engine (world: World) (input: string) (action: PlannedA
 
 /// The answers with the foes left alive whom the player wants spared, of those that a hero's melee blow killed in this round's
 /// play (#546), and the calls. `earlier`: what the player wrote on this fight's pages before, oldest first. With nobody
-/// killed so there is no call.
+/// killed so there is no call; one whom several heroes strike down together is asked about once.
 let askSpared
     (engine: Engine)
     (world: World)
@@ -916,6 +916,7 @@ let askSpared
     task {
         let! asked =
             felled
+            |> List.distinctBy snd
             |> inOrder (fun (order: PlannedAction, foe) ->
                 task {
                     let! odds =

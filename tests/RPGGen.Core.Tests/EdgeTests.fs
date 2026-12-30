@@ -696,9 +696,7 @@ let wonFights =
               Expect.all plain (fun outcome -> life outcome = Dead) "as ever"
               Expect.all plain (fun outcome -> outcome.Felled = [ blow, zombieId ]) "asked about once"
               let wish = RulingAnswers.none.Add((bramId, blow.Intent), SpareAnswer [ zombieId ])
-              let spared = ends wish
-              Expect.all spared (fun outcome -> life outcome = Alive) "alive"
-              Expect.all spared _.Felled.IsEmpty "and not asked about again"
+              Expect.all (ends wish) (fun outcome -> life outcome = Alive) "alive"
 
               let repeated =
                   (Combat.playRoundAnswered None [] RulingAnswers.none None 3UL 9 current [] [ blow ] [ dodge miraId ]

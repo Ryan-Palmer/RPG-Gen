@@ -1,6 +1,6 @@
-// #546: the question alone, as play asks it, over the 64 blind lines of evals/spare/lines-2.json (the first set, lines.json, is spent). Prints ids and odds, never a line's text. Needs Gemma
+// #546: the question alone, as play asks it, over the blind lines of evals/spare/<set>.json: `lines` and `lines-2` (spent), `stuns`. Prints ids and odds, never a line's text. Needs Gemma
 // in eval mode and the GPU queue; `--check` needs none.
-//   dotnet fsi spikes/spare-546/lines.fsx <label | --check>
+//   dotnet fsi spikes/spare-546/lines.fsx <set> <label | --check>
 #load "../refs.fsx"
 
 open System.IO
@@ -12,10 +12,12 @@ open RPGGen.Eval
 
 type Case = { Id: string; Label: string; Hero: string; Foe: string; Earlier: string list; Line: string }
 
+let set = fsi.CommandLineArgs[1]
+
 let cases =
     let text (name: string) (row: JsonElement) = row.GetProperty(name).GetString()
 
-    [ for row in (JsonDocument.Parse(File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, "../../evals/spare/lines-2.json")))).RootElement.EnumerateArray() ->
+    [ for row in (JsonDocument.Parse(File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, $"../../evals/spare/{set}.json")))).RootElement.EnumerateArray() ->
           { Id = text "id" row; Label = text "label" row; Hero = text "hero" row; Foe = text "foe" row; Line = text "line" row
             Earlier = [ for line in row.GetProperty("earlier").EnumerateArray() -> line.GetString() ] } ]
 

@@ -684,9 +684,9 @@ let spareQuestion (earlier: string list) (input: string) (foe: string) (order: s
     let options =
         Map
             [ "YES",
-              $"some words say that {foe} is to be knocked out, stunned, caught, taken alive, spared or kept from dying, and no later words take that back"
+              $"some words say that {foe} is to be knocked out, caught, taken alive, spared or kept from dying, and no later words take that back"
               "NO",
-              "no words say so: a blow like any other, whatever it is struck with; a threat or an offer to give up; mercy for somebody else; or a wish that the player has taken back" ]
+              "no words say so: a blow like any other, whatever it is struck with; a blow that stuns, such as a monk's Stunning Strike; a threat or an offer to give up; mercy for somebody else; or a wish that the player has taken back" ]
 
     String.Join(
         "\n",
