@@ -134,6 +134,46 @@ let tests =
               accepted hurtBram played [ Heal(bramId, "Second Wind", Light) ]
           }
 
+          test "what could not be done hurts nobody (#585)" {
+              let leap = impossible bramId "only magic could do that, and Bram has no spell for it"
+
+              for harm in [ Fall(bramId, 40, "failed jump"); Damage(bramId, "fall", Nuisance, Bludgeoning) ] do
+                  let errors = rejected world [ leap ] harm
+                  Expect.stringContains (List.last errors) "did not happen" "the reason"
+                  accepted world [ leap; noRoll miraId ] [ Fall(miraId, 40, "the ledge breaks") ]
+                  accepted world [ leap; check bramId false ] [ harm ]
+                  accepted world [ noRoll bramId ] [ harm ]
+                  accepted world [ feature bramId "second-wind" None "it is spent" ] [ harm ]
+          }
+
+          test "a hazard hurts a hero whose act was impossible, and a floor that gives way takes them all (#585)" {
+              let fly = impossible miraId "Mira does not know Fly"
+
+              for reason, kind in
+                  [ "the burning rafters", Fire
+                    "smoke in the lungs", Poison
+                    "cold water", Cold
+                    "a falling beam", Bludgeoning
+                    "the fall of the roof", Bludgeoning
+                    "rubble falls from the ceiling", Bludgeoning
+                    "a leap of the flames", Fire
+                    "rocks fall from the ceiling", Bludgeoning
+                    "rock fall", Bludgeoning ] do
+                  accepted world [ fly ] [ Damage(miraId, reason, Nuisance, kind) ]
+                  accepted world [ fly; impossible bramId "he has no rope" ] [ Damage(miraId, reason, Nuisance, kind) ]
+
+              for reason in
+                  [ "failed leap"
+                    "a hard landing"
+                    "her fall to the rocks"
+                    "Fall from cliff"
+                    "she jumps and misses" ] do
+                  rejected world [ fly ] (Damage(miraId, reason, Nuisance, Necrotic)) |> ignore
+
+              let falls = [ Fall(miraId, 20, "floor collapse"); Fall(bramId, 20, "floor collapse") ]
+              accepted world [ fly; noRoll bramId ] falls
+          }
+
           test "a fall after a lost roll leaves a healthy hero at 1 hit point (#583)" {
               // Mira has 9 hit points: 60 feet of sixes is 36, which kills outright.
               let fall = Fall(miraId, 60, "slipped on wet rungs")

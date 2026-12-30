@@ -100,6 +100,31 @@ let tests =
                   (minus 23 22)
           }
 
+          test "the same when a wound was tended for a gold on either page (#585)" {
+              let maud = TendWound(HealerId "vance", miraId, miraId, 1)
+
+              let pages = [ setup; page 1 (pay 25 25 @ [ GoldChanged(miraId, -1); GoldChanged(vance, 1) ]) ]
+
+              isDropped pages "And our fifty gold?" (minus 25 25)
+
+              let hurt =
+                  pages
+                  @ [ page
+                          2
+                          [ Damaged(
+                                miraId,
+                                2,
+                                Slashing,
+                                "a scratch",
+                                { world.Characters[miraId].Hp with
+                                    Current = world.Characters[miraId].Hp.Max - 2 }
+                            ) ] ]
+
+              let lost, applied = play hurt "And our fifty gold?" (minus 25 25 @ [ maud ])
+              Expect.equal lost 1 "the care has its own price"
+              Expect.isEmpty applied.Rejected "no repair"
+          }
+
           test "words that ask for pay part with nothing" {
               for said in
                   [ "Give us our pay."

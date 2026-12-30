@@ -467,11 +467,24 @@ let private dropFight
             let mayStop = Combat.stopCauses mechanics.World actions mechanics.Rolls
             Ransom.dropGold before mechanics.World mechanics.Events mayStop kept
 
+        let kept, onward = PartyMove.afterFlight before mechanics.World mechanics.Events kept
+
+        let isStopped = onward |> List.exists (fun op -> op.IsMoveParty || op.IsCreateLocation)
+
+        // The answer may tell of the next place (#585).
+        let resolution =
+            if isStopped then
+                let here = World.placeName mechanics.World mechanics.World.PartyLocation
+                telling $"But they stop at {here} and go no further for now." resolution
+            else
+                resolution
+
         { resolution with Ops = kept },
         under Nets.harmDropped harm
         @ under Nets.xpDropped xp
         @ under Nets.proneDropped prone
         @ under Nets.ransomDropped paid
+        @ under Nets.onwardDropped onward
 
 /// The answer without what code decides: a fight's harm (`dropFight`), or, outside a fight, the lore that gives away a
 /// truth no page has told (#507). No told check runs behind a round's page, so its lore stands. Public
@@ -596,6 +609,9 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let undropped, ownDropped = dropOwn turn.Fight turn.Before turn.Actions turn.Mechanics raw
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
 
+        let! owed, careCalls =
+            CareStep.judge engine world turn.Pages (turn.Context.Denials |> Option.bind _.Answer) input owed ct
+
         let! settled, slipDropped, moveCheck, calls =
             settle engine world (Trade.settledSince turn.Pages) press turn.Actions input owed ct
         // After the move question, which would ask about a place the party is kept out of (#334).
@@ -621,7 +637,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
               SlipDropped = under "slipdropped" slipDropped
               OwnDropped = ownDropped
               MoveCheck = moveCheck
-              Calls = whoCalls @ calls @ markers "jobstayed" stayed @ creatureCalls @ handedCalls
+              Calls = whoCalls @ careCalls @ calls @ markers "jobstayed" stayed @ creatureCalls @ handedCalls
               Creatures = creatures }
     }
 

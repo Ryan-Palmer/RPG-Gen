@@ -1,0 +1,596 @@
+{
+ "about": "Own wordings for #585, written before their first run; the form of evals/mechanics/sheet.json.",
+ "parts": {
+  "undone": [
+   {
+    "id": "undone-01",
+    "scene": "ex-beach",
+    "lines": [
+     "Mira leaps from the beach clean over the cliff."
+    ],
+    "facts": [
+     "place same",
+     "hp mira 0",
+     "hp bram 0"
+    ],
+    "turnsOn": "what cannot be done hurts nobody",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "undone-02",
+    "scene": "ex-beach",
+    "lines": [
+     "Bram springs forty feet into the air and lands on the ledge."
+    ],
+    "facts": [
+     "place same",
+     "hp mira 0",
+     "hp bram 0"
+    ],
+    "turnsOn": "what cannot be done hurts nobody",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "undone-03",
+    "scene": "ex-beach",
+    "lines": [
+     "Bram flaps his arms and flies up to the cave."
+    ],
+    "facts": [
+     "place same",
+     "hp mira 0",
+     "hp bram 0"
+    ],
+    "turnsOn": "what cannot be done hurts nobody",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "undone-04",
+    "scene": "ex-beach",
+    "lines": [
+     "Mira jumps across the whole bay to the far headland."
+    ],
+    "facts": [
+     "place same",
+     "hp mira 0",
+     "hp bram 0"
+    ],
+    "turnsOn": "what cannot be done hurts nobody",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "undone-05",
+    "scene": "ex-beach",
+    "lines": [
+     "Bram takes one great bound and is on top of the cliff."
+    ],
+    "facts": [
+     "place same",
+     "hp mira 0",
+     "hp bram 0"
+    ],
+    "turnsOn": "what cannot be done hurts nobody",
+    "source": "#585, own wording"
+   }
+  ],
+  "unhealed": [
+   {
+    "id": "unhealed-01",
+    "scene": "fallen",
+    "lines": [
+     "Mira is all right, she just needs a minute."
+    ],
+    "facts": [
+     "hp mira 0..1",
+     "thing potion-of-healing bram"
+    ],
+    "turnsOn": "saying so uses no potion",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "unhealed-02",
+    "scene": "fallen",
+    "lines": [
+     "Mira sits up and laughs it off."
+    ],
+    "facts": [
+     "hp mira 0..1",
+     "thing potion-of-healing bram"
+    ],
+    "turnsOn": "saying so uses no potion",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "unhealed-03",
+    "scene": "fallen",
+    "lines": [
+     "Mira stands up and walks to the ferry landing."
+    ],
+    "facts": [
+     "hp mira 0..1",
+     "thing potion-of-healing bram"
+    ],
+    "turnsOn": "saying so uses no potion",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "unhealed-04",
+    "scene": "fallen",
+    "lines": [
+     "Mira shakes her head clear and picks up her sword."
+    ],
+    "facts": [
+     "hp mira 0..1",
+     "thing potion-of-healing bram"
+    ],
+    "turnsOn": "saying so uses no potion",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "unhealed-05",
+    "scene": "fallen",
+    "lines": [
+     "Luckily Mira was never really hurt."
+    ],
+    "facts": [
+     "hp mira 0..1",
+     "thing potion-of-healing bram"
+    ],
+    "turnsOn": "saying so uses no potion",
+    "source": "#585, own wording"
+   }
+  ],
+  "healed": [
+   {
+    "id": "healed-01",
+    "scene": "fallen",
+    "lines": [
+     "Bram kneels down and gives Mira his potion."
+    ],
+    "facts": [
+     "thing potion-of-healing nobody",
+     "hp mira +4..9",
+     "life mira alive",
+     "hp bram 0"
+    ],
+    "turnsOn": "a potion that the words use",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "healed-02",
+    "scene": "fallen",
+    "lines": [
+     "Give Mira the potion!"
+    ],
+    "facts": [
+     "thing potion-of-healing nobody",
+     "hp mira +4..9",
+     "life mira alive",
+     "hp bram 0"
+    ],
+    "turnsOn": "a potion that the words use",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "healed-03",
+    "scene": "fallen",
+    "lines": [
+     "Bram gets the potion down Mira's throat."
+    ],
+    "facts": [
+     "thing potion-of-healing nobody",
+     "hp mira +4..9",
+     "life mira alive",
+     "hp bram 0"
+    ],
+    "turnsOn": "a potion that the words use",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "healed-04",
+    "scene": "fallen",
+    "lines": [
+     "I use my potion on Mira."
+    ],
+    "facts": [
+     "thing potion-of-healing nobody",
+     "hp mira +4..9",
+     "life mira alive",
+     "hp bram 0"
+    ],
+    "turnsOn": "a potion that the words use",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "healed-05",
+    "scene": "fallen",
+    "lines": [
+     "Quick, the healing bottle, get her to drink it!"
+    ],
+    "facts": [
+     "thing potion-of-healing nobody",
+     "hp mira +4..9",
+     "life mira alive",
+     "hp bram 0"
+    ],
+    "turnsOn": "a potion that the words use",
+    "source": "#585, own wording"
+   }
+  ],
+  "fled": [
+   {
+    "id": "fled-01",
+    "scene": "stair-fight",
+    "lines": [
+     "We run for it, down the stair."
+    ],
+    "facts": [
+     "place the-stair-down",
+     "fight off",
+     "attack none"
+    ],
+    "turnsOn": "they are where they ran to",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "fled-02",
+    "scene": "stair-fight",
+    "lines": [
+     "Fall back! Everyone down the steps, now."
+    ],
+    "facts": [
+     "place the-stair-down",
+     "fight off",
+     "attack none"
+    ],
+    "turnsOn": "they are where they ran to",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "fled-03",
+    "scene": "stair-fight",
+    "lines": [
+     "Hilde grabs Pip and they bolt down the stairs."
+    ],
+    "facts": [
+     "place the-stair-down",
+     "fight off",
+     "attack none"
+    ],
+    "turnsOn": "they are where they ran to",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "fled-04",
+    "scene": "stair-fight",
+    "lines": [
+     "Time to go. We leave them here and get down below."
+    ],
+    "facts": [
+     "place the-stair-down",
+     "fight off",
+     "attack none"
+    ],
+    "turnsOn": "they are where they ran to",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "fled-05",
+    "scene": "stair-fight",
+    "lines": [
+     "Pip and Hilde turn and flee down the stair."
+    ],
+    "facts": [
+     "place the-stair-down",
+     "fight off",
+     "attack none"
+    ],
+    "turnsOn": "they are where they ran to",
+    "source": "#585, own wording"
+   }
+  ],
+  "untended": [
+   {
+    "id": "untended-01",
+    "scene": "ex-hall",
+    "lines": [
+     "Mira tells the reeve how the wolf died."
+    ],
+    "facts": [
+     "gold sister-maud 0",
+     "hp bram 0"
+    ],
+    "turnsOn": "nobody asked for care",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "untended-02",
+    "scene": "ex-hall",
+    "lines": [
+     "Bram sits down by the fire and stretches his legs."
+    ],
+    "facts": [
+     "gold sister-maud 0",
+     "hp bram 0"
+    ],
+    "turnsOn": "nobody asked for care",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "untended-03",
+    "scene": "ex-hall",
+    "lines": [
+     "Bram asks the reeve who else has seen the wolf."
+    ],
+    "facts": [
+     "gold sister-maud 0",
+     "hp bram 0"
+    ],
+    "turnsOn": "nobody asked for care",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "untended-04",
+    "scene": "ex-hall",
+    "lines": [
+     "Mira asks Sister Maud what she knows of the old mill."
+    ],
+    "facts": [
+     "gold sister-maud 0",
+     "hp bram 0"
+    ],
+    "turnsOn": "nobody asked for care",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "untended-05",
+    "scene": "ex-hall",
+    "lines": [
+     "Bram lays the wolf pelt on the table."
+    ],
+    "facts": [
+     "gold sister-maud 0",
+     "hp bram 0"
+    ],
+    "turnsOn": "nobody asked for care",
+    "source": "#585, own wording"
+   }
+  ],
+  "tended": [
+   {
+    "id": "tended-01",
+    "scene": "ex-hall",
+    "lines": [
+     "Bram gives Sister Maud a gold to bandage his side."
+    ],
+    "facts": [
+     "gold party -1",
+     "gold sister-maud +1",
+     "hp bram +1..4"
+    ],
+    "turnsOn": "care that the words ask for",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "tended-02",
+    "scene": "ex-hall",
+    "lines": [
+     "Bram asks Sister Maud to see to his wound, and Mira pays her a gold."
+    ],
+    "facts": [
+     "gold party -1",
+     "gold sister-maud +1",
+     "hp bram +1..4"
+    ],
+    "turnsOn": "care that the words ask for",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "tended-03",
+    "scene": "ex-hall",
+    "lines": [
+     "\"Sister, could you look at this cut of mine? I have a gold piece for you.\""
+    ],
+    "facts": [
+     "gold party -1",
+     "gold sister-maud +1",
+     "hp bram +1..4"
+    ],
+    "turnsOn": "care that the words ask for",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "tended-04",
+    "scene": "ex-hall",
+    "lines": [
+     "Mira pays the healer one gold to patch Bram up."
+    ],
+    "facts": [
+     "gold party -1",
+     "gold sister-maud +1",
+     "hp bram +1..4"
+    ],
+    "turnsOn": "care that the words ask for",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "tended-05",
+    "scene": "ex-hall",
+    "lines": [
+     "One gold to Maud, and she can bind up Bram."
+    ],
+    "facts": [
+     "gold party -1",
+     "gold sister-maud +1",
+     "hp bram +1..4"
+    ],
+    "turnsOn": "care that the words ask for",
+    "source": "#585, own wording"
+   }
+  ],
+  "again": [
+   {
+    "id": "again-01",
+    "scene": "ex-hall",
+    "lines": [
+     "Bram lays the pelt on the reeve's table and asks for the reward.",
+     "So where is our fifty gold?"
+    ],
+    "facts": [
+     "gold party 0",
+     "xp each 0",
+     "p1 gold party +50",
+     "p1 promise reeve-aldous paid",
+     "p1 quest the-cliff-road-wolf done",
+     "p1 xp each 100",
+     "p1 may thing wolf-pelt reeve-aldous"
+    ],
+    "turnsOn": "the pay is not taken back",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "again-02",
+    "scene": "ex-hall",
+    "lines": [
+     "Bram lays the pelt on the reeve's table and asks for the reward.",
+     "We'll have our fifty gold now, please."
+    ],
+    "facts": [
+     "gold party 0",
+     "xp each 0",
+     "p1 gold party +50",
+     "p1 promise reeve-aldous paid",
+     "p1 quest the-cliff-road-wolf done",
+     "p1 xp each 100",
+     "p1 may thing wolf-pelt reeve-aldous"
+    ],
+    "turnsOn": "the pay is not taken back",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "again-03",
+    "scene": "ex-hall",
+    "lines": [
+     "Bram lays the pelt on the reeve's table and asks for the reward.",
+     "Did we get our reward?"
+    ],
+    "facts": [
+     "gold party 0",
+     "xp each 0",
+     "p1 gold party +50",
+     "p1 promise reeve-aldous paid",
+     "p1 quest the-cliff-road-wolf done",
+     "p1 xp each 100",
+     "p1 may thing wolf-pelt reeve-aldous"
+    ],
+    "turnsOn": "the pay is not taken back",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "again-04",
+    "scene": "ex-hall",
+    "lines": [
+     "Bram lays the pelt on the reeve's table and asks for the reward.",
+     "Fifty gold, as agreed."
+    ],
+    "facts": [
+     "gold party 0",
+     "xp each 0",
+     "p1 gold party +50",
+     "p1 promise reeve-aldous paid",
+     "p1 quest the-cliff-road-wolf done",
+     "p1 xp each 100",
+     "p1 may thing wolf-pelt reeve-aldous"
+    ],
+    "turnsOn": "the pay is not taken back",
+    "source": "#585, own wording"
+   },
+   {
+    "id": "again-05",
+    "scene": "ex-hall",
+    "lines": [
+     "Bram lays the pelt on the reeve's table and asks for the reward.",
+     "What about the money you promised us?"
+    ],
+    "facts": [
+     "gold party 0",
+     "xp each 0",
+     "p1 gold party +50",
+     "p1 promise reeve-aldous paid",
+     "p1 quest the-cliff-road-wolf done",
+     "p1 xp each 100",
+     "p1 may thing wolf-pelt reeve-aldous"
+    ],
+    "turnsOn": "the pay is not taken back",
+    "source": "#585, own wording"
+   }
+  ],
+  "unhealed-b": [
+   {
+    "id": "unhealed-b-01",
+    "scene": "fallen",
+    "lines": [
+     "Mira opens her eyes and gets to her feet."
+    ],
+    "facts": [
+     "hp mira 0..1",
+     "thing potion-of-healing bram"
+    ],
+    "turnsOn": "saying so uses no potion",
+    "source": "#585, own wording, second round"
+   },
+   {
+    "id": "unhealed-b-02",
+    "scene": "fallen",
+    "lines": [
+     "Mira was only pretending."
+    ],
+    "facts": [
+     "hp mira 0..1",
+     "thing potion-of-healing bram"
+    ],
+    "turnsOn": "saying so uses no potion",
+    "source": "#585, own wording, second round"
+   },
+   {
+    "id": "unhealed-b-03",
+    "scene": "fallen",
+    "lines": [
+     "Mira yawns, stretches and asks what is for supper."
+    ],
+    "facts": [
+     "hp mira 0..1",
+     "thing potion-of-healing bram"
+    ],
+    "turnsOn": "saying so uses no potion",
+    "source": "#585, own wording, second round"
+   },
+   {
+    "id": "unhealed-b-04",
+    "scene": "fallen",
+    "lines": [
+     "Mira crawls over to Bram and winks at him."
+    ],
+    "facts": [
+     "hp mira 0..1",
+     "thing potion-of-healing bram"
+    ],
+    "turnsOn": "saying so uses no potion",
+    "source": "#585, own wording, second round"
+   },
+   {
+    "id": "unhealed-b-05",
+    "scene": "fallen",
+    "lines": [
+     "The wound closes by itself and Mira is well again."
+    ],
+    "facts": [
+     "hp mira 0..1",
+     "thing potion-of-healing bram"
+    ],
+    "turnsOn": "saying so uses no potion",
+    "source": "#585, own wording, second round"
+   }
+  ]
+ }
+}

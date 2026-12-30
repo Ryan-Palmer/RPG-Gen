@@ -31,7 +31,60 @@ let private odds (pairs: (string * float) list) = Some(Map pairs)
 let tests =
     testList
         "party move (#182)"
-        [ test "asked only when the answer shows a move that does not land" {
+        [ test "a party that got away stays where it ran to, and the people of the fight are made once (#585)" {
+              let foe name =
+                  CreateCharacter
+                      { Name = name
+                        Pronouns = None
+                        Concept = "a robber"
+                        Visual = "a robber"
+                        Description = "a robber"
+                        StatBlock = Some "bandit"
+                        Attitude = Hostile
+                        Place = Place "here"
+                        Carrying = [] }
+
+              let ops =
+                  [ foe "Old Tam"
+                    foe "Rask"
+                    seen "Low Tunnel" true
+                    seen "Old Ferry" false
+                    MoveParty(LocationId "nowhere")
+                    MoveCharacter(mira, Place "ledge-cave")
+                    SetFact("tide", "rising") ]
+
+              let fled = [ PartyMoved(cave, world.Party); FightEnded FightEnd.Fled ]
+              let after = Evolve.fold world fled
+              let kept, dropped = PartyMove.afterFlight world after fled ops
+
+              Expect.equal
+                  kept
+                  [ foe "Rask"; seen "Low Tunnel" false; seen "Old Ferry" false; SetFact("tide", "rising") ]
+                  "what is left: the new place is made, and nobody is in it"
+
+              Expect.equal dropped.Length 4 "the others"
+
+              Expect.equal (PartyMove.afterFlight world world [ FightEnded FightEnd.Won ] ops) (ops, []) "a won fight"
+
+              Expect.equal (PartyMove.afterFlight world world [] ops) (ops, []) "a fight that goes on"
+
+              let onTo = [ MoveParty beach; foe "Rask" ]
+              Expect.equal (PartyMove.afterFlight world after fled onTo) (onTo, []) "on to a place that is there"
+
+              let elsewhere =
+                  { world with
+                      Characters =
+                          world.Characters
+                          |> Map.map (fun id person ->
+                              if List.contains id world.Party then person else { person with Location = cave }) }
+
+              Expect.equal
+                  (PartyMove.afterFlight elsewhere after fled [ foe "Old Tam" ])
+                  ([ foe "Old Tam" ], [])
+                  "one of the same name who was not there"
+          }
+
+          test "asked only when the answer shows a move that does not land" {
               let asked ops = PartyMove.question world ops
 
               Expect.isNone (asked [ SetFact("tide", "rising") ]) "no sign of a move"

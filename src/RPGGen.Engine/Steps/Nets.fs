@@ -81,6 +81,9 @@ let harmDropped, xpDropped, proneDropped = "harmdropped", "xpdropped", "pronedro
 /// Its orders for the gold that robbers ask for (#531). Only pages with such a demand carry the key.
 let ransomDropped = "ransomdropped"
 
+/// What takes a party on that has just got away from a fight (#585, `PartyMove.afterFlight`).
+let onwardDropped = "onwarddropped"
+
 /// The nets: the Interpreter's side first, then the Resolver's, then a fight's.
 let all: Net list =
     [ acts "attack" (countOf "attackasked" "attacker") (seconds "attacker") (count "attackchanged")
@@ -178,6 +181,8 @@ let all: Net list =
       // Coins that repeat a seller's gain (#282), and coin that repeats paid care's price (#250).
       acts "coinsTwice" None None (kept "coinsdropped")
       acts "careTwice" None None (kept "caredropped")
+      // Paid care that the player's words do not ask for (#585).
+      acts "careUnasked" (count "careasked") (seconds "carecheck") (kept "careunasked")
       // What a new creature is by its look, and so its stat block (#406).
       acts
           "creature"
