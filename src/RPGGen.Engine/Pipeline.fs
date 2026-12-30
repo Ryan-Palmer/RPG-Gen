@@ -874,7 +874,8 @@ let private beginStage
         let before = Evolve.ofPages pages
         // What was thrown on the page before is in hand again before anybody plans. In a fight the round's own events say so
         // (#535), else the page's first ones (#554).
-        let returning = if before.Combat.IsSome then [] else Throws.returned before
+        let returning = if before.Combat.IsSome then [] else Throws.returned before @ Xp.overdue before
+
         let before = Evolve.fold before returning
         // The Interpreter reads the players' view (#247), as the Narrator does (#239); `players` is its world.
         let ready = Evolve.fold before (Throws.returned before)

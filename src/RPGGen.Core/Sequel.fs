@@ -41,6 +41,8 @@ let private making (secrets: Set<EntityRef>) (world: World) : Event list =
       yield! world.Links |> List.map (fun record -> LinkChanged(record, LinkCause.Made))
       yield TimeAdvanced(World.minutes world.Clock)
       yield! world.LastLongRest |> Option.map LongRestEnded |> Option.toList
+      if not world.PaidFoes.IsEmpty then
+          yield FoesPaid(Set.toList world.PaidFoes)
       yield WeatherSet world.Weather ]
 
 /// Another book begun after the same one, by its page 0.
@@ -326,6 +328,8 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                     && promise.Item |> Option.forall (fun item -> not (unmet.Contains(Item item)))
                     && tells promise.For)
             Factions = world.Factions
+            // Each foe pays XP once (#360), in the next book too.
+            PaidFoes = world.PaidFoes |> Set.filter (fun id -> kept.Contains(Character id))
             KeptPeople =
                 world.Given @ world.KeptPeople
                 |> List.filter (fun person ->

@@ -63,20 +63,73 @@ let private pays (world: World) (held: Held) op =
     | TransferItem(id, _) -> Promises.holds world held.Giver.Id id
     | _ -> false
 
-/// The coin that the answer brings the party is the whole reward: what they owe, or the goal's sum, once or for each hero.
-let private isWhole (world: World) (held: Held) (ops: Op list) =
-    let gained =
-        ops
-        |> List.sumBy (function
-            | ChangeGold(who, gold) when inParty world who && gold > 0 -> gold
-            | PayPromise(_, _, gold, _) as op when pays world held op -> gold
-            | _ -> 0)
+/// The coin that the answer brings the party for the quest.
+let private gained (world: World) (held: Held) (ops: Op list) =
+    ops
+    |> List.sumBy (function
+        | ChangeGold(who, gold) when inParty world who && gold > 0 -> gold
+        | PayPromise(_, _, gold, _) as op when pays world held op -> gold
+        | KeepPromise(_, true, _) as op when pays world held op ->
+            held.Promise |> Option.map _.Amount |> Option.defaultValue 0
+        | _ -> 0)
 
+let private owed (held: Held) = held.Promise |> Option.map _.Amount |> Option.filter (fun gold -> gold > 0)
+
+/// The goal's sum, once or for each hero.
+let private isGoalSum (world: World) (held: Held) gold =
     let heroes = (Harm.livingHeroes world).Length
 
-    gained > 0
-    && (held.Promise |> Option.exists (fun promise -> gained >= promise.Amount)
-        || Text.sums held.Quest.Goal |> Set.exists (fun sum -> gained = sum || gained = sum * heroes))
+    Text.sums held.Quest.Goal |> Set.exists (fun sum -> sum > 0 && (gold = sum || gold = sum * heroes))
+
+/// That coin is the whole reward: what they owe, or the goal's sum.
+let private isWhole (world: World) (held: Held) (ops: Op list) =
+    let gold = gained world held ops
+
+    gold > 0 && (owed held |> Option.exists (fun owed -> gold >= owed) || isGoalSum world held gold)
+
+/// The answer hands a quest's thing to its giver for just the reward, and makes nothing besides: a plain exchange, which nobody need
+/// be asked about, whoever the words made act.
+let exchanged (world: World) (ops: Op list) : Held option =
+    let isFor held =
+        let gold = gained world held ops
+        gold > 0 && (owed held = Some gold || isGoalSum world held gold)
+
+    if ops |> List.exists _.IsCreateItem then
+        None
+    else
+        held world |> List.tryFind (fun held -> ops |> List.exists (hands held) && isFor held)
+
+/// An exchange in an answer that ends no quest gets the end of its own. The quest question then judges it: a goal may ask for more.
+let ended (world: World) (ops: Op list) : Op list =
+    match exchanged world ops with
+    | Some held when not (ops |> List.exists (fun op -> op.IsCompleteQuest || op.IsFailQuest)) ->
+        let isNote op =
+            match op with
+            | UpdateQuest(id, _) -> id = held.Quest.Id
+            | _ -> false
+
+        let note =
+            ops
+            |> List.tryPick (function
+                | UpdateQuest(id, note) when id = held.Quest.Id -> Some note
+                | _ -> None)
+            |> Option.defaultValue $"{held.Giver.Name} has the {held.Item.Name} and has paid."
+
+        (ops |> List.filter (isNote >> not)) @ [ CompleteQuest(held.Quest.Id, note) ]
+    | _ -> ops
+
+/// A repair mends what the rules refused. It does not end a quest that the first answer left open while the heroes still have its thing
+/// before its giver, and neither the thing nor coin changes hands: the player would lose the reward for nothing (quest-12).
+let unended (world: World) (first: Op list) (repair: Op list) : Op list =
+    let isNothingFor held =
+        not (first |> List.exists (ends held))
+        && not (repair |> List.exists (hands held))
+        && gained world held repair = 0
+
+    let kept = held world |> List.filter isNothingFor
+
+    repair
+    |> List.map (fun op -> if kept |> List.exists (fun held -> ends held op) then Completion.keepOpen op else op)
 
 /// The answer hands a quest's thing to one whom its goal names: the words are asked whether they do hand it over. Coin alone, or
 /// the quest's end, says nothing of the thing: the deed may be done with it.

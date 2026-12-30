@@ -1,6 +1,6 @@
 # Companions, animals and the people round the party: a bug read
 
-30 December. Three readers of the code alone (joining and leaving; fights and robbers; road, counter and feelings), and #604 from the seam hunt. Each find below was checked by a test that failed first.
+30 December. Three readers of the code alone (joining and leaving; fights and robbers; road, counter and feelings), and #604 from the seam hunt. Seven of the mends had a test that failed first; the thing to carry, the dead in "each", the first holder and the words of `/attack` got theirs with the mend.
 
 ## 1. Sent home, and still here (#604)
 
@@ -8,7 +8,7 @@
 
 **Cause.** The parting question reads the beat alone (companions.md section 6): what a player says of somebody else's heart is no evidence. But whom the party travels with is the party's own choice, and nobody read that. The Resolver was not told either. For Tobin it wrote no op and a beat that does not say that he goes. For Bess it wrote the right move, code held it, the question about the beat said NO, and code put her back.
 
-**Mend.** Before the Resolver writes, one closed question about the player's words (`CompanionPrompts.sent`) for each companion who may leave and whom the words name; an animal also by its kind ("the mule"). YES at 0.8 or more in both orders, and code writes the parting. The Resolver and the Narrator are told it as a fact of the page. Anything less is as today: the beat is asked about after the page. Never in a fight, and never for a command.
+**Mend.** Before the Resolver writes, one closed question about the player's words (`CompanionPrompts.sent`) for each companion who may leave and whom the words name; an animal also by its kind ("the mule"). YES at 0.8 or more in both orders, and it is a parting: the Resolver is told it as a fact, and code takes them out of the party when its answer has been applied, so that "give back the gold, then go home" works and they have their share of the page. Nobody who joins on the page is asked about. Anything less is as today: the beat is asked about after the page. Never in a fight, and never for a command.
 
 **What goes with them.** What they hold, as for anybody who leaves (Ryan, 22 December): who wants a thing back asks for it first. An animal's load goes to a hero, as animals.md has it.
 
@@ -23,6 +23,10 @@ A miss costs little (as today). A wrong parting costs a companion, so mark 2 is 
 **First run** (30 December, `.run/parting-*.jsonl`; stories `20261230-183756-604-parting`, on `abd6bf63`). Marks 1 and 2 met: 17 of 20 and 0 of 24, in both repeats. **Mark 3 failed:** Bess leaves 2 of 2, Tobin 0 of 2. The question says NO to the ticket's own line, which reports speech and says "should".
 
 **Second round, marks written before it.** The wording is tuned on ten lines of mine (`tune.json`). Then twelve fresh lines by a writer who saw no wording (`fresh.json`: six reported or soft partings, six of advice, errands and waits): at least 5 of 6 partings and 0 of 6 others, in each of two repeats. The first set again only shows that nothing got worse: at least 17, at most 1. The two stories: 4 of 4. One round only: if Tobin still stays, it lands as it is, with no false parting.
+
+**Second run** (on `eb762821`; stories `20261230-192011-604-parting-2`). All marks met. Fresh lines: 6 of 6 and 0 of 6, twice. First set again: 19 and 18 of 20, 1 and 0 of 24. Stories: Tobin 2 of 2, Bess 2 of 2. The new wording says who tells whom, "in quoted or reported words and however gently".
+
+**Limits.** The one wrong line, once in two: "Magnus, stand by me. Gib, you're dismissed, go home." read as Magnus's parting too (0.90 and 0.85; the other time 0.93 and 0.72). It needs two companions in one line, one of them sent away. A dog given to a shepherd to keep is missed, and stays as today. Tobin went with Marta's locket, which he held to keep safe, as Ryan ruled: the player has to ask for it before he goes.
 
 ## 2. Mended
 

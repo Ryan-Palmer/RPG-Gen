@@ -77,6 +77,7 @@ let substantive (event: Event) =
     | PromiseMade _
     | XpGained _
     | LevelGained _
+    | AbilitiesImproved _
     | FightBegan _
     | WayOpened _
     | CombatantJoined _
@@ -110,6 +111,7 @@ let substantive (event: Event) =
     | ShopSet _
     | SellsNothing _
     | BroughtGiven _
+    | BroughtToo _
     | PromiseKept _
     | PromisePaid _
     | PromiseLapsed _

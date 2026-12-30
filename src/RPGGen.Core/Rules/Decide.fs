@@ -309,7 +309,8 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
           Joined = None
           Brought = None
           Pronouns = given |> Option.bind _.Pronouns |> Option.orElse cast |> Option.orElse spec.Pronouns
-          FightsWith = None }
+          FightsWith = None
+          Improved = None }
 
     let gear =
         [ for key in statBlock.Gear do

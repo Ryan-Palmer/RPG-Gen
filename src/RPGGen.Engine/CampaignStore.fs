@@ -43,8 +43,8 @@ let private tree (text: string) =
         Error error.Message
 
 /// The most letters that the reviser's request may have as the story begins, with everybody counted as met. It has the whole plan and every place, person
-/// and thing, and the longest story played added 12,000 letters to it: with its rules and its answer (3,000 tokens) that
-/// comes to about 12,000 tokens (four letters each), in a window of 12,288 (docs/design/campaign-file.md, "Size").
+/// and thing, and the longest story played added 12,000 letters to it. A longer request is cut (`Slice.longestRequest`),
+/// so this keeps what is cut small (docs/design/campaign-file.md, "Size").
 let private longestRequest = 20000
 
 /// Why this plan is too long for the reviser, if it is.
