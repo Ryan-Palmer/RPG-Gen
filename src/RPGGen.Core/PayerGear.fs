@@ -34,14 +34,31 @@ let asked (world: World) (input: string) (ops: Op list) (op: Op) : Handover opti
     | _ -> None
 
 /// A hero's own thing that the words do not name, in an answer that has a member paid: it goes to somebody outside the party as if it
-/// were sold (#601). `WonFrom`: who had it before it came to the party, None for their own. `IsWorn`: worn or in hand.
+/// were sold (#601). `Past`: where it is from, by the log. `IsWorn`: worn or in hand.
+type Past =
+    /// Theirs as the story began.
+    | OwnAlways
+    /// Who or what place had it last before the party did.
+    | WonFrom of string
+    /// It came later, and the log does not say from whom.
+    | CameLater
+
 type Sold =
     { Handover: Handover
-      WonFrom: string option
+      Past: Past
       IsWorn: bool }
 
-/// Who had the thing last before the party did, by the log.
-let private wonFrom (world: World) (pages: Page list) (id: ItemId) =
+let private pastOf (world: World) (pages: Page list) (id: ItemId) =
+    let wasTheirs =
+        pages
+        |> List.tryHead
+        |> Option.exists (
+            Evolve.pageEvents
+            >> List.exists (function
+                | ItemCreated { Id = made; Holder = HeldBy who } -> made = id && List.contains who world.Party
+                | _ -> false)
+        )
+
     pages
     |> List.collect Evolve.pageEvents
     |> List.choose (function
@@ -53,6 +70,8 @@ let private wonFrom (world: World) (pages: Page list) (id: ItemId) =
         | InLocation place -> world.Locations.TryFind place |> Option.map _.Name
         | _ -> None)
     |> List.tryLast
+    |> Option.map WonFrom
+    |> Option.defaultValue (if wasTheirs then OwnAlways else CameLater)
 
 /// The sale to ask about in this op of an answer.
 let sold (world: World) (pages: Page list) (input: string) (ops: Op list) (op: Op) : Sold option =
@@ -79,7 +98,7 @@ let sold (world: World) (pages: Page list) (input: string) (ops: Op list) (op: O
                     { Item = item
                       Giver = giver
                       Taker = taker }
-                  WonFrom = wonFrom world pages id
+                  Past = pastOf world pages id
                   IsWorn = giver.Equipped.Contains id }
         | _ -> None
     | _ -> None

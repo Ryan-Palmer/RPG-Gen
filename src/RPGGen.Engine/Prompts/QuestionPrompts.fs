@@ -884,9 +884,10 @@ let soldQuestion (sold: PayerGear.Sold) (holds: string list) (input: string) (or
     let item, giver, taker = sold.Handover.Item.Name, sold.Handover.Giver.Name, sold.Handover.Taker.Name
 
     let past =
-        match sold.WonFrom with
-        | Some from -> $"The {item} came to the party from {from}."
-        | None -> $"The {item} is {giver}'s own and has been since before the story began."
+        match sold.Past with
+        | PayerGear.WonFrom from -> $"The {item} came to the party from {from}."
+        | PayerGear.OwnAlways -> $"The {item} is {giver}'s own and has been since before the story began."
+        | PayerGear.CameLater -> $"The {item} came to {giver} during the story."
 
     let use' = if sold.IsWorn then $" {giver} wears it or has it in hand." else ""
 
@@ -926,6 +927,29 @@ let coinQuestion (payer: Character) (gold: int) (input: string) (order: string l
           yield
               $"{payer.Name} is in the party and had {Gold.words payer.Purse}. The question is about {Gold.words gold} of it."
           yield "Where is that coin at the end of the player's words?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
+/// Coin paid, a thing on the shelf named, and nothing got (#586, Core/ShopSlip.fs): do the words buy it? YES and NO in this order.
+let owedRule =
+    "You help run a D&D storybook game. You read what the player wrote and say whether somebody buys a thing at a shop."
+
+let owedQuestion (owed: ShopSlip.Owed) (input: string) (order: string list) =
+    let goods = owed.Goods |> List.map _.Name |> String.concat " and "
+
+    let options =
+        Map
+            [ "YES", $"{owed.Payer.Name} buys the {goods}, for anybody, at whatever price: it is handed over now"
+              "NO",
+              $"the gold is for something else (work, care, news, a gift, another thing), or {owed.Payer.Name} only asks, looks, offers or orders it for later" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player wrote: {input}"
+          yield
+              $"{owed.Keeper.Name} keeps a shop and has the {goods} for sale. {owed.Payer.Name} pays {Gold.words owed.Gold}."
+          yield $"Do the player's words buy the {goods}?"
           yield! optionLines options order
           yield oneWord order ]
     )

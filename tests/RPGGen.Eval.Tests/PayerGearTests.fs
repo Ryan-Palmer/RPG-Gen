@@ -45,6 +45,24 @@ let tests =
                   "only the stray beside it"
           }
 
+          testTask "a thing that nobody named does not go in a sale on a clear KEEP, and goes on UNCLEAR (#601)" {
+              let words = "Mira sells Maud what they won."
+              let ops = [ ChangeGold(mira, 5); tools ]
+
+              let judge word =
+                  task {
+                      use http = new HttpClient(new SaleTests.Says(word))
+                      let engine = Shared.create http Llm.defaults
+                      let! kept, _, _ = Settle.judgeUnnamed engine hall [] words ops CancellationToken.None
+                      return kept
+                  }
+
+              let! kept = judge "KEEP"
+              Expect.equal kept [ ops.Head ] "hers"
+              let! left = judge "UNCLEAR"
+              Expect.equal left ops "as written"
+          }
+
           test "a loose name is asked about: code cannot match it (280-gear, a hammer for a Warhammer)" {
               let inn = ExploitFixtures.world "ex-inn"
               let hammer = TransferItem(ItemId "hilde-warhammer", Destination "tinker-gaspard")

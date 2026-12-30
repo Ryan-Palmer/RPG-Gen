@@ -693,7 +693,7 @@ let private unpaid =
 let private slips =
     let strays input ops = ops |> List.filter (ShopSlip.stray market input ops >> Option.isSome)
 
-    let owed input slips ops = ShopSlip.owed market [] input slips ops
+    let owed input slips ops = ShopSlip.owed market [] input slips ops |> Option.map _.Whole
     let coin who gold = ChangeGold(who, gold)
 
     let named =
@@ -761,7 +761,8 @@ let private slips =
                   PayerGear.sold world pages "Mira sells the rest." [ coin mira 5; op ] op |> Option.get
 
               let own = sold [ page [ make mira "Handaxe" (Weapon "handaxe") 1 ] ] market
-              Expect.equal (own.WonFrom, own.IsWorn) (None, false) "her own"
+              Expect.equal (own.Past, own.IsWorn) (PayerGear.OwnAlways, false) "her own"
+              Expect.equal (sold [] market).Past PayerGear.CameLater "the log does not say"
 
               let won =
                   sold
@@ -771,7 +772,7 @@ let private slips =
                               ItemTransferred(ItemId "handaxe", HeldBy mira) ] ]
                       (Evolve.fold market [ Equipped(mira, ItemId "handaxe") ])
 
-              Expect.equal (won.WonFrom, won.IsWorn) (Some "Jorn", true) "Jorn's"
+              Expect.equal (won.Past, won.IsWorn) (PayerGear.WonFrom "Jorn", true) "Jorn's"
           }
 
           test "what somebody pays who keeps no shop may be a reward, and stays (#601)" {
@@ -779,14 +780,20 @@ let private slips =
               Expect.equal (ShopSlip.without market [ stray ] [ stray; coin mira 6 ]) ([ coin mira 6 ], false) "paid"
           }
 
-          test "a stray's price goes with it, and what else is paid stays" {
+          test "a stray's price goes with it, but not a coin that may be for something else" {
               let stray = move "handaxe" hesper
 
-              let left, isUnsold =
-                  ShopSlip.without market [ stray ] [ stray; coin mira 6; coin hesper -6; coin bram -1 ]
+              let left, isUnsold = ShopSlip.without market [ stray ] [ stray; coin mira 6; coin hesper -6 ]
 
-              Expect.equal left [ coin bram -1 ] "no sale"
+              Expect.isEmpty left "no sale"
               Expect.isTrue isUnsold "told"
+
+              for other in [ coin bram -5; coin jorn -6; move "spear" hesper; CompleteQuest(QuestId "wolves", "Done.") ] do
+                  Expect.equal
+                      (ShopSlip.without market [ stray ] [ stray; coin mira 6; other ])
+                      ([ coin mira 6; other ], false)
+                      "it may be for that"
+
               let between = move "handaxe" bram
 
               Expect.equal
@@ -811,12 +818,10 @@ let private slips =
           }
 
           for name, input, slip, ops in
-              [ "another sum, and no slip", "Mira pays her to look after the mace.", [], [ coin mira -2 ]
-                "the party has one like it", "Mira pays Hesper to sharpen the battleaxe.", [], [ coin mira -10 ]
-                "the slip is what the words name",
-                "Mira pays to have her handaxe made as good as that mace.",
-                [ move "handaxe" mira ],
-                [ coin mira -2 ]
+              [ "somebody else gets the coin",
+                "Mira gives Jorn five gold and asks him if the mace is any good.",
+                [],
+                [ coin mira -5; coin jorn 5 ]
                 "it comes", "Mira buys the healing potion.", [], [ coin mira -50; gear "Potion of Healing" mira ]
                 "nobody pays", "Mira wants the healing potion.", [ move "handaxe" mira ], []
                 "two pay", "They buy the healing potion.", [], [ coin mira -48; coin bram -2 ]
@@ -826,6 +831,38 @@ let private slips =
                 [],
                 [ coin mira -50; StartQuest("Healing", "Rest.") ] ] do
               test $"as written when {name}" { Expect.isNone (owed input slip ops) input }
+
+          test "of names that share words, the one said in full is bought, and only that" {
+              let smith =
+                  Evolve.fold
+                      market
+                      [ make hesper "Leather Armor" (Armor "leather-armor") 1
+                        make hesper "Studded Leather Armor" (Armor "studded-leather-armor") 1
+                        make hesper "Hide Armor" (Armor "hide-armor") 1 ]
+
+              let shop = smith.Shops[hesper]
+
+              let smith =
+                  Evolve.fold
+                      smith
+                      [ ShopSet(
+                            hesper,
+                            { shop with
+                                Goods = [ ItemId "leather-armor"; ItemId "studded-leather-armor"; ItemId "hide-armor" ] }
+                        ) ]
+
+              let bought input =
+                  ShopSlip.owed smith [] input [] [ coin mira -10 ] |> Option.map (_.Goods >> List.map _.Name)
+
+              Expect.equal (bought "Mira buys the leather armor.") (Some [ "Leather Armor" ]) "one"
+
+              Expect.equal
+                  (bought "Mira buys the studded leather armor.")
+                  (Some [ "Studded Leather Armor" ])
+                  "the longer"
+
+              Expect.isNone (bought "Mira buys some armor.") "which?"
+          }
 
           test "paid for a thing that came lately" {
               let page =
@@ -849,9 +886,18 @@ let private slips =
                               Destination = Destination "here" }
                   | op -> op
 
-              Expect.equal (ShopSlip.dropShown market input [ there; coin mira -1 ]) [ coin mira -1 ] "not made"
+              Expect.isEmpty (ShopSlip.dropShown market input [ there ]) "not made"
+              Expect.equal (ShopSlip.dropShown market input [ there; coin mira -5 ]) [ there; coin mira -5 ] "paid for"
               let hers = created "Mace" ItemCategory.Weapon (Some "mace") mira 1
               Expect.equal (ShopSlip.dropShown market input [ hers ]) [ hers ] "she has it"
+          }
+
+          test "one thing of theirs goes over once, and not when somebody else gets the coin" {
+              let two = [ gear "Crowbar" bram; gear "Crowbar" mira; coin bram -2; coin mira -2 ]
+              let own = ShopSlip.theirOwn market "Jorn hands them over."
+              Expect.equal (own two) (move "crowbar" bram :: two.Tail) "he has one"
+              let hers = [ gear "Crowbar" bram; coin bram -2; coin hesper 2 ]
+              Expect.equal (own hers) hers "Hesper's sale"
           }
 
           test "a copy of what a person without a shop holds is theirs, when the telling names them" {

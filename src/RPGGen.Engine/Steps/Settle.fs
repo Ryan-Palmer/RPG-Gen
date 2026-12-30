@@ -175,11 +175,38 @@ let judgeUnnamed (engine: Engine) (world: World) (pages: Page list) (input: stri
 let judgeGear (engine: Engine) (world: World) (input: string) (ops: Op list) ct =
     settleOps engine (gearCheck world input ops) ops ct
 
+/// Paid for and not received (#586, Core/ShopSlip.fs): a clear YES that the words buy it, and they get it.
+let judgeOwed (engine: Engine) (world: World) (pages: Page list) (input: string) (slips: Op list) (ops: Op list) ct =
+    task {
+        match ShopSlip.owed world pages input slips ops with
+        | None -> return ops, []
+        | Some owed ->
+            let! _, isBought, calls =
+                put
+                    engine
+                    "owedcheck"
+                    QuestionPrompts.owedRule
+                    [ "YES"; "NO" ]
+                    (Odds.allAtLeast Sales.threshold [ "YES"; "NO" ] "YES")
+                    (QuestionPrompts.owedQuestion owed input)
+                    QuestionPrompts.yesNoOrders
+                    "shopowedasked"
+                    "shopowed"
+                    1
+                    ct
+
+            return (if isBought then owed.Whole else ops), calls
+    }
+
 /// Coin that a hero gives and the answer has nobody get (#586): a clear YES that the person takes it, by what the page tells, and it is
 /// theirs.
 let private judgeCoinTaken (engine: Engine) (world: World) (input: string) (told: string) (ops: Op list) ct =
     task {
-        let lone = ops |> List.tryPick (CoinKept.asked world ops)
+        // Coin that they do not have is refused, and nobody gets it.
+        let lone =
+            ops
+            |> List.tryPick (CoinKept.asked world ops)
+            |> Option.filter (fun (payer, gold) -> gold <= payer.Purse)
 
         match lone, ShopSlip.taker world input told with
         | Some(payer, gold), Some taker ->
@@ -547,8 +574,7 @@ let settle
                 resolution
 
         let! afterCoin, _, coinCalls = settleOps engine (coinCheck world input afterGear) afterGear ct
-        let owed = ShopSlip.owed world pages input (strays @ idle) afterCoin
-        let afterCoin = owed |> Option.defaultValue afterCoin
+        let! afterCoin, owedCalls = judgeOwed engine world pages input (strays @ idle) afterCoin ct
         let! afterCoin, takenCalls = judgeCoinTaken engine world input beat afterCoin ct
         let! afterSales, _, saleCalls = judgeSale engine world input afterCoin ct
 
@@ -588,8 +614,8 @@ let settle
             @ slipCalls
             @ gearCalls
             @ markers "shopunsold" (if isUnsold then 1 else 0)
-            @ markers "shopowed" (if owed.IsSome then 1 else 0)
             @ coinCalls
+            @ owedCalls
             @ takenCalls
             @ saleCalls
             @ payCalls

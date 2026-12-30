@@ -185,7 +185,7 @@ let all: Net list =
       acts "coinKept" (count "coinasked") (seconds "coincheck") (kept "coinkept")
       acts "unpaidSale" (count "unpaidasked") None (kept "unpaidpaid")
       acts "coinTaken" (count "cointakenasked") None (kept "cointaken")
-      acts "shopOwed" None None (kept "shopowed")
+      acts "shopOwed" (count "shopowedasked") (seconds "owedcheck") (kept "shopowed")
       acts "shopUnsold" None None (kept "shopunsold")
       acts "tradeIn" (count "tradeasked") None (kept "tradecounted")
       // Who has a new thing the answer left on the ground (#449); "handedback": the rules refused it to the member.

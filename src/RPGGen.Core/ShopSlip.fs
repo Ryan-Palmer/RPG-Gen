@@ -62,41 +62,46 @@ let idle (world: World) (input: string) (ops: Op list) =
         |> List.filter (function
             | TransferItem(id, Destination target) ->
                 match world.Items.TryFind id with
-                | Some { Holder = HeldBy owner } ->
-                    isMember world owner && Denials.holderOf world Set.empty target = Some owner
+                | Some { Holder = HeldBy owner } -> isMember world owner && target = Id.character owner
                 | _ -> false
             | _ -> false)
 
-/// The answer without its strays. What a shopkeeper pays for one goes too, when nothing else of a hero's is handed over and they owe the
-/// party nothing; true then. What anybody else pays may be a reward.
+/// The answer without its strays. What a shopkeeper pays for one goes too, when nothing else of the party's is handed over and nobody else
+/// pays or owes anything; true then. Any other coin may be a reward or a gift.
 let without (world: World) (strays: Op list) (ops: Op list) : Op list * bool =
     let kept = ops |> List.filter (fun op -> not (List.contains op strays))
 
-    let isBuyer (_, taker) =
-        world.Shops.ContainsKey taker
-        && Promises.opened world |> List.forall (fun promise -> promise.From <> taker)
+    let soldTo op =
+        match op with
+        | TransferItem(ItemId id, Destination target) ->
+            match Denials.holderOf world Set.empty id, Denials.holderOf world Set.empty target with
+            | Some giver, Some taker when isMember world giver && not (isMember world taker) -> Some taker
+            | _ -> None
+        | _ -> None
 
-    let isSale =
-        TypedDeal.handedOut world strays |> List.exists isBuyer && (TypedDeal.handedOut world kept).IsEmpty
+    let isPlain (buyer: CharacterId) =
+        world.Shops.ContainsKey buyer
+        && Promises.opened world |> List.forall (fun promise -> promise.From <> buyer)
+        && kept
+           |> List.forall (function
+               | ChangeGold(who, gold) -> gold > 0 && isMember world who || gold < 0 && who = buyer
+               | CompleteQuest _
+               | PayPromise _
+               | KeepPromise _ -> false
+               | op -> (soldTo op).IsNone)
 
-    let left =
-        if isSale then
-            kept
-            |> List.filter (function
-                | ChangeGold(who, gold) -> (gold > 0) <> isMember world who
-                | _ -> true)
-        else
-            kept
+    match strays |> List.choose soldTo |> List.distinct with
+    | [ buyer ] when isPlain buyer -> kept |> List.filter (_.IsChangeGold >> not), kept |> List.exists _.IsChangeGold
+    | _ -> kept, false
 
-    left, left.Length < kept.Length
-
-/// A thing of the stock that the answer only makes in the room is still the shop's: it lies on the counter.
+/// A thing of the stock that the answer only makes in the room, and nobody pays for, is still the shop's: it lies on the counter.
 let dropShown (world: World) (input: string) (ops: Op list) =
     let shelf = onShelf world input
+    let isPaid = ops |> List.exists (Op.payer >> Option.exists (isMember world))
 
     ops
     |> List.filter (function
-        | CreateItem spec ->
+        | CreateItem spec when not isPaid ->
             let (Destination target) = spec.Destination
 
             (Denials.holderOf world Set.empty target).IsSome
@@ -104,39 +109,59 @@ let dropShown (world: World) (input: string) (ops: Op list) =
             || shelf |> List.forall (fun (_, good, _) -> Names.nameKey good.Item.Name <> Names.nameKey spec.Name)
         | _ -> true)
 
-/// A thing that the answer makes for a hero who pays, and that the one person whom the telling names holds: it is theirs that goes over.
-/// Not when the answer moves a thing of that name already.
+/// A thing that the answer makes for a hero who pays, and that the one person whom the telling names holds: it is theirs that goes over,
+/// once. Not when the answer moves a thing of that name already, a shop here has it in stock, or somebody else gets the coin.
 let theirOwn (world: World) (told: string) (ops: Op list) =
-    let sellers =
-        Asked.company world
-        |> List.filter (fun one -> Cues.namesSomeone one.Name (Id.character one.Id) told)
+    let company = Asked.company world
+
+    let sellers = company |> List.filter (fun one -> Cues.namesSomeone one.Name (Id.character one.Id) told)
 
     let isPaid = ops |> List.exists (Op.payer >> Option.exists (isMember world))
 
+    let isFor (seller: Character) =
+        ops
+        |> List.forall (function
+            | ChangeGold(who, gold) when gold > 0 -> who = seller.Id
+            | _ -> true)
+
     match sellers with
-    | [ seller ] when isPaid ->
+    | [ seller ] when isPaid && isFor seller ->
         let moved =
             ops
             |> List.choose (function
                 | TransferItem(id, _) -> world.Items.TryFind id |> Option.map (_.Name >> Names.nameKey)
                 | _ -> None)
 
+        let stocked =
+            company
+            |> List.filter (fun one -> one.Id <> seller.Id)
+            |> List.choose (fun one -> world.Shops.TryFind one.Id)
+            |> List.collect Trade.stock
+            |> List.map (fun (_, good) -> Names.nameKey good.Item.Name)
+
         let held =
             World.itemsHeldBy seller.Id world
             |> List.filter (fun item ->
                 Lookup.inSight item
                 && not item.Kind.IsTreasure
-                && not (List.contains (Names.nameKey item.Name) moved))
+                && not (List.contains (Names.nameKey item.Name) (moved @ stocked)))
 
         ops
-        |> List.map (function
-            | CreateItem spec as op when TypedDeal.memberAt world spec.Destination |> Option.isSome ->
-                held
-                |> List.tryFind (fun item ->
-                    Names.nameKey item.Name = Names.nameKey spec.Name && item.Quantity = max 1 spec.Quantity)
-                |> Option.map (fun item -> TransferItem(item.Id, spec.Destination))
-                |> Option.defaultValue op
-            | op -> op)
+        |> List.mapFold
+            (fun (held: Item list) op ->
+                match op with
+                | CreateItem spec when TypedDeal.memberAt world spec.Destination |> Option.isSome ->
+                    match
+                        held
+                        |> List.tryFind (fun item ->
+                            Names.nameKey item.Name = Names.nameKey spec.Name && item.Quantity = max 1 spec.Quantity)
+                    with
+                    | Some item ->
+                        TransferItem(item.Id, spec.Destination), held |> List.filter (fun one -> one.Id <> item.Id)
+                    | None -> op, held
+                | op -> op, held)
+            held
+        |> fst
     | _ -> ops
 
 /// Did a thing come to the party on one of the last two pages? What is paid now may be for that.
@@ -155,10 +180,30 @@ let private cameLately (world: World) (pages: Page list) =
         | ItemTransferred(_, holder) -> isOurs holder
         | _ -> false)
 
-/// Paid for and not received: one hero pays, the words name things on one shelf, and nothing comes. It is sure when the coin is just
-/// what they cost and the party has none like them, or when a slip (`slips`: the strays and the idle ones) that the words do not
-/// name stands in their place. The hero of the slip gets them, else the one who pays. None when it may be for a thing that came lately.
-let owed (world: World) (pages: Page list) (input: string) (slips: Op list) (ops: Op list) : Op list option =
+/// Paid for and not received: one hero pays, the words name one thing or more on one shelf, and nothing comes. `Whole`: the answer with them.
+type Owed =
+    { Payer: Character
+      Gold: int
+      Keeper: Character
+      Goods: Item list
+      Whole: Op list }
+
+/// The things on the shelf that the words name in full, the longest name of those that share words ("studded leather", not "leather"); else
+/// the only one that they name in part.
+let private meant (world: World) (input: string) (shelf: (CharacterId * Trade.Good * bool) list) =
+    let said = TypedDeal.words world input
+    let wordsOf (_, good: Trade.Good, _) = TypedDeal.words world good.Item.Name
+
+    match shelf |> List.filter (fun one -> Set.isSubset (wordsOf one) said) with
+    | [] when shelf.Length = 1 -> shelf
+    | full ->
+        full
+        |> List.filter (fun one ->
+            full |> List.forall (fun other -> not (Set.isProperSubset (wordsOf one) (wordsOf other))))
+
+/// The hero of an unnamed slip (`slips`: the strays and the idle ones) gets the things, else the one who pays. None when the coin goes to
+/// somebody else, or may be for a thing that came lately.
+let owed (world: World) (pages: Page list) (input: string) (slips: Op list) (ops: Op list) : Owed option =
     let comes op =
         match op with
         | TransferItem(id, _) ->
@@ -179,41 +224,43 @@ let owed (world: World) (pages: Page list) (input: string) (slips: Op list) (ops
             | ChangeGold(who, gold) when gold < 0 && isMember world who -> Some(who, -gold)
             | _ -> None)
 
-    let hasOne () =
-        world.Items.Values
-        |> Seq.exists (fun item -> Rulings.isHeldByParty world item && Cues.namesThing input item)
+    let isFor keeper =
+        ops
+        |> List.forall (function
+            | ChangeGold(who, gold) when gold > 0 -> who = keeper
+            | _ -> true)
 
-    let unnamed =
-        slips
-        |> List.choose (function
-            | TransferItem(id, toward) when not (Cues.namesThing input world.Items[id]) -> Some toward
-            | _ -> None)
-
-    match charges, onShelf world input with
-    | [ payer, sum ], ((keeper, _, _) :: _ as shelf) when
+    match charges, meant world input (onShelf world input) with
+    | [ payer, sum ], ((keeper, _, _) :: _ as goods) when
         world.Combat.IsNone
+        && isFor keeper
         && not (ops |> List.exists comes)
-        && shelf |> List.forall (fun (one, _, _) -> one = keeper)
-        && (not unnamed.IsEmpty
-            || (shelf |> List.sumBy (fun (_, good, _) -> good.Asked) = sum && not (hasOne ())))
+        && goods |> List.forall (fun (one, _, _) -> one = keeper)
         && not (cameLately world pages)
         ->
         let toward =
-            unnamed
-            |> List.tryPick (TypedDeal.memberAt world)
+            slips
+            |> List.tryPick (function
+                | TransferItem(id, toward) when not (Cues.namesThing input world.Items[id]) ->
+                    TypedDeal.memberAt world toward
+                | _ -> None)
             |> Option.defaultValue payer
             |> Id.character
             |> Destination
 
-        Some(
-            ops
-            @ (shelf
-               |> List.map (fun (_, good, isOwn) ->
-                   if isOwn then
-                       TransferItem(good.Item.Id, toward)
-                   else
-                       CreateItem(TypedDeal.asMade good.Lot toward good.Item)))
-        )
+        Some
+            { Payer = world.Characters[payer]
+              Gold = sum
+              Keeper = world.Characters[keeper]
+              Goods = goods |> List.map (fun (_, good, _) -> good.Item)
+              Whole =
+                ops
+                @ (goods
+                   |> List.map (fun (_, good, isOwn) ->
+                       if isOwn then
+                           TransferItem(good.Item.Id, toward)
+                       else
+                           CreateItem(TypedDeal.asMade good.Lot toward good.Item))) }
     | _ -> None
 
 /// The one person who may have a hero's coin when the answer says nobody does: the one whom the words name, else the one whom the telling names.

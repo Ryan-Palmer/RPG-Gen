@@ -67,7 +67,7 @@ for pages, line, taker, go, stay in lines do
         | TransferItem(ItemId id, _) ->
             let sold = PayerGear.sold world pages line ops op |> Option.get
             let isRight = isKept = List.contains id stay
-            printfn "  %s %s %s from %A | %s" (if isRight then "ok  " else "MISS") (if isKept then "keep" else "go  ") id sold.WonFrom (show odds)
+            printfn "  %s %s %s from %A | %s" (if isRight then "ok  " else "MISS") (if isKept then "keep" else "go  ") id sold.Past (show odds)
         | _ -> ()
 
     for op in ops do
@@ -75,3 +75,34 @@ for pages, line, taker, go, stay in lines do
         | TransferItem(ItemId id, _) when not (asked |> List.exists (fun (one, _, _) -> one = op)) ->
             printfn "  named: %s goes" id
         | _ -> ()
+
+/// Do the words buy what they name? Ilse's shelf; each line has the coin, and nothing comes.
+let shop = Evolve.ofPages [ (ExploitFixtures.fixture "ex-market").Page ]
+
+let bought =
+    [ "Fenn buys a rope.", true
+      "Fenn buys the lantern from Ilse and hands it to Tobin.", true
+      "Fenn pays Ilse for a torch.", true
+      "Fenn puts the coin down for the rope. Deal!", true
+      "Fenn haggles for the lantern and pays what she asks.", true
+      "Fenn takes a rope and leaves the gold on the counter.", true
+      "Fenn gives Ilse a gold piece to look after his rope.", false
+      "Fenn pays Ilse to mend his lantern.", false
+      "Fenn tips Ilse a gold piece and asks who bought a rope this week.", false
+      "Fenn pays Ilse to keep a lantern back for him until tomorrow.", false
+      "Fenn gives a gold piece to the beggar who sleeps on the rope.", false
+      "Fenn pays the ferryman, and looks at the rope on Ilse's stall.", false ]
+
+for line, isBought in bought do
+    let ops = [ ChangeGold(CharacterId "fenn", -1) ]
+
+    match ShopSlip.owed shop [] line [] ops with
+    | None -> printfn "not asked | %s" line
+    | Some owed ->
+        let after, _ = (Settle.judgeOwed engine shop [] line [] ops CancellationToken.None).Result
+        printfn
+            "%s %s | %A | %s"
+            (if (after <> ops) = isBought then "ok  " else "MISS")
+            (if after <> ops then "buys" else "not ")
+            (owed.Goods |> List.map _.Name)
+            line

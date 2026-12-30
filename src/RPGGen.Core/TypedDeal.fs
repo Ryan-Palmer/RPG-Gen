@@ -40,7 +40,7 @@ type Settled =
 
 /// The words of a thing's name, without a character's name as its owner: "Mira's New Dagger" is a dagger. A name on the price
 /// list is whole ("Healer's Kit"), whoever is here.
-let private words (world: World) (name: string) =
+let words (world: World) (name: string) =
     let name = Text.straighten name
 
     let owners =
