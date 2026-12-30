@@ -482,7 +482,7 @@ let private plain
                 // The canned words, over a world and party that are not the canned ones.
                 let over spec =
                     { canned.Head with
-                        Events = Setup.opening spec |> Result.defaultValue canned.Head.Events }
+                        Events = NextLand.begun spec |> Result.defaultValue canned.Head.Events }
 
                 let planned events = { canned.Head with Events = events }
 

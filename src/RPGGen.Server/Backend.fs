@@ -130,6 +130,18 @@ let withHeroes
     | None ->
         result {
             let! spec = openingOf known key |> Result.mapError List.singleton
+
+            // As a campaign does (`Campaign.openingWith`): "we go to X" must not name a hero too.
+            let places = spec.Bible.Title :: spec.StartName :: (spec.Nearby |> List.map _.Name)
+
+            do!
+                heroes
+                |> List.filter (fun hero -> places |> List.exists (Slug.samePlace hero.Name))
+                |> List.map (fun hero -> $"another name for {hero.Name}: this tale has one too like it already")
+                |> function
+                    | [] -> Ok()
+                    | reasons -> Error reasons
+
             let spec = { spec with Party = heroes }
             let! _ = Setup.opening spec
             return Written(spec, None)

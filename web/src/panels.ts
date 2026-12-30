@@ -693,7 +693,7 @@ function library({ stories, unlisted }: Shelves, tales: Tale[], currentId: strin
             "div",
             { class: "library-unread", "data-unlisted": "" },
             el("p", { class: "wizard-errors-title", text: "Stories that cannot be opened" }),
-            el("ul", {}, ...unlisted.map((story) => el("li", {}, el("strong", { text: story.Folder }), `: ${story.Reason}. Its pages are still in its folder.`))),
+            el("ul", {}, ...unlisted.map((story) => el("li", {}, el("strong", { text: story.Folder }), `: ${story.Reason}.`))),
           ),
         ]
       : []),

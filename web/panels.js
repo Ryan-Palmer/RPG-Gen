@@ -302,7 +302,7 @@ function library({ stories, unlisted }, tales, currentId, actions) {
         shelf,
         ...(unlisted.length
             ? [
-                el("div", { class: "library-unread", "data-unlisted": "" }, el("p", { class: "wizard-errors-title", text: "Stories that cannot be opened" }), el("ul", {}, ...unlisted.map((story) => el("li", {}, el("strong", { text: story.Folder }), `: ${story.Reason}. Its pages are still in its folder.`)))),
+                el("div", { class: "library-unread", "data-unlisted": "" }, el("p", { class: "wizard-errors-title", text: "Stories that cannot be opened" }), el("ul", {}, ...unlisted.map((story) => el("li", {}, el("strong", { text: story.Folder }), `: ${story.Reason}.`)))),
             ]
             : []),
     ];
