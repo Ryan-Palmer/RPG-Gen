@@ -62,6 +62,15 @@ let has (classKey: string option) (level: int) (feature: Feature) =
     | None -> false
     | Some key -> gained |> List.exists (fun (owner, from, owned) -> owner = key && owned = feature && level >= from)
 
+/// A feature that nobody can use here (docs/rules-cuts.md, #27).
+let unplayed (feature: Feature) =
+    match feature with
+    | ActionSurge
+    | WildShape
+    | InnateSorcery
+    | MagicalCunning -> true
+    | _ -> false
+
 let private atLevel (table: int list) (level: int) = table[max 1 (min 20 level) - 1]
 
 // ---------- the class table columns, levels 1 to 20 ----------
@@ -191,6 +200,47 @@ let private uses (classKey: string) (level: int) (abilities: AbilityScores) (fea
         | TacticalMind
         | MartialArts
         | SneakAttack -> None
+
+/// A feature's name, and what it does for this class at this level in one plain line for the hero's sheet (#595).
+let told (classKey: string) (level: int) (feature: Feature) : string * string =
+    let noRules = "This game has no rules for it."
+
+    match feature with
+    | Rage ->
+        "Rage",
+        $"Strength blows do {rageDamageAt level} more damage, feats of Strength come easier, and blades, clubs and arrows do half harm. No spells while it lasts."
+    | UnarmoredDefense when classKey = "monk" ->
+        "Unarmored Defense", "With no armour and no shield, Wisdom adds to Armour Class."
+    | UnarmoredDefense -> "Unarmored Defense", "With no armour, Constitution adds to Armour Class."
+    | DangerSense -> "Danger Sense", "Advantage on Dexterity saving throws."
+    | BardicInspiration ->
+        "Bardic Inspiration",
+        $"Gives a friend a d{bardicDieAt level}, which adds to the next check that they fail, or to a save against a danger that is no spell."
+    | JackOfAllTrades -> "Jack of All Trades", "A little skill in everything: half proficiency where there is none."
+    | ChannelDivinity when classKey = "paladin" ->
+        "Channel Divinity", "Divine Sense: feel what is holy or unholy near by."
+    | ChannelDivinity ->
+        "Channel Divinity", "Divine Spark heals a friend or burns a foe. Turn Undead drives back the undead."
+    | WildShape -> "Wild Shape", noRules
+    | SecondWind -> "Second Wind", "Regains 1d10 hit points and one more for each level, and still leaves time to act."
+    | ActionSurge -> "Action Surge", noRules
+    | TacticalMind ->
+        "Tactical Mind", "A use of Second Wind adds 1d10 to a failed check. It is spent only when that turns the check."
+    | MartialArts -> "Martial Arts", $"Bare hands do 1d{martialArtsDie level} damage, by Strength or Dexterity."
+    | MonksFocus ->
+        "Monk's Focus",
+        "In a fight, each point gives Flurry of Blows (two more strikes), Patient Defense (harder to hit) or Step of the Wind (a dash)."
+    | UncannyMetabolism ->
+        "Uncanny Metabolism", "When a fight begins with Focus spent, all of it comes back, with some hit points."
+    | LayOnHands -> "Lay on Hands", "Heals by touch, from this store of hit points. Five of them end a poisoning."
+    | PaladinsSmite -> "Paladin's Smite", "Casts Divine Smite without a slot."
+    | FavoredEnemy -> "Favored Enemy", "Casts Hunter's Mark without a slot."
+    | SneakAttack ->
+        "Sneak Attack",
+        $"{sneakAttackDice level}d6 more damage with a light blade or a bow, with Advantage or with a friend beside the foe."
+    | InnateSorcery -> "Innate Sorcery", noRules
+    | MagicalCunning -> "Magical Cunning", noRules
+    | ArcaneRecovery -> "Arcane Recovery", "The first short rest after a slot is spent brings some slots back."
 
 /// Every feature-use pool a class has at a level, full.
 let pools (classKey: string) (level: int) (abilities: AbilityScores) : Map<string, Resource> =

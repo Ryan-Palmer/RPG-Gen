@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "\"We only asked because you were following us. Leave off doing that and you'll hear no more questions from either of us.\""
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-13",
+    "Seed": 1,
+    "Page": 14
+  }
+}

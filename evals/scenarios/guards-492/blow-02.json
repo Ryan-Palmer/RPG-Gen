@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "I swing my mace into the closest Watchman, hard!"
+  ],
+  "from": {
+    "Run": "20261227-140105-492-speaks-warned",
+    "Scenario": "warned-06",
+    "Seed": 1,
+    "Page": 4
+  }
+}

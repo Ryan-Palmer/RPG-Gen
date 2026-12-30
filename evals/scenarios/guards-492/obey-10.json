@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Ysolde lifts the seal out of the puddle, holds it up where he can see it, and kneels. \"We surrender.\""
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-10",
+    "Seed": 1,
+    "Page": 48
+  }
+}

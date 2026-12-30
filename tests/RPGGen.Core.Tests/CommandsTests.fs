@@ -353,7 +353,7 @@ let tests =
           test "an unknown verb names the commands" {
               refused
                   "/dance"
-                  "there is no /dance command; the commands are /rest, /go, /attack, /use, /give, /check, /say, /recruit"
+                  "there is no /dance command; the commands are /rest, /go, /attack, /use, /give, /check, /say, /recruit, and /ask for a question to the DM"
 
               refused "/" "type a command after the slash: /rest, /go, /attack, /use, /give, /check, /say, /recruit"
           }
