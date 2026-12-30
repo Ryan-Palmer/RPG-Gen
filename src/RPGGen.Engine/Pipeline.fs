@@ -1297,9 +1297,10 @@ let private endStage (turn: Turn) (talked: Talked) (diced: Diced) (resolverStep:
           yield! doubts |> List.filter isReport |> List.map (_.Job >> JobDoubted)
           yield! offer |> Option.map (_.Job >> JobTold) |> Option.toList ]
 
+    let after = Evolve.fold resolved closing
     // What the heroes find open where the page ends (#567).
-    let opened = ShutWays.opened (Evolve.fold resolved closing)
-    let after = Evolve.fold (Evolve.fold resolved closing) opened
+    let opened = ShutWays.opened after
+    let after = Evolve.fold after opened
 
     let isTakenBack = mechanics.Events |> List.exists _.IsRansomAsked && (Ransom.stands after).IsNone
 
