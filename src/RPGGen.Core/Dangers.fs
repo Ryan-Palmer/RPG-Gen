@@ -20,7 +20,9 @@ let private casterClasses = set [ "bard"; "cleric"; "druid"; "sorcerer"; "warloc
 /// to one in 29% of fights (spikes/dangers-286/onefoe.fsx).
 let suits (world: World) (statBlock: string option) =
     let casters =
-        World.heroes world |> List.forall (fun hero -> hero.Class |> Option.exists casterClasses.Contains)
+        World.heroes world
+        |> List.filter (fun hero -> hero.Life <> Dead)
+        |> List.forall (fun hero -> hero.Class |> Option.exists casterClasses.Contains)
 
     not (casters && statBlock = Some "skeleton")
 
