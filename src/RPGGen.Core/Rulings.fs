@@ -330,6 +330,9 @@ let private namedSum =
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
+/// Whether the words name a sum, also one that `Text.sums` cannot read ("two crowns", "for nothing").
+let namesSum (input: string) = namedSum.IsMatch input
+
 let private bargaining = set [ Persuasion; Deception; Intimidation; Performance ]
 
 /// A party member won a social roll on the page: the price may be what they talked it down to (#324).
@@ -458,7 +461,7 @@ let fixPrices
     (input: string)
     (ops: Op list)
     =
-    if namedSum.IsMatch input || haggled world played then
+    if namesSum input || haggled world played then
         ops, []
     else
         let lots = acquired world ops
