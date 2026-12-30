@@ -330,19 +330,52 @@ type CounterEntry =
         Events: Event list
     }
 
+/// The deal that can be taken back.
+type LastDeal =
+    {
+        Deal: CounterEntry
+        /// The entries that count before it, oldest first.
+        Before: CounterEntry list
+        /// What stays of the later deals that were taken back.
+        Remains: CounterEntry list
+    }
+
 module CounterEntry =
-    /// The entries that count, oldest first: without the deals taken back.
-    let standing (entries: CounterEntry list) =
+    /// The entries that count, newest first, each with whether it is only what stays of a deal taken back. The next one taken
+    /// back is the deal before that (#582), and what stays of both is on its entry.
+    let private counting (entries: CounterEntry list) =
         entries
         |> List.fold
             (fun kept entry ->
-                match entry.TakesBack, kept with
-                | true, _ :: earlier when entry.Events.IsEmpty -> earlier
-                // What stays of it is an entry like any other, so the list can be read again.
-                | true, _ :: earlier -> { entry with TakesBack = false } :: earlier
-                | _ -> entry :: kept)
+                if entry.TakesBack then
+                    let earlier =
+                        match kept |> List.skipWhile snd with
+                        | _ :: earlier -> earlier
+                        | [] -> []
+
+                    if entry.Events.IsEmpty then
+                        earlier
+                    else
+                        // An entry like any other, so the list can be read again.
+                        ({ entry with TakesBack = false }, true) :: earlier
+                else
+                    (entry, false) :: kept)
             []
-        |> List.rev
+
+    /// The entries that count, oldest first: without the deals taken back.
+    let standing (entries: CounterEntry list) = counting entries |> List.map fst |> List.rev
+
+    /// The last deal, if nothing else has happened at a counter since.
+    let lastDeal (entries: CounterEntry list) =
+        let counted = counting entries
+
+        match counted |> List.skipWhile snd with
+        | (deal, _) :: earlier when deal.Line.IsSome ->
+            Some
+                { Deal = deal
+                  Before = earlier |> List.map fst |> List.rev
+                  Remains = counted |> List.takeWhile snd |> List.map fst }
+        | _ -> None
 
 /// The rolling chronicle (#29): every few pages the chronicler re-tells the story so far from what the players have
 /// read, after the page it is written on. The slice then carries the whole story in short and one line per page since

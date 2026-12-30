@@ -162,6 +162,27 @@ let fightTests =
               Expect.equal (line "/flee nowhere") (Error "there is no way nowhere from here") "no such exit"
           }
 
+          test "a fight line may begin with the member it is for, and prose with a name stays prose (#582)" {
+              match Commands.ofInput fight "bram: /dodge" with
+              | Some(Ok [ action ]) ->
+                  Expect.equal action.Actor bram "Bram"
+                  Expect.isTrue action.Kind.IsDodge "dodges"
+              | other -> failtestf "%A" other
+
+              match Commands.ofInput fight "Bram: /dodge; mira: /attack wolf" with
+              | Some(Ok actions) -> Expect.equal (actions |> List.map _.Actor) [ bram; mira ] "one each"
+              | other -> failtestf "%A" other
+
+              Expect.equal (Commands.ofInput fight "bram: /dance" |> Option.map Result.isError) (Some true) "refused"
+
+              for prose in [ "Bram: hold them off!"; "Bram shouts: /dodge"; "Old Tam: /dodge"; "we wait" ] do
+                  Expect.isNone (Commands.ofInput fight prose) prose
+
+              Expect.isNone (Commands.ofInput world "bram: /check stealth") "only in a fight"
+              Expect.isTrue (Commands.pays "bram: /pay") "whoever holds the purse out"
+              Expect.isFalse (Commands.pays "Bram: we will pay") "words"
+          }
+
           test "/flee by a way that is shut is refused before the round, and is not offered (#582)" {
               let here = fight.Locations[fight.PartyLocation]
 
