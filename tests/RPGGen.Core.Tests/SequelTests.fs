@@ -649,6 +649,14 @@ let tests =
               Expect.equal (next.Quests.Keys |> Seq.toList) [ QuestId "the-ferry" ] "only the open quest"
           }
 
+          test "a foe the party had XP for pays none in the next book (#582)" {
+              let next = sequelOf (closedBook [ FoesPaid [ tam ] ] "" [])
+              Expect.isTrue (next.World.Characters.ContainsKey tam) "Old Tam goes on"
+              Expect.equal next.World.PaidFoes (Set.singleton tam) "paid once"
+              Expect.isEmpty (Xp.awardFightXp next.World [ tam ]) "no XP again"
+              Expect.equal (Evolve.fold Evolve.empty next.Setup) next.World "fold is state"
+          }
+
           test
               "a known person keeps the weapon no page named; an unmet holder of a known thing stays a secret until this book names them" {
               let here = world.PartyLocation

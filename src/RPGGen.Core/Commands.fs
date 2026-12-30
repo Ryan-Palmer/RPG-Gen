@@ -122,6 +122,8 @@ let exits (world: World) =
     |> Option.map (fun location -> location.Exits |> List.filter (fun exit -> not (exit.Tags.Contains "hidden")))
     |> Option.defaultValue []
 
+let private isShut (exit: Exit) = exit.Tags.Contains "locked"
+
 let private exitCandidate (world: World) (exit: Exit) =
     let destination = world.Locations.TryFind exit.To |> Option.map _.Name
 
@@ -139,6 +141,16 @@ let private held (world: World) (actor: CharacterId) =
     World.itemsHeldBy actor world
     |> List.filter Lookup.toHand
     |> List.sortBy (fun item -> if item.Kind.IsWeapon then 0 else 1)
+
+/// What the actor has: what they hold, then what they can see in their own bags.
+let private carried (world: World) (actor: CharacterId) =
+    let packed =
+        world.Items.Values
+        |> Seq.filter (fun item ->
+            item.Holder.IsInContainer && Lookup.inSight item && World.keeperOf world item = Some actor)
+        |> Seq.toList
+
+    held world actor @ packed
 
 let private lyingHere (world: World) = World.itemsAt world.PartyLocation world |> List.filter Lookup.inSight
 
@@ -250,10 +262,12 @@ let private present (world: World) (actor: CharacterId) (phrase: string) =
     find phrase (others world actor |> List.map characterCandidate)
     |> required $"there is no {phrase.Trim()} here" phrase
 
-let private heldItem (world: World) (actor: Character) (said: string) =
-    find said (held world actor.Id |> List.map itemCandidate)
+let private itemAmong (world: World) (actor: Character) (items: Item list) (said: string) =
+    find said (items |> List.map itemCandidate)
     |> required $"{actor.Name} does not hold {withArticle said}" said
     |> Result.map (fun id -> world.Items[id])
+
+let private heldItem (world: World) (actor: Character) = itemAmong world actor (held world actor.Id)
 
 /// A member of the party, by the words that name them.
 let private memberNamed (world: World) (said: string) =
@@ -344,7 +358,7 @@ let private shownAs (candidate: Candidate<'a>) =
       Names = candidate.Names }
 
 let private useItem (world: World) (actor: Character) (phrase: string) =
-    let reachable = held world actor.Id @ lyingHere world
+    let reachable = carried world actor.Id @ lyingHere world
 
     let item (said: string) =
         find said (reachable |> List.map itemCandidate)
@@ -395,7 +409,7 @@ let private give (world: World) (actor: Character) (phrase: string) =
                     actor.Id
                     $"{actor.Name} gives {given.Name} to {name world receiver}"
                     (NoRoll "handing something over"))
-            (heldItem world actor itemSaid)
+            (itemAmong world actor (carried world actor.Id) itemSaid)
             (present world actor.Id whoSaid |> Result.bind receiver))
     |> Option.defaultValue (Error "say who gets it: /give <item> to <character>")
 
@@ -427,6 +441,7 @@ let private dodge (actor: Character) = action actor.Id $"{actor.Name} dodges" (D
 
 let private flee (world: World) (actor: Character) (phrase: string) =
     wayOut world phrase
+    |> Result.bind (fun (exit, destination) -> if isShut exit then Error "that way is shut" else Ok(exit, destination))
     |> Result.map (fun (exit, destination) ->
         action actor.Id $"the party flees to {destination}, {exit.Label}" (Flee exit.To))
 
@@ -790,6 +805,8 @@ let private forActor (world: World) (actor: Character) =
         present |> List.filter (fun character -> character.Kind = NonPlayer && character.Life <> Dead)
 
     let holding = held world actor.Id
+    let having = carried world actor.Id
+    let ways = List.map (fun exit -> choice exit.Label (Id.location exit.To))
     let party = world.Party |> List.choose world.Characters.TryFind
 
     let skills =
@@ -802,9 +819,8 @@ let private forActor (world: World) (actor: Character) =
     let arguments verb =
         match verb with
         | "rest" -> [ argument "kind" None false [ plain "short"; plain "long" ] ]
-        | "go"
-        | "flee" ->
-            [ argument "exit" None false (exits world |> List.map (fun exit -> choice exit.Label (Id.location exit.To))) ]
+        | "go" -> [ argument "exit" None false (ways (exits world)) ]
+        | "flee" -> [ argument "exit" None false (exits world |> List.filter (isShut >> not) |> ways) ]
         | "pay"
         | "dodge" -> []
         | "yield" -> [ argument "words" None true [] ]
@@ -816,10 +832,10 @@ let private forActor (world: World) (actor: Character) =
                   (characters (targets |> List.filter (fun character -> inFight world character.Id)) |> zoned)
               argument "weapon" (Some "with") true (items holding) ]
         | "use" ->
-            [ argument "item" None false (items (holding @ lyingHere world))
-              argument "target" (Some "on") true (characters present @ items (holding @ lyingHere world)) ]
+            [ argument "item" None false (items (having @ lyingHere world))
+              argument "target" (Some "on") true (characters present @ items (having @ lyingHere world)) ]
         | "give" ->
-            [ argument "item" None false (items holding)
+            [ argument "item" None false (items having)
               argument
                   "character"
                   (Some "to")

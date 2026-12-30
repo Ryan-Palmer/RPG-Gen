@@ -162,6 +162,62 @@ let fightTests =
               Expect.equal (line "/flee nowhere") (Error "there is no way nowhere from here") "no such exit"
           }
 
+          test "/flee by a way that is shut is refused before the round, and is not offered (#582)" {
+              let here = fight.Locations[fight.PartyLocation]
+
+              let barred =
+                  { fight with
+                      Locations =
+                          fight.Locations.Add(
+                              here.Id,
+                              { here with
+                                  Exits =
+                                      here.Exits
+                                      |> List.map (fun exit ->
+                                          { exit with
+                                              Tags = exit.Tags.Add "locked" }) }
+                          ) }
+
+              Expect.equal
+                  (Commands.ofInput barred $"/flee {here.Exits.Head.Label}")
+                  (Some(Error "that way is shut"))
+                  "no round is lost"
+
+              let offered =
+                  [ for actor in (Commands.completions barred).Actors do
+                        for verb in actor.Verbs do
+                            if verb.Verb = "flee" then
+                                yield! verb.Arguments |> List.collect _.Choices ]
+
+              Expect.isEmpty offered "nowhere to flee to"
+          }
+
+          test "what lies in a member's own bag is theirs to use and give, and no weapon in the hand (#582)" {
+              let holding holder name =
+                  { (Seq.head world.Items.Values) with
+                      Id = ItemId(Slug.ofName name)
+                      Name = name
+                      Holder = holder
+                      Kind = Gear
+                      Tags = Set.empty }
+
+              let sack = holding (HeldBy mira) "Canvas Sack"
+              let tallow = holding (InContainer sack.Id) "Tallow Candle"
+
+              let packed =
+                  { world with
+                      Items = world.Items.Add(sack.Id, sack).Add(tallow.Id, tallow) }
+
+              Expect.isOk (Commands.parse packed mira "/use tallow candle") "used"
+              Expect.isOk (Commands.parse packed mira "/give tallow candle to bram") "given"
+              Expect.isError (Commands.parse packed bram "/use tallow candle") "not by another"
+
+              Expect.equal
+                  (Commands.parse packed mira "/attack old tam with tallow candle")
+                  (Error "Mira does not hold a tallow candle")
+                  "a thing in a bag is not in the hand"
+          }
+
           test "a command leaves out those it gives no order; fleeing and yielding are the whole party's (#297)" {
               let leftOut input =
                   CombatOrders.leftOutByCommand fight fight.Combat.Value (Expect.wantOk (line input) input)

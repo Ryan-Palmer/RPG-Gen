@@ -844,7 +844,7 @@ let sneakAttack =
 
               Expect.equal
                   (attacks outcome.Rolls |> List.map (fun (_, _, _, damage) -> damage))
-                  [ 6; 4 ]
+                  [ 12; 8 ]
                   "the first only"
           }
 

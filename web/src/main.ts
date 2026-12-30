@@ -120,9 +120,9 @@ interface State {
   /** The form whose tale's opening is being written: it comes back if that fails. */
   begun?: Wizard;
   /** Who the heroes of a ready-made tale are (#577), kept until it has begun. */
-  heroes?: HeroesForm;
+  heroes?: { id: string; form: HeroesForm };
   /** Those of the tale whose opening is being written: they come back if that fails. */
-  begunHeroes?: HeroesForm;
+  begunHeroes?: { id: string; form: HeroesForm };
   /** The character library (#330), kept so that a form left open survives. */
   characters?: CharactersPage;
   /** The form before the book after `id` (#223), kept until its book has begun. */
@@ -593,14 +593,17 @@ const refreshPortraits = (storyId: string) => reread(storyId, ({ Party, People }
 const refreshJournal = (storyId: string) => reread(storyId, ({ Journal, Party, People, Map }) => ({ Journal, Party, People, Map }));
 
 /** What the last steps after a page may have changed: the book has closed, and the page offers the next one (#223), or
- *  somebody here turns out to keep a shop (#328), and the page offers to trade. */
+ *  somebody here turns out to keep a shop (#328), and the page offers to trade; or a job was taken, a way was measured or
+ *  a thing was handed over, and a ribbon tells of it (#582). */
 async function refreshAfter(storyId: string): Promise<void> {
   const view = await api.getStory(storyId).catch(() => undefined);
   if (!view || state.writing || state.view?.Header.Id !== storyId) return;
   if (view.Ended && !state.view.Ended) return void (await refresh(storyId).then(focusQuill, sayError)); // the quill has gone
-  state.view = { ...state.view, People: view.People };
+  const { Party, People, Quests, Map } = view;
+  state.view = { ...state.view, Party, People, Quests, Map };
   const page = state.pages[latest()];
   if (page) redrawTraders(byId("book"), page, context(page));
+  renderPanel();
 }
 
 /** The engraver is done with page `number` (its picture arrived, or the stream ended without one). */
@@ -883,12 +886,10 @@ const beginStory = (beginning: api.Beginning): Promise<boolean> =>
 const beginSequel = (id: string, lines: api.HeroLine[]): Promise<boolean> =>
   begin("The Next Book", (onEvent, onOpen) => api.beginSequel(id, lines, onEvent, onOpen));
 
-interface NextBookWritten { id: string; fields: Record<string, string> }
+type NextBookWritten = Record<string, string>;
 
-const nextBookWritten = ({ id, form }: { id: string; form: HTMLFormElement }): NextBookWritten => ({
-  id,
-  fields: Object.fromEntries([...new FormData(form)].map(([name, value]) => [name, String(value)])),
-});
+const nextBookWritten = (form: HTMLFormElement): NextBookWritten =>
+  Object.fromEntries([...new FormData(form)].map(([name, value]) => [name, String(value)]));
 
 /** Ask who the heroes are now, then begin the next book. A failed opening gives the form back as it was filled in. */
 async function askNextBook(id: string): Promise<void> {
@@ -904,15 +905,17 @@ async function askNextBook(id: string): Promise<void> {
     view.Party.filter((member) => member.Life !== "dead"),
     (lines) =>
       void beginSequel(id, lines).then((begun) => {
+        if (begun) keepOne(nextBookKey, id, undefined);
         if (state.nextBook?.form !== form) return;
         if (begun) state.nextBook = undefined;
         else openPanel("next-book");
       }),
   );
   // What was written before the form was put away, or before a reload.
-  const written = state.nextBook ? nextBookWritten(state.nextBook) : kept<NextBookWritten>(nextBookKey);
-  if (written?.id === id)
-    for (const field of form.querySelectorAll<HTMLTextAreaElement | HTMLSelectElement>("[name]")) field.value = written.fields[field.name] ?? field.value;
+  keepNextBook();
+  const written = keptOf<NextBookWritten>(nextBookKey)[id];
+  if (written)
+    for (const field of form.querySelectorAll<HTMLTextAreaElement | HTMLSelectElement>("[name]")) field.value = written[field.name] ?? field.value;
   state.nextBook = { id, form };
   openPanel("next-book");
 }
@@ -920,6 +923,7 @@ async function askNextBook(id: string): Promise<void> {
 /** Open a story whose opening is stored: it has begun, even if showing it fails now (a reload will find it). */
 const showBegun = (id: string): Promise<void> => {
   state.writing = false;
+  if (state.begunHeroes) keepOne(heroesKey, state.begunHeroes.id, undefined);
   state.begun = state.begunHeroes = undefined;
   sessionStorage.removeItem(beginningKey);
   return loadLibrary()
@@ -1116,7 +1120,8 @@ async function askHeroes(card: Card): Promise<void> {
   if (state.writing) return say(wait, true);
   const offer = await api.getCreation().catch(sayError);
   if (!offer) return;
-  const written = state.heroes ? state.heroes.written() : kept<TaleChoices>(heroesKey);
+  const id = card.Tale ?? "";
+  keepHeroes();
   const form = createHeroes(card, offer, {
     back: () => openPanel("library"),
     library: () => api.getCharacters().then((library) => library.Characters),
@@ -1126,16 +1131,16 @@ async function askHeroes(card: Card): Promise<void> {
       const reasons = party ? await api.checkBeginning(beginning).catch((error: Error) => [error.message]) : [];
       if (reasons.length) return reasons;
       if (state.writing) return [wait];
-      state.begunHeroes = form;
+      state.begunHeroes = { id, form };
       state.heroes = undefined;
       void beginStory(beginning).then((begun) => {
-        if (!begun && !state.heroes) state.heroes = form;
+        if (!begun) state.heroes ??= { id, form };
         state.begunHeroes = undefined;
       });
       return [];
     },
-  }, written?.Tale === card.Tale ? written : undefined);
-  state.heroes = form;
+  }, keptOf<TaleChoices>(heroesKey)[id]);
+  state.heroes = { id, form };
   openPanel("heroes");
   form.focus();
 }
@@ -1148,10 +1153,10 @@ const beginningKey = "rpggen.beginning";
 /** Whoever was being written in the character library, kept likewise. */
 const characterKey = "rpggen.character";
 
-/** The heroes and the difficulty chosen for a ready-made tale, kept likewise. */
+/** The heroes and the difficulty chosen for each ready-made tale, by its id, kept likewise. */
 const heroesKey = "rpggen.heroes";
 
-/** The heroes' lines before a next book, kept likewise. */
+/** The heroes' lines before each next book, by the story it follows, kept likewise. */
 const nextBookKey = "rpggen.next-book";
 
 /** What was kept before the reload, taken once. */
@@ -1159,6 +1164,22 @@ function kept<Kept>(key: string): Kept | undefined {
   const words = sessionStorage.getItem(key);
   sessionStorage.removeItem(key);
   return words ? (JSON.parse(words) as Kept) : undefined;
+}
+
+/** What is kept under `key` for each tale or story: another one's form does not put it out (#582). */
+const keptOf = <Kept>(key: string) => JSON.parse(sessionStorage.getItem(key) ?? "{}") as Record<string, Kept>;
+
+function keepOne(key: string, id: string, written: unknown): void {
+  sessionStorage.setItem(key, JSON.stringify({ ...keptOf(key), [id]: written })); // undefined is left out
+}
+
+function keepHeroes(): void {
+  const open = state.heroes ?? state.begunHeroes;
+  if (open) keepOne(heroesKey, open.id, open.form.written());
+}
+
+function keepNextBook(): void {
+  if (state.nextBook) keepOne(nextBookKey, state.nextBook.id, nextBookWritten(state.nextBook.form));
 }
 
 window.addEventListener("pagehide", () => {
@@ -1170,9 +1191,8 @@ window.addEventListener("pagehide", () => {
   };
   keepForm(worldKey, state.wizard ?? state.begun);
   keepForm(characterKey, state.characters);
-  keepForm(heroesKey, state.heroes ?? state.begunHeroes);
-  const { nextBook } = state;
-  keepForm(nextBookKey, nextBook && { written: () => nextBookWritten(nextBook) });
+  keepHeroes();
+  keepNextBook();
 });
 
 /** The tale whose opening is being written: its id, once the server has given it one, and whether its world is the
@@ -1272,7 +1292,7 @@ function renderPanel(): void {
     if (form && panelBody.firstChild !== form) panelBody.replaceChildren(form);
   };
   if (name === "characters") return showForm(state.characters?.root);
-  if (name === "heroes") return showForm(state.heroes?.root);
+  if (name === "heroes") return showForm(state.heroes?.form.root);
   if (name === "wizard") return showForm(state.wizard?.root);
   if (name === "next-book") return showForm(state.nextBook?.form);
   const content = name === "screen" ? dmScreen() : storyPanel(name);
