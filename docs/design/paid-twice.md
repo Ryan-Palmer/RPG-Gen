@@ -199,3 +199,5 @@ The reader (code only) read section 11's gate and found honest play that rests o
 **Marks, before the run.** Five fresh wordings (`fifth`) twice and quest-02 three times: the purses change wrongly on at most 1 of 13; coin told of after a refusal on at most 1 of 10.
 
 **The fifth plays** (runs `20261230-211347-430-sheet-5`, `20261230-211502-430-own-5`): both marks held, each at its limit. The purses changed wrongly on 1 of 13: "And our fifty gold?" brought 20 more, less than half of the 50, beside a promise that Sister Maud made. Coin was told of after a refusal on 1 of 10, where the answer also made a thing. On 4 of the 10 `fifth` plays the reeve had not paid on the first page.
+
+**Coin that goes** is no longer this rule's. `TakenBack` (#538, #603) came into the base meanwhile, and it keeps the pay of heroes who are charged the very sums they were given. The loss half of section 11 is out again; in the fifth plays it had refused nothing.

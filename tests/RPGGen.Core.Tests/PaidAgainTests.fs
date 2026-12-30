@@ -36,8 +36,7 @@ let tests =
               Expect.isEmpty (sums world coin) "nothing promised"
               Expect.isEmpty (sums paid [ SetFact("tide", "rising") ]) "no coin moves"
               let rich = Evolve.fold paid [ GoldChanged(miraId, 50) ]
-              Expect.equal (sums rich [ ChangeGold(miraId, -20) ]) [ tamId, 20 ] "all of it goes to nobody"
-              Expect.isEmpty (sums rich [ ChangeGold(miraId, -5) ]) "a drink or a tip"
+              Expect.isEmpty (sums rich [ ChangeGold(miraId, -20) ]) "coin that goes is another rule's"
               Expect.isEmpty (sums paid [ ChangeGold(miraId, 5) ]) "a small thing sold"
 
               let gone = Evolve.fold paid [ PartyMoved(world.PartyLocation, world.Party) ]
@@ -217,14 +216,10 @@ let tests =
                   "a share from his own"
           }
 
-          test "coin that the heroes lose to nobody is kept, by words that only speak of the pay" {
-              let ops = [ ChangeGold(miraId, -10); ChangeGold(bramId, -10) ]
-              let rich = Evolve.fold paid [ GoldChanged(miraId, 50); GoldChanged(bramId, 50) ]
-              let small = [ ChangeGold(miraId, -1) ]
-              Expect.isEmpty (judge rich (Some(PaidAgain.reason [ "Old Tam", 20 ])) small).Rejected "a round of drinks"
-              let applied = judge rich (Some(PaidAgain.reason [ "Old Tam", 20 ])) ops
-              Expect.equal (applied.Rejected |> List.map _.Op) ops "both"
-              Expect.isEmpty (judge rich None ops).Rejected "other words: they may spend it"
+          test "spending stands, whatever the question said" {
+              let rich = Evolve.fold paid [ GoldChanged(miraId, 50) ]
+              let why = Some(PaidAgain.reason [ "Old Tam", 20 ])
+              Expect.isEmpty (judge rich why [ ChangeGold(miraId, -30) ]).Rejected "she may buy a horse for it"
           }
 
           test "coin turned round to the payer is no share" {

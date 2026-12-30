@@ -210,6 +210,35 @@ let endConcentrations (world: World) (ending: (Character * string) list) =
         (world, [])
     |> snd
 
+/// A hit by a caster who holds Hex or Hunter's Mark (#610): "an extra 1d6" of damage on the creature under it, doubled on a
+/// Critical Hit. When nobody who bears the mark still stands here it moves to the one hit; its Bonus Action is not counted.
+let marked (rng: Rng) (world: World) (attacker: Character) (target: Character) (critical: bool) =
+    match attacker.Concentration with
+    | Some({ Spell = "hex" | "hunters-mark" } as held) ->
+        let mark = Spelled(held.Spell, attacker.Id)
+
+        let stands =
+            World.present world |> List.exists (fun other -> other.Life = Alive && Active.has mark other)
+
+        if Active.has mark target || not stands then
+            let _, more = Rng.roll rng (Dice.d (if critical then 2 else 1) 6)
+
+            [ more, (if held.Spell = "hex" then Necrotic else Force) ],
+            [ if not (Active.has mark target) then
+                  for other in world.Characters.Values do
+                      if Active.has mark other then
+                          FeatureEnded(other.Id, mark, "it moved")
+
+                  FeatureStarted(
+                      target.Id,
+                      { Feature = mark
+                        Ends = held.Until
+                        EndsAfterRound = held.EndsAfterRound }
+                  ) ]
+        else
+            [], []
+    | _ -> [], []
+
 /// SRD 5.2.1: "Your Concentration ends if you have the Incapacitated condition or you die." Every concentrating
 /// character who can no longer act (down, dead, or with a condition that incapacitates) loses it.
 let private lapsing (character: Character) =

@@ -34,23 +34,30 @@ let tests =
                       Beat = "The coins change hands."
                       Ops = pay }
 
-              let played input =
+              let played (word: string) input =
                   ReplyTests.playSent
                       (Shared.PlayerTurn.first input)
-                      (new Cassette.Handler(Cassette.Replay "no-such-folder"))
+                      (new ReplyTests.Spoken(word, "Do the heroes part with any gold here?"))
                       pages
                       talk
                       answer
                       { answer with Beat = "Another page." }
                       "The coins were counted out."
 
-              let! (asked: Page), _, (resolving: string list), _ = played "So, can we have our pay?"
+              let! (asked: Page), _, (resolving: string list), _ = played "NO" "So, can we have our pay?"
               Expect.isFalse (asked.Events |> List.exists _.IsGoldChanged) "nothing leaves their purses"
               Expect.hasLength resolving 1 "no repair"
               Expect.isFalse asked.Repaired "no repair"
               Expect.stringContains asked.Beat "The coins change hands." "its own words"
               Expect.equal asked.Timings["moneydropped"] 2.0 "both are counted"
 
-              let! (bought: Page), _, _, _ = played "We buy the old man's boat."
+              let! (bought: Page), _, _, _ = played "YES" "Mira and Bram settle their debt."
               Expect.equal (bought.Events |> List.filter _.IsGoldChanged |> List.length) 2 "a price is paid"
+
+              let! (unsure: Page), _, _, _ = played "PERHAPS" "Mira and Bram settle their debt."
+
+              Expect.equal
+                  (unsure.Events |> List.filter _.IsGoldChanged |> List.length)
+                  2
+                  "nor is it dropped with no clear answer"
           } ]

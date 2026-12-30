@@ -837,6 +837,8 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
             | Some denials -> Threading.Tasks.Task.FromResult(denials.Finished, [])
             | None -> Threading.Tasks.Task.FromResult(None, [])
 
+        let! isUnspent, spentCalls = TermsStep.unspent engine pages now context.Denials paid.Ops ct
+
         return
             { Context =
                 { context with
@@ -852,7 +854,8 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
                                         denials.Puppeted
                                 Unshown = unshown
                                 Claimed = claimed
-                                Finished = finished }) }
+                                Finished = finished
+                                Unspent = isUnspent }) }
               Answer =
                 { raw with
                     Ops = paid.Ops
@@ -861,7 +864,7 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
               Doubts = unshown.Values |> Seq.toList
               IsClaim = claimed.IsSome
               IsSumChanged = paid.IsChanged && raw.Reply |> Option.exists (_.Says >> Replies.namesSum)
-              Calls = goingCalls @ calls @ paidCalls }
+              Calls = goingCalls @ calls @ paidCalls @ spentCalls }
     }
 
 /// The answer applied to the world. What the rules refuse to hand over (#449) stands as it was written.

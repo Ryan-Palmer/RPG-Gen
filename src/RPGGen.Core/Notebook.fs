@@ -73,6 +73,9 @@ module Notebook =
     /// the story.
     let pastShown = 3
 
+    /// How many secrets that lead nowhere any more the plotter is told of, in one line.
+    let overShown = 6
+
     // ---------- Reading the notebook ----------
 
     let isEmpty (notebook: DmNotebook) = notebook = DmNotebook.Empty
@@ -193,6 +196,13 @@ module Notebook =
     /// The last `pastShown` secrets the party earned, the newest last.
     let pastSecrets (notebook: DmNotebook) =
         notebook.Secrets |> List.filter earned |> List.sortBy _.EarnedOn |> newest pastShown
+
+    /// The last `overShown` secrets that the party never earned and that lead nowhere any more (`over`: `World.overLeads`), in the
+    /// notebook's order. No page tells of them, but the plotter would write them again.
+    let overSecrets (over: Set<string>) (notebook: DmNotebook) =
+        notebook.Secrets
+        |> List.filter (fun secret -> not (earned secret) && over.Contains secret.Truth)
+        |> newest overShown
 
     /// The last `pastShown` clocks that are done or stopped, in the notebook's order (the order they were written).
     let pastClocks (notebook: DmNotebook) = notebook.Clocks |> List.filter (running >> not) |> newest pastShown

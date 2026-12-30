@@ -604,6 +604,23 @@ let calm =
               Expect.equal after world "nothing changed"
           } ]
 
+/// A throw that was made stays made, though a blow of other words is refused beside it (#582).
+[<Tests>]
+let besideKick =
+    testList
+        "a throw beside a refused blow (#582)"
+        [ test "the dagger thrown at the rope is gone from her hand" {
+              let throw =
+                  order
+                      miraId
+                      "Mira hurls her dagger at the bandit"
+                      (Check("a throw", SkillCheck Acrobatics, Medium, Normal, None))
+
+              let outcome = play [ 15; 15; 1; 1 ] fight [ throw; blow None "Mira kicks the bandit" ]
+              Expect.contains outcome.Rolls (Refused(miraId, "one action per round")) "the kick is refused"
+              Expect.notEqual (holder outcome.World) (HeldBy miraId) "the dagger was thrown"
+          } ]
+
 /// A throw that is refused beside another act of the same words (#517) is not made, so nothing leaves the hand (#535).
 [<Tests>]
 let refusedThrow =
