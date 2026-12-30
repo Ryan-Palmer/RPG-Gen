@@ -99,6 +99,8 @@ let all: Net list =
       acts "calmed" None None (count "calmedstruck")
       // A held weapon that the attack question took with no word of a hand or foot (#543).
       acts "fist" (count "fistasked") (seconds "fistcheck") (count "fistarmed")
+      // A later round's order with a weapon, where the words tell of a blow with the body (#558). Its seconds are in "fist".
+      acts "body" (count "bodyasked") None (count "bodymade")
       // A blow at a foe who gave up (#588).
       acts "yielded" (count "yieldedasked") (seconds "yieldedcheck") (count "yieldedstruck")
       // A blow at a thing (#314).
@@ -157,6 +159,15 @@ let all: Net list =
       acts "madeTaken" None None (drops "madetaken")
       acts "hostile" (count "hostileasked") (seconds "hostilecheck") (kept "hostiledemoted")
       acts "quest" (count "questasked") (seconds "questcheck") (kept "questheld")
+      // A quest's thing that the words keep or hand over, or that somebody else has (#602); a heal by nothing, a rest with a foe in
+      // the way (#587, `TermsStep`).
+      acts "goods" (count "goodsasked") (seconds "goodscheck") (kept "goodskept")
+      acts "handOver" None None (kept "goodshanded")
+      // Do the words part with gold that a charge takes back (#538, #603)?
+      acts "spent" (count "spentasked") (seconds "spentcheck") (kept "spentnone")
+      acts "wanted" (count "wantedasked") (seconds "wantedcheck") (kept "wantedheld")
+      acts "heal" (count "healasked") (seconds "healcheck") (kept "healdropped")
+      net "restFoe" (count "restfoeasked") (seconds "restfoecheck") (count "restrefused") None
       // A job with a place, ended on the party's word alone (#334, `JobDone`).
       acts "job" (count "jobasked") (seconds "jobcheck") (kept "jobunshown")
       // The player's words turn a job down, or only speak of its place (#334, `JobWords`).

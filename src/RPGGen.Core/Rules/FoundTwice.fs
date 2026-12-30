@@ -288,3 +288,141 @@ let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list
                         itself world spec |> Option.map (fun item -> index, TransferItem(item.Id, spec.Destination))
                     | _ -> None
                 | _ -> None)
+
+/// Somebody lets go of a thing, and it comes after: "Bram leaves his javelins by the door", "I hand Mira the rope". Not "leaves with his dagger
+/// drawn", "lays his hand on the rope", "asks the smith to lend me a torch", "Drop the dagger!", nor what was done before ("who left the lantern here").
+let private lettingGo =
+    @"(\w+ly\s+)?(give|giving|hand|handing|pass|passing|lend|lending|leave|leaving|lay|laying|put|putting|set|setting|drop|dropping|place|placing|toss|tossing|throw|throwing|lean|leaning)(s|es)?\s+((?!(with|by|from|at|for|on|onto|in|into|to|under|and|or|that|who)\b)[\w'’-]+\s+){0,5}?"
+
+/// Do the words have this hero let go of the thing? The one who does it is named just before, or is the player's "I" or "we"; or it is "and", "then" or "he"
+/// after the last one named.
+let private letsGo (world: World) (said: string) (keeper: Character) (item: Item) =
+    let parts (name: string) = words name |> List.filter (fun word -> word.Length > 2) |> List.map Regex.Escape
+
+    let lastNamed (text: string) =
+        world.Characters.Values
+        |> Seq.collect (fun person ->
+            parts person.Name
+            |> List.map (fun name ->
+                Regex($@"\b{name}\b", RegexOptions.IgnoreCase ||| RegexOptions.RightToLeft).Match text)
+            |> List.filter _.Success
+            |> List.map (fun found -> found.Index, person.Id))
+        |> Seq.sortDescending
+        |> Seq.tryHead
+        |> Option.map snd
+
+    let isI = Regex(@"\b(I|we|We)\b")
+
+    match words (Cues.ownName item) |> List.tryLast, parts keeper.Name with
+    | None, _
+    | _, [] -> false
+    | Some thing, names ->
+        let one = Regex.Escape(Regex.Replace(thing, "s$", ""))
+        let name = String.concat "|" names
+
+        Regex.Matches(
+            said,
+            $@"\b((?<self>{name}|I|we|I['’]m|I am|I['’]ll|I will)|and|then|he|she|they)\s+{lettingGo}{one}s?\b",
+            RegexOptions.IgnoreCase
+        )
+        |> Seq.exists (fun found ->
+            let before = said[.. found.Index - 1]
+
+            found.Groups["self"].Success
+            || Regex.IsMatch(found.Value, @"\bmy\b", RegexOptions.IgnoreCase)
+            || (match lastNamed before with
+                | Some who -> who = keeper.Id
+                | None -> isI.IsMatch before))
+
+/// A hero's own thing that the player's words put down or hand over, and that the answer makes there anew (#582): "Bram leaves his javelins by
+/// the door" had five in his hands and five at the door. Each with the position of the `CreateItem`: None when the answer moves the thing there too,
+/// so the made one is dropped; else the handing over that takes its place. The names are the same but for the owner's; one hero alone has such a
+/// thing and none lies here; the answer makes one. None when the party moves or pays, when `said` asks for more or when an op needs the made one.
+/// `accepted`: as `again` takes them.
+let letGo (said: string) (accepted: (int * Op * World) list) : (int * Op option) list =
+    match accepted with
+    | [] -> []
+    | (_, _, start) :: _ ->
+        let ops = accepted |> List.map (fun (_, op, _) -> op)
+        let party who = List.contains who start.Party
+
+        let otherwise =
+            ops
+            |> List.exists (function
+                | ChangeGold(who, gold) -> gold < 0 || not (party who)
+                | MoveParty _ -> true
+                | CreateLocation place -> place.PartyEntersNow
+                | TransferItem(item, _)
+                | DestroyItem(item, _)
+                | SetTag(EntityRef.Item item, _)
+                | RemoveTag(EntityRef.Item item, _)
+                | UpdateDescription(EntityRef.Item item, _)
+                | Equip(_, item) -> not (start.Items.ContainsKey item)
+                | _ -> false)
+
+        /// The one who has it there, or None for the ground and what lies on it; not a place out of reach.
+        let spot (Destination target) =
+            match Denials.holderOf start Set.empty target with
+            | Some who when
+                start.Characters.TryFind who |> Option.exists (fun person -> person.Location = start.PartyLocation)
+                ->
+                Some(Some who)
+            | Some _ -> None
+            | None when target = "here" || LocationId target = start.PartyLocation -> Some None
+            | None when Denials.restsAt start Set.empty target = Some start.PartyLocation -> Some None
+            | None -> None
+
+        let sameName (item: Item) (spec: NewItem) =
+            let owners =
+                match World.keeperOf start item |> Option.bind start.Characters.TryFind with
+                | Some keeper -> "s" :: words keeper.Name
+                | None -> []
+
+            let own name = words name |> List.except owners
+            let name = own item.Name
+            not name.IsEmpty && name = own spec.Name
+
+        let makes item =
+            ops
+            |> List.filter (function
+                | CreateItem other -> sameName item other
+                | _ -> false)
+            |> List.length
+
+        let judge (spec: NewItem) =
+            let likes =
+                start.Items.Values
+                |> Seq.filter (fun item -> live item && sameName item spec && inReach start item)
+                |> Seq.toList
+
+            match likes, spot spec.Destination with
+            | [ item ], Some toward when
+                makes item = 1
+                // "Two of his torches" are of a pile.
+                && (item.Quantity > 1 || not (wantsMore said spec.Name))
+                && (World.keeperOf start item
+                    |> Option.filter (fun who -> party who && toward <> Some who)
+                    |> Option.bind start.Characters.TryFind
+                    |> Option.exists (fun keeper -> letsGo start said keeper item))
+                ->
+                let moves =
+                    ops
+                    |> List.tryPick (function
+                        | TransferItem(moved, target) when moved = item.Id -> Some(Some(spot target))
+                        | DestroyItem(gone, _) when gone = item.Id -> Some None
+                        | _ -> None)
+
+                match moves with
+                | Some(Some(Some place)) when place = toward && spec.Quantity <= item.Quantity -> Some None
+                | None when spec.Quantity = item.Quantity -> Some(Some(TransferItem(item.Id, spec.Destination)))
+                | _ -> None
+            | _ -> None
+
+        if otherwise then
+            []
+        else
+            accepted
+            |> List.choose (fun (index, op, _) ->
+                match op with
+                | CreateItem spec -> judge spec |> Option.map (fun found -> index, found)
+                | _ -> None)

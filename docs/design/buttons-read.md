@@ -17,17 +17,23 @@
 
 A fresh reader found that the first mend for bags made a like thing in the hand ambiguous, left a drunk potion whole and reached under a lock; all three are in the table's mend. Also from that read, left: the DM screen says "XP paid for" on a next book's page 0, and the map's redraw after the last steps moves the keyboard's focus from "Go there" to the place's mark.
 
+### The second part, the same day
+
+| What a player met | Cause | Mend |
+|---|---|---|
+| Buy A, buy B with a won bargain, take B back: A could not be taken back any more | B's roll stayed as the last entry at the counter | what stays of a deal taken back is no longer in the way (`CounterEntry.lastDeal`). The next entry holds the shop as it was before both deals, with the day's bargaining spent, so no coin is made; the property tests of random deals and undos cover it |
+| `bram: /dodge` alone, in a fight, was read as prose, and a wrong one turned a page | only a line that starts with "/" was a command | in a fight a line that starts with a party member's name, a colon and a slash is one, and the quill checks it. Old pages are read as before |
+| A trader kept no shop in the next book | the shop was not carried; and a trader's role may be out of their description by then, so the question could say NOTHING | the shop goes on with its stock, goods and mood, and a week's trade in the till: at least what a new shop has. Sold-out stock stays sold out, as `trade-1b.md` has it |
+| A rest beside a foe who threatens the party was not asked about when the page calls the foe by another word | only a foe named on the page counted | the danger in play is asked about when the page names no foe (`RestBeside`). The question and its bar are the same |
+
 The harm in a roll is also what the Resolver and the Narrator's facts are given. No prompt's words changed.
 
 ## Not mended, worst for a player first
 
-1. **An undo at the counter can block the one before it.** Buy A at the asked price, buy B with a won bargain, take B back: A cannot be taken back any more, for B's roll stays as the last entry. Nothing is lost. A mend must not put back an older state of the shop, which could make coin (`Trade.lastDeal`, `takeBack`). Rare.
-2. **`bram: /dodge` alone, in a fight, is read as prose.** The form `member: /command` works only after a semicolon. The same reader reads stored pages again, so a change must keep old pages as they are. Rare.
-3. **A trader's shop is not carried to the next book.** There is no Trade button until a page's last step finds the shop again. Perhaps right: a week has passed.
-4. **"Keep in the library" pressed twice makes two files.** So documented; the button could remember.
-5. **A companion who went their own way is "fled" in the Bestiary**, as DECISIONS defines the word. "Parted" would be kinder.
-6. **The counter compares the number of pages and deals, not the page's words.** A page written again in another tab passes, but the offer is judged on the new state all the same.
+1. **"Keep in the library" pressed twice makes two files.** So documented; the button could remember.
+2. **A companion who went their own way is "fled" in the Bestiary**, as DECISIONS defines the word. "Parted" would be kinder.
+3. **The counter compares the number of pages and deals, not the page's words.** A page written again in another tab passes, but the offer is judged on the new state all the same.
 
 ## Traced and found right
 
-Commands: no argument, wrong case, ids and shared names; people dead, down, hidden or absent; two orders for one member; fight-only and peace-only commands; a story that has ended. Trade: a double press; leaving while an offer waits; a trader who left, died, turned hostile or joined; part stacks, full bags, a quest's things, limits of purse and till; no profit from buying and selling back. The map: the button and the server use one rule; already there, in a fight, all down, two tabs. The library: bring, save back, export and delete while in a story. Not read: `/rest` and trade while a danger stands outside a fight.
+Commands: no argument, wrong case, ids and shared names; people dead, down, hidden or absent; two orders for one member; fight-only and peace-only commands; a story that has ended. Trade: a double press; leaving while an offer waits; a trader who left, died, turned hostile or joined; part stacks, full bags, a quest's things, limits of purse and till; no profit from buying and selling back. The map: the button and the server use one rule; already there, in a fight, all down, two tabs. The library: bring, save back, export and delete while in a story. Beside a danger, outside a fight: `/rest` as a command gets the same question as a rest in words, a refused rest lets the foe strike as warned, and no night event comes; a deal takes no time, does not count as an answer to the foe, and a hostile trader does not trade.

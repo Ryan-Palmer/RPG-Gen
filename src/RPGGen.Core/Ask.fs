@@ -286,7 +286,7 @@ let private spellText (party: Character list) (key: string) =
             if spell.Key = "revivify" then
                 "It cannot be cast in this game: nothing brings back the dead. Trying spends no slot."
             else
-                effectText spell.Effect
+                Spells.told |> Map.tryFind spell.Key |> Option.defaultWith (fun () -> effectText spell.Effect)
 
         // The effect is the one at level 1; a damaging cantrip grows with its caster (#360).
         let grows =

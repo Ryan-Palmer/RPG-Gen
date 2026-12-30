@@ -28,8 +28,10 @@ type private State =
         Answers: RulingAnswers
         /// Whether foes play Multiattack, Pack Tactics and Undead Fortitude (#346: `StoryDifficulty.foesPressHome`).
         PressHome: bool
-        /// The DC to hide with nobody to contest it, by the story's difficulty (#479).
-        HideDc: Difficulty
+        /// The features that the combatant whose turn it is uses with their blows (#610), by key.
+        WithBlow: Set<CharacterId * string>
+        /// The story's difficulty, for the DCs that a round sets itself.
+        Difficulty: StoryDifficulty option
     }
 
 /// The state after these events, with no roll.
@@ -122,6 +124,11 @@ let private attackWithLine
           if line.Ranged && zone = Far then
               Disadvantage
           if pack then
+              Advantage
+          if
+              state.WithBlow.Contains(attacker.Id, "reckless-attack")
+              || state.WithBlow.Contains(attacker.Id, "steady-aim")
+          then
               Advantage ]
 
     match line.Ranged, zone with
@@ -131,6 +138,79 @@ let private attackWithLine
         add state (Closed(attacker.Id, targetId, Close)) [ ZoneChanged(foe, Close) ]
     | false, Near when inOrder -> strike state [ ZoneChanged(foe, Close) ] sources
     | _ -> strike state [] sources
+
+/// What the features used with a blow do once it is rolled (#610). Reckless Attack leaves the hero open until their next turn;
+/// Steady Aim was for this one blow; Stunning Strike (Monk 5), on a hit with bare hands or a Monk weapon that leaves the foe
+/// standing, spends a Focus Point: a Constitution save, or Stunned until the monk's next turn begins (`beginTurn`). After a
+/// save the foe is open to the party's blows for the rest of the round.
+let private afterBlow (rng: Rng) start (before: State) (attacker: Combatant) targetId weapon (state: State) =
+    let uses key = state.WithBlow.Contains(attacker.Id, key)
+
+    let without key state =
+        { state with
+            WithBlow = state.WithBlow.Remove(attacker.Id, key) }
+
+    let isHit =
+        rollsSince before state
+        |> List.tryPick (function
+            | Attacked(_, _, _, _, _, isHit, _, _) -> Some isHit
+            | _ -> None)
+
+    let world = state.Outcome.World
+    let combat = currentCombat state start
+    let actor = world.Characters[attacker.Id]
+
+    match isHit with
+    | None -> state
+    | Some isHit ->
+        let state = without "steady-aim" state
+
+        let state =
+            if uses "reckless-attack" && not (Active.has Reckless actor) then
+                state |> happen [ UseFeature.untilNextTurn world combat Reckless actor.Id ]
+            else
+                state
+
+        let focus =
+            actor.Resources.TryFind Features.Pools.focusPoints |> Option.map _.Current |> Option.defaultValue 0
+
+        if
+            not (isHit && uses "stunning-strike" && focus > 0 && Sheet.isMonkBlow world weapon)
+            || not (standing world targetId)
+        then
+            state
+        else
+            let target = world.Characters[targetId]
+            let dc = 8 + Sheet.proficiency actor + Sheet.modifier actor Wisdom
+            let save = Checks.checkDc rng world target (SavingThrow Constitution) dc Normal
+            let spend = ResourceSet(actor.Id, Features.Pools.focusPoints, focus - 1)
+
+            let events =
+                match save with
+                // An opening won before may last longer, and this one would replace it.
+                | Checked(_, _, _, _, true) when
+                    combat.Edges
+                    |> Option.defaultValue []
+                    |> List.exists (fun edge -> edge.On = targetId && edge.Kind = EdgeKind.Open)
+                    ->
+                    []
+                | Checked(_, _, _, _, true) ->
+                    [ EdgeWon
+                          { On = targetId
+                            Kind = EdgeKind.Open
+                            By = actor.Id
+                            EndsAfterRound = combat.Round } ]
+                // One that something else has stunned already stays so for as long as that says.
+                | _ when target.Conditions.ContainsKey Stunned -> []
+                | _ ->
+                    [ ConditionAdded(targetId, Stunned, None)
+                      RoundTimerSet
+                          { Who = targetId
+                            Condition = Stunned
+                            EndsAfterRound = combat.Round + 1 }
+                      UseFeature.untilNextTurn world combat (Stunning targetId) actor.Id ]
+
+            add (without "stunning-strike" state) save (spend :: events)
 
 /// `attackWithLine` with a blow in hand or thrown (#540). `carried`: the spell that
 /// lands with the blow, if any (#405).
@@ -146,17 +226,18 @@ let private attackCarrying carried (rng: Rng) start (state: State) (attacker: Co
             (Throws.lineOf world world.Characters[attacker.Id] blow)
             (fun world actor target -> Mechanics.strikeFor carried rng world actor target blow)
 
-    match carried, List.rev struck.Outcome.Rolls with
-    | Some(spell, _), blow :: before ->
-        let rolls, events = Mechanics.landSpell rng struck.Outcome.World spell blow
+    (match carried, List.rev struck.Outcome.Rolls with
+     | Some(spell, _), blow :: before ->
+         let rolls, events = Mechanics.landSpell rng struck.Outcome.World spell blow
 
-        { struck with
-            Outcome =
-                { struck.Outcome with
-                    World = Evolve.fold struck.Outcome.World events
-                    Rolls = List.rev before @ rolls
-                    Events = struck.Outcome.Events @ events } }
-    | _ -> struck
+         { struck with
+             Outcome =
+                 { struck.Outcome with
+                     World = Evolve.fold struck.Outcome.World events
+                     Rolls = List.rev before @ rolls
+                     Events = struck.Outcome.Events @ events } }
+     | _ -> struck)
+    |> afterBlow rng start state attacker targetId blow.Weapon
 
 let private attackTarget rng start state attacker targetId weapon =
     attackCarrying None rng start state attacker targetId (Throws.inHand weapon)
@@ -302,7 +383,8 @@ let private heroBlows carried rng start (state: State) (attacker: Combatant) tar
                 Some targetId
             else
                 nearestFoes world combat
-                |> List.tryFind (fun foe -> isShot || zoneBetween combat attacker foe = Close)
+                |> List.tryFind (fun foe ->
+                    not (isTurned world foe) && (isShot || zoneBetween combat attacker foe = Close))
 
         let isSpent =
             first.Outcome.Events |> List.skip state.Outcome.Events.Length |> List.exists _.IsResourceSet
@@ -439,7 +521,9 @@ let private letGo (orders: PlannedAction list) (order: PlannedAction) (before: S
         && orders
            |> List.exists (fun other ->
                match other.Kind with
-               | Attack(_, weapon) -> other.Actor = order.Actor && weapon = Some id
+               // A blow planned with no weapon may still throw this one (#582).
+               | Attack(_, weapon) ->
+                   other.Actor = order.Actor && (Throws.blowOf state.Outcome.World other weapon).Weapon = Some id
                | _ -> false)
 
     match Throws.letGo state.Outcome.World order (rollsSince before state) with
@@ -492,7 +576,14 @@ let private takeTurn (plan: Plan) (state: State) (attacker: Combatant) (order: P
     | NoRoll _ -> add state (Unrolled actor.Id) []
     | Impossible reason -> refuse reason
     | TakeRest _ -> refuse "there is no resting in a fight"
-    | Check(reason, check, difficulty, advantage, _) ->
+    | Check(reason, check, asked, advantage, against) ->
+        // `Mechanics.biasDc` leaves a check against a thing to the roll, and in a fight's first round that is here (#582).
+        let difficulty =
+            if Obstacles.sticks world check against then
+                StoryDifficulty.biasDc state.Difficulty asked
+            else
+                asked
+
         let roll, inspired = Mechanics.rollCheck rng world actor check difficulty advantage
         // A Medicine check can stabilise a dying companion (#26).
         // A Strength or Dexterity check frees a Grappled or Restrained actor (#138): the turn's action.
@@ -530,7 +621,8 @@ let private takeTurn (plan: Plan) (state: State) (attacker: Combatant) (order: P
             | Close -> contest []
         // Hiding needs no opponent who is here (#456): with the one they hid from gone, a DC 15 check (#479).
         | _ when check = SkillCheck Stealth ->
-            let roll, inspired = Mechanics.rollCheck rng world actor check state.HideDc Normal
+            let dc = StoryDifficulty.biasDc state.Difficulty Medium
+            let roll, inspired = Mechanics.rollCheck rng world actor check dc Normal
             add state roll inspired
         | _ -> refuse "the opponent is not here"
     | Attack(targetId, weapon) -> attackTurn rng plan state attacker actor order targetId weapon None
@@ -541,21 +633,28 @@ let private takeTurn (plan: Plan) (state: State) (attacker: Combatant) (order: P
         | _ ->
             let ally = allyOf (currentCombat state start) attacker
 
-            match Mechanics.useFeature rng world actor order.Intent ally feature target with
-            | Error reason -> refuse reason
-            | Ok played ->
-                // The events with the first roll; a use always has one (`Mechanics.useFeature`).
-                let state =
-                    played.Rolls
-                    |> List.mapi (fun index roll -> roll, (if index = 0 then played.Events else []))
-                    |> List.fold (fun state (roll, events) -> add state roll events) state
+            let played (state: State) target =
+                match Mechanics.useFeature rng world actor order.Intent ally feature target with
+                | Error reason -> add state (Refused(actor.Id, reason)) []
+                | Ok played ->
+                    // The events with the first roll; a use always has one (`Mechanics.useFeature`).
+                    let state =
+                        played.Rolls
+                        |> List.mapi (fun index roll -> roll, (if index = 0 then played.Events else []))
+                        |> List.fold (fun state (roll, events) -> add state roll events) state
 
-                // Patient Defense is a Dodge from now on (`Dodging` carries it to the next page).
-                if Active.has Dodging state.Outcome.World.Characters[actor.Id] then
-                    { state with
-                        Dodgers = state.Dodgers.Add actor.Id }
-                else
-                    state
+                    // Patient Defense is a Dodge from now on (`Dodging` carries it to the next page).
+                    if Active.has Dodging state.Outcome.World.Characters[actor.Id] then
+                        { state with
+                            Dodgers = state.Dodgers.Add actor.Id }
+                    else
+                        state
+
+            match target with
+            // Divine Spark at a foe who fell earlier this round goes to the next, as an attack and a spell do (#582).
+            | Some foe when feature = FeatureId "divine-spark" && isFoeFelledThisRound plan state foe ->
+                atNextFoe plan state attacker (fun state other -> played state (Some other))
+            | _ -> played state target
     // A spell that lands with a weapon's hit (#405) is an attack that carries it, with an attack's guards and zones.
     | Cast(SpellId(Spells.Carried carried), target :: _) when attacker.Side = PartySide ->
         match Mechanics.readySwing world actor order.Intent carried [] (Some target) with
@@ -606,7 +705,7 @@ let private freeDisengage (order: PlannedAction) =
 
 /// Whether this member leaves with no parting hit (#397, Ryan: "Yes, no parting hits"): one with no other act takes the
 /// SRD's Disengage, and so does one whose act came to nothing on their turn (refused, or no foe left for it).
-let private disengages (orders: PlannedAction list) (turns: (CharacterId * RollResult list) list) id =
+let private disengages (world: World) (orders: PlannedAction list) (turns: (CharacterId * RollResult list) list) id =
     let own = orders |> List.filter (fun order -> order.Actor = id)
 
     let cameToNothing =
@@ -614,7 +713,11 @@ let private disengages (orders: PlannedAction list) (turns: (CharacterId * RollR
         |> List.exists (fun (who, rolls) ->
             who = id && not rolls.IsEmpty && rolls |> List.forall (fun roll -> roll.IsRefused || roll.IsSkipped))
 
-    not (own |> List.exists Leaving.takesAction) || cameToNothing || own |> List.exists freeDisengage
+    not (own |> List.exists Leaving.takesAction)
+    || cameToNothing
+    || own |> List.exists freeDisengage
+    // A rogue's Cunning Action (#610).
+    || Sheet.hasFeature world.Characters[id] Features.CunningAction
 
 /// The party leaves at the round's end, after every turn (§3.2). Each foe that was Close to the party when the
 /// round began, and still is, and can act makes one opportunity attack as the party leaves its reach (#109, Ryan's call:
@@ -639,7 +742,8 @@ let private leave (streamOf: CharacterId -> Rng) (start: Combat) orders (state: 
             (fun (state: State) foe ->
                 let world = state.Outcome.World
 
-                let exposed id = Sheet.canAct world.Characters[id] && not (disengages orders state.Outcome.Turns id)
+                let exposed id =
+                    Sheet.canAct world.Characters[id] && not (disengages world orders state.Outcome.Turns id)
 
                 match foeTargetAmong exposed world (currentCombat state start) with
                 | Some target -> attackTarget (streamOf foe.Id) start state foe target None
@@ -725,12 +829,14 @@ let private emptyState (answers: RulingAnswers) (difficulty: StoryDifficulty opt
       Stood = Set.empty
       Answers = answers
       PressHome = StoryDifficulty.foesPressHome difficulty
-      HideDc = StoryDifficulty.biasDc difficulty Medium }
+      WithBlow = Set.empty
+      Difficulty = difficulty }
 
 /// The Bonus Action played beside a combatant's action.
 let private bonusOf (orders: PlannedAction list) id =
     orders
-    |> List.tryFind (fun order -> order.Actor = id && isBonusFeature order.Kind && not (isSurge order.Kind))
+    |> List.tryFind (fun order ->
+        order.Actor = id && isBonusFeature order.Kind && not (isFree order.Kind || isWithBlow order.Kind))
 
 /// Flurry of Blows with no foe named strikes the foe of the member's attack.
 let private aimFlurry (action: PlannedAction option) (order: PlannedAction) =
@@ -775,11 +881,36 @@ let private startPlan deathSaves streamOf (world: World) (start: Combat) default
 /// The start of a turn ends the combatant's last Dodge, whether or not it can act now (a Patient Defense's too: its
 /// `Dodging` ends here).
 let private beginTurn (plan: Plan) (combatant: Combatant) (state: State) =
+    let world = state.Outcome.World
+
     let ended =
-        match state.Outcome.World.Characters.TryFind combatant.Id with
-        | Some character when Active.has Dodging character ->
-            [ FeatureEnded(combatant.Id, Dodging, "their next turn began") ]
-        | _ -> []
+        [ for held in world.Characters.TryFind combatant.Id |> Option.map Active.all |> Option.defaultValue [] do
+              match held.Feature with
+              | Stunning foe ->
+                  if world.Characters[foe].Conditions.ContainsKey Stunned then
+                      ConditionRemoved(foe, Stunned)
+              | _ -> ()
+
+              match held.Feature with
+              | Dodging
+              | HalvedBlow
+              | TurnedBlow
+              | Reckless
+              | Stunning _ -> FeatureEnded(combatant.Id, held.Feature, "their next turn began")
+              // "at the start of each of its turns" (#610).
+              | Spelled("heroism", by) ->
+                  match
+                      world.Characters.TryFind by
+                      |> Option.bind (fun caster ->
+                          Sheet.casting caster |> Option.map (fun entry -> Sheet.modifier caster entry.Ability))
+                  with
+                  | Some amount -> yield! CastSpell.braced world.Characters[combatant.Id] amount
+                  | None -> ()
+              | Spelled _
+              | Raging
+              | Turned
+              | Inspired _
+              | InnateSorcery -> () ]
 
     { happen ended state with
         Dodgers = state.Dodgers.Remove combatant.Id }
@@ -860,6 +991,105 @@ let private surge (plan: Plan) (combatant: Combatant) (action: PlannedAction opt
                 let pool = Features.Pools.actionSurge
                 after |> happen [ ResourceSet(actor.Id, pool, actor.Resources[pool].Current - 1) ]
 
+/// The features that a hero uses with this turn's blow (#610), each refused when it cannot be: no blow, none left, a blow that is
+/// not made by Strength, or an aim taken on the move.
+let private readied (plan: Plan) (combatant: Combatant) (action: PlannedAction option) (state: State) =
+    let world = state.Outcome.World
+    let actor = world.Characters[combatant.Id]
+
+    let isWithFlurry =
+        plan.Orders
+        |> List.exists (fun order ->
+            order.Actor = actor.Id
+            && usableOf order.Kind |> Option.exists (fun entry -> entry.Key = "flurry-of-blows"))
+
+    let blow =
+        action
+        |> Option.bind (fun order ->
+            match order.Kind with
+            | Attack(target, weapon) -> Some(target, Throws.blowOf world order weapon)
+            | _ -> None)
+
+    let problem (entry: Features.Usable) =
+        match Mechanics.featureReady actor entry, entry.Feature, blow with
+        | Error reason, _, _ -> Some reason
+        | Ok(), Features.StunningStrike, None when isWithFlurry -> None
+        | Ok(), _, None -> Some "there is no blow for it"
+        | Ok(), Features.StunningStrike, Some(_, blow) when not (Sheet.isMonkBlow world blow.Weapon) ->
+            Some "it needs a bare hand or a simple weapon"
+        | Ok(), Features.RecklessAttack, Some(_, blow) when
+            blow.IsThrown || not (Sheet.strikesByStrength world actor blow.Weapon)
+            ->
+            Some "it needs a blow by Strength"
+        | Ok(), Features.SteadyAim, Some(target, blow) when
+            not (Throws.lineOf world actor blow).Ranged
+            && zoneBetween (currentCombat state plan.Start) combatant target <> Close
+            ->
+            Some "there is no time to aim on the move"
+        | _ -> None
+
+    plan.Orders
+    |> List.filter (fun order -> order.Actor = actor.Id && isWithBlow order.Kind)
+    |> List.choose (fun order -> usableOf order.Kind)
+    |> List.distinct
+    |> List.fold
+        (fun (state: State) entry ->
+            match problem entry with
+            | Some reason -> add state (Refused(actor.Id, Mechanics.featureRefusal entry reason)) []
+            | None ->
+                { state with
+                    WithBlow = state.WithBlow.Add(actor.Id, entry.Key) })
+        { state with WithBlow = Set.empty }
+
+/// Martial Arts (Monk 1): "You can make an Unarmed Strike as a Bonus Action", after a turn's attack when nothing else took the
+/// Bonus Action (#610): at the same foe while it stands, else at another who is Close.
+let private freeHand
+    (plan: Plan)
+    (combatant: Combatant)
+    (action: PlannedAction option)
+    bonus
+    (before: State)
+    (state: State)
+    =
+    let world = state.Outcome.World
+    let combat = currentCombat state plan.Start
+
+    let struck =
+        rollsSince before state
+        |> List.tryPick (function
+            | Attacked(who, target, _, _, _, _, _, _) when who = combatant.Id -> Some target
+            | _ -> None)
+
+    // One that was refused took no Bonus Action.
+    let isBonusUsed =
+        bonus
+        |> Option.bind (fun (order: PlannedAction) -> usableOf order.Kind)
+        |> Option.exists (fun entry ->
+            rollsSince before state
+            |> List.exists (function
+                | Refused(who, reason) -> who = combatant.Id && reason.StartsWith(Mechanics.featureRefusal entry "")
+                | _ -> false)
+            |> not)
+
+    match action, struck with
+    | Some { Kind = Attack(_, weapon) }, Some target when
+        not isBonusUsed
+        && Sheet.martialArts world world.Characters[combatant.Id]
+        && Sheet.isMonkBlow world weapon
+        ->
+        target :: nearestFoes world combat
+        |> List.tryFind (fun foe ->
+            standing world foe
+            && not (isTurned world foe)
+            // One that lies there spared is left alone (#546).
+            && not (world.Characters[foe].Conditions.ContainsKey Unconscious)
+            && zoneBetween combat combatant foe = Close)
+        |> Option.map (fun foe ->
+            attackTarget (plan.StreamOf combatant.Id) plan.Start state combatant foe None
+            |> fortitude (plan.StreamOf combatant.Id) state)
+        |> Option.defaultValue state
+    | _ -> state
+
 /// A combatant who can act plays its orders: a Bonus Action feature, then the action; Flurry of Blows after the
 /// action, so its strikes land on the foe the action closed with (#27).
 let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
@@ -868,12 +1098,15 @@ let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
     let action, state =
         let first = plan.First |> List.tryFind (fun order -> order.Actor = combatant.Id)
 
-        // A smite is a Bonus Action too (#405): a feature has taken it, so the blow is a plain one.
-        match bonus |> Option.bind (fun _ -> first |> Option.bind (Mechanics.plainBlow plan.World)) with
+        // A smite is a Bonus Action too (#405): a feature that can be used now has taken it, so the blow is a plain one.
+        let taken = bonus |> Option.filter (Mechanics.isUsable state.Outcome.World)
+
+        match taken |> Option.bind (fun _ -> first |> Option.bind (Mechanics.plainBlow plan.World)) with
         | Some(spell, blow) when spell.CastingTime = Spells.BonusAction ->
             Some blow, add state (Refused(combatant.Id, $"no {spell.Name} is cast: one bonus action per round")) []
         | _ -> first, state
 
+    let state = readied plan combatant action state
     let after, before = bonus |> Option.toList |> List.partition strikes
 
     match before @ Option.toList action @ (after |> List.map (aimFlurry action)) with
@@ -906,6 +1139,7 @@ let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
                     { state.Outcome with
                         Added = state.Outcome.Added @ added } }
         |> surge plan combatant action
+        |> freeHand plan combatant action bonus state
 
 /// The combatant's turn: a death save, a skip, or its orders.
 let private actOnTurn (plan: Plan) (combatant: Combatant) (state: State) =
@@ -939,7 +1173,7 @@ let private refuseExtras (plan: Plan) (combatant: Combatant) (state: State) =
         |> List.sortBy (fun order -> if played = Some order then 0 else 1)
         |> List.fold
             (fun (bonusSeen, actionSeen, spare) order ->
-                if isSurge order.Kind then
+                if isFree order.Kind then
                     bonusSeen, actionSeen, spare
                 elif isBonusFeature order.Kind then
                     true, actionSeen, (if bonusSeen then spare @ [ order, "one bonus action per round" ] else spare)

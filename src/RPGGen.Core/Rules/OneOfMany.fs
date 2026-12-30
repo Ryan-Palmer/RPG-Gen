@@ -18,6 +18,7 @@ type Count =
 type Part = { Op: Op; Pieces: int }
 
 let private numbers = Regex($@"(?<![\w-]){Text.number}(?![\w-])", RegexOptions.IgnoreCase)
+let private others = Regex(@"\b(the rest|the others?|remaining)\b", RegexOptions.IgnoreCase)
 let private pair = Regex(@"\b(couple|pair|both)\b", RegexOptions.IgnoreCase)
 
 /// The answers the question lists: one, each other number that the words name below the pile's, the whole, a part with no
@@ -155,11 +156,34 @@ let divide (start: World) (parts: Part list) (events: Event list) : Event list =
         let keeper = keeperAt world toward
 
         if keeper.IsSome && keeper = divided.Giver then
-            Some divided.Last
+            // "And the rest in my own pack"; into the hand, it is handed back.
+            if toward.IsInContainer && divided.Rest.IsSome then None else Some divided.Last
         else
             keeper
             |> Option.bind (fun who ->
                 divided.Parts |> List.tryFind (fun id -> World.keeperOf world world.Items[id] = Some who))
+
+    /// What a later op uses up is what stayed, when it says so or the giver is the one who uses it: "I give Bram a potion and drink one
+    /// myself". Else it is the part that moved last: "and she drinks it".
+    let isFromRest (world: World) (divided: Divided) (reason: string) =
+        let isHealed who =
+            events
+            |> List.exists (function
+                | Healed(patient, _, _) -> patient = who
+                | _ -> false)
+
+        let isUser who = isHealed who || Cues.namesSomeone world.Characters[who].Name (Id.character who) reason
+
+        let keeper = World.keeperOf world world.Items[divided.Last]
+
+        divided.Rest.IsSome
+        && (others.IsMatch reason
+            || (divided.Giver |> Option.exists isUser && not (keeper |> Option.exists isUser)))
+
+    let use' (world: World) id reason =
+        [ for who in holdersOf world id do
+              Unequipped(who, id)
+          ItemDestroyed(id, reason) ]
 
     let move (world: World) id toward =
         [ for who in holdersOf world id do
@@ -179,7 +203,17 @@ let divide (start: World) (parts: Part list) (events: Event list) : Event list =
                 let divided = piles[id]
 
                 match meant world divided toward, divided.Rest with
-                | Some part, _ -> move world part toward, piles.Add(id, { divided with Last = part })
+                | Some given, _ ->
+                    // "I give Bram three torches and he puts one in his pack."
+                    let before, stays = part |> Option.map (cut world given) |> Option.defaultValue ([], None)
+
+                    before @ move world given toward,
+                    piles.Add(
+                        id,
+                        { divided with
+                            Parts = divided.Parts @ Option.toList stays
+                            Last = given }
+                    )
                 | None, Some rest ->
                     let before, again = part |> Option.map (cut world rest) |> Option.defaultValue ([], None)
 
@@ -201,10 +235,23 @@ let divide (start: World) (parts: Part list) (events: Event list) : Event list =
                 |> Option.toList,
                 piles
             | ItemDestroyed(id, reason) when piles.ContainsKey id ->
-                [ for who in holdersOf world piles[id].Last do
-                      Unequipped(who, piles[id].Last)
-                  ItemDestroyed(piles[id].Last, reason) ],
-                piles
+                let divided = piles[id]
+
+                match divided.Rest with
+                | Some rest when isFromRest world divided reason ->
+                    let before, again = part |> Option.map (cut world rest) |> Option.defaultValue ([], None)
+                    before @ use' world rest reason, piles.Add(id, { divided with Rest = again })
+                | _ ->
+                    // "And he eats one": the others of his part stay his.
+                    let before, stays = part |> Option.map (cut world divided.Last) |> Option.defaultValue ([], None)
+
+                    before @ use' world divided.Last reason,
+                    piles.Add(
+                        id,
+                        { divided with
+                            Parts = divided.Parts @ Option.toList stays
+                            Last = stays |> Option.defaultValue divided.Last }
+                    )
             | ItemTransferred(id, _)
             | ItemDestroyed(id, _) when part.IsSome ->
                 let before, rest = cut world id part.Value
