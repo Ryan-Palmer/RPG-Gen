@@ -47,7 +47,13 @@ The people of all saved turn pages since 27 December whom the new rule adds: 176
 
 - The 46 come from about 20 stories: in a saved log nobody is moved, so the same person is asked about page after page (nine times for one group). In play the first move ends that.
 - Of the 46 that were not moved, the reader has 7 with the heroes: misses, which leave things as they are.
-- **A slip of the run:** the 29 short names were first asked in one order only. Play asks both, and both must be sure, so the second order can only move fewer; it waits in the GPU queue and its count comes here.
+- **A slip of the run:** the 29 short names were first asked in one order only. Play asks both, and both must be sure, so the second order can only move fewer. Asked since: all 29 are sure in both orders, so none is taken back.
+
+## After the review: the plan's part is out
+
+An outside review of the joined batch found that the second part can unmask somebody: the page says "a hooded man", the plan says he is Vane, and the move has the people list name him as here. The players know only what their characters know. Code cannot tell whether a page keeps somebody unknown, so part 2 is out for now. **The cost:** the 16 moves of 46 that it made, bell-36 seed 3 ("the trembling man") among them; those people stay where the log has them, as before #493. **To bring it back:** a fourth answer to that question, "there, but the page does not let the heroes know them", which moves nobody, with new marks and unseen pages.
+
+The review also found that a title alone ("The Iron Warden", "The Captain") was matched in "Warden Brannoch". A title before a capitalised word no longer counts, and neither does a title that somebody else in the log bears.
 
 ## A fresh reader of the code
 
