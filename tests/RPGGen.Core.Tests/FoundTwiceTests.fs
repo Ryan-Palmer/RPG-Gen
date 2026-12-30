@@ -225,7 +225,7 @@ let standing =
                   "a hero's own"
           }
 
-          test "arms are kept while somebody here is down, for they may be a second one's" {
+          test "weapons are never dropped, for they may be a second one's" {
               let blade =
                   CreateItem
                       { Name = "Scimitar"
@@ -237,7 +237,7 @@ let standing =
                         Quantity = 1 }
 
               let lying world = fst (apply world [ blade ])
-              Expect.equal (droppedOn (lying beach) "We look about." [ blade ]) [ blade ] "all are up"
+              Expect.isEmpty (droppedOn (lying beach) "Drop it!" [ blade ]) "the second robber throws his down"
               Expect.isEmpty (droppedOn (lying fallen) "We look about." [ blade ]) "a dead man's"
           } ]
 
