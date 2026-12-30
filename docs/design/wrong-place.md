@@ -47,7 +47,7 @@ The people of all saved turn pages since 27 December whom the new rule adds: 176
 
 - The 46 come from about 20 stories: in a saved log nobody is moved, so the same person is asked about page after page (nine times for one group). In play the first move ends that.
 - Of the 46 that were not moved, the reader has 7 with the heroes: misses, which leave things as they are.
-- **A slip of the run:** the 29 short names were first asked in one order only. SECOND_ORDER
+- **A slip of the run:** the 29 short names were first asked in one order only. Play asks both, and both must be sure, so the second order can only move fewer; it waits in the GPU queue and its count comes here.
 
 ## A fresh reader of the code
 
