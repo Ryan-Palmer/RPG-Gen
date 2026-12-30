@@ -162,6 +162,7 @@ let all: Net list =
       // A quest's thing that the words keep or hand over, or that somebody else has (#602); a heal by nothing, a rest with a foe in
       // the way (#587, `TermsStep`).
       acts "goods" (count "goodsasked") (seconds "goodscheck") (kept "goodskept")
+      acts "paidOnce" None None (kept "paidonce")
       acts "handOver" None None (kept "goodshanded")
       // Do the words part with gold that a charge takes back (#538, #603)?
       acts "spent" (count "spentasked") (seconds "spentcheck") (kept "spentnone")
@@ -204,6 +205,8 @@ let all: Net list =
       // Coins that repeat a seller's gain (#282), and coin that repeats paid care's price (#250).
       acts "coinsTwice" None None (kept "coinsdropped")
       acts "careTwice" None None (kept "caredropped")
+      // A reward that was paid, told again (#430).
+      acts "paidAgain" (count "paidasked") (seconds "paidcheck") (kept "paidended")
       // Paid care that the player's words do not ask for (#585).
       acts "careUnasked" (count "careasked") (seconds "carecheck") (kept "careunasked")
       // What a new creature is by its look, and so its stat block (#406).
