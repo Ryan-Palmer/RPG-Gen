@@ -58,16 +58,17 @@ let private namesWeapon (world: World) (input: string) (weapon: ItemId option) =
            |> Set.exists (fun word ->
                word.Length > 2 && Cues.words item.Name |> Set.exists (fun own -> own = word || own.EndsWith word)))
 
-/// The words that tell of this act name a spell or a feature: then the Interpreter was offered it by name, and the cast
-/// question and Core's refusals have the say. Of several heroes' acts, only this one's own words count.
+/// The player's words name a spell or a feature for this act: then the Interpreter was offered it by name, and the cast
+/// question and Core's refusals have the say. When other heroes act too, only a name that the act's own words hold as well
+/// counts. A name in the act's words alone is the Interpreter's rewording ("to inspire her companion"), and names nothing.
 let private isNamed (input: string) (actions: PlannedAction list) (action: PlannedAction) =
-    let text =
-        if actions |> List.forall (fun other -> other.Actor = action.Actor) then
-            $"{input} {action.Intent}"
-        else
-            action.Intent
+    let isAlone = actions |> List.forall (fun other -> other.Actor = action.Actor)
 
-    not (Spellcasting.namedSpells (Cues.outsideQuotes text)).IsEmpty || ClassFeatures.namesFeature text
+    let named (inText: string -> Set<string>) =
+        let byPlayer = inText input
+        not (if isAlone then byPlayer else Set.intersect byPlayer (inText action.Intent)).IsEmpty
+
+    named (Cues.outsideQuotes >> Spellcasting.namedSpells) || named ClassFeatures.namedFeatures
 
 /// The powers that this act of a party member could be, sorted by key:
 /// - an attack: one that harms, unless the words name its weapon;

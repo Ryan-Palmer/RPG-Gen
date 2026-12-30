@@ -127,10 +127,10 @@ let offered (world: World) (input: string) (members: CharacterId list) : (Charac
         | [] -> None
         | entries -> Some(character, entries))
 
-/// Whether the text, outside quotes, names a class feature, whoever may have it.
-let namesFeature (text: string) =
+/// The keys of the class features that the text names outside quotes, whoever may have them.
+let namedFeatures (text: string) =
     let voice = Cues.outsideQuotes text
-    cues.Values |> Seq.exists _.IsMatch(voice)
+    cues |> Map.filter (fun _ cue -> cue.IsMatch voice) |> Map.keys |> Set.ofSeq
 
 /// The keys of the offered features, each once, sorted (the schema's enum).
 let offeredKeys (offers: (Character * Features.Usable list) list) =

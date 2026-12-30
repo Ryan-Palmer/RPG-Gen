@@ -213,6 +213,23 @@ let tests =
                   Expect.equal kinds [ expected ] target
           }
 
+          test "a name counts when the player gives it, not when the Interpreter's rewording does" {
+              let bard = worldOf "bard" [] true
+              let song intent = does (Check("music", SkillCheck Performance, Easy, Normal, None)) intent
+
+              let guard =
+                  { does (Dodge "no order") "Bram keeps on guard" with
+                      Actor = friend }
+
+              for input, intent, isAsked in
+                  [ "Mira plays Bram a rousing tune.", "Mira plays to inspire her companion", true
+                    "Mira inspires Bram.", "Mira inspires Bram", false
+                    "Bram flies into a rage while Mira plays him a tune.", "Mira plays to inspire Bram", true ] do
+                  let act = song intent
+
+                  Expect.equal (PlainPowers.offered bard input [ act; guard ] act |> List.isEmpty |> not) isAsked input
+          }
+
           test "which powers are offered" {
               let blow words = offered (wizard true) words (does staffBlow "Mira attacks the Goblin Lookout")
               Expect.equal (blow "Mira hurls fire at it.") [ "fire-bolt"; "magic-missile"; "sleep" ] "those that harm"
