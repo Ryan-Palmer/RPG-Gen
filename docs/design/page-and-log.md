@@ -11,7 +11,8 @@ Nothing is mended here. No style was scored.
 - I checked the 32 finds with the greatest weight, and about 20 others, against the saved events. Three fell
   (trade-06: my sheet hid the second dagger). Two doubts became faults, seven fell, and 22 are not counted.
 - 15 pages were read by all three. One fault was found by all (magic-02), one by two of them (quest-06).
-- The passes gave 39, 57 and 51 faults, so readers differ and the counts are a floor.
+- The passes gave 39, 57 and 51 faults, from a different reader each. How many faults a reader misses is not
+  measured, so take the counts as a floor.
 
 ## Counts
 
@@ -42,9 +43,10 @@ Where was the truth when the page was written? Sorted by me from the log and the
 
 | | Faults |
 |---|---|
-| A. In the Narrator's FACTS; the page follows the beat, or leaves it out | 60 |
-| B. Code knew, and the Narrator was not told | 30 |
-| C. Only the beat says it: no op, no event | 35 |
+| A. In the Narrator's FACTS; the page follows the beat, or leaves it out | 55 |
+| B. Code knew, and the Narrator was not told | 35 |
+| C. Only the beat says it: no op, no event | 24 |
+| E. The player's order was changed or dropped before the beat, and recorded nowhere | 11 |
 | D. The Narrator alone, against a right beat | 22 |
 
 1. **The brief does not say that the facts win (A).** `Prompts.narrator` says "from the beat and the facts". It does
@@ -55,15 +57,23 @@ Where was the truth when the page was written? Sorted by me from the log and the
    - B: outside a fight the Narrator gets no refused act and no reason, no roll (but for a failed look, #382), no refused op, no use
      spent. This is a gap in the notes, and code has every one of these.
    - C: the beat tells a thing that has no op. No wording for the Narrator can reach this. Only 3 of the 37 faults
-     of kinds 1, 2 and 6 as first counted had an op refused; most had none at all.
+     of kinds 1, 2 and 6 (before two doubts were settled) had an op refused; most had none at all.
+
+E is neither: fight-05's punch, rest-06's four hours, trade-08's credit. The page tells what code did, and nobody notes
+what was asked.
 
 A third, smaller way in: the Resolver's free notes ("The miners are all home and safe", "The wolf at the cliff foot is
 dead") stand among the facts and in the log. At least six pages have a false one. Cause 1's rule would not catch them.
 
 The ban on numbers in the brief is not a main cause: 7 of 83 pages with coin name no sum, and all 7 are paid rewards.
 
-Two gaps in the facts themselves: a made thing has no holder ("there is Dagger"), and a full cure reads "recovers some
-strength".
+Three gaps in the facts themselves (part of B): a made thing has no holder ("there is Dagger"); a full cure reads
+"recovers some strength" (5 faults); a thing that moves has no former owner, and one "moved" to the hero who has it is
+told as news (quest-07, gold-15, quest-12 r1).
+
+**Limit.** My sheet printed `Slice.facts` over all events. The Narrator gets it less what the players may not know
+(`playersFacts`). Places the party has been to pass that filter, so the split should hold, but no request was saved to
+prove it.
 
 ## What was tried before, for whoever mends this
 
