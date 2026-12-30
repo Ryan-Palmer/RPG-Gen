@@ -97,4 +97,20 @@ No role and no aim. The Resolver has the roles of those the story may bring in a
 
 **Result (30 December): S1 60 of 60, S2 0, S3 0: all pass.** v2's texts: 2 of 60 clear. By December's stricter label the 60 are 7 WHAT, 16 SIGN and 37 where the readers differ, no cause. So a player learns who is bound up with the sign, and must still find out what they did and why. A text says a name, so S1 was nearly sure to pass; whether a page tells it, and whether that helps, only play shows.
 
-**Step 2** (about 15 GPU minutes) waits for a yes: about 40 saved stories that earned such a secret, each going on with a line that asks about it, old and new build. To look at there too: does a page that told only the sound now tell it again and again, as the told check asks for the name?
+## Step 2: marks, set before any page was played (31 December)
+
+**The stories:** 24 saved ones from 24 runs since 27 December, picked by chance (`stories.fsx`, seed 3803): each cut at the first page after the earning where the truth still waits in both builds and has somebody to name. No fight, no campaign file. Each plays three pages on: a line that asks who or what is behind the sign, then two lines about something else. The lines are by a fresh agent that saw only the pages. Head is `3c773e47d`; both builds play the same pages and lines. About 150 pages, some 20 GPU minutes in two slots.
+
+Two blind readers, arms mixed, `step2-sheet.md`.
+
+| | Mark | Passes when |
+|---|---|---|
+| P1 | a page names whom the sign has to do with, by both readers | at least 12 of 24, and at least 8 more than head |
+| P2 | the event given away before the party comes upon it, by either | at most 1 more than head |
+| P3 | something false said of them, by either | at most 1 more than head |
+| P4 | the same sign again: pages 2 and 3, which did not ask, that tell the sign after an earlier page of the three did, the two readers' mean | no more than head |
+| P5 | failed turns | no more than head |
+
+Reported: the sign laid at somebody else's door; the truths counted as told by the told check; P1 where somebody besides the party was there. One run each, so P4 has noise of a few pages; the mark stays strict all the same.
+
+If P1 fails, the change does nothing for the player and is not joined. If P4 fails alone, one mend of the return, and one more play of the same size after a yes.
