@@ -736,27 +736,41 @@ let load root (id: string) = loadWith (Log.write "Store") root id
 /// A story on the shelves that cannot be: its folder, and why.
 type UnreadStory = { Folder: string; Reason: string }
 
-/// The folders of stories with at least one whole page.
-let private written (root: string) =
-    if Directory.Exists root then
-        Directory.GetDirectories root
-        |> Array.filter (fun folder ->
-            tryReadText (Path.Combine(folder, "pages.jsonl"))
-            |> Option.exists (pageLines >> fst >> List.isEmpty >> not))
-    else
-        [||]
+let private storyFolders (root: string) = if Directory.Exists root then Directory.GetDirectories root else [||]
+
+/// Whether the story in this folder has a page: Error says why one that had cannot show any. Ok false: no story, or one
+/// whose opening was interrupted, of which nobody needs to hear.
+let private hasPages (folder: string) : Result<bool, string> =
+    let inFolder (name: string) = Path.Combine(folder, name)
+
+    match tryReadText (inFolder "pages.jsonl") with
+    | Some text when not (fst (pageLines text)).IsEmpty -> Ok true
+    | None when File.Exists(inFolder "pages.jsonl") -> Error "its pages.jsonl cannot be read"
+    // NULs are what a crash of the machine leaves; a picture or a reading is of a page that was there.
+    | text when
+        text |> Option.exists _.Contains('\000')
+        || [ "pictures.jsonl"; "voice.jsonl" ] |> List.exists (inFolder >> File.Exists)
+        ->
+        Error "its pages.jsonl holds no whole page any more"
+    | _ -> Ok false
 
 let private headerIn (folder: string) =
     tryReadText (Path.Combine(folder, "story.json"))
-    |> Result.requireSome "its story.json is missing or cannot be read"
-    |> Result.bind (Json.deserialize<StoryHeader> >> Result.mapError (fun _ -> "its story.json is damaged"))
+    |> Result.requireSome "its story.json is missing or cannot be read (its pages are still in its folder)"
+    |> Result.bind (
+        Json.deserialize<StoryHeader>
+        >> Result.mapError (fun _ -> "its story.json is damaged (its pages are still in its folder)")
+    )
 
-/// The stories with pages that `list` must leave out because their header does not read (#594): said on the library page,
+/// The stories that `list` must leave out because their header or their pages do not read (#594): said on the library page,
 /// so that a story never disappears without a word.
 let unlisted (StoriesRoot root) : UnreadStory list =
-    [ for folder in written root do
-          match headerIn folder with
-          | Ok _ -> ()
+    [ for folder in storyFolders root do
+          match
+              hasPages folder
+              |> Result.bind (fun has -> if has then headerIn folder |> Result.map ignore else Ok())
+          with
+          | Ok() -> ()
           | Error reason ->
               { Folder = Path.GetFileName folder |> string
                 Reason = reason } ]
@@ -765,7 +779,8 @@ let unlisted (StoriesRoot root) : UnreadStory list =
 /// opening was interrupted, e.g. the server stopped mid-opening) cannot be shown or played, so it is left out; its
 /// folder stays on disk (only `discard`, for an opening that failed in this process, deletes a story).
 let list (StoriesRoot root) =
-    written root
+    storyFolders root
+    |> Array.filter (fun folder -> hasPages folder = Ok true)
     |> Array.choose (headerIn >> Result.toOption)
     |> Array.sortByDescending _.Created
     |> Array.toList
