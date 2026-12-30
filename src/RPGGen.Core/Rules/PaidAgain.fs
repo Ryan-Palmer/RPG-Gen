@@ -34,9 +34,33 @@ let paid (world: World) : (Promise * Character * int) list =
             |> Option.map (fun person -> promise, person, gold)
         | _ -> None)
 
+/// Half of what somebody paid, or more, comes to the heroes or goes: a drink, a bed or a tip is less.
+let private isAsMuch (paid: (Promise * Character * int) list) (change: int64) =
+    paid |> List.exists (fun (_, _, gold) -> abs change * 2L >= int64 gold)
+
+/// A thing goes from a hero to somebody else, or comes to a hero: a sale, a purchase or a find. Not the pelt that goes along with
+/// the reward (a quest names it), and not what a hero is "given" by himself or another hero.
+let private isTrade (world: World) (op: Op) =
+    let isHeros target =
+        Denials.holderOf world Set.empty target |> Option.map (fun who -> List.contains who world.Party)
+
+    match op with
+    | TransferItem(item, Destination target) ->
+        let isOurs = isHeros (Id.item item) |> Option.defaultValue false
+
+        isHeros target |> Option.exists (fun isTheirs -> isTheirs <> isOurs)
+        && not (
+            world.Items.TryFind item
+            |> Option.exists (fun item ->
+                world.Quests.Values |> Seq.exists (fun quest -> Cues.namesThing $"{quest.Title} {quest.Goal}" item))
+        )
+    | CreateItem item ->
+        let (Destination target) = item.Destination
+        isHeros target = Some true
+    | _ -> false
+
 /// The rewards that an answer may pay again, or take back: those of `paid`, when the heroes come out of it with more coin or
-/// less, and no other giver, quest or promise is in it. A share between them comes to nothing. Things may move beside the
-/// coin (the pelt goes along with it, a hero is "given" what he wears): the question knows a sale or a find by the words.
+/// less, about as much as was paid, and no trade and no other giver, quest or promise is in it. A share between them comes to nothing.
 let asked (world: World) (ops: Op list) =
     let paid = paid world
     let isPayer who = paid |> List.exists (fun (_, person, _) -> person.Id = who)
@@ -46,6 +70,8 @@ let asked (world: World) (ops: Op list) =
         | ChangeGold(who, _) -> List.contains who world.Party || isPayer who
         | StartQuest _
         | PromiseReward _ -> false
+        | TransferItem _
+        | CreateItem _ -> not (isTrade world op)
         // What is over already brings nothing of its own.
         | CompleteQuest(quest, _) ->
             world.Quests.TryFind quest |> Option.exists (fun quest -> quest.Status <> QuestStatus.Active)
@@ -69,6 +95,7 @@ let asked (world: World) (ops: Op list) =
 
     if
         change <> 0L
+        && isAsMuch paid change
         && List.forall isOnlyPaid ops
         && not isOwed
         && not (paid |> List.exists (fun (_, person, gold) -> isMoreToCome world person gold))
@@ -118,7 +145,12 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) : (in
                 | _, ChangeGold(who, gold), world when gold < 0 && List.contains who world.Party -> int64 gold
                 | _ -> 0L)
 
-        let isChanged = (gains |> List.sumBy _.Gold) + given <> 0L
+        let change = (gains |> List.sumBy _.Gold) + given
+
+        let isChanged =
+            change <> 0L
+            && (accepted |> List.tryHead |> Option.exists (fun (_, _, world) -> isAsMuch (paid world) change))
+
         let gains = gains |> List.map _.At
 
         accepted

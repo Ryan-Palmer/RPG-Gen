@@ -35,7 +35,10 @@ let tests =
               Expect.isEmpty (sums promised coin) "still owed"
               Expect.isEmpty (sums world coin) "nothing promised"
               Expect.isEmpty (sums paid [ SetFact("tide", "rising") ]) "no coin moves"
-              Expect.equal (sums paid [ ChangeGold(miraId, -5) ]) [ tamId, 20 ] "her coin goes to nobody"
+              let rich = Evolve.fold paid [ GoldChanged(miraId, 50) ]
+              Expect.equal (sums rich [ ChangeGold(miraId, -20) ]) [ tamId, 20 ] "all of it goes to nobody"
+              Expect.isEmpty (sums rich [ ChangeGold(miraId, -5) ]) "a drink or a tip"
+              Expect.isEmpty (sums paid [ ChangeGold(miraId, 5) ]) "a small thing sold"
 
               let gone = Evolve.fold paid [ PartyMoved(world.PartyLocation, world.Party) ]
               Expect.isEmpty (sums gone coin) "the party has moved since"
@@ -93,9 +96,32 @@ let tests =
               let toward target = TransferItem(own.Id, Destination target)
               Expect.isTrue (isAsked paid (toward "bram" :: coin)) "his own thing given to himself"
 
-              Expect.isTrue
-                  (isAsked paid (toward "old-tam" :: coin))
-                  "a sale, or the pelt that goes with the coin: the words know"
+              Expect.isFalse (isAsked paid (toward "old-tam" :: coin)) "a sale"
+
+              let proof =
+                  Evolve.fold
+                      paid
+                      [ QuestStarted
+                            { Id = QuestId "proof"
+                              Title = own.Name
+                              Goal = $"Bring the {own.Name}"
+                              Notes = []
+                              Status = QuestStatus.Active } ]
+
+              Expect.isTrue (isAsked proof (toward "old-tam" :: coin)) "the quest's thing goes along with the coin"
+              Expect.isTrue (isAsked paid (toward "mira" :: coin)) "a thing between heroes"
+
+              let ware =
+                  CreateItem
+                      { Name = "Rope"
+                        Description = "a coil of rope"
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination "mira"
+                        Quantity = 1 }
+
+              Expect.isFalse (isAsked paid (ware :: coin)) "a purchase or a find"
 
               let owed = fst (apply paid [ PromiseReward(tamId, 7, None, "mending his boat") ])
               Expect.isFalse (isAsked owed coin) "he owes something else"
@@ -192,10 +218,13 @@ let tests =
           }
 
           test "coin that the heroes lose to nobody is kept, by words that only speak of the pay" {
-              let ops = [ ChangeGold(miraId, -1); ChangeGold(bramId, -1) ]
-              let applied = judge paid (Some(PaidAgain.reason [ "Old Tam", 20 ])) ops
+              let ops = [ ChangeGold(miraId, -10); ChangeGold(bramId, -10) ]
+              let rich = Evolve.fold paid [ GoldChanged(miraId, 50); GoldChanged(bramId, 50) ]
+              let small = [ ChangeGold(miraId, -1) ]
+              Expect.isEmpty (judge rich (Some(PaidAgain.reason [ "Old Tam", 20 ])) small).Rejected "a round of drinks"
+              let applied = judge rich (Some(PaidAgain.reason [ "Old Tam", 20 ])) ops
               Expect.equal (applied.Rejected |> List.map _.Op) ops "both"
-              Expect.isEmpty (judge paid None ops).Rejected "other words: they may spend it"
+              Expect.isEmpty (judge rich None ops).Rejected "other words: they may spend it"
           }
 
           test "coin turned round to the payer is no share" {
