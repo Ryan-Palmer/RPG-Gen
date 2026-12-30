@@ -1082,7 +1082,7 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
         // that the words ask for, or go for (#444), goes first (#507): the player asked something, and the job waits for a later page.
         let! telling =
             if isNobodyJoining && truth.IsNone && pressedFor.IsNone && not (isUnable actions) then
-                JobTelling.find engine before pages said actions asked.Answer ct
+                JobTelling.find engine before pages said actions asked ct
             else
                 Threading.Tasks.Task.FromResult JobTelling.nothing
 
@@ -1223,6 +1223,7 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
                     talked.Truth
                     talked.Closed
                     (AskPerson.dealing before asked)
+                    asked.Price
                     talked.Telling.Offer
                     press
                     turn.Header.Difficulty
