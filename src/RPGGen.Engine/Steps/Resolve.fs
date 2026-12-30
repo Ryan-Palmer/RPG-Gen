@@ -128,7 +128,8 @@ let private attemptWith
             // What code has moved itself (#535).
             let told, again, moved = Throws.dropMoved world told
             let told, made = Arms.dropMade world told
-            told, again @ made, kept @ moved
+            let told, kept' = Arms.keepFoes world mechanics.Rolls told
+            told, again @ made, kept @ moved @ kept'
         else
             told, [], []
 
@@ -162,14 +163,33 @@ let private attemptWith
         deal |> Option.map _.Told |> Option.orElse (sale |> Option.map _.Told) |> Option.defaultValue ""
 
     let sourced, conditionsDropped = Rulings.dropHeroConditions world sold
-    let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events sourced
-    let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
+    let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events mechanics.Played sourced
+    let earned, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
 
     let timeFor ops = TimeTold.pageTime world input rested ops raw.Time
 
-    let judgedAt time =
+    let judgedWith ops time =
         let timed = Evolve.fold world time
         time, timed, Rulings.applyPaying context before timed mechanics.Rolls ops
+
+    // One act of care heals once (#606), but a TendWound that Core refuses heals nobody: then the Heal beside it stays.
+    let ops, careDropped =
+        match Rulings.dropTended Set.empty earned with
+        | _, [] -> earned, []
+        | once, _ ->
+            let _, _, judged = judgedWith once (timeFor once)
+
+            let refused =
+                judged.Rejected
+                |> List.choose (fun rejection ->
+                    match rejection.Op with
+                    | TendWound(_, patient, _, _) -> Some patient
+                    | _ -> None)
+                |> Set.ofList
+
+            Rulings.dropTended refused earned
+
+    let judgedAt = judgedWith ops
 
     // A move that Core refuses takes no march (#587).
     let time, timed, judged =
@@ -289,7 +309,9 @@ let private attemptWith
         @ under "companionheld" companionHeld
         @ under
             "ruledropped"
-            (startsDropped @ doneAlready @ (conditionsDropped @ appliedDropped @ xpDropped |> List.map _.Op))
+            (startsDropped
+             @ doneAlready
+             @ (conditionsDropped @ appliedDropped @ careDropped @ xpDropped |> List.map _.Op))
         @ under "pricefixed" (priceFixed @ resold)
         @ under "idledropped" idle
         @ under "moneydropped" twice

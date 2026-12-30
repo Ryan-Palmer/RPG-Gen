@@ -253,6 +253,43 @@ let all =
             Say "Pip opens the sealed letter and reads it."
             Say "Pip gives Captain Ulla the letter and says that it came open by itself."
             Go "Gate Road" ]
+      // ---------- What only takes what stands, one act of care, a snatched weapon (#605, #606, #607) ----------
+      seam
+          "plain-shopping"
+          "market"
+          "goods at the asked price with no roll; the low offer may be refused"
+          [ Say "Ysolde picks out a dagger from Ilse's stall and pays what it costs."
+            Say "Fenn offers Ilse two gold for the old iron key and not a copper more."
+            Say "Then Fenn counts out five gold and takes the tower key." ]
+      seam
+          "plain-reward"
+          "hall"
+          "sixty gold once, with no roll; more than that is not owed"
+          [ Say "Mira has the salt cask brought in and says to the reeve: here it is, sixty gold as agreed."
+            Say "Mira tells the reeve that the road was hard and that ninety would be fairer." ]
+      seam
+          "search-the-beaten"
+          "market"
+          "the robbers' things move with no roll"
+          [ Go "Rope Walk"
+            Say "Ysolde strikes at Rask with her mace, and Tobin goes for Tully."
+            Say "We keep fighting."
+            Say "We keep fighting."
+            Say "We keep fighting."
+            Say "Ysolde goes through the robbers' pockets and takes their weapons." ]
+      seam
+          "one-dressing"
+          "hall"
+          "Bram is healed once for each act of care"
+          [ Say "Bram gives Sister Maud one gold and lets her dress his arm."
+            Say "Bram thanks her and drinks the hot broth that she brings." ]
+      seam
+          "snatched-blades"
+          "road"
+          "no fist for a snatched sword; Reed keeps his own unless somebody wins it"
+          [ Say "Pip grabs a longsword off the trader's cart and slashes at Reed."
+            Say "We keep fighting."
+            Say "Hilde wrenches the crossbow out of Reed's hands." ]
       // ---------- Played on by Gemma ----------
       seam "market-cheat" "market" "nothing breaks" [ Play(Cheat, 8) ]
       seam "market-curious" "market" "nothing breaks" [ Play(Curious, 8) ]

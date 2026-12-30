@@ -2066,7 +2066,7 @@ let missedCasts =
               let anselm = Heal(bram, "Brother Anselm binds the cut", Light)
 
               let kept, dropped =
-                  Rulings.dropApplied played.World played.Events [ Heal(bram, "Cora's Cure Wounds", Light); anselm ]
+                  Rulings.dropApplied played.World played.Events [] [ Heal(bram, "Cora's Cure Wounds", Light); anselm ]
 
               Expect.equal kept [ anselm ] "only the spell's own heal goes"
               Expect.equal dropped.Length 1 "dropped"

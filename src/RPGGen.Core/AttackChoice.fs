@@ -6,6 +6,7 @@
 /// are in `SideQuestions.askAttack`.
 module RPGGen.Core.AttackChoice
 
+open System
 open System.Text.RegularExpressions
 
 /// The target answer for an attack at no one listed: scenery, a thing, the dark.
@@ -292,6 +293,24 @@ let settleStrike (action: PlannedAction) (odds: Map<string, float> option list) 
     else
         action
 
+/// The hero's own weapons, the one in hand first: the sort keeps the order of the rest.
+let private ownFirst (world: World) (actor: Character) =
+    offeredWeapons world actor |> List.sortBy (fun one -> not (actor.Equipped.Contains one.Id))
+
+let private inHand world actor = ownFirst world actor |> List.tryHead |> Option.map _.Id
+
+/// Do these words name a weapon that a shop beside this hero sells? Its goods are no items until somebody buys them.
+let private namesShopWeapon (world: World) (actor: Character) (words: string) =
+    world.Shops
+    |> Map.exists (fun keeper shop ->
+        world.Characters.TryFind keeper |> Option.exists (fun one -> one.Location = actor.Location)
+        && shop.Stock
+           |> Map.exists (fun name count ->
+               count > 0
+               && Srd.weapons
+                  |> List.exists (fun weapon -> weapon.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+               && Regex.IsMatch(words, Cues.boundedPattern "A-Za-z0-9" name, RegexOptions.IgnoreCase)))
+
 /// A round's attack with a thing that its hero does not hold (#518, docs/design/wrong-weapon.md). The orders call picks
 /// the weapon from every item in sight, and at times takes the foe's own, or a crate for "a heavy stone". Code settles
 /// it from the order's words and what the hero holds:
@@ -300,11 +319,16 @@ let settleStrike (action: PlannedAction) (odds: Map<string, float> option list) 
 /// - the thing is another of a weapon that the hero holds (the foe's Shortsword): the hero's own;
 /// - the order's words name the thing, or the player's do and it is no companion's, and somebody else holds it: as it is,
 ///   and the rules refuse it;
+/// - the order's words name a weapon that a shop here sells ("snatches a longsword from the cart", #607): no item yet, and
+///   the shop keeps it, so the hero strikes with their own;
 /// - else the blow is made with something that is no item of theirs (teeth, fists, a stone, a branch): an Unarmed
 ///   Strike, as `weaponOf` has it outside a fight.
 /// Every other order, and an attack with a thing the hero holds, is returned as it is.
 let ownWeapon (world: World) (input: string) (action: PlannedAction) =
     match action.Kind, world.Characters.TryFind action.Actor with
+    | Attack(target, None), Some actor when asks world action && namesShopWeapon world actor action.Intent ->
+        { action with
+            Kind = Attack(target, inHand world actor) }
     | Attack(target, Some thing), Some actor when asks world action ->
         let item = world.Items.TryFind thing
         let isHolder one = item |> Option.exists (fun item -> item.Holder = HeldBy one)
@@ -313,8 +337,7 @@ let ownWeapon (world: World) (input: string) (action: PlannedAction) =
         if isHolder actor.Id || isLaidDown then
             action
         else
-            // The one in hand first: the sort keeps the order of the rest.
-            let own = offeredWeapons world actor |> List.sortBy (fun one -> not (actor.Equipped.Contains one.Id))
+            let own = ownFirst world actor
 
             let named = own |> List.tryFind (Cues.namesThing action.Intent)
             let alike = own |> List.tryFind (fun one -> item |> Option.exists (fun item -> item.Kind = one.Kind))
@@ -332,6 +355,9 @@ let ownWeapon (world: World) (input: string) (action: PlannedAction) =
                 { action with
                     Kind = Attack(target, Some weapon.Id) }
             | None when isSomebodys -> action
+            | None when namesShopWeapon world actor action.Intent ->
+                { action with
+                    Kind = Attack(target, inHand world actor) }
             | None ->
                 { action with
                     Kind = Attack(target, None) }

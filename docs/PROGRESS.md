@@ -15,6 +15,8 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Open now
 
+- **#605** a plain deal needs no roll: failed its blind set (3 of 33 lines, 1 allowed) and is not in; code on `claude/plain-deal-605`. **Next:** a new design that labels what must be rolled (`plain-deal.md` section 5).
+- **#606, #607** one act of care heals once; a snatched sword is no fist and disarms no foe: built (`one-care-snatched-sword.md`). **Left:** its seams, two plays each, and a new `skirmish` recording.
 - **#288** stories that get stuck: events are told on arrival, and typed words that set out for a told place are the map's button (`typed-go.md`; missed its mark, 9 of 22 unseen wordings, and none moved wrongly). **Left:** the place is reached and nothing comes (`event-due.md`: that design was too weak), one hero goes and the other stays (#574).
 - **#560** a place made inside a place: live for places not entered at once. **Left:** copies that the party enters on the page that makes them (`place-in-place.md`).
 - **#486** another event becomes the turning point when its person dies: live. The dead one's part given to somebody else failed both wordings and is parked (`lost-part.md`).
