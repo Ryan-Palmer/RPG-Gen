@@ -67,7 +67,7 @@ type Attempt =
         World: World
         Events: Event list
         Rejected: Rejection list // by the rules (Decide)
-        /// One of them is a blow outside a fight (`Decide.isBlowOutsideFight`, #578), or a reward paid again (#430).
+        /// One of them is a blow outside a fight (`Decide.isBlowOutsideFight`, #578), a reward paid again (#430) or a potion nobody asked for (#585).
         MustGo: bool
         /// Ops code dropped or changed itself, each under its counter's name (`Nets`): "falldropped", "shapedropped",
         /// "companionheld" (for the companion question, #224), "ruledropped", "pricefixed" and
@@ -268,6 +268,11 @@ let private attemptWith
             paid.Rejected
             |> List.exists (fun refused -> refused.Op.IsChangeGold || List.contains why refused.Errors))
 
+    let isUnwanted =
+        context.Denials
+        |> Option.bind _.Unwanted
+        |> Option.exists (fun why -> paid.Rejected |> List.exists (_.Errors >> List.contains why))
+
     let resolution =
         { raw with
             Beat = beat
@@ -278,6 +283,8 @@ let private attemptWith
         // For the page whose repair fails, or pays again too.
         if isPaidAgain then
             telling "But no coin changes hands: this reward was paid before." resolution
+        elif isUnwanted then
+            telling "But no potion is used: it stays closed where it was, and it heals nobody." resolution
         else
             resolution
       World = Evolve.fold paid.World (poured @ shop @ unlocked)
@@ -285,6 +292,7 @@ let private attemptWith
       Rejected = paid.Rejected
       MustGo =
         isPaidAgain
+        || isUnwanted
         || paid.Rejected
            |> List.exists (function
                // Whoever struck may have come or left in this same answer.
@@ -317,7 +325,7 @@ let attempt context before mechanics pages actions input raw =
     attemptWith None context before mechanics pages actions input raw
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
-/// valid answer); on a tie in accepted ops, fewer rejections wins. A repair that no longer has a refused blow, or a reward paid again (#430), is
+/// valid answer); on a tie in accepted ops, fewer rejections wins. A repair that no longer has a refused blow, a reward paid again (#430) or a potion nobody asked for (#585) is
 /// kept whatever its length: it is asked to drop the ops that tell of the wound too, and the first answer's beat tells it (#578).
 let better (first: Attempt) (repair: Attempt) =
     let accepted (attempt: Attempt) = attempt.Resolution.Ops.Length - attempt.Rejected.Length
@@ -806,6 +814,12 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
             | Some denials -> Threading.Tasks.Task.FromResult(denials.Finished, [])
             | None -> Threading.Tasks.Task.FromResult(None, [])
 
+        let! unwanted, potionCalls =
+            match context.Denials with
+            | Some denials when denials.Unwanted.IsNone -> PotionStep.unwanted engine now pages input paid.Ops ct
+            | Some denials -> Threading.Tasks.Task.FromResult(denials.Unwanted, [])
+            | None -> Threading.Tasks.Task.FromResult(None, [])
+
         return
             { Context =
                 { context with
@@ -815,7 +829,8 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
                             { denials with
                                 Unshown = unshown
                                 Claimed = claimed
-                                Finished = finished }) }
+                                Finished = finished
+                                Unwanted = unwanted }) }
               Answer =
                 { raw with
                     Ops = paid.Ops
@@ -824,7 +839,7 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
               Doubts = unshown.Values |> Seq.toList
               IsClaim = claimed.IsSome
               IsSumChanged = paid.IsChanged && raw.Reply |> Option.exists (_.Says >> Replies.namesSum)
-              Calls = goingCalls @ calls @ paidCalls }
+              Calls = goingCalls @ calls @ paidCalls @ potionCalls }
     }
 
 /// The answer applied to the world. What the rules refuse to hand over (#449) stands as it was written.
@@ -1335,8 +1350,11 @@ let resolveWith
                             Denials =
                                 turn.Context.Denials
                                 |> Option.map (fun denials ->
+                                    let first = judged.Context.Denials
+
                                     { denials with
-                                        Finished = judged.Context.Denials |> Option.bind _.Finished }) } }
+                                        Finished = first |> Option.bind _.Finished
+                                        Unwanted = first |> Option.bind _.Unwanted }) } }
 
             let! repair =
                 repairStage
