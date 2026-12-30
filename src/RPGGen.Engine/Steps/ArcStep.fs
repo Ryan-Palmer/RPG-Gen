@@ -489,7 +489,7 @@ let private writeAct
             |> Option.filter (NextLand.namesElsewhere calls.KnownLands world arc act >> not)
 
         let prompt = ArcPrompts.actUser world pages arc act where cast idea
-        let count = StoryArc.nodesOf world + 1
+        let count = StoryArc.nodesOf world act.Number + 1
 
         let whole =
             { arc with
@@ -747,9 +747,9 @@ let private detailWith
             let detailCheck = StoryArc.ofDetail world page number arc
 
             let lastCheck =
-                StoryArc.ofDetailOf (fun _ -> StoryArc.anyLength) (StoryArc.nodesOf world) world page number arc
+                StoryArc.ofDetailOf (fun _ -> StoryArc.anyLength) (StoryArc.nodesOf world number) world page number arc
 
-            let write = calls.Detail(StoryArc.nodesOf world)
+            let write = calls.Detail(StoryArc.nodesOf world number)
             let! first = twiceThen write detailCheck lastCheck detailPrompt ct
 
             let! detailed =

@@ -43,6 +43,7 @@ let private arc: Arc =
             Ended = None
             Detailed = true
             Before = None
+            Smaller = None
             Land = None } ]
       Beats = []
       Cast = []

@@ -61,6 +61,7 @@ let private arc: Arc =
             Ended = None
             Detailed = true
             Before = None
+            Smaller = None
             Land = None }
           { Number = 2
             Question = "Who buys it?"
@@ -69,6 +70,7 @@ let private arc: Arc =
             Ended = None
             Detailed = true
             Before = None
+            Smaller = None
             Land = None } ]
       Beats =
         [ mainBeat "a1" true [ CastKey "k2" ]

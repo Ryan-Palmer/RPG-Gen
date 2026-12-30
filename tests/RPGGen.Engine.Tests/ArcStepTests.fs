@@ -108,9 +108,15 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                 count.Value <- count.Value + 1
                 Task.FromResult(Ok spines[index])
           Detail =
-            fun _ prompt _ ->
+            fun count prompt _ ->
                 asked.Enqueue("detail", prompt)
-                Task.FromResult(Ok detail)
+
+                // Act 2 has one more than the first (#580).
+                Task.FromResult(
+                    Ok
+                        { detail with
+                            Beats = detail.Beats @ [ node "node-four-event" [] ] |> List.truncate count }
+                )
           Act =
             fun count places prompt _ ->
                 asked.Enqueue("detail", prompt)

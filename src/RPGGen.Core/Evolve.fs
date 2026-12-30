@@ -769,7 +769,13 @@ let evolve (world: World) (event: Event) : World =
             // A beat already in the arc (the act's turning point, drafted with the spine) is replaced by its routed form.
             let keys = beats |> List.map _.Key
 
-            { (updateAct number (fun act -> { act with Detailed = true }) arc) with
+            { (updateAct
+                  number
+                  (fun act ->
+                      { act with
+                          Detailed = true
+                          Smaller = Some(beats |> List.filter (_.Turn >> not) |> List.length) })
+                  arc) with
                 Beats = (arc.Beats |> List.filter (fun beat -> not (List.contains beat.Key keys))) @ beats
                 Cast = arc.Cast @ cast })
     | ActBegan(number, page) -> world |> updateArc (updateAct number (fun act -> { act with Began = Some page }))

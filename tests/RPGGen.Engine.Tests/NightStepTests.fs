@@ -71,6 +71,7 @@ let private pages =
                     Steps = [ "one"; "two"; "three" ] }
                 Detailed = true
                 Before = None
+                Smaller = None
                 Land = None
                 Began = Some 0
                 Ended = None } ]

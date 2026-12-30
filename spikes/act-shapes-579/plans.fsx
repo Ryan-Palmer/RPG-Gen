@@ -189,7 +189,9 @@ match args[1] with
     for spine in read<Spine> args[2] |> List.filter (fun spine -> not (List.contains spine.World had)) do
         let written = write args[3] spine
         File.AppendAllText(args[4], Json.serialize written + "\n")
-        printfn $"""{written.World}: {written.Acts |> List.map (fun act -> $"{act.Smaller.Length}+{if act.Turn = "" then 0 else 1}") |> String.concat " "}"""
+        let sizes = written.Acts |> List.map (fun act -> string act.Smaller.Length + (if act.Turn = "" then " and no turn" else "+1"))
+        let sizes = String.Join(" ", sizes)
+        printfn $"{written.World}: {sizes}"
 | "count" ->
     let all = read<Written> args[2]
 

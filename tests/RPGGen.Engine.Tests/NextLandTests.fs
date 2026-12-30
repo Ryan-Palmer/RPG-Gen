@@ -408,7 +408,7 @@ let tests =
 
               let ended =
                   { NotebookPromptTests.blank 1 with
-                      Events = [ ActEnded(1, 1); ActBegan(2, 1) ] }
+                      Events = [ ScaleKept StoryScale.Short; ActEnded(1, 1); ActBegan(2, 1) ] }
 
               let far = (actOf before 2).Land.Value |> placesIn
               let last = (actOf before 3).Land.Value
@@ -505,7 +505,7 @@ let tests =
 
               let ended =
                   { NotebookPromptTests.blank 1 with
-                      Events = [ ActEnded(1, 1); ActBegan(2, 1) ] }
+                      Events = [ ScaleKept StoryScale.Short; ActEnded(1, 1); ActBegan(2, 1) ] }
 
               let bad = "The old wheel cracks."
 

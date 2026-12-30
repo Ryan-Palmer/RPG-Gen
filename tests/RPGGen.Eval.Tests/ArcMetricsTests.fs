@@ -71,6 +71,7 @@ let private arc: Arc =
             Ended = None
             Detailed = true
             Before = None
+            Smaller = None
             Land = None } ]
       Beats =
         [ beat "a1" true "the bell lies broken up in the guild foundry" [ route; route; route ]

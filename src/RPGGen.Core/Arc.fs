@@ -184,13 +184,20 @@ module StoryArc =
     /// Acts in a story.
     let actCount = 3
 
-    /// Node beats in a detailed act, by the scale the player asked for (#222). None asked for: as `Full`.
-    let nodesOf (world: World) =
-        match world.Scale with
-        | Some StoryScale.Short -> 2
-        | None
-        | Some StoryScale.Full -> 3
-        | Some StoryScale.Campaign -> 5
+    /// Node beats in act `number`, by the scale the player asked for (#222). None asked for: as `Full`. Act 2 is the bulk of
+    /// the story and act 3 the shortest, with two at least, so that one may be missed (#580).
+    let nodesOf (world: World) (number: int) =
+        let first =
+            match world.Scale with
+            | Some StoryScale.Short -> 2
+            | None
+            | Some StoryScale.Full -> 3
+            | Some StoryScale.Campaign -> 5
+
+        match number with
+        | 1 -> first
+        | 2 -> first + 1
+        | _ -> max 2 (first - 1)
 
     /// Routes each beat needs.
     let routes = 3
@@ -198,9 +205,11 @@ module StoryArc =
     /// The plan was written beforehand in a campaign file (#515), not by the model.
     let fromFile (arc: Arc) = arc.Acts |> List.exists _.Before.IsSome
 
-    /// Node beats reached before an act's turning point is in reach: all but one, so any one may be missed, or as many as a
-    /// campaign file's act says (`beforeTurn`).
-    let private nodesForTurn (world: World) (act: Act) = act.Before |> Option.defaultValue (nodesOf world - 1)
+    /// Node beats reached before an act's turning point is in reach: all but one of those it was written with, so any one may be
+    /// missed, or as many as a campaign file's act says (`beforeTurn`).
+    let private nodesForTurn (world: World) (act: Act) =
+        act.Before
+        |> Option.defaultWith (fun () -> max 1 ((act.Smaller |> Option.defaultValue (nodesOf world act.Number)) - 1))
 
     /// Of a campaign file's act with this many smaller events, those before its turning point: half, rounded up, so that a
     /// slow explorer of a long act comes to it (#515).
@@ -924,6 +933,7 @@ module StoryArc =
                       Ended = None
                       Detailed = false
                       Before = None
+                      Smaller = None
                       Land = None }
 
                 let problems =
@@ -1043,7 +1053,8 @@ module StoryArc =
         | _ -> Error problems
 
     /// `ofDetailOf` with as many node beats as the story's length asks for (`nodesOf`).
-    let ofDetail (world: World) = ofDetailOf (fun _ -> maxWhat) (nodesOf world) world
+    let ofDetail (world: World) (page: int) (number: int) =
+        ofDetailOf (fun _ -> maxWhat) (nodesOf world number) world page number
 
     /// The beats of an act with their routes from call 3: each beat keeps its first `routes` usable routes, and every
     /// beat must have that many. A route's site is a cast name or anywhere.

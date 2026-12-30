@@ -231,6 +231,7 @@ let private countWord (count: int) =
     | 4 -> "four"
     | 5 -> "five"
     | 6 -> "six"
+    | 7 -> "seven"
     | other -> string other
 
 /// The end of the spine's request in a story whose acts have lands of their own (#365). The lands are not named: the writer of
@@ -257,7 +258,7 @@ let detailUser (about: string option) (world: World) (pages: Page list) (arc: Ar
           yield ""
           yield $"WRITE NOW: act {act.Number} in detail. Its question: {act.Question} Its turning point: {turn}"
           yield
-              $"- Beats: {countWord (StoryArc.nodesOf world)} node beats, different from each other, each a way toward the turning point that does not need the others. {beatWords}"
+              $"- Beats: {countWord (StoryArc.nodesOf world act.Number)} node beats, different from each other, each a way toward the turning point that does not need the others. {beatWords}"
           yield newCastLine ]
 
 let private routesAsked (beats: Beat list) =
@@ -423,7 +424,7 @@ let actUser
     (cast: CastEntry list)
     (idea: string option)
     =
-    let nodes = StoryArc.nodesOf world
+    let nodes = StoryArc.nodesOf world act.Number
 
     String.concat
         "\n"

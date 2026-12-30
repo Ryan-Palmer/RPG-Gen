@@ -1570,11 +1570,15 @@ let private wayTests =
 
           test "a smaller number of smaller events brings the turning point of a short story" {
               let world = placed ()
+              let arc = arcOf world
 
               let one =
                   Evolve.fold
                       { world with
-                          Scale = Some StoryScale.Short }
+                          Arc =
+                              Some
+                                  { arc with
+                                      Acts = arc.Acts |> List.map (fun act -> { act with Smaller = Some 2 }) } }
                       [ BeatReached(BeatKey "a2", 2) ]
 
               Expect.isTrue (StoryArc.atParty one |> List.tryHead |> Option.exists _.Turn) "one is enough"

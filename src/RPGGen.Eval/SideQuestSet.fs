@@ -157,7 +157,7 @@ let private arcOf (world: World) (situation: Situation) : Event list =
             1
             arc
             { Cast = []
-              Beats = List.replicate (StoryArc.nodesOf world) beat }
+              Beats = List.replicate (StoryArc.nodesOf world 1) beat }
         |> Result.map (fst >> List.truncate 1)
         |> Result.bind (fun beats ->
             StoryArc.withRoutes

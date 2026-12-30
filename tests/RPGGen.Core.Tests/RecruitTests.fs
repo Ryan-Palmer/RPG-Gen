@@ -36,6 +36,7 @@ let private withAct (ended: int option) (current: World) =
           Ended = ended
           Detailed = true
           Before = None
+          Smaller = None
           Land = None }
 
     { current with
