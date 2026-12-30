@@ -190,6 +190,8 @@ let ofWords (engine: Engine) (world: World) (pages: Page list) (sent: PlayerTurn
 
             let asPlayed odds (calls: Llm.CallRecord list) =
                 task {
+                    // Asking what something costs is no wish for the person to grant (#490).
+                    let! read = OnlyAsksStep.judge engine world pages input actions read ct
                     let! asked = AskPerson.answerWith asker world pages input read ct
 
                     return

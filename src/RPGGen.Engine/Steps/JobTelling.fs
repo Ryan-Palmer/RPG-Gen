@@ -32,9 +32,10 @@ let askWork (engine: Engine) (party: string list) (input: string) ct =
         QuestionPrompts.yesNoOrders
         ct
 
-/// Whoever is asked for a thing of theirs answers that, and nobody tells of a job on the page.
-let private isBusy (answer: Asked.Answer option) (offer: JobOffer.Offer) =
-    match answer with
+/// Whoever is asked for a thing of theirs, or what something costs (#490), answers that, and nobody tells of a job on the page.
+let private isBusy (asked: AskPerson.Outcome) (offer: JobOffer.Offer) =
+    match asked.Answer with
+    | _ when asked.Price |> Option.exists (fun price -> price.Of = Some offer.Asker.Id) -> true
     | Some { Ask = { Person = who
                      Favour = Asked.Favour.Thing _ } } -> who <> offer.Asker.Id
     | _ -> false
@@ -46,7 +47,7 @@ let find
     (pages: Page list)
     (input: string)
     (actions: PlannedAction list)
-    (answer: Asked.Answer option)
+    (asked: AskPerson.Outcome)
     ct
     =
     task {
@@ -87,7 +88,7 @@ let find
                             (answers |> List.map snd) @ [ marker "workasked" ]
                     }
 
-            let offer = offer |> Option.filter (isBusy answer >> not)
+            let offer = offer |> Option.filter (isBusy asked >> not)
 
             return
                 { Offer = offer

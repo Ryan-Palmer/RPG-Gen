@@ -109,7 +109,52 @@ let private counted (name: string) (page: Resolve.Resolved) =
 let tests =
     testList
         "a price is not a promise (#287)"
-        [ test "only a promise of coin is asked about" {
+        [ test "what a page that only asks a price loses (#490)" {
+              let toFenn = Destination(Id.character fenn)
+              let lantern = ItemId "hooded-lantern"
+              let own = World.itemsHeldBy fenn market |> List.head |> _.Id
+
+              let made =
+                  CreateItem
+                      { Name = "Spool of Thread"
+                        Description = "thread"
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = toFenn
+                        Quantity = 1 }
+
+              let kept ops = OnlyAsks.withoutDeal market ops |> fst
+
+              Expect.equal
+                  (kept [ TransferItem(lantern, toFenn); made; ChangeGold(fenn, -2); ChangeGold(ilse, 2); lore ])
+                  [ lore ]
+                  "a purchase"
+
+              Expect.equal (kept [ made; ChangeGold(ilse, 2) ]) [] "the seller's gain alone"
+
+              Expect.equal
+                  (kept [ TransferItem(own, Destination(Id.character ilse)); ChangeGold(fenn, 3); wage ])
+                  [ wage ]
+                  "a hero's thing sold"
+
+              let given = TransferItem(own, Destination(Id.character ilse))
+              let quest = CompleteQuest(QuestId "the-bell", "It is home.")
+
+              for whole in
+                  [ [ TransferItem(lantern, toFenn); lore ]
+                    [ ChangeGold(fenn, 5) ]
+                    [ wage ]
+                    [ given; lore ]
+                    [ given; ChangeGold(fenn, 5); quest ]
+                    [ ChangeGold(fenn, -2); ChangeGold(CharacterId "ysolde", 2) ] ] do
+                  Expect.equal
+                      (kept whole)
+                      whole
+                      "a gift, a reward collected, a promise, a quest's end, coin between heroes"
+          }
+
+          test "only a promise of coin is asked about" {
               Expect.equal (PricedPromise.promise wage) (Some(ilse, "hauling her stock")) "coin"
               Expect.isNone (PricedPromise.promise (PromiseReward(ilse, 0, Some(ItemId "rope"), "a favour"))) "a thing"
           }
