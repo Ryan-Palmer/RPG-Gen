@@ -137,7 +137,7 @@ sold Fenn's own dagger at 0.75, and the log shows that the party never got the r
 | A hero's thing in place of the shop's, 6 lines written after the rule | 6 of 6 |
 
 **Played** (`20261230-194148-601-shop`, three times each, eval mode, before the last merge): trade 35 of 45 (29 on the joined build of the morning), gold 29
-of 48. trade-05, gold-07 and gold-16 3 of 3; trade-14 2 of 3; trade-08 loses no weapon, and fails for its debt that becomes a quest (#490).
+of 48. trade-05, gold-07 and gold-16 3 of 3; trade-14 2 of 3 (the third is a wrong YES of the owed question: "sells ... off his own wall" was charged as a purchase, and she got the sword for her coin); trade-08 loses no weapon, and fails for its debt that becomes a quest (#490).
 
 **Not done.**
 - "Whatever the mule carries" still takes Bram's longsword and lantern (HAND 0.99), "the gear of her old trade" a dagger with the picks: two

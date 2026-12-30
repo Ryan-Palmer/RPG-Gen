@@ -15,22 +15,41 @@ type private OpCheck =
         Words: string list
         Orders: string list list
         Wording: string list -> string
-        /// The odds change the op. Needs every order (`untilShort`), so any failure keeps the op.
+        /// The odds change the op. A failure keeps the op.
         Changes: Map<string, float> option list -> bool
+        /// Every order is asked whatever the first says: for `Changes` that one order alone can make true (#601). Else it needs every
+        /// order, and the first that is short settles it (`untilShort`).
+        AsksEach: bool
         /// What the op becomes; None: dropped.
         Becomes: Op option
     }
 
 /// A question put, with what the page timings count of it: its odds in each order, whether they change the answer, and its
 /// calls, then `asked` once, and `changed` as often as `count` says when they do.
-let put engine agent rule words verdict wording orders (asked: string) (changed: string) (count: int) ct =
+let private putWhile
+    holds
+    engine
+    agent
+    rule
+    words
+    verdict
+    wording
+    orders
+    (asked: string)
+    (changed: string)
+    (count: int)
+    ct
+    =
     task {
-        let! answers = askClosed engine agent rule words verdict wording orders ct
+        let! answers = askClosed engine agent rule words holds wording orders ct
         let odds = answers |> List.map fst
         let isSo = verdict odds
 
         return odds, isSo, (answers |> List.map snd) @ [ marker asked ] @ markers changed (if isSo then count else 0)
     }
+
+/// The same for a verdict that needs every order: it stops at the first that is short.
+let put engine agent rule words verdict = putWhile verdict engine agent rule words verdict
 
 /// Each op a check asks about, in answer order. Returns the ops after it, each op asked about with its odds and whether
 /// it changed, and the calls and counts.
@@ -44,7 +63,8 @@ let private settleOps (engine: Engine) (check: Op -> OpCheck option) (ops: Op li
                     | None -> return Some op, None, []
                     | Some check ->
                         let! odds, changed, calls =
-                            put
+                            putWhile
+                                (if check.AsksEach then everyOrder else check.Changes)
                                 engine
                                 $"{check.Name}check"
                                 check.Rule
@@ -78,6 +98,7 @@ let private hostileCheck (actions: PlannedAction list) (beat: string) (op: Op) =
           Orders = QuestionPrompts.hostileOrders
           Wording = QuestionPrompts.hostileQuestion created.Name created.Concept beat
           Changes = Hostility.notEnemy
+          AsksEach = false
           Becomes = Some(Hostility.calmDown op) })
 
 /// The quest check (Core/Completion.fs): before each CompleteQuest, ask whether the goal is met from the goal, the
@@ -96,6 +117,7 @@ let private questCheck (world: World) (input: string) (beat: string) (ops: Op li
           Orders = QuestionPrompts.questOrders
           Wording = QuestionPrompts.questQuestion quest.Goal input beat
           Changes = Completion.notMet
+          AsksEach = false
           Becomes = Some(Completion.keepOpen op) })
 
 /// The slip check (Core/Slips.fs): for each bludgeoning Damage on someone no damaging Fall covers, ask how they were
@@ -111,6 +133,7 @@ let private slipCheck (world: World) (input: string) (beat: string) (ops: Op lis
           Orders = QuestionPrompts.slipOrders
           Wording = QuestionPrompts.slipQuestion (World.characterName world who) (Some input) beat
           Changes = Slips.onlySlipped
+          AsksEach = false
           Becomes = None })
 
 /// The part check (Core/Rules/PartOf.fs, #560): each place that the answer makes and the party does not go into; one that is a
@@ -125,6 +148,7 @@ let private partCheck (world: World) (beat: string) (ops: Op list) (op: Op) =
           Orders = PartOf.orders
           Wording = QuestionPrompts.partQuestion at spec beat
           Changes = PartOf.isNoPlace
+          AsksEach = false
           Becomes = None })
 
 /// The payer's gear check (Core/PayerGear.fs, #280): each thing of a paying member's own that the answer hands to someone
@@ -149,6 +173,7 @@ let private gearCheck (world: World) (input: string) (ops: Op list) (op: Op) =
                 (if stray.IsSome then ShopSlip.shelved world input else [])
                 input
           Changes = if stray.IsSome then PayerGear.isNotHanded else PayerGear.isKept
+          AsksEach = stray.IsSome
           Becomes = None })
 
 /// The same for a thing that goes in a sale (#601): the words do not name it, and a member is paid.
@@ -163,6 +188,7 @@ let private soldCheck (world: World) (pages: Page list) (input: string) (ops: Op
           Wording =
             QuestionPrompts.soldQuestion sold (World.itemsHeldBy sold.Handover.Giver.Id world |> List.map _.Name) input
           Changes = PayerGear.staysInSale sold
+          AsksEach = true
           Becomes = None })
 
 /// Every thing of a hero's that leaves them and the words do not name: the gear check's or a sale's.
@@ -285,6 +311,7 @@ let private coinCheck (world: World) (input: string) (ops: Op list) (op: Op) =
           Orders = CoinKept.orders
           Wording = QuestionPrompts.coinQuestion payer gold input
           Changes = CoinKept.isKept
+          AsksEach = false
           Becomes = None })
 
 /// The answer with these words after its beat and its summary, for this page and the later ones.

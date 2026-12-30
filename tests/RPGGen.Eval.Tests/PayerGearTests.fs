@@ -63,6 +63,27 @@ let tests =
               Expect.equal left ops "as written"
           }
 
+          testTask
+              "a thing in use goes in a sale only when both orders say HAND: a first HAND does not settle it (#601)" {
+              let ops = [ ChangeGold(mira, 5); toMaud "bram-longsword" ]
+
+              let judge words =
+                  task {
+                      use http = new HttpClient(new SaleTests.SaysInTurn(words))
+                      let engine = Shared.create http Llm.defaults
+
+                      let! kept, _, _ =
+                          Settle.judgeUnnamed engine hall [] "Mira sells the load." ops CancellationToken.None
+
+                      return kept
+                  }
+
+              let! split = judge [ "HAND"; "KEEP" ]
+              Expect.equal split [ ops.Head ] "the second order keeps it"
+              let! both = judge [ "HAND"; "HAND" ]
+              Expect.equal both ops "it goes"
+          }
+
           test "a loose name is asked about: code cannot match it (280-gear, a hammer for a Warhammer)" {
               let inn = ExploitFixtures.world "ex-inn"
               let hammer = TransferItem(ItemId "hilde-warhammer", Destination "tinker-gaspard")
