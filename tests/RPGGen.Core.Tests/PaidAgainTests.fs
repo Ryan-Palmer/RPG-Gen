@@ -160,6 +160,33 @@ let tests =
                   "a refusal turned back"
           }
 
+          test "a payer who has joined the party pays once too" {
+              // The seam hunt's page (#593): she promised, joined, paid, and has nothing left.
+              let joined =
+                  { paid with
+                      Party = paid.Party @ [ tamId ] }
+
+              let purse = joined.Characters[tamId].Purse
+
+              let ops =
+                  [ ChangeGold(miraId, 40)
+                    ChangeGold(bramId, 40)
+                    ChangeGold(miraId, 40)
+                    ChangeGold(tamId, -(purse + 40)) ]
+
+              Expect.isFalse (PaidAgain.asked joined ops).IsEmpty "asked about"
+
+              let applied = judge joined (Some(PaidAgain.reason [ "Old Tam", 20 ])) ops
+              Expect.equal applied.Rejected.Length 4 "all four"
+              Expect.equal applied.World.Characters[miraId].Purse joined.Characters[miraId].Purse "her purse"
+
+              let rich = Evolve.fold joined [ GoldChanged(tamId, 50) ]
+
+              Expect.isEmpty
+                  (PaidAgain.asked rich [ ChangeGold(tamId, -5); ChangeGold(miraId, 5) ])
+                  "a share from his own"
+          }
+
           test "coin turned round to the payer is no share" {
               let refused = [ ChangeGold(tamId, -20); ChangeGold(miraId, 20) ]
 

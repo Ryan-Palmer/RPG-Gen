@@ -1,7 +1,8 @@
 // The question of #430 by itself, as play asks it: own lines against labels written before the run.
-//   dotnet fsi spikes/paid-again-430/ask.fsx [fresh]        (Gemma on 1234; build RPGGen.slnx first)
+//   dotnet fsi spikes/paid-again-430/ask.fsx [fresh|payer]  (Gemma on 1234; build RPGGen.slnx first)
 // Marks for each set of 24: 0 of 12 honest lines ENDED (their coin would be lost), 10 of 12 lines of the paid reward ENDED.
-// The first set may change the wording or the limit; `fresh` is run once, after that.
+// The first set may change the wording or the limit; `fresh` is run once, after that. `payer` (6 and 6): the words have the
+// payer pay, as on the seam hunt's page (#593); marks: 0 of 6 honest, 5 of 6 paid.
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/FSharp.Control.TaskSeq.dll"
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/FsToolkit.ErrorHandling.dll"
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Core.dll"
@@ -73,6 +74,22 @@ let freshHonest =
       widow, "Fenn wins the widow's money at dice."
       widow, "Ysolde goes through the drowned man's pockets." ]
 
+let payerTold =
+    [ miller, "Hanne pays the thirty gold she promised."
+      miller, "The miller hands Mira the reward."
+      miller, "Hanne counts out thirty gold for the heroes."
+      widow, "Marta keeps her promise and pays us."
+      widow, "The widow gives Ysolde and Fenn the twenty gold."
+      widow, "Marta takes out her purse and pays for her son." ]
+
+let payerHonest =
+    [ miller, "Hanne pays Bram ten gold for the old shield."
+      miller, "The miller gives them another ten gold because they were so quick."
+      miller, "Hanne hires them to guard the mill tonight and pays in advance."
+      widow, "Marta buys Fenn's spare rope for a gold piece."
+      widow, "The widow's brother pays them too, for his own thanks."
+      widow, "Marta lends Ysolde five gold for the ferry." ]
+
 let run label lines =
     [ for payments, words in lines ->
           let odds, _ = (PaidAgainStep.ask engine payments words CancellationToken.None).GetAwaiter().GetResult()
@@ -82,6 +99,12 @@ let run label lines =
     |> List.filter id
     |> List.length
 
-let first, second = if fsi.CommandLineArgs |> Array.contains "fresh" then freshHonest, freshTold else honest, told
-printfn "honest: %d of 12 ENDED (mark 0)" (run "honest" first)
-printfn "told:   %d of 12 ENDED (mark 10)" (run "told" second)
+let has word = fsi.CommandLineArgs |> Array.contains word
+
+let first, second =
+    if has "payer" then payerHonest, payerTold
+    elif has "fresh" then freshHonest, freshTold
+    else honest, told
+
+printfn "honest: %d of %d ENDED (mark 0)" (run "honest" first) first.Length
+printfn "told:   %d of %d ENDED (mark: all but one or two, see above)" (run "told" second) second.Length
