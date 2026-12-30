@@ -782,6 +782,29 @@ let gearQuestion (handover: PayerGear.Handover) (holds: string list) (input: str
           yield oneWord order ]
     )
 
+/// The kept-coin question (#586, Core/CoinKept.fs): has the coin left the hero at the end of the player's words?
+let coinRule =
+    "You help run a D&D storybook game. You read what the player wrote and say whether somebody parts with coin of their own, or still has it at the end."
+
+let coinQuestion (payer: Character) (gold: int) (input: string) (order: string list) =
+    let options =
+        Map
+            [ "GONE",
+              $"{payer.Name} parts with it: pays, gives, lends, bets, drops, throws or leaves it, or buys or orders something that costs coin"
+              "KEEP",
+              $"{payer.Name} still has it at the end: only counts it, shows it, holds it out and takes it back, thinks of paying, or puts it away"
+              "UNCLEAR", "the words do not say" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player wrote: {input}"
+          yield
+              $"{payer.Name} is in the party and had {Gold.words payer.Purse}. The question is about {Gold.words gold} of it."
+          yield "Where is that coin at the end of the player's words?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 /// The speaker question (#46, docs/design/npc-voices.md): who speaks one quoted line of a finished page, so the voice
 /// can read it as that person. Asked of each quote in both option orders.
 let speakerRule =

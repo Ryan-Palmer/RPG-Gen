@@ -100,7 +100,9 @@ let private under (name: string) (ops: Op list) = ops |> List.map (fun op -> nam
 /// and code writes the summary, so no later page reads the larger one.
 /// `before`: the world before the page's mechanics; `pages`: the story before the page (an agreed price, #324).
 /// `actions`: the page's; on a round page every order played, where `mechanics.Played` is empty.
-let attempt
+/// `traded`: the hero's thing that goes towards what is bought (`judgeTrade`, #586).
+let private attemptWith
+    (traded: ItemId option)
     (context: Decide.Context)
     (before: World)
     (mechanics: Mechanics.Outcome)
@@ -132,11 +134,32 @@ let attempt
     let unstarted, startsDropped = SideQuests.dropStarts world told
     let afterFall, fallDropped = Mechanics.fallDamage unstarted
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
-    let priced, priceFixed = Rulings.fixPrices world (Rulings.lastTold pages) mechanics.Played input shaped
     let won = Rulings.haggled world mechanics.Played
-    let sale = Sales.capped world won input priced
-    let sold = sale |> Option.map _.Ops |> Option.defaultValue priced
-    let resold = sale |> Option.map _.Changed |> Option.defaultValue []
+    // A purchase, with what is traded in, is settled whole (#586); else a sale is brought down to its price.
+    let shaped = TypedDeal.once world input shaped
+    let deal = TypedDeal.settle world (Rulings.lastTold pages) won traded input shaped
+
+    // What is no such deal still has its prices put right.
+    let priced, priceFixed =
+        if deal.IsSome then
+            shaped, []
+        else
+            Rulings.fixPrices world (Rulings.lastTold pages) mechanics.Played input shaped
+
+    let sale = if deal.IsSome then None else Sales.capped world won input priced
+
+    let sold =
+        deal |> Option.map _.Ops |> Option.orElse (sale |> Option.map _.Ops) |> Option.defaultValue priced
+
+    let resold =
+        deal
+        |> Option.map _.Changed
+        |> Option.orElse (sale |> Option.map _.Changed)
+        |> Option.defaultValue []
+
+    let dealTold =
+        deal |> Option.map _.Told |> Option.orElse (sale |> Option.map _.Told) |> Option.defaultValue ""
+
     let sourced, conditionsDropped = Rulings.dropHeroConditions world sold
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events sourced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
@@ -178,7 +201,7 @@ let attempt
             let kept = tried |> List.map (fun (index, op) -> taken.TryFind index |> Option.defaultValue op)
 
             // The sum the Resolver told was brought down: the page and later ones read what was paid.
-            let told text = sale |> Option.map (fun sale -> $"{text} {sale.Told}".Trim()) |> Option.defaultValue text
+            let told text = if dealTold = "" then text else $"{text} {dealTold}".Trim()
 
             // The summary may tell of the op that was left out, and later pages read it (#468).
             let still =
@@ -199,7 +222,11 @@ let attempt
             kept, told raw.Beat, String.concat " " (told raw.Summary :: still)
 
     // What a shopkeeper bought in words is in their shop, and its gold out of the till (#328).
-    let shop = sale |> Option.map (Sales.shopAfter won paid.World paid.Events) |> Option.defaultValue []
+    let shop =
+        match deal, sale with
+        | Some deal, _ -> TypedDeal.after paid.World paid.Events deal
+        | None, Some sale -> Sales.shopAfter won paid.World paid.Events sale
+        | None, None -> []
 
     // A hero's potion that a `Heal` was poured from is used up (#530); the answer seldom says so itself.
     let poured =
@@ -254,9 +281,13 @@ let attempt
       Untold = untold
       SumChanged =
         paid.Lowered.IsSome
-        || resold |> List.exists _.IsTransferItem
+        || deal |> Option.exists _.IsRefused
+        || (deal.IsNone && resold |> List.exists _.IsTransferItem)
         || (not (priceFixed.IsEmpty && resold.IsEmpty)
             && raw.Reply |> Option.exists (_.Says >> Replies.namesSum)) }
+
+let attempt context before mechanics pages actions input raw =
+    attemptWith None context before mechanics pages actions input raw
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
 /// valid answer); on a tie in accepted ops, fewer rejections wins. A repair that no longer has a refused blow is
@@ -595,6 +626,8 @@ type private Settled =
     {
         Answer: Resolution
         Handed: HandedStep.Change list
+        /// The hero's thing that goes towards what is bought (#586).
+        Traded: ItemId option
         SlipDropped: (string * Op) list
         OwnDropped: (string * Op) list
         MoveCheck: MoveCheck option
@@ -634,13 +667,16 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let! settled, handed, handedCalls =
             HandedStep.settle engine world turn.Dealing turn.Actions input settled ct
 
+        let! traded, tradeCalls = judgeTrade engine world input settled.Ops ct
+
         return
             { Answer = settled
               Handed = handed
+              Traded = traded
               SlipDropped = under "slipdropped" slipDropped
               OwnDropped = ownDropped
               MoveCheck = moveCheck
-              Calls = whoCalls @ careCalls @ calls @ markers "jobstayed" stayed @ creatureCalls @ handedCalls
+              Calls = whoCalls @ careCalls @ calls @ markers "jobstayed" stayed @ creatureCalls @ handedCalls @ tradeCalls
               Creatures = creatures }
     }
 
@@ -738,7 +774,8 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
 
 /// The answer applied to the world. What the rules refuse to hand over (#449) stands as it was written.
 let private passFrom (turn: Turn) (settled: Settled) (judged: JudgedJobs) (answer: Resolution) : Pass =
-    let tryOut = attempt judged.Context turn.Before turn.Mechanics turn.Pages turn.Actions turn.Input
+    let tryOut =
+        attemptWith settled.Traded judged.Context turn.Before turn.Mechanics turn.Pages turn.Actions turn.Input
 
     let first = tryOut answer
 

@@ -185,6 +185,83 @@ let judgeSale (engine: Engine) (world: World) (input: string) (ops: Op list) ct 
             return Sales.toHeroes world (if sold then settled else ops), Some odds, calls
     }
 
+/// The kept-coin check (Core/CoinKept.fs, #586): a charge that nothing on the page was bought with.
+let private coinCheck (world: World) (input: string) (ops: Op list) (op: Op) =
+    CoinKept.asked world ops op
+    |> Option.map (fun (payer, gold) ->
+        { Name = "coin"
+          Changed = "coinkept"
+          Rule = QuestionPrompts.coinRule
+          Words = CoinKept.answers
+          Orders = CoinKept.orders
+          Wording = QuestionPrompts.coinQuestion payer gold input
+          Changes = CoinKept.isKept
+          Becomes = None })
+
+/// The answer with these words after its beat and its summary, for this page and the later ones.
+let telling (words: string) (resolution: Resolution) =
+    { resolution with
+        Beat = $"{resolution.Beat} {words}"
+        Summary = $"{resolution.Summary} {words}" }
+
+/// The trade-in check (Core/TypedDeal.fs, #586): a hero's own thing goes to the one who sells goods on this page. The sale
+/// question's clear TRADE has code count it towards them. The thing, and the calls.
+let judgeTrade (engine: Engine) (world: World) (input: string) (ops: Op list) ct =
+    task {
+        match TypedDeal.tradeToAsk world input ops with
+        | None -> return None, []
+        | Some sale ->
+            let! _, isTrade, calls =
+                put
+                    engine
+                    "salecheck"
+                    QuestionPrompts.saleRule
+                    Sales.answers
+                    TypedDeal.isTrade
+                    (QuestionPrompts.saleQuestion sale input)
+                    QuestionPrompts.saleOrders
+                    "tradeasked"
+                    "tradecounted"
+                    1
+                    ct
+
+            return (if isTrade then Some sale.Item.Id else None), calls
+    }
+
+/// The unpaid sale (Core/Sales.fs `unpaid`, #586): a thing handed to a trader for nothing is asked about with the sale question, and a
+/// clear SELL has code pay the counter's price. The reply goes: it was written of no sale, or of a refusal.
+let private judgeUnpaid (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
+    task {
+        match Sales.unpaid world input resolution.Ops with
+        | None -> return resolution, []
+        | Some(sale, price, ops) ->
+            let! _, isSold, calls =
+                put
+                    engine
+                    "salecheck"
+                    QuestionPrompts.saleRule
+                    Sales.answers
+                    Sales.isSale
+                    (QuestionPrompts.saleQuestion sale input)
+                    QuestionPrompts.saleOrders
+                    "unpaidasked"
+                    "unpaidpaid"
+                    1
+                    ct
+
+            if isSold then
+                let told =
+                    $"{sale.Buyer.Name} takes the {sale.Item.Name} and pays {sale.Seller.Name} {Gold.words price} for it."
+
+                return
+                    { telling told resolution with
+                        Ops = ops
+                        Reply = None },
+                    calls
+            else
+                return resolution, calls
+    }
+
 /// The deal check (Core/DealTalk.fs, #328): on the page after a deal at the counter (`deals`: each with its trader, in the
 /// ledger's words), when the answer moves coin or goods between the party and that trader, ask from the player's words
 /// whether they start another trade or speak of the finished one; a clear ENDED drops what moves. Returns the ops, the
@@ -302,12 +379,6 @@ let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (
             (stillAnswers |> List.map snd) @ (goneAnswers |> List.map snd) @ (whereAnswers |> List.map snd)
     }
 
-/// The answer with these words after its beat and its summary, for this page and the later ones.
-let telling (words: string) (resolution: Resolution) =
-    { resolution with
-        Beat = $"{resolution.Beat} {words}"
-        Summary = $"{resolution.Summary} {words}" }
-
 /// The party-move check (Core/PartyMove.fs, #182): when the answer shows a move that does not land, ask whether the
 /// party has left and where it is; code makes the move. Returns the answer (changed only when the party moves), the
 /// check as asked (None when not asked) and the calls. Any failure changes nothing.
@@ -399,10 +470,12 @@ let settle
             settleOps engine (slipCheck world input beat afterReward) afterReward ct
         // Before the sale check: a stray beside a plain sale would hide its shape.
         let! afterGear, _, gearCalls = judgeGear engine world input afterSlips ct
-        let! afterSales, _, saleCalls = judgeSale engine world input afterGear ct
+        let! afterCoin, _, coinCalls = settleOps engine (coinCheck world input afterGear) afterGear ct
+        let! afterSales, _, saleCalls = judgeSale engine world input afterCoin ct
 
-        let! afterMove, moveCheck, moveCalls =
-            settleMove engine world press input { resolution with Ops = afterSales } ct
+        let! afterPay, payCalls = judgeUnpaid engine world input { resolution with Ops = afterSales } ct
+
+        let! afterMove, moveCheck, moveCalls = settleMove engine world press input afterPay ct
 
         // After the move check: a place that it sends them into is not asked about.
         let! afterParts, _, partCalls =
@@ -425,7 +498,9 @@ let settle
             @ markers "rewardshared" (if oneSum.IsSome then 1 else 0)
             @ slipCalls
             @ gearCalls
+            @ coinCalls
             @ saleCalls
+            @ payCalls
             @ moveCalls
             @ partCalls
     }
