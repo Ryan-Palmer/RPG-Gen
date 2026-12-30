@@ -267,16 +267,14 @@ let tests =
                   Expect.equal (PlainPowers.offered bard input [ act; guard ] act |> List.isEmpty |> not) isAsked input
           }
 
-          test "a power in effect, or with nothing left to pay for it, is not offered" {
-              let shout = does (Check("a bellow", SkillCheck Intimidation, Easy, Normal, None)) "Mira bellows"
-              let bellows world = offered world "Mira bellows at the goblin." shout
-              let fury = worldOf "barbarian" [] true |> withPool "rage" 2
-              Expect.equal (bellows fury) [ "rage" ] "a rage to begin"
-              Expect.isEmpty (bellows (fury |> withPool "rage" 0)) "no rage left"
+          test "a power with nothing left to pay for it is not offered, nor a Rage" {
+              let song = does (Check("a song", SkillCheck Performance, Easy, Normal, None)) "Mira sings"
 
-              let raging = Evolve.fold fury [ FeatureStarted(hero, ClassFeatures.lasting fury Raging 10) ]
-
-              Expect.isEmpty (bellows raging) "raging already"
+              let sings world = offered world "Mira sings for Bram." song
+              let bard = worldOf "bard" [] true
+              Expect.equal (sings (bard |> withPool "bardic-inspiration" 1)) [ "bardic-inspiration" ] "a die to give"
+              Expect.isEmpty (sings (bard |> withPool "bardic-inspiration" 0)) "none left"
+              Expect.isEmpty (sings (worldOf "barbarian" [] true |> withPool "rage" 2)) "Rage"
 
               let tend = does (Check("care", SkillCheck Medicine, Easy, Normal, None)) "Mira tends Bram"
               let cleric = worldOf "cleric" [ "cure-wounds" ] false

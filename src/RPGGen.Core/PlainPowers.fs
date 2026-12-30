@@ -18,9 +18,9 @@ let keyOf power =
     | Spell spell -> spell.Key
     | Feature entry -> entry.Key
 
-/// Features that show when they are used. The rest look like a step or a blow, and a Second Wind like any pause for breath.
-let private showing =
-    set [ "rage"; "bardic-inspiration"; "lay-on-hands"; "divine-spark"; "turn-undead"; "divine-sense" ]
+/// The features that are asked about. A Rage was one, and "Lisk drums to fire Torva up" then spent Torva's; the rest look like
+/// a step, a blow or a shout, and no saved page needed them.
+let private showing = set [ "bardic-inspiration"; "lay-on-hands"; "divine-spark" ]
 
 /// The spells this hero knows whose effect code plays, but for one held already and those that land with a weapon's blow
 /// (`CastChoice.smites`). What only the story tells of (`Narrated`) is too easily taken for an ordinary act. A spent slot hides none: Core refuses the cast and says why, and the act is not taken for another spell.
@@ -34,23 +34,15 @@ let private spells (hero: Character) =
         && not spell.Effect.IsNarrated
         && not (hero.Concentration |> Option.exists (fun held -> held.Spell = spell.Key)))
 
-/// The showing features this hero can use now: one with no use left, or a rage already on (or in Heavy armour), would be
-/// refused, and the honest roll lost.
-let private features (world: World) (hero: Character) =
+/// The showing features with a use left: one without would be refused, and the honest roll lost.
+let private features (hero: Character) =
     let hasUse (entry: Features.Usable) =
         Features.poolName entry.Feature
         |> Option.forall (fun pool -> hero.Resources.TryFind pool |> Option.exists (fun uses -> uses.Current > 0))
 
-    let canRage () =
-        not (Sheet.raging hero)
-        && Sheet.bodyArmor world hero |> Option.forall (fun armor -> armor.Category <> Srd.ArmorCategory.Heavy)
-
     Features.usable
     |> List.filter (fun entry ->
-        showing.Contains entry.Key
-        && Features.canUse hero.Class hero.Level entry
-        && hasUse entry
-        && (entry.Key <> "rage" || canRage ()))
+        showing.Contains entry.Key && Features.canUse hero.Class hero.Level entry && hasUse entry)
 
 let private heals power =
     match power with
@@ -91,7 +83,7 @@ let private isNamed (input: string) (actions: PlannedAction list) (action: Plann
 /// - an attack: one that harms, unless the words name its weapon;
 /// - a refusal: any (Core then judges whether it can be done, and says why not);
 /// - Medicine: one that heals and that something is left to pay for, since a refused cast would lose the check;
-/// - in a fight, any other check and an act with no roll: a feature that does no harm and heals nobody (a song, a fury).
+/// - in a fight, any other check and an act with no roll: a feature that does no harm and heals nobody (a song).
 ///   Outside a fight such acts are most of play.
 /// Empty for anything else, a hero who only stands on guard or has fallen included; when the words name a spell or a feature; and when
 /// another act of the hero is one already, since the turn has one such act (`actions`: all the acts, as they are now).
@@ -107,7 +99,7 @@ let offered (world: World) (input: string) (actions: PlannedAction list) (action
         && not isSpent
         && not (isNamed input actions action)
         ->
-        let powers = (spells hero |> List.map Spell) @ (features world hero |> List.map Feature)
+        let powers = (spells hero |> List.map Spell) @ (features hero |> List.map Feature)
         let isFight = world.Combat.IsSome
 
         let fits =

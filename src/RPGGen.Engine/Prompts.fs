@@ -735,12 +735,9 @@ thing or a place, and with NONE."""
 /// What a class feature of `PlainPowers` looks like.
 let private featureLook (entry: Features.Usable) =
     match entry.Key with
-    | "rage" -> "a battle fury comes over the character"
     | "bardic-inspiration" -> "music, a song, a verse or stirring words that put heart into another, however short"
     | "lay-on-hands" -> "a healing touch, by holy power"
     | "divine-spark" -> "holy power that heals another or burns them"
-    | "turn-undead" -> "a holy symbol is raised to drive the undead away"
-    | "divine-sense" -> "the character opens their senses to holy and unholy beings"
     | _ -> entry.Name
 
 let powersUser
