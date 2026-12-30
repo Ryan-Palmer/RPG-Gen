@@ -3,7 +3,7 @@
 /// else on the page says what it went for, and a clear KEEP drops the charge.
 module RPGGen.Core.CoinKept
 
-let answers = [ "GONE"; "KEEP"; "UNCLEAR" ]
+let answers = [ "GONE"; "KEEP"; "THING"; "UNCLEAR" ]
 let orders = [ answers; List.rev answers ]
 
 /// The hero who alone pays, and the sum, when the answer has nobody get it and nothing come for it.
@@ -32,3 +32,28 @@ let asked (world: World) (ops: Op list) (op: Op) : (Character * int) option =
     | _ -> None
 
 let isKept (odds: Map<string, float> option list) = Odds.allAtLeast Sales.threshold answers "KEEP" odds
+
+/// A thing is bought with it, and none comes: "takes that red bottle and pays his price".
+let isForThing (odds: Map<string, float> option list) = Odds.allAtLeast Sales.threshold answers "THING" odds
+
+/// What the coin is for may be here already: a thing came to the party on one of the last two pages, or the words name one that
+/// a hero holds.
+let mayHaveIt (world: World) (pages: Page list) (input: string) =
+    let isOurs holder =
+        match holder with
+        | HeldBy who -> List.contains who world.Party
+        | _ -> false
+
+    pages
+    |> List.skip (max 0 (pages.Length - 2))
+    |> List.filter (fun page -> page.Number > 0)
+    |> List.collect Evolve.pageEvents
+    |> List.exists (function
+        | ItemCreated item -> isOurs item.Holder
+        | ItemTransferred(_, holder) -> isOurs holder
+        | _ -> false)
+    || world.Items.Values
+       |> Seq.exists (fun item -> Rulings.isHeldByParty world item && Cues.namesThing input item)
+
+let told (payer: Character) =
+    $"It is not clear which thing {payer.Name} means. Nothing is bought yet: no thing and no gold changes hands."

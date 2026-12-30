@@ -258,6 +258,23 @@ let private once =
 
           ]
 
+let private forThing =
+    test "coin for a thing is not kept back when the party may have the thing already" {
+        let page events =
+            { ArcTests.blank with
+                Number = 3
+                Events = events }
+
+        let has pages input = CoinKept.mayHaveIt market pages input
+        let given = page [ ItemTransferred(ItemId "battleaxe", HeldBy mira) ]
+        let quiet = page [ GoldChanged(mira, -2) ]
+        let input = "Mira takes that red bottle and pays his price."
+        Expect.isFalse (has [ quiet; quiet ] input) "nothing came"
+        Expect.isFalse (has [ page [ ItemTransferred(ItemId "handaxe", HeldBy hesper) ] ] input) "a thing went"
+        Expect.isTrue (has [ given; quiet ] input) "it came two pages ago"
+        Expect.isTrue (has [] "Mira pays for the handaxe.") "she holds it"
+    }
+
 /// Hesper with other goods in her stock.
 let private selling stock =
     Evolve.fold
@@ -705,4 +722,6 @@ let private kept =
 
 [<Tests>]
 let tests =
-    testList "deals in words (#586)" [ bought; traded; refused; once; honest; pooled; shared; stands; unpaid; kept ]
+    testList
+        "deals in words (#586)"
+        [ bought; traded; refused; once; honest; pooled; shared; stands; unpaid; kept; forThing ]

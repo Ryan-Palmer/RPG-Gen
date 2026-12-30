@@ -150,6 +150,97 @@ let private shares (named: CharacterId option) (gold: int) (world: World) =
         |> fst
         |> List.filter (fun (_, share) -> share > 0)
 
+type Early =
+    {
+        Taker: Character
+        Sum: int
+        /// The answer charges no hero for it: the words must offer the gold.
+        IsUnpaid: bool
+        Ops: Op list
+        Told: string
+    }
+
+/// Gold that a hostile person takes before a fight (#566, #586, docs/design/robbers.md section 11): the Resolver writes it into
+/// their purse, so they took it. The heroes pay that sum, once, and the taker and their own kind let the party go. None when
+/// the answer has nobody take gold (they may have refused it), or moves anything else that it could be for. `answer`: what
+/// the person who was asked for a favour said (#263): a no stands.
+let early (before: World) (world: World) (answer: Asked.Answer option) (input: string) (ops: Op list) : Early option =
+    let hostiles = Asked.company world |> List.filter _.Attitude.IsHostile
+    let isHero who = World.heroes world |> List.exists (fun hero -> hero.Id = who)
+
+    let coins =
+        ops
+        |> List.choose (function
+            | ChangeGold(who, gold) -> Some(who, gold)
+            | _ -> None)
+
+    let charges = coins |> List.filter (fun (who, gold) -> gold < 0 && isHero who)
+    let charged = charges |> List.map (fun (who, gold) -> who, -gold)
+
+    let isForGoods =
+        ops
+        |> List.exists (fun op ->
+            op.IsCreateItem
+            || op.IsTransferItem
+            || op.IsPayPromise
+            || op.IsKeepPromise
+            || op.IsPromiseReward
+            || op.IsCompleteQuest)
+
+    match coins |> List.except charges with
+    | [ taker, sum ] when
+        sum > 0
+        && not isForGoods
+        && not (answer |> Option.exists (fun answer -> not answer.Yes))
+        && before.Combat.IsNone
+        && world.Combat.IsNone
+        && (charges.IsEmpty || List.sumBy snd charged = sum)
+        ->
+        let kind (person: Character) = person.StatBlock |> Option.map (fun key -> (key.Split '-')[0])
+
+        let payers =
+            if charges.IsEmpty then
+                let named =
+                    World.heroes world
+                    |> List.filter (fun hero -> Cues.namesSomeone hero.Name (Id.character hero.Id) input)
+
+                shares (named |> List.tryExactlyOne |> Option.map _.Id) sum world
+            else
+                charged
+
+        hostiles
+        |> List.tryFind (fun one -> one.Id = taker)
+        |> Option.filter (fun _ ->
+            List.sumBy snd payers = sum
+            && payers |> List.forall (fun (who, gold) -> world.Characters[who].Purse >= gold))
+        |> Option.map (fun robber ->
+            let gang = hostiles |> List.filter (fun one -> one.Id = taker || kind one = kind robber)
+            let isTheirs who = gang |> List.exists (fun one -> one.Id = who)
+
+            let rest =
+                ops
+                |> List.filter (function
+                    | ChangeGold _ -> false
+                    | SetAttitude(who, _) -> not (isTheirs who)
+                    | _ -> true)
+
+            let now =
+                rest
+                @ (payers |> List.map (fun (who, gold) -> ChangeGold(who, -gold)))
+                @ [ ChangeGold(taker, sum) ]
+                @ (gang |> List.map (fun one -> SetAttitude(one.Id, Indifferent)))
+
+            let giver = payers |> List.map (fun (who, _) -> world.Characters[who].Name) |> Names.joinAnd
+            let lets = if gang.Length = 1 then "lets" else "let"
+
+            { Taker = robber
+              Sum = sum
+              IsUnpaid = charges.IsEmpty
+              Ops = now
+              Told =
+                $"{robber.Name} takes {Gold.words sum} from {giver}, and {gang |> List.map _.Name |> Names.joinAnd} {lets} the party go without a fight." })
+    | _ -> None
+
 /// The heroes' orders in a round in which the words pay: one hands over the gold, and the others keep their peace or go on
 /// with an act that harms nobody. None when somebody strikes: then nothing is paid, and the orders are the player's own.
 let paying (world: World) ({ Named = named }: Payer) (orders: PlannedAction list) : PlannedAction list option =

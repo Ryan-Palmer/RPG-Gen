@@ -52,7 +52,40 @@ let goes =
       "Fenn takes a room for the night."
       "Fenn gives the child a coin and pats her head." ]
 
-for name, wanted, lines in [ "KEEP", true, keeps; "GONE", false, goes ] do
+/// Written with the answer THING, before its first run.
+let things =
+    [ "Fenn takes the blue flask for the road and pays what she asks."
+      "Fenn pays for the thing with the brass handle."
+      "How much for the little one? Fine. Fenn buys it."
+      "Fenn points at the coat on the end peg, counts out the coin and puts it on."
+      "Fenn picks a hat and pays the old woman."
+      "One of those, please. Fenn slides the money over and pockets it."
+      "Fenn buys his sister a ribbon." ]
+
+/// Coin for what nobody carries away, or not now.
+let services =
+    [ "Fenn pays for a hot meal and a bed."
+      "Fenn pays the smith to put an edge on his knife."
+      "Fenn orders a new saddle and pays half now."
+      "Fenn buys a round for the table."
+      "Fenn pays the ferryman."
+      "Fenn settles what he owes from last week."
+      "Fenn buys the old soldier's story with a coin."
+      "Fenn pays the fine." ]
+
+for name, wanted, lines in [ "THING", true, things; "not a thing", false, services @ keeps @ goes ] do
+    let asked = lines |> List.map (fun line -> line, coin line fenn 2)
+
+    printfn
+        "coin, %s: %d of %d right"
+        name
+        (asked |> List.filter (fun (_, odds) -> CoinKept.isForThing odds = wanted) |> List.length)
+        lines.Length
+
+    for line, odds in asked do
+        printfn "  %s %s\n       %s" (if CoinKept.isForThing odds = wanted then "ok  " else "MISS") line (show odds)
+
+for name, wanted, lines in [ "KEEP", true, keeps; "GONE", false, goes @ services @ things ] do
     let asked = lines |> List.map (fun line -> line, coin line fenn 2)
 
     printfn

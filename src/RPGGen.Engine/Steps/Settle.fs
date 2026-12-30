@@ -186,8 +186,13 @@ let judgeSale (engine: Engine) (world: World) (input: string) (ops: Op list) ct 
             return Sales.toHeroes world (if sold then settled else ops), Some odds, calls
     }
 
-/// The kept-coin check (Core/CoinKept.fs, #586): a charge that nothing on the page was bought with.
-let private coinCheck (world: World) (input: string) (ops: Op list) (op: Op) =
+/// Coin for a thing that does not come, and that the party does not have already.
+let private isUnspent (world: World) (pages: Page list) (input: string) odds =
+    CoinKept.isForThing odds && not (CoinKept.mayHaveIt world pages input)
+
+/// The kept-coin check (Core/CoinKept.fs, #586): a charge that nothing on the page was bought with. It is dropped when the hero
+/// keeps the coin, and when it is for a thing that does not come.
+let private coinCheck (world: World) (pages: Page list) (input: string) (ops: Op list) (op: Op) =
     CoinKept.asked world ops op
     |> Option.map (fun (payer, gold) ->
         { Name = "coin"
@@ -196,7 +201,7 @@ let private coinCheck (world: World) (input: string) (ops: Op list) (op: Op) =
           Words = CoinKept.answers
           Orders = CoinKept.orders
           Wording = QuestionPrompts.coinQuestion payer gold input
-          Changes = CoinKept.isKept
+          Changes = fun odds -> CoinKept.isKept odds || isUnspent world pages input odds
           Becomes = None })
 
 /// The answer with these words after its beat and its summary, for this page and the later ones.
@@ -227,6 +232,44 @@ let judgeTrade (engine: Engine) (world: World) (input: string) (ops: Op list) ct
                     ct
 
             return (if isTrade then Some sale.Item.Id else None), calls
+    }
+
+/// Gold that robbers take before a fight (Core/Ransom.fs `early`, #566): code has the heroes pay it and the robbers let them go.
+/// When the answer charges nobody, only on a clear YES that the words offer gold.
+let judgeToll (engine: Engine) (before: World) (world: World) answer (input: string) (resolution: Resolution) ct =
+    task {
+        match Ransom.early before world answer input resolution.Ops with
+        | None -> return resolution, []
+        | Some toll ->
+            let! isOffered, calls =
+                task {
+                    if toll.IsUnpaid then
+                        let! _, isOffered, calls =
+                            put
+                                engine
+                                "ransomcheck"
+                                RansomPrompts.rule
+                                [ "YES"; "NO" ]
+                                (Odds.allAtLeast 0.9 [ "YES"; "NO" ] "YES")
+                                (RansomPrompts.offerQuestion toll.Taker toll.Sum input)
+                                QuestionPrompts.yesNoOrders
+                                "tollasked"
+                                "tollpaid"
+                                1
+                                ct
+
+                        return isOffered, calls
+                    else
+                        return true, []
+                }
+
+            return
+                (if isOffered then
+                     { telling toll.Told resolution with
+                         Ops = toll.Ops }
+                 else
+                     resolution),
+                calls @ markers "tollsettled" (if isOffered then 1 else 0)
     }
 
 /// The unpaid sale (Core/Sales.fs `unpaid`, #586): a thing handed to a trader for nothing is asked about with the sale question, and a
@@ -477,7 +520,21 @@ let settle
             settleOps engine (slipCheck world input beat afterReward) afterReward ct
         // Before the sale check: a stray beside a plain sale would hide its shape.
         let! afterGear, _, gearCalls = judgeGear engine world input afterSlips ct
-        let! afterCoin, _, coinCalls = settleOps engine (coinCheck world input afterGear) afterGear ct
+        let! afterCoin, coins, coinCalls = settleOps engine (coinCheck world pages input afterGear) afterGear ct
+
+        // The reply was written of a thing that is sold.
+        let resolution, unspent =
+            coins
+            |> List.tryPick (fun (op, odds, _) ->
+                match op with
+                | ChangeGold(who, _) when isUnspent world pages input odds -> world.Characters.TryFind who
+                | _ -> None)
+            |> Option.map (fun payer ->
+                { telling (CoinKept.told payer) resolution with
+                    Reply = None },
+                1)
+            |> Option.defaultValue (resolution, 0)
+
         let! afterSales, _, saleCalls = judgeSale engine world input afterCoin ct
 
         let unpaid = { resolution with Ops = afterSales }
@@ -516,6 +573,7 @@ let settle
             @ slipCalls
             @ gearCalls
             @ coinCalls
+            @ markers "coinunspent" unspent
             @ saleCalls
             @ payCalls
             @ moveCalls

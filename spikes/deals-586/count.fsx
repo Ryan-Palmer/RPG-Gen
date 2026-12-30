@@ -14,7 +14,8 @@ type Case =
       Line: string
       Page: Page
       Before: World
-      Told: string list }
+      Told: string list
+      Earlier: Page list }
 
 let sheet =
     Directory.GetDirectories(runs, "20261229-2*-sheet-*")
@@ -35,7 +36,8 @@ let sheet =
               Line = outcome.Id
               Page = page
               Before = Evolve.ofPages earlier
-              Told = Rulings.lastTold earlier }))
+              Told = Rulings.lastTold earlier
+              Earlier = earlier }))
     |> Seq.toList
 
 let stories =
@@ -47,7 +49,8 @@ let stories =
           Line = turn.Page.Input
           Page = turn.Page
           Before = turn.Before
-          Told = Rulings.lastTold turn.Earlier })
+          Told = Rulings.lastTold turn.Earlier
+          Earlier = turn.Earlier })
     |> Seq.toList
 
 let won (case: Case) =
@@ -75,7 +78,7 @@ let trading (op: Op) =
     | TransferItem _ -> true
     | _ -> false
 
-let judgeOps (case: Case) (ops: Op list) =
+let judgeDeal (case: Case) (ops: Op list) =
     let mine = ops |> List.filter trading
 
     match
@@ -101,7 +104,17 @@ let judgeOps (case: Case) (ops: Op list) =
         | None ->
             ops
             |> List.tryPick (CoinKept.asked case.Before ops)
-            |> Option.map (fun (_, gold) -> "coin asked", show case mine $"=> {gold} gold")
+            |> Option.map (fun (_, gold) ->
+                (if CoinKept.mayHaveIt case.Before case.Earlier case.Page.Input then
+                     "coin asked"
+                 else
+                     "coin or thing"),
+                show case mine $"=> {gold} gold")
+
+let judgeOps (case: Case) (ops: Op list) =
+    match Ransom.early case.Before case.Before None case.Page.Input ops with
+    | Some toll -> Some("robbers paid", show case ops $"=> {toll.Told} | {toll.Ops}")
+    | None -> judgeDeal case ops
 
 let report name (cases: Case list) =
     let found =

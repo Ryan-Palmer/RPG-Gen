@@ -690,6 +690,9 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let! settled, handed, handedCalls =
             HandedStep.settle engine world turn.Dealing turn.Actions input settled ct
 
+        let! settled, tollCalls =
+            judgeToll engine turn.Before world (turn.Context.Denials |> Option.bind _.Answer) input settled ct
+
         let! traded, tradeCalls = judgeTrade engine world input settled.Ops ct
 
         return
@@ -707,6 +710,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
                 @ markers "jobstayed" stayed
                 @ creatureCalls
                 @ handedCalls
+                @ tollCalls
                 @ tradeCalls
               Creatures = creatures }
     }

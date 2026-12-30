@@ -816,9 +816,11 @@ let coinQuestion (payer: Character) (gold: int) (input: string) (order: string l
     let options =
         Map
             [ "GONE",
-              $"{payer.Name} parts with it: pays, gives, lends, bets, drops, throws or leaves it, or buys or orders something that costs coin"
+              $"{payer.Name} parts with it: gives, lends, bets, drops, throws or leaves it, or pays for food, drink, a room, a ride, work, news, a debt or a thing still to be made"
               "KEEP",
               $"{payer.Name} still has it at the end: only counts it, shows it, holds it out and takes it back, thinks of paying, or puts it away"
+              "THING",
+              $"{payer.Name} buys goods with it that they take away now: a bottle, a weapon, a tool, clothes, anything from a shelf or a stall"
               "UNCLEAR", "the words do not say" ]
 
     String.Join(
