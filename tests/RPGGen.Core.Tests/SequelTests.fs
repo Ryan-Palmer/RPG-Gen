@@ -649,6 +649,19 @@ let tests =
               Expect.equal (next.Quests.Keys |> Seq.toList) [ QuestId "the-ferry" ] "only the open quest"
           }
 
+          test "a trader keeps the shop in the next book, without the things that stay behind (#582)" {
+              let shop: Shop =
+                  { Stock = Map [ "rope", 2 ]
+                    Goods = [ ItemId "gone-with-the-book" ]
+                    Till = 40
+                    Mood = Warm
+                    Haggled = None }
+
+              let next = sequelOf (closedBook [ ShopSet(tam, shop) ] "" [])
+              Expect.equal next.World.Shops (Map [ tam, { shop with Goods = [] } ]) "Old Tam's shop"
+              Expect.equal (Evolve.fold Evolve.empty next.Setup) next.World "fold is state"
+          }
+
           test "a foe the party had XP for pays none in the next book (#582)" {
               let next = sequelOf (closedBook [ FoesPaid [ tam ] ] "" [])
               Expect.isTrue (next.World.Characters.ContainsKey tam) "Old Tam goes on"

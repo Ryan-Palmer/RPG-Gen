@@ -301,14 +301,11 @@ let undo pictures stories =
     recording pictures stories (fun story request ->
         result {
             let page = List.last story.Pages
-            let! deal = Trade.lastDeal request.Trader page |> Result.requireSome "There is no deal to take back."
-            let standing = entries story |> CounterEntry.standing
+            let! last = Trade.lastDeal request.Trader page |> Result.requireSome "There is no deal to take back."
 
             let before =
-                List.take (story.Pages.Length - 1) story.Pages
-                @ [ { page with
-                        Counter = Some(List.take (standing.Length - 1) standing) } ]
+                List.take (story.Pages.Length - 1) story.Pages @ [ { page with Counter = Some last.Before } ]
                 |> Evolve.ofPages
 
-            return None, Trade.takeBack before deal
+            return None, Trade.takeBack before last
         })

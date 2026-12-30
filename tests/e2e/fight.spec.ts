@@ -174,3 +174,15 @@ test("round pages fit a phone: the order of battle and the turns stack", async (
   expect(overflow).toBeLessThanOrEqual(0);
   await shot(page, "fight-phone");
 });
+
+test("an order that begins with a hero's name is a command, checked in the quill (#582)", async ({ page, request }) => {
+  const id = await fork(request, 0);
+  await page.goto(`/#/${id}`);
+  await turn(page, "Wolves come out of the dusk: Mira draws her sword", 1);
+  await write(page, "bram: /dance");
+  await expect(page.locator("#quill-note")).toContainText("there is no /dance command");
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "1");
+  await write(page, "bram: /dodge");
+  await expect(page.locator("#table-talk .dm-asks .table-talk-answer")).toHaveText("What does Mira do?");
+  await expect(page.locator("#quill-note")).toContainText("after a semicolon");
+});
