@@ -87,12 +87,11 @@ let private otherWork =
 /// that one, though the work question, which sees the words alone, says yes to both (#553).
 let maySeekOther (input: string) = otherWork.IsMatch input
 
-/// The party stands where it was told this job.
-let private isToldHere (pages: Page list) (hook: Hook) =
+/// The party stands where it was told this job. `now`: the world after `pages`.
+let private isToldHere (pages: Page list) (now: World) (hook: Hook) =
     pages
     |> List.tryFindIndex (Evolve.pageEvents >> List.contains (JobTold hook.Key))
-    |> Option.exists (fun index ->
-        (Evolve.ofPages (List.truncate (index + 1) pages)).PartyLocation = (Evolve.ofPages pages).PartyLocation)
+    |> Option.exists (fun index -> (Evolve.ofPages (List.truncate (index + 1) pages)).PartyLocation = now.PartyLocation)
 
 /// May the party take this job, told before, on a page with these words? One of a companion comes along everywhere, so away from where it was told
 /// it is asked about only when the words name them or tell its goal: a job turned down is not asked about on every page. `pages`: before the page.
@@ -103,7 +102,7 @@ let mayBeTaken (pages: Page list) (input: string) (hook: Hook) =
     | ContactPerson who when List.contains who world.Party ->
         Cues.namesSomeone world.Characters[who].Name (Id.character who) input
         || SideQuests.tellsGoal hook.Goal input
-        || isToldHere pages hook
+        || isToldHere pages world hook
         // The answer to the page just read.
         || List.tryLast pages
            |> Option.exists (fun page -> Cues.namesSomeone world.Characters[who].Name (Id.character who) page.Beat)
@@ -133,7 +132,8 @@ let isWaitedFor (pages: Page list) (input: string) =
         not (List.contains who world.Party)
         || isSpokenTo world.Characters[who]
         || world.Hooks
-           |> List.exists (fun hook -> hook.Holder = ContactPerson who && hook.Taken.IsNone && isToldHere pages hook)
+           |> List.exists (fun hook ->
+               hook.Holder = ContactPerson who && hook.Taken.IsNone && isToldHere pages world hook)
 
     JobPayment.onOffer world |> List.exists (fst >> waits)
 
