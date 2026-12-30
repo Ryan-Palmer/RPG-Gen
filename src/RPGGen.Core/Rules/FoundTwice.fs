@@ -291,14 +291,15 @@ let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list
 
 /// Somebody lets go of a thing, and it comes after: "Bram leaves his javelins by the door", "I hand Mira the rope". Not "leaves with his dagger
 /// drawn", "lays his hand on the rope", "asks the smith to lend me a torch", "Drop the dagger!", nor what was done before ("who left the lantern here").
-/// Nor "puts away his dagger", "passes the torch on the wall" (it takes "passes Mira the torch") or "leaves the torch in its sconce".
+/// Nor "puts away his dagger", "passes the torch on the wall" (it takes "passes Mira the torch" or "passes the torch to Mira") or "leaves the torch in its sconce".
 let private lettingGo =
-    @"(\w+ly\s+)?(give|giving|hand|handing|pass(?!(es)?\s+(the|an?|his|her|their|my|our|its)\b)|lend|lending"
-    + @"|leave(?!s?\s+the\s+[\w'’-]+\s+(on|in|from|alone|be|hanging|lying|burning|where)\b)|leaving|lay|laying|put|putting|set|setting|drop|dropping|place|placing|toss|tossing|throw|throwing|lean|leaning)(s|es)?\s+((?!(with|by|from|at|for|on|onto|in|into|to|under|and|or|that|who|away|out|back|off|up|over|aside)\b)[\w'’-]+\s+){0,5}?"
+    @"(\w+ly\s+)?((?<over>give|giving|hand|handing|lend|lending|passing"
+    + @"|pass(?!(es)?\s+(the|an?|his|her|their|my|our|its)\b(?!\s+([\w'’-]+\s+){1,3}?((on|over|across|back)\s+)?to\s+(him|her|them|me|us|(?-i:[A-Z])))))"
+    + @"|leave(?!s?\s+the\s+[\w'’-]+\s+(on\s+the\s+wall|in\s+(its|the)\s+(sconce|bracket|holder)|from|alone|be|hanging|burning|where)\b)|leaving|lay|laying|put|putting|set|setting|drop|dropping|place|placing|toss|tossing|throw|throwing|lean|leaning)(s|es)?\s+((?!(with|by|from|at|for|on|onto|in|into|to|under|and|or|that|who|away|out|back|off|up|over|aside)\b)[\w'’-]+\s+){0,5}?"
 
-/// After the thing, it stays with them: "puts his torch away", "puts his cloak on", "puts his dagger back in his belt", "in his pack".
+/// After the thing, it stays with them, unless it was handed over ("hands Mira the torch back", "puts it in her hand"): "puts his torch away", "puts his cloak on", "puts his dagger back in his belt", "in his pack".
 let private keptAfter =
-    @"(?!\s+(away|back|out|off|up)\b|\s+on\s*([.,;:!?]|$|(and|then|before)\b)|\s+(in|into|inside|through|under)\s+(his|her|their|my|our|its)\b)"
+    @"(?(over)|(?!\s+(away|back|out|off|up)\b|\s+on\s*([.,;:!?]|$|(and|then|before)\b)|\s+(in|into|inside|through|under)\s+(his|her|their|my|our|its)\b(?!\s+(hands?|palms?|arms|lap)\b)))"
 
 /// Do the words have this hero let go of the thing? The one who does it is named just before, or is the player's "I" or "we"; or it is "and", "then" or "he"
 /// after the last one named.
