@@ -140,6 +140,79 @@ let tests =
                   "all three"
           }
 
+          test "one given and put in the receiver's own pack is that one" {
+              let pack: Item =
+                  { torches.Items[pile] with
+                      Id = ItemId "bram-pack"
+                      Name = "Pack"
+                      Holder = HeldBy bram
+                      Quantity = 1 }
+
+              let start = Evolve.fold torches [ ItemCreated pack ]
+              let ops = [ give bram; TransferItem(pile, Destination "bram-pack") ]
+
+              for parts in [ [ { Op = ops[0]; Pieces = 1 } ]; [ for op in ops -> { Op = op; Pieces = 1 } ] ] do
+                  Expect.equal (piles start parts ops) [ HeldBy mira, 5; InContainer pack.Id, 1 ] "one in the pack"
+          }
+
+          test "a piece that comes back is part of the pile again, and nothing else is" {
+              let handed (start: World) (id: ItemId) who =
+                  let applied =
+                      Decide.applyInOrder (ctx [ 4 ]) start [ TransferItem(id, Destination(Id.character who)) ]
+
+                  Expect.isEmpty applied.Rejected "no op is refused"
+                  let world = Evolve.fold start (join start applied.Events)
+                  Expect.isEmpty (Invariants.check start world) "no invariant broken"
+                  world
+
+              let live name (world: World) =
+                  [ for item in world.Items.Values do
+                        if item.Name = name && not (item.Tags.Contains "destroyed") then
+                            item.Holder, item.Quantity ]
+                  |> List.sortByDescending snd
+
+              let lend pieces (start: World) =
+                  let applied = Decide.applyInOrder (ctx [ 4 ]) start [ give bram ]
+                  Evolve.fold start (divide start [ { Op = give bram; Pieces = pieces } ] applied.Events)
+
+              let arrows = withPile "Arrows" Gear 20 PropertyTests.world
+              Expect.equal (handed (lend 3 arrows) pile mira |> live "Arrows") [ HeldBy mira, 20 ] "twenty again"
+
+              // Two single daggers are for two hands.
+              Expect.equal
+                  (handed (lend 1 daggers) pile mira |> live "Daggers")
+                  [ HeldBy mira, 1; HeldBy mira, 1 ]
+                  "two daggers"
+
+              let wet = Evolve.fold (lend 3 arrows) [ TagSet(EntityRef.Item pile, "wet") ]
+
+              Expect.equal (handed wet pile mira |> live "Arrows") [ HeldBy mira, 17; HeldBy mira, 3 ] "not alike"
+          }
+
+          test "what stays of a companion's pile is theirs too, and they are one pile again" {
+              let brought =
+                  let bram' = torches.Characters[bram]
+
+                  { torches with
+                      Characters =
+                          torches.Characters.Add(
+                              bram,
+                              { bram' with
+                                  Joined = Some torches.Clock
+                                  Brought = Some(Set.ofList [ pile ]) }
+                          ) }
+
+              let op = TransferItem(pile, Destination "here")
+              let applied = Decide.applyInOrder (ctx [ 4 ]) brought [ op ]
+              let world = Evolve.fold brought (divide brought [ { Op = op; Pieces = 2 } ] applied.Events)
+
+              let ids =
+                  world.Items.Values |> Seq.filter (fun item -> item.Name = "Torches") |> Seq.map _.Id |> Set.ofSeq
+
+              Expect.equal ids.Count 2 "two piles"
+              Expect.equal world.Characters[bram].Brought (Some ids) "both are his"
+          }
+
           test "a part whose op the rules refused divides nothing else" {
               let refused = give (CharacterId "nobody")
               let op = give bram

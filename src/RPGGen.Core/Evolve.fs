@@ -403,6 +403,11 @@ let evolve (world: World) (event: Event) : World =
                 world.PaidHere
                 |> Map.filter (fun id _ ->
                     world.Promises |> List.exists (fun promise -> promise.Id = id && promise.Open)) }
+    | BroughtToo(id, item) ->
+        world
+        |> updateCharacter id (fun character ->
+            { character with
+                Brought = character.Brought |> Option.map (Set.add item) })
     | BroughtGiven(id, items) ->
         world
         |> updateCharacter id (fun character ->

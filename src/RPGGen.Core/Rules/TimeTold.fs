@@ -9,6 +9,8 @@ let private goingBack =
     Regex(
         @"\b(go(es|ing)?|went|head\w*|walk\w*|turn\w*|travel\w*|march\w*|hik\w*|trek\w*|trudg\w*|hurr\w*|run\w*|ran|ride|rides|riding|rode|com(e|es|ing)|came|start\w*|sets?|climb\w*|sneak\w*|make|makes)\s+((\w+ly|straight|right|off|out|home|all the way|(my|our|his|her|their) way)\s+)?back\b(?!\s+(a|one|two|three|some)\b)"
         + @"|(?<!\b(the|my|our|his|her|their|its|step\w*|look\w*|glanc\w*|star\w*|call\w*|shout\w*)\s)\bback\s+(to|towards?)\b(?!\s+back\b)"
+        + @"|(?<!\b(look\w*|glanc\w*|star\w*|peer\w*|gaz\w*)\s)\bback\s+the\s+way\b"
+        + @"|\b(road|way|path|trail|track|route|stairs?)\s+(\w+\s+)?back\b"
         + @"|\b(return|retrac)\w*",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )

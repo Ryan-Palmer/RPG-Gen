@@ -187,7 +187,11 @@ let private attemptWith
             judged.Events
             // A thing a new person carries that the answer also makes by itself is one thing (#545).
             |> OneThing.settle timed raw.Beat ops refused
-            |> OneOfMany.divide timed (if deal.IsSome || sale.IsSome then [] else parts)
+            |> fun events ->
+                if deal.IsSome || sale.IsSome then
+                    events
+                else
+                    events |> OneOfMany.divide timed parts |> OneOfMany.join timed
             // A weapon thrown with no fight on is in hand again as the next page begins (#554).
             |> Throws.marked timed actions
 

@@ -503,9 +503,16 @@ let facts (before: World) (after: World) (events: Event list) =
           | ItemTransferred(item, InLocation _) when (isFight || List.contains (WeaponThrown item) events) && letGo item ->
               $"{itemName item}: now on the ground here, out of their hand"
           | ItemTransferred(item, toward) -> $"{itemName item}: {holder toward}"
-          | ItemDestroyed(_, why) when why = Promises.paidOut -> ()
+          | ItemDestroyed(_, why) when why = Promises.paidOut || why = Lookup.joined -> ()
           | ItemDestroyed(item, why) -> $"{itemName item} is destroyed ({why})"
-          | QuantitySet(item, _) when isPiece item -> ()
+          | QuantitySet(item, _) when
+              isPiece item
+              || next
+                 |> Option.exists (function
+                     | ItemDestroyed(_, why) -> why = Lookup.joined
+                     | _ -> false)
+              ->
+              ()
           | QuantitySet(item, count) -> $"{itemName item}: one is used up, {count} left"
           | Damaged(who, 0, _, why, _) -> $"{characterName who} is not hurt by {why}"
           | Damaged(who, amount, damageType, why, hp) ->

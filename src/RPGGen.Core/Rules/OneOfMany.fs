@@ -71,6 +71,13 @@ let pieces (orders: (Count list * Map<string, float> option) list) : int option 
         | [ Count.Some number ] -> Some number
         | _ -> None)
 
+/// The companions who brought the thing.
+let private ownersOf (world: World) id =
+    world.Characters.Values
+    |> Seq.filter (_.Brought >> Option.exists (Set.contains id))
+    |> Seq.map _.Id
+    |> Seq.toList
+
 /// The event is what the op did.
 let private isOf (part: Part) event =
     match part.Op, event with
@@ -98,6 +105,12 @@ let divide (start: World) (parts: Part list) (events: Event list) : Event list =
             | _ -> None)
         |> Set.ofList
 
+    let keeperAt (world: World) toward =
+        match toward with
+        | HeldBy who -> Some who
+        | InContainer box -> world.Items.TryFind box |> Option.bind (World.keeperOf world)
+        | InLocation _ -> None
+
     let holdersOf (world: World) id =
         world.Characters.Values |> Seq.filter _.Equipped.Contains(id) |> Seq.map _.Id |> Seq.toList
 
@@ -124,7 +137,9 @@ let divide (start: World) (parts: Part list) (events: Event list) : Event list =
             [ QuantitySet(id, pieces)
               ItemCreated rest
               for who in ready do
-                  Equipped(who, rest.Id) ],
+                  Equipped(who, rest.Id)
+              for owner in ownersOf world id do
+                  BroughtToo(owner, rest.Id) ],
             Some rest.Id
 
     let step (world: World, left: Part list, stayed: Map<ItemId, ItemId>, divided) event =
@@ -135,6 +150,8 @@ let divide (start: World) (parts: Part list) (events: Event list) : Event list =
 
         let taken, stayed =
             match event with
+            // Whoever has it puts it in their own pack: the same piece.
+            | ItemTransferred(id, toward) when stayed.ContainsKey id && keeperAt world toward = World.keeperOf world world.Items[id] && (keeperAt world toward).IsSome -> [ event ], stayed
             | ItemTransferred(id, toward) when stayed.ContainsKey id && world.Items[id].Holder <> toward ->
                 let rest = stayed[id]
                 let before, again = part |> Option.map (cut world rest) |> Option.defaultValue ([], None)
@@ -159,3 +176,49 @@ let divide (start: World) (parts: Part list) (events: Event list) : Event list =
     else
         let _, _, _, divided = events |> List.fold step (start, parts, Map.empty, [])
         divided
+
+/// The answer's events, and each thing that they put in a hero's hands back in the pile like it there, so that a lent piece does
+/// not lie beside the rest for good: a merchant buys arrows by the twenty. Not two single things (two daggers for two hands), one that is
+/// ready to use, that somebody else brought, that is promised, or that has something in it.
+let join (start: World) (events: Event list) : Event list =
+    let isFree (world: World) (piece: Item) =
+        not (world.Characters.Values |> Seq.exists _.Equipped.Contains(piece.Id))
+        && world.Promises |> List.forall (fun promise -> promise.Item <> Some piece.Id)
+        && world.Items.Values |> Seq.forall (fun other -> other.Holder <> InContainer piece.Id)
+
+    let pileOf (world: World) (piece: Item) =
+        world.Items.Values
+        |> Seq.tryFind (fun pile ->
+            pile.Id <> piece.Id
+            && { pile with
+                   Id = piece.Id
+                   Quantity = piece.Quantity } = piece
+            && pile.Quantity + piece.Quantity > 2
+            && not piece.Kind.IsArmor
+            && ownersOf world pile.Id = ownersOf world piece.Id)
+
+    let step world id =
+        let isHeros (piece: Item) =
+            match piece.Holder with
+            | HeldBy who -> List.contains who world.Party && not (piece.Tags.Contains "destroyed")
+            | _ -> false
+
+        let back =
+            world.Items.TryFind id
+            |> Option.filter (fun piece -> isHeros piece && isFree world piece)
+            |> Option.bind (fun piece -> pileOf world piece |> Option.map (fun pile -> piece, pile))
+            |> Option.map (fun (piece, pile) ->
+                [ QuantitySet(pile.Id, pile.Quantity + piece.Quantity)
+                  ItemDestroyed(piece.Id, Lookup.joined) ])
+            |> Option.defaultValue []
+
+        back, Evolve.fold world back
+
+    let moved =
+        events
+        |> List.choose (function
+            | ItemTransferred(id, HeldBy _) -> Some id
+            | _ -> None)
+        |> List.distinct
+
+    events @ (moved |> List.mapFold step (Evolve.fold start events) |> fst |> List.concat)
