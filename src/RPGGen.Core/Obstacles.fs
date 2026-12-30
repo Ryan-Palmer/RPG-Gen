@@ -204,6 +204,31 @@ let changes (obstacle: Obstacle) (event: Event) =
     | _, DescriptionUpdated(target, _) -> entity target
     | _ -> false
 
+/// Words of an opening, for a check by strength: heaving a chest up the beach opens nothing.
+let private opens =
+    System.Text.RegularExpressions.Regex(
+        @"\b(open|unlock|lock|lid|pry|pri(es|ed|se)|prying|forc(e|es|ed|ing)|break|broke|smash|burst|hinge|crowbar|kick|crack|bash|hack)",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+    )
+
+/// The lock that a won roll opened (#584): a check against a locked thing that is here, with nimble hands, or by strength when `words`, the act and its
+/// reason, tell of opening it. The answer often forgot it, so the chest whose purse was out stayed locked. Never a way: a shut one is the story's (#567).
+let opened (world: World) (check: CheckKind) (against: ObstacleId option) (words: string) (roll: RollResult) =
+    let isOpening =
+        match check with
+        | SkillCheck SleightOfHand
+        | AbilityCheck Dexterity -> true
+        | SkillCheck Athletics
+        | AbilityCheck Strength -> opens.IsMatch words
+        | _ -> false
+
+    match roll, target world check against with
+    | Checked(_, _, _, _, true), Some { Obstacle = Thing item } when
+        isOpening && world.Items[item].Tags.Contains "locked"
+        ->
+        [ TagRemoved(EntityRef.Item item, "locked") ]
+    | _ -> []
+
 /// The `DcsForgotten` events a page ends with: one for each obstacle with a DC in `world` (the world after the
 /// page) that one of the page's events changes. A DC set on the page is forgotten too when the page changes the
 /// thing: the lock that was picked is not the lock it was.

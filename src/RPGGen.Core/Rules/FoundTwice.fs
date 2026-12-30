@@ -14,7 +14,7 @@ let private words (name: string) =
 
 /// The names are the same, or one only says more of the same thing: "Rope" and "Coil of Rope", not "Silver Ring" and
 /// "Silver Plate".
-let private alike (left: string) (right: string) =
+let alike (left: string) (right: string) =
     let within fewer more = fewer |> List.forall (fun word -> List.contains word more)
 
     match words left, words right with
@@ -41,10 +41,10 @@ let private wantsMore (said: string) (name: string) =
             RegexOptions.IgnoreCase
         )
 
-let private live (item: Item) = not (item.Tags.Contains "destroyed")
+let live (item: Item) = not (item.Tags.Contains "destroyed")
 
 /// The item lies where the party is, or is with somebody there.
-let private inReach (world: World) (item: Item) =
+let inReach (world: World) (item: Item) =
     match Denials.holderOf world Set.empty (Id.item item.Id) with
     | Some who -> world.Characters.TryFind who |> Option.exists (fun person -> person.Location = world.PartyLocation)
     | None -> Denials.restsAt world Set.empty (Id.item item.Id) = Some world.PartyLocation
@@ -124,11 +124,104 @@ let again (said: string) (dropped: Op list) (accepted: (int * Op * World) list) 
         |> fst
         |> List.choose id
 
+/// The positions of the accepted ops that make a thing of the place again (#584): one live thing of just that name and as many pieces is in reach,
+/// and the answer makes one more where the party stands. The first lies there, is a shopkeeper's, or is moved by this same answer to somebody or somewhere that is
+/// no member's (that is `again`'s). None when two could be meant, when `said` asks for more, when the party moves, or when a later op speaks of the made one.
+/// `dropped`, `accepted`: as `again` takes them.
+let standing (said: string) (dropped: Op list) (accepted: (int * Op * World) list) : int list =
+    match accepted with
+    | [] -> []
+    | (_, _, start) :: _ ->
+        let ops = accepted |> List.map (fun (_, op, _) -> op)
+        let sameName (left: string) (right: string) = Slug.ofName left = Slug.ofName right
+
+        let isMoved (item: Item) =
+            ops
+            |> List.exists (fun op ->
+                match op with
+                | TransferItem(moved, _) -> moved = item.Id
+                | _ -> false)
+
+        /// An op about a thing that was not there before the page: the made one is needed.
+        let isNeeded =
+            ops
+            |> List.exists (fun op ->
+                match op with
+                | TransferItem(item, _)
+                | DestroyItem(item, _)
+                | SetTag(EntityRef.Item item, _)
+                | RemoveTag(EntityRef.Item item, _)
+                | UpdateDescription(EntityRef.Item item, _)
+                | Equip(_, item) -> not (start.Items.ContainsKey item)
+                | _ -> false)
+
+        let makes name =
+            ops @ dropped
+            |> List.filter (function
+                | CreateItem spec -> sameName spec.Name name
+                | _ -> false)
+            |> List.length
+
+        let isPlace (world: World) (Destination target) =
+            world.PartyLocation = start.PartyLocation
+            && (target = "here"
+                || LocationId target = start.PartyLocation
+                || start.Items.ContainsKey(ItemId target)
+                   && (Denials.holderOf world Set.empty target).IsNone
+                   && Denials.restsAt world Set.empty target = Some start.PartyLocation)
+
+        let isThere (item: Item) =
+            match Denials.holderOf start Set.empty (Id.item item.Id) with
+            | None -> true
+            | Some who when List.contains who start.Party -> isMoved item
+            | Some who -> isMoved item || start.Shops.ContainsKey who
+
+        accepted
+        |> List.choose (fun (index, op, world) ->
+            match op with
+            | CreateItem spec when
+                isPlace world spec.Destination
+                && not isNeeded
+                && makes spec.Name = 1
+                && not (wantsMore said spec.Name)
+                ->
+                let same =
+                    start.Items.Values
+                    |> Seq.filter (fun item ->
+                        live item
+                        && not (item.Tags.Contains "hidden")
+                        && sameName item.Name spec.Name
+                        && inReach start item)
+                    |> Seq.toList
+
+                match same with
+                | [ item ] when item.Quantity = spec.Quantity && isThere item -> Some index
+                | _ -> None
+            | _ -> None)
+
+/// The player's words have a hero part with their own thing: "puts his map case down", "ties her rope to a post". With "the" only when
+/// `exact`, that is when the made thing has just its name. "Puts his torch out" is no parting.
+let private partsWith (said: string) (exact: bool) (name: string) =
+    match words name |> List.tryLast with
+    | None -> false
+    | Some thing ->
+        let verb =
+            @"put(s|ting)?|set(s|ting)?|lay(s|ing)?|laid|leav(e|es|ing)|left|drop(s|ped|ping)?|throw(s|ing)?|threw|toss(es|ed|ing)?|fling(s|ing)?|flung|hurl(s|ed|ing)?|hang(s|ing)?|hung|t(ie|ies|ied|ying)|fasten(s|ed|ing)?|secur(e|es|ed|ing)|prop(s|ped|ping)?|lean(s|ed|ing)?|rest(s|ed|ing)?|wedg(e|es|ed|ing)|hid(e|es|ing)?|bur(y|ies|ied|ying)|abandon(s|ed|ing)?|discard(s|ed|ing)?|plant(s|ed|ing)?|loop(s|ed|ing)?|knot(s|ted|ting)?|anchor(s|ed|ing)?|plac(e|es|ed|ing)|spread(s|ing)?|stretch(es|ed|ing)?|lower(s|ed|ing)?|stow(s|ed|ing)?|ditch(es|ed|ing)?"
+
+        let owner = @"his|her|their|my|our|its|your|\w+['’]s" + (if exact then "|the" else "")
+
+        Regex.IsMatch(
+            said,
+            $@"\b({verb})\b[^,.;:!?]{{0,20}}?\b({owner})\s+([\w'’-]+\s+){{0,2}}{Regex.Escape thing}\b(?!\s+(out|alight|away)\b)",
+            RegexOptions.IgnoreCase
+        )
+
 /// The accepted ops that only make a thing that is there to be taken (#424), each with the handing over that takes its
 /// place: the answer gives a member a new one, and the first stays with the dead or on the ground. One live thing of just that name is in
 /// reach, on somebody dead or down outside the party or lying there, and the answer leaves it alone. None when two could be meant: another
 /// thing in reach has that name or a longer one (a member's own too), the answer makes two, the pieces differ or `said`, the player's words,
-/// asks for more. None when a member pays coin: a thing bought is the seller's. A living person who is up never loses anything by this.
+/// asks for more. A living person who is up never loses anything by this, but when a member pays coin (#584): then the one thing of just that name that somebody living has here
+/// is what was bought, and nothing else is taken. So too a thing made at a place when the player's words have a hero part with their own (`partsWith`, #584): theirs goes there.
 /// `accepted`: as `again` takes them, once the whole answer is settled.
 let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list =
     match accepted with
@@ -191,17 +284,43 @@ let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list
                 | _ -> Some item
             | _ -> None
 
-        if pays then
-            []
-        else
-            accepted
-            |> List.choose (fun (index, op, world) ->
-                match op with
-                | CreateItem spec when made spec.Name = 1 && not (wantsMore said spec.Name) ->
-                    let (Destination target) = spec.Destination
+        /// The one thing here that `isIt` takes for the made one, not moved by the answer.
+        let only isIt (spec: NewItem) =
+            match
+                start.Items.Values
+                |> Seq.filter (fun item -> live item && not (item.Tags.Contains "hidden") && inReach start item && isIt item)
+                |> Seq.toList
+            with
+            | [ item ] when item.Quantity = spec.Quantity && not (touched item) -> Some item
+            | _ -> None
 
-                    match Denials.holderOf world Set.empty target with
-                    | Some who when party who ->
-                        itself world spec |> Option.map (fun item -> index, TransferItem(item.Id, spec.Destination))
-                    | _ -> None
-                | _ -> None)
+        let holder (item: Item) = Denials.holderOf start Set.empty (Id.item item.Id)
+
+        /// What somebody living here sold.
+        let bought (spec: NewItem) =
+            spec
+            |> only (fun item -> sameName item.Name spec.Name && not (holder item |> Option.exists party))
+            |> Option.filter (fun item ->
+                holder item
+                |> Option.bind start.Characters.TryFind
+                |> Option.exists (fun person -> person.Life = Alive))
+
+        /// The hero's own thing, put where the made one is.
+        let putDown (spec: NewItem) =
+            spec
+            |> only (fun item -> alike item.Name spec.Name)
+            |> Option.filter (fun item ->
+                holder item |> Option.exists party && partsWith said (sameName item.Name spec.Name) item.Name)
+
+        accepted
+        |> List.choose (fun (index, op, world) ->
+            match op with
+            | CreateItem spec when made spec.Name = 1 && not (wantsMore said spec.Name) ->
+                let (Destination target) = spec.Destination
+
+                match Denials.holderOf world Set.empty target with
+                | Some who when party who -> if pays then bought spec else itself world spec
+                | Some _ -> None
+                | None -> putDown spec
+                |> Option.map (fun item -> index, TransferItem(item.Id, spec.Destination))
+            | _ -> None)

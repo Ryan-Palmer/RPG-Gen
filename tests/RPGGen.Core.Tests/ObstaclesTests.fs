@@ -230,6 +230,54 @@ let tests =
               Expect.equal (keptSame, changedSame) (1, 0) "kept, the same"
           }
 
+          test "a won roll opens the lock it was against (#584)" {
+              let locked = fst (apply scene [ SetTag(EntityRef.Item chestId, "locked") ])
+
+              let opened check won words =
+                  let roll =
+                      Checked(
+                          miraId,
+                          check,
+                          15,
+                          { Faces = [ 12 ]
+                            Kept = 12
+                            Modifier = 3
+                            Total = 15
+                            Advantage = Normal },
+                          won
+                      )
+
+                  Obstacles.opened locked check (Some theChest) words roll
+
+              let unlocked = [ TagRemoved(EntityRef.Item chestId, "locked") ]
+              Expect.equal (opened (SkillCheck SleightOfHand) true "works the lock") unlocked "picked"
+              Expect.equal (opened (AbilityCheck Dexterity) true "with her tools") unlocked "nimble hands"
+              Expect.equal (opened (SkillCheck Athletics) true "smashes it") unlocked "smashed"
+              Expect.equal (opened (AbilityCheck Strength) true "pries up the lid") unlocked "forced"
+              Expect.isEmpty (opened (SkillCheck SleightOfHand) false "works the lock") "lost"
+              Expect.isEmpty (opened (SkillCheck Athletics) true "drags it up the beach") "carried"
+              Expect.isEmpty (opened (SkillCheck Perception) true "looks at the lock") "looked at"
+
+              Expect.isEmpty
+                  (Obstacles.opened
+                      scene
+                      (SkillCheck SleightOfHand)
+                      (Some theChest)
+                      ""
+                      (Checked(
+                          miraId,
+                          SkillCheck SleightOfHand,
+                          15,
+                          { Faces = [ 12 ]
+                            Kept = 12
+                            Modifier = 3
+                            Total = 15
+                            Advantage = Normal },
+                          true
+                      )))
+                  "not locked"
+          }
+
           test "a stored DC is not opened by a later very easy" {
               let first = run scene [ picks Medium ]
               let settled, _, _ = Obstacles.settle first.World [ picks VeryEasy ]

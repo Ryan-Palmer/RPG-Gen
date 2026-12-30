@@ -1710,7 +1710,10 @@ let rec private settled
                       let copies =
                           idle |> List.filter (fun refused -> refused.Errors = [ FoundTwice.reason ]) |> List.map _.Op
 
-                      FoundTwice.again denials.Said copies accepted applied.World |> repeats FoundTwice.reason)
+                      FoundTwice.again denials.Said copies accepted applied.World
+                      @ FoundTwice.standing denials.Said copies accepted
+                      |> List.distinct
+                      |> repeats FoundTwice.reason)
 
               fun () ->
                   Rewards.repeated accepted

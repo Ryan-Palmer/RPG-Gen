@@ -95,6 +95,7 @@ let private under (name: string) (ops: Op list) = ops |> List.map (fun op -> nam
 /// Prone, a drunk potion), a hero's conditions (#281) and an AwardXp on a page where code pays XP are dropped the same way, and foes overcome
 /// without a fight pay their XP after the ops. A StartQuest for a job on offer goes too (#272, SideQuests.dropStarts). A refused op that
 /// would have changed nothing, or is the same money twice, goes last, so it calls for no repair (#325, #413, Decide.Applied.Idle).
+/// A won theft whose answer hands the hero only their own thing gives them the one that was meant (#584, `Palmed`).
 /// A thing only made that is there to be taken is handed over instead, and the page asks for that (#424, Decide.Applied.Taken).
 /// When a finished quest's reward was brought down (#312, PageLimit.lowered), the beat is followed by the sum that was paid,
 /// and code writes the summary, so no later page reads the larger one.
@@ -112,7 +113,8 @@ let attempt
     let world, rested = mechanics.World, mechanics.Rested
     let intents = mechanics.Played |> List.map (fst >> _.Intent)
     let plan = raw.Beat :: Replies.named world raw @ intents
-    let told, taken = LetGo.dropUntold world input plan raw.Ops
+    let meant = Palmed.settle world mechanics.Played input raw.Ops
+    let told, taken = LetGo.dropUntold world input plan meant
     let told, handedOver = BetweenHeroes.dropUntold world input plan told
 
     let told, doneAlready, held =

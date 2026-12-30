@@ -184,6 +184,102 @@ let tests =
           } ]
 
 [<Tests>]
+let standing =
+    testList
+        "a thing of the place is made again (#584)"
+        [ test "one that lies there is not made a second time" {
+              Expect.equal (dropped "We look about." [ made "Lamp" "here" ]) [ made "Lamp" "here" ] "the same lamp"
+              Expect.isEmpty (dropped "I look for another lamp." [ made "Lamp" "here" ]) "the words ask for more"
+              Expect.isEmpty (dropped "We look about." [ made "Brass Lamp" "here" ]) "another name"
+              Expect.isEmpty (dropped "We look about." [ made "Lamp" "here"; made "Lamp" "here" ]) "two more"
+              Expect.isEmpty (dropped "We look about." [ made "Fishing Knife" "here" ]) "Tam may have dropped his"
+
+              Expect.isEmpty
+                  (dropped "We look." [ made "Lamp" "here"; DestroyItem(ItemId "lamp-2", "It breaks.") ])
+                  "the answer needs the second"
+          }
+
+          test "nor one that this answer moves" {
+              let chest = fst (apply beach [ made "Iron Chest" "here"; made "Purse" "iron-chest" ])
+              let out = take "purse" "here"
+
+              for where in [ "here"; "iron-chest" ] do
+                  Expect.equal (droppedOn chest "I open it." [ made "Purse" where; out ]) [ made "Purse" where ] where
+
+              Expect.equal
+                  (dropped "Bram puts it down." [ take "torch" "here"; made "Torch" "here" ])
+                  [ made "Torch" "here" ]
+                  "a hero's own"
+          } ]
+
+[<Tests>]
+let palmed =
+    testList
+        "a won theft that hands the hero only their own thing (#584)"
+        [ test "the thing the words name is what they get" {
+              let tray =
+                  CreateItem
+                      { Name = "Daggers"
+                        Description = "Plain daggers"
+                        Category = ItemCategory.Weapon
+                        SrdKey = Some "dagger"
+                        Worth = None
+                        Destination = Destination "old-tam"
+                        Quantity = 6 }
+
+              let start = fst (apply beach [ tray ])
+              let own = take "torch" "bram"
+
+              let settled skill won said ops =
+                  let roll =
+                      Checked(
+                          CharacterId "bram",
+                          SkillCheck skill,
+                          10,
+                          { Faces = [ 12 ]
+                            Kept = 12
+                            Modifier = 0
+                            Total = 12
+                            Advantage = Normal },
+                          won
+                      )
+
+                  let action =
+                      { Actor = CharacterId "bram"
+                        Intent = "takes it"
+                        Kind = Check("", SkillCheck skill, Easy, Normal, None) }
+
+                  Palmed.settle start [ action, [ roll ] ] said ops
+
+              let knife = [ take "fishing-knife" "bram" ]
+
+              for said in
+                  [ "Bram slips the knife from his belt."
+                    "I palm a fishing knife."
+                    "Bram lifts Tam's knife."
+                    "Quietly, Bram makes the old man's knife his own." ] do
+                  Expect.equal (settled SleightOfHand true said [ own; own ]) knife said
+                  Expect.equal (settled Stealth true said [ own ]) knife $"{said} unseen"
+                  Expect.equal (settled SleightOfHand false said [ own ]) [ own ] $"{said} lost"
+
+              match settled SleightOfHand true "Bram palms a dagger." [ own ] with
+              | [ CreateItem spec ] ->
+                  Expect.equal (spec.Name, spec.Quantity, spec.SrdKey) ("Dagger", 1, Some "dagger") "one of the six"
+              | other -> failtestf "%A" other
+
+              for said in
+                  [ "Bram hides his torch."
+                    "Bram draws my knife."
+                    "Bram juggles."
+                    "Bram takes a knife and a dagger." ] do
+                  Expect.equal (settled SleightOfHand true said [ own ]) [ own ] said
+
+              Expect.equal (settled Stealth true "Bram hides behind the lamp." [ own ]) [ own ] "only hiding"
+              let both = [ own; made "Coin" "bram" ]
+              Expect.equal (settled SleightOfHand true "Bram takes the knife." both) both "the answer gave him something"
+          } ]
+
+[<Tests>]
 let onlyMade =
     testList
         "a thing taken is only made anew (#424)"
@@ -243,9 +339,48 @@ let onlyMade =
               Expect.isEmpty (takenOn beach "I take it." [ made "Oil Lamp" "mira" ]) "another name"
           }
 
-          test "none is taken when a member pays, when it is not for a member, or when the answer moves it" {
+          test "a thing bought is the seller's own (#584)" {
+              let pays = ChangeGold(CharacterId "mira", -1)
+              let knife = made "Fishing Knife" "mira"
+              Expect.equal (takenOn beach "I buy it." [ pays; knife ]) [ 1, take "fishing-knife" "mira" ] "Tam's knife"
+              Expect.isEmpty (takenOn beach "I buy it." [ pays; lot 2 "Fishing Knife" "mira" ]) "two for one"
+              Expect.isEmpty (takenOn beach "I buy it." [ pays; made "Bread Knife" "mira" ]) "another name"
+              Expect.isEmpty (takenOn fallen "I buy it." [ pays; knife ]) "the dead sell nothing"
+          }
+
+          test "a hero's own thing, put down, goes there itself (#584)" {
+              let moved = [ 0, take "torch" "here" ]
+
+              for words in
+                  [ "Bram puts his torch down on the stone."
+                    "I leave my torch by the door."
+                    "Bram wedges his burning torch in a crack."
+                    "Bram sets the torch on the shingle and steps back."
+                    "Bram hangs Bram's torch from a post." ] do
+                  Expect.equal (takenOn beach words [ made "Torch" "here" ]) moved words
+
+              Expect.equal
+                  (takenOn beach "Bram leans his torch on a rock." [ made "Leaning Torch" "here" ])
+                  moved
+                  "called something else"
+
+              for words in
+                  [ "Bram searches the ledge for a torch."
+                    "Bram reads the wall by the light of his torch."
+                    "Bram puts his torch out."
+                    "Bram looks at the torch on the wall."
+                    "Bram leaves his pack; the torch on the wall burns low."
+                    "Bram leaves his torch and lights another torch." ] do
+                  Expect.isEmpty (takenOn beach words [ made "Torch" "here" ]) words
+
+              Expect.isEmpty
+                  (takenOn beach "Bram sets the torch down." [ made "Wall Torch" "here" ])
+                  "'the' torch may be the other"
+          }
+
+          test "none is taken when it is not for a member, or when the answer moves it" {
               let lamp = made "Lamp" "mira"
-              Expect.isEmpty (takenOn beach "I buy it." [ ChangeGold(CharacterId "mira", -1); lamp ]) "bought"
+              Expect.isEmpty (takenOn beach "I buy it." [ ChangeGold(CharacterId "mira", -1); lamp ]) "nobody sells it"
               Expect.isEmpty (takenOn beach "I leave it." [ made "Lamp" "here" ]) "on the ground"
               Expect.isEmpty (takenOn beach "I take it." [ take "lamp" "old-tam"; lamp ]) "Tam has it now"
           }

@@ -203,6 +203,14 @@ let grants (answer: Answer option) (op: Op) =
         | _ -> false
     | _ -> false
 
+/// The words take a thing off a foe the party has beaten (#584): it gave up, and has the thing. Nobody is asked for it, and it is no gift
+/// that only the player's words told: whoever wins may disarm the loser.
+let isSpoil (world: World) (person: CharacterId) (way: Way) (want: Want) (thing: ItemId option) =
+    way = Way.Told
+    && want = Want.Thing
+    && world.PaidFoes.Contains person
+    && holdings world person |> List.exists (fun held -> Some held.Id = thing)
+
 /// The player's words told a gift, a promise or a payment of this person's (#261), so it is not theirs to have on those words
 /// alone. A deed told is left alone: an offer of help is often read as one. So is a debt being paid: the thing promised, or
 /// pay from someone who owes the party. `owed`: as `ofReading`.

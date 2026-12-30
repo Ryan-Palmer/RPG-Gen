@@ -590,7 +590,8 @@ let private act
             (setting
              @ inspired
              @ Harm.stabiliseWith answer world actor (action.Intent + " " + reason) roll
-             @ Clock.breakFree actor roll)
+             @ Clock.breakFree actor roll
+             @ Obstacles.opened world kind against (action.Intent + " " + reason) roll)
     | Contest(kind, opponentId, opposing) ->
         match world.Characters.TryFind opponentId with
         | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
