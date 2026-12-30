@@ -67,6 +67,8 @@ type Denials =
         Claimed: LocationId option
         /// Why the page brings no coin: a reward is paid, and the player's words only speak of that (#430, `PaidAgain`).
         Finished: string option
+        /// Why no potion of the heroes' own heals anybody on this page: the player's words do not want it (#585, `PotionKept`).
+        Unwanted: string option
         /// What the open jobs pay (#334, `JobAdvance`).
         Jobs: JobPayment.Terms list
         /// What each purse gained or lost on each of the last pages (#538, `TakenBack.recent`).
@@ -99,7 +101,8 @@ let failedLook (party: CharacterId list) (actor: CharacterId) (rolls: RollResult
            | _ -> false)
 
 /// A party member's look failed on the page and the party won nothing (#382): the clues on offer are left out of the
-/// Resolver's request, so none was given, and the plot step does not ask whether one was. They stay on offer.
+/// Resolver's request, and the writers hint at nothing. They stay on offer. One that slips out all the same, or that
+/// something else on the page gave, is still recorded (#303): the reader has it.
 let foundNothing (before: World) (rolls: RollResult list) =
     not (partyWon before rolls)
     && before.Party |> List.exists (fun actor -> failedLook before.Party actor rolls)
@@ -229,6 +232,7 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Unshown = Map.empty
       Claimed = None
       Finished = None
+      Unwanted = None
       Jobs = []
       Recent = []
       Unspent = false }

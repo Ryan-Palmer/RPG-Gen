@@ -881,7 +881,7 @@ let private beginStage
         let returning = if before.Combat.IsSome then [] else Throws.returned before @ Xp.overdue before
 
         // Whom the words tell to wait here does not go along, whatever kind of page this is (#604).
-        let returning = returning @ Escorted.toldToWait before sent.Input
+        let returning = returning @ Escorted.waiting pages before sent.Input
         let before = Evolve.fold before returning
         // Then the walk that the player's words begin with (#574): whatever else they do is judged where they come to.
         let walk = walkingTo |> Option.map (PartyMove.walk before sent.Input) |> Option.defaultValue []

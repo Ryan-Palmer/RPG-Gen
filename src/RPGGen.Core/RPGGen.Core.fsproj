@@ -100,6 +100,7 @@
     <Compile Include="Rules/JobAdvance.fs" />
     <Compile Include="Rules/JobClosed.fs" />
     <Compile Include="Rules/PaidAgain.fs" />
+    <Compile Include="Rules/PotionKept.fs" />
     <Compile Include="Rules/TakenBack.fs" />
     <Compile Include="Escorted.fs" />
     <Compile Include="Rules/Decide.fs" />

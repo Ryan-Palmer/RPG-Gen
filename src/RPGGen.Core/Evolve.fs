@@ -36,6 +36,7 @@ let empty: World =
       Judged = Map.empty
       Hubs = Map.empty
       Kinds = Map.empty
+      Parts = Map.empty
       Regions = []
       Land = None
       Residents = []
@@ -866,6 +867,9 @@ let evolve (world: World) (event: Event) : World =
     | KindJudged(place, kind) ->
         { world with
             Kinds = world.Kinds.Add(place, kind) }
+    | PartJudged(place, whole, isPart) ->
+        { world with
+            Parts = world.Parts.Add((place, whole), isPart) }
     | RegionOpened region ->
         // Its places were joined to the road there first, and so to the region that the road leaves.
         let others =

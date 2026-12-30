@@ -1290,6 +1290,28 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
 
             let world = Evolve.fold world reached
 
+            // Before the event that waits is looked for: they may stand in a part of its place (#560).
+            let! parts =
+                match (if turnPage then StoryArc.mayHoldParty world pages else None) with
+                | None -> Task.FromResult []
+                | Some(wholes, made) ->
+                    wholes
+                    |> inOrder (fun whole ->
+                        task {
+                            let place = world.Locations[world.PartyLocation]
+                            let whole = world.Locations[whole]
+
+                            let! isPart =
+                                calls.Sure
+                                    "withincheck"
+                                    ArrivalPrompts.withinRule
+                                    (ArrivalPrompts.withinQuestion whole.Name place made.Beat)
+
+                            return PartJudged(place.Id, whole.Id, isPart)
+                        })
+
+            let world = Evolve.fold world parts
+
             let! arrived = if turnPage then arrival calls world pages else Task.FromResult []
 
             let world = Evolve.fold world arrived
@@ -1367,6 +1389,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 @ bound
                 @ judged
                 @ reached
+                @ parts
                 @ arrived
                 @ closed
                 @ lost

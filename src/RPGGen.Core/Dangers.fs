@@ -43,22 +43,12 @@ let heroDown (world: World) =
 let private isFoe (character: Character) =
     character.Kind = NonPlayer && character.Attitude = Hostile && character.Life = Alive
 
-/// Words in a tag that say its bearer cannot attack. Tags are the Resolver's own words ("trapped-in-rubble"), so this is
-/// only a net behind the conditions, and a word it wrongly catches costs no more than a strike.
-let private helpless =
-    set
-        [ "hidden"
-          "captured"
-          "captive"
-          "prisoner"
-          "bound"
-          "tied"
-          "trapped"
-          "asleep"
-          "sleeping"
-          "unconscious"
-          "dead"
-          "fled" ]
+/// Tied, or somebody's prisoner. A rope outlives the condition, which has a clock; the tag stays.
+let isHeld (character: Character) =
+    let words = set [ "captured"; "captive"; "prisoner"; "bound"; "tied"; "restrained" ]
+
+    character.Conditions.ContainsKey Restrained
+    || character.Tags |> Seq.collect (_.Split('-', ' ')) |> Seq.exists words.Contains
 
 /// A foe a danger may be about, and that may join its fight: able to attack, and not hidden, since the players could
 /// not answer that one.
@@ -66,7 +56,10 @@ let mayThreaten (character: Character) =
     isFoe character
     && Sheet.canAct character
     && not (character.Conditions.ContainsKey Restrained || character.Conditions.ContainsKey Charmed)
-    && character.Tags |> Seq.collect (_.Split('-', ' ')) |> Seq.forall (helpless.Contains >> not)
+    && not (
+        World.isTaggedHelpless character
+        || character.Tags |> Seq.exists (_.Split('-', ' ') >> Array.contains "hidden")
+    )
 
 /// A fight was played on one of the last `restPages` pages. No danger begins that soon after one, so a danger in play
 /// that sees one ends with it.

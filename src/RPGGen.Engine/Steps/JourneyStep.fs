@@ -202,7 +202,7 @@ let above (page: Page) = if page.Narration = "" then "" else page.Narration + "\
 
 /// The page as code makes it, and the note for the Narrator who is to tell it (under `above`); None: code has told it.
 let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Road.Journey) : Page * string option =
-    let waiting = Escorted.toldToWait (Evolve.ofPages pages) input
+    let waiting = Escorted.waiting pages (Evolve.ofPages pages) input
     let before = Evolve.fold (Evolve.ofPages pages) waiting
     let rng = Rng.forPageMixed header.Seed pages.Length
     let travelled = Road.travel rng header.Difficulty pages before journey

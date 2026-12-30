@@ -209,6 +209,8 @@ let all: Net list =
       acts "careTwice" None None (kept "caredropped")
       // A reward that was paid, told again (#430).
       acts "paidAgain" (count "paidasked") (seconds "paidcheck") (kept "paidended")
+      // A healing potion that the player's words do not want used (#585).
+      acts "potionKept" (count "potionasked") (seconds "potioncheck") (kept "potionkept")
       // Paid care that the player's words do not ask for (#585).
       acts "careUnasked" (count "careasked") (seconds "carecheck") (kept "careunasked")
       // What a new creature is by its look, and so its stat block (#406).

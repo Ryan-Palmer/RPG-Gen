@@ -1297,6 +1297,41 @@ let private arrivalTests =
               Expect.isEmpty (StoryArc.atParty reached) "told: nothing left here while the turning point waits"
           }
 
+          test "a place made out of the event's place may be a part of it, and so may one made out of a part (#560)" {
+              let world = placed ()
+              let home = world.PartyLocation
+              let way = world.Locations[home].Exits.Head
+
+              let made (id: string) (name: string) (joint: LocationId) =
+                  { world.Locations[home] with
+                      Id = LocationId id
+                      Name = name
+                      Exits = [ { way with To = joint } ] }
+
+              let into number place =
+                  { blank with
+                      Number = number
+                      Events = [ LocationCreated place; PartyMoved(place.Id, world.Party) ] }
+
+              let first = into 1 (made "nook" "The Nook" home)
+              let second = into 2 (made "crack" "The Crack" (LocationId "nook"))
+              let after (pages: Page list) = Evolve.fold world (pages |> List.collect _.Events)
+              let wholes world pages = StoryArc.mayHoldParty world pages |> Option.map fst
+
+              Expect.isNone (wholes world [ first ]) "not at the place itself"
+              Expect.equal (wholes (after [ first ]) [ first ]) (Some [ home ]) "made out of it"
+              Expect.isEmpty (StoryArc.atParty (after [ first ])) "nothing comes before the answer"
+              Expect.isNone (wholes (after [ first; second ]) [ first; second ]) "out of a place not known as a part"
+
+              let judged = Evolve.fold (after [ first; second ]) [ PartJudged(LocationId "nook", home, true) ]
+              Expect.equal (wholes judged [ first; second ]) (Some [ home ]) "out of a part"
+              Expect.isEmpty (StoryArc.atParty judged) "a part's own places are asked about too"
+
+              let known = Evolve.fold judged [ PartJudged(LocationId "crack", home, true) ]
+              Expect.isNonEmpty (StoryArc.atParty known) "it can come here"
+              Expect.isNone (wholes (after [ first ]) []) "a place that no page made is not asked about"
+          }
+
           test "the turning point comes only when two smaller events have happened" {
               let one = Evolve.fold (placed ()) [ BeatReached(BeatKey "a2", 2) ]
               let two = Evolve.fold one [ BeatReached(BeatKey "a3", 3) ]

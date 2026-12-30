@@ -62,6 +62,16 @@ let restedAt (world: World) =
 /// The minutes the party sleeps when nothing wakes it: until the morning.
 let sleepOf (world: World) = World.minutes (World.morningAfter (restedAt world)) - World.minutes world.Clock
 
+/// What a long rest gives people outside the party who sleep beside it: they wake unhurt and on their feet.
+let sleepBeside (people: Character list) : Event list =
+    [ for person in people do
+          if person.Life = Alive then
+              if person.Hp.Current < person.Hp.Max then
+                  yield! heal person (person.Hp.Max - person.Hp.Current)
+
+              if person.Conditions.ContainsKey Prone && not (person.Conditions.ContainsKey Unconscious) then
+                  ConditionRemoved(person.Id, Prone) ]
+
 /// Rests for the whole party (SRD). Short rest: one hour; spend Hit Dice (rolled, plus Con) while at least
 /// half a die's worth of HP is missing; short-rest pools refill. Long rest: eight hours; full HP, all Hit Dice,
 /// every pool, one level of Exhaustion removed, and any spell code prepares that the caster lacks (#404).

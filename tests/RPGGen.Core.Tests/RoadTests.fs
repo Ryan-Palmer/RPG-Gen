@@ -320,6 +320,49 @@ let tests =
                     invariantsHold (Evolve.ofPages pages) after
                 }
 
+                test "whom the party escorts heals in its camp, and somebody left behind does not" {
+                    let weaver, potter = CharacterId "weaver", CharacterId "potter"
+                    let wounded name = stranger name Indifferent None mill
+
+                    let hurt who =
+                        Damaged(
+                            who,
+                            3,
+                            Cold,
+                            "the sea",
+                            { (mira' world).Hp with
+                                Current = 1
+                                Max = 4 }
+                        )
+
+                    let job =
+                        QuestStarted
+                            { Id = QuestId "job"
+                              Title = "A Slow Walk"
+                              Goal = "Escort the weaver to Foot."
+                              Notes = []
+                              Status = Active }
+
+                    let pages =
+                        story
+                            [ [ went quarry ]
+                              [ went mill; wounded "Weaver"; wounded "Potter"; hurt weaver; hurt potter; job ]
+                              [ went quarry; CharacterMoved(weaver, quarry); CharacterMoved(potter, quarry) ]
+                              [ went kiln; CharacterMoved(weaver, kiln); CharacterMoved(potter, kiln) ] ]
+
+                    let _, after = travel [ 1 ] pages foot
+
+                    Expect.equal
+                        (after.Characters[weaver].Location, after.Characters[weaver].Hp.Current)
+                        (foot, 4)
+                        "healed"
+
+                    Expect.equal
+                        (after.Characters[potter].Location, after.Characters[potter].Hp.Current)
+                        (kiln, 1)
+                        "left"
+                }
+
                 test "the evening lasts until the last long rest is 16 hours behind, so each night heals" {
                     let hurt = Damaged(heroes.Head, 3, Cold, "the sea", { (mira' world).Hp with Current = 1 })
                     let slept = LongRestEnded world.Clock
@@ -1328,7 +1371,8 @@ let tests =
                     "They leave the cheerful weaver behind."
                     "They leave behind the weaver."
                     "Weaver, wait for us."
-                    "The weaver should wait until we come back."
+                    "The weaver waits here until we come back."
+                    "We are off. Ready? The weaver waits here."
                     "Wait here, weaver." ] do
                   Expect.equal (told words) [ "cheerful-weaver" ] words
 
@@ -1352,7 +1396,11 @@ let tests =
                     "Mira says she will stay here on watch."
                     "We stay here for the night with the weaver."
                     "They leave the mill with the weaver."
-                    "Wait here for the potter." ] do
+                    "Wait here for the potter."
+                    "Should the weaver stay here?"
+                    "Mira asks Tobin: does the weaver wait here?"
+                    "The weaver should stay here, Mira thinks."
+                    "If the weaver stays here, the wolves will get her." ] do
                   Expect.equal (told words) [] words
 
               let waiting = Evolve.fold start [ WaitSet(CharacterId "tobin", Some foot) ]
@@ -1362,8 +1410,46 @@ let tests =
                   [ WaitSet(CharacterId "tobin", None) ]
                   "fetched"
 
-              Expect.isEmpty (Escorted.toldToWait waiting "We thank Tobin.") "only a word to him"
+              for words in
+                  [ "We thank Tobin."
+                    "Mira talks with Tobin."
+                    "Mira sees Tobin and waves."
+                    "Mira takes Tobin's hand."
+                    "Mira brings Tobin a cup of water."
+                    "Shall we take Tobin along?"
+                    "If Tobin comes with us, we are slow."
+                    "We don't take Tobin with us." ] do
+                  Expect.isEmpty (Escorted.toldToWait waiting words) words
+
+              for words in
+                  [ "We escort Tobin to Kiln."
+                    "We take Tobin to Kiln."
+                    "Mira brings Tobin along."
+                    "Take Tobin and go on to Kiln."
+                    "Mira walks Tobin home."
+                    "Tobin, let's go!"
+                    "Mira tells Tobin to follow them." ] do
+                  Expect.equal (Escorted.toldToWait waiting words) [ WaitSet(CharacterId "tobin", None) ] words
+
               Expect.hasLength (Escorted.toldToWait waiting "We set out with Tobin.") 1 "fetched too"
+
+              // Beside the party, it holds for the line after it: "wait here", then "we go into the barn". Then it is over, and
+              // what a member does "while" it lasts is over with its page. Elsewhere it holds until the party is back.
+              let ends said pages moved =
+                  let told =
+                      { page 1 [ WaitSet(CharacterId "tobin", Some foot) ] with
+                          Input = said }
+
+                  let later = [ for number in 2..pages -> page number [] ]
+
+                  Escorted.waitsOver (told :: later) (Evolve.fold waiting moved)
+                  |> List.contains (WaitSet(CharacterId "tobin", None))
+
+              Expect.isFalse (ends "Tobin, wait here." 1 []) "the next line may be the walk itself"
+              Expect.isTrue (ends "Tobin, wait here." 2 []) "a page later the party is still beside him"
+              Expect.isTrue (ends "Tobin waits here while Mira looks into the barn." 1 []) "she has looked"
+              Expect.isFalse (ends "Tobin waits here while we look into the barn." 1 []) "nobody has gone yet"
+              Expect.isFalse (ends "Tobin, wait here." 9 [ PartyMoved(mill, start.Party) ]) "they are away"
 
               // By the first name of two.
               let hilde = Evolve.fold start [ stranger "Hilde Marsh" Friendly None foot ]
