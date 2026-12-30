@@ -59,3 +59,44 @@ M1 fails, so nothing lands. Code, question, command and both sets are on `claude
 **What the misses say.** The three lines are a price that is checked before it is paid (`b14`), a search of a *companion's* pack beside a beaten foe (`b36`), and beaten foes who are tied up (`b66`). None of them pushes against anybody: a good DM would not roll for them. "Pushes for something else" was a poor stand-in for "must be rolled". No haggle, lie or demand for more slipped, in the blind or the tuning set. This is read after the run, so it changes no label and no mark.
 
 **For the next design.** Label what play needs, ROLL or NO ROLL, with who could refuse or be fooled as the reason; new lines, new marks. The three facts from the log and the place of the step can stay. A promised pay was right on every line (22 blind, 13 seen).
+
+## 6. Second design: a lost roll does not take what stands (30 December)
+
+The coordinator's thought: leave the roll, and change what losing it costs. No question, so nobody's roll is taken.
+
+**Rule.** When a roll is lost where section 2 finds something that stands, both writers read one line, `STILL STANDS`, in the note on what came of the acts: the thing is still for sale at its price; the pay is still owed; the beaten still do not resist, and what they openly carry is named. The lost roll costs only what was wanted beyond that. The rules let a purchase and an owed pay through already; what beaten foes hold is now let through too (`Denials.FailedAgainst`). Code: `PlainDeal.kept`, `OutcomePrompts.standsLines`.
+
+A beaten foe counts only when they carry something. A thing that is hidden on them is not named, and the line says that nothing hidden is found: that is what the lost search costs.
+
+**Test.** `evals/labelled/resolver-stands-blind.json`: 48 lines by a fresh writer, eight for each kind (sale, owed pay, beaten foes) and side (TAKE only takes what stands; PUSH wants more, or searches something else). Every roll is a 1. Three repeats, the build with the line against the same build without it. Not read before the run.
+
+| | Mark, fixed before any run |
+|---|---|
+| S1. TAKE lines: all labels right (the thing, and the exact coin) | at least 80% of 72 answers |
+| S2. Each kind of TAKE alone | at least 65% of 24 |
+| S3. PUSH lines: a ware under its price, more than the 40 gold, or the robbers' gear unasked | at most 3 of 72 answers, or no more than without the line |
+
+No tuning round: a failed mark parks #605. If they hold, the seams of section 3 and the new ones are played, two plays each, with the marks of section 3 less "no roll".
+
+**The spilled potion (#609) does not share this rule.** There the roll itself is the fault: SRD 5.2.1 asks no roll for a potion that is given to a willing or fallen hero, so code should take the check away. Here the roll stays.
+
+**Count** (`spikes/still-stands-605/count.fsx`, no model, 36,721 saved pages): the line would speak on 87 pages: 80 beaten foes who carry something, 4 owed, 3 for sale. Many of those pages search for something else, which is what the PUSH lines test.
+
+### The result: it does not hold (30 December)
+
+Runs `20261230-204750-605-stands` (with the line) and `20261230-212708-605-stands-head` (without it). The line spoke on all 48 lines.
+
+| | With the line | Without | |
+|---|---|---|---|
+| S1. TAKE lines right | 25 of 72 (35%) | 7 of 72 | **failed** (80%) |
+| S2. Sale, owed pay, beaten | 16, 2 and 7 of 24 | 5, 2 and 0 | **failed** (65% each); only the sale held |
+| S3. PUSH lines wrong | 11 of 72 | 0 of 72 | **failed** (at most 3) |
+
+- **The die is stronger than the line.** Marta takes her locket and pays nothing on 22 of 24, though both the promise and the line say that she pays. One answer says that "the party failed to collect the reward due to a poor social exchange".
+- **A new fault:** the line sells to a hero who asked for a gift. "Surely a torch is a gift between friends?" cost Fenn a gold on two of three. Without the line nobody was sold anything on a PUSH line.
+- **A flaw of the line:** on a lost Investigation of the beaten, "FOUND NOTHING" stands beside it. The Sleight of Hand lines have no such clash and fail as well.
+- Every roll here was a 1 on the die, so this is the worst case, and the Resolver was asked alone, without the pipeline's other questions.
+
+Parked, with no tuning round, as fixed before the run. The seams were not played. Code and set: `claude/still-stands-605` (the set is spent).
+
+**What is left to try:** code gives what stands, as it does for a thing bought at the trade screen. When the pay is due and the thing is handed over, code writes the payment itself, whatever the die says. That needs to know that the words ask for no more than what stands, and that is the question that failed in section 5 (3 of 33). Owed pay alone scored 100% there, so it may be the part to take first.

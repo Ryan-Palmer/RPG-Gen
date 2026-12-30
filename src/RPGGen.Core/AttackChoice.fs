@@ -297,19 +297,25 @@ let settleStrike (action: PlannedAction) (odds: Map<string, float> option list) 
 let private ownFirst (world: World) (actor: Character) =
     offeredWeapons world actor |> List.sortBy (fun one -> not (actor.Equipped.Contains one.Id))
 
-let private inHand world actor = ownFirst world actor |> List.tryHead |> Option.map _.Id
+/// The hero's own weapon in place of one from a shop: for near or for far as that one is, if they have such, and first the one in hand.
+let private inPlaceOf (world: World) (actor: Character) (snatched: Srd.WeaponData) =
+    ownFirst world actor
+    |> List.sortBy (fun own -> (Sheet.attackWith world actor (Some own.Id)).Ranged <> snatched.Ranged)
+    |> List.tryHead
+    |> Option.map _.Id
 
-/// Do these words name a weapon that a shop beside this hero sells? Its goods are no items until somebody buys them.
-let private namesShopWeapon (world: World) (actor: Character) (words: string) =
-    world.Shops
-    |> Map.exists (fun keeper shop ->
-        world.Characters.TryFind keeper |> Option.exists (fun one -> one.Location = actor.Location)
-        && shop.Stock
-           |> Map.exists (fun name count ->
-               count > 0
-               && Srd.weapons
-                  |> List.exists (fun weapon -> weapon.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
-               && Regex.IsMatch(words, Cues.boundedPattern "A-Za-z0-9" name, RegexOptions.IgnoreCase)))
+/// The weapon that these words name and a shop beside this hero sells. Its goods are no items until somebody buys them.
+let private shopWeapon (world: World) (actor: Character) (words: string) =
+    [ for keeper, shop in Map.toList world.Shops do
+          if world.Characters.TryFind keeper |> Option.exists (fun one -> one.Location = actor.Location) then
+              for name, count in Map.toList shop.Stock do
+                  if
+                      count > 0 && Regex.IsMatch(words, Cues.boundedPattern "A-Za-z0-9" name, RegexOptions.IgnoreCase)
+                  then
+                      yield!
+                          Srd.weapons
+                          |> List.filter (fun weapon -> weapon.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) ]
+    |> List.tryHead
 
 /// A round's attack with a thing that its hero does not hold (#518, docs/design/wrong-weapon.md). The orders call picks
 /// the weapon from every item in sight, and at times takes the foe's own, or a crate for "a heavy stone". Code settles
@@ -326,9 +332,12 @@ let private namesShopWeapon (world: World) (actor: Character) (words: string) =
 /// Every other order, and an attack with a thing the hero holds, is returned as it is.
 let ownWeapon (world: World) (input: string) (action: PlannedAction) =
     match action.Kind, world.Characters.TryFind action.Actor with
-    | Attack(target, None), Some actor when asks world action && namesShopWeapon world actor action.Intent ->
-        { action with
-            Kind = Attack(target, inHand world actor) }
+    | Attack(target, None), Some actor when asks world action ->
+        match shopWeapon world actor action.Intent with
+        | Some snatched ->
+            { action with
+                Kind = Attack(target, inPlaceOf world actor snatched) }
+        | None -> action
     | Attack(target, Some thing), Some actor when asks world action ->
         let item = world.Items.TryFind thing
         let isHolder one = item |> Option.exists (fun item -> item.Holder = HeldBy one)
@@ -355,10 +364,7 @@ let ownWeapon (world: World) (input: string) (action: PlannedAction) =
                 { action with
                     Kind = Attack(target, Some weapon.Id) }
             | None when isSomebodys -> action
-            | None when namesShopWeapon world actor action.Intent ->
-                { action with
-                    Kind = Attack(target, inHand world actor) }
             | None ->
                 { action with
-                    Kind = Attack(target, None) }
+                    Kind = Attack(target, shopWeapon world actor action.Intent |> Option.bind (inPlaceOf world actor)) }
     | _ -> action

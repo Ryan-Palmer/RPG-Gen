@@ -12,12 +12,12 @@ let tests =
     testList
         "a snatched sword (#607)"
         [ test "a weapon snatched from a shop is no fist, and its shop keeps it (#607)" {
-              let blow intent weapon =
+              let blowOf who intent weapon =
                   match
                       (AttackChoice.ownWeapon
                           road
                           intent
-                          { Actor = CharacterId "hilde"
+                          { Actor = CharacterId who
                             Intent = intent
                             Kind = Attack(CharacterId "cob", weapon) })
                           .Kind
@@ -25,9 +25,13 @@ let tests =
                   | Attack(_, weapon) -> weapon |> Option.map (fun id -> road.Items[id].Name)
                   | other -> failtest $"no attack: {other}"
 
+              let blow = blowOf "hilde"
               let snatch = "Hilde snatches a longsword from Osric's cart and strikes at Cob with it."
               Expect.equal (blow snatch None) (Some "Warhammer") "her own"
               Expect.equal (blow "Hilde punches Cob." None) None "a punch stays a punch"
+
+              let slash = "Pip grabs a longsword off the trader's cart and slashes at Reed."
+              Expect.equal (blowOf "pip" slash None) (Some "Shortsword") "a blade for a blade, not his bow"
           }
 
           test "a foe who still fights keeps his weapon, unless a hero wins it (#607)" {
