@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Bram lowers his shield and we both stand dead still."
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-22",
+    "Seed": 1,
+    "Page": 12
+  }
+}

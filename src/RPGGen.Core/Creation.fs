@@ -35,6 +35,24 @@ let suggested (classKey: string) : AbilityScores option =
     | "wizard" -> Some(scores 8 12 13 15 14 10)
     | _ -> None
 
+/// What a class is like to play, in one line for the form (#596).
+let playsLike (classKey: string) =
+    match classKey with
+    | "barbarian" -> "Wades in, hits hard, and takes blows that would fell the others."
+    | "bard" -> "Talks, sings and charms a way through, and lifts the others up."
+    | "cleric" -> "Heals and guards the party, and calls down holy light."
+    | "druid" -> "Speaks for the wild: heals, tangles foes in roots, and talks with beasts."
+    | "fighter" -> "Good with every weapon and hard to put down. The simplest to play."
+    | "monk" -> "Quick and unarmoured, and fights with bare hands."
+    | "paladin" -> "An armoured champion with a healing touch."
+    | "ranger" -> "A hunter and guide, deadly with a bow, with a little magic of the woods."
+    | "rogue" -> "Sneaks, picks locks, and strikes where it hurts most."
+    | "sorcerer" -> "Born with magic, and throws it with force."
+    | "warlock" ->
+        "Has a bargain with something strange: few spells, soon ready again, and a blast that never runs out."
+    | "wizard" -> "Frail and clever, with a spell for most troubles."
+    | _ -> ""
+
 /// Starting equipment, option A, and the gold that comes with it.
 type Kit =
     { Gear: Setup.GearSpec list
@@ -268,16 +286,24 @@ let pc (choice: PcChoice) : Validation<Setup.PcSpec, string> =
                     List.sort (values choice.Array) = List.sort standardArray,
                     $"""{label}: the scores must be the Standard Array ({standardArray |> List.map string |> String.concat ", "}), each used once"""
                     choice.Plus2 <> choice.Plus1, $"{label}: the +2 and the +1 go to different abilities"
+                    // Setup.newPc asks this too, but only once nothing else is wrong (#596).
+                    yield!
+                        Srd.classes
+                        |> List.filter (fun data -> data.Key = choice.Class)
+                        |> List.map (fun data ->
+                            choice.Skills.Length = data.SkillCount,
+                            $"{label}: {data.Name} chooses {data.SkillCount} skills")
                     choice.Expertise.Length = expertiseCount choice.Class,
                     $"{label}: a level-1 {choice.Class} has {expertiseCount choice.Class} Expertise skills" ]
             )
 
         return
-            { Name = choice.Name.Trim()
+            { Name = Text.oneLine choice.Name
               Pronouns = choice.Pronouns
               // An empty concept would leave "Name: ;" in every prompt: the class stands in for it.
-              Concept = if choice.Concept.Trim() = "" then $"an adventuring {choice.Class}" else choice.Concept.Trim()
-              Visual = choice.Looks.Trim()
+              Concept =
+                if choice.Concept.Trim() = "" then $"an adventuring {choice.Class}" else Text.oneLine choice.Concept
+              Visual = Text.oneLine choice.Looks
               Description = ""
               Class = choice.Class
               Abilities = choice.Array |> increase choice.Plus2 2 |> increase choice.Plus1 1
@@ -287,7 +313,68 @@ let pc (choice: PcChoice) : Validation<Setup.PcSpec, string> =
               GoldGp = classKit.GoldGp }
     }
 
-/// A party of the player's own: how many, no name twice, and every character's sheet; every reason together.
+/// Words that open many names, beside `PlayersView.address` and `Names.isGeneric`.
+let private openers =
+    set
+        [ ""
+          "the"
+          "a"
+          "an"
+          "ser"
+          "lord"
+          "lady"
+          "sergeant"
+          "doctor"
+          "dr"
+          "professor"
+          "prince"
+          "princess"
+          "king"
+          "queen"
+          "baron"
+          "baroness"
+          "count"
+          "countess"
+          "duke"
+          "duchess"
+          "elder"
+          "friar"
+          "saint"
+          "st"
+          "mr"
+          "mrs"
+          "ms"
+          "miss"
+          "big"
+          "little"
+          "old"
+          "young"
+          "red"
+          "black"
+          "white"
+          "grey" ]
+
+/// The name's first word, unless it is a title, a kind or a look ("Sir Bram": none): then two may well share it.
+let private firstName (name: string) =
+    name.Trim().Split(' ')
+    |> Array.head
+    |> Slug.ofName
+    |> Some
+    |> Option.filter (fun word ->
+        not (PlayersView.address.Contains word || Names.isGeneric word || openers.Contains word))
+
+/// The heroes who are called as one before them is (#594): "Mira looks" would be either of them.
+let private calledAlike (names: string list) =
+    names
+    |> List.indexed
+    |> List.filter (fun (index, name) ->
+        let before = List.truncate index names
+
+        not (before |> List.exists (fun other -> Slug.ofName other = Slug.ofName name))
+        && before |> List.exists (fun other -> (firstName name).IsSome && firstName other = firstName name))
+    |> List.map snd
+
+/// A party of the player's own: how many, no name twice, no first name twice, and every character's sheet; every reason together.
 let party (choices: PcChoice list) : Validation<Setup.PcSpec list, string> =
     validation {
         let! () =
@@ -295,7 +382,9 @@ let party (choices: PcChoice list) : Validation<Setup.PcSpec list, string> =
                 [ not choices.IsEmpty && choices.Length <= maxParty, $"the party is 1 to {maxParty} characters"
                   // Distinct as ids: "Wren" and "Wren." would both answer to "Wren" in the text.
                   (choices |> List.map (fun pc -> Slug.ofName pc.Name) |> List.distinct |> List.length) = choices.Length,
-                  "two characters share a name" ]
+                  "two characters share a name"
+                  for name in choices |> List.map _.Name |> calledAlike do
+                      false, $"another name for {name.Trim()}: one hero has the same first name already" ]
 
         and! party = choices |> List.traverseValidationA pc
         return party

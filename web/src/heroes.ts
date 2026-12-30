@@ -1,9 +1,9 @@
 // Before a ready-made tale begins (#577): who are its heroes? Those who come with it, or a party of the player's own, made with
 // the new-story form's own cards (wizard.ts). The server holds the rules.
-import type { CreationView, LibraryCharacter, PcChoice } from "./api.js";
+import type { CreationView, Difficulty, LibraryCharacter, PcChoice } from "./api.js";
 import { button, el, svg } from "./dom.js";
 import { icons } from "./icons.js";
-import { createParty, enterMovesOn, reasonsBox } from "./wizard.js";
+import { createDifficulty, createParty, enterMovesOn, reasonsBox } from "./wizard.js";
 
 /** A tale's card, as the form tells of it. */
 export interface Card {
@@ -14,15 +14,16 @@ export interface Card {
   Party: string;
 }
 
-/** The player's own heroes for a tale: kept over a reload. */
-export interface OwnHeroes {
+/** What the player chose for a tale, kept over a reload: their own heroes, if any, and the difficulty. */
+export interface TaleChoices {
   Tale?: string;
-  Party: PcChoice[];
+  Party?: PcChoice[];
+  Difficulty: Difficulty;
 }
 
 export interface HeroesActions {
   /** Begin the tale, with its own heroes when there are none here: every reason it was refused, or none once it has begun. */
-  begin: (heroes?: PcChoice[]) => Promise<string[]>;
+  begin: (difficulty: Difficulty, heroes?: PcChoice[]) => Promise<string[]>;
   back: () => void;
   library: () => Promise<LibraryCharacter[]>;
 }
@@ -31,12 +32,12 @@ export interface HeroesForm {
   root: HTMLElement;
   /** Put the keyboard on the button that begins the tale. */
   focus: () => void;
-  /** The player's own heroes; none while the tale's own are chosen, or nobody is written yet. */
-  written: () => OwnHeroes | undefined;
+  /** What was chosen; none while all stands as the page offers it. */
+  written: () => TaleChoices | undefined;
 }
 
-/** `kept`: heroes written for this tale before. */
-export function createHeroes(card: Card, offer: CreationView, actions: HeroesActions, kept?: OwnHeroes): HeroesForm {
+/** `kept`: what was chosen for this tale before. */
+export function createHeroes(card: Card, offer: CreationView, actions: HeroesActions, kept?: TaleChoices): HeroesForm {
   const { root: errors, show: showReasons } = reasonsBox("Not yet. First:");
   const party = createParty(offer, actions.library, showReasons);
   const untouched = JSON.stringify(party.choices());
@@ -50,10 +51,13 @@ export function createHeroes(card: Card, offer: CreationView, actions: HeroesAct
   };
   const { input: ready, label: readyLabel } = choice("ready", card.Party);
   const { input: own, label: ownLabel } = choice("own", "Heroes of my own");
-  if (kept) party.fill(kept.Party);
-  own.checked = kept !== undefined;
+  if (kept?.Party) party.fill(kept.Party);
+  own.checked = kept?.Party !== undefined;
   ready.checked = !own.checked;
   party.root.hidden = !own.checked;
+
+  const { input: difficulty, field: difficultyField } = createDifficulty(offer, kept?.Difficulty);
+  const chosen = () => difficulty.value as Difficulty;
 
   const submit = el("button", { type: "submit", class: "begin" }, svg(icons.quill, "begin-icon"), "Begin this tale");
   const form = el(
@@ -62,6 +66,7 @@ export function createHeroes(card: Card, offer: CreationView, actions: HeroesAct
     el("h2", { class: "panel-title", text: card.Title }),
     el("fieldset", { class: "wizard-section whose-heroes" }, el("legend", { text: "Who are the heroes?" }), readyLabel, ownLabel),
     party.root,
+    difficultyField,
     errors,
     el("div", { class: "wizard-actions" }, button({ class: "wizard-back", text: "Back to the library" }, actions.back), submit),
   );
@@ -70,7 +75,7 @@ export function createHeroes(card: Card, offer: CreationView, actions: HeroesAct
     event.preventDefault();
     submit.disabled = true;
     errors.hidden = true;
-    void actions.begin(own.checked ? party.choices() : undefined).then((reasons) => {
+    void actions.begin(chosen(), own.checked ? party.choices() : undefined).then((reasons) => {
       submit.disabled = false;
       if (!reasons.length) return;
       showReasons(reasons);
@@ -81,7 +86,8 @@ export function createHeroes(card: Card, offer: CreationView, actions: HeroesAct
     focus: () => submit.focus({ preventScroll: true }),
     written: () => {
       const choices = party.choices();
-      return own.checked && JSON.stringify(choices) !== untouched ? { Tale: card.Tale, Party: choices } : undefined;
+      const Party = own.checked && JSON.stringify(choices) !== untouched ? choices : undefined;
+      return Party || chosen() !== offer.Difficulty ? { Tale: card.Tale, Party, Difficulty: chosen() } : undefined;
     },
   };
 }

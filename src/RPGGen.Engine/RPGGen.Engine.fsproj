@@ -19,6 +19,7 @@
     <Compile Include="Prompts\RansomPrompts.fs" />
     <Compile Include="Prompts\CreaturePrompts.fs" />
     <Compile Include="Prompts\HandedPrompts.fs" />
+    <Compile Include="Prompts\ManyPrompts.fs" />
     <Compile Include="Prompts\AskedPrompts.fs" />
     <Compile Include="Prompts\DealPrompts.fs" />
     <Compile Include="Prompts\CompanionPrompts.fs" />
@@ -63,6 +64,7 @@
     <Compile Include="Steps\CareStep.fs" />
     <Compile Include="Steps\CreatureStep.fs" />
     <Compile Include="Steps\HandedStep.fs" />
+    <Compile Include="Steps\ManyStep.fs" />
     <Compile Include="Steps\Nets.fs" />
     <Compile Include="Steps\Resolve.fs" />
     <Compile Include="Steps\CompanionStep.fs" />

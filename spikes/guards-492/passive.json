@@ -1,0 +1,17 @@
+[
+ { "Id": "warned-01-1-2:look", "Kind": "look", "Input": "Ysolde looks along the steps for another way out, and Fenn listens for that sliding sound again." },
+ { "Id": "guard-04-1-6:look", "Kind": "look", "Input": "I look round the pier. Who else is about, and what is that in the water?" },
+ { "Id": "guard-29-1-4:look", "Kind": "look", "Input": "Ysolde turns the warm silt over in her palm and tries to feel what the humming is." },
+ { "Id": "warned-08-1-3:look", "Kind": "look", "Input": "Hilde studies the crossbow and counts how many more are behind the arch." },
+ { "Id": "guard-23-1-7:look", "Kind": "look", "Input": "Fenn watches the Captain's face. Is he afraid of this one, or of something else?" },
+ { "Id": "guard-02-1-8:talk", "Kind": "talk", "Input": "Ysolde leans close to Fenn. \"How bad is the shoulder? Can you walk?\"" },
+ { "Id": "guard-07-1-12:talk", "Kind": "talk", "Input": "\"That's two of them,\" Fenn whispers to Ysolde. \"Did you hear where the thrumming comes from?\"" },
+ { "Id": "guard-13-1-14:talk", "Kind": "talk", "Input": "Fenn mutters to Ysolde that this man is scared of whatever is down there." },
+ { "Id": "guard-33-1-16:talk", "Kind": "talk", "Input": "\"Did you hear that? Something hit the gondola again,\" Ysolde says to Fenn." },
+ { "Id": "warned-10-1-12:talk", "Kind": "talk", "Input": "Ysolde asks Fenn under her breath what he saw behind the crates." },
+ { "Id": "warned-06-1-4:walk", "Kind": "walk", "Input": "We walk on past them towards the fish market, the ledger under Ysolde's arm." },
+ { "Id": "guard-15-1-3:walk", "Kind": "walk", "Input": "We leave the steps and walk on to the customs house." },
+ { "Id": "guard-31-1-2:walk", "Kind": "walk", "Input": "We stroll on past the watchman and up the street." },
+ { "Id": "guard-03-1-4:walk", "Kind": "walk", "Input": "We go on along the quay and look for the next set of steps." },
+ { "Id": "guard-22-1-12:walk", "Kind": "walk", "Input": "Mira and Bram carry on along the passage, deeper in." }
+]

@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-31",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "We stroll on past the watchman and up the street."
+  ]
+}

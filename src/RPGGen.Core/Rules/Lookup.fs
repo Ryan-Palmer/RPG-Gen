@@ -5,6 +5,9 @@ open FsToolkit.ErrorHandling
 
 type Checked<'a> = Validation<'a, string>
 
+/// The reason on the ItemDestroyed of a thing that is part of a like pile again (#582, `OneOfMany.join`): nothing is used up.
+let joined = "back with the others"
+
 let private find name (tryFind: 'k -> 'v option) (show: 'k -> string) (key: 'k) : Checked<'v> =
     tryFind key |> Result.requireSome [ $"no {name} with id '{show key}'" ]
 

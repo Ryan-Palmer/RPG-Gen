@@ -551,6 +551,55 @@ let finishLastPage
         | _ -> return false
     }
 
+/// What a page can miss because the program that makes it was down.
+type Missed =
+    | Picture
+    | Reading
+
+/// Make what page `number` of a story has missed (#594), because the reader asked: a page that has it already is left as it
+/// is. `letGo` as in `storeThenPicture`. The reading is told over the voice's socket.
+let makeMissed
+    (engraver: Engraver)
+    (root: Store.StoriesRoot)
+    (story: Store.Story)
+    (number: int)
+    (missed: Missed)
+    (letGo: unit -> unit)
+    (emit: Emit)
+    : Task<Result<unit, string>> =
+    drawing engraver (fun () ->
+        task {
+            try
+                match story.Pages |> List.tryFind (fun page -> page.Number = number), missed with
+                | None, _ -> return Error $"the story has no page {number}"
+                | Some _, Picture when engraver.Illustrator.IsNone -> return Error "pictures are turned off"
+                | Some _, Reading when not (Voice.isOn engraver.Voice) -> return Error "the voice is turned off"
+                | Some page, Picture ->
+                    if page.Image.IsNone then
+                        let onlyDrawing =
+                            { engraver with
+                                Chronicler = None
+                                Plotter = None
+                                NoRoom = ConcurrentDictionary() }
+
+                        do! lastSteps onlyDrawing root story.Header story.Pages page false emit
+
+                    return Ok()
+                | Some page, Reading ->
+                    if page.Audio.IsNone then
+                        do!
+                            story.Pages
+                            |> List.takeWhile (fun earlier -> earlier.Number <= number)
+                            |> Voice.readPage engraver.Voice story.Header.Id
+
+                    return Ok()
+            finally
+                letGo ()
+        })
+
+/// False with pictures off (`--comfy off`).
+let areOn (engraver: Engraver) = engraver.Illustrator.IsSome
+
 /// The last page's picture will still be drawn: now, or by `finishLastPage` before the next turn (#363). False with
 /// pictures off.
 let plateToCome (engraver: Engraver) (pages: Page list) =

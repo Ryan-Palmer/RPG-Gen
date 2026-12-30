@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "I tell him who we are and exactly what we were doing at the water, leaving nothing out."
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-04",
+    "Seed": 1,
+    "Page": 6
+  }
+}

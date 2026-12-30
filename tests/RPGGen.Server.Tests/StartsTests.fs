@@ -46,7 +46,12 @@ let tests =
                   let events = eventsOf card.Key (start card None)
                   let world = Evolve.fold Evolve.empty events
                   Expect.equal (Starts.faults events) [] card.Key
-                  Expect.equal (world.Party |> List.map (fun id -> world.Characters[id].Name)) card.Party card.Key
+
+                  let shown (id: CharacterId) =
+                      let hero = world.Characters[id]
+                      Backend.onCard hero.Name (Option.get hero.Class)
+
+                  Expect.equal (world.Party |> List.map shown) card.Party card.Key
           }
 
           test "each card with one to four of the player's own, and each class" {

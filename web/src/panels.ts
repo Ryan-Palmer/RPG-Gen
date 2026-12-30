@@ -1,5 +1,5 @@
 // The ribbon panels: Party (sheets and packs), Quests, Places, Journal, Bestiary, Gallery, and the Library.
-import type { ChapterView, ItemView, MemberView, Page, PersonView, QuestView, StoryHeader, StoryView, Tale, UnlistedStory } from "./api.js";
+import type { ChapterView, ItemView, MemberView, PowerView, Page, PersonView, QuestView, StoryHeader, StoryView, Tale, UnlistedStory } from "./api.js";
 import { storyFile } from "./api.js";
 import { button, coin, el, roman, signed, svg } from "./dom.js";
 import type { Card } from "./heroes.js";
@@ -126,6 +126,48 @@ function inventory(character: MemberView): HTMLElement {
   );
 }
 
+/** What is left of a power's uses: a mark for each, and the number; a long row of marks is the number alone. */
+const usesLeft = ({ Left, Of }: { Left: number; Of: number }) =>
+  el(
+    "span",
+    { class: Left ? "uses" : "uses spent" },
+    Of <= 6 ? el("span", { class: "uses-marks", "aria-hidden": "true", text: "\u25cf".repeat(Left) + "\u25cb".repeat(Of - Left) }) : null,
+    `${Left} of ${Of} left`,
+  );
+
+const powerRow = (power: PowerView) =>
+  el(
+    "li",
+    { class: "power" },
+    el("b", { class: "power-name", text: power.Name }),
+    power.Uses ? usesLeft(power.Uses) : null,
+    el("span", { class: "power-told", text: [power.Told, power.Back].filter(Boolean).join(" ") }),
+  );
+
+/** What the hero can do (#595): features with the uses left, then spells by level with the slots left. */
+function powers({ Name, Powers: { Spells, Features } }: MemberView): HTMLElement[] {
+  const back = Spells.find((level) => level.Slots)?.Slots?.Back;
+  return [
+    ...(Features.length
+      ? [el("section", { class: "powers", "aria-label": `${Name}'s features` }, el("h4", { text: "Features" }), el("ul", {}, ...Features.map(powerRow)))]
+      : []),
+    ...(Spells.length
+      ? [
+          el(
+            "section",
+            { class: "powers", "aria-label": `${Name}'s spells` },
+            el("h4", { text: "Spells" }),
+            el("p", { class: "powers-note", text: `Where no dice or saving throw is named, the story tells what the spell does.${back ? ` A spell above a cantrip spends a slot. ${back}` : ""}` }),
+            ...Spells.flatMap(({ Title, Slots, Spells }) => [
+              el("h5", {}, el("span", { text: Title }), Slots?.Uses ? el("span", { class: "slots" }, `${Slots.Name} `, usesLeft(Slots.Uses)) : null),
+              el("ul", {}, ...Spells.map(powerRow)),
+            ]),
+          ),
+        ]
+      : []),
+  ];
+}
+
 /** Who a cameo shows: a party member, or anyone else the party has met. */
 type Sitter = Pick<MemberView, "Name" | "Visual" | "Portrait">;
 
@@ -223,6 +265,7 @@ function memberCard(character: MemberView, storyId: string, actions: PanelAction
           ]),
         )
       : null,
+    ...powers(character),
     inventory(character),
     keepButton(character, actions),
   );
@@ -650,7 +693,7 @@ function library({ stories, unlisted }: Shelves, tales: Tale[], currentId: strin
             "div",
             { class: "library-unread", "data-unlisted": "" },
             el("p", { class: "wizard-errors-title", text: "Stories that cannot be opened" }),
-            el("ul", {}, ...unlisted.map((story) => el("li", {}, el("strong", { text: story.Folder }), `: ${story.Reason}. Its pages are still in its folder.`))),
+            el("ul", {}, ...unlisted.map((story) => el("li", {}, el("strong", { text: story.Folder }), `: ${story.Reason}.`))),
           ),
         ]
       : []),

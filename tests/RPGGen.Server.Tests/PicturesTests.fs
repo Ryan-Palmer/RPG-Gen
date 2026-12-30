@@ -651,6 +651,62 @@ let tests =
                       })
           }
 
+          testTask
+              "a page that missed its picture has it drawn when the reader asks, once, and nothing else is done (#594)" {
+              do!
+                  withStory (before @ [ written; { written with Number = 2 } ]) (fun stories header ->
+                      task {
+                          let events, asked, released =
+                              ConcurrentQueue(), ConcurrentQueue<int>(), ConcurrentQueue<bool>()
+
+                          let engraver =
+                              Pictures.engraver
+                                  (fun story number ct ->
+                                      asked.Enqueue number
+                                      succeeds story number ct)
+                                  ignore
+                              |> Pictures.withPlotter (fun _ _ -> failtest "no plot step for an old page")
+
+                          let make engraver number missed =
+                              Pictures.makeMissed
+                                  engraver
+                                  stories
+                                  (Expect.wantOk (Store.load stories header.Id) "loads")
+                                  number
+                                  missed
+                                  (fun () -> released.Enqueue true)
+                                  events.Enqueue
+
+                          let! made = make engraver 1 Pictures.Picture
+                          Expect.isOk made "drawn"
+
+                          Expect.equal
+                              (shapes (List.ofSeq events))
+                              [ "illustrating"; "PictureReady" ]
+                              "told as any picture"
+
+                          let pages = (Expect.wantOk (Store.load stories header.Id) "loads").Pages
+
+                          Expect.equal
+                              (pages |> List.map _.Image.IsSome |> List.tail)
+                              [ true; false ]
+                              "that page has it, the later one not"
+
+                          let! again = make engraver 1 Pictures.Picture
+                          Expect.isOk again "it has one"
+                          Expect.equal (List.ofSeq asked) [ 1 ] "and is not drawn twice"
+
+                          for engraver, number, missed, why in
+                              [ engraver, 9, Pictures.Picture, "no such page"
+                                engraver, 2, Pictures.Reading, "the voice is off"
+                                Pictures.none (), 2, Pictures.Picture, "pictures are off" ] do
+                              let! refused = make engraver number missed
+                              Expect.isError refused why
+
+                          Expect.equal released.Count 5 "the pen is given back each time"
+                      })
+          }
+
           testTask "a step that throws after the page is stored never fails it, and the steps after it still run (#241)" {
               do!
                   withStory [] (fun stories header ->

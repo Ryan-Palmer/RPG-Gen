@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Fenn drives his dagger at the one doing the talking."
+  ],
+  "from": {
+    "Run": "20261227-140105-492-speaks-warned",
+    "Scenario": "warned-10",
+    "Seed": 1,
+    "Page": 12
+  }
+}
