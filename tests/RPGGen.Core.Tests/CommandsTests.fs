@@ -162,6 +162,91 @@ let fightTests =
               Expect.equal (line "/flee nowhere") (Error "there is no way nowhere from here") "no such exit"
           }
 
+          test "/flee by a way that is shut is refused before the round, and is not offered (#582)" {
+              let here = fight.Locations[fight.PartyLocation]
+
+              let barred =
+                  { fight with
+                      Locations =
+                          fight.Locations.Add(
+                              here.Id,
+                              { here with
+                                  Exits =
+                                      here.Exits
+                                      |> List.map (fun exit ->
+                                          { exit with
+                                              Tags = exit.Tags.Add "locked" }) }
+                          ) }
+
+              Expect.equal
+                  (Commands.ofInput barred $"/flee {here.Exits.Head.Label}")
+                  (Some(Error "that way is shut"))
+                  "no round is lost"
+
+              let offered =
+                  [ for actor in (Commands.completions barred).Actors do
+                        for verb in actor.Verbs do
+                            if verb.Verb = "flee" then
+                                yield! verb.Arguments |> List.collect _.Choices ]
+
+              Expect.isEmpty offered "nowhere to flee to"
+          }
+
+          test "what lies in a member's own bag is theirs to use and give, and no weapon in the hand (#582)" {
+              let holding holder name =
+                  { (Seq.head world.Items.Values) with
+                      Id = ItemId(Slug.ofName name)
+                      Name = name
+                      Holder = holder
+                      Kind = Gear
+                      Tags = Set.empty }
+
+              let sack = holding (HeldBy mira) "Canvas Sack"
+              let tallow = holding (InContainer sack.Id) "Tallow Candle"
+
+              let packed =
+                  { world with
+                      Items = world.Items.Add(sack.Id, sack).Add(tallow.Id, tallow) }
+
+              Expect.isOk (Commands.parse packed mira "/use tallow candle") "used"
+              Expect.isOk (Commands.parse packed mira "/give tallow candle to bram") "given"
+              Expect.isError (Commands.parse packed bram "/use tallow candle") "not by another"
+
+              Expect.equal
+                  (Commands.parse packed mira "/attack old tam with tallow candle")
+                  (Error "Mira does not hold a tallow candle")
+                  "a thing in a bag is not in the hand"
+          }
+
+          test "a thing in the hand is meant before a like one in a bag, and what is under a lock is not reached (#582)" {
+              let holding id holder name tags =
+                  { (Seq.head world.Items.Values) with
+                      Id = ItemId id
+                      Name = name
+                      Holder = holder
+                      Kind = Gear
+                      Tags = tags }
+
+              let having items =
+                  { world with
+                      Items = items |> List.fold (fun all (item: Item) -> all.Add(item.Id, item)) Map.empty }
+
+              let twine = holding "twine" (HeldBy mira) "Twine" Set.empty
+              let sack = holding "sack" (HeldBy mira) "Canvas Sack" Set.empty
+              let more = holding "twine-2" (InContainer sack.Id) "Twine" Set.empty
+              let cards = holding "cards" (InContainer sack.Id) "Sack of Marbles" Set.empty
+              let packed = having [ twine; sack; more; cards ]
+
+              let intent input = Commands.parse packed mira input |> Result.map (List.map _.Intent)
+
+              Expect.equal (intent "/use twine") (Ok [ "Mira uses Twine" ]) "the one in the hand"
+              Expect.equal (intent "/give sack to bram") (Ok [ "Mira gives Canvas Sack to Bram" ]) "not a thing in it"
+
+              let coffer = holding "coffer" (HeldBy mira) "Coffer" (Set.singleton "locked")
+              let locked = having [ coffer; holding "twine" (InContainer coffer.Id) "Twine" Set.empty ]
+              Expect.isError (Commands.parse locked mira "/use twine") "under a lock"
+          }
+
           test "a command leaves out those it gives no order; fleeing and yielding are the whole party's (#297)" {
               let leftOut input =
                   CombatOrders.leftOutByCommand fight fight.Combat.Value (Expect.wantOk (line input) input)
@@ -295,6 +380,16 @@ let tests =
               Expect.equal (only "/use rope on shortsword").Intent "Mira uses Rope on Shortsword" "on an item"
           }
 
+          test
+              "a thing that the hero hides on them is still theirs to use and give; one hidden in the place is not to be seen" {
+              let rope = world.Items.Values |> Seq.find (fun item -> item.Name = "Rope")
+              let hidden = Evolve.fold world [ TagSet(Item rope.Id, "hidden") ]
+              Expect.isOk (Commands.parse hidden mira "/use rope") "used"
+              Expect.isOk (Commands.parse hidden mira "/give rope to bram") "given"
+              let lying = Evolve.fold hidden [ ItemTransferred(rope.Id, InLocation world.PartyLocation) ]
+              Expect.isError (Commands.parse lying mira "/use rope") "hidden in the place"
+          }
+
           test "/use an item on oneself, by name or by a self word (#149)" {
               Expect.equal (only "/use rope on mira").Intent "Mira uses Rope on Mira" "her own name"
               Expect.equal (only "/use rope on herself").Intent "Mira uses Rope on Mira" "herself"
@@ -358,7 +453,7 @@ let tests =
           test "an unknown verb names the commands" {
               refused
                   "/dance"
-                  "there is no /dance command; the commands are /rest, /go, /attack, /use, /give, /check, /say, /recruit"
+                  "there is no /dance command; the commands are /rest, /go, /attack, /use, /give, /check, /say, /recruit, and /ask for a question to the DM"
 
               refused "/" "type a command after the slash: /rest, /go, /attack, /use, /give, /check, /say, /recruit"
           }

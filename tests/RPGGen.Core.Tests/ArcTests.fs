@@ -627,6 +627,90 @@ let private playTests =
               Expect.equal (StoryArc.feed start false full).Secrets.Length 2 "no room"
           }
 
+          test "the lead of an event that is over offers no clue and takes no place in the notebook" {
+              let start = arcWorld ()
+              let fed = Evolve.fold start [ NotebookUpdated(StoryArc.feed start false start.Notebook) ]
+              let lead = (beat "a2" start).Lead
+              let offers (world: World) = Notebook.cluesOnOffer world 9 |> List.length
+
+              let opens (world: World) = Notebook.openSecrets (World.parked world) world.Notebook |> List.map _.Truth
+
+              Expect.equal (offers fed, opens fed) (1, [ lead ]) "ahead"
+
+              for what, events in
+                  [ "they walked in on it", [ BeatReached(BeatKey "a2", 2) ]
+                    "it cannot happen", [ BeatGone(BeatKey "a2", 2) ]
+                    "its act is over", StoryArc.reached (arcOf fed) 2 (beat "a1" fed) ] do
+                  let over = Evolve.fold fed events
+                  Expect.equal (offers over, opens over) (0, []) what
+                  Expect.equal over.Notebook fed.Notebook "it stays in the notebook"
+
+              // Two such leads fill the notebook; the next event's own is fed all the same.
+              let filler =
+                  { fed.Notebook.Secrets.Head with
+                      Truth = (beat "a4" start).Lead }
+
+              let full =
+                  Evolve.fold
+                      fed
+                      [ NotebookUpdated
+                            { fed.Notebook with
+                                Secrets = fed.Notebook.Secrets @ [ filler ] }
+                        BeatReached(BeatKey "a2", 2)
+                        BeatReached(BeatKey "a4", 3) ]
+
+              let next = (StoryArc.aim full).Value.Lead
+              let refed = StoryArc.feed full false full.Notebook
+              Expect.contains (refed.Secrets |> List.map _.Truth) next "the next one's lead"
+          }
+
+          test "each act's danger is in the notebook, though the dangers of the acts before still stand" {
+              let start = arcWorld ()
+
+              let nextAct number (world: World) =
+                  let turn = (StoryArc.turnOf number (arcOf world)).Value
+                  let world = Evolve.fold world (StoryArc.reached (arcOf world) (number * 10) turn)
+                  Evolve.fold world [ NotebookUpdated(StoryArc.feed world false world.Notebook) ]
+
+              let first = Evolve.fold start [ NotebookUpdated(StoryArc.feed start false start.Notebook) ]
+              let third = first |> nextAct 1 |> nextAct 2
+
+              Expect.equal
+                  (Notebook.runningClocks third.Notebook |> List.map (snd >> _.Name))
+                  [ "Oriel's shipment"; "The guild's gate"; "The flood" ]
+                  "all three"
+
+              // The plotter's own aims take places as before.
+              let front = first.Notebook.Clocks.Head
+
+              let own =
+                  { start.Notebook with
+                      Clocks = [ { front with Name = "one" }; { front with Name = "two" } ] }
+
+              Expect.equal (StoryArc.feed start false own).Clocks.Length 2 "no room"
+          }
+
+          test "whoever takes a dead owner's plan over is after the same thing" {
+              let start = arcWorld ()
+              let made, events = apply start [ npc "Oriel" None ]
+              let bound = Evolve.fold made (StoryArc.bind made 2 events)
+              let fed = Evolve.fold bound [ NotebookUpdated(StoryArc.feed bound false bound.Notebook) ]
+              let oriel = CharacterId "oriel"
+
+              let stopped =
+                  { fed.Notebook with
+                      Clocks = fed.Notebook.Clocks |> List.map (fun clock -> { clock with Stopped = true }) }
+
+              let dead = Evolve.fold fed [ LifeChanged(oriel, Dead); NotebookUpdated stopped ]
+              Expect.isTrue (StoryArc.feed dead false dead.Notebook).Clocks.Head.Stopped "the dead do nothing"
+
+              let heir = Evolve.fold dead [ ArcEdited(NewFrontOwner(1, Some(keyOf "Old Tam" dead)), FrontStopped 1) ]
+
+              let refed = StoryArc.feed heir false heir.Notebook
+              Expect.equal (Notebook.runningClocks refed |> List.map (snd >> _.Owner)) [ Some tam ] "it goes on"
+              Expect.equal refed.Agendas[tam] "to get away with it" "and Tam wants it"
+          }
+
           test "a beat whose needed person died is lost; the trigger asks for it" {
               let start = arcWorld ()
               let dead = Evolve.fold start [ LifeChanged(tam, Dead) ]
@@ -680,6 +764,40 @@ let private safeTests =
               Expect.isNone (StoryArc.trigger asked) "not again on the next page"
           }
 
+          test "each of two lost events is asked about" {
+              let arc, detailed = drafted ()
+
+              let pages =
+                  [ pageAt 0 (setupEvents @ [ ArcDrafted arc; detailed ])
+                    { pageAt 1 [ BeatGone(BeatKey "a2", 1); BeatGone(BeatKey "a4", 1) ] with
+                        Arced = Some [ ArcRevised(BeatLost(BeatKey "a2"), 1) ] } ]
+
+              let later = pages @ [ for number in 2 .. StoryArc.revisionGap + 1 -> pageAt number [] ]
+              Expect.isNone (StoryArc.trigger pages) "not at once"
+              Expect.equal (StoryArc.trigger later) (Some(BeatLost(BeatKey "a4"))) "the other"
+
+              // The death that cost two events also left a danger without its owner: who takes it over is asked second.
+              let owner = arc.Acts.Head.Front.Owner.Value
+
+              let died =
+                  { pages.Head with
+                      Events = pages.Head.Events @ [ CastBound(owner, Character tam, 0); LifeChanged(tam, Dead) ] }
+                  :: later.Tail
+
+              Expect.equal (StoryArc.trigger died) (Some(FrontStopped 1)) "the danger's new owner first"
+
+              let gap from = [ for number in from .. from + StoryArc.revisionGap - 1 -> pageAt number [] ]
+
+              let answered =
+                  { pageAt died.Length [] with
+                      Arced = Some [ ArcRevised(FrontStopped 1, died.Length) ] }
+
+              Expect.equal
+                  (StoryArc.trigger (died @ [ answered ] @ gap (died.Length + 1)))
+                  (Some(BeatLost(BeatKey "a4")))
+                  "then the other event"
+          }
+
           test "an opened beat whose cast is away comes to the party after openWait pages outside safe places" {
               let arc, detailed = drafted ()
               let opening = pageAt 0 (setupEvents @ [ ArcDrafted arc; detailed ])
@@ -714,6 +832,15 @@ let private editTests =
               Expect.isTrue (refused (RewordThroughline("t", "e")) (Drift 8)) "throughline mid-act"
               Expect.isFalse (refused (RewordThroughline("t", "e")) (ActBreak 1)) "at an act break"
               Expect.isTrue (refused (AddBeat(beat "a3" bound)) (Drift 8)) "AddBeat mid-act"
+
+              let added lead =
+                  AddBeat
+                      { beat "a3" bound with
+                          Key = BeatKey "a9"
+                          Lead = lead }
+
+              Expect.isFalse (refused (added "a rumour") (ActBreak 1)) "a new event at an act's end"
+              Expect.isTrue (refused (added " ") (ActBreak 1)) "not one that nobody could learn of"
               Expect.isFalse (refused (RewordBeat(BeatKey "a3", "The ledger burns.")) (Drift 8)) "a waiting beat"
               Expect.isFalse (refused (MoveBeat(BeatKey "a3", 2)) (Drift 8)) "to a later act"
 
@@ -1647,7 +1774,7 @@ let private wayTests =
                               Number = 2
                               Narration = "Oriel watches from the door." }
 
-                  Beside.asked [ earlier; last ] |> List.map (fst >> _.Name)
+                  Beside.asked [ earlier; last ] |> List.map _.Name
 
               Expect.equal (names person id) [ "Oriel" ] "asked about"
 
@@ -1688,7 +1815,7 @@ let private wayTests =
               Expect.equal (names person (another "Netta")) [ "Oriel" ] "somebody else does not matter"
           }
 
-          test "who is asked about: called by a part of their name, or named by the plan alone (#493)" {
+          test "who is asked about: called by a part of their name (#493)" {
               let start = placed ()
 
               let someone id name place =
@@ -1702,6 +1829,9 @@ let private wayTests =
               let far = LocationId "gull-inn"
               let silas = someone "silas" "Silas the Sullen" far
               let voss = someone "voss" "Captain Mirelle Voss" far
+              let warden = someone "warden" "The Iron Warden" far
+              let captain = someone "captain" "The Captain" far
+              let sister = someone "sister" "Silent Sister" far
               let ferryman = someone "ferryman" "The Old Ferryman" far
 
               let dead name =
@@ -1724,7 +1854,7 @@ let private wayTests =
                             Number = 2
                             Beat = beat
                             Narration = narration } ]
-                  |> List.map (fun (person, words) -> person.Name, words)
+                  |> List.map _.Name
 
               for people, narration, name in
                   [ [ silas ], "Silas recoils from the tide.", "Silas the Sullen"
@@ -1732,8 +1862,12 @@ let private wayTests =
                     [ voss ], "Mirelle keeps pace with them.", "Captain Mirelle Voss"
                     [ voss ], "Beside them, Voss lowers the lamp.", "Captain Mirelle Voss"
                     [ ferryman ], "The Ferryman comes after them over the stones.", "The Old Ferryman"
-                    [ silas; voss ], "Voss says nothing.", "Captain Mirelle Voss" ] do
-                  Expect.equal (asked people "They go on." narration) [ name, narration ] narration
+                    [ silas; voss ], "Voss says nothing.", "Captain Mirelle Voss"
+                    [ warden ], "The Warden bars the door.", "The Iron Warden"
+                    [ warden ], "Bram bows to the Warden. Mira does not.", "The Iron Warden"
+                    [ captain ], "The Captain raises her glass.", "The Captain"
+                    [ sister ], "Silent Sister kneels beside them.", "Silent Sister" ] do
+                  Expect.equal (asked people "They go on." narration) [ name ] narration
 
               for people, narration, why in
                   [ [ silas ], "The sullen sky hangs low.", "a plain word"
@@ -1745,22 +1879,21 @@ let private wayTests =
                     "the other's last name"
                     [ silas; dead "Silas Marr" ], "They carry Silas to the grave.", "a dead one of that name"
                     [ ferryman ], "They pass a ferryman at work.", "it may be any ferryman"
-                    [ ferryman ], "The old jetty groans.", "a word that describes" ] do
+                    [ ferryman ], "The old jetty groans.", "a word that describes"
+                    [ warden ], "Warden Brannoch nods.", "a title before another's name"
+                    [ warden ], "The Iron Warden Brannoch nods.", "the whole of it before another's name"
+                    [ captain ], "They follow Captain Hale aboard.", "another captain"
+                    [ sister ], "Sister Odile lights the lamp.", "another sister"
+                    [ captain; someone "other" "Captain Hale" start.PartyLocation ],
+                    "The Captain raises her glass.",
+                    "the captain beside them" ] do
                   Expect.isEmpty (asked people "They go on." narration) why
 
               let page = "They hurry through the alleys, a firm grip on the trembling man."
 
-              Expect.equal
+              Expect.isEmpty
                   (asked [ silas ] "They lead Silas to the inn." page)
-                  [ "Silas the Sullen", "They lead Silas to the inn.\n\n" + page ]
-                  "the plan alone names him: it is read too"
-
-              Expect.equal
-                  (asked [ silas; voss ] "They lead Silas to the inn." "Voss holds the door." |> List.map fst)
-                  [ "Captain Mirelle Voss"; "Silas the Sullen" ]
-                  "whom the page names comes first"
-
-              Expect.isEmpty (asked [ silas ] "Bram asks: “Where is Silas?”" page) "only in the plan's speech"
+                  "the plan alone names him: the page may keep him unknown"
           }
 
           test "only a sure 'with the heroes' in both orders moves somebody (#573)" {

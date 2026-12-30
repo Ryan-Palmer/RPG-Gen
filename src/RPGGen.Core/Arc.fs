@@ -1816,8 +1816,8 @@ module StoryArc =
 
     /// The notebook with the arc's parts in it, after a page (§7): the aim beat as a secret (its truth the lead, its
     /// clues the routes whose site is bound or anywhere; a route bound later joins it), and the current act's front as
-    /// a clock, owned by the front's owner once bound. Each takes one of the notebook's slots, and waits while none is
-    /// free. `pushed`: the aim's unfound clues can turn up anywhere (drift, §7).
+    /// a clock, owned by the front's owner once bound, or by who took a dead owner's place. Each takes one of the notebook's
+    /// slots, and waits while none is free; the fronts of ended acts, which stand until their owners die (#339), take none. `pushed`: the aim's unfound clues can turn up anywhere (drift, §7).
     let feed (world: World) (pushed: bool) (notebook: DmNotebook) : DmNotebook =
         match world.Arc with
         | None -> notebook
@@ -1890,19 +1890,33 @@ module StoryArc =
                         | Character id -> Some id
                         | _ -> None)
 
+                let endedFronts = arc.Acts |> List.filter _.Ended.IsSome |> List.map _.Front.Name |> Set.ofList
+
+                let running =
+                    Notebook.runningClocks withSecret
+                    |> List.filter (fun (_, clock) -> not (endedFronts.Contains clock.Name))
+
                 match clockOf withSecret act.Front with
-                | Some clock when clock.Owner.IsNone && owner.IsSome && Notebook.running clock ->
+                | Some clock when
+                    owner.IsSome
+                    && (if clock.Stopped then clock.Owner <> owner else clock.Owner.IsNone && Notebook.running clock)
+                    ->
                     { withSecret with
                         Clocks =
                             withSecret.Clocks
                             |> List.map (fun held ->
-                                if held.Name = clock.Name then { held with Owner = owner } else held)
+                                if held.Name = clock.Name then
+                                    { held with
+                                        Owner = owner
+                                        Stopped = false }
+                                else
+                                    held)
                         Agendas =
                             match owner with
                             | Some id when act.Front.Wants <> "" -> withSecret.Agendas.Add(id, act.Front.Wants)
                             | _ -> withSecret.Agendas }
                 | Some _ -> withSecret
-                | None when (Notebook.runningClocks withSecret).Length < Notebook.maxRunningClocks ->
+                | None when running.Length < Notebook.maxRunningClocks ->
                     { withSecret with
                         Clocks =
                             withSecret.Clocks
@@ -2062,6 +2076,7 @@ module StoryArc =
                 if not actBreak then Some "a beat is added only at an act break"
                 elif tryBeat beat.Key arc |> Option.isSome then Some $"{beatKey beat.Key} exists"
                 elif beat.Act < currentNumber then Some $"act {beat.Act} has ended"
+                elif tidy beat.Lead = "" then Some "a beat needs a lead: without one nobody could learn of it"
                 else beat.Needs |> List.tryPick usable
             | RewordThroughline(throughline, ending) ->
                 if not actBreak then Some "the throughline changes only at an act break"
@@ -2336,7 +2351,7 @@ module StoryArc =
                 | _ -> false))
 
     /// The revision code calls for after the last of `pages` (§8), if any: a lost beat first, then the current
-    /// front stopped. At most one that is not an act break in `revisionGap` turn pages; a trigger answered before is not asked
+    /// front stopped, then the other lost beats. At most one that is not an act break in `revisionGap` turn pages; a trigger answered before is not asked
     /// again (a lost turning point is, until it is replaced). An event that only waits is as good as it was (#592).
     let trigger (pages: Page list) : Revision option =
         let world = Evolve.ofPages pages
@@ -2356,8 +2371,9 @@ module StoryArc =
                 // A campaign file's big event first (#515): the act cannot end until somebody has it, and code makes no other.
                 |> List.sortBy (fun beat -> not (fromFile arc && turnLost && beat.Turn))
                 |> List.tryFind (fun beat ->
-                    beat.Lost.IsSome && tryAct beat.Act arc |> Option.exists (fun act -> act.Ended.IsNone))
-                |> Option.filter (fun beat -> turnLost || not (answered pages (BeatLost beat.Key)))
+                    beat.Lost.IsSome
+                    && tryAct beat.Act arc |> Option.exists (fun act -> act.Ended.IsNone)
+                    && (turnLost || not (answered pages (BeatLost beat.Key))))
                 |> Option.map (fun beat -> BeatLost beat.Key)
 
             let front =
@@ -2371,4 +2387,7 @@ module StoryArc =
             match lostBeat with
             | Some cause when turnLost -> Some cause
             | _ when revisedLately pages -> None
+            // After the first lost event, a danger without its owner comes before the others: one death may cost several.
+            | _ when arc.Beats |> List.exists (fun beat -> beat.Lost.IsSome && answered pages (BeatLost beat.Key)) ->
+                front |> Option.orElse lostBeat
             | _ -> lostBeat |> Option.orElse front

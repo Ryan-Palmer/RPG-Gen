@@ -41,6 +41,8 @@ let private making (secrets: Set<EntityRef>) (world: World) : Event list =
       yield! world.Links |> List.map (fun record -> LinkChanged(record, LinkCause.Made))
       yield TimeAdvanced(World.minutes world.Clock)
       yield! world.LastLongRest |> Option.map LongRestEnded |> Option.toList
+      if not world.PaidFoes.IsEmpty then
+          yield FoesPaid(Set.toList world.PaidFoes)
       yield WeatherSet world.Weather ]
 
 /// Another book begun after the same one, by its page 0.
@@ -305,7 +307,8 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                 |> Map.filter (fun key value -> written.Facts.TryFind key = Some value && tells $"{key} {value}")
             Lore = lore |> List.filter tells
             Clock = clock
-            LastLongRest = Some clock
+            // Up at eight, their eight hours were over at four, as after any night (#338): they may go to bed at eight.
+            LastLongRest = Some(GameTime(World.minutes clock - 4 * 60))
             Weather = world.Weather
             Judged = world.Judged |> Map.filter (fun id _ -> kept.Contains(Location id))
             Hubs = world.Hubs |> Map.filter (fun id _ -> kept.Contains(Location id))
@@ -325,6 +328,8 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                     && promise.Item |> Option.forall (fun item -> not (unmet.Contains(Item item)))
                     && tells promise.For)
             Factions = world.Factions
+            // Each foe pays XP once (#360), in the next book too.
+            PaidFoes = world.PaidFoes |> Set.filter (fun id -> kept.Contains(Character id))
             KeptPeople =
                 world.Given @ world.KeptPeople
                 |> List.filter (fun person ->

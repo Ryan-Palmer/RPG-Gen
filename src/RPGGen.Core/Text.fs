@@ -95,3 +95,8 @@ let sums (text: string) =
 
         count |> Option.map gold)
     |> Set.ofSeq
+
+/// Some words on one line: every run of white space (line breaks of any kind too) is one space, so a field cannot add
+/// lines of its own to a request.
+let oneLine (text: string) =
+    System.String.Join(" ", text.Split(([||]: char[]), System.StringSplitOptions.RemoveEmptyEntries))

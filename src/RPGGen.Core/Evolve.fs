@@ -43,6 +43,7 @@ let empty: World =
       PaidHere = Map.empty
       PaidFoes = Set.empty
       Refusals = Map.empty
+      Parted = Map.empty
       Brief = None
       Trouble = None
       Given = []
@@ -348,6 +349,7 @@ let evolve (world: World) (event: Event) : World =
     | CompanionLeft(who, attitude, attacks) ->
         { world with
             Party = world.Party |> List.filter ((<>) who)
+            Parted = world.Parted.Add(who, world.Clock)
             Refusals =
                 world.Refusals.Add(
                     who,
@@ -370,6 +372,19 @@ let evolve (world: World) (event: Event) : World =
             World.regionOf toward world
             |> Option.filter (fun region -> not (World.isRoadside world toward) && world.Land <> Some region.Name)
 
+        // The land they leave may be of a story from before #592, with no weather of its own: it keeps what it has now.
+        let regions =
+            if come |> Option.exists _.Weather.IsSome then
+                world.Regions
+                |> List.map (fun region ->
+                    if Some region.Name = world.Land && region.Weather.IsNone then
+                        { region with
+                            Weather = Some world.Weather }
+                    else
+                        region)
+            else
+                world.Regions
+
         let moved =
             members
             |> List.fold
@@ -379,6 +394,7 @@ let evolve (world: World) (event: Event) : World =
 
         { moved with
             PartyLocation = toward
+            Regions = regions
             Land = come |> Option.map _.Name |> Option.orElse world.Land
             Weather = come |> Option.bind _.Weather |> Option.defaultValue world.Weather
             Ride = None
@@ -387,6 +403,11 @@ let evolve (world: World) (event: Event) : World =
                 world.PaidHere
                 |> Map.filter (fun id _ ->
                     world.Promises |> List.exists (fun promise -> promise.Id = id && promise.Open)) }
+    | BroughtToo(id, item) ->
+        world
+        |> updateCharacter id (fun character ->
+            { character with
+                Brought = character.Brought |> Option.map (Set.add item) })
     | BroughtGiven(id, items) ->
         world
         |> updateCharacter id (fun character ->
@@ -539,6 +560,13 @@ let evolve (world: World) (event: Event) : World =
                     { character.HitDice with
                         Max = level
                         Current = character.HitDice.Current + 1 } })
+    | AbilitiesImproved(who, points, abilities, hp) ->
+        world
+        |> updateCharacter who (fun character ->
+            { character with
+                Abilities = abilities
+                Hp = hp
+                Improved = Some((character.Improved |> Option.defaultValue []) @ points) })
     | Equipped(who, id) ->
         world
         |> updateCharacter who (fun character ->

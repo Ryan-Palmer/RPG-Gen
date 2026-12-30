@@ -29,7 +29,7 @@ let private body<'T> (what: string) (ctx: Microsoft.AspNetCore.Http.HttpContext)
 
 /// The answer's words, or why they are refused.
 let wordsOf (request: AnswerRequest) =
-    match Brief.oneLine (request.Words |> Option.defaultValue "") with
+    match Text.oneLine (request.Words |> Option.defaultValue "") with
     | "" -> Error "say something, or leave it to the storyteller"
     | words when words.Length > Brief.maxWords -> Error $"the answer is longer than {Brief.maxWords} characters"
     | words -> Ok words

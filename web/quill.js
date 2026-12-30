@@ -171,7 +171,7 @@ export class Quill {
             }
         }
         else if (pages !== this.pagesShown)
-            this.table.answered();
+            this.table.turned();
         this.storyShown = id;
         this.pagesShown = pages;
         if (!id) {

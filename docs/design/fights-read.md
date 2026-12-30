@@ -6,7 +6,6 @@
 
 | Find | Before | Now |
 |---|---|---|
-| "Mira gives Bram one of her healing potions" from a stack of three | the answer's `DestroyItem` took all three | one goes. The answer wrote that op for a poured potion 15 times in the saved runs since 20 December (single potions) |
 | A Potion of Greater Healing poured into somebody else | healed by the size in the answer: 2d4+2 for a 4d4+4 potion | a hero's potion heals by its own dice |
 | `/attack wolf`, no weapon named | an armed hero struck with a bare fist, every round | the weapon in hand, else one they hold, else the fist. **Three tests had pinned the fist**; no decision said why |
 | Divine Spark at a foe whom a friend felled earlier in the round | the cleric's turn was lost | it goes to the next foe, as attacks and spells do |
@@ -14,7 +13,9 @@
 | "Una rages and hurls her handaxe", the blow's weapon left out | the axe lay on the ground before the blow, which was then a fist | the axe is thrown |
 | A smite beside a Lay on Hands that was refused (nobody hurt) | both were refused | the smite lands |
 
-A second reader, who had not seen the work, looked for honest play that these mends break and found five cases. All are mended: a tag "fled" that left robbers out of their own band's fight (that whole rule is out, below); a Greater potion that healed as a plain one when the party holds both; an animal that swung the sword it carries; a stack that is smashed or poured away whole; a thrown dagger that stayed in hand beside a refused kick.
+A second reader, who had not seen the work, looked for honest play that these mends break and found five cases. All were mended, one of them in a mend that is out again (below): a tag "fled" that left robbers out of their own band's fight (that whole rule is out, below); a Greater potion that healed as a plain one when the party holds both; an animal that swung the sword it carries; a thrown dagger that stayed in hand beside a refused kick.
+
+One more find, a `DestroyItem` of one potion that took the whole stack, was mended here too. `one-of-many.md` mends it better (the page is asked how many go), so the mend here went out when the two met.
 
 ## Not mended, worst for a player first
 

@@ -27,7 +27,21 @@ let private withPage (events: Event list) : Store.Story =
 let tests =
     testList
         "story view"
-        [ test "the gold that robbers ask for is on the view while the demand stands (#531)" {
+        [ test "a hero's features are on the view, and the page tells of a level that they gained there only (#595)" {
+              let world = Evolve.ofPages fixture.Pages
+              let hero = world.Characters[world.Party.Head]
+              let story = withPage (Xp.gain hero (Srd.xpForLevel[hero.Level] - hero.Xp))
+              let after = StoryView.ofStory story
+              Expect.isNonEmpty after.Party.Head.Powers.Features "features"
+              let gained = after.Journal |> List.map _.Gained
+              Expect.isTrue (gained |> List.take fixture.Pages.Length |> List.forall List.isEmpty) "no page before"
+
+              match List.last gained with
+              | [ line ] -> Expect.stringStarts line $"{hero.Name} reaches level {hero.Level + 1}: " "the hero's line"
+              | other -> failtest $"one line, not %A{other}"
+          }
+
+          test "the gold that robbers ask for is on the view while the demand stands (#531)" {
               let world = Evolve.ofPages fixture.Pages
               let hero = world.Characters[world.Party.Head]
 

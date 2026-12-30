@@ -68,7 +68,7 @@ test("someone is made, changed, copied and deleted, by the new-story form's rule
   await expect(page.locator(".characters [name=concept]")).toBeFocused();
   await page.locator(".characters [name=concept]").fill("a miller who hears the river talk");
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.locator(".characters .wizard-errors li").filter({ hasText: "looks is empty" })).toHaveCount(1);
+  await expect(page.locator(".characters .wizard-errors li").filter({ hasText: "looks are empty" })).toHaveCount(1);
   await expect(page.locator(".characters .wizard-errors li").filter({ hasText: "choose their pronouns" })).toHaveCount(1);
   await page.locator(".characters [name=pronouns]").selectOption("He");
   await page.locator(".characters [name=looks]").fill("a stout old man with a white beard and flour on his sleeves");

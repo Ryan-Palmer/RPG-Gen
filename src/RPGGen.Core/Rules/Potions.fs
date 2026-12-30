@@ -13,12 +13,11 @@ let healing (item: Item) =
     elif name.Contains "greater" then Some Greater
     else Some Light
 
-/// The SRD healing potions the actor holds, each with its size. One of a stack can be used up (`QuantitySet`).
+/// The SRD healing potions the actor has, in the hand or in a bag, each with its size. One of a stack can be used up (`QuantitySet`).
 let heldBy (world: World) (actor: CharacterId) =
-    world.Items.Values
-    |> Seq.filter (fun item -> item.Holder = HeldBy actor && not (item.Tags.Contains "destroyed") && item.Quantity > 0)
-    |> Seq.choose (fun item -> healing item |> Option.map (fun size -> item, size))
-    |> Seq.toList
+    (World.itemsHeldBy actor world |> List.filter Lookup.toHand) @ Lookup.packed world actor
+    |> List.filter (fun item -> item.Quantity > 0)
+    |> List.choose (fun item -> healing item |> Option.map (fun size -> item, size))
 
 /// One potion gone: of a stack one, else the thing itself.
 let useUp (world: World) (item: Item) reason =
@@ -80,11 +79,8 @@ let poured (before: World) (after: World) (events: Event list) (heals: (Characte
     let usedUp =
         events
         |> List.sumBy (function
-            | ItemDestroyed(id, _) when after.Items.TryFind id |> Option.bind healing |> Option.isSome -> 1
-            // One of a stack (`Decide`'s DestroyItem).
-            | QuantitySet(id, count) when
-                before.Items.TryFind id
-                |> Option.exists (fun item -> (healing item).IsSome && count < item.Quantity)
+            | ItemDestroyed(id, why) when
+                why <> Lookup.joined && after.Items.TryFind id |> Option.bind healing |> Option.isSome
                 ->
                 1
             | _ -> 0)

@@ -58,6 +58,25 @@ let tests =
               Expect.equal (used [] both handed [ pour ]) (gone plain) "the one that was handed over"
           }
 
+          test "a potion in the drinker's own bag goes too, and not another hero's (#582)" {
+              let bag = ItemId "satchel"
+
+              let bagged =
+                  (apply both [ potionOf "Satchel" "mira" ] |> fst, [ ItemTransferred(plain, InContainer bag) ])
+                  ||> Evolve.fold
+
+              let bothPlain =
+                  { bagged with
+                      Items =
+                          bagged.Items.Add(
+                              greater,
+                              { bagged.Items[greater] with
+                                  Name = "Potion of Healing" }
+                          ) }
+
+              Expect.equal (used [] bothPlain bothPlain [ miraId, "Mira drinks a healing potion" ]) (gone plain) "hers"
+          }
+
           test "which of two: the one the words call greater, else a plain one" {
               Expect.equal (used [] both both [ miraId, "a greater healing potion" ]) (gone greater) "greater"
               Expect.equal (used [] both both [ bramId, "a healing potion" ]) (gone plain) "plain"
@@ -83,22 +102,6 @@ let tests =
                   (used [] one one [ tam, "Mira gives Old Tam her potion" ])
                   (gone plain)
                   "his name is the patient's"
-          }
-
-          test "the answer's DestroyItem of a potion takes one of a stack (#582)" {
-              let three = Evolve.fold one [ QuantitySet(plain, 3); hurtTo 1 ]
-              let reason = "Mira gives Bram a healing potion"
-
-              for ops in
-                  [ [ Heal(bramId, reason, Light); DestroyItem(plain, "poured into Bram") ]
-                    [ DestroyItem(plain, "poured into Bram"); Heal(bramId, reason, Light) ] ] do
-                  let after, events = apply three ops
-                  let left = Evolve.fold after (used events three after [ bramId, reason ])
-                  Expect.equal left.Items[plain].Quantity 2 "one of three"
-                  Expect.isFalse (left.Items[plain].Tags.Contains "destroyed") "the others are left"
-
-              let smashed = apply three [ DestroyItem(plain, "all three smashed") ] |> fst
-              Expect.isTrue (smashed.Items[plain].Tags.Contains "destroyed") "the whole stack when the reason says so"
           }
 
           test "a potion heals by its own dice, not by the size in the answer (#582)" {

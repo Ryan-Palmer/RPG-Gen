@@ -309,7 +309,8 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
           Joined = None
           Brought = None
           Pronouns = given |> Option.bind _.Pronouns |> Option.orElse cast |> Option.orElse spec.Pronouns
-          FightsWith = None }
+          FightsWith = None
+          Improved = None }
 
     let gear =
         [ for key in statBlock.Gear do
@@ -845,19 +846,9 @@ let private decideTransferItem (start: World) (world: World) (id, toward) : Chec
             |> Option.defaultValue events
     }
 
-/// A reason that ends a whole stack ("all three smashed").
-let private wholeStack = Cues.wholeWords [ "all"; "both"; "every"; "each" ]
-
-let private decideDestroyItem (ctx: Context) (world: World) (id, reason: string) : Checked<Event list> =
+let private decideDestroyItem (ctx: Context) (world: World) (id, reason) : Checked<Event list> =
     result {
         let! item = findItem world id
-
-        // The answer pours or drinks one potion of a hero's stack, and the op cannot say how many (#582).
-        let isOneOfStack =
-            item.Quantity > 1
-            && (Potions.healing item).IsSome
-            && world.Party |> List.exists (fun hero -> item.Holder = HeldBy hero)
-            && not (wholeStack.IsMatch reason)
 
         // On a round page code settles the fight: the party's held or worn gear (a pack's contents too) is not
         // destroyed, because a foe died or the round ended (#221). Someone's gear is lost only off a round page.
@@ -875,22 +866,15 @@ let private decideDestroyItem (ctx: Context) (world: World) (id, reason: string)
                     [ $"{item.Name} is {wearer.Name}'s gear and a round does not destroy it: leave it with them, do not use DestroyItem here" ]
             | _ -> Ok()
 
-        let wearers =
-            if isOneOfStack then
-                []
-            else
-                world.Characters.Values |> Seq.filter _.Equipped.Contains(item.Id) |> Seq.toList
-
-        let gone =
-            if isOneOfStack then
-                Potions.useUp world item reason
-            else
-                spilled world item @ [ ItemDestroyed(item.Id, reason) ]
-
+        let wearers = world.Characters.Values |> Seq.filter _.Equipped.Contains(item.Id) |> Seq.toList
         let unequip = wearers |> List.map (fun character -> Unequipped(character.Id, item.Id))
 
         // Whoever wore it (a shield, armour) may have a new AC.
-        return wearers |> List.fold (fun events wearer -> acAfter world wearer events) (unequip @ gone)
+        return
+            wearers
+            |> List.fold
+                (fun events wearer -> acAfter world wearer events)
+                (unequip @ spilled world item @ [ ItemDestroyed(item.Id, reason) ])
     }
 
 /// Whether this `Damage` is a blow that lands on nobody, since no fight is on (#578). Not a hurt that is applied already or a

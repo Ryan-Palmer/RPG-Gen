@@ -9,7 +9,7 @@ test("a famous land stands under its own heading, and a story begins there with 
   const cards = page.locator(".famous-lands .tale");
   await expect(cards).toHaveCount(1);
   await expect(cards.locator(".tale-title")).toHaveText("The Vale of Tamsin");
-  await expect(cards.locator(".tale-party")).toHaveText("with Juniper Vane and Osk Tarrow");
+  await expect(cards.locator(".tale-party")).toHaveText(/^with Juniper Vane \(\w+\) and Osk Tarrow \(\w+\)$/);
   await expect(page.locator(".tales:not(.famous-lands)")).not.toContainText("Tamsin");
   await cards.scrollIntoViewIfNeeded();
   await shot(page, "famous-lands", 600);
