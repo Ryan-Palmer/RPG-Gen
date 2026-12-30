@@ -93,74 +93,121 @@ let moves (ops: Op list) (world: World) (place: LocationId) : Event list =
 
 let private waits = set [ "wait"; "waits"; "stay"; "stays"; "remain"; "remains" ]
 let private leaves = set [ "leave"; "leaves"; "leaving" ]
-let private places = set [ "here"; "there"; "behind" ]
+let private denials = set [ "not"; "never"; "t"; "cannot"; "nobody"; "without" ]
+let private us = set [ "us"; "me"; "them" ]
 
-let private comes =
-    set [ "come"; "comes"; "follow"; "follows"; "along"; "take"; "takes"; "bring"; "brings" ]
+let private carries =
+    set [ "walk"; "walks"; "take"; "takes"; "bring"; "brings"; "lead"; "leads"; "escort"; "see"; "sees" ]
 
-/// The words in order, lower case.
-let private inOrder (text: string) =
-    text.ToLowerInvariant()
-    |> String.map (fun letter -> if Char.IsLetterOrDigit letter then letter else ' ')
-    |> _.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-    |> List.ofArray
+let private goes =
+    Set.union carries (set [ "go"; "goes"; "travel"; "travels"; "ride"; "rides"; "return"; "returns" ])
 
-/// Do the words tell them to wait: "the weaver waits here", "tell her to stay", "wait here, weaver", "we leave Tobin behind"?
-/// Not "we wait for the weaver" or "the weaver will not stay". `isThem`: a word that means them; `reach`: how far on the
-/// waiting may be.
-let private tells (words: string list) (reach: int) (isThem: string -> bool) =
-    let after count index = words |> List.skip (index + 1) |> List.truncate count
-    let at test = words |> List.indexed |> List.filter (snd >> test) |> List.map fst
+let private comes = set [ "come"; "comes"; "follow"; "follows"; "along"; "with"; "let" ]
 
-    let waitsAfter index =
-        let next = after reach index
+/// The words of each sentence in order, lower case.
+let private sentences (text: string) =
+    text.ToLowerInvariant().Split([| '.'; '!'; '?'; ';' |])
+    |> Array.toList
+    |> List.map (fun sentence ->
+        sentence
+        |> String.map (fun letter -> if Char.IsLetterOrDigit letter then letter else ' ')
+        |> _.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        |> List.ofArray)
 
+/// What follows each word that passes the test, `count` words at most.
+let private after count test (words: string list) =
+    words
+    |> List.indexed
+    |> List.filter (snd >> test)
+    |> List.map (fun (index, _) -> words |> List.skip (index + 1) |> List.truncate count)
+
+/// Do these words bid somebody to wait where the party is now? Only a plain order counts, with "here", "behind", "until" or
+/// "for us" straight after the waiting: "the weaver waits here", "Tobin, stay behind", "we leave him here". "Stay close to
+/// us", "wait there" and any no in the sentence do not. A miss leaves all as it was; a wrong yes leaves somebody behind.
+let private bids (isThem: string -> bool) (words: string list) =
+    // "Take the weaver to Kiln and ask her to wait for us": not here.
+    let hasGone = lazy (words |> List.takeWhile (waits.Contains >> not) |> List.exists goes.Contains)
+
+    let isOrder rest =
+        match rest with
+        | "behind" :: next :: _ when us.Contains next -> false
+        | "here" :: "with" :: next :: _ when us.Contains next -> false
+        | ("here" | "behind") :: _ -> true
+        | "until" :: _ -> not hasGone.Value
+        | "for" :: next :: _ -> us.Contains next && not hasGone.Value
+        | _ -> false
+
+    let waitsNext (next: string list) =
         match next |> List.tryFindIndex waits.Contains with
-        | Some found -> next |> List.truncate found |> List.forall (fun word -> word <> "not" && word <> "t")
-        | None -> false
+        | Some found when found < 3 -> isOrder (List.skip (found + 1) next)
+        | _ -> false
 
-    let isLeft index =
-        let next = after 6 index
+    let isLeft (next: string list) =
+        match next with
+        | "behind" :: rest -> rest |> List.truncate 3 |> List.exists isThem
+        | _ ->
+            match next |> List.truncate 4 |> List.tryFindIndex isThem with
+            | Some found ->
+                next
+                |> List.skip (found + 1)
+                |> List.truncate 2
+                |> List.exists (fun word -> word = "here" || word = "behind")
+            | None -> false
 
-        next |> List.truncate 4 |> List.exists isThem && next |> List.exists places.Contains
+    let isCalled =
+        match words with
+        | first :: rest when waits.Contains first -> isOrder rest && rest |> List.truncate 4 |> List.exists isThem
+        | _ -> false
 
-    at isThem |> List.exists waitsAfter
-    || at leaves.Contains |> List.exists isLeft
-    || (words |> List.tryHead |> Option.exists waits.Contains && words |> List.exists isThem)
+    not (words |> List.exists denials.Contains)
+    && (isCalled
+        || words |> after 6 isThem |> List.exists waitsNext
+        || words |> after 7 leaves.Contains |> List.exists isLeft)
 
-let private pronounsOf (person: Character) =
-    match person.Pronouns with
-    | Some Pronouns.She -> set [ "she"; "her" ]
-    | Some Pronouns.He -> set [ "he"; "him" ]
-    | _ -> Set.empty
+/// The words that name somebody: their own names, and the last word ("weaver" for the Cheerful Weaver).
+let private namesOf (person: Character) =
+    let last = person.Name.ToLowerInvariant().Split ' ' |> Array.last
+    PlayersView.ownNames person.Name |> Set.map _.ToLowerInvariant() |> Set.add last
 
-/// Whom the player's words tell to wait here, and whom they fetch again, a companion too: one may part on this very page.
-/// A word for them is the last of their name, or "she" when she is the only one here who may be meant.
+/// Do the words take somebody along to where they part: "we walk Hilde home and say goodbye there"?
+let partsThere (person: Character) (input: string) =
+    let names = namesOf person
+
+    sentences input
+    |> List.exists (fun words ->
+        List.contains "there" words
+        || words |> after 3 carries.Contains |> List.exists (List.exists names.Contains))
+
+/// Whom the player's words tell to wait here, and whom they fetch again; a companion too: one may part on this very page.
+/// "She" is somebody only when nobody else here may be meant, a hero neither. In a fight "stay behind" is no farewell.
 let toldToWait (world: World) (input: string) : Event list =
-    let words = inOrder input
-
     let here =
-        [ for person in world.Characters.Values do
-              if
-                  person.Location = world.PartyLocation
-                  && person.Life = Alive
-                  && (person.Kind = NonPlayer || person.Joined.IsSome)
-              then
-                  person ]
+        world.Characters.Values
+        |> Seq.filter (fun person -> person.Location = world.PartyLocation && person.Life = Alive)
+        |> Seq.toList
 
-    let nameOf (person: Character) = inOrder person.Name |> List.tryLast |> Option.defaultValue ""
+    let isShared (person: Character) =
+        here |> List.exists (fun other -> other.Id <> person.Id && other.Pronouns = person.Pronouns)
 
-    [ for person in here do
-          let pronouns =
-              if here |> List.exists (fun other -> other.Id <> person.Id && other.Pronouns = person.Pronouns) then
-                  Set.empty
-              else
-                  pronounsOf person
+    let wordsFor (person: Character) =
+        match person.Pronouns with
+        | Some Pronouns.She when not (isShared person) -> namesOf person + set [ "she"; "her" ]
+        | Some Pronouns.He when not (isShared person) -> namesOf person + set [ "he"; "him" ]
+        | _ -> namesOf person
 
-          let isMeant word = word = nameOf person || pronouns.Contains word
+    if world.Combat.IsSome then
+        []
+    else
+        [ for person in here do
+              if person.Kind = NonPlayer || person.Joined.IsSome then
+                  let isThem = (wordsFor person).Contains
+                  let told = sentences input
 
-          if tells words 3 ((=) (nameOf person)) || tells words 2 pronouns.Contains then
-              if not (isWaiting world person) then
-                  WaitSet(person.Id, Some person.Location)
-          elif isWaiting world person && words |> List.exists isMeant && words |> List.exists comes.Contains then
-              WaitSet(person.Id, None) ]
+                  if told |> List.exists (bids isThem) then
+                      if not (isWaiting world person) then
+                          WaitSet(person.Id, Some person.Location)
+                  elif
+                      isWaiting world person
+                      && told |> List.exists (fun words -> List.exists isThem words && List.exists comes.Contains words)
+                  then
+                      WaitSet(person.Id, None) ]

@@ -186,7 +186,7 @@ type Astray =
 
 let private forQuest (world: World) (astray: Astray) (ops: Op list) op =
     let isSum gold =
-        let heroes = (World.heroes world).Length
+        let heroes = (Harm.livingHeroes world).Length
 
         Text.sums astray.Quest.Goal
         |> Set.exists (fun sum -> sum > 0 && (gold = sum || gold = sum * heroes))

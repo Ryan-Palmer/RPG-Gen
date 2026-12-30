@@ -612,6 +612,9 @@ let tests =
                   (told (Evolve.fold joined.World [ thing "Silver Locket" ]))
                   [ $"{parts}, and takes away Silver Locket" ]
                   "and the locket"
+
+              let used = [ thing "Silver Locket"; ItemDestroyed(ItemId "silver-locket", "broken") ]
+              Expect.equal (told (Evolve.fold joined.World used)) [ parts ] "not what is no more"
           }
 
           testTask "any doubt whether someone is an animal is a person (#319)" {

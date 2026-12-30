@@ -46,11 +46,13 @@ A miss costs little (as today). A wrong parting costs a companion, so mark 2 is 
 **Two answers of the coordinator's (30 Dec), built by code in `Escorted.fs`:**
 
 - **Whom the party escorts comes along**, on a short walk and in a flight as on a journey: one function for every move. Not who is held, down or senseless, whom the answer moves itself, or who was told to wait.
-- **Whoever is told to wait, waits**, at a roadside too, until the party is back or something on a page moves them. Code reads it from the player's words ("the weaver waits here", "tell her to stay", "we leave Tobin behind"): a word for them, then the waiting close after it. It is recorded (`WaitSet`), so it holds on the pages after. "Tobin, come along" ends it.
+- **Whoever is told to wait, waits**, at a roadside too, until the party is back or something on a page moves them. Code reads a plain order from the player's words: "the weaver waits here", "Tobin, stay behind", "wait for us, Hilde", "we leave him here". It is recorded (`WaitSet`), so it holds on the pages after. "Come along", or going on "with" them, ends it.
 
-Limits: an order in other words ("guard the cart until we return") is not read, and she comes along. A companion told to wait is still of the party and goes with it, as before: that is no parting. No model has played these.
+A fresh reader found the first reading much too free: "Tobin, stay close to us" and "we won't leave the weaver here" left them behind. Now it asks for "here", "behind", "until" or "for us" straight after the waiting, and any "not" in the sentence stops it. Their lines are tests.
 
-**Sent away on a page where the party walks on** ("we leave Hilde here and walk to the mill"): she is left where the party stood before the page, unless the answer says where she goes. So "we walk to the mill and leave her there" puts her in the wrong one of two neighbouring places, if the answer does not move her.
+Limits: a miss is likelier than a wrong yes. "Tell her to stay at the inn", "wait there" and "guard the cart" are not read, and somebody escorted comes along. "She" is read only when no other woman, a hero neither, is there. A flight's own page is not read. A companion told to wait is still of the party and goes with it, as before: that is no parting. No model has played these.
+
+**Sent away on a page where the party walks on** ("we leave Hilde here and walk to the mill"): she is left where the party stood before the page, unless the answer says where she goes. With "there", or "we walk Hilde home", she stays where the party arrives. Code reads these words too, so another way to say it can leave her in the wrong one of two neighbouring places.
 
 The page is told what a companion takes away besides their own ("and takes away Marta's Silver Locket"), so that the player can ask for it.
 

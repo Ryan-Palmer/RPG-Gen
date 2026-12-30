@@ -1322,9 +1322,13 @@ let tests =
 
               for words in
                   [ "The weaver waits here."
-                    "Mira tells the weaver to stay at the inn."
+                    "Mira tells the weaver to stay here."
                     "We leave the weaver here and go on."
+                    "We go to Kiln, and the weaver waits here."
                     "They leave the cheerful weaver behind."
+                    "They leave behind the weaver."
+                    "Weaver, wait for us."
+                    "The weaver should wait until we come back."
                     "Wait here, weaver." ] do
                   Expect.equal (told words) [ "cheerful-weaver" ] words
 
@@ -1332,8 +1336,21 @@ let tests =
                   [ "We go on with the weaver."
                     "Mira waits for the weaver."
                     "We stay close to the weaver."
+                    "Weaver, stay close."
+                    "Stay behind me, weaver!"
+                    "Tell the weaver to stay with us."
+                    "We won't leave the weaver here."
+                    "Don't leave the weaver behind."
+                    "The weaver cannot stay here."
+                    "We leave here with the weaver."
+                    "I tell the weaver we wait for nobody."
+                    "Wait, weaver, come with us!"
+                    "The weaver stays with us at the inn."
+                    "We take the weaver to Kiln and leave her there."
+                    "We take the weaver to Kiln and tell her to wait there."
+                    "We bring the weaver to Kiln and ask the weaver to wait for us."
+                    "Mira says she will stay here on watch."
                     "We stay here for the night with the weaver."
-                    "The weaver does not stay; she comes with us."
                     "They leave the mill with the weaver."
                     "Wait here for the potter." ] do
                   Expect.equal (told words) [] words
@@ -1346,6 +1363,15 @@ let tests =
                   "fetched"
 
               Expect.isEmpty (Escorted.toldToWait waiting "We thank Tobin.") "only a word to him"
+              Expect.hasLength (Escorted.toldToWait waiting "We set out with Tobin.") 1 "fetched too"
+
+              // By the first name of two.
+              let hilde = Evolve.fold start [ stranger "Hilde Marsh" Friendly None foot ]
+              Expect.hasLength (Escorted.toldToWait hilde "Hilde, wait here.") 1 "Hilde"
+
+              let person = hilde.Characters[CharacterId "hilde-marsh"]
+              Expect.isTrue (Escorted.partsThere person "We walk Hilde home and say goodbye.") "she comes along to it"
+              Expect.isFalse (Escorted.partsThere person "We leave Hilde here and walk to the mill.") "she is left here"
           }
 
           test "whom the party has the job of bringing is stopped with it, and arrives with it; others stay (#483)" {

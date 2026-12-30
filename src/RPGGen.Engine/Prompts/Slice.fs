@@ -602,7 +602,9 @@ let facts (before: World) (after: World) (events: Event list) =
 
         match
             World.itemsHeldBy who after
-            |> List.filter (fun item -> own |> Option.exists (_.Contains(item.Id) >> not))
+            |> List.filter (fun item ->
+                own |> Option.exists (_.Contains(item.Id) >> not)
+                && not (item.Tags.Contains "destroyed" || item.Tags.Contains "hidden"))
         with
         | [] -> ""
         | things -> $""", and takes away {things |> List.map _.Name |> String.concat ", "}"""

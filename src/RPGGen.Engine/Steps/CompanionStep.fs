@@ -203,7 +203,7 @@ let sentAway (engine: Engine) (before: World) (input: string) ct =
 /// The page's partings, on a page that is not a round page. `before`: the world the Resolver answered. `joined`: who
 /// joined on this page, and is not asked about. `leaving`: whom the player's words send away (`sentAway`): friends still, and
 /// they part last, so that the rest of the answer finds them in the party. `stood`: where the party was before the page. When
-/// it has walked on, those sent away are left there, unless the answer says where they go.
+/// it has walked on, those sent away are left there, unless the answer says where they go or the words take them along ("we walk Hilde home").
 let settleCompanions
     (engine: Engine)
     (stood: LocationId)
@@ -229,8 +229,10 @@ let settleCompanions
         let resolved =
             leaving
             |> List.collect (fun who ->
-                match CompanionCheck.leaveOps held Friendly before.Characters[who] with
-                | [ parts ] when resolved.World.PartyLocation <> stood ->
+                let person = before.Characters[who]
+
+                match CompanionCheck.leaveOps held Friendly person with
+                | [ parts ] when resolved.World.PartyLocation <> stood && not (Escorted.partsThere person input) ->
                     [ parts; MoveCharacter(who, Place(Id.location stood)) ]
                 | ops -> ops)
             |> List.fold (applied rng) resolved
