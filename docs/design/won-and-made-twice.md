@@ -9,7 +9,7 @@ A first version read the player's words with lists of verbs. It passed my own li
 | Fault | Mend | It misses |
 |---|---|---|
 | 13, a won pick left the chest "locked" | `Obstacles.opened`: a won roll was against a locked thing that the players see, and the page then took something out of it, so it is open. Not when the page locks it again | A lock that is picked and nothing taken out; a check whose target is not known |
-| 17, a beaten foe keeps his blade | `Mechanics.isDisarming`: no roll when nimble hands take a thing off a beaten foe who holds it, and the act is against that foe. He is then not asked for it, as nobody is whom a roll is against | A check whose target is not known, and an act by strength, for it may be a hold or a shove |
+| 17, a beaten foe keeps his blade | `Mechanics.isDisarming`: no roll when nimble hands take a thing off a beaten foe who holds it, and the act is against that foe. He is then not asked for it, whichever step took the roll away (`isDisarmed`) | A check whose target is not known, and an act by strength, for it may be a hold or a shove |
 | 29, a thing of the place made again | `FoundTwice.standing`: a made thing is dropped when the one thing of that name is in the very same place, or is put there by the same answer. Weapons and armour are never dropped: a second robber may throw his down beside the first one's | A thing bought or put down that is made again |
 | 35, "drop the blade", and a companion's repeated blow (D1) kills him | `Round.holdsFor`: a hero whom the player did not mention holds the blow at a foe who is being told to give up. The next round repeats it | A hero whom the player named strikes all the same |
 
