@@ -20,7 +20,7 @@ File.WriteAllText(out, "")
 
 for case in cases do
     let place =
-        { Id = LocationId "x"; Name = case.Place; Description = case.About; Exits = []; Tags = Set.empty }: Location
+        { Id = LocationId "x"; Name = case.Place; Description = case.About; Visual = ""; Exits = []; Tags = Set.empty }: Location
 
     // Both orders always, so that the bar can be set afterwards.
     let answers =
