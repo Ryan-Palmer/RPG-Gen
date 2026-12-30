@@ -12,6 +12,7 @@ let asked (world: World) (ops: Op list) (op: Op) : (Character * int) option =
         match other with
         | ChangeGold _ -> other <> op
         | CreateItem _
+        | CreateCharacter _
         | TransferItem _
         | PayPromise _
         | KeepPromise _
@@ -56,4 +57,4 @@ let mayHaveIt (world: World) (pages: Page list) (input: string) =
        |> Seq.exists (fun item -> Rulings.isHeldByParty world item && Cues.namesThing input item)
 
 let told (payer: Character) =
-    $"It is not clear which thing {payer.Name} means. Nothing is bought yet: no thing and no gold changes hands."
+    $"The goods that {payer.Name} wants to buy are not handed over, so {payer.Name} keeps the gold."

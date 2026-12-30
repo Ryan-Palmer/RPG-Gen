@@ -235,41 +235,37 @@ let judgeTrade (engine: Engine) (world: World) (input: string) (ops: Op list) ct
     }
 
 /// Gold that robbers take before a fight (Core/Ransom.fs `early`, #566): code has the heroes pay it and the robbers let them go.
-/// When the answer charges nobody, only on a clear YES that the words offer gold.
+/// Only on a clear YES that they offer it and that the answer tells of a robber who lets them by for it.
 let judgeToll (engine: Engine) (before: World) (world: World) answer (input: string) (resolution: Resolution) ct =
     task {
         match Ransom.early before world answer input resolution.Ops with
         | None -> return resolution, []
         | Some toll ->
-            let! isOffered, calls =
-                task {
-                    if toll.IsUnpaid then
-                        let! _, isOffered, calls =
-                            put
-                                engine
-                                "ransomcheck"
-                                RansomPrompts.rule
-                                [ "YES"; "NO" ]
-                                (Odds.allAtLeast 0.9 [ "YES"; "NO" ] "YES")
-                                (RansomPrompts.offerQuestion toll.Taker toll.Sum input)
-                                QuestionPrompts.yesNoOrders
-                                "tollasked"
-                                "tollpaid"
-                                1
-                                ct
+            let told =
+                resolution.Beat
+                + (resolution.Reply |> Option.map (fun reply -> $" “{reply.Says}”") |> Option.defaultValue "")
 
-                        return isOffered, calls
-                    else
-                        return true, []
-                }
+            let! _, isLetBy, calls =
+                put
+                    engine
+                    "ransomcheck"
+                    RansomPrompts.rule
+                    [ "YES"; "NO" ]
+                    (Odds.allAtLeast 0.9 [ "YES"; "NO" ] "YES")
+                    (RansomPrompts.letByQuestion toll.Taker toll.Sum input told)
+                    QuestionPrompts.yesNoOrders
+                    "tollasked"
+                    "tollsettled"
+                    1
+                    ct
 
             return
-                (if isOffered then
+                (if isLetBy then
                      { telling toll.Told resolution with
                          Ops = toll.Ops }
                  else
                      resolution),
-                calls @ markers "tollsettled" (if isOffered then 1 else 0)
+                calls
     }
 
 /// The unpaid sale (Core/Sales.fs `unpaid`, #586): a thing handed to a trader for nothing is asked about with the sale question, and a

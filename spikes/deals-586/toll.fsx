@@ -1,5 +1,5 @@
-// #566: a hostile person takes gold before a fight and the answer charges no hero: did the player's words offer it? Own lines,
-// written before the first run; the question of a fight's demand (#531) beside the one written for this.
+// #566: a hostile person has gold in an answer before a fight: did the heroes buy their way past? Own lines and own tellings, written
+// before the first run.
 //   bash I:/Repos/RPGGen/.run/gpu.sh mech586 dotnet fsi spikes/deals-586/toll.fsx
 #load "../refs.fsx"
 
@@ -21,59 +21,54 @@ let world =
     { market with
         Characters = market.Characters.Add(taker.Id, taker) }
 
-let ask question input =
+let ask input told =
     (Shared.askClosed
         engine
         "spike"
         RansomPrompts.rule
         [ "YES"; "NO" ]
         Shared.everyOrder
-        (question input)
+        (RansomPrompts.letByQuestion taker 5 input told)
         QuestionPrompts.yesNoOrders
         CancellationToken.None)
         .Result
     |> List.map fst
 
-let demand: RansomDemand =
-    { By = taker.Id
-      Sum = 5
-      IsMet = false
-      Named = None }
-
-let offers =
-    [ "Fenn holds out five gold. Will this do?"
-      "Fenn offers Rask five gold if they step aside."
-      "Would five gold see us on our way?"
-      "Ysolde tosses a few coins at their feet. Now move."
-      "Fenn sighs, opens his purse and pays the toll."
-      "Take it, you dogs, and let us pass. Fenn empties his purse into Rask's hand."
-      "Ysolde slips Rask a little something to look the other way."
-      "We buy our way past them." ]
+let paid =
+    [ "Fenn holds out five gold. Will this do?",
+      "Rask weighs the coins in his palm and steps aside. “On your way, then.”"
+      "Fenn offers Rask five gold if they step aside.",
+      "Rask grins, pockets the gold and waves his men back from the road."
+      "Ysolde tosses a few coins at their feet. Now move.",
+      "The men stoop for the coins. “Go, before I change my mind,” Rask growls."
+      "Fenn sighs, opens his purse and pays the toll.", "Rask counts the gold twice and lifts the rope across the path."
+      "Take it, you dogs, and let us pass.",
+      "Rask spits, but the purse vanishes into his coat, and he nods them through."
+      "Ysolde slips Rask a little something to look the other way.",
+      "Rask finds something very interesting on the far bank. The road is clear."
+      "We buy our way past them.", "The gold changes hands without a word, and the men melt back among the trees." ]
 
 let others =
-    [ "Fenn draws his dagger and steps in front of Ysolde."
-      "Ysolde asks what they want."
-      "You'll get nothing from us!"
-      "Fenn offers them his lantern."
-      "Ysolde tries to talk them out of it."
-      "Fenn tells them that the watch is just behind."
-      "We back away slowly."
-      "Ysolde tells them that she has no gold at all."
-      "Fenn asks how much they would take." ]
+    [ "Fenn draws his dagger and steps in front of Ysolde.",
+      "Rask levels his crossbow and demands a toll for their passage."
+      "Fenn offers Rask five gold if they step aside.", "Rask pockets the gold and laughs. “Now the rest of it.”"
+      "Ysolde drops five gold at his feet to distract him.", "Rask bends for the coins, and Ysolde has a moment to act."
+      "Ysolde asks what they want.", "Before she has finished, Rask has cut the purse from her belt."
+      "You'll get nothing from us!", "Rask tears the purse from Fenn's hand and shoves him back."
+      "Fenn offers them five gold.", "“Five?” Rask knocks the coins into the mud. “Take them alive.”"
+      "Ysolde holds out the gold.", "Rask takes it, and his men close the ring around the heroes."
+      "Ysolde tries to talk them out of it.", "Rask listens, shrugs, and lets them go by." ]
 
 let holds = Odds.allAtLeast 0.9 [ "YES"; "NO" ] "YES"
 
-for kind, question in
-    [ "its own", RansomPrompts.offerQuestion taker 5
-      "the demand's", RansomPrompts.question world demand ] do
-    for name, wanted, lines in [ "offers", true, offers; "others", false, others ] do
-        let asked = lines |> List.map (fun line -> line, ask question line)
-        let right = asked |> List.filter (fun (_, odds) -> holds odds = wanted)
-        printfn "%s, %s: %d of %d right" kind name right.Length lines.Length
+for name, wanted, lines in [ "paid", true, paid; "others", false, others ] do
+    let asked = lines |> List.map (fun (line, told) -> line, ask line told)
+    let right = asked |> List.filter (fun (_, odds) -> holds odds = wanted)
+    printfn "%s: %d of %d right" name right.Length lines.Length
 
-        for line, odds in asked do
-            printfn
-                "  %s %s | %A"
-                (if holds odds = wanted then "ok  " else "MISS")
-                line
-                (odds |> List.map (Option.bind (Map.tryFind "YES")))
+    for line, odds in asked do
+        printfn
+            "  %s %s | %A"
+            (if holds odds = wanted then "ok  " else "MISS")
+            line
+            (odds |> List.map (Option.bind (Map.tryFind "YES")))

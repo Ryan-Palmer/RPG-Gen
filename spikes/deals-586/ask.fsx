@@ -60,7 +60,7 @@ let things =
       "Fenn points at the coat on the end peg, counts out the coin and puts it on."
       "Fenn picks a hat and pays the old woman."
       "One of those, please. Fenn slides the money over and pockets it."
-      "Fenn buys his sister a ribbon." ]
+      "Fenn buys a coil of rope." ]
 
 /// Coin for what nobody carries away, or not now.
 let services =
@@ -71,7 +71,9 @@ let services =
       "Fenn pays the ferryman."
       "Fenn settles what he owes from last week."
       "Fenn buys the old soldier's story with a coin."
-      "Fenn pays the fine." ]
+      "Fenn pays the fine."
+      "Fenn buys flowers and lays them on the grave."
+      "Fenn buys the crying child a wooden doll." ]
 
 for name, wanted, lines in [ "THING", true, things; "not a thing", false, services @ keeps @ goes ] do
     let asked = lines |> List.map (fun line -> line, coin line fenn 2)

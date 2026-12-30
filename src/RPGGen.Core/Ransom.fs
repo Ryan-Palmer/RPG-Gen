@@ -151,14 +151,10 @@ let private shares (named: CharacterId option) (gold: int) (world: World) =
         |> List.filter (fun (_, share) -> share > 0)
 
 type Early =
-    {
-        Taker: Character
-        Sum: int
-        /// The answer charges no hero for it: the words must offer the gold.
-        IsUnpaid: bool
-        Ops: Op list
-        Told: string
-    }
+    { Taker: Character
+      Sum: int
+      Ops: Op list
+      Told: string }
 
 /// Gold that a hostile person takes before a fight (#566, #586, docs/design/robbers.md section 11): the Resolver writes it into
 /// their purse, so they took it. The heroes pay that sum, once, and the taker and their own kind let the party go. None when
@@ -204,7 +200,10 @@ let early (before: World) (world: World) (answer: Asked.Answer option) (input: s
                     World.heroes world
                     |> List.filter (fun hero -> Cues.namesSomeone hero.Name (Id.character hero.Id) input)
 
-                shares (named |> List.tryExactlyOne |> Option.map _.Id) sum world
+                // Of two who are named, one may only be spoken of: "Bram pays to let Mira by".
+                match named with
+                | _ :: _ :: _ -> []
+                | _ -> shares (named |> List.tryHead |> Option.map _.Id) sum world
             else
                 charged
 
@@ -214,7 +213,8 @@ let early (before: World) (world: World) (answer: Asked.Answer option) (input: s
             List.sumBy snd payers = sum
             && payers |> List.forall (fun (who, gold) -> world.Characters[who].Purse >= gold))
         |> Option.map (fun robber ->
-            let gang = hostiles |> List.filter (fun one -> one.Id = taker || kind one = kind robber)
+            let isAlike one = kind one = kind robber && kind robber <> Some "commoner"
+            let gang = hostiles |> List.filter (fun one -> one.Id = taker || isAlike one)
             let isTheirs who = gang |> List.exists (fun one -> one.Id = who)
 
             let rest =
@@ -235,7 +235,6 @@ let early (before: World) (world: World) (answer: Asked.Answer option) (input: s
 
             { Taker = robber
               Sum = sum
-              IsUnpaid = charges.IsEmpty
               Ops = now
               Told =
                 $"{robber.Name} takes {Gold.words sum} from {giver}, and {gang |> List.map _.Name |> Names.joinAnd} {lets} the party go without a fight." })

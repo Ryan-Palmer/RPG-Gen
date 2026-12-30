@@ -509,7 +509,7 @@ let fixPrices
 
 /// Foes overcome without a fight between `before` and `after` (#133): NPCs who were Hostile, up and with the party
 /// before, and after are Down or Dead, or no longer Hostile after a party member's success on the page (a check or
-/// contest won, a hit), so a failed plea that the Resolver still rewards pays nothing. None while a fight is on
+/// contest won, a hit), so a failed plea that the Resolver still rewards pays nothing, nor do robbers who go with gold (#566). None while a fight is on
 /// before or after: a fight pays its own XP (Combat.close, `Xp.awardFightXp`). A foe
 /// calmed, angered again and calmed again is overcome twice and paid for once (`World.PaidFoes`, #360).
 let overcome (before: World) (after: World) (rolls: RollResult list) =
@@ -526,15 +526,21 @@ let overcome (before: World) (after: World) (rolls: RollResult list) =
                 | Attacked(actor, _, _, _, _, true, _, _) -> party.Contains actor
                 | _ -> false)
 
-        before.Characters.Values
-        |> Seq.filter (fun foe ->
-            foe.Kind = NonPlayer
-            && foe.Attitude = Hostile
-            && foe.Life = Alive
-            && foe.Location = before.PartyLocation)
-        |> Seq.filter (fun foe ->
-            after.Characters.TryFind foe.Id
-            |> Option.exists (fun now -> now.Life <> Alive || (now.Attitude <> Hostile && succeeded)))
+        let foes =
+            before.Characters.Values
+            |> Seq.filter (fun foe ->
+                foe.Kind = NonPlayer
+                && foe.Attitude = Hostile
+                && foe.Life = Alive
+                && foe.Location = before.PartyLocation)
+            |> Seq.choose (fun foe -> after.Characters.TryFind foe.Id |> Option.map (fun now -> foe, now))
+            |> Seq.toList
+
+        let isBought = foes |> List.exists (fun (foe, now) -> now.Purse > foe.Purse)
+
+        foes
+        |> Seq.filter (fun (_, now) -> now.Life <> Alive || (now.Attitude <> Hostile && succeeded && not isBought))
+        |> Seq.map fst
         |> Seq.map _.Id
         |> Seq.toList
 

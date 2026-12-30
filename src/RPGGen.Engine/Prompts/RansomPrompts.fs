@@ -28,20 +28,20 @@ let question (world: World) (ransom: RansomDemand) (input: string) (order: strin
 
     $"{who} asks the heroes for {sum}, and will leave with it.\nThe player writes: {input}\nDo the heroes give the robbers the {sum} now?\n{lines}\nAnswer with one word: {words}."
 
-/// Gold that hostile people took before a fight, and the answer has no hero pay it (#566): did the words offer it? YES and NO in
-/// this order.
-let offerQuestion (taker: Character) (sum: int) (input: string) (order: string list) =
+/// Gold that hostile people took before a fight (#566): did a hero offer it, and is it settled with that? YES and NO in this
+/// order. `told`: what the answer tells of the page.
+let letByQuestion (taker: Character) (sum: int) (input: string) (told: string) (order: string list) =
     let options =
         Map
             [ "YES",
-              "a hero offers, gives, pays, throws or hands over gold, also on a condition, or with an insult beside it"
+              $"a hero offers or gives gold, and {taker.Name} takes it and leaves the heroes alone for it, even with a threat or an insult"
               "NO",
-              "anything else: they fight, get ready, threaten, refuse, talk or ask the price, they offer another thing, or the words speak of no gold" ]
+              $"anything else: no hero offers gold; {taker.Name} refuses it, wants more, stays in the way, attacks, or takes it by force or by stealth; the gold is only a trick or a lure; or it is not plain" ]
 
     let lines = order |> List.map (fun word -> $"{word}: {options[word]}") |> String.concat "\n"
     let words = String.concat " or " order
 
-    $"{taker.Name} stands in the heroes' way and would take {Gold.words sum}.\nThe player writes: {input}\nDo the heroes offer or give gold?\n{lines}\nAnswer with one word: {words}."
+    $"{taker.Name} stands in the heroes' way.\nThe player writes: {input}\nWhat happens: {told}\nDo the heroes buy their way past {taker.Name} with {Gold.words sum}?\n{lines}\nAnswer with one word: {words}."
 
 /// How it was paid. `Short`: the hero whom the player had pay, who has too little for it alone.
 type Payment =
