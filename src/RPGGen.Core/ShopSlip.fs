@@ -276,7 +276,15 @@ let owed (world: World) (pages: Page list) (input: string) (slips: Op list) (ops
             | ChangeGold(who, gold) when gold > 0 -> who = keeper
             | _ -> true)
 
-    match charges, meant world input (onShelf world input) with
+    // What a hero hands over under that name is sold, not bought.
+    let given =
+        TypedDeal.handedOut world ops |> List.map (fun (id, _) -> Names.nameKey world.Items[id].Name)
+
+    let shelf =
+        onShelf world input
+        |> List.filter (fun (_, good, _) -> not (List.contains (Names.nameKey good.Item.Name) given))
+
+    match charges, meant world input shelf with
     | [ payer, sum ], ((keeper, _, _) :: _ as goods) when
         world.Combat.IsNone
         && isFor keeper

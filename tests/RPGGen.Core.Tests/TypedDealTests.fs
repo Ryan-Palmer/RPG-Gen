@@ -904,6 +904,10 @@ let private slips =
                 "nobody pays", "Mira wants the healing potion.", [ move "handaxe" mira ], []
                 "two pay", "They buy the healing potion.", [], [ coin mira -48; coin bram -2 ]
                 "it is not on the shelf", "Mira buys the lantern.", [ move "handaxe" mira ], [ coin mira -5 ]
+                "a hero sells one of that name, written the wrong way round",
+                "Bram sells Hesper his battleaxe.",
+                [],
+                [ move "bram-battleaxe" hesper; coin bram -8 ]
                 "it is drunk on the page",
                 "Mira buys the healing potion and pours it into Bram.",
                 [],
