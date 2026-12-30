@@ -141,7 +141,7 @@ let attempt
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events sourced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
 
-    let time =
+    let timeFor (ops: Op list) =
         let rest =
             if not rested then None
             elif mechanics.Events |> List.exists _.IsLongRestEnded then Some LongRest
@@ -151,10 +151,20 @@ let attempt
         let isStopped =
             mechanics.Rolls |> List.exists _.IsRefused || not (Road.enemiesAt world world.PartyLocation).IsEmpty
 
-        TimeTold.pageTime world input rest isStopped raw.Ops raw.Time
+        TimeTold.pageTime world input rest isStopped ops raw.Time
 
-    let timed = Evolve.fold world time
-    let judged = Rulings.applyPaying context before timed mechanics.Rolls ops
+    let judgedAt time =
+        let timed = Evolve.fold world time
+        time, timed, Rulings.applyPaying context before timed mechanics.Rolls ops
+
+    // A move that Core refuses takes no march (#587).
+    let time, timed, judged =
+        let time, timed, judged = judgedAt (timeFor raw.Ops)
+
+        if judged.Rejected |> List.exists _.Op.IsMoveParty then
+            judgedAt (raw.Ops |> List.filter (_.IsMoveParty >> not) |> timeFor)
+        else
+            time, timed, judged
 
     let paid =
         let refused = (judged.Rejected @ List.map snd judged.Idle) |> List.map _.Op

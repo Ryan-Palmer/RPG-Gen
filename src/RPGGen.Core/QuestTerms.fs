@@ -8,7 +8,7 @@ let private words pattern = Regex(pattern, RegexOptions.IgnoreCase ||| RegexOpti
 
 let private refusing =
     words
-        @"\b((won['’]t|will not|wo not|do(es)? not|don['’]t|doesn['’]t|refuses? to|declines? to) (take|accept|want|have|hear of) (a |any |one |his |her |their |your |the )*(coins?|gold|money|pay|payment|reward|penny|purse)|(refuses?|declines?|turns? down|waves? away) (his |her |their |your |the |any )*(coins?|gold|money|pay|payment|reward|purse)|for (free|nothing)|(wants?|asks?) (for )?(nothing|no (coins?|gold|money|pay|payment|reward))\b|keep (your|his|her|their|the) (coins?|gold|money|reward|purse))\b"
+        @"\b((won['’]t|will not|wo not|do(es)? not|don['’]t|doesn['’]t|refuses? to|declines? to) (take|accept|want|have|hear of) (a |any |one |his |her |their |your |the )*(coins?|gold|money|pay|payment|reward|penny|purse)|(refuses?|declines?|turns? down|waves? away) (his |her |their |your |the |any )*(coins?|gold|money|pay|payment|reward|purse)|for free|gives?\b[^.;!?]*\bfor nothing|(wants?|asks?) (for )?(nothing|no (coins?|gold|money|pay|payment|reward))\b|keep (your|his|her|their|the) (coins?|gold|money|reward|purse))\b(?! (less|under|below|until|unless|before|if|yet)\b)"
 
 let private ahead =
     words
@@ -16,6 +16,11 @@ let private ahead =
 
 let private gives =
     words @"\b(gives?|hands?|passes|pass|returns?) (him|her|them|over|back|\w+ (his|her|the|their))\b"
+
+/// The thing is here after all: "Here is the lantern that was stolen from you."
+let private produced =
+    words
+        @"\b(here['’]?s|here (is|are)|in (his|her|their|your|the \w+['’]s) hands?|(gives?|hands?|returns?|shows?|puts?|brings?|brought|lays?|places?|passes|presents?|offers?) (it|him|her|them|back|over|the|his|your|(?!for\b|out\b)\w+ (it|the|his|her|their))|(?<!never )(?<!not )found (it|the|your|his|her)|(we|i|she|he|they)( have|['’]ve|['’]s| has)? (saved|found|recovered|got) (it|the|your|his|her)|holds? (it|the \w+) out)\b"
 
 let private gone =
     words
@@ -78,7 +83,7 @@ let apply (world: World) (input: string) (won: bool) (lost: bool) (ops: Op list)
             else
                 ops
 
-        if gone.IsMatch input && Cues.namesThing input item then
+        if gone.IsMatch input && not (produced.IsMatch input) && Cues.namesThing input item then
             without [ ends; hands; pays ]
         elif ahead.IsMatch input && not (gives.IsMatch input) then
             let half =

@@ -140,7 +140,10 @@ let tests =
               for input in
                   [ "Bram gives the ferryman his lantern."
                     "We won't leave without our gold"
-                    "Bram gives him the lantern and doesn't smile" ] do
+                    "Bram gives him the lantern and doesn't smile"
+                    "Here is the lantern that was stolen from you, Joss."
+                    "We didn't come all this way for nothing. Here is your lantern"
+                    "Bram won't take a coin less than twenty-five" ] do
                   Expect.equal (QuestTerms.apply landing input false false answer) answer input
 
               let wrong = hand "brass-lantern" "bram"
@@ -185,7 +188,10 @@ let tests =
               for input in
                   [ "Mira gives the duke his ring."
                     "Mira went into the hall and put the ring in his hand"
-                    "The boat sank, my lord, but we saved it" ] do
+                    "The boat sank, my lord, but we saved it"
+                    "Your ring was lost for a week, my lord. Mira puts it in his hand."
+                    "Here is the ring that was stolen from you"
+                    "Bram returns the duke's lost ring, which fell into the sea" ] do
                   Expect.equal (QuestTerms.apply duke input false false answer) answer input
           }
 

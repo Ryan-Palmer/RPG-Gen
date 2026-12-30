@@ -29,7 +29,7 @@ let private dressing =
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
-/// Why a `Heal` with this reason is refused where the wound was only tended. `byHealer`: the reason names somebody outside the
+/// Why a `Heal` with this reason is refused where the wound was only tended. `byHealer`: the player names somebody outside the
 /// party, whose care may heal (paid care, #250).
 let refusal (tended: bool) (byHealer: bool) (said: string) (reason: string) =
     if

@@ -164,7 +164,13 @@ let tests =
                   rejected hurtBram [ noRoll miraId ] (Heal(bramId, reason, Light)) |> ignore
 
               accepted hurtBram [ noRoll miraId ] [ Heal(bramId, "the priest tends him with a prayer", Light) ]
-              accepted hurtBram [ noRoll miraId ] [ Heal(bramId, "Tam binds the cut", Light) ]
+
+              // Paid care (#250): the player names the healer.
+              Expect.isNone
+                  (FirstAid.refusal false true "Bram pays Tam to bind it" "Tam binds the cut")
+                  "a healer's care"
+
+              Expect.isSome (FirstAid.refusal false false "Bram binds it" "Bram binds it as Tam looks on") "a bystander"
           }
 
           test "a refusal belongs to the act that drew it: a refused attack does not refuse a working Second Wind" {

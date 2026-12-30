@@ -338,11 +338,12 @@ let private madeFor (denials: Denials) (world: World) (holder: CharacterId optio
 /// Whether a rejection's reason is the rules saying no to a gain, rather than an op's own slip: every such reason ends "leave the <op> out".
 let isDenial (reason: string) = Regex.IsMatch(reason, @"; leave the [A-Za-z]+ out$")
 
+/// Paid care (#250): the player's own words name the healer; the Resolver may name anybody who stands by.
 let private firstAid (denials: Denials) (world: World) (reason: string) =
     let byHealer =
         World.present world
         |> List.exists (fun person ->
-            not (party world person.Id) && Cues.namesSomeone person.Name (Id.character person.Id) reason)
+            not (party world person.Id) && Cues.namesSomeone person.Name (Id.character person.Id) denials.Said)
 
     FirstAid.refusal denials.Tended byHealer denials.Said reason
 

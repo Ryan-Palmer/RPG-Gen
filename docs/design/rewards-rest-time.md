@@ -10,11 +10,11 @@
 | 20: a night beside a wolf | Nothing looked | No rest beside a foe who can attack **and stands on the page just read**, unless the words go elsewhere first | `RestBeside.refuse` |
 | 25: "feels his wound close" is a short rest | The rest question was asked only for words of rest | It is asked too when the answer has a rest that no word tells; only a clear yes keeps it | `RestBeside.unsaid` |
 | 23: a night heals one who is at 0 | A wrong rule | 1 hit point and no long rest (SRD) | `Rest.restFor` |
-| 24: first aid heals | Any `Heal` stood | On a page with a won Medicine check or a rest, or where the reason is a bandage or the body itself, a `Heal` needs a potion, salve or magic, or a healer from outside the party who does it (paid care, #250) | `FirstAid` |
-| 30: time | The Resolver's guess, and an hour for every short rest | A short rest lasts the hours that the words name; an act "through the night" lasts until 06:00; a walk over a measured way takes its miles, at the fast pace in a hurry | `TimeTold` |
+| 24: first aid heals | Any `Heal` stood | On a page with a won Medicine check or a rest, or where the reason is a bandage or the body itself, a `Heal` needs a potion, salve or magic, or a healer whom the player names (paid care, #250) | `FirstAid` |
+| 30: time | The Resolver's guess, and an hour for every short rest | A short rest lasts the hours that the words name; an act "through the night" lasts until 06:00; a walk over a measured way takes its miles, at the fast pace in a hurry, if Core lets them go | `TimeTold` |
 | 37: a reward turned down is paid; the wrong lantern | Code read neither | Words that turn it down: no coin moves. The goal's thing is the one that its words name most fully, and it goes to its owner | `QuestTerms`, `QuestPaid.goods` |
 | 38: half ahead, and all is paid | The same | Half of the promise, once; the goods stay and the quest is open. Nothing after a lost roll | `QuestTerms` |
-| 41: "the ring went into the sea", and it is handed over | The same | What the words say is lost is not handed over, and nothing is paid for it, whatever the roll | `QuestTerms` |
+| 41: "the ring went into the sea", and it is handed over | The same | What the words say is lost, and do not hand over, stays, and nothing is paid for it, whatever the roll | `QuestTerms` |
 | Own line: paid while the party keeps the goods | The Resolver pays at any word to the giver | The goal's whole sum needs the goods handed over, or a won roll | `QuestTerms` |
 | 42: XP for a job taken | The Resolver's `AwardXp` | None on a page that starts a quest | `Rulings.dropXp` |
 
