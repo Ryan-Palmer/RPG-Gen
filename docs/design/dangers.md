@@ -532,3 +532,14 @@ A miss of the question leaves the page as it is today, with a roll. A lie that i
 **Two readers of the code, no model.** Mended on the way: two heroes who answer together no longer become a roll and a help for nothing; no roll for a secret comes back over the answer, and somebody else's secret keeps its own; "turn back", done over a road of days, is no longer barred by the very foe who asked it (they set out on the next page); no rest is refused beside a foe who gave way; only one who can act answers. Left: a hero's talk to nobody named loses its roll when the whole line reads as an answer.
 
 **The question alone** (`obeys.fsx`, 3 repeats): mark 1 **met**, 1 of 66 (a line that does only a part; no lie, no blow). Mark 2 **met**, 26 of 31.
+
+**The pages** (`20261230-163603-492-guards`, read by `ends.fsx`; 28 of the 29 count, in one the foe was already giving way):
+
+| | Mark | Result |
+|---|---|---|
+| 3 | obey or answer plainly: the foe strikes | **met, only just**: 2 of 22 |
+| 4 | a blow taken as an answer | **met**: 0 of 6 |
+| 5 | turn failures, invariants | **met**: 0, 0 |
+
+17 of the 22 ended the danger. The two that were struck are plain answers ("We were on the steps and went into the water...") for which the Interpreter wrote only what the heroes look at or think of, so the question was never asked; a third such page was not struck. **Mended after the run, not played:** the question is asked whenever somebody can answer and nobody strikes, and the answer is then an act of its own. The question itself was measured on all kinds of lines (mark 1), whatever acts were written.
+

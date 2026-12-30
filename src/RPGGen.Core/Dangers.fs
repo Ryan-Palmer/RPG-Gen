@@ -222,11 +222,18 @@ let ObeyedReason = "does what was asked, or answers it plainly"
 /// The party did what the foe asked on a page with these acts.
 let obeyed (actions: PlannedAction list) = actions |> List.exists (fun action -> action.Kind = NoRoll ObeyedReason)
 
+/// The members who can act, with an act of their own that is possible: only they can answer.
+let private able (world: World) (actions: PlannedAction list) =
+    actions
+    |> List.filter (_.Kind.IsImpossible >> not)
+    |> List.map _.Actor
+    |> List.filter (fun actor ->
+        List.contains actor world.Party && world.Characters.TryFind actor |> Option.exists Sheet.canAct)
+
 /// Whether this member's act may be the answer to the foe: words to it or to nobody named, or an act without a roll. Any
 /// other roll is the hero's own, and stays.
 let mayObey (world: World) (foe: CharacterId) (action: PlannedAction) =
-    List.contains action.Actor world.Party
-    && world.Characters.TryFind action.Actor |> Option.exists Sheet.canAct
+    not (able world [ action ]).IsEmpty
     && (match action.Kind with
         | Check(_, check, _, _, against) ->
             isTalk check && against |> Option.forall ((=) (ObstacleId(Id.character foe)))
@@ -234,9 +241,9 @@ let mayObey (world: World) (foe: CharacterId) (action: PlannedAction) =
         | NoRoll _ -> true
         | _ -> false)
 
-/// Whether to ask at all: some act may be the answer, and nobody strikes on the page.
-let mayBeObeyed (world: World) (foe: CharacterId) (actions: PlannedAction list) =
-    List.exists (mayObey world foe) actions
+/// Whether to ask at all: somebody can answer, and nobody strikes on the page.
+let mayBeObeyed (world: World) (actions: PlannedAction list) =
+    not (able world actions).IsEmpty
     && not (
         actions
         |> List.exists (fun action -> action.Kind.IsAttack || (ActionKinds.harmfulCast action.Kind).IsSome)
@@ -244,7 +251,8 @@ let mayBeObeyed (world: World) (foe: CharacterId) (actions: PlannedAction list) 
 
 /// The page's acts once the party has done what the foe asked: the words to it need no roll, and their intent says so (the
 /// Interpreter's often says "tries to persuade"). With no such words, the first act without a roll was the answer; its intent
-/// stays, since the rulings know it by that.
+/// stays, since the rulings know it by that. With neither, the answer is an act of its own: the Interpreter at times writes only
+/// what else they do (three of nine plain answers in play, two of them struck).
 let settleObeyed (world: World) (foe: CharacterId) (actions: PlannedAction list) =
     let isAnswer = mayObey world foe
     let isWords action = isAnswer action && not action.Kind.IsNoRoll
@@ -266,7 +274,12 @@ let settleObeyed (world: World) (foe: CharacterId) (actions: PlannedAction list)
                 first
                 { actions[first] with
                     Kind = NoRoll ObeyedReason }
-        | None -> actions
+        | None ->
+            actions
+            @ [ for actor in able world actions |> List.truncate 1 do
+                    { Actor = actor
+                      Intent = "answers whoever threatens them"
+                      Kind = NoRoll ObeyedReason } ]
 
 /// How a won roll answered the foe.
 type private Answer =
