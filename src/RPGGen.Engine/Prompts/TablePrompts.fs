@@ -146,6 +146,9 @@ let private chronicleFullPages = 8
 let maxThesePages = 700
 let private maxWholeStory = 1600
 
+/// The longest whole story that code writes itself (#594): more than any saved story has, and the chronicler reads it.
+let private longestFolded = 10000
+
 /// The first page the latest entry does not tell of (0 before any entry).
 let private unchronicled (pages: Page list) =
     Slice.latestChronicle pages
@@ -250,7 +253,7 @@ let private asSentence (summary: string) =
 
 /// The entry code writes when the chronicler's answer cannot be kept (#269): the last entry's whole story, then the
 /// summary of every page since, nothing cut, so it tells no less than the slice already did and the next entry is asked
-/// about new pages only. A refused answer left to be asked again grew with every page and was never accepted.
+/// about new pages only. The one cut is at `longestFolded` letters (#594): the oldest sentences go. A refused answer left to be asked again grew with every page and was never accepted.
 /// `account`: the answer's own account of the new pages, when it could be read. None when those pages have no summary.
 let foldedChronicle (pages: Page list) (account: string option) : Chronicle option =
     let previous = Slice.latestChronicle pages
@@ -273,13 +276,15 @@ let foldedChronicle (pages: Page list) (account: string option) : Chronicle opti
             |> Option.filter (fun text -> not (String.IsNullOrWhiteSpace text))
             |> Option.defaultValue summaries
 
+        let whole =
+            match previous with
+            | Some(_, chronicle) -> $"{oneLine chronicle.WholeStory} {summaries}"
+            | None -> summaries
+
         Some
             { From = from
               ThesePages = tidyAccount maxThesePages these
-              WholeStory =
-                match previous with
-                | Some(_, chronicle) -> $"{oneLine chronicle.WholeStory} {summaries}"
-                | None -> summaries }
+              WholeStory = Slice.newest longestFolded whole }
 
 // ---------- Roll a world (#42) ----------
 

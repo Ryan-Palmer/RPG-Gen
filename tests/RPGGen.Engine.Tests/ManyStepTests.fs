@@ -1,0 +1,172 @@
+/// How many of a pile go (#582) in a whole turn, with a fake model: the Resolver hands over the pile, the question says one.
+module RPGGen.Engine.Tests.ManyStepTests
+
+open System.Collections.Concurrent
+open System.Net.Http
+open System.Threading
+open System.Threading.Tasks
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+
+/// Answers the question about a pile with the letter of the option that holds `chosen`, and no other question at all.
+type private Reader(chosen: string) =
+    inherit HttpMessageHandler()
+    let asked = ConcurrentQueue<string>()
+    member _.Asked = List.ofSeq asked
+
+    override _.SendAsync(request, ct) =
+        task {
+            let! body =
+                match request.Content with
+                | null -> Task.FromResult ""
+                | content -> content.ReadAsStringAsync ct
+
+            if not (body.Contains "On this page, how many of the") then
+                return raise (HttpRequestException "no other question is answered")
+            else
+                asked.Enqueue body
+
+                let letter =
+                    body.Split "\\n"
+                    |> Array.pick (fun line -> if line.Contains $": {chosen}" then Some(line.Substring(0, 1)) else None)
+
+                let reply =
+                    Json.serialize
+                        {| id = "many"
+                           ``object`` = "chat.completion"
+                           created = 0
+                           model = Llm.defaults.Model
+                           choices =
+                            [ {| index = 0
+                                 finish_reason = "stop"
+                                 message =
+                                  {| role = "assistant"
+                                     content = letter |}
+                                 logprobs =
+                                  {| content =
+                                      [ {| token = letter
+                                           logprob = 0.0
+                                           top_logprobs = [ {| token = letter; logprob = 0.0 |} ] |} ] |} |} ] |}
+
+                return
+                    new HttpResponseMessage(
+                        Content = new StringContent(reply, System.Text.Encoding.UTF8, "application/json")
+                    )
+        }
+
+let private pile = ItemId "daggers"
+
+let private opening, giver, taker =
+    let events = Setup.opening Samples.compass |> Result.defaultWith (failwithf "opening: %A")
+    let world = Evolve.fold Evolve.empty events
+
+    let daggers =
+        { Id = pile
+          Name = "Throwing Daggers"
+          Kind = Gear
+          Description = "Well kept."
+          Holder = HeldBy world.Party.Head
+          Quantity = 2
+          Tags = Set.empty }
+
+    { NotebookPromptTests.blank 0 with
+        Events = events @ [ ItemCreated daggers ] },
+    world.Party.Head,
+    world.Party[1]
+
+let private start = Evolve.ofPages [ opening ]
+let private nameOf = World.characterName start
+
+let private playing chosen ops =
+    task {
+        let reader = new Reader(chosen)
+
+        let planned: Interpretation =
+            { Actions =
+                [ { Actor = giver
+                    Intent = "give one of the throwing daggers away"
+                    Kind = NoRoll "giving" } ] }
+
+        let resolution =
+            { ResolveTests.resolution with
+                Beat = $"{nameOf giver} gives {nameOf taker} one of the throwing daggers."
+                Ops = ops }
+
+        let agent client name = Llm.agent client name "" 0.0f
+        let answering text = CampaignTurnTests.answering (ConcurrentQueue()) text
+
+        let engine =
+            { Shared.create (new HttpClient(reader)) Llm.defaults with
+                Interpreter = agent (answering (Json.serialize planned)) "interpreter"
+                Resolver = agent (answering (Json.serialize resolution)) "resolver"
+                Narrator = agent (new NarrationTests.StubChat([ "The dagger changes hands." ])) "narrator" }
+
+        let! outcome =
+            Pipeline.turn
+                engine
+                PipelineTests.header
+                [ opening ]
+                $"{nameOf giver} gives {nameOf taker} one of the throwing daggers."
+                ignore
+                CancellationToken.None
+
+        let page: Page = Expect.wantOk outcome "played"
+
+        let piles =
+            [ for item in (Evolve.ofPages [ opening; page ]).Items.Values do
+                  if item.Name = "Throwing Daggers" then
+                      item.Holder, item.Quantity ]
+
+        return List.sort piles, page, reader.Asked.Length
+    }
+
+let private give = TransferItem(pile, Destination(Id.character taker))
+
+[<Tests>]
+let tests =
+    testList
+        "one of a pile in a turn (#582)"
+        [ testTask "one dagger goes and one stays, without a repair" {
+              let! (piles: (Holder * int) list), (page: Page), asked = playing "1 of the 2" [ give ]
+              Expect.equal piles (List.sort [ HeldBy giver, 1; HeldBy taker, 1 ]) "one each"
+              Expect.isFalse page.Repaired "no repair"
+              Expect.isEmpty page.Rejected "nothing refused"
+              Expect.equal asked 2 "both orders"
+          }
+
+          testTask "both go when the question says all, and one order settles it" {
+              let! (piles: (Holder * int) list), (page: Page), asked = playing "all 2" [ give ]
+              Expect.equal piles [ HeldBy taker, 2 ] "both"
+              Expect.equal page.Requested [ give ] "the answer stands"
+              Expect.equal asked 1 "one order"
+          }
+
+          testTask "nothing is asked when coin moves" {
+              let! (piles: (Holder * int) list), (_: Page), asked = playing "1 of the 2" [ give; ChangeGold(giver, 1) ]
+              Expect.equal piles [ HeldBy taker, 2 ] "as the answer has it"
+              Expect.equal asked 0 "not asked"
+          }
+
+          test "the page is told what goes and what stays" {
+              let told parts ops =
+                  let applied = Decide.applyInOrder (Decide.unchecked (Rng.seeded 1UL)) start ops
+                  let events = OneOfMany.divide start parts applied.Events
+                  Slice.facts start (Evolve.fold start events) events
+
+              Expect.equal
+                  (told [ { Op = give; Pieces = 1 } ] [ give ])
+                  [ $"{nameOf giver} keeps 1 of the Throwing Daggers"
+                    $"1 of the Throwing Daggers: now with {nameOf taker}" ]
+                  "given"
+
+              let used = DestroyItem(pile, "burnt")
+
+              Expect.equal
+                  (told [ { Op = used; Pieces = 1 } ] [ used ])
+                  [ $"{nameOf giver} keeps 1 of the Throwing Daggers"
+                    "1 of the Throwing Daggers is destroyed (burnt)" ]
+                  "used"
+
+              Expect.equal (told [] [ give ]) [ $"Throwing Daggers: now with {nameOf taker}" ] "whole"
+          } ]

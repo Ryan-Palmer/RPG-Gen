@@ -111,6 +111,7 @@ let substantive (event: Event) =
     | ShopSet _
     | SellsNothing _
     | BroughtGiven _
+    | BroughtToo _
     | PromiseKept _
     | PromisePaid _
     | PromiseLapsed _

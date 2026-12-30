@@ -552,6 +552,42 @@ let tests =
                     Expect.equal (Invariants.check later back) [] "invariants"
                 }
 
+                test "who was away over a night has their spells, uses and Hit Dice again, not their hit points" {
+                    let member', _ =
+                        joinTam
+                            "cleric"
+                            (Evolve.fold
+                                world
+                                [ TimeAdvanced((1440 + 20 * 60 - World.minutes world.Clock % 1440) % 1440) ])
+
+                    let slots = Spellcasting.slotPool 1
+                    let hurt = { (tamIn member').Hp with Current = 2 }
+
+                    let spent =
+                        Evolve.fold
+                            member'
+                            [ ResourceSet(tam, slots, 0); HitDiceSet(tam, 0); Damaged(tam, 1, Cold, "the sea", hurt) ]
+
+                    let left, _ = leaveTam Friendly spent
+
+                    for hours, isRested in [ 3, false; 9, false; 10, true; 72, true ] do
+                        let back, _ = joinTam "cleric" (Evolve.fold left [ TimeAdvanced(hours * 60) ])
+                        let tam' = tamIn back
+
+                        Expect.equal
+                            (tam'.Resources[slots].Current = tam'.Resources[slots].Max)
+                            isRested
+                            $"slots after {hours} hours"
+
+                        Expect.equal (tam'.HitDice.Current = tam'.HitDice.Max) isRested $"Hit Dice after {hours} hours"
+                        Expect.equal tam'.Hp.Current 2 "joining heals nobody"
+
+                    // From one in the morning to seven: no night's sleep.
+                    let late, _ = leaveTam Friendly (Evolve.fold spent [ TimeAdvanced(5 * 60) ])
+                    let early, _ = joinTam "cleric" (Evolve.fold late [ TimeAdvanced(6 * 60) ])
+                    Expect.equal (tamIn early).Resources[slots].Current 0 "six hours"
+                }
+
                 test "leaving and coming back refills nothing" {
                     let joined, _ = joinTam "wizard" world
                     let slot = "spell-slots-1"

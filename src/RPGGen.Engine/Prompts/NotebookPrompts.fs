@@ -145,10 +145,10 @@ let plotUser (world: World) (pages: Page list) (wanted: Notebook.Needs) (lastSce
               if wanted.Clock then "- Aims: one new aim." else "- Aims: none now (an empty list)."
           $"- Scene: the scene the party is in now.{over}" ]
 
-    String.concat
+    Slice.planState world pages
+    <| String.concat
         "\n"
-        [ yield (Slice.planSlice world pages).TrimEnd()
-          yield ""
+        [ yield ""
           yield "YOUR NOTEBOOK:"
           yield notebookText world
           // The story arc's direction (#211 §7): nothing without an arc.

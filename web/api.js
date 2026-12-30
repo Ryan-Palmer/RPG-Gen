@@ -107,6 +107,8 @@ async function streamPost(path, body, onEvent, onOpen) {
 /** Take a turn after the page `last`; `answer`: the DM has asked about these words already, so their page is written; with `screen`, the
  *  stream carries the DM screen's events too; `toward`: the place that the map's button sets out for (#348). */
 export const takeTurn = (id, last, input, answer, onEvent, screen = false, toward) => streamPost(`${storyAddress(id)}/turns${screen ? "?screen=1" : ""}`, { Input: input, Answering: answer !== undefined, ...answer, Toward: toward, LastPage: shownPage(last) }, onEvent);
+/** Make what a page missed because the program for it was down (#594). The reading is heard over the voice's socket. */
+export const makeMissed = (id, page, what, onEvent) => streamPost(`${storyAddress(id)}/missed`, { Page: page, What: what }, onEvent);
 export const getCreation = () => getJson("/api/creation");
 /** Check a beginning without starting it: no reasons when it would begin, else every reason it is refused. */
 export const checkBeginning = (beginning) => refusals("/api/stories/check", beginning);

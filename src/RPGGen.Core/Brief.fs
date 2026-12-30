@@ -34,11 +34,6 @@ let maxPeople = 3
 
 let maxPlaces = 3
 
-/// Some words on one line: every run of white space (line breaks of any kind too) is one space, so a field cannot add
-/// lines of its own to a request.
-let oneLine (text: string) =
-    System.String.Join(" ", text.Split(([||]: char[]), System.StringSplitOptions.RemoveEmptyEntries))
-
 /// What is wrong with a talk, one line each. An empty talk has no brief to write: the story is begun without one.
 let talkProblems (talk: Talk) =
     let said = talk.Answers |> List.map _.Topic
@@ -94,20 +89,20 @@ let problems (brief: QuestBrief) =
 /// The brief with every field on one line. Whatever comes from outside is cleaned before it is checked.
 let clean (brief: QuestBrief) : QuestBrief =
     { brief with
-        Premise = oneLine brief.Premise
-        MainQuest = oneLine brief.MainQuest
+        Premise = Text.oneLine brief.Premise
+        MainQuest = Text.oneLine brief.MainQuest
         People =
             brief.People
             |> List.map (fun person ->
                 { person with
-                    Name = oneLine person.Name
-                    Nature = oneLine person.Nature })
+                    Name = Text.oneLine person.Name
+                    Nature = Text.oneLine person.Nature })
         Places =
             brief.Places
             |> List.map (fun place ->
                 { place with
-                    Name = oneLine place.Name
-                    About = oneLine place.About }) }
+                    Name = Text.oneLine place.Name
+                    About = Text.oneLine place.About }) }
 
 /// Nobody and nowhere in the tale can have a party member's name: the arc never casts a party member.
 let partyProblems (party: string list) (brief: QuestBrief) =

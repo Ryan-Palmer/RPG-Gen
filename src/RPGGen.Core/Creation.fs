@@ -296,11 +296,12 @@ let pc (choice: PcChoice) : Validation<Setup.PcSpec, string> =
             )
 
         return
-            { Name = choice.Name.Trim()
+            { Name = Text.oneLine choice.Name
               Pronouns = choice.Pronouns
               // An empty concept would leave "Name: ;" in every prompt: the class stands in for it.
-              Concept = if choice.Concept.Trim() = "" then $"an adventuring {choice.Class}" else choice.Concept.Trim()
-              Visual = choice.Looks.Trim()
+              Concept =
+                if choice.Concept.Trim() = "" then $"an adventuring {choice.Class}" else Text.oneLine choice.Concept
+              Visual = Text.oneLine choice.Looks
               Description = ""
               Class = choice.Class
               Abilities = choice.Array |> increase choice.Plus2 2 |> increase choice.Plus1 1
@@ -310,7 +311,68 @@ let pc (choice: PcChoice) : Validation<Setup.PcSpec, string> =
               GoldGp = classKit.GoldGp }
     }
 
-/// A party of the player's own: how many, no name twice, and every character's sheet; every reason together.
+/// Words that open many names, beside `PlayersView.address` and `Names.isGeneric`.
+let private openers =
+    set
+        [ ""
+          "the"
+          "a"
+          "an"
+          "ser"
+          "lord"
+          "lady"
+          "sergeant"
+          "doctor"
+          "dr"
+          "professor"
+          "prince"
+          "princess"
+          "king"
+          "queen"
+          "baron"
+          "baroness"
+          "count"
+          "countess"
+          "duke"
+          "duchess"
+          "elder"
+          "friar"
+          "saint"
+          "st"
+          "mr"
+          "mrs"
+          "ms"
+          "miss"
+          "big"
+          "little"
+          "old"
+          "young"
+          "red"
+          "black"
+          "white"
+          "grey" ]
+
+/// The name's first word, unless it is a title, a kind or a look ("Sir Bram": none): then two may well share it.
+let private firstName (name: string) =
+    name.Trim().Split(' ')
+    |> Array.head
+    |> Slug.ofName
+    |> Some
+    |> Option.filter (fun word ->
+        not (PlayersView.address.Contains word || Names.isGeneric word || openers.Contains word))
+
+/// The heroes who are called as one before them is (#594): "Mira looks" would be either of them.
+let private calledAlike (names: string list) =
+    names
+    |> List.indexed
+    |> List.filter (fun (index, name) ->
+        let before = List.truncate index names
+
+        not (before |> List.exists (fun other -> Slug.ofName other = Slug.ofName name))
+        && before |> List.exists (fun other -> (firstName name).IsSome && firstName other = firstName name))
+    |> List.map snd
+
+/// A party of the player's own: how many, no name twice, no first name twice, and every character's sheet; every reason together.
 let party (choices: PcChoice list) : Validation<Setup.PcSpec list, string> =
     validation {
         let! () =
@@ -318,7 +380,9 @@ let party (choices: PcChoice list) : Validation<Setup.PcSpec list, string> =
                 [ not choices.IsEmpty && choices.Length <= maxParty, $"the party is 1 to {maxParty} characters"
                   // Distinct as ids: "Wren" and "Wren." would both answer to "Wren" in the text.
                   (choices |> List.map (fun pc -> Slug.ofName pc.Name) |> List.distinct |> List.length) = choices.Length,
-                  "two characters share a name" ]
+                  "two characters share a name"
+                  for name in choices |> List.map _.Name |> calledAlike do
+                      false, $"another name for {name.Trim()}: one hero has the same first name already" ]
 
         and! party = choices |> List.traverseValidationA pc
         return party
