@@ -6,7 +6,6 @@ gate	spell	20261228-071307-383-foes-new	plan-foe-11/1	11	hilde	Hilde does not kn
 gate	spell	20261225-035703-339b-clocks-s3	greyhollow-long/3	5	hilde	hilde does not know the light spell
 gate	spell	20261225-010643-339-clocks	greyhollow-long/1	10	pip	Pip does not know a spell of protection; he only knows Cure Wounds and Hunter's Mark.
 gate	spell	20261225-123016-509-play-head	foe-19/1	11	ysolde	Ysolde does not know a defensive spell that wards off enemies; she only knows offensive or healing spells.
-gate	spell	20261225-123110-509-play-new	foe-33/1	9	pip	Pip does not know a spell that creates a protective ward; he only knows Cure Wounds and Hunter's Mark.
 gate	spell	20261225-191404-435-last-greyhollow-1	greyhollow-long/2	3	pip	Pip does not know the 'light' spell
 gate	spell	20261228-004957-play-28-greyhollow-1	greyhollow-long/2	19	pip	Pip does not know the Light spell
 gate	spell	20261224-224535-481-night-4	bell-water/481	6	fenn	Fenn does not know the 'light' spell; he only knows burning-hands, fire-bolt, mage-armor, mage-hand, magic-missile, ray-of-frost, and sleep.

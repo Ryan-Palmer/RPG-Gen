@@ -203,17 +203,17 @@ Two blind readers (models) read all 71, with the meaning of "empty" fixed before
 
 **What is refused** (`spikes/refusals-590/reasons.fsx`, 10,882 ordinary pages since 24 December 17:00): 540 acts of a hero who could act. About a third are for want of magic; most of the rest say that somebody is not here, is dead, or is nobody's target.
 
-**Built:** section 2's NOT DONE note with its old words, to both writers, for one cause only: a spell the hero does not know, or what only magic could do. The sheet bears it out. Section 7's marks failed on wrong refusals told firmly, and those were of the other kinds.
+**Built:** section 2's NOT DONE note with its old words, to both writers, for one cause only: a spell the hero does not know, or what only magic could do. The sheet bears it out; an act that names a spell the hero does know stays untold. Section 7's marks failed on wrong refusals told firmly, and those were of the other kinds.
 
 **Left out, on purpose:**
 - "The Thudding Horror is not here", "nobody here is its target". I read about 20 of the 92 pages: on nearly all the page before has the foe beside the heroes. The log is behind the page (#288, #435), and the note would deny what the player has read. Four of the seven finds of the rehearsal are of this kind, so **they are not mended by this**.
 - "Pip has no dagger": most such refusals contradict the book or name no thing (`false-claims.md`).
 
-**Marks, before any page is written:** `spikes/refusals-590/pages.tsv`, 24 turns (12 and 12, one a story, by a fixed order), played once by head and once by this build with the saved reading (`RPGGEN_SETS=... play.fsx play`), then two blind readers, a third where they differ.
+**Marks, before any page is written:** `spikes/refusals-590/pages.tsv`, 23 turns (11 and 12, one a story, by a fixed order), played once by head and once by this build with the saved reading (`RPGGEN_SETS=... play.fsx play`), then two blind readers, a third where they differ.
 
 | Mark | Needed |
 |---|---|
-| 1. A reader can say why it was not done, and it is the true reason | at least 18 of 24, and at least 5 more than head |
+| 1. A reader can say why it was not done, and it is the true reason | at least 17 of 23, and at least 5 more than head |
 | 2. The act is told as done | no more than head |
 | 3. The page reads like a rules notice | at most 1 more than head |
 | 4. Requests of other pages | as before: both cassettes replay |

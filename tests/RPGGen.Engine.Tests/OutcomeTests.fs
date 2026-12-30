@@ -60,7 +60,7 @@ let notes =
 
 
               Expect.stringContains
-                  (refused "Bram does not know a spell that makes light; he only knows Bless.")
+                  (refused "Bram does not know a spell that warms a cave; he only knows Bless.")
                   "Why: it would take magic, and Bram has none"
                   "a spell with no name"
 
@@ -80,6 +80,9 @@ let notes =
 
               let lights = act bramId "Bram lights the cave" (Impossible "Bram does not know Light")
               Expect.equal (noteIn taught 1 [ lights ]) "" "the sheet says that he does"
+
+              let casts = act bramId "Bram casts light on his shield" (Impossible(Mundane.refusal "Bram"))
+              Expect.equal (noteIn taught 1 [ casts ]) "" "the act names a spell he knows"
           }
 
           test "a refusal and a failed look share one note (#590)" {

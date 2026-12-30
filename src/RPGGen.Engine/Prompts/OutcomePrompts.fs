@@ -43,8 +43,9 @@ let private meant (actor: Character) (action: PlannedAction) =
     if (Spellcasting.namedAt actor said).IsSome then said else $"{actor.Name}: {said}"
 
 /// Why `actor`'s act was refused, only where the sheet bears it out: a spell they do not know, or what only magic could do.
-/// Any other refusal stays untold: most say that a thing or a person is not there, which the pages before often deny.
-let private noMagic (actor: Character) (reason: string) =
+/// Any other refusal stays untold: most say that a thing or a person is not there, which the pages before often deny. So does
+/// one of an act that names a spell they do know: the refusal is the doubtful part.
+let private noMagic (actor: Character) (action: PlannedAction) (reason: string) =
     let known = actor.Spells |> Option.defaultValue Set.empty
 
     // What they lack stands before any list of what they do know ("Pip does not know a light spell; he knows ...").
@@ -62,6 +63,7 @@ let private noMagic (actor: Character) (reason: string) =
         | spells -> $""" {actor.Name} knows only these spells: {String.concat ", " spells}."""
 
     match unknown with
+    | _ when not (Set.intersect known (Spellcasting.namedSpells action.Intent)).IsEmpty -> None
     | Some spell -> Some $"{actor.Name} does not know the spell {spell.Name}.{knows}"
     | None when isWanting -> Some $"it would take magic, and {actor.Name} has none that does this.{knows}"
     | None -> None
@@ -74,7 +76,7 @@ let private notDone (before: World) (mechanics: Mechanics.Outcome) =
         | Some actor when Sheet.canAct actor && List.contains actor.Id before.Party ->
             rolls
             |> List.tryPick (function
-                | Refused(who, reason) when who = actor.Id -> noMagic actor reason
+                | Refused(who, reason) when who = actor.Id -> noMagic actor action reason
                 | _ -> None)
             |> Option.map (fun why -> $"NOT DONE: {meant actor action}. Why: {why}")
         | _ -> None)
