@@ -241,9 +241,7 @@ let private values (abilities: AbilityScores) =
     [ abilities.Str; abilities.Dex; abilities.Con; abilities.Int; abilities.Wis; abilities.Cha ]
 
 /// The scores with `amount` added to one ability.
-let increase (ability: Ability) (amount: int) (abilities: AbilityScores) =
-    let on one = Sheet.score abilities one + (if one = ability then amount else 0)
-    scores (on Strength) (on Dexterity) (on Constitution) (on Intelligence) (on Wisdom) (on Charisma)
+let increase = Sheet.increase
 
 let private text (label: string) (limit: int) (value: string) =
     let verb = if label.EndsWith "looks" then "are" else "is"

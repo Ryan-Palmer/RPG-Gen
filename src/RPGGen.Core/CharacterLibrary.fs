@@ -62,7 +62,13 @@ let fromStory (character: Character) : LibraryCharacter option =
     character.Class
     |> Option.bind Srd.tryClass
     |> Option.map (fun classData ->
-        let array, plus2, plus1 = apart character.Abilities
+        // What their levels added was earned in the story (#600).
+        let own =
+            character.Improved
+            |> Option.defaultValue []
+            |> List.fold (fun scores ability -> Creation.increase ability -1 scores) character.Abilities
+
+        let array, plus2, plus1 = apart own
 
         let skills =
             character.SkillProficiencies

@@ -191,7 +191,7 @@ let score (label: Label) (answers: Answered list) =
              not (
                  answer.Feature
                  |> Option.bind Features.tryUsable
-                 |> Option.exists (fun entry -> entry.Timing = Features.BonusAction)
+                 |> Option.exists (fun entry -> entry.Timing <> Features.FullAction)
              )))
             .Length
         <= 1

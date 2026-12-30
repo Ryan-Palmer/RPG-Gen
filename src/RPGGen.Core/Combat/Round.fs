@@ -280,6 +280,37 @@ let private atNextFoe (plan: Plan) (state: State) (attacker: Combatant) act =
     | Some other -> act state other
     | None -> add state (Skipped(attacker.Id, "no foe left standing")) []
 
+/// The blow of a hero's Attack action, and at level 5 the second (Extra Attack, #600), which is made only after a blow that was
+/// rolled: at the same foe while it stands, else at one in reach (Close, or anywhere for a shot or a throw). A smite that the
+/// first blow did not spend goes with the second.
+let private heroBlows carried rng start (state: State) (attacker: Combatant) targetId (blow: Throws.Blow) =
+    let first = attackCarrying carried rng start state attacker targetId blow
+    let world = first.Outcome.World
+    let actor = world.Characters[attacker.Id]
+
+    if
+        not (rollsSince state first |> List.exists _.IsAttacked)
+        || not (Mechanics.hasSecondBlow carried world actor blow)
+    then
+        first
+    else
+        let combat = currentCombat first start
+        let isShot = (Throws.lineOf world actor blow).Ranged
+
+        let next =
+            if standing world targetId then
+                Some targetId
+            else
+                nearestFoes world combat
+                |> List.tryFind (fun foe -> isShot || zoneBetween combat attacker foe = Close)
+
+        let isSpent =
+            first.Outcome.Events |> List.skip state.Outcome.Events.Length |> List.exists _.IsResourceSet
+
+        match next with
+        | Some foe -> attackCarrying (if isSpent then None else carried) rng start first attacker foe blow
+        | None -> first
+
 let private attackTurn
     (rng: Rng)
     (plan: Plan)
@@ -315,8 +346,7 @@ let private attackTurn
         let blow = Throws.blowOf world order weapon
 
         if isFoeFelledThisRound plan state targetId then
-            atNextFoe plan state attacker (fun state other ->
-                attackCarrying carried rng start state attacker other blow)
+            atNextFoe plan state attacker (fun state other -> heroBlows carried rng start state attacker other blow)
         else
             // The party's guards, as outside a fight (Mechanics.step), plus the side: never a party combatant.
             let refuse reason = add state (Refused(attacker.Id, reason)) []
@@ -332,7 +362,7 @@ let private attackTurn
                 && not (Cues.namesSomeone target.Name (Id.character target.Id) order.Intent)
                 ->
                 refuse $"there is no such foe here ({target.Name} is not hostile)"
-            | Some _ -> attackCarrying carried rng start state attacker targetId blow
+            | Some _ -> heroBlows carried rng start state attacker targetId blow
 
 /// Flurry of Blows in a fight (#27; SRD 5.2.1: 1 Focus Point, two Unarmed Strikes as a Bonus Action). The foe is
 /// the one named if it still stands; one that fell this round, or none named, gives another (Close ones first).
@@ -699,7 +729,8 @@ let private emptyState (answers: RulingAnswers) (difficulty: StoryDifficulty opt
 
 /// The Bonus Action played beside a combatant's action.
 let private bonusOf (orders: PlannedAction list) id =
-    orders |> List.tryFind (fun order -> order.Actor = id && isBonusFeature order.Kind)
+    orders
+    |> List.tryFind (fun order -> order.Actor = id && isBonusFeature order.Kind && not (isSurge order.Kind))
 
 /// Flurry of Blows with no foe named strikes the foe of the member's attack.
 let private aimFlurry (action: PlannedAction option) (order: PlannedAction) =
@@ -779,6 +810,46 @@ let private fortitude (rng: Rng) (before: State) (after: State) =
                     World = Evolve.fold before.Outcome.World told
                     Events = before.Outcome.Events @ told } }
 
+/// Whether an order can be the second act of an Action Surge beside this first one: a blow, or a try beside a blow.
+let private isSecondAct (first: PlannedAction option) (order: PlannedAction) =
+    match order.Kind with
+    | Attack _ -> true
+    | Check _
+    | Contest _ -> first |> Option.exists _.Kind.IsAttack
+    | _ -> false
+
+/// A fighter's Action Surge (#600), after their action: the other act they were given, else the same blow again. It is spent
+/// only when something came of it.
+let private surge (plan: Plan) (combatant: Combatant) (action: PlannedAction option) (state: State) =
+    let isTheirs (order: PlannedAction) = order.Actor = combatant.Id
+    let world = state.Outcome.World
+    let actor = world.Characters[combatant.Id]
+
+    match plan.Orders |> List.tryFind (fun order -> isTheirs order && isSurge order.Kind) with
+    | None -> state
+    | Some asked ->
+        let entry = (usableOf asked.Kind).Value
+        let refuse reason = add state (Refused(actor.Id, Mechanics.featureRefusal entry reason)) []
+
+        let second =
+            plan.Orders
+            |> List.tryFind (fun order -> isTheirs order && Some order <> action && isSecondAct action order)
+            |> Option.orElse (action |> Option.filter _.Kind.IsAttack)
+
+        match Mechanics.featureReady actor entry, second with
+        | Error reason, _ -> refuse reason
+        | Ok(), None -> refuse "there is no second act for it"
+        | Ok(), Some _ when (partyRetarget world (currentCombat state plan.Start)).IsNone ->
+            refuse "no foe is left standing"
+        | Ok(), Some order ->
+            let after = turn plan state combatant order |> fortitude (plan.StreamOf combatant.Id) state
+
+            if rollsSince state after |> List.forall _.IsRefused then
+                after
+            else
+                let pool = Features.Pools.actionSurge
+                after |> happen [ ResourceSet(actor.Id, pool, actor.Resources[pool].Current - 1) ]
+
 /// A combatant who can act plays its orders: a Bonus Action feature, then the action; Flurry of Blows after the
 /// action, so its strikes land on the foe the action closed with (#27).
 let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
@@ -824,6 +895,7 @@ let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
                 Outcome =
                     { state.Outcome with
                         Added = state.Outcome.Added @ added } }
+        |> surge plan combatant action
 
 /// The combatant's turn: a death save, a skip, or its orders.
 let private actOnTurn (plan: Plan) (combatant: Combatant) (state: State) =
@@ -857,7 +929,9 @@ let private refuseExtras (plan: Plan) (combatant: Combatant) (state: State) =
         |> List.sortBy (fun order -> if played = Some order then 0 else 1)
         |> List.fold
             (fun (bonusSeen, actionSeen, spare) order ->
-                if isBonusFeature order.Kind then
+                if isSurge order.Kind then
+                    bonusSeen, actionSeen, spare
+                elif isBonusFeature order.Kind then
                     true, actionSeen, (if bonusSeen then spare @ [ order, "one bonus action per round" ] else spare)
                 else
                     let reason =
@@ -867,6 +941,18 @@ let private refuseExtras (plan: Plan) (combatant: Combatant) (state: State) =
 
                     bonusSeen, true, (if actionSeen then spare @ [ order, reason ] else spare))
             (false, false, [])
+
+    // The act that an Action Surge played is no extra.
+    let hasSurged =
+        state.Outcome.Events
+        |> List.exists (function
+            | ResourceSet(who, pool, _) -> who = combatant.Id && pool = Features.Pools.actionSurge
+            | _ -> false)
+
+    let extras =
+        match extras |> List.tryFindIndex (fst >> isSecondAct played) with
+        | Some index when hasSurged -> List.removeAt index extras
+        | _ -> extras
 
     extras |> List.fold (fun state (order, reason) -> add state (Refused(order.Actor, reason)) []) state
 

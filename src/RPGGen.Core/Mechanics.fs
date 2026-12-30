@@ -275,7 +275,7 @@ let useFeature
                 | "divine-spark", None, _ -> return! Error "nobody is named for the spark"
                 | "turn-undead", _, _ -> return! run UseFeature.FeatureUse.TurnUndead []
                 | "divine-sense", _, _ -> return! run UseFeature.FeatureUse.DivineSense []
-                | ("patient-defense" | "step-of-the-wind"), _, _ when world.Combat.IsNone ->
+                | ("patient-defense" | "step-of-the-wind" | "action-surge"), _, _ when world.Combat.IsNone ->
                     return! Error "there is no fight"
                 | "patient-defense", _, _ -> return! run UseFeature.FeatureUse.PatientDefense []
                 | "step-of-the-wind", _, _ -> return! run UseFeature.FeatureUse.StepOfTheWind []
@@ -395,6 +395,19 @@ let strikeFor (carried: (Spells.SpellData * Spells.HitSpell) option) rng world (
         | _ -> None
 
     strikeBy ability true rng world actor target blow sources
+
+/// Extra Attack (SRD 5.2.1, level 5): "You can attack twice instead of once whenever you take the Attack action". The one
+/// weapon that a hero threw is gone after the first blow; of a stack there is another. No spell but a smite, a Bonus Action
+/// beside the attack, is part of that action.
+let hasSecondBlow carried (world: World) (actor: Character) (blow: Throws.Blow) =
+    let isAttackAction =
+        carried
+        |> Option.forall (fun (spell: Spells.SpellData, _: Spells.HitSpell) -> spell.CastingTime = Spells.BonusAction)
+
+    let hasAnother =
+        blow.Weapon |> Option.bind world.Items.TryFind |> Option.exists (fun item -> item.Quantity > 1)
+
+    Sheet.hasFeature actor Features.ExtraAttack && isAttackAction && (not blow.IsThrown || hasAnother)
 
 /// The spell carried by a blow, once the blow is rolled (#405). A hit that left the target standing casts it: the slot
 /// goes and the spell lands. The attack's roll names both, with the damage of both; then the spell's own rolls. A miss, or
@@ -654,11 +667,29 @@ let private act
                     | Damaged(_, _, _, reason, _) -> reason.StartsWith $"{actor.Name}'s " && reason.Contains sneakMark
                     | _ -> false)
 
-            match strikeWith (not sneaked) rng world actor target (Throws.blowOf world action weapon) [] with
+            let blow = Throws.blowOf world action weapon
+
+            let strike sneak (outcome: Outcome) (target: Character) =
+                strikeWith sneak rng outcome.World outcome.World.Characters[actor.Id] target blow []
+                |> Result.map (fun (roll, events) ->
+                    { commit outcome roll events with
+                        Attacked = outcome.Attacked.Add target.Id })
+
+            let struckBefore =
+                outcome.Rolls
+                |> List.exists (function
+                    | Attacked(who, _, _, _, _, _, _, _) -> who = actor.Id
+                    | _ -> false)
+
+            match strike (not sneaked) outcome target with
             | Error reason -> refuse outcome actor.Id reason
-            | Ok(roll, events) ->
-                { commit outcome roll events with
-                    Attacked = outcome.Attacked.Add target.Id }
+            | Ok first when not struckBefore && hasSecondBlow None world actor blow ->
+                // At the same foe while it stands, else at another here.
+                first.World.Characters[target.Id] :: World.present first.World
+                |> List.tryFind (fun foe -> foe.Life = Alive && (foe.Id = target.Id || foe.Attitude = Hostile))
+                |> Option.bind (strike false first >> Result.toOption)
+                |> Option.defaultValue first
+            | Ok first -> first
     | Cast(spell, targets) ->
         let companion (target: Character) = target.Kind = PlayerCharacter || List.contains target.Id world.Party
 

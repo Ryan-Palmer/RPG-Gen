@@ -27,7 +27,7 @@ let private at (place: string) (op: Op) : Op =
 let private raised (xp: int) (world: World) =
     World.heroes world
     |> List.filter _.Joined.IsNone
-    |> List.collect (fun hero -> Xp.gain hero (xp - hero.Xp))
+    |> List.collect (fun hero -> Xp.gained world hero (xp - hero.Xp))
 
 let private purses (gold: int) (world: World) =
     World.heroes world |> List.map (fun hero -> GoldChanged(hero.Id, gold - hero.Purse))

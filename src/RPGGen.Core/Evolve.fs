@@ -553,6 +553,13 @@ let evolve (world: World) (event: Event) : World =
                     { character.HitDice with
                         Max = level
                         Current = character.HitDice.Current + 1 } })
+    | AbilitiesImproved(who, points, abilities, hp) ->
+        world
+        |> updateCharacter who (fun character ->
+            { character with
+                Abilities = abilities
+                Hp = hp
+                Improved = Some((character.Improved |> Option.defaultValue []) @ points) })
     | Equipped(who, id) ->
         world
         |> updateCharacter who (fun character ->
