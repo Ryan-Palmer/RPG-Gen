@@ -762,12 +762,29 @@ let skillQuestion (skill: Skill) (hero: string) (intent: string) (reason: string
 
 // ---------- The fist question (#543, docs/design/fist-for-weapon.md) ----------
 // Asked when the attack question answers UNARMED against a held weapon that the Interpreter wrote: do the player's words tell
-// of a blow with the hero's own body? Asked in both orders; verdict in Core (AttackChoice.leavesOpen).
+// of a blow with the hero's own body? Asked in both orders; verdict in Core (AttackChoice.fistIs).
+// In a later round it is asked of every order to strike with a thing (#558).
 
 let fistRule =
     "You help run a D&D 5e storybook game. You say what one hero strikes with, by what the player writes."
 
 let fistOrders = [ AttackChoice.fistWords; List.rev AttackChoice.fistWords ]
+
+/// The same question for the whole line: is any hero to be asked about?
+let anyFistQuestion (input: string) (order: string list) =
+    let options =
+        Map
+            [ AttackChoice.Body,
+              "the words tell of a part of somebody's own body that strikes, kicks, bites, shoves or holds, by its name or by the verb"
+              AttackChoice.Open, "the words do not say what anybody strikes with, or they name only weapons" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player writes: {input}"
+          yield "Does the player say that somebody strikes with their own body?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
 
 let fistQuestion (input: string) (hero: string) (order: string list) =
     let options =
