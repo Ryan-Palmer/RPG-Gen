@@ -456,7 +456,8 @@ let private clockAt (world: World) (already: int) (marched: int) =
 
 /// The events of a march past `through`. After each eight hours the party camps until the morning (`campEnds`), and the
 /// night is a long rest.
-let private pass (rng: Rng) (world: World) (through: LocationId list) (marching: int) : Event list =
+/// `along`: who travels with the party (`takenAlong`); the log has them all where the march began, with those who stay there.
+let private pass along (rng: Rng) (world: World) (through: LocationId list) (marching: int) : Event list =
     let already = marchedToday world
     let count = nights already marching
 
@@ -475,7 +476,7 @@ let private pass (rng: Rng) (world: World) (through: LocationId list) (marching:
         // Not `Night.rest`: a night on the road is quiet, and an event of the night (#338) waits for a rest that the player
         // takes, which has a page of its own.
         match Rest.restRefusal world LongRest with
-        | None -> before @ Rest.restFor (ends - lyingDown) rng world LongRest
+        | None -> before @ Rest.restFor (along world) (ends - lyingDown) rng world LongRest
         | Some _ -> before @ advanceTime world (ends - lyingDown)
 
     [ for index in 1..count do
@@ -1017,7 +1018,8 @@ let private unseen (known: Known) (world: World) =
 
 /// The whole path, with nothing on the way.
 let private arrive (rng: Rng) (world: World) (path: LocationId list) =
-    pass rng world (List.take (path.Length - 1) path) (march world path) @ moves world (List.last path)
+    pass takenAlong rng world (List.take (path.Length - 1) path) (march world path)
+    @ moves world (List.last path)
 
 /// A page's journey: its time, and the party where it ends, or stopped on the way at a roadside with what stopped them.
 let travel
@@ -1032,7 +1034,7 @@ let travel
     let stop (hit: Hit) =
         let from, next = hit.Road
         let place, made = spot known world hit
-        let marched = pass rng world (journey.Path |> List.takeWhile ((<>) next)) hit.Marched
+        let marched = pass takenAlong rng world (journey.Path |> List.takeWhile ((<>) next)) hit.Marched
         let there = Evolve.fold world (marched @ made @ moves world place)
         let waiting = Encounter.foesAt there place
         let enemies = enemiesAt there place

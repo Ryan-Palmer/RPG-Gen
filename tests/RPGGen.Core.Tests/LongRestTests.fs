@@ -48,6 +48,56 @@ let tests =
               Expect.equal (World.minutes rested.Clock % 1440) (6 * 60) "and up in the morning"
           }
 
+          test "whoever sleeps beside the party heals too; not a free enemy, the dead or anybody elsewhere" {
+              let elsewhere = hurt.Locations.Keys |> Seq.find (fun place -> place <> hurt.PartyLocation)
+
+              let tam = hurt.Characters[CharacterId "old-tam"]
+
+              let after kind change =
+                  let one =
+                      change
+                          { tam with
+                              Location = hurt.PartyLocation
+                              Attitude = Friendly
+                              Hp = { tam.Hp with Current = 1; Max = 4 } }
+
+                  (rest
+                      kind
+                      { hurt with
+                          Characters = hurt.Characters.Add(tam.Id, one) })
+                      .World.Characters[tam.Id]
+
+              let held attitude (one: Character) =
+                  { one with
+                      Attitude = attitude
+                      Conditions = one.Conditions.Add(Restrained, None) }
+
+              for change, hp, why in
+                  [ id, 4, "a friend"
+                    (fun (one: Character) -> { one with Attitude = Indifferent }), 4, "an escort"
+                    held Hostile, 4, "a captive"
+                    (fun (one: Character) -> { one with Attitude = Hostile }), 1, "a free enemy"
+                    (fun (one: Character) -> { one with Life = Dead }), 1, "the dead"
+                    (fun one ->
+                        { one with
+                            Tags = one.Tags.Add "hidden" }),
+                    1,
+                    "one nobody has seen"
+                    (fun (one: Character) -> { one with Location = elsewhere }), 1, "one elsewhere" ] do
+                  Expect.equal (after LongRest change).Hp.Current hp why
+
+              Expect.equal (after ShortRest id).Hp.Current 1 "an hour heals none of them"
+
+              let woken =
+                  after LongRest (fun (one: Character) ->
+                      { one with
+                          Life = Down
+                          Hp = { one.Hp with Current = 0 }
+                          Conditions = one.Conditions.Add(Unconscious, None) })
+
+              Expect.equal (woken.Life, woken.Hp.Current) (Alive, 4) "a friend knocked out wakes"
+          }
+
           test "a second one straight away is refused, with the time left, and heals nothing" {
               let hurtAgain =
                   { rested with

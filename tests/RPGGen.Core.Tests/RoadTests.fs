@@ -320,6 +320,49 @@ let tests =
                     invariantsHold (Evolve.ofPages pages) after
                 }
 
+                test "whom the party escorts heals in its camp, and somebody left behind does not" {
+                    let weaver, potter = CharacterId "weaver", CharacterId "potter"
+                    let wounded name = stranger name Indifferent None mill
+
+                    let hurt who =
+                        Damaged(
+                            who,
+                            3,
+                            Cold,
+                            "the sea",
+                            { (mira' world).Hp with
+                                Current = 1
+                                Max = 4 }
+                        )
+
+                    let job =
+                        QuestStarted
+                            { Id = QuestId "job"
+                              Title = "A Slow Walk"
+                              Goal = "Escort the weaver to Foot."
+                              Notes = []
+                              Status = Active }
+
+                    let pages =
+                        story
+                            [ [ went quarry ]
+                              [ went mill; wounded "Weaver"; wounded "Potter"; hurt weaver; hurt potter; job ]
+                              [ went quarry; CharacterMoved(weaver, quarry); CharacterMoved(potter, quarry) ]
+                              [ went kiln; CharacterMoved(weaver, kiln); CharacterMoved(potter, kiln) ] ]
+
+                    let _, after = travel [ 1 ] pages foot
+
+                    Expect.equal
+                        (after.Characters[weaver].Location, after.Characters[weaver].Hp.Current)
+                        (foot, 4)
+                        "healed"
+
+                    Expect.equal
+                        (after.Characters[potter].Location, after.Characters[potter].Hp.Current)
+                        (kiln, 1)
+                        "left"
+                }
+
                 test "the evening lasts until the last long rest is 16 hours behind, so each night heals" {
                     let hurt = Damaged(heroes.Head, 3, Cold, "the sea", { (mira' world).Hp with Current = 1 })
                     let slept = LongRestEnded world.Clock
@@ -373,7 +416,7 @@ let tests =
                               @ [ miles foot kiln 24 Terrain.Open; miles kiln den 6 Terrain.Open ] ]
 
                     let events, there = travel nothing pages kiln
-                    let night = Rest.restFor (3 * 60) (Rng.fixedRolls [ 4 ]) there LongRest
+                    let night = Rest.restFor [] (3 * 60) (Rng.fixedRolls [ 4 ]) there LongRest
                     let woken = Evolve.fold there night
                     let broken = pages @ [ page 2 events; page 3 night ]
                     let _, on = travel nothing broken den
