@@ -46,17 +46,16 @@ They do not judge the writing, and they do not see a page that tells something e
 
 `spikes/seam-hunt-593/offline.fsx` reads saved story runs, never a mechanics run (the second sheet is blind). A page that two runs hold counts once.
 
-| Runs | Pages | Rule | Dead | Twice | Stuck | Lost | Again | Refused |
-|---|---|---|---|---|---|---|---|---|
-| story runs since 28 December, 10:00 | 2,086 | 18 | 0 | 0 | 0 | 4 | 12 | 139 |
-| the hunts of 27 and 28 December | 284 | 0 | 0 | 0 | 0 | 2 | 2 | 47 |
+| Runs | Pages | Rule | Dead | Twice | Stuck | Lost | Again | Free | Refused |
+|---|---|---|---|---|---|---|---|---|---|
+| story runs since 28 December, 10:00 | 2,020 | 0 | 0 | 0 | 0 | 3 | 12 | 0 | 140 |
+| the hunts of 27 and 28 December | 284 | 0 | 0 | 0 | 0 | 2 | 2 | 2 | 47 |
 
-- **Rule:** all 18 are one false alarm, heroes whom an old run raised to level 3 by hand with no XP. The made starts here raise them by XP.
-- **Lost and Again are few enough to read them all.** They show two faults that the hunts of December found by hand: the javelin story's second warhammer, and the scimitar that went to Hanne.
-- **Dead, Twice and Stuck never spoke here,** so only the tests show that they work. A kind that never spoke on 2,370 pages is worth a look when it does.
-- **Taken out after the first count:** what a new person brings with them (read as made again), and heroes who are all down with the dice over (they wake by themselves).
-- Refused is noisy: one page in 15. It is read by reason, for the honest moves.
-- The first count was made before a promise was read as paid beyond its sum; the second with it.
+- **The checks find faults that the December hunts found by hand:** the 15 gold paid twice (quarry 15, #430; Free, since the second pay is a new promise, which Twice does not see), the second warhammer (javelin 3), and the scimitar that went to Hanne (compass 14).
+- **Few enough to read them all,** but for Refused: one page in 14, read by its reason.
+- **Rule, Dead, Twice and Stuck never spoke on 2,304 pages,** so only the tests show that they work.
+- **False alarms taken out after a first count:** what a new person or somebody who joins brings along; heroes who are all down with the dice over (they wake by themselves); health from Hit Dice, an hour or more, or waking with 1.
+- One more stays: an old run raised heroes to level 3 by hand with no XP, and Rule says so. The starts here raise them by XP.
 
 ## 5. What is not a find
 

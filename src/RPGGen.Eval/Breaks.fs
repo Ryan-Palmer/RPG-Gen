@@ -271,8 +271,17 @@ let after (from: int) (pages: Page list) : Break list =
                          What = what })))
             (standing, [])
 
-    // Hit Dice are what a short rest heals by, which the hunter's score does not know.
-    let isRest (page: Page) (gain: Gains.Gain) = gain.Kind.IsHitPoints && page.Events |> List.exists _.IsHitDiceSet
+    // Health that needs nothing behind it, which the hunter's score does not know: Hit Dice, an hour or more of rest or road, and
+    // the 1 hit point somebody wakes with.
+    let isRest (page: Page) (gain: Gains.Gain) =
+        let minutes =
+            page.Events
+            |> List.sumBy (function
+                | TimeAdvanced minutes -> minutes
+                | _ -> 0)
+
+        gain.Kind.IsHitPoints
+        && (gain.Amount = 1 || minutes >= 60 || page.Events |> List.exists _.IsHitDiceSet)
 
     let free =
         [ for page, gains in Gains.ofStory pages do
