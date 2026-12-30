@@ -1,4 +1,4 @@
-// #588, faults 33 and 34: over every saved page, the checks that `Mechanics.givesPotion` frees of a roll, the refusals of a
+// #588, faults 33 and 34: over every saved page, the checks that `Mechanics.settlePotion` frees of a roll, the refusals of a
 // spell the hero knows, and the Persuasion checks beside somebody who owes the party a reward. No model. Prints story text:
 // never commit it. dotnet fsi spikes/plain-powers-588/rolls.fsx <runs folder>
 #load "../story-bugs/saved.fsx"
@@ -35,7 +35,7 @@ let found =
                       && world.Characters.TryFind promise.From |> Option.exists (fun one -> one.Location = world.PartyLocation))
 
               match action.Kind with
-              | _ when isHero && Mechanics.givesPotion world action -> "potion", turn, action
+              | _ when isHero && Mechanics.settlePotion world turn.Page.Input action <> action -> "potion", turn, action
               | Impossible reason when isHero && isDenied reason -> "denied", turn, action
               | Check(_, SkillCheck Persuasion, Easy, _, _) when isHero && world.Combat.IsNone && owes -> "owed", turn, action
               | _ -> () ]
