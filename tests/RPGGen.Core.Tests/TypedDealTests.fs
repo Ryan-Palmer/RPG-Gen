@@ -689,6 +689,157 @@ let private unpaid =
               Expect.isFalse (Sales.paidLately market []) "the first page"
           } ]
 
+/// Slips at a shop (ShopSlip): the words name a thing on the shelf, and the answer writes a hero's own.
+let private slips =
+    let strays input ops = ops |> List.filter (ShopSlip.stray market input ops >> Option.isSome)
+
+    let owed input slips ops = ShopSlip.owed market [] input slips ops
+    let coin who gold = ChangeGold(who, gold)
+
+    let named =
+        function
+        | CreateItem spec -> Some(spec.Name.ToLowerInvariant(), spec.Destination)
+        | _ -> None
+
+    let gets input slips ops = owed input slips ops |> Option.defaultValue [] |> List.choose named
+    let potion who = [ "potion of healing", Destination(Id.character who) ]
+
+    testList
+        "slips at a shop"
+        [ for name, input, ops, count in
+              [ "a payer's thing goes to another hero",
+                "Mira buys the healing potion and hands it to Bram.",
+                [ coin mira -50; move "handaxe" bram ],
+                1
+                "a hero's thing is sold for the shop's",
+                "Mira sells Hesper the mace off her own wall.",
+                [ move "handaxe" hesper; coin mira 6 ],
+                1
+                "both have that name, and the owner is not named",
+                "Mira sells Hesper the battleaxe off her own wall.",
+                [ move "bram-battleaxe" hesper; coin mira 5 ],
+                1
+                "the owner is named",
+                "Bram sells Hesper his battleaxe.",
+                [ move "bram-battleaxe" hesper; coin bram 5 ],
+                0
+                "the thing is named", "Mira trades her handaxe for the mace.", [ move "handaxe" hesper ], 0
+                "nothing on the shelf is named", "Mira sells her old blade.", [ move "handaxe" hesper; coin mira 2 ], 0
+                "a gift to a friend, and nobody pays",
+                "Mira looks at the mace and hands Bram her axe.",
+                [ move "handaxe" bram ],
+                0
+                "it goes to somebody who keeps no shop",
+                "Mira wants the mace, but gives Jorn her axe.",
+                [ move "handaxe" jorn ],
+                0 ] do
+              test $"asked about: {name}" { Expect.equal (strays input ops).Length count input }
+
+          test "a stray's price goes with it, and what else is paid stays" {
+              let stray = move "handaxe" hesper
+
+              let left, isUnsold =
+                  ShopSlip.without market [ stray ] [ stray; coin mira 6; coin hesper -6; coin bram -1 ]
+
+              Expect.equal left [ coin bram -1 ] "no sale"
+              Expect.isTrue isUnsold "told"
+              let between = move "handaxe" bram
+
+              Expect.equal
+                  (ShopSlip.without market [ between ] [ coin mira -50; between ])
+                  ([ coin mira -50 ], false)
+                  "a purchase"
+          }
+
+          for input, slip, ops, who in
+              [ "Mira buys the healing potion.", [], [ coin mira -50 ], mira
+                "Mira buys the healing potion and hands it to Bram.", [ move "handaxe" bram ], [ coin mira -50 ], bram
+                "Mira gives her twenty gold for the healing potion.", [ move "handaxe" mira ], [ coin mira -20 ], mira ] do
+              test $"paid for, and they get it: {input}" { Expect.equal (gets input slip ops) (potion who) "once" }
+
+          test "a thing of the shopkeeper's own is handed over" {
+              let input = "Mira pays for the battleaxe."
+
+              Expect.equal
+                  (owed input [ move "handaxe" mira ] [ coin mira -10 ])
+                  (Some [ coin mira -10; move "battleaxe" mira ])
+                  "hers"
+          }
+
+          for name, input, slip, ops in
+              [ "another sum, and no slip", "Mira pays her to look after the mace.", [], [ coin mira -2 ]
+                "the party has one like it", "Mira pays Hesper to sharpen the battleaxe.", [], [ coin mira -10 ]
+                "the slip is what the words name",
+                "Mira pays to have her handaxe made as good as that mace.",
+                [ move "handaxe" mira ],
+                [ coin mira -2 ]
+                "it comes", "Mira buys the healing potion.", [], [ coin mira -50; gear "Potion of Healing" mira ]
+                "nobody pays", "Mira wants the healing potion.", [ move "handaxe" mira ], []
+                "two pay", "They buy the healing potion.", [], [ coin mira -48; coin bram -2 ]
+                "it is not on the shelf", "Mira buys the lantern.", [ move "handaxe" mira ], [ coin mira -5 ]
+                "healed instead",
+                "Mira pays for a healing potion.",
+                [],
+                [ coin mira -50; StartQuest("Healing", "Rest.") ] ] do
+              test $"as written when {name}" { Expect.isNone (owed input slip ops) input }
+
+          test "paid for a thing that came lately" {
+              let page =
+                  { ArcTests.blank with
+                      Number = 3
+                      Events = [ ItemTransferred(ItemId "crowbar", HeldBy mira) ] }
+
+              Expect.isNone
+                  (ShopSlip.owed market [ page ] "Mira pays for the healing potion." [] [ coin mira -50 ])
+                  "it may be for that"
+          }
+
+          test "what lies on the counter is still the shop's" {
+              let input = "Mira asks her to put the mace on the slate."
+
+              let there =
+                  match created "Mace" ItemCategory.Weapon (Some "mace") mira 1 with
+                  | CreateItem spec ->
+                      CreateItem
+                          { spec with
+                              Destination = Destination "here" }
+                  | op -> op
+
+              Expect.equal (ShopSlip.dropShown market input [ there; coin mira -1 ]) [ coin mira -1 ] "not made"
+              let hers = created "Mace" ItemCategory.Weapon (Some "mace") mira 1
+              Expect.equal (ShopSlip.dropShown market input [ hers ]) [ hers ] "she has it"
+          }
+
+          test "a copy of what a person without a shop holds is theirs, when the telling names them" {
+              let ops = [ gear "Crowbar" bram; coin bram -2 ]
+              let own told = ShopSlip.theirOwn market told ops
+              Expect.equal (own "Jorn hands it over.") [ move "crowbar" bram; coin bram -2 ] "his own"
+              Expect.equal (own "The pedlar hands it over.") ops "nobody the log knows"
+              Expect.equal (own "Hesper looks on while Jorn hands it over.") ops "two are named"
+
+              Expect.equal
+                  (ShopSlip.theirOwn market "Jorn hands it over." [ gear "Crowbar" bram ])
+                  [ gear "Crowbar" bram ]
+                  "nobody pays"
+
+              let _, after = played "Bram buys the crowbar." (own "Jorn hands it over.")
+              Expect.equal (purse after jorn - 8, purse after bram - 4) (2, -2) "the coin is his"
+          }
+
+          test "the price of another thing on the shelf is not agreed for this one" {
+              let ops = [ gear "Rope" mira; coin mira -50 ]
+              let told = [ "The healing potion is fifty gold, says Hesper." ]
+              let deal = settle told false "We take the rope." ops |> Option.get
+              Expect.equal (coinOf mira deal) -1 "the rope's price"
+          }
+
+          test "who may have the coin" {
+              let who input told = ShopSlip.taker market input told |> Option.map _.Id
+              Expect.equal (who "Mira gives Jorn two gold." "Hesper looks on.") (Some jorn) "the words"
+              Expect.equal (who "Mira gives him two gold." "Jorn takes it.") (Some jorn) "the telling"
+              Expect.isNone (who "Mira pays Jorn and Hesper." "") "two"
+          } ]
+
 let private kept =
     test "coin is asked about only when it goes nowhere" {
         let asked ops = CoinKept.asked market ops (ChangeGold(mira, -5))
@@ -705,4 +856,6 @@ let private kept =
 
 [<Tests>]
 let tests =
-    testList "deals in words (#586)" [ bought; traded; refused; once; honest; pooled; shared; stands; unpaid; kept ]
+    testList
+        "deals in words (#586)"
+        [ slips; bought; traded; refused; once; honest; pooled; shared; stands; unpaid; kept ]

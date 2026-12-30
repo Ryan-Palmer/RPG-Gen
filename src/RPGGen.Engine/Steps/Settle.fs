@@ -132,6 +132,7 @@ let private partCheck (world: World) (beat: string) (ops: Op list) (op: Op) =
 /// handover.
 let private gearCheck (world: World) (input: string) (ops: Op list) (op: Op) =
     PayerGear.asked world input ops op
+    |> Option.orElse (ShopSlip.stray world input ops op)
     |> Option.map (fun handover ->
         { Name = "gear"
           Changed = "geardropped"
@@ -139,7 +140,11 @@ let private gearCheck (world: World) (input: string) (ops: Op list) (op: Op) =
           Words = PayerGear.answers
           Orders = QuestionPrompts.gearOrders
           Wording =
-            QuestionPrompts.gearQuestion handover (World.itemsHeldBy handover.Giver.Id world |> List.map _.Name) input
+            QuestionPrompts.gearQuestion
+                handover
+                (List.contains handover.Taker.Id world.Party)
+                (World.itemsHeldBy handover.Giver.Id world |> List.map _.Name)
+                input
           Changes = PayerGear.isKept
           Becomes = None })
 
@@ -147,6 +152,32 @@ let private gearCheck (world: World) (input: string) (ops: Op list) (op: Op) =
 /// Public for the gear sets (Eval GearCommand), so they measure this code.
 let judgeGear (engine: Engine) (world: World) (input: string) (ops: Op list) ct =
     settleOps engine (gearCheck world input ops) ops ct
+
+/// Coin that a hero gives and the answer has nobody get (#586): a clear YES that the person takes it, by what the page tells, and it is
+/// theirs.
+let private judgeCoinTaken (engine: Engine) (world: World) (input: string) (told: string) (ops: Op list) ct =
+    task {
+        let lone = ops |> List.tryPick (CoinKept.asked world ops)
+
+        match lone, ShopSlip.taker world input told with
+        | Some(payer, gold), Some taker ->
+            let! _, isTaken, calls =
+                put
+                    engine
+                    "coincheck"
+                    QuestionPrompts.coinTakenRule
+                    [ "YES"; "NO" ]
+                    (Odds.allAtLeast Sales.threshold [ "YES"; "NO" ] "YES")
+                    (QuestionPrompts.coinTakenQuestion payer taker gold told)
+                    QuestionPrompts.yesNoOrders
+                    "cointakenasked"
+                    "cointaken"
+                    1
+                    ct
+
+            return (if isTaken then ops @ [ ChangeGold(taker.Id, gold) ] else ops), calls
+        | _ -> return ops, []
+    }
 
 /// The sale check (Core/Sales.fs, #274): when the answer is a plain exchange that charges a member for their own named
 /// thing, ask from the player's words whether they are selling or paying; a clear SELL turns the coin round. The same
@@ -476,8 +507,27 @@ let settle
         let! afterSlips, slips, slipCalls =
             settleOps engine (slipCheck world input beat afterReward) afterReward ct
         // Before the sale check: a stray beside a plain sale would hide its shape.
-        let! afterGear, _, gearCalls = judgeGear engine world input afterSlips ct
+        let! _, gear, gearCalls = judgeGear engine world input afterSlips ct
+
+        let strays = gear |> List.filter (fun (_, _, isKept) -> isKept) |> List.map (fun (op, _, _) -> op)
+
+        let kept, isUnsold = ShopSlip.without world strays afterSlips
+        let idle = ShopSlip.idle world input kept
+        let kept = kept |> List.filter (fun op -> not (List.contains op idle))
+        let afterGear = ShopSlip.dropShown world input kept |> ShopSlip.theirOwn world beat
+
+        // The reply was written of the sale.
+        let resolution =
+            if isUnsold then
+                { telling "Nothing is sold, and no gold changes hands." resolution with
+                    Reply = None }
+            else
+                resolution
+
         let! afterCoin, _, coinCalls = settleOps engine (coinCheck world input afterGear) afterGear ct
+        let owed = ShopSlip.owed world pages input (strays @ idle) afterCoin
+        let afterCoin = owed |> Option.defaultValue afterCoin
+        let! afterCoin, takenCalls = judgeCoinTaken engine world input beat afterCoin ct
         let! afterSales, _, saleCalls = judgeSale engine world input afterCoin ct
 
         let unpaid = { resolution with Ops = afterSales }
@@ -515,7 +565,10 @@ let settle
             @ markers "rewardshared" (if oneSum.IsSome then 1 else 0)
             @ slipCalls
             @ gearCalls
+            @ markers "shopunsold" (if isUnsold then 1 else 0)
+            @ markers "shopowed" (if owed.IsSome then 1 else 0)
             @ coinCalls
+            @ takenCalls
             @ saleCalls
             @ payCalls
             @ moveCalls

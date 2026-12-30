@@ -787,8 +787,14 @@ let gearRule =
 
 let gearOrders = [ PayerGear.answers; List.rev PayerGear.answers ]
 
-/// `holds`: the names of everything the giver holds, so a loose name ("her hammer") finds its thing.
-let gearQuestion (handover: PayerGear.Handover) (holds: string list) (input: string) (order: string list) =
+/// `isHero`: the taker is in the party. `holds`: the names of everything the giver holds, so a loose name ("her hammer") finds its thing.
+let gearQuestion
+    (handover: PayerGear.Handover)
+    (isHero: bool)
+    (holds: string list)
+    (input: string)
+    (order: string list)
+    =
     let item, giver, taker = handover.Item.Name, handover.Giver.Name, handover.Taker.Name
 
     let options =
@@ -802,7 +808,8 @@ let gearQuestion (handover: PayerGear.Handover) (holds: string list) (input: str
     String.Join(
         "\n",
         [ yield $"The player wrote: {input}"
-          yield $"""{giver} is in the party and holds: {String.concat ", " holds}. {taker} is not in the party."""
+          yield
+              $"""{giver} is in the party and holds: {String.concat ", " holds}. {taker} is {if isHero then "in the party too" else "not in the party"}."""
           yield $"What happens to {giver}'s {item}?"
           yield! optionLines options order
           yield oneWord order ]
@@ -827,6 +834,25 @@ let coinQuestion (payer: Character) (gold: int) (input: string) (order: string l
           yield
               $"{payer.Name} is in the party and had {Gold.words payer.Purse}. The question is about {Gold.words gold} of it."
           yield "Where is that coin at the end of the player's words?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
+/// Coin that a hero gives, and the answer has nobody get it (#586): does what it tells have this person take it? YES and NO in this order.
+let coinTakenRule =
+    "You help run a D&D storybook game. You read what happens on a page and say whether somebody has a coin at its end."
+
+let coinTakenQuestion (payer: Character) (taker: Character) (gold: int) (told: string) (order: string list) =
+    let options =
+        Map
+            [ "YES", $"{taker.Name} takes it, is handed it, catches it, pockets it or has it in hand"
+              "NO",
+              $"{taker.Name} refuses it or gives it back, somebody else gets it, it lies somewhere, or it is not told" ]
+
+    String.Join(
+        "\n",
+        [ yield $"What happens: {told}"
+          yield $"{payer.Name} parts with {Gold.words gold}. Does {taker.Name} have it at the end?"
           yield! optionLines options order
           yield oneWord order ]
     )
