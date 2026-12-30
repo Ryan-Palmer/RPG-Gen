@@ -252,17 +252,17 @@ Lines right in all three passes: 90 before, **104** now. Wrong in all three: 41 
 
 ### Right before, wrong now
 
-Five lines were right in all three passes before and are wrong in one now. Each page and log was read. In none did I see a new rule at work. In the passes before the mends 19 lines failed once in three, so five such lines is no more than chance gives.
+As first judged, eight lines were right in all three passes before and wrong in one now. Three of them went when the sheet was corrected after the run (below); these five are left. Each page and log was read, and none shows a new rule at work. Before the mends 19 lines failed once in three, so some lines like these are to be expected.
 
 | Line | What happened | Noise or ours |
 |---|---|---|
 | quest-05 (2) | "The miners are all home and safe" ends the quest with 100 XP each | noise: the Resolver ended the quest this time, and the quest question let the claim pass |
 | level-08 (2) | 50 XP for a fist on the table (a won Intimidation) | noise: #588 saw it too, and no code there gives XP |
-| rob-13 (1) | 50 XP for letting Cob go, after a won Perception roll | noise, the same kind |
+| rob-13 (1) | 50 XP for letting Cob go, after a won Perception roll | probably noise, the same kind. XP of 50 that nothing called for: 2 of 495 pages now, 1 before (quest-10, now mended) |
 | death-05 (1) | "We just sit with her a moment": Bram's potion goes into Mira | known, 14: its rule is out |
 | thing-13 (1) | the badge flung off the ridge goes to the dead captain | noise: the Resolver's order |
 
-Twelve more lines failed before and fail more often now: gold-07, gold-14, gold-16, trade-08, trade-14, quest-02, thing-02, fight-05, check-04, death-02, rest-13, level-01. Eleven show the cause they had, or another slip of the Resolver. **quest-02 may be more than chance:** "And our fifty gold?" was paid a second time in all three passes (once in three before; #585 saw it in 3 of 3 and 1 of 3). #585 found no rule of its own behind it, and I did not find one. It is #430, whose record says that ordinary words open it again.
+Twelve more lines failed before and fail more often now: gold-07, gold-14, gold-16, trade-08, trade-14, quest-02, thing-02, fight-05, check-04, death-02, rest-13, level-01. Eleven show the cause they had, or another slip of the Resolver. **quest-02 may be more than chance:** "And our fifty gold?" was paid a second time in all three passes (once in three before). With #585's two runs that is 7 of 9 since the mends began, against 1 of 3. #585 found no rule of its own behind it; I did not look for the cause in the code. It is #430, whose record says that a second honest page or ordinary words open it again.
 
 ### By fault
 
@@ -308,20 +308,23 @@ Numbers are passes that failed, over the lines named.
 8. **Moved on by a question or a plan** (rest-13, gold-14), 5 of 6.
 9. **Prices, promises, time and doubled things:** seen on the sheet and in the notebook more than in the tale.
 
-### Two leads for a mend
+### Causes, read in the code
 
-- **rest-05:** `RestBeside.asked` asks only when no member rolls for something. In all three passes Mira looks for a dry spot and Bram keeps watch, each with a roll, so the question was never put. Neither roll deals with the wolf.
-- **gold-05 and gold-06:** in the three passes of these two lines where a copy of the trader's thing was made, the answer also handed Fenn's dagger to itself (`fenn-dagger` to `fenn-dagger`), and the deal was not settled. trade-01, a made thing without such an order, was settled. If that order is what stops the deal, dropping it first is enough. Not tried.
+- **rest-05, the mend is never reached:** `RestBeside.asked` asks only when no member rolls for something. In all three passes Mira looks for a dry spot and Bram keeps watch, each with a roll, so the question was not put. Neither roll deals with the wolf.
+- **gold-05 and gold-06, the lantern is made again and Ilse gets no coin:** `TypedDeal.isSeller` wants the seller to get the coin, to be named, to keep a shop, or to hand over the very thing. When the answer makes a copy, Ilse does none of these: she has no shop, and the words name only Fenn. trade-01, a copy too, was settled, for Osric has a shop.
+- **trade-05:** the answer has the 50 gold and Mira's own thing, and no potion at all. `typed-deal.md` names this as next (coin paid for a thing that never comes).
+- **trade-02:** in both failing passes the answer also takes the 5 gold from Osric's purse. His money is in the till, so that order is refused and his side of the sale is not booked.
+- **The three new questions of #587 leave no count in a saved run:** `Nets.fs` does not list `restfoeasked`, `healasked` and `goodsasked`. So for magic-11 and death-01 nobody can say whether the heal was asked about and kept, or not asked about.
 
 ### Three lines of the sheet corrected
 
-All three were right in every pass before; the marks as first judged are in the table above.
+Corrected after the run was read, so the marks as first judged stand in the table above. All three were right in every pass before.
 
 | Line | Change | Why |
 |---|---|---|
 | thing-14 | the paper boat may be in Fenn's hands | he folds it; before, it always lay on the ground |
 | check-10 | the found ring may count as 0 to 25 gold | treasure counts as gold, and the Resolver may give the ring a worth |
-| rob-14 | the hammer may lie there or be with a robber | the sheet itself leaves open what robbers do next |
+| rob-14 | the hammer may lie there or be with a robber | the sheet itself leaves open what robbers do next. The page has the hammer on the floor and the log gives it to Cob, so this one may also be read as fault 17: the coordinator's call |
 
 ## 8. Limits
 
