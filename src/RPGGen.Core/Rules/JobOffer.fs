@@ -87,6 +87,31 @@ let private otherWork =
 /// that one, though the work question, which sees the words alone, says yes to both (#553).
 let maySeekOther (input: string) = otherWork.IsMatch input
 
+/// Somebody here has told a job, and the party's words may be the answer to it. The job of one who has joined them goes along
+/// (docs/design/story-read.md), so it waits only in the place where it was told, or when `input` is said to them: another town has work of its own.
+let isWaitedFor (pages: Page list) (input: string) =
+    let world = Evolve.ofPages pages
+
+    let isToldHere (hook: Hook) =
+        pages
+        |> List.tryFindIndex (Evolve.pageEvents >> List.contains (JobTold hook.Key))
+        |> Option.exists (fun index ->
+            (Evolve.ofPages (List.truncate (index + 1) pages)).PartyLocation = world.PartyLocation)
+
+    let isSpokenTo (person: Character) =
+        Cues.namesSomeone person.Name (Id.character person.Id) (Cues.insideQuotes input)
+        || (match Addressed.answerers world [ person ] input with
+            | Addressed.Only people -> not people.IsEmpty
+            | _ -> false)
+
+    let waits (who: CharacterId) =
+        not (List.contains who world.Party)
+        || isSpokenTo world.Characters[who]
+        || world.Hooks
+           |> List.exists (fun hook -> hook.Holder = ContactPerson who && hook.Taken.IsNone && isToldHere hook)
+
+    JobPayment.onOffer world |> List.exists (fst >> waits)
+
 /// A page on which the party strikes or grapples is no talk about work.
 let isTalk (actions: PlannedAction list) =
     actions

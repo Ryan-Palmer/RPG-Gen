@@ -257,6 +257,17 @@ let isWonByHand (party: CharacterId list) (rolls: RollResult list) =
         | Contested(actor, _, _, _, true) -> List.contains actor party
         | _ -> false)
 
+let private payWords =
+    Regex(
+        @"\b(?:pay|pays|paid|paying|payment|advance|up\s+front|upfront|fee|wages?|reward|owes?|owed)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// May coin on a page with these words of the player be the pay of `asker`'s job, before or after the page that ends it? One who has
+/// joined the party is with it wherever it finds coin, so then only where the words speak of pay.
+let mayBeOf (world: World) (asker: CharacterId) (said: string) =
+    not (List.contains asker world.Party) || payWords.IsMatch said
+
 /// The things that jobs are about: handing one over is no sale.
 let ofJobs (world: World) = world.Hooks |> List.choose (_.Place >> Option.bind _.Thing)
 

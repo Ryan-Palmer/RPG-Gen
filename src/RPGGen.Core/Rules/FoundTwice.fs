@@ -210,9 +210,15 @@ let standing (said: string) (dropped: Op list) (accepted: (int * Op * World) lis
 /// The player makes a likeness of a thing, or asks for one: it is not the thing.
 let private copies =
     Regex(
-        @"\b(?:cop(?:y|ies|ied|ying)|replicas?|decoys?|fakes?|forger(?:y|ies)|forg(?:e|es|ing)\s+an?|counterfeits?|imitations?|duplicates?|likeness|sketch\w*|draw(?:s|ing)?\s+(?:an?|the|it)|carv(?:e|es|ing)|whittl\w+|rubbing|(?:model|cast|mould|mold)\s+of)\b",
+        @"\b(?:cop(?:y|ies|ied|ying)|replicas?|decoys?|fakes?|forger(?:y|ies)|forg(?:e|es|ing)\s+an?|counterfeits?|imitations?|duplicates?|likeness|sketch(?:es|ed|ing)?|draw(?:s|ing)?\s+an?\s+(?:picture|sketch|map|portrait)|carv(?:e|es|ing)|whittl\w+|rubbing|(?:model|cast|mould|mold)\s+of)\b",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
+
+/// The words speak of a copy, and not only by the thing's own name: "The Counterfeit Seal".
+let private wantsCopy (said: string) (name: string) =
+    (said, words name)
+    ||> List.fold (fun said word -> Regex.Replace(said, $@"\b{Regex.Escape word}\b", " ", RegexOptions.IgnoreCase))
+    |> copies.IsMatch
 
 /// The accepted ops that only make a thing that is there to be taken (#424), each with the handing over that takes its
 /// place: the answer gives a member a new one, and the first stays with the dead or on the ground. One live thing of just that name is in
@@ -244,11 +250,25 @@ let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list
                 | DestroyItem(moved, _) -> moved = item.Id
                 | _ -> false)
 
-        let isPaid (who: CharacterId) =
+        let paid =
             ops
-            |> List.exists (function
-                | ChangeGold(paid, gold) -> gold > 0 && paid = who
-                | _ -> false)
+            |> List.choose (function
+                | ChangeGold(paid, gold) when gold > 0 && not (party paid) -> Some paid
+                | _ -> None)
+
+        /// The coin is theirs. Most answers leave out who gets it: then the player's words name them and nobody else who is here, or
+        /// they are alone with the party.
+        let isPaid (who: CharacterId) =
+            let others =
+                World.present start |> List.filter (fun person -> not (party person.Id || World.isAnimal person) && person.Life = Alive)
+
+            let named =
+                others |> List.filter (fun person -> Cues.namesSomeone person.Name (Id.character person.Id) said)
+
+            match paid, named, others with
+            | [], [ one ], _
+            | [], [], [ one ] -> one.Id = who
+            | paid, _, _ -> List.contains who paid
 
         let sameName (left: string) (right: string) = Slug.ofName left = Slug.ofName right
 
@@ -305,7 +325,7 @@ let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list
         accepted
         |> List.choose (fun (index, op, world) ->
             match op with
-            | CreateItem spec when made spec.Name = 1 && not (wantsMore said spec.Name || copies.IsMatch said) ->
+            | CreateItem spec when made spec.Name = 1 && not (wantsMore said spec.Name || wantsCopy said spec.Name) ->
                 let (Destination target) = spec.Destination
 
                 match Denials.holderOf world Set.empty target with

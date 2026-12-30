@@ -333,9 +333,22 @@ let onlyMade =
 
               Expect.isEmpty (takenOn planned "I buy a knife." (paid "osric")) "bought of somebody else"
 
-              Expect.isEmpty
-                  (takenOn planned "I buy it." [ ChangeGold(CharacterId "mira", -1); made "Fishing Knife" "mira" ])
-                  "nobody is said to be paid"
+              // Most answers leave out who gets the coin.
+              let unsaid = [ ChangeGold(CharacterId "mira", -1); made "Fishing Knife" "mira" ]
+              let bought = [ 1, take "fishing-knife" "mira" ]
+              Expect.isEmpty (takenOn planned "I buy it." unsaid) "of one of two"
+              Expect.isEmpty (takenOn planned "I buy a knife from Osric." unsaid) "of Osric"
+              Expect.isEmpty (takenOn planned "I ask Old Tam where Osric sells knives, and buy one." unsaid) "of either"
+              Expect.equal (takenOn planned "I buy it from Old Tam." unsaid) bought "of him, by the words"
+
+              let alone = Evolve.fold planned [ CharacterMoved(CharacterId "osric", LocationId "elsewhere") ]
+
+              Expect.equal (takenOn alone "I buy it." unsaid) bought "nobody else is here"
+
+              Expect.equal
+                  (takenOn planned "I ask Tam for the knife in his sketchbook." [ made "Fishing Knife" "mira" ])
+                  handed
+                  "no copy"
 
               Expect.isEmpty (takenOn planned "I ask for another knife." [ made "Fishing Knife" "mira" ]) "one more"
 

@@ -1861,6 +1861,64 @@ let oddOrder =
               Expect.isTrue (isPromised (leaves unpaid)) "one who has not paid owes it when they go"
           }
 
+          test "what the party finds is not the pay of a companion's job, before it, during it or after it" {
+              let joins =
+                  page
+                      1
+                      [ CompanionJoined
+                            { someone "wend" "Wend" town with
+                                Kind = PlayerCharacter } ]
+
+              let start = [ taken true; joins ]
+              let sum = (JobPayment.terms start).Head.Sum
+              let chest = "Mira opens the chest and takes the coins."
+
+              let refusedAs (pages: Page list) world said ops =
+                  let context =
+                      { context pages with
+                          Denials =
+                              Some
+                                  { Denials.ofPage world [] with
+                                      Said = said
+                                      Jobs = JobPayment.terms pages } }
+
+                  let _, _, rejected = Decide.applyOps context world ops
+                  rejected |> List.map _.Op
+
+              let world = Evolve.ofPages start
+              let coins = ChangeGold(miraId, sum)
+
+              let onOffer =
+                  { world with
+                      Hooks = world.Hooks |> List.map (fun hook -> { hook with Taken = None }) }
+
+              Expect.isEmpty (refusedAs [] onOffer chest [ coins ]) "on offer"
+              Expect.isEmpty (refusedAs start world chest [ coins ]) "open"
+
+              Expect.equal
+                  (refusedAs start world "I ask Wend to pay us now." [ coins ])
+                  [ coins ]
+                  "but no pay before it"
+
+              let found said =
+                  { page 2 [ GoldChanged(miraId, sum / 2) ] with
+                      Input = said
+                      Beat = "Wend and Mira look on." }
+
+              Expect.equal (JobPayment.terms (start @ [ found chest ])).Head.Given 0 "no part of the pay"
+
+              let over = start @ [ page 2 [ QuestEnded(quest, Completed "done"); GoldChanged(miraId, sum) ] ]
+
+              let world = Evolve.ofPages over
+              Expect.isEmpty (refusedAs over world chest [ ChangeGold(miraId, 7) ]) "after it"
+              Expect.isEmpty (refusedAs over world "Mira settles the ferry fare." [ ChangeGold(miraId, -sum) ]) "a fare"
+
+              Expect.equal
+                  (refusedAs over world "I ask Wend for the pay again." [ coins ])
+                  [ coins ]
+                  "but the job is paid once"
+          }
+
           test "a job's pay is divided among the living heroes" {
               let whole = paidTo [ taken true ] opened.Party
               Expect.equal (whole |> List.map fst) opened.Party "to everybody"

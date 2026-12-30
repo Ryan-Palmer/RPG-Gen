@@ -494,7 +494,8 @@ let byCodeAlone (calls: Plotter) : Plotter =
       Beside = None }
 
 /// What code alone may keep of its step on a story whose danger stood at `danger`. Nobody was asked, and that is not a no: what is
-/// written down for good after a question or a draft is left out, so the next page's step asks again, and a danger waits where it was.
+/// written down for good after a question or a draft is left out, so the next page's step asks again, and no foe backs off for it. Such a danger does
+/// not strike either: nobody judged the page (`Dangers.strikes`).
 let withoutGuesses (danger: Danger option) (step: PlotStep) : PlotStep =
     let isGuess =
         function

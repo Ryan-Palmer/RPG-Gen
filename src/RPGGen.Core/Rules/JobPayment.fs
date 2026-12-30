@@ -27,25 +27,6 @@ let onOffer (world: World) : (CharacterId * int) list =
             Some(who, SideQuests.gold world hook.Pay)
         | _ -> None)
 
-/// Somebody here has told a job, and the party's words may be the answer to it. The job of one who has joined them goes along
-/// (docs/design/story-read.md), so it waits only in the place where it was told, or when `said` names them: another town has work of its own.
-let isWaitedFor (pages: Page list) (said: string) =
-    let world = Evolve.ofPages pages
-
-    let isToldHere (hook: Hook) =
-        pages
-        |> List.tryFindIndex (Evolve.pageEvents >> List.contains (JobTold hook.Key))
-        |> Option.exists (fun index ->
-            (Evolve.ofPages (List.truncate (index + 1) pages)).PartyLocation = world.PartyLocation)
-
-    let waits (who: CharacterId) =
-        not (List.contains who world.Party)
-        || Cues.namesSomeone world.Characters[who].Name (Id.character who) said
-        || world.Hooks
-           |> List.exists (fun hook -> hook.Holder = ContactPerson who && hook.Taken.IsNone && isToldHere hook)
-
-    onOffer world |> List.exists (fst >> waits)
-
 /// The page speaks of this person, by any of their names.
 let private isTold (page: Page) (person: Character) =
     not (Set.isEmpty (Set.intersect (Objects.words person.Name) (Objects.words page.Beat)))
@@ -61,7 +42,10 @@ let private givenOn (who: CharacterId) (quest: QuestId) (sum: int) (older: Set<P
                |> List.exists (fun hook -> hook.Holder = ContactPerson person.Id && World.isOpenJob after hook))
         |> List.map _.Id
 
-    if told = [ who ] then JobCoin.ofPage quest who older page after |> JobCoin.given sum else 0
+    if told = [ who ] && JobCoin.mayBeOf after who page.Input then
+        JobCoin.ofPage quest who older page after |> JobCoin.given sum
+    else
+        0
 
 let private termsOf (steps: (Page * World) list) (hook: Hook) : Terms option =
     match hook.Holder, hook.Taken with

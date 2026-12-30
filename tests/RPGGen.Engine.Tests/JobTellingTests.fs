@@ -343,6 +343,7 @@ let tests =
                     offered, "\"What else is there?\" says Mira."
                     offered, "\"Does anybody else here have work for us?\" says Mira."
                     further, "\"What does this town need?\" asks Mira."
+                    further, "Wend asks the innkeeper if there is work here."
                     taken, "Mira asks if there is work." ] do
                   let! heard = hears pages words
                   Expect.equal heard ([ "h2" ], true) $"the other job: {words}"

@@ -375,17 +375,40 @@ let private lastPages (choose: Event -> 'thing option) (pages: Page list) =
               for thing in page.Events |> List.choose choose do
                   thing, page.Number ]
 
-/// The world without the notes of the quest that ended longest ago. How it ended stays.
-let private withoutEndedNotes (pages: Page list) (world: World) =
-    let ended =
+/// The page of the latest of each thing that a cut chooses by, read once: a long state takes hundreds of cuts.
+type private LastPages =
+    { Ended: Map<QuestId, int>
+      Made: Map<LocationId, int>
+      Visited: Map<LocationId, int>
+      Set: Map<string, int> }
+
+let private lastPagesOf (pages: Page list) =
+    { Ended =
         pages
         |> lastPages (function
             | QuestEnded(quest, _) -> Some quest
             | _ -> None)
+      Made =
+        pages
+        |> lastPages (function
+            | LocationCreated place -> Some place.Id
+            | _ -> None)
+      Visited =
+        pages
+        |> lastPages (function
+            | PartyMoved(toward, _) -> Some toward
+            | _ -> None)
+      Set =
+        pages
+        |> lastPages (function
+            | FactSet(key, _) -> Some key
+            | _ -> None) }
 
+/// The world without the notes of the quest that ended longest ago. How it ended stays.
+let private withoutEndedNotes (last: LastPages) (world: World) =
     world.Quests.Values
     |> Seq.filter (fun quest -> not (quest.Status.IsActive || quest.Notes.IsEmpty))
-    |> Seq.sortBy (fun quest -> ended.TryFind quest.Id |> Option.defaultValue -1)
+    |> Seq.sortBy (fun quest -> last.Ended.TryFind quest.Id |> Option.defaultValue -1)
     |> Seq.tryHead
     |> Option.map (fun quest ->
         { world with
@@ -394,19 +417,7 @@ let private withoutEndedNotes (pages: Page list) (world: World) =
 /// The world without the look of one place that the party is not at: the one it left or first heard of longest ago. Last
 /// come a place that the plan still needs and one next door to here. Its name, its id and its people stay. `isLeft`: only of
 /// those it has been to and is not next door to.
-let private plainerPlace (isLeft: bool) (pages: Page list) (world: World) =
-    let made =
-        pages
-        |> lastPages (function
-            | LocationCreated place -> Some place.Id
-            | _ -> None)
-
-    let visits =
-        pages
-        |> lastPages (function
-            | PartyMoved(toward, _) -> Some toward
-            | _ -> None)
-
+let private plainerPlace (isLeft: bool) (last: LastPages) (world: World) =
     let planned =
         set
             [ for arc in Option.toList world.Arc do
@@ -418,17 +429,17 @@ let private plainerPlace (isLeft: bool) (pages: Page list) (world: World) =
     let nextDoor = world.Locations[world.PartyLocation].Exits |> List.map _.To |> set
 
     let need (place: Location) =
-        match visits.TryFind place.Id with
+        match last.Visited.TryFind place.Id with
         | _ when nextDoor.Contains place.Id -> 2, 0
         | Some page -> 0, page
         | None when planned.Contains place.Id -> 1, 0
-        | None -> 0, made.TryFind place.Id |> Option.defaultValue 0
+        | None -> 0, last.Made.TryFind place.Id |> Option.defaultValue 0
 
     world.Locations.Values
     |> Seq.filter (fun place ->
         place.Id <> world.PartyLocation
         && place.Description <> ""
-        && (not isLeft || visits.ContainsKey place.Id && not (nextDoor.Contains place.Id)))
+        && (not isLeft || last.Visited.ContainsKey place.Id && not (nextDoor.Contains place.Id)))
     |> Seq.sortBy need
     |> Seq.tryHead
     |> Option.map (fun place ->
@@ -455,15 +466,9 @@ let private withoutOldestTale (world: World) =
                 Lore = List.removeAt index world.Lore })
 
 /// The world without the fact that was set longest ago.
-let private withoutOldestFact (pages: Page list) (world: World) =
-    let set =
-        pages
-        |> lastPages (function
-            | FactSet(key, _) -> Some key
-            | _ -> None)
-
+let private withoutOldestFact (last: LastPages) (world: World) =
     world.Facts.Keys
-    |> Seq.sortBy (fun key -> set.TryFind key |> Option.defaultValue -1)
+    |> Seq.sortBy (fun key -> last.Set.TryFind key |> Option.defaultValue -1)
     |> Seq.tryHead
     |> Option.map (fun key ->
         { world with
@@ -472,19 +477,19 @@ let private withoutOldestFact (pages: Page list) (world: World) =
 /// The world and the pages without the line that is oldest and least needed: the notes of finished quests, the looks of places
 /// left behind, most of what earlier books told, the old story down to its newest sentences, the looks of the other places, old lore, more of the old story, old facts. None when nothing is left to give: the
 /// party, who and what is here, quests, promises, every name and every id always stay.
-let private shorter (world: World, pages: Page list) =
+let private shorter (last: LastPages) (world: World, pages: Page list) =
     let ofStory least = shorterStory least pages |> Option.map (fun pages -> world, pages)
     let ofWorld = Option.map (fun world -> world, pages)
 
-    withoutEndedNotes pages world
+    withoutEndedNotes last world
     |> ofWorld
-    |> Option.orElseWith (fun () -> plainerPlace true pages world |> ofWorld)
+    |> Option.orElseWith (fun () -> plainerPlace true last world |> ofWorld)
     |> Option.orElseWith (fun () -> withoutOldestTale world |> ofWorld)
     |> Option.orElseWith (fun () -> ofStory storyKept)
-    |> Option.orElseWith (fun () -> plainerPlace false pages world |> ofWorld)
+    |> Option.orElseWith (fun () -> plainerPlace false last world |> ofWorld)
     |> Option.orElseWith (fun () -> withoutOldestLore world |> ofWorld)
     |> Option.orElseWith (fun () -> ofStory 0)
-    |> Option.orElseWith (fun () -> withoutOldestFact pages world |> ofWorld)
+    |> Option.orElseWith (fun () -> withoutOldestFact last world |> ofWorld)
 
 /// `render` over the world and the pages, in `room` letters: the whole when it fits, else with as few lines taken out
 /// (`shorter`) as will do.
@@ -494,7 +499,10 @@ let private within (room: int) (render: World -> Page list -> string) (world: Wo
     if whole.Length <= room then
         whole
     else
-        let cuts = (world, pages) |> List.unfold (shorter >> Option.map (fun cut -> cut, cut)) |> Array.ofList
+        let cuts =
+            (world, pages)
+            |> List.unfold (shorter (lastPagesOf pages) >> Option.map (fun cut -> cut, cut))
+            |> Array.ofList
 
         // Each cut is shorter than the one before it, so the first that fits is found by halves.
         let rec firstFit low high =
