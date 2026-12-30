@@ -57,6 +57,8 @@ type MemberView =
         Proficiency: int
         Abilities: AbilityView list
         Skills: SkillView list
+        /// Spells, slots, features and uses left, in plain words (#595).
+        Powers: Powers.Sheet
         Conditions: string list // "Poisoned"
         Exhaustion: int
         /// alive | down | dead
@@ -174,6 +176,8 @@ type JournalEntry =
         Asides: AsideView list
         /// The deals made at traders' counters on it (#328), oldest first.
         Deals: DealView list
+        /// A line for each hero who gained a level on it (#595).
+        Gained: string list
         /// The chronicle entry written after this page (#29), if one was.
         Chronicle: ChronicleView option
     }
@@ -406,6 +410,7 @@ let memberView (portraitsOf: CharacterId -> string list) (world: World) (charact
               Bonus = Sheet.skillBonus character skill
               Expertise = character.Expertise.Contains skill })
         |> Seq.toList
+      Powers = Powers.sheet character
       Conditions = character.Conditions |> Map.keys |> Seq.map (string >> Text.spaced) |> Seq.toList
       Exhaustion = character.Exhaustion
       Life = life character.Life
@@ -871,6 +876,26 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
         Bestiary.people (portraitsOf >> List.tryLast) story.Pages
         |> List.filter (fun person -> not (unnamed.Contains person.Id))
 
+    // Each page's dice from the world before it (a round page's order of battle is that page's fight), and the levels
+    // gained on it (#595).
+    let dice, gained =
+        story.Pages
+        |> List.mapFold
+            (fun before page ->
+                let after = Evolve.fold before (Evolve.pageEvents page)
+
+                let gained =
+                    before.Party
+                    |> List.choose (fun id ->
+                        match before.Characters.TryFind id, after.Characters.TryFind id with
+                        | Some was, Some now -> Powers.brought was now
+                        | _ -> None)
+
+                (pageDice world before page, gained), after)
+            Evolve.empty
+        |> fst
+        |> List.unzip
+
     let party =
         world.Party
         |> List.choose (fun id -> World.tryCharacter id world)
@@ -919,8 +944,8 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
                 { By = robber.Name
                   Sum = Gold.words ransom.Sum }))
       Journal =
-        story.Pages
-        |> List.map (fun page ->
+        List.zip story.Pages gained
+        |> List.map (fun (page, gained) ->
             { Number = page.Number
               Input = page.Input
               Summary = page.Summary
@@ -939,6 +964,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
                     |> Option.map (fun line ->
                         { Trader = world.Characters[entry.Trader].Name
                           Line = line }))
+              Gained = gained
               Chronicle =
                 page.Chronicle
                 |> Option.map (fun chronicle ->
@@ -949,13 +975,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
       Recap = Recap.ofPages story.Pages chapters
       Ended = World.partyDead world || StoryArc.closed world
       PlateToCome = false
-      Dice =
-        // Each page's dice from the world before it (a round page's order of battle is that page's fight).
-        story.Pages
-        |> List.mapFold
-            (fun before page -> pageDice world before page, Evolve.fold before (Evolve.pageEvents page))
-            Evolve.empty
-        |> fst
+      Dice = dice
       Moods = MusicMoods.ofPages story.Pages |> List.map MusicMoods.key
       Names =
         (party |> List.map (fun character -> character.Id, character.Name))

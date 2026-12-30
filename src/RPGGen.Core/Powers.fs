@@ -1,0 +1,166 @@
+/// What a hero can do, in plain words for the reader (#595): their spells, slots, features and uses left, and what a
+/// new level brought. The words are Core's own data (`Spells.told`, `Features.told`, `Ask.effectText`).
+module RPGGen.Core.Powers
+
+/// Uses left of a pool.
+type Uses = { Left: int; Of: int }
+
+type Power =
+    { Name: string
+      Told: string
+      Uses: Uses option
+      Back: string option } // when its uses come back
+
+/// The spells of one level, and the slots that cast them. A warlock's slots are all of one level, so each of their
+/// levels names the same ones.
+type SpellLevel =
+    { Title: string
+      Slots: Power option
+      Spells: Power list }
+
+type Sheet =
+    { Spells: SpellLevel list
+      Features: Power list }
+
+let private power name told =
+    { Name = name
+      Told = told
+      Uses = None
+      Back = None }
+
+let private counted (pool: Resource) (power: Power) =
+    { power with
+        Uses = Some { Left = pool.Current; Of = pool.Max }
+        Back = Some(Ask.comeBack pool.Recharge) }
+
+let private spellLine (level: int) (spell: Spells.SpellData) =
+    match Spells.told.TryFind spell.Key with
+    | Some told -> told
+    | None ->
+        let text = Ask.effectText (CastSpell.effectAt level spell)
+
+        // "It is a ranged spell attack: ..." stands under the spell's name.
+        if text.StartsWith "It is " then
+            string (System.Char.ToUpperInvariant text[6]) + text.Substring 7
+        else
+            text
+
+let private known (character: Character) =
+    character.Spells |> Option.defaultValue Set.empty |> Set.toList |> List.choose Spells.tryFind
+
+/// Each pool of slots: its name in the resources, its spell level and what is left.
+let private slots (character: Character) =
+    [ for KeyValue(name, pool) in character.Resources do
+          if name = Spellcasting.pactPool then
+              name, Spellcasting.pactSlotLevel character.Level, pool
+          elif Spellcasting.isSlotPool name then
+              name, int (name.Substring(name.LastIndexOf '-' + 1)), pool ]
+
+let private features (character: Character) =
+    match character.Class with
+    | None -> []
+    | Some key ->
+        Features.gained
+        |> List.filter (fun (owner, from, _) -> owner = key && from <= character.Level)
+        |> List.map (fun (_, _, feature) ->
+            let named = Features.told key character.Level feature ||> power
+
+            match Features.poolName feature |> Option.bind character.Resources.TryFind with
+            | Some pool when not (Features.unplayed feature) -> counted pool named
+            | _ -> named)
+
+let sheet (character: Character) : Sheet =
+    let slots = slots character
+    let spells = known character
+
+    let slotsOf (level: int) =
+        slots
+        |> List.tryFind (fun (name, slotLevel, _) -> slotLevel = level || name = Spellcasting.pactPool)
+        |> Option.map (fun (name, slotLevel, pool) ->
+            let title =
+                if name = Spellcasting.pactPool then $"{Ask.ordinal slotLevel}-level pact slots" else "slots"
+
+            power title "" |> counted pool)
+
+    let levels =
+        (spells |> List.map _.Level) @ (slots |> List.map (fun (_, level, _) -> level))
+        |> List.distinct
+        |> List.sort
+
+    { Spells =
+        [ for level in levels do
+              { Title = if level = 0 then "Cantrips" else $"{Ask.ordinal level} level"
+                Slots = if level = 0 then None else slotsOf level
+                Spells =
+                  spells
+                  |> List.filter (fun spell -> spell.Level = level)
+                  |> List.sortBy _.Name
+                  |> List.map (fun spell -> power spell.Name (spellLine character.Level spell)) } ]
+      Features =
+        [ yield! features character
+          // An animal has no class and no rests of its own to tell of.
+          if character.Class.IsSome then
+              { power "Hit Dice" $"Each heals 1d{character.HitDie} on a short rest." with
+                  Uses =
+                      Some
+                          { Left = character.HitDice.Current
+                            Of = character.HitDice.Max }
+                  Back = Some(Ask.comeBack OnLongRest) } ] }
+
+/// What the levels gained between two states of a hero brought, in a line for the page; None when none was gained.
+let brought (before: Character) (after: Character) : string option =
+    if after.Level <= before.Level then
+        None
+    else
+        let key = after.Class |> Option.defaultValue ""
+
+        let fresh =
+            Features.gained
+            |> List.filter (fun (owner, from, feature) ->
+                owner = key && from > before.Level && from <= after.Level && not (Features.unplayed feature))
+            |> List.map (fun (_, _, feature) -> fst (Features.told key after.Level feature))
+
+        // More uses of what they had.
+        let more =
+            features after
+            |> List.choose (fun now ->
+                let had = features before |> List.tryFind (fun power -> power.Name = now.Name) |> Option.bind _.Uses
+
+                match had, now.Uses with
+                | Some had, Some uses when uses.Of > had.Of -> Some $"{now.Name} up to {uses.Of}"
+                | _ -> None)
+
+        let newSlots =
+            let had = slots before |> List.map (fun (name, level, pool) -> name, (level, pool.Max)) |> Map.ofList
+
+            slots after
+            |> List.choose (fun (name, level, pool) ->
+                let oldLevel, old = had.TryFind name |> Option.defaultValue (level, 0)
+                let kind = $"{Ask.ordinal level}-level spell slot"
+
+                if oldLevel < level then Some $"spell slots of the {Ask.ordinal level} level"
+                elif pool.Max = old + 1 then Some $"one more {kind}"
+                elif pool.Max > old then Some $"{pool.Max - old} more {kind}s"
+                else None)
+
+        let learned =
+            let had = before.Spells |> Option.defaultValue Set.empty
+
+            known after
+            |> List.filter (fun spell -> not (had.Contains spell.Key))
+            |> List.sortBy (fun spell -> spell.Level, spell.Name)
+            |> List.map _.Name
+
+        let gains =
+            [ $"{after.Hp.Max - before.Hp.Max} more hit points"
+              if Rules.proficiencyBonus after.Level > Rules.proficiencyBonus before.Level then
+                  "a surer hand at all they are trained in"
+              yield! fresh
+              yield! more
+              yield! newSlots
+              match learned with
+              | [] -> ()
+              | [ spell ] -> $"the spell {spell}"
+              | spells -> $"""the spells {String.concat ", " spells}""" ]
+
+        Some $"""{after.Name} reaches level {after.Level}: {String.concat "; " gains}."""

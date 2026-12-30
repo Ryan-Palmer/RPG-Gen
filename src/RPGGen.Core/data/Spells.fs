@@ -1317,6 +1317,55 @@ let spells: SpellData list =
 
 let tryFind (key: string) = spells |> List.tryFind (fun spell -> spell.Key = key)
 
+/// What a `Narrated` spell does, in one plain line for the hero's sheet (#595): each that code can prepare. No numbers,
+/// for code rolls none. The Resolver and the power question are not sent these.
+let told: Map<string, string> =
+    Map.ofList
+        [ "druidcraft", "A small sign of nature: a flower opens, a breeze stirs, the sky hints at tomorrow."
+          "guidance", "A touch that steadies a friend for the task at hand."
+          "light", "Makes a thing shine like a torch."
+          "mage-hand", "A ghostly hand that fetches, opens or moves a light thing from afar."
+          "minor-illusion", "A sound or a still image that is not really there."
+          "spare-the-dying", "Keeps a dying creature from slipping away."
+          "thaumaturgy", "A small wonder: a booming voice, a trembling floor, flames that change colour."
+          "prestidigitation", "A small trick: light a candle, clean a coat, chill a drink."
+          "mending", "Joins a break or a tear in one thing."
+          "resistance", "A touch that helps a friend to shrug off harm."
+          "bless", "Favour from above for a few friends in a hard moment."
+          "command", "One word that a creature must obey."
+          "detect-magic", "Shows where there is magic close by."
+          "faerie-fire", "Outlines creatures in coloured light, so that nobody can lose sight of them."
+          "fog-cloud", "A bank of thick fog that hides all inside it."
+          "goodberry", "A handful of berries, each a day's food."
+          "heroism", "Fills a friend with courage."
+          "hex", "A curse on one creature, which makes it easier to hurt and hinder."
+          "hunters-mark", "Marks one quarry, to track it and strike it true."
+          "identify", "Tells what a magic thing is and how to use it."
+          "mage-armor", "An unseen force that guards somebody who wears no armour."
+          "sanctuary", "A ward that makes attackers turn aside from one creature."
+          "shield-of-faith", "A shimmering field that guards one creature."
+          "speak-with-animals", "Talk with beasts, and understand them."
+          "aid", "Heart and strength for a few friends."
+          "barkskin", "Turns a creature's skin as hard as bark."
+          "darkness", "Magical darkness that no common light can pierce."
+          "find-steed", "Calls a loyal spirit in the shape of a steed."
+          "invisibility", "Makes a creature unseen, until it attacks or casts a spell."
+          "knock", "Opens what is locked, barred or stuck, with a loud knock."
+          "lesser-restoration", "Ends an illness or an ill effect, such as blindness or poison."
+          "levitate", "Lifts a creature or a thing slowly into the air."
+          "magic-weapon", "Makes a plain weapon magical for a time."
+          "misty-step", "A step through silver mist to a place in sight."
+          "pass-without-trace", "Hides the party's sounds and tracks."
+          "spike-growth", "Turns the ground into hidden thorns."
+          "suggestion", "A reasonable-sounding idea that a creature feels it must follow."
+          "conjure-animals", "Calls a pack of spirit animals to help."
+          "counterspell", "Breaks a spell as another creature casts it."
+          "dispel-magic", "Ends a spell that is at work on a creature or a thing."
+          "fly", "Gives a creature flight."
+          "haste", "Makes a creature quick."
+          "revivify", "It cannot be cast in this game: nothing brings back the dead."
+          "tiny-hut", "A dome of force that shelters the party for the night." ]
+
 /// The spell is aimed against its targets (#119): a spell attack, a forced save, darts or a blow. Healing and narrated spells
 /// are not (a narrated spell's harm, if any, is the story's).
 let harms (spell: SpellData) =

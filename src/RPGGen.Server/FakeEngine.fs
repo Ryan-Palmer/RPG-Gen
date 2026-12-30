@@ -164,6 +164,33 @@ let nextPage (canned: Page list) (pages: Page list) (input: string) : Page =
         Input = input
         Timings = page.Timings.Add("fake", 1.0) }
 
+/// What the words do to the sheets, by Core's own rules (#595): "a hard-won lesson" brings the party a level, "spend all we
+/// have" takes their uses, their slots and half of their hit points, and a rest is a real one.
+let private sheets (world: World) (input: string) (actions: PlannedAction list) : Event list =
+    let says (words: string) = input.Contains(words, StringComparison.OrdinalIgnoreCase)
+    let heroes = World.heroes world
+
+    let rest =
+        actions
+        |> List.tryPick (fun action ->
+            match action.Kind with
+            | TakeRest kind -> Some kind
+            | _ -> None)
+
+    match rest with
+    | Some kind -> Rest.rest (Rng.seeded 595UL) world kind
+    | None when says "hard-won lesson" ->
+        heroes
+        |> List.filter (fun hero -> hero.Level < 20)
+        |> List.collect (fun hero -> Xp.gain hero (Srd.xpForLevel[hero.Level] - hero.Xp))
+    | None when says "spend all we have" ->
+        [ for hero in heroes do
+              for name in hero.Resources.Keys do
+                  ResourceSet(hero.Id, name, 0)
+
+              yield! Harm.damage hero (hero.Hp.Current / 2) Bludgeoning "a hard day" ]
+    | None -> []
+
 /// The words that close the book (#223).
 let closes (input: string) = input.Contains("happily ever after", StringComparison.OrdinalIgnoreCase)
 
@@ -561,6 +588,10 @@ let private plain
                                     page.Events
                                     @ FakeCompanion.events here input
                                     @ FakeTrader.events here input
+                                    @ sheets
+                                        here
+                                        input
+                                        (command |> Option.bind Result.toOption |> Option.defaultValue [])
                                     @ milestones here input }
 
                         if command.IsNone then
