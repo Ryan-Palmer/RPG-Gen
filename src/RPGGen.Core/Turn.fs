@@ -285,6 +285,17 @@ type Resolution =
         Summary: string
     } // one sentence for the page margin and the chronicle
 
+/// The Resolver's answer on a turn page (#582): its beat comes after its ops, so that it tells what they do. Field order is
+/// the reasoning order. The plan is for the model alone.
+type PlannedResolution =
+    { Plan: string // what comes of the action, in one short sentence
+      Time: TimePassed
+      Ops: Op list
+      Beat: string
+      Reply: Reply option
+      Illustration: Shot
+      Summary: string }
+
 /// One line of a round page's beat (#210): code names the turn, the Resolver writes what its dice show.
 type TurnLine = { Turn: TurnId; Line: string }
 

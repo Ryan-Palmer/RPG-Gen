@@ -31,9 +31,18 @@ let private resolve
                     Repliers = repliers |> List.map (_.Id >> Id.character)
                     MustReply = mustReply }
 
-            let schema = Schema.forType<Resolution> ids
-            let! result, raw, call = Llm.runJson<Resolution> engine.Resolver "Resolution" schema prompt ct
-            return result |> Result.map (fun resolution -> resolution, RoundTurns.Gaps.None), raw, call
+            let schema = Schema.forType<PlannedResolution> ids
+            let! result, raw, call = Llm.runJson<PlannedResolution> engine.Resolver "Resolution" schema prompt ct
+
+            let beatLast (answer: PlannedResolution) : Resolution =
+                { Beat = answer.Beat
+                  Reply = answer.Reply
+                  Time = answer.Time
+                  Ops = answer.Ops
+                  Illustration = answer.Illustration
+                  Summary = answer.Summary }
+
+            return result |> Result.map (fun answer -> beatLast answer, RoundTurns.Gaps.None), raw, call
         | Some round ->
             let schema = Schema.roundResolution world (repliers |> List.tryHead |> Option.map _.Id) round
             let! result, raw, call = Llm.runJson<RoundResolution> engine.Resolver "Resolution" schema prompt ct

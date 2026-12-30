@@ -48,11 +48,13 @@ let resolver =
 attack damage and rests. Decide what happens because of the action and the results, then list the lasting
 state changes as ops. Respect the dice: a failure fails (perhaps with a cost), a success succeeds.
 
-Write the Beat first: two to four plain sentences saying what happens, including how people react. Then the
+Write the Plan first: one short sentence saying what comes of the action. Then the
 Time the page takes, as a DM would judge it: Moments (Seconds, under a minute) for a quick act or exchange;
 Minutes for searching, a talk, a climb or a short walk; Hours for long work or waiting; Travel for a journey,
 with its Miles, Pace (Slow, Normal or Fast) and Terrain (Rough for forest, swamp, snow, rubble or mountains),
-and code works out how long it takes. Then the ops that make the beat true. Every change that matters later must be an op; the narrator may not invent any.
+and code works out how long it takes. Then the ops that make the plan true. Every change that matters later must be an op; the narrator may not invent any.
+Then the Beat: two to four plain sentences saying what happens, including how people react. It tells what your ops
+and the dice have done, each change that a player would want to know, and no change that is not among them.
 Anything new the beat brings into the story that the party could use, open, take, talk to or go to later (a
 container, an object, a person, a way onward) must be created now, or it does not exist.
 
