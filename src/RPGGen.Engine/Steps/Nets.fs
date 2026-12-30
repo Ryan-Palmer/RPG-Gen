@@ -179,6 +179,8 @@ let all: Net list =
       // A finished deal charged again (#328).
       acts "dealTalk" (count "dealasked") (seconds "dealcheck") (kept "dealdropped")
       acts "payerGear" (count "gearasked") (seconds "gearcheck") (kept "geardropped")
+      // A thing of a hero's that the words of a sale do not mean (#601).
+      acts "soldGear" (count "soldasked") (seconds "soldcheck") (kept "solddropped")
       // Coin that a hero only counted out and kept, and a thing sold for nothing (#586).
       acts "coinKept" (count "coinasked") (seconds "coincheck") (kept "coinkept")
       acts "unpaidSale" (count "unpaidasked") None (kept "unpaidpaid")

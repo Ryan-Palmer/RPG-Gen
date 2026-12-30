@@ -67,11 +67,17 @@ let idle (world: World) (input: string) (ops: Op list) =
                 | _ -> false
             | _ -> false)
 
-/// The answer without its strays. What a shopkeeper pays for one goes too, when nothing else of a hero's is handed over; true then.
+/// The answer without its strays. What a shopkeeper pays for one goes too, when nothing else of a hero's is handed over and they owe the
+/// party nothing; true then. What anybody else pays may be a reward.
 let without (world: World) (strays: Op list) (ops: Op list) : Op list * bool =
     let kept = ops |> List.filter (fun op -> not (List.contains op strays))
 
-    let isSale = not (TypedDeal.handedOut world strays).IsEmpty && (TypedDeal.handedOut world kept).IsEmpty
+    let isBuyer (_, taker) =
+        world.Shops.ContainsKey taker
+        && Promises.opened world |> List.forall (fun promise -> promise.From <> taker)
+
+    let isSale =
+        TypedDeal.handedOut world strays |> List.exists isBuyer && (TypedDeal.handedOut world kept).IsEmpty
 
     let left =
         if isSale then

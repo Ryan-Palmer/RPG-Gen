@@ -735,6 +735,50 @@ let private slips =
                 0 ] do
               test $"asked about: {name}" { Expect.equal (strays input ops).Length count input }
 
+          for name, input, ops, count in
+              [ "nobody named it", "Mira sells the robbers' weapons.", [ coin mira 5; move "handaxe" hesper ], 1
+                "each of them, whoever is paid",
+                "Mira sells the mule and her load.",
+                [ coin mira 5; move "handaxe" jorn; move "spear" jorn ],
+                2
+                "the words name it", "Mira sells her handaxe.", [ coin mira 5; move "handaxe" hesper ], 0
+                "nobody is paid", "Mira gives her what she has.", [ move "handaxe" hesper ], 0
+                "it stays in the party", "Mira sells the rest.", [ coin mira 5; move "handaxe" bram ], 0
+                "it is not theirs", "Mira sells the rest.", [ coin mira 5; move "crowbar" hesper ], 0 ] do
+              test $"in a sale (#601), things to ask about: {name}" {
+                  let asked = ops |> List.choose (PayerGear.sold market [] input ops)
+                  Expect.equal asked.Length count input
+              }
+
+          test "the question knows who had it, and whether it is in use (#601)" {
+              let page events =
+                  { ArcTests.blank with
+                      Number = 1
+                      Events = events }
+
+              let sold pages world =
+                  let op = move "handaxe" hesper
+                  PayerGear.sold world pages "Mira sells the rest." [ coin mira 5; op ] op |> Option.get
+
+              let own = sold [ page [ make mira "Handaxe" (Weapon "handaxe") 1 ] ] market
+              Expect.equal (own.WonFrom, own.IsWorn) (None, false) "her own"
+
+              let won =
+                  sold
+                      [ page [ make jorn "Handaxe" (Weapon "handaxe") 1 ]
+                        page
+                            [ ItemTransferred(ItemId "handaxe", HeldBy bram)
+                              ItemTransferred(ItemId "handaxe", HeldBy mira) ] ]
+                      (Evolve.fold market [ Equipped(mira, ItemId "handaxe") ])
+
+              Expect.equal (won.WonFrom, won.IsWorn) (Some "Jorn", true) "Jorn's"
+          }
+
+          test "what somebody pays who keeps no shop may be a reward, and stays (#601)" {
+              let stray = move "handaxe" jorn
+              Expect.equal (ShopSlip.without market [ stray ] [ stray; coin mira 6 ]) ([ coin mira 6 ], false) "paid"
+          }
+
           test "a stray's price goes with it, and what else is paid stays" {
               let stray = move "handaxe" hesper
 

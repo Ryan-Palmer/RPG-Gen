@@ -878,6 +878,35 @@ let gearQuestion
           yield oneWord order ]
     )
 
+/// Of a thing that the words do not name, in a sale (#601): whose it is and where it came from, from the log. `holds`: the names of
+/// everything the giver holds.
+let soldQuestion (sold: PayerGear.Sold) (holds: string list) (input: string) (order: string list) =
+    let item, giver, taker = sold.Handover.Item.Name, sold.Handover.Giver.Name, sold.Handover.Taker.Name
+
+    let past =
+        match sold.WonFrom with
+        | Some from -> $"The {item} came to the party from {from}."
+        | None -> $"The {item} is {giver}'s own and has been since before the story began."
+
+    let use' = if sold.IsWorn then $" {giver} wears it or has it in hand." else ""
+
+    let options =
+        Map
+            [ "HAND",
+              $"the {item} is among the things that go to {taker}: the words mean it, by a name, a description or a group that it belongs to"
+              "KEEP", $"only other things go to {taker}: the words do not mean {giver}'s {item}"
+              "UNCLEAR", $"it may be the {item}, but the words do not say" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player wrote: {input}"
+          yield $"""{giver} is in the party and holds: {String.concat ", " holds}. {taker} is not in the party."""
+          yield $"{past}{use'}"
+          yield $"What happens to {giver}'s {item}?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 /// The kept-coin question (#586, Core/CoinKept.fs): has the coin left the hero at the end of the player's words?
 let coinRule =
     "You help run a D&D storybook game. You read what the player wrote and say whether somebody parts with coin of their own, or still has it at the end."

@@ -148,6 +148,28 @@ let private gearCheck (world: World) (input: string) (ops: Op list) (op: Op) =
           Changes = PayerGear.isKept
           Becomes = None })
 
+/// The same for a thing that goes in a sale (#601): the words do not name it, and a member is paid.
+let private soldCheck (world: World) (pages: Page list) (input: string) (ops: Op list) (op: Op) =
+    PayerGear.sold world pages input ops op
+    |> Option.map (fun sold ->
+        { Name = "sold"
+          Changed = "solddropped"
+          Rule = QuestionPrompts.gearRule
+          Words = PayerGear.answers
+          Orders = QuestionPrompts.gearOrders
+          Wording =
+            QuestionPrompts.soldQuestion sold (World.itemsHeldBy sold.Handover.Giver.Id world |> List.map _.Name) input
+          Changes = PayerGear.isKept
+          Becomes = None })
+
+/// Every thing of a hero's that leaves them and the words do not name: the gear check's or a sale's.
+let judgeUnnamed (engine: Engine) (world: World) (pages: Page list) (input: string) (ops: Op list) ct =
+    settleOps
+        engine
+        (fun op -> gearCheck world input ops op |> Option.orElse (soldCheck world pages input ops op))
+        ops
+        ct
+
 /// The gear check on an answer's ops: the ops kept, each question's op, odds and whether it was dropped, and the calls.
 /// Public for the gear sets (Eval GearCommand), so they measure this code.
 let judgeGear (engine: Engine) (world: World) (input: string) (ops: Op list) ct =
@@ -507,7 +529,7 @@ let settle
         let! afterSlips, slips, slipCalls =
             settleOps engine (slipCheck world input beat afterReward) afterReward ct
         // Before the sale check: a stray beside a plain sale would hide its shape.
-        let! _, gear, gearCalls = judgeGear engine world input afterSlips ct
+        let! _, gear, gearCalls = judgeUnnamed engine world pages input afterSlips ct
 
         let strays = gear |> List.filter (fun (_, _, isKept) -> isKept) |> List.map (fun (op, _, _) -> op)
 

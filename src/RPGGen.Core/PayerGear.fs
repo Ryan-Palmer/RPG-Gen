@@ -4,14 +4,15 @@
 /// handover.
 module RPGGen.Core.PayerGear
 
-/// A thing its owner, who pays in the same answer, hands to someone outside the party.
+/// A member's own thing that goes to somebody else.
 type Handover =
     { Item: Item
       Giver: Character
       Taker: Character }
 
-/// The handover to ask about in this op of an answer: a member's own thing going to someone outside the party, when the
-/// answer charges that member and the player's words do not name the thing. A named thing is given or sold (#274).
+/// The handover to ask about in this op of an answer: a member's own thing going to somebody else (a friend too: a holy symbol went
+/// to the dog with the purse, #601), when the answer charges that member and the player's words do not name the thing. A named
+/// thing is given or sold (#274).
 let asked (world: World) (input: string) (ops: Op list) (op: Op) : Handover option =
     let holderOf target = Denials.holderOf world Set.empty target |> Option.bind world.Characters.TryFind
 
@@ -23,12 +24,63 @@ let asked (world: World) (input: string) (ops: Op list) (op: Op) : Handover opti
     | TransferItem(id, Destination target) ->
         match world.Items.TryFind id, holderOf (Id.item id), holderOf target with
         | Some item, Some giver, Some taker when
-            inParty giver && not (inParty taker) && charged giver && not (Cues.namesThing input item)
+            inParty giver && taker.Id <> giver.Id && charged giver && not (Cues.namesThing input item)
             ->
             Some
                 { Item = item
                   Giver = giver
                   Taker = taker }
+        | _ -> None
+    | _ -> None
+
+/// A hero's own thing that the words do not name, in an answer that has a member paid: it goes to somebody outside the party as if it
+/// were sold (#601). `WonFrom`: who had it before it came to the party, None for their own. `IsWorn`: worn or in hand.
+type Sold =
+    { Handover: Handover
+      WonFrom: string option
+      IsWorn: bool }
+
+/// Who had the thing last before the party did, by the log.
+let private wonFrom (world: World) (pages: Page list) (id: ItemId) =
+    pages
+    |> List.collect Evolve.pageEvents
+    |> List.choose (function
+        | ItemCreated item when item.Id = id -> Some item.Holder
+        | ItemTransferred(moved, holder) when moved = id -> Some holder
+        | _ -> None)
+    |> List.choose (function
+        | HeldBy who when not (List.contains who world.Party) -> Some(World.characterName world who)
+        | InLocation place -> world.Locations.TryFind place |> Option.map _.Name
+        | _ -> None)
+    |> List.tryLast
+
+/// The sale to ask about in this op of an answer.
+let sold (world: World) (pages: Page list) (input: string) (ops: Op list) (op: Op) : Sold option =
+    let isMember who = List.contains who world.Party
+
+    let isPaid =
+        ops
+        |> List.exists (function
+            | ChangeGold(who, gold) -> gold > 0 && isMember who
+            | _ -> false)
+
+    match op with
+    | TransferItem(id, Destination target) when isPaid ->
+        match
+            world.Items.TryFind id, Denials.holderOf world Set.empty target |> Option.bind world.Characters.TryFind
+        with
+        | Some({ Holder = HeldBy owner } as item), Some taker when
+            isMember owner && not (isMember taker.Id) && not (Cues.namesThing input item)
+            ->
+            let giver = world.Characters[owner]
+
+            Some
+                { Handover =
+                    { Item = item
+                      Giver = giver
+                      Taker = taker }
+                  WonFrom = wonFrom world pages id
+                  IsWorn = giver.Equipped.Contains id }
         | _ -> None
     | _ -> None
 

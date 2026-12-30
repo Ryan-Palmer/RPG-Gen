@@ -55,15 +55,15 @@ let tests =
                   "asked"
           }
 
-          test
-              "nothing is asked without a charge on the giver, or for a thing that stays with the party or was not theirs" {
+          test "nothing is asked without a charge on the giver, or for a thing that is put down or was not theirs" {
               Expect.isEmpty (asked payment [ tools ]) "no charge"
               Expect.isEmpty (asked payment [ tools; ChangeGold(mira, 1) ]) "a gain"
               Expect.isEmpty (asked payment [ tools; ChangeGold(CharacterId "bram", -1) ]) "Bram pays"
 
-              Expect.isEmpty
+              Expect.equal
                   (asked payment [ twoSilver; TransferItem(ItemId "mira-rope", Destination "bram") ])
-                  "to a friend"
+                  [ ItemId "mira-rope" ]
+                  "to a friend, beside a payment (#601)"
 
               Expect.isEmpty
                   (asked payment [ twoSilver; TransferItem(ItemId "mira-rope", Destination "here") ])
