@@ -55,6 +55,12 @@ export class TableTalk {
         this.list.querySelector(".dm-asks")?.remove();
         this.card.hidden = this.list.childElementCount === 0;
     }
+    /** A page was written or torn out: a check offered before it was for a moment that has gone. */
+    turned() {
+        for (const offer of this.list.querySelectorAll("[data-check]"))
+            offer.remove();
+        this.answered();
+    }
     /** The question was not answered: drop its pending line. */
     failed() {
         this.list.querySelector(".pending")?.remove();

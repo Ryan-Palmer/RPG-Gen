@@ -219,7 +219,7 @@ let private resolveSpellAttack (cast: Casting) (attack: Spells.AttackSpell) (sta
                     Checks.attackWithLine cast.Rng state.World (current state cast.Caster.Id) target line sources
 
                 match roll with
-                | Attacked(_, _, _, _, _, true, _, amount) ->
+                | Attacked(attacker, struck, name, d20, armorClass, true, critical, amount) ->
                     let damaged = damageTarget cast state target amount damageType
                     let afterHit = Evolve.fold state.World damaged
 
@@ -230,15 +230,11 @@ let private resolveSpellAttack (cast: Casting) (attack: Spells.AttackSpell) (sta
                         if bearer.Life = Dead then [], [] else impose afterHit cast.Spell bearer attack.OnHit
 
                     // Half the damage dealt: what Resistance or Immunity took gives nothing back.
-                    let dealt =
-                        damaged
-                        |> List.sumBy (function
-                            | Damaged(who, dealt, _, _, _) when who = targetId -> dealt
-                            | _ -> 0)
-
+                    let dealt = Harm.dealtTo targetId damaged
+                    let told = Attacked(attacker, struck, name, d20, armorClass, true, critical, dealt)
                     let drained = if attack.Drain then heal afterHit.Characters[cast.Caster.Id] (dealt / 2) else []
 
-                    push state [ roll ] (damaged @ conditions @ drained @ provoked bearer) holds |> unedged
+                    push state [ told ] (damaged @ conditions @ drained @ provoked bearer) holds |> unedged
                 | _ -> push state [ roll ] (provoked target) [] |> unedged)
         start
 

@@ -199,7 +199,7 @@ export class Quill {
         this.say(unsentNote);
       }
     }
-    else if (pages !== this.pagesShown) this.table.answered();
+    else if (pages !== this.pagesShown) this.table.turned();
     this.storyShown = id;
     this.pagesShown = pages;
     if (!id) {

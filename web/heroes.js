@@ -43,7 +43,7 @@ export function createHeroes(card, offer, actions, kept) {
         written: () => {
             const choices = party.choices();
             const Party = own.checked && JSON.stringify(choices) !== untouched ? choices : undefined;
-            return Party || chosen() !== offer.Difficulty ? { Tale: card.Tale, Party, Difficulty: chosen() } : undefined;
+            return Party || chosen() !== offer.Difficulty ? { Party, Difficulty: chosen() } : undefined;
         },
     };
 }

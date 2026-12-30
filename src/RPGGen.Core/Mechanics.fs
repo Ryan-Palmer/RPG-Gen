@@ -68,8 +68,9 @@ let private land rng (world: World) (actor: Character) (target: Character) (line
             else
                 []
 
-        let total = amount + extra + List.sumBy fst added
-        Attacked(attacker, struck, name, d20, armorClass, true, critical, total), hurt @ knocked @ angered
+        // The roll tells the harm done, not the dice: they differ for a target that resists it (#582).
+        Attacked(attacker, struck, name, d20, armorClass, true, critical, Harm.dealtTo target.Id hurt),
+        hurt @ knocked @ angered
     | _ -> roll, angered
 
 /// A foe's attack with a line of its stat block (`Sheet.turnAttacks`).
@@ -438,16 +439,10 @@ let landSpell (rng: Rng) (world: World) (spell: Spells.SpellData) (roll: RollRes
 
         match CastSpell.castLanding critical Set.empty false free rng world request with
         | Ok outcome ->
-            let more =
-                outcome.Events
-                |> List.sumBy (function
-                    | Damaged(who, dealt, _, _, _) when who = target -> dealt
-                    | _ -> 0)
-
             let told = $"{weapon} and {spell.Name}"
+            let total = amount + Harm.dealtTo target outcome.Events
 
-            Attacked(attacker, target, told, d20, armorClass, true, critical, amount + more) :: outcome.Rolls,
-            outcome.Events
+            Attacked(attacker, target, told, d20, armorClass, true, critical, total) :: outcome.Rolls, outcome.Events
         | Error _ -> [ kept ], []
     | _ -> [ kept ], []
 
