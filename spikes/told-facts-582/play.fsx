@@ -1,9 +1,10 @@
 // #582 (docs/design/told-facts.md): the lines of lines.tsv as full turns. The head plays them once and every reply is kept;
 // the other arms take the same dice, answers and beat from those replies, and only the storyteller's page is written anew.
-//   dotnet fsi --lib:<folder of a built RPGGen.Eval> spikes/told-facts-582/play.fsx <out folder> <arm> <head|again|arm>
+//   dotnet fsi --lib:<folder of a built RPGGen.Eval> spikes/told-facts-582/play.fsx <out folder> <arm> <head|again|arm> <half 1|2> <minutes>
 // head: plays and keeps. again: head once more, the page alone, which measures the noise. arm: another build; a page whose
 // request is the head's own is the head's page. A request that the head never sent, before the page, ends the line: the arm
 // would no longer be the same turn. Gemma, through gpu.sh. An arm that is stopped goes on where it was.
+// Half 1 is lines 1, 3, 5 and so on of the file, half 2 the others. No new line is begun after the minutes are over.
 #r "RPGGen.Core.dll"
 #r "RPGGen.Engine.dll"
 #r "RPGGen.Eval.dll"
@@ -20,7 +21,9 @@ open RPGGen.Engine
 open RPGGen.Eval
 
 let out, arm, way = fsi.CommandLineArgs[1], fsi.CommandLineArgs[2], fsi.CommandLineArgs[3]
+let half, minutes = int fsi.CommandLineArgs[4], float fsi.CommandLineArgs[5]
 let file = Path.Combine(out, arm + ".jsonl")
+let clock = Diagnostics.Stopwatch.StartNew()
 
 type Told =
     { Id: string
@@ -102,9 +105,15 @@ let ready =
     else
         Set.empty
 
-for line in File.ReadAllLines(Path.Combine(__SOURCE_DIRECTORY__, "lines.tsv")) do
+let lines =
+    File.ReadAllLines(Path.Combine(__SOURCE_DIRECTORY__, "lines.tsv"))
+    |> Array.indexed
+    |> Array.filter (fun (index, _) -> index % 2 = half - 1)
+    |> Array.map snd
+
+for line in lines do
     match line.Split '\t' with
-    | [| id; kind; scene; input |] when not (ready.Contains id) ->
+    | [| id; kind; scene; input |] when not (ready.Contains id) && clock.Elapsed.TotalMinutes < minutes ->
         let fixture = MechanicsScenes.scene scene
         use stop = new CancellationTokenSource()
         use tape = new Tape(Path.Combine(out, "tape", id), stop)
@@ -131,3 +140,6 @@ for line in File.ReadAllLines(Path.Combine(__SOURCE_DIRECTORY__, "lines.tsv")) d
         with error ->
             printfn "%s FAILED: %s" id error.Message
     | _ -> ()
+
+let written = if File.Exists file then File.ReadAllLines(file).Length else 0
+printfn "%s: %d pages kept in all, %.1f minutes" arm written clock.Elapsed.TotalMinutes

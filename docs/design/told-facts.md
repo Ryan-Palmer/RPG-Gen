@@ -47,3 +47,13 @@ Two readers for each entry, blind (`reader.md`, `blind.fsx`): one bare log, the 
 5. The cost of part 2: PLAIN pages of `both` less those of `one` are at most half of the pages with a fault that it takes away.
 
 A part that misses its mark 1 or 2 does not go in. A miss of 3, 4 or 5 is reported with the pages, and the coordinator decides. No mark is moved after the run.
+
+### In two halves
+
+The queue is long, so the lines are played in two halves: first lines 1, 3, 5 and so on of the file (52), in every arm, read by both readers. Then this rule, set before the first page:
+
+- A part **clearly meets** its mark 1 or 2 when the mark is met and the pages with a fault fall by at least twice the noise and at least 4 pages.
+- A part **clearly misses** it when the pages with a fault do not fall at all, or fall by no more than the noise.
+- When both parts are clear, the run stops there. Otherwise the other 52 are played in every arm, and the marks are judged on all 104.
+
+Marks 3 to 5 do not call for the second half.
