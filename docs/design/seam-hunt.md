@@ -82,7 +82,7 @@ Runs `20261230-164538-593-pilot` (3 seams), `-165821-593-hunt-a` and `-170034-59
 
 | # | Fault, worst for a player first | Where | Seen | Ticket |
 |---|---|---|---|---|
-| 1 | A sale takes the heroes' own gear that nobody named: Bram's breastplate, shield and longsword go with the mule; Fenn's own dagger and staff go as "the robbers' weapons"; a holy symbol goes to the dog | `mule-sold` 1, `robbers-next-door` 7, `dog-carries` 2 | once in 2 plays each | #601 |
+| 1 | A sale takes the heroes' own gear that nobody named: Bram's breastplate, shield and longsword go with the mule; Fenn's own dagger and staff go as "the robbers' weapons"; a holy symbol goes to the dog | `mule-sold` 1, `robbers-next-door` 7, `dog-carries` 2 | both sales that went through; the dog 1 of 2 | #601 |
 | 2 | The reward is taken back by a charge of the same sum; the page says they have it | `locket-paid-first` 1, `mule-sold` 2 (same page); `hall-curious` 2 (next page) | 1 of 2, 1 of 2, 1 of 1 | #603 |
 | 3 | The quest's thing is handed over on the page, the quest ends, and the thing stays in the pack | `rest-in-hand-over` 2, `locket-sold` 3, `marta-joins` 2, `companion-dismissed` 5, `mule-sold` 2, others | 8 of 18 hand-overs | #602 |
 | 4 | Marta pays for a locket that was sold to somebody else | `locket-sold` 1 | 2 of 3 | #602 |
@@ -97,6 +97,6 @@ Runs `20261230-164538-593-pilot` (3 seams), `-165821-593-hunt-a` and `-170034-59
 
 **Seen once, small, no ticket:** the dead hero's purse is made as a new 15 gold (`dead-man-trades` 3); 1 gold paid for a miracle that Maud refuses (page 4); an hour goes by on the way through one door (`key-sold-inside` 4, `tower-no-key` 4); beaten robbers run off on the page and stand in the log (`robbers-next-door` 6); a page tells of a locket kept, and the log gives it to Marta (`locket-paid-first` 2); a clue is made as a place (`campaign-curious` 5, #560).
 
-**Mended on the way:** `QuestPaid` did not know "Marta's Silver Locket" in the goal "Bring Widow Marta the silver locket", for the lone "s" of the name. So the question of #587 (KEEP or HAND) was never asked about it. It is now; not played.
+**Mended on the way:** `QuestPaid` did not know "Marta's Silver Locket" in the goal "Bring Widow Marta the silver locket", for the lone "s" of the name. So the question of #587 (KEEP or HAND) was never asked about it. It is now. A paid promise then no longer ends such a quest by code (`isDone`): the quest question decides, as for every goal that names a thing. **Not played on the GPU.**
 
 **Limits.** One or two plays a seam, so the rates are rough. The pages with a player played by Gemma were weak: it often sent its own instruction as its line. "We keep fighting" also comes after a fight is over.
