@@ -174,6 +174,22 @@ let addedDamage =
               Expect.equal (harms bitten.Events) [ bramId, 5, Piercing ] ""
           }
 
+          test "the roll tells the harm done to one who resists it, not the dice (#582)" {
+              let stone =
+                  Evolve.fold (arena |> withHp bramId 30) [ ConditionAdded(bramId, Petrified, None) ]
+                  |> against [ wolfId, Close ]
+                  |> roundOf None [ wolfId, [ 18; 18; 3 ] ] [ strikes wolfId bramId ]
+
+              let told =
+                  stone.Rolls
+                  |> List.tryPick (function
+                      | Attacked(_, _, _, _, _, true, _, amount) -> Some amount
+                      | _ -> None)
+
+              Expect.equal (harms stone.Events) [ bramId, 2, Piercing ] "half of 5"
+              Expect.equal told (Some 2) "as the page shows it"
+          }
+
           test "Resistance halves, rounded down, and a wound of 1 is none" {
               let ghostId = CharacterId "ghost"
               let ghost = with' "ghost"

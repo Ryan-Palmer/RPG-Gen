@@ -191,8 +191,10 @@ let data =
               Expect.isFalse (Features.has None 20 Features.Rage) "nor do NPCs"
 
               Expect.isTrue
-                  (Features.gained |> List.forall (fun (_, level, _) -> level >= 1 && level <= 3))
-                  "levels 1 to 3"
+                  (Features.gained
+                   |> List.forall (fun (_, level, feature) ->
+                       level >= 1 && level <= 3 || feature = Features.ExtraAttack && level = 5))
+                  "levels 1 to 3, and Extra Attack at 5"
 
               for _, _, feature in Features.gained do
                   match Features.poolName feature with

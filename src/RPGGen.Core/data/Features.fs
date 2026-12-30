@@ -1,6 +1,6 @@
 /// Class feature data from the System Reference Document 5.2.1 by Wizards of the Coast LLC
 /// (https://www.dndbeyond.com/srd), licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/).
-/// The class features of levels 1 to 3 that code plays (#27), the levels each class gains them at, and the columns of
+/// The class features of levels 1 to 3 that code plays (#27) and Extra Attack (#600), the levels each class gains them at, and the columns of
 /// the class feature tables that size their uses (Rages, Rage Damage, Second Wind, Focus Points, Martial Arts, Bardic
 /// Die, Channel Divinity, Wild Shape, Favored Enemy, Sneak Attack). Transcribed by hand from the class descriptions;
 /// tests in Core.Tests pin the columns against the text. Features left out are in docs/rules-cuts.md. F# data like
@@ -29,13 +29,15 @@ type Feature =
     | InnateSorcery
     | MagicalCunning
     | ArcaneRecovery
+    | ExtraAttack
 
-/// The level each class gains each feature at (the class feature tables, levels 1 to 3). Subclass features are not
+/// The level each class gains each feature at (the class feature tables). Subclass features are not
 /// played: no subclass is chosen (docs/rules-cuts.md).
 let gained: (string * int * Feature) list =
     [ "barbarian", 1, Rage
       "barbarian", 1, UnarmoredDefense
       "barbarian", 2, DangerSense
+      "barbarian", 5, ExtraAttack
       "bard", 1, BardicInspiration
       "bard", 2, JackOfAllTrades
       "cleric", 2, ChannelDivinity
@@ -43,14 +45,18 @@ let gained: (string * int * Feature) list =
       "fighter", 1, SecondWind
       "fighter", 2, ActionSurge
       "fighter", 2, TacticalMind
+      "fighter", 5, ExtraAttack
       "monk", 1, MartialArts
       "monk", 1, UnarmoredDefense
       "monk", 2, MonksFocus
       "monk", 2, UncannyMetabolism
+      "monk", 5, ExtraAttack
       "paladin", 1, LayOnHands
       "paladin", 2, PaladinsSmite
       "paladin", 3, ChannelDivinity
+      "paladin", 5, ExtraAttack
       "ranger", 1, FavoredEnemy
+      "ranger", 5, ExtraAttack
       "rogue", 1, SneakAttack
       "sorcerer", 1, InnateSorcery
       "warlock", 2, MagicalCunning
@@ -61,6 +67,23 @@ let has (classKey: string option) (level: int) (feature: Feature) =
     match classKey with
     | None -> false
     | Some key -> gained |> List.exists (fun (owner, from, owned) -> owner = key && owned = feature && level >= from)
+
+/// Whether a class gets an Ability Score Improvement at this level (#600): 4, 8, 12 and 16, a fighter also 6 and 14, a
+/// rogue also 10. The Epic Boon of level 19 is a feat, and there are none here.
+let improvesAt (classKey: string option) (level: int) =
+    match classKey, level with
+    | Some _, (4 | 8 | 12 | 16)
+    | Some "fighter", (6 | 14)
+    | Some "rogue", 10 -> true
+    | _ -> false
+
+/// A feature that nobody can use here (docs/rules-cuts.md, #27).
+let unplayed (feature: Feature) =
+    match feature with
+    | WildShape
+    | InnateSorcery
+    | MagicalCunning -> true
+    | _ -> false
 
 let private atLevel (table: int list) (level: int) = table[max 1 (min 20 level) - 1]
 
@@ -147,6 +170,7 @@ let poolName =
     | JackOfAllTrades
     | TacticalMind
     | MartialArts
+    | ExtraAttack
     | SneakAttack -> None
 
 /// How many uses a feature gives and when they come back, for a class at a level (Charisma sizes Bardic
@@ -190,7 +214,52 @@ let private uses (classKey: string) (level: int) (abilities: AbilityScores) (fea
         | JackOfAllTrades
         | TacticalMind
         | MartialArts
+        | ExtraAttack
         | SneakAttack -> None
+
+/// A feature's name, and what it does for this class at this level in one plain line for the hero's sheet (#595).
+let told (classKey: string) (level: int) (feature: Feature) : string * string =
+    let noRules = "This game has no rules for it."
+
+    match feature with
+    | Rage ->
+        "Rage",
+        $"Strength blows do {rageDamageAt level} more damage, feats of Strength come easier, and blades, clubs and arrows do half harm. No spells while it lasts."
+    | UnarmoredDefense when classKey = "monk" ->
+        "Unarmored Defense", "With no armour and no shield, Wisdom adds to Armour Class."
+    | UnarmoredDefense -> "Unarmored Defense", "With no armour, Constitution adds to Armour Class."
+    | DangerSense -> "Danger Sense", "Advantage on Dexterity saving throws."
+    | BardicInspiration ->
+        "Bardic Inspiration",
+        $"Gives a friend a d{bardicDieAt level}, which adds to the next check that they fail, or to a save against a danger that is no spell."
+    | JackOfAllTrades -> "Jack of All Trades", "A little skill in everything: half proficiency where there is none."
+    | ChannelDivinity when classKey = "paladin" ->
+        "Channel Divinity", "Divine Sense: feel what is holy or unholy near by."
+    | ChannelDivinity ->
+        "Channel Divinity", "Divine Spark heals a friend or burns a foe. Turn Undead drives back the undead."
+    | WildShape -> "Wild Shape", noRules
+    | SecondWind -> "Second Wind", "Regains 1d10 hit points and one more for each level, and still leaves time to act."
+    | ActionSurge ->
+        "Action Surge", "In a fight, one more act in the same turn: strike again, or strike and try something."
+    | ExtraAttack ->
+        "Extra Attack", "Two blows with each attack. When the first fells a foe, the second goes at another in reach."
+    | TacticalMind ->
+        "Tactical Mind", "A use of Second Wind adds 1d10 to a failed check. It is spent only when that turns the check."
+    | MartialArts -> "Martial Arts", $"Bare hands do 1d{martialArtsDie level} damage, by Strength or Dexterity."
+    | MonksFocus ->
+        "Monk's Focus",
+        "In a fight, each point gives Flurry of Blows (two more strikes), Patient Defense (harder to hit) or Step of the Wind (a dash)."
+    | UncannyMetabolism ->
+        "Uncanny Metabolism", "When a fight begins with Focus spent, all of it comes back, with some hit points."
+    | LayOnHands -> "Lay on Hands", "Heals by touch, from this store of hit points. Five of them end a poisoning."
+    | PaladinsSmite -> "Paladin's Smite", "Casts Divine Smite without a slot."
+    | FavoredEnemy -> "Favored Enemy", "Casts Hunter's Mark without a slot."
+    | SneakAttack ->
+        "Sneak Attack",
+        $"{sneakAttackDice level}d6 more damage with a light blade or a bow, with Advantage or with a friend beside the foe."
+    | InnateSorcery -> "Innate Sorcery", noRules
+    | MagicalCunning -> "Magical Cunning", noRules
+    | ArcaneRecovery -> "Arcane Recovery", "The first short rest after a slot is spent brings some slots back."
 
 /// Every feature-use pool a class has at a level, full.
 let pools (classKey: string) (level: int) (abilities: AbilityScores) : Map<string, Resource> =
@@ -209,6 +278,8 @@ let pools (classKey: string) (level: int) (abilities: AbilityScores) : Map<strin
 type Timing =
     /// A Bonus Action: played beside the member's action in a round.
     | BonusAction
+    /// No action of its own (Action Surge): played beside the member's action, and a Bonus Action too.
+    | NoAction
     /// An action (Divine Spark and Turn Undead are Magic actions): it is the member's action that round.
     | FullAction
 
@@ -250,6 +321,7 @@ let usable: Usable list =
 
     [ entry "rage" "Rage" Rage [] BonusAction Self @"rages?|raging|enrage[sd]?"
       entry "second-wind" "Second Wind" SecondWind [] BonusAction Self @"second\s+wind"
+      entry "action-surge" "Action Surge" ActionSurge [] NoAction Self @"action\s+surg(?:e|es|ing)"
       entry
           "bardic-inspiration"
           "Bardic Inspiration"

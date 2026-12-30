@@ -182,7 +182,7 @@ let private isOwner (word: string) =
     word.EndsWith("'s", StringComparison.Ordinal) || word.EndsWith("s'", StringComparison.Ordinal)
 
 /// Words before a name that are said to many: they name nobody alone ("Captain!").
-let private address =
+let address =
     Targets.titles
     + set
         [ "sister"

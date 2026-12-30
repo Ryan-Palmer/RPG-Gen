@@ -3,29 +3,42 @@ module RPGGen.Core.RestBeside
 
 open System.Text.RegularExpressions
 
-/// A foe here who can attack and whom the last page shows. One that only the state still holds here stops nobody: play has
+/// A foe here who can attack and whom the last page shows; else the danger in play, whatever the page calls it (#582). One
+/// that only the state still holds here stops nobody: play has
 /// often left it behind (29 of 61 saved rests beside a foe; `spikes/mend-587/count.fsx`).
-let private standing (last: Page) (world: World) =
+let private standing (pages: Page list) (last: Page) (world: World) =
     let isShown (foe: Character) =
         Cues.namingWords foe.Name
         |> List.exists (fun word ->
             Regex.IsMatch(last.Narration, Cues.boundedPattern "A-Za-z0-9" word, RegexOptions.IgnoreCase))
 
-    Encounter.foesAt world world.PartyLocation
-    |> List.filter Dangers.mayThreaten
+    let foes = Encounter.foesAt world world.PartyLocation |> List.filter Dangers.mayThreaten
+
+    foes
     |> List.tryFind isShown
+    |> Option.orElseWith (fun () ->
+        Dangers.live pages world
+        |> Option.bind (fun danger -> foes |> List.tryFind (fun foe -> foe.Id = danger.Foe)))
 
-/// The foe that a rest is asked about: does it stand in the way, by the page just read and the words? Not where a member rolls for
-/// something first: that may deal with it.
+/// A roll that may deal with a foe: a blow, a contest, magic, or a check of strength, craft or presence. A look round, a watch or a
+/// place to lie down does nothing to it, whomever the roll is set against.
+let private mayDeal (kind: ActionKind) =
+    match kind with
+    | TakeRest _
+    | NoRoll _
+    | Impossible _ -> false
+    | Check(_, check, _, _, _) -> check = SkillCheck AnimalHandling || Denials.takesOrSways check
+    | _ -> true
+
+/// The foe that a rest is asked about: does it stand in the way, by the page just read and the words? Not where a member's roll may
+/// deal with it first, or a member did what the foe asked (#492).
 let asked (pages: Page list) (world: World) (actions: PlannedAction list) : (Character * Page) option =
-    let isOnlyRest =
-        actions |> List.exists _.Kind.IsTakeRest
-        && actions
-           |> List.forall (fun action -> action.Kind.IsTakeRest || action.Kind.IsNoRoll || action.Kind.IsImpossible)
+    let isAsked =
+        actions |> List.exists _.Kind.IsTakeRest && not (actions |> List.exists (_.Kind >> mayDeal))
 
-    if world.Combat.IsNone && isOnlyRest then
+    if world.Combat.IsNone && isAsked && not (Dangers.obeyed actions) then
         List.tryLast pages
-        |> Option.bind (fun last -> standing last world |> Option.map (fun foe -> foe, last))
+        |> Option.bind (fun last -> standing pages last world |> Option.map (fun foe -> foe, last))
     else
         None
 

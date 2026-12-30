@@ -875,7 +875,8 @@ let private beginStage
         let before = Evolve.ofPages pages
         // What was thrown on the page before is in hand again before anybody plans. In a fight the round's own events say so
         // (#535), else the page's first ones (#554).
-        let returning = if before.Combat.IsSome then [] else Throws.returned before
+        let returning = if before.Combat.IsSome then [] else Throws.returned before @ Xp.overdue before
+
         let before = Evolve.fold before returning
         // The Interpreter reads the players' view (#247), as the Narrator does (#239); `players` is its world.
         let ready = Evolve.fold before (Throws.returned before)
@@ -1019,8 +1020,16 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
         // The model's reading of the player's words, never a command's, a round's, or an ask to join.
         let isRead = isNobodyJoining && not isCommand
 
+        // Whoever threatens the party and gets what they asked for has their answer, with no roll (#492): before two heroes'
+        // words become one roll and a help.
+        let! actions, obeyCalls =
+            if isRead && not (isUnable joining.Actions) then
+                askObeyed engine pages before said joining.Actions ct
+            else
+                Threading.Tasks.Task.FromResult(joining.Actions, [])
+
         // An act two heroes share is rolled once (#440). An ask to join has its own roll, which decides it.
-        let actions = if isRead then Helping.joined before joining.Actions else joining.Actions
+        let actions = if isRead then Helping.joined before actions else actions
 
         // A truth the party has earned, asked for (#507): it is told, and no roll can hide it.
         let! truth, truthCalls =
@@ -1045,6 +1054,12 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
         let actions, closed =
             match pressedFor with
             | None -> actions, None
+            // The answer that ended a danger is not rolled for after all (#492).
+            | Some(TruthStep.Rolls person) when
+                Dangers.obeyed actions
+                && Dangers.live pages before |> Option.exists (fun danger -> danger.Foe = person.Id)
+                ->
+                actions, None
             | Some(TruthStep.Closed person) -> Truths.withClosed before person actions, Some person
             | Some(TruthStep.Rolls person) ->
                 let planned = turn.Heard.Trace |> Option.map _.Answer |> Option.defaultValue []
@@ -1077,7 +1092,7 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
               Truth = truth
               Closed = closed
               Telling = telling
-              Calls = truthCalls @ hidesCalls @ termCalls }
+              Calls = obeyCalls @ truthCalls @ hidesCalls @ termCalls }
     }
 
 /// The page once the dice have fallen.
@@ -1217,7 +1232,15 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
             |> TaskResult.mapError Broke
 
         do!
-            match PartyMove.overRoad pages mechanics.World mechanics.Events resolverStep.Resolution.Ops with
+            match
+                PartyMove.overRoad
+                    pages
+                    mechanics.World
+                    diced.Played
+                    mechanics.Rolls
+                    mechanics.Events
+                    resolverStep.Resolution.Ops
+            with
             | Some(PartyMove.SetsOut journey) when isOrdinary turn diced.Play -> Error(SetsOut journey)
             | _ -> Ok()
 

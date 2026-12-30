@@ -12,7 +12,7 @@ type OneSum =
 /// that was right, and one too many leaves a reward paid twice, which costs less than an honest one cut.
 let private toEach =
     System.Text.RegularExpressions.Regex(
-        @"\b(each|apiece|a head|per head)\b",
+        @"\b(each|apiece|a head|per (head|hero|person|member))\b",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 

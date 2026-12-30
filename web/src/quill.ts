@@ -73,6 +73,9 @@ function after(rest: string, keyword: string): number {
   return found;
 }
 
+/** A command, or one that begins with the member it is for ("bram: /dodge"): checked before it is sent. */
+const isOrder = (typed: string) => /^([^:/]+:\s*)?\//.test(typed);
+
 /** The choices for the text typed so far (the caret at its end): verbs, then each argument's choices. */
 export function optionsFor(text: string, verbs: CommandVerb[]): Option[] {
   if (!text.startsWith("/")) return [];
@@ -199,7 +202,7 @@ export class Quill {
         this.say(unsentNote);
       }
     }
-    else if (pages !== this.pagesShown) this.table.answered();
+    else if (pages !== this.pagesShown) this.table.turned();
     this.storyShown = id;
     this.pagesShown = pages;
     if (!id) {
@@ -249,7 +252,7 @@ export class Quill {
       this.say(heldNote);
       return;
     }
-    if (!typed.startsWith("/")) return play(typed);
+    if (!isOrder(typed)) return play(typed);
     const question = askOf(typed);
     if (question !== undefined) return this.ask(question);
     if (verb) {
@@ -316,7 +319,7 @@ export class Quill {
   dmAsks(typed: string, question: string, choices: Choice[]): void {
     this.table.asks(typed, question, choices);
     if (choices.length) return;
-    if (typed.startsWith("/")) this.say(moreOrdersNote);
+    if (isOrder(typed)) this.say(moreOrdersNote);
     this.input.setSelectionRange(this.input.value.length, this.input.value.length);
   }
 

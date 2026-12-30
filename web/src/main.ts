@@ -13,7 +13,7 @@ import { bookAddress } from "./bind.js";
 import { Quill } from "./quill.js";
 import { nextBookForm } from "./nextbook.js";
 import { createHeroes } from "./heroes.js";
-import type { Card, HeroesForm, OwnHeroes } from "./heroes.js";
+import type { Card, HeroesForm, TaleChoices } from "./heroes.js";
 import { createWizard } from "./wizard.js";
 import type { Wizard } from "./wizard.js";
 import { createCharacters } from "./characters.js";
@@ -120,9 +120,9 @@ interface State {
   /** The form whose tale's opening is being written: it comes back if that fails. */
   begun?: Wizard;
   /** Who the heroes of a ready-made tale are (#577), kept until it has begun. */
-  heroes?: HeroesForm;
+  heroes?: { id: string; form: HeroesForm };
   /** Those of the tale whose opening is being written: they come back if that fails. */
-  begunHeroes?: HeroesForm;
+  begunHeroes?: { id: string; form: HeroesForm };
   /** The character library (#330), kept so that a form left open survives. */
   characters?: CharactersPage;
   /** The form before the book after `id` (#223), kept until its book has begun. */
@@ -130,6 +130,10 @@ interface State {
   /** The DM screen (#212) for the open story, read from the log when its ribbon opens. */
   screen?: ScreenState;
 }
+
+/** The streams of pages that are written, drawn, read or noted: what a page missed can be asked for only when they are over (#594),
+ *  or the request would take the pen from the next turn. */
+let pagesInHand = 0;
 
 const state: State = { stories: [], unlisted: [], tales: [], pages: [], index: 0, writing: false, tearing: false };
 
@@ -143,6 +147,7 @@ function context(page: Page): PageContext {
   const { view } = state;
   const storyId = view?.Header.Id ?? "";
   const dice = view?.Dice.find((dice) => dice.Number === page.Number);
+  const entry = view?.Journal.find((entry) => entry.Number === page.Number);
   const last = page.Number === latest();
   // The story, where it can go on from this page.
   const open = view && !view.Ended && !state.writing && last ? view : undefined;
@@ -154,10 +159,13 @@ function context(page: Page): PageContext {
     order: dice?.Order,
     engraving: state.engraving?.storyId === storyId && state.engraving.number === page.Number,
     toCome: view?.PlateToCome === true && last,
+    draw:
+      view?.Draws && !page.Image && !state.writing && !pagesInHand && !state.engraving && !(view.PlateToCome && last) ? () => void drawMissed(storyId, page.Number) : undefined,
     chapter: view?.Chapters?.find((chapter) => chapter.First === page.Number),
     // The tale's last page, once the whole party is dead (#126) or the book has closed; not a page being written.
     ended: view?.Ended === true && !state.writing && last,
-    deals: view?.Journal.find((entry) => entry.Number === page.Number)?.Deals,
+    deals: entry?.Deals,
+    gained: entry?.Gained,
     traders: open?.People.filter((person) => person.Trades),
     trade: (trader) => void openTrade(trader),
     going: open?.Going,
@@ -246,6 +254,15 @@ function pageGets(storyId: string, number: number, news: Partial<Page>): boolean
   return true;
 }
 
+voice.onWanted = async (storyId, number) => {
+  say(makingReady);
+  pagesInHand++;
+  await api.makeMissed(storyId, number, "Reading", tellRefused).catch(sayError);
+  if (statusLine.textContent === makingReady) say("");
+  await learnPage(storyId, number);
+  pageInHandDone();
+};
+voice.mayAsk = () => !state.writing && !pagesInHand && !state.engraving;
 voice.onSilent = (number) => goesWithout(noReading(number));
 voice.onSaved = (storyId, number, audio) => void pageGets(storyId, number, { Audio: audio });
 
@@ -537,8 +554,9 @@ function showPlate(storyId: string, number: number): void {
   if (page) redrawPlate(byId("book"), page, context(page));
 }
 
-const noPicture = (number: number) => `No picture came for page ${number}: ComfyUI is not running, or could not draw it. The story goes on without it.`;
-const noReading = (number: number) => `Page ${number} could not be read aloud: see that the voice program is running.`;
+const noPicture = (number: number) => `No picture came for page ${number}: ComfyUI is not running, or could not draw it. The story goes on without it; the button under its plate tries again.`;
+const noReading = (number: number) => `Page ${number} could not be read aloud: see that the voice program is running, then press Read aloud.`;
+const makingReady = "The storyteller makes ready to read…";
 const pageWritten = "The page is written.";
 /** What was last said that a page goes without. */
 let without = "";
@@ -546,9 +564,20 @@ let without = "";
 /** Say what a page goes without (#594), unless the quill line has something else to say. */
 function goesWithout(words: string): void {
   const told = statusLine.textContent ?? "";
-  if (state.writing || (told && told !== pageWritten && told !== without)) return;
+  if (state.writing || (told && told !== pageWritten && told !== makingReady && told !== without)) return;
   without = told && told === without ? `${told} ${words}` : words;
   say(without);
+}
+
+/** The plate on view offers its missed picture now, or no longer. A picture there is left alone: it would fade in again. */
+function showPlateOnView(): void {
+  if (!state.writing && !state.pages[state.index]?.Image) showPlate(state.view?.Header.Id ?? "", state.index);
+}
+
+function pageInHandDone(): void {
+  pagesInHand--;
+  showPlateOnView();
+  voice.offerReading();
 }
 
 /** The engraver's events for page `number`, after the page itself was shown. */
@@ -575,6 +604,40 @@ function onPicture(storyId: string, number: number, event: TurnEvent): void {
   }
 }
 
+/** What the server says when it does not make what a page missed. */
+const tellRefused = (event: TurnEvent): void => {
+  if (event.kind === "Failed") say(event.error, true);
+};
+
+/** What page `number` has by now: another tab may have had it made. */
+async function learnPage(storyId: string, number: number): Promise<void> {
+  const stored = await api.getStory(storyId).then(({ Pages }) => Pages.find((page) => page.Number === number), () => undefined);
+  const drawn = state.pages.find((page) => page.Number === number)?.Image;
+  if (!stored) return;
+  const { Image, ImagePrompt, Audio } = stored;
+  if (!pageGets(storyId, number, { ...(Image ? { Image, ImagePrompt } : {}), ...(Audio ? { Audio } : {}) })) return;
+  if (Image && !drawn) showPlate(storyId, number);
+  voiceFollows();
+}
+
+/** Draw the picture that page `number` missed because ComfyUI was down (#594). A turn sent meanwhile waits for it. */
+async function drawMissed(storyId: string, number: number): Promise<void> {
+  if (state.writing || state.engraving) return;
+  const focused = document.activeElement?.classList.contains("plate-draw"); // the button goes while the plate is drawn
+  pagesInHand++;
+  onPicture(storyId, number, { kind: "Stage", name: "illustrating" }); // at once: the server may finish something else first
+  try {
+    await api.makeMissed(storyId, number, "Picture", (event) => (event.kind === "Failed" ? tellRefused(event) : onPicture(storyId, number, event)));
+  } catch (error) {
+    sayError(error);
+  }
+  await learnPage(storyId, number);
+  pictureDone(storyId, number);
+  pageInHandDone();
+  if (focused && document.activeElement === document.body)
+    (byId("book").querySelector<HTMLElement>(".plate-draw") ?? (input.disabled ? latestButton : input)).focus({ preventScroll: true });
+}
+
 /** Read the story again and take what `news` picks of it, if the story is still open. The pages on show stay as they are. */
 async function reread(storyId: string, news: (view: StoryView) => Partial<StoryView>): Promise<void> {
   const view = await api.getStory(storyId).catch(() => undefined);
@@ -591,23 +654,27 @@ const refreshPortraits = (storyId: string) => reread(storyId, ({ Party, People }
 const refreshJournal = (storyId: string) => reread(storyId, ({ Journal, Party, People, Map }) => ({ Journal, Party, People, Map }));
 
 /** What the last steps after a page may have changed: the book has closed, and the page offers the next one (#223), or
- *  somebody here turns out to keep a shop (#328), and the page offers to trade. */
+ *  somebody here turns out to keep a shop (#328), and the page offers to trade; or a job was taken, a way was measured or
+ *  a thing was handed over, and a ribbon tells of it (#582). */
 async function refreshAfter(storyId: string): Promise<void> {
   const view = await api.getStory(storyId).catch(() => undefined);
   if (!view || state.writing || state.view?.Header.Id !== storyId) return;
   if (view.Ended && !state.view.Ended) return void (await refresh(storyId).then(focusQuill, sayError)); // the quill has gone
-  state.view = { ...state.view, People: view.People };
+  const { Party, People, Quests, Map } = view;
+  state.view = { ...state.view, Party, People, Quests, Map };
   const page = state.pages[latest()];
   if (page) redrawTraders(byId("book"), page, context(page));
+  renderPanel();
 }
 
 /** The engraver is done with page `number` (its picture arrived, or the stream ended without one). */
 function pictureDone(storyId: string, number: number): void {
   if (state.engraving?.storyId !== storyId || state.engraving.number !== number) return;
   state.engraving = undefined;
-  if (state.view?.Header.Id === storyId) state.view = { ...state.view, PlateToCome: false }; // drawn, or never will be
+  if (state.view?.Header.Id === storyId && number === state.view.Pages.length - 1) state.view = { ...state.view, PlateToCome: false }; // drawn, or never will be
   if (!state.writing && statusLine.textContent === stageText("illustrating")) say("");
   showPlate(storyId, number);
+  if (number !== state.index) showPlateOnView(); // its own missed picture can be asked for now
   updateControls();
 }
 
@@ -830,6 +897,7 @@ async function play(typed: string, answer?: api.Answer, toward?: string): Promis
   // The DM screen's events only while it is open (they carry what the players never see).
   const watched = state.panel === "screen";
   const quiet = longWait("This page takes much longer than usual. To stop waiting, reload: your words are kept.");
+  pagesInHand++;
   try {
     await book.turn("forward", spreadAt(state.index));
     const asks = questioned === `${storyId}/${page.Number}` ? {} : undefined;
@@ -862,6 +930,7 @@ async function play(typed: string, answer?: api.Answer, toward?: string): Promis
     }
   }
   quiet.stop();
+  pageInHandDone();
   if (watched || state.panel === "screen") void loadScreen();
   if (heard.shown) {
     await heard.shown;
@@ -881,12 +950,10 @@ const beginStory = (beginning: api.Beginning): Promise<boolean> =>
 const beginSequel = (id: string, lines: api.HeroLine[]): Promise<boolean> =>
   begin("The Next Book", (onEvent, onOpen) => api.beginSequel(id, lines, onEvent, onOpen));
 
-interface NextBookWritten { id: string; fields: Record<string, string> }
+type NextBookWritten = Record<string, string>;
 
-const nextBookWritten = ({ id, form }: { id: string; form: HTMLFormElement }): NextBookWritten => ({
-  id,
-  fields: Object.fromEntries([...new FormData(form)].map(([name, value]) => [name, String(value)])),
-});
+const nextBookWritten = (form: HTMLFormElement): NextBookWritten =>
+  Object.fromEntries([...new FormData(form)].map(([name, value]) => [name, String(value)]));
 
 /** Ask who the heroes are now, then begin the next book. A failed opening gives the form back as it was filled in. */
 async function askNextBook(id: string): Promise<void> {
@@ -902,15 +969,17 @@ async function askNextBook(id: string): Promise<void> {
     view.Party.filter((member) => member.Life !== "dead"),
     (lines) =>
       void beginSequel(id, lines).then((begun) => {
+        if (begun) keepOne(nextBookKey, id, undefined);
         if (state.nextBook?.form !== form) return;
         if (begun) state.nextBook = undefined;
         else openPanel("next-book");
       }),
   );
   // What was written before the form was put away, or before a reload.
-  const written = state.nextBook ? nextBookWritten(state.nextBook) : kept<NextBookWritten>(nextBookKey);
-  if (written?.id === id)
-    for (const field of form.querySelectorAll<HTMLTextAreaElement | HTMLSelectElement>("[name]")) field.value = written.fields[field.name] ?? field.value;
+  keepNextBook();
+  const written = keptOf<NextBookWritten>(nextBookKey)[id];
+  if (written)
+    for (const field of form.querySelectorAll<HTMLTextAreaElement | HTMLSelectElement>("[name]")) field.value = written[field.name] ?? field.value;
   state.nextBook = { id, form };
   openPanel("next-book");
 }
@@ -918,6 +987,7 @@ async function askNextBook(id: string): Promise<void> {
 /** Open a story whose opening is stored: it has begun, even if showing it fails now (a reload will find it). */
 const showBegun = (id: string): Promise<void> => {
   state.writing = false;
+  if (state.begunHeroes) keepOne(heroesKey, state.begunHeroes.id, undefined);
   state.begun = state.begunHeroes = undefined;
   sessionStorage.removeItem(beginningKey);
   return loadLibrary()
@@ -965,6 +1035,7 @@ async function begin(
   let storyId: string | undefined;
   let dropped = false;
   const quiet = longWait("This opening takes much longer than usual.");
+  pagesInHand++;
   try {
     await ask(
       (event) => {
@@ -987,6 +1058,7 @@ async function begin(
     }
   }
   quiet.stop();
+  pageInHandDone();
   if (heard.shown && storyId) {
     await heard.shown;
     await pageDone(storyId, 0, dropped);
@@ -1114,26 +1186,27 @@ async function askHeroes(card: Card): Promise<void> {
   if (state.writing) return say(wait, true);
   const offer = await api.getCreation().catch(sayError);
   if (!offer) return;
-  const written = state.heroes ? state.heroes.written() : kept<OwnHeroes>(heroesKey);
+  const id = card.Tale ?? "";
+  keepHeroes();
   const form = createHeroes(card, offer, {
     back: () => openPanel("library"),
     library: () => api.getCharacters().then((library) => library.Characters),
-    begin: async (party) => {
-      const beginning: api.Beginning = { ...(card.Tale === undefined ? { Surprise: true } : { Tale: card.Tale }), Party: party };
+    begin: async (difficulty, party) => {
+      const beginning: api.Beginning = { ...(card.Tale === undefined ? { Surprise: true } : { Tale: card.Tale }), Party: party, Difficulty: difficulty };
       if (state.writing) return [wait];
       const reasons = party ? await api.checkBeginning(beginning).catch((error: Error) => [error.message]) : [];
       if (reasons.length) return reasons;
       if (state.writing) return [wait];
-      state.begunHeroes = form;
+      state.begunHeroes = { id, form };
       state.heroes = undefined;
       void beginStory(beginning).then((begun) => {
-        if (!begun && !state.heroes) state.heroes = form;
+        if (!begun) state.heroes ??= { id, form };
         state.begunHeroes = undefined;
       });
       return [];
     },
-  }, written?.Tale === card.Tale ? written : undefined);
-  state.heroes = form;
+  }, keptOf<TaleChoices>(heroesKey)[id]);
+  state.heroes = { id, form };
   openPanel("heroes");
   form.focus();
 }
@@ -1146,10 +1219,10 @@ const beginningKey = "rpggen.beginning";
 /** Whoever was being written in the character library, kept likewise. */
 const characterKey = "rpggen.character";
 
-/** The player's own heroes for a ready-made tale, kept likewise. */
+/** The heroes and the difficulty chosen for each ready-made tale, by its id, kept likewise. */
 const heroesKey = "rpggen.heroes";
 
-/** The heroes' lines before a next book, kept likewise. */
+/** The heroes' lines before each next book, by the story it follows, kept likewise. */
 const nextBookKey = "rpggen.next-book";
 
 /** What was kept before the reload, taken once. */
@@ -1157,6 +1230,22 @@ function kept<Kept>(key: string): Kept | undefined {
   const words = sessionStorage.getItem(key);
   sessionStorage.removeItem(key);
   return words ? (JSON.parse(words) as Kept) : undefined;
+}
+
+/** What is kept under `key` for each tale or story: another one's form does not put it out (#582). */
+const keptOf = <Kept>(key: string) => JSON.parse(sessionStorage.getItem(key) ?? "{}") as Record<string, Kept>;
+
+function keepOne(key: string, id: string, written: unknown): void {
+  sessionStorage.setItem(key, JSON.stringify({ ...keptOf(key), [id]: written })); // undefined is left out
+}
+
+function keepHeroes(): void {
+  const open = state.heroes ?? state.begunHeroes;
+  if (open) keepOne(heroesKey, open.id, open.form.written());
+}
+
+function keepNextBook(): void {
+  if (state.nextBook) keepOne(nextBookKey, state.nextBook.id, nextBookWritten(state.nextBook.form));
 }
 
 window.addEventListener("pagehide", () => {
@@ -1168,9 +1257,8 @@ window.addEventListener("pagehide", () => {
   };
   keepForm(worldKey, state.wizard ?? state.begun);
   keepForm(characterKey, state.characters);
-  keepForm(heroesKey, state.heroes ?? state.begunHeroes);
-  const { nextBook } = state;
-  keepForm(nextBookKey, nextBook && { written: () => nextBookWritten(nextBook) });
+  keepHeroes();
+  keepNextBook();
 });
 
 /** The tale whose opening is being written: its id, once the server has given it one, and whether its world is the
@@ -1270,7 +1358,7 @@ function renderPanel(): void {
     if (form && panelBody.firstChild !== form) panelBody.replaceChildren(form);
   };
   if (name === "characters") return showForm(state.characters?.root);
-  if (name === "heroes") return showForm(state.heroes?.root);
+  if (name === "heroes") return showForm(state.heroes?.form.root);
   if (name === "wizard") return showForm(state.wizard?.root);
   if (name === "next-book") return showForm(state.nextBook?.form);
   const content = name === "screen" ? dmScreen() : storyPanel(name);
