@@ -1,0 +1,120 @@
+// #586: what the deal rules would change on saved pages. No model.
+// Usage: dotnet fsi spikes/deals-586/count.fsx <runs folder> <out.txt>
+#load "../story-bugs/saved.fsx"
+
+open System.IO
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Eval
+
+let runs, out = fsi.CommandLineArgs[1], fsi.CommandLineArgs[2]
+
+type Case =
+    { From: string
+      Line: string
+      Page: Page
+      Before: World
+      Told: string list }
+
+let sheet =
+    Directory.GetDirectories(runs, "20261229-2*-sheet-*")
+    |> Seq.sort
+    |> Seq.collect (fun folder ->
+        match Jsonl.read<MechanicsSheet.Outcome>(Path.Combine(folder, "outcomes.jsonl")) with
+        | Ok found -> found |> Seq.toList
+        | Error _ -> [])
+    |> Seq.collect (fun outcome ->
+        let start = (MechanicsScenes.scene outcome.Scene).Page
+
+        outcome.Pages
+        |> List.filter (fun page -> page.Number > 0)
+        |> List.mapi (fun index page ->
+            let earlier = start :: List.take index (outcome.Pages |> List.filter (fun page -> page.Number > 0))
+
+            { From = $"SHEET {outcome.Id} r{outcome.Repeat}"
+              Line = outcome.Id
+              Page = page
+              Before = Evolve.ofPages earlier
+              Told = Rulings.lastTold earlier }))
+    |> Seq.toList
+
+let stories =
+    Saved.stories runs
+    |> Seq.collect Saved.turns
+    |> Seq.filter (fun turn -> turn.Run >= "20261212")
+    |> Seq.map (fun turn ->
+        { From = $"{turn.Run} {turn.Story} p{turn.Page.Number}"
+          Line = turn.Page.Input
+          Page = turn.Page
+          Before = turn.Before
+          Told = Rulings.lastTold turn.Earlier })
+    |> Seq.toList
+
+let won (case: Case) =
+    case.Page.Rolls
+    |> List.exists (function
+        | Checked(actor, SkillCheck skill, _, _, true) ->
+            List.contains actor case.Before.Party
+            && List.contains skill [ Persuasion; Deception; Intimidation; Performance ]
+        | Contested(actor, _, _, _, true) -> List.contains actor case.Before.Party
+        | _ -> false)
+
+let show (case: Case) (ops: Op list) (extra: string) =
+    let ops' = ops |> List.map (sprintf "      %A" >> fun text -> text.Replace("\r", "").Replace("\n", " "))
+    let squash (text: string) = System.Text.RegularExpressions.Regex.Replace(text, @"\s+", " ")
+
+    String.concat
+        "\n"
+        ([ $"## {case.From}"; $"   > {case.Page.Input}"; $"   beat: {case.Page.Beat}"; $"   {extra}" ]
+         @ (ops' |> List.map squash))
+
+let trading (op: Op) =
+    match op with
+    | ChangeGold _
+    | CreateItem _
+    | TransferItem _ -> true
+    | _ -> false
+
+let judge (case: Case) =
+    let ops = case.Page.Requested
+    let mine = ops |> List.filter trading
+
+    match TypedDeal.settle case.Before case.Told (won case) case.Page.Input ops with
+    | Some deal when not deal.Changed.IsEmpty ->
+        Some(
+            (if deal.IsRefused then "refused"
+             elif deal.Told = "" then "same sum"
+             else "new sum"),
+            show case mine $"=> {deal.Told} | {deal.Ops |> List.filter trading}"
+        )
+    | Some _ -> Some("as written", show case mine "")
+    | None ->
+        match Sales.unpaid case.Before case.Page.Input ops with
+        | Some(sale, price, _) -> Some("unpaid asked", show case mine $"=> {sale.Item.Name} for {price}")
+        | None ->
+            ops
+            |> List.tryPick (CoinKept.asked case.Before ops)
+            |> Option.map (fun (_, gold) -> "coin asked", show case mine $"=> {gold} gold")
+
+let report name (cases: Case list) =
+    let found =
+        cases |> List.choose (fun case -> judge case |> Option.map (fun (kind, text) -> kind, case, text))
+
+    printfn "%s: %d pages" name cases.Length
+
+    for kind, group in List.groupBy (fun (kind, _, _) -> kind) found do
+        let lines = group |> List.distinctBy (fun (_, case, _) -> case.Line)
+        printfn "  %-14s %4d pages, %4d lines" kind group.Length lines.Length
+
+    found
+
+let found = report "sheet" sheet @ report "stories" stories
+
+File.WriteAllText(
+    out,
+    found
+    |> List.groupBy (fun (kind, _, _) -> kind)
+    |> List.map (fun (kind, group) ->
+        $"# {kind}\n" + (group |> List.map (fun (_, _, text) -> text) |> String.concat "\n"))
+    |> String.concat "\n\n"
+)

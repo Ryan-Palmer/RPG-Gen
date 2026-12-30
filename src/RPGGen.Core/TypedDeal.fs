@@ -101,22 +101,19 @@ let private made (world: World) (seller: Character) (taker: CharacterId) (spec: 
             |> Option.bind (fun shop ->
                 match Trade.stock shop |> pick spec.Name fst with
                 | Some(name, good) ->
-                    let plain =
+                    let category, key =
                         match good.Item.Kind with
-                        | Weapon key ->
-                            { spec with
-                                Category = ItemCategory.Weapon
-                                SrdKey = Some key }
-                        | Armor key ->
-                            { spec with
-                                Category = ItemCategory.Armor
-                                SrdKey = Some key }
+                        | Weapon key -> ItemCategory.Weapon, Some key
+                        | Armor key -> ItemCategory.Armor, Some key
                         | Gear
-                        | Treasure _ ->
-                            { spec with
-                                Name = good.Item.Name
-                                Category = ItemCategory.Gear
-                                Worth = None }
+                        | Treasure _ -> ItemCategory.Gear, None
+
+                    let plain =
+                        { spec with
+                            Name = good.Item.Name
+                            Category = category
+                            SrdKey = key
+                            Worth = None }
 
                     Trade.priceOf { good.Item with Quantity = count }
                     |> Option.map (fun price -> bought (CreateItem plain) price None (Some name))
@@ -126,26 +123,24 @@ let private made (world: World) (seller: Character) (taker: CharacterId) (spec: 
                     |> Option.orElse (Srd.listed spec.Name)
                     |> Option.map (fun price -> bought (CreateItem spec) (Srd.buyPrice count price) None None))
 
-/// The payers' shares of the price. One pays it all. Of several, who pays a sum that the words name pays that, and the
-/// first of the others the rest.
-let private shares (input: string) (price: int) (charges: (CharacterId * int) list) =
+/// The payers' shares of the price. One pays it all. Of several, the others pay what is written and one pays the rest: the only
+/// one who can ("three from Ysolde and two from Fenn", written as 5 and 2). None when more than one could.
+let private shares (price: int) (charges: (CharacterId * int) list) =
     let total = charges |> List.sumBy snd
 
     match charges with
     | [ payer, _ ] -> Some [ payer, price ]
     | _ when total = price -> Some charges
     | _ ->
-        let named = Text.sums input
+        match charges |> List.filter (fun (_, gold) -> price - (total - gold) > 0) with
+        | [ payer, gold ] ->
+            charges
+            |> List.map (fun (who, sum) -> who, (if who = payer then price - (total - gold) else sum))
+            |> Some
+        | _ -> None
 
-        charges
-        |> List.tryPick (fun (payer, _) ->
-            let others = charges |> List.filter (fun (other, _) -> other <> payer)
-            let rest = price - List.sumBy snd others
-
-            if rest > 0 && others |> List.forall (fun (_, gold) -> named.Contains gold) then
-                Some(charges |> List.map (fun (who, gold) -> who, (if who = payer then rest else gold)))
-            else
-                None)
+let private tooDear (payer: Character) (sum: int) =
+    $"{payer.Name} has only {payer.Purse} gold, too little to pay {Gold.words sum}. No deal is made: no thing and no gold changes hands."
 
 /// `told`: the words of the last pages, where a price may have been agreed. `won`: a bargaining roll was won on this page.
 let settle (world: World) (told: string list) (won: bool) (input: string) (ops: Op list) : Settled option =
@@ -169,6 +164,9 @@ let settle (world: World) (told: string list) (won: bool) (input: string) (ops: 
     let dealWith (seller: Character) =
         let own (id: ItemId) = world.Items.TryFind id |> Option.filter (fun item -> item.Holder = HeldBy seller.Id)
 
+        /// Treasure is for sale in a shop only: anybody else hands over a reward.
+        let isForSale (item: Item) = world.Shops.ContainsKey seller.Id || not item.Kind.IsTreasure
+
         let comes op =
             match op with
             | CreateItem spec ->
@@ -177,6 +175,7 @@ let settle (world: World) (told: string list) (won: bool) (input: string) (ops: 
                 match memberAt world toward, world.Items.TryFind id with
                 | Some taker, Some item when not (item.Holder = HeldBy taker) && not (Rulings.isHeldByParty world item) ->
                     own id
+                    |> Option.filter isForSale
                     |> Option.bind (fun item ->
                         Trade.priceOf item
                         |> Option.map (fun price ->
@@ -246,7 +245,15 @@ let settle (world: World) (told: string list) (won: bool) (input: string) (ops: 
         ->
         let shop = world.Shops.TryFind seller.Id
         let cost = bought |> List.sumBy _.Price
-        let count = bought |> List.sumBy _.Count
+
+        // "A gold each" is a price only for things that cost the same.
+        let count =
+            match
+                bought |> List.distinctBy (fun one -> one.Price * bought.Head.Count = bought.Head.Price * one.Count)
+            with
+            | [ _ ] -> bought |> List.sumBy _.Count
+            | _ -> 1
+
         let written = (charges |> List.sumBy snd) - (gains |> List.sumBy snd)
 
         let traded = given |> List.sumBy (fun sale -> Trade.givenFor sale.Item |> Option.defaultValue 0)
@@ -262,7 +269,7 @@ let settle (world: World) (told: string list) (won: bool) (input: string) (ops: 
 
         let paid =
             if due > 0 then
-                shares input due charges
+                shares due charges
             elif due = 0 then
                 Some []
             // The things traded in are worth more: the rest comes back.
@@ -283,8 +290,21 @@ let settle (world: World) (told: string list) (won: bool) (input: string) (ops: 
                     || bought |> List.exists (fun one -> one.From |> Option.exists (fun (item, _) -> item.Id = id))
                 | _ -> false
 
-            let rest = ops |> List.filter (isOfDeal >> not)
-            let was = ops |> List.filter isOfDeal
+            /// Another hero's own thing that comes along with the goods, though the words do not name it.
+            let isStray op =
+                match op with
+                | TransferItem(id, toward) ->
+                    match world.Items.TryFind id, memberAt world toward with
+                    | Some item, Some taker ->
+                        Rulings.isHeldByParty world item
+                        && item.Holder <> HeldBy taker
+                        && bought |> List.exists (fun one -> one.Taker = taker)
+                        && not (Cues.namesThing input item)
+                    | _ -> false
+                | _ -> false
+
+            let rest = ops |> List.filter (fun op -> not (isOfDeal op || isStray op))
+            let was = ops |> List.filter (fun op -> isOfDeal op || isStray op)
 
             match short with
             | Some(who, sum) ->
@@ -292,8 +312,7 @@ let settle (world: World) (told: string list) (won: bool) (input: string) (ops: 
 
                 { Ops = rest
                   Changed = was
-                  Told =
-                    $"{seller.Name} asks {Gold.words sum} of {payer.Name}, who has only {payer.Purse}. No deal is made: no thing and no gold changes hands."
+                  Told = tooDear payer sum
                   IsRefused = true
                   Seller = seller.Id
                   Left = []
@@ -343,7 +362,39 @@ let settle (world: World) (told: string list) (won: bool) (input: string) (ops: 
                         | _ -> None)
                   Sold = given |> List.map _.Item.Id
                   Coin = sum })
-    | _ -> None
+    | _ ->
+        // Not read whole, yet the coin for it is more than the payer has: the goods stay where they are, as the coin does.
+        let isGoods op =
+            match op with
+            | CreateItem spec -> spec.Category <> ItemCategory.Treasure && (memberAt world spec.Destination).IsSome
+            | TransferItem(id, toward) ->
+                (memberAt world toward).IsSome
+                && world.Items.TryFind id
+                   |> Option.exists (fun item -> not item.Kind.IsTreasure && not (Rulings.isHeldByParty world item))
+            | _ -> false
+
+        let isOurCoin op =
+            match op with
+            | ChangeGold(who, gold) -> gold > 0 || inParty world who
+            | _ -> false
+
+        let short = charges |> List.tryFind (fun (who, sum) -> sum > world.Characters[who].Purse)
+
+        match short, Asked.company world with
+        | Some(who, sum), seller :: _ when isPlain && ops |> List.exists isGoods ->
+            let was, rest = ops |> List.partition (fun op -> isGoods op || isOurCoin op)
+
+            Some
+                { Ops = rest
+                  Changed = was
+                  Told = tooDear world.Characters[who] sum
+                  IsRefused = true
+                  Seller = seller.Id
+                  Left = []
+                  Parts = []
+                  Sold = []
+                  Coin = 0 }
+        | _ -> None
 
 /// What the seller has less once the ops are applied, and the shop's till: nothing when the rules refused the coin.
 let after (world: World) (events: Event list) (deal: Settled) : Event list =
