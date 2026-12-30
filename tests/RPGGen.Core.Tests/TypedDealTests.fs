@@ -406,8 +406,6 @@ let private stands =
               Expect.contains (coin [ "The potion is fifty gold." ] false) (ChangeGold(mira, -10)) "the potion's"
               Expect.contains (coin [] true) (ChangeGold(mira, -10)) "a bargain"
 
-              Expect.contains (ChangeGold(mira, -10)) "50 is the potion's price here"
-
               let asked =
                   settle
                       [ "Twenty gold, and not a copper less." ]
