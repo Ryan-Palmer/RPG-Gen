@@ -587,12 +587,20 @@ let private resolvedFrom
 
     let attempt = kept.Attempt
 
+    // Left out before the rules saw them, and kept in the log with their reason.
+    let leftOut =
+        attempt.Untold
+        @ (Nets.droppedAs "countdropped" kept.OwnDropped
+           |> List.map (fun op ->
+               { Op = op
+                 Errors = [ CountAsGold.reason ] }))
+
     { Resolution =
         { attempt.Resolution with
-            Ops = attempt.Resolution.Ops @ (attempt.Untold |> List.map _.Op) }
+            Ops = attempt.Resolution.Ops @ (leftOut |> List.map _.Op) }
       World = attempt.World
       Events = attempt.Events
-      Rejected = attempt.Rejected @ attempt.Untold
+      Rejected = attempt.Rejected @ leftOut
       Dropped = attempt.Dropped @ (passes |> List.collect _.SlipDropped) @ kept.OwnDropped
       SumChanged = attempt.SumChanged
       Repaired = repair.IsSome
@@ -666,6 +674,21 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
             TermsStep.settle engine turn.Pages world turn.Fight.IsNone turn.Mechanics.Events input raw ct
 
         let undropped, ownDropped = dropOwn turn.Fight turn.Before turn.Actions turn.Mechanics raw
+
+        // The number of things that the answer wrote as gold (#611); the pile is asked about below, as on any page without coin.
+        let undropped, ownDropped =
+            if turn.Fight.IsSome then
+                undropped, ownDropped
+            else
+                let earlier =
+                    turn.Pages
+                    |> List.tryLast
+                    |> Option.map (fun page -> $"{page.Beat}\n{page.Narration}")
+                    |> Option.defaultValue ""
+
+                let ops, counted = CountAsGold.drop world earlier input undropped.Beat undropped.Ops
+                { undropped with Ops = ops }, ownDropped @ under "countdropped" counted
+
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
 
         let! owed, careCalls =

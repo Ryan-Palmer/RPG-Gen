@@ -45,7 +45,7 @@ wrong for another reason, none divided. All turns: 25 of 45 right, the base 12 o
 - 1: "one rope for Hilde, the other stays with me" was written as two moves, and the second, to the giver, was read as the rope handed back.
 
 What the question does it does rightly: no part was given where all was meant, and no number was wrong. But it reaches fewer lines than the own ones showed. The blind set is spent.
-The saved pages (mark 3) still wait in the queue. Mark 4 holds. On 86,868 saved pages, with 2,212 things that came into a hero's hands, no two piles would have joined.
+Mark 3 holds, on few pages: `20261230-203231-582-stacks-saved`, 4 different saved pages where a pile moved whole, none divided. Mark 4 holds. On 86,868 saved pages, with 2,212 things that came into a hero's hands, no two piles would have joined.
 
 Changed on three outside reads of the code, before any run, each with its test: what goes keeps the pile's id ("and she readies it"); later
 orders are followed by who has which part ("and puts it in her pack", "and hands it back", "one each, and they ready them"); what stays takes no
@@ -63,3 +63,22 @@ Also a pile that is itself a key or a job's thing could lose its id when it is l
 back; none such is known, for those are single things.
 
 One label of the blind lines was changed before any run, on its author's own doubt: where hammered spikes are ("any", not "place").
+
+## The number written as gold (#611, 30 December)
+
+No op that moves a thing has a number, so the model writes it as `ChangeGold`: "give the tinker 3 bandages" also took 3 gold from Hilde.
+
+**The rule** (`CountAsGold.drop`, before the pile question; not on a round page): a hero's gold does not go when the player's words give just that number for a pile that this
+hero holds ("3 bandages", "three of them" once the pile is named). A real payment held back is the worse fault, so any of these lets the gold go: a word of money, price or deal in
+the words or on the page; words that ask for the things; gold for anybody in the same answer; a thing that comes to a hero; a wound tended; that sum named on the page before, or
+open in a promise; a demand of robbers. The order stays in the page's log with its reason. The pile question is then asked, for no coin moves.
+
+| Check (no model) | Result |
+|---|---|
+| Blind pile lines: 9 turns lose gold for nothing, one more order was refused | 5 kept: bandages twice, oil three times. Before "exchange" (of looks) was taken from the money words: 3 |
+| Own pile lines, base and new: 3 turns | 3 kept |
+| Saved stories, 87,220 pages: 282 order gold from somebody | 0 change |
+| 667 turns with a loss in the labelled runs, no world saved: those without a money word whose sum the words name | all read. The honest ones ("Yes, one please", "Supper for two", "the shield for three") give no number for a pile of the payer's |
+
+**What it leaves:** "all his oil flasks" (4 gold), "keep four and give the rest" (16), "both apples" (1), a "small tip" of 1, and a page with a copper pot on it.
+**What this does not show:** in whole stories the rule has never fired, so its use there is not known, only that it did no harm.

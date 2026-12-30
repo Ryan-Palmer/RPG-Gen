@@ -144,6 +144,7 @@
     <Compile Include="DealTalk.fs" />
     <Compile Include="PricedPromise.fs" />
     <Compile Include="LetGo.fs" />
+    <Compile Include="CountAsGold.fs" />
     <Compile Include="BetweenHeroes.fs" />
     <Compile Include="PartyMove.fs" />
     <Compile Include="CompanionCheck.fs" />
