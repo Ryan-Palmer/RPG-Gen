@@ -49,3 +49,14 @@ The words were frozen on 30 December after one reading of the three tuning world
 - One act (`count` act 3) lost an event that happened in another act's land. Of two events, one was left.
 
 **One repeat, its rule fixed before it runs:** `head` and `count` are each written once more from the same twelve spines. Over both runs (24 stories each), `count` may have at most two fewer complete stories than `head`. The failed mark above stays reported, whatever the repeat says.
+
+**The words failed mark 2, so today's words stay (#579).** Two blind readers listed the pairs of stories that are the same story in other clothes:
+
+| Pairs, acts 1 / 2 / 3 | `head` | `count` | `both` |
+|---|---|---|---|
+| Reader 1 | 3 / 1 / 3 | 3 / 1 / 3 | 4 / 4 / 4 |
+| Reader 2 | 2 / 1 / 2 | 2 / 2 / 3 | 3 / 3 / 3 |
+
+`head` and `count` were the same in act 1 for both readers (the noise). `both` had the most pairs in each act, once level. Likeness by code showed no difference. One weakness: the draw put `both` first on every sheet, as set P; the second reader was told to read it last.
+
+**Mark 3 was not clear either.** Acts named right: `both` 50 of 70, `count` 42 of 70. One reader of each sheet gave 22 against 22, the other 28 against 20. Act 3, the act that needed it, was 15 of 24 in both.
