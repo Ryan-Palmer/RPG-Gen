@@ -553,3 +553,5 @@ Marks, written before the run:
 | 6 | The question on the 15 passive lines: taken as an answer in most of 3 repeats | at most 1 |
 | 7 | Full pages, six of them (`guards-492-passive`): the danger ended by the question | 0 |
 | 8 | Full pages, the three plain answers that were not asked about (seen lines): taken as an answer, none struck | at least 2 of 3 |
+
+Results: mark 6 **met**, 0 of 15 (0 of the 45 answers). The pages (`20261230-172734-492-passive`): mark 7 **met**, 0 of 6 (five fights; on the sixth the heroes walked off and the danger ended because they were gone, though the page still has the foe lunge after them); mark 8 **met**, 3 of 3, none struck. No turn failures, no invariants. The three plain lines were seen before, so mark 8 shows that the mend works, not how often.
