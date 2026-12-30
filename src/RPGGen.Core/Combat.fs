@@ -250,12 +250,17 @@ module Combat =
             match ending world fight with
             // D3: a beaten party is captured or left for dead, not finished off, so the dying become stable.
             | Some FightEnd.PartyFell ->
-                [ for character in world.Party |> List.choose world.Characters.TryFind do
-                      if DeathSaves.rolling character then
-                          DeathSaveRolled(character.Id, DeathSaves.stable)
-                  yield! Clock.endFight world FightEnd.PartyFell
-                  yield! Xp.endOfFight world fight ]
-            | Some other -> Ransom.returned world @ Clock.endFight world other @ Xp.endOfFight world fight
+                Harm.stabiliseDying world @ Clock.endFight world FightEnd.PartyFell @ Xp.endOfFight world fight
+            | Some other ->
+                // Only their animal still stands: no hand is left to tend the dying, so the win itself saves them (#582).
+                let isTended =
+                    standingOn world fight PartySide
+                    |> List.exists (fun member' -> not (World.isAnimal world.Characters[member'.Id]))
+
+                (if isTended then [] else Harm.stabiliseDying world)
+                @ Ransom.returned world
+                @ Clock.endFight world other
+                @ Xp.endOfFight world fight
             | None -> endRound world
 
     // ---------- a won fight ends (#401, docs/design/clever-acts.md section 3) ----------

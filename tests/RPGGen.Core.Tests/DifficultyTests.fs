@@ -121,6 +121,51 @@ let tests =
               | rolls -> failtest $"a wolf who is here is a contest: %A{rolls}"
           }
 
+          test "a check against a thing takes the bias in a fight's round too (#582)" {
+              let wolfId = CharacterId "wolf"
+
+              let combatant id side initiative zone =
+                  { Id = id
+                    Side = side
+                    Initiative = initiative
+                    Zone = zone }
+
+              let arena =
+                  Evolve.fold
+                      world
+                      [ AttitudeChanged(wolfId, Hostile)
+                        FightBegan
+                            { Round = 1
+                              Order = [ combatant bramId PartySide 20 None; combatant wolfId FoeSide 5 (Some Near) ]
+                              Timers = []
+                              StartedOnPage = 3
+                              Fled = None
+                              Edges = None } ]
+
+              let against = Some(ObstacleId "ledge-cave")
+
+              let climb =
+                  { checkAt (SkillCheck Athletics) Medium with
+                      Kind = Check("a climb", SkillCheck Athletics, Medium, Normal, against) }
+
+              Expect.isTrue (Obstacles.sticks arena (SkillCheck Athletics) against) "a thing whose DC is kept"
+
+              let dcAt difficulty =
+                  let order = Mechanics.biasDc difficulty arena climb
+
+                  let wait: PlannedAction =
+                      { Actor = wolfId
+                        Intent = "waits"
+                        Kind = Dodge "waits" }
+
+                  (Round.roundWith difficulty (fun _ -> Rng.fixedRolls [ 10 ]) Set.empty arena [ order; wait ]).Rolls
+                  |> List.pick (function
+                      | Checked(_, _, dc, _, _) -> Some dc
+                      | _ -> None)
+
+              Expect.equal (dcAt gentle, dcAt normal, dcAt hard) (10, 15, 15) "one rung at Gentle, and once only"
+          }
+
           test "the stabilising Medicine check keeps the SRD's DC 10 at Gentle" {
               let mira = mira' world
               let dying = Evolve.fold world (Harm.damage mira mira.Hp.Current Bludgeoning "a fall")

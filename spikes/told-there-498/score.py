@@ -8,7 +8,7 @@ plain = [k for k in a if not a[k] and not b[k]]
 print("both share a line", len(shared), "| both none", len(plain), "| apart", len(a) - len(shared) - len(plain))
 if len(sys.argv) > 2:
     got = {r[0]: (r[1], float(r[2])) for r in rows(sys.argv[2])}
-    first = 24 if sys.argv[1] == "unseen" else 999
+    first = {"unseen": 24, "last": 48}.get(sys.argv[1], 999)
     for bar in [float(sys.argv[3])] if len(sys.argv) > 3 else [0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002, 0.001]:
         pick = lambda k: got[k][0] if got[k][1] <= bar else None
         s, p = shared[:first], plain[:first]

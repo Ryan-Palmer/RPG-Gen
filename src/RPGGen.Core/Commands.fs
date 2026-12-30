@@ -403,7 +403,10 @@ let private attack (world: World) (actor: Character) (phrase: string) =
         phrase
         (fun (targetSaid, weaponSaid) ->
             Result.map2 attackWith (target targetSaid) (heldItem world actor weaponSaid |> Result.map Some))
-        (target >> Result.map (fun target -> attackWith target None))
+        (target
+         >> Result.map (fun target ->
+             // With no weapon named, the one in hand (#582): a bare fist only for a hero who holds none.
+             attackWith target (AttackChoice.weaponInHand world actor)))
 
 /// The candidate for the name shown, not the thing itself.
 let private shownAs (candidate: Candidate<'a>) =
