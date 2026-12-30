@@ -858,27 +858,6 @@ let goodsQuestion (held: QuestTerms.Held) (last: string) (input: string) (order:
           yield oneWord order ]
     )
 
-/// Whose is the gold of a quest's goal (#555, Core/QuestTerms.fs)?
-let payRule =
-    "You help run a D&D storybook game. You read a quest's goal and say who is to get the gold."
-
-let payQuestion (turned: QuestTerms.Turned) (order: string list) =
-    let giver = turned.Held.Giver.Name
-
-    let options =
-        Map
-            [ "YES", $"the gold is the heroes' reward: {giver} pays it to them"
-              "NO", $"the gold is {giver}'s: the heroes bring it, owe it or pay it, or the goal does not say" ]
-
-    String.Join(
-        "\n",
-        [ yield $"The quest's goal: {turned.Held.Quest.Goal}"
-          yield $"The heroes hand {giver} the {turned.Held.Item.Name}, and {turned.Gold} gold changes hands."
-          yield "Is the gold for the heroes?"
-          yield! optionLines options order
-          yield oneWord order ]
-    )
-
 /// Does a foe stand in the way of a rest (#587, Core/Rules/RestBeside.fs)?
 let restFoeRule =
     "You help run a D&D storybook game. The heroes want to rest. You read the last page and what the player wrote, and say whether an enemy stands there who would attack them as they lie down."

@@ -129,49 +129,6 @@ let tests =
               Expect.equal (after false part) (part, None) "a part ahead"
           }
 
-          test "a reward taken from the heroes is turned round (#555)" {
-              let roe = CharacterId "captain-roe"
-              let charge = [ ChangeGold(mira, -30); ChangeGold(bram, -30) ]
-
-              let turn world ops =
-                  QuestTerms.turned world ops
-                  |> Option.map (fun turned -> turned.IsPromised, QuestTerms.paid world turned ops)
-
-              Expect.equal
-                  (turn quay (letter :: ChangeGold(roe, 60) :: charge))
-                  (Some(false, [ letter; ChangeGold(roe, -60); ChangeGold(mira, 30); ChangeGold(bram, 30) ]))
-                  "the captain pays"
-
-              let both = [ ChangeGold(mira, 30); ChangeGold(bram, 30) ]
-              Expect.equal (turn quay (letter :: charge @ both)) (Some(false, letter :: both)) "taken and given"
-
-              let owed = Promises.opened landing |> List.exactlyOne
-              let pay = PayPromise(owed.Id, mira, 25, [])
-
-              Expect.equal
-                  (turn landing [ lantern; pay; ChangeGold(mira, -13); ChangeGold(bram, -12) ])
-                  (Some(true, [ lantern; pay ]))
-                  "a promise that Core holds needs no question"
-
-              let ware =
-                  CreateItem
-                      { Name = "Sea Chart"
-                        Category = ItemCategory.Gear
-                        Description = "a chart"
-                        Quantity = 1
-                        SrdKey = None
-                        Worth = None
-                        Destination = Destination "mira" }
-
-              for name, ops in
-                  [ "nothing handed over", charge
-                    "another sum: the news costs five each", [ letter; ChangeGold(mira, -5); ChangeGold(bram, -5) ]
-                    "they buy something too", letter :: ware :: charge
-                    "paid as it should be", letter :: both
-                    "somebody else is paid", letter :: ChangeGold(CharacterId "old-tam", 60) :: charge ] do
-                  Expect.isNone (turn quay ops) name
-          }
-
           test "only a clear KEEP keeps it" {
               let odds sure = Some(Map [ "KEEP", sure; "HAND", 1.0 - sure ])
               Expect.isTrue (QuestTerms.isKept [ odds 0.95; odds 0.92 ]) "clear"
