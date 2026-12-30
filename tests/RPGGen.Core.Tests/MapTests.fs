@@ -541,7 +541,8 @@ let tests =
                         RegionOpened
                             { Name = name
                               Places = places |> List.map LocationId |> Set.ofList
-                              World = None }
+                              World = None
+                              Weather = None }
 
                     let first =
                         match pages with
@@ -665,7 +666,8 @@ let tests =
                         RegionOpened
                             { Name = name
                               Places = Set.ofList places
-                              World = None }
+                              World = None
+                              Weather = None }
 
                     let road =
                         ExitAdded(

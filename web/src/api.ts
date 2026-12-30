@@ -503,6 +503,14 @@ async function refusals(path: string, body: unknown): Promise<string[]> {
 
 export const listStories = () => getJson<StoryHeader[]>("/api/stories");
 
+/** A story whose files are there but do not read (#594): its folder, and why. */
+export interface UnlistedStory {
+  Folder: string;
+  Reason: string;
+}
+
+export const listUnlisted = () => getJson<UnlistedStory[]>("/api/unlisted-stories");
+
 /** A tale a new story can begin from. */
 export interface Tale {
   Key: string;
