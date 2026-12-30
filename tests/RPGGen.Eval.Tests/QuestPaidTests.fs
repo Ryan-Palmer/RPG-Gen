@@ -243,6 +243,15 @@ let tests =
               Expect.isNone (QuestTerms.astray forty [ share; ChangeGold(bram, -40) ]) "from the other hero"
               Expect.isNone (QuestTerms.astray forty [ share; ChangeGold(ilse, -40) ]) "from Ilse"
 
+              // Two things of that name: the one that Marta or a hero has is the quest's.
+              let other =
+                  { sold.Items[locket] with
+                      Id = ItemId "locket-2" }
+
+              for holder, isAstray in [ marta, false; bram, false; ilse, true ] do
+                  let two = Evolve.fold sold [ ItemCreated { other with Holder = HeldBy holder } ]
+                  Expect.equal (QuestTerms.astray two [ pay; ending ]).IsSome isAstray $"another with {holder}"
+
               // A hero gets it on this page: the words are asked whether it goes on to Marta, and nothing is held back.
               let hero = market.Party.Head
               let back = [ TransferItem(locket, Destination(Id.character hero)); pay; ending ]

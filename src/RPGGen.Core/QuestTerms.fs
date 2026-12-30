@@ -224,16 +224,23 @@ let private forQuest (world: World) (astray: Astray) (ops: Op list) op =
 /// The answer ends or pays a quest whose thing is with somebody else, and brings it neither to the giver nor to a hero.
 let astray (world: World) (ops: Op list) : Astray option =
     [ for quest in openQuests world do
-          for item in QuestPaid.named world quest do
-              match Denials.holderOf world Set.empty (Id.item item.Id) |> Option.bind world.Characters.TryFind with
-              | Some holder when not (inParty world holder.Id || QuestPaid.names quest holder) ->
+          let held =
+              QuestPaid.named world quest
+              |> List.ofSeq
+              |> List.choose (fun item ->
+                  Denials.holderOf world Set.empty (Id.item item.Id)
+                  |> Option.bind world.Characters.TryFind
+                  |> Option.map (fun holder -> item, holder))
+
+          // With a hero or one whom the goal names, one of them is where it should be, whoever has another of that name.
+          if not (held |> List.exists (fun (_, holder) -> inParty world holder.Id || QuestPaid.names quest holder)) then
+              for item, holder in held do
                   for giver in others world do
                       if QuestPaid.names quest giver then
                           { Quest = quest
                             Item = item
                             Holder = holder
-                            Giver = giver }
-              | _ -> () ]
+                            Giver = giver } ]
     |> List.tryFind (fun astray ->
         let isBrought op =
             match op with
