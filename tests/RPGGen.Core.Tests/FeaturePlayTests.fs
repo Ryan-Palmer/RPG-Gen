@@ -574,6 +574,80 @@ let rounds =
               Expect.equal (who wolfId outcome.World).Hp.Current ((who wolfId level2).Hp.Current - 8) "the spark landed"
           }
 
+          test "Divine Spark at a foe who fell earlier this round goes to the next (#582)" {
+              let second = id "wolf-2"
+              let two, _ = apply level2 [ npc "Wolf" (Some "wolf") ]
+              let weak = who wolfId two
+
+              let arena =
+                  Evolve.fold
+                      two
+                      [ AttitudeChanged(second, Hostile)
+                        Damaged(wolfId, 1, Slashing, "", { weak.Hp with Current = 1 }) ]
+                  |> fighting [ member' bramId 20; member' cora 18; foe wolfId 10 Close; foe second 5 Close ]
+
+              let sword = World.itemsHeldBy bramId arena |> List.find (fun item -> item.Kind.IsWeapon) |> _.Id
+
+              let play orders =
+                  Round.round
+                      (dice [ bramId, [ 15; 5; 5 ]; cora, [ 5; 2 ]; wolfId, [ 2 ]; second, [ 2; 2 ] ])
+                      Set.empty
+                      arena
+                      (orders
+                       @ [ act bramId "Bram cuts the wolf down" (Attack(wolfId, Some sword))
+                           act second "waits" (Dodge "waits") ])
+
+              let outcome =
+                  play [ act cora "Cora sears it with a divine spark" (feature "divine-spark" (Some wolfId)) ]
+
+              Expect.isEmpty (refusals outcome.Rolls) "no lost turn"
+
+              Expect.isLessThan
+                  (who second outcome.World).Hp.Current
+                  (who second arena).Hp.Current
+                  "the second wolf is seared"
+
+              Expect.equal
+                  (uses cora Features.Pools.channelDivinity outcome.World)
+                  (uses cora Features.Pools.channelDivinity arena - 1)
+                  "one use"
+          }
+
+          test "a weapon thrown beside a Bonus Action feature is still in hand for the throw (#582)" {
+              let intent = "Una rages and hurls her handaxe at the wolf"
+
+              let arena =
+                  Evolve.evolve
+                      party
+                      (ItemCreated
+                          { Id = ItemId "handaxe"
+                            Name = "Handaxe"
+                            Kind = Weapon "handaxe"
+                            Description = ""
+                            Holder = HeldBy una
+                            Quantity = 1
+                            Tags = Set.empty })
+                  |> fighting [ member' una 18; foe wolfId 10 Close ]
+
+              let outcome =
+                  Round.round
+                      (dice [ una, [ 15; 15; 3 ]; wolfId, [ 2; 2 ] ])
+                      Set.empty
+                      arena
+                      [ act una intent (feature "rage" None)
+                        act una intent (Attack(wolfId, None))
+                        act wolfId "waits" (Dodge "waits") ]
+
+              let names =
+                  outcome.Rolls
+                  |> List.choose (function
+                      | Attacked(_, _, name, _, _, _, _, _) -> Some name
+                      | _ -> None)
+
+              Expect.equal (names |> List.map (fun name -> name.Contains "Handaxe")) [ true ] $"{names}"
+              Expect.notEqual outcome.World.Items[ItemId "handaxe"].Holder (HeldBy una) "and then it lies on the ground"
+          }
+
           test "Divine Spark on a foe ends the cleric's hiding; one that mends a friend does not (#398)" {
               let hidden =
                   Evolve.evolve
@@ -761,6 +835,47 @@ let rounds =
               Expect.equal (shots "light-crossbow", shots "shortbow") (1, 2) "Loading"
           }
 
+          test "at level 5 a hurled handaxe lies on the ground after it, and one axe is hurled once (#582, #600)" {
+              for quantity, throws, order in [ 1, 1, None; 1, 1, Some(ItemId "handaxe"); 2, 2, Some(ItemId "handaxe") ] do
+                  let arena =
+                      Evolve.evolve
+                          level5
+                          (ItemCreated
+                              { Id = ItemId "handaxe"
+                                Name = "Handaxe"
+                                Kind = Weapon "handaxe"
+                                Description = ""
+                                Holder = HeldBy una
+                                Quantity = quantity
+                                Tags = Set.empty })
+                      |> fighting [ member' una 18; foe wolfId 10 Near ]
+
+                  let intent = "Una rages and hurls her handaxe at the wolf"
+
+                  let outcome =
+                      Round.round
+                          (fun _ -> Rng.fixedRolls [ 15; 1 ])
+                          Set.empty
+                          arena
+                          [ act una intent (feature "rage" None)
+                            act una intent (Attack(wolfId, order))
+                            act wolfId "waits" (Dodge "waits") ]
+
+                  let names =
+                      outcome.Rolls
+                      |> List.choose (function
+                          | Attacked(_, _, name, _, _, _, _, _) -> Some name
+                          | _ -> None)
+
+                  Expect.isTrue (names |> List.forall _.Contains("Handaxe")) $"{names}"
+                  Expect.equal names.Length throws "throws"
+
+                  Expect.equal
+                      (outcome.World.Items[ItemId "handaxe"].Holder = HeldBy una)
+                      (quantity > 1)
+                      "the one axe is on the ground; of a pile another is in hand"
+          }
+
           test "Action Surge does not throw one spear twice (#600)" {
               let held, _ =
                   apply
@@ -860,9 +975,11 @@ let rounds =
           test "/surge: the blow and the Action Surge, for a fighter in a fight (#600)" {
               let arena = fighting [ member' bramId 18; member' una 17; foe wolfId 10 Close ] level2
 
+              let sword = World.itemsHeldBy bramId arena |> List.find (fun item -> item.Kind.IsWeapon) |> _.Id
+
               Expect.equal
                   (Commands.parse arena bramId "/surge wolf" |> Result.map (List.map _.Kind))
-                  (Ok [ Attack(wolfId, None); feature "action-surge" None ])
+                  (Ok [ Attack(wolfId, Some sword); feature "action-surge" None ])
                   "both"
 
               Expect.isError (Commands.parse arena una "/surge wolf") "a barbarian has none"

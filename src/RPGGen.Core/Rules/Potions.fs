@@ -30,11 +30,11 @@ let useUp (world: World) (item: Item) reason =
 let pouredReason = "poured"
 
 let private potionWord = Cues.wholeWords [ @"potions?" ]
+let private strongerWord = Cues.wholeWords [ "superior"; "supreme" ]
 
-/// The hero's potion that a `Heal` for `patient` was poured from, by the `Heal`'s own reason ("Mira gives a healing
-/// potion"). Never by the player's words, which may leave the potion in the pack. None when the reason names a healing
-/// spell, or somebody else here, whose own potion it is. `before`: the world before the answer.
-let pouredFrom (before: World) (world: World) (patient: CharacterId) (reason: string) =
+/// The reason of a `Heal` tells of a potion that may be a hero's: not of a healing spell, nor of somebody else here, whose own
+/// potion it is.
+let private mayBeHeros (world: World) (patient: CharacterId) (reason: string) =
     let place = world.Characters.TryFind patient |> Option.map _.Location
 
     let isAnothers =
@@ -45,11 +45,17 @@ let pouredFrom (before: World) (world: World) (patient: CharacterId) (reason: st
             && Some person.Location = place
             && Cues.namesSomeone person.Name (Id.character person.Id) reason)
 
-    if not (potionWord.IsMatch reason) || Spellcasting.namesHealing reason || isAnothers then
+    potionWord.IsMatch reason && not (Spellcasting.namesHealing reason) && not isAnothers
+
+let private wantsGreater (reason: string) = reason.ToLowerInvariant().Contains "greater"
+
+/// The hero's potion that a `Heal` for `patient` was poured from, by the `Heal`'s own reason ("Mira gives a healing
+/// potion"). Never by the player's words, which may leave the potion in the pack. None when the reason names a healing
+/// spell, or somebody else here, whose own potion it is. `before`: the world before the answer.
+let pouredFrom (before: World) (world: World) (patient: CharacterId) (reason: string) =
+    if not (mayBeHeros world patient reason) then
         None
     else
-        let wantsGreater = reason.ToLowerInvariant().Contains "greater"
-
         let isNamed who =
             world.Characters.TryFind who
             |> Option.exists (fun hero -> who <> patient && Cues.namesSomeone hero.Name (Id.character who) reason)
@@ -63,13 +69,49 @@ let pouredFrom (before: World) (world: World) (patient: CharacterId) (reason: st
         world.Party
         |> List.collect (fun who -> heldBy world who |> List.map (fun (item, size) -> who, item, size))
         |> List.sortBy (fun (who, item, size) ->
-            (size = Greater) <> wantsGreater,
+            (size = Greater) <> wantsGreater reason,
             not (changedHands item),
             not (isNamed who),
             who <> patient,
             Id.item item.Id)
         |> List.tryHead
         |> Option.map (fun (_, item, size) -> item, size)
+
+/// How much a `Heal` heals: a hero's potion by its own dice (#582), for the answer often calls a plain one a full cure. First the
+/// potion that this answer has used up already or handed to the patient, for that is the one; then one still held. The
+/// answer's own size stands when a hero held a potion of that size and none has gone, and for a potion that is none of theirs.
+let healSize (start: World) (world: World) (patient: CharacterId) (reason: string) (answered: HealSize) : HealSize =
+    let held =
+        start.Party
+        |> List.collect (fun who -> heldBy start who |> List.map (fun (item, size) -> who, item, size))
+
+    let gone =
+        held
+        |> List.filter (fun (who, item, _) ->
+            match world.Items.TryFind item.Id with
+            | Some now -> now.Tags.Contains "destroyed" || (who <> patient && now.Holder = HeldBy patient)
+            | None -> true)
+        |> List.map (fun (_, _, size) -> size)
+
+    // "The crimson potion": a thing with a name of its own, whose strength only the answer knows.
+    let isOther =
+        strongerWord.IsMatch reason
+        || world.Items.Values
+           |> Seq.exists (fun item ->
+               potionWord.IsMatch item.Name && (healing item).IsNone && Cues.namesThing reason item)
+
+    if not (mayBeHeros world patient reason) || isOther then
+        answered
+    else
+        match gone |> List.sortBy (fun size -> (size = Greater) <> wantsGreater reason) with
+        | _ when List.contains answered gone -> answered
+        | size :: _ -> size
+        | [] when held |> List.exists (fun (_, _, size) -> size = answered) -> answered
+        | [] ->
+            match pouredFrom start world patient reason with
+            // "The priest's greater potion", and the hero's own is a plain one.
+            | Some(_, own) when own = Greater || not (wantsGreater reason) -> own
+            | _ -> answered
 
 /// The potions that the answer's `Heal`s were poured from and that its own ops did not use up: each is used up here.
 /// `heals`: whom each `Heal` that stood was for, with its reason; `events`: the answer's; `after`: the world after them.
