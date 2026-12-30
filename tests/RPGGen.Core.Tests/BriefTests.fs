@@ -188,24 +188,16 @@ let tests =
           }
 
           test "the scale sets an act's node beats and how many open the turning point" {
-              let scales =
-                  [ None, [ 3; 4; 2 ]
-                    Some StoryScale.Short, [ 2; 3; 2 ]
-                    Some StoryScale.Full, [ 3; 4; 2 ]
-                    Some StoryScale.Campaign, [ 5; 6; 4 ] ]
-
-              for scale, number, nodes in
-                  scales
-                  |> List.collect (fun (scale, acts) -> acts |> List.mapi (fun index nodes -> scale, index + 1, nodes)) do
+              for scale, nodes in
+                  [ None, 3; Some StoryScale.Short, 2; Some StoryScale.Full, 3; Some StoryScale.Campaign, 5 ] do
                   let world = worldWith (scale |> Option.map (fun scale -> { brief with Scale = scale }))
 
                   let arc = Expect.wantOk (StoryArc.ofSpine world world.PartyLocation 0 spine) "passes"
-                  let ofDetail count = StoryArc.ofDetail world 0 number arc (detail count)
+                  let ofDetail count = StoryArc.ofDetail world 0 1 arc (detail count)
                   Expect.isError (ofDetail (nodes - 1)) $"{scale}: too few"
                   let beats, _ = Expect.wantOk (ofDetail (nodes + 1)) $"{scale}: extras are cut"
                   Expect.equal beats.Length nodes $"{scale}: beats"
-                  let turn = (StoryArc.turnOf number arc).Value
-                  let detailed = Evolve.fold world [ ArcDrafted arc; ActDetailed(number, beats @ [ turn ], []) ]
+                  let detailed = Evolve.fold world [ ArcDrafted arc; ActDetailed(1, beats @ [ arc.Beats.Head ], []) ]
 
                   let inReach reached =
                       let after =
@@ -214,31 +206,8 @@ let tests =
                           |> List.map (fun beat -> BeatReached(beat.Key, 1))
                           |> Evolve.fold detailed
 
-                      StoryArc.turnInReach after number after.Arc.Value
+                      StoryArc.turnInReach after 1 after.Arc.Value
 
                   Expect.isFalse (inReach (nodes - 2)) $"{scale}: not yet"
                   Expect.isTrue (inReach (nodes - 1)) $"{scale}: all but one"
-          }
-
-          test "an act of a saved story keeps the count it was written with (#580)" {
-              // Three smaller events in every act, as before: two of them come before the turning point.
-              let world = worldWith None
-              let arc = Expect.wantOk (StoryArc.ofSpine world world.PartyLocation 0 spine) "passes"
-
-              for number in 1..3 do
-                  let drafted = StoryArc.ofDetailOf (fun _ -> StoryArc.maxWhat) 3 world 0 number arc (detail 3)
-                  let beats, _ = Expect.wantOk drafted "three"
-                  let turn = (StoryArc.turnOf number arc).Value
-
-                  let reached count =
-                      [ ArcDrafted arc; ActDetailed(number, beats @ [ turn ], []) ]
-                      @ (beats |> List.truncate count |> List.map (fun beat -> BeatReached(beat.Key, 1)))
-                      |> Evolve.fold world
-
-                  let inReach count =
-                      let after = reached count
-                      StoryArc.turnInReach after number after.Arc.Value
-
-                  Expect.isFalse (inReach 1) $"act {number}: one is too few"
-                  Expect.isTrue (inReach 2) $"act {number}: two are enough"
           } ]

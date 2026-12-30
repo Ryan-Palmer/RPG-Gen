@@ -430,7 +430,6 @@ let tests =
                           Ended = ended
                           Detailed = true
                           Before = None
-                          Smaller = None
                           Land = None }
 
                     let withAct ended = world |> arcOf (fun arc -> { arc with Acts = [ act ended ] })

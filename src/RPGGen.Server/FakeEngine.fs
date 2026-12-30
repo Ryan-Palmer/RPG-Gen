@@ -101,7 +101,6 @@ let arc (page: int) (here: LocationId) : Arc =
           Ended = None
           Detailed = detailed
           Before = None
-          Smaller = None
           Land = None }
 
     { Throughline = mark "someone wants the harbour dark."

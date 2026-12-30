@@ -174,7 +174,7 @@ let tests =
               for sequel in [ next; after ] do
                   let opened = Evolve.fold Evolve.empty sequel.Setup
                   Expect.equal opened sequel.World "through the log"
-                  Expect.equal (StoryArc.nodesOf opened 1) 5 "as long"
+                  Expect.equal (StoryArc.nodesOf opened) 5 "as long"
                   Expect.isNone opened.Brief "not what was asked for"
 
               Expect.isFalse

@@ -1,5 +1,7 @@
 # What each act is for, and how many events it has (#579, #580)
 
+**Neither landed** (results below). The code for the counts is kept on branch `claude/event-counts-580`; the words are its commit `cb65a0570`, reverted there.
+
 30 December 2026. Ryan: "I think your act instructions are too explicit and will lead to repetitive stories", and acts "tend to be paced differently in films … so it wouldn't be the same prompt for each writer".
 
 ## What changes
@@ -60,3 +62,16 @@ The words were frozen on 30 December after one reading of the three tuning world
 `head` and `count` were the same in act 1 for both readers (the noise). `both` had the most pairs in each act, once level. Likeness by code showed no difference. One weakness: the draw put `both` first on every sheet, as set P; the second reader was told to read it last.
 
 **Mark 3 was not clear either.** Acts named right: `both` 50 of 70, `count` 42 of 70. One reader of each sheet gave 22 against 22, the other 28 against 20. Act 3, the act that needed it, was 15 of 24 in both.
+
+**The repeat of the count failed too, so 3, 3 and 3 stays (#580).** Complete stories over both runs: `head` 24 of 24, `count` 21; the rule allowed two fewer. In the repeat one act 2 was refused, again for an event with two usable routes.
+
+- Two of the three were refused acts. More events in an act are more routes that must all be right, and one that is short refuses the whole act. Play would ask again on the next page, so there it is likely a late act and not a lost one; that was not measured.
+- The third is an act 3 left with one event. An act of two has none to spare.
+- With so few stories the difference could still be chance (0 against 3 of 24).
+- The other two marks passed: act 2's events were no more alike within the act (0.012 and 0.004; `head` 0.011 and 0.006), and every act 1 was written.
+- Plans show no gain from the counts, only that they do no harm to likeness. Whether act 2 feels longer needs play.
+- `acts-of-campaigns.md` had already found no clear support: books lean to a bulky middle in 9 of 16, and the one computer game does the opposite.
+
+**To take it up again:** first let an event that is short of routes be asked for alone, and an act 3 that loses an event ask for another. Then the same marks on new worlds.
+
+**What the readers saw in all three arms:** a messenger or a dying person names the next town at the end of acts 1 and 2, and something central cracks or bursts in act 3. The first follows from the "way on" that #365 asks for. That sameness is there today, and neither change touched it.
