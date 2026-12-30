@@ -88,14 +88,18 @@ Neither blind set had a line with a second act before "to". So a third, by a new
 
 **Results.** W3 held: 0 of 40 moved; the rule as first handed in moved 2 ("We move the fallen pew across the passage to ..."). **W4 failed: 3 of 20 seen, 10 needed**, and the first rule saw 3 too, so the narrower way did not cause it. These lines begin with other words ("Nothing here.", "Once Bram is loose"), or use a verb that the rule lacks. Three plain wordings were added after the lines were read ("trudge", "take the trail to", "down the stairs and out to"): 5 of 20, which is no evidence.
 
-| The same lines, wrong and right | Handed in first | Now |
-|---|---|---|
-| Blind set 1 | 0 of 40, 31 of 40 | 0 of 40, 31 of 40 |
-| Blind set 2 | 0 of 40, 21 of 40 | 0 of 40, 21 of 40 |
-| Blind set 3 | 2 of 40, 3 of 20 | 0 of 40, 5 of 20 |
-| #574's labels | 0 of 132, 44 of 154 | 0 of 132, 39 of 154 |
-| Saved lines moved (a line and its place) | 67 | 60 |
+| The same lines, wrong and right | Handed in first | The narrower way | With the climb and the held way |
+|---|---|---|---|
+| Blind set 1 | 0 of 40, 31 of 40 | 0 of 40, 31 of 40 | 0 of 40, 26 of 40 |
+| Blind set 2 | 0 of 40, 21 of 40 | 0 of 40, 21 of 40 | 0 of 40, 19 of 40 |
+| Blind set 3 | 2 of 40, 3 of 20 | 0 of 40, 5 of 20 | 0 of 40, 4 of 20 |
+| #574's labels | 0 of 132, 44 of 154 | 0 of 132, 39 of 154 | 0 of 132, 35 of 154 |
+| Saved lines moved (a line and its place) | 67 | 60 | 56 |
 
 What it lost of the saved lines follows somebody or something ("We follow the name we learned to the fish market"); five of them are labelled as goings, and the page tells those as before.
 
 Joined with #604: a living person of the party who is not named stays, so the line is the page's to tell; "I" is the whole party when the player has one hero of their own. Whom the words walk somewhere and send home there parts there.
+
+The reader's second look: a climb, scramble, descent or swim is no walk, and neither is a way that holds a difficulty of its own (a door that a try failed at); "here", "keeps watch" and "while Bram ..." after the name say that somebody stays. Each had a test that failed first.
+
+So W2 as it stands now is 19 of 40, one under its mark: the price of these guards, not mended by more words. Two of the 17 goings that were played go as they did before: S01-1, whose way holds a difficulty, and S05-2, a climb. The play was not done again.

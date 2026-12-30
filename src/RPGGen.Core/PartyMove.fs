@@ -370,19 +370,19 @@ let private leadsTo (world: World) (input: string) (place: LocationId) : bool =
             first
 
     let lead =
-        @"(?:(?:decide|decides|begin|begins) to )?(?:\w+ly )?(?:(?:turn|turns) back and |(?:leave|climb|get)s?(?: out)?(?: of)? (?:here|this place) and )?"
+        @"(?:(?:decide|decides|begin|begins) to )?(?:\w+ly )?(?:(?:turn|turns) back and |(?:leave|get)s?(?: out)?(?: of)? (?:here|this place) and )?"
 
     let verb =
-        @"(?:go|head|walk|return|follow|travel|set out|set off|run|rush|move|continue|hurry|hurrie|climb|scramble|descend|retreat|flee|march|race|dash|sprint|creep|sneak|trek|hike|wander|stroll|proceed|sail|row|ride|trudge|take)(?:s|es)?"
+        @"(?:go|head|walk|return|follow|travel|set out|set off|run|rush|move|continue|hurry|hurrie|retreat|flee|march|race|dash|sprint|creep|sneak|trek|hike|wander|stroll|proceed|sail|row|ride|trudge|take)(?:s|es)?"
 
-    // Between the verb and "to" stand only words of how and by what way: with any other, the "to" may belong to a second act or
+    // A climb, a scramble or a swim asks for a roll: it is no verb here. Between the verb and "to" stand only words of how and by what way: with any other, the "to" may belong to a second act or
     // a thing ("run back and bar the door to the cellar").
     let way =
         let how =
             @"on|over|up|down|back|out|off|away|straight|right|across|along|around|again|together|at once|on foot|\w+ly|as \w+ as (?:we|they) can"
 
         let ground =
-            "roads?|paths?|tracks?|trails?|steps|stairs?|staircase|stairway|streets?|lanes?|alleys?|way|route|passage|tunnel|corridor|bank|shore|coast|river|stream|slope|hill|ladder|bridge|footprints|prints|marks|mud|fog|mist|rain|snow|woods|trees|rocks|cliffs?|beach|ditch|canal|dark|darkness|crowd"
+            "roads?|paths?|tracks?|trails?|steps|stairs?|staircase|stairway|streets?|lanes?|alleys?|way|route|passage|tunnel|corridor|bank|shore|coast|river|stream|slope|hill|bridge|footprints|prints|marks|mud|fog|mist|rain|snow|woods|trees|beach|ditch|canal|dark|darkness|crowd"
 
         let small = "on|of|by|in|at|to|for|from|with|past|and|or|near|beside|behind"
 
@@ -418,7 +418,10 @@ let private leadsTo (world: World) (input: string) (place: LocationId) : bool =
     && not (input.Contains '?')
     && not (holding.IsMatch found.Value)
     && not (
-        has @"\b(tomorrow|tonight|later|soon|but|stays?|staying|waits?|waiting|remains?|leaves?|leaving|alone)\b" after
+        has
+            @"\b(tomorrow|tonight|later|soon|but|stays?|staying|waits?|waiting|remains?|leaves?|leaving|alone|here|keeps (?:\w+ )?(?:watch|guard))\b"
+            after
+        || has $@"\bwhile (?:{any})\b" after
     )
     && not (
         has
@@ -450,7 +453,7 @@ let saysGoingTo (pages: Page list) (world: World) (input: string) (place: Locati
 
 /// The known place near by that the player's words walk to first (#574, #544, docs/design/walk-first.md): the page begins there,
 /// and what else the words do is judged there. None when something here may stop them: a fight, a foe, captors, a danger,
-/// somebody who stands in the way of a job, or a hero who cannot walk. Then the page tells the going, as it did.
+/// somebody who stands in the way of a job, a hero who cannot walk, or a way that has asked for a roll. Then the page tells the going, as it did.
 let walkFor (pages: Page list) (world: World) (input: string) : LocationId option =
     let isOpposed =
         world.Combat.IsSome
@@ -483,7 +486,8 @@ let walkFor (pages: Page list) (world: World) (input: string) : LocationId optio
         world.Locations.Values
         |> Seq.map _.Id
         |> Seq.filter (fun place -> place <> world.PartyLocation && leadsTo world input place)
-        |> Seq.tryFind (fun place -> Road.isNear pages world place && not (takesAlong place))
+        |> Seq.tryFind (fun place ->
+            Road.isNear pages world place && not (Road.asksForRoll pages world place) && not (takesAlong place))
 
 /// What the walk does as the page begins: the march over ways that code has measured, and the party there, with those whom a
 /// quest has them bring.

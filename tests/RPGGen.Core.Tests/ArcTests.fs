@@ -2084,7 +2084,6 @@ let typedGoingTests =
                     "We walk along the old shore path toward the Old Mill and listen."
                     "We follow the trail of scuffs and drag marks back toward the Old Mill."
                     "We quickly go back down the stairs to the Old Mill and look around."
-                    "Climb up to the Old Mill and listen."
                     "Let's get over to the Old Mill and see if anybody is there."
                     "Let's head back to the old mill together." ] do
                   Expect.equal (walking words) (Some(LocationId "old-mill")) words
@@ -2104,6 +2103,14 @@ let typedGoingTests =
                     $"Go to the Old Mill, {names.Head}."
                     $"We go to the Old Mill, but {names.Head} stays here."
                     "We get the key to the Old Mill."
+                    "Climb up to the Old Mill and listen."
+                    "We climb the cliff to the Old Mill and look around."
+                    "We scramble down to the Old Mill."
+                    "We descend to the Old Mill and knock."
+                    "We go up the cliff to the Old Mill."
+                    $"We go to the Old Mill while {names.Head} keeps watch here."
+                    $"We go to the Old Mill and {names.Head} keeps watch over the camp."
+                    $"We go to the Old Mill, {names.Head} guards the camp here."
                     "Take the key to the Old Mill."
                     "We run back and bar the road to the Old Mill."
                     "We go over and listen at the door to the Old Mill."

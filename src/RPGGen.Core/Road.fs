@@ -647,6 +647,14 @@ let isNear (pages: Page list) (world: World) (goal: LocationId) =
     journey (knownTo goal pages world) world goal
     |> Option.exists (fun found -> List.tryLast found.Path = Some goal && not (isJourney world found.Path))
 
+/// Has a way on the path there a difficulty of its own, as the stuck door that a try failed at has (#135)?
+let asksForRoll (pages: Page list) (world: World) (goal: LocationId) =
+    journey (knownTo goal pages world) world goal
+    |> Option.exists (fun found ->
+        steps world.PartyLocation found.Path
+        |> List.exists (fun (from, next) ->
+            world.Dcs |> List.exists (fun held -> held.Against = Obstacles.way from next)))
+
 let private enemyAtAnEnd (world: World) (from: LocationId, next: LocationId) =
     not (enemiesAt world from @ enemiesAt world next).IsEmpty
 

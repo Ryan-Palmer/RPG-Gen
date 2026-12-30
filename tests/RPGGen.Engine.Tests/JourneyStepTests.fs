@@ -945,7 +945,12 @@ let tests =
               for events, why in
                   [ [ caveShut ], "the way is shut"
                     wolfHere, "a foe is here"
-                    [ LifeChanged(List.last world.Party, Down) ], "a hero is down" ] do
+                    [ LifeChanged(List.last world.Party, Down) ], "a hero is down"
+                    [ DcSet
+                          { Against = Obstacles.way here cave
+                            Check = SkillCheck Athletics
+                            Difficulty = Hard } ],
+                    "the way has asked for a roll" ] do
                   let! (page: Page), isThere, (requests: string list), _ = playedWith words false events false [ [] ]
                   Expect.isFalse (isThere || page.Events |> List.exists _.IsPartyMoved) why
                   Expect.isFalse (requests.Head.Contains "WHERE THEY ARE") "and nobody is told that they went"
