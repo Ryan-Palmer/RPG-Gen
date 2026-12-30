@@ -71,12 +71,18 @@ let notebookText (world: World) =
 
     let section title (lines: string list) = if lines.IsEmpty then [] else title :: lines
 
+    let overLine =
+        match Notebook.overSecrets (World.overLeads world) notebook |> List.map _.Truth with
+        | [] -> []
+        | over -> [ $"""- Over, never to be written again: {String.concat " | " over}""" ]
+
     let lines =
         [ yield!
               section
                   "SECRETS:"
                   ((Notebook.pastSecrets notebook |> List.map pastSecret)
-                   @ (Notebook.openSecrets (World.parked world) notebook |> List.collect openSecret))
+                   @ (Notebook.openSecrets (World.parked world) notebook |> List.collect openSecret)
+                   @ overLine)
           yield!
               section
                   "AIMS AND DANGERS:"

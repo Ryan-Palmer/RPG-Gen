@@ -170,7 +170,7 @@ let tests =
               do!
                   withStopped (fun _ _ _ -> failwith "out of time") (fun services id order ->
                       task {
-                          let alone = Plots.recorder (PlotStep.byCodeAlone FakeEngine.plotter) services.Stories ignore
+                          let alone = Plots.lastResort FakeEngine.plotter services.Stories ignore
 
                           let services =
                               { services with

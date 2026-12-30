@@ -1008,6 +1008,60 @@ let tests =
                   "and the way to the next event"
           }
 
+          test "code alone takes no silence for a no: the next page asks again (story-read.md)" {
+              let fake = fakeWriter [ spine ]
+              let opening, _, _ = placedPages ()
+              let world = Evolve.ofPages [ opening ]
+              let here = world.Locations[world.PartyLocation]
+
+              let town =
+                  { here with
+                      Id = LocationId "new-town"
+                      Name = "New Town" }
+
+              let page =
+                  { blank 1 with
+                      Events = [ LocationCreated town; PartyMoved(town.Id, world.Party) ] }
+
+              let danger =
+                  Some
+                      { Foe = CharacterId "somebody"
+                        Stage = DangerStage.Warned 1 }
+
+              let calls = plotter (fun _ -> true) fake
+
+              let result =
+                  PlotStep.stepAlone calls [ opening; page ] System.Threading.CancellationToken.None |> _.Result
+
+              Expect.isFalse
+                  (result.Arc
+                   |> List.exists (function
+                       | HubJudged(_, false)
+                       | PlaceJudged(_, false)
+                       | NightsWritten(_, [])
+                       | ArcRevised _ -> true
+                       | _ -> false))
+                  "nothing is written down for good"
+
+              let pages = recorded result [ opening; page ] @ [ blank 2 ]
+              Expect.contains (step calls pages).Arc (HubJudged(town.Id, true)) "the next page's step asks"
+
+              let gaveWay: PlotStep.PlotStep =
+                  { result with
+                      Notebook =
+                          Some
+                              { DmNotebook.Empty with
+                                  Danger =
+                                      Some
+                                          { Foe = CharacterId "somebody"
+                                            Stage = DangerStage.GivingWay 2 } } }
+
+              Expect.equal
+                  ((PlotStep.withoutGuesses danger gaveWay).Notebook |> Option.bind _.Danger)
+                  danger
+                  "a foe does not back off because nobody was asked"
+          }
+
           test "a fight kills whom the turning point needs: the act has another after the same page (#486)" {
               let opening, _, far = placedPages ()
               let world = Evolve.ofPages [ opening ]

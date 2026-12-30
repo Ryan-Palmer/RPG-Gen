@@ -1437,6 +1437,18 @@ module World =
                   beat.Lead ]
         |> Set.ofList
 
+    /// The leads of the main story's ended acts: with the spent ones, those that will never be offered again.
+    let private endedLeads (world: World) =
+        match world.Arc with
+        | Some arc ->
+            let ended = arc.Acts |> List.filter _.Ended.IsSome |> List.map _.Number |> Set.ofList
+
+            arc.Beats |> List.filter (_.Act >> ended.Contains) |> List.map _.Lead |> Set.ofList
+        | None -> Set.empty
+
+    /// The leads that will never be offered again.
+    let overLeads (world: World) = spentLeads world + endedLeads world
+
     /// The truths of notebook secrets that wait (#272 §3): those of every story the last page did not serve, and the main
     /// one's while its act is in another land (#365). Also, for good, those that lead to an event that is over, or to one of
     /// an act that is: the party often walks in on an event before it has found the clues to it. A parked secret keeps its
@@ -1456,15 +1468,7 @@ module World =
             |> List.filter (fun beat -> Some beat.Key <> aim)
             |> List.map _.Lead
 
-        let ofEndedActs =
-            match world.Arc with
-            | Some arc ->
-                let ended = arc.Acts |> List.filter _.Ended.IsSome |> List.map _.Number |> Set.ofList
-
-                arc.Beats |> List.filter (_.Act >> ended.Contains) |> List.map _.Lead
-            | None -> []
-
-        Set.ofList (ofMain @ ofSides @ ofEndedActs) + spentLeads world
+        Set.ofList (ofMain @ ofSides) + overLeads world
 
     /// The tag of a place made by a stop (#348): a spot beside a road, not a place on the map.
     let roadside = "roadside"

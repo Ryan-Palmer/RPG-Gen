@@ -334,6 +334,24 @@ let rec newest (limit: int) (text: string) =
     | [| _; newer |] when text.Length > limit -> newest limit newer
     | _ -> text
 
+/// The most letters of the account that a request holds beside other things than the state (`within` cuts the state itself).
+let longestAccount = 10000
+
+/// The pages with the account of the story so far cut to its newest `longestAccount` letters, for a request that is not cut as a state is. What is
+/// saved is always the whole (#608).
+let withShortAccount (pages: Page list) =
+    match latestChronicle pages with
+    | Some(chronicled, chronicle) when chronicle.WholeStory.Length > longestAccount ->
+        let kept =
+            { chronicled with
+                Chronicle =
+                    Some
+                        { chronicle with
+                            WholeStory = newest longestAccount chronicle.WholeStory } }
+
+        pages |> List.map (fun page -> if page.Number = kept.Number then kept else page)
+    | _ -> pages
+
 /// The story so far without its oldest sentence, while it is longer than `least`. With no chronicle entry: without its
 /// oldest page.
 let private shorterStory (least: int) (pages: Page list) =
@@ -357,9 +375,26 @@ let private lastPages (choose: Event -> 'thing option) (pages: Page list) =
               for thing in page.Events |> List.choose choose do
                   thing, page.Number ]
 
+/// The world without the notes of the quest that ended longest ago. How it ended stays.
+let private withoutEndedNotes (pages: Page list) (world: World) =
+    let ended =
+        pages
+        |> lastPages (function
+            | QuestEnded(quest, _) -> Some quest
+            | _ -> None)
+
+    world.Quests.Values
+    |> Seq.filter (fun quest -> not (quest.Status.IsActive || quest.Notes.IsEmpty))
+    |> Seq.sortBy (fun quest -> ended.TryFind quest.Id |> Option.defaultValue -1)
+    |> Seq.tryHead
+    |> Option.map (fun quest ->
+        { world with
+            Quests = world.Quests.Add(quest.Id, { quest with Notes = [] }) })
+
 /// The world without the look of one place that the party is not at: the one it left or first heard of longest ago. Last
-/// come a place that the plan still needs and one next door to here. Its name, its id and its people stay.
-let private plainerPlace (pages: Page list) (world: World) =
+/// come a place that the plan still needs and one next door to here. Its name, its id and its people stay. `isLeft`: only of
+/// those it has been to and is not next door to.
+let private plainerPlace (isLeft: bool) (pages: Page list) (world: World) =
     let made =
         pages
         |> lastPages (function
@@ -390,7 +425,10 @@ let private plainerPlace (pages: Page list) (world: World) =
         | None -> 0, made.TryFind place.Id |> Option.defaultValue 0
 
     world.Locations.Values
-    |> Seq.filter (fun place -> place.Id <> world.PartyLocation && place.Description <> "")
+    |> Seq.filter (fun place ->
+        place.Id <> world.PartyLocation
+        && place.Description <> ""
+        && (not isLeft || visits.ContainsKey place.Id && not (nextDoor.Contains place.Id)))
     |> Seq.sortBy need
     |> Seq.tryHead
     |> Option.map (fun place ->
@@ -417,15 +455,18 @@ let private withoutOldestFact (pages: Page list) (world: World) =
         { world with
             Facts = world.Facts.Remove key })
 
-/// The world and the pages without the line that is oldest and least needed: the old story down to its newest sentences,
-/// the looks of places far from here, old lore, more of the old story, old facts. None when nothing is left to give: the
+/// The world and the pages without the line that is oldest and least needed: the notes of finished quests, the looks of places
+/// left behind, the old story down to its newest sentences, the looks of the other places, old lore, more of the old story, old facts. None when nothing is left to give: the
 /// party, who and what is here, quests, promises, every name and every id always stay.
 let private shorter (world: World, pages: Page list) =
     let ofStory least = shorterStory least pages |> Option.map (fun pages -> world, pages)
     let ofWorld = Option.map (fun world -> world, pages)
 
-    ofStory storyKept
-    |> Option.orElseWith (fun () -> plainerPlace pages world |> ofWorld)
+    withoutEndedNotes pages world
+    |> ofWorld
+    |> Option.orElseWith (fun () -> plainerPlace true pages world |> ofWorld)
+    |> Option.orElseWith (fun () -> ofStory storyKept)
+    |> Option.orElseWith (fun () -> plainerPlace false pages world |> ofWorld)
     |> Option.orElseWith (fun () -> withoutOldestLore world |> ofWorld)
     |> Option.orElseWith (fun () -> ofStory 0)
     |> Option.orElseWith (fun () -> withoutOldestFact pages world |> ofWorld)

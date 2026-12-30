@@ -27,6 +27,25 @@ let onOffer (world: World) : (CharacterId * int) list =
             Some(who, SideQuests.gold world hook.Pay)
         | _ -> None)
 
+/// Somebody here has told a job, and the party's words may be the answer to it. The job of one who has joined them goes along
+/// (docs/design/story-read.md), so it waits only in the place where it was told, or when `said` names them: another town has work of its own.
+let isWaitedFor (pages: Page list) (said: string) =
+    let world = Evolve.ofPages pages
+
+    let isToldHere (hook: Hook) =
+        pages
+        |> List.tryFindIndex (Evolve.pageEvents >> List.contains (JobTold hook.Key))
+        |> Option.exists (fun index ->
+            (Evolve.ofPages (List.truncate (index + 1) pages)).PartyLocation = world.PartyLocation)
+
+    let waits (who: CharacterId) =
+        not (List.contains who world.Party)
+        || Cues.namesSomeone world.Characters[who].Name (Id.character who) said
+        || world.Hooks
+           |> List.exists (fun hook -> hook.Holder = ContactPerson who && hook.Taken.IsNone && isToldHere hook)
+
+    onOffer world |> List.exists (fst >> waits)
+
 /// The page speaks of this person, by any of their names.
 let private isTold (page: Page) (person: Character) =
     not (Set.isEmpty (Set.intersect (Objects.words person.Name) (Objects.words page.Beat)))
@@ -135,8 +154,7 @@ let private settledInWords (pages: Page list) (world: World) (who: CharacterId) 
                            | PartyMoved(toward, _) -> toward = person.Location
                            | _ -> false)
 
-                not (List.contains who before.Party)
-                && World.tryCharacter who before |> Option.exists (fun person -> Sheet.canAct person && isMet person)
+                World.tryCharacter who before |> Option.exists (fun person -> Sheet.canAct person && isMet person)
                 && page.Events
                    |> List.exists (function
                        | GoldChanged(member', gold) -> gold > 0 && List.contains member' before.Party
@@ -145,7 +163,7 @@ let private settledInWords (pages: Page list) (world: World) (who: CharacterId) 
     theirs |> List.exists _.Open || paidSince || paidInFront
 
 /// The promises of pay that the jobs call for after the last of `pages`. Read from the whole story, so one that a lost step
-/// left out is made after the next page. Somebody in the party owes it once they have left.
+/// left out is made after the next page. Somebody in the party pays as the job ends (`JobPaid`); if they were elsewhere, they owe it once they have left.
 let after (pages: Page list) : Event list =
     let steps = stepsOf pages
     let world = steps |> List.tryLast |> Option.map snd |> Option.defaultValue Evolve.empty

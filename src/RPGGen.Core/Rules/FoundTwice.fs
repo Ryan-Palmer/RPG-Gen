@@ -207,13 +207,20 @@ let standing (said: string) (dropped: Op list) (accepted: (int * Op * World) lis
                 | _ -> None
             | _ -> None)
 
+/// The player makes a likeness of a thing, or asks for one: it is not the thing.
+let private copies =
+    Regex(
+        @"\b(?:cop(?:y|ies|ied|ying)|replicas?|decoys?|fakes?|forger(?:y|ies)|forg(?:e|es|ing)\s+an?|counterfeits?|imitations?|duplicates?|likeness|sketch\w*|draw(?:s|ing)?\s+(?:an?|the|it)|carv(?:e|es|ing)|whittl\w+|rubbing|(?:model|cast|mould|mold)\s+of)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
 /// The accepted ops that only make a thing that is there to be taken (#424), each with the handing over that takes its
 /// place: the answer gives a member a new one, and the first stays with the dead or on the ground. One live thing of just that name is in
 /// reach, on somebody dead or down outside the party or lying there, and the answer leaves it alone. None when two could be meant: another
 /// thing in reach has that name or a longer one (a member's own too), the answer makes two, the pieces differ or `said`, the player's words,
 /// asks for more. None when a member pays coin: a thing bought is the seller's. A living person who is up never loses anything by this,
-/// but for a thing of the story's plan or of a job (`World.plannedThings`, docs/design/story-read.md): there is one of it, bought or given, and the story
-/// waits for that one. The made one's name says at least all that its name does.
+/// but for a thing of the story's plan or of a job (`World.plannedThings`, docs/design/story-read.md): there is one of it, given or bought of its
+/// holder, and the story waits for that one. The rules judge the handing over as if the answer had written it.
 /// `accepted`: as `again` takes them, once the whole answer is settled.
 let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list =
     match accepted with
@@ -237,6 +244,12 @@ let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list
                 | DestroyItem(moved, _) -> moved = item.Id
                 | _ -> false)
 
+        let isPaid (who: CharacterId) =
+            ops
+            |> List.exists (function
+                | ChangeGold(paid, gold) -> gold > 0 && paid = who
+                | _ -> false)
+
         let sameName (left: string) (right: string) = Slug.ofName left = Slug.ofName right
 
         let made (name: string) =
@@ -254,13 +267,9 @@ let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list
             let planned =
                 World.plannedThings world
                 |> List.filter (fun item ->
-                    let has = words item.Name
-
                     live item
                     && not (item.Tags.Contains "hidden")
-                    && not has.IsEmpty
-                    && List.forall (fun word -> List.contains word wanted) has
-                    && List.last has = List.last wanted
+                    && sameName item.Name spec.Name
                     && inReach world item)
 
             let couldBe =
@@ -279,10 +288,14 @@ let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list
             let isFree (item: Item) =
                 item.Quantity = spec.Quantity && start.Items.ContainsKey item.Id && not (touched item)
 
-            let isPartys (item: Item) = Denials.holderOf world Set.empty (Id.item item.Id) |> Option.exists party
+            /// By somebody outside the party who is up; where coin is paid, it is theirs.
+            let isGiven (item: Item) =
+                match Denials.holderOf world Set.empty (Id.item item.Id) |> Option.bind world.Characters.TryFind with
+                | Some person -> not (party person.Id) && person.Life = Alive && (not pays || isPaid person.Id)
+                | None -> false
 
             match planned, couldBe with
-            | [ item ], _ when isFree item && not (isPartys item) -> Some item
+            | [ item ], _ when isFree item && isGiven item -> Some item
             | _, [ item ] when not pays && sameName item.Name spec.Name && isFree item ->
                 match Denials.holderOf world Set.empty (Id.item item.Id) |> Option.bind world.Characters.TryFind with
                 | Some person when party person.Id || person.Life = Alive -> None
@@ -292,7 +305,7 @@ let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list
         accepted
         |> List.choose (fun (index, op, world) ->
             match op with
-            | CreateItem spec when made spec.Name = 1 && not (wantsMore said spec.Name) ->
+            | CreateItem spec when made spec.Name = 1 && not (wantsMore said spec.Name || copies.IsMatch said) ->
                 let (Destination target) = spec.Destination
 
                 match Denials.holderOf world Set.empty target with

@@ -1814,6 +1814,53 @@ let oddOrder =
               Expect.equal (owedWith [ promise 9 None ]) 0 "a sum they agreed in words stands"
           }
 
+          test "having the thing is no end of a job that asks for more than bringing it" {
+              let more =
+                  let hook = hook true
+
+                  { hook with
+                      Place = hook.Place |> Option.map (fun place -> { place with Fetch = Some BringMore }) }
+
+              let start = taken true
+
+              let start =
+                  { start with
+                      Events =
+                          start.Events
+                          |> List.map (function
+                              | HooksSeeded(place, number, _) -> HooksSeeded(place, number, [ more ])
+                              | event -> event) }
+
+              let inHand = [ start; page 1 [ ItemTransferred(stamp.Id, HeldBy miraId) ] ]
+              Expect.equal (heldOn inHand) [ CharacterId "orra" ] "whoever is against it has still to be heard"
+          }
+
+          test "a companion who asked pays the others as the job ends, and never again" {
+              let joined =
+                  { someone "wend" "Wend" town with
+                      Kind = PlayerCharacter }
+
+              let withWend = [ taken true; page 1 [ CompanionJoined joined ] ]
+              let whole = paidTo [ taken true ] opened.Party
+              Expect.equal (paidTo withWend (wend :: opened.Party)) whole "the whole sum, and none of it to Wend"
+
+              let ended =
+                  withWend @ [ page 2 (QuestEnded(quest, Completed "done") :: (whole |> List.map GoldChanged)) ]
+
+              let isPromised pages =
+                  JobPayment.after pages
+                  |> List.exists (function
+                      | PromiseMade _ -> true
+                      | _ -> false)
+
+              let leaves pages = pages @ [ page 3 [ CompanionLeft(wend, Friendly, []) ] ]
+              Expect.isFalse (isPromised (leaves ended)) "paid already"
+
+              let unpaid = withWend @ [ page 2 [ QuestEnded(quest, Completed "done") ] ]
+              Expect.isFalse (isPromised unpaid) "a companion promises nothing"
+              Expect.isTrue (isPromised (leaves unpaid)) "one who has not paid owes it when they go"
+          }
+
           test "a job's pay is divided among the living heroes" {
               let whole = paidTo [ taken true ] opened.Party
               Expect.equal (whole |> List.map fst) opened.Party "to everybody"

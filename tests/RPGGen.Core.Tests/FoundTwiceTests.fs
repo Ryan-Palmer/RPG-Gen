@@ -299,16 +299,43 @@ let onlyMade =
                                 Shown = "a knife"
                                 InView = true } }
 
-                  { beach with Hooks = [ hook ] }
+                  let osric =
+                      { beach.Characters[CharacterId "old-tam"] with
+                          Id = CharacterId "osric"
+                          Name = "Osric" }
+
+                  Evolve.fold { beach with Hooks = [ hook ] } [ CharacterCreated osric ]
 
               let handed = [ 0, take "fishing-knife" "mira" ]
               Expect.equal (takenOn planned "I ask him for it." [ made "Fishing Knife" "mira" ]) handed "he gives it"
-              let longer = [ made "Old Tam's Fishing Knife" "mira" ]
-              Expect.equal (takenOn planned "I ask him for it." longer) handed "by a name that says more"
-              Expect.isEmpty (takenOn planned "I ask him for it." [ made "Knife" "mira" ]) "not by one that says less"
 
-              let paid = [ ChangeGold(CharacterId "mira", -1); made "Fishing Knife" "mira" ]
-              Expect.equal (takenOn planned "I buy it." paid) [ 1, take "fishing-knife" "mira" ] "bought"
+              for other in
+                  [ "Knife"
+                    "Wooden Copy of the Fishing Knife"
+                    "Sketch of the Fishing Knife"
+                    "Decoy Fishing Knife"
+                    "Sheath for the Fishing Knife" ] do
+                  Expect.isEmpty (takenOn planned "I ask him for it." [ made other "mira" ]) other
+
+              for said in
+                  [ "I carve a wooden knife like his."
+                    "I make a copy of his fishing knife."
+                    "I sketch the knife in my book." ] do
+                  Expect.isEmpty (takenOn planned said [ made "Fishing Knife" "mira" ]) said
+
+              let paid (to': string) =
+                  [ ChangeGold(CharacterId "mira", -1); ChangeGold(CharacterId to', 1); made "Fishing Knife" "mira" ]
+
+              Expect.equal
+                  (takenOn planned "I buy it." (paid "old-tam"))
+                  [ 2, take "fishing-knife" "mira" ]
+                  "bought of him"
+
+              Expect.isEmpty (takenOn planned "I buy a knife." (paid "osric")) "bought of somebody else"
+
+              Expect.isEmpty
+                  (takenOn planned "I buy it." [ ChangeGold(CharacterId "mira", -1); made "Fishing Knife" "mira" ])
+                  "nobody is said to be paid"
 
               Expect.isEmpty (takenOn planned "I ask for another knife." [ made "Fishing Knife" "mira" ]) "one more"
 
