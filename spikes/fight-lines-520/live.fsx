@@ -66,7 +66,7 @@ let ready index (label, hero: string, input) =
     let ready = ask "readycheck" QuestionPrompts.strikeRule words (readyQuestion input hero) [ words; List.rev words ]
     write index label [ yield! strike |> List.map (share AttackChoice.NoStrike); yield! ready |> List.map (share "READY") ]
 
-// ---------- #558: the fist question, then the attack question on a plain intent ----------
+// ---------- #558: the order as the call wrote it, and as it is played after `askBody` ----------
 
 let scene =
     lazy
@@ -78,27 +78,24 @@ let scene =
 let fists index (label, hero: string, input) =
     let scene = scene.Value
     let world = Evolve.fold scene.Before (Throws.returned scene.Before)
-    let actor = world.Characters[CharacterId hero]
-    let isMine (action: PlannedAction) = action.Actor = actor.Id
+    let actor = CharacterId hero
     let result, _, _ = (Interpret.interpretOrders engine world world.Combat.Value (Interpret.view world scene.Earlier) input ct).Result
-    let orders = result |> Result.map (fst >> List.filter isMine) |> Result.defaultValue []
-    let played = orders |> List.tryPick (fun action -> match action.Kind with Attack(target, weapon) -> Some(target, weapon) | _ -> None)
-    let odds = (Shared.askClosed engine "fistcheck" QuestionPrompts.fistRule AttackChoice.fistWords Shared.everyOrder (QuestionPrompts.fistQuestion input actor.Name) QuestionPrompts.fistOrders ct).Result |> List.map fst
 
-    // The attack question reads the player's words and a plain intent: the order's own may name a weapon nobody wrote.
-    let foe = played |> Option.map fst |> Option.defaultValue (CharacterId "cob-harrow")
-    let plain = { Actor = actor.Id; Intent = $"{actor.Name} attacks {world.Characters[foe].Name}"; Kind = Attack(foe, None) }
-    let schema =
-        Schema.forType<SideQuestions.AttackReply>
-            { Schema.Ids.Empty with
-                AttackTargets = AttackChoice.offeredTargets world actor |> List.map (_.Id >> Id.character)
-                Wielded = AttackChoice.offeredWeapons world actor |> List.map (_.Id >> Id.item) }
-    let reply, _ = (Shared.tryJson<SideQuestions.AttackReply> engine.Attacker "AttackReply" schema (Prompts.attackUser world input plain) ct).Result
-    let picked = match reply with Ok reply -> (let (WieldId weapon) = reply.Weapon in weapon) | Error _ -> "failed"
-    let order = match played with None -> "no attack" | Some(_, None) -> "Unarmed" | Some(_, Some weapon) -> Id.item weapon
-    let isBody = Odds.allAtLeast 0.8 AttackChoice.fistWords AttackChoice.Body odds
-    let final = if isBody && picked = AttackChoice.Unarmed && played.IsSome then "Unarmed" else order
-    write index label [ hero; yield! odds |> List.map (share AttackChoice.Body); picked; order; final ]
+    let madeWith (actions: PlannedAction list) =
+        actions
+        |> List.tryPick (fun action ->
+            match action.Kind with
+            | Attack(_, weapon) when action.Actor = actor -> Some(weapon |> Option.map Id.item |> Option.defaultValue "Unarmed")
+            | _ -> None)
+        |> Option.defaultValue "no attack"
+
+    let written, played =
+        match result with
+        | Ok(actions, Some trace) -> madeWith trace.Answer, madeWith actions
+        | _ -> "failed", "failed"
+
+    let odds = (Shared.askClosed engine "fistcheck" QuestionPrompts.fistRule AttackChoice.fistWords Shared.everyOrder (QuestionPrompts.fistQuestion input world.Characters[actor].Name) QuestionPrompts.fistOrders ct).Result |> List.map fst
+    write index label [ hero; yield! odds |> List.map (share AttackChoice.Body); written; played ]
 
 File.Delete out
 rows |> List.iteri (if part = "ready" then ready else fists)
