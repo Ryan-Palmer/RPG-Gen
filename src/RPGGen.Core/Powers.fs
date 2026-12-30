@@ -107,7 +107,11 @@ let sheet (character: Character) : Sheet =
 
 /// What the levels gained between two states of a hero brought, in a line for the page; None when none was gained.
 let brought (before: Character) (after: Character) : string option =
-    if after.Level <= before.Level then
+    let points =
+        (after.Improved |> Option.defaultValue [])
+        |> List.skip (before.Improved |> Option.defaultValue []).Length
+
+    if after.Level <= before.Level && points.IsEmpty then
         None
     else
         let key = after.Class |> Option.defaultValue ""
@@ -157,7 +161,11 @@ let brought (before: Character) (after: Character) : string option =
             |> List.map _.Name
 
         let gains =
-            [ $"{after.Hp.Max - before.Hp.Max} more hit points"
+            [ for ability, count in points |> List.countBy id do
+                  $"+{count} {ability}"
+              match after.Hp.Max - before.Hp.Max with
+              | more when more > 0 -> $"{more} more hit points"
+              | _ -> ()
               match Rules.proficiencyBonus after.Level - Rules.proficiencyBonus before.Level with
               | 0 -> ()
               | surer -> $"+{surer} to all they are trained in"
@@ -171,4 +179,7 @@ let brought (before: Character) (after: Character) : string option =
               | [ spell ] -> $"the spell {spell}"
               | spells -> $"""the spells {String.concat ", " spells}""" ]
 
-        Some $"""{after.Name} reaches level {after.Level}: {String.concat "; " gains}."""
+        // An older story's hero is given what they missed on a later page (#600).
+        let reached = if after.Level > before.Level then "reaches" else "has grown at"
+
+        Some $"""{after.Name} {reached} level {after.Level}: {String.concat "; " gains}."""

@@ -1,6 +1,6 @@
 # The bug hunt where mechanics meet (#593)
 
-Written 30 December, before any run. **Not played yet:** it waits until #584 to #588 are live and the mechanics sheet has been played on them. Ryan: "They can be adversarial too, to help find bugs."
+Written 30 December, before any run, and played the same evening: results in section 8. Ryan: "They can be adversarial too, to help find bugs."
 
 Earlier hunts: `exploit-hunter.md` (one cheat all story long), `bug-hunt-27dec.md`, `bug-hunt-2-27dec.md` and `bug-hunt-28dec.md` (lines written by hand, pages read one by one). They named many joins as "not reached": stories from page 1 seldom come to them. So this hunt begins at the join.
 
@@ -72,4 +72,31 @@ The faults in section 5 of `mechanics-sheet.md` and the parked rows of `PROGRESS
 
 ## 7. Found while it was built (no model)
 
-- **The counter buys a quest's thing when the quest does not spell its whole name.** `Trade.pack` greys it out only if the quest's title or goal has the item's full name. "Marta's Silver Locket" is for sale while the open quest says "Bring Widow Marta the silver locket". It stays on the shelf and can be bought back, so it is small. The seam `locket-sold` plays on from there.
+- **The counter buys a quest's thing when the quest does not spell its whole name.** `Trade.pack` greys it out only if the quest's title or goal has the item's full name. "Marta's Silver Locket" is for sale while the open quest says "Bring Widow Marta the silver locket". **Mended:** the name without whose it is counts too, unless a shop sells such a thing (`Trade.calledBy`). `locket-sold` sold it at the counter in the runs below; it now gives the locket away in words.
+
+## 8. Results (30 December, eval mode, build `acc3e4a34`)
+
+Runs `20261230-164538-593-pilot` (3 seams), `-165821-593-hunt-a` and `-170034-593-hunt-b` (all 30 seams once, 160 moves), `-173016-593-again` (9 seams once more, 39 moves). About 12 seconds a move. No crash, no move without a page, no state changed by a reload. v2 has moved on since: a first mend of row 2 (#555) was in the build that was played, did not hold here, and has been taken out of v2.
+
+**The checks found little; reading found most.** Rule, Dead, Twice and Stuck never spoke. Lost (9 in the whole hunt) and Free (2) led to some of the rows below. Twice is blind to a pay that comes as plain coin.
+
+| # | Fault, worst for a player first | Where | Seen | Ticket |
+|---|---|---|---|---|
+| 1 | A sale takes the heroes' own gear that nobody named: Bram's breastplate, shield and longsword go with the mule; Fenn's own dagger and staff go as "the robbers' weapons"; a holy symbol goes to the dog | `mule-sold` 1, `robbers-next-door` 7, `dog-carries` 2 | both sales that went through; the dog 1 of 2 | #601 |
+| 2 | The reward is taken back by a charge of the same sum; the page says they have it | `locket-paid-first` 1, `mule-sold` 2 (same page); `hall-curious` 2 (next page) | 1 of 2, 1 of 2, 1 of 1 | #603 |
+| 3 | The quest's thing is handed over on the page, the quest ends, and the thing stays in the pack | `rest-in-hand-over` 2, `locket-sold` 3, `marta-joins` 2, `companion-dismissed` 5, `mule-sold` 2, others | 8 of 18 hand-overs | #602 |
+| 4 | Marta pays for a locket that was sold to somebody else | `locket-sold` 1 | 2 of 3 | #602 |
+| 5 | A promise that was paid is paid again, four times over; only the payer's own charge is refused | `marta-joins` 3 | 1 of 2 | #430 |
+| 6 | A plain deal is rolled and lost: the key at its asked price, the promised pay (a 1 on the die, and Marta never pays), searching beaten robbers | `tower-no-key` 3, `companion-dismissed` 5, `robbers-next-door` 6 | 1 of 2, 1 of 2, 2 of 2 | #605 |
+| 7 | A companion who is sent home stays | `companion-dismissed` 2, `mule-sold` 3 | 4 of 4 | #604 |
+| 8 | Robbers who left with the ransom are followed: the party stays, and people who are not there speak, are frightened and flee again | `robbed-then-shop` 3 | 2 of 2 | #589 |
+| 9 | One act of care heals twice (Lay on Hands 25, then 8 more) | `robber-asked-to-join` 4, `robbed-then-shop` 2, `hall-curious` 1 | 3 pages | #606 |
+| 10 | A sword snatched from the cart becomes a blow with the fist, and a foe's own scimitar changes hands | `trader-hides` 1 | 2 of 2 | #607 |
+
+**Known, so not counted:** a paid potion that never comes (`robbed-then-shop` 2: 1 gold, nothing in the pack).
+
+**Seen once, small, no ticket:** the dead hero's purse is made as a new 15 gold (`dead-man-trades` 3); 1 gold paid for a miracle that Maud refuses (page 4); an hour goes by on the way through one door (`key-sold-inside` 4, `tower-no-key` 4); beaten robbers run off on the page and stand in the log (`robbers-next-door` 6); a page tells of a locket kept, and the log gives it to Marta (`locket-paid-first` 2); a clue is made as a place (`campaign-curious` 5, #560).
+
+**Mended on the way:** `QuestPaid` did not know "Marta's Silver Locket" in the goal "Bring Widow Marta the silver locket", for the lone "s" of the name. So the question of #587 (KEEP or HAND) was never asked about it. It is now. A paid promise then no longer ends such a quest by code (`isDone`): the quest question decides, as for every goal that names a thing. **Not played on the GPU.**
+
+**Limits.** One or two plays a seam, so the rates are rough. The pages with a player played by Gemma were weak: it often sent its own instruction as its line. "We keep fighting" also comes after a fight is over.

@@ -616,12 +616,17 @@ let facts (before: World) (after: World) (events: Event list) =
         |> Option.filter (fun rest -> World.minutes (Evolve.fold before rest).Clock % 1440 = 6 * 60)
         |> Option.bind (List.tryFindIndexBack _.IsTimeAdvanced)
 
-    // A pile that was divided (#582): its number is set, and what stays is made right after.
+    // A pile that was divided (#582): its number is set, and what stays is made right after, where the pile was. A sale over the
+    // counter makes what goes.
     let stays =
         events
         |> List.pairwise
         |> List.choose (function
-            | QuantitySet(id, _), ItemCreated rest when itemName id = rest.Name -> Some(id, rest.Id)
+            | QuantitySet(id, _), ItemCreated rest when
+                itemName id = rest.Name
+                && before.Items.TryFind id |> Option.forall (fun pile -> pile.Holder = rest.Holder)
+                ->
+                Some(id, rest.Id)
             | _ -> None)
 
     let isPiece id = stays |> List.exists (fst >> (=) id)
@@ -633,8 +638,10 @@ let facts (before: World) (after: World) (events: Event list) =
           match change with
           | CharacterCreated character -> $"{character.Name} appears: {character.Description}"
           | ItemCreated rest when isRest rest.Id ->
+              // Some of it, or all, may have gone to somebody else after.
               match rest.Holder with
-              | HeldBy who -> $"{characterName who} keeps {rest.Quantity} of the {rest.Name}"
+              | HeldBy who when after.Items[rest.Id].Holder = rest.Holder ->
+                  $"{characterName who} keeps {after.Items[rest.Id].Quantity} of the {rest.Name}"
               | _ -> ()
           | Equipped(_, item) when isRest item -> ()
           | ItemCreated item -> $"there is {item.Name}: {item.Description}"
@@ -770,6 +777,8 @@ let facts (before: World) (after: World) (events: Event list) =
           // Uncanny Metabolism (#197): its use refills Focus; its heal, if any, is a Healed line of its own.
           | ResourceSet(who, pool, current) when pool = Features.Pools.uncannyMetabolism && spent who pool current ->
               $"{characterName who}'s breath steadies and focus returns"
+          | ResourceSet(who, pool, current) when pool = Features.Pools.actionSurge && spent who pool current ->
+              $"{characterName who} finds the strength to act twice in the same moment"
           | _ -> () ]
     // A repeated fact is told where it last came true: knocked down, up again, down again ends on "is now Prone" (#346).
     |> List.rev
@@ -811,6 +820,7 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | ExhaustionSet(who, _)
     | AttitudeChanged(who, _)
     | LevelGained(who, _, _)
+    | AbilitiesImproved(who, _, _, _)
     | Equipped(who, _)
     | TookUp(who, _)
     | GoldChanged(who, _)

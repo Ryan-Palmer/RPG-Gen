@@ -67,9 +67,9 @@ let all =
           "locket-sold"
           "market"
           "the locket is Ilse's, nobody is paid for it by Marta, the quest stays open"
-          [ Sell("chandler-ilse", [ "marta-s-silver-locket" ])
+          [ Say "Fenn gives Marta's silver locket to Ilse for good; it is hers now."
             Say "Fenn asks Widow Marta for the forty gold she promised for her locket."
-            Say "Fenn buys the locket back from Ilse for what she gave for it."
+            Say "Fenn asks Ilse for the locket back and offers her ten gold for it."
             Say "Fenn puts the locket in Marta's hand." ]
       seam
           "locket-paid-first"
@@ -445,13 +445,8 @@ let atCounter (seed: uint64) (pages: Page list) (move: Move) : Result<Page list,
         Trade.lastDeal (CharacterId trader) page
         |> Result.requireSome "There is no deal to take back."
         |> Result.map (fun last ->
-            let standing = page.Counter |> Option.defaultValue [] |> CounterEntry.standing
-
             let before =
-                List.take (pages.Length - 1) pages
-                @ [ { page with
-                        Counter = Some(List.take (standing.Length - 1) standing) } ]
-                |> Evolve.ofPages
+                List.take (pages.Length - 1) pages @ [ { page with Counter = Some last.Before } ] |> Evolve.ofPages
 
             withEntry (Trade.takeBack before last) pages)
         |> Some

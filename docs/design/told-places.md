@@ -147,3 +147,63 @@ No limit meets both marks here (71% right, 8% false). 0.995 is the one with the 
 - The player's lines were written beforehand or by the bot. Ryan follows such words up more often, and #469 will send the heroes after them.
 
 Scripts, briefs and the judges' sheets: `spikes/told-places-498/`. The found lines quote saved stories, so they stay in `.run/told498/` of the worktree.
+
+## 6. A second design: asked only as the party arrives (30 December, marks written before any run)
+
+**Is it still so?** Four fresh readers read 24 stories of 29 December (865 pages; `spikes/told-there-498/find-brief.md`). 90 things told; the party came to 46 of the spots, and one would notice 45. **On the arrival page 21 are there and 24 are missing** (53%; 18 of 33 on 25 December).
+Within four pages 15 of the 24 are still missing: 8 silent, 5 looked for, 2 told to be untrue. About one for each story. One reader for each story, so this is a count of the size and no more.
+
+**Where it breaks (the 24, read against their logs):**
+
+- **The words are there.** In more than half the arrival is the very next page, so both writers still have the whole telling before them. The log keeps the rest in the beats.
+- **Code knows the arrival:** in about 17 the party comes by the map's button or words read as it ("We go to X"). That is known before anything is written.
+- **Nobody says that this is the moment.** That is section 4's finding again, and why storing it with the place is no cure (7 of 14 stored things were missing).
+
+**What is new against section 4:** the question is asked only on a page that comes to a place, never when the player searches. So it names one place, a "none" is not "they go nowhere", and no failed look is touched (#382).
+
+1. `Core/ToldPlace.fs`: what people said, and what lore and facts came, since the party last stood at the place; the newest 12, nothing with a hidden name. Nothing is stored.
+2. One closed question: which of these tells what is at the place, or happened or waits there? Two orders, and "none".
+3. If one line is sure in both orders, a note at the end of the Resolver's request, after the one that says they go.
+
+Not asked: when an event waits there (it has the page; 96 of the 568 saved arrivals with a telling), when the press is held up, in a fight, or on a journey by road (26 of 720).
+A person who lies or errs: the note lets the page show plainly that it is not so.
+
+**Sets** (`spikes/told-there-498/sets.fsx`): arrivals of saved stories since 27 December, without a road or an event. Tuning: 40 from the stories of 29 December that the readers read. Unseen: 60 from other runs, two for each story at most. Two fresh readers label each set.
+
+| # | Mark | Needed |
+|---|---|---|
+| Q1 | of the first 24 unseen arrivals where both readers share a line, a line that either names | 17 |
+| Q2 | of the first 24 where both say none, any line | at most 2 |
+| T1, T2, T4, T5, T6 | section 4's, as they stand: 24 unseen spots, twice on each build, two blind readers | as there |
+
+T3 is about failed looks, which this does not touch. Q1 or Q2 fails: it stops. T1 or T4 fails: nothing lands. T2, T5, T6: the coordinator decides. The bar of the question and the note's words are set on the tuning set alone.
+
+**First wording, on the tuning set: it does not separate** (both readers share a line in 9, none in 18, apart in 1). At a bar of 0.001 on "none", 2 of 9 right and 2 of 18 false; at 0.05, 6 of 9 and 9 of 18. Asked to choose among up to 12 lines, Gemma takes one that fits the mood of the place, though its words say no place.
+Second wording: each line by itself, "where do these words put it: here, elsewhere, not said?". Three phrasings are tried on the tuning set only (`ask-each.fsx`); the marks and the unseen set stay as they were. If no phrasing separates there, the unseen set is not spent and it stops.
+
+**Second wording, on the tuning set** (`ask-each.fsx`, 1,164 calls in 143 s, two at a time):
+
+| Phrasing | Bar | Right | False |
+|---|---|---|---|
+| where do these words put it | 0.8 | 9 of 9 | 1 of 18 |
+| do these words say that it is there | 0.7 | 6 of 9 | 0 of 18 |
+| is this the spot | 0.9 | 6 of 9 | 1 of 18 |
+
+Frozen before the unseen set: "where", "here" at least 0.8 in both orders, the surest line. Three phrasings and nine bars on 28 arrivals is much choice on little: only the unseen set counts. `ask-play.fsx` asks it through play's own step.
+
+**The unseen set, once: Q1 FAILS by one, so it stops here and nothing lands.**
+
+| # | Mark | Needed | Got |
+|---|---|---|---|
+| Q1 | the right line | 17 of 24 | **16** (4 another line, 4 none) |
+| Q2 | a line where both readers say none | at most 2 of 24 | 1 |
+
+Over all the agreed arrivals (not the mark): 21 of 29 right, 2 of 28 false. Time: median 0.5 s an arrival, p95 1.6 s, at most 15 calls. The tuning set had said 9 of 9: it was too small to tune three phrasings and nine bars on. The page (T1 to T6) was never played, so whether the note cures anything is not known.
+
+What the misses show, for whoever tries again:
+
+- Of the four "another line" picks, two were plain words or a neighbour taken for the place (the shore for the landing, a path for the woods), one was a line that only points to the place, and one told of the wrong thing altogether.
+- Of the four with no line, two labelled lines name the building that the place belongs to, not the place; the question calls that "some other place" or is not sure.
+- **A fault in the collector:** `ToldPlace.says` reads "Name says:" back to the last full stop, over line ends, so in a beat with attack lines the name was the whole fight. Seen in one of the eight misses (the others were not searched for it); whether it cost the point is not known, and the set is spent.
+
+The code is at commit `3095f0ec5` on `claude/told-there-498` (Core/ToldPlace.fs, Steps/ToldPlaceStep.fs, the note in ArrivalPrompts, the hook in Resolve.fs, tests); it was taken off the branch's head. The unseen set is spent. A new try needs new arrivals: 568 saved arrivals had a telling, and 88 are used.

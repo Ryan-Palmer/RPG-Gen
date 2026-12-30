@@ -162,6 +162,112 @@ let fightTests =
               Expect.equal (line "/flee nowhere") (Error "there is no way nowhere from here") "no such exit"
           }
 
+          test "a fight line may begin with the member it is for, and prose with a name stays prose (#582)" {
+              match Commands.ofInput fight "bram: /dodge" with
+              | Some(Ok [ action ]) ->
+                  Expect.equal action.Actor bram "Bram"
+                  Expect.isTrue action.Kind.IsDodge "dodges"
+              | other -> failtestf "%A" other
+
+              match Commands.ofInput fight "Bram: /dodge; mira: /attack wolf" with
+              | Some(Ok actions) -> Expect.equal (actions |> List.map _.Actor) [ bram; mira ] "one each"
+              | other -> failtestf "%A" other
+
+              Expect.equal (Commands.ofInput fight "bram: /dance" |> Option.map Result.isError) (Some true) "refused"
+
+              for prose in [ "Bram: hold them off!"; "Bram shouts: /dodge"; "Old Tam: /dodge"; "we wait" ] do
+                  Expect.isNone (Commands.ofInput fight prose) prose
+
+              Expect.isNone (Commands.ofInput world "bram: /check stealth") "only in a fight"
+              Expect.isTrue (Commands.pays "bram: /pay") "whoever holds the purse out"
+              Expect.isFalse (Commands.pays "Bram: we will pay") "words"
+          }
+
+          test "/flee by a way that is shut is refused before the round, and is not offered (#582)" {
+              let here = fight.Locations[fight.PartyLocation]
+
+              let barred =
+                  { fight with
+                      Locations =
+                          fight.Locations.Add(
+                              here.Id,
+                              { here with
+                                  Exits =
+                                      here.Exits
+                                      |> List.map (fun exit ->
+                                          { exit with
+                                              Tags = exit.Tags.Add "locked" }) }
+                          ) }
+
+              Expect.equal
+                  (Commands.ofInput barred $"/flee {here.Exits.Head.Label}")
+                  (Some(Error "that way is shut"))
+                  "no round is lost"
+
+              let offered =
+                  [ for actor in (Commands.completions barred).Actors do
+                        for verb in actor.Verbs do
+                            if verb.Verb = "flee" then
+                                yield! verb.Arguments |> List.collect _.Choices ]
+
+              Expect.isEmpty offered "nowhere to flee to"
+          }
+
+          test "what lies in a member's own bag is theirs to use and give, and no weapon in the hand (#582)" {
+              let holding holder name =
+                  { (Seq.head world.Items.Values) with
+                      Id = ItemId(Slug.ofName name)
+                      Name = name
+                      Holder = holder
+                      Kind = Gear
+                      Tags = Set.empty }
+
+              let sack = holding (HeldBy mira) "Canvas Sack"
+              let tallow = holding (InContainer sack.Id) "Tallow Candle"
+
+              let packed =
+                  { world with
+                      Items = world.Items.Add(sack.Id, sack).Add(tallow.Id, tallow) }
+
+              Expect.isOk (Commands.parse packed mira "/use tallow candle") "used"
+              Expect.isOk (Commands.parse packed mira "/give tallow candle to bram") "given"
+              Expect.isError (Commands.parse packed bram "/use tallow candle") "not by another"
+
+              Expect.equal
+                  (Commands.parse packed mira "/attack old tam with tallow candle")
+                  (Error "Mira does not hold a tallow candle")
+                  "a thing in a bag is not in the hand"
+          }
+
+          test "a thing in the hand is meant before a like one in a bag, and what is under a lock is not reached (#582)" {
+              let holding id holder name tags =
+                  { (Seq.head world.Items.Values) with
+                      Id = ItemId id
+                      Name = name
+                      Holder = holder
+                      Kind = Gear
+                      Tags = tags }
+
+              let having items =
+                  { world with
+                      Items = items |> List.fold (fun all (item: Item) -> all.Add(item.Id, item)) Map.empty }
+
+              let twine = holding "twine" (HeldBy mira) "Twine" Set.empty
+              let sack = holding "sack" (HeldBy mira) "Canvas Sack" Set.empty
+              let more = holding "twine-2" (InContainer sack.Id) "Twine" Set.empty
+              let cards = holding "cards" (InContainer sack.Id) "Sack of Marbles" Set.empty
+              let packed = having [ twine; sack; more; cards ]
+
+              let intent input = Commands.parse packed mira input |> Result.map (List.map _.Intent)
+
+              Expect.equal (intent "/use twine") (Ok [ "Mira uses Twine" ]) "the one in the hand"
+              Expect.equal (intent "/give sack to bram") (Ok [ "Mira gives Canvas Sack to Bram" ]) "not a thing in it"
+
+              let coffer = holding "coffer" (HeldBy mira) "Coffer" (Set.singleton "locked")
+              let locked = having [ coffer; holding "twine" (InContainer coffer.Id) "Twine" Set.empty ]
+              Expect.isError (Commands.parse locked mira "/use twine") "under a lock"
+          }
+
           test "a command leaves out those it gives no order; fleeing and yielding are the whole party's (#297)" {
               let leftOut input =
                   CombatOrders.leftOutByCommand fight fight.Combat.Value (Expect.wantOk (line input) input)
@@ -254,11 +360,50 @@ let tests =
                   "by label"
           }
 
-          test "/attack a target, with a held weapon or none" {
+          test "/attack a target, with a held weapon, else the one in hand (#582)" {
               let armed = only "/attack wolf with shortsword"
               Expect.equal armed.Kind (Attack(CharacterId "wolf", Some(ItemId "mira-shortsword"))) "with the shortsword"
               Expect.equal armed.Actor mira "Mira attacks"
-              Expect.equal (only "/attack the Wolf").Kind (Attack(CharacterId "wolf", None)) "unarmed"
+              Expect.equal (only "/attack the Wolf").Kind armed.Kind "her sword, for she named none"
+
+              let bare = Evolve.evolve world (ItemDestroyed(ItemId "mira-shortsword", "broken"))
+
+              Expect.equal
+                  (Commands.parse bare mira "/attack wolf" |> Result.map (List.map _.Kind))
+                  (Ok [ Attack(CharacterId "wolf", None) ])
+                  "unarmed only when she holds no weapon"
+
+              let dog = world |> withCharacter (fun who -> { who with StatBlock = Some "mastiff" }) mira
+              Expect.isTrue (World.isAnimal dog.Characters[mira]) "an animal, with the sword to carry"
+
+              Expect.equal
+                  (Commands.parse dog mira "/attack wolf" |> Result.map (List.map _.Kind))
+                  (Ok [ Attack(CharacterId "wolf", None) ])
+                  "its own bite"
+
+              let asMonk weapon =
+                  let monk =
+                      world
+                      |> withCharacter
+                          (fun who ->
+                              { who with
+                                  Class = Some "monk"
+                                  Equipped = Set.empty
+                                  Level = 2 })
+                          mira
+
+                  { monk with
+                      Items =
+                          monk.Items.Change(
+                              ItemId "mira-shortsword",
+                              Option.map (fun item -> { item with Kind = Weapon weapon })
+                          ) }
+
+              for weapon, expected in [ "longsword", None; "shortsword", Some(ItemId "mira-shortsword") ] do
+                  Expect.equal
+                      (Commands.parse (asMonk weapon) mira "/attack wolf" |> Result.map (List.map _.Kind))
+                      (Ok [ Attack(CharacterId "wolf", expected) ])
+                      $"a Monk with a {weapon}"
           }
 
           test "/attack refuses the absent, the dead, companions and weapons not held" {
@@ -462,17 +607,17 @@ let tests =
 
               Expect.equal
                   (Commands.parse oneDead mira "/attack wolf" |> Result.map (List.map _.Kind))
-                  (Ok [ Attack(second, None) ])
+                  (Ok [ Attack(second, Some(ItemId "mira-shortsword")) ])
                   "the live wolf"
 
               Expect.equal
                   (Commands.parse packed mira "/attack wolf" |> Result.map (List.map _.Kind))
-                  (Ok [ Attack(CharacterId "wolf", None) ])
+                  (Ok [ Attack(CharacterId "wolf", Some(ItemId "mira-shortsword")) ])
                   "the id"
 
               Expect.equal
                   (Commands.parse packed mira "/attack wolf-2" |> Result.map (List.map _.Kind))
-                  (Ok [ Attack(second, None) ])
+                  (Ok [ Attack(second, Some(ItemId "mira-shortsword")) ])
                   "the other id"
 
               Expect.equal

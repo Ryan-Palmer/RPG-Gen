@@ -250,6 +250,29 @@ test("the heroes' lines before the next book are kept when the form is left, and
   await expect(page.locator(".next-book select").first()).toHaveValue("They");
 });
 
+test("one book's lines before its next book stay when another book's form is opened (#582)", async ({ page, request }) => {
+  const ended = async () => {
+    const id = await newStory(request);
+    await (await request.post(`/api/stories/${id}/turns`, { data: { Input: "Happily ever after" } })).body();
+    return id;
+  };
+  const first = await ended();
+  const second = await ended();
+  const line = page.locator(".next-book textarea").first();
+  const ask = async (id: string) => {
+    await page.getByRole("button", { name: "Library" }).click();
+    await page.locator(`[data-next="${id}"]`).click();
+    await expect(line).toBeVisible();
+  };
+  await open(page, `/#/${first}`);
+  await ask(first);
+  await line.fill("keeper of the light");
+  await ask(second);
+  await expect(line).not.toHaveValue("keeper of the light");
+  await ask(first);
+  await expect(line).toHaveValue("keeper of the light");
+});
+
 test("music turned on does not move the settings from under the hand", async ({ page }) => {
   await open(page);
   await page.click("#settings-button");

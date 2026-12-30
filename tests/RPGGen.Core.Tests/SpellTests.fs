@@ -639,8 +639,13 @@ let casting =
               // Everybody has Advantage on it: two dice.
               for current, d20s, dealt in [ casters, [ 15 ], 12; stone, [ 15; 15 ], 6 ] do
                   let current = ready current
-                  let _, after = castOk (d20s @ [ 4; 4; 4 ]) current "wren" "vampiric-touch" (Some 3) [ "wolf" ]
+                  let outcome, after = castOk (d20s @ [ 4; 4; 4 ]) current "wren" "vampiric-touch" (Some 3) [ "wolf" ]
                   Expect.equal (60 - (who "wolf" after).Hp.Current) dealt "dealt"
+
+                  match outcome.Rolls with
+                  | [ Attacked(_, _, _, _, _, true, _, told) ] -> Expect.equal told dealt "and told (#582)"
+                  | other -> failtestf "%A" other
+
                   Expect.equal (who "wren" after).Hp.Current (1 + dealt / 2) "half of it back"
           }
 
