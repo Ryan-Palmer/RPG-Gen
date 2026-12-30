@@ -244,7 +244,8 @@ let tally (asked: Asked list) : Tally =
 
 /// The story-so-far text the quiz asks from at a checkpoint: the lines a turn writing that page would see.
 let storyAt (pages: Page list) (checkpoint: int) =
-    Slice.storySoFar (pages |> List.filter (fun page -> page.Number < checkpoint)) |> String.concat "\n"
+    Slice.storySoFar (Slice.withShortAccount (pages |> List.filter (fun page -> page.Number < checkpoint)))
+    |> String.concat "\n"
 
 /// `quiz <run> --label <name> [--every N]`: the quiz over every story of a saved run (its pages.jsonl), written to
 /// evals/runs/<stamp>-<label>/ as quiz.jsonl (one line per question) and quiz.json (totals overall, by kind, and
