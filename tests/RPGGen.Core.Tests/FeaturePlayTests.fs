@@ -1066,6 +1066,11 @@ let rounds =
               Expect.isFalse ((who wolfId turned.World).Conditions.ContainsKey Frightened) "a wolf is alive"
               Expect.equal (who (id "zombie") turned.World).Hp.Current 40 "unhurt"
 
+              Expect.equal
+                  (CombatOrders.nearestFoes turned.World turned.World.Combat.Value)
+                  [ wolfId; id "zombie" ]
+                  "left alone"
+
               let hurt = hurt 3 (id "zombie") turned.World
               Expect.isTrue (Active.has Turned (who (id "zombie") hurt)) "a wound with no roll is not a hit"
 
@@ -1108,6 +1113,8 @@ let rounds =
                   1
                   "the Bonus Action is used"
 
+              let spent = act kai "her lore" (feature "second-wind" None)
+              Expect.equal (blows [ kick; spent ]) 2 "a refused one takes nothing"
               Expect.equal (blows [ kick; act kai "a flurry" (feature "flurry-of-blows" None) ]) 3 "a flurry is two"
           }
 
@@ -1140,6 +1147,12 @@ let rounds =
                   "/power"
 
               Expect.isError (Commands.parse party una "/power second wind") "not theirs"
+              Expect.isError (Commands.parse level5 kai "/power patient defense") "there is no fight"
+
+              Expect.equal
+                  (refusals (run [] level5 [ stun ]).Rolls)
+                  [ kai, "no Stunning Strike is used: there is no blow for it" ]
+                  "told truly"
           }
 
           test "Innate Sorcery and Magical Cunning do what they say (#610)" {
@@ -1160,6 +1173,8 @@ let rounds =
               let innate = run [] (caster "sorcerer") [ act miraId "her magic" (feature "innate-sorcery" None) ]
               Expect.isTrue (Active.has InnateSorcery (who miraId innate.World)) "in effect"
               Expect.equal (uses miraId Features.Pools.innateSorcery innate.World) 1 "one of two"
+              let again = run [] innate.World [ act miraId "her magic" (feature "innate-sorcery" None) ]
+              Expect.equal (uses miraId Features.Pools.innateSorcery again.World) 1 "not while it lasts"
 
               let rite (world: World) = run [] world [ act miraId "the rite" (feature "magical-cunning" None) ]
               Expect.isNonEmpty (refusals (rite (caster "warlock")).Rolls) "nothing to bring back"

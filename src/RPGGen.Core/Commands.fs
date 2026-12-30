@@ -227,16 +227,24 @@ let private powerVerb =
       Usage = "/power <name>"
       Help = "use a class feature of your own" }
 
-let private ownPowers (character: Character) =
+let private ownPowers (world: World) (character: Character) =
     Features.usable
     |> List.filter (fun entry ->
-        entry.Aim = Features.Self && entry.Feature <> Features.ActionSurge && hasPower character entry)
+        entry.Aim = Features.Self
+        && entry.Feature <> Features.ActionSurge
+        && hasPower character entry
+        // Never one that would only be refused.
+        && Mechanics.isUsable
+            world
+            { Actor = character.Id
+              Intent = entry.Name
+              Kind = UseFeature(FeatureId entry.Key, None) })
 
 /// Whether this hero has what the command uses.
-let private canGive (character: Character) (verb: Verb) =
+let private canGive (world: World) (character: Character) (verb: Verb) =
     match powerBlows |> List.tryFind (fun (_, power, _) -> power.Verb = verb.Verb) with
     | Some(entry, _, _) -> hasPower character entry
-    | None -> verb.Verb <> powerVerb.Verb || not (ownPowers character).IsEmpty
+    | None -> verb.Verb <> powerVerb.Verb || not (ownPowers world character).IsEmpty
 
 /// Commands that make no sense while a fight is on: the round has no time for them (leaving is `/flee`).
 let private notInFight = [ "rest"; "go"; "recruit" ]
@@ -244,13 +252,16 @@ let private notInFight = [ "rest"; "go"; "recruit" ]
 /// The commands on offer: the fight's in a fight (without those that wait for peace), the others outside one.
 let verbsFor (world: World) =
     let powers =
-        if World.heroes world |> List.exists (fun hero -> canGive hero powerVerb) then [ powerVerb ] else []
+        if World.heroes world |> List.exists (fun hero -> canGive world hero powerVerb) then
+            [ powerVerb ]
+        else
+            []
 
     if world.Combat.IsSome then
         (if (Ransom.stands world).IsSome then [ payVerb ] else [])
         @ fightVerbs
         @ [ for _, verb, _ in powerBlows do
-                if World.heroes world |> List.exists (fun hero -> canGive hero verb) then
+                if World.heroes world |> List.exists (fun hero -> canGive world hero verb) then
                     verb ]
         @ powers
         @ (verbs |> List.filter (fun verb -> not (List.contains verb.Verb notInFight)))
@@ -617,10 +628,10 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
             let said = argument.Trim()
 
             match
-                ownPowers character
+                ownPowers world character
                 |> List.tryFind (fun entry -> entry.Name.Equals(said, StringComparison.OrdinalIgnoreCase))
             with
-            | None -> Error $"{character.Name} has no power called {said}"
+            | None -> Error $"{character.Name} has no power called {said} to use now"
             | Some entry ->
                 Mechanics.featureReady character entry
                 |> Result.map (fun () ->
@@ -889,7 +900,7 @@ let private forActor (world: World) (actor: Character) =
         | "pay"
         | "dodge" -> []
         | "yield" -> [ argument "words" None true [] ]
-        | "power" -> [ argument "name" None false (ownPowers actor |> List.map (_.Name >> plain)) ]
+        | "power" -> [ argument "name" None false (ownPowers world actor |> List.map (_.Name >> plain)) ]
         | "attack"
         | "surge"
         | "stun"
@@ -927,7 +938,8 @@ let private forActor (world: World) (actor: Character) =
       Verbs =
         verbsFor world
         |> List.filter (fun verb ->
-            not (World.isAnimal actor && List.contains verb.Verb [ "say"; "recruit" ]) && canGive actor verb)
+            not (World.isAnimal actor && List.contains verb.Verb [ "say"; "recruit" ])
+            && canGive world actor verb)
         |> List.map (fun verb ->
             { Verb = verb.Verb
               Usage = verb.Usage

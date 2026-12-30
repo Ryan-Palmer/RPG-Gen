@@ -1035,11 +1035,30 @@ let private freeHand
             | Attacked(who, target, _, _, _, _, _, _) when who = combatant.Id -> Some target
             | _ -> None)
 
-    match action, struck, bonus with
-    | Some { Kind = Attack _ }, Some target, None when Sheet.martialArts world world.Characters[combatant.Id] ->
+    // One that was refused took no Bonus Action.
+    let isBonusUsed =
+        bonus
+        |> Option.bind (fun (order: PlannedAction) -> usableOf order.Kind)
+        |> Option.exists (fun entry ->
+            rollsSince before state
+            |> List.exists (function
+                | Refused(who, reason) -> who = combatant.Id && reason.StartsWith(Mechanics.featureRefusal entry "")
+                | _ -> false)
+            |> not)
+
+    match action, struck with
+    | Some { Kind = Attack _ }, Some target when
+        not isBonusUsed && Sheet.martialArts world world.Characters[combatant.Id]
+        ->
         target :: nearestFoes world combat
-        |> List.tryFind (fun foe -> standing world foe && zoneBetween combat combatant foe = Close)
-        |> Option.map (fun foe -> attackTarget (plan.StreamOf combatant.Id) plan.Start state combatant foe None)
+        |> List.tryFind (fun foe ->
+            standing world foe
+            // One that lies there spared is left alone (#546).
+            && not (world.Characters[foe].Conditions.ContainsKey Unconscious)
+            && zoneBetween combat combatant foe = Close)
+        |> Option.map (fun foe ->
+            attackTarget (plan.StreamOf combatant.Id) plan.Start state combatant foe None
+            |> fortitude (plan.StreamOf combatant.Id) state)
         |> Option.defaultValue state
     | _ -> state
 

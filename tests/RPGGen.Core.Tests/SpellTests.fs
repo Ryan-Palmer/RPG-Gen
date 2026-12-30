@@ -2326,6 +2326,7 @@ let numbers =
               let dealt, moved = harm "bandit" [ 15; 2; 3 ] fallen
               Expect.equal dealt 5 "the next one hit"
               Expect.isTrue (Active.has mark (who "bandit" moved)) "marked now"
+              Expect.isFalse (Active.has mark (who "wolf" moved)) "one at a time"
 
               match strikeAt hexed "vale" "wolf" None [ 15; 3 ] with
               | Attacked(_, _, _, _, _, true, _, damage), _ -> Expect.isGreaterThan damage 2 "a blow too"
@@ -2352,8 +2353,14 @@ let numbers =
 
               let _, brave = castOk [] ready "cora" "heroism" None [ "bram" ]
               Expect.equal (who "bram" brave).Hp.Temp 2 "the Wisdom modifier"
+              let _, still = castOk [] fallen "cora" "heroism" None [ "bram" ]
+              Expect.equal (who "bram" still).Life Down "it wakes nobody"
+              let slept = Evolve.fold aided (Rest.rest (Rng.fixedRolls []) aided LongRest)
+              Expect.equal (who "wren" slept).Hp.Temp 0 "gone after the night"
 
               let blind = Evolve.fold ready [ ConditionAdded(CharacterId "bram", Blinded, None) ]
               let _, cured = castOk [] blind "cora" "lesser-restoration" None [ "bram" ]
               Expect.isFalse (has Blinded "bram" cured) "sees again"
+              let _, unnamed = castOk [] blind "cora" "lesser-restoration" None []
+              Expect.isFalse (has Blinded "bram" unnamed) "the one who is ill"
           } ]

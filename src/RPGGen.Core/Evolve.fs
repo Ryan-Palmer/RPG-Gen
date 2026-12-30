@@ -546,7 +546,19 @@ let evolve (world: World) (event: Event) : World =
     | LongRestEnded at ->
         { world with
             LastLongRest = Some at
-            March = None }
+            March = None
+            // Temporary Hit Points last "until ... you finish a Long Rest" (#610).
+            Characters =
+                world.Party
+                |> List.fold
+                    (fun characters id ->
+                        characters
+                        |> Map.change
+                            id
+                            (Option.map (fun (character: Character) ->
+                                { character with
+                                    Hp = { character.Hp with Temp = 0 } })))
+                    world.Characters }
     | WeatherSet weather -> { world with Weather = weather }
     | XpGained(who, amount) ->
         world

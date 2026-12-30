@@ -324,6 +324,7 @@ let useFeature
                         { spent with
                             Rolls = (if rolls.IsEmpty then spent.Rolls else rolls)
                             Events = events }
+                | _ when Features.isWithBlow entry -> return! Error "there is no blow for it"
                 | _ -> return! Error $"there is no feature '{key}'"
             }
 

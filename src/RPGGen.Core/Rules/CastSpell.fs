@@ -356,11 +356,9 @@ let private resolveHealing (cast: Casting) (dice: Dice) (addModifier: bool) (sta
             push state [] (heal (current state targetId) (max 0 amount)) [])
         start
 
-/// Temporary Hit Points, when they are more than those there; one who has fallen gets up with as many Hit Points instead.
+/// Temporary Hit Points for one who is up, when they are more than those there. They wake nobody.
 let braced (character: Character) (amount: int) =
-    if character.Life = Down then
-        heal character amount
-    elif character.Life = Alive && amount > character.Hp.Temp then
+    if character.Life = Alive && amount > character.Hp.Temp then
         [ TemporaryHpGained(character.Id, amount, { character.Hp with Temp = amount }) ]
     else
         []
@@ -386,7 +384,18 @@ let private laid (cast: Casting) (state: Resolving) =
         |> List.filter (fun id -> state.World.Characters[id].Location = cast.Caster.Location)
         |> here
 
-    let friends count = (if cast.Aimed.IsEmpty then party else here cast.Aimed) |> List.truncate count
+    // With nobody named, those in need come first.
+    let friendsFirst (inNeed: Character -> bool) count =
+        (if cast.Aimed.IsEmpty then
+             party |> List.sortBy (fun character -> if inNeed character then 0 else 1)
+         else
+             here cast.Aimed)
+        |> List.truncate count
+
+    let friends = friendsFirst (fun _ -> false)
+
+    let illness (character: Character) =
+        [ Blinded; Paralyzed; Poisoned; Deafened ] |> List.tryFind character.Conditions.ContainsKey
 
     match spell.Key with
     | "pass-without-trace" -> party |> List.map under
@@ -398,15 +407,19 @@ let private laid (cast: Casting) (state: Resolving) =
     | "hex"
     | "hunters-mark" -> here cast.Aimed |> List.truncate 1 |> List.map under
     // The SRD raises the hit point maximum by as much for 8 hours: here they are temporary.
-    | "aid" -> friends 3 |> List.collect (fun friend -> braced friend (5 * (cast.Steps + 1)))
+    | "aid" ->
+        let amount = 5 * (cast.Steps + 1)
+        let isDown (friend: Character) = friend.Life = Down
+
+        friendsFirst isDown 3
+        |> List.collect (fun friend -> if isDown friend then heal friend amount else braced friend amount)
     | "heroism" ->
         friends (1 + cast.Steps)
         |> List.collect (fun friend -> under friend :: braced friend (Sheet.modifier cast.Caster cast.Entry.Ability))
     | "lesser-restoration" ->
-        friends 1
+        friendsFirst (illness >> Option.isSome) 1
         |> List.collect (fun friend ->
-            [ Blinded; Paralyzed; Poisoned; Deafened ]
-            |> List.tryFind friend.Conditions.ContainsKey
+            illness friend
             |> Option.map (fun condition -> ConditionRemoved(friend.Id, condition))
             |> Option.toList)
     | "faerie-fire" ->

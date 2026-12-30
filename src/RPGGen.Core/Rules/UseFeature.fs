@@ -174,6 +174,7 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : Checked<Feature
                       && Sheet.bodyArmor world user
                          |> Option.forall (fun armor -> armor.Category <> Srd.ArmorCategory.Heavy),
                       $"{user.Name} cannot use {request.Use} now (already in effect, or in heavy armour)"
+                  | FeatureUse.InnateSorcery, _ -> not (Active.has InnateSorcery user), "it is in effect already"
                   | _ -> () ]
 
         let spend = ResourceSet(user.Id, pool, left - cost)

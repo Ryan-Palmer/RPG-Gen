@@ -225,6 +225,10 @@ let marked (rng: Rng) (world: World) (attacker: Character) (target: Character) (
 
             [ more, (if held.Spell = "hex" then Necrotic else Force) ],
             [ if not (Active.has mark target) then
+                  for other in world.Characters.Values do
+                      if Active.has mark other then
+                          FeatureEnded(other.Id, mark, "it moved")
+
                   FeatureStarted(
                       target.Id,
                       { Feature = mark
