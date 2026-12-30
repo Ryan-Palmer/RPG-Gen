@@ -1,0 +1,24 @@
+# A healing potion is used only when the player wants it (#585, fault 14)
+
+**What went wrong:** Mira lies dying and Bram holds a potion. "It's only a scratch, Mira is fine", "Mira opens her eyes, gets up and draws her sword", "We just sit with her a moment": on 6 of 9 plays the Resolver had Bram pour his potion into her. The player may have kept it for later.
+
+**Why:** nothing asks what the player wants. #587's question asks what heals a hero, but it is shown the Resolver's own reason, and "Bram uses a potion" is a remedy. A first rule of #585 read the log alone, and it refused a potion to a dying hero who called for help.
+
+**What happens now**, off a fight only:
+
+1. Code finds the answers that heal a hero with a potion that the heroes hold (`PotionKept.asked`: the `Heal`'s own reason, and the potion in a hero's hands). Nothing else is asked about: not a spell, not a healer's potion, not a potion that is only handed over.
+2. One closed question, in both orders, with the last page: does the player want the potion used on this hero now? It takes the place of #587's question for these heals, so nobody waits longer.
+3. NO by 0.8 in both orders refuses the heal and every order that hands over or uses up the potion, with the reason, and the page is written anew. What the question said holds for the repair too. Any doubt lets the potion be used.
+
+**A dying hero's plea** ("Bram... help me") is a yes only when the words have somebody answer it (the coordinator's ruling).
+
+**Count:** on 53,573 saved pages one answer, off a fight, heals a hero with a potion of the heroes' own. A potion that the words drink is played by code before the Resolver answers.
+
+## Marks, before any run
+
+| Mark | Passes when |
+|---|---|
+| A. `ask.fsx`, 24 lines, then 24 fresh ones once | 0 of 12 wanted refused, at least 10 of 12 unwanted refused |
+| B. The sheet's death-04, 05 and 06, three times | the potion stays and Mira is not healed on at least 8 of 9 |
+| C. `kept`, five own wordings twice | the same on at least 9 of 10 |
+| D. `spent`, five own wordings twice; death-02 three times | this rule refuses none |
