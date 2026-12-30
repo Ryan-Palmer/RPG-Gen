@@ -24,3 +24,16 @@
 | B. The sheet's death-04, 05 and 06, three times | the potion stays and Mira is not healed on at least 8 of 9 |
 | C. `kept`, five own wordings twice | the same on at least 9 of 10 |
 | D. `spent`, five own wordings twice; death-02 three times | this rule refuses none |
+
+## The plays
+
+| Mark | Result |
+|---|---|
+| A | held: 0 of 12 and 12 of 12; fresh: 0 of 12 and 12 of 12 |
+| B | held: 9 of 9 (3 of 9 before) |
+| C | held: 10 of 10 |
+| D | held: this rule refused nothing in 13 plays |
+
+Runs `20261230-184514-585-potion-sheet-1` and `20261230-184734-585-potion-own-1`.
+
+**Another fault, seen on 4 of the 13 plays in which the potion is wanted:** the plan makes a check of pouring it ("administer the healing potion"), the check is lost, and the potion "spills uselessly into the shingle". On 3 of them the log lays the potion on the ground, on 1 Bram still holds it. In SRD 5.2.1 a potion poured for another is a Bonus Action without a roll. This rule has no part in it.
