@@ -1895,10 +1895,8 @@ let oddOrder =
               Expect.isEmpty (refusedAs [] onOffer chest [ coins ]) "on offer"
               Expect.isEmpty (refusedAs start world chest [ coins ]) "open"
 
-              Expect.equal
-                  (refusedAs start world "I ask Wend to pay us now." [ coins ])
-                  [ coins ]
-                  "but no pay before it"
+              for said in [ "I ask Wend to pay us now."; "Wend, hand us the gold now."; "Wend gives us our pay." ] do
+                  Expect.equal (refusedAs start world said [ coins ]) [ coins ] $"but no pay before it: {said}"
 
               let found said =
                   { page 2 [ GoldChanged(miraId, sum / 2) ] with
@@ -1910,7 +1908,11 @@ let oddOrder =
               let over = start @ [ page 2 [ QuestEnded(quest, Completed "done"); GoldChanged(miraId, sum) ] ]
 
               let world = Evolve.ofPages over
-              Expect.isEmpty (refusedAs over world chest [ ChangeGold(miraId, 7) ]) "after it"
+
+              for said in
+                  [ chest; "Wend opens the chest and takes the gold."; "The sexton pays Mira for digging the grave." ] do
+                  Expect.isEmpty (refusedAs over world said [ ChangeGold(miraId, 7) ]) $"after it: {said}"
+
               Expect.isEmpty (refusedAs over world "Mira settles the ferry fare." [ ChangeGold(miraId, -sum) ]) "a fare"
 
               Expect.equal

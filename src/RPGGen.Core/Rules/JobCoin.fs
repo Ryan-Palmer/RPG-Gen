@@ -257,16 +257,31 @@ let isWonByHand (party: CharacterId list) (rolls: RollResult list) =
         | Contested(actor, _, _, _, true) -> List.contains actor party
         | _ -> false)
 
-let private payWords =
+let private coinWords =
     Regex(
-        @"\b(?:pay|pays|paid|paying|payment|advance|up\s+front|upfront|fee|wages?|reward|owes?|owed)\b",
+        @"\b(?:pay|pays|paid|paying|payment|advance|up\s+front|upfront|fee|wages?|reward|owes?|owed|gold|silver|coins?|money|share)\b",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
+/// The words put something to this person ("I ask Wend", "Wend, ...", "from Wend") or have them pay, not only do something beside the
+/// others ("Wend opens the chest").
+let private isAskedOf (person: Character) (said: string) =
+    person.Name.Split ' '
+    |> Array.filter (fun word -> word.Length > 2)
+    |> Array.exists (fun word ->
+        let name = Regex.Escape word
+
+        Regex.IsMatch(
+            said,
+            $@"\b(?:ask|tell|beg|demand|press|urge|remind|make|have|let|from|to)s?\s+(?:\w+\s+)?{name}\b|\b{name}\s*,|,\s*{name}\s*[.!?""”]|\b{name}\s+(?:pay|give|hand|owe)s?\b",
+            RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+        ))
+
 /// May coin on a page with these words of the player be the pay of `asker`'s job, before or after the page that ends it? One who has
-/// joined the party is with it wherever it finds coin, so then only where the words speak of pay.
+/// joined the party is with it wherever it finds coin, so then only where the words ask them for coin.
 let mayBeOf (world: World) (asker: CharacterId) (said: string) =
-    not (List.contains asker world.Party) || payWords.IsMatch said
+    not (List.contains asker world.Party)
+    || coinWords.IsMatch said && isAskedOf world.Characters[asker] said
 
 /// The things that jobs are about: handing one over is no sale.
 let ofJobs (world: World) = world.Hooks |> List.choose (_.Place >> Option.bind _.Thing)

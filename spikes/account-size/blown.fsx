@@ -73,13 +73,15 @@ for f in [ "20261229-235625-516-night-b-2"; "20261229-233814-516-night-a-5"; "20
     match Sequel.ofBook "One" (close one []) with
     | Error e -> printfn "no second book: %s" e
     | Ok q ->
-        let two = first saved q
+        let armed (pages: Page list) = match pages with p :: rest -> { p with Events = p.Events @ arcs } :: rest | [] -> []
+        let two = armed (first saved q)
         show "book 2 opens" two
         let two = grow saved 100 two
         show "book 2 page 100" two
         match Sequel.ofBook "Two" (close two arcs) with
         | Error e -> printfn "no third book: %s" e
         | Ok r ->
-            let three = first saved r
+            let armed (pages: Page list) = match pages with p :: rest -> { p with Events = p.Events @ arcs } :: rest | [] -> []
+            let three = armed (first saved r)
             show "book 3 opens" three
             show "book 3 page 100" (grow saved 100 three)

@@ -341,6 +341,17 @@ let onlyMade =
               Expect.isEmpty (takenOn planned "I ask Old Tam where Osric sells knives, and buy one." unsaid) "of either"
               Expect.equal (takenOn planned "I buy it from Old Tam." unsaid) bought "of him, by the words"
 
+              let lost =
+                  settledOn
+                      (fun denials ->
+                          { denials with
+                              FailedAgainst = Set [ CharacterId "old-tam" ] })
+                      planned
+                      "I buy it from Old Tam."
+
+              Expect.isEmpty (lost unsaid).Taken "after a lost roll against him, coin or no coin"
+              Expect.isEmpty (lost (paid "old-tam")).Taken "to him or not"
+
               let alone = Evolve.fold planned [ CharacterMoved(CharacterId "osric", LocationId "elsewhere") ]
 
               Expect.equal (takenOn alone "I buy it." unsaid) bought "nobody else is here"

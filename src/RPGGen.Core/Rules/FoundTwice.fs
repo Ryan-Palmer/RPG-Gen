@@ -226,9 +226,9 @@ let private wantsCopy (said: string) (name: string) =
 /// thing in reach has that name or a longer one (a member's own too), the answer makes two, the pieces differ or `said`, the player's words,
 /// asks for more. None when a member pays coin: a thing bought is the seller's. A living person who is up never loses anything by this,
 /// but for a thing of the story's plan or of a job (`World.plannedThings`, docs/design/story-read.md): there is one of it, given or bought of its
-/// holder, and the story waits for that one. The rules judge the handing over as if the answer had written it.
+/// holder, and the story waits for that one. Not from somebody against whom the party has just lost a roll (`failedAgainst`). The rules judge the handing over as if the answer had written it.
 /// `accepted`: as `again` takes them, once the whole answer is settled.
-let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list =
+let instead (said: string) (failedAgainst: Set<CharacterId>) (accepted: (int * Op * World) list) : (int * Op) list =
     match accepted with
     | [] -> []
     | (_, _, start) :: _ ->
@@ -312,7 +312,10 @@ let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list
             /// By somebody outside the party who is up; where coin is paid, it is theirs.
             let isGiven (item: Item) =
                 match Denials.holderOf world Set.empty (Id.item item.Id) |> Option.bind world.Characters.TryFind with
-                | Some person -> not (party person.Id) && person.Life = Alive && (not pays || isPaid person.Id)
+                | Some person ->
+                    not (party person.Id || failedAgainst.Contains person.Id)
+                    && person.Life = Alive
+                    && (not pays || isPaid person.Id)
                 | None -> false
 
             match planned, couldBe with
