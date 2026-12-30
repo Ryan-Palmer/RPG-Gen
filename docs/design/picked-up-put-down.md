@@ -110,3 +110,34 @@ The run stopped there, as agreed. Marks 5, 6 and 7 were **not run**, so nothing 
 **With hindsight, on spent plans:** five of these had their odds split between "it lies there" and "the text does not say", which both mean that the hero has it no more. With the two added together, at most 9 of 16 pass (for four of them the second order was not asked every time) and no kept thing is taken, but on the seen lines it also takes up to 8 of 15 whose reader could not say where the thing was. So it is not a mend. A second try would be another question (does the hero still have it, yes or no?), a wider trigger, and new unseen plans.
 
 The code, the sets and the spikes are on the branch `claude/where-things-455-450`.
+
+## 9. The pick-up half alone (30 December; #450, #455, #474)
+
+**Why again.** The third rehearsal's readers found a page and a log that disagree about a thing in 8 of 18 stories. Three blind readers (Sonnet) then read every thing that lay where the party was and was new or named, or that came to a hero: 382 things on 570 pages. A fourth read the 78 heroes' own things that the player's line names off a fight. Scripts: `spikes/things-474/`.
+
+| The page tells | Things | Cause |
+|---|---|---|
+| A hero has it, the log has it on the ground | 19 | 4 are doubles of a thing (#584's). **12: the Resolver's own plan has the hero lift, unfold or use it, and the answer has no op.** 3: only the Narrator |
+| It lies there, the log gave it to a hero | 3 | 2: a transfer on a lost roll. 1: a find that the page leaves in its hole |
+| A new thing that no page tells of | 5 | 4: the answer makes a thing that its plan does not name; the fifth is not in its ops either |
+| A hero's own thing was given up, the log keeps it | 0 on purpose | 3 pages of one satchel that the plan gives back to a man; 1 tied rope made twice (#584's); 1 book |
+| A gift told and never made (#474) | 0 | |
+
+Core dropped none of them. So the one main cause is the Resolver, and it is a thing picked up (#455), not a gift (#474) and not a thing put down (#450): neither of those two comes up in these stories.
+
+**The build.** The parked question's pick-up half, whose marks passed in section 8, with its wording for a thing that lies there unchanged. The half that failed is not in it: no list of letting-go words, no copies, nothing about a hero's own things.
+
+- **Asked about** a thing that lies where the party is and that the player's line names, when the answer neither moves it nor gives a hero one of a like name. Not when the page refused the act. At most 3 a page. Also in a fight. On the rehearsal's 570 pages that is 99 things (17 of 100 pages), on 1,432 other pages 208 (15 of 100).
+- **A hero gets it** when both orders name the same hero at 0.9 or more. Anything else leaves the answer as it is.
+- A take that the rules refuse goes without a repair.
+
+**Marks (frozen before any run).** Blind set: `evals/labelled/picked-up-blind.json`, 60 plans by an author who saw neither this page nor the code.
+
+| | Mark |
+|---|---|
+| 1. Blind, 3 repeats: of the 36 that must stay, given in any repeat | at most 1, and none that is somebody's goods or a false claim |
+| 2. Given to the wrong hero | 0 |
+| 3. Of the 24 picked up, with the right hero in every repeat | at least 20 |
+| 4. The 208 things on the other saved pages, asked once; a blind reader reads every take | at least 19 of 20 right, and nothing that is somebody else's |
+| 5. Full turns: the 10 pick-up lines of `placed-lines.json` (unread until now), 3 plays, head beside new: a hero has the thing in the log when the page tells it | new misses at most half of head's; fewer than 4 on head: not shown |
+| 6. The two recorded stories replay as they are | |

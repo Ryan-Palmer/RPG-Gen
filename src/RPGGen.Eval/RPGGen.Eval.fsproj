@@ -111,7 +111,9 @@
     <Compile Include="Commands\JobTrialsCommand.fs" />
     <Compile Include="Commands\GearCommand.fs" />
     <Compile Include="HandedSet.fs" />
+    <Compile Include="PickedUpSet.fs" />
     <Compile Include="Commands\HandedCommand.fs" />
+    <Compile Include="Commands\PickedUpCommand.fs" />
     <Compile Include="Commands\UnclearCommand.fs" />
     <Compile Include="Commands\RulingsCommand.fs" />
     <Compile Include="Commands\EdgesCommand.fs" />

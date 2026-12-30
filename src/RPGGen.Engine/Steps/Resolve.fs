@@ -638,6 +638,8 @@ type private Settled =
     {
         Answer: Resolution
         Handed: HandedStep.Change list
+        /// What code itself put in a hero's hands (#450, #455).
+        Picked: Op list
         /// The hero's thing that goes towards what is bought (#586).
         Traded: ItemId option
         SlipDropped: (string * Op) list
@@ -649,8 +651,8 @@ type private Settled =
     }
 
 /// What code decides goes from the answer (`dropOwn`). Then whether each promise of coin is a price (#287), `Settle.settle`,
-/// the stat block of each new creature by its look (#406) and who was handed each new thing (#449).
-/// `known`: the creatures already asked about on this page.
+/// the stat block of each new creature by its look (#406), who was handed each new thing (#449) and who took up what lay there
+/// (#450, #455). `known`: the creatures already asked about on this page.
 let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: Resolution) ct =
     task {
         let engine, world, input = turn.Engine, turn.Mechanics.World, turn.Input
@@ -685,11 +687,13 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let! settled, handed, handedCalls =
             HandedStep.settle engine world turn.Dealing turn.Actions input settled ct
 
+        let! settled, picked, pickedCalls = PickedUpStep.settle engine world turn.Actions input settled ct
         let! traded, tradeCalls = judgeTrade engine world input settled.Ops ct
 
         return
             { Answer = settled
               Handed = handed
+              Picked = picked
               Traded = traded
               SlipDropped = under "slipdropped" slipDropped
               OwnDropped = ownDropped
@@ -702,6 +706,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
                 @ markers "jobstayed" stayed
                 @ creatureCalls
                 @ handedCalls
+                @ pickedCalls
                 @ tradeCalls
               Creatures = creatures }
     }
@@ -798,21 +803,34 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
               Calls = goingCalls @ calls }
     }
 
-/// The answer applied to the world. What the rules refuse to hand over (#449) stands as it was written.
+/// The answer applied to the world. What the rules refuse to hand over (#449) stands as it was written, and what they
+/// refuse of code's own takes (#450, #455) goes: neither costs a repair.
 let private passFrom (turn: Turn) (settled: Settled) (judged: JudgedJobs) (answer: Resolution) : Pass =
     let tryOut =
         attemptWith settled.Traded judged.Context turn.Before turn.Mechanics turn.Pages turn.Actions turn.Input
 
     let first = tryOut answer
 
+    let refused = first.Rejected |> List.map _.Op
+    let untaken = settled.Picked |> List.filter (fun op -> List.contains op refused)
+    let handedBack = HandedStep.putBack settled.Handed refused answer
+
     let applied =
-        match HandedStep.putBack settled.Handed (first.Rejected |> List.map _.Op) answer with
-        | None -> first
-        | Some written ->
-            let again = tryOut written
+        if handedBack.IsNone && untaken.IsEmpty then
+            first
+        else
+            let written = handedBack |> Option.defaultValue answer
+
+            let again =
+                tryOut
+                    { written with
+                        Ops = written.Ops |> List.except untaken }
 
             { again with
-                Dropped = again.Dropped @ under "handedback" (written.Ops |> List.except answer.Ops) }
+                Dropped =
+                    again.Dropped
+                    @ under "handedback" (written.Ops |> List.except answer.Ops)
+                    @ under "pickedback" untaken }
 
     { Attempt =
         { applied with

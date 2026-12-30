@@ -106,6 +106,7 @@
     <Compile Include="Rules/Arrival.fs" />
     <Compile Include="Creatures.fs" />
     <Compile Include="Rules/Handed.fs" />
+    <Compile Include="Rules/PickedUp.fs" />
     <Compile Include="Rules/Trade.fs" />
     <Compile Include="Rules/Beside.fs" />
     <Compile Include="Aftermath.fs" />

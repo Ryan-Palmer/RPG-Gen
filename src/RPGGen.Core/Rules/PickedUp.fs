@@ -1,0 +1,68 @@
+/// A thing lying at the party's feet that the plan has a hero lift while the answer has no op for it (#450, #455,
+/// docs/design/picked-up-put-down.md): "I pick up the ledger to read it". A closed question (PickedUpPrompts, two option orders)
+/// asks where the thing is when the page is over. Which things are asked about, and what the odds make of them, are here.
+module RPGGen.Core.PickedUp
+
+open FsToolkit.ErrorHandling
+
+/// Where the thing is: an answer of the question.
+type Spot =
+    | With of CharacterId
+    /// No hero has it.
+    | Lies
+    /// Somebody else has it, it is used up, or the text does not say. It stays where it is.
+    | Unsaid
+
+/// The most things asked about after one answer.
+let mostAsked = 3
+
+/// The answer deals with this thing, or with one of a like name that may be meant: it moves or ends it, or gives a member
+/// one that it makes (a double is `FoundTwice`'s).
+let private settled (world: World) (ops: Op list) (item: Item) =
+    let isAlike name = Cues.namesThing name item
+
+    ops
+    |> List.exists (fun op ->
+        match op with
+        | TransferItem(moved, _)
+        | DestroyItem(moved, _) ->
+            moved = item.Id || world.Items.TryFind moved |> Option.exists (Cues.ownName >> isAlike)
+        | CreateItem spec ->
+            let (Destination target) = spec.Destination
+            List.contains (CharacterId target) world.Party && isAlike spec.Name
+        | _ -> false)
+
+/// The things to ask about: those lying where the party stands that the player's words name. None whose act the page
+/// refused, and none the answer deals with.
+let asked (world: World) (actions: PlannedAction list) (input: string) (ops: Op list) : Item list =
+    let refused = actions |> List.filter _.Kind.IsImpossible
+
+    world.Items.Values
+    |> Seq.filter (fun item ->
+        item.Holder = InLocation world.PartyLocation
+        && not (item.Tags.Contains "destroyed" || item.Tags.Contains "hidden")
+        && Cues.namesThing input item
+        && not (refused |> List.exists (fun action -> Cues.namesThing action.Intent item))
+        && not (settled world ops item))
+    |> Seq.truncate mostAsked
+    |> List.ofSeq
+
+/// The question's answers.
+let spots (world: World) : Spot list = (Handed.members world |> List.map (_.Id >> With)) @ [ Lies; Unsaid ]
+
+/// The least share of the odds that gives a hero the thing, in every order.
+let private least = 0.9
+
+/// The hero who has the thing now; None: it stays. Each order: the answers as listed, lettered from A, and the odds of the
+/// letters.
+let taker (orders: (Spot list * Map<string, float> option) list) : CharacterId option =
+    orders
+    |> List.traverseOptionM (fun (listed, odds) ->
+        let letters = Creatures.letters listed.Length
+
+        Odds.verdict least letters [ odds ]
+        |> Option.map (fun letter -> listed[List.findIndex ((=) letter) letters]))
+    |> Option.map List.distinct
+    |> Option.bind (function
+        | [ With who ] -> Some who
+        | _ -> None)

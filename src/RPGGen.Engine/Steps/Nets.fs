@@ -182,6 +182,9 @@ let all: Net list =
       // Who has a new thing the answer left on the ground (#449); "handedback": the rules refused it to the member.
       acts "handed" (count "handedasked") (seconds "handedcheck") (kept "handedset")
       acts "handedBack" None None (drops "handedback")
+      // A thing that lay there and a hero has now, with no op for it (#450, #455); "pickedback": the rules refused it.
+      acts "picked" (count "pickedasked") (seconds "pickedcheck") (kept "pickedset")
+      acts "pickedBack" None None (drops "pickedback")
       // Coins that repeat a seller's gain (#282), and coin that repeats paid care's price (#250).
       acts "coinsTwice" None None (kept "coinsdropped")
       acts "careTwice" None None (kept "caredropped")

@@ -187,6 +187,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             else
                 let label = text "--label" |> Option.defaultValue "handed"
                 fun () -> Context.wait (HandedCommand.run set (count "--repeats" 3) label))
+    | [ "picked-up" ], [] ->
+        // Who has a thing that lay there (#450, #455): `--check` the set's items (no model).
+        PickedUpSet.setName (text "--set")
+        |> Result.map (fun set ->
+            if has "--check" then
+                fun () -> PickedUpCommand.check set
+            else
+                let label = text "--label" |> Option.defaultValue "picked-up"
+                fun () -> Context.wait (PickedUpCommand.run set (count "--repeats" 3) label))
     | [ "unclear" ], [] ->
         // Whom the DM asks about on a line in a fight (#297): `--check` the set's items (no model).
         UnclearSet.setName (text "--set")
