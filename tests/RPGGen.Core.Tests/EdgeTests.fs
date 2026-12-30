@@ -621,7 +621,8 @@ let wonActs =
           }
 
           test "a blow that was held is repeated in the next round (#584)" {
-              let shot = order bramId "keeps attacking Bandit" (Attack(banditId, None))
+              let sword = AttackChoice.weaponInHand oneBandit oneBandit.Characters[bramId] |> Option.map _.Id
+              let shot = order bramId "keeps attacking Bandit" (Attack(banditId, sword))
 
               let all, defaulted =
                   CombatOrders.withDefaults oneBandit oneBandit.Combat.Value [ shot ] [ dodge miraId; dodge banditId ]

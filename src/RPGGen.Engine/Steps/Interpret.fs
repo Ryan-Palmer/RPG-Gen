@@ -375,13 +375,16 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 let! actions, powerCalls = askPowers engine view.Seen.World view.Slice input raw actions ct
                 let castCalls = castCalls @ powerCalls
 
+                // A blow that the words make with the body (#558).
+                let! actions, bodyCalls = askBodies engine view.Seen.World input actions ct
+
                 let! checkedActions, objectCalls =
                     checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct
 
                 let trace = { Answer = raw; Guards = guards }
 
                 span.Tag("rpggen.actions", Json.serialize checkedActions)
-                return Ok(checkedActions, Some trace), Some call, leaveCalls @ castCalls @ objectCalls
+                return Ok(checkedActions, Some trace), Some call, leaveCalls @ castCalls @ bodyCalls @ objectCalls
     }
 
 /// Do the player's words in a fight give anybody something to do (#297)? The act question, on the words and the names alone.

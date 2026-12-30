@@ -41,6 +41,20 @@ let offeredWeapons (world: World) (actor: Character) =
     |> Seq.sortBy (fun item -> Id.item item.Id)
     |> Seq.toList
 
+/// The weapon a hero strikes with when nobody says which: one in hand, else one they carry. An animal bites, whatever it carries,
+/// and a Monk's fists are better than a weapon that is not a Monk's (#582).
+let weaponInHand (world: World) (actor: Character) =
+    let isUsed (weapon: Item) =
+        match weapon.Kind with
+        | Weapon key when Sheet.martialArts world actor -> Srd.tryWeapon key |> Option.exists Sheet.monkWeapon
+        | _ -> not (World.isAnimal actor)
+
+    let weapons = offeredWeapons world actor |> List.filter isUsed
+
+    weapons
+    |> List.tryFind (fun weapon -> actor.Equipped.Contains weapon.Id)
+    |> Option.orElse (List.tryHead weapons)
+
 /// The question is asked for an attack by a party member who is in the world. Everything else is left as it is.
 let asks (world: World) (action: PlannedAction) =
     action.Kind.IsAttack
@@ -233,8 +247,11 @@ let settleBlow
     | _ -> settled
 
 // ---------- The fist question (#543, docs/design/fist-for-weapon.md) ----------
-// Asked after the attack question answers UNARMED against a weapon that the Interpreter wrote and the hero holds. It can only
-// give that weapon back.
+// Asked on two paths, and in doubt the attack stays as it is:
+// - after the attack question answers UNARMED against a weapon that the Interpreter wrote and the hero holds: it can only give
+//   that weapon back;
+// - in a later round, of an order to strike with a thing (#558, docs/design/fight-lines.md): only when BODY is clear is the
+//   attack question asked, and only when that says UNARMED too is the blow made with the body.
 
 /// The fist question's answers: the words tell of a blow with the hero's own body, or leave open what it is made with.
 [<Literal>]
@@ -245,12 +262,64 @@ let Open = "OPEN"
 
 let fistWords = [ Body; Open ]
 
-/// The share of OPEN, in every order, that gives the weapon back. Fixed before any run.
-let openThreshold = 0.8
+/// The share that an answer must hold in every order to change a blow. Fixed before any run.
+let fistThreshold = 0.8
 
-/// The words name no part of the body, by every order's odds. In doubt, and when an order has no odds, the fist stays: a
-/// punch that becomes a sword blow is worse than a blow that is too weak.
-let leavesOpen (odds: Map<string, float> option list) = Odds.allAtLeast openThreshold fistWords Open odds
+/// The higher share that takes a weapon out of a later round's order (#558, by the tuning lines: "hammer Nan" was 0.70).
+let bodyThreshold = 0.9
+
+/// The fist question says `answer`, by every order's odds. In doubt, and when an order has no odds, it does not.
+let fistIs (answer: string) (odds: Map<string, float> option list) =
+    Odds.allAtLeast (if answer = Body then bodyThreshold else fistThreshold) fistWords answer odds
+
+/// One order of the question for the whole line leaves a blow with the body possible, so each hero is asked. It only saves
+/// calls: the hero's own question decides.
+let mayBeBody (odds: Map<string, float> option) = Odds.allAtLeast 0.5 fistWords Body [ odds ]
+
+/// The hero whom "I" is in these words: the one who says their name ("I, Hilde"), or else the only one with an order whom the
+/// words do not name. None when that is not clear.
+let private speaker (world: World) (voice: string) (actions: PlannedAction list) =
+    let actors =
+        actions |> List.map _.Actor |> List.distinct |> List.filter (fun id -> List.contains id world.Party)
+
+    let isNamedIn text id =
+        world.Characters.TryFind id
+        |> Option.exists (fun hero -> Cues.namesSomeone hero.Name (Id.character id) text)
+
+    let introduced =
+        actors
+        |> List.filter (fun id -> Cues.introductions voice |> List.exists (fun words -> isNamedIn words id))
+
+    match introduced, actors |> List.filter (isNamedIn voice >> not) with
+    | [ hero ], _
+    | [], [ hero ] -> Some hero
+    | _ -> None
+
+/// The orders of a later round to strike with a thing that the player's words may make with the body (#558). With an "I", only
+/// the speaker's: the question takes "I" for the hero it asks about. Not a hero's with two blows, nor beside a Flurry, whose
+/// fists are its own: the words do not say which blow the body makes. `voice`: the player's words outside quotes.
+let mayBeBare (world: World) (voice: string) (actions: PlannedAction list) : PlannedAction list =
+    let isBlow (action: PlannedAction) =
+        match action.Kind with
+        | Attack _
+        | UseFeature(FeatureId "flurry-of-blows", _) -> true
+        | _ -> false
+
+    let speaks =
+        if Cues.firstPerson.IsMatch voice then
+            let speaker = speaker world voice actions
+            fun actor -> Some actor = speaker
+        else
+            fun _ -> true
+
+    actions
+    |> List.filter (fun action ->
+        match action.Kind with
+        | Attack(_, Some _) ->
+            asks world action
+            && speaks action.Actor
+            && (actions |> List.filter (fun other -> other.Actor = action.Actor && isBlow other)).Length = 1
+        | _ -> false)
 
 /// The weapon that an UNARMED answer would take from the Interpreter's attack: one the hero holds.
 let weaponTaken (world: World) (action: PlannedAction) (answer: string) =
