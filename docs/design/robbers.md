@@ -199,3 +199,22 @@ A fight in which the robbers' aim does not come out as the money has no demand. 
 Limits: 22 fights were played for these 12, and three rounds of replacements were written, each before its run. Only one trick was played against an open demand. The last three were played before v2's newer fight code (#535 and others) was merged in.
 
 **Not a mark, seen by both readers:** a paid page often leaves out the player's own words ("Take it and choke on it").
+
+## 12. Gold before a fight (#566, 30 December)
+
+"Bram offers the men five gold to let us by", and no fight is on. The Resolver often writes the robber's gain and forgets the hero's loss,
+and the robbers stay hostile. `Ransom.early` acts only when the log shows it:
+
+- one hostile person here gains gold, and nothing else moves that it could be for;
+- the heroes' charges, if there are any, are the same sum.
+
+Then one closed question reads the player's words and what the answer tells: do the heroes buy their way past? On a clear YES in both
+orders the sum is paid once, and the taker and their own band (the same family of stat block) are no longer hostile. With no charge in
+the answer, the one hero who is named pays, or the richest first when nobody is named; with two named, the answer stands.
+A hero's charge alone stands too: they may have refused it.
+
+No XP for robbers who have the gold, also when a hero's roll succeeded on that page (as in a fight, C5).
+
+Of 69,504 story pages it is asked on 2, and one of those is no bribe at all (the heroes get ready to fight): that is why it is asked.
+
+**Played:** PLAYED12

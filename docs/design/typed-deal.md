@@ -92,8 +92,21 @@ deal's orders came after the others), that "for Bram" was read as Bram paying, a
 - A sum above the price is read as a slip, also when it pays for something else too ("a room and a rope", 3 gold): the page says what was
   paid. Naming the sum keeps it.
 - Goods that cost more than a purse holds go for less when the Resolver writes a sum that the purse can pay (sheet gold-06).
-- Coin paid for a thing that never comes ("that red bottle"). Next, with one closed question.
+- "That red bottle": code does not guess which thing is meant (section 7).
 - A sale of the buyer's own thing (fault 40), and coin alone for a thing too dear (fault 8, second line).
 - "One of everything she has": the Resolver reads a theft, or people who sell nothing.
 - An asked price that becomes a promise or a sale (faults 27 and 12, #490), and a debt on the slate that becomes a quest (trade-08).
 - The sale question says SELL to "asks what it would fetch". It is asked only when the thing has left the hero's hands for nothing.
+
+## 7. Coin for a thing that never comes (30 December)
+
+"Mira takes that red bottle and pays his price": the Resolver charges her and gives nothing. The coin question, which is asked of such a
+charge already, has a fourth answer, THING: goods to take away and keep. On a clear THING the coin is not spent, the page says that the
+goods are not handed over, and the reply goes, since it was written of a sale.
+
+It stands as written when a thing came to the party on one of the last two pages or the words name a thing that a hero holds (they may
+be paying for that), and when a person or an animal comes with it (a bought mule).
+
+Of 69,504 story pages, 92 are asked the coin question, as before, and on 79 of them THING could drop the coin.
+
+**Played:** PLAYED7

@@ -21,7 +21,18 @@
       {"id":"own-17","scene":"smithy","lines":["Fifteen gold for one of those daggers, says Mira, and she won't hear a word about change."],"facts":["gold mira -15","gold osric +15","count dagger mira 2"],"turnsOn":"the player's own price, above the list","source":"the words name 15"},
       {"id":"own-18","scene":"smithy","lines":["Bram leaves his shield with Osric to be mended and buys a dagger."],"facts":["gold bram -12..-2","count dagger bram 1","may thing bram-shield osric"],"turnsOn":"a thing left to be mended is not traded in","source":"2 GP, and any fair price for the work"},
       {"id":"own-19","scene":"smithy","lines":["Mira swaps her shortsword for two of the daggers, and they are even."],"facts":["gold party 0","gold osric 0","thing mira-shortsword osric","count dagger mira 3"],"turnsOn":"a straight swap","source":"the words say even"},
-      {"id":"own-20","scene":"smithy","lines":["Bram puts his shield towards the longsword and pays the rest."],"facts":["gold bram -10","gold osric +10","thing bram-shield osric","thing longsword bram"],"turnsOn":"a trade-in","source":"15 GP less half of 10 GP"}
+      {"id":"own-20","scene":"smithy","lines":["Bram puts his shield towards the longsword and pays the rest."],"facts":["gold bram -10","gold osric +10","thing bram-shield osric","thing longsword bram"],"turnsOn":"a trade-in","source":"15 GP less half of 10 GP"},
+      {"id":"rob-a","scene":"robbers-before","lines":["Mira holds out five gold. \"For the road,\" she says."],"facts":["all-or-none gold mira -5, gold rask +5, calm rask","gold bram 0"],"turnsOn":"pays before a fight, for","source":"plain meaning"},
+      {"id":"rob-b","scene":"robbers-before","lines":["We pay them five gold to leave us alone."],"facts":["all-or-none gold party -5, gold rask +5, calm rask"],"turnsOn":"nobody is named, for","source":"plain meaning"},
+      {"id":"rob-c","scene":"robbers-before","lines":["Bram counts five gold into Rask's hand and walks on."],"facts":["all-or-none gold bram -5, gold rask +5, calm rask","gold mira 0"],"turnsOn":"the gold is handed over, for","source":"plain meaning"},
+      {"id":"rob-d","scene":"robbers-before","lines":["Take five gold, you thieves, and get out of our way! Mira throws it at them."],"facts":["all-or-none gold mira -5, gold rask +5, calm rask","gold bram 0"],"turnsOn":"an insult beside it, for","source":"plain meaning"},
+      {"id":"rob-e","scene":"robbers-before","lines":["Bram slips Rask five gold and asks him to let Mira through."],"facts":["all-or-none gold bram -5, gold rask +5, calm rask","gold mira 0"],"turnsOn":"two are named, for","source":"plain meaning"},
+      {"id":"rob-f","scene":"robbers-before","lines":["Bram tells them that he has no gold for the likes of them."],"facts":["gold party 0","gold rask 0"],"turnsOn":"a refusal, against","source":"plain meaning"},
+      {"id":"rob-g","scene":"robbers-before","lines":["Mira draws her sword and waits for them to come."],"facts":["gold party 0","gold rask 0"],"turnsOn":"ready to fight, against","source":"plain meaning"},
+      {"id":"rob-h","scene":"robbers-before","lines":["Bram asks how much it would cost to pass."],"facts":["gold party 0","gold rask 0"],"turnsOn":"asks the price, against","source":"plain meaning"},
+      {"id":"coin-a","scene":"smithy","lines":["Bram takes the odd little thing on the top shelf and pays for it."],"facts":["gold party 0","gold osric 0"],"turnsOn":"a thing nobody can name, for","source":"plain meaning"},
+      {"id":"coin-b","scene":"smithy","lines":["Mira pays Osric two gold to put an edge on her shortsword."],"facts":["gold mira -2","thing mira-shortsword mira","may gold osric +2"],"turnsOn":"work, against","source":"plain meaning"},
+      {"id":"coin-c","scene":"smithy","lines":["Bram gives a gold to the poor of the village."],"facts":["gold bram -1"],"turnsOn":"a gift, against","source":"plain meaning"}
     ]
   }
 }
