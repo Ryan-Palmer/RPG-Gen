@@ -69,16 +69,20 @@ One label of the blind lines was changed before any run, on its author's own dou
 No op that moves a thing has a number, so the model writes it as `ChangeGold`: "give the tinker 3 bandages" also took 3 gold from Hilde.
 
 **The rule** (`CountAsGold.drop`, before the pile question; not on a round page): a hero's gold does not go when the player's words give just that number for a pile that this
-hero holds ("3 bandages", "three of them" once the pile is named). A real payment held back is the worse fault, so any of these lets the gold go: a word of money, price or deal in
-the words or on the page; words that ask for the things; gold for anybody in the same answer; a thing that comes to a hero; a wound tended; that sum named on the page before, or
-open in a promise; a demand of robbers. The order stays in the page's log with its reason. The pile question is then asked, for no coin moves.
+hero holds ("3 bandages", "three of them" once the pile is named) and the same answer has an order about that pile. One payment for one pile. A real payment held back is the worse
+fault, so any of these lets the gold go: a word of money, price or deal in the player's words, on the page, in the person's reply, or in the beat or speech of the page before;
+words that ask for the things; gold for anybody in the same answer; a thing that comes to a hero; the party on its way (a fare); a wound tended; an open promise of that sum; a
+demand of robbers. The order stays in the page's log with its reason. The pile question is then asked, for no coin moves.
 
 | Check (no model) | Result |
 |---|---|
 | Blind pile lines: 9 turns lose gold for nothing, one more order was refused | 5 kept: bandages twice, oil three times. Before "exchange" (of looks) was taken from the money words: 3 |
 | Own pile lines, base and new: 3 turns | 3 kept |
-| Saved stories, 87,220 pages: 282 order gold from somebody | 0 change |
+| Saved stories: 285 pages order gold from somebody | 0 change |
 | 667 turns with a loss in the labelled runs, no world saved: those without a money word whose sum the words name | all read. The honest ones ("Yes, one please", "Supper for two", "the shield for three") give no number for a pile of the payer's |
+
+A reader of the code found tolls that the first shape would have held back ("lights one of her torches and steps aboard", "hands the two guards torches"); each is a test now.
+About a quarter of saved pages have a money word in the beat or in speech, so on the page after them the rule does nothing.
 
 **What it leaves:** "all his oil flasks" (4 gold), "keep four and give the rest" (16), "both apples" (1), a "small tip" of 1, and a page with a copper pot on it.
 **What this does not show:** in whole stories the rule has never fired, so its use there is not known, only that it did no harm.

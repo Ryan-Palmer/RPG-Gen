@@ -683,10 +683,16 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
                 let earlier =
                     turn.Pages
                     |> List.tryLast
-                    |> Option.map (fun page -> $"{page.Beat}\n{page.Narration}")
+                    |> Option.map (fun page ->
+                        page.Beat :: (Speakers.quotes page.Narration |> List.map (Speakers.text page.Narration))
+                        |> String.concat "\n")
                     |> Option.defaultValue ""
 
-                let ops, counted = CountAsGold.drop world earlier input undropped.Beat undropped.Ops
+                let page =
+                    let says = undropped.Reply |> Option.map _.Says |> Option.defaultValue ""
+                    $"{undropped.Beat}\n{says}\n{undropped.Summary}"
+
+                let ops, counted = CountAsGold.drop world earlier input page undropped.Ops
                 { undropped with Ops = ops }, ownDropped @ under "countdropped" counted
 
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct

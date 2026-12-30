@@ -36,7 +36,7 @@ let work =
 
             match outcome.Page with
             | Some page ->
-                let ops, counted = CountAsGold.drop world "" page.Input page.Beat page.Requested
+                let ops, counted = CountAsGold.drop world "" page.Input $"{page.Beat}\n{page.Summary}" page.Requested
 
                 if not counted.IsEmpty then
                     let resolution: Resolution =

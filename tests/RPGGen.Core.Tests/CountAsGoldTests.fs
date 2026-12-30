@@ -40,14 +40,27 @@ let tests =
     testList
         "a number of things is no gold (#611)"
         [ test "the number that the words give for her own pile" {
-              for said, gold in
-                  [ three, 3
-                    "Mira gives Old Tam three of her bandages.", 3
-                    "Mira lays one of her bandages on the step.", 1
-                    "So I've got a dozen flasks of oil, yeah? I use up three of them on the gears.", 3
-                    "Mira pours out both flasks of oil.", 2 ] do
+              let made =
+                  CreateItem
+                      { Name = "Offered Bandage"
+                        Description = ""
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination "here"
+                        Quantity = 1 }
+
+              for said, gold, moved in
+                  [ three, 3, gives
+                    "Mira leaves one of her bandages on the step.", 1, made
+                    "Mira gives Old Tam three of her bandages.", 3, gives
+                    "Mira burns one of her bandages.", 1, DestroyItem(ItemId "bandages", "burnt")
+                    "So I've got a dozen flasks of oil, yeah? I use up three of them on the gears.",
+                    3,
+                    UpdateDescription(EntityRef.Item(ItemId "flasks"), "some are empty")
+                    "Mira pours out both flasks of oil.", 2, DestroyItem(ItemId "flasks", "poured out") ] do
                   Expect.equal
-                      (dropped "" said "Bram watches the exchange." [ gives; pays mira gold ])
+                      (dropped "" said "Bram watches the exchange." [ moved; pays mira gold ])
                       [ pays mira gold ]
                       said
           }
@@ -61,10 +74,29 @@ let tests =
               stays "" three "Tam counts the coins." paid
               stays "" three "He rows them over in exchange." paid
               stays "Tam says: That will be three gold for the boat." three "" paid
+              stays "A silver for the crossing, says the ferryman." three "" paid
+              stays "" three "Tam says: Three crowns for the boat." paid
+              stays "" "Mira gives Old Tam two of her bandages and settles up." "" [ gives; pays mira 2 ]
+              stays "" "Mira hands the two guards bandages and walks through." "" [ gives; pays mira 2 ]
+              stays "" "The two of us hand him bandages and go." "" [ gives; pays mira 2 ]
+              stays "" "Mira lays down 3 bandages and steps aboard." "" [ pays mira 3 ]
+
+              stays
+                  ""
+                  "Mira lays down 3 bandages and steps aboard."
+                  ""
+                  [ gives; pays mira 3; MoveParty(LocationId "cave") ]
+
               stays "" three "" [ gives; pays mira 4 ]
               stays "" three "" [ gives; pays bram 3 ]
               stays "" "Yes, three please." "" [ pays mira 3 ]
               stays "" "Supper for three, and she puts the bandages away." "" [ pays mira 3 ]
+          }
+
+          test "one payment for one pile, and the other stands" {
+              let left, gone = CountAsGold.drop world "" three "" [ gives; pays mira 3; pays mira 3 ]
+              Expect.equal gone [ pays mira 3 ] "one is the number"
+              Expect.equal left [ gives; pays mira 3 ] "the other may be a payment"
           }
 
           test "nor where somebody gets gold, or a hero gets a thing for it" {
