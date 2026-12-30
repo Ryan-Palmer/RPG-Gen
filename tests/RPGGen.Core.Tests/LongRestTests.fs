@@ -118,6 +118,13 @@ let tests =
 
               Expect.equal (after night joined id).Hp.Current 4 "one who joins them that evening"
 
+              let waits = [ WaitSet(tam.Id, Some inn) ]
+
+              Expect.equal
+                  (after night waits (fun one -> { one with Attitude = Indifferent })).Hp.Current
+                  4
+                  "one told to wait there"
+
               let elsewhere = LocationId "far-away"
 
               let came = [ CharacterMoved(tam.Id, inn) ]

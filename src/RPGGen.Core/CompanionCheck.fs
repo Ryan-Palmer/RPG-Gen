@@ -103,6 +103,48 @@ let asked (after: World) (ops: Op list) (held: Op list) (text: string) : Charact
         Companions.leavable after
         |> List.filter (fun member' -> Recruit.isNamed text member' || isHeld member')
 
+/// The word for a party animal that players use for it ("the mule"), when it has one of the joining animals' blocks.
+let private kindWord (person: Character) =
+    beasts
+    |> List.tryFind (fun beast -> World.isAnimal person && person.StatBlock = Some(blockKey beast))
+    |> Option.map (string >> _.ToLowerInvariant())
+
+/// The companions whom the player's words may send away (#604): those who may leave and whom the words name, an animal
+/// also by its kind. Being named only means being asked about.
+let maySend (world: World) (input: string) : Character list =
+    let words = Cues.words input
+
+    Companions.leavable world
+    |> List.filter (fun member' -> Recruit.isNamed input member' || kindWord member' |> Option.exists words.Contains)
+
+/// The partings that close the page, for what must know of them before they are written: a journey's page would lose them.
+let leaving (sent: CharacterId list) : Event list = sent |> List.map (fun who -> CompanionLeft(who, Friendly, []))
+
+/// How the question calls them: "Bess the mule", "Hilde the paladin".
+let calledFully (person: Character) =
+    match kindWord person |> Option.orElse person.Class |> Option.orElse person.StatBlock with
+    | Some key -> $"{person.Name} the {key.Replace('-', ' ')}"
+    | None -> person.Name
+
+/// Of what somebody had on joining, the things that were a party member's before they were anybody else's (a captor who
+/// took Mira's sword, a mule that was loaded first): not their own, so a parting takes none of it out of the party's hands.
+/// `world`: with them in the party.
+let partysOwn (pages: Page list) (world: World) (who: CharacterId) : Event list =
+    let worlds =
+        pages |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
+
+    let isPartys (id: ItemId) =
+        worlds
+        |> List.tryPick (fun world ->
+            world.Items.TryFind id
+            |> Option.bind (World.keeperOf world)
+            |> Option.map (fun keeper -> keeper <> who && List.contains keeper world.Party))
+        |> Option.defaultValue false
+
+    match world.Characters[who].Brought |> Option.defaultValue Set.empty |> Set.filter isPartys with
+    | things when things.IsEmpty -> []
+    | things -> [ BroughtGiven(who, Set.toList things) ]
+
 /// Why a held op was not carried out: nobody parted by it.
 let stayed = "the companion stays with the party"
 

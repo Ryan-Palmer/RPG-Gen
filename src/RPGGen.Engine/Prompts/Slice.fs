@@ -303,6 +303,22 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
                         $"- {promiser} [{Id.character promise.From}]: {what}, for {promise.For} (promise {Id.promise promise.Id})" ]
       yield!
           section
+              "WAITING, as the party told them to:"
+              [ for KeyValue(who, place) in world.Waiting do
+                    match world.Characters.TryFind who, world.Locations.TryFind place with
+                    | Some person, Some at when
+                        Escorted.isWaiting world person && person.Life <> Dead && showsCharacter who && showsPlace place
+                        ->
+                        let until =
+                            if place = here.Id then
+                                "stays here if the party goes on"
+                            else
+                                "stays there until the party is back"
+
+                        $"- {person.Name} [{Id.character who}] waits at {at.Name} and {until}"
+                    | _ -> () ]
+      yield!
+          section
               "FACTS:"
               [ for KeyValue(key, value) in world.Facts do
                     if tells $"{key} {value}" then
@@ -668,6 +684,19 @@ let private factsWith (own: Event -> string list option) (before: World) (after:
         | Some _ -> before.Lying.ContainsKey id
         | _ -> false
 
+    // What a companion who leaves takes besides their own, so that the player may ask for it (#604).
+    let taken who =
+        let own = before.Characters.TryFind who |> Option.bind _.Brought
+
+        match
+            World.itemsHeldBy who after
+            |> List.filter (fun item ->
+                own |> Option.exists (_.Contains(item.Id) >> not)
+                && not (item.Tags.Contains "destroyed" || item.Tags.Contains "hidden"))
+        with
+        | [] -> ""
+        | things -> $""", and takes away {things |> List.map _.Name |> String.concat ", "}"""
+
     // A pool's use spent on this page (#197): its count went down from the page's start. A rest's refill raises it.
     let spent who pool current =
         before.Characters.TryFind who
@@ -725,8 +754,10 @@ let private factsWith (own: Event -> string list option) (before: World) (after:
           | CharacterMoved(who, toward) -> $"{characterName who} goes to {locationName toward}"
           | PartyMoved(toward, _) -> $"the party goes to {locationName toward}"
           | CompanionJoined joined -> $"{joined.Name} joins the party and goes with them from now on"
-          | CompanionLeft(who, Hostile, _) -> $"{characterName who} turns on the party and is no longer one of them"
-          | CompanionLeft(who, _, _) -> $"{characterName who} parts from the party and no longer goes with them"
+          | CompanionLeft(who, Hostile, _) ->
+              $"{characterName who} turns on the party and is no longer one of them{taken who}"
+          | CompanionLeft(who, _, _) ->
+              $"{characterName who} parts from the party and no longer goes with them{taken who}"
           | JoinRefused(who, _) -> $"{characterName who} will not join the party"
           // Thrown or laid down in a fight (#535): "left at" would leave it behind.
           | ItemTransferred(item, InLocation _) when (isFight || List.contains (WeaponThrown item) events) && letGo item ->

@@ -1170,8 +1170,27 @@ let shapeMoves (world: World) (ops: Op list) =
 
     let isCompanion (who: CharacterId) = world.Characters.TryFind who |> Option.exists _.Joined.IsSome
 
+    // "Here", before the party goes on, is the place that it leaves: a held op is judged only after the whole answer.
+    let named (index: int) (op: Op) =
+        let goesOn (op: Op) =
+            match op with
+            | MoveParty _ -> true
+            | MoveCharacter(who, _) -> isMember who && not (isCompanion who)
+            | CreateLocation location -> location.PartyEntersNow
+            | _ -> false
+
+        let isHere (text: string) = text.Trim().ToLowerInvariant() = "here"
+
+        match op, List.splitAt index ops with
+        | MoveCharacter(who, Place text), (before, later) when
+            isCompanion who && isHere text && not (List.exists goesOn before) && List.exists goesOn later
+            ->
+            MoveCharacter(who, Place(Id.location world.PartyLocation))
+        | _ -> op
+
     let held, ops =
         ops
+        |> List.mapi named
         |> List.partition (function
             | MoveCharacter(who, _)
             | SetAttitude(who, _) -> isCompanion who

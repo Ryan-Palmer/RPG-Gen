@@ -39,7 +39,7 @@ let private pay (world: World) (id: PromiseId) (inFull: bool) (shares: PromiseSh
     let inParty = shares |> List.filter (fun share -> List.contains share.Member world.Party)
 
     let takers =
-        World.heroes world
+        Harm.livingHeroes world
         |> List.map _.Id
         |> List.filter (fun who -> promise |> Option.forall (fun promise -> promise.From <> who))
 
@@ -157,7 +157,7 @@ let private purses (world: World) (kept: Set<PromiseId>) (ops: Op list) : Op lis
                     |> List.tryFind (fun who -> Id.character who = target && not (isOwing who))
                     |> Option.bind (fun who ->
                         if World.isAnimal world.Characters[who] then
-                            World.heroes world |> List.map _.Id |> List.tryFind (isOwing >> not)
+                            Harm.livingHeroes world |> List.map _.Id |> List.tryFind (isOwing >> not)
                         else
                             Some who)
 

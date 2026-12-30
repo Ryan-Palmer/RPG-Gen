@@ -702,6 +702,8 @@ type private Turn =
         Told: RoundTurns.Round option
         /// The party wants something of a person here (#449).
         Dealing: bool
+        /// Whom the player's words send away (#604).
+        Leaving: CharacterId list
         /// The jobs that the party says it will not do.
         Refusing: JobWords.Refusing list
         Context: Decide.Context
@@ -781,7 +783,15 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
 
         // No page but a journey's own takes the party over a road of days (#365); `Pipeline` writes that one.
         let settled =
-            match PartyMove.overRoad turn.Pages world turn.Actions turn.Mechanics.Rolls turn.Mechanics.Events ops with
+            match
+                PartyMove.overRoad
+                    turn.Pages
+                    world
+                    turn.Actions
+                    turn.Mechanics.Rolls
+                    (turn.Mechanics.Events @ CompanionCheck.leaving turn.Leaving)
+                    ops
+            with
             | Some(PartyMove.Stays told) ->
                 { telling told settled with
                     Ops = PartyMove.stay world ops }
@@ -1131,7 +1141,7 @@ let coming (world: World) (pages: Page list) (press: PartyMove.Press) (inTheWay:
 /// note and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropResolverProne, #117)
 /// before the side questions; None on every other page, where nothing differs. `answer`: what the person asked said
 /// (#263), a fact for the request's end and for the rules. `gift`: whose gift the player's words told (#261), for the rules. `joining`: what came of an ask to join the party (#224), the
-/// same way. `truth`: the earned truth the words ask for (#507), and who tells it. `closed`: who will not tell what the
+/// same way. `leaving`: whom the player's words send away (#604), who go when the answer has been applied. `truth`: the earned truth the words ask for (#507), and who tells it. `closed`: who will not tell what the
 /// words go for until tomorrow (#444). `dealing`: the party wants something of a person here (#449), who may hand them a
 /// thing. `telling`: the job that somebody here tells the party of (#334); at a job's place whoever stands in the way goes
 /// first. `press`: what the map's button for a place near by comes to (#435).
@@ -1140,6 +1150,7 @@ let resolveWith
     (answer: Asked.Answer option)
     (gift: CharacterId option)
     (joining: Recruit.Answer option)
+    (leaving: CharacterId list)
     (truth: Truths.Asked option)
     (closed: Character option)
     (dealing: bool)
@@ -1347,6 +1358,7 @@ let resolveWith
             + askedForNote truth
             + (round |> Option.map (speaksNote before mechanics) |> Option.defaultValue "")
             + closedNote repliers
+            + CompanionPrompts.leavingNote mechanics.World leaving
             + Prompts.goingNote mechanics.World press
             + afterGoing
             + (telling |> Option.map WorkPrompts.tellingNote |> Option.defaultValue "")
@@ -1370,6 +1382,7 @@ let resolveWith
               Fight = fight
               Told = told
               Dealing = dealing && round.IsNone
+              Leaving = leaving
               Refusing = refusing
               Context = contextFor difficulty rng before mechanics pages input actions round answer gift joining }
 
@@ -1558,6 +1571,7 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
         None
         None
         None
+        []
         None
         None
         false
