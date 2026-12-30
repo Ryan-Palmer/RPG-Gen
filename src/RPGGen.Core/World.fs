@@ -1342,6 +1342,13 @@ module World =
     let isAt (world: World) (place: LocationId) =
         place = world.PartyLocation || world.Parts.TryFind(world.PartyLocation, place) = Some true
 
+    let incapacitating = [ Unconscious; Petrified; Paralyzed; Stunned; Incapacitated ]
+
+    /// Alive, able to act, and held by nothing.
+    let canWalk (character: Character) =
+        character.Life = Alive
+        && not (Grappled :: Restrained :: incapacitating |> List.exists character.Conditions.ContainsKey)
+
     /// The party is at an open job (#334).
     let isAtOpenJob (world: World) = world.Hooks |> List.exists (fun hook -> isOpenJob world hook && isAtJob world hook)
 

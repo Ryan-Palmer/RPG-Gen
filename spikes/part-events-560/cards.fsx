@@ -39,10 +39,11 @@ let cards =
           let ends = (List.last turns).After
           for (part, whole), turn, made in questions turns do
               // What would come there if the answer is yes, and what came in the story as it was played.
-              let beats = StoryArc.atParty { turn.After with Parts = Map [ (part, whole), true ] }
+              let inPart = { turn.After with Parts = Map [ (part, whole), true ] }
+              let beats = StoryArc.atParty inPart
               let waits (turn: Saved.Turn) = turn.After.PartyLocation = part && beats |> List.exists (fun beat -> turn.After.Arc |> Option.bind (StoryArc.tryBeat beat.Key) |> Option.exists StoryArc.waiting)
               { id = 0; run = turn.Run; story = turn.Story; page = turn.Page.Number; stay = turns |> List.filter waits |> List.length; events = beats.Length
-                held = beats |> List.filter (fun beat -> not (StoryArc.awaited turn.After (turn.Earlier @ [ turn.Page ]) beat).IsEmpty) |> List.length
+                held = beats |> List.filter (fun beat -> not (StoryArc.awaited inPart (turn.Earlier @ [ turn.Page ]) beat).IsEmpty) |> List.length
                 came = beats |> List.filter (fun beat -> ends.Arc |> Option.bind (StoryArc.tryBeat beat.Key) |> Option.exists _.Reached.IsSome) |> List.length
                 part = turn.After.Locations[part]; whole = turn.After.Locations[whole]
                 isNamesake = StoryArc.sameName turn.After.Locations[part].Name turn.After.Locations[whole].Name

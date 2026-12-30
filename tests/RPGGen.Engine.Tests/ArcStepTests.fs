@@ -455,7 +455,7 @@ let withinTests =
           }
 
           test
-              "a person the event needs who stands at the whole place: it does not come to the part, and the way is told" {
+              "a person the event needs who stands at the whole place comes in with it; one who cannot walk holds it, and the way is told" {
               let start, beat, pages, _, _ = wentInto true "The Dry Alcove"
               let world = Evolve.ofPages pages
               let arc = world.Arc.Value
@@ -482,11 +482,31 @@ let withinTests =
 
               let standing place = Evolve.fold needing [ CharacterMoved(id, place) ]
               let comes world = StoryArc.atParty world |> List.exists (fun other -> other.Key = beat.Key)
-              Expect.isFalse (comes (standing start.Id)) "they are at the whole place"
+              let near = standing start.Id
+              Expect.isTrue (comes near) "one door away"
+
+              Expect.equal
+                  (StoryArc.comesIn near near.Arc.Value (StoryArc.atParty near).Head |> List.map _.Id)
+                  [ id ]
+                  "they come in with it"
+
+              Expect.isEmpty
+                  (StoryArc.awaited
+                      near
+                      [ { pages.Head with
+                            Narration = near.Characters[id].Name } ]
+                      (StoryArc.atParty near).Head)
+                  "so nobody is waited for, though a page has named them"
+
+              let told = Evolve.fold near (StoryArc.givenTo near near.Arc.Value 2 (StoryArc.atParty near).Head)
+              Expect.equal told.Characters[id].Location near.PartyLocation "the log has them with the party then"
+
+              let held = Evolve.fold near [ ConditionAdded(id, Restrained, None) ]
+              Expect.isFalse (comes held) "held fast at the whole place"
               Expect.isTrue (comes (standing world.PartyLocation)) "they are with the party"
 
               Expect.equal
-                  (StoryArc.wayToTell (fun _ -> true) (standing start.Id) |> Option.map (fun (found, _) -> found.Key))
+                  (StoryArc.wayToTell (fun _ -> true) held |> Option.map (fun (found, _) -> found.Key))
                   (Some beat.Key)
                   "the way to them"
           } ]
@@ -624,7 +644,7 @@ let arrivalTests =
 
               let given =
                   { blank 1 with
-                      Events = StoryArc.givenTo arc 1 beat }
+                      Events = StoryArc.givenTo world arc 1 beat }
 
               let world = Evolve.ofPages [ opening; given ]
               Expect.isEmpty (StoryArc.atParty world) "nothing more waits here"

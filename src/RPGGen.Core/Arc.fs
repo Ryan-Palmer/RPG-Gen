@@ -358,21 +358,37 @@ module StoryArc =
             | Some(EntityRef.Location place, _) -> Some place
             | _ -> None)
 
+    /// The living people whom a beat needs, at its place while the party is in a part of it (#560).
+    let private nextDoor (world: World) (arc: Arc) (beat: Beat) : Character list =
+        match placeOf arc beat with
+        | Some place when place <> world.PartyLocation && World.isAt world place ->
+            beat.Needs
+            |> List.choose (fun key ->
+                match tryCast key arc |> Option.bind _.Bound with
+                | Some(EntityRef.Character id, _) -> World.tryCharacter id world
+                | _ -> None)
+            |> List.filter (fun person -> person.Life <> Dead && person.Location = place)
+        | _ -> []
+
+    /// Those of them who come in to the party with the event (#560).
+    let comesIn (world: World) (arc: Arc) (beat: Beat) : Character list =
+        nextDoor world arc beat |> List.filter World.canWalk
+
     /// Can what waits for this beat come to the party where it stands: at the beat's place, or in a part of it (#560)? Not in a
-    /// part while a living person or a thing that the beat needs is at the whole place: the party must go to them.
+    /// part while a thing that the beat needs, or a person who cannot walk, is at the whole place: the party must go there.
     let isMetHere (world: World) (arc: Arc) (beat: Beat) =
-        let staysAt (place: LocationId) (key: CastKey) =
+        let liesAt (place: LocationId) (key: CastKey) =
             match tryCast key arc |> Option.bind _.Bound with
-            | Some(EntityRef.Character id, _) ->
-                World.tryCharacter id world
-                |> Option.exists (fun person -> person.Life <> Dead && person.Location = place)
             | Some(EntityRef.Item id, _) ->
                 World.tryItem id world |> Option.exists (fun item -> item.Holder = InLocation place)
             | _ -> false
 
         match placeOf arc beat with
         | Some place when place = world.PartyLocation -> true
-        | Some place -> World.isAt world place && not (beat.Needs |> List.exists (staysAt place))
+        | Some place ->
+            World.isAt world place
+            && nextDoor world arc beat |> List.forall World.canWalk
+            && not (beat.Needs |> List.exists (liesAt place))
         | None -> false
 
     /// Whether a beat waits behind a way that is still shut (#567).
@@ -1528,8 +1544,10 @@ module StoryArc =
                 && not (isMetHere world arc other))
             |> List.tryFind (fun other -> placeName arc other |> Option.exists (fun name -> Some name <> here))
 
-    /// What a page that is given an event records (#469): it has happened.
-    let givenTo (arc: Arc) (page: int) (beat: Beat) : Event list = BeatGiven(beat.Key, page) :: reached arc page beat
+    /// What a page that is given an event records (#469): it has happened, and who came in with it is there (#560).
+    let givenTo (world: World) (arc: Arc) (page: int) (beat: Beat) : Event list =
+        [ for person in comesIn world arc beat -> CharacterMoved(person.Id, world.PartyLocation) ]
+        @ BeatGiven(beat.Key, page) :: reached arc page beat
 
     /// A beat of the main arc that waits at a place: a page there is given it, and it happens no other way (#469).
     let waitsAtPlace (world: World) (beat: Beat) =
@@ -1542,11 +1560,13 @@ module StoryArc =
         match world.Arc with
         | None -> []
         | Some arc ->
+            let coming = comesIn world arc beat |> List.map _.Id
+
             beat.Needs
             |> List.choose (fun key -> tryCast key arc)
             |> List.filter (fun entry ->
                 match entityOf entry with
-                | Some(Character id) ->
+                | Some(Character id) when not (List.contains id coming) ->
                     World.tryCharacter id world
                     |> Option.exists (fun character ->
                         character.Life <> Dead

@@ -349,7 +349,7 @@ let thrownWith (world: World) (character: Character) (weapon: ItemId) : AttackPr
         Ranged = true }
 
 /// The conditions that stop a character acting, the heaviest first.
-let incapacitating = [ Unconscious; Petrified; Paralyzed; Stunned; Incapacitated ]
+let incapacitating = World.incapacitating
 
 /// SRD 5.2.1 Heavy: Disadvantage with a Heavy weapon for a Strength score under 13 (Melee) or a Dexterity score under
 /// 13 (Ranged). Not for a stat block's own line, which has its numbers already (#360).

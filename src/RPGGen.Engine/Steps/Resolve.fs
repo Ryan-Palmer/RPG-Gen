@@ -917,6 +917,17 @@ let private whereMet (world: World) (beat: Beat) =
     | Some whole when whole <> world.PartyLocation -> $"{here}, a part of {World.placeName world whole}"
     | _ -> here
 
+/// After the note of an event in a part of its place: who comes in with it (#560). The log moves them once the page has told it.
+let private whoComes (world: World) (beat: Beat) =
+    world.Arc
+    |> Option.bind (fun arc ->
+        match StoryArc.comesIn world arc beat, StoryArc.placeOf arc beat with
+        | [], _
+        | _, None -> None
+        | people, Some whole ->
+            Some(ArrivalPrompts.comesInNote (people |> List.map _.Name) (World.placeName world whole)))
+    |> Option.defaultValue ""
+
 /// The event that waits here (#469), when this page may tell it: found due after the last page, nothing bigger going on
 /// (`Arrival.waits`), and the players' words leave it room. With the note for the Resolver and the path's name. `ask`:
 /// the odds of one closed question, in each order.
@@ -939,7 +950,12 @@ let arriving
 
             // Doubt waits.
             if Odds.allAtLeast 0.8 [ "YES"; "NO" ] "NO" odds then
-                return Some(beat, ArrivalPrompts.resolverNote (whereMet before beat) beat.What, "eventdue")
+                return
+                    Some(
+                        beat,
+                        ArrivalPrompts.resolverNote (whereMet before beat) beat.What + whoComes before beat,
+                        "eventdue"
+                    )
             else
                 return None
         | _ -> return None
@@ -968,7 +984,7 @@ let coming (world: World) (pages: Page list) (press: PartyMove.Press) (inTheWay:
                 |> Seq.map _.Name
                 |> List.ofSeq
 
-            beat, ArrivalPrompts.comingNote (whereMet there beat) beat.What others, "eventpress")
+            beat, ArrivalPrompts.comingNote (whereMet there beat) beat.What others + whoComes there beat, "eventpress")
 
 /// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops. `round`: the
 /// round a round page plays (#99), which tells the turns (#210: one line each, joined into the beat), adds the combat
@@ -1274,11 +1290,15 @@ let resolveWith
                     && (path <> "eventpress"
                         || (StoryArc.isMetHere written.World arc beat && written.World.Combat.IsNone))
                     ->
-                    Some(StoryArc.givenTo arc pages.Length beat, path)
+                    Some(StoryArc.givenTo written.World arc pages.Length beat, path)
                 | _ -> None
 
+            let told = given |> Option.map fst |> Option.defaultValue []
+
             { written with
-                Events = written.Events @ (given |> Option.map fst |> Option.defaultValue [])
+                // Who came in with the event is there for the Narrator too (#560).
+                World = Evolve.fold written.World (told |> List.filter _.IsCharacterMoved)
+                Events = written.Events @ told
                 SettleCalls =
                     written.SettleCalls
                     // "eventoffered": the Resolver had the note, whether or not its page took the event up.
