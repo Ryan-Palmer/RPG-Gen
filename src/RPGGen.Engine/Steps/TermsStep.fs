@@ -1,24 +1,16 @@
 /// Questions about what the player's words do (#587, docs/design/rewards-rest-time.md): do they hand a quest's thing over, does anything
-/// heal the hero, is a roll only the handing in, and does a foe stand in the way of a rest. The log says when to ask, and only a
+/// heal the hero, and does a foe stand in the way of a rest. The log says when to ask, and only a
 /// clear answer changes anything.
 module RPGGen.Engine.TermsStep
 
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
-/// The quest's own thing, which the answer hands over: a clear KEEP leaves it, the quest and the reward.
-let private goods
-    (engine: Engine)
-    (pages: Page list)
-    (world: World)
-    (won: bool)
-    (input: string)
-    (answer: Resolution)
-    ct
-    =
+/// The quest's own thing, which the answer hands over: a clear KEEP leaves it. The thing, if it is kept.
+let private goods (engine: Engine) (pages: Page list) (world: World) (input: string) (answer: Resolution) ct =
     task {
         match QuestTerms.asked world answer.Ops with
-        | None -> return answer, []
+        | None -> return answer, None, []
         | Some held ->
             let last = List.tryLast pages |> Option.map _.Narration |> Option.defaultValue ""
 
@@ -37,10 +29,10 @@ let private goods
                     ct
 
             if isKept then
-                let ops, line = QuestTerms.kept world won held answer.Ops
-                return Settle.telling line { answer with Ops = ops }, calls
+                let ops, line = QuestTerms.kept held answer.Ops
+                return Settle.telling line { answer with Ops = ops }, Some held, calls
             else
-                return answer, calls
+                return answer, None, calls
     }
 
 /// Each heal of a hero that nothing in the log explains; a clear NONE drops it.
@@ -95,13 +87,12 @@ let settle
     (world: World)
     (isCalm: bool)
     (events: Event list)
-    (won: bool)
     (input: string)
     (answer: Resolution)
     ct
     =
     task {
-        let! answer, goodsCalls = goods engine pages world won input answer ct
+        let! answer, kept, goodsCalls = goods engine pages world input answer ct
 
         let! answer, healCalls =
             if isCalm then
@@ -109,36 +100,23 @@ let settle
             else
                 System.Threading.Tasks.Task.FromResult(answer, [])
 
-        return answer, goodsCalls @ healCalls
+        return answer, kept, goodsCalls @ healCalls
     }
 
-/// Before the dice: the roll that an honest hand-in does not need, and the rest that a foe stands in the way of.
+/// After the quest question: what was paid for a thing that the words keep. `written`: the answer that the question was asked of.
+let unpaid (world: World) (won: bool) (kept: QuestTerms.Held option) (written: Op list) (answer: Resolution) =
+    match kept with
+    | None -> answer
+    | Some held ->
+        let ops, line = QuestTerms.unpaid world won held written answer.Ops
+        let answer = { answer with Ops = ops }
+        line |> Option.fold (fun answer line -> Settle.telling line answer) answer
+
+/// Before the dice: the rest that a foe stands in the way of.
 let actions (engine: Engine) (pages: Page list) (world: World) (input: string) (actions: PlannedAction list) ct =
     task {
-        let! actions, dueCalls =
-            match QuestTerms.due world actions with
-            | None -> System.Threading.Tasks.Task.FromResult(actions, [])
-            | Some due ->
-                task {
-                    let! _, isDue, calls =
-                        Settle.put
-                            engine
-                            "duecheck"
-                            QuestionPrompts.dueRule
-                            QuestTerms.dueAnswers
-                            QuestTerms.isDue
-                            (QuestionPrompts.dueQuestion due input)
-                            QuestionPrompts.dueOrders
-                            "dueasked"
-                            "dueunrolled"
-                            1
-                            ct
-
-                    return (if isDue then QuestTerms.unrolled world due actions else actions), calls
-                }
-
         match RestBeside.asked pages world actions with
-        | None -> return actions, dueCalls
+        | None -> return actions, []
         | Some(foe, last) ->
             let! _, isBarred, calls =
                 Settle.put
@@ -154,5 +132,5 @@ let actions (engine: Engine) (pages: Page list) (world: World) (input: string) (
                     1
                     ct
 
-            return (if isBarred then RestBeside.refuse foe actions else actions), dueCalls @ calls
+            return (if isBarred then RestBeside.refuse foe actions else actions), calls
     }
