@@ -162,6 +162,28 @@ let tests =
               Expect.equal (QuestTerms.unended hallBare [] deed) deed "a deed with no thing in hand"
           }
 
+          test "the goal may say whose the thing is in another way (#593)" {
+              let market = Evolve.ofPages [ (SeamStarts.tryStart "market").Value.Page ]
+              let names world = QuestPaid.goods world (questOf world) |> List.map _.Name
+              Expect.equal (names market) [ "Marta's Silver Locket" ] "Bring Widow Marta the silver locket"
+
+              let locket = hand "marta-s-silver-locket" "widow-marta"
+              Expect.isSome (QuestTerms.asked market [ locket; finish market ]) "so the hand-over is asked about"
+
+              let fenns =
+                  { market with
+                      Items =
+                          market.Items
+                          |> Map.map (fun _ item ->
+                              if item.Name = "Marta's Silver Locket" then
+                                  { item with
+                                      Name = "Fenn's Silver Locket" }
+                              else
+                                  item) }
+
+              Expect.isEmpty (names fenns) "a hero's own is not hers"
+          }
+
           test "only a clear KEEP keeps it" {
               let odds sure = Some(Map [ "KEEP", sure; "HAND", 1.0 - sure ])
               Expect.isTrue (QuestTerms.isKept [ odds 0.95; odds 0.92 ]) "clear"
