@@ -222,6 +222,11 @@ let commands =
           "[--sheet 1|2|powers|beaten|needless] [--set <part or line id>,...] [--check | [--repeats N] [--first N] [--label L]]   (--sheet 2: blind, played once; --first: the first repeat's number, its dice)"
       spec [ "mechanics"; "rejudge" ] [ "<run>" ] [] "   (a saved mechanics run judged by this build, no model)"
       spec
+          [ "seams" ]
+          []
+          [ "--check", Switch; set; repeats; "--first", Count; label ]
+          "[--set <seam>,...] [--check | [--repeats N] [--first N] [--label L]]   (the bug hunt where mechanics meet; --first: the first repeat's number, its dice)"
+      spec
           [ "exploits" ]
           []
           [ "--check", Switch; set; repeats; label ]

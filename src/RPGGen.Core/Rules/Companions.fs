@@ -142,6 +142,8 @@ let private animalSheet (block: Srd.StatBlock) (person: Character) =
                     Current = block.Hp.Count
                     Max = block.Hp.Count }
         Attacks = block.Attacks
+        // It bites, also one that fought before as a commoner with bare hands.
+        FightsWith = None
         StatBlock = Some block.Key
         // An animal of a story older than #311 has none.
         Pronouns = person.Pronouns |> Option.orElse (Some Pronouns.It)

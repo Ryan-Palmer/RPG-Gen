@@ -3,7 +3,7 @@ import { icons } from "./icons.js";
 import { createParty, enterMovesOn, reasonsBox } from "./wizard.js";
 /** `kept`: heroes written for this tale before. */
 export function createHeroes(card, offer, actions, kept) {
-    const { root: errors, show: showReasons } = reasonsBox("Not yet: the tale needs");
+    const { root: errors, show: showReasons } = reasonsBox("Not yet. First:");
     const party = createParty(offer, actions.library, showReasons);
     const untouched = JSON.stringify(party.choices());
     const choice = (value, text) => {
