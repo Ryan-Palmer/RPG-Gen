@@ -53,6 +53,9 @@ let private isDown (world: World) (foe: Character) =
        && foe.Location = world.PartyLocation
        && not (List.contains foe.Id world.Party)
 
+let private hides (world: World) (foe: Character) =
+    World.itemsHeldBy foe.Id world |> List.exists _.Tags.Contains("hidden")
+
 /// What stands where a hero's roll would settle it; None when nothing does, and then nothing is asked. Persuasion is the roll that a
 /// purchase or a claim gets, and a search is a roll of the eyes or the hands. A lie or a threat always rolls.
 let standing (world: World) (input: string) (action: PlannedAction) : Standing option =
@@ -78,11 +81,12 @@ let standing (world: World) (input: string) (action: PlannedAction) : Standing o
            against) ->
         world.Characters.Values
         |> Seq.filter (fun foe -> isDown world foe && against |> Option.forall ((=) foe.Id))
-        |> Seq.map _.Name
         |> Seq.toList
         |> function
             | [] -> None
-            | foes -> Some(Yielded foes)
+            // What one of them hides takes a search that can fail.
+            | foes when foes |> List.exists (hides world) -> None
+            | foes -> Some(Yielded(foes |> List.map _.Name))
     | _ -> None
 
 /// The answer words: the act takes the SAME as what stands, or it would PUSH for something else.

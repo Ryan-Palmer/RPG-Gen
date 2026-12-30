@@ -14,8 +14,8 @@ let private told (standing: PlainDeal.Standing) =
         let priced = wares |> List.map (fun (name, price) -> $"{name} for {Gold.words price}")
 
         $"""{seller} keeps a shop and sells: {String.Join("; ", priced)}.""",
-        "the hero buys this and pays the price or more, or simply buys it and says no sum",
-        $"the hero bargains, offers less, wants it free or on credit, only asks about it, sells or returns something, or wants anything else of {seller}"
+        "the hero buys this now: pays the price or more, or takes it as bought, though the words name no sum",
+        $"the hero only asks whether it is for sale or what it costs, bargains, offers less, wants it free or on credit, sells or returns something, or wants anything else of {seller}"
     | PlainDeal.Due(from, promises) ->
         let owed =
             promises

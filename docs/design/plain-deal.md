@@ -16,7 +16,7 @@ Code knows what stands. It asks nothing unless a hero's roll, outside a fight, m
 |---|---|---|
 | a thing for sale | the person's shop has a thing that the player's words name; its price is the counter's | Persuasion, plain Charisma |
 | a pay that is due | an open promise of this person, and the quest that names them has ended well or the party holds what it asks for | Persuasion, plain Charisma |
-| a beaten foe | here, and dead or hurt and yielded (`Asked.isBeaten`, #584); not a body that the story only told of | Investigation, Perception, Sleight of Hand, plain Intelligence, Wisdom, Dexterity |
+| a beaten foe | here, and dead or hurt and yielded (`Asked.isBeaten`, #584); not a body that the story only told of, and not when one of them holds a hidden thing | Investigation, Perception, Sleight of Hand, plain Intelligence, Wisdom, Dexterity |
 
 Then **one closed question**: does this act only take what stands (SAME), or try for something else (PUSH)? Both orders, 0.8 in each. A clear SAME takes the roll away. Anything else rolls as before.
 
@@ -37,3 +37,7 @@ Then **one closed question**: does this act only take what stands (SAME), or try
 **In play:** the seams `tower-no-key`, `companion-dismissed` and `robbers-next-door`, and new ones, two plays each. On every page whose words only take what stands: no roll for it, and what it takes has moved in the log (the key and its price; the pay; at least one thing of the robbers).
 
 One tuning round of the wording is allowed. If M1 fails, nothing lands.
+
+## 4. Tuning (run `20261230-185727-605-tune`)
+
+First wording: every SAME line lost its roll, and 1 of 22 PUSH lines did too, `t12`: "Mira asks if she would sell us her coil of rope, and for how much." "Says no sum" let a question about the price in. The one rewording: the hero buys it *now*, and "only asks whether it is for sale or what it costs" stands first under PUSH.

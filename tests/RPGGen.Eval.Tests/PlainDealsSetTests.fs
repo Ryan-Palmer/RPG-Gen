@@ -90,6 +90,18 @@ let tests =
               Expect.isNone (search market None) "nobody beaten"
               Expect.isNone (stands beaten "Fenn climbs." Athletics None) "no search"
 
+              let hiding =
+                  { beaten with
+                      Items =
+                          beaten.Items
+                          |> Map.map (fun _ item ->
+                              if item.Holder = HeldBy(CharacterId "rask") then
+                                  { item with Tags = item.Tags.Add "hidden" }
+                              else
+                                  item) }
+
+              Expect.isNone (search hiding (Some "rask")) "he hides something"
+
               let dead (world: World) =
                   { world with
                       Characters =
