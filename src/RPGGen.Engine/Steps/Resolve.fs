@@ -389,7 +389,7 @@ let private requestFor
             Prompts.combatNote fight.Round isPartly (Prompts.downNote before mechanics.World fight))
         |> Option.defaultWith (fun () ->
             Prompts.unableNote before mechanics.World (actions |> List.map _.Actor)
-            + OutcomePrompts.note before mechanics.World mechanics pages)
+            + OutcomePrompts.note before mechanics.World mechanics pages input)
 
     let pacing =
         match fight with

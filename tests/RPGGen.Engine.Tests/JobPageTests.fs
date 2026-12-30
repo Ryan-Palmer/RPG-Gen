@@ -449,7 +449,7 @@ let tests =
               let world = Evolve.ofPages arrived
 
               let note face =
-                  OutcomePrompts.note world world (Mechanics.run (Rng.fixedRolls [ face ]) world [ look ]) arrived
+                  OutcomePrompts.note world world (Mechanics.run (Rng.fixedRolls [ face ]) world [ look ]) arrived ""
 
               Expect.stringContains (note 1) shown "it is in the note"
               Expect.equal (note 20) "" "no failed look, no note"
