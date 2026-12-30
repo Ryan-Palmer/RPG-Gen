@@ -3,8 +3,6 @@
 /// dropped, not repaired.
 module RPGGen.Core.TakenBack
 
-open System.Text.RegularExpressions
-
 /// How many pages back a gain may lie.
 let private pagesBack = 3
 
@@ -23,27 +21,6 @@ let recent (pages: Page list) : Map<CharacterId, int64> list =
         |> List.map (fun (who, moves) -> who, moves |> List.sumBy snd)
         |> Map.ofList)
 
-/// Words with which the party itself parts with something it pays for or gives away. "Give us our pay" and "take our share"
-/// are none.
-let private parting =
-    let coin =
-        "(?:coins?|gold|silver|money|pay|purses?|reward|wages?|shares?|half|all|everything|it|them|toll|fee|fare|price|debt|bill)"
-
-    let few = @"(?:[\w'’-]+\s+){0,6}"
-    let toUs = @"(?!(?:us|me)\b)"
-
-    Regex(
-        String.concat
-            "|"
-            [ $@"\b(?:give|hand|return|offer|slip|press|push|pass|drop|toss|throw|put|place|leave|lay|count)(?:s|es|ing)?\s+{toUs}{few}{coin}\b"
-              // "Pay" as a verb: no "our pay", and no "pay us".
-              $@"(?<!\b(?:our|my|your|his|her|their|the|agreed|of|for|some|any)\s)\bpay(?:s|ing)?\s+{toUs}(?!up\b|out\b)\w"
-              @"\b(?:chip|club|pitch)(?:s|ing|ped|bed|ed)?\s+(?:in|together)\b"
-              @"\bpool(?:s|ing)?\s+(?:our|their|the)\b"
-              @"\b(?:buy(?:s|ing)?|bought|purchas\w+|rent(?:s|ing)?|hir(?:e|es|ing)|tip(?:s|ping)?|bet(?:s|ting)?|wager\w*|stak(?:e|es|ing)|donat\w+|refund\w*|order(?:s|ing)?|spend(?:s|ing)?|lend(?:s|ing)?|repay\w*|bribe\w*|invest\w*|settle(?:s)?\s+(?:up|the)|split(?:s|ting)?\s+the\s+(?:cost|price|bill)|keep\s+(?:your|the)\s+(?:coins?|gold|silver|money|pay|purse|reward))\b" ],
-        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
-    )
-
 /// The op gives a member something other than treasure, so the coin that goes may be its price. Paid care is none: it holds
 /// its own price (`Care.once`).
 let private isBought (world: World) (op: Op) =
@@ -59,10 +36,11 @@ let private isBought (world: World) (op: Op) =
 
 let reason = "the heroes were given this just now, and nobody takes it back"
 
-/// The heroes' payments of an answer that only take back what they were given, by position: two heroes or more each pay just what each
-/// gained on one of the last pages, nobody gains anything, nothing comes to them that this could buy, and the player's words
-/// part with nothing. One gold each is left alone: so much a drink or a bridge costs. `accepted`: as `Promises.duplicates` takes them.
-let payments (denials: Denials.Denials) (accepted: (int * Op * World) list) : int list =
+/// The heroes' payments of an answer that only take back what they were given on an earlier page, by position: two heroes or more each
+/// pay just what each gained on one of the last pages (another small payment beside it stands), nobody gains anything, nothing
+/// comes to them that this could buy. One gold each is left alone: so much a drink or
+/// a bridge costs.
+let private ofEarlier (denials: Denials.Denials) (accepted: (int * Op * World) list) : int list =
     match accepted with
     | [] -> []
     | (_, _, start) :: _ ->
@@ -72,22 +50,88 @@ let payments (denials: Denials.Denials) (accepted: (int * Op * World) list) : in
                 | index, ChangeGold(who, gold), _ -> Some(index, who, int64 gold)
                 | _ -> None)
 
-        let paid =
-            coin
+        let isHero who = List.contains who start.Party
+
+        /// The payments of a hero that make up just this sum: all of them together, or one.
+        let making who sum =
+            let own = coin |> List.filter (fun (_, payer, _) -> payer = who)
+
+            if (own |> List.sumBy (fun (_, _, gold) -> -gold)) = sum then
+                Some own
+            else
+                own |> List.tryFind (fun (_, _, gold) -> -gold = sum) |> Option.map List.singleton
+
+        /// What takes back the gains of that page, each hero's whole.
+        let takes (page: Map<CharacterId, int64>) =
+            let gains = page |> Map.toList |> List.filter (fst >> isHero)
+            let found = gains |> List.choose (fun (who, sum) -> making who sum)
+
+            if gains.Length >= 2 && found.Length = gains.Length && gains |> List.forall (fun (_, sum) -> sum > 1L) then
+                Some(List.concat found)
+            else
+                None
+
+        if
+            coin |> List.forall (fun (_, who, gold) -> gold < 0L && isHero who)
+            && not (accepted |> List.exists (fun (_, op, world) -> op.IsPayPromise || isBought world op))
+        then
+            denials.Recent
+            |> List.tryPick takes
+            |> Option.defaultValue []
+            |> List.map (fun (index, _, _) -> index)
+        else
+            []
+
+/// The same on the page that pays them (#603): the reward of a quest or a promise, and each hero who has it charged the very sum. Not
+/// where a share goes on to another hero or anybody else gains, nor where something is bought.
+let private ofThisPage (denials: Denials.Denials) (accepted: (int * Op * World) list) : int list =
+    match accepted with
+    | [] -> []
+    | (_, _, start) :: _ ->
+        let isHero who = List.contains who start.Party
+
+        /// Anything at all that comes to them may be what they have for the coin, a treasure too.
+        let comes (world: World) op =
+            match op with
+            | CreateItem { Destination = Destination target }
+            | TransferItem(_, Destination target) -> Denials.holderOf world Set.empty target |> Option.exists isHero
+            | _ -> false
+
+        let isReward = accepted |> List.exists (fun (_, op, _) -> op.IsPayPromise || op.IsCompleteQuest)
+
+        let gains, charges =
+            accepted
+            |> List.choose (function
+                | index, ChangeGold(who, gold), _ -> Some(index, who, int64 gold)
+                | index, PayPromise(_, who, gold, _), _ when gold > 0 -> Some(index, who, int64 gold)
+                | _ -> None)
+            |> List.partition (fun (_, _, gold) -> gold > 0L)
+
+        let byHero moves =
+            moves
             |> List.groupBy (fun (_, who, _) -> who)
-            |> List.map (fun (who, moves) -> who, moves |> List.sumBy (fun (_, _, gold) -> -gold))
+            |> List.map (fun (who, own) -> who, own |> List.sumBy (fun (_, _, gold) -> abs gold))
             |> Map.ofList
 
-        /// What the heroes, and they alone, gained on that page.
-        let isGiven (page: Map<CharacterId, int64>) =
-            page |> Map.filter (fun who _ -> List.contains who start.Party) = paid
+        if
+            isReward
+            && not charges.IsEmpty
+            && byHero gains = byHero charges
+            && gains |> List.forall (fun (_, who, _) -> isHero who)
+            && not (accepted |> List.exists (fun (_, op, world) -> op.IsTendWound || comes world op))
+        then
+            charges |> List.map (fun (index, _, _) -> index)
+        else
+            []
 
-        let isTakenBack =
-            paid.Count >= 2
-            && coin |> List.forall (fun (_, who, gold) -> gold < 0L && List.contains who start.Party)
-            && paid |> Map.forall (fun _ gold -> gold > 1L)
-            && denials.Recent |> List.exists isGiven
-            && not (accepted |> List.exists (fun (_, op, world) -> op.IsPayPromise || isBought world op))
-            && not (parting.IsMatch denials.Said)
+/// The payments that the log alone would drop, by position: the player's words are then asked whether they part with gold.
+/// `accepted`: as `Promises.duplicates` takes them.
+let suspected (denials: Denials.Denials) (accepted: (int * Op * World) list) : int list =
+    ofEarlier denials accepted @ ofThisPage denials accepted
 
-        if isTakenBack then coin |> List.map (fun (index, _, _) -> index) else []
+/// NO in both orders: the words spend, refuse and give away nothing. Not sure means that the charges stand.
+let isUnspent (odds: Map<string, float> option list) = Odds.allAtLeast 0.9 [ "YES"; "NO" ] "NO" odds
+
+/// The payments that only take back what the heroes were given.
+let payments (denials: Denials.Denials) (accepted: (int * Op * World) list) : int list =
+    if denials.Unspent then suspected denials accepted else []

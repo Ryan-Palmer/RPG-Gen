@@ -81,10 +81,13 @@ let fleesTo (order: PlannedAction) =
     | Flee toward -> Some toward
     | _ -> None
 
-/// The standing foes, Close ones first, then in initiative order.
+/// A cleric turned this foe, and a blow would free it (#610).
+let private isTurned (world: World) id = world.Characters.TryFind id |> Option.exists (Active.has Turned)
+
+/// The standing foes, Close ones first, then in initiative order; those turned come last.
 let nearestFoes (world: World) (combat: Combat) =
     standingOn world combat FoeSide
-    |> List.sortBy (fun combatant -> if combatant.Zone = Some Close then 0 else 1)
+    |> List.sortBy (fun combatant -> isTurned world combatant.Id, combatant.Zone <> Some Close)
     |> List.map _.Id
 
 /// A party member's new target when theirs fell earlier in the round.
@@ -276,7 +279,8 @@ let defaultsToward
                      |> Option.filter (fun (target, _) ->
                          combatantOf combat target
                          |> Option.exists (fun foe -> foe.Side = FoeSide && (outOfFight world foe).IsNone)
-                         && standing world target)
+                         && standing world target
+                         && not (isTurned world target))
                      |> Option.map (fun (target, action) ->
                          let weapon, kind = again action
 
