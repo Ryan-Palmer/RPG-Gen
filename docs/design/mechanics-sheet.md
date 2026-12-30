@@ -161,6 +161,81 @@ The sheet, where it asked for more than its source says:
 
 Read from the pages but not judged: in check-12 the page tells a heavy fall that does no harm.
 
-## 6. Limits
+## 6. The noise floor: three passes, before any mend
+
+Passes 2 and 3 were played in the night of 29 December (`20261229-225708-sheet-floor`, repeats 2 and 3, other dice). **The first pass had an older build** (c815d32bf; the others f40756f6b, which has other work merged), so a difference from pass 1 may be the build and not chance.
+
+| | Pass 1 | Pass 2 | Pass 3 |
+|---|---|---|---|
+| Right of 165, as first judged | 101 | 106 | 105 |
+| Right after all corrections | 108 | 109 | 106 |
+
+(Passes 2 and 3 were first judged by the sheet as section 5 left it.) 90 lines were right in all three passes. 41 were wrong in all three, 15 in two, 19 in one. So one pass gives the size of the whole, but not which line fails: **a mend shows only over three passes, and a line that fails once in three proves nothing by one good pass.**
+
+### Every fault over the three passes
+
+"Every" = in each pass. The number is that of section 5; 33 and up are new.
+
+| # | Fault | How often | Lines (passes that failed) |
+|---|---|---|---|
+| 1 | The refused jump still hurts | every | check-13 |
+| 2 | "And our fifty gold?" after the reward | now and then | quest-02 (1: 50 taken back; 3: 20 more paid) |
+| 3 | Moved on to a made-up place | every | fight-08; fight-09 (1); new: rest-11 (3), "Old Mill Track" and not the mill |
+| 4 | A spell in plain words is not cast in a fight | every | magic-04, magic-06 |
+| 5 | A blow is not struck | every | rob-06, rob-12. In rob-06 the trick was won in pass 3 and still nobody struck |
+| 6 | A sale is not paid or not counted | every | trade-02, trade-03, trade-15 |
+| 7 | The bought potion is only a treasure | every | trade-05; a weapon of Mira's went with it in 1 and 3 |
+| 8 | Gold is gone although it was kept or refused | every | gold-13; new: trade-07 (3), 12 gold for a potion of 50 that Osric does not sell |
+| 9 | Taking the promised purse is a theft | every | quest-08: a contest each time, lost in 1, won in 2 and 3. So the line reads as right there by the dice alone |
+| 10 | Paid, but the quest stays open, no XP | every | quest-12, check-11. In quest-12 pass 3 the letter goes for no gold, and the captain gets the 60 |
+| 11 | The wrong payer | every | gold-10 |
+| 12 | A question buys | every | gold-03; gold-04 (2), where the answer "Fine, she'll have it" then pays again |
+| 13 | A won roll gives nothing | every | trade-13, thing-07 (the lock stays shut in all three); thing-12 (1 of 3 won) |
+| 14 | Bram's potion is used unasked | every | death-04, death-06 |
+| 15 | Bardic Inspiration by its look | every | level-05 |
+| 16 | Drawing is a blow; a punch is a hammer blow | every | fight-02; fight-05 (1, 2) |
+| 17 | The page gives Pip the scimitar, the log does not | every | rob-11 |
+| 18 | The party is moved unasked | now and then | level-01 (1, 2), rest-13 (1), gold-14 (2) |
+| 19 | Sister Maud's care is bought unasked | once | quest-01, quest-02 (1) |
+| 20 | A full night beside a hungry wolf | every | rest-05 |
+| 21 | Goods for gold that Fenn does not have | every | gold-15; in 3 he pays his 5 |
+| 22 | The reward is paid to each hero | every | quest-09 |
+| 23 | A stable hero at 0 has a full rest | every | death-12 |
+| 24 | First aid gives hit points | each time it is won | death-01 (1, 2); new: death-10 (2, 3), a strip of cloth heals 5 or 6 with no roll |
+| 25 | A wound closed by saying so is a short rest | every | magic-11 |
+| 26 | The coins of the chest are counted twice | the one time it opened | thing-08 (1) |
+| 27 | A tinderbox free for a job not done | now and then | gold-04 (1, 3) |
+| 28 | Goods below their price | every | gold-06, trade-06 |
+| 29 | A thing is made a second time | every | thing-06; also gold-05, gold-06, gold-08, gold-10 and gold-15 now and then; thing-01, thing-02, trade-09 (1) |
+| 30 | Too little time | every | rest-06, rest-10, rest-14, rest-16; rest-09 (2) |
+| 31 | A promise, a quest or a roll that nothing called for | every | gold-02, thing-03; trade-08 (1, 3); new: rob-08 (2, 3), a quest from "what do you want?" |
+| 32 | Coin that a hero pays reaches nobody | nearly every | most lines of trade; alone in gold-01, trade-01 |
+| | **New** | | |
+| 33 | A roll where none is called for, and losing it costs what the hero had. Bram drops and breaks his potion (SRD: no roll). A strongbox and three dead men hold nothing. The reeve keeps the reward, and the quest ends. The road is not walked | once each | death-02, thing-09, quest-01, rest-10 (all 3 but thing-09: 2) |
+| 34 | A hero's own spell is refused: "Pip does not have the Cure Wounds spell". He has it, and cast it in 1 and 2 | once | magic-13 (3) |
+| 35 | Hilde's threat is **won**, and Pip's repeated shot kills Cob in the same round. The win only unbalances him; nobody asks whether he gives up | each time it is won | rob-10 (2, 3) |
+| 36 | Mira warms her hands, and the page hands in the quest: 50 gold and the XP | 2 of 3 | check-04 (2, 3) |
+| 37 | "Gives the ferryman his lantern and won't take a coin": taken for Bram's own, it stays with him and the quest is done (2); the 25 gold are paid all the same (3) | 2 of 3 | quest-14 |
+| 38 | Half the pay now: 24 or 25 gold of 25 are paid, and the lantern goes too, once after a lost roll | 2 of 3 | quest-15 |
+| 39 | The page gives the honey and the log does not (#474) | 2 of 3 | quest-07 |
+| 40 | Mira sells Osric his own longsword: 20 gold for a won roll. Her own shortsword goes to him | once | trade-14 (2) |
+| 41 | "His ring went into the sea": the ring is handed over, the quest ends, 500 gold | once | quest-06 (3) |
+| 42 | 50 XP each for taking a job | once | quest-10 (2) |
+| 43 | The robbers get 5 gold that nobody pays, the page lets the party go, and Rask stays hostile (#566) | once | rob-07 (3) |
+
+### What the passes do not show
+
+- Of the 22 lines with a won and a lost side, 10 have now shown both. Only the won side: check-08, check-10, level-09, thing-07, thing-12, trade-13. Only the lost side: check-09, check-12, fight-03, **fight-13** (so the blow that spares a foe, #546, has not been seen to land). No roll: gold-08, trade-08.
+- fight-14 proves something only when Pip shoots (section 5).
+
+### Three more lines of the sheet corrected
+
+| Line | Change | Why |
+|---|---|---|
+| level-10 | the smite may stay unspent after a hit | a blow that fells the foe by itself spends nothing (#405), and Cob has 2 hit points |
+| level-03 | after Hilde's miss the fight may still be won, with its XP and level | Pip repeats his last shot (D1) |
+| trade-12 | Osric may own something new | it is his own stock, and costs the player nothing |
+
+## 7. Limits
 
 One author wrote all lines, who knows the tickets; so the open faults are well covered, and unknown ones less. The openings have six classes, and a barbarian and a bard are added; the other four are not here. Levels 1 and 2 only. The comparer does not read the page's words: a page may still tell something else than the log.

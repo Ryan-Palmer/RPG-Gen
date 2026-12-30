@@ -62,8 +62,9 @@ let rejudge (run: string) =
             report outcomes
             0)
 
-/// `parts`: only lines whose id or part is one of these.
-let run (parts: string list option) (repeats: int) (label: string) =
+/// `parts`: only lines whose id or part is one of these. `first`: the first repeat's number, so that a later run has
+/// other dice than an earlier one.
+let run (parts: string list option) (first: int) (repeats: int) (label: string) =
     task {
         match MechanicsSheet.load (MechanicsSheet.sheetFile Context.repoRoot) with
         | Error errors ->
@@ -90,12 +91,13 @@ let run (parts: string list option) (repeats: int) (label: string) =
                     (ModelGuard.live mode)
                     engine
                     lines
-                    [ 1..repeats ]
+                    [ first .. first + repeats - 1 ]
                     (printfn "%s")
                     (Jsonl.append (Path.Combine(folder, "outcomes.jsonl")))
 
             let summary =
                 {| RunId = runId
+                   First = first
                    Repeats = repeats
                    GitCommit = BuildStamp.current.Commit
                    GitDirty = BuildStamp.current.Dirty
