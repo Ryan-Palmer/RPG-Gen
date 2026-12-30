@@ -190,3 +190,20 @@ Second wording: each line by itself, "where do these words put it: here, elsewhe
 | is this the spot | 0.9 | 6 of 9 | 1 of 18 |
 
 Frozen before the unseen set: "where", "here" at least 0.8 in both orders, the surest line. Three phrasings and nine bars on 28 arrivals is much choice on little: only the unseen set counts. `ask-play.fsx` asks it through play's own step.
+
+**The unseen set, once: Q1 FAILS by one, so it stops here and nothing lands.**
+
+| # | Mark | Needed | Got |
+|---|---|---|---|
+| Q1 | the right line | 17 of 24 | **16** (4 another line, 4 none) |
+| Q2 | a line where both readers say none | at most 2 of 24 | 1 |
+
+Over all the agreed arrivals (not the mark): 21 of 29 right, 2 of 28 false. Time: median 0.5 s an arrival, p95 1.6 s, at most 15 calls. The tuning set had said 9 of 9: it was too small to tune three phrasings and nine bars on. The page (T1 to T6) was never played, so whether the note cures anything is not known.
+
+What the misses show, for whoever tries again:
+
+- Of the four "another line" picks, two were plain words or a neighbour taken for the place (the shore for the landing, a path for the woods), one was a line that only points to the place, and one told of the wrong thing altogether.
+- Of the four with no line, two labelled lines name the building that the place belongs to, not the place; the question calls that "some other place" or is not sure.
+- **A fault in the collector:** `ToldPlace.says` reads "Name says:" back to the last full stop, over line ends, so in a beat with attack lines the name was the whole fight. Seen in one of the eight misses (the others were not searched for it); whether it cost the point is not known, and the set is spent.
+
+The code is at commit `3095f0ec5` on `claude/told-there-498` (Core/ToldPlace.fs, Steps/ToldPlaceStep.fs, the note in ArrivalPrompts, the hook in Resolve.fs, tests); it was taken off the branch's head. The unseen set is spent. A new try needs new arrivals: 568 saved arrivals had a telling, and 88 are used.

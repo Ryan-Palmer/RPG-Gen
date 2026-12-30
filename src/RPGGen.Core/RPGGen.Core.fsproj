@@ -124,7 +124,6 @@
     <Compile Include="Mundane.fs" />
     <Compile Include="Speakers.fs" />
     <Compile Include="Replies.fs" />
-    <Compile Include="ToldPlace.fs" />
     <Compile Include="Rules/JobOffer.fs" />
     <Compile Include="Mechanics.fs" />
     <Compile Include="PlainPowers.fs" />
