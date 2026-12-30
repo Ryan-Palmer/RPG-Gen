@@ -391,7 +391,7 @@ let private settleMove (engine: Engine) (world: World) press isAway (input: stri
         // They walked there as the page began: the answer's own order for that is no second going, so nothing is asked of it.
         let resolution =
             match press, resolution.Ops |> List.tryFindIndex _.IsMoveParty with
-            | Some(PartyMove.Came(_, toward)), Some index when resolution.Ops[index] = MoveParty toward ->
+            | Some(PartyMove.Came(_, toward, _)), Some index when resolution.Ops[index] = MoveParty toward ->
                 { resolution with
                     Ops = List.removeAt index resolution.Ops }
             | _ -> resolution

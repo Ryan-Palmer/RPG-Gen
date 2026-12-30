@@ -2078,6 +2078,10 @@ let typedGoingTests =
                   [ "We go to the Old Mill and look around."
                     "We creep quietly toward the Old Mill to listen at the door."
                     $"{all} walk to the Old Mill, and {names.Head} asks the miller about the bell."
+                    $"We go back to the Old Mill, and {names.Head} shoots at the miller before he can run."
+                    "Off to the Old Mill! We hide behind the wheel."
+                    "Climb up to the Old Mill and listen."
+                    "Let's get over to the Old Mill and see if anybody is there."
                     "Let's head back to the old mill together." ] do
                   Expect.equal (walking words) (Some(LocationId "old-mill")) words
 
@@ -2093,8 +2097,43 @@ let typedGoingTests =
                     "Can we go to the Old Mill?"
                     "We go to the Old Mill Pond."
                     "We go to the old mill's owner."
-                    "We climb to the Old Mill."
+                    $"Go to the Old Mill, {names.Head}."
+                    $"We go to the Old Mill, but {names.Head} stays here."
+                    "We get the key to the Old Mill."
+                    "We go to the Old Mill at dawn."
+                    "We go to the Old Mill in the morning."
+                    "We go to the Old Mill once the rain stops."
+                    "We go to the Old Mill, after searching the cellar."
+                    "\"Run to the Old Mill and fetch the miller,\" we tell the boy."
+                    "We leave a note to the Old Mill."
+                    "We follow the smoke with our eyes to the Old Mill."
                     "We tell the miller that we go to the Old Mill."
                     "We don't go to the Old Mill." ] do
                   Expect.isNone (walking words) words
+
+              // Whoever is here and named may be to come along: the page tells that.
+              let tam =
+                  { world.Characters[world.Party.Head] with
+                      Id = CharacterId "tam"
+                      Name = "Tam"
+                      Kind = NonPlayer }
+
+              let withTam =
+                  { world with
+                      Characters = world.Characters.Add(tam.Id, tam) }
+
+              Expect.isNone (PartyMove.walkFor [] withTam "We walk with Tam to the Old Mill and knock.") "with Tam"
+              Expect.isSome (PartyMove.walkFor [] withTam "We walk to the Old Mill and knock.") "without"
+
+              // A companion alone moves nobody; one hero with a companion is everybody.
+              let withCompanion =
+                  { withTam with
+                      Party = [ world.Party.Head; tam.Id ]
+                      Characters = withTam.Characters.Add(tam.Id, { tam with Joined = Some world.Clock }) }
+
+              Expect.isNone (PartyMove.walkFor [] withCompanion "Tam runs to the Old Mill to fetch help.") "Tam alone"
+
+              Expect.isSome
+                  (PartyMove.walkFor [] withCompanion $"{names.Head} runs to the Old Mill to fetch help.")
+                  "the hero"
           } ]

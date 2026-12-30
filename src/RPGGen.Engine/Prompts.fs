@@ -325,10 +325,12 @@ let cameNote (world: World) (from: LocationId) (toward: LocationId) =
 let goingNote (world: World) (press: PartyMove.Press option) =
     match press with
     | None -> ""
-    | Some(PartyMove.Came(from, toward)) ->
+    | Some(PartyMove.Came(from, toward, isTimed)) ->
         let name = World.placeName world toward
 
-        $"\n\nWHERE THEY ARE (settled): as this page begins the whole party walks from {World.placeName world from} to {name}, as the player wrote, and they are at {name} now. No MoveParty for that. In the beat, first a few words of the way, then what they do at {name}."
+        let time = if isTimed then " Time is only for what they do there: the walk is counted already." else ""
+
+        $"\n\nWHERE THEY ARE (settled): as this page begins the whole party walks from {World.placeName world from} to {name}, as the player wrote, and they are at {name} now. No MoveParty for that. In the beat, first a few words of the way, then what they do at {name}.{time}"
     | Some(PartyMove.Kept(toward, why)) ->
         $"\n\nWHERE THEY GO (settled): the party wants to go to {World.placeName world toward} and stays here on this page, because {why}. Tell in the beat that this is what keeps them. No MoveParty."
     | Some(PartyMove.Goes toward) ->

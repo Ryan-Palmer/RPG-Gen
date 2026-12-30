@@ -158,7 +158,8 @@ type Press =
     | Kept of toward: LocationId * why: string
     /// They walked here from there as the page began, by the player's own words (`walkFor`): the move is made, and the Resolver is
     /// told so.
-    | Came of from: LocationId * toward: LocationId
+    /// `isTimed`: the walk's time is counted.
+    | Came of from: LocationId * toward: LocationId * isTimed: bool
 
 /// The plan of a press for a place near by: the heroes roll for nothing, since its words say nothing but the going, and nobody
 /// rolls to walk a known way. Unless something stands against it: a foe here who can attack, a danger in play, or captors.
@@ -336,32 +337,22 @@ let private holding =
 let private has (pattern: string) (text: string) =
     Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
 
-/// Do the player's words say first that the whole party goes to this place (#288)? The going comes first: the party, or every
-/// hero by name, and a verb of going that leads to the place. More may follow: what they do there. A question, a manner that
-/// asks for a roll or a word that holds back says no: a miss costs little, a wrong move much.
+/// Do the player's words say first that the whole party goes to this place (#288, #574)? The going comes first: the party, every
+/// hero by name, or nobody (an order), and a verb of going that leads to the place. More may follow: what they do there, whoever
+/// does it. A question, a going put off or somebody left behind says no: a miss costs little, a wrong move much.
 let private leadsTo (world: World) (input: string) (place: LocationId) : bool =
     let first = (input.Split([| '.'; '!' |], 2)[0]).Trim()
-
     let nameOf (hero: Character) = Regex.Escape(hero.Name.Split(' ')[0])
-
-    // A companion goes where the heroes go, named or not.
-    let heroes = World.heroes world |> List.filter _.Joined.IsNone |> List.map nameOf
-
-    let named = heroes |> List.filter (fun hero -> has $@"\b{hero}\b" input)
     let any = World.heroes world |> List.map nameOf |> String.concat "|"
+    // A companion goes where the heroes go, named or not, but takes nobody along.
+    let heroes = World.heroes world |> List.filter _.Joined.IsNone |> List.map nameOf
+    let others = heroes.Length - 1
 
+    // One hero of several who goes leaves the others here.
     let subject =
-        let party = "we|they|the party|let us|let's"
-
-        // One hero of several who goes leaves the others here.
-        if heroes.Length = 1 then
-            Some $"(?:{party}|I|(?:{any})(?:(?:,| and|, and) (?:{any}))*)"
-        elif named.Length = heroes.Length then
-            Some $"(?:{party}|(?:{any})(?:(?:,| and|, and) (?:{any})){{{heroes.Length - 1},}})"
-        elif named.IsEmpty then
-            Some $"(?:{party})"
-        else
-            None
+        let alone = if others = 0 then "I|" else ""
+        let each = $"(?<named>(?:{any})(?:(?:,| and|, and) (?:{any})){{{others},}})"
+        $"(?:{alone}(?:we|they|the party|let us|let's|{each})(?: both| all)?|(?:both|all|the two) of us)"
 
     let name = StoryArc.bareName (World.placeName world place)
 
@@ -375,25 +366,55 @@ let private leadsTo (world: World) (input: string) (place: LocationId) : bool =
             (fun (text: string) other -> Regex.Replace(text, Regex.Escape other, "elsewhere", RegexOptions.IgnoreCase))
             first
 
-    let verb =
-        @"(?:go|head|walk|return|follow|travel|set out|set off|run|rush|move|continue|make|leave)(?:s|es)?"
+    let lead =
+        @"(?:(?:decide|decides|begin|begins) to )?(?:\w+ly )?(?:(?:turn|turns) back and |(?:leave|climb|get)s?(?: out)?(?: of)? (?:here|this place) and )?"
 
-    let lead = @"(?:(?:decide|decides|begin|begins) to )?(?:\w+ly )?(?:(?:turn|turns) back and )?"
+    let verb =
+        @"(?:go|head|walk|return|follow|travel|set out|set off|run|rush|move|continue|hurry|hurrie|climb|scramble|descend|retreat|flee|march|race|dash|sprint|creep|sneak|trek|hike|wander|stroll|proceed|sail|row|ride)(?:s|es)?"
 
     // The first place that the words lead to: no other "to" comes before it, and nobody else whom they follow.
     let way =
-        @"(?:(?!\b(?:to|toward|towards|into|for|look|looks|see|ask|asks|who|which|that)\b)[^;?]){0,60}?\b(?:to|toward|towards|into)"
+        @"(?:(?!\b(?:to|toward|towards|into|for|look|looks|see|ask|asks|who|which|that|eyes?|gaze|fingers?|hands?)\b)[^;?]){0,60}?\b(?:to|toward|towards|into)"
+
+    // Verbs that are a going only with the way right after them ("get over to", not "get the key to").
+    let short =
+        @"(?:(?:get|come|step|press|push|slip|charge|makes? (?:our|their|my) way|make|leave)(?:s|es)?(?: here)?|(?:are|['’]re) (?:going|heading|walking|moving|running)) (?:(?:on|over|up|down|back|out|off|away|straight|across|along|\w+ly) )*(?:to|toward|towards|into|for)"
+
+    // No verb at all: "Off to the mill!"
+    let bare = @"(?:(?:off|back|on|over|up|down|straight|out) )*to"
 
     // "The mill pond" is not the mill: after the name the words end, or go on with a small word or an act.
     let on =
-        @"(?=\s*(?:$|[,;:)\-–—])|\s+(?:and|then|to|for|in|at|by|with|where|through|along|again|now|together|once|while|so|from|as|on|under|over|across|via|\w+ing|\w+ly)\b)"
+        @"(?=\s*(?:$|[,;:&)\-–—])|\s+(?:and|then|to|for|in|at|by|with|where|through|along|again|now|together|once|while|so|from|as|on|under|over|across|via|\w+ing|\w+ly)\b)"
 
-    let going = $@"{lead}{verb}(?: for|{way}) (?:the )?{Regex.Escape name}\b(?!['’]){on}"
+    let there = $@"(?:the )?{Regex.Escape name}\b(?!['’]){on}"
 
-    not (input.Contains '?')
-    && not (manner.IsMatch input)
-    && not (holding.IsMatch input)
-    && subject |> Option.exists (fun subject -> has $@"^\W*(?:{subject} )?{going}" words)
+    let going = $@"(?:{lead}{verb}(?: for|{way})|{lead}{short}|{lead}(?:visit|enter)s?|{bare}) {there}"
+
+    let found =
+        Regex.Match(words, $@"^\s*(?:{subject} ?)?{going}", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
+    // What comes before the name must be the plain going; after it, only what puts the going off or leaves somebody here.
+    let after = words.Substring found.Length + input.Substring first.Length
+
+    let isEverybody =
+        let who = found.Groups["named"]
+        not who.Success || heroes |> List.forall (fun hero -> has $@"\b{hero}\b" who.Value)
+
+    found.Success
+    && isEverybody
+    && not (input.Contains '?')
+    && not (holding.IsMatch found.Value)
+    && not (
+        has @"\b(tomorrow|tonight|later|soon|but|stays?|staying|waits?|waiting|remains?|leaves?|leaving|alone)\b" after
+    )
+    && not (
+        has
+            @"^\W*(after|before|first|if|when|unless|until|next|at (dawn|dusk|noon|midnight|night|nightfall|sun\w+|first light)|in the (morning|afternoon|evening)|(as soon as|once) (?!there|inside|we|they))\b"
+            after
+    )
+    // An order to one hero: "Go to the mill, Fenn."
+    && not (others > 0 && has $@"^\W*(?:{any})\W*$" after)
 
 /// Do the words press the map's button for this place (#288)? A far place takes only words that end at its name, as a journey of
 /// its own would lose the rest. Not in a fight, nor with a foe named: a press rolls for nothing.
@@ -408,14 +429,12 @@ let saysGoingTo (pages: Page list) (world: World) (input: string) (place: Locati
 
     let isToTheEnd = Road.isNear pages world place || has $@"\b{Regex.Escape name}[\s.!]*$" input
 
-    world.Combat.IsNone && not isFoeNamed && isToTheEnd && leadsTo world input place
-
-/// How they walk there, when that is all it says: a walk made first (`walkFor`) keeps the roll for it.
-let private softly =
-    Regex(
-        @",? ?\b(moving |staying |keeping )?(quiet(ly)?|silent(ly)?|careful(ly)?|cautious(ly)?|low|unseen|unnoticed)\b",
-        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
-    )
+    world.Combat.IsNone
+    && not (manner.IsMatch input)
+    && not (holding.IsMatch input)
+    && not isFoeNamed
+    && isToTheEnd
+    && leadsTo world input place
 
 /// The known place near by that the player's words walk to first (#574, #544, docs/design/walk-first.md): the page begins there,
 /// and what else the words do is judged there. None when something here may stop them: a fight, a foe, captors, a danger,
@@ -429,21 +448,35 @@ let walkFor (pages: Page list) (world: World) (input: string) : LocationId optio
         || (JobVisit.speaker world pages []).IsSome
         || world.Party |> List.choose world.Characters.TryFind |> List.exists isStuck
 
+    // Somebody or something here that the words name may be to come along: the page tells that.
+    let takesAlong (place: LocationId) =
+        let words =
+            Regex.Replace(
+                input,
+                Regex.Escape(StoryArc.bareName (World.placeName world place)),
+                "",
+                RegexOptions.IgnoreCase
+            )
+
+        World.present world
+        |> List.exists (fun person ->
+            not (List.contains person.Id world.Party)
+            && Cues.namesSomeone person.Name (Id.character person.Id) words)
+        || world.Items.Values
+           |> Seq.exists (fun item -> item.Holder = InLocation world.PartyLocation && Cues.namesThing words item)
+
     if isOpposed then
         None
     else
-        let plain =
-            Regex.Replace(input, @"\b(creep|sneak)(s?)\b", "walk$2", RegexOptions.IgnoreCase)
-            |> fun words -> softly.Replace(words, "")
-
         world.Locations.Values
         |> Seq.map _.Id
-        |> Seq.filter (fun place -> place <> world.PartyLocation && leadsTo world plain place)
-        |> Seq.tryFind (Road.isNear pages world)
+        |> Seq.filter (fun place -> place <> world.PartyLocation && leadsTo world input place)
+        |> Seq.tryFind (fun place -> Road.isNear pages world place && not (takesAlong place))
 
-/// What the walk does as the page begins: the march over ways that code has measured, and the party there.
+/// What the walk does as the page begins: the march over ways that code has measured, and the party there, with those whom a
+/// quest has them bring.
 let walk (world: World) (input: string) (toward: LocationId) : Event list =
-    TimeTold.marchTo world input toward @ [ PartyMoved(toward, world.Party) ]
+    TimeTold.marchTo world input toward @ Road.moves world toward
 
 /// The place that a way was told to and that the player's words set out for (#288): the press of the map's button.
 let goingFor (pages: Page list) (world: World) (input: string) : LocationId option =

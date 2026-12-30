@@ -34,8 +34,8 @@ let rowOf (turn: Saved.Turn) =
         |> List.ofSeq
     if named.IsEmpty || not (going.IsMatch words) then None
     else
-        let fires = named |> List.tryFind (fun (place, _) -> PartyMove.saysGoingTo turn.Earlier world words place)
-        let quiet = named |> List.tryFind (fun (place, _) -> PartyMove.saysGoingTo turn.Earlier world (plain words) place)
+        let fires = named |> List.tryFind (fun (place, _) -> PartyMove.walkFor turn.Earlier world words = Some place)
+        let quiet = named |> List.tryFind (fun (place, _) -> false)
         let place, name = fires |> Option.orElse quiet |> Option.defaultValue named.Head
         let isClear =
             (Road.enemiesAt world world.PartyLocation).IsEmpty && (Road.enemiesAt world place).IsEmpty

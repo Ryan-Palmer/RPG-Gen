@@ -553,7 +553,7 @@ let takenAlong (world: World) : Character list =
         jobs |> List.exists (isToBring person others))
 
 /// The party's move, with those who travel with it.
-let private moves (world: World) (place: LocationId) : Event list =
+let moves (world: World) (place: LocationId) : Event list =
     PartyMoved(place, world.Party)
     :: [ for person in takenAlong world -> CharacterMoved(person.Id, place) ]
 

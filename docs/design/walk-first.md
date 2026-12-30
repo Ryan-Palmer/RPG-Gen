@@ -52,3 +52,13 @@ Then played once by head and by this build with the same dice: up to 20 goings t
 | P2 | goings where the page has the act done, or tried, at that place | at least 8 in 10, and no fewer than head |
 | P3 | pages, of all 30, that end with the party somewhere else than the log | no more than head |
 | P4 | failed turns; no more repairs than head by more than 2 | 0 failed |
+
+### Round one, no model: W1 held (0 of 40), W2 failed (12 of 40, 20 needed)
+
+Most misses had one cause: words after the place's name silenced the rule. A hero named there ("We go back to the cliff foot, and Mira shoots") counted as one hero going, and "hide", "before" or "first" of the act there as a going held back. Now only what stands before the name must be the plain going. After it, only words that put the going off or leave somebody here say no. The rule also knows more verbs of going, and "Off to the mill!".
+
+A fresh reader of the code found six more, mended: a companion alone moved everybody; "at dawn", "once the rain stops" and an order to somebody else moved them; somebody or something here that the words name may be to come along, so the page tells that as before (whoever a quest has them bring does come); the walk's time could be counted twice; a new place did not begin a chapter's allowance; the way was not measured. Left: a look won at a job's place on the page that walks in is told as new once more on a later look.
+
+### Round two: the marks again, on new lines (written before them)
+
+The forty and forty above are spent. Another author, the same brief, the same ten starts, `fresh-2.tsv`. **W1: 0 of 40. W2: at least 20 of 40.** The marks P1 to P4 are for these lines. One round: if W1 fails, the build is not played.

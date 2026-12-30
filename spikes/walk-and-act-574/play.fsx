@@ -11,7 +11,7 @@ open RPGGen.Engine
 let runs, ids, out = fsi.CommandLineArgs[1], File.ReadAllLines fsi.CommandLineArgs[2], fsi.CommandLineArgs[3]
 let folder = "spikes/walk-and-act-574"
 let cells file = File.ReadAllLines $"{folder}/{file}" |> Array.filter ((<>) "") |> Array.map (_.Split('\t'))
-let lines = cells "fresh.tsv" |> Array.map (fun row -> row[0], row) |> Map.ofArray
+let lines = cells "fresh-2.tsv" |> Array.map (fun row -> row[0], row) |> Map.ofArray
 let starts = cells "starts.tsv" |> Array.map (fun row -> row[0], row) |> Map.ofArray
 
 type Told = { Id: string; Kind: string; Input: string; Here: string; Asked: string; Ended: string; Rolls: string; Beat: string; Page: string; Before: string; Repaired: bool; Rejected: string list; Fight: bool; Seconds: float }

@@ -882,7 +882,12 @@ let private beginStage
         let before = Evolve.fold before returning
         // Then the walk that the player's words begin with (#574): whatever else they do is judged where they come to.
         let walk = walkingTo |> Option.map (PartyMove.walk before sent.Input) |> Option.defaultValue []
-        let walked = walkingTo |> Option.map (fun toward -> PartyMove.Came(before.PartyLocation, toward))
+
+        let walked =
+            walkingTo
+            |> Option.map (fun toward ->
+                PartyMove.Came(before.PartyLocation, toward, walk |> List.exists _.IsTimeAdvanced))
+
         let before = Evolve.fold before walk
         // The Interpreter reads the players' view (#247), as the Narrator does (#239); `players` is its world.
         let ready = Evolve.fold before (Throws.returned before)
@@ -890,7 +895,7 @@ let private beginStage
 
         let view =
             match walked with
-            | Some(PartyMove.Came(from, toward)) ->
+            | Some(PartyMove.Came(from, toward, _)) ->
                 { view with
                     Slice = view.Slice + Prompts.cameNote before from toward }
             | _ -> view
@@ -1336,7 +1341,7 @@ let private endStage (turn: Turn) (talked: Talked) (diced: Diced) (resolverStep:
         [ yield! closed
           // The first page to walk a way as a journey gives it its length (#348).
           if isOrdinary then
-              yield! Road.measured before answered.Time (mechanics.Events @ resolverStep.Events)
+              yield! Road.measured (Evolve.ofPages turn.Pages) answered.Time (mechanics.Events @ resolverStep.Events)
           // Whoever stopped the party from meeting a job's goal (#334) does so once.
           yield! resolverStep.Stopped |> List.map GoalRefused
           // A report is doubted once.
