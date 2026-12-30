@@ -100,6 +100,7 @@
     <Compile Include="Rules/JobAdvance.fs" />
     <Compile Include="Rules/JobClosed.fs" />
     <Compile Include="Rules/PaidAgain.fs" />
+    <Compile Include="Rules/PotionKept.fs" />
     <Compile Include="Rules/TakenBack.fs" />
     <Compile Include="Rules/Decide.fs" />
     <Compile Include="Rules/PartOf.fs" />
@@ -158,6 +159,7 @@
     <Compile Include="MusicMoods.fs" />
     <Compile Include="Brief.fs" />
     <Compile Include="CharacterLibrary.fs" />
+    <Compile Include="LostPages.fs" />
     <Compile Include="Sequel.fs" />
     <Compile Include="Invariants.fs" />
     <Compile Include="Campaign.fs" />

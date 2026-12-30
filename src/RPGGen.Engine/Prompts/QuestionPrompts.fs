@@ -803,6 +803,29 @@ let fistQuestion (input: string) (hero: string) (order: string list) =
           yield oneWord order ]
     )
 
+// ---------- The kick question (#613, docs/design/fight-lines.md) ----------
+// Asked of a contest: a plain kick is often read as one, and does no harm. Asked in both orders; verdict in Core
+// (AttackChoice.isKick).
+
+let kickOrders = [ AttackChoice.kickWords; List.rev AttackChoice.kickWords ]
+
+let kickQuestion (input: string) (hero: string) (order: string list) =
+    let options =
+        Map
+            [ AttackChoice.Body,
+              $"yes, {hero} punches, kicks, knees, butts, bites, slaps or stamps on a foe, on any part of the foe"
+              "OTHER",
+              $"no, the act is meant to bring the foe down, move, hold, blind or disarm them, or it lands on a thing (a blade, a strap, a post, dirt), or it is made with a weapon or a shield" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player writes: {input}"
+          yield $"If the player writes I or my, that is {hero}. The others' acts do not count."
+          yield $"Is {hero}'s own act a plain blow with the body?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 // ---------- The sale question (#274, docs/design/sale-direction.md section 7) ----------
 
 /// Asked only when an answer hands a member's own thing to someone outside the party and charges that member
@@ -1072,6 +1095,28 @@ let dealQuestion (deals: (string * string) list) (input: string) (order: string 
     |> String.concat "\n"
 
 // ---------- A reward that is paid (#430, docs/design/paid-twice.md) ----------
+
+// ---------- Is a potion wanted (#585, docs/design/potion-kept.md) ----------
+
+let potionRule =
+    "You help run a D&D storybook game. The heroes hold a healing potion. It works only once, so it is used only when the player wants that. You read what the player wrote and say whether they want it used now."
+
+/// `hurt`: the hero it would heal; `before`: the last page.
+let potionQuestion (hurt: string) (before: string) (input: string) (order: string list) =
+    let options =
+        Map
+            [ "YES",
+              $"the player has a hero use the potion, or heal {hurt}, or save {hurt} by any means; or tells or asks a hero to do that; or says yes to it"
+              "NO",
+              $"none of that: {hurt} is said to be well or gets up by themselves, or calls for help and nobody in the words answers, or the heroes wait, watch, rest, talk, bind the wound or do something else" ]
+
+    [ if before <> "" then
+          $"The page before: {before}"
+      $"The player now wrote for the heroes: {input}"
+      $"Does the player want the healing potion used on {hurt} now?"
+      yield! optionLines options order
+      oneWord order ]
+    |> String.concat "\n"
 
 /// Asked when somebody here has paid the heroes and the answer brings them coin again, from the player's words alone.
 let paidRule =

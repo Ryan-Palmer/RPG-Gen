@@ -522,7 +522,7 @@ let worldAt (pages: Page list) (number: int) =
 /// first portrait; later looks have their own (Portraits.path).
 let portraitPath = Portraits.original
 
-let pagePath (number: int) = $"pages/{number}.png"
+let pagePath = Store.picturePath
 
 /// Width and height from a PNG's header (IHDR is always the first chunk).
 let pngSize (bytes: byte array) : Result<int * int, string> =

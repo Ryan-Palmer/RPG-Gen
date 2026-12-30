@@ -222,17 +222,6 @@ let defaultsToward
             && (outOfFight world combatant).IsNone)
 
     // The same act, and the words that keep a cantrip's blow with the weapon the player named: a cast holds none (#479).
-    // A fist, a kick or a throw is what the words told, once: with none, the weapon in hand (#558). A Monk's fists go on.
-    let armed kind =
-        match kind with
-        | Attack(target, None) ->
-            fun (actor: Character) ->
-                if Sheet.hasFeature actor Features.MartialArts then
-                    kind
-                else
-                    Attack(target, AttackChoice.weaponInHand world actor |> Option.map _.Id)
-        | _ -> fun _ -> kind
-
     let again (action: PlannedAction) =
         match Mechanics.plainBlow world action with
         | Some(spell, blow) when spell.Level > 0 -> "", blow.Kind
@@ -284,8 +273,7 @@ let defaultsToward
                      |> Option.map (fun (target, action) ->
                          let weapon, kind = again action
 
-                         $"{name combatant.Id} keeps attacking {name target}{weapon}",
-                         armed kind world.Characters[combatant.Id])
+                         $"{name combatant.Id} keeps attacking {name target}{weapon}", kind)
                      |> Option.orElseWith (fun () ->
                          if isAnimal then
                              partyRetarget world combat
@@ -304,6 +292,34 @@ let defaultsToward
             : PlannedAction))
 
     orders @ defaults, defaults |> List.map _.Actor
+
+/// The last round's acts, as heroes whom the player's next words leave out go on with them. `rounds`: the acts of the fight's
+/// rounds so far; `orders`: this round's. A fist, a kick or a throw is what the words told, once: with none, the weapon in hand (#558), but a Monk's
+/// fists go on, and so do everybody's while no hero has used a weapon or a harmful spell (#613): the player may mean to
+/// hurt nobody badly.
+let toRepeat (world: World) (rounds: PlannedAction list list) (orders: PlannedAction list) : PlannedAction list =
+    let hero (action: PlannedAction) =
+        world.Characters.TryFind action.Actor |> Option.filter (fun who -> List.contains who.Id world.Party)
+
+    let isArmed (action: PlannedAction) =
+        (hero action).IsSome
+        && (match action.Kind with
+            | Attack(_, Some _)
+            | UseFeature(FeatureId "divine-spark", _) -> true
+            | kind -> (harmfulCast kind).IsSome)
+
+    let last = List.tryLast rounds |> Option.defaultValue []
+
+    if orders :: rounds |> List.concat |> List.exists isArmed then
+        last
+        |> List.map (fun action ->
+            match action.Kind, hero action with
+            | Attack(target, None), Some actor when not (Sheet.hasFeature actor Features.MartialArts) ->
+                { action with
+                    Kind = Attack(target, AttackChoice.weaponInHand world actor |> Option.map _.Id) }
+            | _ -> action)
+    else
+        last
 
 /// `defaultsToward` the way out that these orders name, when the party can leave by it (`fleeing`).
 let withDefaults (world: World) (combat: Combat) (lastRound: PlannedAction list) (orders: PlannedAction list) =

@@ -93,6 +93,7 @@
     <Compile Include="JobsTests.fs" />
     <Compile Include="JobCoinTests.fs" />
     <Compile Include="PaidAgainTests.fs" />
+    <Compile Include="PotionKeptTests.fs" />
     <Compile Include="TakenBackTests.fs" />
     <Compile Include="JobCoinCases.fs" />
     <Compile Include="RevealedLookTests.fs" />
@@ -117,6 +118,7 @@
     <Compile Include="AftermathTests.fs" />
     <Compile Include="ImprovementTests.fs" />
     <Compile Include="PowersTests.fs" />
+    <Compile Include="FallenTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

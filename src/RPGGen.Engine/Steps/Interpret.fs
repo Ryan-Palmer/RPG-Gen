@@ -210,15 +210,20 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             // what the players can see (#247: the view's world, where what the arc made and no page named is tagged hidden,
             // as these questions skip).
             let! asked = interpreted |> inOrder (fun action -> askAttack engine view.Seen.World input action ct)
-            let answeredAttacks = asked |> List.map fst
+            // A contest that the words make a plain blow (#613).
+            let! answeredAttacks, kickCalls = askKicks engine view.Seen.World input (List.map fst asked) ct
             // Counted in the page timings (#259): attacks the question moved to another target or weapon.
             let attackChanged =
-                List.zip interpreted answeredAttacks
+                List.zip interpreted (List.map fst asked)
                 |> List.filter (fun (before, after) -> before <> after)
                 |> List.length
 
             let attackCalls =
-                castCalls @ strikeCalls @ (asked |> List.collect snd) @ markers "attackchanged" attackChanged
+                castCalls
+                @ strikeCalls
+                @ (asked |> List.collect snd)
+                @ kickCalls
+                @ markers "attackchanged" attackChanged
             // The target question (#135), then stored DCs (Obstacles.settle), so the roll decisions below see the
             // difficulty that stands; then very easy checks need no roll (settleTrivial).
             // The smites first (#405), once each attack has its target and weapon.
@@ -230,7 +235,7 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             let settledDcs, dcKept, dcChanged = Obstacles.settle world (List.map fst skilled)
             let targetCalls = targetCalls @ (skilled |> List.collect snd)
 
-            let actions = settledDcs |> List.map (Mechanics.settleTrivial world)
+            let actions = settledDcs |> Mechanics.settlePouring world |> List.map (Mechanics.settleTrivial world)
 
             span.Tag("rpggen.actions.interpreted", Json.serialize actions)
             span.Tag("rpggen.dckept", dcKept)
@@ -375,8 +380,10 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 let! actions, powerCalls = askPowers engine view.Seen.World view.Slice input raw actions ct
                 let castCalls = castCalls @ powerCalls
 
-                // A blow that the words make with the body (#558).
+                // A blow that the words make with the body (#558), and a contest that is one (#613).
                 let! actions, bodyCalls = askBodies engine view.Seen.World input actions ct
+                let! actions, kickCalls = askKicks engine view.Seen.World input actions ct
+                let bodyCalls = bodyCalls @ kickCalls
 
                 let! checkedActions, objectCalls =
                     checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct

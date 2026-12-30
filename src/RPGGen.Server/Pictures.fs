@@ -602,6 +602,8 @@ let makeMissed
             try
                 match story.Pages |> List.tryFind (fun page -> page.Number = number), missed with
                 | None, _ -> return Error $"the story has no page {number}"
+                | Some page, _ when Store.isLost page ->
+                    return Error $"page {number} was damaged, and its words are lost"
                 | Some _, Picture when engraver.Illustrator.IsNone -> return Error "pictures are turned off"
                 | Some _, Reading when not (Voice.isOn engraver.Voice) -> return Error "the voice is turned off"
                 | Some page, Picture ->

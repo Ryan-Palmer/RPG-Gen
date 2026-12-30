@@ -1,0 +1,652 @@
+/// Damaged story files (#599), as a crash of the machine or a bad disk leaves them: a story still opens with what can be read,
+/// its reader is told what is missing, play goes on, and nothing that was in a file is written over without a copy.
+module RPGGen.Server.Tests.DamageTests
+
+open System
+open System.IO
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Server
+open RPGGen.Tests
+
+let private id = "harmed"
+
+let private bare (page: Page) =
+    { page with
+        Asides = None
+        Counter = None
+        Chronicle = None
+        Plotted = None }
+
+let private canned = Fixture.story.Pages |> List.truncate 5 |> List.map bare
+let private count = canned.Length
+
+let private pathOf stories (name: string) = Path.Combine(Store.folder stories id, name)
+let private opened stories = Expect.wantOk (Store.loadTold ignore stories id) "the story opens"
+
+/// A story of five pages with a line in each side file for pages 1 to 4.
+let private withStory (test: Store.StoriesRoot -> unit) =
+    use folder = new Fixture.Stories()
+    let stories = folder.Root
+    Fixture.store stories { Fixture.story.Header with Id = id } canned
+
+    for number in 1 .. count - 1 do
+        [ Store.appendPicture
+              stories
+              id
+              { Number = number
+                Image = $"pages/{number}.png"
+                ImagePrompt = "a cove"
+                Timings = Map.empty }
+          Store.appendVoice
+              stories
+              id
+              { Number = number
+                Audio = Store.voicePath number
+                Sentences = 3
+                Seconds = 9.0
+                Timings = Map.empty }
+          Store.appendAside
+              stories
+              id
+              number
+              { Question = "Is the tide in?"
+                Answer = "Not yet."
+                Requested = []
+                Rejected = []
+                Events = [] }
+          Store.appendCounter
+              stories
+              id
+              number
+              { Trader = CharacterId "hesper"
+                Line = Some "bought a rope"
+                Roll = None
+                TakesBack = false
+                Events = [] }
+          Store.appendChronicle
+              stories
+              id
+              number
+              { From = number
+                ThesePages = "They went down to the cove."
+                WholeStory = "They seek the compass." }
+          Store.appendPlot stories id number (fst (Fixture.hiddenNotebook $"after-{number}")) []
+          Store.appendCall
+              stories
+              id
+              { Number = number
+                Run = "run"
+                Stage = "narrate"
+                Started = DateTimeOffset.UnixEpoch
+                Seconds = 1.0
+                Trace = "trace"
+                Span = "span"
+                Question = None
+                Odds = None
+                Failed = None
+                Spoiler = None } ]
+        |> List.iter (fun recorded -> Expect.isOk recorded $"page {number}'s line")
+
+    test stories
+
+let private sideFiles =
+    [ "pictures.jsonl"
+      "voice.jsonl"
+      "asides.jsonl"
+      "counter.jsonl"
+      "chronicle.jsonl"
+      "notebook.jsonl"
+      "calls.jsonl" ]
+
+let private linesOf (path: string) = (File.ReadAllText path).TrimEnd('\n').Split '\n' |> Array.toList
+let private ended (lines: string list) = lines |> List.map (fun line -> line + "\n") |> String.concat ""
+let private half (line: string) = line.Substring(0, line.Length / 2)
+let private nuls (line: string) = String('\000', line.Length)
+
+/// Each kind of damage: the file's lines, and what is left of its text.
+let private harms: (string * (string list -> string)) list =
+    let change (index: int) (into: string -> string) (lines: string list) =
+        lines |> List.mapi (fun at line -> if at = index then into line else line)
+
+    let butLast (lines: string list) = List.take (lines.Length - 1) lines
+
+    [ "the last line cut short", (fun lines -> ended (butLast lines) + half (List.last lines))
+      "NULs for the last line", (fun lines -> ended (butLast lines) + nuls (List.last lines))
+      "NULs for the last line, its newline there", (fun lines -> change (lines.Length - 1) nuls lines |> ended)
+      "NULs after the last line", (fun lines -> ended lines + String('\000', 300))
+      "NULs for the last newline", (fun lines -> (ended lines).TrimEnd '\n' + String('\000', 300))
+      "a line in the middle cut short", change 2 half >> ended
+      "NULs in the middle", change 2 nuls >> ended
+      "NULs over the end of one line and the start of the next",
+      (fun lines ->
+          ended (List.take 1 lines)
+          + half lines[1]
+          + String('\000', 100)
+          + lines[2].Substring(lines[2].Length / 2)
+          + "\n"
+          + ended (List.skip 3 lines))
+      "a line missing in the middle", List.removeAt 2 >> ended
+      "an empty file", (fun _ -> "") ]
+
+let private harm (path: string) (kind: string list -> string) = File.WriteAllText(path, kind (linesOf path))
+
+/// All that was in the damaged file is in the file still, or in a copy beside it.
+let private isKept (path: string) (damaged: byte array) =
+    let copies =
+        Directory.GetFiles(Path.GetDirectoryName path |> string, (Path.GetFileName path |> string) + ".damaged-*")
+
+    Array.append [| path |] copies
+    |> Array.exists (fun file -> (File.ReadAllBytes file).AsSpan().StartsWith(ReadOnlySpan damaged))
+
+let private next =
+    { bare Fixture.story.Pages[5] with
+        Number = count }
+
+[<Tests>]
+let tests =
+    testList
+        "damaged story files (#599)"
+        [ for name in sideFiles do
+              for kind, damage in ("the file missing", (fun _ -> "")) :: harms do
+                  test $"{name}, {kind}: the story opens with every page, and goes on" {
+                      withStory (fun stories ->
+                          let path = pathOf stories name
+                          let isMissing = kind = "the file missing"
+
+                          if isMissing then File.Delete path else harm path damage
+
+                          let damaged = if isMissing then [||] else File.ReadAllBytes path
+                          let story, _ = opened stories
+
+                          Expect.equal
+                              (story.Pages |> List.map _.Narration)
+                              (canned |> List.map _.Narration)
+                              "every page"
+
+                          Expect.isOk (Store.append stories id next) "the next page"
+
+                          for recorded in
+                              [ Store.appendPicture
+                                    stories
+                                    id
+                                    { Number = count
+                                      Image = "pages/5.png"
+                                      ImagePrompt = "a cave"
+                                      Timings = Map.empty }
+                                Store.appendPlot stories id count (fst (Fixture.hiddenNotebook "next")) [] ] do
+                              Expect.isOk recorded "its lines"
+
+                          let after = (fst (opened stories)).Pages |> List.last
+                          Expect.equal (after.Number, after.Image) (count, Some "pages/5.png") "with its picture"
+                          Expect.equal after.Plotted (Some(fst (Fixture.hiddenNotebook "next"))) "and its notes"
+                          Expect.isTrue (isMissing || isKept path damaged) "nothing written over without a copy")
+                  }
+
+          for kind, damage in harms |> List.filter (fun (kind, _) -> kind <> "an empty file") do
+              test $"pages.jsonl, {kind}: what can be read is kept, the rest is told, and the story goes on" {
+                  withStory (fun stories ->
+                      let path = pathOf stories "pages.jsonl"
+                      harm path damage
+                      let damaged = File.ReadAllBytes path
+                      let story, missing = opened stories
+                      let numbers = story.Pages |> List.map _.Number
+                      Expect.equal numbers [ 0 .. numbers.Length - 1 ] "each page is in its own place"
+                      let lost = story.Pages |> List.filter Store.isLost |> List.map _.Number
+
+                      for page in story.Pages |> List.filter (Store.isLost >> not) do
+                          Expect.equal page.Narration canned[page.Number].Narration $"page {page.Number}"
+
+                      let isWhole = lost.IsEmpty && story.Pages.Length = count
+                      let words = String.concat " " missing
+
+                      match kind with
+                      | "NULs for the last newline" ->
+                          Expect.isTrue isWhole "nothing is lost"
+                          Expect.isEmpty missing "and nothing told"
+                      | "NULs after the last line" ->
+                          Expect.isTrue isWhole "every page"
+                          Expect.stringContains words "after page 4" "told"
+                      | last when last.Contains "last line" ->
+                          Expect.equal (lost, story.Pages.Length) ([], count - 1) "all but the last"
+                          Expect.stringContains words "after page 3" "told"
+                      | both when both.Contains "the next" -> Expect.equal lost [ 1; 2 ] "the two under the NULs"
+                      | _ ->
+                          Expect.equal (lost, story.Pages.Length) ([ 2 ], count) "one lost, all after it here"
+                          Expect.stringContains words "Page 2 was damaged" "told"
+
+                      let written =
+                          { next with
+                              Number = story.Pages.Length }
+
+                      Expect.isOk (Store.append stories id written) "the next page"
+                      let after, still = opened stories
+                      Expect.equal (List.last after.Pages).Narration next.Narration "is there"
+                      Expect.equal after.Pages.Length (story.Pages.Length + 1) "one more"
+
+                      Expect.equal
+                          (after.Pages |> List.filter Store.isLost |> List.map _.Number)
+                          lost
+                          "no page of its own is lost by it"
+
+                      Expect.equal still.Length lost.Length "a cut end is told of until the story has gone on"
+                      Expect.isTrue (isKept path damaged) "nothing written over without a copy"
+
+                      Expect.isOk (Store.tearOut stories id) "torn out again"
+                      let back = fst (opened stories)
+
+                      Expect.equal
+                          (back.Pages |> List.map _.Narration)
+                          (story.Pages |> List.map _.Narration)
+                          "back to what it was")
+              }
+
+          test "a story whose pages are all gone does not open, and is told of in the library" {
+              for name, text in [ "empty", ""; "NULs", String('\000', 400) + "\n" + String('\000', 90) + "\n" ] do
+                  withStory (fun stories ->
+                      File.WriteAllText(pathOf stories "pages.jsonl", text)
+                      Expect.isEmpty (Store.list stories) name
+
+                      Expect.equal (Store.unlisted stories |> List.map _.Folder) [ id ] "told of")
+          }
+
+          test
+              "a fork from before a lost page has nothing lost; one from after it keeps the gap; a tear-out goes back over it" {
+              withStory (fun stories ->
+                  harm
+                      (pathOf stories "pages.jsonl")
+                      (List.mapi (fun at line -> if at = 2 then half line else line) >> ended)
+
+                  let forked page =
+                      let fork = Expect.wantOk (Store.fork stories id page 7UL DateTimeOffset.UnixEpoch) "forked"
+                      Expect.wantOk (Store.loadTold ignore stories fork.Id) "opens"
+
+                  let before, told = forked 1
+                  Expect.equal (before.Pages.Length, told) (2, []) "whole"
+                  let at, told = forked 2
+                  Expect.equal (at.Pages.Length, told) (2, []) "a lost page is no page to go on from"
+                  let after, told = forked 3
+                  Expect.equal (after.Pages.Length, told.Length) (4, 1) "the gap is still told"
+
+                  Expect.isOk (Store.tearOut stories id) "page 4"
+                  Expect.isOk (Store.tearOut stories id) "page 3"
+                  let story = fst (opened stories)
+                  Expect.equal (story.Pages |> List.map _.Number) [ 0; 1 ] "the lost page went with the one after it"
+                  Expect.isOk (Store.append stories id { next with Number = 2 }) "written again"
+                  let again, missing = opened stories
+                  Expect.equal (again.Pages |> List.map _.Number, missing) ([ 0; 1; 2 ], []) "nothing is missing now"
+                  Expect.isNone again.Pages[2].Image "no line of the old page 2 is on it")
+          }
+
+          test
+              "what only a lost page made has a stand-in: the party's place, a trader and a foe of the fight that is on" {
+              withStory (fun stories ->
+                  let world = Fixture.story.World
+                  let mill = LocationId "old-mill"
+                  let wolf = CharacterId "grey-wolf"
+                  let before = Evolve.ofPages canned
+
+                  let place: Location =
+                      { Id = mill
+                        Name = "Old Mill"
+                        Description = "A mill."
+                        Visual = "a mill"
+                        Exits = []
+                        Tags = Set.empty }
+
+                  let combatant id side : Combatant =
+                      { Id = id
+                        Side = side
+                        Initiative = 10
+                        Zone = None }
+
+                  let fight: Combat =
+                      { Round = 1
+                        Order = combatant wolf FoeSide :: (world.Party |> List.map (fun id -> combatant id PartySide))
+                        Timers = []
+                        StartedOnPage = count + 1
+                        Fled = None
+                        Edges = None }
+
+                  let written number events =
+                      { Blank.page number with
+                          Narration = "They walk on."
+                          Events = events }
+
+                  Expect.isOk (Store.append stories id (written count [ LocationCreated place ])) "the page to lose"
+                  Expect.isOk (Store.append stories id (written (count + 1) [ PartyMoved(mill, world.Party) ])) "there"
+                  Expect.isOk (Store.append stories id (written (count + 2) [ FightBegan fight ])) "a fight"
+                  harm (pathOf stories "pages.jsonl") (List.removeAt count >> ended)
+
+                  let story = fst (opened stories)
+                  let after = story.World
+                  Expect.equal after.PartyLocation mill "the party stands there"
+                  Expect.equal after.Locations[mill].Name "Old Mill" "named from its id"
+
+                  Expect.equal
+                      (after.Locations[mill].Exits |> List.map _.To)
+                      [ before.PartyLocation ]
+                      "with a way back"
+
+                  Expect.equal after.Characters[wolf].StatBlock (Some "wolf") "a wolf fights as one"
+                  Expect.equal after.Characters[wolf].Attitude Hostile "against them"
+                  Expect.equal after.Characters[CharacterId "hesper"].Name "Hesper" "a trader who made a deal"
+                  Expect.isNonEmpty (StoryView.ofStory story).Pages "the book opens"
+
+                  Expect.isNonEmpty
+                      (Slice.playersState (PlayersView.seen story.Pages "" after) story.Pages)
+                      "a turn begins")
+          }
+
+          test "a story with nothing lost is as it was written" {
+              use folder = new Fixture.Stories()
+              Fixture.store folder.Root { Fixture.story.Header with Id = id } canned
+
+              Expect.equal
+                  ((fst (opened folder.Root)).Pages |> List.map _.Events)
+                  (canned |> List.map _.Events)
+                  "no stand-ins"
+          }
+
+          for name, kind in
+              [ "NULs over",
+                (fun (lines: string list) ->
+                    lines |> List.mapi (fun at line -> if at = count - 1 then nuls line else line) |> ended)
+                "no trace of", List.removeAt (count - 1) >> ended ] do
+              test $"{name} the notebook line whose arc made the place the party goes to: a turn begins there" {
+                  withStory (fun stories ->
+                      let world = Fixture.story.World
+                      let mill = LocationId "old-mill"
+                      let before = Evolve.ofPages canned
+
+                      let place: Location =
+                          { Id = mill
+                            Name = "The Old Mill"
+                            Description = "A mill."
+                            Visual = "a mill"
+                            Exits = []
+                            Tags = Set.empty }
+
+                      let written number events =
+                          { Blank.page number with
+                              Narration = "They walk on."
+                              Events = events }
+
+                      let notebook = fst (Fixture.hiddenNotebook "the mill")
+                      Expect.isOk (Store.append stories id (written count [])) "a page"
+
+                      Expect.isOk
+                          (Store.appendPlot stories id count notebook [ LocationCreated place ])
+                          "the arc's land"
+
+                      Expect.isOk (Store.append stories id (written (count + 1) [])) "a page that does not speak of it"
+                      Expect.isOk (Store.appendPlot stories id (count + 1) notebook []) "nothing new"
+
+                      Expect.isOk
+                          (Store.append stories id (written (count + 2) [ PartyMoved(mill, world.Party) ]))
+                          "there"
+                      // The notebook has no line for the opening page.
+                      harm (pathOf stories "notebook.jsonl") kind
+
+                      let story = fst (opened stories)
+                      Expect.equal story.World.PartyLocation mill "the party stands there"
+
+                      Expect.equal
+                          (story.World.Locations[mill].Exits |> List.map _.To)
+                          [ before.PartyLocation ]
+                          "with a way back"
+
+                      Expect.isNonEmpty
+                          (Slice.playersState (PlayersView.seen story.Pages "" story.World) story.Pages)
+                          "a turn begins"
+
+                      Expect.isNonEmpty (StoryView.ofStory story).Pages "the book opens")
+              }
+
+          test "a lost place of the arc's that only a later arc speaks of stays a secret" {
+              withStory (fun stories ->
+                  let mill = LocationId "old-mill"
+
+                  let place: Location =
+                      { Id = mill
+                        Name = "The Old Mill"
+                        Description = "A mill."
+                        Visual = "a mill"
+                        Exits = []
+                        Tags = Set.empty }
+
+                  let miller =
+                      { Fixture.story.World.Characters[Fixture.story.World.Party.Head] with
+                          Id = CharacterId "corwen"
+                          Name = "Corwen"
+                          Kind = NonPlayer
+                          Location = mill }
+
+                  let written number =
+                      { Blank.page number with
+                          Narration = "They walk on." }
+
+                  let notebook = fst (Fixture.hiddenNotebook "the mill")
+                  Expect.isOk (Store.append stories id (written count)) "a page"
+                  Expect.isOk (Store.appendPlot stories id count notebook [ LocationCreated place ]) "the arc's land"
+                  Expect.isOk (Store.append stories id (written (count + 1))) "another"
+
+                  Expect.isOk
+                      (Store.appendPlot stories id (count + 1) notebook [ CharacterCreated miller ])
+                      "somebody is there"
+
+                  harm
+                      (pathOf stories "notebook.jsonl")
+                      (List.mapi (fun at line -> if at = count - 1 then nuls line else line) >> ended)
+
+                  let story = fst (opened stories)
+                  let seen = PlayersView.seen story.Pages "" story.World
+                  Expect.isTrue (story.World.Locations.ContainsKey mill) "the place has a stand-in"
+                  Expect.isTrue (seen.Unknown.Contains mill) "which the players do not know"
+
+                  Expect.isFalse
+                      ((Slice.playersState seen story.Pages).Contains "Old Mill")
+                      "and the Narrator is told nothing of it"
+
+                  Expect.isFalse
+                      ((Json.serialize (StoryView.ofStory story)).Contains "Old Mill")
+                      "nor is the page, or its map")
+          }
+
+          test "a damaged picture or voice line is told of only while a page is without" {
+              withStory (fun stories ->
+                  let picture number : Store.Picture =
+                      { Number = number
+                        Image = $"pages/{number}.png"
+                        ImagePrompt = "a cove"
+                        Timings = Map.empty }
+
+                  let voice number : Store.Voice =
+                      { Number = number
+                        Audio = Store.voicePath number
+                        Sentences = 3
+                        Seconds = 9.0
+                        Timings = Map.empty }
+
+                  Expect.isOk (Store.appendPicture stories id (picture 0)) "the opening's"
+                  Expect.isOk (Store.appendVoice stories id (voice 0)) "read"
+
+                  harm
+                      (pathOf stories "pictures.jsonl")
+                      (List.mapi (fun at line -> if at = 1 then nuls line else line) >> ended)
+
+                  harm
+                      (pathOf stories "voice.jsonl")
+                      (List.mapi (fun at line -> if at = 1 then nuls line else line) >> ended)
+
+                  Expect.hasLength (snd (opened stories)) 2 "told of both"
+                  Expect.isOk (Store.appendPicture stories id (picture 2)) "drawn again"
+                  Expect.isOk (Store.appendVoice stories id (voice 2)) "read again"
+                  Expect.isEmpty (snd (opened stories)) "nothing is missing now")
+          }
+
+          test "a lost page's picture and reading are kept when a page takes its number" {
+              withStory (fun stories ->
+                  let files = [ pathOf stories "pages/4.png"; pathOf stories "voice/4.wav" ]
+                  files |> List.iter (fun path -> Store.writeWhole path [| 4uy |])
+                  harm (pathOf stories "pages.jsonl") (fun lines -> ended (List.take 4 lines) + half lines[4])
+                  Expect.isOk (Store.append stories id { next with Number = 4 }) "written again"
+
+                  for path in files do
+                      Expect.isFalse (File.Exists path) "the new page has none yet"
+                      let folder, name = string (Path.GetDirectoryName path), string (Path.GetFileName path)
+                      Expect.hasLength (Directory.GetFiles(folder, name + ".damaged-*")) 1 "the old one is beside it")
+          }
+
+          test "a fight that ended on a lost page is over" {
+              withStory (fun stories ->
+                  let party = Fixture.story.World.Party
+
+                  let fight: Combat =
+                      { Round = 1
+                        Order =
+                          party
+                          |> List.map (fun hero ->
+                              { Id = hero
+                                Side = PartySide
+                                Initiative = 10
+                                Zone = None })
+                        Timers = []
+                        StartedOnPage = count
+                        Fled = None
+                        Edges = None }
+
+                  let written number events =
+                      { Blank.page number with
+                          Narration = "They go on."
+                          Events = events }
+
+                  Expect.isOk (Store.append stories id (written count [ FightBegan fight ])) "a fight"
+                  Expect.isOk (Store.append stories id (written (count + 1) [ FightEnded FightEnd.Won ])) "won"
+
+                  harm
+                      (pathOf stories "pages.jsonl")
+                      (List.mapi (fun at line -> if at = count + 1 then nuls line else line) >> ended)
+
+                  Expect.isSome (fst (opened stories)).World.Combat "nothing after it tells yet"
+                  Expect.isOk (Store.append stories id (written (count + 2) [])) "a page that is no round of a fight"
+                  let story = fst (opened stories)
+                  Expect.isNone story.World.Combat "so it was over before"
+                  Expect.isTrue (Store.isLost story.Pages[count + 1]) "and the page is still told of as lost"
+                  Expect.isOk (Store.append stories id (written (count + 3) [])) "one more"
+
+                  harm
+                      (pathOf stories "pages.jsonl")
+                      (List.mapi (fun at line -> if at = count + 2 then nuls line else line) >> ended)
+
+                  Expect.isNone (fst (opened stories)).World.Combat "nor with two lost pages in a row")
+          }
+
+          test "the records of a page that was damaged are kept in a copy when another page takes its number" {
+              withStory (fun stories ->
+                  let copies () = Directory.GetFiles(Store.folder stories id, "*.damaged-*")
+                  Expect.isOk (Store.append stories id next) "a page"
+                  Expect.isOk (Store.tearOut stories id) "torn out"
+                  Expect.isEmpty (copies ()) "a whole story makes no copies"
+
+                  let notes = pathOf stories "notebook.jsonl"
+                  let before = File.ReadAllBytes notes
+                  harm (pathOf stories "pages.jsonl") (fun lines -> ended (List.take 4 lines) + half lines[4])
+                  Expect.isOk (Store.append stories id { next with Number = 4 }) "written again"
+                  Expect.isNone (fst (opened stories)).Pages[4].Plotted "with none of the lost page's notes"
+                  Expect.isTrue (isKept notes before) "which are in a copy")
+          }
+
+          test "a line of another build is no damage: no page is written over what a newer build may read" {
+              withStory (fun stories ->
+                  let foreign = """{"Number":2,"Page":"of another build"}"""
+                  let notebook = pathOf stories "notebook.jsonl"
+                  harm notebook (List.mapi (fun at line -> if at = 1 then foreign else line) >> ended)
+                  Expect.isOk (Store.load stories id) "it opens"
+                  Expect.isError (Store.append stories id next) "no page is written"
+
+                  harm
+                      (pathOf stories "pages.jsonl")
+                      (List.mapi (fun at line -> if at = 2 then foreign else line) >> ended)
+
+                  Expect.stringContains
+                      (Expect.wantError (Store.load stories id) "it does not open")
+                      "line 3 of its pages.jsonl is from a much older build"
+                      "in plain words")
+          } ]
+
+/// One at a time: the process has one scribe for a story's id.
+[<Tests>]
+let playedTests =
+    testSequencedGroup "the scribe of a damaged story"
+    <| testList
+        "damaged story files, played (#599)"
+        [ for file in [ "pages.jsonl"; "notebook.jsonl" ] do
+              testTask $"a page torn out while the end of {file} is damaged takes no picture, portrait or voice with it" {
+                  use folder = new Fixture.Stories()
+                  let stories = folder.Root
+                  let services = Fixture.services stories Fixture.unused
+                  Fixture.store stories { Fixture.story.Header with Id = id } canned
+                  Expect.isOk (Store.appendPlot stories id (count - 1) (fst (Fixture.hiddenNotebook "x")) []) "a line"
+                  let whole = File.ReadAllText(pathOf stories file)
+                  File.WriteAllText(pathOf stories file, whole.Substring(0, whole.Length - 20))
+
+                  let kept =
+                      [ Path.Combine("portraits", "nobody-known.png")
+                        Path.Combine("pages", $"{count - 1}.png")
+                        Path.Combine("pages", $"{count - 2}.png") ]
+                      |> List.map (pathOf stories)
+
+                  kept |> List.iter (fun path -> Store.writeWhole path [| 1uy |])
+
+                  // The second one after the damage is cut off: only the copy tells of it.
+                  for _ in 1..2 do
+                      let! status, _ = Http.send (Program.undo services id) "POST" "{}"
+                      Expect.equal status 200 "torn out"
+
+                  Expect.all kept File.Exists "all are kept"
+              }
+
+          testTask "the book shows a lost page as lost, says so, and a turn is written after it" {
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
+              Fixture.store stories { Fixture.story.Header with Id = id } canned
+              harm (pathOf stories "pages.jsonl") (List.removeAt 2 >> ended)
+
+              let services = Fixture.services stories (FakeEngine.create "canned" Fixture.story.Pages 0.0)
+
+              let! status, reply = Http.send (Program.getStory services id) "GET" ""
+              Expect.equal status 200 "it opens"
+              Expect.stringContains reply "This page was damaged on the disk" "on the page"
+              Expect.stringContains reply "Page 2 was damaged on the disk and is lost" "and at the quill"
+              let! _ = Http.send (Program.takeTurn services id) "POST" """{"Input":"We wait a while"}"""
+              Expect.equal (fst (opened stories)).Pages.Length (count + 1) "a page more"
+
+              let face = Path.Combine(Store.folder stories id, "portraits", "nobody-known.png")
+              Store.writeWhole face [| 1uy |]
+              let! status, _ = Http.send (Program.undo services id) "POST" "{}"
+              Expect.equal status 200 "torn out"
+              Expect.isTrue (File.Exists face) "whose face it is may be on the lost page"
+          }
+
+          testTask "a story that lost its opening page can be read, and takes no turn" {
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
+              Fixture.store stories { Fixture.story.Header with Id = id } canned
+
+              harm
+                  (pathOf stories "pages.jsonl")
+                  (List.mapi (fun at line -> if at = 0 then nuls line else line) >> ended)
+
+              let services = Fixture.services stories Fixture.unused
+              Expect.equal (Store.list stories |> List.map _.Id) [ id ] "on the shelf"
+              let! status, reply = Http.send (Program.getStory services id) "GET" ""
+              Expect.equal status 200 "it opens"
+              Expect.stringContains reply "can be read, but not played on" "told"
+              let! status, _ = Http.send (Program.takeTurn services id) "POST" """{"Input":"We wait a while"}"""
+              Expect.equal status 409 "refused"
+              let! status, _ = Http.send (Program.undo services id) "POST" "{}"
+              Expect.equal status 409 "and no page is torn out: none could be written in its place"
+              Expect.equal (fst (opened stories)).Pages.Length count "nothing written"
+          } ]

@@ -32,7 +32,11 @@ let spoilerStages =
 /// asked about may own a front), so without spoilers the call and the page's timings of it are left out whole.
 /// So too the question asked only when an event waits where the party stands (#469).
 let private hiddenStage (name: string) =
-    name.StartsWith "companion" || name = "awaycheck" || name = "wherecheck" || name = "eventcheck"
+    name.StartsWith "companion"
+    || name = "awaycheck"
+    || name = "wherecheck"
+    || name = "eventcheck"
+    || name = "withincheck"
 
 let private shows (spoilers: bool) (line: Store.CallLine) = spoilers || not (hiddenStage line.Stage)
 
@@ -260,6 +264,7 @@ let words (world: World) (event: Event) : string =
     | PlaceJudged _
     | HubJudged _
     | KindJudged _
+    | PartJudged _
     | RegionOpened _
     | ResidentsKnown _
     | BookClosed _
