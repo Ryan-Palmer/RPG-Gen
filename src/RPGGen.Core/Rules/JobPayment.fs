@@ -98,15 +98,15 @@ let isPayOf (who: CharacterId) (hook: Hook) (id: PromiseId) = id = promiseId who
 let isOwed (world: World) (who: CharacterId) (hook: Hook) =
     world.Promises |> List.exists (fun promise -> promise.Open && isPayOf who hook promise.Id)
 
-/// The story has settled this job's pay itself, so code adds none: `who` still owes the party something they promised in
-/// words (the sum they agreed stands), or has paid such a promise since the job was taken; or the page that ended the quest
+/// The story has settled this job's pay itself, so code adds none: `who` still owes the party coin they promised in
+/// words (the sum they agreed stands; a thing is no sum), or has paid such a promise since the job was taken; or the page that ended the quest
 /// did it in front of them: there code pays (`JobPaid`).
 let private settledInWords (pages: Page list) (world: World) (who: CharacterId) (quest: QuestId) (taken: int) =
     let jobs = world.Hooks |> List.map (fun hook -> promiseId who hook.Key)
 
     let theirs =
         world.Promises
-        |> List.filter (fun promise -> promise.From = who && not (List.contains promise.Id jobs))
+        |> List.filter (fun promise -> promise.From = who && promise.Amount > 0 && not (List.contains promise.Id jobs))
 
     let paidSince =
         pages
