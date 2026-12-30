@@ -76,7 +76,10 @@ let poured (before: World) (after: World) (events: Event list) (heals: (Characte
     let usedUp =
         events
         |> List.sumBy (function
-            | ItemDestroyed(id, _) when after.Items.TryFind id |> Option.bind healing |> Option.isSome -> 1
+            | ItemDestroyed(id, why) when
+                why <> Lookup.joined && after.Items.TryFind id |> Option.bind healing |> Option.isSome
+                ->
+                1
             | _ -> 0)
 
     heals

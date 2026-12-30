@@ -26,7 +26,7 @@ type private Overheard(asked: ConcurrentQueue<string>) =
             return raise (HttpRequestException "no live calls in tests")
         }
 
-let private answering (asked: ConcurrentQueue<string>) (reply: string) =
+let answering (asked: ConcurrentQueue<string>) (reply: string) =
     { new IChatClient with
         member _.GetResponseAsync(messages, _, _) =
             messages |> Seq.iter (_.Text >> asked.Enqueue)

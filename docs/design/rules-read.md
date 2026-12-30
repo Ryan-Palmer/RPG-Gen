@@ -14,13 +14,15 @@
 | A letter that a hero hides in a boot could not be used or given by command | the tag "hidden" hid it from its own bearer | what a member carries is always theirs to use (`Lookup.toHand`, in `Commands`) |
 | A stray that fought before it joined bit with "Bare Hands" | the mark of how a commoner fights stayed | it goes when the animal joins |
 
-## Not mended, worst for a player first
+## Mended after the read (30 December)
 
-1. **One of a stack is given, laid down or used up, and all of it goes.** "I give Mira one of my daggers" gives both, for `TransferItem` and `DestroyItem` have no number; `/give daggers to Mira` too. Nine of the twelve starting kits hold a stack. In 85,901 saved pages a stack left a hero's hands or changed them on about a dozen different pages, and one of those told of a single piece; but the players there are models, who seldom write "one of". A potion stack never went whole. The mend must read the number from the words: its own ticket.
-2. **A walk and a rest on one page: the walk takes no time.** "We walk to the ford and make camp" over six miles passes the night alone. A test and a decision of 8 December hold this, because the Resolver counted the night twice; a measured march is known to code and could be added. Needs a word from the coordinator.
-3. **A companion who left with no slots comes back days later with none.** "Joining heals nobody" decides wounds; it says nothing of slots and Hit Dice. The first long rest together mends it. Rare.
-4. **A thing that a hero hides on them is not on the trade screen**, and a bag is sold with a hidden thing in it unseen (`Trade.pack`, `Trade.emptyFirst`). Rare. Trade was not a part of this read, so it is left as it is.
-5. **A few steps along one measured way** still take the whole march, as #587 has it ("start down the stair": 240 minutes). The guard for several ways could serve there; it would change #587's rule.
+- **One of a stack was given, laid down or used up, and all of it went.** "I give Mira one of my daggers" gave both. How many go is now one closed question: `one-of-many.md`.
+- **A companion who left with no slots came back days later with none.** Who was away over a night (eight hours, with a morning in between) has their slots, uses and Hit Dice again (`Companions.hasSlept`). Wounds and Exhaustion stay: joining heals nobody.
+
+## Not mended
+
+- **A walk and a rest on one page: the walk takes no time.** Stays so (coordinator, 30 December): nobody is hurt by it.
+- The small rest is #598: a hidden thing on the trade screen and in a bag that is sold, a few steps along one measured way ("start down the stair": 240 minutes, #587's rule), a crossing told by the landing's name, and `/give` with a number.
 
 A fresh reader of the mends found that a few steps ahead could cost hours when the map joins two places only through a third (5 of 119 saved moves): the line must now name the place or go back. That guard was shaped on the same saved moves, so the count is no proof of it on new lines.
 
