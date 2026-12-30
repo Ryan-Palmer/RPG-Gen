@@ -136,7 +136,6 @@ let private attemptWith
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
     let won = Rulings.haggled world mechanics.Played
     // A purchase, with what is traded in, is settled whole (#586); else a sale is brought down to its price.
-    let shaped = TypedDeal.once world input shaped
     let deal = TypedDeal.settle world (Rulings.lastTold pages) won traded input shaped
 
     // What is no such deal still has its prices put right.
@@ -667,7 +666,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
             CareStep.judge engine world turn.Pages (turn.Context.Denials |> Option.bind _.Answer) input owed ct
 
         let! settled, slipDropped, moveCheck, calls =
-            settle engine world (Trade.settledSince turn.Pages) press turn.Actions input owed ct
+            settle engine world turn.Pages press turn.Actions input owed ct
         // After the move question, which would ask about a place the party is kept out of (#334).
         let ops, stayed = JobVisit.stay world turn.Pages input settled.Ops
         let settled = { settled with Ops = ops }

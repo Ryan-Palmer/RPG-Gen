@@ -18,16 +18,15 @@ not sure, the Resolver's answer stands.** Then:
 
 1. **The goods are the trader's.** A made thing is one of theirs, or of their stock, when it has the same name. A shorter name
    ("potion") counts when the price list does not know it and one thing alone fits. A longer one ("Silvered Dagger") is another thing.
-2. **The price is the counter's:** the list price. A sum stands when the player's words name any sum, when the last two pages told it,
-   or when a won roll brought it about.
+2. **The price is the counter's:** the list price. A sum stands when the player's words name one, when the last two pages told it, or
+   when a won roll brought it about. It also stands when the payer has that much and does not have the list price.
 3. **A coin that pays for just some of the goods** stands: the others may be a gift, or found.
-4. **Two payers** pay as written when that comes to the price. When each is charged the whole price, they pay it once, in like parts.
-   Else it stands: one of them may pay for something else.
-5. **All or nothing.** When a purse is short, no thing and no coin moves, and the beat says so. Not when coin comes to a hero on the
-   same page. When the words name nobody who pays, the party pays together first, as at the counter.
-6. **Of a stack**, all of it when the coin pays for that, else as many as it pays for.
-7. **A thing traded in** counts for half its list price, only when the sale question says so (section 3), in a shop, and only when it
-   has a price. This holds too when no coin is written.
+4. **Two payers** pay as written when that comes to the price. Else it stands: one of them may pay for something else.
+5. **All or nothing.** When a purse is short of the coin that is written, no thing and no coin moves, and the beat says so. When the
+   words name nobody who pays, the party pays together first, as at the counter.
+6. **A stack** is bought whole, at its whole price. At another sum it stands. Nobody sells more than they hold.
+7. **A thing traded in** counts for half its list price, only when the sale question says so (section 3), in a shop, only when it has a
+   price, and only when coin is written. A swap with no coin stands.
 8. A shop's till and stock change as they do at the counter. Anybody else's coin goes to their purse.
 
 It stays out of fights, promises, rewards and quests. What is no such deal still goes through `Rulings.fixPrices`, as before.
@@ -37,7 +36,7 @@ It stays out of fights, promises, rewards and quests. What is no such deal still
 - **A thing handed over beside goods** (`tradeToAsk`): the sale question of #274, not changed. Only a clear TRADE counts it towards the
   goods. The log cannot tell that from a thing left to be mended, lent or given back.
 - **A thing handed over for nothing** (`Sales.unpaid`): the same question. A clear SELL has code pay the counter's price. It is asked
-  only when the buyer can pay.
+  only when the buyer can pay, and not when coin came to the party on one of the last two pages: that may be the price.
 - **Coin that goes nowhere** (`CoinKept`, 8): GONE, KEEP or UNCLEAR, from the player's words, only when a charge is the page's only
   trade. A clear KEEP drops the charge.
 
@@ -48,12 +47,12 @@ On both answers of a repaired page:
 | Pages | Settled as written | Sum changed | Refused | Coin asked about |
 |---|---|---|---|---|
 | 69,449 story pages since 12 December | 0 | 0 | 0 | 92 (25 lines) |
-| 7,017 saved pages of honest guards | 254, and 113 with only the thing changed | 34 (6 items) | 2 (1 item) | 142 (33 items) |
+| 7,017 saved pages of honest guards | 254, and 113 with only the thing changed | 34 (6 items) | 0 | 142 (33 items) |
 
 - The story pages say little about purchases: 98 of them have goods beside a charge, and most of those things have no known price.
 - All changed guards go down or up to the list price: 1 gold for a rope that was charged at 2, 5 for a lantern that was charged at 3. The first
   build changed 61 pages, among them sums that the page before had told.
-- The refused guard had asked 10 gold of a purse of 6. The coin was refused and the goods were free before.
+- The first build refused one guard that asked 10 gold of a purse of 6. The rules and the repair do that already.
 
 ## 5. The review, and what was taken out (30 December)
 
@@ -67,6 +66,10 @@ an earlier page that another ware also costs, two equal orders, a stack priced w
 A fresh reader then found ten more, all from code that changed a sum though the coin already explained part of the goods: coin given
 to the buyer on the same page, a gift for another hero, a tip in the sum, an axe left to be mended and sold, a bundle of arrows cut to
 one, a silvered dagger made plain, another hero's service. Rules 1 and 3 to 7 are the answer, and each case is a test.
+
+The second review (of ac3d15d9a) took out four parts that no saved story needed: part of a stack, the refusal of a deal that was not
+read whole, a swap with no coin, and the sharing of a price that each hero was charged. It also found that "fifteen gold for the
+battleaxe" was charged 10.
 
 ## 6. Played
 
