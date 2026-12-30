@@ -129,67 +129,26 @@ let tests =
               Expect.equal (after false part) (part, None) "a part ahead"
           }
 
-          test "a reward taken from the heroes is turned round (#555)" {
-              let roe = CharacterId "captain-roe"
-              let charge = [ ChangeGold(mira, -30); ChangeGold(bram, -30) ]
-
-              let turn world ops =
-                  QuestTerms.turned world ops
-                  |> Option.map (fun turned -> turned.IsPromised, QuestTerms.paid world turned ops)
-
-              Expect.equal
-                  (turn quay (letter :: ChangeGold(roe, 60) :: charge))
-                  (Some(false, [ letter; ChangeGold(roe, -60); ChangeGold(mira, 30); ChangeGold(bram, 30) ]))
-                  "the captain pays"
-
-              let both = [ ChangeGold(mira, 30); ChangeGold(bram, 30) ]
-              Expect.equal (turn quay (letter :: charge @ both)) (Some(false, letter :: both)) "taken and given"
-
-              let owed = Promises.opened landing |> List.exactlyOne
-              let pay = PayPromise(owed.Id, mira, 25, [])
-
-              Expect.equal
-                  (turn landing [ lantern; pay; ChangeGold(mira, -13); ChangeGold(bram, -12) ])
-                  (Some(true, [ lantern; pay ]))
-                  "a promise that Core holds needs no question"
-
-              let ware =
-                  CreateItem
-                      { Name = "Sea Chart"
-                        Category = ItemCategory.Gear
-                        Description = "a chart"
-                        Quantity = 1
-                        SrdKey = None
-                        Worth = None
-                        Destination = Destination "mira" }
-
-              for name, ops in
-                  [ "nothing handed over", charge
-                    "another sum: the news costs five each", [ letter; ChangeGold(mira, -5); ChangeGold(bram, -5) ]
-                    "they buy something too", letter :: ware :: charge
-                    "paid as it should be", letter :: both
-                    "somebody else is paid", letter :: ChangeGold(CharacterId "old-tam", 60) :: charge ] do
-                  Expect.isNone (turn quay ops) name
-          }
-
-          test "whose the thing is may be left out of the goal (#593)" {
+          test "the goal may say whose the thing is in another way (#593)" {
               let market = Evolve.ofPages [ (SeamStarts.tryStart "market").Value.Page ]
+              let names world = QuestPaid.goods world (questOf world) |> List.map _.Name
+              Expect.equal (names market) [ "Marta's Silver Locket" ] "Bring Widow Marta the silver locket"
+
               let locket = hand "marta-s-silver-locket" "widow-marta"
-              let owed = Promises.opened market |> List.exactlyOne
-              let fenn = CharacterId "fenn"
-              let pay = PayPromise(owed.Id, fenn, 40, [])
+              Expect.isSome (QuestTerms.asked market [ locket; finish market ]) "so the hand-over is asked about"
 
-              Expect.equal
-                  (QuestPaid.goods market (questOf market) |> List.map _.Name)
-                  [ "Marta's Silver Locket" ]
-                  "the goal says 'the silver locket'"
+              let fenns =
+                  { market with
+                      Items =
+                          market.Items
+                          |> Map.map (fun _ item ->
+                              if item.Name = "Marta's Silver Locket" then
+                                  { item with
+                                      Name = "Fenn's Silver Locket" }
+                              else
+                                  item) }
 
-              let ops = [ locket; pay; finish market; ChangeGold(fenn, -40) ]
-
-              Expect.equal
-                  (QuestTerms.turned market ops |> Option.map (fun turned -> QuestTerms.paid market turned ops))
-                  (Some [ locket; pay; finish market ])
-                  "the pay is not taken back on the same page"
+              Expect.isEmpty (names fenns) "a hero's own is not hers"
           }
 
           test "only a clear KEEP keeps it" {

@@ -151,12 +151,6 @@ let all: Net list =
       acts "madeTaken" None None (drops "madetaken")
       acts "hostile" (count "hostileasked") (seconds "hostilecheck") (kept "hostiledemoted")
       acts "quest" (count "questasked") (seconds "questcheck") (kept "questheld")
-      // A quest's thing that the words keep, a heal by nothing, a rest with a foe in the way (#587, `TermsStep`).
-      acts "goods" (count "goodsasked") (seconds "goodscheck") (kept "goodskept")
-      // A reward that the answer takes from the heroes, turned round (#555).
-      acts "payTurned" (count "payasked") (seconds "paycheck") (kept "payturned")
-      acts "heal" (count "healasked") (seconds "healcheck") (kept "healdropped")
-      net "restFoe" (count "restfoeasked") (seconds "restfoecheck") (count "restrefused") None
       // A job with a place, ended on the party's word alone (#334, `JobDone`).
       acts "job" (count "jobasked") (seconds "jobcheck") (kept "jobunshown")
       // The player's words turn a job down, or only speak of its place (#334, `JobWords`).

@@ -9,15 +9,15 @@ let names (quest: Quest) (person: Character) = Cues.namesSomeone person.Name (Id
 /// The things there are: one that is destroyed is kept with a tag, and nobody has it.
 let private things (world: World) = world.Items.Values |> Seq.filter (fun item -> not (item.Tags.Contains "destroyed"))
 
-/// The things that the goal means: every word of the thing's name but whose it is stands in it (a wolf's pelt is not "the wolf"; "Marta's
-/// Silver Locket" is "the silver locket"), and the goal
-/// names no other thing more fully (the stolen Brass Lantern, not Bram's own Lantern).
+/// The things that the goal means: every word of the thing's name stands in it (a wolf's pelt is not "the wolf"), but for the "s" of whose
+/// it is: "Bring Marta the silver locket" means Marta's Silver Locket, and "the lantern" is not Bram's Lantern. The goal names no other
+/// thing more fully (the stolen Brass Lantern, not Bram's own Lantern).
 let private named (world: World) (quest: Quest) : Item list =
     let goal = Cues.words quest.Goal
 
     let named =
         things world
-        |> Seq.map (fun item -> item, Cues.words (Cues.ownName item))
+        |> Seq.map (fun item -> item, Cues.words item.Name |> Set.remove "s")
         |> Seq.filter (fun (_, own) -> not own.IsEmpty && Set.isSubset own goal)
         |> Seq.toList
 
