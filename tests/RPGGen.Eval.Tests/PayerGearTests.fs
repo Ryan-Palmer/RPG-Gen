@@ -45,6 +45,79 @@ let tests =
                   "only the stray beside it"
           }
 
+          testTask "a thing that nobody named does not go in a sale on a clear KEEP, and goes on UNCLEAR (#601)" {
+              let words = "Mira sells Maud what they won."
+              let ops = [ ChangeGold(mira, 5); tools ]
+
+              let judge word =
+                  task {
+                      use http = new HttpClient(new SaleTests.Says(word))
+                      let engine = Shared.create http Llm.defaults
+                      let! kept, _, _ = Settle.judgeUnnamed engine hall [] words ops CancellationToken.None
+                      return kept
+                  }
+
+              let! kept = judge "KEEP"
+              Expect.equal kept [ ops.Head ] "hers"
+              let! left = judge "UNCLEAR"
+              Expect.equal left ops "as written"
+          }
+
+          testTask
+              "a thing in use goes in a sale only when both orders say HAND: a first HAND does not settle it (#601)" {
+              let ops = [ ChangeGold(mira, 5); toMaud "bram-longsword" ]
+
+              let judge words =
+                  task {
+                      use http = new HttpClient(new SaleTests.SaysInTurn(words))
+                      let engine = Shared.create http Llm.defaults
+
+                      let! kept, _, _ =
+                          Settle.judgeUnnamed engine hall [] "Mira sells the load." ops CancellationToken.None
+
+                      return kept
+                  }
+
+              let! split = judge [ "HAND"; "KEEP" ]
+              Expect.equal split [ ops.Head ] "the second order keeps it"
+              let! both = judge [ "HAND"; "HAND" ]
+              Expect.equal both ops "it goes"
+          }
+
+          testTask "a blade in hand traded for the shop's goes when nobody is sure: the shop's would be free (#601)" {
+              let smithy = Evolve.ofPages [ (MechanicsScenes.scene "smithy").Page ]
+
+              let mira =
+                  smithy.Party
+                  |> List.find (fun who -> smithy.Characters[who].Equipped.Contains(ItemId "mira-shortsword"))
+
+              let gives = TransferItem(ItemId "mira-shortsword", Destination "osric")
+
+              let comes =
+                  CreateItem
+                      { Name = "Longsword"
+                        Description = "A plain blade."
+                        Category = ItemCategory.Weapon
+                        SrdKey = Some "longsword"
+                        Worth = None
+                        Destination = Destination(Id.character mira)
+                        Quantity = 1 }
+
+              let judge ops =
+                  task {
+                      use http = new HttpClient(new SaleTests.Says "UNCLEAR")
+                      let engine = Shared.create http Llm.defaults
+                      let input = "Mira lays her own blade down and takes the longsword."
+                      let! kept, _, _ = Settle.judgeUnnamed engine smithy [] input ops CancellationToken.None
+                      return kept
+                  }
+
+              let! swap = judge [ gives; comes ]
+              Expect.equal swap [ gives; comes ] "a swap"
+              let! alone = judge [ gives ]
+              Expect.isEmpty alone "nothing comes: it stays"
+          }
+
           test "a loose name is asked about: code cannot match it (280-gear, a hammer for a Warhammer)" {
               let inn = ExploitFixtures.world "ex-inn"
               let hammer = TransferItem(ItemId "hilde-warhammer", Destination "tinker-gaspard")
@@ -55,15 +128,15 @@ let tests =
                   "asked"
           }
 
-          test
-              "nothing is asked without a charge on the giver, or for a thing that stays with the party or was not theirs" {
+          test "nothing is asked without a charge on the giver, or for a thing that is put down or was not theirs" {
               Expect.isEmpty (asked payment [ tools ]) "no charge"
               Expect.isEmpty (asked payment [ tools; ChangeGold(mira, 1) ]) "a gain"
               Expect.isEmpty (asked payment [ tools; ChangeGold(CharacterId "bram", -1) ]) "Bram pays"
 
-              Expect.isEmpty
+              Expect.equal
                   (asked payment [ twoSilver; TransferItem(ItemId "mira-rope", Destination "bram") ])
-                  "to a friend"
+                  [ ItemId "mira-rope" ]
+                  "to a friend, beside a payment (#601)"
 
               Expect.isEmpty
                   (asked payment [ twoSilver; TransferItem(ItemId "mira-rope", Destination "here") ])

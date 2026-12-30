@@ -19,6 +19,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - **#560** a place made inside a place: live for places not entered at once. **Left:** copies that the party enters on the page that makes them (`place-in-place.md`).
 - **#486** another event becomes the turning point when its person dies: live. The dead one's part given to somebody else failed both wordings and is parked (`lost-part.md`).
 - **#365** a land for each act, with the journey between them: live (`map-acts-build.md`). The end of act 1 now mostly says why to go on (7 of 9 plans, two of them weakly). **Left:** Ryan judges it in play.
+- **#586, #601** trade in words: gear stays, what is paid for is received (`typed-deal.md` section 7). **Next:** "that red bottle", robbers who are paid (#566). **Left:** an honest sale in loose words is sometimes held back.
 - **#328** trade: live. **Next:** Ryan tries the screen. **Left:** the deal's line could say who paid (#471, parked).
 - **#582** ready for the full play test: 108 of 165 lines of the mechanics sheet right, played once; 32 faults, worst first, in `mechanics-sheet.md` section 5. **Next:** mend them by cause, several sessions at once, after 12:00 UTC on 30 December; then the sheet three times, then a bug hunt.
 - **#516** a new story in a known land, by name or by "Surprise me": live, eleven lands; acts 2 and 3 go to other known lands of the same world (`known-lands.md` section 11). **Left:** no whole story has been played in one.

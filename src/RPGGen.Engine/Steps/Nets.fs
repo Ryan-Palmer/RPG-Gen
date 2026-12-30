@@ -199,9 +199,14 @@ let all: Net list =
       // A finished deal charged again (#328).
       acts "dealTalk" (count "dealasked") (seconds "dealcheck") (kept "dealdropped")
       acts "payerGear" (count "gearasked") (seconds "gearcheck") (kept "geardropped")
+      // A thing of a hero's that the words of a sale do not mean (#601).
+      acts "soldGear" (count "soldasked") (seconds "soldcheck") (kept "solddropped")
       // Coin that a hero only counted out and kept, and a thing sold for nothing (#586).
       acts "coinKept" (count "coinasked") (seconds "coincheck") (kept "coinkept")
       acts "unpaidSale" (count "unpaidasked") None (kept "unpaidpaid")
+      acts "coinTaken" (count "cointakenasked") None (kept "cointaken")
+      acts "shopOwed" (count "shopowedasked") (seconds "owedcheck") (kept "shopowed")
+      acts "shopUnsold" None None (kept "shopunsold")
       acts "tradeIn" (count "tradeasked") None (kept "tradecounted")
       // Who has a new thing the answer left on the ground (#449); "handedback": the rules refused it to the member.
       acts "handed" (count "handedasked") (seconds "handedcheck") (kept "handedset")

@@ -14,7 +14,8 @@ type Case =
       Line: string
       Page: Page
       Before: World
-      Told: string list }
+      Told: string list
+      Earlier: Page list }
 
 let sheet =
     Directory.GetDirectories(runs, "20261229-2*-sheet-*")
@@ -35,7 +36,8 @@ let sheet =
               Line = outcome.Id
               Page = page
               Before = Evolve.ofPages earlier
-              Told = Rulings.lastTold earlier }))
+              Told = Rulings.lastTold earlier
+              Earlier = earlier }))
     |> Seq.toList
 
 let stories =
@@ -47,7 +49,8 @@ let stories =
           Line = turn.Page.Input
           Page = turn.Page
           Before = turn.Before
-          Told = Rulings.lastTold turn.Earlier })
+          Told = Rulings.lastTold turn.Earlier
+          Earlier = turn.Earlier })
     |> Seq.toList
 
 let won (case: Case) =
@@ -74,6 +77,35 @@ let trading (op: Op) =
     | CreateItem _
     | TransferItem _ -> true
     | _ -> false
+
+/// The slips at a shop: every stray is taken as dropped, as if the question said KEEP.
+let slipOf (case: Case) (ops: Op list) =
+    let world, input = case.Before, case.Page.Input
+    let strays = ops |> List.filter (ShopSlip.stray world input ops >> Option.isSome)
+    let kept, _ = ShopSlip.without world input strays ops
+    let idle = ShopSlip.idle world input kept
+    let kept = kept |> List.filter (fun op -> not (List.contains op idle))
+    let own = ShopSlip.dropShown world input kept |> ShopSlip.theirOwn world case.Page.Beat
+    let owed = ShopSlip.owed world case.Earlier input (strays @ idle) own
+    let after = own @ (owed |> List.map (fun (one: ShopSlip.Owed) -> one.Op))
+    let sold = ops |> List.filter (PayerGear.sold world case.Earlier input ops >> Option.isSome)
+
+    [ if not strays.IsEmpty then
+          "stray asked"
+      if not sold.IsEmpty then
+          "sold asked"
+      if not owed.IsEmpty then
+          "owed asked"
+      if own.Length < kept.Length then
+          "shown dropped"
+      if own <> ShopSlip.dropShown world input kept then
+          "their own"
+      if
+          after |> List.exists (CoinKept.asked world after >> Option.isSome)
+          && (ShopSlip.taker world input case.Page.Beat).IsSome
+      then
+          "coin taken asked" ],
+    after
 
 let judgeOps (case: Case) (ops: Op list) =
     let mine = ops |> List.filter trading
@@ -107,6 +139,11 @@ let report name (cases: Case list) =
     let found =
         [ for case in cases do
               for ops in case.Page.Requested :: Option.toList case.Page.FirstOps do
+                  let slips, after = slipOf case ops
+
+                  for slip in slips do
+                      slip, case, show case (ops |> List.filter trading) $"=> {after |> List.filter trading}"
+
                   match judgeOps case ops with
                   | Some(kind, text) -> kind, case, text
                   | None -> () ]

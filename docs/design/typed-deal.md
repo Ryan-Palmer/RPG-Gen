@@ -86,7 +86,7 @@ deal's orders came after the others), that "for Bram" was read as Bram paying, a
 | The sale question, SELL and TRADE together | 6 of 14 | 14 of 14 |
 | Its own question | 20 of 21, unseen lines 7 of 7 | 20 of 21, unseen lines 7 of 7 |
 
-**The sheet's trade lines**, three times each (`20261230-143538-586-cut2`, before the trade-in's own question): PLAYED
+**The sheet's trade lines**, three times each (`20261230-143538-586-cut2`, before the trade-in's own question); on the joined build after it, trade went from 19 to 29 right.
 
 **What it does not do.**
 - A sum above the price is read as a slip, also when it pays for something else too ("a room and a rope", 3 gold): the page says what was
@@ -97,3 +97,69 @@ deal's orders came after the others), that "for Bram" was read as Bram paying, a
 - "One of everything she has": the Resolver reads a theft, or people who sell nothing.
 - An asked price that becomes a promise or a sale (faults 27 and 12, #490), and a debt on the slate that becomes a quest (trade-08).
 - The sale question says SELL to "asks what it would fetch". It is asked only when the thing has left the hero's hands for nothing.
+
+## 7. Slips at a shop (#586, #601, 30 December)
+
+The stock has no ids, so the Resolver writes the id of a hero's own thing for what is bought, or leaves the thing out. And a sale takes
+gear that nobody named: Bram's breastplate, shield and longsword went with the mule. `Core/ShopSlip.fs` and `Core/PayerGear.fs` read it
+from the log; where only the words know, one closed question asks for each thing (of one sale the loot goes and the dagger stays), two
+orders, bar 0.9 where no other is named. Not sure = as written, but not for a hero's own gear: see below.
+
+| What | Asked when | What a clear answer does |
+|---|---|---|
+| The gear question (#280, wider) | a hero's unnamed thing goes to anybody beside their payment, or to the shop, its counter or another hero in place of what is named on the shelf | KEEP: it stays. In place of a shelf's thing it stays unless HAND has half in both orders |
+| The sold question (new) | a hero's unnamed thing goes to somebody who is no foe: worn or in hand, to anybody, a friend or the mule too; anything else, out of the party when a member is paid or promised pay, or the taker's coin moves | It is told who had the thing before the party, by the log, whether it is in use, and what a companion carries. A hero's own from the start, or a thing in use, stays unless HAND has 0.8 in both orders. Loot goes unless KEEP is clear, and so does anything that a friend gets or that something comes back for |
+| The owed question (new) | one hero pays, nothing comes, and the words name a thing on one person's shelf | YES: it is handed over, and the deal rules settle the price |
+| The coin question (new) | a hero's coin goes, and the answer has nobody get it | YES: the one person named has it |
+
+What a quest asks for is a delivery and is not asked about. In a swap (something comes, nobody pays) the hero's
+thing goes unless KEEP is clear: with it kept back the shop's sword would be free. A thing of the name that a hero sells is not bought back.
+
+By code alone: when nothing but strays was "sold", the buyer's coin or promise goes too, with or without a shop, unless a promise, a quest, another payer or another
+thing may explain it. A copy of a thing that the one person named holds is their own thing, once. A thing of the stock made in the room
+and not paid for stays the shop's.
+
+**Counted** (`count.fsx`, `unnamed.fsx`; 70,296 story pages, first answers before a repair with them): the sold question on 48 (22 lines, most of them worn gear), the owed question on 1, the coin question on 52. A thing
+left in a sale unnamed on two pages, the two of #601. The sold question first asked only when a hero got coin (4 pages). The mule story
+then lost Bram's gear again: the repair wrote the coin to the reeve and paid by the promise, and nothing was asked.
+
+**A fresh reader** found ten faults, all mended, each traced: coin for a bystander bought the thing on the shelf; a reward went with a
+stray; loot was called a hero's own; a letter put in one's own bag was dropped; "leather armor" bought three suits; one crowbar was sold
+twice; a bystander's dagger was sold; a paid rope on the ground was dropped; coin that a hero does not have reached somebody; a thing
+sold out of a bag was not seen.
+
+**Asked** (`spikes/deals-586/sold.fsx`, eval mode). The rule for a hero's own gear was chosen after the first run: "the robbers' weapons"
+sold Fenn's own dagger at 0.75, and the log shows that the party never got the robbers' weapons, for the search had failed.
+
+| | Right |
+|---|---|
+| Do the words buy it (14 lines, unseen, 7 of them no purchase) | 14 of 14 |
+| Things in a sale, 10 lines written after the rule | 27 of 29 |
+| The mule's load in 3 new wordings, sold | 6 of 7: "the beast and all that she bears" takes the rope |
+| Six more lines, written after the bar of 0.8 | 10 of 10 |
+| A thing in use and no pay, 13 lines ("Bram lends Mira his blade", "Bram loads the cask on the mule") | 14 and 15 of 16, in two runs |
+| Things in a sale, every saved page that the rule asks about (8 pages, no sheet line) | 14 of 14: 13 stay, a gift goes |
+| A hero's thing in place of the shop's, 6 lines written after the rule | 6 of 6 |
+
+**Played** (`20261230-194148-601-shop`, three times each, eval mode, before the last merge): trade 35 of 45 (29 on the joined build of the morning), gold 29
+of 48. trade-05, gold-07 and gold-16 3 of 3; trade-14 2 of 3 (the third is a wrong YES of the owed question: "sells ... off his own wall" was charged as a purchase, and she got the sword for her coin); trade-08 loses no weapon, and fails for its debt that becomes a quest (#490).
+
+**Not done.**
+- "Fenn sells the robbers' weapons", which the party never took: the answer charged Fenn 15 and made a bundle for Ilse (1 of 2 plays of the last run). The first answer
+  had the wrong sign too, and no question here was asked. The mule's hundred gold is sometimes written to the reeve in the same way.
+- An honest sale in loose words is held back when the second order is not sure: "his stick and his knife" (0.98 and 0.60), "everything he
+  has" (the staff). Nothing is lost, and naming the thing sells it. No bar divides these from "all our weapons", which would take a
+  breastplate at 0.98 and 0.70.
+- "The gear of her old trade, picks and all" takes a dagger with the picks.
+- A worn thing laid on the ground or in a bag is not asked about (`worn.fsx`: 18 things on 12 lines of the saved pages). There the story often tells
+  a mishap, the tide that takes a sword, and the player's words cannot show it. "Bram takes his things from the saddlebags" once put his
+  armour on the floor.
+- "Swaps her little sword", "offers her picks" with nothing written to come: the thing stays, and the trade must be said again.
+- Coin for bread from somebody without a shop is nobody's; coin in a poor box beside a widow is hers.
+- "Strips off his plate and sells it" is on the edge of the bar: 0.78 to 0.87 in five runs. A lower bar would sell a breastplate with "all our weapons" (0.66 to 0.73).
+- A delivery that a hero had from the start and that neither the quest nor the words name ("hands it to the abbot") may stay behind. To let such
+  a thing go on the page that ends a quest cost Bram his lantern in the mule story (KEEP 0.76 and 0.92).
+- A friend who pays for a thing that a clear KEEP holds back has paid for nothing.
+- "Her old handaxe and three gold for a new one", when the answer leaves the new one out: nothing comes, and nothing is asked.
+- A thing bought "for Bram" may end with the one who pays. "That red bottle" is the next job.
+- The words name the thing and two heroes have one like it: the Resolver's choice stands unless the shop has one too.

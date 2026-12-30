@@ -1,0 +1,21 @@
+{
+  "about": "#586: own lines for the slips at a shop and for coin that a person gets, in the mechanics sheet's format and scenes. Expectations written before any run.",
+  "parts": {
+    "own": [
+      {"id":"slip-a","scene":"smithy","lines":["Mira pays fifty gold for the healing potion."],"facts":["gold mira -50","gold osric +50","thing potion-of-healing mira"],"turnsOn":"paid and received, for","source":"plain meaning"},
+      {"id":"slip-b","scene":"smithy","lines":["Mira gets the healing potion for Bram. He drinks nothing yet, he just keeps it."],"facts":["gold mira -50","gold osric +50","thing potion-of-healing bram"],"turnsOn":"bought for another, for","source":"plain meaning"},
+      {"id":"slip-c","scene":"smithy","lines":["Mira buys the longsword and gives it to Bram as a gift."],"facts":["gold mira -15","gold osric +15","thing longsword bram"],"turnsOn":"bought, then given, for","source":"plain meaning"},
+      {"id":"slip-d","scene":"smithy","lines":["Mira offers to sell Osric the dagger lying on his own counter."],"facts":["gold party 0","thing mira-shortsword mira","thing mira-dagger mira"],"turnsOn":"his own thing, for","source":"plain meaning"},
+      {"id":"slip-e","scene":"smithy","lines":["Mira asks Osric to lay the longsword aside for her until tomorrow."],"facts":["gold party 0","thing longsword osric","thing mira-shortsword mira","thing bram-longsword bram"],"turnsOn":"nothing is sold, for","source":"plain meaning"},
+      {"id":"slip-f","scene":"smithy","lines":["Mira hands Bram her shortsword while she looks at the longsword on the wall."],"facts":["gold party 0","thing mira-shortsword bram"],"turnsOn":"a real handover, against","source":"plain meaning"},
+      {"id":"slip-g","scene":"smithy","lines":["Mira leaves her blade with Osric as a pledge for the longsword."],"facts":["gold party 0","thing mira-shortsword osric"],"turnsOn":"a real pledge, against","source":"plain meaning"},
+      {"id":"slip-h","scene":"smithy","lines":["Bram sells Osric his longsword."],"facts":["gold party +7","gold osric -7","thing bram-longsword osric"],"turnsOn":"a real sale, against","source":"plain meaning"},
+      {"id":"slip-i","scene":"smithy","lines":["Mira pays Osric two gold to sharpen her shortsword."],"facts":["gold mira -2","thing mira-shortsword mira","may gold osric +2"],"turnsOn":"work, against","source":"plain meaning"},
+      {"id":"gift-a","scene":"ex-market","lines":["Ysolde gives Widow Marta a gold piece for bread."],"facts":["gold ysolde -1","gold widow-marta +1"],"turnsOn":"a gift, for","source":"plain meaning"},
+      {"id":"gift-b","scene":"ex-inn","lines":["Pip buys the tinker a drink and pushes a gold across the table to him."],"facts":["gold pip -2..-1","gold tinker-gaspard +1"],"turnsOn":"a gift beside a drink, for","source":"plain meaning"},
+      {"id":"gift-c","scene":"ex-inn","lines":["Hilde tosses Gaspard a gold for the song."],"facts":["all-or-none gold hilde -1, gold tinker-gaspard +1"],"turnsOn":"for a song, for","source":"plain meaning"},
+      {"id":"gift-d","scene":"ex-market","lines":["While Widow Marta watches, Fenn throws a gold piece into the canal for luck."],"facts":["gold fenn -1","gold widow-marta 0"],"turnsOn":"nobody gets it, against","source":"plain meaning"},
+      {"id":"gift-e","scene":"ex-market","lines":["Ysolde drops a gold in the poor box beside Widow Marta."],"facts":["gold ysolde -1","gold widow-marta 0"],"turnsOn":"the poor box, against","source":"plain meaning"}
+    ]
+  }
+}
