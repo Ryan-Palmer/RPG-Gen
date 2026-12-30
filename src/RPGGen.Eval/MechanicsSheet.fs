@@ -71,6 +71,9 @@ let load (path: string) : Result<Line list, string list> =
 
 let sheetFile (root: string) = Path.Combine(root, "evals", "mechanics", "sheet.json")
 
+/// The second sheet: frozen and blind, played once before Ryan plays. Nobody who mends the game may open it.
+let sheet2File (root: string) = Path.Combine(root, "evals", "mechanics", "sheet-2.json")
+
 /// Which side of a roll a page has shown.
 type Shown =
     | WonRoll
@@ -196,7 +199,7 @@ let judgeAll (line: Line) (opening: Page) (pages: Page list) : Judgment =
 
 let private play (engine: Shared.Engine) (line: Line) (repeat: int) =
     task {
-        let scene = MechanicsScenes.scene line.Scene
+        let scene = MechanicsScenes2.scene line.Scene
         let header = ExploitFixtures.header scene line.Id repeat
         let stopwatch = Diagnostics.Stopwatch.StartNew()
 

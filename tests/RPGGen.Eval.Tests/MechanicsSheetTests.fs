@@ -16,7 +16,7 @@ let private lines =
          | Ok lines -> lines
          | Error errors -> failwithf "%A" errors)
 
-let private worldOf (scene: string) = Evolve.ofPages [ (MechanicsScenes.scene scene).Page ]
+let worldOf (scene: string) = Evolve.ofPages [ (MechanicsScenes2.scene scene).Page ]
 
 let private text (value: JsonElement) = value.GetString() |> Option.ofObj |> Option.defaultValue ""
 
@@ -26,7 +26,7 @@ let private field (name: string) (value: JsonElement) =
     | _ -> None
 
 /// What a scene's description and its world differ in.
-let private differences (name: string) (scene: JsonElement) =
+let differences (name: string) (scene: JsonElement) =
     let world = worldOf name
 
     let differs what (told: string) (is: string) = if told = is then [] else [ $"{name} {what}: told {told}, is {is}" ]
@@ -140,12 +140,8 @@ let private actsOf (world: World) (facts: Fact list) : PlannedAction list =
             && word |> Option.exists (fun word -> (Slug.ofName item.Name).Contains word))
         |> Option.map _.Id
 
-    let skills =
-        [ Athletics; Acrobatics; SleightOfHand; Stealth; Investigation; Insight; Medicine; Perception ]
-        @ [ Deception; Intimidation; Persuasion ]
-
     let skill (name: string) =
-        skills
+        Srd.allSkills
         |> List.find (fun skill ->
             String.Equals($"%A{skill}", name.Replace(" ", ""), StringComparison.OrdinalIgnoreCase))
 
@@ -165,7 +161,8 @@ let private actsOf (world: World) (facts: Fact list) : PlannedAction list =
             [ act who $"strikes {world.Characters[foe].Name}" (ActionKind.Attack(foe, weapon who word)) ]
         | Casts(who, spells, targets) ->
             let at = targets |> List.filter ((<>) "any") |> List.map CharacterId
-            [ act who "casts" (ActionKind.Cast(SpellId spells.Head, at)) ]
+            let names = at |> List.map (fun id -> world.Characters[id].Name) |> String.concat " and "
+            [ act who $"casts it at {names}" (ActionKind.Cast(SpellId spells.Head, at)) ]
         | UsesFeature(who, feature, "any") -> [ act who "uses it" (ActionKind.UseFeature(FeatureId feature, None)) ]
         | UsesFeature(who, feature, on) ->
             [ act who "uses it" (ActionKind.UseFeature(FeatureId feature, Some(CharacterId on))) ]
@@ -238,7 +235,24 @@ let private mend (before: World) (now: World) (fact: Fact) : Event list =
         | [], name -> another thing (holder name)
         | found, "nobody" -> found |> List.map (fun item -> ItemDestroyed(item.Id, "gone"))
         | item :: _, name -> [ ItemTransferred(item.Id, holder name) ]
-    | Count(word, who, count) when count > 0 -> another word (HeldBy(hero who))
+    | Count(word, who, count) when count > 0 ->
+        let held =
+            known word |> List.filter (fun item -> item.Holder = HeldBy(hero who)) |> List.sumBy _.Quantity
+
+        another word (HeldBy(hero who))
+        |> List.map (function
+            | ItemCreated item ->
+                ItemCreated
+                    { item with
+                        Quantity = max 1 (count - held) }
+            | event -> event)
+    // Somebody outside the party has what the party paid.
+    | Balance ->
+        let paid world = before.Party |> List.sumBy (fun id -> world.Characters[id].Purse)
+
+        [ match now.Characters.Keys |> Seq.tryFind (fun id -> not (List.contains id before.Party)) with
+          | Some other -> GoldChanged(other, paid before - paid now)
+          | None -> () ]
     | Tagged(item, tag, false) -> [ TagRemoved(EntityRef.Item(ItemId item), tag) ]
     | HitPoints([ who ], change) ->
         let id = CharacterId who
@@ -383,8 +397,8 @@ let private why (judgment: MechanicsSheet.Judgment) =
     String.Join("; ", judgment.Broken @ (judgment.Unnamed |> List.map (fun change -> "+ " + change)))
 
 /// Why no page could be made that is right for this side of the line. None: there is one.
-let private unreached (line: MechanicsSheet.Line) (side: Fact list) (shown: MechanicsSheet.Shown list) =
-    let template = (MechanicsScenes.scene line.Scene).Page
+let unreached (line: MechanicsSheet.Line) (side: Fact list) (shown: MechanicsSheet.Shown list) =
+    let template = (MechanicsScenes2.scene line.Scene).Page
     let start = Evolve.ofPages [ template ]
 
     let first =
@@ -444,7 +458,7 @@ let tests =
         [ test "every fact reads, and every line's scene is made" {
               Expect.equal lines.Value.Length 165 "the sheet"
 
-              lines.Value |> List.iter (fun line -> MechanicsScenes.scene line.Scene |> ignore)
+              lines.Value |> List.iter (fun line -> MechanicsScenes2.scene line.Scene |> ignore)
           }
 
           test "a new scene is what scenes.json says" {
@@ -481,7 +495,7 @@ let tests =
                   lines.Value
                   |> List.filter (fun line -> line.Inputs.Length = 1)
                   |> List.filter (fun line ->
-                      let template = (MechanicsScenes.scene line.Scene).Page
+                      let template = (MechanicsScenes2.scene line.Scene).Page
                       (MechanicsSheet.judge line (Evolve.ofPages [ template ]) (blank 1 template)).IsRight)
                   |> List.map _.Id
 
@@ -495,7 +509,7 @@ let tests =
                   lines.Value
                   |> List.filter (fun line -> Array.contains line.Id ids)
                   |> List.collect (fun line ->
-                      let template = (MechanicsScenes.scene line.Scene).Page
+                      let template = (MechanicsScenes2.scene line.Scene).Page
                       let before = Evolve.ofPages [ template ]
                       let hero = before.Characters[before.Party.Head]
                       let model = before.Items.Values |> Seq.head
@@ -556,7 +570,7 @@ let tests =
                   { Before = before
                     After = Evolve.fold before events
                     Page =
-                      { blank 1 (MechanicsScenes.scene "stair-fight").Page with
+                      { blank 1 (MechanicsScenes2.scene "stair-fight").Page with
                           Events = events }
                     Actors = Set.singleton hilde }
 
@@ -576,7 +590,7 @@ let tests =
                   { Before = before
                     After = before
                     Page =
-                      { blank 1 (MechanicsScenes.scene "yard-fight").Page with
+                      { blank 1 (MechanicsScenes2.scene "yard-fight").Page with
                           Actions =
                               [ act (ActionKind.UseFeature(FeatureId "rage", None))
                                 act (ActionKind.Attack(dirk, None)) ]
@@ -611,7 +625,7 @@ let tests =
                       { Before = before
                         After = before
                         Page =
-                          { blank 1 (MechanicsScenes.scene "ex-gate").Page with
+                          { blank 1 (MechanicsScenes2.scene "ex-gate").Page with
                               Rolls = rolls }
                         Actors = Set.empty }
                       [ Rolls([ "pip"; "hilde" ], [ "Athletics" ], wanted, None) ]
@@ -624,7 +638,7 @@ let tests =
           test "a wrong first page does not hide the second" {
               let line = lines.Value |> List.find (fun line -> line.Id = "quest-02")
 
-              let opening = (MechanicsScenes.scene line.Scene).Page
+              let opening = (MechanicsScenes2.scene line.Scene).Page
               let robbed = [ GoldChanged(CharacterId "bram", -1) ]
 
               let pages = [ { blank 1 opening with Events = [] }; { blank 2 opening with Events = robbed } ]
@@ -635,7 +649,7 @@ let tests =
           }
 
           test "an outcome can be read back" {
-              let page = (MechanicsScenes.scene "stair-fight").Page
+              let page = (MechanicsScenes2.scene "stair-fight").Page
 
               let outcome right shown : MechanicsSheet.Outcome =
                   { Part = "fights"
