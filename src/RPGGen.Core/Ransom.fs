@@ -156,7 +156,7 @@ type Early =
       Ops: Op list
       Told: string }
 
-/// Gold that a hostile person takes before a fight (#566, #586, docs/design/robbers.md section 11): the Resolver writes it into
+/// Gold that a hostile person takes before a fight (#566, #586, docs/design/robbers.md section 12): the Resolver writes it into
 /// their purse, so they took it. The heroes pay that sum, once, and the taker and their own kind let the party go. None when
 /// the answer has nobody take gold (they may have refused it), or moves anything else that it could be for. `answer`: what
 /// the person who was asked for a favour said (#263): a no stands.
