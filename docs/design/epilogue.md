@@ -10,7 +10,7 @@ A book closes on its last page (`last-page.md`). One page more, some months late
   without a press, so nobody waits for one they do not want.
 - **Code picks at most three people** (`Core/Epilogue.fs`): with a name, known to the players, able to talk, outside the party and no foe. At most one is dead, and at least one is alive to speak.
 - **One fact each, from typed parts of the log,** the weightiest first: a job done for them; a job left undone, or their death; a reward they promised and paid, or a time in the party; that they became a friend; a reward still owed; else only that they are alive.
-  Somebody of whom the log has only that must be named by two pages' summaries or more.
+  Somebody of whom the log has only that must be named by two pages' summaries or more; anybody else, by one. (The last rule came after the commit of the marks and before any page was played: it changed the pick in 1 of the 47 books below.)
 - With it go the last three summaries that name them. These are the book's own list of contents, so the players have them.
 - **Who is there:** the first one's home if it is safe and the party has been there, else the safe place where the party was last. Whoever is elsewhere sends word. The dead are told of.
 - **The Narrator writes it** in one call. Code writes the first line, the summary and the shot. The picture, the voices and the notebook's mark follow as for every page; the plot step asks nothing after it.
