@@ -684,7 +684,9 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
                     turn.Pages
                     |> List.tryLast
                     |> Option.map (fun page ->
-                        page.Beat :: (Speakers.quotes page.Narration |> List.map (Speakers.text page.Narration))
+                        page.Input
+                        :: page.Beat
+                        :: (Speakers.quotes page.Narration |> List.map (Speakers.text page.Narration))
                         |> String.concat "\n")
                     |> Option.defaultValue ""
 

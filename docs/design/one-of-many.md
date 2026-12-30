@@ -78,11 +78,14 @@ demand of robbers. The order stays in the page's log with its reason. The pile q
 |---|---|
 | Blind pile lines: 9 turns lose gold for nothing, one more order was refused | 5 kept: bandages twice, oil three times. Before "exchange" (of looks) was taken from the money words: 3 |
 | Own pile lines, base and new: 3 turns | 3 kept |
-| Saved stories: 285 pages order gold from somebody | 0 change |
+| Saved stories: 288 pages order gold from somebody | 0 change |
 | 667 turns with a loss in the labelled runs, no world saved: those without a money word whose sum the words name | all read. The honest ones ("Yes, one please", "Supper for two", "the shield for three") give no number for a pile of the payer's |
 
 A reader of the code found tolls that the first shape would have held back ("lights one of her torches and steps aboard", "hands the two guards torches"); each is a test now.
 About a quarter of saved pages have a money word in the beat or in speech, so on the page after them the rule does nothing.
+
+**The pile question on the 5 kept blind turns** (run `20261230-212042-611-ask`, eval mode, once each): the right number in 2 (bandages, 3 of 8, twice), none in the 3 oil turns. In one of
+those no order moves the pile, so nothing is asked; in the other two the answer was not clear. Their gold is safe, the oil is still counted wrongly. Not tuned on.
 
 **What it leaves:** "all his oil flasks" (4 gold), "keep four and give the rest" (16), "both apples" (1), a "small tip" of 1, and a page with a copper pot on it.
 **What this does not show:** in whole stories the rule has never fired, so its use there is not known, only that it did no harm.

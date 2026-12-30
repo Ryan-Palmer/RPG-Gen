@@ -110,7 +110,8 @@ let tests =
                         Destination = Destination who
                         Quantity = 1 }
 
-              for other in [ ChangeGold(tam, 3); ChangeGold(bram, 3); lamp "mira" ] do
+              for other in
+                  [ Heal(bram, "she sees to him", Light); ChangeGold(tam, 3); ChangeGold(bram, 3); lamp "mira" ] do
                   Expect.isEmpty (dropped "" three "" [ gives; pays mira 3; other ]) $"{other}"
 
               Expect.equal

@@ -63,7 +63,7 @@ let private counts (said: string) (pile: Item) (number: int) =
             && (after.IsMatch(said, next) || (ofThem.IsMatch(said, next) && pileNamed.IsMatch said[.. found.Index])))
 
 /// The answer without a hero's gold that is only the number of their things that the player's words give, and the ops left out: one for a pile
-/// that an order of the same answer is about. The gold goes when the words, the page or the page before (`earlier`: its beat and what was said aloud) speak of money, when the
+/// that an order of the same answer is about. The gold goes when the words, the page or the page before (`earlier`: its line, its beat and what was said aloud) speak of money, when the
 /// answer has gold for anybody, moves the party (a fare) or has something that a hero could have for it, or when so much was promised.
 /// `world`: before the answer's ops; `page`: all that the answer tells, the person's reply too. Not for a round page: its orders are the dice's.
 let drop (world: World) (earlier: string) (input: string) (page: string) (ops: Op list) : Op list * Op list =
@@ -80,6 +80,7 @@ let drop (world: World) (earlier: string) (input: string) (page: string) (ops: O
             | PayPromise _
             | CompleteQuest _
             | TendWound _ -> true
+            | Heal(who, _, _) -> party who
             | CreateLocation place -> place.PartyEntersNow
             | _ -> false)
 

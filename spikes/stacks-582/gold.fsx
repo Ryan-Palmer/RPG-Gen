@@ -58,7 +58,7 @@ if fsi.CommandLineArgs[1] = "stories" then
 
                       for (before, earlier), page in List.zip (List.zip (List.take pages.Length worlds) (None :: (pages |> List.map Some |> List.take (max 0 (pages.Length - 1))))) pages do
                           if page.Requested |> List.exists isLoss then
-                              let text = earlier |> Option.map (fun page -> String.concat "\n" (page.Beat :: (Speakers.quotes page.Narration |> List.map (Speakers.text page.Narration)))) |> Option.defaultValue ""
+                              let text = earlier |> Option.map (fun page -> String.concat "\n" (page.Input :: page.Beat :: (Speakers.quotes page.Narration |> List.map (Speakers.text page.Narration)))) |> Option.defaultValue ""
                               let counted = snd (CountAsGold.drop before text page.Input $"{page.Beat}\n{page.Summary}" page.Requested)
                               if not counted.IsEmpty then show (Path.GetFileName run) page counted
                               counted.IsEmpty ]
