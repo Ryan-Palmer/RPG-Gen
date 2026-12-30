@@ -147,6 +147,41 @@ let tests =
               Expect.equal (QuestTerms.ended quay written) written "its own end stands"
           }
 
+          test "a big reward is whole though the answer leaves the quest's end out (#347)" {
+              let sum = 400
+
+              let owing =
+                  Promises.opened landing
+                  |> List.fold (fun world promise -> Evolve.fold world [ PromiseKept promise.Id ]) landing
+
+              let setup =
+                  [ PromiseMade
+                        { (Promises.opened landing |> List.exactlyOne) with
+                            Id = PromiseId "big"
+                            Amount = sum }
+                    GoldChanged(CharacterId "ferryman-joss", 1000) ]
+
+              let world = Evolve.fold owing setup
+
+              let answer = [ lantern; ChangeGold(mira, sum); ChangeGold(CharacterId "ferryman-joss", -sum) ]
+
+              let gained ops =
+                  let context: Decide.Context =
+                      { Rng = Rng.seeded 7UL
+                        AttackedThisPage = Set.empty
+                        Denials = Some(Denials.ofPage world [])
+                        MayStopFighting = Set.empty
+                        RoundPage = false
+                        Budget = Decide.Budget.Unchecked }
+
+                  let applied = Decide.applyInOrder context world ops
+                  applied.World.Characters[mira].Purse - world.Characters[mira].Purse
+
+              Expect.isGreaterThan sum (PageLimit.limits world).Page "over a page's limit"
+              Expect.equal (gained answer) 0 "as it was"
+              Expect.equal (gained (QuestTerms.ended world answer)) sum "with the quest's end from code"
+          }
+
           test "what a repair may end" {
               let still first repair = QuestTerms.unended quay first repair |> List.exists _.IsCompleteQuest
               Expect.isFalse (still [] [ finish quay ]) "left open at first"
