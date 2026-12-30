@@ -5,7 +5,7 @@
 module RPGGen.Core.PaidAgain
 
 /// The quests may hold more of this giver's coin than they have paid: another job of theirs, or a goal that names another
-/// sum than this one, for all of the heroes if it says "each".
+/// sum than this one, for all of the heroes if it says "each": those who live, or every member.
 let private isMoreToCome (world: World) (person: Character) gold =
     let goals =
         world.Quests.Values
@@ -16,9 +16,16 @@ let private isMoreToCome (world: World) (person: Character) gold =
     match goals with
     | [] -> false
     | [ goal ] ->
-        let heroes = if (Cues.words goal).Contains "each" then world.Party.Length else 1
+        let counts =
+            if (Cues.words goal).Contains "each" then
+                [ (Harm.livingHeroes world).Length; world.Party.Length ]
+            else
+                [ 1 ]
+
         let sums = Text.sums goal
-        not sums.IsEmpty && not (sums |> Set.exists (fun sum -> sum * heroes = gold))
+
+        not sums.IsEmpty
+        && not (sums |> Set.exists (fun sum -> counts |> List.exists (fun count -> sum * count = gold)))
     | _ -> true
 
 /// The rewards in coin that the people here have paid since the party last moved, that day; one of them may have joined it since. `gold`: all of each.
