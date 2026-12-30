@@ -60,7 +60,7 @@ All are mended, most with a test.
 
 **The sixth reader.** Mended: a thing given to the giver's servant earlier made the quest unpayable for good; a debt, a room or a gift of the very sum was dropped where the list of words missed it; coin from another hero or a smith was held back when the sums matched.
 
-**Probes, 30 December** (`spikes/mend-587/spent.fsx`, `things.fsx`): the question about spending is right on 34 of 38 lines. Three misses let a charge stand; one drops a price ("We take passage on the morning ship"). The first question about a thing with somebody else, which also read the words, never said YES (0 of 6), so the log now says whether it was delivered and the question reads the goal alone.
+**Probes, 30 December** (`spikes/mend-587/spent.fsx`, `things.fsx`): the question about spending is right on 34 of 38 lines. Three misses let a charge stand; one drops a price ("We take passage on the morning ship"). The first question about a thing with somebody else, which also read the words, never said YES (0 of 6), so the log now says whether it was delivered and the question reads the goal alone. That one is right on 12 of 12. The hand-over question is right on 8 of 10: a hand-over promised for after the gold reads as KEEP.
 
 ## Own lines
 
