@@ -217,16 +217,17 @@ let private harmGuard (actor: Character) (intent: string) (ally: Character -> bo
 let private mending =
     Cues.wholeWords [ "(?:heal|mend|cur|tend|restor|sooth|eas|clos|sav|help|treat|stop)(?:e?s|e|ing)?" ]
 
-/// The words send holy light to burn this one: "burns the guard", "to sear Nan". Not "on the hurt guard" and not "soothes the
-/// guard's burns": in doubt it heals.
-let private isSearing (target: Character) (intent: string) =
-    let name =
-        System.Text.RegularExpressions.Regex.Escape target.Name :: List.ofSeq (Cues.namingWords target.Name)
+/// The words say that this hero burns this one with holy light: "Cass burns the guard", "Divine Spark to sear Nan". Not "the
+/// fever burns Nan" and not "on the hurt guard": in doubt it heals.
+let private isSearing (actor: Character) (target: Character) (intent: string) =
+    let nameOf (person: Character) =
+        System.Text.RegularExpressions.Regex.Escape person.Name :: List.ofSeq (Cues.namingWords person.Name)
         |> String.concat "|"
 
     let verbs = "burn|sear|scorch|smite|blast|strike|harm|hurt|attack"
 
-    (Cues.wholeWords [ $@"(?:(?:{verbs})e?s|to\s+(?:{verbs}))\s+(?:(?:the|an?|this|that)\s+)?(?:{name})(?!['’])" ])
+    (Cues.wholeWords
+        [ $@"(?:(?:{nameOf actor})\s+(?:{verbs})e?s|(?:spark|light|power)\s+to\s+(?:{verbs}))\s+(?:(?:the|an?|this|that)\s+)?(?:{nameOf target})(?!['’])" ])
         .IsMatch
         intent
     && not (mending.IsMatch intent)
@@ -295,7 +296,7 @@ let useFeature
                         |> Option.exists (fun aimed ->
                             aimed.Kind = NonPlayer
                             && not (ally aimed)
-                            && (aimed.Attitude = Hostile || isSearing aimed intent))
+                            && (aimed.Attitude = Hostile || isSearing actor aimed intent))
 
                     return! run (UseFeature.FeatureUse.DivineSpark(id, harm)) (if harm then [ id ] else [])
                 | "divine-spark", None, _ -> return! Error "nobody is named for the spark"

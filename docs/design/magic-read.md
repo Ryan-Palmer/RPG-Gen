@@ -19,17 +19,19 @@ Each has a test in `MagicTests` that failed first. Whom a spell lands on is now 
 | 1 | Charm Person on a peaceful person made them Hostile and began a fight, also when it worked | No fight, and nobody is angered |
 | 2 | Hold Person, Charm Person, Sleep and five more with nobody named cost the slot and did nothing | Refused, slot kept. Fire at a crate is cast as before |
 | 3 | "Cass speaks with the stag" was refused: "affects only its caster". So was Misty Step past somebody | Cast |
-| 4 | A burst from the caster that the answer aimed at the caster was refused as "a spell on a companion" (5 saved pages, one line) | It strikes the foes whom the words name, or all here when the words say "them" or name no aim at all. Else refused, slot kept |
-| 5 | Guiding Bolt with two foes named was refused (3 saved pages) | It strikes the foe the words name, else the first foe. With no foe among them it is refused. Eldritch Blast and other spells that gain rays are refused as before |
+| 4 | A burst from the caster that the answer aimed at the caster was refused as "a spell on a companion" (5 saved pages, one line) | It strikes the foe it is cast at, or all here when the words drive "them" back or name no aim at all. Else refused, slot kept |
+| 5 | Guiding Bolt with two foes named was refused (3 saved pages) | It strikes the one it is cast "at". When the words do not say, it is refused as before. Eldritch Blast and other spells that gain rays are refused as before |
 | 6 | Light "on" somebody who is not here was refused (3 saved pages) | Cast |
-| 7 | Cure Wounds with nobody named was refused, also "on herself" and with one person hurt | It heals the caster ("on herself"), the hurt companion it is cast "on", or the only one hurt when the words name nobody. In doubt refused, slot kept |
+| 7 | Cure Wounds with nobody named was refused, also "on herself" and with one person hurt | It heals the caster ("on herself"), the hurt companion it is cast "on", or the only one hurt when the words name nobody at all. In doubt refused, slot kept |
 | 8 | Hex and Hunter's Mark could be laid on a companion, on the caster, on nobody, or on a bystander whom nobody named | Refused, slot kept. With nobody in the answer, the foe the words mean |
 | 9 | Mage Armor on somebody in armour cost the slot and did nothing | Refused with the reason |
 | 10 | "Burns the guard with holy light" healed the guard, if the guard was no foe yet | It burns, and the fight begins |
 | 11 | Guidance written after the check it was cast for did nothing. With the caster listed beside a friend it went to the caster | The boon comes first, and is the friend's |
 | 12 | A long Hex stood through a night's sleep, and the slot came back too | Sleep ends Concentration, also a broken night |
 
-**The fresh reader** ran 11 finds against the first version. The worst were faults of these mends: "Divine Spark on the hurt guard" burned the guard to death, two casters who held one person and then slept left that person paralysed for good, and a spell "at the crate" struck the wolf. The code had guessed from loose words. Now only clear words change the answer, and any doubt keeps the old act or the slot. Seven more tests, each seen to fail.
+**The fresh reader** ran 11 finds against the first version. The worst were faults of these mends: "Divine Spark on the hurt guard" burned the guard to death, two casters who held one person and then slept left that person paralysed for good, and a spell "at the crate" struck the wolf. Its second pass found five more of the same kind: "As the wolf attacks the guard, Cass uses Divine Spark on him" killed the guard, and a shield "to protect herself from the wolf" went to the wolf.
+
+Both times the code had taken any name in the line for the aim. Now whoever stands straight after the spell's name is the aim ("Cure Wounds on Bram", "Guiding Bolt at the wolf"), and nobody else; the hero must be the one who burns. Any other line keeps the old act, or is refused and the slot kept. Eight more tests, each seen to fail. The price: "Cass heals herself", with nobody in the answer, is still refused.
 
 ## 3. Right already
 

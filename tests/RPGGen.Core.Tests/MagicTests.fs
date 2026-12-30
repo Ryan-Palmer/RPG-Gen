@@ -350,6 +350,8 @@ let tests =
                   keepsSlot (worldOf key level) (cast words spell [ "cass" ]) "to aim at"
 
               keepsSlot (worldOf "warlock" 1) (cast "Cass casts Hex on the bandit" "hex" []) "to aim at"
+              let shot = spendsOne (worldOf "warlock" 1) (cast "Cass casts Hex and shoots the wolf" "hex" [])
+              Expect.isTrue (Active.isUnder "hex" shot.World.Characters[CharacterId "wolf"]) "whom the act strikes at"
               let hexed = spendsOne (worldOf "warlock" 1) (cast "Cass casts Hex" "hex" [])
               Expect.isTrue (Active.isUnder "hex" hexed.World.Characters[CharacterId "wolf"]) "the only foe"
           }
@@ -365,7 +367,7 @@ let tests =
 
               keepsSlot
                   world
-                  (cast "Cass casts Guiding Bolt at the guard and Nan" "guiding-bolt" [ "guard"; "nan" ])
+                  (cast "Cass turns on the guard and Nan with Guiding Bolt" "guiding-bolt" [ "guard"; "nan" ])
                   "at most 1"
           }
 
@@ -406,4 +408,74 @@ let tests =
 
               let guidance = cast "Cass casts Guidance on herself" "guidance" [ "cass" ]
               Expect.equal (SpellAim.boonsFirst world [ own; guidance ]) [ guidance; own ] "before the lock"
+          }
+
+          test "only whom the words name straight after the spell is its aim (the reader's second pass)" {
+              let cleric = worldOf "cleric" 2
+
+              // Somebody else does the burning.
+              for words, who in
+                  [ "As the wolf attacks the guard, Cass uses Divine Spark on him", "guard"
+                    "The fever burns Nan; Cass lays Divine Spark on her", "nan"
+                    "The wolf comes to attack the guard, and Cass uses Divine Spark", "guard" ] do
+                  let spark =
+                      { Actor = cass
+                        Intent = words
+                        Kind = UseFeature(FeatureId "divine-spark", Some(CharacterId who)) }
+
+                  Expect.equal (healed (play [ 3 ] (hurt who 1 cleric) spark)) [ who ] words
+
+              // A boon stays the caster's.
+              for key, spell, words, other in
+                  [ "cleric", "shield-of-faith", "Cass casts Shield of Faith to protect herself from the wolf", "wolf"
+                    "cleric", "shield-of-faith", "Cass casts Shield of Faith as the wolf closes in", "wolf"
+                    "wizard", "mage-armor", "Cass casts Mage Armor and stands beside Mira", "mira"
+                    "wizard", "mage-armor", "Cass casts Mage Armor before she faces the guard", "guard" ] do
+                  let world = worldOf key 1
+
+                  let world =
+                      { world with
+                          Characters =
+                              world.Characters.Add(
+                                  cass,
+                                  { world.Characters[cass] with
+                                      Spells = Some(Set.ofList [ spell ]) }
+                              ) }
+
+                  let done' = spendsOne world (cast words spell [ "cass"; other ])
+                  Expect.isTrue (Active.isUnder spell done'.World.Characters[cass]) words
+
+              let both = cleric |> hurt "cass" 2 |> hurt "bram" 2
+
+              for words in
+                  [ "Cass casts Cure Wounds on Bram, who cannot heal himself"
+                    "Cass mutters to herself and casts Cure Wounds on Bram" ] do
+                  Expect.equal (healed (spendsOne both (cast words "cure-wounds" []))) [ "bram" ] words
+
+              keepsSlot
+                  both
+                  (cast "Cass leans on Bram and casts Cure Wounds on the guard" "cure-wounds" [])
+                  "needs a target"
+
+              for words in
+                  [ "Cass burns the villagers' ropes to free them with Burning Hands"
+                    "Cass casts Burning Hands to light the campfire for them"
+                    "Cass uses Burning Hands on the crate beside the wolf" ] do
+                  keepsSlot (worldOf "wizard" 1) (cast words "burning-hands" [ "cass" ]) "to aim at"
+
+              let bolt =
+                  cast "Cass casts Guiding Bolt at the guard while the wolf sleeps" "guiding-bolt" [ "guard"; "wolf" ]
+
+              Expect.equal (spendsOne cleric bolt).Attacked (Set.ofList (ids [ "guard" ])) "the guard, as the words say"
+
+              let foes = Evolve.fold cleric [ AttitudeChanged(CharacterId "guard", Hostile) ]
+
+              let bolt =
+                  cast
+                      "Cass casts Guiding Bolt at the wolf over the guard's shoulder"
+                      "guiding-bolt"
+                      [ "guard"; "wolf" ]
+
+              Expect.equal (spendsOne foes bolt).Attacked (Set.ofList (ids [ "wolf" ])) "the wolf"
+              keepsSlot foes (cast "Cass casts Guiding Bolt" "guiding-bolt" [ "guard"; "wolf" ]) "at most 1"
           } ]
