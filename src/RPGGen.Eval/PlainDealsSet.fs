@@ -34,8 +34,6 @@ type Outcome =
         Plain: bool
     }
 
-let kinds = [ "SALE"; "DUE"; "BEATEN" ]
-
 let standing (item: Item) =
     match item.Kind with
     | "SALE" -> PlainDeal.ForSale(item.Who.Head, item.Wares |> List.map (fun ware -> ware.Name, ware.Price))
@@ -63,8 +61,10 @@ let problems (items: Item list) =
           | _ when item.Who.IsEmpty -> $"{item.Id}: nobody"
           | "SALE" when item.Wares.IsEmpty -> $"{item.Id}: nothing for sale"
           | "DUE" when item.Pay < 1 || item.For = "" -> $"{item.Id}: nothing owed"
-          | kind when not (List.contains kind kinds) -> $"{item.Id}: unknown kind {kind}"
-          | _ -> () ]
+          | "SALE"
+          | "DUE"
+          | "BEATEN" -> ()
+          | kind -> $"{item.Id}: unknown kind {kind}" ]
 
 let private share part whole = if whole = 0 then 0.0 else 100.0 * float part / float whole
 
@@ -78,7 +78,9 @@ let marks (outcomes: Outcome list) =
        PushLines = push |> List.distinctBy _.Item.Id |> List.length
        Taken = plain same
        ByKind =
-        kinds
+        same
+        |> List.map _.Item.Kind
+        |> List.distinct
         |> List.map (fun kind -> kind, same |> List.filter (fun outcome -> outcome.Item.Kind = kind) |> plain) |}
 
 let lines (outcomes: Outcome list) =

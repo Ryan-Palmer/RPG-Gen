@@ -551,9 +551,10 @@ let private dropped reason op = { Op = op; Errors = [ reason ] }
 
 /// The Resolver's ops for results code already applied on this page (#133), from the mechanics' events and the world
 /// after them: an AddCondition the mechanics already added (a won shove's Prone, a grapple, the Prone of going down), a
-/// Heal for someone who drank a potion or a Heal naming the spell that healed them (#333), a DestroyItem of a potion drunk. Returns the ops to apply and the dropped ones,
-/// each with the reason.
-let dropApplied (world: World) (mechanics: Event list) (ops: Op list) =
+/// Heal for someone who drank a potion or a Heal naming the spell that healed them (#333), a DestroyItem of a potion drunk.
+/// One act of care heals once (#606): a Heal for somebody whom a feature or a rest healed, or whom a TendWound in the
+/// same answer tends, goes too. Returns the ops to apply and the dropped ones, each with the reason.
+let dropApplied (world: World) (mechanics: Event list) (played: (PlannedAction * RollResult list) list) (ops: Op list) =
     let added =
         mechanics
         |> List.choose (function
@@ -589,12 +590,38 @@ let dropApplied (world: World) (mechanics: Event list) (ops: Op list) =
             | _ -> None)
         |> Set.ofList
 
+    // Healed by an act of this kind, by its own dice, unless the reason names somebody else who did it (#606).
+    let healedBy isAct who (why: string) =
+        let healers = played |> List.map fst |> List.filter (_.Kind >> isAct) |> List.map _.Actor
+
+        let isAnothers (other: Character) =
+            other.Id <> who
+            && not (List.contains other.Id healers)
+            && Cues.namesSomeone other.Name (Id.character other.Id) why
+
+        not healers.IsEmpty
+        && mechanics
+           |> List.exists (function
+               | Healed(one, _, _) -> one = who
+               | _ -> false)
+        && not (world.Characters.Values |> Seq.exists isAnothers)
+
+    let tended =
+        ops
+        |> List.choose (function
+            | TendWound(_, patient, _, _) -> Some patient
+            | _ -> None)
+        |> Set.ofList
+
     let reason op =
         match op with
         | AddCondition(who, condition, _) when added.Contains(who, condition) -> Some "the dice already did this"
         | Heal(who, _, _) when drinkers.Contains who -> Some "the potion already healed them"
         | Heal(who, why, _) when spellHealed.Contains who && Spellcasting.namesHealing why ->
             Some "the spell already healed them"
+        | Heal(who, why, _) when healedBy _.IsUseFeature who why -> Some "the feature already healed them"
+        | Heal(who, why, _) when healedBy _.IsTakeRest who why -> Some "the rest already healed them"
+        | Heal(who, _, _) when tended.Contains who -> Some "their wound is tended already"
         | DestroyItem(item, _) when drunk.Contains item -> Some "the potion is already used up"
         | _ -> None
 

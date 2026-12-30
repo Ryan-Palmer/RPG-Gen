@@ -16,7 +16,7 @@ Code knows what stands. It asks nothing unless a hero's roll, outside a fight, m
 |---|---|---|
 | a thing for sale | the person's shop has a thing that the player's words name; its price is the counter's | Persuasion, plain Charisma |
 | a pay that is due | an open promise of this person, and the quest that names them has ended well or the party holds what it asks for | Persuasion, plain Charisma |
-| a beaten foe | here, hurt, and yielded (`Asked.isBeaten`, #584) | Investigation, Perception, Sleight of Hand, plain Intelligence, Wisdom, Dexterity |
+| a beaten foe | here, and dead or hurt and yielded (`Asked.isBeaten`, #584); not a body that the story only told of | Investigation, Perception, Sleight of Hand, plain Intelligence, Wisdom, Dexterity |
 
 Then **one closed question**: does this act only take what stands (SAME), or try for something else (PUSH)? Both orders, 0.8 in each. A clear SAME takes the roll away. Anything else rolls as before.
 

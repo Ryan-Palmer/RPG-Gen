@@ -10,7 +10,7 @@ type Standing =
     | ForSale of seller: string * wares: (string * int) list
     /// This person's promises for what the party has done, or has with them: the gold (0 for a thing), and what for.
     | Due of from: string * promises: (int * string) list
-    /// Beaten foes who are here and have yielded.
+    /// Beaten foes who are here: dead, or hurt and yielded.
     | Yielded of foes: string list
 
 /// The party has done what this promise is for, as far as the log knows: the quest that names the promiser has ended well, or the party
@@ -28,7 +28,7 @@ let private wares (world: World) (input: string) (seller: CharacterId) =
     | Error _ -> []
     | Ok(_, shop) ->
         [ for name, good in Trade.stock shop do
-              if good.Lots > 0 && Cues.namesSomeone name "" input then
+              if good.Lots > 0 && Cues.namesThing input good.Item then
                   name, good.Asked
           for good in Trade.shelf world seller shop do
               if good.Barred.IsNone && Cues.namesThing input good.Item then
@@ -44,6 +44,14 @@ let private other (world: World) (input: string) (against: CharacterId option) =
         |> function
             | [ person ] -> Some person
             | _ -> None
+
+/// A foe whom the party beat, here, who cannot or does not resist. Not a body that the story only told of: that may hide a clue.
+let private isDown (world: World) (foe: Character) =
+    Asked.isBeaten world foe.Id
+    || foe.Life = Dead
+       && world.PaidFoes.Contains foe.Id
+       && foe.Location = world.PartyLocation
+       && not (List.contains foe.Id world.Party)
 
 /// What stands where a hero's roll would settle it; None when nothing does, and then nothing is asked. Persuasion is the roll that a
 /// purchase or a claim gets, and a search is a roll of the eyes or the hands. A lie or a threat always rolls.
@@ -69,7 +77,7 @@ let standing (world: World) (input: string) (action: PlannedAction) : Standing o
     | Some((SkillCheck(Investigation | Perception | SleightOfHand) | AbilityCheck(Intelligence | Wisdom | Dexterity)),
            against) ->
         world.Characters.Values
-        |> Seq.filter (fun foe -> Asked.isBeaten world foe.Id && against |> Option.forall ((=) foe.Id))
+        |> Seq.filter (fun foe -> isDown world foe && against |> Option.forall ((=) foe.Id))
         |> Seq.map _.Name
         |> Seq.toList
         |> function

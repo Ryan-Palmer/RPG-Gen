@@ -27,7 +27,7 @@ let private told (standing: PlainDeal.Standing) =
         "the hero gives or shows what was asked for, or asks for the pay that was promised, and no more",
         $"the hero wants more than was promised, or something else, or wants {from} to come along, tell something or do something"
     | PlainDeal.Yielded foes ->
-        $"""The heroes have beaten {String.Join(" and ", foes)}, who gave up and do not resist.""",
+        $"""The heroes have beaten {String.Join(" and ", foes)}, who are dead or gave up, and do not resist.""",
         "the hero searches these beaten ones or takes what they carry",
         "the hero searches a place, a thing or somebody else, looks out for something, questions or tricks them, or does anything else"
 

@@ -58,7 +58,8 @@ let rows =
                               | Contested(who, _, _, _, true)
                               | Checked(who, _, _, _, true) -> List.contains who before.Party
                               | _ -> false)
-                      row $"foe's thing, won roll {wonOne}" $"{name} of {Id.character foe}"
+                      let fell = (Evolve.fold before page.Events).Characters[foe].Life <> Alive
+                      row $"foe's thing, won roll {wonOne}, fell this round {fell}" $"{name} of {Id.character foe}"
                   | _ -> ()
               | _ -> ()
 

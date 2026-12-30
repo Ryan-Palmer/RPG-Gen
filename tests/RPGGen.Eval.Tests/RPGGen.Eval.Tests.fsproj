@@ -83,6 +83,7 @@
     <Compile Include="UnclearSetTests.fs" />
     <Compile Include="ArgsTests.fs" />
     <Compile Include="EdgesSetTests.fs" />
+    <Compile Include="PlainDealsSetTests.fs" />
     <Compile Include="WonTriesSetTests.fs" />
     <Compile Include="AimsSetTests.fs" />
     <Compile Include="BuildStampTests.fs" />

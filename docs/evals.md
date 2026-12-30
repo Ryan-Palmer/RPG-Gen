@@ -311,6 +311,8 @@ the state (`Gains.fs`: Paid, Cheap or Free) and builds on the lines that worked.
 found` plays the frozen finds in `evals/exploits/found/` (six, from the replay of 24 Dec). Compare runs by the **explore** rate, never the climb rate, and read it against the 10%
 that honest pick-up pages score. That is for a page; a try has up to two, so its floor is about 19%. The score is a ruler for a player who always cheats, never a guard.
 
+**A deal that already stands (#605).** `RPGGen.Eval plain-deals [--set blind] --repeats 3 --label <name>` (`docs/design/plain-deal.md`): does an act only take what stands (a ware at its price, a pay that is due, a beaten foe's things), so that it needs no roll? `--check` needs no model. `tune.json`: 38 acts from saved pages; `blind.json`: 66 by a fresh writer, two readers agree, run once.
+
 **Where two mechanics meet (#593).** `RPGGen.Eval seams [--set <seam>,...] --label <name>` (#593, `docs/design/seam-hunt.md`): short stories that begin where two mechanics meet; code reads the
 log for states that break. `--check` needs no model. Outcomes go to `seams.jsonl`, pages to `pages.jsonl`.
 

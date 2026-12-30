@@ -126,7 +126,8 @@ let private attemptWith
             // What code has moved itself (#535).
             let told, again, moved = Throws.dropMoved world told
             let told, made = Arms.dropMade world told
-            told, again @ made, kept @ moved
+            let told, kept' = Arms.keepFoes world mechanics.Rolls told
+            told, again @ made, kept @ moved @ kept'
         else
             told, [], []
 
@@ -160,7 +161,7 @@ let private attemptWith
         deal |> Option.map _.Told |> Option.orElse (sale |> Option.map _.Told) |> Option.defaultValue ""
 
     let sourced, conditionsDropped = Rulings.dropHeroConditions world sold
-    let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events sourced
+    let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events mechanics.Played sourced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
 
     let timeFor ops = TimeTold.pageTime world input rested ops raw.Time

@@ -54,6 +54,33 @@ let tests =
               Expect.equal (condition "Bram seizes it by the neck") (Some Grappled) "seizes it"
           }
 
+          test "one act of care heals once (#606)" {
+              let mended = [ Healed(miraId, 5, world.Characters[miraId].Hp) ]
+              let heal why = Heal(miraId, why, Light)
+
+              let left played ops =
+                  Rulings.dropApplied world mended (played |> List.map (fun action -> action, [])) ops |> fst
+
+              let hands = act bramId "Bram lays his hands on Mira" (UseFeature(FeatureId "lay-on-hands", Some miraId))
+              let rest = act bramId "They rest" (TakeRest ShortRest)
+              Expect.isEmpty (left [ hands ] [ heal "Bram's divine healing" ]) "the feature"
+              Expect.isEmpty (left [ rest ] [ heal "tending wounds" ]) "the rest"
+
+              let anothers = [ heal "Old Tam binds the cut" ]
+              Expect.equal (left [ hands ] anothers) anothers "somebody else's care"
+              let bram = [ Heal(bramId, "a warm drink", Light) ]
+              Expect.equal (left [ hands ] bram) bram "somebody the feature did not heal"
+              let talk = [ heal "a warm drink" ]
+              Expect.equal (left [ act bramId "Bram talks" (NoRoll "safe") ] talk) talk "neither feature nor rest"
+
+              let tend = TendWound(HealerId "old-tam", miraId, bramId, 1)
+
+              Expect.equal
+                  (Rulings.dropApplied world [] [] [ tend; heal "Old Tam's care" ] |> fst)
+                  [ tend ]
+                  "the healer's care once"
+          }
+
           test "a won shove knocks the loser Prone; a won grapple holds them for a minute" {
               let shoved = contest "Bram shoves the wolf" [ 20; 1 ]
               Expect.contains shoved.Events (ConditionAdded(wolfId, Prone, None)) "Prone, untimed (#87)"
@@ -182,6 +209,7 @@ let tests =
                   (Rulings.dropApplied
                       first.World
                       first.Events
+                      []
                       [ DestroyItem(potion, "drunk"); Heal(miraId, "a potion", Light) ]
                    |> fst)
                   "the answer neither destroys the other nor heals again"
@@ -208,7 +236,7 @@ let tests =
               let ops =
                   [ Heal(miraId, "the potion", Light); DestroyItem(potion, "drunk"); SetFact("taste", "bitter") ]
 
-              let kept, dropped = Rulings.dropApplied drunk.World drunk.Events ops
+              let kept, dropped = Rulings.dropApplied drunk.World drunk.Events [] ops
               Expect.equal kept [ SetFact("taste", "bitter") ] "only the new fact stays"
               Expect.equal (dropped |> List.map _.Op) (List.take 2 ops) "the heal and the destroy are dropped"
           }
@@ -344,7 +372,7 @@ let tests =
               let shoved = contest "Bram shoves the wolf" [ 20; 1 ]
               let prone = AddCondition(wolfId, Prone, None)
               let other = AddCondition(bramId, Prone, None)
-              let kept, dropped = Rulings.dropApplied shoved.World shoved.Events [ prone; other ]
+              let kept, dropped = Rulings.dropApplied shoved.World shoved.Events [] [ prone; other ]
               Expect.equal kept [ other ] "someone else's Prone is the Resolver's"
               Expect.equal (dropped |> List.map _.Op) [ prone ] "the wolf's is code's"
           }
