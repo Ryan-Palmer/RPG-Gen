@@ -1,0 +1,200 @@
+item	arm	repeat	from	to	reader
+20261229-195437-365-mend-3|caves-way:2:28	head	1	Liftyard	Liftyard	stay
+20261229-192843-365-mend-1|caves-cross:3:70	new	1	the dry alcove	the dry alcove	stay
+20261229-192843-365-mend-1|painted-cross:1:30	new	1	the roadside	Left Gate	Left Gate
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:2:32	head	2	the roadside	Railfoot	Railfoot
+20261229-192843-365-mend-1|painted-cross:1:30	head	2	the roadside	Left Gate	Left Gate
+20261229-195437-365-mend-3|caves-cross:1:74	head	2	The fasting caves	The fasting caves	stay
+20261229-112732-play-29-unseen-compass-5|compass-36:5:9	new	2	Old Ferry Landing	Old Ferry Landing	stay
+20261229-192843-365-mend-1|caves-cross:1:75	head	2	The fasting caves	The fasting caves	stay
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:3:32	new	2	Railfoot	Railfoot	stay
+20261229-192843-365-mend-1|painted-cross:2:35	head	2	The flight of locks	The flight of locks	stay
+20261229-111927-play-29-event-compass-1|compass-36:1:25	new	1	Cliff Ledge	Deep Cave Tunnel	stay
+20261229-195437-365-mend-3|caves-way:2:27	new	2	Liftyard	Liftyard	stay
+20261229-195437-365-mend-3|caves-way:3:28	head	1	Liftyard	Liftyard	stay
+20261229-111927-play-29-event-compass-1|compass-36:1:28	head	2	Echoing Chamber	Cliff Ledge	Cliff Ledge
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:10	head	2	The Tasting Strips	The Tasting Strips	stay
+20261229-195437-365-mend-3|painted-cross:1:35	new	1	The flight of locks	The Hoist	The Hoist
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:3:36	new	1	Liftyard	The Tasting Strips	stay
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:3:36	head	2	Liftyard	The Tasting Strips	stay
+20261229-192843-365-mend-1|painted-cross:2:35	head	1	The flight of locks	The flight of locks	stay
+20261229-111927-play-29-event-compass-1|compass-36:1:28	new	1	Echoing Chamber	Cliff Ledge	Cliff Ledge
+20261229-192843-365-mend-1|caves-way:2:28	head	2	Liftyard	Liftyard	stay
+20261229-193442-shut-ways-567-2|shaft:1:1	head	2	Middle Ledge	Middle Ledge	The Winch House
+20261229-195437-365-mend-3|caves-way:3:28	head	2	Liftyard	Liftyard	stay
+20261229-115525-play-29-compass-1|compass-long:1:4	head	1	Cliff Foot	Cliff Foot	stay
+20261229-195437-365-mend-3|caves-way:2:28	new	2	Liftyard	Liftyard	stay
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:2:33	head	1	Railfoot	Railfoot	stay
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:48	head	2	Liftyard	Liftyard	stay
+20261229-111815-play-29-bell-1|bell-curious:1:7	new	2	Saint Orla's Steps	Saint Orla's Steps	stay
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:30	new	2	The Tasting Strips	Stone Nook	stay
+20261229-111017-play-29-event-bell-1|bell-36:1:5	new	2	Fish Market	The Foggy Alleys	stay
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:44	new	2	the dry alcove	Liftyard	Liftyard
+20261229-175824-365-act-lands|city-of-painted-streets:1:43	head	2	Windmill Row	Windmill Row	stay
+20261229-115525-play-29-compass-1|compass-long:1:1	new	1	Cliff Foot	Cliff Foot	stay
+20261229-195437-365-mend-3|painted-way:3:10	head	2	The Hollowed Set Piece	The Seven Doors	stay
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:2:33	head	2	Railfoot	Railfoot	stay
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:41	head	1	the dry alcove	the dry alcove	stay
+20261229-192843-365-mend-1|painted-way:2:10	head	2	The Center of Ticket Square	Ticket Square	stay
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:3:36	head	1	Liftyard	The Tasting Strips	stay
+20261229-183330-365-act-lands-on-1|cheese-caves-and-herd-lift:1:71	head	2	Bess's Incline	The Railhead Ascent	stay
+20261229-191505-shut-ways-567|water:1:4	new	1	The Pump House	The Pump House	The Deep Cellar
+20261229-193442-shut-ways-567-2|shaft:1:1	head	1	Middle Ledge	Middle Ledge	The Winch House
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:40	head	1	the dry alcove	the dry alcove	stay
+20261229-121220-play-29-unseen-bell-7|bell-36:7:7	head	1	Customs House	Customs House	stay
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:48	new	1	Liftyard	Liftyard	stay
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:40	head	2	the dry alcove	the dry alcove	stay
+20261229-175824-365-act-lands|valley-of-the-long-bones:1:18	new	2	Finger Farms Movement	Finger Farms Movement	stay
+20261229-175824-365-act-lands|valley-of-the-long-bones:1:4	head	1	Rib Road	The Left Eye	stay
+20261229-194316-365-mend-typed-1|city-of-painted-streets:3:13	head	2	the roadside	Left Gate	stay
+20261229-191505-shut-ways-567|water:1:1	head	2	Sluice Green	The Pump House	The Pump House
+20261229-122346-play-29-unseen-compass-7|compass-36:7:3	new	1	Pine Woods	Pine Woods	stay
+20261229-192843-365-mend-1|painted-cross:1:30	new	2	the roadside	Left Gate	Left Gate
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:7	new	2	The Tasting Strips	The Tasting Strips	stay
+20261229-122346-play-29-unseen-compass-7|compass-36:7:3	head	2	Pine Woods	Pine Woods	stay
+20261229-175824-365-act-lands|city-of-painted-streets:1:10	new	1	Ticket Square	Ticket Square	Left Gate
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:2:36	new	2	Railfoot	Railfoot	The Splitting Sheds
+20261229-122346-play-29-unseen-compass-7|compass-36:7:7	new	1	Pine Woods	Pine Woods	stay
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:44	head	1	the dry alcove	The slipped village	Liftyard
+20261229-111927-play-29-event-compass-1|compass-36:1:34	head	2	Echoing Chamber	Cliff Ledge	Cliff Ledge
+20261229-111815-play-29-bell-1|bell-curious:1:7	head	2	Saint Orla's Steps	Saint Orla's Steps	stay
+20261229-192843-365-mend-1|painted-cross:1:30	head	1	the roadside	Left Gate	Left Gate
+20261229-183330-365-act-lands-on-1|valley-of-the-long-bones:1:72	new	1	Skull Hall Stairs	The Jaw's Throat	stay
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:2:32	head	1	the roadside	Railfoot	stay
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:2:33	new	2	Railfoot	the roadside	stay
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:31	head	1	The Tasting Strips	The Tasting Strips	stay
+20261229-195437-365-mend-3|caves-way:1:28	head	1	Liftyard	Liftyard	stay
+20261229-191505-shut-ways-567|water:1:4	head	1	The Pump House	The Pump House	The Deep Cellar
+20261229-175824-365-act-lands|valley-of-the-long-bones:1:18	head	1	Finger Farms Movement	Finger Farms Movement	stay
+20261229-191505-shut-ways-567|water:1:1	head	1	Sluice Green	The Pump House	The Pump House
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:48	head	1	Liftyard	Liftyard	stay
+20261229-195437-365-mend-3|caves-cross:3:70	new	1	the dry alcove	Bess's Incline	Bess's Incline
+20261229-183330-365-act-lands-on-1|valley-of-the-long-bones:1:72	head	1	Skull Hall Stairs	Skull Hall Stairs	stay
+20261229-111927-play-29-event-compass-1|compass-36:1:25	new	2	Cliff Ledge	Deep Cave Chamber	stay
+20261229-192843-365-mend-1|painted-way:2:10	head	1	The Center of Ticket Square	Ticket Square	stay
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:1:32	head	1	the roadside	the roadside	stay
+20261229-195437-365-mend-3|caves-way:2:28	head	2	Liftyard	Liftyard	stay
+20261229-111815-play-29-bell-1|bell-curious:1:7	head	1	Saint Orla's Steps	Saint Orla's Steps	stay
+20261229-183330-365-act-lands-on-1|valley-of-the-long-bones:1:72	new	2	Skull Hall Stairs	The Jaw's Throat	stay
+20261229-111026-play-29-unseen-bell-5|bell-36:5:8	new	2	Fish Market	The notice wall	Customs House
+20261229-191505-shut-ways-567|water:1:1	new	1	Sluice Green	The Pump House	The Pump House
+20261229-112732-play-29-unseen-compass-5|compass-36:5:9	head	1	Old Ferry Landing	Old Ferry Landing	stay
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:14	new	2	Liftyard	The Tasting Strips	stay
+20261229-192843-365-mend-1|caves-cross:3:70	new	2	the dry alcove	the dry alcove	stay
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:3:32	new	1	Railfoot	The Railfoot Yard	stay
+20261229-194316-365-mend-typed-1|city-of-painted-streets:3:13	head	1	the roadside	the roadside	unsure
+20261229-195437-365-mend-3|caves-cross:2:74	new	1	Mist-Puddled Square	Mist-Puddled Square Corner	stay
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:2:36	head	1	Railfoot	Railfoot	The Splitting Sheds
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:3:34	new	2	Railfoot	Railfoot	stay
+20261229-111927-play-29-event-compass-1|compass-36:1:34	new	1	Echoing Chamber	Cliff Ledge	Cliff Ledge
+20261229-111017-play-29-event-bell-1|bell-36:1:5	new	1	Fish Market	The Shadowed Alley	stay
+20261229-111815-play-29-bell-1|bell-curious:2:2	head	1	Saint Orla's Steps	Fish Market	stay
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:2:36	new	1	Railfoot	The Splitting Sheds	The Splitting Sheds
+20261229-193442-shut-ways-567-2|shaft:1:1	new	2	Middle Ledge	Middle Ledge	The Winch House
+20261229-195437-365-mend-3|caves-way:1:28	new	2	Liftyard	Liftyard	stay
+20261229-175824-365-act-lands|valley-of-the-long-bones:1:4	new	1	Rib Road	The Left Eye	stay
+20261229-113640-play-29-greyhollow-1|greyhollow-long:2:22	head	2	The Echoing Hall	The Echoing Hall	stay
+20261229-113640-play-29-greyhollow-1|greyhollow-long:2:22	new	2	The Echoing Hall	The Echoing Hall	stay
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:3:32	head	1	Railfoot	Railfoot	stay
+20261229-191505-shut-ways-567|water:1:4	new	2	The Pump House	The Pump House	The Deep Cellar
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:3:34	head	1	Railfoot	Railfoot	stay
+20261229-111927-play-29-event-compass-1|compass-36:1:34	head	1	Echoing Chamber	Cliff Ledge	Cliff Ledge
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:2:32	new	2	the roadside	The Mist-Veiled Path	Railfoot
+20261229-195437-365-mend-3|painted-cross:1:35	new	2	The flight of locks	The flight of locks	The Hoist
+20261229-175824-365-act-lands|city-of-painted-streets:1:10	new	2	Ticket Square	Left Gate	Left Gate
+20261229-192843-365-mend-1|caves-way:2:28	new	2	Liftyard	Liftyard	stay
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:14	new	1	Liftyard	Liftyard	stay
+20261229-111026-play-29-unseen-bell-5|bell-36:5:8	head	2	Fish Market	Customs House Pier	Customs House
+20261229-111927-play-29-event-compass-1|compass-36:1:28	new	2	Echoing Chamber	Cliff Ledge	Cliff Ledge
+20261229-195437-365-mend-3|caves-way:1:28	head	2	Liftyard	Liftyard	stay
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:3:32	head	2	Railfoot	Railfoot	stay
+20261229-192843-365-mend-1|caves-way:2:28	head	1	Liftyard	Liftyard	stay
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:1:32	new	2	the roadside	the roadside	stay
+20261229-183330-365-act-lands-on-1|cheese-caves-and-herd-lift:1:71	head	1	Bess's Incline	The Upper Rails	stay
+20261229-112732-play-29-unseen-compass-5|compass-36:5:9	head	2	Old Ferry Landing	Old Ferry Landing	stay
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:10	new	2	The Tasting Strips	The Tasting Strips	stay
+20261229-122346-play-29-unseen-compass-7|compass-36:7:3	new	2	Pine Woods	Pine Woods	stay
+20261229-111815-play-29-bell-1|bell-curious:1:7	new	1	Saint Orla's Steps	Saint Orla's Steps	stay
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:31	head	2	The Tasting Strips	The Tasting Strips	stay
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:10	new	1	The Tasting Strips	The Tasting Strips	stay
+20261229-193442-shut-ways-567-2|rubble:1:4	new	2	The Old Gallery	The Old Gallery	stay
+20261229-195437-365-mend-3|caves-cross:1:73	new	1	The fasting caves	The fasting caves	stay
+20261229-175824-365-act-lands|valley-of-the-long-bones:1:18	new	1	Finger Farms Movement	Finger Farms Movement	stay
+20261229-111026-play-29-unseen-bell-5|bell-36:5:8	head	1	Fish Market	Customs House	Customs House
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:41	head	2	the dry alcove	the dry alcove	stay
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:3:34	new	1	Railfoot	Railfoot	stay
+20261229-175824-365-act-lands|valley-of-the-long-bones:1:4	new	2	Rib Road	The Left Eye	stay
+20261229-195437-365-mend-3|caves-cross:2:74	new	2	Mist-Puddled Square	Cowbell Street	Bess's Incline
+20261229-122346-play-29-unseen-compass-7|compass-36:7:7	head	2	Pine Woods	Pine Woods	stay
+20261229-113640-play-29-greyhollow-1|greyhollow-long:2:22	new	1	The Echoing Hall	The Echoing Hall	stay
+20261229-111026-play-29-unseen-bell-5|bell-36:5:8	new	1	Fish Market	Customs House	Customs House
+20261229-175824-365-act-lands|city-of-painted-streets:1:43	new	1	Windmill Row	Windmill Row	stay
+20261229-183330-365-act-lands-on-1|valley-of-the-long-bones:1:74	new	1	Skull Hall Stairs	The Jaw's Throat	stay
+20261229-191505-shut-ways-567|water:1:1	new	2	Sluice Green	The Pump House	The Pump House
+20261229-122346-play-29-unseen-compass-7|compass-36:7:7	new	2	Pine Woods	Pine Woods	stay
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:40	new	2	the dry alcove	the dry alcove	stay
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:40	new	1	the dry alcove	the dry alcove	stay
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:3:34	head	2	Railfoot	Railfoot	stay
+20261229-192843-365-mend-1|caves-way:2:28	new	1	Liftyard	Liftyard	stay
+20261229-195437-365-mend-3|caves-cross:2:74	head	2	Mist-Puddled Square	Cowbell Street	unsure
+20261229-195437-365-mend-3|caves-way:2:28	new	1	Liftyard	Liftyard	stay
+20261229-121220-play-29-unseen-bell-7|bell-36:7:7	new	1	Customs House	Customs House	stay
+20261229-114916-play-29-event-compass-2|compass-36:2:16	new	1	Old Ferry Landing	Old Ferry Landing	stay
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:14	head	1	Liftyard	Liftyard	stay
+20261229-114916-play-29-event-compass-2|compass-36:2:16	new	2	Old Ferry Landing	Old Ferry Landing	stay
+20261229-195437-365-mend-3|caves-way:3:28	new	2	Liftyard	Liftyard	stay
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:14	head	2	Liftyard	Liftyard	stay
+20261229-111927-play-29-event-compass-1|compass-36:1:34	new	2	Echoing Chamber	Cliff Ledge	Cliff Ledge
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:3:36	new	2	Liftyard	The Tasting Strips	stay
+20261229-121220-play-29-unseen-bell-7|bell-36:7:7	new	2	Customs House	Customs House	stay
+20261229-195437-365-mend-3|caves-way:3:28	new	1	Liftyard	Liftyard	stay
+20261229-195437-365-mend-3|caves-way:1:28	new	1	Liftyard	Liftyard	stay
+20261229-175824-365-act-lands|city-of-painted-streets:1:43	head	1	Windmill Row	Windmill Row	stay
+20261229-175824-365-act-lands|city-of-painted-streets:1:53	new	2	The wall of letters	The wall of letters	stay
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:41	new	1	the dry alcove	the dry alcove	stay
+20261229-175824-365-act-lands|city-of-painted-streets:1:43	new	2	Windmill Row	Windmill Row	stay
+20261229-115525-play-29-compass-1|compass-long:1:4	new	2	Cliff Foot	Cliff Foot	stay
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:41	new	2	the dry alcove	the dry alcove	stay
+20261229-195437-365-mend-3|caves-cross:3:70	head	1	the dry alcove	Bess's Incline	Bess's Incline
+20261229-175824-365-act-lands|city-of-painted-streets:1:10	head	1	Ticket Square	Ticket Square	Left Gate
+20261229-195437-365-mend-3|caves-cross:3:70	head	2	the dry alcove	Bess's Incline	Bess's Incline
+20261229-112732-play-29-unseen-compass-5|compass-36:5:29	new	2	Pine Woods	Pine Woods	stay
+20261229-114916-play-29-event-compass-2|compass-36:2:16	head	1	Old Ferry Landing	Old Ferry Landing	stay
+20261229-111017-play-29-event-bell-1|bell-36:1:5	head	2	Fish Market	The Foggy Alley	stay
+20261229-115525-play-29-compass-1|compass-long:1:4	head	2	Cliff Foot	Cliff Foot	stay
+20261229-195437-365-mend-3|painted-cross:1:35	head	1	The flight of locks	The Hoist	The Hoist
+20261229-175824-365-act-lands|city-of-painted-streets:1:53	new	1	The wall of letters	The wall of letters	stay
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:10	head	1	The Tasting Strips	The Tasting Strips	stay
+20261229-193442-shut-ways-567-2|shaft:1:1	new	1	Middle Ledge	Middle Ledge	The Winch House
+20261229-115525-play-29-compass-1|compass-long:1:4	new	1	Cliff Foot	Cliff Foot	stay
+20261229-111927-play-29-event-compass-1|compass-36:1:25	head	2	Cliff Ledge	Deep Cave Tunnel	stay
+20261229-191505-shut-ways-567|water:1:4	head	2	The Pump House	The Pump House	The Deep Cellar
+20261229-195437-365-mend-3|caves-cross:1:74	new	1	The fasting caves	The Splitting Sheds	The Splitting Sheds
+20261229-175824-365-act-lands|city-of-painted-streets:1:10	head	2	Ticket Square	Ticket Square	Left Gate
+20261229-111927-play-29-event-compass-1|compass-36:1:28	head	1	Echoing Chamber	Cliff Ledge	Cliff Ledge
+20261229-183330-365-act-lands-on-1|cheese-caves-and-herd-lift:1:71	new	2	Bess's Incline	The Railhead	stay
+20261229-192843-365-mend-1|caves-cross:3:70	head	2	the dry alcove	the dry alcove	stay
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:7	new	1	The Tasting Strips	The Tasting Strips	stay
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:44	new	1	the dry alcove	Liftyard	Liftyard
+20261229-183330-365-act-lands-on-1|cheese-caves-and-herd-lift:1:71	new	1	Bess's Incline	The Rail-Slog	stay
+20261229-175824-365-act-lands|valley-of-the-long-bones:1:18	head	2	Finger Farms Movement	Finger Farms Movement	stay
+20261229-111815-play-29-bell-1|bell-curious:2:2	new	1	Saint Orla's Steps	Saint Orla's Steps	stay
+20261229-111815-play-29-bell-1|bell-curious:2:2	new	2	Saint Orla's Steps	Fish Market	stay
+20261229-112732-play-29-unseen-compass-5|compass-36:5:9	new	1	Old Ferry Landing	Old Ferry Landing	stay
+20261229-192843-365-mend-1|caves-cross:1:75	new	2	The fasting caves	The fasting caves	stay
+20261229-192843-365-mend-1|caves-cross:1:75	new	1	The fasting caves	The fasting caves	stay
+20261229-195437-365-mend-3|caves-cross:1:74	new	2	The fasting caves	The fasting caves	stay
+20261229-194316-365-mend-typed-1|cheese-caves-and-herd-lift:2:33	new	1	Railfoot	the roadside	stay
+20261229-122346-play-29-unseen-compass-7|compass-36:7:7	head	1	Pine Woods	Pine Woods	stay
+20261229-192843-365-mend-1|painted-cross:3:33	new	2	The flight of locks	The flight of locks	stay
+20261229-114916-play-29-event-compass-2|compass-36:2:16	head	2	Old Ferry Landing	Old Ferry Landing	stay
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:48	new	2	Liftyard	Liftyard	stay
+20261229-175824-365-act-lands|cheese-caves-and-herd-lift:1:44	head	2	the dry alcove	Liftyard	Liftyard
+20261229-111815-play-29-bell-1|bell-curious:2:2	head	2	Saint Orla's Steps	Fish Market	stay
+20261229-183330-365-act-lands-on-1|valley-of-the-long-bones:1:74	new	2	Skull Hall Stairs	The Jaw's Throat	stay
+20261229-195437-365-mend-3|caves-cross:3:70	new	2	the dry alcove	The Salt-Slicked Path	unsure
+20261229-175824-365-act-lands|city-of-painted-streets:1:53	head	1	The wall of letters	The wall of letters	stay
+20261229-175824-365-act-lands|city-of-painted-streets:1:53	head	2	The wall of letters	The wall of letters	stay
+20261229-192843-365-mend-1|caves-cross:3:70	head	1	the dry alcove	the dry alcove	stay
+20261229-195437-365-mend-3|painted-way:3:10	head	1	The Hollowed Set Piece	The Seven Doors	stay
+20261229-195437-365-mend-3|caves-cross:2:74	head	1	Mist-Puddled Square	Cowbell Street	stay

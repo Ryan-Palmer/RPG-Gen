@@ -1097,8 +1097,9 @@ let private which ask (shown: World) (read: string) (page: Page) (hooks: Hook li
     }
 
 /// The job the party took on `page`, of those that were in its note (`shown`: the world before the page): one is asked about
-/// alone, several in one question. `world`: after the page; `read`: the page before it.
+/// alone, several in one question. `waits`: those that may be meant (`JobOffer.mayBeTaken`). `world`: after the page; `read`: the page before it.
 let taking
+    (waits: Hook -> bool)
     (ask: string -> string -> (string list -> string) -> Task<bool>)
     (choose: string list -> (string list -> string) -> Task<Map<string, float> option list>)
     (shown: World)
@@ -1109,7 +1110,7 @@ let taking
     task {
         let! agreed =
             // Told on an earlier page: nobody agrees to what they have not read yet.
-            match SideQuests.known shown page.Number with
+            match SideQuests.known shown page.Number |> List.filter waits with
             | [] -> Task.FromResult None
             | [ hook ] ->
                 task {
@@ -1365,7 +1366,16 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 if turnPage then
                     let read = pages |> List.rev |> List.tryItem 1 |> Option.map _.Narration |> Option.defaultValue ""
 
-                    taking calls.Ask (fun words question -> calls.Writer.Which words question ct) shown world read last
+                    let waits = JobOffer.mayBeTaken (List.truncate (pages.Length - 1) pages) last.Input
+
+                    taking
+                        waits
+                        calls.Ask
+                        (fun words question -> calls.Writer.Which words question ct)
+                        shown
+                        world
+                        read
+                        last
                 else
                     Task.FromResult []
 
@@ -1541,7 +1551,7 @@ let revise (calls: ArcWriter) (pages: Page list) (actEnded: int option) (ct: Can
             match actEnded with
             // Never for a campaign file: its acts to come stand as they are written (#576).
             | Some number when not (world.Arc |> Option.exists StoryArc.fromFile) -> Some(ActBreak number)
-            | _ -> StoryArc.trigger pages
+            | _ -> StoryArc.missedBreak pages |> Option.orElseWith (fun () -> StoryArc.trigger pages)
 
         match List.tryLast pages, cause with
         | Some last, Some cause ->

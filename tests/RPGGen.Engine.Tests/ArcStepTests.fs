@@ -1133,6 +1133,90 @@ let tests =
               Expect.contains result.Arc (BeatReached(BeatKey "a2", 2)) "reached"
           }
 
+          test "by code alone no call is made, and what the page did for the story is kept (story-read.md)" {
+              let fake = fakeWriter [ spine ]
+              let opening, given, _ = placedPages ()
+              let world = Evolve.ofPages [ opening ]
+              let arc = world.Arc.Value
+              let netta = world.Characters.Values |> Seq.find (fun who -> who.Name = "Netta Crane")
+              let entry = arc.Cast |> List.find (fun entry -> entry.Name = "Oriel Vane")
+
+              let met =
+                  { netta with
+                      Id = CharacterId "oriel-vane"
+                      Name = entry.Name }
+
+              let page =
+                  { blank 1 with
+                      Events = CharacterCreated met :: StoryArc.givenTo world world arc 1 given }
+
+              let result = step (PlotStep.byCodeAlone (plotter (fun _ -> true) fake)) [ opening; page ]
+
+              Expect.isEmpty fake.Asked "no call"
+              Expect.contains result.Arc (CastBound(entry.Key, Character met.Id, 1)) "who was met"
+              let after = Evolve.ofPages (recorded result [ opening; page ])
+              let next = (StoryArc.nextFrom after given).Value
+
+              Expect.isTrue
+                  (after.Notebook.Secrets
+                   |> List.exists (fun secret -> secret.Truth = next.Lead && secret.EarnedOn = Some 1))
+                  "and the way to the next event"
+          }
+
+          test "code alone takes no silence for a no: the next page asks again (story-read.md)" {
+              let fake = fakeWriter [ spine ]
+              let opening, _, _ = placedPages ()
+              let world = Evolve.ofPages [ opening ]
+              let here = world.Locations[world.PartyLocation]
+
+              let town =
+                  { here with
+                      Id = LocationId "new-town"
+                      Name = "New Town" }
+
+              let page =
+                  { blank 1 with
+                      Events = [ LocationCreated town; PartyMoved(town.Id, world.Party) ] }
+
+              let danger =
+                  Some
+                      { Foe = CharacterId "somebody"
+                        Stage = DangerStage.Warned 1 }
+
+              let calls = plotter (fun _ -> true) fake
+
+              let result =
+                  PlotStep.stepAlone calls [ opening; page ] System.Threading.CancellationToken.None |> _.Result
+
+              Expect.isFalse
+                  (result.Arc
+                   |> List.exists (function
+                       | HubJudged(_, false)
+                       | PlaceJudged(_, false)
+                       | NightsWritten(_, [])
+                       | ArcRevised _ -> true
+                       | _ -> false))
+                  "nothing is written down for good"
+
+              let pages = recorded result [ opening; page ] @ [ blank 2 ]
+              Expect.contains (step calls pages).Arc (HubJudged(town.Id, true)) "the next page's step asks"
+
+              let gaveWay: PlotStep.PlotStep =
+                  { result with
+                      Notebook =
+                          Some
+                              { DmNotebook.Empty with
+                                  Danger =
+                                      Some
+                                          { Foe = CharacterId "somebody"
+                                            Stage = DangerStage.GivingWay 2 } } }
+
+              Expect.equal
+                  ((PlotStep.withoutGuesses danger gaveWay).Notebook |> Option.bind _.Danger)
+                  danger
+                  "a foe does not back off because nobody was asked"
+          }
+
           test "a fight kills whom the turning point needs: the act has another after the same page (#486)" {
               let opening, _, far = placedPages ()
               let world = Evolve.ofPages [ opening ]
@@ -1679,6 +1763,31 @@ let tests =
 
               Expect.equal steps [ "ended 1"; "began 2"; "detailed 2"; "revised 1" ] "in this order, once"
               Expect.equal (agents fake |> List.filter ((=) "revise") |> List.length) 1 "the reviser is asked once"
+          }
+
+          test "an act break that code did alone is put to the reviser after the next page, once (story-read.md)" {
+              let fake = fakeWriter [ spine ]
+              let calls = plotter (fun _ -> false) fake
+              let opening = recorded (step calls [ openingPage () ]) [ openingPage () ]
+
+              let lost =
+                  { blank 1 with
+                      Arced = Some [ ActEnded(1, 1); ActBegan(2, 1) ]
+                      Narration = "one" }
+
+              let revised (result: PlotStep.PlotStep) =
+                  result.Arc
+                  |> List.choose (function
+                      | ArcRevised(ActBreak number, _) -> Some number
+                      | _ -> None)
+
+              let pages = opening @ [ lost; { blank 2 with Narration = "two" } ]
+              let result = step calls pages
+              Expect.equal (revised result) [ 1 ] "asked now"
+              let later = recorded result pages @ [ { blank 3 with Narration = "three" } ]
+              Expect.isEmpty (revised (step calls later)) "and not again"
+              let late = opening @ [ lost; { blank 12 with Narration = "twelve" } ]
+              Expect.isNone (StoryArc.missedBreak late) "nor long after"
           }
 
           test "after the last act's turning point the next turn page closes the book" {

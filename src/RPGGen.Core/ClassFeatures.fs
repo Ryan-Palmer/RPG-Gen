@@ -16,6 +16,33 @@ let levelUp (character: Character) (level: int) : Event list =
 
         Spellcasting.resized same character (pools classKey level character.Abilities)
 
+/// Where code puts an Ability Score Improvement (#600), one ability for each of its two points: both on the class's main
+/// ability; one there and one on another when that evens out two odd scores, or when the main one is at 19; elsewhere once it
+/// is at 20, the most a score can be.
+let improvement (character: Character) : Ability list =
+    let score = Sheet.score character.Abilities
+
+    let main =
+        match character.Class with
+        | Some("barbarian" | "fighter" | "paladin") when score Dexterity <= score Strength -> Strength
+        | Some("ranger") when score Strength > score Dexterity -> Strength
+        | Some("cleric" | "druid") -> Wisdom
+        | Some "wizard" -> Intelligence
+        | Some("bard" | "sorcerer" | "warlock") -> Charisma
+        | _ -> Dexterity
+
+    let others = [ Constitution; Dexterity; Wisdom; Strength ] |> List.except [ main ]
+    let odd = others |> List.truncate 3 |> List.tryFind (fun ability -> score ability % 2 = 1)
+
+    match score main, odd with
+    | own, Some other when own < 20 && own % 2 = 1 -> [ main; other ]
+    | own, _ when own <= 18 -> [ main; main ]
+    | own, _ ->
+        [ if own < 20 then
+              main
+          yield! others |> List.collect (fun ability -> List.replicate (max 0 (20 - score ability)) ability) ]
+        |> List.truncate 2
+
 /// A feature in effect from now until `minutes` from now; in a fight, also until 10 rounds a minute from now (the
 /// clock does not move during rounds, so a round end stands in for it, as for conditions' round timers). The minutes
 /// count from `World.startMinute`, so the end is right once the fight's rounds reach the clock (#142).

@@ -16,7 +16,6 @@ export interface Card {
 
 /** What the player chose for a tale, kept over a reload: their own heroes, if any, and the difficulty. */
 export interface TaleChoices {
-  Tale?: string;
   Party?: PcChoice[];
   Difficulty: Difficulty;
 }
@@ -87,7 +86,7 @@ export function createHeroes(card: Card, offer: CreationView, actions: HeroesAct
     written: () => {
       const choices = party.choices();
       const Party = own.checked && JSON.stringify(choices) !== untouched ? choices : undefined;
-      return Party || chosen() !== offer.Difficulty ? { Tale: card.Tale, Party, Difficulty: chosen() } : undefined;
+      return Party || chosen() !== offer.Difficulty ? { Party, Difficulty: chosen() } : undefined;
     },
   };
 }

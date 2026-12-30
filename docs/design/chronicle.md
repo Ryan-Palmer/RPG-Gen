@@ -15,3 +15,9 @@ line per page. After one code entry the model condensed 8 of 18 times, and 9 of 
   story so far near 2,500 characters. One more call at about half of the due points; needs a new prompt and a gate.
 - **Separate calls** for the old story and the new pages. The answer already has a new-pages account, so this is the two
   ideas above together.
+
+## 30 December: saved whole, and told how long it is (#608)
+
+The account that code writes is saved whole again; what a request holds of it is cut to its newest 10,000 letters, or less (`Slice.withShortAccount`, `Slice.within`).
+
+**The next thing to try, before any of the ideas above, not run:** only when the last account is over the limit, one line in the request tells its length and asks for at most 200 words. `spikes/account-size/condense.fsx`; the marks are in the ticket.

@@ -206,6 +206,25 @@ test("a place next door that no page has named is on the map, and the party may 
   await expect.poll(async () => (await viewOf<{ Pages: { Input: string }[] }>(request, id)).Pages.at(-1)!.Input).toBe("We go to The Tar Shed.");
 });
 
+test("what the steps after a page made is on the map without another page or a reload (#582)", async ({ page, request }) => {
+  const id = await newStory(request);
+  await open(page, `/#/${id}`);
+  await write(page, "We smell tar smoke and look about.");
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "1");
+  await page.getByRole("button", { name: "Places" }).click();
+  await expect(panel(page).locator(".map-spot.sight", { hasText: "The Tar Shed" })).toHaveCount(1);
+});
+
+test("a place that no way on the map leads to says so in whole words (#582)", async ({ page }) => {
+  await changeStory(page, (view) => {
+    for (const place of view.Map.Places) if (place.Here) place.Ways = [];
+    Object.assign(view.Map.Places.find((place) => !place.Here && place.At)!, { State: "sight", SetOut: false, Description: "", Ways: [], Pages: [] });
+  });
+  await openMap(page, story);
+  await panel(page).locator(".map-spot:not(.here)").click();
+  await expect(panel(page).locator(".map-barred")).toHaveText("We cannot set out for it now.");
+});
+
 test("on a phone the sheet slides, with the slip under it", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openMap(page, story);

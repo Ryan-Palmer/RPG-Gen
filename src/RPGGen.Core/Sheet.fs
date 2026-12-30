@@ -12,6 +12,17 @@ let score (scores: AbilityScores) =
     | Wisdom -> scores.Wis
     | Charisma -> scores.Cha
 
+/// The scores with `amount` added to one ability.
+let increase (ability: Ability) (amount: int) (scores: AbilityScores) : AbilityScores =
+    let on one = score scores one + (if one = ability then amount else 0)
+
+    { Str = on Strength
+      Dex = on Dexterity
+      Con = on Constitution
+      Int = on Intelligence
+      Wis = on Wisdom
+      Cha = on Charisma }
+
 let modifier (character: Character) ability = Rules.modifier (score character.Abilities ability)
 
 /// A hero's by level, a creature's by its stat block's Challenge Rating (#367).
@@ -172,6 +183,24 @@ let private trained (character: Character) (weapon: Srd.WeaponData) =
 /// SRD 5.2.1 Martial Arts (Monk 1): "Simple Melee weapons" and "Martial Melee weapons that have the Light property".
 let monkWeapon (weapon: Srd.WeaponData) =
     not weapon.Ranged && (not weapon.Martial || weapon.Properties |> List.contains "light")
+
+/// Whether a blow with this is made by Strength (#610: Reckless Attack).
+let strikesByStrength (world: World) (character: Character) (weapon: ItemId option) =
+    match weapon |> Option.bind world.Items.TryFind |> Option.map _.Kind with
+    | Some(Weapon key) ->
+        match Srd.tryWeapon key with
+        | Some data when data.Properties |> List.contains "finesse" ->
+            modifier character Strength >= modifier character Dexterity
+        | Some data -> not data.Ranged
+        | None -> true
+    | _ -> true
+
+/// A blow with bare hands or a Monk weapon (#610: Stunning Strike).
+let isMonkBlow (world: World) (weapon: ItemId option) =
+    match weapon |> Option.bind world.Items.TryFind |> Option.map _.Kind with
+    | None -> weapon.IsNone
+    | Some(Weapon key) -> Srd.tryWeapon key |> Option.exists monkWeapon
+    | Some _ -> false
 
 let private wieldsShield (world: World) (character: Character) =
     equippedItems world character
