@@ -63,14 +63,23 @@ test("a page stored while the connection was down is not written twice", async (
 });
 
 test("a page reloaded during its last steps still learns what they found", async ({ page, request }) => {
-  await open(page, `/#/${await fork(request, 1)}`);
+  const id = await fork(request, 1);
+  await open(page, `/#/${id}`);
   await write(page, "we look for Osric");
-  await written(page, 2);
-  await page.locator("#left-page .plate img").waitFor(); // it is read and noted after its picture
-  await expect(page.locator(".trader-here")).toHaveCount(0);
+  await expect(page.locator(".trader-here")).toContainText("Osric"); // the notes, the last of the steps, find his shop
+  // As a reload just before that sees it: the picture is there, the page is still noted, and nobody trades.
+  let looks = 0;
+  await page.route(`**/api/stories/${id}`, async (route) => {
+    const response = await route.fetch();
+    const view = await response.json();
+    if (looks++ > 0) return route.fulfill({ response, json: { ...view, Unfinished: false } });
+    const People = view.People.map((person: { Trades?: boolean }) => ({ ...person, Trades: false }));
+    return route.fulfill({ response, json: { ...view, People, Unfinished: true } });
+  });
   await page.reload();
   await still(page, 2);
   await expect(page.locator(".trader-here")).toContainText("Osric");
+  expect(looks).toBeGreaterThan(1);
 });
 
 test("a voice whose connection drops can be asked to read again", async ({ page, request }) => {
@@ -134,6 +143,12 @@ test("a tear-out that waits says so", async ({ page, request }) => {
   const tears = await hold(page, "**/undo");
   page.on("dialog", (dialog) => void dialog.accept());
   await page.locator("#undo").click();
+  await expect(status(page)).toContainText("torn out");
+  // A button's page is not written meanwhile, and says why.
+  await page.locator('[data-panel="bestiary"]').click();
+  await page.locator(".person-ask button").first().click();
+  await expect(page.locator("#panel")).toBeHidden();
+  await expect(status(page)).toHaveClass(/error/);
   await expect(status(page)).toContainText("torn out");
   tears.release();
   await still(page, 1);
