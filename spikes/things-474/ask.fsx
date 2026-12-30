@@ -32,7 +32,7 @@ let things =
               for page, world in List.zip pages (List.take pages.Length worlds) |> List.skip 1 do
                   pageCount <- pageCount + 1
 
-                  for thing in PickedUp.asked world page.Actions page.Input page.Requested do
+                  for thing in PickedUp.asked (fun _ -> true) world page.Actions page.Input page.Requested do
                       Path.GetFileName run, story, world, page, thing ]
 
 printfn $"{pageCount} pages, {things.Length} things asked about"
@@ -60,3 +60,6 @@ if isAsk then
            Narration = page.Narration |}
         |> JsonSerializer.Serialize
         |> file.WriteLine
+
+    // My own lines, for the wording.
+    (RPGGen.Eval.PickedUpCommand.run "picked-up-own" 2 "474-own").GetAwaiter().GetResult() |> ignore

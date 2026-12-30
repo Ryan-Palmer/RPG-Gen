@@ -47,16 +47,23 @@ let judge (engine: Engine) (world: World) (input: string) (beat: string) (thing:
 
 /// `judge` on each thing a Resolver answer leaves open: the answer with the takes before its own ops (it may lead the party
 /// on), and the calls and counts.
-let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input: string) (resolution: Resolution) ct =
+let settle
+    (engine: Engine)
+    (isAllowed: Op -> bool)
+    (world: World)
+    (actions: PlannedAction list)
+    (input: string)
+    (resolution: Resolution)
+    ct
+    =
     task {
         let! answers =
-            PickedUp.asked world actions input resolution.Ops
+            PickedUp.asked isAllowed world actions input resolution.Ops
             |> inOrder (fun thing -> judge engine world input (Replies.heard world resolution) thing ct)
 
         let takes =
             answers
-            |> List.choose (fun (asked, _) ->
-                asked.Taker |> Option.map (fun who -> TransferItem(asked.Thing.Id, Destination(Id.character who))))
+            |> List.choose (fun (asked, _) -> asked.Taker |> Option.map (fun who -> PickedUp.take who asked.Thing))
 
         return
             { resolution with

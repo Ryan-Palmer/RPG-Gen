@@ -1,0 +1,233 @@
+{
+ "about": "Where a thing is when the page is over (#450, #455): my own lines, for the wording. Not blind.",
+ "items": [
+  {
+   "id": "own-1",
+   "kind": "stays",
+   "family": "used-there",
+   "fixture": "ex-mill",
+   "input": "I haul on the rusted lever with both hands",
+   "acts": [
+    {
+     "who": "bram",
+     "does": "Bram pulls the rusted lever"
+    }
+   ],
+   "beat": "Bram sets his boots and hauls. The lever groans, gives a hand's breadth and then swings down with a clang, and somewhere under the floor water starts to run.",
+   "thing": {
+    "name": "Rusted Lever",
+    "description": "An iron lever set in the wall."
+   },
+   "end": "place"
+  },
+  {
+   "id": "own-2",
+   "kind": "stays",
+   "family": "used-there",
+   "fixture": "ex-steps",
+   "input": "Ysolde and Fenn climb into the gondola and push off",
+   "acts": [
+    {
+     "who": "ysolde",
+     "does": "Ysolde takes the gondola out on the canal"
+    }
+   ],
+   "beat": "Ysolde steps down into the gondola and Fenn follows with less grace. She leans on the pole, and the boat slides out from the steps into the brown water.",
+   "thing": {
+    "name": "Gondola",
+    "description": "A narrow black boat tied at the steps."
+   },
+   "end": "place"
+  },
+  {
+   "id": "own-3",
+   "kind": "stays",
+   "family": "used-there",
+   "fixture": "ex-camp",
+   "input": "Hilde opens the iron-bound chest, what's inside?",
+   "acts": [
+    {
+     "who": "hilde",
+     "does": "Hilde opens the chest"
+    }
+   ],
+   "beat": "Hilde knocks the hasp aside and throws back the lid. A smell of camphor rises, and under a folded cloak she sees the dull shine of plate.",
+   "thing": {
+    "name": "Iron-bound Chest",
+    "description": "A heavy chest with iron straps."
+   },
+   "end": "place"
+  },
+  {
+   "id": "own-4",
+   "kind": "stays",
+   "family": "used-there",
+   "fixture": "ex-camp",
+   "input": "we warm our hands at the small campfire",
+   "acts": [
+    {
+     "who": "pip",
+     "does": "Pip warms himself at the fire"
+    }
+   ],
+   "beat": "Pip crouches and holds his palms to the flames until the feeling comes back. Hilde lays another stick across the embers.",
+   "thing": {
+    "name": "Small Campfire",
+    "description": "A fire of pine branches."
+   },
+   "end": "place"
+  },
+  {
+   "id": "own-5",
+   "kind": "stays",
+   "family": "used-there",
+   "fixture": "ex-market",
+   "input": "Fenn leafs through the big register on its stand",
+   "acts": [
+    {
+     "who": "fenn",
+     "does": "Fenn reads the register"
+    }
+   ],
+   "beat": "Fenn turns the wide pages where the book lies chained to its stand, running a finger down the columns until he finds the name of the ship.",
+   "thing": {
+    "name": "Harbour Register",
+    "description": "A great book on a stand."
+   },
+   "end": "place"
+  },
+  {
+   "id": "own-6",
+   "kind": "took",
+   "family": "look",
+   "fixture": "ex-steps",
+   "input": "Ysolde picks up the soggy ledger to see what's in it",
+   "acts": [
+    {
+     "who": "ysolde",
+     "does": "Ysolde examines the ledger"
+    }
+   ],
+   "beat": "Ysolde lifts the ledger, salt and ink smearing her fingers, and makes out a list of debts in a merchant's hand.",
+   "thing": {
+    "name": "Soggy Ledger",
+    "description": "A ledger swollen with water."
+   },
+   "end": "ysolde"
+  },
+  {
+   "id": "own-7",
+   "kind": "took",
+   "family": "look",
+   "fixture": "ex-market",
+   "input": "I grab that manifest and check the seal",
+   "acts": [
+    {
+     "who": "fenn",
+     "does": "Fenn checks the seal of the manifest"
+    }
+   ],
+   "beat": "Fenn unfolds the damp manifest and tilts it to the light. The seal is a harbour seal, and it smells of brine.",
+   "thing": {
+    "name": "Damp Manifest",
+    "description": "A cargo list with a wax seal."
+   },
+   "end": "fenn"
+  },
+  {
+   "id": "own-8",
+   "kind": "took",
+   "family": "plain",
+   "fixture": "ex-mill",
+   "input": "Mira keeps watch while Bram pockets the brass button",
+   "acts": [
+    {
+     "who": "bram",
+     "does": "Bram takes the button"
+    }
+   ],
+   "beat": "Mira stands in the door with an eye on the lane. Behind her Bram bends, and the button goes into his pocket.",
+   "thing": {
+    "name": "Brass Button",
+    "description": "A button with an anchor on it."
+   },
+   "end": "bram"
+  },
+  {
+   "id": "own-9",
+   "kind": "took",
+   "family": "used",
+   "fixture": "ex-camp",
+   "input": "Pip takes the crowbar and levers the boards apart",
+   "acts": [
+    {
+     "who": "pip",
+     "does": "Pip levers up the boards with the crowbar"
+    }
+   ],
+   "beat": "Pip wedges the crowbar in the gap and throws his weight on it. The boards shriek and part, and he steps back with the bar on his shoulder.",
+   "thing": {
+    "name": "Crowbar",
+    "description": "A short iron bar."
+   },
+   "end": "pip"
+  },
+  {
+   "id": "own-10",
+   "kind": "stays",
+   "family": "failed",
+   "fixture": "ex-steps",
+   "input": "Fenn lunges for the satchel before the water takes it",
+   "acts": [
+    {
+     "who": "fenn",
+     "does": "Fenn tries to catch the satchel"
+    }
+   ],
+   "beat": "Fenn's fingers brush the wet strap and close on nothing. The satchel turns once in the current and drifts out under the bridge.",
+   "thing": {
+    "name": "Leather Satchel",
+    "description": "A satchel floating by the steps."
+   },
+   "end": "place"
+  },
+  {
+   "id": "own-11",
+   "kind": "stays",
+   "family": "looked",
+   "fixture": "ex-market",
+   "input": "Ysolde kneels to examine the bloodstained cloak",
+   "acts": [
+    {
+     "who": "ysolde",
+     "does": "Ysolde examines the cloak"
+    }
+   ],
+   "beat": "Ysolde kneels by the cloak and touches the dark patch at the hem. It is still wet. She wipes her fingers on the stones and stands.",
+   "thing": {
+    "name": "Bloodstained Cloak",
+    "description": "A grey cloak left in the gutter."
+   },
+   "end": "place"
+  },
+  {
+   "id": "own-12",
+   "kind": "took",
+   "family": "used",
+   "fixture": "ex-mill",
+   "input": "I hold up the lamp from the table so we can see",
+   "acts": [
+    {
+     "who": "mira",
+     "does": "Mira holds up the lamp"
+    }
+   ],
+   "beat": "Mira lifts the lamp by its ring, and the yellow light climbs the walls ahead of them as she goes from sack to sack.",
+   "thing": {
+    "name": "Table Lamp",
+    "description": "A tin oil lamp."
+   },
+   "end": "mira"
+  }
+ ]
+}

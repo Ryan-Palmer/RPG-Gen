@@ -34,7 +34,10 @@ let private reads: PlannedAction =
 
 let private said = "She picks up the discarded ledger to read it."
 
-let private asked actions input ops = PickedUp.asked strewn actions input ops |> List.map (_.Id >> Id.item)
+let private askedOf world actions input ops =
+    PickedUp.asked (fun _ -> true) world actions input ops |> List.map (_.Id >> Id.item)
+
+let private asked = askedOf strewn
 
 let private make name destination =
     CreateItem
@@ -69,6 +72,30 @@ let tests =
                   "a double, given to a hero"
 
               Expect.equal (asked [ reads ] said [ make "Old Ledger" "here" ]) [ "ledger" ] "a double on the ground"
+          }
+
+          test "not when coin changes hands, the rules keep it there, it is a pile or a weapon thrown in the fight" {
+              Expect.isEmpty (asked [ reads ] said [ ChangeGold(hero, 5) ]) "coin"
+              Expect.isEmpty (PickedUp.asked (fun _ -> false) strewn [ reads ] said []) "kept there"
+              let ledger = strewn.Items[ItemId "ledger"]
+
+              let pile =
+                  { strewn with
+                      Items = strewn.Items.Add(ledger.Id, { ledger with Quantity = 3 }) }
+
+              Expect.isEmpty (askedOf pile [ reads ] said []) "a pile"
+
+              let left isThrown =
+                  { strewn with
+                      Lying =
+                          Map
+                              [ ledger.Id,
+                                { Owner = hero
+                                  WasReady = true
+                                  IsThrown = isThrown } ] }
+
+              Expect.isEmpty (askedOf (left true) [ reads ] said []) "thrown: it comes back by itself"
+              Expect.equal (askedOf (left false) [ reads ] said []) [ "ledger" ] "laid down"
           }
 
           test "not when the page refused the act on it" {

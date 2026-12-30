@@ -107,7 +107,7 @@ let commands =
           [ "picked-up" ]
           []
           [ set; "--check", Switch; repeats; label ]
-          "--set blind [--check] [--repeats N] [--label L]"
+          "--set own|blind [--check] [--repeats N] [--label L]"
       spec
           [ "handed" ]
           []

@@ -12,8 +12,9 @@ let private option (world: World) (spot: PickedUp.Spot) =
     | PickedUp.With who ->
         let name = Slice.name world who
 
-        $"with {name}: in {name}'s hands, worn or carried, also when {name} only holds one end of it, uses it, or put it down and took it up again"
-    | PickedUp.Lies -> "no hero has it: it still lies, stands or hangs in the place"
+        $"with {name}: in {name}'s hands, worn or carried, also when {name} uses it in the hand, or put it down and took it up again"
+    | PickedUp.Lies ->
+        "no hero has it: it still lies, stands or hangs in the place, also when a hero opens it, rides in it, works it or reads it there"
     | PickedUp.Unsaid -> "somebody else has it, it is used up, or the text does not say"
 
 let question (world: World) (input: string) (beat: string) (thing: Item) (order: PickedUp.Spot list) =

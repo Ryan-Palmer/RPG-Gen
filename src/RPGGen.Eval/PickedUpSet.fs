@@ -22,8 +22,9 @@ type Item =
 let setName (name: string option) =
     match name with
     | Some "blind" -> Ok "picked-up-blind"
-    | Some other -> Error $"unknown picked-up set '{other}' (use blind)"
-    | None -> Error "picked-up needs --set blind"
+    | Some "own" -> Ok "picked-up-own"
+    | Some other -> Error $"unknown picked-up set '{other}' (use own or blind)"
+    | None -> Error "picked-up needs --set own|blind"
 
 let load (set: string) : Item list =
     use file = JsonDocument.Parse(File.ReadAllText(SetRun.labelled set))
@@ -86,7 +87,8 @@ let private actions (item: Item) : PlannedAction list =
 let asked (item: Item) =
     let world, thing = scene item
 
-    PickedUp.asked world (actions item) item.Input [] |> List.exists (fun found -> found.Id = thing.Id)
+    PickedUp.asked (fun _ -> true) world (actions item) item.Input []
+    |> List.exists (fun found -> found.Id = thing.Id)
 
 /// What is wrong with a set, by code. A thing play would not ask about is no fault of the set: it counts as left there.
 let problems (items: Item list) =

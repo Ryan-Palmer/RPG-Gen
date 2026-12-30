@@ -32,18 +32,28 @@ let private settled (world: World) (ops: Op list) (item: Item) =
             List.contains (CharacterId target) world.Party && isAlike spec.Name
         | _ -> false)
 
+/// The hero has the thing.
+let take (who: CharacterId) (item: Item) = TransferItem(item.Id, Destination(Id.character who))
+
 /// The things to ask about: those lying where the party stands that the player's words name. None whose act the page
-/// refused, and none the answer deals with.
-let asked (world: World) (actions: PlannedAction list) (input: string) (ops: Op list) : Item list =
+/// refused, none the answer deals with, no pile (one of it may be meant), no thrown weapon that comes back by itself, and none the
+/// rules keep there (`isAllowed`). None at all when coin changes hands: a take would be read as a part of that deal, and
+/// the coin may be the thing itself.
+let asked (isAllowed: Op -> bool) (world: World) (actions: PlannedAction list) (input: string) (ops: Op list) =
     let refused = actions |> List.filter _.Kind.IsImpossible
+    let isDeal = ops |> List.exists (fun op -> op.IsChangeGold || op.IsPayPromise)
 
     world.Items.Values
     |> Seq.filter (fun item ->
-        item.Holder = InLocation world.PartyLocation
+        not isDeal
+        && item.Holder = InLocation world.PartyLocation
+        && item.Quantity = 1
+        && not (world.Lying.TryFind item.Id |> Option.exists _.IsThrown)
         && not (item.Tags.Contains "destroyed" || item.Tags.Contains "hidden")
         && Cues.namesThing input item
         && not (refused |> List.exists (fun action -> Cues.namesThing action.Intent item))
-        && not (settled world ops item))
+        && not (settled world ops item)
+        && world.Party |> List.tryHead |> Option.exists (fun who -> isAllowed (take who item)))
     |> Seq.truncate mostAsked
     |> List.ofSeq
 

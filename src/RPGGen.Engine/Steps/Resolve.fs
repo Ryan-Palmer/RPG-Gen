@@ -685,7 +685,13 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let! settled, handed, handedCalls =
             HandedStep.settle engine world turn.Dealing turn.Actions input settled ct
 
-        let! settled, pickedCalls = PickedUpStep.settle engine world turn.Actions input settled ct
+        let! settled, pickedCalls =
+            let isAllowed op =
+                let _, _, rejected = Decide.applyOps turn.Context world [ op ]
+                rejected.IsEmpty
+
+            PickedUpStep.settle engine isAllowed world turn.Actions input settled ct
+
         let! traded, tradeCalls = judgeTrade engine world input settled.Ops ct
 
         return
