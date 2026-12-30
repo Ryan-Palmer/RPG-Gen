@@ -98,3 +98,9 @@ The two lie apart: NO had at most 0.19 on a line that asks, and 0.65 or more on 
 - **36, the reward is handed over while Mira warms her hands.** The work is done, the proof lies there, and the one who owes is in the room: it is early and not wrong, and the party gets what it has earned. A rule that holds back pay would hurt a player who shows the pelt and says nothing of coin: "Bram lays the wolf pelt on the table" should be paid, and was. What is poor is that the beat does not tell of it on some pages.
 - **31, a quest that begins when robbers are asked what they want.** A line in the quest list, no cost.
 - **rest-11, a made-up track instead of the mill.** Seen once, in a walk with a look (#574); not an act that nobody asked for.
+
+## After the coordinator's review (30 December)
+
+- **Rule 1 held back every harm.** A hero whose spell could not be cast alone did not burn in a burning house. Now a `Damage` is refused only when it is a blow (bludgeoning) and its reason tells of a jump or a fall of their own; whatever else it says, it hurts. A `Fall` stands when somebody of the party who did something falls in the same answer: then the ground gave way.
+- **Rule 2 asked for a name.** "The old woman's salve" was refused to a dying hero. For one who is down a cure is now refused only when its reason names a potion or another hero.
+- **Rules 3 and 5 left the beat as it was.** The page is now told that nobody tended the wound, or that the party stops where it ran to.

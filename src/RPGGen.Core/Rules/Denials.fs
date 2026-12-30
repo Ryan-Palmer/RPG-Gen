@@ -486,6 +486,21 @@ let private outsider (denials: Denials) (world: World) (op: Op) =
 
 let private potion = Cues.wholeWords [ @"potions?" ]
 
+/// A `Damage` reason that is a hero's own jump or fall. Anything it does not know is a hazard, which hurts: a beam that falls, fire,
+/// water, poison.
+let private ownFall =
+    Regex(
+        @"\b(jump|leap)(s|ed|ing|t)?\b|\b(a|the|his|her|their) (\w+ )?fall\b(?! of)|\bfall damage\b|^\W*fall\W*$|\b(bad|hard|heavy|rough) landing\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// Does somebody of the party who did do something, or had nothing refused, fall in the same answer? Then the ground gave way.
+let private fallsTogether (denials: Denials) (world: World) =
+    denials.Ops
+    |> List.exists (function
+        | Fall(who, _, _) -> party world who && not (denials.Undone.Contains who)
+        | _ -> false)
+
 /// The reason the rules reject `op` because it tells of an act that nobody did (#585), or None: the fall of a leap that could
 /// not be, or a cure, or a hero's healing potion used or handed over, on a page where every act of the heroes was refused.
 /// Not when the player's own words name a potion, nor a cure by somebody else there.
@@ -495,17 +510,37 @@ let private nobodyDid (denials: Denials) (world: World) (op: Op) =
 
     let isIdle = denials.Idle && not (potion.IsMatch denials.Said)
 
+    // Somebody else may help a dying hero, whoever the reason says it is, or nobody.
+    let isDown who = world.Characters.TryFind who |> Option.exists (fun hero -> hero.Life <> Alive)
+
+    let isHeroesCure patient (reason: string) =
+        potion.IsMatch reason
+        || world.Party
+           |> List.exists (fun hero ->
+               hero <> patient && Cues.namesSomeone (nameOf world hero) (Id.character hero) reason)
+
     let isHeroesPotion item =
         world.Items.TryFind item
         |> Option.exists (fun item ->
             (Potions.healing item).IsSome && world.Party |> List.exists (fun hero -> item.Holder = HeldBy hero))
 
+    let isUndone =
+        match op with
+        | Fall(who, _, _) -> denials.Undone.Contains who && not (fallsTogether denials world)
+        | Damage(who, reason, _, Bludgeoning) -> denials.Undone.Contains who && ownFall.IsMatch reason
+        | _ -> false
+
     match op with
     | Fall(who, _, _)
-    | Damage(who, _, _, _) when denials.Undone.Contains who ->
+    | Damage(who, _, _, _) when isUndone ->
         Some
             $"{nameOf world who}'s act was impossible, so it did not happen, and nobody is hurt by it: {nameOf world who} is still where they were. {anew}"
-    | Heal(who, reason, _) when isIdle && party world who && not (Potions.isAnothers world who reason) ->
+    | Heal(who, reason, _) when
+        isIdle
+        && party world who
+        && not (Potions.isAnothers world who reason)
+        && (not (isDown who) || isHeroesCure who reason)
+        ->
         Some
             $"no hero did anything on this page that could be done, so nobody heals or tends {nameOf world who}, and no potion is used. {anew}"
     | TransferItem(item, _)

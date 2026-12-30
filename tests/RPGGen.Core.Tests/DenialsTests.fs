@@ -146,6 +146,27 @@ let tests =
                   accepted world [ feature bramId "second-wind" None "it is spent" ] [ harm ]
           }
 
+          test "a hazard hurts a hero whose act was impossible, and a floor that gives way takes them all (#585)" {
+              let fly = impossible miraId "Mira does not know Fly"
+
+              for reason, kind in
+                  [ "the burning rafters", Fire
+                    "smoke in the lungs", Poison
+                    "cold water", Cold
+                    "a falling beam", Bludgeoning
+                    "the fall of the roof", Bludgeoning
+                    "rubble falls from the ceiling", Bludgeoning
+                    "a jump of the flames", Fire ] do
+                  accepted world [ fly ] [ Damage(miraId, reason, Nuisance, kind) ]
+                  accepted world [ fly; impossible bramId "he has no rope" ] [ Damage(miraId, reason, Nuisance, kind) ]
+
+              for reason in [ "failed leap"; "a hard landing"; "her fall to the rocks"; "she jumps and misses" ] do
+                  rejected world [ fly ] (Damage(miraId, reason, Nuisance, Bludgeoning)) |> ignore
+
+              let falls = [ Fall(miraId, 20, "floor collapse"); Fall(bramId, 20, "floor collapse") ]
+              accepted world [ fly; noRoll bramId ] falls
+          }
+
           test "nobody is healed on a page where no hero did anything (#585)" {
               let mira = world.Characters[miraId]
 
@@ -168,7 +189,14 @@ let tests =
               Expect.stringContains (List.last errors) "no potion is used" "the reason"
               accepted down [ wakes; noRoll bramId ] [ heal ]
               accepted down [] [ heal ]
-              accepted down [ wakes ] [ Heal(miraId, "Old Tam binds the wound", Light) ]
+
+              // Somebody else may help a dying hero, named or not.
+              for reason in [ "Old Tam binds the wound"; "the old woman's salve"; "Mira's own stubbornness"; "rest" ] do
+                  accepted down [ wakes ] [ Heal(miraId, reason, Light) ]
+
+              for reason in [ "Bram binds the wound"; "a healing potion" ] do
+                  rejected down [ wakes ] (Heal(miraId, reason, Light)) |> ignore
+
               // Tam was asked: he may help her.
               accepted down [ wakes; impossible tamId "only the party acts on the player's word" ] [ heal ]
 

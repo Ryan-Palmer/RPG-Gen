@@ -54,10 +54,16 @@ let private bram = CharacterId "bram"
 let private care = TendWound(HealerId "old-tam", bram, bram, 1)
 let private fact = SetFact("tide", "rising")
 
-let private judge world word isSure ops : Task<Op list * Llm.CallRecord list> =
+let private answer ops : Resolution =
+    { ReplyTests.resolutionWith None with
+        Beat = "The old man binds the wound and takes the coin."
+        Summary = "He binds the wound."
+        Ops = ops }
+
+let private judge world word isSure ops : Task<Resolution * Llm.CallRecord list> =
     let engine = Shared.create (new HttpClient(new Server(word, isSure))) Llm.defaults
 
-    CareStep.judge engine world [] "Bram sits down by the fire." ops CancellationToken.None
+    CareStep.judge engine world [] "Bram sits down by the fire." (answer ops) CancellationToken.None
 
 let private count agent (calls: Llm.CallRecord list) =
     calls |> List.filter (fun call -> call.Agent = agent) |> List.length
@@ -67,17 +73,23 @@ let tests =
     testList
         "paid care is asked about (#585)"
         [ testTask "a clear NO drops the care, and its price written a second time" {
-              let! (kept: Op list), (calls: Llm.CallRecord list) =
+              let! (kept: Resolution), (calls: Llm.CallRecord list) =
                   judge world "NO" true [ fact; care; ChangeGold(bram, -1) ]
 
-              Expect.equal kept [ fact ] "nobody pays"
+              Expect.equal kept.Ops [ fact ] "nobody pays"
+
+              for told in [ kept.Beat; kept.Summary ] do
+                  Expect.stringEnds told "Nobody tends the wound, and no coin changes hands." "the page is told"
+
+              let! (kept: Resolution), _ = judge world "NO" true [ care; ChangeGold(bram, 5) ]
+              Expect.stringEnds kept.Beat "The healer does not tend the wound." "other coin does change hands"
               Expect.equal (count "careasked" calls, count "careunasked" calls) (1, 1) "counted"
           }
 
           testTask "a YES keeps it, and so does a doubt" {
               for word, isSure in [ "YES", true; "NO", false ] do
-                  let! (kept: Op list), (calls: Llm.CallRecord list) = judge world word isSure [ fact; care ]
-                  Expect.equal kept [ fact; care ] $"{word}, sure: {isSure}"
+                  let! (kept: Resolution), (calls: Llm.CallRecord list) = judge world word isSure [ fact; care ]
+                  Expect.equal kept (answer [ fact; care ]) $"{word}, sure: {isSure}"
                   Expect.equal (count "careunasked" calls) 0 "nothing dropped"
           }
 
@@ -88,8 +100,34 @@ let tests =
                   { world with
                       Characters = world.Characters.Add(bram, { hero with Life = Down }) }
 
-              let! (kept: Op list), (calls: Llm.CallRecord list) = judge world "NO" true [ fact ]
-              Expect.equal (kept, calls) ([ fact ], []) "no care"
-              let! (kept: Op list), (calls: Llm.CallRecord list) = judge dying "NO" true [ care ]
-              Expect.equal (kept, calls) ([ care ], []) "a gold is little for a life"
+              let! (kept: Resolution), (calls: Llm.CallRecord list) = judge world "NO" true [ fact ]
+              Expect.equal (kept, calls) (answer [ fact ], []) "no care"
+              let! (kept: Resolution), (calls: Llm.CallRecord list) = judge dying "NO" true [ care ]
+              Expect.equal (kept, calls) (answer [ care ], []) "a gold is little for a life"
+          }
+
+          test "the page of a flight is told that they go no further, when the answer took them on" {
+              let fight: Combat =
+                  { Round = 1
+                    Order = []
+                    Timers = []
+                    StartedOnPage = 1
+                    Fled = None
+                    Edges = None }
+
+              let mechanics =
+                  { Mechanics.run (Rng.seeded 1UL) world [] with
+                      Events = [ FightEnded FightEnd.Fled ] }
+
+              let played ops = Resolve.dropOwn (Some fight) world [] mechanics (answer ops) |> fst
+
+              let onward = played [ MoveParty(world.PartyLocation); fact ]
+              Expect.equal onward.Ops [ fact ] "the move goes"
+
+              Expect.stringEnds
+                  onward.Beat
+                  $"They stop at {World.placeName world world.PartyLocation} and go no further for now."
+                  "the page is told"
+
+              Expect.equal (played [ fact ]) (answer [ fact ]) "nothing to tell"
           } ]

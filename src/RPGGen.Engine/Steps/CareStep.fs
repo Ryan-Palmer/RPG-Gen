@@ -34,16 +34,19 @@ let askAfter (engine: Engine) (world: World) (before: string) (input: string) he
 let private isDown (world: World) patient =
     world.Characters.TryFind patient |> Option.exists (fun hero -> hero.Life <> Alive)
 
-/// The ops without the paid care that the player's words do not ask for, its price written a second time too.
-let judge (engine: Engine) (world: World) (pages: Page list) (input: string) (ops: Op list) ct =
+/// The answer without the paid care that the player's words do not ask for, its price written a second time too, and the line
+/// that tells the page so.
+let judge (engine: Engine) (world: World) (pages: Page list) (input: string) (resolution: Resolution) ct =
     task {
+        let ops = resolution.Ops
+
         let isAsked =
             function
             | TendWound(_, patient, _, _) -> not (isDown world patient)
             | _ -> false
 
         if not (ops |> List.exists isAsked) then
-            return ops, []
+            return resolution, []
         else
             let! judged =
                 Care.once ops
@@ -60,5 +63,16 @@ let judge (engine: Engine) (world: World) (pages: Page list) (input: string) (op
                         | _ -> return Some op, []
                     })
 
-            return List.choose fst judged, List.collect snd judged
+            let kept = List.choose fst judged
+
+            let untended =
+                { resolution with Ops = kept }
+                |> if kept |> List.exists (fun op -> op.IsChangeGold || op.IsPayPromise || op.IsTendWound) then
+                       Settle.telling "The healer does not tend the wound."
+                   else
+                       Settle.telling "Nobody tends the wound, and no coin changes hands."
+
+            return
+                (if judged |> List.exists (fst >> _.IsNone) then untended else { resolution with Ops = kept }),
+                List.collect snd judged
     }
