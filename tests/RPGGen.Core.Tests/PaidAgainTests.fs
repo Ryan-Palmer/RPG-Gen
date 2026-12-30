@@ -40,6 +40,19 @@ let tests =
               Expect.isEmpty (sums gone coin) "the party has moved since"
           }
 
+          test "a promise paid in part may still be paid; paid whole in two parts, it is paid" {
+              let sums world = PaidAgain.asked world coin |> List.map (fun (_, person, gold) -> person.Id, gold)
+              let promise = PromiseId "old-tam-1"
+
+
+              let half = fst (apply promised [ PayPromise(promise, miraId, 10, []) ])
+              Expect.isTrue half.Promises.Head.Open "half is still owed"
+              Expect.isEmpty (sums half) "the other half may be paid"
+
+              let whole = fst (apply half [ PayPromise(promise, bramId, 10, []) ])
+              Expect.equal (sums whole) [ tamId, 20 ] "both halves are paid"
+          }
+
           test "the coin is refused with the reason, and the rest of the answer stands" {
               let why = PaidAgain.reason "Old Tam" 20
               let applied = judge paid (Some why) (SetFact("tide", "rising") :: coin)
