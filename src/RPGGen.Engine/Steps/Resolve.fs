@@ -1079,6 +1079,19 @@ let resolveWith
             |> Option.map (fun (beat, note, _) -> note + ArrivalPrompts.landNote before beat)
             |> Option.defaultValue ""
 
+        // What the party was told of the place they come to (#498), unless an event has the page.
+        let! toldOf, toldCalls =
+            match press, event with
+            | Some(PartyMove.Goes toward), None ->
+                task {
+                    let! telling, calls =
+                        ToldPlaceStep.find (ToldPlaceStep.asker engine) mechanics.World pages toward ct
+
+                    let note = ArrivalPrompts.toldNote (World.placeName mechanics.World toward)
+                    return telling |> Option.map note |> Option.defaultValue "", calls
+                }
+            | _ -> Threading.Tasks.Task.FromResult("", [])
+
         // A pressed page's note follows the one that says where they go; the others come first, as they always have.
         let beforeGoing, afterGoing = if press.IsSome then "", eventNote else eventNote, ""
 
@@ -1103,6 +1116,7 @@ let resolveWith
             + closedNote repliers
             + Prompts.goingNote mechanics.World press
             + afterGoing
+            + toldOf
             + (telling |> Option.map WorkPrompts.tellingNote |> Option.defaultValue "")
             + (handing |> List.map WorkPrompts.handingNote |> String.concat "")
             + (refusing |> List.map (fun job -> WorkPrompts.refusingNote job.Asker job.Goal) |> String.concat "")
@@ -1161,7 +1175,7 @@ let resolveWith
             let pass = passFrom turn settled judged answered
 
             { pass with
-                Calls = spokenCalls @ refusalCalls @ pass.Calls }
+                Calls = spokenCalls @ refusalCalls @ toldCalls @ pass.Calls }
 
         let rejected = first.Attempt.Rejected
         tagFirst span first

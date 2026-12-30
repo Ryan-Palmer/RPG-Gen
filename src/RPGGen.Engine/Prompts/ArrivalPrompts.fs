@@ -133,3 +133,31 @@ let orderNote (line: Replies.Line option) (events: Event list) =
     | Some line when events |> List.exists _.IsBeatGiven ->
         $"\n\nWhat {line.Speaker.Name} says comes before the new thing that happens: first the answer, then the event, at the end."
     | _ -> ""
+
+let private saidOnce (telling: ToldPlace.Telling) =
+    match telling.By with
+    | Some who -> $"{who} said: “{telling.Says}”"
+    | None -> telling.Says
+
+let toldRule =
+    "You help run a D&D storybook game. The heroes come to a place. You say which thing they were told before tells of that place."
+
+/// Which of the tellings is about the place the party comes to (#498)? `order`: the options as listed, None for none.
+let toldQuestion (place: Location) (tellings: ToldPlace.Telling list) (order: int option list) =
+    let letters = Creatures.letters order.Length
+
+    let words =
+        function
+        | Some index -> saidOnce tellings[index]
+        | None -> "none of these tells of this place"
+
+    String.concat
+        "\n"
+        [ yield $"The heroes now come to {place.Name}: {place.Description}"
+          yield $"Which of these tells of something that is at {place.Name}, that happened there, or that waits there?"
+          yield! List.zip letters order |> List.map (fun (letter, option) -> $"{letter}: {words option}")
+          yield $"""Answer with one letter: {String.concat ", " letters}.""" ]
+
+/// The Resolver's note on a page that comes to a place the party was told of (#498), after the note that says they go.
+let toldNote (place: string) (telling: ToldPlace.Telling) =
+    $"\n\nTOLD OF {place} BEFORE, and the players remember it. {saidOnce telling}\nIn the beat, as they come to {place}, one plain thing that they see or hear there and that belongs to this: the thing itself, or a clear trace of it. If the state says that it is not so, or no longer so, they see that plainly instead. Do not repeat these words, and explain nothing."
