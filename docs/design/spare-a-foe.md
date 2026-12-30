@@ -175,3 +175,9 @@ The page runs are not repeated: only 7 of the 12 plays had a killing blow, so S3
 | `stuns` (`20261230-234947-546-third-stuns`) | 4 of 4 | 0 of 4 |
 
 The two are kills: "nighty night slaver, and you won't be waking up", and a captain who was to be questioned until the player changed their mind. With the second wording they stood at 0.62 and 0.77; now at 0.93 and 0.91. The eight new lines are right, but nobody has asked the second wording about them.
+
+### The smallest change, frozen before any run
+
+`spikes/spare-546/narrow.fsx`: three wordings over the three sets, one pass each, all spent now. `second`: as the second round asked it. `drop`: the same without "stunned". `short`: without it, and NO says "a blow like any other, whatever it is struck with, or one that stuns".
+
+A wording passes with at least 23 of 24 and 0 of 40 on `lines` and on `lines-2`, and at least 7 of 8 on `stuns`. `drop` is taken if it passes, else `short`. If neither does, the second wording stands as it is, and the coordinator hears what it does on `stuns`.
