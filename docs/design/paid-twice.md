@@ -156,3 +156,5 @@ Five more fresh wordings (`third`), twice each, with the marks of section 9.
 - The mend for a share let a repair turn the payment round: Fenn pays the reeve his 60. Only another hero may get the coin now.
 - "I give Mira her half", written with Mira's coin alone, was refused without a word on how to put it right. The reason now says that a share is written with both sides.
 - A second job by the same giver for less, or a second night's wage, was held for the first. Nothing is asked now when more than one quest names the payer, when the one that does names another sum, or when a night has passed (`World.PaidHere` is emptied on a new day and after a long rest, as when the party moves).
+
+**The seam hunt's page (#593, `marta-joins`)** still got through: Marta promised, joined the party and paid, and on the next page the heroes got 160 gold more. A payer who had joined the party was left out. She counts now, and that saved page is asked about. "Marta pays the forty gold she promised" has the payer act, which no line of the question had, so twelve such lines are asked (`ask.fsx payer`) before the plays. **Marks:** 0 of 6 honest ENDED, at least 5 of 6 paid ENDED.

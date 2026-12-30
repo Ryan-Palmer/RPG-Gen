@@ -21,7 +21,7 @@ let private isMoreToCome (world: World) (person: Character) gold =
         not sums.IsEmpty && not (sums |> Set.exists (fun sum -> sum * heroes = gold))
     | _ -> true
 
-/// The rewards in coin that the people here have paid since the party last moved, that day. `gold`: all of each.
+/// The rewards in coin that the people here have paid since the party last moved, that day; one of them may have joined it since. `gold`: all of each.
 let paid (world: World) : (Promise * Character * int) list =
     let jobs = JobClosed.settledWith world (World.present world) |> List.map _.Asker
 
@@ -30,8 +30,7 @@ let paid (world: World) : (Promise * Character * int) list =
         match world.PaidHere.TryFind promise.Id with
         | Some gold when gold > 0 && not promise.Open && not (List.contains promise.From jobs) ->
             World.present world
-            |> List.tryFind (fun person ->
-                person.Id = promise.From && not (List.contains person.Id world.Party) && Sheet.canAct person)
+            |> List.tryFind (fun person -> person.Id = promise.From && Sheet.canAct person)
             |> Option.map (fun person -> promise, person, gold)
         | _ -> None)
 
