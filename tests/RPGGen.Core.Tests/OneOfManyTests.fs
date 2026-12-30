@@ -1,0 +1,174 @@
+/// #582, a part of a pile: "I give Mira one of my daggers" (docs/design/one-of-many.md).
+module RPGGen.Core.Tests.OneOfManyTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Core.OneOfMany
+open RPGGen.Core.Tests.Fixture
+
+let private pile = ItemId "pile"
+let private mira, bram = CharacterId "mira", CharacterId "bram"
+
+let private withPile name kind quantity (start: World) =
+    Evolve.fold
+        start
+        [ ItemCreated
+              { Id = pile
+                Name = name
+                Kind = kind
+                Description = "Well kept."
+                Holder = HeldBy mira
+                Quantity = quantity
+                Tags = Set.empty } ]
+
+let private daggers = withPile "Daggers" (Weapon "dagger") 2 PropertyTests.world
+let private torches = withPile "Torches" Gear 6 PropertyTests.world
+
+let private give (who: CharacterId) = TransferItem(pile, Destination(Id.character who))
+
+/// Each pile of the name when the answer is over: who has it, and how many; and the events.
+let private after (start: World) (parts: Part list) ops =
+    let applied = Decide.applyInOrder (ctx [ 4 ]) start ops
+    Expect.isEmpty applied.Rejected "no op is refused"
+    let events = divide start parts applied.Events
+    let world = Evolve.fold start events
+    Expect.isEmpty (Invariants.check start world) "no invariant broken"
+
+    let name = start.Items[pile].Name
+
+    [ for item in world.Items.Values do
+          if item.Name = name && not (item.Tags.Contains "destroyed") then
+              item.Holder, item.Quantity ]
+    |> List.sortByDescending snd,
+    events
+
+let private piles start parts ops = after start parts ops |> fst
+
+let private odds (letter: string) share = Some(Map [ letter, share; (if letter = "A" then "B" else "A"), 1.0 - share ])
+
+[<Tests>]
+let tests =
+    testList
+        "one of many (#582)"
+        [ test "one of two daggers goes, the other stays in the hand that holds it" {
+              let held = Evolve.fold daggers [ Equipped(mira, pile) ]
+              let op = give bram
+              let left, events = after held [ { Op = op; Pieces = 1 } ] [ op ]
+              Expect.equal (List.sort left) (List.sort [ HeldBy mira, 1; HeldBy bram, 1 ]) "one each"
+              Expect.isFalse (events |> List.exists _.IsUnequipped) "still in hand"
+          }
+
+          test "with no part asked or found, the whole pile goes as today" {
+              let op = give bram
+              let whole = [ HeldBy bram, 2 ]
+              Expect.equal (piles daggers [] [ op ]) whole "not asked"
+              Expect.equal (piles daggers [ { Op = op; Pieces = 2 } ] [ op ]) whole "both"
+              Expect.equal (piles daggers [ { Op = op; Pieces = 9 } ] [ op ]) whole "more than there are"
+          }
+
+          test "three of ten are laid down, put in a bag, or used up" {
+              let spikes = withPile "Iron Spikes" Gear 10 PropertyTests.world
+              let ground = TransferItem(pile, Destination "here")
+
+              Expect.equal
+                  (piles spikes [ { Op = ground; Pieces = 3 } ] [ ground ])
+                  [ HeldBy mira, 7; InLocation spikes.PartyLocation, 3 ]
+                  "on the ground"
+
+              let used = DestroyItem(pile, "hammered into the door")
+              Expect.equal (piles spikes [ { Op = used; Pieces = 3 } ] [ used ]) [ HeldBy mira, 7 ] "used up"
+          }
+
+          test "a pile shared out: one to each, or one and then the rest" {
+              let toBram, down = give bram, TransferItem(pile, Destination "here")
+
+              Expect.equal
+                  (piles torches [ { Op = toBram; Pieces = 1 }; { Op = down; Pieces = 2 } ] [ toBram; down ])
+                  [ HeldBy mira, 3; InLocation torches.PartyLocation, 2; HeldBy bram, 1 ]
+                  "one and two"
+
+              Expect.equal
+                  (piles torches [ { Op = toBram; Pieces = 1 } ] [ toBram; down ])
+                  [ InLocation torches.PartyLocation, 5; HeldBy bram, 1 ]
+                  "the rest"
+          }
+
+          test "a part whose op the rules refused divides nothing else" {
+              let refused = give (CharacterId "nobody")
+              let op = give bram
+              let applied = Decide.applyInOrder (ctx [ 4 ]) torches [ refused; op ]
+              Expect.hasLength applied.Rejected 1 "one refused"
+              let world = Evolve.fold torches (divide torches [ { Op = refused; Pieces = 1 } ] applied.Events)
+              Expect.equal world.Items[pile].Quantity 6 "whole"
+              Expect.equal world.Items[pile].Holder (HeldBy bram) "with Bram"
+          }
+
+          test "one of two potions poured and written off as well is one potion" {
+              let potions = withPile "Potions of Healing" Gear 2 PropertyTests.world
+              let op = DestroyItem(pile, "drunk")
+              let applied = Decide.applyInOrder (ctx [ 4 ]) potions [ op ]
+              let events = divide potions [ { Op = op; Pieces = 1 } ] applied.Events
+              let world = Evolve.fold potions events
+              Expect.equal (Potions.poured potions world events [ bram, "Mira's healing potion" ]) [] "used up already"
+
+              // Given and then drunk: the one that was given.
+              let op = give bram
+              let applied = Decide.applyInOrder (ctx [ 4 ]) potions [ op ]
+              let events = divide potions [ { Op = op; Pieces = 1 } ] applied.Events
+              let world = Evolve.fold potions events
+              let drunk = Potions.poured potions world events [ bram, "the healing potion from Mira" ]
+              let world = Evolve.fold world drunk
+              Expect.isNonEmpty drunk "one is used up"
+              Expect.equal world.Items[pile].Quantity 1 "Mira keeps hers"
+              Expect.isFalse (world.Items[pile].Tags.Contains "destroyed") "and it is whole"
+          }
+
+          test "asked only of a hero's pile that goes" {
+              let isAsked world op = (asked world op).IsSome
+              Expect.isTrue (isAsked daggers (give bram)) "daggers"
+              Expect.isTrue (isAsked torches (DestroyItem(pile, "burnt"))) "burnt"
+
+              Expect.isFalse
+                  (isAsked (withPile "Dagger" (Weapon "dagger") 1 PropertyTests.world) (give bram))
+                  "a single thing"
+
+              Expect.isFalse (isAsked (withPile "Shields" (Armor "shield") 2 PropertyTests.world) (give bram)) "armour"
+              let lying = Evolve.fold torches [ ItemTransferred(pile, InLocation torches.PartyLocation) ]
+              Expect.isFalse (isAsked lying (give bram)) "not a hero's"
+
+              let full =
+                  Evolve.fold
+                      torches
+                      [ ItemCreated
+                            { torches.Items[pile] with
+                                Id = ItemId "note"
+                                Holder = InContainer pile } ]
+
+              Expect.isFalse (isAsked full (give bram)) "something is in it"
+          }
+
+          test "the answers listed: one, each number the words name below the pile's, all, and not said" {
+              let of' quantity words =
+                  counts
+                      { torches.Items[pile] with
+                          Quantity = quantity }
+                      words
+
+              Expect.equal (of' 2 "Mira gives Bram both") [ Count.Some 1; Count.All; Count.NotSaid ] "of two"
+
+              Expect.equal
+                  (of' 10 "Three spikes, 4 feet apart; someone takes twenty steps. A couple more.")
+                  [ Count.Some 1; Count.Some 2; Count.Some 3; Count.Some 4; Count.All; Count.NotSaid ]
+                  "of ten"
+          }
+
+          test "a number is taken only when every order is sure of the same one" {
+              let listed = [ Count.Some 1; Count.All; Count.NotSaid ]
+              let turned = List.rev listed
+              Expect.equal (pieces [ listed, odds "A" 0.97; turned, odds "C" 0.95 ]) (Some 1) "sure"
+              Expect.equal (pieces [ listed, odds "A" 0.97; turned, odds "C" 0.8 ]) None "one order in doubt"
+              Expect.equal (pieces [ listed, odds "A" 0.97; turned, odds "B" 0.97 ]) None "the orders differ"
+              Expect.equal (pieces [ listed, odds "B" 0.99; turned, odds "B" 0.99 ]) None "all"
+              Expect.equal (pieces [ listed, odds "A" 0.97; turned, None ]) None "no odds"
+              Expect.equal (pieces []) None "not asked"
+          } ]
