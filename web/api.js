@@ -39,6 +39,7 @@ async function refusals(path, body) {
     return said.reasons ?? [said.error ?? response.statusText];
 }
 export const listStories = () => getJson("/api/stories");
+export const listUnlisted = () => getJson("/api/unlisted-stories");
 export const listTales = () => getJson("/api/tales");
 export const getStory = (id) => getJson(storyAddress(id));
 const shownPage = ({ Number, Narration }) => ({ Number, Narration });

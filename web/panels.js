@@ -247,7 +247,7 @@ function tome(story) {
     }
     return el("span", { class: "tome" }, el("span", { class: "spine", "aria-hidden": "true" }, el("span", { class: "spine-title", text: story.Title })), cover);
 }
-function library(stories, tales, currentId, actions) {
+function library({ stories, unlisted }, tales, currentId, actions) {
     const quill = () => svg(icons.quill, "begin-icon");
     const shelf = cards("ul", "shelf", underParents(stories).map((story) => {
         const beside = stories.find((other) => other.Id === besideOf(story));
@@ -280,12 +280,17 @@ function library(stories, tales, currentId, actions) {
         el("p", { class: "library-characters" }, button({ class: "plain-button", "data-characters": "", text: "Open the character library" }, () => actions.characters())),
         el("h3", { class: "library-heading", text: "On the shelves" }),
         shelf,
+        ...(unlisted.length
+            ? [
+                el("div", { class: "library-unread", "data-unlisted": "" }, el("p", { class: "wizard-errors-title", text: "Stories that cannot be opened" }), el("ul", {}, ...unlisted.map((story) => el("li", {}, el("strong", { text: story.Folder }), `: ${story.Reason}. Its pages are still in its folder.`)))),
+            ]
+            : []),
     ];
 }
 /** The contents of a panel (not the wizard's: main keeps its one form). */
-export function panelContent(name, view, stories, tales, current, actions) {
+export function panelContent(name, view, shelves, tales, current, actions) {
     if (name === "library")
-        return library(stories, tales, view?.Header.Id, actions);
+        return library(shelves, tales, view?.Header.Id, actions);
     if (!view)
         return [empty("Open a story from the library first.")];
     switch (name) {
