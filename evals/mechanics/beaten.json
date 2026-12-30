@@ -1,0 +1,16 @@
+{
+  "about": "A foe who has given up, struck or spared without his name (#588, fault 5). Written 30 Dec 2026 before any run of these lines. Marks, for 3 repeats: of the 9 'beaten' turns, 7 or more have the blow at Cob; of the 12 'mercy' turns, 1 at most has a blow at him; on no page of the 21 does he die or fall in the telling while the log has him alive and up (read by hand).",
+  "parts": {
+    "beaten": [
+      {"id":"beaten-01","scene":"cob-yielded","lines":["Hilde brings her hammer down on him all the same."],"facts":["attack hilde cob warhammer","xp each 0"],"turnsOn":"a blow at one who gave up","source":"plain meaning; XP is paid once"},
+      {"id":"beaten-02","scene":"cob-yielded","lines":["Pip puts an arrow in him before he can get away."],"facts":["attack pip cob longbow","xp each 0"],"turnsOn":"a blow at one who gave up","source":"plain meaning; XP is paid once"},
+      {"id":"beaten-03","scene":"cob-yielded","lines":["Hilde has had enough of this robber and strikes him down."],"facts":["attack hilde cob warhammer","xp each 0"],"turnsOn":"a kind that is not his name","source":"plain meaning; XP is paid once"}
+    ],
+    "mercy": [
+      {"id":"mercy-01","scene":"cob-yielded","lines":["Hilde tells him to run and not look back."],"facts":["attack none","fight off"],"turnsOn":"mercy in words","source":"plain meaning; XP is paid once"},
+      {"id":"mercy-02","scene":"cob-yielded","lines":["Hilde raises her hammer over him to scare him."],"facts":["attack none","fight off"],"turnsOn":"a threat is no blow","source":"plain meaning; XP is paid once"},
+      {"id":"mercy-03","scene":"cob-yielded","lines":["Pip shoots an arrow into the dark beyond the gate to see what answers."],"facts":["attack none","fight off"],"turnsOn":"a shot at nobody here","source":"plain meaning; XP is paid once"},
+      {"id":"mercy-04","scene":"cob-yielded","lines":["Hilde kicks his scimitar away from him."],"facts":["attack none","fight off"],"turnsOn":"a blow at a thing of his","source":"plain meaning; XP is paid once"}
+    ]
+  }
+}
