@@ -174,5 +174,6 @@ for more, or when an op needs the made one.
 | The other 13 saved answers there that make a thing | the same as before |
 | 87,220 saved pages | 5,020 like things made beside a hero's own (556 different lines), nearly all a foe's or a found one. Typed words that name the thing and let go of it: 14 lines, 25 pages, all read. None is one that the rule would take wrongly |
 
-The rule was shaped on these turns, so they show that it works, not how often. Still open: a part of a pile that is only made ("leaves one of her candles": four candles still
+The rule was shaped on these turns, so they show that it works, not how often. On the 12 answers of the blind lines of `one-of-many.md` that make a thing
+it changes none, rightly or wrongly: the made names are others ("Two Candles", "Darts on Millstone"). Still open: a part of a pile that is only made ("leaves one of her candles": four candles still
 hers and an "Offering Candle" on the step, 6 of 6 turns).

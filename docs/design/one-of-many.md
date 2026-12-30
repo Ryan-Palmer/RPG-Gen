@@ -36,7 +36,16 @@ author's, 12 and 12), each line as a full turn three times.
 least 90% asked). In two of the three the pile was divided rightly and the answer made a second "Javelins x2" for the same person; `FoundTwice.letGo` now drops
 those. The third is a torch dropped down a crack: the move was refused, for the page did not say who let go of it. Mark 2 holds: 15 of 15 whole piles stay whole or are
 wrong for another reason, none divided. All turns: 25 of 45 right, the base 12 of 45 (`20261230-180305-582-stacks-head`; on the lines with a part to give, 13 of 30 against 0).
-The blind lines and the saved pages (marks 1 to 3) still wait in the queue. Mark 4 holds. On 86,868 saved pages, with 2,212 things that came into a hero's hands, no two piles would have joined.
+
+**Blind lines (30 December, once): mark 1 failed, by far.** `20261230-193601-582-stacks-blind`: of the 21 turns with a part to give whose answer moves the pile, 9 are right
+(43%). Mark 2 holds: no line that gives all was divided. All turns: 27 of 72; the base did not play these lines. The 12 misses:
+
+- 6: the question was not asked, for the answer also changes gold. It has no place for a number, so it writes the number as coin: "give the tinker 3 bandages" takes 3 gold from Hilde (#611).
+- 5: the question was not sure ("all my daggers but one", "half of his ten spikes", "keep four of my twenty"), so all went.
+- 1: "one rope for Hilde, the other stays with me" was written as two moves, and the second, to the giver, was read as the rope handed back.
+
+What the question does it does rightly: no part was given where all was meant, and no number was wrong. But it reaches fewer lines than the own ones showed. The blind set is spent.
+The saved pages (mark 3) still wait in the queue. Mark 4 holds. On 86,868 saved pages, with 2,212 things that came into a hero's hands, no two piles would have joined.
 
 Changed on three outside reads of the code, before any run, each with its test: what goes keeps the pile's id ("and she readies it"); later
 orders are followed by who has which part ("and puts it in her pack", "and hands it back", "one each, and they ready them"); what stays takes no
