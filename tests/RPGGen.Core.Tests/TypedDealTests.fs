@@ -808,6 +808,12 @@ let private slips =
                 "Mira gives her twenty gold for the healing potion.", [ move "handaxe" mira ], [ coin mira -20 ], mira ] do
               test $"paid for, and they get it: {input}" { Expect.equal (gets input slip ops) (potion who) "once" }
 
+          test "more than one thing, by a loose name too" {
+              let names = gets "Mira buys two torches and a rope." [] [ coin mira -1 ] |> List.map fst |> List.sort
+
+              Expect.equal names [ "rope"; "torch" ] "both"
+          }
+
           test "a thing of the shopkeeper's own is handed over" {
               let input = "Mira pays for the battleaxe."
 
@@ -826,6 +832,10 @@ let private slips =
                 "nobody pays", "Mira wants the healing potion.", [ move "handaxe" mira ], []
                 "two pay", "They buy the healing potion.", [], [ coin mira -48; coin bram -2 ]
                 "it is not on the shelf", "Mira buys the lantern.", [ move "handaxe" mira ], [ coin mira -5 ]
+                "it is drunk on the page",
+                "Mira buys the healing potion and pours it into Bram.",
+                [],
+                [ coin mira -50; Heal(bram, "potion of healing", Full) ]
                 "healed instead",
                 "Mira pays for a healing potion.",
                 [],

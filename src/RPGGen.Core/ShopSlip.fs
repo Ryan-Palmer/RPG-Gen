@@ -194,7 +194,10 @@ let private meant (world: World) (input: string) (shelf: (CharacterId * Trade.Go
     let said = TypedDeal.words world input
     let wordsOf (_, good: Trade.Good, _) = TypedDeal.words world good.Item.Name
 
-    match shelf |> List.filter (fun one -> Set.isSubset (wordsOf one) said) with
+    // A name of one word is said in full ("torches").
+    let isWhole one = (wordsOf one).Count = 1 || Set.isSubset (wordsOf one) said
+
+    match shelf |> List.filter isWhole with
     | [] when shelf.Length = 1 -> shelf
     | full ->
         full
@@ -213,6 +216,8 @@ let owed (world: World) (pages: Page list) (input: string) (slips: Op list) (ops
         | KeepPromise _
         | PromiseReward _
         | TendWound _
+        // The potion is bought and drunk on the page.
+        | Heal _
         | CompleteQuest _
         | StartQuest _ -> true
         | ChangeGold(who, gold) -> isMember world who && gold > 0
