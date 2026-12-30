@@ -43,6 +43,7 @@ let empty: World =
       PaidHere = Map.empty
       PaidFoes = Set.empty
       Refusals = Map.empty
+      Parted = Map.empty
       Brief = None
       Trouble = None
       Given = []
@@ -353,6 +354,7 @@ let evolve (world: World) (event: Event) : World =
     | CompanionLeft(who, attitude, attacks) ->
         { world with
             Party = world.Party |> List.filter ((<>) who)
+            Parted = world.Parted.Add(who, world.Clock)
             Refusals =
                 world.Refusals.Add(
                     who,
@@ -403,6 +405,11 @@ let evolve (world: World) (event: Event) : World =
             Ride = None
             Going = None
             PaidHere = stillOwed world }
+    | BroughtToo(id, item) ->
+        world
+        |> updateCharacter id (fun character ->
+            { character with
+                Brought = character.Brought |> Option.map (Set.add item) })
     | BroughtGiven(id, items) ->
         world
         |> updateCharacter id (fun character ->
@@ -560,6 +567,13 @@ let evolve (world: World) (event: Event) : World =
                     { character.HitDice with
                         Max = level
                         Current = character.HitDice.Current + 1 } })
+    | AbilitiesImproved(who, points, abilities, hp) ->
+        world
+        |> updateCharacter who (fun character ->
+            { character with
+                Abilities = abilities
+                Hp = hp
+                Improved = Some((character.Improved |> Option.defaultValue []) @ points) })
     | Equipped(who, id) ->
         world
         |> updateCharacter who (fun character ->

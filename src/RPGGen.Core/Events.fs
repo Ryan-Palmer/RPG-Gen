@@ -18,6 +18,8 @@ type Event =
     /// What a companion brought is the party's for good (#324): paid as a promised reward, or sold to a member. It no
     /// longer goes with them when they leave (`Character.Brought`).
     | BroughtGiven of who: CharacterId * items: ItemId list
+    /// What stays of a companion's pile when a part of it goes (#582) is theirs as well.
+    | BroughtToo of who: CharacterId * item: ItemId
     /// Someone asked to join the party would not (#224); a companion who leaves has said no as well.
     | JoinRefused of who: CharacterId * refusal: Refusal
     | PartyMoved of toward: LocationId * members: CharacterId list // everyone who goes (the fallen are carried)
@@ -70,6 +72,8 @@ type Event =
     /// Code has paid the party XP for these foes (#360): none of them is paid for again.
     | FoesPaid of foes: CharacterId list
     | LevelGained of who: CharacterId * level: int * hp: Hp // hp after (a downed character gains only maximum)
+    /// An Ability Score Improvement (#600): the points added, one ability for each, and the scores and hit points after.
+    | AbilitiesImproved of who: CharacterId * points: Ability list * abilities: AbilityScores * hp: Hp
     | Equipped of who: CharacterId * item: ItemId
     /// What a commoner fights with from now on (#442).
     | TookUp of who: CharacterId * thing: OwnThing

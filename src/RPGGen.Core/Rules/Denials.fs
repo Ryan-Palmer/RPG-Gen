@@ -104,7 +104,7 @@ let foundNothing (before: World) (rolls: RollResult list) =
 
 /// A check that would take from somebody or change their mind. Reading them (Insight, Perception) is not one: failing it
 /// closes no hand.
-let private takesOrSways (check: CheckKind) =
+let takesOrSways (check: CheckKind) =
     match check with
     | SkillCheck(SleightOfHand | Stealth | Athletics | Acrobatics | Persuasion | Deception | Intimidation | Performance)
     | AbilityCheck(Strength | Dexterity | Charisma) -> true

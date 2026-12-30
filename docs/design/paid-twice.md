@@ -174,3 +174,15 @@ Runs `20261230-183518-430-sheet-3`, `20261230-183744-430-own-3` and `20261230-18
 The gate also asks now when the heroes lose coin, and an ENDED then leaves all purses as they are. For that the question's NEW names coin that is spent, given away or given back.
 
 **Marks, before the run.** The question, all sets again: 0 honest ENDED anywhere; the new set `spend` (12 and 12) at least 10 told. Five fresh wordings (`fourth`) twice and quest-02 three times: the purses change on at most 1 of 13; coin told of after a refusal on at most 1 of 10.
+
+## 12. The fourth plays
+
+| Mark | Result |
+|---|---|
+| The question, all sets: 0 honest ENDED | held: 0 of 42; told 12 of 12, 11 of 12, 11 of 12 and 5 of 6 |
+| The purses change on at most 1 of 13 | held: 1 of 13 |
+| Coin told of after a refusal on at most 1 of 10 | held: 0 of 10 |
+
+Runs `20261230-200051-430-sheet-4` and `20261230-200230-430-own-4`. On 6 of the 10 `fourth` plays the reeve had not paid on the first page, so only 7 of the 13 put the rule to the test.
+
+**What is missed:** "Mira hands over the pelt and waits for the fifty gold" (1 play) reads as a sale. A reward asked for again after midnight or a long rest is not asked about. "Fenn gives Tobin five gold of it for new shoes" had 0.74 for ENDED in one order: honest, and nearest to the limit of 0.8.

@@ -83,7 +83,10 @@ let tests =
               let features = (Powers.sheet (heroOf "fighter" 2)).Features
               let uses name = (features |> List.find (fun power -> power.Name = name)).Uses
               Expect.equal (uses "Second Wind") (Some { Left = 2; Of = 2 }) "Second Wind"
-              Expect.isNone (uses "Action Surge") "Action Surge"
+              Expect.equal (uses "Action Surge") (Some { Left = 1; Of = 1 }) "Action Surge"
+              let druid = (Powers.sheet (heroOf "druid" 2)).Features
+              let shape = druid |> List.find (fun power -> power.Name = "Wild Shape")
+              Expect.equal (shape.Uses, shape.Told) (None, "This game has no rules for it.") "Wild Shape"
           }
 
           test "a level says what it brought (#595)" {
@@ -96,7 +99,9 @@ let tests =
                   "slots and spells"
 
               Expect.equal (ending (told "barbarian" 2 3)) "Rage up to 3." "another use"
-              Expect.equal (ending (told "fighter" 1 2)) "Tactical Mind." "not what the game does not play"
+              Expect.equal (ending (told "fighter" 1 2)) "Action Surge; Tactical Mind." "new features"
+              Expect.isFalse ((told "druid" 1 2).Contains "Wild Shape") "not what the game does not play"
+              Expect.stringContains (told "fighter" 4 5) "Extra Attack" "the second blow"
               Expect.equal (ending (told "rogue" 2 3)) "a stronger Sneak Attack." "bigger dice"
               Expect.stringContains (told "wizard" 4 5) "stronger cantrips" "cantrips grow at 5"
               Expect.isFalse ((told "cleric" 5 9).Contains "Revivify") "no spell that nobody can cast"

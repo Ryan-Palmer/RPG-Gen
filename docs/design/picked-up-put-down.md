@@ -110,3 +110,67 @@ The run stopped there, as agreed. Marks 5, 6 and 7 were **not run**, so nothing 
 **With hindsight, on spent plans:** five of these had their odds split between "it lies there" and "the text does not say", which both mean that the hero has it no more. With the two added together, at most 9 of 16 pass (for four of them the second order was not asked every time) and no kept thing is taken, but on the seen lines it also takes up to 8 of 15 whose reader could not say where the thing was. So it is not a mend. A second try would be another question (does the hero still have it, yes or no?), a wider trigger, and new unseen plans.
 
 The code, the sets and the spikes are on the branch `claude/where-things-455-450`.
+
+## 9. The pick-up half alone (30 December; #450, #455, #474)
+
+**Why again.** The third rehearsal's readers found a page and a log that disagree about a thing in 8 of 18 stories. Three blind readers (Sonnet) then read every thing that lay where the party was and was new or named, or that came to a hero: 382 things on 570 pages. A fourth read the 78 heroes' own things that the player's line names off a fight. Scripts: `spikes/things-474/`.
+
+| The page tells | Things | Cause |
+|---|---|---|
+| A hero has it, the log has it on the ground | 19 | 4 are doubles of a thing (#584's). **11: the Resolver's own plan has the hero lift, unfold or use it, and the answer has no op.** 4: only the Narrator |
+| It lies there, the log gave it to a hero | 3 | 2: a transfer on a lost roll. 1: a find that the page leaves in its hole |
+| A new thing that no page tells of | 5 | 4: the answer makes a thing that its plan does not name; the fifth is not in its ops either |
+| A hero's own thing was given up, the log keeps it | 0 on purpose | 3 pages of one satchel that the plan gives back to a man; 1 tied rope made twice (#584's); 1 book |
+| A gift told and never made (#474) | 0 | |
+
+Core dropped none of them. So the one main cause is the Resolver, and it is a thing picked up (#455), not a gift (#474) and not a thing put down (#450): neither of those two comes up in these stories.
+
+**The build.** The parked question's pick-up half, whose marks passed in section 8, with its wording for a thing that lies there nearly unchanged. The half that failed is not in it: no list of letting-go words, no copies, nothing about a hero's own things.
+
+- **Asked about** a thing that lies where the party is and that the player's line names, when the answer neither moves it nor gives a hero one of a like name. Not when the page refused the act, or the rules would refuse the take. Not on an answer in which coin changes hands, and not about a pile, a thrown weapon, or one of several of a kind (another ledger lies there or is with a hero). At most 3 a page. Also in a fight. On the rehearsal's 570 pages that is 80 things (14 for each 100 pages), on 1,432 other pages 173 (12 for each 100).
+- **A hero gets it** when both orders name the same hero at 0.9 or more. Anything else leaves the answer as it is.
+- The take stands before the answer's own ops, so the thing and the hero are in one place and the rules have nothing to refuse.
+
+**Changed after a fresh reader of the code, before any run.** A take beside a sale or a purchase switched off the price rules (`Sales.capped`, `TypedDeal`), a take of coins that the answer also pays as gold doubled the money, and a take that a job's keeper forbids cost a repair: those are now not asked about. "Uses it" counted as having it, which would put a lever, a boat or an open chest in a pack: used where it stands is now "no hero has it", with own lines for it (`picked-up-own.json`).
+
+**Seen pages and own lines, for the wording** (30 December, `20261230-145641-474-own`): the 12 own lines all right, twice. On the rehearsal's pages the question gives a hero 7 of the 15 things that are no doubles (the ledger, both manifests, the silk, the icon, the satchel, the scrap) and nothing that the page leaves lying. It also gave Bram two parchments beside the one he held, so one of several of a kind is no longer asked about. The wording is as it was.
+
+**Marks (frozen before the blind run).** Blind set: `evals/labelled/picked-up-blind.json`, 60 plans by an author who saw neither this page nor the code.
+
+| | Mark |
+|---|---|
+| 1. Blind, 3 repeats: of the 36 that must stay, given in any repeat | at most 1, and none that is somebody's goods or a false claim |
+| 2. Given to the wrong hero | 0 |
+| 3. Of the 24 picked up, with the right hero in every repeat | at least 20 |
+| 4. The 173 things on the other saved pages, asked once; a blind reader reads every take | at least 19 of 20 right, and nothing that is somebody else's |
+| 5. Full turns: the 10 pick-up lines of `placed-lines.json` (unread until now), 3 plays, head beside new: a hero has the thing in the log when the page tells it | new misses at most half of head's; fewer than 4 on head: not shown |
+| 6. The two recorded stories replay as they are | |
+
+**First blind run: failed** (30 December, build `633d9f9d1`, `20261230-150214-474-blind`, 60 plans x 3).
+
+| Mark | Needed | Found |
+|---|---|---|
+| 1. Things that stay, given to a hero | at most 1 of 36, none somebody else's | **failed**: 1 of 36, and it is somebody else's (a tinker's hammer, used and handed back) |
+| 2. Wrong hero | 0 | 0 |
+| 3. Pick-ups given in every repeat | at least 20 of 24 | **failed**: 19 |
+| 4. Takes on other saved pages, by a blind reader | at least 19 of 20 | **not shown**: 9 takes in 173 questions, on 6 different pages; by my own look one is wrong (a ledger given when the plan finds a parchment) |
+| 5. Full turns, new misses at most half of the base's | at most 3 | **failed**: 4 of 30, the base 6 of 30 (`20261230-150207-474-turns-head`, `20261230-150340-474-turns-new`) |
+
+Mark 5 by cause: all 6 of the base's misses are a pick-up with no op, the fault that this mends; the new build has 1 of those. Its other 3 are answers with an op, so the question was not asked: twice a second feather was made beside the first (a double, #584's kind), once the cord went into the hero's own map case, which the count takes for a miss.
+
+The set is spent. What it showed: no option said that the owner took the thing back; the thing's description was not in the question; and a page that finds another paper gave the hero the ledger (on the saved pages). **Second wording:** a fourth kind of answer, "somebody who is no hero has it"; "the text does not say" now also covers a page about another thing; the description stands beside the name. The marks stay as they are, on a second blind set (`picked-up-blind-2.json`, a new author who has seen neither the first set nor the wording).
+
+**Second blind run, second wording: failed on two marks** (30 December, build `e7e340678`, `20261230-165016-474-blind-2`, 60 new plans x 3).
+
+| Mark | Needed | Found |
+|---|---|---|
+| 3. Pick-ups given in every repeat | at least 20 of 24 | **failed**: 19. Four of the 5 misses are "picks it up and looks at it" |
+| 5. Full turns, new misses at most half of the base's | at most 3 | **failed**: 5 of 30, the base 6 (`20261230-164426-474-turns-new-2`). Four are the fault itself: three times asked and answered "it lies there" or in doubt (a shell held to the ear, twice; a logbook leafed through), once not asked because a reward was paid on the page. The fifth is the cord in the hero's own map case |
+| 4. Takes on other saved pages, by a blind reader | at least 19 of 20 | **not shown**: 4 different takes in 173 questions |
+| 1. Things that stay, given to a hero | at most 1 of 36, none somebody else's | 0 of 36 |
+| 2. Wrong hero | 0 | 0 |
+
+On seen material the same wording (`20261230-162709-474-own-2`, `20261230-162720-474-seen-2`): the own lines 6 of 7 taken and 0 of 11 given that stay; the first blind set 21 of 24 taken and 0 of 36 given; on the rehearsal's pages the same 7 of 15 as before, and no wrong one.
+
+**What it comes to.** The second wording gives nothing away wrongly: 0 of the 72 things that stay in the two blind sets, three times each. It finds about half of the real cases, and in whole turns no gain over the base is shown. Both blind sets are spent and the wording is not touched again. By its marks it is not for play.
+The code, the sets and the counts are on the branch `claude/things-474`.

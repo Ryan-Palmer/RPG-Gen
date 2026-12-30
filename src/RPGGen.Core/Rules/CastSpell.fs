@@ -219,7 +219,7 @@ let private resolveSpellAttack (cast: Casting) (attack: Spells.AttackSpell) (sta
                     Checks.attackWithLine cast.Rng state.World (current state cast.Caster.Id) target line sources
 
                 match roll with
-                | Attacked(_, _, _, _, _, true, _, amount) ->
+                | Attacked(attacker, struck, name, d20, armorClass, true, critical, amount) ->
                     let damaged = damageTarget cast state target amount damageType
                     let afterHit = Evolve.fold state.World damaged
 
@@ -230,15 +230,11 @@ let private resolveSpellAttack (cast: Casting) (attack: Spells.AttackSpell) (sta
                         if bearer.Life = Dead then [], [] else impose afterHit cast.Spell bearer attack.OnHit
 
                     // Half the damage dealt: what Resistance or Immunity took gives nothing back.
-                    let dealt =
-                        damaged
-                        |> List.sumBy (function
-                            | Damaged(who, dealt, _, _, _) when who = targetId -> dealt
-                            | _ -> 0)
-
+                    let dealt = Harm.dealtTo targetId damaged
+                    let told = Attacked(attacker, struck, name, d20, armorClass, true, critical, dealt)
                     let drained = if attack.Drain then heal afterHit.Characters[cast.Caster.Id] (dealt / 2) else []
 
-                    push state [ roll ] (damaged @ conditions @ drained @ provoked bearer) holds |> unedged
+                    push state [ told ] (damaged @ conditions @ drained @ provoked bearer) holds |> unedged
                 | _ -> push state [ roll ] (provoked target) [] |> unedged)
         start
 
@@ -435,6 +431,22 @@ let castLanding
                   atThing || not resolved || spell.Targets = Spells.SelfOnly || not request.Targets.IsEmpty,
                   $"{spell.Name} needs a target" ]
 
+        // Spare the Dying: "Choose a creature within range that has 0 Hit Points and isn't dead. The creature becomes Stable"
+        // (#600). With nobody named, the one who is dying here.
+        let! spared =
+            if spell.Key <> "spare-the-dying" then
+                Ok None
+            else
+                let near =
+                    if targets.IsEmpty then
+                        dyingNear world caster
+                    else
+                        targets |> List.choose snd |> List.filter DeathSaves.rolling
+
+                match near with
+                | one :: _ -> Ok(Some one.Id)
+                | [] -> Error [ "nobody it could save is dying" ]
+
         do!
             targets
             |> List.collect (fun (id, found) ->
@@ -482,7 +494,9 @@ let castLanding
         let resolvedState =
             match spell.Effect with
             | _ when atThing && request.Targets.IsEmpty -> push start [ Unrolled caster.Id ] [] []
-            | Spells.Narrated -> push start [ Unrolled caster.Id ] [] []
+            | Spells.Narrated ->
+                let stable = spared |> Option.map (fun id -> DeathSaveRolled(id, DeathSaves.stable))
+                push start [ Unrolled caster.Id ] (Option.toList stable) []
             | Spells.SpellAttack attack -> resolveSpellAttack cast attack start
             | Spells.ForcedSave save -> resolveForcedSave cast save start
             | Spells.OnHit hit -> resolveOnHit cast hit start

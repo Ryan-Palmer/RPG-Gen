@@ -27,7 +27,7 @@ let fitQuestion (topic: Brief.Topic) (words: string) (order: string list) =
     String.concat
         "\n"
         [ yield $"The storyteller asked: {Brief.question topic}"
-          yield $"The player answered: {Brief.oneLine words}"
+          yield $"The player answered: {Text.oneLine words}"
           yield "Does the answer fit a fantasy world as it is?"
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield $"""Answer with one word: {String.Join(", ", order)}.""" ]
@@ -40,7 +40,7 @@ let offerUser (topic: Brief.Topic) (words: string) =
     String.concat
         "\n"
         [ $"You asked: {Brief.question topic}"
-          $"The player answered: {Brief.oneLine words}"
+          $"The player answered: {Text.oneLine words}"
           ""
           $"WRITE NOW: Offer, the nearest thing to this that a fantasy world can hold, in one or two sentences, as the player might have said it. {intoFantasy} Never name what you replaced, and give no reasons." ]
 
@@ -61,7 +61,7 @@ let briefUser (talk: Brief.Talk) =
     let topicLine (topic: Brief.Topic) =
         match talk.Answers |> List.tryFind (fun answer -> answer.Topic = topic) with
         | None -> $"{topicName topic}: left to you"
-        | Some answer -> $"{topicName topic}: {Brief.oneLine answer.Words}"
+        | Some answer -> $"{topicName topic}: {Text.oneLine answer.Words}"
 
     String.concat
         "\n"
