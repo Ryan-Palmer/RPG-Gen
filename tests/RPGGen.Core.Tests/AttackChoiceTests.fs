@@ -169,6 +169,30 @@ let tests =
                   "a forced id and NOBODY: refused"
           }
 
+          test "a beaten foe who gave up can be struck without a name (#588), and nobody else is by this rule" {
+              let left attitude isPaid =
+                  scene
+                  |> update tamId (fun tam -> { tam with Attitude = attitude })
+                  |> fun world ->
+                      { world with
+                          PaidFoes = (if isPaid then Set [ tamId ] else Set.empty) }
+
+              let input = "Mira kills him anyway."
+              let blow = attack miraId "Mira strikes the surrendering robber" tamId (Some shortsword)
+
+              for answer in [ AttackChoice.Nobody; "old-tam" ] do
+                  let lands world =
+                      let struck = AttackChoice.settle world input blow answer (Id.item shortsword)
+                      not (Combat.partyAttacks 7UL 3 world [ struck ]).IsEmpty
+
+                  Expect.isTrue (lands (left Indifferent true)) $"beaten, {answer}: struck"
+                  Expect.isFalse (lands (left Indifferent false)) $"never a foe, {answer}: not struck"
+                  Expect.isFalse (lands (left Friendly true)) $"a friend since, {answer}: not struck"
+
+              let atWolf = AttackChoice.settle (left Indifferent true) input blow "wolf" (Id.item shortsword)
+              Expect.isFalse (atWolf.Intent.Contains "Old Tam") "a blow moved to the wolf does not name him"
+          }
+
           test "somebody named for another reason is not struck when the plan aims at another (#526)" {
               let withMachine = apply scene [ npc "Iron Scavenger" None ] |> fst
 
