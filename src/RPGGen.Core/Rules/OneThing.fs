@@ -57,13 +57,16 @@ let readable (name: string) =
         else $" {word[..0].ToUpperInvariant()}{word[1..]}")
     |> String.concat ""
 
-/// All the words of a name in any order, but for an article and the "s" of an owner: "scout-rope" and "Scout's Rope" are equal.
+/// The words of a name without an article and the "s" of an owner.
 let private wordsOf (name: string) =
-    (Slug.ofName name).Split '-'
-    |> Names.withoutArticles
-    |> Seq.filter ((<>) "s")
-    |> Seq.sort
-    |> List.ofSeq
+    (Slug.ofName name).Split '-' |> Names.withoutArticles |> Seq.filter ((<>) "s") |> List.ofSeq
+
+/// Does the id tell of the thing made under this name? All their words are equal, in order; an owner's "s" may turn them round:
+/// "scout-rope" and "rope-scout" are the "Scout's Rope", and "lamp-oil" is no "Oil Lamp".
+let private tellsOf (made: string) (id: string) =
+    let hasOwner = (Slug.ofName made).Split '-' |> Array.contains "s"
+    let made, id = wordsOf made, wordsOf id
+    made = id || hasOwner && List.sort made = List.sort id
 
 /// The things that an event speaks of, beside the one it makes and those that somebody wears, wields or takes up.
 let private named (event: Event) : ItemId list =
@@ -163,15 +166,13 @@ let settle (start: World) (beat: string) (ops: Op list) (refused: Op list) (even
             | CreateCharacter spec -> spec.Carrying
             | _ -> [])
 
-    // "messenger-satchel" is the "Messenger's Satchel" that the answer makes too: it has that name. A thing made with the very
-    // name of the id comes first, and is no other's.
+    // "messenger-satchel" is the "Messenger's Satchel" that the answer makes too: it has that name. Not when more people carry
+    // one than are made: two guards with a "guard-lantern" have one each. A thing made with the very name of the id comes first.
     let nameOf =
-        [ for name in carrying do
-              if idName.IsMatch name then
-                  let isMade = specs |> List.exists (fun spec -> Names.isSameThing spec.Name name)
-
-                  match specs |> List.filter (fun spec -> wordsOf spec.Name = wordsOf name) with
-                  | spec :: _ when not isMade -> name, spec.Name
+        [ for name, carriers in List.countBy id carrying do
+              if idName.IsMatch name && not (specs |> List.exists (fun spec -> Names.isSameThing spec.Name name)) then
+                  match specs |> List.filter (fun spec -> tellsOf spec.Name name) with
+                  | spec :: _ as made when carriers <= List.sumBy _.Quantity made -> name, spec.Name
                   | _ -> () ]
         |> Map.ofList
 
@@ -181,6 +182,17 @@ let settle (start: World) (beat: string) (ops: Op list) (refused: Op list) (even
             | ItemCreated item when item.Description = "" && nameOf.ContainsKey item.Name ->
                 ItemCreated { item with Name = nameOf[item.Name] }
             | event -> event)
+
+    let spokenOf = events |> List.collect named |> Set.ofList
+
+    // Somebody of the story who comes again has what they had: "messenger-satchel" is the Messenger's Satchel in their hands.
+    let events =
+        events
+        |> List.filter (function
+            | ItemCreated({ Holder = HeldBy who } as item) when idName.IsMatch item.Name && item.Description = "" ->
+                spokenOf.Contains item.Id
+                || not (World.itemsHeldBy who start |> List.exists (fun had -> tellsOf had.Name item.Name))
+            | _ -> true)
 
     let carried = carrying @ (nameOf |> Map.toList |> List.map snd) |> List.map Names.thingKey |> Set.ofList
 
@@ -202,8 +214,6 @@ let settle (start: World) (beat: string) (ops: Op list) (refused: Op list) (even
             | Equipped(_, id) -> Some id
             | _ -> None)
         |> Set.ofList
-
-    let spokenOf = events |> List.collect named |> Set.ofList
 
     let changed =
         items

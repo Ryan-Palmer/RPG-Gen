@@ -351,4 +351,38 @@ let tests =
                   (List.collect (things room) [ "Lantern"; "Ann Lantern"; "Bo Lantern" ])
                   [ here; "ann"; "bo" ]
                   "three lanterns"
+
+              // Two guards have a lantern each, beside the one that the answer describes.
+              let guards = [ thug "Ann" [ "guard-lantern" ]; thug "Bo" [ "guard-lantern" ] ]
+              let _, post = after world "" (gear "Guard's Lantern" "On the table." "here" :: guards)
+              Expect.equal (things post "Guard Lantern") [ "ann"; "bo" ] "one each"
+              Expect.equal (things post "Guard's Lantern") [ here ] "one on the table"
+
+              // Lamp oil is no oil lamp.
+              let lamp = gear "Oil Lamp" "Lit, on the shelf." "here"
+              let _, shop = after world "" [ lamp; thug "Porter" [ "lamp-oil" ] ]
+              Expect.equal (List.collect (things shop) [ "Oil Lamp"; "Lamp Oil" ]) [ here; "porter" ] "a lamp, and oil"
+          }
+
+          test "somebody who has a thing already does not get it a second time under its id" {
+              let had = gear "Old Tam's Pipe" "Clay." "old-tam"
+              let before = fst (apply world [ had ])
+
+              // What Decide makes for a person of the story who comes again.
+              let made name =
+                  ItemCreated
+                      { Id = ItemId $"{name}-2"
+                        Name = name
+                        Kind = Gear
+                        Description = ""
+                        Holder = HeldBy(CharacterId "old-tam")
+                        Quantity = 1
+                        Tags = Set.empty }
+
+              for name in [ "old-tam-s-pipe"; "old-tam-pipe" ] do
+                  Expect.isEmpty (OneThing.settle before "" [] [] [ made name ]) name
+
+              Expect.equal (OneThing.settle before "" [] [] [ made "old-tam-hat" ]).Length 1 "his hat is new"
+              let broken = [ made "old-tam-pipe"; ItemDestroyed(ItemId "old-tam-pipe-2", "it snaps") ]
+              Expect.equal (OneThing.settle before "" [] [] broken).Length 2 "one that another op names stays"
           } ]

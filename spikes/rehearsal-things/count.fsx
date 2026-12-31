@@ -128,5 +128,18 @@ File.WriteAllLines(report + ".mend",
       for turn, before, after in changed do
           for item in itemsOf before do
               match itemsOf after |> List.tryFind (fun other -> other.Id = item.Id) with
-              | Some other when other.Name <> item.Name -> yield $"NAME | {item.Name} -> {other.Name} | {item.Holder}"
+              | Some other when other.Name <> item.Name -> yield $"NAME | {turn.Run} {turn.Story} p{turn.Page.Number} | {item.Name} -> {other.Name} | {item.Holder}"
               | _ -> () ])
+
+// Somebody whom the world has is made again and carries an id: would a name with "'s" hide that they have it (Decide.comesInstead)?
+let again =
+    [ for turn in pages do
+          for op in turn.Page.Requested do
+              match op with
+              | CreateCharacter spec when (Decide.castNamesake turn.Before spec).IsSome ->
+                  for name in spec.Carrying do
+                      let has = turn.Before.Items.Values |> Seq.exists (fun item -> Slug.ofName item.Name = name || Id.item item.Id = name)
+                      if slug.IsMatch name && has then turn, spec.Name, name
+              | _ -> () ]
+printfn "a cast person made again with an id that a thing has already: %d on %d pages" again.Length (again |> List.distinctBy (fun (turn, _, _) -> turn.Page.Input, turn.Page.Beat)).Length
+for turn, who, name in again do printfn "   %s: %s" who name
