@@ -380,6 +380,14 @@ let tests =
               let left, _ = QuestTerms.withheld sold gone [ pay; ChangeGold(marta, -40); ending ]
               Expect.equal left [ Completion.keepOpen ending ] "she loses no coin either"
 
+              // The goal names no sum here: hers stands in the promise (seen in play, 31 Dec).
+              let coin = ChangeGold(hero, 40)
+              let left, _ = QuestTerms.withheld sold gone [ ending; coin ]
+              Expect.equal left [ Completion.keepOpen ending ] "nor is it paid as plain coin"
+              let small = ChangeGold(hero, 3)
+              let left, _ = QuestTerms.withheld sold gone [ ending; small ]
+              Expect.equal left [ Completion.keepOpen ending; small ] "other coin is not the reward"
+
               let hers = Evolve.fold market [ ItemTransferred(locket, HeldBy marta) ]
               Expect.isNone (QuestTerms.astray hers [ pay; ending ]) "she has it"
           }

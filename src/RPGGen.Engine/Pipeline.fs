@@ -352,12 +352,16 @@ type private Payment =
 
 /// The player's words, read.
 type private Heard =
-    { Actions: PlannedAction list
-      Call: Llm.CallRecord
-      Extra: Llm.CallRecord list
-      Said: string // the words the page is told from
-      Trace: InterpreterTrace option
-      Payment: Payment }
+    {
+        Actions: PlannedAction list
+        Call: Llm.CallRecord
+        Extra: Llm.CallRecord list
+        Said: string // the words the page is told from
+        Trace: InterpreterTrace option
+        Payment: Payment
+        /// The words only say yes to the price named on the page before (#621): the act is code's.
+        IsYesToPrice: bool
+    }
 
 /// Stage 1, Interpret; a slash command (Core/Commands.fs, #89) is parsed by code instead, with no model call, and a
 /// command that does not fit the world fails the turn with its reason. The Resolver and Narrator read a
@@ -374,6 +378,7 @@ let private interpretStage
     (header: StoryHeader)
     (before: World)
     (players: World)
+    (pages: Page list)
     (view: Interpret.View)
     ({ Input = input; Answering = answering }: PlayerTurn)
     (span: Telemetry.Span)
@@ -422,7 +427,8 @@ let private interpretStage
                       Extra = asked @ extra
                       Said = input
                       Trace = trace
-                      Payment = payment })
+                      Payment = payment
+                      IsYesToPrice = false })
         }
 
     let fightWords fight (asked: Llm.CallRecord list) =
@@ -440,7 +446,8 @@ let private interpretStage
                               Extra = asked @ words.Extra
                               Said = input
                               Trace = words.Trace
-                              Payment = NotPaid }
+                              Payment = NotPaid
+                              IsYesToPrice = false }
                     else
                         Error(Asks(CombatOrders.question before words.AskAbout + RansomPrompts.reminder before, None)))
         }
@@ -451,19 +458,32 @@ let private interpretStage
         unlessForSheets
         <| fun () ->
             task {
-                let! interpreted = interpret engine before view input ct
+                match! OnlyAsksStep.agreed engine players pages input ct with
+                | Some act, asked ->
+                    return
+                        Ok
+                            { Actions = [ act ]
+                              Call = commandCall
+                              Extra = asked
+                              Said = input
+                              Trace = None
+                              Payment = NotPaid
+                              IsYesToPrice = true }
+                | _, asked ->
+                    let! interpreted = interpret engine before view input ct
 
-                return
-                    interpreted
-                    |> withExtras
-                    |> Result.map (fun ((actions, trace), call, extra) ->
-                        { Actions = biased actions
-                          Call = call
-                          Extra = extra
-                          Said = input
-                          Trace = Some trace
-                          Payment = NotPaid })
-                    |> Result.mapError Broke
+                    return
+                        interpreted
+                        |> withExtras
+                        |> Result.map (fun ((actions, trace), call, extra) ->
+                            { Actions = biased actions
+                              Call = call
+                              Extra = asked @ extra
+                              Said = input
+                              Trace = Some trace
+                              Payment = NotPaid
+                              IsYesToPrice = false })
+                        |> Result.mapError Broke
             }
     | None, Some fight ->
         match Ransom.stands before with
@@ -494,7 +514,8 @@ let private interpretStage
                       Extra = []
                       Said = Commands.said actions
                       Trace = None
-                      Payment = if Commands.pays input then Pays Ransom.anybody else NotPaid }
+                      Payment = if Commands.pays input then Pays Ransom.anybody else NotPaid
+                      IsYesToPrice = false }
             else
                 Error(Asks(CombatOrders.question before leftOut, None)))
         |> Threading.Tasks.Task.FromResult
@@ -943,8 +964,9 @@ let private beginStage
                       Extra = []
                       Said = sent.Input
                       Trace = None
-                      Payment = NotPaid }
-            | None -> interpretStage engine header ready players view sent span emit ct
+                      Payment = NotPaid
+                      IsYesToPrice = false }
+            | None -> interpretStage engine header ready players pages view sent span emit ct
 
         let actions =
             match sent.Toward with
@@ -1089,7 +1111,9 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
             match Commands.recruit turn.Players input with
             | _ when not isOrdinary -> Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
             | Some ask -> JoinStep.ofCommand engine before pages ask ct
-            | None when isCommand || isUnable actions -> Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
+            // The deal itself is what they want, and the price was the person's yes (#621).
+            | None when isCommand || isUnable actions || turn.Heard.IsYesToPrice ->
+                Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
             | None -> JoinStep.ofWords engine before pages turn.Sent actions ct
 
         // Nothing is rolled yet, so the page written once the player has answered has the same dice.
@@ -1099,7 +1123,8 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
             | _ -> Ok()
 
         let asked = joining.Asked
-        let isNobodyJoining = isOrdinary && joining.Asking.IsNobody
+        let isNobodyJoining = isOrdinary && joining.Asking.IsNobody && not turn.Heard.IsYesToPrice
+
         // The model's reading of the player's words, never a command's, a round's, or an ask to join.
         let isRead = isNobodyJoining && not isCommand
 
@@ -1315,7 +1340,7 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
                     diced.Leaving
                     talked.Truth
                     talked.Closed
-                    (AskPerson.dealing before asked)
+                    (turn.Heard.IsYesToPrice || AskPerson.dealing before asked)
                     asked.Price
                     talked.Telling.Offer
                     press
