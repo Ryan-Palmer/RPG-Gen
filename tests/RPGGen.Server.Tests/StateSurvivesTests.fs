@@ -33,6 +33,10 @@ type private Act =
     | Tire
     | Rest
     | FindLand
+    | SendHome
+    | JudgePart
+    /// A secret with its one clue in the cave.
+    | Hide
 
 type private Step =
     | Turn of Act
@@ -57,7 +61,10 @@ let private acts =
       OpenUp
       Tire
       Rest
-      FindLand ]
+      FindLand
+      SendHome
+      JudgePart
+      Hide ]
 
 let private genAct = Gen.frequency [ 2, Gen.choose (0, 4) |> Gen.map Walk; 5, Gen.elements acts ]
 
@@ -81,6 +88,8 @@ let private config =
 let private tam = CharacterId "old-tam"
 let private rook = CharacterId "rook"
 let private gate = LocationId "far-gate"
+let private foot = LocationId "cliff-foot"
+let private cave = LocationId "ledge-cave"
 
 let private ctx: Decide.Context =
     { Rng = Rng.fixedRolls [ 4 ]
@@ -301,6 +310,21 @@ let private written (pages: Page list) (act: Act) : Page =
                     Places = Set.singleton gate
                     World = None
                     Weather = Some "snow" } ]
+    | SendHome -> told (answered world [ LeaveParty(tam, Friendly); MoveCharacter(tam, Place "ledge-cave") ])
+    | JudgePart -> plotted [ PartJudged(cave, foot, true) ]
+    | Hide ->
+        { page with
+            Plotted =
+                Some
+                    { world.Notebook with
+                        Secrets =
+                            [ { Truth = "The cave runs through to the sea."
+                                Clues =
+                                  [ { Text = "The cave smells of salt."
+                                      Site = AtPlace cave
+                                      FoundOn = None } ]
+                                EarnedOn = None
+                                ToldOn = None } ] } }
     | _ -> page
 
 let private header id : StoryHeader =
@@ -321,9 +345,10 @@ let private write stories id (page: Page) =
             Counter = None }
     |> isDone "text"
 
-    match page.Plotted, page.Arced with
-    | Some notebook, Some arced -> Store.appendPlot stories id page.Number notebook arced |> isDone "plot"
-    | _ -> ()
+    page.Plotted
+    |> Option.iter (fun notebook ->
+        Store.appendPlot stories id page.Number notebook (page.Arced |> Option.defaultValue [])
+        |> isDone "plot")
 
     page.Counter
     |> Option.defaultValue []
@@ -402,11 +427,25 @@ let private stories: (string * Act list) list =
       "a shut way", [ Shut; Walk 0; Walk 0; OpenUp; Walk 0 ]
       "a weapon taken up", [ TakeUp; Walk 0; Rest ]
       "a power spent and a rest", [ Tire; Rest; Tire ]
+      "a companion who left and went home", [ Recruit; SendHome; Walk 0; Walk 0; Recruit; Walk 0 ]
+      "a part of a place", [ JudgePart; Walk 0; Walk 0 ]
       "another land and back", [ Recruit; Meet; Tie; FindLand; TellToWait; Walk 2; Rest; Walk 0; Walk 0 ] ]
 
 /// These pages, and one for each act.
 let private played (pages: Page list) (acts: Act list) =
     acts |> List.fold (fun pages act -> pages @ [ written pages act ]) pages
+
+[<Tests>]
+let secretTests =
+    test "a secret of the old land waits while the party is in another, on whichever page the book is" {
+        let pages = played [ opening.Value ] [ Hide; FindLand; Walk 2; Rest; Walk 0 ]
+        let isParked count = (World.parked (Evolve.ofPages (List.truncate count pages))).Count = 1
+
+        Expect.equal
+            [ for count in 2 .. pages.Length -> isParked count ]
+            [ false; false; true; true; false ]
+            "torn back to any page it is as that page left it"
+    }
 
 [<Tests>]
 let tests =
