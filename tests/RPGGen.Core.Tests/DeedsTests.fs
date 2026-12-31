@@ -135,6 +135,7 @@ let private rulesTests =
               Expect.isFalse (helping (says "Mira cuts the belt")) "her own"
               Expect.isFalse (helping (says "Mira cuts the belt with the help of Bram")) "Bram helps her"
               Expect.isFalse (helping (says "Mira cuts the belt with help from Bram")) "and so here"
+              Expect.isFalse (helping (says "Mira cuts the belt with Bram's help")) "and here"
 
               Expect.isFalse
                   (Deeds.isHelping world [ mira ] (says "help Bram ring the bell"))
