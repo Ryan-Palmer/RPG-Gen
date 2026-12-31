@@ -49,6 +49,42 @@ let tests =
               Expect.isEmpty (met [ act mira "looks", true; act bram "waits", false ] |> fst) "no try at all"
           }
 
+          test "in a round only a won act with a roll of its own may be one, and no blow" {
+              let foe = CharacterId "foe"
+              let athletics = SkillCheck Athletics
+
+              let die: D20 =
+                  { Faces = [ 12 ]
+                    Kept = 12
+                    Modifier = 2
+                    Total = 14
+                    Advantage = Normal }
+
+              let order who kind =
+                  { Actor = who
+                    Intent = "x"
+                    Kind = kind }
+
+              let check who = order who (Check("x", athletics, Medium, Normal, None))
+              let rolled who won = who, [ Checked(who, athletics, 15, die, won) ]
+
+              let world =
+                  { Evolve.ofPages [] with
+                      Party = [ mira; bram ] }
+
+              let won orders turns = Deeds.wonInRound world orders turns |> List.map _.Actor
+
+              Expect.equal
+                  (won [ check mira; check bram ] [ rolled mira true; rolled bram false ])
+                  [ mira ]
+                  "hers came off"
+
+              Expect.isEmpty (won [ order mira (Attack(foe, None)) ] [ rolled mira true ]) "a blow"
+              Expect.isEmpty (won [ order mira (NoRoll "shouts") ] [ mira, [] ]) "words alone"
+              Expect.isEmpty (won [ check mira ] [ mira, [ Checked(foe, athletics, 15, die, true) ] ]) "another's roll"
+              Expect.isEmpty (won [ check foe ] [ rolled foe true ]) "a foe's act"
+          }
+
           test "one hero's acts stand or fall together" {
               Expect.equal
                   (met [ act mira "climbs up for the deed", true; act mira "the deed", false ] |> fst)

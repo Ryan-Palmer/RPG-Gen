@@ -177,6 +177,34 @@ let isHelping (world: World) (acting: CharacterId list) (action: PlannedAction) 
         others
         |> List.exists (fun other -> Cues.namesSomeone other.Name (Id.character other.Id) found.Groups[1].Value))
 
+/// The heroes' acts of a round of a fight that may be a deed: not a blow, and a roll of the hero's own came off, with none that failed.
+/// `turns`: each one's rolls. An act without a roll settles nothing while the foes go on striking.
+let wonInRound
+    (world: World)
+    (orders: PlannedAction list)
+    (turns: (CharacterId * RollResult list) list)
+    : PlannedAction list =
+    let own (who: CharacterId) =
+        turns
+        |> List.filter (fun (actor, _) -> actor = who)
+        |> List.collect snd
+        |> List.choose (function
+            | Checked(actor, (SkillCheck _ | AbilityCheck _), _, _, success) when actor = who -> Some success
+            | Contested(actor, _, _, _, actorWins) when actor = who -> Some actorWins
+            | _ -> None)
+
+    let acting = orders |> List.map _.Actor
+
+    orders
+    |> List.filter (fun action ->
+        let rolled = own action.Actor
+
+        (action.Kind.IsCheck || action.Kind.IsContest)
+        && List.contains action.Actor world.Party
+        && not (isHelping world acting action)
+        && not rolled.IsEmpty
+        && List.forall id rolled)
+
 /// Whom an act is done to, of those who own a danger: its target, or the one its words name.
 let doneTo (owners: Character list) (action: PlannedAction) : CharacterId option =
     let aimed =

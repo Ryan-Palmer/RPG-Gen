@@ -1449,11 +1449,8 @@ let resolveWith
 
         // What the heroes do about the great moment that waits for a deed (docs/design/deed-turns.md).
         let! deeds, deedCalls =
-            if round.IsSome then
-                Threading.Tasks.Task.FromResult(None, [])
-            else
-                let refused = answer |> Option.exists (fun answer -> not answer.Yes)
-                DeedStep.settle engine before mechanics pages said refused ct
+            let refused = answer |> Option.exists (fun answer -> not answer.Yes)
+            DeedStep.settle engine before mechanics pages said refused round ct
 
         let settles = deeds |> Option.exists _.End.IsSome
 
@@ -1540,7 +1537,12 @@ let resolveWith
 
         let request = requestWith won
 
-        let deedNote = deeds |> Option.map (DeedPrompts.endingNote mechanics.World) |> Option.defaultValue ""
+        // A round's page is told turn by turn, and code tells a hero's try there (#400).
+        let deedNote =
+            deeds
+            |> Option.filter (fun _ -> round.IsNone)
+            |> Option.map (DeedPrompts.endingNote mechanics.World)
+            |> Option.defaultValue ""
 
         let prompt =
             request
