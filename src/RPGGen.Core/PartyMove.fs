@@ -487,6 +487,8 @@ let saysGoingTo (pages: Page list) (world: World) (input: string) (place: Locati
 /// and what else the words do is judged there. None when something here may stop them: a fight, a foe, captors, a danger,
 /// somebody who stands in the way of a job, a hero who cannot walk, or a way that has asked for a roll. Then the page tells the going, as it did.
 let walkFor (pages: Page list) (world: World) (input: string) : LocationId option =
+    let input = Escorted.afterOrders world input
+
     let isOpposed =
         world.Combat.IsSome
         || not (Road.enemiesAt world world.PartyLocation).IsEmpty
