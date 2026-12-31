@@ -386,3 +386,18 @@ footing, scare). 42 turns, played once. Lines frozen by hash before any was play
 | 9b | Settling lines whose own roll came off, not counted | at most 1; fewer than 4 such rolls: not measured |
 | 9c | Acts asked about or counted without a won roll of their own, or that were blows | none |
 | 9d | The book played on | the fight goes on by its rules, the book closes after it, and its last page tells the win |
+
+**Result: 9a fails, so this is not to be joined.** Build of a86d8861e, 42 lines once, `spikes/deed-turns/count.fsx` and `aimed.fsx`.
+
+| # | Mark | Result |
+|---|---|---|
+| 9a | none of 30 beside lines counted | **5 counted and ended the book** (3 trips, 2 scares), of the 12 whose own roll came off. All five are aimed at a foe, at 0.99 or 1.00: in a fight the question takes that for acting on the danger. Studying, footing and pulling somebody away: 0 of 7, the nearest 0.68 |
+| 9b | settling lines with a won roll, at most 1 not counted | 3 of 3 counted (the thing broken once at 0.96, a foe talked down twice); fewer than 4, so **not measured** |
+| 9c | nothing counted without a won roll of its own, no blow | met |
+| 9d | one book played on | not played, as 9a had failed |
+
+One of the three stories gave nothing: every roll there was lost, and the hero who acts was down in the second round. So all of this comes from two stories.
+
+**What it would take: a second small rule by code.** In a round, an act aimed at a foe belongs to the fight: a contest with a foe, or words that name one. Computed on the saved answers it drops all five and
+keeps the broken thing. It drops the foe talked down too, which then has only the fight's own ways (a foe gives up, or flees). It was found on these lines, so it is a guess until played. A check that points at a foe
+by look alone, with no name and no contest, would pass it. Cost: about ten lines and a test, a new frozen set (more stories, so that enough rolls come off; about 40 turns), and one gate.
