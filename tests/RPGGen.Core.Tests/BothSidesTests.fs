@@ -103,14 +103,41 @@ let tests =
           }
 
           test "a thing sold for coin that is refused stays with its owner" {
-              let moved, applied =
-                  play
-                      []
-                      "Mira sells Jorn her shortsword for ninety gold."
-                      [ TransferItem(sword, Destination "jorn"); ChangeGold(jorn, -90); ChangeGold(miraId, 90) ]
+              let sale = [ TransferItem(sword, Destination "jorn"); ChangeGold(jorn, -90); ChangeGold(miraId, 90) ]
+              let said = "Mira sells Jorn her shortsword for ninety gold."
 
-              Expect.equal moved [ 0; 0; 0; 0 ] "Jorn has only fifty"
+              let shop =
+                  { before with
+                      Shops =
+                          before.Shops.Add(
+                              jorn,
+                              { Stock = Map.empty
+                                Goods = []
+                                Till = 20
+                                Mood = Plain
+                                Haggled = None }
+                          ) }
+
+              let moved, applied = playIn shop [] said sale
+              Expect.equal moved [ 0; 0; 0; 0 ] "his purse and his till hold seventy"
               Expect.equal (holder applied sword) (HeldBy miraId) "and she has her sword"
+          }
+
+          test "somebody outside the party who keeps no shop may have more than the log knows" {
+              let sale = [ TransferItem(sword, Destination "jorn"); ChangeGold(jorn, -90); ChangeGold(miraId, 90) ]
+              let moved, applied = play [] "Mira sells Jorn her shortsword for ninety gold." sale
+              Expect.equal moved[0] 90 "she has the price"
+              Expect.equal (holder applied sword) (HeldBy jorn) "he has the sword"
+
+              let reward = [ ChangeGold(jorn, -80); ChangeGold(miraId, 40); ChangeGold(bramId, 40) ]
+              let moved, _ = play [] "They ask for the forty gold he promised each of them." reward
+              Expect.equal (List.take 2 moved) [ 40; 40 ] "and the reward"
+          }
+
+          test "one hero's refused share does not take the other's" {
+              let gift = [ ChangeGold(jorn, -10); ChangeGold(miraId, 5); ChangeGold(bramId, 5) ]
+              let moved, _ = play [ refusedAct ] "They ask for a tip." gift
+              Expect.equal (List.take 2 moved) [ 0; 5 ] "Bram did nothing wrong"
           }
 
           test "a refused act beside a sale does not take the price of it" {
@@ -159,4 +186,57 @@ let tests =
                   playIn world [] "Mira takes the gold." [ pay; ChangeGold(jorn, -10); ChangeGold(miraId, 10) ]
 
               Expect.equal (again[0], again[2]) (10, 0) "the same reward again is refused, both sides"
+          }
+
+          test "after a paid job the heroes may pay others, and share" {
+              let start = JobCoinTests.town [ JobCoinTests.jobOf "h1" JobCoinTests.wend Small JobCoinTests.first ]
+              let sum = SideQuests.gold (Evolve.ofPages [ start ]) Small
+
+              let people =
+                  { start with
+                      Events =
+                          start.Events @ [ person jorn "Jorn"; person tobias "Tobias"; GoldChanged(miraId, 2 * sum) ] }
+
+              let ended = page 2 [ QuestEnded(JobCoinTests.first, Completed "done"); GoldChanged(miraId, sum) ]
+              let world = Evolve.ofPages [ people; ended ]
+
+              for said, ops in
+                  [ "Mira settles up with Jorn.", [ ChangeGold(miraId, -sum); ChangeGold(jorn, sum) ]
+                    "Mira and Bram halve it.", [ ChangeGold(miraId, -sum); ChangeGold(bramId, sum) ]
+                    "Mira pays Wend the money she owes him.",
+                    [ ChangeGold(miraId, -sum); ChangeGold(JobCoinTests.wend, sum) ] ] do
+                  let moved, applied = playIn world [] said ops
+                  Expect.isEmpty applied.Rejected said
+                  Expect.equal moved[0] -sum said
+
+              let back = [ ChangeGold(miraId, -sum); ChangeGold(JobCoinTests.wend, sum) ]
+              let _, applied = playIn world [] "Mira nods to Wend." back
+              Expect.hasLength applied.Rejected 2 "Wend does not take the pay back"
+          }
+
+          test "the pay of a job comes before what the heroes spend of it" {
+              let start = JobCoinTests.town [ JobCoinTests.jobOf "h1" JobCoinTests.wend Small JobCoinTests.first ]
+
+              let start =
+                  { start with
+                      Events = start.Events @ [ person jorn "Jorn"; person tobias "Tobias" ] }
+
+              let world = Evolve.ofPages [ start ]
+              let sum = SideQuests.gold world Small
+              let share = sum / 2
+              let all = world.Characters[bramId].Purse + share
+
+              let settled =
+                  JobPaid.settle
+                      world
+                      (JobPayment.terms [ start ])
+                      Set.empty
+                      "It is done. Bram takes his pay and gives Jorn all that he has."
+                      ""
+                      false
+                      [ CompleteQuest(JobCoinTests.first, "done"); ChangeGold(bramId, -all); ChangeGold(jorn, all) ]
+
+              let moved, applied = playIn world [] "" settled.Ops
+              Expect.isEmpty applied.Rejected "he has it by then"
+              Expect.equal moved[2] all "Jorn has it"
           } ]

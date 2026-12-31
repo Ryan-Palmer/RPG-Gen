@@ -186,7 +186,7 @@ let private attemptWith
 
     // One act of care heals once (#606), but a TendWound that Core refuses heals nobody: then the Heal beside it stays.
     let ops, careDropped =
-        match Rulings.dropTended Set.empty earned with
+        match Rulings.dropTended world Set.empty earned with
         | _, [] -> earned, []
         | once, _ ->
             let _, _, judged = judgedWith once (timeFor once)
@@ -199,7 +199,7 @@ let private attemptWith
                     | _ -> None)
                 |> Set.ofList
 
-            Rulings.dropTended refused earned
+            Rulings.dropTended world refused earned
 
     let judgedAt = judgedWith ops
 

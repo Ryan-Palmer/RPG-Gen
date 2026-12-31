@@ -23,11 +23,19 @@ let refused (accepted: (int * Op * World) list) (rejected: Op list) : (int * str
                 | index, ChangeGold(who, gold), _ -> Some(index, who, int64 gold)
                 | _ -> None)
 
-        let out =
+        let written =
             rejected
             |> List.choose (function
                 | ChangeGold(who, gold) when start.Characters.ContainsKey who -> Some(who, int64 gold)
                 | _ -> None)
+
+        // Somebody outside the party begins with an empty purse, for the log never says what they own: that they cannot pay shows nothing,
+        // unless they keep a shop. The hero has the reward, or the price.
+        let out =
+            written |> List.filter (fun (who, gold) -> gold > 0L || isHero who || start.Shops.ContainsKey who)
+
+        // Which of two heroes a price is written for is often a slip.
+        let isSale = accepted |> List.exists (fun (_, op, world) -> Promises.sells world [] op)
 
         /// The coin that stands without what stands whole: a payer and a taker of one sum.
         let single =
@@ -52,7 +60,7 @@ let refused (accepted: (int * Op * World) list) (rejected: Op list) : (int * str
                             other <> who
                             && sum = -gold
                             // Bram's refused share of the pay is not what Mira spends beside it.
-                            && (out.Length = 1 || not (isHero who && isHero other)))
+                            && (out.Length = 1 && not isSale || not (isHero who && isHero other)))
                     with
                     | [ one ] -> Some one
                     | _ -> None)
@@ -64,17 +72,24 @@ let refused (accepted: (int * Op * World) list) (rejected: Op list) : (int * str
                 []
             elif not exact.IsEmpty then
                 exact
+            // A payer of the shares is refused. When a taker is, the others keep theirs.
             elif
-                stands + (out |> List.sumBy snd) = 0L
-                && not (single |> List.exists (fun (_, who, _) -> out |> List.exists (fst >> (=) who)))
+                not out.IsEmpty
+                && out
+                   |> List.forall (fun (who, gold) ->
+                       gold < 0L && not (single |> List.exists (fun (_, other, _) -> other = who)))
+                && stands + (out |> List.sumBy snd) = 0L
             then
                 single
             else
                 []
 
-        let undone = out @ (others |> List.map (fun (_, who, gold) -> who, gold))
-        let sellers = undone |> List.filter (fun (who, gold) -> gold > 0L && isHero who) |> List.map fst
-        let buyers = undone |> List.filter (fun (who, gold) -> gold < 0L && not (isHero who)) |> List.map fst
+        let undone = List.distinct others |> List.map (fun (_, who, gold) -> who, gold)
+
+        let sellers = out @ undone |> List.filter (fun (who, gold) -> gold > 0L && isHero who) |> List.map fst
+
+        let buyers =
+            written @ undone |> List.filter (fun (who, gold) -> gold < 0L && not (isHero who)) |> List.map fst
 
         /// A quest's or a promise's thing goes to its giver whatever is paid.
         let isAsked (item: ItemId) =

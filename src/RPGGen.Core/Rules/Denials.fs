@@ -583,7 +583,7 @@ let contradiction (denials: Denials) (world: World) (op: Op) =
     |> Option.orElse (JobVisit.refused (holderOf world Set.empty) world denials.Held op)
 
 /// An answer without what code wrote of a job's pay, and without the end of that job: none of it is another job's (#612). `accepted`: as
-/// `Promises.duplicates` takes them. Code writes its coin last.
+/// `Promises.duplicates` takes them. The same coin twice is the same, whichever of them is left out.
 let withoutPay (denials: Denials) (accepted: (int * Op * World) list) =
     let quests, coin = denials.CodePaid
 
