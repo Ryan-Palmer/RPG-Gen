@@ -104,7 +104,9 @@
     <Compile Include="Rules/PotionKept.fs" />
     <Compile Include="Rules/TakenBack.fs" />
     <Compile Include="Rules/NothingThere.fs" />
+    <Compile Include="Prisoners.fs" />
     <Compile Include="Escorted.fs" />
+    <Compile Include="NotHere.fs" />
     <Compile Include="Rules/Decide.fs" />
     <Compile Include="Rules/PartOf.fs" />
     <Compile Include="Rules/OneThing.fs" />
@@ -152,6 +154,7 @@
     <Compile Include="DealTalk.fs" />
     <Compile Include="PricedPromise.fs" />
     <Compile Include="OnlyAsks.fs" />
+    <Compile Include="PriceNamed.fs" />
     <Compile Include="LetGo.fs" />
     <Compile Include="BonusActs.fs" />
     <Compile Include="CountAsGold.fs" />

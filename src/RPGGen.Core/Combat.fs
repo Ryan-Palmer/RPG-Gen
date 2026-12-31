@@ -162,7 +162,13 @@ module Combat =
             |> List.sortBy (fun character -> Id.character character.Id)
             |> List.map (fun character -> character.Id, Near)
 
-        if attacked.IsEmpty then [] else attacked @ others |> List.truncate (room world)
+        // A prisoner can only take the blow (docs/design/bound.md): it is no fight, unless an enemy stands by.
+        let isPrisoner (id, _) = World.isBound world world.Characters[id]
+
+        if attacked.IsEmpty || (others.IsEmpty && attacked |> List.forall isPrisoner) then
+            []
+        else
+            attacked @ others |> List.truncate (room world)
 
     /// Who dodged last round (its orders), still protected until their own turn this round.
     let lastDodgers (lastRound: PlannedAction list) =
@@ -391,8 +397,7 @@ module Combat =
                 let hostile =
                     foes
                     |> List.choose (fun (id, _) -> world.Characters.TryFind id)
-                    |> List.filter (fun foe -> foe.Kind = NonPlayer && foe.Attitude <> Hostile)
-                    |> List.map (fun foe -> AttitudeChanged(foe.Id, Hostile))
+                    |> List.collect (CastSpell.provoked world)
 
                 let angered = Evolve.fold world hostile
                 let began, rolls = start storySeed page angered false foes

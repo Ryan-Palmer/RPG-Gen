@@ -37,11 +37,7 @@ let private sneakMark = ", a Sneak Attack"
 let private land rng (world: World) (actor: Character) (target: Character) (line: AttackProfile) sources extraOn =
     let roll, damageType = Checks.attackWithLine rng world actor target line sources
 
-    let angered =
-        if target.Kind = NonPlayer && target.Attitude <> Hostile then
-            [ AttitudeChanged(target.Id, Hostile) ]
-        else
-            []
+    let angered = CastSpell.provoked world target
 
     match roll with
     | Attacked(attacker, struck, name, d20, armorClass, true, critical, amount) ->
@@ -885,10 +881,16 @@ let private belongings =
           "armou?r"
           "gear"
           "belongings"
+          "everything"
           "purse"
           "pouch"
           "coins?"
           "gold" ]
+
+/// Beaten, or tied up by the party.
+let private keepsNothing (world: World) (person: CharacterId) =
+    Asked.isBeaten world person
+    || World.tryCharacter person world |> Option.exists (World.isBound world)
 
 /// A member's nimble hands take a thing that a beaten foe holds (#584, `Asked.isBeaten`): the foe is whom the act is against. The dice had Cob, on his
 /// knees with 2 hit points, keep his scimitar from Hilde's open hand. An act by strength may be a hold or a shove, so it rolls.
@@ -904,21 +906,27 @@ let isDisarming (world: World) (action: PlannedAction) =
     && takes.IsMatch action.Intent
     && foe
        |> Option.exists (fun foe ->
-           Asked.isBeaten world foe
+           keepsNothing world foe
            // One who lies knocked out keeps nothing, whatever plain word is used: "his blade and his purse".
-           && (world.Characters[foe].Conditions.ContainsKey Unconscious && belongings.IsMatch action.Intent
+           && ((world.Characters[foe].Conditions.ContainsKey Unconscious
+                || World.isBound world world.Characters[foe])
+               && belongings.IsMatch action.Intent
                || Asked.holdings world foe |> List.exists (namesHeld action)))
 
 /// A member takes something off this beaten foe with no roll, whichever step took the roll away (`settleTrivial`, `settleByOdds`, the Interpreter).
 /// Then nobody asks them for it, as nobody asks one whom a roll is against (`Asked.offered`). "Cob hands Pip his scimitar" is no taking.
 let isDisarmed (world: World) (actions: PlannedAction list) (person: CharacterId) =
-    Asked.isBeaten world person
+    keepsNothing world person
     && actions
        |> List.exists (fun action ->
            action.Kind.IsNoRoll
            && List.contains action.Actor world.Party
            && takes.IsMatch action.Intent
            && Asked.holdings world person |> List.exists (namesHeld action))
+
+/// Whoever is beaten, or tied up, does not fight what the act does to them.
+let private isUnopposed (world: World) (action: PlannedAction) =
+    isDisarming world action || Prisoners.isTying world action
 
 /// A very easy task (DC 5) succeeds without a roll (docs/rules-cuts.md, 8 Dec). The Interpreter chooses VeryEasy
 /// only for acts that need no roll: in six main-set runs, the confirmation runs and five story runs every one was
@@ -929,7 +937,7 @@ let isDisarmed (world: World) (actions: PlannedAction list) (person: CharacterId
 /// DC 10 (Easy) whatever the model chose, and keeps the roll (`Harm.stabiliseWith` needs a rolled success).
 let settleTrivial (world: World) (action: PlannedAction) =
     match action.Kind with
-    | _ when isDisarming world action -> { action with Kind = NoRoll unopposed }
+    | _ when isUnopposed world action -> { action with Kind = NoRoll unopposed }
     | Check(reason, SkillCheck Medicine, _, advantage, _) when stabilising world action ->
         { action with
             Kind = Check(reason, SkillCheck Medicine, Easy, advantage, None) }
@@ -1390,7 +1398,7 @@ let run (rng: Rng) (world: World) (actions: PlannedAction list) = runWith None r
 /// (#135) for the bare ability keeps the check as it is; one that stands for the skill is not lost to a "very easy".
 let mayLoseSkill (world: World) (action: PlannedAction) : Skill option =
     match action.Kind, world.Characters.TryFind action.Actor with
-    | _ when isDisarming world action -> None
+    | _ when isUnopposed world action -> None
     | Check(reason, (AbilityCheck(Strength | Dexterity as ability) as plain), difficulty, advantage, against), Some hero when
         List.contains action.Actor world.Party && not (Obstacles.holdsDc world action)
         ->

@@ -46,6 +46,29 @@ let tests =
                   "a figure of speech (#144)"
 
               Expect.isTrue (Mundane.asked Evolve.empty "Fenn opens a portal to the chapel." strength) "no spell named"
+
+              let look intent = { strength with Intent = intent }
+
+              for input, intent in
+                  [ "Ysolde and Fenn move toward the edge of the stone steps to peer into the dark water where the vial fell.",
+                    "examine the water for magical traces of the vial"
+                    "Fenn and Ysolde move cautiously into the Customs House, following the drag marks while keeping a close watch on the shadows.",
+                    "to sense any lingering divine or unholy presence"
+                    "They cautiously enter the chapel to search the gloom for any signs of the bell.",
+                    "scan the area for magical residue or lingering traces of the bell" ] do
+                  Expect.isFalse
+                      (Mundane.asked Evolve.empty input (look intent))
+                      "a plain look that the reading made magical is never refused (#590)"
+
+              for input, intent in
+                  [ "Fenn feels for any magic in the water.", "examine the water for magical traces"
+                    "Rook opens the lock from across the room by looking at it.", "open the lock by looking at it"
+                    "Calla watches last night's murder happen again.",
+                    "search the glove for magical traces of the murder"
+                    "Fenn looks at the door.", "opens the door with a magical gesture"
+                    "Fenn turns the guard to stone.", "search the guard for magical traces" ] do
+                  Expect.isTrue (Mundane.asked Evolve.empty input (look intent)) input
+
               Expect.isTrue (Mundane.asked Evolve.empty "Bram casts his shield aside." strength) "not a spell"
               Expect.isTrue (Mundane.asked Evolve.empty "Pip says \"I cast sleep!\" and runs." strength) "inside quotes"
           }

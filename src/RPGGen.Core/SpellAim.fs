@@ -63,7 +63,7 @@ let private nameEnds =
     @"(?=\s*(?:$|[.,;:!?)]|(?:and|or|but|who|while|as|to|with|for|in|on|at|from|by|before|after|until|when|so|over|near|behind)\b))"
 
 /// By the whole name, or by a word of it that is not in the caster's.
-let private isOn (actor: Character) (spell: Spells.SpellData) (intent: string) (person: Character) =
+let isOn (actor: Character) (spell: Spells.SpellData) (intent: string) (person: Character) =
     let own = Cues.words actor.Name
 
     let words =
@@ -77,6 +77,16 @@ let private isOn (actor: Character) (spell: Spells.SpellData) (intent: string) (
     let ending = if person.Kind = NonPlayer && person.Attitude <> Hostile then nameEnds else ""
 
     isStraightAt spell $"(?:{name}){ending}" intent
+
+/// Is somebody who is here named after the spell: "Cure Wounds on Lysa and then on Bram"?
+let namesAfter (world: World) (text: string) (spell: Spells.SpellData) (actor: CharacterId) =
+    let after =
+        Regex.Match(text, castAt spell + "(?<rest>.*)$", RegexOptions.IgnoreCase ||| RegexOptions.Singleline)
+
+    World.present world
+    |> List.exists (fun person ->
+        person.Id <> actor
+        && Cues.namesSomeone person.Name (Id.character person.Id) after.Groups["rest"].Value)
 
 /// What the act says the spell is cast at, up to the next clause or place, each thing or person of a list on its own: "at the
 /// guard and Nan while the wolf sleeps" gives "the guard" and "Nan". Each as its words, whose it is left out.

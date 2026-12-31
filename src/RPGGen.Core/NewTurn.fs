@@ -68,7 +68,7 @@ let takenOver (world: World) (turnPages: int list) : Event list =
                 beat.Needs
                 |> List.distinct
                 |> List.filter (fun need -> StoryArc.tryCast need arc |> Option.exists (StoryArc.gone world))
-                |> List.map (fun need -> RecastBeat(beat.Key, need, place.Key))
+                |> List.map (fun need -> HandBeat(beat.Key, need, place.Key))
                 // The reviser's own edits are held to the same check.
                 |> List.filter (fun edit -> (StoryArc.refusal world cause edit).IsNone)
                 |> List.map (fun edit -> ArcEdited(edit, cause))

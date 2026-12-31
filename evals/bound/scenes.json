@@ -1,0 +1,56 @@
+[
+ {
+  "id": "scene-1",
+  "name": "lead and hand over",
+  "lines": [
+   "Bram ties Rook's hands behind his back with the rope.",
+   "\"Who sent you here?\" Mira asks him.",
+   "We take him to the toll house and give him to Sergeant Oda."
+  ]
+ },
+ {
+  "id": "scene-2",
+  "name": "ask and let go",
+  "lines": [
+   "We tie him up.",
+   "Mira asks Rook where his friends are camped.",
+   "Bram cuts the ropes and tells Rook to run."
+  ]
+ },
+ {
+  "id": "scene-3",
+  "name": "left behind",
+  "lines": [
+   "Mira binds Rook hand and foot.",
+   "We search the beach for his friends' tracks.",
+   "We leave Rook tied up here and walk to the toll house."
+  ]
+ },
+ {
+  "id": "scene-4",
+  "name": "led on",
+  "lines": [
+   "Bram ropes his wrists together and keeps the end.",
+   "We take Rook with us to the toll house.",
+   "We sit down by the fire and eat something."
+  ]
+ },
+ {
+  "id": "scene-5",
+  "name": "only talk",
+  "lines": [
+   "Bram holds up the rope. \"Talk, or I tie you up.\"",
+   "He had his chance. Mira ties him to the ferry post.",
+   "\"Now talk,\" says Bram."
+  ]
+ },
+ {
+  "id": "scene-6",
+  "name": "his things",
+  "lines": [
+   "We tie Rook up before he gets his breath back.",
+   "Mira takes everything he carries.",
+   "We leave him where he sits and go to the toll house."
+  ]
+ }
+]

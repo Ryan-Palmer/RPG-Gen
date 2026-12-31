@@ -327,4 +327,28 @@ let tests =
               let moved, applied = playIn world [] "" settled.Ops
               Expect.isEmpty applied.Rejected "he has it by then"
               Expect.equal moved[2] all "Jorn has it"
+          }
+
+          test "only a hero who was to have the goods is too poor for them" {
+              let kit =
+                  CreateItem
+                      { Name = "Jorn's Stock"
+                        Description = "all of it"
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination "bram"
+                        Quantity = 1 }
+
+              let said = "Bram buys the lot for forty, and Mira pays Tobias the fifty she owes."
+
+              let first =
+                  [ ChangeGold(bramId, -40)
+                    ChangeGold(jorn, 40)
+                    kit
+                    ChangeGold(miraId, -50)
+                    ChangeGold(tobias, 50) ]
+
+              let _, applied = play [] said first
+              Expect.equal (Gifts.short before applied.Rejected) [ bramId ] "Mira bought nothing"
           } ]

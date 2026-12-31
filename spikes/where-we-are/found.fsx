@@ -17,6 +17,16 @@ let starts =
 
 for row in cells (if fsi.CommandLineArgs.Length > 2 then fsi.CommandLineArgs[2] else "spikes/where-we-are/lines.tsv") |> Array.sortBy (fun row -> row[1]) do
     let turn = starts[row[0]]
-    let players = PlayersView.world turn.Earlier turn.Before
+    let players = Sought.known turn.Earlier turn.Before
     let show = Option.defaultValue "-"
-    printfn $"{row[0]} {row[1]}\t{Sought.find turn.Earlier players row[3] |> show}\t({PartyMove.unknownNamed players row[3] |> show})\t{row[3]}"
+    // Would they walk to the place that was meant, by the rules for its name (#589)?
+    let walks =
+        match Sought.find turn.Earlier players row[3], turn.Before.Locations.Values |> Seq.tryFind (fun place -> place.Name = row[2]) with
+        | Some name, Some place ->
+            let words = Sought.inItsName turn.Before row[3] name place.Id
+            match PartyMove.walkFor turn.Earlier turn.Before words with
+            | Some toward when toward = place.Id -> if PartyMove.isOnlyGoing turn.Before words toward then "presses" else "walks"
+            | Some _ -> "WRONG"
+            | None -> "held"
+        | _ -> ""
+    printfn $"{row[0]} {row[1]} {walks}\t{Sought.find turn.Earlier players row[3] |> show}\t({PartyMove.unknownNamed players row[3] |> show})\t{row[3]}"

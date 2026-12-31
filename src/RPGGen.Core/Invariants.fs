@@ -188,6 +188,13 @@ let check (before: World) (world: World) : string list =
               && not (world.Waiting.ContainsKey character.Id)
           then
               $"{character.Name} is a companion, and neither with the party nor waiting for it"
+          // The ropes and the condition go together (docs/design/bound.md).
+          if
+              world.Bound.ContainsKey character.Id
+              && character.Life = Alive
+              && not (World.isBound world character)
+          then
+              $"{character.Name} is the party's prisoner, and nothing ties them"
           // A member of the party has a class, or is an animal with its stat block (#319).
           if character.Kind = PlayerCharacter && character.Class.IsSome = World.isAnimal character then
               $"{character.Name} is in the party as neither a hero nor an animal"

@@ -347,6 +347,11 @@ let private firstWords (input: string) = (input.Split([| '.'; '!' |], 2)[0]).Tri
 let private endOfName =
     @"(?=\s*(?:$|[,;:&)\-–—])|\s+(?:and|then|to|for|in|at|by|with|where|through|along|again|now|together|once|while|so|from|as|on|under|over|across|via|\w+ing|\w+ly)\b)"
 
+/// The same after a name that nobody has used yet: "the forest clearing" and "the old assembly hall" are whole names, and "the
+/// mill looking for Tam" is not.
+let private endOfNewName =
+    @"(?=\s*(?:$|[,;:&)\-–—])|\s+(?:(?:and|then|to|for|in|at|by|with|where|through|along|again|now|together|once|while|so|from|as|on|under|over|across|via|(?!(?:assembly|family|lonely|only|holy|early|ugly|chilly|hilly)\b)\w+ly)\b|(?:hoping|trying|wanting|meaning|planning) to\b|\w+ing (?:for|at|a|an|the|our|their|my|his|her|its|this|that|what|who|out|up|around|about|after)\b))"
+
 /// Do the player's words say first that the whole party goes to `there`, a pattern (#288, #574)? What it found. The going comes first: the party, every
 /// hero by name, or nobody (an order), and a verb of going that leads to the place. More may follow: what they do there, whoever
 /// does it. A question, a going put off or somebody left behind says no: a miss costs little, a wrong move much.
@@ -361,7 +366,7 @@ let private goingWhere (world: World) (input: string) (words: string) (there: st
     let subject =
         let alone = if (living |> List.filter _.Joined.IsNone).Length = 1 then "I|" else ""
         let each = $"(?:{any})(?:(?:,| and|, and) (?:{any})){{{others}}}"
-        $"(?:{alone}(?:we|they|the party|let us|let's|{each})(?: both| all)?|(?:both|all|the two) of us)"
+        $"(?<who>{alone}(?:we|they|the party|let us|let's|{each})(?: both| all)?|(?:both|all|the two) of us)"
 
     let lead =
         @"(?:(?:decide|decides|begin|begins) to )?(?:\w+ly )?(?:(?:turn|turns) back and |(?:leave|get)s?(?: out)?(?: of)? (?:here|this place) and )?"
@@ -404,6 +409,21 @@ let private goingWhere (world: World) (input: string) (words: string) (there: st
     let found =
         Regex.Match(words, $@"^\s*(?:{subject} ?)?{going}", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
 
+    // "Go to the mill, Tam, and warn them", "Go to the mill, lad": one is sent, and the others stay.
+    let isCalled (after: string) =
+        let people =
+            World.present world
+            |> List.filter (fun person -> others > 0 || not (List.contains person.Id world.Party))
+            |> List.collect (fun person -> person.Name :: List.ofArray (person.Name.Split ' '))
+            |> List.map Regex.Escape
+            |> String.concat "|"
+
+        let another =
+            @"(?!(?:\w+ly|and|then|now|please|quick|together|again|both|all|everyone|everybody|friends)\b)[\w'’-]+"
+
+        has $@"^\s*,\s*(?:{people}|{another})\s*(?:[,.!]|$)" after
+        || (people <> "" && has $@",\s*(?:{people})\W*$" after)
+
     // What comes before the name must be the plain going; after it, only what puts the going off or leaves somebody here.
     let after = words.Substring found.Length + input.Substring first.Length
 
@@ -424,6 +444,7 @@ let private goingWhere (world: World) (input: string) (words: string) (there: st
         )
         // An order to one hero: "Go to the mill, Fenn."
         && not (others > 0 && has $@"^\W*(?:{any})\W*$" after)
+        && not (not found.Groups["who"].Success && isCalled after)
 
     if isPlain then Some found else None
 
@@ -447,7 +468,7 @@ let private leadsTo (world: World) (input: string) (place: LocationId) : bool =
 /// "the airship dock", "the nearest inn". Code cannot tell whether it is a place at all ("the shore", "our friend"): that is asked.
 let unknownNamed (world: World) (input: string) : string option =
     let there =
-        $@"(?<place>(?:(?:the|a|an|some|that|this|our|my|his|her|their) )?(?!(?:the|an?)\b)[\w'’-]+(?: (?:(?!(?:and|then|to|for|by|with|where|through|along|again|now|together|once|while|so|from|as|under|over|across|via)\b)[\w'’-]+)){{0,5}}?){endOfName}"
+        $@"(?<place>(?:(?:the|a|an|some|that|this|our|my|his|her|their) )?(?!(?:the|an?)\b)[\w'’-]+(?: (?:(?!(?:and|then|to|for|by|with|where|through|along|again|now|together|once|while|so|from|as|under|over|across|via)\b)[\w'’-]+)){{0,5}}?){endOfNewName}"
 
     let wordsOf (text: string) =
         (Slug.ofName text).Split '-'
@@ -483,11 +504,19 @@ let saysGoingTo (pages: Page list) (world: World) (input: string) (place: Locati
     && isToTheEnd
     && leadsTo world input place
 
+/// The words without what says nothing: "OK, we go to the mill right away".
+let private plain (input: string) =
+    let without (pattern: string) (text: string) = Regex.Replace(text, pattern, "", RegexOptions.IgnoreCase)
+
+    input
+    |> without @"^\W*(?:ok|okay|all ?right|right|well|yes)(?: then)?,\s*"
+    |> without @",?\s+(?:(?:right|straight) away|immediately)(?=[\s.!]*$)"
+
 /// The known place near by that the player's words walk to first (#574, #544, docs/design/walk-first.md): the page begins there,
 /// and what else the words do is judged there. None when something here may stop them: a fight, a foe, captors, a danger,
 /// somebody who stands in the way of a job, a hero who cannot walk, or a way that has asked for a roll. Then the page tells the going, as it did.
 let walkFor (pages: Page list) (world: World) (input: string) : LocationId option =
-    let input = Escorted.afterOrders world input
+    let input = plain (Escorted.afterOrders world input)
 
     let isOpposed =
         world.Combat.IsSome
@@ -531,7 +560,7 @@ let isOnlyGoing (world: World) (input: string) (place: LocationId) : bool =
 
     let before =
         Regex.Match(
-            input,
+            plain input,
             $@"^((?:(?!\b{name}\b)[^.!;:])*)\b{name}(?: again| now| at once| together)?[\s.!]*$",
             RegexOptions.IgnoreCase
         )
@@ -541,6 +570,14 @@ let isOnlyGoing (world: World) (input: string) (place: LocationId) : bool =
     before.Success
     && not (manner.IsMatch going)
     && not (has @"\bfollow\w*\b.*\b(tracks?|trails?|marks?|\w*prints?|scuffs?|splashes|drops|blood)\b" going)
+
+/// The plan of words that are only the going, where the map has no button for it: the place is known, and another lies between. The
+/// answer makes the move, and nobody rolls for it either.
+let withoutWalksRolls (pages: Page list) (world: World) (input: string) (actions: PlannedAction list) =
+    match walkFor pages world input with
+    | Some place when isOnlyGoing world input place && not ((Road.known pages world).Unknown.Contains place) ->
+        withoutRolls pages world place actions
+    | _ -> actions
 
 /// What the walk does as the page begins: the march over ways that code has measured, and the party there, with those whom a
 /// quest has them bring.

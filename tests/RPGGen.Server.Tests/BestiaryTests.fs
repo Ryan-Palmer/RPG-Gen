@@ -181,6 +181,19 @@ let tests =
                         [ WaitSet(bess, Some landing); PartyMoved(cliffFoot, fixture.World.Party) ] ]
 
               Expect.equal (people story |> named "Bess").Fate "waiting" "not parted"
+
+              let tied = withPages [ [ CharacterCreated(stranger "bess" "Bess" landing []); BoundSet(bess, true) ] ]
+              Expect.equal (people tied |> named "Bess").Fate "bound" "the party's prisoner"
+              let here story = Suggest.present (StoryView.ofStory story)
+              Expect.exists (here tied) _.Contains("Bess") "the suggester may speak of a prisoner who is with them"
+
+              let left =
+                  withPages
+                      [ [ CharacterCreated(stranger "bess" "Bess" landing []); BoundSet(bess, true) ]
+                        [ WaitSet(bess, Some landing); PartyMoved(cliffFoot, fixture.World.Party) ] ]
+
+              Expect.equal (people left |> named "Bess").Fate "bound" "left tied up"
+              Expect.isFalse (here left |> List.exists _.Contains("Bess")) "and not of one who was left"
           }
 
           test "what happens after the party leaves someone stays unknown" {

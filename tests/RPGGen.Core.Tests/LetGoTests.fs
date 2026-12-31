@@ -136,6 +136,73 @@ let tests =
               Expect.equal (LetGo.dropUntold tams "They wait." [] ops) (ops, []) "Tam's own"
           } ]
 
+/// #620: what somebody helpless is given, a hero must have put there.
+[<Tests>]
+let helplessTests =
+    let tam = CharacterId "old-tam"
+
+    let after events = Evolve.fold carrying events
+    let dead = after [ LifeChanged(tam, Dead) ]
+    let bound = after [ ConditionAdded(tam, Unconscious, None) ]
+
+    let beaten =
+        let hurt = carrying.Characters[tam]
+
+        { carrying with
+            PaidFoes = Set.singleton tam
+            Characters =
+                carrying.Characters
+                |> Map.add
+                    tam
+                    { hurt with
+                        Attitude = Indifferent
+                        Hp =
+                            { hurt.Hp with
+                                Current = hurt.Hp.Max - 1 } } }
+
+    let stands (current: World) id input plan =
+        LetGo.dropUntold current input [ plan ] [ take id ] |> snd |> List.isEmpty
+
+    let search =
+        "He goes through Tam's pockets and boots.", "Bram searches the man's belongings for valuables."
+
+    testList
+        "a search takes and never gives (#620)"
+        [ for title, current in [ "dead", dead; "knocked out", bound; "beaten", beaten ] do
+              test title {
+                  for id in [ "hammer"; "mail"; "knife"; "tools" ] do
+                      Expect.isFalse (stands current id (fst search) (snd search)) id
+
+                  Expect.isFalse
+                      (stands current "knife" "She binds his head." "She pulls a clean strip of linen from her pack.")
+                      "a strip of linen is no loss"
+
+                  for id, words in
+                      [ "knife", "She lays her dagger in his hands."
+                        "sword", "She leaves her blade with him."
+                        "sign", "She lays her pendant on his chest."
+                        "bow", "We give the bandits their weapons back and let them go."
+                        "hammer", "Mira lays her own weapons on his chest."
+                        "mail", "She takes off her armour and buckles it onto him."
+                        "mail", "I put my armour on him."
+                        "sword", "We leave him our weapons."
+                        "bow", "We hand the bandits their weapons."
+                        "mail", "We bury him with his weapons and armour."
+                        "hammer", "He can buy his gear back."
+                        "book", "I give him everything I have."
+                        "ledger", "I give him all my belongings." ] do
+                      Expect.isTrue (stands current id words "They go on.") words
+              }
+
+          test "a sale to him, or one that somebody else pays for, stands" {
+              let sold = [ take "hammer"; ChangeGold(owner, 300) ]
+              Expect.equal (LetGo.dropUntold beaten "I sell him the lot for three gold." [] sold) (sold, []) "sold"
+          }
+
+          test "one who can take a thing is judged as before" {
+              Expect.isTrue (stands carrying "hammer" "He takes all their gear." "He grins.") "a thief"
+          } ]
+
 /// #399, a hero's weapon in a fight.
 [<Tests>]
 let weaponTests =

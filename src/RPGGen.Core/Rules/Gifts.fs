@@ -47,19 +47,26 @@ let private tooDear =
 /// Whether a rejection is of a thing that the hero cannot pay for (`unearned`): the page may tell that they have it.
 let isTooDear (errors: string list) = errors |> List.exists _.EndsWith(tooDear)
 
-/// The members whose purse is too light for a payment of an answer in which a thing was refused for it (`Denials.Short`): a repair
+/// The members whose purse is too light for a thing that was refused to them for it (`Denials.Short`): a repair
 /// likes to leave out the coin alone.
 let short (world: World) (rejected: Rejection list) =
-    if rejected |> List.exists (_.Errors >> isTooDear) then
+    let buyers =
         rejected
         |> List.choose (fun refused ->
             match refused.Op with
-            | ChangeGold(payer, gold) when party world payer && int64 world.Characters[payer].Purse + int64 gold < 0L ->
-                Some payer
+            | CreateItem { Destination = Destination target } when isTooDear refused.Errors ->
+                Denials.holderOf world Set.empty target
             | _ -> None)
-        |> List.distinct
-    else
-        []
+
+    rejected
+    |> List.choose (fun refused ->
+        match refused.Op with
+        | ChangeGold(payer, gold) when
+            List.contains payer buyers && int64 world.Characters[payer].Purse + int64 gold < 0L
+            ->
+            Some payer
+        | _ -> None)
+    |> List.distinct
 
 /// The accepted ops that nothing stands behind, by position, each with its reason:
 /// - a thing or a promise from the person whose gift the player's words told (`Denials.Told`);
@@ -155,7 +162,7 @@ let unearned (denials: Denials.Denials) (accepted: (int * Op * World) list) (rej
 /// The coin the members pay, and the seller gets, for a thing that was refused (#465), by position, each with its reason: nothing
 /// is bought, so nothing is paid. Only in an answer of which nothing but this coin stands: whatever else it does, a passage
 /// or a promise, may be what was paid for. So too in a repair, when the goods were refused before it because the hero's purse is too
-/// light (`Denials.Short`), and it holds only the last coin of that hero ("Fenn has 5 gold, and pays them", #586), with who gets it and what tells of it. `accepted` and `rejected`: as `unearned` takes them.
+/// light (`Denials.Short`), and it holds only the last coin of that hero ("Fenn has 5 gold, and pays them", #586), with who gets it: what else there is may be what it bought. `accepted` and `rejected`: as `unearned` takes them.
 let paidForNothing (denials: Denials.Denials) (accepted: (int * Op * World) list) (rejected: Op list) =
     match accepted with
     | [] -> []
@@ -174,37 +181,23 @@ let paidForNothing (denials: Denials.Denials) (accepted: (int * Op * World) list
                 gold < 0 && List.contains who denials.Short && int64 start.Characters[who].Purse + int64 gold = 0L
             | _ -> false
 
-        /// Somebody outside the party gets that last coin: the other side of it, which `BothSides` then takes back.
-        let isItsGain (_, op, _) =
+        let isGain (_, op, _) =
             match op with
-            | ChangeGold(who, gold) ->
-                gold > 0
-                && not (party start who)
-                && accepted
-                   |> List.exists (fun (_, op, _ as one) ->
-                       isLastCoin one
-                       && (match op with
-                           | ChangeGold(_, paid) -> paid = -gold
-                           | _ -> false))
-            | _ -> false
-
-        /// It tells of the page, and gives nothing that coin could be for.
-        let isOnlyTold (_, op, _) =
-            match op with
-            | AddLore _
-            | SetTag _
-            | SetFact _
-            | UpdateDescription _ -> true
+            | ChangeGold(who, gold) -> gold > 0 && not (party start who)
             | _ -> false
 
         if not sellers.IsEmpty && List.forall isPrice accepted then
             accepted
             |> List.map (fun (index, _, _) ->
                 index, "the thing this pays for was refused, so no coin changes hands: write both or neither")
-        elif accepted |> List.forall (fun one -> isLastCoin one || isItsGain one || isOnlyTold one) then
-            accepted
-            |> List.filter isLastCoin
-            |> List.choose (fun (index, op, _) ->
-                Op.payer op |> Option.map (fun who -> index, $"{start.Characters[who].Name} {tooDear}"))
+        elif accepted |> List.forall (fun one -> isLastCoin one || isGain one) then
+            // The coin of each hero, with the reason, and with it all that somebody gets for it.
+            match accepted |> List.filter isLastCoin |> List.choose (fun (_, op, _) -> Op.payer op) with
+            | [] -> []
+            | first :: _ ->
+                accepted
+                |> List.map (fun (index, op, _) ->
+                    let who = Op.payer op |> Option.defaultValue first
+                    index, $"{start.Characters[who].Name} {tooDear}")
         else
             []

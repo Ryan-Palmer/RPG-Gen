@@ -674,8 +674,22 @@ let asideTests =
                               Status = QuestStatus.Active } ]
 
               let aside = Ask.settle questing "q" "a" [ Ask.Describe(Quest quest, "find the lost bell") ]
-              Expect.equal aside.Answer Ask.cannotTell "refused"
+              Expect.equal aside.Answer "a" "the answer is kept"
+              Expect.isEmpty aside.Requested "only the detail is dropped"
               Expect.isEmpty aside.Events "the goal stays"
+
+              let lit = Ask.Fact("tower light", "one lamp")
+
+              let both = Ask.settle questing "q" "a" [ lit; Ask.Describe(Quest quest, "find the lost bell") ]
+
+              Expect.equal both.Answer "a" "kept beside another detail"
+              Expect.equal both.Events [ FactSet("tower-light", "one lamp") ] "the other detail is stored"
+
+              let settled = Evolve.fold questing [ FactSet("tower-light", "no lamp") ]
+
+              let against = Ask.settle settled "q" "a" [ lit; Ask.Describe(Quest quest, "find the lost bell") ]
+
+              Expect.equal against.Answer Ask.cannotTell "what the world contradicts is still refused"
           }
 
           testPropertyWithConfig

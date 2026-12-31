@@ -44,7 +44,7 @@ The fresh reader's finds, mended:
 
 ## 4. Decisions, worst first
 
-Taken on 31 December: 4 is done (`bram: /check stealth` is Bram's command). 1 and 2 were tried in one prompt and did not meet their marks, so they are not in (`dm-knows.md`). 3 and 5 stay as they are.
+Taken on 31 December: 4 is done (`bram: /check stealth` is Bram's command). 1 and 2 were tried in one prompt and did not meet their marks (`dm-knows.md`). 1 is not in, and is left: code answers what a player asks most. 2 is done in code, with the prompt as it was: only the quest's detail is dropped, and the answer is kept. 3 and 5 stay as they are.
 
 1. **The DM is not sent the heroes' spells, spell slots, hit dice, uses of powers or exhaustion.** Any such question that code does not know goes to a DM who can only guess ("When do my slots come back?"). Row 7 came from this. Recommended: put them on the sheet that the DM reads. It changes the prompt, so it needs a run of `ask-labelled`, and so the GPU.
 2. **A DM's answer that adds a detail to a quest is thrown away whole**, and the player reads "You can't tell from here." The DM is offered the quests as things to describe, and code always refuses it (938 of 938 tried by code; how often the model does it is not known). Recommended: take the quests off the list that the DM is given. It changes what the model is sent, so it needs the same run.

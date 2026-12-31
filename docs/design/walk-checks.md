@@ -44,3 +44,20 @@ The four saved lines, each from its saved start, four times over on two builds: 
 Every mark held. Head's sixteenth turn was cut off by the piece's time limit. The first try played nothing: the script did not compile.
 
 **The trial does not show that the checks cost the event.** Head rolled two on every page and told it on every page: with the night's four, 18 of 19, which is the 95% of the old way. So the half-told event of `painted-7` came once, and why is open. The mend stands for the other reason: nobody asked for those rolls.
+
+## Two gaps that an outside reader found (31 December)
+
+`spikes/walk-checks/bare.fsx`, no model: 17,823 different saved lines typed outside a fight. The sets that are read once only are not opened. The player's own 200 lines were counted by a search for the words.
+
+**1. A walk that the map has no button for.** The place is known and a few steps off, but nobody has been there and another place lies between. The button refuses, so the line went on as an ordinary turn, with its rolls. 9 of the 240 bare walks are such; 2 of them rolled. Now the rolls come off there too (`PartyMove.withoutWalksRolls`), and the move stays the answer's to make. A place that nobody has told the players of keeps the roll: that nothing is rolled would say that it is there.
+
+**2. Bare walks in other words.**
+
+| Words | Saved lines | The player's own | |
+|---|---|---|---|
+| "OK, we go to ...", also right, well, yes, with a comma | 0 | 0 | taken: they say nothing |
+| "... right away", "straight away", "immediately" | 0 | 0 | taken: they say nothing |
+| "... for the night" | 0 | 0 | left: a night's rest is more than the way |
+| "the mill" for the Old Mill | 0 | 0 | left: "the gate" may be a gate that stands here, so code is not sure. #589's question is for a known place by another name |
+
+So the second gap is rare in what we have saved. Most saved lines come from players that are programs, and they write whole names.

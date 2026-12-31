@@ -340,8 +340,8 @@ let private commandCall = marker "command"
 type private Unwritten =
     | Asks of question: string * invites: CharacterId option
     | Broke of error: string
-    /// They take the party over a road of days (#365), and that is a page of its own.
-    | SetsOut of Road.Journey
+    /// They take the party over a road of days (#365), and that is a page of its own. `kept`: who was tied up or let go first.
+    | SetsOut of journey: Road.Journey * kept: Event list
 
 /// What the player's words come to about the gold that robbers ask for (#531).
 type private Payment =
@@ -352,12 +352,16 @@ type private Payment =
 
 /// The player's words, read.
 type private Heard =
-    { Actions: PlannedAction list
-      Call: Llm.CallRecord
-      Extra: Llm.CallRecord list
-      Said: string // the words the page is told from
-      Trace: InterpreterTrace option
-      Payment: Payment }
+    {
+        Actions: PlannedAction list
+        Call: Llm.CallRecord
+        Extra: Llm.CallRecord list
+        Said: string // the words the page is told from
+        Trace: InterpreterTrace option
+        Payment: Payment
+        /// The words only say yes to the price named on the page before (#621): the act is code's.
+        IsYesToPrice: bool
+    }
 
 /// Stage 1, Interpret; a slash command (Core/Commands.fs, #89) is parsed by code instead, with no model call, and a
 /// command that does not fit the world fails the turn with its reason. The Resolver and Narrator read a
@@ -374,6 +378,7 @@ let private interpretStage
     (header: StoryHeader)
     (before: World)
     (players: World)
+    (pages: Page list)
     (view: Interpret.View)
     ({ Input = input; Answering = answering }: PlayerTurn)
     (span: Telemetry.Span)
@@ -422,7 +427,8 @@ let private interpretStage
                       Extra = asked @ extra
                       Said = input
                       Trace = trace
-                      Payment = payment })
+                      Payment = payment
+                      IsYesToPrice = false })
         }
 
     let fightWords fight (asked: Llm.CallRecord list) =
@@ -440,7 +446,8 @@ let private interpretStage
                               Extra = asked @ words.Extra
                               Said = input
                               Trace = words.Trace
-                              Payment = NotPaid }
+                              Payment = NotPaid
+                              IsYesToPrice = false }
                     else
                         Error(Asks(CombatOrders.question before words.AskAbout + RansomPrompts.reminder before, None)))
         }
@@ -451,19 +458,32 @@ let private interpretStage
         unlessForSheets
         <| fun () ->
             task {
-                let! interpreted = interpret engine before view input ct
+                match! OnlyAsksStep.agreed engine players pages input ct with
+                | Some act, asked ->
+                    return
+                        Ok
+                            { Actions = [ act ]
+                              Call = commandCall
+                              Extra = asked
+                              Said = input
+                              Trace = None
+                              Payment = NotPaid
+                              IsYesToPrice = true }
+                | _, asked ->
+                    let! interpreted = interpret engine before view input ct
 
-                return
-                    interpreted
-                    |> withExtras
-                    |> Result.map (fun ((actions, trace), call, extra) ->
-                        { Actions = biased actions
-                          Call = call
-                          Extra = extra
-                          Said = input
-                          Trace = Some trace
-                          Payment = NotPaid })
-                    |> Result.mapError Broke
+                    return
+                        interpreted
+                        |> withExtras
+                        |> Result.map (fun ((actions, trace), call, extra) ->
+                            { Actions = biased actions
+                              Call = call
+                              Extra = asked @ extra
+                              Said = input
+                              Trace = Some trace
+                              Payment = NotPaid
+                              IsYesToPrice = false })
+                        |> Result.mapError Broke
             }
     | None, Some fight ->
         match Ransom.stands before with
@@ -494,7 +514,8 @@ let private interpretStage
                       Extra = []
                       Said = Commands.said actions
                       Trace = None
-                      Payment = if Commands.pays input then Pays Ransom.anybody else NotPaid }
+                      Payment = if Commands.pays input then Pays Ransom.anybody else NotPaid
+                      IsYesToPrice = false }
             else
                 Error(Asks(CombatOrders.question before leftOut, None)))
         |> Threading.Tasks.Task.FromResult
@@ -880,6 +901,7 @@ let private beginStage
     (pages: Page list)
     (sent: PlayerTurn)
     (walkingTo: LocationId option)
+    (asked: Sought.Sought option * Llm.CallRecord list)
     (span: Telemetry.Span)
     (emit: TurnEvent -> unit)
     ct
@@ -924,11 +946,7 @@ let private beginStage
         let fallen =
             Aftermath.after (PlayersView.showsExit view.Seen before.PartyLocation) header.Seed number before
 
-        let! sought, placeCalls =
-            if walked.IsSome || sent.Toward.IsSome || fallen.IsSome then
-                Threading.Tasks.Task.FromResult(None, [])
-            else
-                SoughtStep.judge engine pages players sent.Input ct
+        let sought = if fallen.IsSome then None else fst asked
 
         let view =
             { view with
@@ -943,12 +961,14 @@ let private beginStage
                       Extra = []
                       Said = sent.Input
                       Trace = None
-                      Payment = NotPaid }
-            | None -> interpretStage engine header ready players view sent span emit ct
+                      Payment = NotPaid
+                      IsYesToPrice = false }
+            | None -> interpretStage engine header ready players pages view sent span emit ct
 
         let actions =
             match sent.Toward with
             | Some toward -> PartyMove.withoutRolls pages before toward heard.Actions
+            | None when walked.IsNone -> PartyMove.withoutWalksRolls pages before sent.Input heard.Actions
             | None -> heard.Actions
 
         // A blow at a creature that only the encounter budget made Indifferent is one at an enemy (#529).
@@ -976,7 +996,7 @@ let private beginStage
                 { heard with
                     Actions = struck
                     Extra =
-                        placeCalls
+                        snd asked
                         @ heard.Extra
                         @ markers "calmedstruck" calmed.Length
                         @ markers "nextdoor" drawnIn.Length
@@ -1089,7 +1109,9 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
             match Commands.recruit turn.Players input with
             | _ when not isOrdinary -> Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
             | Some ask -> JoinStep.ofCommand engine before pages ask ct
-            | None when isCommand || isUnable actions -> Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
+            // The deal itself is what they want, and the price was the person's yes (#621).
+            | None when isCommand || isUnable actions || turn.Heard.IsYesToPrice ->
+                Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
             | None -> JoinStep.ofWords engine before pages turn.Sent actions ct
 
         // Nothing is rolled yet, so the page written once the player has answered has the same dice.
@@ -1099,7 +1121,8 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
             | _ -> Ok()
 
         let asked = joining.Asked
-        let isNobodyJoining = isOrdinary && joining.Asking.IsNobody
+        let isNobodyJoining = isOrdinary && joining.Asking.IsNobody && not turn.Heard.IsYesToPrice
+
         // The model's reading of the player's words, never a command's, a round's, or an ask to join.
         let isRead = isNobodyJoining && not isCommand
 
@@ -1315,7 +1338,7 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
                     diced.Leaving
                     talked.Truth
                     talked.Closed
-                    (AskPerson.dealing before asked)
+                    (turn.Heard.IsYesToPrice || AskPerson.dealing before asked)
                     asked.Price
                     talked.Telling.Offer
                     press
@@ -1342,7 +1365,8 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
                     (mechanics.Events @ CompanionCheck.leaving diced.Leaving)
                     resolverStep.Resolution.Ops
             with
-            | Some(PartyMove.SetsOut journey) when isOrdinary turn diced.Play -> Error(SetsOut journey)
+            | Some(PartyMove.SetsOut journey) when isOrdinary turn diced.Play ->
+                Error(SetsOut(journey, Prisoners.beforeRoad resolverStep.World resolverStep.Events))
             | _ -> Ok()
 
         // Never during a fight.
@@ -1499,7 +1523,8 @@ type private CodeWords =
         /// The way to an event (#469), unless the person who says it has named the place in their reply: once is enough.
         Way: string option
         WayPlace: CastEntry option
-        /// What is seen at a shut way (#567), and that nobody got through it if the answer still has them go.
+        /// What is seen at a shut way (#567), and that nobody got through it if the answer still has them go; and which
+        /// prisoners are gone from where the party left them.
         ShutWays: string list
         /// The arms still on the bodies that the player searches.
         Bodies: string list
@@ -1539,7 +1564,9 @@ let private codeWords (turn: Turn) (ruled: Ruled) (diced: Diced) (resolverStep: 
       WayPlace = wayPlace
       ShutWays =
         if isOrdinary then
-            ShutWays.told pages ended.Events after @ ShutWays.notThrough after resolverStep.Rejected
+            ShutWays.told pages ended.Events after
+            @ ShutWays.notThrough after resolverStep.Rejected
+            @ Prisoners.goneTold before ended.Events
         else
             []
       Bodies = if isOrdinary then Fallen.left turn.Players after diced.Said (writing ended.Answered) else []
@@ -1644,6 +1671,7 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
         let outcomeNote =
             if isOrdinary then
                 OutcomePrompts.note before after mechanics pages diced.Said
+                + OutcomePrompts.gone false after pages diced.Said
                 + ArrivalPrompts.landTold before ended.Answered.Beat resolverStep.Events
             else
                 ""
@@ -1697,7 +1725,9 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
         // What gives a job's trouble away (#334): later pages take it as told.
         // What a job still wants is there word for word: a page that repeats the party's claim has most of its words.
         let withJob =
-            met turn diced ended withReply
+            // They set out for a place that is not there (#502): the page may tell only what else they did.
+            Sought.leftOut withReply turn.Sought
+            @ met turn diced ended withReply
             @ JobVisit.leftOut withReply words.Sights
             @ ShutWays.leftOut withReply words.ShutWays
             @ (words.Undone |> List.filter (withReply.Contains >> not))
@@ -1741,6 +1771,7 @@ let private writeTurn
     (pages: Page list)
     (sent: PlayerTurn)
     (walkingTo: LocationId option)
+    (asked: Sought.Sought option * Llm.CallRecord list)
     (emit: TurnEvent -> unit)
     (ct: CancellationToken)
     : Tasks.Task<Result<Page, Unwritten>> =
@@ -1751,7 +1782,7 @@ let private writeTurn
         span.Tag("rpggen.page", pages.Length)
         span.Tag("rpggen.input", sent.Input)
 
-        let! turn = beginStage engine header pages sent walkingTo span emit ct
+        let! turn = beginStage engine header pages sent walkingTo asked span emit ct
         let! ruled = ruleStage turn span ct
         let! talked = talkStage turn ruled.Play ct
         let! diced = diceStage turn ruled talked ct
@@ -1860,12 +1891,13 @@ let private writeTurn
         return page
     }
 
-/// A page that is only a journey (#348): code makes it, the Narrator tells it.
+/// A page that is only a journey (#348): code makes it, the Narrator tells it. `kept`: what comes first (`Prisoners.beforeRoad`).
 let private journeyPage
     (engine: Engine)
     (header: StoryHeader)
     (pages: Page list)
     (input: string)
+    (kept: Event list)
     (journey: Road.Journey)
     (emit: TurnEvent -> unit)
     (ct: CancellationToken)
@@ -1877,6 +1909,15 @@ let private journeyPage
         span.Tag("rpggen.page", pages.Length)
         span.Tag("rpggen.input", input)
         emit (Stage "rolling")
+        // The journey is made as if the page before had ended with them.
+        let pages =
+            match List.tryLast pages with
+            | Some last when not kept.IsEmpty ->
+                List.truncate (pages.Length - 1) pages
+                @ [ { last with
+                        Events = last.Events @ kept } ]
+            | _ -> pages
+
         let page, note = JourneyStep.draft header pages input journey
         let before = Evolve.ofPages pages
         let arrived = Evolve.fold before page.Events
@@ -1886,7 +1927,8 @@ let private journeyPage
                 Events = page.Events @ ShutWays.opened arrived }
 
         let after = Evolve.fold before page.Events
-        let shutWays = ShutWays.told pages page.Events after
+
+        let shutWays = ShutWays.told pages page.Events after @ Prisoners.goneTold before page.Events
 
         let page =
             { page with
@@ -1958,6 +2000,7 @@ let private journeyPage
 
         let page =
             { page with
+                Events = kept @ page.Events
                 Narration = narration
                 Setting = setting
                 Timings =
@@ -2015,14 +2058,28 @@ let turnOrAsk
         // A typed going to a known place near by, which nothing stands against: the page begins there (#574), when the words have
         // more to do there. Words that are only the going are the button too, and so is a going to a place that a way was told to
         // (#288), where the button would take them.
-        let walkingTo, going =
-            let near = if isTyped then PartyMove.walkFor pages world sent.Input |> Option.filter mayGo else None
+        let near words =
+            match PartyMove.walkFor pages world words |> Option.filter mayGo with
+            | Some toward when PartyMove.isOnlyGoing world words toward -> None, Some toward
+            | walkingTo -> walkingTo, None
 
-            match near with
-            | Some toward when PartyMove.isOnlyGoing world sent.Input toward -> None, near
-            | Some _ -> near, None
-            | None when isTyped -> None, PartyMove.goingFor pages world sent.Input |> Option.filter mayGo
-            | None -> None, None
+        let byName =
+            match near sent.Input with
+            | _ when not isTyped -> None, None
+            | None, None -> None, PartyMove.goingFor pages world sent.Input |> Option.filter mayGo
+            | found -> found
+
+        // A place in words that nobody has used for it is asked about (#502); a known one is walked to like a named one (#589).
+        let! asked =
+            if isTyped && byName = (None, None) then
+                SoughtStep.judge engine pages world sent.Input ct
+            else
+                Threading.Tasks.Task.FromResult(None, [])
+
+        let walkingTo, going =
+            match fst asked with
+            | Some(Sought.KnownAs(name, place)) -> near (Sought.inItsName world sent.Input name place)
+            | _ -> byName
 
         let sent =
             { sent with
@@ -2037,14 +2094,14 @@ let turnOrAsk
         match journey with
         | Error reason -> return Error reason
         | Ok(Some journey) ->
-            return! journeyPage engine header pages sent.Input journey emit ct |> TaskResult.map Written
+            return! journeyPage engine header pages sent.Input [] journey emit ct |> TaskResult.map Written
         | Ok None ->
-            match! writeTurn engine header pages sent walkingTo emit ct with
+            match! writeTurn engine header pages sent walkingTo asked emit ct with
             | Ok page -> return Ok(Written page)
             | Error(Asks(question, invites)) -> return Ok(DmAsks(question, invites))
             | Error(Broke error) -> return Error error
-            | Error(SetsOut journey) ->
-                return! journeyPage engine header pages sent.Input journey emit ct |> TaskResult.map Written
+            | Error(SetsOut(journey, kept)) ->
+                return! journeyPage engine header pages sent.Input kept journey emit ct |> TaskResult.map Written
     }
 
 /// A turn by a player who means what they type (the evals and tests): always a page, or an error.

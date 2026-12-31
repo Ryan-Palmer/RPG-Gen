@@ -182,3 +182,113 @@ A page on which the check said SAME is the page of today, right or wrong: it is 
 The run took 4 minutes 53 seconds, 53 over the time given. The shovel shed is the store now, and there is one store. The goatherd's hut is still called NO.
 
 **Not mended, seen on these pages:** when the player calls a known place by another name, the page goes there more often than the log does. In 4 of the 12 fresh plays (the fish market, the loading dock, the shuttered chapel, the ferryman's hut) the page is at that place, or tells of it, and the log stays. That is the page of today, not of this check, and it belongs to #589. A second closed question after SAME ("which of the known places?") would let code make the walk as it does for a name (#574).
+
+# #502 mended after an outside reader (31 December, branch `claude/named-place-502b`)
+
+An outside reader played 90 lines with scripted answers. Each find was played again here first; all five were true.
+
+1. **"Go to the harbour, Tam, and warn them!"** sent the whole party. An order with somebody's name, or one word of address ("lad"), right after the place, or a name at its end, is no going of the party. "We go to the harbour, Tam" still is.
+2. **Names cut before "-ing" and "-ly" words** ("the forest", for "the forest clearing"). An act now ends the name only when a small word follows it ("looking for", "hoping to"). Only for new names: the rule for known names (#574) is as it was.
+3. **Places that the players do not know stood in the question.** Now they are left out (`Sought.known`). A name that is such a place's own gets no question: it is "no such place here, and nobody here knows of one", and nothing is made. A place that the map draws is no secret: that page is played as before.
+4. **On NO the other act of the line was lost.** Both notes now say that it is done where they stand.
+5. **Told long ago:** the last sentence of an earlier page with the same last word ("tower") stands in the question.
+
+On saved pages it speaks on 99 of 78,940, 58 different lines.
+
+## Marks, before the run
+
+About 3 minutes, tonight. Fresh lines by a new author (`lines-4.tsv`, 40; the check speaks on 32: 9 `other`, 9 `new`, 7 `never`, 7 `act`, an impossible place and another act). Asked: these, the 66 of before and the 58 saved lines. Played once: the 7 `act`, 2 `new`, 3 `other` (`scenes-502-4.tsv`).
+
+| # | Mark | Needed |
+|---|---|---|
+| M1 | fresh: known places SAME | at least 8 of 9 |
+| M2 | fresh: impossible places (`never` and `act`) NO | at least 12 of 14 |
+| M3 | fresh: ordinary places NEW, never NO on more than one | at least 7 of 9 |
+| M4 | the 66 seen lines: answers that got worse against the run before | at most 2 |
+| M5 | saved lines called NO | at most 1 |
+| M6 | `act` pages: they stay, and the other act is told as done or tried | at least 6 of 7 |
+| M7 | twin places, or failed turns | 0 |
+
+## Result (31 December, 04:55 to 04:59): two marks failed
+
+| # | Result |
+|---|---|
+| M1 | **7 of 9, failed** (needed 8): the paymaster's window and the infirmary were called NEW |
+| M2 | 14 of 14, met |
+| M3 | 9 of 9, met; none called NO |
+| M4 | **6 worse, failed** (at most 2): the pay office twice, the digging out store twice, the notice wall, the healing shrine |
+| M5 | 0, met |
+| M6 | 7 of 7, met. But three of the seven pages (Mordor, the skate park, the internet cafe) tell the act and no longer say that there is no such place |
+| M7 | 0 and 0, met |
+
+**The cause, checked:** all eight misses are places that no page has told of and that the map draws next door. Mend 3 had left them out of the question. The player reads their names on the map, so they are known; only what neither a page nor the map shows is not (in the ten starts: Saltmarsh once, the Scavenger's Cache). `Sought.known` now says so.
+**Not played since.** With this the question is as it was in the second run for those lines, but for the sentence of an earlier page.
+
+## The questions again, on the mend: marks before the run
+
+No plays. The first failure stays in the record. The lines of before, and 14 fresh ones by a new author (`lines-5.tsv`): 8 for places that only the map shows, 6 for places that neither a page nor the map shows (four by their own name, two in other words).
+
+| # | Mark | Needed |
+|---|---|---|
+| P1 | fresh lines for places that only the map shows, on which the check speaks: SAME | all but 1 |
+| P2 | nowhere is an undiscovered place's name or description in a question that the player did not name (counted by code, 111 lines) | 0 |
+| P3 | M1, again: at least 8 of 9; M4, again: at most 2 worse | both |
+| P4 | M2 at least 12 of 14, M3 at least 7 of 9, M5 at most 1 | all |
+
+P2 was written otherwise at first, and changed before the run, when code (no model) showed the four lines: every word of "Saltmarsh" and "The Scavenger's Cache" has stood in those stories already, so the check does not speak at all there. No question, nothing given away, the page of today. The refusal "no such place" is for a name that no word was told of; a test holds it.
+
+## Asked again (31 December, 05:25 to 05:27, 162 questions, no plays)
+
+| # | Result |
+|---|---|
+| P1 | 6 of 7 SAME, met ("the equipment lockup" NEW) |
+| P2 | 0 given away, met |
+| P3 | M1 **9 of 9**, M4 **0 worse**, both met |
+| P4 | M2 14 of 14, M3 9 of 9, M5 0, met |
+
+The first run's two failures stay above as they are.
+
+**The page that keeps silent (3 of 7 `act` pages):** not mend 4's doing. The beat said "no such place" on all seven; the storyteller left it out of three. Now code puts the plain sentence below a page that does not name the kind of place (`Sought.leftOut`, as for a job's pay). Tested with a fake storyteller, not played.
+
+# #589: which of the known places (31 December)
+
+After "it is known" (SAME) the page went to the place more often than the log did. Now a second closed question asks which one:
+
+1. Each known place has a letter, with its name and description; NONE is "a part of where they stand, or somebody or something there; or none of these; or the words do not say". Both orders.
+2. Code takes a place only at 0.8 of the odds or more in **both** orders. Anything else is the page of today.
+3. Then code puts the place's own name where the player's words for it stood, and reads that line with the rules for a named going (`walkFor`, `isOnlyGoing`), unchanged. So a fight, a foe, captors, a danger, a shut way, a way that asks for a roll, a hero who cannot walk and somebody told to wait all keep their rules. Only the going: the map's button. More to do there: the walk first.
+4. The first question moved to before the turn takes its way; it is asked when no named going was found.
+
+## Marks, written before the run
+
+One run tonight, about 5 minutes. Fresh lines (`lines-3.tsv`, a new author who saw only the ten starts): the check speaks on 23 for a known place, 17 for something where they stand, 6 that nobody could tell. Asked as well: the 26 known-place lines of #502 and the 48 saved lines. Played once: 12 of the fresh known-place lines that the rules let walk, 2 `here`, 2 `vague` (`scenes-589.tsv`, drawn by a hash).
+
+| # | Mark | Needed |
+|---|---|---|
+| W1 | **The harm.** Fresh lines of all kinds (46): code walks to a place that was not meant (for `here` and `vague`: walks at all) | at most 1 |
+| W2 | The 48 saved lines: walks to a place that the words do not mean, by the fresh reader | at most 1 |
+| W3 | Fresh known-place lines that the rules let walk: they walk to the place meant | at least 3 in 4 |
+| W4 | The 12 played known-place pages: page and log are both at the place meant | at least 10 (before: page and log parted on 4 of 12) |
+| W5 | The 4 played `here` and `vague` pages: the log stays | 4 |
+| W6 | Failed turns | 0 |
+
+If W1, W2 or W6 fails, it does not come in.
+
+Before the run, #502 as mended was merged in: the saved lines on which the check speaks are now 55. The marks stay as they are; the letters stand only for places that a page has told of or the map draws.
+
+## #589, result (31 December, 05:49 to 05:54, 127 lines asked, 16 played): two marks failed
+
+| # | Result |
+|---|---|
+| W1 | 1, met ("we run for the nearest shelter": Cliff Foot) |
+| W2 | met: code picks a place on 3 of 55 and one of them is held. "The warmth of the tavern" is right; "the nearest thing that hands have made" (the old guardhouse wall) may be wrong. Read by the author of the code, not by the fresh reader |
+| W3 | **failed**: 7 of the 10 that the rules let walk (needed 3 in 4). Two were lost to the first question (the herring stalls, the wharf: NEW), one to a doubt in the second |
+| W4 | **8 of 12, failed** (needed 10), by one fresh reader and the log |
+| W5 | 4 of 4, met |
+| W6 | 0, met |
+
+**Where code walked (6 of the 12), page and log were both there 6 times.** On the other 6 a rule or a doubt held the walk, and 2 were good: that is the page of today.
+
+**Why it is held so often:** `Travel.maySetOut` lets the party set out for a place never visited only when a way leads there from where they stand. The pay office, the healing shrine, the ferryman's hut and others are two ways off. A plain name ("we go to the pay office") is held by the same rule (#574). `ask.fsx` prints "walks" without this rule, so count with both.
+
+Over all 72 scenes code walks 15 times, 14 of them to the place meant. By the marks written before (W1, W2, W6) it may come in.

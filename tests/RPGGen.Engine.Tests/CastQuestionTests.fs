@@ -77,7 +77,7 @@ let private says answer =
 
 let private no = says "OtherDeed"
 
-let private ask input (actions: PlannedAction list) replies =
+let private askIn world input (actions: PlannedAction list) replies =
     task {
         let server = new Server(replies)
         let engine = Shared.create (new HttpClient(server)) Llm.defaults
@@ -85,6 +85,8 @@ let private ask input (actions: PlannedAction list) replies =
         let count agent = calls |> List.filter (fun call -> call.Agent = agent) |> List.length
         return settled |> List.map _.Kind, (count "caster", count "spellasked", count "spellmade"), server.Bodies
     }
+
+let private ask = askIn world
 
 let private cure = Cast(SpellId "cure-wounds", [ CharacterId "mira" ])
 let private words = "Bram kneels and casts cure wounds on Mira."
@@ -111,6 +113,130 @@ let tests =
                       ask "Bram casts speak with animals and asks the gulls." [ does "Bram asks the gulls" ] replies
 
                   Expect.equal kinds [ expected ] $"%A{replies}"
+          }
+
+          testTask "on somebody who is at another place: a cast that the rules refuse, and the slot is kept (#624)" {
+              let elsewhere =
+                  { world.Locations[world.PartyLocation] with
+                      Id = LocationId "home"
+                      Name = "Home" }
+
+              let nan =
+                  { world.Characters[CharacterId "mira"] with
+                      Id = CharacterId "nan"
+                      Name = "Nan"
+                      Kind = NonPlayer
+                      Location = elsewhere.Id }
+
+              let apart = Evolve.fold world [ LocationCreated elsewhere; CharacterCreated nan ]
+              let far = "Bram casts cure wounds on Nan."
+              let atNan = Cast(SpellId "cure-wounds", [ nan.Id ])
+              let ask input replies = askIn apart input [ does "Bram prays over Nan" ] replies
+
+              let! (kinds: ActionKind list), counts, (_: string list) = ask far []
+              Expect.equal (kinds, counts) ([ atNan ], (0, 0, 1)) "said outright: nothing is asked"
+
+              // Told another way it is asked, and whoever is picked of those here is not the one meant.
+              let heals = "Bram kneels by Nan and heals her with cure wounds."
+
+              for replies in
+                  [ [ says "OnAbsent"; says "OnAbsent" ]
+                    [ says "OnAbsent"; yes [ "mira" ] ]
+                    [ yes [ "mira" ]; says "OnAbsent" ]
+                    [ says "OnThing"; says "OnAbsent" ] ] do
+                  let! (kinds: ActionKind list), counts, (_: string list) = ask heals replies
+                  Expect.equal (kinds, counts) ([ atNan ], (2, 1, 1)) $"%A{replies}"
+
+              // Said to be on somebody here or on the caster, by both: it is, and Nan is only spoken of.
+              for input, replies, target in
+                  [ "Bram kneels and heals her with cure wounds, as Nan taught him.", yes [ "mira" ], "mira"
+                    "Bram heals himself with cure wounds, as Nan taught him.", yes [ "bram" ], "bram" ] do
+                  let! (kinds: ActionKind list), _, (_: string list) = ask input [ replies; replies ]
+                  Expect.equal kinds [ Cast(SpellId "cure-wounds", [ CharacterId target ]) ] input
+
+              let! (kinds: ActionKind list), counts, (_: string list) =
+                  ask "Bram casts cure wounds on Nan and Mira." [ yes [ "mira" ]; yes [ "mira" ] ]
+
+              Expect.equal (kinds, counts) ([ cure ], (2, 1, 1)) "one of two is here: asked, and cast on her"
+
+              // A healer's check beside it goes too: won, it would be told as the healing.
+              let check who =
+                  { does who with
+                      Kind = Check("to heal", SkillCheck Medicine, Medium, Normal, None) }
+
+              let! (kinds: ActionKind list), _, (_: string list) =
+                  askIn apart far [ check "Bram tends the wounds"; does "Bram prays over Nan" ] []
+
+              Expect.equal kinds [ Impossible "Nan is not here"; atNan ] "the check beside it"
+
+              let! (kinds: ActionKind list), _, (_: string list) =
+                  askIn apart far [ check "Bram binds Mira's wounds"; does "Bram prays over Nan" ] []
+
+              Expect.equal kinds [ (check "").Kind; atNan ] "a check on somebody here stays"
+
+              // The same cast by one who has the spell and its slots.
+              let bell =
+                  Setup.opening Samples.drownedBell
+                  |> Result.defaultWith (failwithf "opening: %A")
+                  |> Evolve.fold Evolve.empty
+                  |> fun world -> Evolve.fold world [ LocationCreated elsewhere; CharacterCreated nan ]
+
+              let ysolde = CharacterId "ysolde"
+
+              let outcome =
+                  Mechanics.run
+                      (Rng.fixedRolls [ 5 ])
+                      bell
+                      [ { does "Ysolde prays" with
+                            Actor = ysolde
+                            Kind = atNan } ]
+
+              Expect.equal
+                  (outcome.Played |> List.collect snd)
+                  [ Refused(ysolde, "no Cure Wounds is cast: Nan is not here") ]
+                  "the reason"
+
+              Expect.equal
+                  outcome.World.Characters[ysolde].Resources
+                  bell.Characters[ysolde].Resources
+                  "the slot is kept"
+
+              for input, replies in
+                  [ heals, [ says "OnAbsent"; no ]
+                    "Bram casts cure wounds on Orrin.", [ says "OnAbsent" ]
+                    "Bram casts light on Nan.", [ says "OnAbsent" ] ] do
+                  let! (kinds: ActionKind list), _, (_: string list) = ask input replies
+                  Expect.equal kinds [ NoRoll "easy" ] $"as it was: {input} %A{replies}"
+
+              // An act whose own words are of somebody else, and one that is a blow at a foe who is here.
+              let! (kinds: ActionKind list), _, (_: string list) =
+                  askIn
+                      apart
+                      "Bram casts cure wounds on the ferryman, as Nan taught him."
+                      [ does "Bram prays over the ferryman" ]
+                      [ says "OnAbsent" ]
+
+              Expect.equal kinds [ NoRoll "easy" ] "not the one the act is on"
+
+              // The cast on somebody here is made, whatever a second act of the same hero is on.
+              let! (kinds: ActionKind list), _, (_: string list) =
+                  askIn
+                      apart
+                      "Bram casts cure wounds on Mira and then on Nan."
+                      [ does "Bram kneels by Mira"; does "Bram prays over Nan" ]
+                      [ yes [ "mira" ]; yes [ "mira" ]; says "OnAbsent"; says "OnAbsent" ]
+
+              Expect.equal kinds [ cure; NoRoll "easy" ] "one act on somebody here, one on Nan"
+
+              let blow =
+                  { does "Bram strikes at the goblin and at Nan" with
+                      Kind = Attack(CharacterId "goblin", None) }
+
+              let bolt = Spells.tryFind "fire-bolt" |> Option.get
+
+              Expect.isNone
+                  (CastChoice.onAway apart "Bram strikes and casts fire bolt at Nan." bolt blow)
+                  "a blow stays"
           }
 
           testTask "either order says no, they name different people, or a call fails: the act stays" {

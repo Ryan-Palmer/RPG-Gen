@@ -139,6 +139,8 @@ let addCondition (world: World) (character: Character) (condition: Condition) (m
 
     let events =
         match span, world.Combat with
+        // The party's ropes have no clock (docs/design/bound.md).
+        | _ when condition = Restrained && World.isBound world character -> []
         | _ when downed -> [ ConditionAdded(id, condition, None) ]
         | None, _ -> [ ConditionAdded(id, condition, None) ]
         | Some _, _ when spellHeld -> []

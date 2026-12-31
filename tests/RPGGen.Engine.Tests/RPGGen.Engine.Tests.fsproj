@@ -77,11 +77,13 @@
     <Compile Include="DeathsTests.fs" />
     <Compile Include="ReplyTests.fs" />
     <Compile Include="HandOverTests.fs" />
+    <Compile Include="NotHereStepTests.fs" />
     <Compile Include="CareStepTests.fs" />
     <Compile Include="DrawnInTests.fs" />
     <Compile Include="ThrownOffFightTests.fs" />
     <Compile Include="CalmedStruckTests.fs" />
     <Compile Include="RansomTurnTests.fs" />
+    <Compile Include="YesToPriceTests.fs" />
     <Compile Include="JobPageTests.fs" />
     <Compile Include="TakenBackPageTests.fs" />
     <Compile Include="JobTellingTests.fs" />
@@ -104,6 +106,7 @@
     <Compile Include="ClipsTests.fs" />
     <Compile Include="PitchTests.fs" />
     <Compile Include="ManyStepTests.fs" />
+    <Compile Include="BoundStepTests.fs" />
     <Compile Include="MoneyAsOneTests.fs" />
     <Compile Include="JobsReadTests.fs" />
     <Compile Include="AfterFightPageTests.fs" />

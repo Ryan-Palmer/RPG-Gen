@@ -547,6 +547,8 @@ type ArcEdit =
     /// A cast entry added with an edit that needs it (an AddRoute or RecastBeat toward someone new). Not in the
     /// design's sketch.
     | AddCast of CastEntry
+    /// `RecastBeat` as code does it (`NewTurn.takenOver`): the reviser was asked nothing, so it holds back no revision.
+    | HandBeat of beat: BeatKey * from: CastKey * toward: CastKey
 
 /// Why the arc was revised; code decides when (§8), never the model.
 type Revision =
@@ -1142,6 +1144,8 @@ type World =
         Parted: Map<CharacterId, GameTime>
         /// Who was told to wait, and where: until the party is back there (#604).
         Waiting: Map<CharacterId, LocationId>
+        /// Whom the party has tied up, and when it was last with them (docs/design/bound.md).
+        Bound: Map<CharacterId, GameTime>
         /// What the player asked for in the quest builder (#222). None: the story was begun without it.
         Brief: QuestBrief option
         /// The kind of trouble code picked for a later story in the same world (#482), for the arc's writer. None: the
@@ -1348,6 +1352,10 @@ module World =
 
     /// A companion told to wait, whom the party has gone away from (#582): of the party still, but not with it.
     let isAway (world: World) (person: Character) = person.Joined.IsSome && not (List.contains person.Id world.Party)
+
+    /// Tied up by the party (docs/design/bound.md): Restrained until somebody frees them.
+    let isBound (world: World) (person: Character) =
+        world.Bound.ContainsKey person.Id && person.Life = Alive && person.Conditions.ContainsKey Restrained
 
     /// Whether every hero is dead: the story is over (#126). Down is not dead (a stable one wakes, and
     /// healing reaches the dying). A world with no party is not over.

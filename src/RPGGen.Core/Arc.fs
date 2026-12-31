@@ -2073,7 +2073,8 @@ module StoryArc =
             // Only ever in place of a lost big event (`refusal`).
             | MakeTurn _ -> false
             | RewordBeat(key, _) -> not (isLost key)
-            | RecastBeat(key, from, _) ->
+            | RecastBeat(key, from, _)
+            | HandBeat(key, from, _) ->
                 not (isLost key && isGone from && tryBeat key arc |> Option.exists (_.Needs >> List.contains from))
             | NewFrontOwner(number, _) -> not (tryAct number arc |> Option.bind _.Front.Owner |> Option.exists isGone)
             | ReplaceCast _
@@ -2093,6 +2094,7 @@ module StoryArc =
         | ReplaceCast(_, name, role, wants) -> [ name; role; yield! Option.toList wants ]
         | RewordThroughline(throughline, ending) -> [ throughline; ending ]
         | RecastBeat _
+        | HandBeat _
         | MoveBeat _
         | NewFrontOwner _
         | MakeTurn _
@@ -2126,7 +2128,8 @@ module StoryArc =
                 | Some _ -> None
 
             match edit with
-            | RecastBeat(beat, from, toward) ->
+            | RecastBeat(beat, from, toward)
+            | HandBeat(beat, from, toward) ->
                 // A campaign file's lost beat may be given to somebody else (#515): the file's acts may have no other to go on with.
                 editableIf (fromFile arc) beat
                 |> Option.orElse (usable toward)
@@ -2451,8 +2454,8 @@ module StoryArc =
             eventsOf page
             |> List.exists (fun event ->
                 match event with
-                // Code's own new turning point (#486, `NewTurn`) asked the reviser nothing.
-                | ArcEdited(MakeTurn _, _) -> false
+                // Code's own edits (#486, `NewTurn`) asked the reviser nothing.
+                | ArcEdited((MakeTurn _ | HandBeat _), _) -> false
                 | ArcEdited(_, cause)
                 | ArcRevised(cause, _) -> not cause.IsActBreak
                 | _ -> false))
@@ -2464,7 +2467,7 @@ module StoryArc =
             eventsOf page
             |> List.exists (fun event ->
                 match event with
-                | ArcEdited(MakeTurn _, _) -> false
+                | ArcEdited((MakeTurn _ | HandBeat _), _) -> false
                 | ArcEdited(_, held)
                 | ArcRevised(held, _) -> held = cause
                 | _ -> false))
