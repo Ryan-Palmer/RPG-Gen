@@ -949,3 +949,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 30 Dec: #510 counted again, no rule built (backlog); an article is no part of a thing's name (`Names.isSameThing`, `quest-lies.md`).
 - 30 Dec: #599 a story with a damaged file opens, says what is missing and goes on; a copy is kept (`breakdowns.md`).
 - 31 Dec: a thing found as the map button moves the party lies where they arrive, not where they left (#582, `travel-read.md`).
+- 31 Dec: batch 16: a typed walk is taken before the act (#574, #544: 0 of 252 wrong, 19 of 40 seen where 20 was the mark), the turn of an act (`act-turn-read.md`), money and things as one turn (`money-and-things.md`, #601, #612), magic outside a fight (`magic-read.md`), damaged stories (#599), the web page read, one rule for names of things (#510), a turn's views read once, a blow meant to spare (#546: 24 of 24, 0 of 40 blind; page mark 4 of 12 missed). Both cassettes recorded anew.
