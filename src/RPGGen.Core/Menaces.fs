@@ -13,42 +13,34 @@ let onlyCasters (world: World) =
     |> List.filter (fun hero -> hero.Life <> Dead)
     |> List.forall (fun hero -> hero.Class |> Option.exists casterClasses.Contains)
 
-/// Whether a stat block is fair to this party beyond its XP: a skeleton is left out against casters alone, who fell
-/// to one in 29% of fights (spikes/dangers-286/onefoe.fsx).
-let suits (world: World) (statBlock: string option) = not (onlyCasters world && statBlock = Some "skeleton")
-
-/// What a foe weighs against a party. XP alone is not enough: weapons do little to a specter or an animated armour, and a
-/// hero who is held, charmed or poisoned does not strike back. These beat parties that a ghoul of the same XP does not
-/// (docs/design/real-dangers.md sections 5 and 12).
+/// What a foe weighs against a party: its XP, and more for the few that beat pairs of heroes oftener than foes of their XP do.
+/// A party should lose at most one fight in five at Normal, one in ten on Gentle and one in three at Hard (coordinator, 31 Dec;
+/// measured with weapons and spells: docs/design/real-dangers.md section 17).
 let weight (statBlock: string option) =
     let block = statBlock |> Option.bind Srd.tryStatBlock |> Option.defaultValue Srd.commoner
 
     match block.Key with
-    | "specter"
-    | "animated-armor"
-    | "giant-spider"
-    | "giant-octopus"
-    | "dryad" -> 2 * block.Xp
     | "giant-venomous-snake" -> 3 * block.Xp
-    // Two attacks at Hard (#346): there they won 49 to 90% of their fights with most pairs of heroes of level 2.
-    | "brown-bear"
+    | "animated-armor"
     | "ghoul"
-    | "goblin-boss"
+    | "giant-octopus"
+    | "giant-spider"
     | "shadow" -> 3 * block.Xp / 2
     | _ -> block.Xp
 
-/// The most that the plan's danger may weigh, with the other foes beside it: the party's Low budget. Casters alone lose to a
-/// foe of 100 XP by weapons in nineteen fights of twenty, so half of it for them.
+/// The most that the plan's danger may weigh, with the other foes beside it: the party's Low budget. Half of it for a hero
+/// alone, whom nobody can raise or stand in for.
 let limit (world: World) =
     let low = Encounter.budget Low world
-    if onlyCasters world then low / 2 else low
+    let living = World.heroes world |> List.filter (fun hero -> hero.Life <> Dead)
+    if living.Length = 1 then low / 2 else low
 
 /// The block of one of these that this party can bear: the first that is not too heavy. None: it has none of its own, or
 /// none is light enough.
 let blockFor (world: World) (menace: Menace) : string option =
     let limit = limit world
 
-    menace.Blocks |> List.tryFind (fun key -> weight (Some key) <= limit && suits world (Some key))
+    menace.Blocks |> List.tryFind (fun key -> weight (Some key) <= limit)
 
 let private entries (world: World) =
     [ match world.Arc with

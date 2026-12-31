@@ -148,7 +148,7 @@ About 2 hours 15 minutes in three parts. A failed part stops the rest. B needs a
 ## 8. Decided (coordinator, 22 Dec)
 
 1. The design is accepted, including that code decides when to strike.
-2. The limit is half the Low budget, and a party of only casters never meets the skeleton.
+2. The limit is half the Low budget, and a party of only casters never meets the skeleton. (The skeleton was taken back on 31 December, and a badly hurt party is not attacked: `real-dangers.md` section 17.)
 3. Foes already there are built first, then filled clocks, on one branch.
 4. The GPU time is approved in its three parts, each only if the one before passes.
 5. Never fairer to the foe than to the player: if the "did they deal with it" question is unsure, no strike.

@@ -32,11 +32,19 @@ let private fair (world: World) (joining: Character list) =
         else
             foes |> List.sumBy Encounter.xp <= limit world
 
-    isLight
-    && foes |> List.forall (fun foe -> Menaces.suits world foe.StatBlock && not (isNeeded world foe.Id))
+    isLight && foes |> List.forall (fun foe -> not (isNeeded world foe.Id))
 
 let heroDown (world: World) =
     world.Party |> List.choose world.Characters.TryFind |> List.exists (fun hero -> hero.Life = Down)
+
+/// Half or more of the heroes who live have less than half their hit points (coordinator, 31 Dec): no danger begins its attack
+/// on them. It waits, and the players may take as long as they like.
+let isWorn (world: World) =
+    let heroes = World.heroes world |> List.filter (fun hero -> hero.Life <> Dead)
+
+    let hurt = heroes |> List.filter (fun hero -> hero.Life = Down || 2 * hero.Hp.Current < hero.Hp.Max)
+
+    not hurt.IsEmpty && 2 * hurt.Length >= heroes.Length
 
 let private isFoe (character: Character) =
     character.Kind = NonPlayer && character.Attitude = Hostile && character.Life = Alive
@@ -376,6 +384,8 @@ let after (pages: Page list) (asked: Question option) (sure: bool) : Danger opti
             // After a long rest that ended on the page it does not strike: the foe left them a whole night.
             match (live pages world).IsSome && not (page.Events |> List.exists _.IsLongRestEnded), danger.Stage with
             | _ when isAnswered danger -> over danger, []
+            // Not answered, and it would strike: it waits while they are badly hurt, and warns them again.
+            | true, _ when sure && isWorn world -> at (DangerStage.Warned page.Number) danger, []
             | true, DangerStage.Warned on when sure && not (List.contains true (blows world danger.Foe page.Rolls)) ->
                 at (DangerStage.Striking(on, 0)) danger, []
             | true, DangerStage.Striking(on, waits) when sure && waits + 1 < maxWaits ->
@@ -396,14 +406,14 @@ let private won (world: World) (actions: PlannedAction list) (rolls: RollResult 
         | _ -> false)
 
 /// Whether the page being written ends with the danger's attack: its player did not answer the warning, and on this
-/// page no hero is down, none has won an act (that too may be an answer; the page after the question decides), nobody did
+/// page no hero is down, the party is not `isWorn`, none has won an act (that too may be an answer; the page after the question decides), nobody did
 /// what the foe asked and no long rest ended. The last of `pages` must be the one whose answer was judged: if a plot step was lost, nothing
 /// strikes. `world`: the state after the page's dice, before the Resolver, so the Resolver can be told.
 let strikes (pages: Page list) (world: World) (actions: PlannedAction list) (rolls: RollResult list) =
     match live pages world |> Option.map _.Stage, List.tryLast pages with
     | Some(DangerStage.Striking(on, waits)), Some last ->
         last.Number = on + 1 + waits
-        && not (heroDown world)
+        && not (heroDown world || isWorn world)
         && not (won world actions rolls)
         && not (obeyed actions)
         && (let before = Evolve.ofPages pages
@@ -437,7 +447,7 @@ let attack (world: World) (events: Event list) : Op list =
     match current world.Notebook with
     | Some danger when
         stands world danger
-        && not (heroDown world)
+        && not (heroDown world || isWorn world)
         && not (events |> List.exists (mayAnswer world danger.Foe events))
         ->
         let hasCome (foe: CharacterId) =

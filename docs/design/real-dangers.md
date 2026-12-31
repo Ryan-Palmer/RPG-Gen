@@ -83,6 +83,8 @@ Points 1 to 3 are one fault. **A better block alone would bring no more fights**
 
 ## 5. How strong may a danger be
 
+**The shares of this section are wrong (31 December): the heroes struck with bare fists. Section 17 has the right ones.**
+
 60 fights for each cell at Normal, by the rules alone: weapons only, no spells, healing or flight, so too dark, most of all for the cleric and the wizard. Share lost against **one** foe:
 
 | | Cleric, wizard | Rogue, fighter | Paladin, ranger | Four heroes |
@@ -153,7 +155,7 @@ The coordinator said yes to slice 1 as written, to slice 3 without a weight that
 | Who is asked about | the owner of the front of the act in play, and the plan's creatures; at most three after a page (`Menaces.unjudged`) |
 | The questions | what is it (creature, fighter, magic, one who does not fight, nothing with a body); does it attack of itself. Letters, both orders. A creature then gets #406's two questions. From 0.2 of the odds for "does not fight" on, no block (`MenaceStep`) |
 | No answer from the model | nothing is written down, and the next page asks again |
-| The strength | the first block of its list that weighs no more than the Low budget; half of it for a party of casters alone (`Menaces.limit`) |
+| The strength | the first block of its list that weighs no more than the Low budget; half of it for a hero alone (`Menaces.limit`, section 17) |
 | Where it gets it | whoever makes them: the plan, or a page (`Decide.newNpc`). One made before, or before a new level, is fitted if unhurt (`CastMade.fitted`) |
 
 **One change to the plan: when it turns.** Section 6 said: when the event that needs it opens. Then nobody Hostile may come in with an event, and no event is told on top of a danger, so the turning point itself would not be told. Now it turns once *every* event that needs it is over, one of them told (`Menaces.rising`). So it is always on a page first. In 532 saved stories 178 of the 366 owners of a first act are needed by that act alone; 80 are needed later too and wait; 108 are needed by no event and never turn by code.
@@ -199,6 +201,8 @@ The wording may be mended on this set. Then it is frozen, and 60 other dangers o
 The eight long stories: `evals/scenarios/danger-long` (Bell and Compass, 40 pages, the player who follows leads), seeds 11 to 14, Normal.
 
 ## 12. The strength, measured
+
+**These shares are wrong too: `strength.fsx` ordered `Attack(foe, None)`, a bare fist. The script is gone; section 17 has the right ones.**
 
 `spikes/dangers-real/strength.fsx`, 60 fights a cell, no model. **The first mark was missed.** With the block that code picked, pairs of fighters lost more than half to a giant spider (55 to 86%), a giant octopus (31 to 71%), a dryad (33 to 81%) and, at level 1, a venomous snake (26 to 60%); four heroes of level 1 lost 41, 43 and 35% to the first three. Their XP hides that a held, charmed or poisoned hero does not strike back. They now weigh two and three times their XP, as the specter does.
 
@@ -252,11 +256,144 @@ No model. Each fault has a test that failed before its mend (`MenaceTests`, `Men
 4. **Two dangers of one event turned together**, each as heavy as the whole Low budget. They turn one after the other, and not beside a stray foe when all would be too many.
 5. **One who was won over by words on the very page of the event turned after it** (`Menaces.turning`).
 6. **One who waits for the party with a job turned meanwhile**, and the job had no end. Not before the job is over.
-7. **Three foes with two attacks at Hard were too strong for two heroes of level 2**: against a rogue and a fighter a ghoul won 89 to 90%, a goblin boss 76 to 81% and a brown bear 63 to 78% (at Normal 33 to 41, 14 to 21 and 11 to 21%). Each weighs one and a half times its XP, at every difficulty, since `Menaces` does not know which it is; so a pair meets them from level 3, and four heroes from level 2.
+7. (A weight for three foes, set from the wrong numbers of section 12; taken back in section 17.)
 8. **One whom nobody had made was made in a safe place**; and **a companion who is the plan's danger still had people on the road**. Neither now.
 
 **What held.** Whole turns (`MenaceStepTests`): told, turned, warned, the player's page, and only then the fight; no fight when no page warned, when it was answered, or when the party walked away. Old stories: the step was put after the middle and the last page of saved stories with canned answers (every danger a fighter who attacks): 45 turned in 659 states, 13 of them beside the party, 7 of those in a safe place, where only one who was there before can strike. A turning point's XP is in the log, so by reading it goes with a torn page and is paid once; a test has the page and the step after it, none has the tear.
 
 **Left.** The night attack (slice 4) is not in this branch and was not read. A page may bring the danger in under another name as nobody's enemy, and then a second one is made. Won words on the page of the event count whatever they were about.
 
-**Strength, for the coordinator's taste** (200 fights each, weapons alone, full hit points; share the party loses). Two heroes of level 1, a tough: 20 to 49% at Normal, 26 to 57% at Hard, 7 to 27% at Gentle; a gray ooze 30 to 51%. A cleric and a wizard alone at level 1: a bandit 46%, a wolf 59%; at level 2 a tough 86% and a gray ooze 92%. No limit looks at the heroes' wounds.
+## 17. The chance to win (31 December)
+
+**The rule** (coordinator): at full hit points a party loses at most 1 fight in 5 at Normal, 1 in 10 on Gentle and 1 in 3 at Hard. The Low budget is only the upper bound.
+
+**What was wrong.** The script of sections 5 and 12 had every hero strike with bare fists: the rogue at +1 for 1 point, where the shortsword is +5 for 1d6+3. The weights, the half budget for casters and the ban on skeletons for casters rested on such numbers or on casters without spells.
+
+**Now** (`spikes/dangers-real/chance.fsx`, no model, about 1 million fights by the game's own rules): the heroes that `Creation` makes, with their weapons, cantrips, spells and healing. They use no feature that must be asked for (Rage, Second Wind, Hex) and never flee, so a player does better. The foe is alone.
+
+- **The Low budget keeps the rule for nearly every pair**, casters too. A rogue and a fighter of level 1 lose to a tough in about 5% of the fights, not 49%.
+- **These weigh more than their XP:** a venomous snake three times; an animated armour, a ghoul, a giant octopus, a giant spider and a shadow one and a half times. The specter, the dryad, the goblin boss and the bear weigh their XP again.
+- **A hero alone gets half the budget.** At levels 1 and 2 that is still too much for some: there is no weaker foe than 25 XP.
+- **No four lost more than 2% to anything the budget allows.** A danger is no danger to four heroes. Not changed.
+- A skeleton may meet casters alone again (15% at most).
+
+**Still over the rule:** at most a few pairs with a warlock, who has no Hex here, and the two warlocks. A share of 60 fights is unsure by about 5 points.
+
+**Wounds** (`Dangers.isWorn`): no danger begins its attack while half or more of the living heroes have less than half their hit points. It stays *warned*, for as long as the players like, and strikes only after a page on which they are fit again and do not answer. If the heroes strike first there is a fight. This holds for every danger, not only the plan's.
+
+**The table.** The worst share lost, Normal / Hard / Gentle, to any single foe that the weights and the limit allow. 40 or 60 fights a cell; foes far under the budget were not played.
+
+**Four heroes**
+
+| Party | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 |
+|---|---|---|---|---|---|
+| fighter, cleric, rogue, wizard | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| barbarian, bard, monk, ranger | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| druid, paladin, sorcerer, warlock | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| bard, cleric, sorcerer, wizard | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| fighter, ranger, rogue, rogue | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+
+**Two heroes**
+
+| Party | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 |
+|---|---|---|---|---|---|
+| barbarian, bard | 3 / 5 / 0 | 3 / 3 / 1 | 5 / 5 / 0 | 2 / 11 / 0 | 1 / 16 / 0 |
+| barbarian, cleric | 7 / 8 / 1 | 6 / 10 / 2 | 11 / 15 / 1 | 5 / 15 / 0 | 1 / 11 / 0 |
+| barbarian, druid | 10 / 10 / 0 | 3 / 5 / 3 | 3 / 3 / 0 | 2 / 10 / 0 | 0 / 8 / 0 |
+| barbarian, fighter | 5 / 10 / 0 | 5 / 5 / 0 | 8 / 8 / 0 | 2 / 5 / 0 | 0 / 11 / 0 |
+| barbarian, monk | 2 / 3 / 0 | 3 / 3 / 0 | 1 / 1 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| barbarian, paladin | 3 / 5 / 3 | 5 / 5 / 0 | 8 / 5 / 0 | 2 / 5 / 0 | 0 / 8 / 0 |
+| barbarian, ranger | 1 / 6 / 0 | 5 / 5 / 1 | 1 / 5 / 0 | 0 / 5 / 0 | 0 / 6 / 0 |
+| barbarian, rogue | 5 / 6 / 0 | 8 / 8 / 1 | 6 / 8 / 0 | 2 / 2 / 0 | 0 / 3 / 0 |
+| barbarian, sorcerer | 7 / 18 / 0 | 3 / 10 / 0 | 10 / 8 / 1 | 2 / 15 / 0 | 0 / 11 / 0 |
+| barbarian, warlock | 8 / 18 / 2 | 15 / 15 / 6 | 5 / 26 / 0 | 5 / 8 / 0 | 0 / 11 / 0 |
+| barbarian, wizard | 10 / 20 / 0 | 6 / 7 / 2 | 10 / 12 / 1 | 2 / 15 / 2 | 0 / 10 / 0 |
+| bard, cleric | 15 / 18 / 8 | 5 / 5 / 2 | 5 / 5 / 0 | 0 / 8 / 2 | 2 / 15 / 0 |
+| bard, druid | 20 / 20 / 8 | 5 / 7 / 2 | 0 / 2 / 0 | 2 / 7 / 2 | 0 / 10 / 0 |
+| bard, fighter | 2 / 5 / 0 | 5 / 5 / 0 | 3 / 3 / 0 | 5 / 11 / 2 | 1 / 16 / 0 |
+| bard, monk | 3 / 3 / 0 | 1 / 1 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| bard, paladin | 15 / 15 / 3 | 5 / 5 / 0 | 1 / 3 / 0 | 0 / 3 / 0 | 1 / 8 / 0 |
+| bard, ranger | 11 / 11 / 6 | 6 / 6 / 3 | 1 / 1 / 0 | 2 / 3 / 0 | 0 / 10 / 0 |
+| bard, rogue | 11 / 13 / 2 | 6 / 15 / 1 | 8 / 8 / 1 | 5 / 13 / 0 | 2 / 30 / 1 |
+| bard, sorcerer | 12 / 12 / 5 | 7 / 7 / 0 | 5 / 6 / 0 | 5 / 11 / 0 | 1 / 21 / 0 |
+| bard, warlock | 16 / 23 / 7 | 16 / 20 / 8 | 1 / 13 / 0 | 12 / 18 / 5 | 3 / 40 / 0 |
+| bard, wizard | 15 / 15 / 5 | 2 / 7 / 0 | 1 / 5 / 0 | 5 / 15 / 2 | 1 / 28 / 0 |
+| cleric, druid | 7 / 15 / 5 | 3 / 5 / 1 | 1 / 7 / 0 | 2 / 10 / 1 | 0 / 15 / 0 |
+| cleric, fighter | 2 / 8 / 0 | 6 / 6 / 1 | 8 / 13 / 3 | 0 / 7 / 0 | 0 / 10 / 0 |
+| cleric, monk | 1 / 6 / 0 | 3 / 3 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 1 / 0 |
+| cleric, paladin | 3 / 11 / 1 | 0 / 2 / 0 | 6 / 5 / 3 | 2 / 5 / 0 | 0 / 3 / 0 |
+| cleric, ranger | 6 / 13 / 5 | 3 / 3 / 2 | 3 / 15 / 3 | 2 / 10 / 0 | 0 / 6 / 0 |
+| cleric, rogue | 7 / 10 / 2 | 5 / 5 / 1 | 8 / 15 / 2 | 5 / 7 / 0 | 1 / 25 / 0 |
+| cleric, sorcerer | 10 / 12 / 2 | 3 / 3 / 0 | 3 / 5 / 1 | 0 / 6 / 0 | 0 / 26 / 0 |
+| cleric, warlock | 17 / 21 / 5 | 10 / 17 / 3 | 10 / 38 / 8 | 2 / 18 / 0 | 0 / 26 / 0 |
+| cleric, wizard | 11 / 15 / 2 | 7 / 7 / 0 | 3 / 5 / 1 | 5 / 16 / 0 | 0 / 25 / 0 |
+| druid, fighter | 8 / 8 / 0 | 3 / 3 / 1 | 5 / 8 / 0 | 2 / 8 / 0 | 0 / 6 / 0 |
+| druid, monk | 6 / 6 / 1 | 5 / 5 / 1 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| druid, paladin | 13 / 13 / 2 | 6 / 6 / 3 | 1 / 1 / 0 | 0 / 3 / 0 | 0 / 3 / 0 |
+| druid, ranger | 13 / 13 / 5 | 10 / 10 / 3 | 3 / 5 / 0 | 2 / 6 / 5 | 0 / 8 / 0 |
+| druid, rogue | 15 / 15 / 3 | 10 / 10 / 1 | 5 / 5 / 0 | 0 / 6 / 0 | 0 / 10 / 0 |
+| druid, sorcerer | 16 / 16 / 2 | 10 / 10 / 2 | 3 / 5 / 0 | 0 / 3 / 0 | 0 / 8 / 0 |
+| druid, warlock | 18 / 27 / 10 | 16 / 16 / 8 | 5 / 8 / 1 | 10 / 12 / 5 | 0 / 8 / 0 |
+| druid, wizard | 20 / 20 / 5 | 2 / 3 / 0 | 0 / 5 / 0 | 5 / 11 / 0 | 0 / 11 / 0 |
+| fighter, monk | 3 / 3 / 0 | 6 / 6 / 0 | 1 / 1 / 0 | 0 / 0 / 0 | 0 / 1 / 0 |
+| fighter, paladin | 6 / 6 / 1 | 8 / 8 / 1 | 6 / 6 / 0 | 2 / 2 / 0 | 0 / 5 / 0 |
+| fighter, ranger | 5 / 5 / 0 | 1 / 6 / 0 | 5 / 5 / 1 | 5 / 8 / 0 | 0 / 5 / 0 |
+| fighter, rogue | 8 / 10 / 2 | 6 / 7 / 1 | 8 / 10 / 0 | 5 / 7 / 0 | 0 / 5 / 0 |
+| fighter, sorcerer | 5 / 8 / 0 | 3 / 10 / 1 | 3 / 6 / 1 | 5 / 13 / 0 | 0 / 11 / 0 |
+| fighter, warlock | 8 / 13 / 1 | 15 / 15 / 3 | 5 / 21 / 0 | 2 / 10 / 2 | 0 / 10 / 0 |
+| fighter, wizard | 11 / 11 / 2 | 3 / 7 / 0 | 5 / 7 / 1 | 7 / 13 / 2 | 0 / 8 / 0 |
+| monk, paladin | 5 / 5 / 0 | 0 / 2 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| monk, ranger | 3 / 3 / 0 | 1 / 1 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| monk, rogue | 5 / 10 / 0 | 8 / 8 / 3 | 0 / 1 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| monk, sorcerer | 7 / 8 / 0 | 7 / 7 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| monk, warlock | 8 / 20 / 0 | 11 / 11 / 3 | 0 / 3 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| monk, wizard | 6 / 10 / 0 | 3 / 12 / 0 | 0 / 1 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| paladin, ranger | 5 / 5 / 1 | 3 / 3 / 0 | 1 / 5 / 0 | 0 / 6 / 0 | 0 / 0 / 0 |
+| paladin, rogue | 10 / 10 / 3 | 3 / 3 / 1 | 6 / 11 / 1 | 2 / 5 / 0 | 0 / 5 / 0 |
+| paladin, sorcerer | 10 / 10 / 0 | 2 / 2 / 2 | 5 / 5 / 0 | 0 / 11 / 0 | 0 / 5 / 0 |
+| paladin, warlock | 11 / 20 / 2 | 15 / 15 / 8 | 1 / 8 / 0 | 5 / 11 / 2 | 0 / 11 / 0 |
+| paladin, wizard | 8 / 10 / 0 | 2 / 5 / 0 | 3 / 5 / 0 | 2 / 11 / 0 | 0 / 8 / 0 |
+| ranger, rogue | 8 / 15 / 3 | 6 / 6 / 1 | 5 / 8 / 0 | 2 / 7 / 0 | 0 / 10 / 0 |
+| ranger, sorcerer | 8 / 8 / 5 | 2 / 10 / 2 | 3 / 6 / 0 | 5 / 13 / 0 | 0 / 8 / 0 |
+| ranger, warlock | 16 / 16 / 6 | 18 / 18 / 3 | 0 / 16 / 0 | 7 / 16 / 2 | 0 / 16 / 0 |
+| ranger, wizard | 13 / 13 / 1 | 3 / 5 / 0 | 5 / 6 / 1 | 2 / 16 / 0 | 0 / 13 / 0 |
+| rogue, sorcerer | 10 / 21 / 2 | 6 / 12 / 2 | 15 / 20 / 1 | 7 / 18 / 0 | 0 / 31 / 0 |
+| rogue, warlock | 20 / 26 / 2 | 26 / 30 / 8 | 5 / 26 / 1 | 5 / 15 / 2 | 1 / 25 / 0 |
+| rogue, wizard | 18 / 26 / 5 | 11 / 22 / 1 | 13 / 20 / 5 | 12 / 23 / 2 | 1 / 30 / 0 |
+| sorcerer, warlock | 16 / 25 / 1 | 15 / 25 / 5 | 3 / 8 / 1 | 5 / 25 / 2 | 3 / 15 / 0 |
+| sorcerer, wizard | 13 / 16 / 2 | 7 / 7 / 0 | 8 / 11 / 3 | 10 / 16 / 2 | 1 / 15 / 0 |
+| warlock, wizard | 25 / 36 / 7 | 15 / 25 / 3 | 6 / 17 / 1 | 10 / 36 / 7 | 2 / 25 / 0 |
+
+**Two of one class** (levels 1 and 2, the strongest foes)
+
+| Party | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 |
+|---|---|---|---|---|---|
+| barbarian, barbarian | 1 / 5 / 0 | 0 / 1 / 0 |  |  |  |
+| bard, bard | 13 / 15 / 11 | 3 / 3 / 1 |  |  |  |
+| cleric, cleric | 8 / 23 / 3 | 5 / 6 / 1 |  |  |  |
+| druid, druid | 16 / 18 / 10 | 5 / 5 / 1 |  |  |  |
+| fighter, fighter | 3 / 5 / 0 | 5 / 5 / 3 |  |  |  |
+| monk, monk | 1 / 1 / 0 | 5 / 5 / 0 |  |  |  |
+| paladin, paladin | 5 / 5 / 1 | 1 / 1 / 0 |  |  |  |
+| ranger, ranger | 6 / 6 / 6 | 1 / 1 / 0 |  |  |  |
+| rogue, rogue | 15 / 15 / 1 | 13 / 13 / 8 |  |  |  |
+| sorcerer, sorcerer | 13 / 13 / 1 | 1 / 6 / 0 |  |  |  |
+| warlock, warlock | 33 / 40 / 11 | 43 / 43 / 23 |  |  |  |
+| wizard, wizard | 16 / 20 / 3 | 1 / 3 / 0 |  |  |  |
+
+**A hero alone** (half the budget)
+
+| Party | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 |
+|---|---|---|---|---|---|
+| barbarian | 5 / 5 / 0 | 2 / 2 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| bard | 22 / 22 / 10 | 15 / 17 / 5 | 0 / 5 / 0 | 0 / 2 / 0 | 2 / 5 / 0 |
+| cleric | 27 / 27 / 10 | 20 / 20 / 10 | 12 / 12 / 7 | 5 / 12 / 0 | 10 / 10 / 5 |
+| druid | 25 / 25 / 15 | 25 / 47 / 15 | 2 / 22 / 0 | 7 / 7 / 2 | 0 / 0 / 0 |
+| fighter | 10 / 10 / 2 | 7 / 7 / 2 | 2 / 2 / 0 | 0 / 5 / 0 | 0 / 0 / 0 |
+| monk | 7 / 7 / 0 | 2 / 2 / 0 | 0 / 0 / 0 | 2 / 2 / 0 | 0 / 0 / 0 |
+| paladin | 17 / 17 / 2 | 7 / 7 / 2 | 2 / 2 / 2 | 0 / 0 / 0 | 0 / 0 / 0 |
+| ranger | 22 / 25 / 5 | 22 / 22 / 7 | 7 / 7 / 0 | 5 / 5 / 2 | 0 / 0 / 0 |
+| rogue | 30 / 32 / 10 | 27 / 32 / 15 | 17 / 17 / 5 | 5 / 7 / 2 | 0 / 5 / 0 |
+| sorcerer | 12 / 17 / 5 | 12 / 17 / 0 | 10 / 10 / 0 | 5 / 5 / 0 | 2 / 2 / 0 |
+| warlock | 50 / 52 / 20 | 52 / 52 / 30 | 2 / 10 / 2 | 2 / 5 / 2 | 0 / 0 / 0 |
+| wizard | 32 / 32 / 5 | 12 / 32 / 0 | 12 / 12 / 2 | 7 / 7 / 2 | 0 / 0 / 0 |

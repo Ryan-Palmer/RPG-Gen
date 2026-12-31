@@ -75,7 +75,14 @@ let tests =
                               { person with
                                   Class = person.Class |> Option.map (fun _ -> "wizard") }) }
 
-              Expect.equal (block casters) (Some "bandit") "two wizards"
+              Expect.equal (block casters) (Some "tough") "two wizards: they have their spells"
+
+              let alone =
+                  { planned with
+                      Party = List.truncate 1 planned.Party }
+
+              Expect.equal (Menaces.limit alone) 25 "a hero alone: half"
+              Expect.equal (block alone) (Some "bandit") "so a weaker one comes"
 
               let clerk = Evolve.fold planned [ MenaceJudged(oriel.Key, [], false) ]
               Expect.equal (orielIn (madeIn clerk)).StatBlock (Some "commoner") "a clerk is nobody to fight"
@@ -93,12 +100,12 @@ let tests =
               Expect.equal (first [ "shadow"; "zombie" ] planned) (Some "zombie") "a shadow of 100 XP weighs 150"
 
               Expect.equal
-                  (first [ "specter"; "dire-wolf" ] (atLevel 2 planned))
-                  (Some "dire-wolf")
-                  "a specter of 200 weighs 400"
+                  (first [ "ghoul"; "goblin-boss" ] (atLevel 2 planned))
+                  (Some "goblin-boss")
+                  "a ghoul of 200 weighs 300"
 
-              for block in [ "ghoul"; "goblin-boss"; "brown-bear" ] do
-                  Expect.isNone (first [ block ] (atLevel 2 planned)) $"{block}: two attacks at Hard"
+              for block in [ "ghoul"; "giant-spider"; "giant-octopus"; "animated-armor" ] do
+                  Expect.isNone (first [ block ] (atLevel 2 planned)) $"{block}: weighs half as much again"
                   Expect.equal (first [ block ] (atLevel 3 planned)) (Some block) $"{block}: from level 3"
 
 

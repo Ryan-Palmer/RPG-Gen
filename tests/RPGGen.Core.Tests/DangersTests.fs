@@ -232,6 +232,52 @@ let tests =
                   "then it gives way"
           }
 
+          test "it waits, warned of, for as long as half the heroes have less than half their hit points" {
+              let start = Evolve.fold Evolve.empty setupEvents
+              let heroes = World.heroes start
+
+              let hurt count =
+                  [ for hero in List.truncate count heroes ->
+                        Damaged(
+                            hero.Id,
+                            hero.Hp.Max / 2 + 1,
+                            Slashing,
+                            "a blow",
+                            { hero.Hp with
+                                Current = hero.Hp.Max - hero.Hp.Max / 2 - 1 }
+                        ) ]
+
+              let worn = (heroes.Length + 1) / 2
+              Expect.isFalse (Dangers.isWorn start) "whole"
+              Expect.isTrue (Dangers.isWorn (Evolve.fold start (hurt worn))) "half of them"
+
+              let waiting =
+                  play
+                      [ hostile ]
+                      [ page 1 (hurt worn), true
+                        for number in 2..7 do
+                            page number [], true ]
+
+              Expect.equal
+                  (stageAfter waiting)
+                  (Some(DangerStage.Warned 7))
+                  "no answer for six pages, and it only waits"
+
+              Expect.isFalse (Dangers.strikes waiting (Evolve.ofPages waiting) [] []) "no strike"
+
+              let healed =
+                  [ for hero in heroes -> Healed(hero.Id, hero.Hp.Max, { hero.Hp with Current = hero.Hp.Max }) ]
+
+              let ready = playOn waiting [ page 8 healed, true ]
+              Expect.isTrue (stageAfter ready |> Option.exists _.IsStriking) "fit again: as ever"
+
+              // Hurt by something else on the page that would end in the attack.
+              let world = Evolve.fold (Evolve.ofPages ready) (hurt worn)
+              Expect.isTrue (Dangers.strikes ready (Evolve.ofPages ready) [] []) "the control"
+              Expect.isFalse (Dangers.strikes ready world [] []) "not told"
+              Expect.isEmpty (Dangers.attack world []) "nor begun"
+          }
+
           test "it ends when the party has left, the foe is won over or a fight was fought" {
               let ends events = stageAfter (play [ hostile ] [ page 1 [], true; page 2 events, true ])
 
@@ -263,19 +309,6 @@ let tests =
 
               Expect.isNone (asks [ CharacterCreated two ]) "two do not"
               Expect.isNone (asks [ LifeChanged(CharacterId "bram", Down) ]) "a hero down"
-
-              let casters =
-                  { world with
-                      Characters =
-                          world.Characters
-                          |> Map.map (fun _ one ->
-                              if one.Kind = PlayerCharacter then { one with Class = Some "wizard" } else one) }
-
-              Expect.isFalse (Menaces.suits casters (Some "skeleton")) "no skeleton against casters alone"
-              let withDog = fst (apply casters [ JoinParty(CharacterId "old-tam", "mastiff") ])
-              Expect.isFalse (Menaces.suits withDog (Some "skeleton")) "their dog is no fighter (#319)"
-              Expect.isTrue (Menaces.suits casters (Some "wolf")) "a wolf is fair"
-              Expect.isTrue (Menaces.suits world (Some "skeleton")) "with a fighter there it is fair too"
           }
 
           test "doing what the foe asked ends the danger with no roll, on the answer page and on the strike page (#492)" {
