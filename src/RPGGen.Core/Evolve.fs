@@ -28,6 +28,7 @@ let empty: World =
       Combat = None
       Mercy = false
       FoeAims = Map.empty
+      Bands = []
       Ransom = None
       Bribed = Map.empty
       Lying = Map.empty
@@ -847,6 +848,10 @@ let evolve (world: World) (event: Event) : World =
     | FoeAimed(who, aim) ->
         { world with
             FoeAims = world.FoeAims.Add(who, aim) }
+    | BandGathered band ->
+        { world with
+            Bands = world.Bands @ [ band ] }
+        |> updateCharacter band.Leader (fun leader -> { leader with Name = band.LeaderCalled })
     | RansomAsked(by, gold) ->
         { world with
             Ransom =

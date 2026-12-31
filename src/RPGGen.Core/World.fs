@@ -799,6 +799,20 @@ type FoeAim =
     /// To eat, or to have at the living.
     | Feed
 
+/// Several people or creatures under one name who are several once they fight (docs/design/gangs.md). They act as one.
+type Band =
+    {
+        /// The name they had together ("The Toll-Takers").
+        Called: string
+        /// Who was there under that name, with the id and the part in the story.
+        Leader: CharacterId
+        /// The leader's own name from now on.
+        LeaderCalled: string
+        Others: CharacterId list
+        /// Fewer stand than the page told of.
+        HungBack: bool
+    }
+
 /// What the robbers of the fight ask for (#531).
 type RansomDemand =
     {
@@ -1104,6 +1118,8 @@ type World =
         Mercy: bool
         /// What each foe of the fight wants (#399). Empty outside a fight.
         FoeAims: Map<CharacterId, FoeAim>
+        /// The bands who have come to a fight as several, the newest last (docs/design/gangs.md). Empty in every older log.
+        Bands: Band list
         /// What the robbers of this fight ask for (#531), until it is paid or the fight ends.
         Ransom: RansomDemand option
         /// Each robber whom the party has paid (#531), and who paid how much to them; the others of their gang with nothing.
@@ -1385,6 +1401,37 @@ module World =
 
     /// A companion told to wait, whom the party has gone away from (#582): of the party still, but not with it.
     let isAway (world: World) (person: Character) = person.Joined.IsSome && not (List.contains person.Id world.Party)
+
+    let bandMembers (band: Band) = band.Leader :: band.Others
+
+    /// The band that somebody belongs to.
+    let bandOf (world: World) (id: CharacterId) =
+        world.Bands |> List.tryFindBack (fun band -> List.contains id (bandMembers band))
+
+    let leadsBand (world: World) (id: CharacterId) = world.Bands |> List.exists (fun band -> band.Leader = id)
+
+    /// The rest of somebody's band who stand where they do and think of the party as they do: what one does, they do.
+    let bandMates (world: World) (person: Character) =
+        let isWith (mate: Character) =
+            mate.Id <> person.Id
+            && mate.Life = Alive
+            && mate.Location = person.Location
+            && mate.Attitude = person.Attitude
+            && not (world.Bound.ContainsKey mate.Id)
+
+        bandOf world person.Id
+        |> Option.map (bandMembers >> List.choose world.Characters.TryFind >> List.filter isWith)
+        |> Option.defaultValue []
+
+    /// Those who go where this leader of a band goes; nobody for anybody else. Not one who lies helpless or is held.
+    let followers (world: World) (person: Character) =
+        let isHeld (one: Character) =
+            [ Unconscious; Incapacitated; Paralyzed; Petrified; Stunned; Grappled; Restrained ]
+            |> List.exists one.Conditions.ContainsKey
+
+        match bandOf world person.Id with
+        | Some band when band.Leader = person.Id -> bandMates world person |> List.filter (isHeld >> not)
+        | _ -> []
 
     /// Tied up by the party (docs/design/bound.md): Restrained until somebody frees them.
     let isBound (world: World) (person: Character) =
