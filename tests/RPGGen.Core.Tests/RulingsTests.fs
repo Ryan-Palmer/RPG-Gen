@@ -103,6 +103,7 @@ let tests =
               let both = [ tend; heal "his healing potion"; drunk ]
               Expect.equal (left both) both "the potion is gone, so it heals"
               Expect.equal (left [ tend; heal "Tam's care"; drunk ]) [ tend; drunk ] "the care is one care"
+              Expect.equal (left [ tend; heal "Tam's healing salve"; drunk ]) [ tend; drunk ] "the salve is no potion"
               Expect.equal (left [ tend; heal "his healing potion" ]) [ tend ] "the potion is still whole"
           }
 

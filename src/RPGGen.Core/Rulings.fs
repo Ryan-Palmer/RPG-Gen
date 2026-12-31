@@ -692,7 +692,8 @@ let dropTended (world: World) (refused: Set<CharacterId>) (ops: Op list) =
         |> List.exists (function
             | DestroyItem(item, _) ->
                 world.Items.TryFind item
-                |> Option.exists (fun item -> (Potions.healing item).IsSome && Cues.namesThing why item)
+                |> Option.exists (fun item ->
+                    (Potions.healing item).IsSome && Cues.wholeWords [ "potions?" ] |> _.IsMatch(why))
             | _ -> false)
 
     let drop, keep =

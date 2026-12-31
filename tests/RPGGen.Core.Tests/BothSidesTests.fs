@@ -151,6 +151,64 @@ let tests =
               Expect.equal (List.take 2 moved) [ 0; 5 ] "Bram did nothing wrong"
           }
 
+          test "two deals of the same sum: nobody can tell whose side was refused, so what stands stands" {
+              let both, _ =
+                  play
+                      []
+                      "Jorn gives Bram the forty gold; Mira pays Tobias forty for the mule."
+                      [ ChangeGold(miraId, -40); ChangeGold(tobias, 40); ChangeGold(jorn, -40); ChangeGold(bramId, 40) ]
+
+              Expect.equal both[1] 40 "Bram has his reward"
+
+              let rooms, _ =
+                  play
+                      []
+                      "Mira pays Jorn forty for the ferry and Bram pays Tobias forty."
+                      [ ChangeGold(miraId, -15); ChangeGold(jorn, 15); ChangeGold(bramId, -40); ChangeGold(tobias, 40) ]
+
+              Expect.equal rooms [ -15; 0; 15; 0 ] "two sums: only Bram's payment goes"
+
+              let debt, _ =
+                  play
+                      []
+                      "Mira pays the toll. Tobias pays Bram what he owes."
+                      [ ChangeGold(miraId, -60); ChangeGold(tobias, -60); ChangeGold(bramId, 60) ]
+
+              Expect.equal debt[1] 60 "Tobias has paid him, whatever his purse in the log"
+          }
+
+          test "a proof that is handed in stays handed in when the reward is written twice" {
+              let owed =
+                  Evolve.fold
+                      before
+                      [ PromiseMade
+                            { Id = PromiseId "jorn-1"
+                              From = jorn
+                              Amount = 10
+                              Item = None
+                              For = "the wolves"
+                              Made = before.Clock
+                              Open = true } ]
+
+              let ops =
+                  [ TransferItem(sword, Destination "jorn")
+                    PayPromise(PromiseId "jorn-1", miraId, 10, [])
+                    ChangeGold(jorn, -10)
+                    ChangeGold(miraId, 10) ]
+
+              let moved, applied = playIn owed [] "Mira gives Jorn the blade and takes the ten gold he promised." ops
+              Expect.equal moved[0] 10 "paid once"
+              Expect.equal (holder applied sword) (HeldBy jorn) "and he has the proof"
+
+              let ended = CompleteQuest(QuestId "no-such-quest", "done")
+
+              let sale =
+                  [ TransferItem(sword, Destination "jorn"); ended; ChangeGold(jorn, -20); ChangeGold(miraId, 20) ]
+
+              let _, applied = playIn before [ refusedAct ] "Mira hands it in." sale
+              Expect.equal (holder applied sword) (HeldBy jorn) "nor when the quest does not end"
+          }
+
           test "a refused act beside a sale does not take the price of it" {
               let moved, applied =
                   play
@@ -225,7 +283,8 @@ let tests =
                   [ "Mira settles up with Jorn.", [ ChangeGold(miraId, -sum); ChangeGold(jorn, sum) ]
                     "Mira and Bram halve it.", [ ChangeGold(miraId, -sum); ChangeGold(bramId, sum) ]
                     "Mira pays Wend the money she owes him.",
-                    [ ChangeGold(miraId, -sum); ChangeGold(JobCoinTests.wend, sum) ] ] do
+                    [ ChangeGold(miraId, -sum); ChangeGold(JobCoinTests.wend, sum) ]
+                    "Mira settles her debt with Wend.", [ ChangeGold(miraId, -sum); ChangeGold(JobCoinTests.wend, sum) ] ] do
                   let moved, applied = playIn world [] said ops
                   Expect.isEmpty applied.Rejected said
                   Expect.equal moved[0] -sum said

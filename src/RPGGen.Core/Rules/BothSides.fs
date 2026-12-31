@@ -20,97 +20,80 @@ let refused (accepted: (int * Op * World) list) (rejected: Op list) : (int * str
         let stood =
             accepted
             |> List.choose (function
-                | index, ChangeGold(who, gold), _ -> Some(index, who, int64 gold)
+                | index, ChangeGold(who, gold), _ when gold <> 0 -> Some(index, who, int64 gold)
                 | _ -> None)
 
         let written =
             rejected
             |> List.choose (function
-                | ChangeGold(who, gold) when start.Characters.ContainsKey who -> Some(who, int64 gold)
+                | ChangeGold(who, gold) -> Some(who, int64 gold)
                 | _ -> None)
 
         // Somebody outside the party begins with an empty purse, for the log never says what they own: that they cannot pay shows nothing,
         // unless they keep a shop. The hero has the reward, or the price.
         let out =
-            written |> List.filter (fun (who, gold) -> gold > 0L || isHero who || start.Shops.ContainsKey who)
+            written
+            |> List.filter (fun (who, gold) ->
+                start.Characters.ContainsKey who && (gold > 0L || isHero who || start.Shops.ContainsKey who))
 
-        // Which of two heroes a price is written for is often a slip.
+        let all = written @ (stood |> List.map (fun (_, who, gold) -> who, gold))
+        let isOnly gold = all |> List.filter (snd >> (=) gold) |> List.length = 1
         let isSale = accepted |> List.exists (fun (_, op, world) -> Promises.sells world [] op)
 
-        /// The coin that stands without what stands whole: a payer and a taker of one sum.
-        let single =
-            (stood, stood)
-            ||> List.fold (fun left (index, who, gold) ->
-                let isLeft = left |> List.exists (fun (at, _, _) -> at = index)
+        /// Two heroes: only when nobody else has coin here, and nothing is sold, for a price is often written for the wrong one of them.
+        let mayPair who other = not (isHero who && isHero other) || (all.Length = 2 && not isSale)
 
-                match left |> List.tryFind (fun (_, other, sum) -> other <> who && sum = -gold) with
-                | Some(at, _, _) when isLeft -> left |> List.filter (fun (one, _, _) -> one <> at && one <> index)
-                | _ -> left)
+        let pairs =
+            out
+            |> List.collect (fun (who, gold) ->
+                stood
+                |> List.filter (fun (_, other, sum) ->
+                    sum = -gold && other <> who && isOnly gold && isOnly sum && mayPair who other))
 
-        /// The other side of each refused one; or, of a payment in shares, all of it. Two refused of one sum, or two that stand: nobody can
-        /// tell whose the side is, so it stands.
+        /// One pays for all, or one gets it all, and a payer is refused.
+        let isShared =
+            let sideOf isTheirs = all |> List.filter (snd >> isTheirs) |> List.distinctBy fst |> List.length
+
+            (sideOf (fun gold -> gold < 0L) = 1 || sideOf (fun gold -> gold > 0L) = 1)
+            && List.sumBy snd all = 0L
+            && not out.IsEmpty
+            && out.Length = written.Length
+            && out |> List.forall (fun (_, gold) -> gold < 0L)
+            && not (isSale && all |> List.forall (fst >> isHero))
+
+        /// The other side of what was refused. When nobody can tell whose a side is, it stands; and so does all
+        /// that adds up to nothing, for it is whole.
         let others =
-            let exact =
-                out
-                |> List.filter (fun (_, gold) -> out |> List.filter (snd >> (=) gold) |> List.length = 1)
-                |> List.choose (fun (who, gold) ->
-                    match
-                        single
-                        |> List.filter (fun (_, other, sum) ->
-                            other <> who
-                            && sum = -gold
-                            // Bram's refused share of the pay is not what Mira spends beside it.
-                            && (out.Length = 1 && not isSale || not (isHero who && isHero other)))
-                    with
-                    | [ one ] -> Some one
-                    | _ -> None)
+            if stood |> List.sumBy (fun (_, _, gold) -> gold) = 0L then []
+            elif not pairs.IsEmpty then pairs
+            elif isShared then stood
+            else []
 
-            let stands = single |> List.sumBy (fun (_, _, gold) -> gold)
-
-            // What stands comes to nothing: it is whole already.
-            if stands = 0L then
-                []
-            elif not exact.IsEmpty then
-                exact
-            // A payer of the shares is refused. When a taker is, the others keep theirs.
-            elif
-                not out.IsEmpty
-                && not (
-                    isSale
-                    && out @ (single |> List.map (fun (_, who, gold) -> who, gold)) |> List.forall (fst >> isHero)
-                )
-                && out
-                   |> List.forall (fun (who, gold) ->
-                       gold < 0L && not (single |> List.exists (fun (_, other, _) -> other = who)))
-                && stands + (out |> List.sumBy snd) = 0L
-            then
-                single
-            else
-                []
-
-        let undone = List.distinct others |> List.map (fun (_, who, gold) -> who, gold)
+        let undone = others |> List.map (fun (_, who, gold) -> who, gold)
 
         let sellers = out @ undone |> List.filter (fun (who, gold) -> gold > 0L && isHero who) |> List.map fst
 
         let buyers =
             written @ undone |> List.filter (fun (who, gold) -> gold < 0L && not (isHero who)) |> List.map fst
 
-        /// A quest's or a promise's thing goes to its giver whatever is paid.
-        let isAsked (item: ItemId) =
-            start.Items.TryFind item
-            |> Option.exists (fun item ->
-                Seq.append
-                    (start.Quests.Values |> Seq.map (fun quest -> $"{quest.Title} {quest.Goal}"))
-                    (start.Promises |> Seq.map _.For)
-                |> Seq.exists (fun text -> Cues.namesThing text item))
+        /// What goes to somebody who promised the party something, or asked a job of it, may be the proof, whatever else is refused; and so
+        /// may any thing beside the end of a quest, or one that a quest names.
+        let isProof (item: ItemId) taker =
+            start.Promises |> List.exists (fun promise -> promise.From = taker)
+            || JobClosed.settledWith start (World.tryCharacter taker start |> Option.toList) <> []
+            || rejected @ (accepted |> List.map (fun (_, op, _) -> op)) |> List.exists _.IsCompleteQuest
+            || start.Items.TryFind item
+               |> Option.exists (fun item ->
+                   start.Quests.Values |> Seq.exists (fun quest -> Cues.namesThing $"{quest.Title} {quest.Goal}" item))
 
         let isSold (world: World) op =
             match op with
             | TransferItem(item, Destination target) ->
                 let isWith people place =
-                    Denials.holderOf world Set.empty place |> Option.exists (fun who -> List.contains who people)
+                    Denials.holderOf world Set.empty place |> Option.filter (fun who -> List.contains who people)
 
-                isWith sellers (Id.item item) && isWith buyers target && not (isAsked item)
+                (isWith sellers (Id.item item)).IsSome
+                && isWith buyers target |> Option.exists (isProof item >> not)
             | _ -> false
 
         let coin = others |> List.map (fun (index, _, _) -> index, coinReason)
@@ -120,4 +103,4 @@ let refused (accepted: (int * Op * World) list) (rejected: Op list) : (int * str
             |> List.filter (fun (_, op, world) -> isSold world op)
             |> List.map (fun (index, _, _) -> index, thingReason)
 
-        List.distinct coin @ things
+        coin @ things

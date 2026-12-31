@@ -58,6 +58,9 @@ let private parting =
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
+let private owing =
+    Regex(@"\b(?:repa(?:y|id)\w*|debts?|owe[sd]?|owing)\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
 /// The op gives a member something other than coin, so coin that goes may be its price.
 let private isBought (world: World) (op: Op) =
     let isMember target =
@@ -138,22 +141,23 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
                     | _, ChangeGold(who, gold), _ when gold > 0 && who <> job.Asker -> -(int64 gold)
                     | _ -> 0L)
 
-            /// "Mira pays Wend what she owes him."
+            /// "Mira pays Wend", "settles her debt".
             let isPaying =
-                World.tryCharacter job.Asker start
-                |> Option.exists (fun asker ->
-                    let names =
-                        Text.words asker.Name
-                        |> Seq.filter (fun word -> word.Length > 2)
-                        |> Seq.map Regex.Escape
-                        |> String.concat "|"
+                owing.IsMatch denials.Said
+                || World.tryCharacter job.Asker start
+                   |> Option.exists (fun asker ->
+                       let names =
+                           Text.words asker.Name
+                           |> Seq.filter (fun word -> word.Length > 2)
+                           |> Seq.map Regex.Escape
+                           |> String.concat "|"
 
-                    names <> ""
-                    && Regex.IsMatch(
-                        denials.Said,
-                        $@"\bpay(?:s|ing)?\s+(?:[\w'’-]+\s+){{0,2}}(?:{names})\b",
-                        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
-                    ))
+                       names <> ""
+                       && Regex.IsMatch(
+                           denials.Said,
+                           $@"\bpay(?:s|ing)?\s+(?:[\w'’-]+\s+){{0,2}}(?:{names})\b",
+                           RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+                       ))
 
             let isTakenBack =
                 // Half the pay or more: a drink or a bed costs less.

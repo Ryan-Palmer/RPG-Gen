@@ -86,7 +86,6 @@
     <Compile Include="Rules/JobEnd.fs" />
     <Compile Include="Rules/Promises.fs" />
     <Compile Include="Rules/Gifts.fs" />
-    <Compile Include="Rules/BothSides.fs" />
     <Compile Include="Rules/FoundTwice.fs" />
     <Compile Include="Rules/TreasureCoin.fs" />
     <Compile Include="Payments.fs" />
@@ -101,6 +100,7 @@
     <Compile Include="Rules/JobAdvance.fs" />
     <Compile Include="Rules/JobClosed.fs" />
     <Compile Include="Rules/PaidAgain.fs" />
+    <Compile Include="Rules/BothSides.fs" />
     <Compile Include="Rules/PotionKept.fs" />
     <Compile Include="Rules/TakenBack.fs" />
     <Compile Include="Rules/NothingThere.fs" />
