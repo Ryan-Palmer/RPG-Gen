@@ -1271,7 +1271,9 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
             { mechanics with
                 Events = turn.Opened @ mechanics.Events }
 
-        turn.Emit(Rolled rollText)
+        // For the reader, while the page is written: without the Interpreter's reasons, which the Resolver reads.
+        let played = ruled.Play |> Option.map _.Orders |> Option.defaultValue talked.Actions
+        turn.Emit(Rolled(Slice.rolls mechanics.World (Refusals.told before played mechanics.Rolls)))
 
         // What a hero's try at something other than a blow came to, in code's own lines (#400).
         let! play, mechanics, tryCalls = triesStage engine before ruled.Answers ruled.Play mechanics ct

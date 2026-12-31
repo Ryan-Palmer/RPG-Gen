@@ -6,21 +6,21 @@ From the third evening played by hand (finds 7 and 9). The numbers come from 56,
 
 **Which field.** `Description`. On page 2 the Resolver wrote it over the ferryman: "a member of the Silt-Rat Gang, acting under duress or greed", which no page tells. It writes such things in new people too ("currently coerced into signaling for a shipment"). `Concept` of somebody who joins can hold the same.
 
-**Where it showed.** The People page (the card and its notes), the Party page once he had joined, the printed book, and, through the same view, what `/ask` and the suggested moves are given. The journal, the voice and the hovers do not use it.
+**Where it showed.** The People page (the card and its notes), the Party page once he had joined, the printed book, and, through the same view, what `/ask` and the suggested moves are given. A companion kept in the character library, or taken into the next book, took their `Concept` along. The journal, the voice and the hovers do not use it.
 
-**The mend.** `PlayersView.asKnown`: one rule for every view of a person. A text is known when each of its words stands on **one** page (what was typed, read, or told at the table) or in the person's name and look. Else the card shows their look, a hero's shows the words they were made with, and a companion is "someone who joined the party". Not all pages together: a long story has used every word somewhere. No list of words that give secrets away would do: they are too many.
+**The mend.** `PlayersView.asKnown`: one rule for every view of a person. A text is known when each of its words stands on **one** page (what was read, or told at the table; not what was typed, or a right guess would be confirmed) or in the person's name and look. Else the card shows their look, a hero's shows the words they were made with, and a companion is "someone who joined the party". Whom the player gave to the arc, or wrote a line for in the next book's form, keeps that line. The library and the next book use the same rule. Not all pages together: a long story has used every word somewhere. No list of words that give secrets away would do: they are too many.
 
-**What it costs.** Of 3,150 different rewrites 241 stay, and of 1,117 new people's descriptions 220. The others were mostly moods ("tired and wary") that the page told in other words. The look is always there.
+**What it costs.** Of 3,150 different rewrites 241 stay, and of 1,117 new people's descriptions 220 (compared with the page that made them). In a sample of 60 of the others most were moods, wounds and looks that the page may have told in other words. So the People page says less of the moment than it did. The look is always there.
 
 **Not changed.** The storyteller's own requests still hold the description, also the one that writes the page: it must have a new one to tell it. So a page can still give a secret away in words. A portrait drawn after a rewrite is drawn from it too; its words are shown nowhere. Things and places: 86 of 5,510 different descriptions had a word that might tell a secret; I read about half, and they only say what the thing is.
 
 ## The model's thoughts under the ✕
 
-`Impossible` holds the Interpreter's reason or code's. `Refusals.forPlayers` knows every sentence that code writes for an act; anything else reads "the rules do not allow this as it was written". Of 10,888 such refusals on saved pages 7,650 were the Interpreter's words (many from the runs of cheating lines). The page keeps the words, for the DM screen and the storyteller. "nobody here is its target" lost the Interpreter's words behind it. A new sentence of code's that is not in the list shows the plain one: it can never show a thought.
+They showed in two places: on the page, and in the dice lines while the page is written. `Impossible` holds the Interpreter's reason or code's. `Refusals.told` is used for both, and knows every sentence that code writes for an act; anything else reads "the rules do not allow this as it was written". Of 10,888 such refusals on saved pages 7,890 were the Interpreter's words (many from the runs of cheating lines). The page's file keeps the words, for the DM screen and the storyteller; the browser is not sent them. "nobody here is its target" lost the Interpreter's words behind it. A new sentence of code's that is not in the list shows the plain one. The Interpreter can still be read when it writes just what code would, such as "Mira has no rope": a name, "has no" and at most six words.
 
 ## Small ones
 
-- **Quotation marks.** A line with speech in it has no marks around it, and its own are a book's: “Good morning!” says Mira.
+- **Quotation marks.** A line with speech in it has no marks around it, and its own are a book's: “Good morning!” says Mira. The DM screen does the same.
 - **A torn page gives its line back** to the quill, unless something is written there.
 
 Left:

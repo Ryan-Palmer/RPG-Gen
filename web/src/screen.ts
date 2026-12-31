@@ -3,7 +3,7 @@
 // Read-only: nothing here changes the story. The DM's notebook and the story arc are spoilers, fetched only when the
 // reader asks.
 import type { ArcAct, ArcBeat, ArcCast, NotebookLine, PageScreen, ScreenCall, ScreenRejected, StoryArc, UnwrittenScreen } from "./api.js";
-import { button, el, svg } from "./dom.js";
+import { button, curled, el, hasSpeech, svg } from "./dom.js";
 import { icons } from "./icons.js";
 
 /** What the screen shows for the open story; main keeps it, so a redraw keeps what is unfolded. */
@@ -164,7 +164,7 @@ function pageCard(page: PageScreen, open: boolean, notebook: NotebookLine | unde
       "summary",
       {},
       el("span", { class: "screen-number", text: page.Number === 0 ? "The opening" : `Page ${page.Number}` }),
-      page.Input && el("span", { class: "screen-input", text: `“${page.Input}”` }),
+      page.Input && el("span", { class: "screen-input", text: hasSpeech(page.Input) ? curled(page.Input) : `“${page.Input}”` }),
       el("span", { class: "screen-counts", text: counts(page) }),
     ),
     ...pageBody(page, notebook, raw, actions),

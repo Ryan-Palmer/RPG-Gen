@@ -165,7 +165,8 @@ let private meaning (text: string) =
 
 /// Whether the players know what `text` says of a person. The storyteller writes down who somebody is as it pleases, also what the
 /// party has yet to find out ("a member of the gang, acting under duress"). So a text is known only when each of its words
-/// stands on one page (what the players typed, what they read, what they were told at the table) or in the person's name and look. Not on several pages
+/// stands on one page (what the players read, or were told at the table) or in the person's name and look. Not in what they typed: a guess
+/// that is right would tell them so. Not on several pages
 /// together: a long story has used every word somewhere.
 let knowsOf (pages: Page list) : Character -> string -> bool =
     let read =
@@ -173,7 +174,6 @@ let knowsOf (pages: Page list) : Character -> string -> bool =
             (pages
              |> List.map (fun page ->
                  ownWords page
-                 :: page.Input
                  :: (page.Asides
                      |> Option.defaultValue []
                      |> List.collect (fun aside ->
@@ -190,10 +190,13 @@ let knowsOf (pages: Page list) : Character -> string -> bool =
         let rest = meaning text - seen
         rest.IsEmpty || read.Value |> List.exists (Set.isSubset rest)
 
+/// What a companion is, while no page has told more.
+let joined = "someone who joined the party"
+
 /// A person as the players know them: for every view that shows one. A description that they do not know (`knowsOf`) gives way to the
 /// person's look, a hero's to the one they were made with, and what a companion is to plain words. Never for a prompt that writes a page: the
 /// storyteller must have a new description to tell of it.
-let asKnown (pages: Page list) : Character -> Character =
+let asKnown (world: World) (pages: Page list) : Character -> Character =
     let knows = knowsOf pages
 
     let made =
@@ -206,6 +209,18 @@ let asKnown (pages: Page list) : Character -> Character =
                  | _ -> None)
              |> Map.ofList)
 
+    // What the last book's form showed or the player wrote there (`Sequel`), and whom the player gave to the arc (#331).
+    let isPlayers (person: Character) =
+        (StoryArc.given world person.Name |> Option.exists (fun given -> given.Role = person.Concept))
+        || (pages
+            |> List.tryHead
+            |> Option.exists (fun first ->
+                first.Events
+                |> List.exists (function
+                    | CharacterCreated one ->
+                        one.Id = person.Id && one.Concept = person.Concept && one.Kind = PlayerCharacter
+                    | _ -> false)))
+
     fun person ->
         let isHero = person.Kind = PlayerCharacter && person.Joined.IsNone
         let own = if isHero then made.Value.TryFind person.Id else None
@@ -216,7 +231,7 @@ let asKnown (pages: Page list) : Character -> Character =
                     person.Description
                 else
                     own |> Option.defaultValue person.Visual
-            Concept = if isHero || knows person person.Concept then person.Concept else "someone who joined the party" }
+            Concept = if isHero || isPlayers person || knows person person.Concept then person.Concept else joined }
 
 /// Is the item in a party member's hands, or in something that is (a pack, a chest they carry)?
 [<TailCall>]

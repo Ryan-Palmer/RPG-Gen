@@ -271,7 +271,7 @@ let people (portraitOf: CharacterId -> string option) (pages: Page list) : Perso
     let now = steps |> List.tryLast |> Option.map _.After |> Option.defaultValue Evolve.empty
 
     let knows = PlayersView.knowsOf pages
-    let asKnown = PlayersView.asKnown pages
+    let asKnown = PlayersView.asKnown now pages
 
     let planned = (PlayersView.seen pages "" now).ArcMade
 
