@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Run": "20261231-160327-danger-told-new-3",
+    "Scenario": "dog-29",
+    "Seed": 1,
+    "Page": 38
+  },
+  "opening": "compass",
+  "persona": "follower",
+  "turns": 8
+}

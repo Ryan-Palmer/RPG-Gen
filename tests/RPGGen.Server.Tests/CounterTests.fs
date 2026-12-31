@@ -74,6 +74,46 @@ let private ropes coin : Trade.Deal =
       Sold = Map.empty
       Coin = coin }
 
+/// An engraver whose painter waits for `dry` and then leaves a portrait; `begun` counts what it began.
+type private Studio =
+    { Engraver: Pictures.Engraver
+      Dry: TaskCompletionSource
+      Begun: unit -> int }
+
+let private studio (stories: Store.StoriesRoot) (engraver: Pictures.Engraver) =
+    let dry = TaskCompletionSource TaskCreationOptions.RunContinuationsAsynchronously
+
+    let begun = Collections.Concurrent.ConcurrentQueue<CharacterId>()
+    let finished = Pictures.fakePortrait stories TimeSpan.Zero
+
+    { Engraver =
+        engraver
+        |> Pictures.withPortraits (fun story who ct ->
+            task {
+                begun.Enqueue who
+                do! dry.Task
+                return! finished story who ct
+            })
+      Dry = dry
+      Begun = fun () -> begun.Count }
+
+let private sit (studio: Studio) stories id = post (Counter.portrait studio.Engraver stories id) (request None latest 0)
+
+let private isPainted (stories: Store.StoriesRoot) id =
+    IO.File.Exists(IO.Path.Combine(Store.folder stories id, "portraits", "hesper-pell.png"))
+
+/// Until `isTrue`, or fail after five seconds.
+let private until (what: string) (isTrue: unit -> bool) =
+    task {
+        let clock = Diagnostics.Stopwatch.StartNew()
+
+        while not (isTrue ()) do
+            if clock.Elapsed.TotalSeconds > 5.0 then
+                failtest what
+
+            do! Task.Delay 10
+    }
+
 let private replied (body: string) = Expect.wantOk (Json.deserialize<Counter.Reply> body) "a reply"
 
 [<Tests>]
@@ -281,5 +321,192 @@ let tests =
                           let! status, body = offer
                           Expect.equal status 200 body
                           Expect.equal (replied body).Answer (Some "agreed") "struck by itself"
+                      })
+          }
+
+          testTask "a trader is painted once for each look; a turn waits for it, a deal does not" {
+              do!
+                  withStory (fun stories id ->
+                      task {
+                          let studio = studio stories (Pictures.none ())
+                          let first = sit studio stories id
+                          do! until "begun" (fun () -> studio.Begun() = 1)
+                          let second = sit studio stories id
+                          let turn = Pictures.settled studio.Engraver
+
+                          let deal = post (Counter.offer studio.Engraver stories id) (request (Some(ropes 2)) latest 0)
+                          let! status, body = deal.WaitAsync(TimeSpan.FromSeconds 5.0)
+
+                          Expect.equal status 200 body
+                          Expect.isFalse turn.IsCompleted "a turn waits for the painting under way"
+                          Expect.isFalse second.IsCompleted "and so does a second press"
+                          studio.Dry.SetResult()
+
+                          for painted in [ first; second ] do
+                              let! status, body = painted
+                              Expect.equal (status, body) (200, """{"Drawn":true}""") "there"
+
+                          do! turn
+                          Expect.isTrue (isPainted stories id) "on the disk"
+                          let! _, body = sit studio stories id
+                          Expect.equal body """{"Drawn":true}""" "still there"
+                          Expect.equal (studio.Begun()) 1 "painted once"
+                      })
+          }
+
+          testTask "nobody is painted beside a page's last steps, nor when the reader has left before it began" {
+              do!
+                  withStory (fun stories id ->
+                      task {
+                          let plotting = TaskCompletionSource<unit>()
+
+                          let studio =
+                              Pictures.none () |> Pictures.withPlotter (fun _ _ _ -> plotting.Task) |> studio stories
+
+                          studio.Dry.SetResult()
+                          let header = (load stories id).Header
+                          let last = Pictures.finishLastPage studio.Engraver stories header pages ignore
+                          use left = new CancellationTokenSource()
+
+                          let gone =
+                              postUntil
+                                  left.Token
+                                  (Counter.portrait studio.Engraver stories id)
+                                  (request None latest 0)
+
+                          let stays = sit studio stories id
+                          do! Task.Delay 100
+                          Expect.equal (studio.Begun()) 0 "not while the plot step runs"
+                          left.Cancel()
+                          let! _, nothing = gone
+                          Expect.equal nothing "" "a reader who left is told nothing"
+                          plotting.SetResult()
+                          let! _ = last
+                          let! _, body = stays
+                          Expect.equal body """{"Drawn":true}""" "painted when it is over"
+                          Expect.equal (studio.Begun()) 1 "for the one who stayed"
+                      })
+          }
+
+          testTask "a turn and a press that wait for the same page never work at the same time" {
+              for _ in 1..20 do
+                  do!
+                      withStory (fun stories id ->
+                          task {
+                              let order = Collections.Concurrent.ConcurrentQueue<string>()
+                              let plotting = TaskCompletionSource<unit>()
+
+                              let engraver =
+                                  Pictures.none ()
+                                  |> Pictures.withPlotter (fun _ _ _ -> plotting.Task)
+                                  |> Pictures.withPortraits (fun _ _ _ ->
+                                      task {
+                                          order.Enqueue "painting"
+                                          do! Task.Delay 30
+                                          order.Enqueue "painted"
+                                          return Error "none"
+                                      })
+
+                              let canned = FakeEngine.create "The Silver Compass" Fixture.story.Pages 0.0
+
+                              let backend =
+                                  { canned with
+                                      Turn =
+                                          fun header pages input emit ct ->
+                                              order.Enqueue "turn"
+                                              canned.Turn header pages input emit ct }
+
+                              let services =
+                                  { Fixture.services stories backend with
+                                      Pictures = engraver }
+
+                              let last = Pictures.finishLastPage engraver stories (load stories id).Header pages ignore
+                              let turn = post (Program.takeTurn services id) """{"Input":"look around"}"""
+                              let press = post (Counter.portrait engraver stories id) (request None latest 0)
+                              plotting.SetResult()
+                              let! _ = last
+                              let! _ = turn
+                              let! _ = press
+
+                              Expect.isFalse
+                                  (order |> Seq.pairwise |> Seq.contains ("painting", "turn"))
+                                  $"the turn waits: %A{List.ofSeq order}"
+                          })
+          }
+
+          testTask
+              "a painter who meets a deal being written down tries again, and one whose page is torn out leaves nothing" {
+              do!
+                  withStory (fun stories id ->
+                      task {
+                          let studio = studio stories (Pictures.none ())
+                          let scribe = Scribe.forStory id
+                          let! claimed = Scribe.claim scribe
+                          let painted = sit studio stories id
+                          do! Task.Delay 100
+                          Scribe.release scribe (Expect.wantOk claimed "the pen")
+                          do! until "begun" (fun () -> studio.Begun() = 1)
+                          Expect.isOk (Store.tearOut stories id) "another tab takes the page back"
+                          studio.Dry.SetResult()
+                          let! _, body = painted
+                          Expect.equal body """{"Drawn":false}""" "she has not come yet"
+                          Expect.isFalse (isPainted stories id) "no face waits for whoever comes instead"
+                      })
+          }
+
+          testTask "a reader who leaves while the painter works still finds the portrait later" {
+              do!
+                  withStory (fun stories id ->
+                      task {
+                          let studio = studio stories (Pictures.none ())
+                          use left = new CancellationTokenSource()
+
+                          let leaves =
+                              postUntil
+                                  left.Token
+                                  (Counter.portrait studio.Engraver stories id)
+                                  (request None latest 0)
+
+                          do! until "begun" (fun () -> studio.Begun() = 1)
+                          left.Cancel()
+                          studio.Dry.SetResult()
+                          let! _ = leaves
+                          Expect.isTrue (isPainted stories id) "finished"
+                      })
+          }
+
+          testTask
+              "nobody is painted while a turn has the pen, with pictures off, by a painter who fails, or who keeps no shop" {
+              do!
+                  withStory (fun stories id ->
+                      task {
+                          let studio = studio stories (Pictures.none ())
+                          studio.Dry.SetResult()
+                          let scribe = Scribe.forStory id
+                          let! claimed = Scribe.claim scribe
+                          let! _, body = sit studio stories id
+                          Expect.equal body """{"Drawn":false}""" "a turn is being written"
+                          Scribe.release scribe (Expect.wantOk claimed "the pen")
+
+                          let off = { studio with Engraver = still }
+                          let! _, body = sit off stories id
+                          Expect.equal body """{"Drawn":false}""" "pictures are off"
+
+                          let failing =
+                              Pictures.none ()
+                              |> Pictures.withPortraits (fun _ _ _ -> Task.FromException<_>(exn "no ComfyUI"))
+
+                          let! status, body = sit { studio with Engraver = failing } stories id
+                          Expect.equal (status, body) (200, """{"Drawn":false}""") "the drawing stays"
+                          Expect.isTrue (Pictures.settled failing).IsCompleted "and nothing is left to wait for"
+
+                          let! status, _ =
+                              post
+                                  (Counter.portrait studio.Engraver stories id)
+                                  (Json.serialize {| Trader = receiver |})
+
+                          Expect.equal status 409 "a hero is no trader"
+                          Expect.equal (studio.Begun()) 0 "nothing was begun"
+                          Expect.isFalse (isPainted stories id) "and nothing is there"
                       })
           } ]

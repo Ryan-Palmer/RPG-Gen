@@ -752,11 +752,18 @@ let alone (pages: Page list) (world: World) (goal: LocationId) : Journey option 
     else
         journey (knownTo goal pages world) world goal |> Option.filter (_.Path >> isJourney world)
 
+/// `isNear` for one who has read the pages: `known` of them, or the map's own.
+let isNearBy (known: Known) (world: World) (goal: LocationId) =
+    journey
+        { known with
+            Unknown = known.Unknown.Remove goal }
+        world
+        goal
+    |> Option.exists (fun found -> List.tryLast found.Path = Some goal && not (isJourney world found.Path))
+
 /// Is `goal` only a few steps away: some way that they could find leads all the way there, and it is no journey? A road that
 /// `alone` bars today stays a road.
-let isNear (pages: Page list) (world: World) (goal: LocationId) =
-    journey (knownTo goal pages world) world goal
-    |> Option.exists (fun found -> List.tryLast found.Path = Some goal && not (isJourney world found.Path))
+let isNear (pages: Page list) (world: World) (goal: LocationId) = isNearBy (known pages world) world goal
 
 /// The companions whom the player's words call to the party from where they wait, when that is a few steps away (#582).
 let calledBack (pages: Page list) (world: World) (input: string) : Event list =
@@ -795,7 +802,7 @@ let asksForRoll (pages: Page list) (world: World) (path: LocationId list) =
     let isWonSince (way: Obstacle) =
         let _, isWon =
             pages
-            |> List.collect _.Events
+            |> List.collect Evolve.toldEvents
             |> List.fold
                 (fun (here, isWon) event ->
                     match event with

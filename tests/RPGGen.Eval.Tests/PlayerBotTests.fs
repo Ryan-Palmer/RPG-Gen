@@ -159,6 +159,7 @@ let tests =
                     Ways = []
                     Pages = []
                     MaySetOut = true
+                    IsNear = false
                     FarOff = None
                     MayBeStopped = false }
 

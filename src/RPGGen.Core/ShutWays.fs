@@ -57,7 +57,7 @@ let told (pages: Page list) (events: Event list) (after: World) : string list =
     let before =
         match List.tryLast pages with
         | Some last ->
-            (if came last.Events then shut else []) @ opened (Evolve.pageEvents last)
+            (if came (Evolve.pageEvents last) then shut else []) @ opened (Evolve.pageEvents last)
             |> List.filter (last.Summary.Contains >> not)
         | None -> []
 

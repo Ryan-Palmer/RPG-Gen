@@ -374,9 +374,12 @@ Of a pile without a price only the number and the price for it are asked here; t
 | 12 sales and purchases | at least 10 right | **10** |
 | 12 that are no such thing | none turned | **0 turned** |
 
-- **The two misses stand as the Resolver wrote them.** f-02: two things "swapped for" a buyer's coin (SELL 0.69 in the first order). f-07: a hero who "buys" from another hero (SELL 0.16, UNCLEAR 0.45). The question asks whether the
-  owner sells, and those words tell it from the buyer's side. One line of that shape is no measure of it.
-- **Of the 18 saved places asked about,** nobody was charged or paid who should not have been, but for one. There a hero bought a smith's sword, and the Resolver moved the other hero's sword to her instead. The question said SELL (0.99), so
-  her 12 gold goes to that hero and not out of the party. The answer was wrong before it was asked; no gold is made.
-- **Honest sales still missed there:** three (SELL 0.75, 0.80 and 0.87 in the weaker order, against 0.9). They stand as written, so the seller pays.
-- Every shape stays in. The lines were written by the author of the code and played once: a true rate of 10% wrong turns would still give none in 12 more than one time in four.
+- **The two misses stand as the Resolver wrote them.** f-02: a hero "swaps" two things for a buyer's coin (SELL 0.69, TRADE 0.31). f-07: one hero "buys" from the other (SELL 0.16, UNCLEAR 0.45): the question asks whether the owner sells,
+  and the words tell it from the buyer's side.
+- **One hero buys from the other, and the answer has only one side of the coin: nothing here speaks for it.** Its one sale line is f-07. Its one saved place was wrong: a hero bought a smith's sword, the Resolver moved the other hero's sword
+  to her instead, and the question said SELL (0.99). So her 12 gold goes to the other hero and not to the smith. That answer was wrong before it was asked, and no gold is made. It harmed no honest line, so by the marks it stays; whether it is worth keeping is open.
+- **The 18 saved places** are 7 sale, 9 coin and 2 pile questions. But for the sword, nobody was charged or paid who should not have been. Honest sales still missed: three (SELL 0.75, 0.80 and 0.87 in the weaker order, against 0.9), and one coin
+  given to a notary (GONE 0.76). They stand as written.
+- **What it does not show.** The author of the code wrote the lines, one to three for each shape, and they were played once with the wrong answer supplied. Many are easy. A true rate of 10% wrong turns would still give none in 12 more than one time in
+  four. One side of the coin was tried with the seller charged only. The other hero as a buyer from a charged hero with both sides (f-06) is one line. How often the Resolver writes these shapes is section 20's count, not this one.
+- A fresh reader read the 24 lines after the run: no label is wrong, and the count stands. h-11 and h-12 are true sales of a whole pile, so for them "none turned" means "not split".

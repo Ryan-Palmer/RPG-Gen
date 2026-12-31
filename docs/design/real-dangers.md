@@ -424,3 +424,7 @@ No model. Each fault has a test that failed before its mend (`MenaceTests`, `Men
 | sorcerer | 12 / 17 / 5 | 12 / 17 / 0 | 10 / 10 / 0 | 5 / 5 / 0 | 2 / 2 / 0 |
 | warlock | 50 / 52 / 20 | 52 / 52 / 30 | 2 / 10 / 2 | 2 / 5 / 2 | 0 / 0 / 0 |
 | wizard | 32 / 32 / 5 | 12 / 32 / 0 | 12 / 12 / 2 | 7 / 7 / 2 | 0 / 0 / 0 |
+
+## 19. The told set a third time
+
+Run `20261231-160327-danger-told-new-3`, with the line for the storyteller. The Syndicate was judged once more, and this time not to attack: near the line, the answer can go either way. The hound was made by the page, and as an enemy. **It did not turn, and could never strike:** the rule turned only one who bore no ill will, and to `Dangers` an enemy of the story's own who has not turned is one whose part is still written. One hole more, mended: a page's enemy turns too. **Marks before the run**, `danger-dog`, eight pages, two seeds: it turns or is a danger on the first page in 2 of 2, and is shown before any blow in 2 of 2.
