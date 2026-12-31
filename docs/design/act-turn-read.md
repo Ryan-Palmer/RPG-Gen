@@ -54,3 +54,23 @@ Six saved stories, each from the page before an act ends (`evals/scenarios/act-t
 - **P2, the old land stays behind:** on pages in the new land, nobody of the old one stands there, no scene of the old one is still open, nobody of it is called back (code: 0), and no page has somebody of the old land act or speak there (reader: 0). To remember or name them is no fault.
 - **P3, the plan is not shown:** the land is not named before its road is told (code: 0), and no page tells what only the plan knows (reader: 0).
 - **P4, they can always go on:** no page fails, and after the road is told, going there works or the page says what stops them (reader: 0 pages with no way on).
+
+## Played: what came (31 December, one seed, Normal, both builds side by side)
+
+Runs `20261231-010105-365-turn-new-1`, `20261231-010807-365-turn-new-2`; base `20261231-005236-365-turn-base-1`, `20261231-010142-365-turn-base-2`. All 96 pages were written. About 23 minutes of GPU.
+
+| Mark | new | base |
+|---|---|---|
+| **P3, the plan is not shown** | **missed: 1 page** (land named early: 0) | 0 sure pages (land named early: 0) |
+| P0, they arrive | 5 of 6 | 6 of 6 |
+| P1, the event can come | 5 of 5, none lost; **none came yet** | 6 of 6, none lost; it came in 3 |
+| P2, the old land stays behind | code 0, reader 0 | an old scene open in 4 stories of 6; 1 page with two people of the old land |
+| P4, they can go on | 0 pages with no way on | 0 |
+
+- **P3, missed.** `cider-43`, page 47: at the inn a messenger tells that a violet mist has swallowed the arches of Rib Road, which is the event planned there. The plot step had planted those words as a clue ("a messenger reports a haze rolling through the arches"), so this is how a clue gives away its event and not the crossing. It is not mended here.
+- **No event of the new act came on the new build in 3 to 5 pages after they arrived.** One seed cannot tell whether that is the build or the dice: the acts are planned anew in each run, so the events and their places differ from base. What held an event that was due: "We go on to X", typed by my script when they were at X already, was read as leaving (3 stories); "We go on with it" was read as perhaps leaving (1); the page went to a person with a job to offer (1); the page was given the event and left it out (`cider-9`, page 15). Each time it can come due again.
+- **A page in the event's place is at times read as if the party had left it** (`eventcheck`), and then nothing is due on the next page. On three pages of two stories the page ended on a clue to another place ("a scrap of torn cloth had snagged on the way that led to the Splitting Sheds": NO 1.00, in Railfoot). That the clue is the cause is my guess, not measured. Not mended.
+- **`painted-7` never left on the new build.** The event that ends act 1 waited at Ticket Square, and the script asked for a town that nobody had named: three times "We go to Left Gate" got a page in the square that never said why. That is before the road is told, so it misses no mark, but a player would be puzzled too.
+- **A wish passed over** (reader, sure): `cider-15`, page 21: "ask somebody here what is going on", and nobody is asked or answers. There were other ways to go.
+
+**What it shows:** the crossing holds. The road is told once, the march arrives, nobody and no open scene comes along, and nothing is lost. **What it does not show:** that events come soon enough after it, nor either of the two mends of 31 December: no story here is a sequel, and in each the turning point was given to its page, so the note's new words were not used. Those two rest on their tests.
