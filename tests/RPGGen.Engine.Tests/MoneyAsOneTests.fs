@@ -385,7 +385,7 @@ let private scenes =
         Ops =
           [ KeepPromise(owed, true, [ { Member = mira; Amount = 10 }; { Member = bram; Amount = 10 } ])
             CompleteQuest(openQuest, "Marta has her locket.") ]
-        Says = [ isHandedOver ]
+        Says = [ isHandedOver; isMet ]
         Gold = [ mira, 10; bram, 10 ]
         Till = 0
         Things = [ "Silver Locket", marta ] }

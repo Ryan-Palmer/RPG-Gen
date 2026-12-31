@@ -246,9 +246,11 @@ let tests =
           test "a quest is paid off when its giver has all that the goal names, for the whole reward" {
               let quest = questOf quay
               let pay each = [ ChangeGold(mira, each); ChangeGold(bram, each) ]
-              Expect.isTrue (QuestTerms.isPaidOff quay [] (letter :: pay 30) quest) "the letter for the sixty"
-              Expect.isFalse (QuestTerms.isPaidOff quay [] (letter :: pay 10) quest) "a part of it"
-              Expect.isFalse (QuestTerms.isPaidOff quay [] (pay 30) quest) "no letter"
+              Expect.isTrue (QuestTerms.isPaidOff quay None [] (letter :: pay 30) quest) "the letter for the sixty"
+              Expect.isFalse (QuestTerms.isPaidOff quay None [] (letter :: pay 10) quest) "a part of it"
+              Expect.isFalse (QuestTerms.isPaidOff quay None [] (pay 30) quest) "no letter"
+              let moved = QuestTerms.asked quay [ letter ]
+              Expect.isFalse (QuestTerms.isPaidOff quay moved [] (letter :: pay 30) quest) "only code moved it"
 
               // The other thing is still to be found.
               let lantern =
@@ -264,7 +266,7 @@ let tests =
                       Quests = quay.Quests.Add(both.Id, both)
                       Items = quay.Items.Add(lantern.Id, { lantern with Holder = holder }) }
 
-              let isPaidOff holder = QuestTerms.isPaidOff (holding holder) [] (letter :: pay 30) both
+              let isPaidOff holder = QuestTerms.isPaidOff (holding holder) None [] (letter :: pay 30) both
               Expect.isFalse (isPaidOff lantern.Holder) "the lantern is not found"
               Expect.isFalse (isPaidOff (HeldBy mira)) "or not handed over"
               Expect.isTrue (isPaidOff (HeldBy(CharacterId "captain-roe"))) "she has it already"

@@ -106,6 +106,7 @@ let private hostileCheck (actions: PlannedAction list) (beat: string) (op: Op) =
 /// world does not hold is not asked about (Decide judges it), nor one that code knows is done (`QuestPaid`, #587, `QuestTerms.isPaidOff`), nor is a job with a place of its own (`JobDone`).
 let private questCheck
     (world: World)
+    (moved: QuestTerms.Held option)
     (actions: PlannedAction list)
     (input: string)
     (beat: string)
@@ -116,7 +117,7 @@ let private questCheck
     |> Option.filter (fun (quest, _) -> not (World.isJob world quest))
     |> Option.bind (fun (quest, _) -> World.tryQuest quest world)
     |> Option.filter (fun quest ->
-        not (QuestPaid.isDone world ops quest || QuestTerms.isPaidOff world actions ops quest))
+        not (QuestPaid.isDone world ops quest || QuestTerms.isPaidOff world moved actions ops quest))
     |> Option.map (fun quest ->
         { Name = "quest"
           Changed = "questheld"
@@ -675,13 +676,14 @@ let private settleMove (engine: Engine) (world: World) press isAway (input: stri
 /// #250; counted in the page timings as "caredropped"): the hostile check, the quest check, the finish and reward checks (#347, #350), the slip check, the payer's
 /// gear check (#280), the sale check (#274), then the party-move check (#182) and the part check (#560). The deal check (#328) goes first: what it drops
 /// needs no other question. `pages`: the story before this one. Returns the settled answer, the ops the slip check dropped, the move question as asked,
-/// and the side questions' calls.
+/// and the side questions' calls. `moved`: a quest's thing that code, and not the answer, handed over (`TermsStep.settle`).
 let settle
     (engine: Engine)
     (world: World)
     (pages: Page list)
     (press: PartyMove.Press option)
     (isAway: bool)
+    (moved: QuestTerms.Held option)
     (actions: PlannedAction list)
     (input: string)
     (resolution: Resolution)
@@ -719,7 +721,8 @@ let settle
         let deeds = Completion.withoutDeed world actions afterHostile
         let undone = markers "questidle" (afterHostile.Length - deeds.Length)
 
-        let! afterQuests, _, questCalls = settleOps engine (questCheck world actions input beat deeds) deeds ct
+        let! afterQuests, _, questCalls =
+            settleOps engine (questCheck world moved actions input beat deeds) deeds ct
 
         // One reward written whole for every member (#350): shared by code.
         let oneSum = HandIn.oneSum world input beat afterQuests

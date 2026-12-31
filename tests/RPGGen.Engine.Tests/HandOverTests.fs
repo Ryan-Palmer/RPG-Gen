@@ -215,6 +215,15 @@ let tests =
               let! (page: Page), _, _, _ = playing "KEEP" ([ ending; hand ] @ pay 30)
               Expect.equal (after page) (0, false, true) "a clear KEEP leaves both"
 
+              // As on the page: the answer charges them the same sums too, and whether they spend it is then asked.
+              for others in [ "YES"; "NO" ] do
+                  let ops = ending :: pay -30 @ pay 30 @ [ hand ]
+
+                  let! (page: Page), _, _, _ =
+                      playWith (new Answering("HAND", others)) (NoRoll "talking") beat words ops
+
+                  Expect.equal (after page) (60, true, false) $"the other questions say {others}"
+
               let! (page: Page), _, _, _ = playing "HAND" [ ending; hand ]
               Expect.equal (after page) (0, true, true) "no pay: the quest question's to say"
 
@@ -225,6 +234,20 @@ let tests =
                   playWith (new Answering("HAND", "NO")) lie beat words ([ ending; hand ] @ pay 30)
 
               Expect.equal (after page) (60, true, true) "a lie"
+
+              // The same lie with no roll, or as Persuasion, where only code would move the letter.
+              for kind in
+                  [ NoRoll "talking"
+                    Check("to be believed about the letter", SkillCheck Persuasion, NearlyImpossible, Normal, None) ] do
+                  let! (page: Page), _, _, _ =
+                      playWith
+                          (new Answering("HAND", "NO"))
+                          kind
+                          beat
+                          "Mira tells Tam that his letter went into the sea, and holds out her hand for the reward."
+                          (ending :: pay 30)
+
+                  Expect.equal (after page) (60, true, true) $"%A{kind}"
           }
 
           testTask "a wish about the sheet ends no quest (level-02)" {

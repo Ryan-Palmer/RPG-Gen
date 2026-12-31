@@ -564,11 +564,11 @@ let isCaughtLyingAbout (world: World) (held: Held) (played: (PlannedAction * Rol
     lostLies world played |> List.exists (isAbout world held)
 
 /// The answer pays just the whole reward, and with it the giver has every thing that the goal names: they hold the quest done, however
-/// the beat tells it (quest-12). Left open, it would be paid a second time. Not beside a lie about the thing (quest-06): the quest
-/// question judges that.
-let isPaidOff (world: World) (actions: PlannedAction list) (ops: Op list) (quest: Quest) =
+/// the beat tells it (quest-12). Not beside a lie about the thing (quest-06), nor where only code moved it (`moved`): the quest question
+/// judges that.
+let isPaidOff (world: World) (moved: Held option) (actions: PlannedAction list) (ops: Op list) (quest: Quest) =
     match exchanged world ops with
-    | Some held when held.Quest.Id = quest.Id ->
+    | Some held when held.Quest.Id = quest.Id && moved.IsNone ->
         QuestPaid.named world quest
         |> List.forall (fun item ->
             item.Holder = HeldBy held.Giver.Id || ops |> List.exists (hands { held with Item = item }))
