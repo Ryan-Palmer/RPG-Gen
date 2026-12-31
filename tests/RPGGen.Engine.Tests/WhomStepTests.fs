@@ -295,11 +295,10 @@ let tests =
                     Intent = "Fenn casts Burning Hands at the skeleton"
                     Kind = Attack(CharacterId "old-tam", None) }
 
-              let engine kind absent =
+              let engine acts absent =
                   { Shared.create (new HttpClient(new Whom("a beast, a monster", absent))) Llm.defaults with
                       Notebook = false
-                      Interpreter =
-                          DrawnInTests.agent "interpreter" (Json.serialize { Actions = [ { burn with Kind = kind } ] })
+                      Interpreter = DrawnInTests.agent "interpreter" (Json.serialize { Actions = acts })
                       WhomNamer =
                           DrawnInTests.agent "whomnamer" """{"Name":"the rusty heap of bones","Pronouns":"It"}"""
                       Resolver = DrawnInTests.agent "resolver" (Json.serialize resolution)
@@ -312,16 +311,35 @@ let tests =
                       "A heap of bones and rust stands up from the wet sand. The heap of bones comes at Fenn."
 
               // `true`: the act was written as a roll, and the cast question finds nobody for the spell before the monster is there.
-              for kind, absent in
-                  [ burn.Kind, false
-                    Check("the fire", SkillCheck Arcana, Medium, Normal, None), true
-                    Cast(SpellId "burning-hands", [ fenn ]), false ] do
+              // Another hero strikes first, and the spell that the model put on its own caster goes to the same foe.
+              let bram = CharacterId "bram"
+
+              let strike: PlannedAction =
+                  { Actor = bram
+                    Intent = "Bram strikes the heap of bones"
+                    Kind = Attack(CharacterId "old-tam", None) }
+
+              let onSelf =
+                  { burn with
+                      Intent = "Fenn burns the rusty heap of bones"
+                      Kind = Cast(SpellId "burning-hands", [ fenn ]) }
+
+              for acts, absent in
+                  [ [ burn ], false
+                    [ { burn with
+                          Kind = Check("the fire", SkillCheck Arcana, Medium, Normal, None) } ],
+                    true
+                    [ { burn with Kind = onSelf.Kind } ], false
+                    [ strike; onSelf ], false ] do
                   let! turned =
                       Pipeline.turn
-                          (engine kind absent)
+                          (engine acts absent)
                           PipelineTests.header
                           [ before ]
-                          "Fenn casts Burning Hands at the skeleton."
+                          (if List.contains strike acts then
+                               "Bram strikes the heap of bones. Fenn casts Burning Hands at the skeleton."
+                           else
+                               "Fenn casts Burning Hands at the skeleton.")
                           ignore
                           CancellationToken.None
 
@@ -333,6 +351,15 @@ let tests =
                            | Damaged(who, _, Fire, _, _) -> who = CharacterId "rusty-heap-of-bones"
                            | _ -> false))
                       "it burns"
+
+                  Expect.equal
+                      (written.Actions
+                       |> List.choose (fun act ->
+                           match act.Kind with
+                           | Attack(target, _) when act.Actor = bram -> Some target
+                           | _ -> None))
+                      (if List.contains strike acts then [ CharacterId "rusty-heap-of-bones" ] else [])
+                      $"the other hero's blow is at it too: %A{written.Actions}"
 
                   Expect.isFalse
                       (written.Rolls
