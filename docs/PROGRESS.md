@@ -15,6 +15,8 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Open now
 
+- **#582** the plan's dangers can be fought (`real-dangers.md`): real stat block, attacks after a warning, one or two of its own on the road; a turning point pays each hero a High award once.
+  **Next:** when `claude/deed-turns` comes in, `Xp.turningPointXp` pays on a deed or a won fight, nothing when the heroes just leave. Then: few plans have a danger that attacks (section 20), and what is seen beside it (section 21).
 - **A great moment waits for a deed** (evening 5): a design with counts, nothing built (`deed-turns.md`). 58 of 67 turning points came with no act of the heroes. **Next:** two decisions in its section 7.
 - **#582** the plan's dangers can be fought (`real-dangers.md`): a turning point pays each hero a High award once. **Next:** the danger of an act gets a real stat block and attacks; then threats on the road from it.
 - **A great moment waits for a deed** (evening 5): built, gated on `claude/deed-turns`, measured in `deed-turns.md` section 5. The act ends by what the heroes do, and the last page answers from the log. **Left:** six last acts beside head for a blind reader (marks 4 to 6); how a last act ends in Ryan's play; joined with experience on `claude/acts-and-dangers`.

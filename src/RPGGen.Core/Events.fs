@@ -264,6 +264,8 @@ type Event =
     | MomentWeighed of beat: BeatKey * what: string option * page: int
     /// Told on this page, by the long rest that ends (or would) at `morning`.
     | NightTold of night: NightKey * morning: GameTime
+    /// Foes came upon the camp in the night (`Raid`): once in an act.
+    | CampRaided of act: int
     // The web of links (#226, docs/design/story-arc.md section 14). Made by Links.change.
     | FactionFounded of Faction
     /// A link's record after a change, and why it changed.

@@ -1194,6 +1194,8 @@ type World =
         Arc: Arc option
         /// What the plan's dangers and creatures are in a fight. Empty in every older log.
         Menaces: Map<CastKey, Menace>
+        /// The acts in which foes have come upon the camp at night (`Raid`).
+        Raided: Set<int>
         /// Places judged safe (true) or not (#211 §7, `PlaceJudged`), with or without an arc. A place not here is
         /// not safe.
         Judged: Map<LocationId, bool>

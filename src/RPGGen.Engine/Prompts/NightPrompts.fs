@@ -28,9 +28,31 @@ let nightsUser (world: World) (pages: Page list) (arc: Arc) (act: Act) (afters: 
           yield
               "- What: one or two sentences saying what happens or what is there, and why it comes now. It opens something that the party can answer or leave alone. It may say what the world makes someone feel, in body or mood, but never what the party does, says, thinks or decides. Nobody attacks, nothing is taken from the party, and nobody leaves the party. A Dream shows; it never tells a truth outright. Do not give away the act's turning point or the ending." ]
 
-/// The Resolver's note on the page of a rest that tells an event; "" on any other.
+/// The Resolver's note on the page of a night on which foes come upon the camp (`Raid`).
+let private raidNote (world: World) =
+    let foes = Encounter.foesAt world world.PartyLocation
+
+    let named =
+        foes
+        |> List.map (fun foe -> $"{foe.Name} [{Id.character foe.Id}], {foe.Description}")
+        |> Names.joinAnd
+
+    let asks =
+        if foes |> List.exists (fun foe -> Srd.talks foe.StatBlock) then
+            " One of them says aloud what they want from the party: something the party can do or refuse."
+        else
+            ""
+
+    String.concat
+        "\n"
+        [ "\n\nTHIS NIGHT foes come upon the camp:"
+          $"The party's sleep is broken in the dark, hours before morning, by {named}. They are there already: no op brings them."
+          $"In the beat, first what the party did before they slept, with no hint of what is coming; then the sleep; then what wakes them, and the foes themselves, named, seen plainly but still some way off, coming on and about to attack.{asks} No blow lands on this page, and nobody is hurt. Stop there. The party answers on the next page: do not say what they do, say or decide about it. They are rested already. It is still night when the page ends." ]
+
+/// The Resolver's note on the page of a rest that tells an event, or on which foes come; "" on any other.
 let resolverNote (world: World) (events: Event list) =
     match Night.told world events with
+    | None when events |> List.exists _.IsCampRaided -> raidNote world
     | None -> ""
     | Some night ->
         let when' =

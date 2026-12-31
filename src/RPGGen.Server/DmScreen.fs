@@ -300,6 +300,7 @@ let words (world: World) (event: Event) : string =
     | NightsWritten _
     | NightReady _ -> "the DM's plans for the nights change"
     | NightTold _ -> "an event in the night is told"
+    | CampRaided _ -> "foes come upon the camp in the night"
     // Which event, and where, is the story's secret until a page tells it (#469).
     | WayFound _
     // Nor that a way is shut, and until when (#567).
