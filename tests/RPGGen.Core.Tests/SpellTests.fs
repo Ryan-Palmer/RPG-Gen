@@ -575,10 +575,27 @@ let casting =
                   (who "cora" after).Concentration
                   (Some
                       { Spell = "bless"
-                        Until = Some(GameTime(World.minutes casters.Clock + 1))
+                        Until = Some(GameTime(World.minutes casters.Clock + 10))
                         EndsAfterRound = None
                         Holds = [] })
-                  "one minute of Concentration"
+                  "ten minutes: it is made ready for what comes next"
+
+              let ends current spell =
+                  let _, after = castOk [ 1; 1 ] current "cora" spell None [ "bram" ]
+
+                  after,
+                  ((who "cora" after).Concentration.Value.Until, (who "bram" after |> Active.all |> List.head).Ends)
+
+              let now = World.minutes casters.Clock
+              let after, held = ends casters "bless"
+              Expect.equal held (Some(GameTime(now + 10)), Some(GameTime(now + 10))) "the boon too"
+
+              let isOn minutes =
+                  Active.isUnder "bless" (who "bram" (Evolve.fold after (Clock.advanceTime after minutes)))
+
+              Expect.equal ([ 1; 9; 10; 120 ] |> List.map isOn) [ true; true; false; false ] "it ends in time"
+
+              Expect.equal (Spellcasting.readied casters 60) 60 "an hour is an hour"
           }
 
           test "Hex and Hunter's Mark hold longer from a higher slot (#360)" {

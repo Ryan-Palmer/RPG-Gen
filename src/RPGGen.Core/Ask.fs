@@ -341,7 +341,12 @@ let private spellText (party: Character list) (key: string) =
             match spell.Duration with
             | Spells.Instantaneous -> "instantaneous"
             | Spells.UntilDispelled -> "until dispelled"
-            | Spells.For span -> (if spell.Concentration then "Concentration, up to " else "") + spanText span
+            | Spells.For span ->
+                let ready = span = Spells.Minutes 1 && not (Spells.harms spell)
+
+                (if spell.Concentration then "Concentration, up to " else "")
+                + spanText span
+                + (if ready then " (ten when it is cast before a fight)" else "")
 
         let knowers =
             party

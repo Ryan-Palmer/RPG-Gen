@@ -45,21 +45,41 @@ let private spellLine (level: int) (spell: Spells.SpellData) =
         else
             text
 
-/// The spells cast on a page that last only a minute, each in a line for it: they are often over before the next page's fight,
-/// and nothing else says so. Not on a round page: there a minute is ten rounds. `world`: for the names.
-let lastsAMinute (world: World) (page: Page) : string list =
+/// What a page did to the spells that lie on somebody, a line for each: a boon made ready for what comes next
+/// (`Spellcasting.readied`), and one that is over, since nothing else says so. Not on a round page: there the dice tell it.
+/// `world`: for the names.
+let lasting (world: World) (page: Page) : string list =
+    let named (caster: CharacterId) (key: string) =
+        match Spells.tryFind key, world.Characters.TryFind caster with
+        | Some spell, Some caster -> Some(spell, $"{caster.Name}'s {spell.Name}")
+        | _ -> None
+
+    /// The spell that began (true) or ended, by whom.
+    let change event =
+        match event with
+        | FeatureStarted(_, { Feature = Spelled(key, caster) })
+        | ConcentrationStarted(caster, { Spell = key }) -> Some((caster, key), true)
+        | FeatureEnded(_, Spelled(key, caster), _)
+        | ConcentrationEnded(caster, key, _) -> Some((caster, key), false)
+        | _ -> None
+
     if page.Round.IsSome then
         []
     else
         page.Events
-        |> List.choose (function
-            | FeatureStarted(_, { Feature = Spelled(key, caster) }) ->
-                match Spells.tryFind key, world.Characters.TryFind caster with
-                | Some spell, Some caster when spell.Duration = Spells.For(Spells.Minutes 1) ->
-                    Some $"{caster.Name}'s {spell.Name} lasts a minute."
-                | _ -> None
-            | _ -> None)
-        |> List.distinct
+        |> List.choose change
+        |> List.groupBy fst
+        |> List.choose (fun ((caster, key), changes) ->
+            let isOn = changes |> List.last |> snd
+
+            named caster key
+            |> Option.bind (fun (spell, name) ->
+                if not isOn then
+                    Some $"{name} is over."
+                elif spell.Duration = Spells.For(Spells.Minutes 1) && not (Spells.harms spell) then
+                    Some $"{name} will hold for ten minutes, or through a fight that begins in them."
+                else
+                    None))
 
 let private known (character: Character) =
     character.Spells

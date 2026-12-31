@@ -41,7 +41,7 @@ let tests =
               | other -> failtest $"one line, not %A{other}"
           }
 
-          test "a page tells that a spell cast on it lasts only a minute, but not in a fight" {
+          test "a page tells of a boon made ready on it, and of a spell that is over, but not in a fight" {
               let world = Evolve.ofPages fixture.Pages
               let one, two = world.Party[0], world.Party[1]
 
@@ -66,8 +66,18 @@ let tests =
 
               Expect.equal
                   (lasts None [ under "bless" one; under "bless" two ])
-                  [ $"{name}'s Bless lasts a minute." ]
+                  [ $"{name}'s Bless will hold for ten minutes, or through a fight that begins in them." ]
                   "once"
+
+              let over who = FeatureEnded(who, Spelled("bless", one), "its time ran out")
+              let ended = ConcentrationEnded(one, "bless", "its duration ended")
+
+              Expect.equal
+                  (lasts None [ under "bless" one; under "bless" two; ended; over one; over two ])
+                  [ $"{name}'s Bless is over." ]
+                  "cast and over on one page"
+
+              Expect.equal (lasts None [ over one; under "bless" one ]).Length 1 "cast again"
 
               Expect.equal (lasts None [ under "mage-armor" one ]) [] "eight hours"
               Expect.equal (lasts (Some 1) [ under "bless" one ]) [] "a fight's minute is ten rounds"

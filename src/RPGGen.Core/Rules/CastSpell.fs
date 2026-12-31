@@ -369,6 +369,11 @@ let braced (character: Character) (amount: int) =
     else
         []
 
+/// How long a boon holds (`Spellcasting.readied`). A spell against somebody holds its own minute.
+let private boonMinutes (world: World) (spell: Spells.SpellData) (span: Spells.Span) =
+    let minutes = Spellcasting.minutesOf span
+    if Spells.harms spell then minutes else Spellcasting.readied world minutes
+
 /// What a spell that only changes numbers does (#610, docs/rules-cuts.md): it stays at work on whoever it is cast on, for
 /// `Checks`, `Spellcasting.marked` and the round to read, or it does its one thing now. With nobody named, a boon is
 /// for the caster first and then for the party.
@@ -377,7 +382,7 @@ let private laid (cast: Casting) (state: Resolving) =
 
     let minutes =
         match Spells.durationAt spell (spell.Level + cast.Steps) with
-        | Spells.For span -> Spellcasting.minutesOf span
+        | Spells.For span -> boonMinutes state.World spell span
         | _ -> 1
 
     let under (character: Character) =
@@ -650,7 +655,11 @@ let castLanding
 
         let started =
             [ if spell.Concentration && not isHeld && not isOver then
-                  let duration = Spells.durationAt spell slotLevel
+                  let duration =
+                      match Spells.durationAt spell slotLevel with
+                      | Spells.For span when world.Combat.IsNone ->
+                          Spells.For(Spells.Minutes(boonMinutes world spell span))
+                      | duration -> duration
 
                   ConcentrationStarted(
                       caster.Id,

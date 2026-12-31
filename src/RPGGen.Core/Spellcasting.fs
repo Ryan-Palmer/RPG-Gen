@@ -133,6 +133,10 @@ let minutesOf (span: Spells.Span) =
     | Spells.Hours hours -> 60 * hours
     | Spells.Days days -> 1440 * days
 
+/// The minutes that what lasts a minute holds when it is made ready outside a fight: a page's clock is coarse, and the fight
+/// that it is meant for comes with the next page or the one after (docs/rules-cuts.md).
+let readied (world: World) (minutes: int) = if minutes = 1 && world.Combat.IsNone then 10 else minutes
+
 /// Rounds a span covers in a fight (10 a minute).
 let roundsOf (span: Spells.Span) =
     match span with
