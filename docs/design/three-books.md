@@ -67,16 +67,22 @@ Each has a test that failed first.
 
 One fault in the scan is not of the crossing: one story of 8 December has an item id that today's check refuses, in book 1 too.
 
-## For Ryan: matters of taste
+## Matters of taste, decided on 31 December
 
-1. **A companion who waits is not named on the first page.** They are a week's march away. Proposed: code adds "Tam still waited at
-   the mill." after the week's sentence, as it does for a prisoner. It changes what the reader sees first, so it is his to say.
+1. **A companion who waits is not named on the first page.** Decided: yes, name them, with the next recording; **not built yet**.
+   The line, the last of code's own at the top of the page (`Sequel.recall`), after those on the dead and on the freed:
+
+   > {name} still waited at {place}.
+
+   `{name}` is everybody in `World.Waiting` who waits at that place, joined with "and"; `{place}` is the place's name; one sentence
+   for each place. So: "A week had gone by since the events of "Mill Ford". Old Tam and Nib still waited at Far Mill."
 2. **The pay of a job that is still open.** In its own book code pays the sum agreed. In the next book the quest's note still says
-   "The pay is 5 gold", but the storyteller must give it. Proposed: leave it, until a played story loses a pay this way.
-3. **The same matter comes back in every book** while it is open: an unpaid promise first, else the first open quest. In a third
-   book that may feel stale. Proposed: after it has come back once, take another when there is one.
+   "The pay is 5 gold", but the storyteller must give it. Decided: leave it, until a played story loses a pay this way.
+3. **The same matter comes back in every book** while it is open: an unpaid promise first, else the first open quest. Decided: once,
+   then another. **Built**: page 0 keeps who or which quest has come back (`CameBack`). What has not come back goes first: a debt, a
+   quest, somebody known. When all have, the one longest ago returns. A book begun before this knows of none.
 4. **A no is forgotten after a week.** Somebody who refused to join may be asked again, and robbers who were paid may ask again.
-   Proposed: leave it.
-5. **Shelves are not refilled** in a week, though the till is. Proposed: refill them when somebody misses it.
+   Decided: leave it.
+5. **Shelves are not refilled** in a week, though the till is. Decided: leave it.
 6. **Somebody without a name who owes the party** may be the one who comes back. The storyteller of the first page is given the
-   name, so the page is likely to say it. Proposed: leave it; the page that names them is how the players learn it.
+   name, so the page is likely to say it. Decided: leave it; the page that names them is how the players learn it.
