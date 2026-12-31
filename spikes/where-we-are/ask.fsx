@@ -22,9 +22,9 @@ let cases =
               | None -> () ]
     |> List.distinctBy (fun (turn, _, _) -> turn.Page.Input)
 
-/// The scenes of `scenes-502.tsv`, with their group before the answer.
+/// The scenes of `scenes-502-ask.tsv`, with their group before the answer.
 let scenes =
-    File.ReadAllLines "spikes/where-we-are/scenes-502.tsv"
+    File.ReadAllLines "spikes/where-we-are/scenes-502-ask.tsv"
     |> Array.map (_.Split('\t'))
     |> List.ofArray
     |> List.choose (fun cells ->

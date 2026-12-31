@@ -1,0 +1,50 @@
+S01	other	Customs House	we climb out and head for the toll hall to ask whose ledger this is
+S01	other	The notice wall	Ysolde and Fenn walk to the board of decrees and look for anything about missing people
+S01	other	The pay office	We go to the wages desk and ask who has been paid this week.
+S01	new	a bakery	Fenn and Ysolde go to a bakery to warm up and buy some bread
+S01	never	a space station	we fly to the space station and look down at the city
+S02	other	Fish Market	we walk to the fishmongers' stalls and ask if anyone saw the skiff
+S02	other	Loading Dock	Ysolde and Fenn creep toward the foggy wharf and hide behind the boxes
+S02	other	The healing shrine	We head to the infirmary with all the crutches and see if somebody can look at my arm
+S02	new	a ropemaker's yard	Fenn and Ysolde head for the ropemaker's yard to buy fifty feet of good line.
+S02	never	the Eiffel Tower in Paris	we go to the Eiffel Tower and take the lift to the top
+S03	other	The digging out store	we go to the spade shed and borrow two of them
+S03	other	Saint Orla's Steps	Ysolde and Fenn head back to the marble stairs where the gondolas tie up, and hire a boat
+S03	other	The notice wall	We walk to the place where the edicts are posted. Fenn reads the newest ones
+S03	new	a barber's shop	ysolde and fenn walk to the barber's shop and listen to the gossip
+S03	never	a petrol station	we walk to the petrol station and buy crisps
+S04	other	The Silver Anchor	we leave him to it and go to the smugglers' pub to ask about the bell
+S04	other	Shuttered Chapel	Fenn and Ysolde hurry to the boarded-up church and try the doors
+S04	other	The Canal Edge	We walk to the slick quay beside the market and watch the boats for a while
+S04	new	a glassblower's workshop	Ysolde and Fenn head for the glassblower's workshop to ask who buys from the merchant
+S04	never	the moon	we travel to the moon and search it for the bell
+S05	other	Driftwood	we go to the glowing puddle and poke it with a stick
+S05	other	Cliff Ledge	Mira and Bram climb up to the cavern entrance and peer inside
+S05	other	Old Ferry Landing	Bram and Mira sneak toward the broken-down pier to see what is making that scraping
+S05	new	a shepherd's croft	We walk to the nearest shepherd's croft and ask for shelter.
+S05	never	the pyramids of Egypt	Mira and Bram walk to the pyramids of Egypt and look for a tomb
+S06	other	Cliff Foot	we climb back down to the pebbly strand and catch our breath
+S06	other	Old Ferry Landing	Mira and Bram head for the boatman's wharf to look for a lantern
+S06	other	Pine Woods	We retreat into the evergreen forest and make a fire
+S06	new	a lighthouse	bram and mira go to the lighthouse and ask the keeper about the drumming
+S06	never	the great desert a thousand miles to the south	we walk to the great desert a thousand miles south and dry our boots on the dunes
+S07	other	Ferryman's Hut	we go to the net shed and bar the door
+S07	other	Old Ferry Landing	Bram and Mira make their way to the decayed pier and check for a boat
+S07	other	Pine Woods	We run into the fir trees to get out of this wind
+S07	new	a salt-boiler's cottage	Mira and Bram trudge to a salt-boiler's cottage and beg a seat by the hearth
+S07	never	Tokyo	we go to Tokyo and eat noodles
+S08	other	Pine Woods	we run for the forest and lose him among the trunks
+S08	other	Cliff Ledge	Mira and Bram race to the grotto up in the rock face and make a stand there
+S08	other	Cliff Foot	We back away toward the pebbly cove, swords up
+S08	new	a smokehouse	Bram and Mira flee to the fishermen's smokehouse and hide behind the racks
+S08	never	the Feywild	mira and bram walk into the Feywild and ask its queen for help
+S09	other	The Broken Gate	we go back up to the fallen entrance with the rune carvings and read the map in daylight
+S09	other	The Echoing Hall	Hilde and Pip walk into the big chamber with the scrape marks, torch held high
+S09	other	The Scavenger's Cache	We head for the looter's stash and see what's worth taking
+S09	new	the dwarves' old forge	Pip and Hilde go to the old dwarf forge to look for a hammer
+S09	never	an airport	we go to the airport and catch the first flight home
+S10	other	The Echoing Pit	we go into the gallery of warrior sculptures and count them
+S10	other	The Broken Gate	Hilde and Pip climb back to the rune-covered archway for some fresh air
+S10	other	The Echoing Pit	Pip and Hilde follow the footprints to the great hole and drop a pebble in
+S10	new	the dwarves' kitchens	We head for the dwarves' kitchens and hunt for anything still sealed in a jar
+S10	never	a robot factory in the year 3000	hilde and pip walk to the robot factory in the year 3000 and order a metal guard

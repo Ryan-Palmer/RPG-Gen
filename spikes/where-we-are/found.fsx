@@ -15,7 +15,7 @@ let starts =
         row[0], Saved.turns (row[1], story) |> List.find (fun turn -> turn.Page.Number = int row[3]))
     |> Map.ofArray
 
-for row in cells "spikes/where-we-are/lines.tsv" |> Array.sortBy (fun row -> row[1]) do
+for row in cells (if fsi.CommandLineArgs.Length > 2 then fsi.CommandLineArgs[2] else "spikes/where-we-are/lines.tsv") |> Array.sortBy (fun row -> row[1]) do
     let turn = starts[row[0]]
     let players = PlayersView.world turn.Earlier turn.Before
     let show = Option.defaultValue "-"

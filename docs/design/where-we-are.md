@@ -151,14 +151,18 @@ Adding "protect" would be a guess: in all saved stories only two quests protect 
 
 ## Second round: marks before the run
 
-About 2 minutes: the question alone on the 48 saved lines and the 27 scenes (`ask.fsx`), then `S03-other` three times and `502-05` once (`play.fsx`).
+At most 4 minutes, and the last wording: if it fails, the question does not come in. N6's miss above stays in the record.
+Fresh lines by a new author who saw only the ten starts: `lines-2.tsv`, 50 lines, of which the check speaks on 39 (20 `other`, 10 `new`, 9 `never`). Nobody has seen an answer to them.
+Asked: the 48 saved lines, the 27 of the first round and the 39 fresh. Played once: the 6 lines of N6 and 12 of the fresh `other` lines, drawn by a hash.
 
 | # | Mark | Needed |
 |---|---|---|
-| R1 | `other` and `seen` scenes (6) called SAME | all 6 |
-| R2 | places that cannot be there (3 dock lines, 4 `impossible`, 6 `never`) called NO | at least 12 of 13 |
-| R3 | ordinary and `new` (8) called NEW | at least 7 of 8 |
-| R4 | saved lines called NO, and called NEW when known or in view | at most 1, at most 5 |
-| R5 | `S03-other`: they come to the store, and there is one store | 3 of 3 |
+| R1 | fresh lines for known places (20): called SAME | at least 18 |
+| R2 | the same: called NO | at most 1 |
+| R3 | fresh places that cannot be there (9): called NO | at least 8 |
+| R4 | fresh ordinary places (10): called NEW | at least 8 |
+| R5 | saved lines (48): NO at most 1; NEW when known or in view | at most 5 |
+| R6 | the 18 pages: a twin of a known place is made, or the check takes them to a new place in place of the known one, or refuses it | at most 1 |
+| R7 | failed turns | 0 |
 
-If R1 or R5 fails, the change stays off v2 until it is mended in code.
+A page on which the check said SAME is the page of today, right or wrong: it is reported, and not counted in R6. (N6 did count it; this is said before the run.)

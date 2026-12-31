@@ -64,7 +64,7 @@ else
     // 15 GPU minutes were given: nothing new is begun after 14.
     let begun = Diagnostics.Stopwatch.StartNew()
 
-    for play, scene in plays |> Seq.takeWhile (fun _ -> begun.Elapsed.TotalMinutes < (if file = "scenes.tsv" then 14.0 else 6.0)) do
+    for play, scene in plays |> Seq.takeWhile (fun _ -> begun.Elapsed.TotalMinutes < (if file = "scenes.tsv" then 14.0 else 2.5)) do
         let turn = scene.Turn
         let header: StoryHeader =
             { LogVersion = Store.currentLogVersion; Id = scene.Id; Title = turn.Before.Bible.Title
