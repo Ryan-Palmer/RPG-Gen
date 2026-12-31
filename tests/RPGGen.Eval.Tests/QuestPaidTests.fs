@@ -320,6 +320,23 @@ let tests =
                     "given", went [ toIlse ], false ] do
                   Expect.equal (QuestTerms.isUndelivered pages gone) isSo name
 
+              // Tobin kept it safe and was sent home with it, unless he was to bring it to her (the second seam hunt).
+              let tobin = CharacterId "tobin"
+
+              let sentHome input =
+                  let kept, left = went [ ItemTransferred(locket, HeldBy tobin) ], CompanionLeft(tobin, Friendly, [])
+
+                  kept
+                  @ [ { start with
+                          Number = start.Number + 2
+                          Input = input
+                          Events = [ left ] } ]
+
+              for input, isSo in [ "Tobin, go home.", true; "Tobin, take this to Widow Marta and go home.", false ] do
+                  let pages = sentHome input
+                  let gone = QuestTerms.astray (Evolve.ofPages pages) [ pay; ending ] |> Option.get
+                  Expect.equal (gone.Holder.Id, QuestTerms.isUndelivered pages gone) (tobin, isSo) input
+
               let stolen =
                   { start with
                       Events =
