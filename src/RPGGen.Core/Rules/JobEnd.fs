@@ -439,8 +439,7 @@ let recorded
     taken @ ops
 
 /// What becomes of the open jobs once the party knows that the one who asked is dead (it has been with the body: the dead are never
-/// called back), or has destroyed what was to be brought to them: such an errand has failed, and any other job goes on, with a
-/// line in the journal. In front of the asker the thing may be destroyed as they wish, so there the answer judges.
+/// called back): a job to bring them something has failed, and any other goes on, with a line in the journal.
 let bereft (pages: Page list) : Event list =
     let worlds =
         pages |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
@@ -467,18 +466,10 @@ let bereft (pages: Page list) : Event list =
                 else
                     $"{asker} is dead, and nobody is left to pay for it."
 
-            let destroyed =
-                place.Thing
-                |> Option.bind world.Items.TryFind
-                |> Option.filter (fun thing -> place.Fetch = Some JustBring && thing.Tags.Contains "destroyed")
-
             if isKnownDead who && place.Fetch.IsSome then
                 [ QuestEnded(quest, Failed $"{asker} is dead: nobody is left to bring it to.") ]
-            elif isKnownDead who then
-                if List.contains note world.Quests[quest].Notes then [] else [ QuestNoted(quest, note) ]
+            elif isKnownDead who && not (List.contains note world.Quests[quest].Notes) then
+                [ QuestNoted(quest, note) ]
             else
-                match destroyed with
-                | Some thing when not (isWith who world) ->
-                    [ QuestEnded(quest, Failed $"{thing.Name} is destroyed, and cannot be brought to {asker}.") ]
-                | _ -> []
+                []
         | _ -> [])

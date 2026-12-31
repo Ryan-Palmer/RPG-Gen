@@ -14,6 +14,8 @@ type Told =
         Asker: string
         /// The party has been at the job's place, also before it took the job.
         HasBeen: bool
+        /// The same, since they took it.
+        HasGone: bool
         /// The one who asked is in front of them when the page begins.
         IsAskerHere: bool
         /// Their report has been doubted once since then.
@@ -73,6 +75,7 @@ let since (world: World) (pages: Page list) (quest: QuestId) : Told option =
             | ContactPerson who -> world.Characters[who].Name
             | ContactPlace _ -> "The one who asked"
           HasBeen = since |> List.exists snd
+          HasGone = since |> List.exists (fun (page, isThere) -> isThere && page.Number > taken)
           IsAskerHere =
             World.present world
             |> List.exists (fun person -> hook.Holder = ContactPerson person.Id && person.Life <> Dead)

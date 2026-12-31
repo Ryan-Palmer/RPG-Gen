@@ -21,7 +21,7 @@ type private Visit =
         Place: JobPlace
         Quest: QuestId
         Pages: (Page * bool * bool) list
-        /// A page before they took it began there: whoever is against the goal could have spoken then.
+        /// A page before they took it began there: they may have met the goal then, before anybody stood in the way of a job.
         IsKnownBefore: bool
     }
 

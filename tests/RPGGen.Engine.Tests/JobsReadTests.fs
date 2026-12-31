@@ -173,6 +173,16 @@ let tests =
 
               let calm = over @ [ page 3 [ AttitudeChanged(wend, Indifferent) ] ]
               Expect.hasLength (JobPayment.after calm) 1 "once there is peace the pay is owed"
+
+              let yields =
+                  hostile
+                  @ [ page
+                          2
+                          [ AttitudeChanged(wend, Indifferent)
+                            QuestEnded(quest, Completed "done")
+                            GoldChanged(mira, 5) ] ]
+
+              Expect.isEmpty (JobPayment.after yields) "who yields and pays on that page owes nothing more"
           }
 
           test "nobody is named who stands in the way where the party has never been" {
@@ -189,6 +199,9 @@ let tests =
               let over =
                   { taken false with
                       Events = (taken false).Events @ [ QuestEnded(quest, Completed "done") ] }
+
+              let hostile = [ told false; page 1 [ AttitudeChanged(wend, Hostile) ] ]
+              Expect.isEmpty (refusals "Mira takes what Wend has." hostile [ ChangeGold(mira, 5) ]) "nor an enemy's"
 
               for state, start in [ "on offer", told false; "open", taken false; "over", over ] do
                   let pages = [ start; page 1 [ LifeChanged(wend, Dead) ] ]
@@ -236,7 +249,7 @@ let tests =
               Expect.isEmpty (JobEnd.bereft noted) "once"
 
               let left = [ taken true; { dead with Round = Some 1 }; walk 2 kiln ]
-              Expect.isNonEmpty (JobEnd.bereft left) "a fight's page writes no journal, so the next one does"
+              Expect.isNonEmpty (JobEnd.bereft left) "also after they have gone, if that page's step was lost"
 
               let away = [ taken true; walk 1 kiln; page 2 [ LifeChanged(wend, Dead) ] ]
               Expect.isEmpty (JobEnd.bereft away) "not before the party knows of it"
@@ -262,13 +275,12 @@ let tests =
               Expect.exists last.Arc _.IsQuestEnded "the errand has failed"
           }
 
-          test "a job to bring something that is destroyed has failed, but not in front of the one who asked" {
-              let burnt = [ taken true; walk 1 kiln; page 2 [ ItemDestroyed(stamp.Id, "burnt") ] ]
-
-              let ends pages = JobEnd.bereft pages |> List.exists _.IsQuestEnded
-
-              Expect.isTrue (ends burnt) "it cannot be brought any more"
-              Expect.isFalse (ends [ taken true; page 1 [ ItemDestroyed(stamp.Id, "burnt") ] ]) "Wend may have it so"
+          test "words that only tell of an earlier visit take nobody there again" {
+              let early = [ told false; walk 1 kiln; walk 2 town; page 3 (taking 3) ]
+              let world = Evolve.ofPages early
+              let story = JobStory.since world early quest |> Option.get
+              Expect.isTrue story.HasBeen "they have been there"
+              Expect.isFalse story.HasGone "but not since they said yes, so the words are still asked about"
           }
 
           test "two jobs of one asker are both paid" {

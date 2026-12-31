@@ -25,7 +25,8 @@ let onOffer (world: World) : (CharacterId * int) list =
         match hook.Holder, hook.Taken with
         | ContactPerson who, None when
             hook.Place |> Option.exists _.Told
-            && World.present world |> List.exists (fun person -> person.Id = who && person.Life <> Dead)
+            && World.present world
+               |> List.exists (fun person -> person.Id = who && person.Life <> Dead && person.Attitude <> Hostile)
             ->
             Some(who, SideQuests.gold world hook.Pay)
         | _ -> None)
@@ -154,7 +155,14 @@ let private settledInWords (pages: Page list) (world: World) (who: CharacterId) 
                            | PartyMoved(toward, _) -> toward = person.Location
                            | _ -> false)
 
-                World.tryCharacter who before |> Option.exists (fun person -> mayPay person && isMet person)
+                // An enemy who yielded on the page has paid on it.
+                let isCalm =
+                    [ before; Evolve.fold before (Evolve.pageEvents page) ]
+                    |> List.choose (World.tryCharacter who)
+                    |> List.exists (fun person -> person.Attitude <> Hostile)
+
+                World.tryCharacter who before
+                |> Option.exists (fun person -> Sheet.canAct person && isCalm && isMet person)
                 && page.Events
                    |> List.exists (function
                        | GoldChanged(member', gold) -> gold > 0 && List.contains member' before.Party
