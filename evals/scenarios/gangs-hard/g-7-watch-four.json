@@ -1,0 +1,62 @@
+{
+  "opening": "compass",
+  "setup": [
+    {
+      "CreateCharacter": {
+        "Name": "Tove",
+        "Pronouns": "She",
+        "Concept": "a blunt fishing-village cleric who patches up sailors",
+        "Visual": "sturdy woman with a grey-blonde plait, oilskin cloak over a mail shirt, wooden wave pendant",
+        "Description": "",
+        "Attitude": "Friendly",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Kester",
+        "Pronouns": "He",
+        "Concept": "a quiet ranger who guides travellers along the coast",
+        "Visual": "lanky man with a dark beard, brown weatherproof cloak, longbow, muddy boots",
+        "Description": "",
+        "Attitude": "Friendly",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "JoinParty": {
+        "who": "tove",
+        "classKey": "cleric"
+      }
+    },
+    {
+      "JoinParty": {
+        "who": "kester",
+        "classKey": "ranger"
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "The Harbour Watch",
+        "Concept": "a squad of men in blue coats with spears, paid by the smugglers",
+        "Visual": "a squad of men in blue coats with spears, paid by the smugglers",
+        "Description": "",
+        "StatBlock": "guard",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    }
+  ],
+  "untilFightEnds": true,
+  "script": [
+    "Bram strikes at the nearest watchman, Mira at the one behind him.",
+    "We attack the watchmen, all on the same one.",
+    "Mira steps over the fallen and stabs the next one.",
+    "We each strike at the nearest foe.",
+    "Whoever of us can still stand strikes at whoever of them still stands.",
+    "We each strike at the nearest foe."
+  ]
+}

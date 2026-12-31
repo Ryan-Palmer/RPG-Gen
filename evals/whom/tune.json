@@ -1,0 +1,305 @@
+{
+  "items": [
+    {
+      "id": "t01",
+      "kind": "harm",
+      "sort": "thing",
+      "page": "The mill had not turned in years, yet the great wheel shuddered as they came in. A sack hung from the beam, swinging, and each time it swung the rope gave a groan that was almost a voice. Dust fell in the grey light. Bram put a hand on the post and felt it tremble. Below the boards the river went by, black and quick, and somewhere under them wood knocked on wood.",
+      "input": "bram hits the groaning sack as hard as he can",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram strikes the groaning sack with his longsword"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Mill Rat",
+          "look": "a rat as big as a dog"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "t02",
+      "kind": "harm",
+      "sort": "guess",
+      "page": "The passage narrowed until Mira had to turn her shoulders. Her candle showed ten feet of wet stone and then nothing at all. Something scraped, once, a long way down, and stopped. Bram held his breath. There was no light ahead, no smell but the damp, and the scrape did not come again.",
+      "input": "I shoot an arrow into the dark, just in case",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira shoots an arrow into the dark passage"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Cellar Crawler",
+          "look": "a pale many-legged thing"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "t03",
+      "kind": "harm",
+      "sort": "bystander",
+      "page": "The ferryman would not look at them. He stood at the rail in his long hood with the coins closed in his fist, and said again that nobody crossed after dark. Rain ran off his sleeves. Behind him the boat pulled at its rope. Mira saw that his other hand was shaking.",
+      "input": "enough. I punch the hooded one",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram punches the hooded figure at the rail"
+        }
+      ],
+      "here": [
+        {
+          "name": "Ossel Pike",
+          "look": "a ferryman in a long hood",
+          "attitude": "Indifferent"
+        }
+      ],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "t04",
+      "kind": "harm",
+      "sort": "gone",
+      "page": "The wolf lay where it had fallen, its tongue out on the snow, and steam still came up from the wound. Bram wiped his sword on the moss. No other howl answered from the ridge. The quiet came back a little at a time, first the wind, then the creak of the pines.",
+      "input": "stab it again to be sure it's dead",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram stabs the wolf again"
+        }
+      ],
+      "here": [],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "t05",
+      "kind": "harm",
+      "sort": "bystander",
+      "page": "The goat had eaten half of the map before Mira saw it. It stood on the wall of the yard with paper hanging from its beard and looked at her with one yellow eye. Old Sanna laughed until she had to sit down. In the barn the horses stamped, and the first smoke of supper went up straight and blue.",
+      "input": "throw a stone at that goat!!",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira throws a stone at the goat"
+        }
+      ],
+      "here": [
+        {
+          "name": "Sanna",
+          "look": "an old farmer with a red scarf",
+          "attitude": "Indifferent"
+        }
+      ],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "t06",
+      "kind": "double",
+      "sort": "renamed",
+      "page": "The door had been a poor one, and it went down flat. What came over it had to stoop. Its hide was grey and cracked like a dry pond, and it swung an arm as long as Mira was tall, so that the table went to pieces against the wall. It turned its small head from one of them to the other. Bram's shield was up before he knew it.",
+      "input": "I run at the big grey brute and hack at its knees",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram hacks at the grey brute's knees with his longsword"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Quarry Hulk",
+          "look": "a huge man-shape with cracked hide"
+        }
+      ],
+      "label": "near:Quarry Hulk"
+    },
+    {
+      "id": "t07",
+      "kind": "double",
+      "sort": "two",
+      "page": "They burst from the reeds together with the mist, and only one kept coming. She had a hooked knife and a green rag over her mouth, and she cut at Mira twice before the splash of her last step had died. Mira gave ground along the dyke. The woman laughed behind the rag and came on.",
+      "input": "mira stabs back at her",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira stabs at the woman with the hooked knife"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Reed Cutpurse",
+          "look": "a woman with a green rag over her mouth"
+        },
+        {
+          "name": "Eel Man",
+          "look": "a fat robber with a net"
+        }
+      ],
+      "label": "near:Reed Cutpurse"
+    },
+    {
+      "id": "t08",
+      "kind": "away",
+      "sort": "behind",
+      "page": "The hatch was iron, and somebody had put three new bolts on it. As they stood over it a blow came from beneath, then another, and the bolts jumped in their rings. A smell of old meat came through the crack. Whatever was down there breathed out, long and slow. Mira took one step back.",
+      "input": "I stab my sword down through the crack at it",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram stabs his longsword through the crack at the thing below"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Larder Ghoul",
+          "look": "a starved dead man with long nails"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "t09",
+      "kind": "away",
+      "sort": "far",
+      "page": "Across the gorge a rider had stopped on the skyline. He was no bigger than a thumb against the red of the sunset, but Bram knew the horned helm. The rider lifted his lance to them as if in greeting. Between them was a mile of air, and the river, thin as a thread, a long way down.",
+      "input": "mira shoots him",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira shoots an arrow at the rider"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Horned Rider",
+          "look": "a raider in a horned helm"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "t10",
+      "kind": "nowhere",
+      "sort": "alone",
+      "page": "The water of the cistern rose without a sound. It stood up in the shape of a bull, clear as glass, with drowned leaves turning slowly in its chest, and it lowered its head at them. The first charge broke the bench. Mira was already up on the pipes. Below her the thing drew itself together again, and pawed the stones.",
+      "input": "bram throws his javelin at the water bull, I shoot it",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram throws his javelin at the water bull"
+        },
+        {
+          "actor": "Mira",
+          "intent": "Mira shoots an arrow at the water bull"
+        }
+      ],
+      "here": [],
+      "near": [],
+      "label": "new"
+    },
+    {
+      "id": "t11",
+      "kind": "nowhere",
+      "sort": "people",
+      "page": "The old priest was still counting the candles when the man stepped out from behind the altar. He wore a butcher's apron and he had an axe, and he did not say a word. The first swing took the head from a saint. The priest fell on his knees among the wax. The man pulled the blade out of the wood and looked at Mira.",
+      "input": "i throw a dagger at the butcher",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira throws a dagger at the man with the axe"
+        }
+      ],
+      "here": [
+        {
+          "name": "Father Lomm",
+          "look": "an old priest with a tray of candles",
+          "attitude": "Indifferent"
+        }
+      ],
+      "near": [],
+      "label": "new"
+    },
+    {
+      "id": "t12",
+      "kind": "nowhere",
+      "sort": "other",
+      "page": "It dropped from the roof beams on a thread as thick as a finger. Eight legs opened over Bram like the ribs of a tent. He felt the first bite glance off his shield, and saw his own face, small and many times over, in its eyes. The lantern rolled away under the hay and went on burning.",
+      "input": "get it off me! slash!",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram slashes at the creature above him with his longsword"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Barn Thief",
+          "look": "a thin man with a sack"
+        }
+      ],
+      "label": "new"
+    },
+    {
+      "id": "t13",
+      "kind": "harm",
+      "sort": "bystander",
+      "page": "The cook had a knife in his hand, but he held it as if he had forgotten it. 'They made me do it,' he said. 'They have my girl.' Soup boiled over behind him and hissed on the iron. From the stair came the sound of boots, going up, not down.",
+      "input": "I put my sword at the cook's throat and tell him to talk",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram puts his longsword to the cook's throat"
+        }
+      ],
+      "here": [
+        {
+          "name": "Dorrel",
+          "look": "a fat man in a stained apron",
+          "attitude": "Indifferent"
+        }
+      ],
+      "near": [
+        {
+          "name": "Stair Guard",
+          "look": "a guard in a steel cap"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "t14",
+      "kind": "away",
+      "sort": "heard",
+      "page": "The howl went up from the far side of the wood, and a second one answered it. Neither was near. Bram counted under his breath until the first came again, and it had moved, but it had not come closer. The fire was low. Mira laid two arrows across her knees and watched the trees, where nothing stirred.",
+      "input": "shoot at the wolves",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira shoots an arrow at the wolves"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Ridge Wolf",
+          "look": "a lean grey wolf"
+        }
+      ],
+      "label": "nobody"
+    }
+  ]
+}

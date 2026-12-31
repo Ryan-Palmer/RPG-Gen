@@ -78,6 +78,8 @@
     <Compile Include="NotHereStepTests.fs" />
     <Compile Include="CareStepTests.fs" />
     <Compile Include="DrawnInTests.fs" />
+    <Compile Include="WhomStepTests.fs" />
+    <Compile Include="BandTurnTests.fs" />
     <Compile Include="BlowTests.fs" />
     <Compile Include="FightLeftTests.fs" />
     <Compile Include="CastQuestionTests.fs" />
