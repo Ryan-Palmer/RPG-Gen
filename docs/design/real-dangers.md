@@ -215,3 +215,9 @@ On the set of 120, one pass each. Runs `20261231-112920-menaces-1` and `20261231
 | Said to attack, of those who do not | 2 in 10 | 0 of 16 | 0 of 16 |
 
 The mark on fighters is missed and stays missed. The seven are a gondolier with a taste for relics, a scholar with a stolen spell, a thief, a scavenger: between a schemer and a fighter, and the two orders of the question do not agree. They stay commoners, as today. The wording is frozen here.
+
+## 14. The seven told dangers, first run: a mark missed
+
+Run `20261231-113549-danger-told-new`. Two of the seven attack by the answers (the hound, the Syndicate). Both had their last event told, and **neither turned: 0 of 2**. They had never been made. A person whom an event needs is made only if the page's own answer makes them. Without that the event counts as told, and its danger does not exist. In saved stories it is so for 18 of 90 owners whose events are over.
+
+**The mend** (`Menaces.unmade`): one who would attack and was part of the event that the page has just told, but whom nobody made, is made there. Not where a foe stands already, and not on a later page. The warning still comes first.

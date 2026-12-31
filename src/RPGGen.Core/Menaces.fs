@@ -96,16 +96,34 @@ let unfitted (world: World) : (Character * string) list =
                   person, key
               | _ -> () ]
 
+/// Every event that needs them is over, and one of them was told.
+let private isOver (arc: Arc) (entry: CastEntry) =
+    let events = arc.Beats |> List.filter (fun beat -> List.contains entry.Key beat.Needs)
+
+    events |> List.exists _.Reached.IsSome
+    && events |> List.forall (fun beat -> beat.Reached.IsSome || beat.Lost.IsSome)
+
+/// Those who would attack and were part of the event that `page` told, their last, but whom nobody has made: the page brought
+/// them in by its words alone, or by others of theirs. They are made where the party is. Not where a foe stands already:
+/// that one is the danger.
+let unmade (world: World) (page: int) : CastEntry list =
+    match world.Arc with
+    | Some arc when world.Combat.IsNone && (Encounter.foesAt world world.PartyLocation).IsEmpty ->
+        entries world
+        |> List.filter (fun (entry, menace) ->
+            menace.Attacks
+            && entry.Bound.IsNone
+            && (StoryArc.namesake world entry).IsNone
+            && isOver arc entry
+            && arc.Beats
+               |> List.exists (fun beat -> beat.Reached = Some page && List.contains entry.Key beat.Needs))
+        |> List.map fst
+    | _ -> []
+
 /// Those who turn on the heroes after `page`: they would attack, they have a block to fight with, and every event that needs
 /// them is over, one of them told. Before that they would keep the event from being told: nobody Hostile comes in with one,
 /// and none is told on top of a danger. Once each: one who gave way does not turn again.
 let rising (world: World) (page: int) : Event list =
-    let isOver (arc: Arc) (entry: CastEntry) =
-        let events = arc.Beats |> List.filter (fun beat -> List.contains entry.Key beat.Needs)
-
-        events |> List.exists _.Reached.IsSome
-        && events |> List.forall (fun beat -> beat.Reached.IsSome || beat.Lost.IsSome)
-
     match world.Arc with
     | Some arc when world.Combat.IsNone ->
         [ for entry, menace in entries world do

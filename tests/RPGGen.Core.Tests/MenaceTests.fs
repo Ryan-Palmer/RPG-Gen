@@ -169,6 +169,27 @@ let tests =
               Expect.isEmpty (Menaces.rising lost 4) "its event was never told"
           }
 
+          test "one whom its last event was told without is made there, but not beside another foe" {
+              let without = Evolve.fold planned [ judged; told ]
+              let names page world = Menaces.unmade world page |> List.map _.Name
+              Expect.equal (names 4 without) [ "Oriel" ] "the page that told it"
+              Expect.isEmpty (names 5 without) "a later page"
+              Expect.isEmpty (names 4 (Evolve.fold planned [ judged ])) "the event waits"
+
+              Expect.isEmpty
+                  (names 4 (Evolve.fold planned [ MenaceJudged(oriel.Key, fighter, false); told ]))
+                  "one who would not attack"
+
+              Expect.isEmpty (names 4 (Evolve.fold (madeIn (Evolve.fold planned [ judged ])) [ told ])) "she is there"
+
+              Expect.isEmpty
+                  (names 4 (Evolve.fold without [ AttitudeChanged(CharacterId "wolf", Hostile) ]))
+                  "a wolf is the danger"
+
+              let ready = madeIn without
+              Expect.equal (Menaces.rising ready 4).Length 2 "then she turns"
+          }
+
           test
               "one or two of its own stand on the road: a band's by their word, a beast's or the dead's kind, and nobody of one who is alone or at peace" {
               /// The plan's owner is this one, with these blocks.

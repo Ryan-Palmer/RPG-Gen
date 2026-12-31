@@ -120,10 +120,14 @@ let step (ask: Ask) (pages: Page list) : Task<Event list> =
         let! judged = Menaces.unjudged world |> List.truncate mostAsked |> inOrder (judge ask)
         let judged = List.choose id judged
         let world = Evolve.fold world judged
+        let page = (List.last pages).Number
+        let made = CastMade.made (uint64 (19 + page)) world (Menaces.unmade world page)
+        let made = made @ StoryArc.bind (Evolve.fold world made) page made
+        let world = Evolve.fold world made
 
         let fitted =
             Menaces.unfitted world |> List.collect (fun (person, key) -> CastMade.fitted world person key)
 
-        let risen = Menaces.rising (Evolve.fold world fitted) (List.last pages).Number
-        return judged @ fitted @ risen
+        let risen = Menaces.rising (Evolve.fold world fitted) page
+        return judged @ made @ fitted @ risen
     }
