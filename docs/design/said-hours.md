@@ -79,3 +79,10 @@ No list of plans, threats or questions is needed: on those the answer takes minu
 - **rest-16** stays red: the answer has a walk of 15 minutes that reaches the next place. The answer does not say that the act is long, so the words are not believed.
 - **rest-10** (a pace) and **rest-14** (turning back) hold no said length.
 - **To be sure of the guard:** the 22 lines above as full turns, to see that the answer takes less than an hour. Needs the GPU, about 10 minutes.
+
+## 7. The harm, as full turns: mark written before the run
+
+The 22 blind lines that the words alone read wrongly are `evals/mechanics/hours.json`: 12 by day at the crossroads (14:00), 10 in the evening at the smithy, so that the named hour is still to come. Three passes, 66 turns, on Gemma, by the
+build merged with `joined/mechanics`. Each page is played again from its saved answers by a build without the rule: what differs is what the words moved.
+
+**Mark, for each pass of 22:** the words move the clock on one line at most, and on none by more than an hour. If it is missed, the rule for "until" and an hour of the day is judged alone, with its own numbers.
