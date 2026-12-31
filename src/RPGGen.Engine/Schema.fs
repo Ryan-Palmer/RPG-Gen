@@ -478,7 +478,8 @@ let personLook = forType<PersonLook.Draft> Ids.Empty
 let plotIds (world: World) =
     let people =
         world.Characters.Values
-        |> Seq.filter (fun character -> character.Kind = NonPlayer && character.Life <> Dead)
+        |> Seq.filter (fun character ->
+            character.Kind = NonPlayer && character.Life <> Dead && not (World.isAway world character))
         |> Seq.map (fun character -> Id.character character.Id)
         |> Seq.toList
 

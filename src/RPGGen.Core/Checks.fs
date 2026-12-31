@@ -68,7 +68,7 @@ let autoFail (character: Character) =
     | _ -> false
 
 /// What the character rolls a check or save with: the advantage once every source is in, and the modifier.
-let private rolledWith (world: World) (character: Character) (check: CheckKind) (asked: Advantage) =
+let rolledWith (world: World) (character: Character) (check: CheckKind) (asked: Advantage) =
     // Pass without Trace: "a +10 bonus to Dexterity (Stealth) checks" (#610).
     let unseen =
         if check = SkillCheck Stealth && Active.isUnder "pass-without-trace" character then 10 else 0
@@ -87,6 +87,18 @@ let average (world: World) (character: Character) (check: CheckKind) (asked: Adv
         | Disadvantage -> 7.175
 
     die + float modifier
+
+/// How a check is rolled, for the player, when it is not with one plain die: "with the lower of two dice".
+let diceWords (world: World) (character: Character) (check: CheckKind) : string option =
+    let dice =
+        [ match fst (rolledWith world character check Normal) with
+          | Normal -> ()
+          | Advantage -> "with the higher of two dice"
+          | Disadvantage -> "with the lower of two dice"
+          if not check.IsSavingThrow && Active.isUnder "guidance" character then
+              "with a d4 more for Guidance" ]
+
+    if dice.IsEmpty then None else Some(Names.joinAnd dice)
 
 /// The 1d4 that a spell adds to a roll (#610): Bless to attacks and saves, Guidance to ability checks.
 let private blessing (rng: Rng) (spell: string) (character: Character) =

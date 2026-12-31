@@ -178,6 +178,8 @@ type JournalEntry =
         Deals: DealView list
         /// A line for each hero who gained a level on it (#595).
         Gained: string list
+        /// A line for each spell cast on it that lasts only a minute (Powers.lastsAMinute).
+        Lasts: string list
         /// The chronicle entry written after this page (#29), if one was.
         Chronicle: ChronicleView option
     }
@@ -278,6 +280,8 @@ type StoryView =
         /// Every player character is dead (#126): the tale ends here. The page closes the book under the last page and
         /// offers tear-out and fork in place of the quill; the server refuses new turns.
         Ended: bool
+        /// A fight goes on.
+        Fighting: bool
         /// The last page's picture has still to be drawn (#363; `Pictures.plateToCome`, set by the server). Any other plate
         /// without a picture stays without, unless the reader asks for it (`Draws`).
         PlateToCome: bool
@@ -972,6 +976,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
                         { Trader = world.Characters[entry.Trader].Name
                           Line = line }))
               Gained = gained
+              Lasts = Powers.lastsAMinute world page
               Chronicle =
                 page.Chronicle
                 |> Option.map (fun chronicle ->
@@ -981,6 +986,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
       Chapters = chapters
       Recap = Recap.ofPages story.Pages chapters
       Ended = World.partyDead world || StoryArc.closed world
+      Fighting = world.Combat.IsSome
       PlateToCome = false
       Unfinished = false
       Missing = []

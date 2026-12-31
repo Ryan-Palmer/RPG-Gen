@@ -170,6 +170,33 @@ let tests =
               Expect.isFalse (attempt (onPage ()) started false fair).SumChanged "nor the reply"
           }
 
+          test "a page that tells of a deal which the hero cannot pay for says that it is not made (#597)" {
+              let mira = CharacterId "mira"
+
+              let onPage =
+                  { context () with
+                      Denials = Some(Denials.ofPage world []) }
+
+              let bundle =
+                  CreateItem
+                      { Name = "The Whole Stall"
+                        Description = "a bundle"
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination "mira"
+                        Quantity = 1 }
+
+              let words = "But the gold is not enough: that deal is not made, and what it was for is not handed over."
+              let sold gold = attempt onPage world false (answer [ ChangeGold(mira, -gold); bundle ])
+              let purse = world.Characters[mira].Purse
+              let dear = sold (purse + 15)
+              Expect.equal dear.Resolution.Beat $"beat {words}" "the page"
+              Expect.equal dear.Resolution.Summary $"summary {words}" "and what later pages read"
+              Expect.equal dear.World.Items world.Items "nothing is made"
+              Expect.equal (sold purse).Resolution.Beat "beat" "a deal that is paid"
+          }
+
           test "resampled counts the repair call too" {
               let timings repairCall = Resolve.pageTimings (call "interpret" false) [] (resolved repairCall) None 3.0
 
@@ -1198,6 +1225,22 @@ let tests =
                   let page = attempt context hurt false (answer ops)
                   Expect.isGreaterThan page.World.Characters[mira].Hp.Current 1 $"{name}: healed"
                   Expect.isTrue (page.World.Items[potion].Tags.Contains "destroyed") $"{name}: used up"
+
+              // Bought and drunk by a hero who is not hurt: it heals nothing, and it is gone.
+              let bought =
+                  CreateItem
+                      { Name = "Potion of Healing"
+                        Description = ""
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination "mira"
+                        Quantity = 1 }
+
+              let page = attempt (context ()) world false (answer [ bought; pour ])
+              Expect.isEmpty page.Rejected "drunk though not hurt: no repair"
+              Expect.equal page.World.Characters[mira].Hp world.Characters[mira].Hp "and nothing healed"
+              Expect.isTrue (page.World.Items[potion].Tags.Contains "destroyed") "and used up"
 
               let kept (page: Resolve.Attempt) = not (page.World.Items[potion].Tags.Contains "destroyed")
               Expect.isTrue (kept (attempt (context ()) holding false (answer [ pour ]))) "a refused Heal pours none"

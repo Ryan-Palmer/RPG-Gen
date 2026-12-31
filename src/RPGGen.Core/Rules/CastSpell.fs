@@ -482,9 +482,12 @@ let castLanding
             spell.Key = "flame-blade"
             && caster.Concentration |> Option.exists (fun held -> held.Spell = spell.Key)
 
+        // SRD 5.2.1 Ritual: "10 minutes longer to cast than normal ... doesn't expend a spell slot". There is no time in a fight.
+        let isRitual = Spells.rituals.Contains spell.Key && world.Combat.IsNone && request.SlotLevel.IsNone
+
         let! slotLevel, pool =
             match free with
-            | _ when isHeld -> Ok(spell.Level, None)
+            | _ when isHeld || isRitual -> Ok(spell.Level, None)
             | Some name when request.SlotLevel |> Option.forall ((=) spell.Level) -> Ok(spell.Level, Some name)
             | Some _ -> Error [ $"a free {spell.Name} is cast at level {spell.Level}" ]
             | None -> slotFor caster entry spell request.SlotLevel
@@ -551,6 +554,8 @@ let castLanding
               | None -> ()
               if spell.Concentration && not isHeld then
                   yield! Spellcasting.endConcentration world caster $"cast {spell.Name}" ]
+
+        let opening = if isRitual then opening @ Clock.advanceTime (Evolve.fold world opening) 10 else opening
 
         let start =
             { World = Evolve.fold world opening

@@ -143,10 +143,11 @@ export class TradeScreen {
     return !this.root.hidden;
   }
 
-  async open(trader: string): Promise<void> {
+  /** `wanted`: the reader still waits for it, once the counter is here. */
+  async open(trader: string, wanted: () => boolean): Promise<void> {
     const ask = ++this.asked;
     const counter = await api.counterLook(this.id, trader);
-    if (ask !== this.asked || this.visible) return;
+    if (ask !== this.asked || this.visible || !wanted()) return;
     this.dealt = false;
     this.about = "";
     this.refusal = "";
@@ -255,7 +256,7 @@ export class TradeScreen {
   }
 
   /** What the offer is to the trader: the band the gold falls in, or below them all an insult, or no offer at all. */
-  private band(terms: Terms): { Offer: string; Roll?: number } {
+  private band(terms: Terms): { Offer: string; Roll?: number; Dice?: string } {
     const insult = !terms.Firm && this.typed;
     return [...terms.Offers].reverse().find((offer) => this.coin >= offer.From) ?? { Offer: insult ? "insult" : "firm" };
   }
@@ -389,8 +390,8 @@ export class TradeScreen {
     return this.coin ? "A fair price" : "Fair as it is: no gold needed";
   }
 
-  private offerWords(terms: Terms, band: { Offer: string; Roll?: number }): string {
-    if (band.Roll !== undefined) return `Ask: roll ${band.Roll} or more`;
+  private offerWords(terms: Terms, band: { Offer: string; Roll?: number; Dice?: string }): string {
+    if (band.Roll !== undefined) return `Ask: roll ${band.Roll} or more${band.Dice ? ` ${band.Dice}` : ""}`;
     if (band.Offer === "insult") return "Say it anyway";
     if (band.Offer === "firm") return this.coin === terms.Purse ? "Not enough gold" : "Not enough";
     return this.coin === terms.Fair && terms.Fair !== terms.Price ? (terms.Fair ? `Take ${gold(terms.Fair)}` : "Take no gold") : "Shake on it";

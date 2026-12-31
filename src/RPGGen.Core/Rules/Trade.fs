@@ -612,7 +612,11 @@ let givenFor (item: Item) =
     | Treasure worth -> Some(max 1 worth)
     | _ -> listing item |> Option.map (Srd.salePrice item.Quantity)
 
+/// May the price be talked down now: not of a trader who is cool, and once a day, at the counter or in words?
+let mayBargain (world: World) (shop: Shop) = not (mood world shop).IsCool && shop.Haggled <> Some(day world)
+
 /// The shop after a purchase in words: `left`, pieces of the stock that went, `sold`, what it took in, and the gold.
+/// `won`: the price was the day's bargain.
 let afterDeal
     (world: World)
     (trader: CharacterId)
@@ -620,6 +624,7 @@ let afterDeal
     (left: (string * int) list)
     (sold: ItemId list)
     (coin: int)
+    (won: bool)
     =
     let stock =
         left
@@ -638,7 +643,8 @@ let afterDeal
             shop.Goods @ sold
             |> List.distinct
             |> List.filter (fun id -> world.Items.TryFind id |> Option.exists (fun item -> item.Holder = HeldBy trader))
-        Till = max 0 (shop.Till + coin) }
+        Till = max 0 (shop.Till + coin)
+        Haggled = if won then Some(day world) else shop.Haggled }
 
 /// The most the trader gives for these things when they are sold in the player's words: what the counter gives, and at a
 /// `won` bargaining roll what the best offer there brings. A thing that no list prices brings what the story says, but

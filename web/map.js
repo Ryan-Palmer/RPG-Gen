@@ -282,6 +282,7 @@ function pageLinks(pages, here, actions) {
 const listed = (names) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`);
 /** What the slip of a place tells. `look` turns to another place: the end of a way is a link, on whichever sheet it is. */
 function about(place, view, actions, look) {
+    const drawn = (id) => view.Map.Places.some((other) => other.Id === id && other.At);
     const from = view.Map.Places.filter((other) => other.Ways.some((way) => way.To === place.Id));
     // Why there is no button: the way is not known, or it leaves from somewhere else.
     const shut = from.flatMap((other) => other.Ways.filter((way) => way.To === place.Id && way.Shut).map((way) => `The way there from ${other.Name} is shut. ${way.Shut}`))[0];
@@ -301,7 +302,7 @@ function about(place, view, actions, look) {
         place.FarOff ? el("p", { class: "map-far", text: `${place.FarOff[0].toUpperCase()}${place.FarOff.slice(1)}${place.MayBeStopped ? ". Anything may happen." : " from here"}` }) : null,
         place.Description ? el("p", { class: "map-what", text: place.Description }) : null,
         place.Ways.length
-            ? el("ul", { class: "map-ways", "aria-label": "Ways out" }, ...place.Ways.map((way) => el("li", {}, el("i", { text: way.Label }), " \u2192 ", button({ class: "map-page", text: way.ToName }, () => look(way.To)), way.Shut ? " (shut)" : null)))
+            ? el("ul", { class: "map-ways", "aria-label": "Ways out" }, ...place.Ways.map((way) => el("li", {}, el("i", { text: way.Label }), " \u2192 ", drawn(way.To) ? button({ class: "map-page", text: way.ToName }, () => look(way.To)) : way.ToName, way.Shut ? " (shut)" : null)))
             : null,
         place.Here || view.Ended ? null : place.SetOut ? go : el("p", { class: "map-barred", text: barred }),
     ];
@@ -364,6 +365,10 @@ export function mapPanel(view, actions) {
         root.dataset.open = id;
         slip.scrollTop = 0;
         spotAt(id)?.classList.add("open");
+        stand(place);
+    };
+    /** Put the slip where it belongs. */
+    const stand = (place) => {
         // Beside the place, where it covers least of the others (on a narrow screen the sheet slides above it instead).
         const unit = map.getBoundingClientRect().width / WIDTH;
         const [wide, high] = [slip.offsetWidth / unit, slip.offsetHeight / unit];
@@ -405,6 +410,12 @@ export function mapPanel(view, actions) {
         first?.setAttribute("aria-describedby", Array.from(words, (part) => part.id).join(" "));
         first?.focus();
     });
+    // The window's size changed: the sheet did too.
+    new ResizeObserver(() => {
+        const place = placed.find((other) => other.Id === root.dataset.open);
+        if (place && root.isConnected)
+            stand(place);
+    }).observe(pane);
     const elsewhere = places.filter((place) => !place.At); // a name too long for any sheet
     const root = el("div", { class: "map" }, el("h2", { class: "panel-title visually-hidden", text: "The map" }), pane, back, on, which, slip, elsewhere.length ? el("p", { class: "map-elsewhere", text: `Not on the map: ${elsewhere.map((place) => place.Name).join(", ")}` }) : null);
     // Escape puts the slip away first, then the map.

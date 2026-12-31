@@ -334,6 +334,23 @@ let apart =
               Expect.hasLength (openAfter (there @ [ moved 2 world.PartyLocation world ])) 1 "it waits where it was"
           }
 
+          test "the first page there is told what a page said of the turning point, not more" {
+              let pages, gate = crossing (fun _ -> [])
+              let turn = StoryArc.turnOf 1 (Evolve.ofPages pages).Arc.Value |> Option.get
+
+              let ended also =
+                  [ { pages.Head with
+                        Summary = "The sluice gave way."
+                        Arced = Some(pages.Head.Arced.Value @ also @ [ BeatReached(turn.Key, 0) ]) }
+                    moved 1 gate (Evolve.ofPages pages) ]
+
+              let note pages = ArrivalPrompts.newLandNote (Evolve.ofPages pages) pages
+              let read = note (ended [])
+              Expect.stringContains read "The sluice gave way." "what the page said"
+              Expect.isFalse (read.Contains turn.What) "and not the plan's own words"
+              Expect.stringContains (note (ended [ BeatGiven(turn.Key, 0) ])) turn.What "one that was given to a page"
+          }
+
           test "the road to the land is not the way to the event in it" {
               let pages, world, place, _ = waitingThere ()
 
@@ -1090,6 +1107,16 @@ let tests =
 
               match over [] [ MoveParty road.Gate ] with
               | Some(PartyMove.SetsOut journey) -> Expect.equal journey.Path [ road.Gate ] "the journey"
+              | other -> failtest $"{other}"
+
+              // A ritual spends no slot, and the journey's page would lose it all the same.
+              let speaks =
+                  { Actor = hero
+                    Intent = "speaks with the stag about the road"
+                    Kind = Cast(SpellId "speak-with-animals", []) }
+
+              match PartyMove.overRoad pages world [ speaks ] [] [ TimeAdvanced 10 ] [ MoveParty road.Gate ] with
+              | Some(PartyMove.Stays _) -> ()
               | other -> failtest $"{other}"
 
               // "The weaver waits here. We set out" (#604).

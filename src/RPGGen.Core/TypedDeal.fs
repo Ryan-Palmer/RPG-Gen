@@ -36,6 +36,8 @@ type Settled =
         /// What the seller got.
         Sold: ItemId list
         Coin: int
+        /// A member talked the price down, and it was not agreed before.
+        IsBargain: bool
     }
 
 /// The words of a thing's name, without a character's name as its owner: "Mira's New Dagger" is a dagger. A name on the price
@@ -399,11 +401,9 @@ let settle
             && not ((Text.sums input).Contains written)
             && shop |> Option.exists (Trade.stock >> List.exists (fun (_, good) -> good.Asked = written))
 
-        let stands =
-            // A bargain won never raises the price.
-            (won && written <= cost - traded)
+        let isAgreed =
             // The words name a sum: for the goods, or with something else in it. What was traded in may be left out of it.
-            || (Rulings.namesSum input && (given.IsEmpty || written <> cost))
+            (Rulings.namesSum input && (given.IsEmpty || written <> cost))
             || (written <> 0
                 && (given.IsEmpty || written <> cost)
                 && not isOfAnother
@@ -416,7 +416,14 @@ let settle
                     gold <= purse && cost - traded > purse && (pooled world input [ payer, cost - traded ]).Length = 1
                 | _ -> false)
 
-        let due = if stands then written else cost - traded
+        // A bargain won never raises the price.
+        let isTalkedDown = won && written < cost - traded && shop |> Option.forall (Trade.mayBargain world)
+
+        /// It is the day's bargain, unless the sum was agreed on an earlier page.
+        let isBargain =
+            isTalkedDown && not (Rulings.agreed (told |> List.map Text.sums |> Set.unionMany) count written)
+
+        let due = if isAgreed || isTalkedDown then written else cost - traded
         let funds = shop |> Option.map _.Till |> Option.defaultValue seller.Purse
 
         let paid =
@@ -463,7 +470,8 @@ let settle
                   Left = []
                   Parts = []
                   Sold = []
-                  Coin = 0 }
+                  Coin = 0
+                  IsBargain = false }
             | None ->
                 let coin =
                     paid
@@ -506,7 +514,8 @@ let settle
                     |> List.groupBy fst
                     |> List.map (fun (id, parts) -> id, world.Items[id].Quantity - List.sumBy snd parts)
                   Sold = given |> List.map _.Item.Id
-                  Coin = sum })
+                  Coin = sum
+                  IsBargain = isBargain })
     | _ -> None
 
 /// The hero's own thing to ask about: does it go towards the goods, or is it handed over for another reason (to be mended, lent, a gift)?
@@ -542,4 +551,7 @@ let after (world: World) (events: Event list) (deal: Settled) : Event list =
         | None -> parts
         | Some shop ->
             parts
-            @ [ ShopSet(deal.Seller, Trade.afterDeal world deal.Seller shop deal.Left deal.Sold deal.Coin) ]
+            @ [ ShopSet(
+                    deal.Seller,
+                    Trade.afterDeal world deal.Seller shop deal.Left deal.Sold deal.Coin deal.IsBargain
+                ) ]

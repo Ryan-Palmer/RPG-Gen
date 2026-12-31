@@ -574,8 +574,15 @@ let overRoad
         | UpdateDescription _ -> true
         | _ -> false
 
+    // A ritual leaves only its minutes, which look like a roll's. The journey's page would lose what came of it.
+    let isRitual (act: PlannedAction) =
+        match act.Kind with
+        | Cast(spell, _) -> Spells.rituals.Contains(Id.spell spell)
+        | _ -> false
+
     let isQuiet =
-        ops |> List.forall isLight
+        not (List.exists isRitual actions)
+        && ops |> List.forall isLight
         && events
            |> List.forall (fun event ->
                // What a roll alone leaves: the road asks for none.

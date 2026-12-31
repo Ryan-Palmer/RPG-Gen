@@ -1142,6 +1142,69 @@ let tests =
                       Expect.equal page.Narration first "the rest is the Narrator's"
           }
 
+          test "a companion told to wait is said to stay, and is found again where the road ends (#582)" {
+              let start = pagesWith [ road 8 ]
+              let world = Evolve.ofPages start
+
+              let companion =
+                  { world.Characters[tam] with
+                      Kind = PlayerCharacter
+                      Class = Some "fighter"
+                      Joined = Some world.Clock }
+
+              let told events = pagesWith (road 8 :: CompanionJoined companion :: events)
+              let waits = told [ WaitSet(tam, Some world.PartyLocation) ]
+
+              for seed in 1UL .. 20UL do
+                  let page, _ = draftWith seed waits
+                  let first = Speech.sentences page.Narration |> List.head
+                  Expect.stringContains first "Old Tam" "first of all the page says who stays"
+                  Expect.equal (first.Split("Old Tam").Length) 2 "and names him once, not among those who go"
+                  let after = Evolve.fold (Evolve.ofPages waits) page.Events
+                  Expect.isFalse (List.contains tam after.Party) "and he does"
+
+              // The storyteller's facts: at the event it belongs to, and once.
+              let cave = LocationId "ledge-cave"
+
+              let facts events =
+                  let before = Evolve.ofPages waits
+                  Slice.facts before (Evolve.fold before events) events
+
+              let goes = PartyMoved(cave, world.Party)
+              let back = PartyMoved(world.PartyLocation, world.Party)
+              let lines = facts [ goes; back ]
+              Expect.stringContains lines[0] "Old Tam stays behind" "as they go"
+              Expect.isFalse (lines[0].Contains "with the party again") "and not yet back"
+              Expect.stringContains lines[1] "Old Tam had waited" "as they come back"
+              Expect.isFalse (lines[1].Contains "stays behind") "and no more"
+
+              // Left somewhere else since the last journey, he is said to stay too, once.
+              let apart =
+                  told [ CharacterMoved(tam, LocationId "ledge-cave"); PartyMoved(world.PartyLocation, world.Party) ]
+
+              let page, _ = draftWith 1UL apart
+              let first = Speech.sentences page.Narration |> List.head
+              Expect.stringContains first "Old Tam" "the page says that he stays in the cave"
+              let again, _ = draftWith 1UL (apart @ [ page ])
+              Expect.isFalse (again.Narration.Contains "Old Tam") "and the next does not say it again"
+
+              let goal = (Evolve.ofPages start).Locations.Values |> Seq.find (fun place -> place.Name = "Far Ford")
+
+              let ahead = told [ CharacterMoved(tam, goal.Id); PartyMoved(world.PartyLocation, world.Party) ]
+
+              let arrived =
+                  [ for seed in 1UL .. 40UL -> draftWith seed ahead ]
+                  |> List.filter (fun (page, _) ->
+                      (Evolve.fold (Evolve.ofPages ahead) page.Events).PartyLocation = goal.Id)
+
+              Expect.isNonEmpty arrived "some arrive"
+
+              for page, note in arrived do
+                  Expect.stringContains page.Summary "Old Tam had waited" "they are together again"
+                  let words = page.Narration + Option.defaultValue "" note
+                  Expect.stringContains words "Old Tam had waited" "on the page, or for the Narrator to tell"
+          }
+
           test "in a town only somebody just named is said to stay; never a foe or somebody hidden (#483)" {
               let told events input narration =
                   let pages =

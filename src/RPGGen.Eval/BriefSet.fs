@@ -126,8 +126,11 @@ let typedProblems (items: TypedItem list) =
           match opening item with
           | None -> $"{item.Id}: no sample world '{item.Opening}'"
           | Some spec ->
-              for problem in Brief.problems item.Brief @ Brief.partyProblems (spec.Party |> List.map _.Name) item.Brief do
+              for problem in Brief.problems item.Brief do
                   $"{item.Id}: {problem}"
+
+              if NewNames.brief [] (spec.Party |> List.map _.Name) [] [] item.Brief <> Ok item.Brief then
+                  $"{item.Id}: somebody or somewhere in it is called as one of the party is"
 
               for word in givenAway item do
                   $"{item.Id}: the world without the brief already holds '{word}'" ]

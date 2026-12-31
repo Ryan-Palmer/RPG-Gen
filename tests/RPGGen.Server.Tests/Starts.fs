@@ -310,6 +310,7 @@ let start
           Style = None
           Difficulty = None
           Brief = None
+          Said = None
           People = None }
 
     Program.newStoryOf
