@@ -5,6 +5,7 @@
 module RPGGen.Core.PlayersView
 
 open System
+open System.Runtime.CompilerServices
 open System.Text.RegularExpressions
 
 /// The entity an event creates, with its name.
@@ -527,6 +528,7 @@ let private aloneInRole (world: World) (person: Character) =
            other.Id = person.Id || other.Location <> world.PartyLocation || role other <> role person)
 
 /// Each page with the world as its words told it: after its own events, before the arc's (`Arced`), which are made after them.
+/// Read only where a page's words may show somebody by their role in small letters (`readAll`), which hardly any do.
 let private toldIn (pages: Page list) : (Page * World) list =
     pages
     |> List.mapFold
@@ -536,73 +538,89 @@ let private toldIn (pages: Page list) : (Page * World) list =
         Evolve.empty
     |> fst
 
-/// Did a page show this person by their role in small letters, where they stood? What the party learns is the word that
-/// the page told. `told`: `toldIn`, made only when a page's words fit, which hardly any do.
-let private shownByRole
-    (pages: Page list)
-    (told: Lazy<(Page * World) list>)
-    (writing: string)
-    (world: World)
-    (id: CharacterId, name: string)
-    =
-    match smallRole name with
-    | None -> false
-    | Some says ->
-        let isHere (there: World) = there.Characters.TryFind id |> Option.exists (aloneInRole there)
-
-        (says writing && isHere world)
-        || (pages |> List.exists (ownWords >> says)
-            && told.Value |> List.exists (fun (page, there) -> says (ownWords page) && isHere there))
-
-/// What the arc made that the players do not know yet: no page's words open its name (`opens`; `shownByRole`; `writing`: the words of a page
-/// being written and not stored yet, "" if none), it is not in the party or in their hands (`world`), and for a place, the party
-/// has never been there. `events`: that page's own.
-let private unrevealedOn (pages: Page list) (events: Event list) (writing: string) (world: World) : Set<EntityRef> =
-    let visited = pages |> Seq.collect _.Events |> Evolve.visited
-
-    let read = written pages @ [ [ writing ], names world ]
+/// What the arc made, and which of it the players do not know yet: no page's words open its name (`opens`;
+/// `shownByRole`), it is not in the party or in their hands, and for a place, the party has never been there. The pages are
+/// read once, and then answered for the story as far as any of them: the book's map asks page by page (`Chart.laid`).
+/// `count`: the pages that are stored by then; `events` and `writing`: those of a page being written and not stored yet,
+/// [] and "" if none; `world`: the world at that point.
+let private readAll (pages: Page list) : int -> Event list -> string -> World -> Set<EntityRef> =
+    let read = written pages
     let told = lazy (toldIn pages)
 
-    arcMade pages @ visitors events
-    |> List.filter (fun (entity, name) ->
-        let seen =
-            match entity with
-            | EntityRef.Location place -> visited.Contains place
-            | EntityRef.Character id -> List.contains id world.Party
-            | EntityRef.Item id -> held world Set.empty id
-            | EntityRef.Quest _ -> false
-
+    let isOpenedBy (entity: EntityRef, name: string) =
         let mayHold = mayHold name
 
-        let isOpened () =
-            read
-            |> List.exists (fun (texts, names) ->
-                match List.filter mayHold texts with
-                | [] -> false
-                | near ->
-                    let others = names |> List.filter (fun (other, _) -> other <> entity)
-                    near |> List.exists (opens others (entity, name)))
+        fun (texts: string list, names: (EntityRef * string) list) ->
+            match List.filter mayHold texts with
+            | [] -> false
+            | near ->
+                let others = names |> List.filter (fun (other, _) -> other <> entity)
+                near |> List.exists (opens others (entity, name))
 
-        let isShown () =
-            match entity with
-            | EntityRef.Character id -> shownByRole pages told writing world (id, name)
-            | _ -> false
+    // The first page that told the players this name, counted from 0.
+    let firstTold (entity: EntityRef, name: string) =
+        lazy
+            (let opened = read |> List.tryFindIndex (isOpenedBy (entity, name))
 
-        not seen && not (isOpened ()) && not (isShown ()))
-    |> List.map fst
-    |> Set.ofList
+             let shown =
+                 match entity, smallRole name with
+                 | EntityRef.Character id, Some says when pages |> List.exists (ownWords >> says) ->
+                     told.Value
+                     |> List.tryFindIndex (fun (page, there) ->
+                         says (ownWords page) && there.Characters.TryFind id |> Option.exists (aloneInRole there))
+                 | _ -> None
 
-/// `unrevealedOn` with no events of the page's own.
-let unrevealed (pages: Page list) (writing: string) (world: World) = unrevealedOn pages [] writing world
+             List.choose id [ opened; shown ] |> List.sort |> List.tryHead)
+
+    let ofStory = arcMade pages |> List.map (fun made -> made, firstTold made) |> Map.ofList
+
+    fun count events writing world ->
+        let before = List.truncate count pages
+        let visited = before |> Seq.collect _.Events |> Evolve.visited
+        let now = lazy (names world)
+
+        arcMade before @ visitors events
+        |> List.filter (fun (entity, name) ->
+            let seen =
+                match entity with
+                | EntityRef.Location place -> visited.Contains place
+                | EntityRef.Character id -> List.contains id world.Party
+                | EntityRef.Item id -> held world Set.empty id
+                | EntityRef.Quest _ -> false
+
+            let isToldBefore () =
+                let first = ofStory.TryFind(entity, name) |> Option.defaultWith (fun () -> firstTold (entity, name))
+
+                first.Value |> Option.exists (fun index -> index < count)
+
+            // The words of the page being written, with the names there are now.
+            let isBeingTold () =
+                isOpenedBy (entity, name) ([ writing ], now.Value)
+                || match entity, smallRole name with
+                   | EntityRef.Character id, Some says ->
+                       says writing && world.Characters.TryFind id |> Option.exists (aloneInRole world)
+                   | _ -> false
+
+            not seen && not (isToldBefore ()) && not (isBeingTold ()))
+        |> List.map fst
+        |> Set.ofList
+
+/// What `readAll` read of a story, kept as long as that very list of its pages is: a turn asks for the players' view some
+/// fifteen times of the same stored pages, and on 150 pages each reading took tens of milliseconds. A list never changes, and
+/// what a page being written adds (its events, its words, the world now) is no part of it, so nothing here can go stale.
+let private readings =
+    ConditionalWeakTable<Page list, int -> Event list -> string -> World -> Set<EntityRef>>()
+
+let private unrevealedIn (pages: Page list) =
+    readings.GetValue(pages, ConditionalWeakTable<_, _>.CreateValueCallback readAll)
+
+/// What the arc made that the players do not know yet (`readAll`), with the words of a page being written.
+let unrevealed (pages: Page list) (writing: string) (world: World) = unrevealedIn pages pages.Length [] writing world
 
 let private hidden (tags: Set<string>) = Set.add "hidden" tags
 
-/// The world as the players may see it, with the events and words of a page being written ([] and "" if none): what the arc
-/// made and no page named is tagged hidden, as are the ways to such places, so every reader that skips hidden things
-/// skips it too. Only to read choices and names from: never fold or decide against it.
-let worldWith (pages: Page list) (events: Event list) (writing: string) (world: World) : World =
-    let unknown = unrevealedOn pages events writing world
-
+/// `world` with what is `unknown` tagged hidden, as are the ways to such places.
+let private hiding (unknown: Set<EntityRef>) (world: World) : World =
     if unknown.IsEmpty then
         world
     else
@@ -630,6 +648,12 @@ let worldWith (pages: Page list) (events: Event list) (writing: string) (world: 
                                     { exit with Tags = hidden exit.Tags }
                                 else
                                     exit) }) }
+
+/// The world as the players may see it, with the events and words of a page being written ([] and "" if none): what the arc
+/// made and no page named is tagged hidden, as are the ways to such places, so every reader that skips hidden things
+/// skips it too. Only to read choices and names from: never fold or decide against it.
+let worldWith (pages: Page list) (events: Event list) (writing: string) (world: World) : World =
+    hiding (unrevealedIn pages pages.Length events writing world) world
 
 /// The world after `pages` as the players may see it (`worldWith` with no page being written).
 let world (pages: Page list) (world: World) = worldWith pages [] "" world
@@ -716,15 +740,21 @@ let usedWays (events: Event seq) =
         (None, Set.empty)
     |> snd
 
-/// `Seen` for a page being written: `pages` stored before it, `events` its own (not stored yet: a place entered or a
-/// way gone on this page counts), `writing` its words, `world` the world it is told in.
-let seenOn (pages: Page list) (events: Event list) (writing: string) (world: World) : Seen =
-    let players = worldWith pages events writing world
+/// `Seen` of the pages up to `count` of them, from what `unrevealedIn` made of them all.
+let private seenAt
+    (unrevealedAt: int -> Event list -> string -> World -> Set<EntityRef>)
+    (pages: Page list)
+    (events: Event list)
+    (writing: string)
+    (world: World)
+    : Seen =
+    let unknown = unrevealedAt pages.Length events writing world
+    let players = hiding unknown world
     let all = Seq.append (pages |> Seq.collect _.Events) events
     let visited = Evolve.visited all |> Set.add world.PartyLocation
 
     let unnamedPlaces =
-        unrevealedOn pages events writing world
+        unknown
         |> Seq.choose (fun entity ->
             match entity with
             | EntityRef.Location place when not (visited.Contains place) -> Some place
@@ -737,6 +767,11 @@ let seenOn (pages: Page list) (events: Event list) (writing: string) (world: Wor
       ArcMade = arcMade
       Unknown = Set.union unnamedPlaces (unfound players visited)
       Used = usedWays all }
+
+/// `Seen` for a page being written: `pages` stored before it, `events` its own (not stored yet: a place entered or a
+/// way gone on this page counts), `writing` its words, `world` the world it is told in.
+let seenOn (pages: Page list) (events: Event list) (writing: string) (world: World) : Seen =
+    seenAt (unrevealedIn pages) pages events writing world
 
 /// `seenOn` with no events of the page's own.
 let seen (pages: Page list) (writing: string) (world: World) : Seen = seenOn pages [] writing world
@@ -891,12 +926,7 @@ let mayName (pages: Page list) (world: World) (place: LocationId option) (name: 
         |> List.exists (fun (entity, secret) -> entity.IsCharacter && mayTell (entity, secret) name)
     )
 
-/// `seen` as the book's map has it (#536, docs/design/map-next-door.md): a place that an open way leads to from where the
-/// party has been is known, also one that the arc made and no page named. Only for the map and its button, never for a
-/// prompt. A name that may tell of somebody or something of the arc's that the players have not met stays hidden, but what
-/// the map has drawn once stays on it.
-let seenOnMap (pages: Page list) (world: World) : Seen =
-    let seen = seen pages "" world
+let private onMap (seen: Seen) (pages: Page list) (world: World) : Seen =
     let visited = pages |> Seq.collect _.Events |> Evolve.visited |> Set.add world.PartyLocation
 
     let drawn =
@@ -929,6 +959,21 @@ let seenOnMap (pages: Page list) (world: World) : Seen =
         World =
             { seen.World with
                 Locations = world.Locations } }
+
+/// `seen` as the book's map has it (#536, docs/design/map-next-door.md): a place that an open way leads to from where the
+/// party has been is known, also one that the arc made and no page named. Only for the map and its button, never for a
+/// prompt. A name that may tell of somebody or something of the arc's that the players have not met stays hidden, but what
+/// the map has drawn once stays on it.
+let seenOnMap (pages: Page list) (world: World) : Seen = onMap (seen pages "" world) pages world
+
+/// `seenOnMap` of the story as far as each of its pages: given how many of `pages` and the world after them. The pages are
+/// read once for all the answers (`readAll`).
+let seenOnMapAlong (pages: Page list) : int -> World -> Seen =
+    let unrevealedAt = unrevealedIn pages
+
+    fun count world ->
+        let before = List.truncate count pages
+        onMap (seenAt (fun _ -> unrevealedAt count) before [] "" world) before world
 
 // ---------- The revealed look (#243, docs/design/revealed-look.md) ----------
 

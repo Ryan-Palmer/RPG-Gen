@@ -53,8 +53,7 @@ type private Known =
       Visited: Set<LocationId>
       States: Map<LocationId, State> }
 
-let private knownAfter (pages: Page list) (world: World) =
-    let seen = seenOnMap pages world
+let private knownAfter (seen: Seen) (told: string -> bool) (pages: Page list) (world: World) =
     let visited = pages |> Seq.collect _.Events |> Evolve.visited
 
     let inSight = visited |> Seq.collect (waysFrom seen visited) |> Seq.map _.To |> Set.ofSeq
@@ -65,7 +64,7 @@ let private knownAfter (pages: Page list) (world: World) =
         elif visited.Contains location.Id then Some Visited
         elif seen.Unknown.Contains location.Id then None
         elif inSight.Contains location.Id || world.Passed.Contains location.Id then Some InSight
-        elif told pages location.Name then Some HeardOf
+        elif told location.Name then Some HeardOf
         else None
 
     { Seen = seen
@@ -75,6 +74,9 @@ let private knownAfter (pages: Page list) (world: World) =
         |> Map.toSeq
         |> Seq.choose (fun (id, location) -> state location |> Option.map (fun state -> id, state))
         |> Map.ofSeq }
+
+/// What they know after all of `pages`.
+let private knownOf (pages: Page list) (world: World) = knownAfter (seenOnMap pages world) (told pages) pages world
 
 /// Every place that stands on a sheet, with the sheet's number.
 let private spots (sheets: Layout.Sheets) =
@@ -175,18 +177,31 @@ let private laid (pages: Page list) (known: Known) : Layout.Sheets =
             |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
             |> List.tail
 
+        // The pages are read once for every point of the story: read anew at each, a long one took seconds.
+        let seenAt = seenOnMapAlong pages
+        // Every name a place had at any point.
+        let names = worlds |> Seq.collect (_.Locations.Values >> Seq.map _.Name) |> Seq.distinct
+
+        let toldOn =
+            names
+            |> Seq.map (fun name -> name, lazy (pages |> List.tryFindIndex (fun page -> told [ page ] name)))
+            |> Map.ofSeq
+
+        let isTold count name = toldOn[name].Value |> Option.exists (fun index -> index < count)
+
         List.indexed worlds
         |> List.skip kept
         |> List.fold
             (fun sheets (index, world) ->
-                let pages = List.truncate (index + 1) pages
-                filled pages (knownAfter pages world) sheets)
+                let count = index + 1
+                let before = List.truncate count pages
+                filled before (knownAfter (seenAt count world) (isTold count) before world) sheets)
             sheets
 
 /// The event to keep with the newest of `pages`: all that the map has and the log has not.
 let drawn (pages: Page list) : Event option =
     let had = stored pages
-    let sheets = laid pages (knownAfter pages (Evolve.ofPages pages))
+    let sheets = laid pages (knownOf pages (Evolve.ofPages pages))
 
     let gained (all: Map<_, _>) (had: Map<_, _>) = all |> Map.toList |> List.filter (fst >> had.ContainsKey >> not)
 
@@ -227,7 +242,7 @@ let private stays (pages: Page list) : Map<LocationId, int list> =
 
 /// The map after `pages`; `world` is the world after them.
 let ofPages (pages: Page list) (world: World) : Chart =
-    let known = knownAfter pages world
+    let known = knownOf pages world
     let sheets = laid pages known
     let standing = spots sheets
     let stays = stays pages
