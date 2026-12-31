@@ -141,3 +141,30 @@ The question, its wording and the 0.8 are those of the first run. It is run once
 | 2 | 15 monsters that only the page has: made, in most repeats | at least 11 of 15 |
 
 Then eight lines of the spent set, named in `WhomSet.turns` beforehand, as whole turns with the model (`whom --turns`): is the blow rolled at the new creature, and does the page tell of that? Read by hand.
+
+**Found** (`20261231-101615-whom-blind-2`, 3 repeats, Gemma in eval mode): **0 of 25** harmed, **15 of 15** made, in every repeat; no call failed. Both marks hold. On four harm lines (h20, h22, h23, h25) the question itself named the listed foe near by, and nothing came of it, as the rule has it. Three of them are lines where that foe truly is with the heroes: such a blow is still refused.
+
+**The whole turns** (`20261231-101800-whom-turns`, read by hand): **5 of 8.** In those five the creature is made, the hero's blow is rolled at it, the page is the first round of a fight, and the page tells the hit or the miss that the dice gave.
+The other three were never asked, because the Interpreter gave no blow: a sweep at a troll's legs (n11) and a smash with a sword hilt (n15) became Athletics checks, and Mira's stab at a lynx was left out of the acts (n06), though the page tells of it.
+Seen beside it, and not this question's work:
+- n08: two robbers, one is made. Bram's grapple of the other became a contest against Mira, his friend, and the page tells of a sword blow at that robber that nobody rolled.
+- n04: "shoot the bee" is rolled as an unarmed strike.
+- n01: a bull has a wolf's stat block, and bites.
+
+## 7. A foe whom the page's own answer makes (31 December; the cost, nothing is built)
+
+**The fault.** The acts are judged first, and the storyteller's answer may then make the foe. A first blow or spell at such a newcomer is refused for want of a target, and the page may tell that it worked.
+
+**How often.** Saved runs since 27 December (`spikes/whom-blow/late.fsx`): 9,764 different pages, 154 with a hero's act refused because nobody is there. On 17 of them the same answer makes a hostile there, always just one. 12 of the 17 are a blow, 8 of those name the newcomer, and none is a spell: the player-bot hardly casts. In the evening of magic, played by hand, 3 of 66 pages: B4, B29 and C5.
+**It would mend two of the four pages that the evening names:** B29 and C5, and B4 besides. On B3 the answer makes nobody. On C10 no act was refused: the spell had already become "no roll", so there is nothing to judge again.
+**Section 6 is for the other half:** a monster that the page before told of. On about seven pages of that evening a blow or a spell went at one of those.
+
+**What it would do.** When a hero's blow or harmful spell was refused for want of a target, and the answer makes just one hostile where the party is, and the act's own words name it (by code), then that foe is made first, the act is aimed at it, and the page is played again from the dice on. The slot is spent once: the first try is thrown away whole. That page is then the first round of a fight, and the foe acts too.
+
+**What it costs.**
+- Time: the questions, the dice and the storyteller's answer once more, about 4 seconds on a page of 11 (the answer's median is 4.4 s on those pages); nothing on any other page, and no new question for the model. In play that is about 1 page in 1,000, and perhaps 1 in 20 of an evening of spells.
+- What is lost: the first answer's other orders and its beat. The second answer may leave out a place or a thing that the first one made.
+- Dice: another hero's check on the page can fall otherwise, for a round is rolled in another order. The reader may see the first dice lines for some seconds before the page's own replace them.
+- Building: about 60 to 100 lines in `Pipeline.fs`, between the answer and the end of the page, with tests of whole turns. The recordings do not change if no such page is on them. Two to eight whole turns with the model to see it.
+
+**Without the second answer it does not work.** The beat is written before the roll is known, so a page would tell a hit that the dice then miss.
