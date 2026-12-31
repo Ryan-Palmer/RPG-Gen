@@ -29,7 +29,9 @@ caption that says something was bought, so that one can go.
 - An open demand of robbers is told on every page ("Nothing has been paid: ... still asks for ..."). It stays: it is how things stand.
 - After "Still in plain view" only the news that `BookCaption.news` names is kept. A foe who gives way on the same page would be lost
   from the caption; no saved page has it.
-- The Journal feeds `/ask` and the suggestions, so they no longer get the notes. Not measured.
+- The Journal feeds `/ask` and the suggestions, and the captions feed the next book's tale, so these requests no longer hold the notes. Their words are the same; the effect is not measured.
+- `claude/recap-holds` reads `page.Summary` itself in two new places: `Questions.prompt` and `TablePrompts.foldedChronicle` ("In brief" in the Journal). Whichever branch lands second puts
+  `BookCaption.ofSummary` round both.
 
 ## 2. "Ask Quorwick to join the party?"
 
