@@ -1307,6 +1307,23 @@ let careQuestion (healer: string) (patient: string) (before: string) (input: str
       oneWord order ]
     |> String.concat "\n"
 
+/// The same when this healer has just tended the wound for coin (#617, docs/design/care-again.md): the page before tells of that care, and
+/// read alone it makes every line about the healer a yes.
+let careAgainQuestion (healer: string) (patient: string) (before: string) (input: string) (order: string list) =
+    let options =
+        Map
+            [ "YES",
+              $"the words ask for more care or healing, give {healer} another coin, or say yes to a new offer of care"
+              "NO", "the words are about something else: thanks, food or drink, rest, talk, or what the heroes do next" ]
+
+    [ $"The page before: {before}"
+      $"{healer}, who is no hero, has already looked after {patient}'s wound and has been paid for it."
+      $"The player now wrote for the heroes: {input}"
+      $"Do the player's words ask {healer} to look after a wound once more, for another gold piece?"
+      yield! optionLines options order
+      oneWord order ]
+    |> String.concat "\n"
+
 // ---------- What a person sells (#328, docs/design/trade-1b.md) ----------
 // Asked once about each new person, in the plot step. Two orders, as ever; verdict in Core (Trade.wares).
 

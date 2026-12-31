@@ -1360,7 +1360,7 @@ let tests =
 
               Expect.equal (endsAt told) town "they are still with Wend"
               Expect.stringContains told.Beat "Wend listens." "written anew"
-              Expect.stringContains resolving[1] "has never been there" "told why"
+              Expect.stringContains resolving[1] "the party stays where it is" "told why"
 
               for word in [ "YES"; "MAYBE" ] do
                   let! (gone: Page), _, _, _ = playSaying word "Mira walks to the kiln."

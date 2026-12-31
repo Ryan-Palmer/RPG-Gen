@@ -810,12 +810,12 @@ let tests =
               Expect.equal (priced [] (haggle Persuasion false) (deal 6 5)) listed "the haggle failed"
               Expect.equal (priced [] (haggle Athletics true) (deal 6 5)) listed "no haggle at all"
 
-              let split = [ torches 6; ChangeGold(miraId, -5); ChangeGold(wolfId, 4); ChangeGold(bramId, 5) ]
+              let split paid gain =
+                  [ torches 6; ChangeGold(miraId, -paid); ChangeGold(wolfId, gain); ChangeGold(bramId, 5) ]
 
-              Expect.equal
-                  (priced [] [] split)
-                  [ torches 6; ChangeGold(miraId, -1); ChangeGold(wolfId, 4); ChangeGold(bramId, 5) ]
-                  "a gain of another sum, or a member's, is left"
+              Expect.equal (priced [] [] (split 5 3)) (split 1 3) "a gain of another sum, or a member's, is left"
+
+              Expect.equal (priced [] [] (split 5 4)) (split 5 4) "the torches and four gold for something else"
           }
 
           test "a charge for SRD gear becomes its SRD price, unless the words name a sum" {

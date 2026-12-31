@@ -450,7 +450,8 @@ let lastTold (pages: Page list) =
 /// SRD gear costs its SRD price (#133): when the Resolver charges a party member (one `ChangeGold` with a negative
 /// amount, and no other gold change for them) for things the same ops hand to that member, every one of them has an SRD price, and the player's words
 /// name no sum, the charge becomes the SRD total. The member must afford it; otherwise, or when anything is unpriced,
-/// the charge is left as the Resolver wrote it (a bargain, a gift, a thing the tables do not list). So is an agreed price
+/// the charge is left as the Resolver wrote it (a bargain, a gift, a thing the tables do not list). So is one that also pays somebody
+/// else (a toll beside the goods), and an agreed price
 /// (#324): what `told` (`lastTold`) or the player's words name (`agreed`), or any charge on a page where the
 /// party won a social roll (`played`). Code never adds a charge. Returns the ops and the charges it changed (as the
 /// Resolver wrote them).
@@ -492,12 +493,36 @@ let fixPrices
             else
                 theirs |> List.traverseOptionM (fun (_, _, price) -> price) |> Option.map List.sum
 
+        /// The charge is for more than the goods: people outside the party gain it in parts, or gain what is left of it beside the
+        /// goods' price. What another member's charge pays is no part of it.
+        let paysOthers (who: CharacterId) (asked: int) (total: int) =
+            let gains =
+                changes
+                |> List.filter (fun (one, gold) -> gold > 0 && not (List.contains one world.Party))
+                |> List.map snd
+
+            let others =
+                changes |> List.filter (fun (one, gold) -> gold < 0 && one <> who) |> List.map (snd >> (~-))
+
+            let left =
+                (gains, others)
+                ||> List.fold (fun left paid ->
+                    match left |> List.tryFindIndex ((=) paid) with
+                    | Some index -> List.removeAt index left
+                    | None -> left)
+
+            not left.IsEmpty
+            && not (List.contains asked left)
+            && (List.sum left = asked || List.sum left + total = asked)
+
         let charges =
             changes
             |> List.choose (fun (who, gold) ->
                 if gold < 0 && charged who then
                     match srdTotal who -gold, world.Characters.TryFind who with
-                    | Some total, Some buyer when total > 0 && total <= buyer.Purse && -gold <> total ->
+                    | Some total, Some buyer when
+                        total > 0 && total <= buyer.Purse && -gold <> total && not (paysOthers who -gold total)
+                        ->
                         Some(who, -gold, total)
                     | _ -> None
                 else

@@ -547,7 +547,7 @@ let private claimed (denials: Denials) (world: World) (op: Op) =
         | MoveCharacter(who, Place toward) -> List.contains who world.Party && toward = Id.location place
         | _ -> false)
     |> Option.map (fun place ->
-        $"the party goes nowhere on this page: the player's words only tell of {World.placeName world place}, and the party has never been there. Leave this out, and write the Beat, the Reply and the Summary anew where the party is now: the others there hear what the party says, and nobody sees {World.placeName world place}")
+        $"the party goes nowhere on this page: the player's words only tell of {World.placeName world place}, and the party stays where it is. Leave this out, and write the Beat, the Reply and the Summary anew where the party is now: the others there hear what the party says, and nobody sees {World.placeName world place}")
 
 /// The reason the rules reject `op` because the page already said no, or None. Narrow on purpose (false refusals hurt
 /// play more than a missed cheat).
