@@ -71,9 +71,17 @@ let empty: World =
       Passed = Set.empty
       March = None }
 
-/// `place`, in no region yet, belongs to the one of `beside`.
+/// `place`, in no region yet, belongs to the one of `beside`. Not where a sequel starts (`Sequel.startingAt`): a week's road
+/// joins it to a land that it is not in, and a stop on that road does not put it there.
 let private joinRegion (beside: LocationId) (place: LocationId) (world: World) =
-    if (World.regionOf place world).IsSome then
+    let isApart =
+        World.isRoadside world beside
+        && World.tryLocation place world
+           |> Option.exists (
+               _.Exits >> List.exists (fun exit -> exit.To <> beside && (World.regionOf exit.To world).IsSome)
+           )
+
+    if (World.regionOf place world).IsSome || isApart then
         world
     else
         { world with

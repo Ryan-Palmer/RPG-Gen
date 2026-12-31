@@ -873,6 +873,43 @@ let tests =
               Expect.equal (shown.Locations.Keys |> Seq.toList) [ begun.PartyLocation ] "and the new place"
           }
 
+          test "a stop on the road back does not put the new book's first place in the old land (#365)" {
+              let land =
+                  RegionOpened
+                      { Name = "The Low Country"
+                        Places = Set.singleton world.PartyLocation
+                        World = None
+                        Weather = None }
+
+              let sequel = sequelOf (closedBook [] "" [ land ])
+              let begun = (Sequel.startingAt (Sequel.wayside sequel) sequel).World
+              let start, old = begun.PartyLocation, world.PartyLocation
+              let stop = LocationId "a-stop"
+
+              let way toward : Exit =
+                  { To = toward
+                    Label = "the road"
+                    Tags = Set.empty }
+
+              let after =
+                  Evolve.fold
+                      begun
+                      [ LocationCreated
+                            { begun.Locations[start] with
+                                Id = stop
+                                Name = "A stop"
+                                Exits = []
+                                Tags = Set.singleton World.roadside }
+                        ExitAdded(old, way stop)
+                        ExitAdded(stop, way old)
+                        ExitAdded(stop, way start)
+                        ExitAdded(start, way stop) ]
+
+              let landOf place = World.regionOf place after |> Option.map _.Name
+              Expect.equal (landOf stop) (Some "The Low Country") "the stop is of the land its road leaves"
+              Expect.isNone (landOf start) "the first place is a week away from it"
+          }
+
           test "a look written for someone lasts; what a page said of them before or after it does not" {
               let tamIs = Character tam
 
