@@ -20,10 +20,10 @@ let private inSmall (input: string) (name: string) =
     let word = name.ToLowerInvariant()
 
     let determiner =
-        @"\b(?:the|an?|this|that|these|those|his|her|their|its|our|my|some|any|every|each|one|no)\s+(?:[a-z]+\s+)?"
+        @"\b(?i:the|an?|this|that|these|those|his|her|their|its|our|my|some|any|every|each|one|two|three|no|more|other|another|you)\s+(?:(?!(?:of|at|on|from|by|to|with)\b)[\w'’-]+\s+){0,2}"
 
     not (Names.isGeneric word || verbs.Contains word)
-    && Regex.IsMatch(input, $@"(?<!\w)(?<!{determiner}){Regex.Escape word}(?!\w)")
+    && Regex.IsMatch(input, $@"(?<![\w-])(?<!{determiner}){Regex.Escape word}(?![\w-])")
 
 /// Do the player's own words give this person's name (#477): the whole name in any case ("kaelen"), or one of its identifying
 /// words written as the name writes it ("Tam" for Old Tam), for one or many ("the Watcher" for Watchers in the Dark, #478), or in
@@ -73,7 +73,8 @@ let spentMeant (world: World) (input: string) =
 
     world.Characters.Values
     |> Seq.filter (fun person ->
-        isSpent world person
+        // Struck and still tied up, a prisoner is Hostile.
+        (isSpent world person || World.isBound world person)
         && person.Life = Alive
         && person.Location = world.PartyLocation
         && (givesName voice person || ofPrisoners.IsMatch voice))
@@ -150,8 +151,8 @@ let private isAimedBurst (input: string) (person: Character) =
     let names = person.Name :: Cues.ownNamingWords person.Name |> List.map Regex.Escape |> String.concat "|"
 
     (Cues.wholeWords
-        [ $@"(?:at|on|upon|against|and|or|burns?|burning|hits?|hitting|strikes?|catch(?:es|ing)?|engulfs?|includ(?:es|ing))\s+(?:the\s+)?(?:{names})(?=\s*(?:$|[.,;!?]|(?:and|or|with|too|as well|together|alike)\b))"
-          $@",\s*(?:the\s+)?(?:{names})(?=\s*(?:$|[.,;!?]|and\b))" ])
+        [ $@"(?:at|on|upon|against|and|or|burns?|burning|hits?|hitting|strikes?|catch(?:es|ing)?|engulfs?|includ(?:es|ing))\s+(?:the\s+)?(?:{names})s?(?=\s*(?:$|[.,;!?]|(?:and|or|with|too|as well|together|alike)\b))"
+          $@",\s*(?:the\s+)?(?:{names})s?(?=\s*(?:$|[.,;!?]|and\b))" ])
         .IsMatch(Cues.outsideQuotes input)
 
 /// Whom a burst strikes: the friends whom the answer lists beside a foe only when the player aims it at them.

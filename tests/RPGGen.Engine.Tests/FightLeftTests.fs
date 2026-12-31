@@ -123,6 +123,7 @@ let tests =
                   | Impossible reason ->
                       Expect.stringContains reason name input
                       Expect.isFalse (reason.Contains "there is no") reason
+                      Expect.isTrue (Targets.isNobodyHere reason) "the page is told that no blow lands"
                   | other -> failtest $"%A{other}"
           }
 
@@ -151,6 +152,16 @@ let tests =
                   $"%A{play.Outcome.Rolls}"
 
               Expect.isFalse (play.Outcome.Events |> List.exists _.IsFightEnded) "the thug fights on"
+
+              // Hit and not dead, the prisoner is Hostile again, and can be struck again.
+              let hurt =
+                  { world with
+                      Characters =
+                          world.Characters.Change(kael, Option.map (fun one -> { one with Attitude = Hostile })) }
+
+              let ids, _, _ = Interpret.ordersRequest hurt fight (Interpret.view hurt []) "Bram cuts Kael's throat."
+
+              Expect.contains ids.Targets "kael-dorn" "a second blow"
           }
 
           test "a burst leaves out a friend whom the player does not aim it at" {
@@ -168,6 +179,23 @@ let tests =
                   [ "Bram casts burning hands at the thug and Old Tam."
                     "Bram casts burning hands at the thug, even if it burns Tam." ] do
                   Expect.equal (check input (act intent (cast [ thug; tam ]))) (cast [ thug; tam ]) input
+          }
+
+          test "a burst at the guards strikes every guard in the answer" {
+              let guards =
+                  { world with
+                      Characters =
+                          world.Characters
+                              .Change(tam, Option.map (fun one -> { one with Name = "Harbour Guard" }))
+                              .Change(thug, Option.map (fun one -> { one with Name = "Gate Guard" })) }
+
+              let cast = Cast(SpellId "burning-hands", [ thug; tam ])
+              let order = act "Bram casts Burning Hands at the guards" cast
+
+              Expect.equal
+                  (RightTarget.settle guards [] "Bram casts burning hands at the guards." [ order ]).Head.Kind
+                  cast
+                  "both"
           }
 
           test "a blow at a friend of a foe's name stays, when the words say the friend" {
@@ -207,6 +235,9 @@ let tests =
                   [ "Bram defends the boy.", "Lost Boy"
                     "Bram strikes the nearest gull.", "The Gulls"
                     "Bram pushes back against the shadow.", "Broken-Back"
+                    "The scavengers have seen Bram.", "Dockside Scavengers"
+                    "Bram opens the water-stained ledger.", "Stained Doublet"
+                    "Bram watches for more crabs.", "Black Crabs"
                     "Bram will strike him.", "Will Harrow"
                     "Bram strikes the last wrecker.", "Young Wrecker" ] do
                   Expect.isFalse (RightTarget.givesName input (named name)) input

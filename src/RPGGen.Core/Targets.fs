@@ -359,8 +359,10 @@ let absent (world: World) (story: string) (input: string) =
 
 let private nobodyHere = "here to attack"
 
-/// A refusal of this module's: the words strike at somebody who is not here.
-let isNobodyHere (reason: string) = reason.EndsWith nobodyHere
+let private noBlowAt = "no blow is made at them"
+
+/// A refusal of this module's: the words strike at somebody who is not here, or who takes no part in the fight.
+let isNobodyHere (reason: string) = reason.EndsWith nobodyHere || reason.EndsWith noBlowAt
 
 /// Why an attack or contest on `target` is Impossible, if it is: the words name a creature who is not here and do
 /// not name the target (outside that creature's words: "the goblin chief" does not name the Goblin Lookout).
@@ -398,7 +400,7 @@ let refusal (world: World) (story: string) (input: string) (target: CharacterId)
             None
         else
             match standsHere with
-            | person :: _ -> Some $"{person.Name} takes no part in the fight, and no blow is made at them"
+            | person :: _ -> Some $"{person.Name} takes no part in the fight, and {noBlowAt}"
             | [] -> Some $"there is no {missing.Head.Phrase} {nobodyHere}"
 
 /// The acts the check reads: an attack, or a shove or grapple (a contest of strength). Not a talking contest: "bribe
