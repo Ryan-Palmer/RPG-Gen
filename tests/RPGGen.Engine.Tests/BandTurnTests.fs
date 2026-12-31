@@ -184,6 +184,15 @@ let tests =
               isSeveral written
               Expect.equal (targetOf "bram") takers "the nearest"
               Expect.notEqual (targetOf "mira") takers "the one behind"
+
+              // No later check refuses a blow at a foe whom the Interpreter never saw.
+              Expect.isTrue
+                  (written.Rolls
+                   |> List.exists (function
+                       | Attacked(who, target, _, _, _, _, _, _) ->
+                           who = CharacterId "mira" && target = targetOf "mira"
+                       | _ -> false))
+                  "and the dice are thrown"
           }
 
           testTask "a hero strikes one of a band that has given up: the others fight again, and the page is told" {

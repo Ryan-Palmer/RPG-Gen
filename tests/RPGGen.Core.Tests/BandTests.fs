@@ -799,6 +799,7 @@ let tests =
                             [ Damaged(foe.Id, 5, Slashing, "a blow", { foe.Hp with Current = foe.Hp.Max - 5 }) ]
 
                     let _, after = strike world ids[1]
+                    Expect.isTrue (isHostile after ids[0]) "hurt, and an enemy again"
                     Expect.equal after.Characters[ids[0]].Hp.Current (foe.Hp.Max - 5) "as they were"
 
                     let over = Evolve.fold after (ids |> List.map (fun id -> LifeChanged(id, Dead)))
