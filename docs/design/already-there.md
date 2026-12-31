@@ -41,7 +41,20 @@ A move could only be in a page's own events before. What asks where they have be
 
 `log-behind-2.md` section 5. "We go to the sheds **and wait** politely until ..." is a walk: all who go wait there. "And Fenn waits", "and wait here" still hold it. "Out through the **gates** to the Strips" is a walk like "down the steps to". On 340 saved lines since 24 December with "wait" or "gate" in them, code walks 15, each to the place that the words name (`spikes/log-behind/two-words.fsx`). The two lines themselves walk now: S18 pages 4 and 39 (`starts.fsx`).
 
-## 6. Not known
+## 6. How often it helps
+
+The 102 pages behind of `log-behind-2.md`, with the place that the reader named (`spikes/log-behind/pressed.fsx`, no model):
+
+| The player's word | Pages |
+|---|---|
+| sets the place | 55 |
+| "you have yet to go there": a foe or an event waits, the way is hard or shut, or it is not near | 32 |
+| a danger, somebody near death, or nobody who can walk | 8 |
+| a fight is on | 7 |
+
+On 21 of the 32 the map shows the button all the same, as section 2 has it. There the player must still go: "We go to the mill" begins the next page there, or plays what waits.
+
+## 7. Not known
 
 - Whether a player sees that the map is wrong. The map shows where they are; the page does not say it.
 - Nobody has played with it on the model.
