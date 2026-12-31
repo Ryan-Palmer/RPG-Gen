@@ -152,6 +152,7 @@
     <Compile Include="DealTalk.fs" />
     <Compile Include="PricedPromise.fs" />
     <Compile Include="OnlyAsks.fs" />
+    <Compile Include="PriceNamed.fs" />
     <Compile Include="LetGo.fs" />
     <Compile Include="BonusActs.fs" />
     <Compile Include="CountAsGold.fs" />

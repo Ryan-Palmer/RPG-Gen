@@ -129,6 +129,8 @@ let all: Net list =
       net "offer" (count "giftasked") (seconds "offercheck") (count "gifttold") None
       // Do the words only ask about a price (#490)? With the deal that the answer then still made.
       acts "price" (count "priceasked") (seconds "pricecheck") (count "priceonly")
+      // A yes to the price that the page before named (#621).
+      acts "priceYes" (count "yesasked") (seconds "yescheck") (count "yestold")
       acts "undealt" None None (drops askingDropped)
       // Someone asked to join the party (#224): it fires when they come.
       net "join" (count "joinasked") (seconds "joincheck") (count "joinyes") None
