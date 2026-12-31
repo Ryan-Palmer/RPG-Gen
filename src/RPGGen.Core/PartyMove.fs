@@ -689,8 +689,10 @@ let private walkStop (pages: Page list) (world: World) (path: LocationId list) :
         let there = Evolve.fold world (Escorted.moves [] world place)
 
         if not (Road.enemiesAt world place).IsEmpty then
-            let foes = Road.enemiesAt world place |> List.map _.Name |> String.concat " and "
-            Some(place, $"{foes} is there, between them and {World.placeName world goal}")
+            let foes = Road.enemiesAt world place |> List.map _.Name
+            let names = foes |> List.distinct |> String.concat " and "
+            let are = if foes.Length = 1 then "is" else "are"
+            Some(place, $"{names} {are} there, between them and {World.placeName world goal}")
         elif
             not (been.Contains place)
             && StoryArc.atParty there |> List.exists (StoryArc.awaited there pages >> List.isEmpty)
