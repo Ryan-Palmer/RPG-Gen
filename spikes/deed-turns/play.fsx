@@ -70,7 +70,8 @@ let told (page: Page) =
     let acts = page.Actions |> List.map (fun action -> action.Intent) |> String.concat " | "
     let deeds = page.Timings |> Map.toList |> List.filter (fst >> _.StartsWith("deed")) |> List.map (sprintf "%A") |> String.concat " "
     let seconds name = page.Timings |> Map.tryFind name |> Option.defaultValue nan
-    $"== {page.Number}\nTYPED: {page.Input}\nACTS: {acts}\nROLLS: {rolls}\nPLAN: {plan}\nDEEDS: {deeds} resolve {seconds "resolve"} total {seconds "total"}\nBEAT: {page.Beat}\n\n{page.Narration}\n"
+    let resolved, total = seconds "resolve", seconds "total"
+    $"== {page.Number}\nTYPED: {page.Input}\nACTS: {acts}\nROLLS: {rolls}\nPLAN: {plan}\nDEEDS: {deeds} resolve {resolved} total {total}\nBEAT: {page.Beat}\n\n{page.Narration}\n"
 
 try
     ready 60
